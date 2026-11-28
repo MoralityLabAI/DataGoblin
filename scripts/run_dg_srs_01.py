@@ -137,6 +137,36 @@ def power(args):
                                     "receipt_sha256"))
 
 
+def import_batch(args):
+    packet = srs.read(args.case / "packet.json")
+    srs.verify_bound(packet, "packet_sha256")
+    cid = f"srs01-r{args.round}-{packet['packet_sha256'][:32]}"
+    result = srs.read(args.results)[cid]
+    ledger = load_existing_budget(args.ledger)
+    entry = ledger.data["requests"].get(cid)
+    if not entry or entry["status"] != "succeeded":
+        raise ValueError("response not in reconciled shared ledger")
+    if entry.get("provider_message_id") != result.get("message_id"):
+        raise ValueError("provider message identity mismatch")
+    if result.get("status") != "succeeded" or result.get("stop_reason") != "end_turn":
+        srs.write_once(args.case / f"round{args.round}_rejected.json", result)
+        raise ValueError("incomplete or rejected response retained")
+    # Retain original API result separately even if the schema parser rejects it.
+    srs.write_once(args.case / f"round{args.round}_provider_result.json", result)
+    if args.round == 1:
+        obj = srs.freeze(packet, result["visible_text"], {
+            "provider": "anthropic", "model_id": "claude-fable-5-2",
+            "execution_attestation": "reconciled_local_provider_result",
+            "provider_message_id": result["message_id"],
+            "result_sha256": srs.digest(result),
+        })
+        srs.write_once(args.case / "frozen.json", obj)
+    else:
+        obj = srs.revise(packet, srs.read(args.case / "frozen.json"),
+                         srs.read(args.case / "observation.json"), result["visible_text"])
+        srs.write_once(args.case / "revision.json", obj)
+
+
 def load_existing_budget(path):
     if not path.is_file():
         raise ValueError("existing shared campaign ledger required; never reset spending history")
@@ -234,6 +264,12 @@ def main():
             sp.add_argument("--ledger", type=Path, required=True)
         if name in {"observe", "audit"}:
             sp.add_argument("--artifacts", type=Path, required=True)
+    sp = sub.add_parser("import-batch")
+    sp.set_defaults(func=import_batch)
+    sp.add_argument("--case", type=Path, required=True)
+    sp.add_argument("--round", type=int, choices=[1, 2], required=True)
+    sp.add_argument("--results", type=Path, required=True)
+    sp.add_argument("--ledger", type=Path, required=True)
     sp = sub.add_parser("power")
     sp.set_defaults(func=power)
     sp.add_argument("--spec", type=Path, required=True)
