@@ -22,7 +22,7 @@ S25 preserves trace label marginals at each site in the dataset. Some donors hav
 | pilot | 4 | 100, 300 | 40 |
 | confirm | 8 fresh | 100, 300, 1000 | 80 |
 
-Pilot and confirmation exclude exact roots from all sixteen WR01 training/dev/OOD panels. Confirmation additionally excludes the supplied matching pilot host. The generator is unchanged, so this is fresh-root depth OOD, not sealed unseen-family transfer. Each confirmation must be registered before outcome inspection. Model-seed uncertainty and data-panel uncertainty remain separate.
+Pilot and confirmation exclude exact roots from all sixteen WR01 training/dev/OOD panels and all archived actor probe IDs. Historical split digests are reconstructed and verified. A bounded rejection sampler draws fresh balanced roots. Confirmation additionally excludes the supplied matching pilot host. The generator is unchanged, so this is fresh-root depth OOD, not sealed unseen-family transfer. Each confirmation must be registered before outcome inspection. Model-seed uncertainty and data-panel uncertainty remain separate.
 
 Native LSA identity may be rechecked with --lsa-root pointing at a trusted checkout containing the WR01 pin. Otherwise check the full architecture hash against the prior frozen native identity, explicitly recording that the native proof was not rerun.
 
@@ -37,7 +37,7 @@ Send only request.json and any approved public, research-only aggregate context 
 
 Proposals are strictly data; no executable model-authored code. Freeze the complete returned forecast before launching training. Keep full provider-returned response and paid ledger separately under the WR01 custody policy. No teacher output is eligible for pretraining under this campaign.
 
-Score the forecast with normalized ranked probability score across ordered accuracy bins, and Brier score for the paired benefit event. Lower is better. Uniform bins and a 0.5 benefit probability are plumbing reference forecasts; beating them does not establish superiority to a strong empirical forecaster. For a serious study register a historical empirical forecast and compare all methods on the same sealed panels. Preserve all forecast misses.
+Score the forecast with normalized ranked probability score across ordered accuracy bins, and Brier score for the paired benefit event. Lower is better. Uniform bins and a 0.5 benefit probability are plumbing references. The historical persistence reference now matches exact architecture hashes and uses only completed 100-step AB/BB uniform-recipe cells from WR01, with 0.5 pseudo-count per accuracy bin. It repeats that distribution at later steps and all trace weights; the confounded prior results cannot identify a causal trace effect. Its paired-benefit probability remains 0.5. Report scores against both references. A seed bootstrap interval is descriptive only at four/eight seeds. Preserve all forecast misses.
 
 ## CPU commands
 
@@ -53,6 +53,8 @@ Set a process-tree RAM/time cap externally. The runner writes receipts at each c
     # Submit only request.json to the approved actor harness, with a separate spending approval.
     python -m datagoblin.training_gym.lsa_wr02 freeze --request runs/lsa_wr02/horn/request.json --forecast runs/lsa_wr02/horn/forecast.json --out runs/lsa_wr02/horn/frozen.json
     python -m datagoblin.training_gym.lsa_wr02 run --request runs/lsa_wr02/horn/request.json --host runs/lsa_wr02/horn/host.json --frozen runs/lsa_wr02/horn/frozen.json --out runs/lsa_wr02/horn/results
+
+The eight-family historical pilot runs in the separate [CI workflow](../../.github/workflows/lsa-wr02-pilot.yml), using fresh model seeds 181, 199, 223 and 251, registered generator seeds 260201–260208, and 40 models per family. The pilot freezes the reference with --historical in place of --forecast. No external model call is made. Retain pilot outcomes as public feedback for subsequent actor forecasts and keep confirmation fresh. Do not upload host.json as a CI artifact; reproduce it from the registered data seed for confirmation and keep it host-side.
 
 For confirmation use --profile confirm, a new registered seed, --prior-host pointing to the pilot host, and a fresh output directory. Freeze a new forecast with pilot aggregates only. For smoke use --profile smoke and omit --forecast; the mock reference is restricted to smoke.
 
