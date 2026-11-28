@@ -1,0 +1,76 @@
+name: LSA-WR-02 historical pilot
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/lsa-wr02-pilot.yml'
+      - 'src/datagoblin/training_gym/lsa_wr02.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lsa-wr02-pilot-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - family: horn
+            seed: 260204
+          - family: belief
+            seed: 260207
+          - family: modular
+            seed: 260202
+          - family: retention
+            seed: 260206
+          - family: pointer
+            seed: 260201
+          - family: xor
+            seed: 260203
+          - family: dag_peak
+            seed: 260205
+          - family: revocation
+            seed: 260208
+    env:
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Freeze historical forecast and run registered pilot
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="runs/lsa_wr02/pilot/${{ matrix.family }}"
+          python -m datagoblin.training_gym.lsa_wr02 prepare --family "${{ matrix.family }}" --profile pilot --data-seed "${{ matrix.seed }}" --out "$out"
+          python -m datagoblin.training_gym.lsa_wr02 freeze --request "$out/request.json" --historical --out "$out/frozen.json"
+          python -m datagoblin.training_gym.lsa_wr02 run --request "$out/request.json" --host "$out/host.json" --frozen "$out/frozen.json" --out "$out/results"
+          python - "$out/results/report.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1]) as f:
+              r = json.load(f)
+          assert r["rows"] == r["expected_rows"] == 80
+          assert r["forecast_source"] == "historical" and not r["mock"]
+          print("completed checkpoint receipts:", r["rows"])
+          for x in r["paired_summary"]:
+              print(x["key"], round(x["mean_delta"], 4), x["positive"], x["ties"], x["negative"])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lsa-wr02-pilot-${{ matrix.family }}
+          path: |
+            runs/lsa_wr02/pilot/*/request.json
+            runs/lsa_wr02/pilot/*/frozen.json
+            runs/lsa_wr02/pilot/*/results/*.json
+          if-no-files-found: warn
