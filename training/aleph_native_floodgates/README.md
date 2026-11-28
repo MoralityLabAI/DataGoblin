@@ -234,13 +234,13 @@ measures language drafting. Follow-up: [AFG-04](AFG04_PROTOCOL.md).
 
 | study | protocol | code | state |
 |---|---|---|---|
-| AFG-04 readout depth x learning rate x initialization, profiling, router data | [AFG04](AFG04_PROTOCOL.md) (amendment 2 is the executed design) | `afg04_lib.py`, `afg04_depth.py`, `afg04_panel.py`, `afg04_local.py` | native run below |
-| AFG-05 learned draft-depth router, cost-aware objective | [AFG05](AFG05_PROTOCOL.md) | `afg05_router.py` | prepared; offline mode reads AFG-04 cell A |
-| AFG-06 compact recurrent states into parallel multi-token heads | [AFG06](AFG06_PROTOCOL.md) | `afg06_mtp.py` | prepared |
-| AFG-07 language-quality qualification | [AFG07](AFG07_PROTOCOL.md) | `afg07_quality.py` | baseline runs in AFG-04 cell B |
-| AFG-08 checkpoint scaling campaign 10M–1B tokens | [AFG08](AFG08_PROTOCOL.md) | `afg08_campaign.py`, `afg08_checkpoints.json` | 10M available, rest pending |
+| AFG-04 readout depth x learning rate x initialization, profiling, router data | [AFG04](AFG04_PROTOCOL.md) (amendment 2 is the executed design) | `afg04_lib.py`, `afg04_depth.py`, `afg04_panel.py`, `afg04_local.py` | 10M & 100M complete |
+| AFG-05 learned draft-depth router, cost-aware objective, joint mixture | [AFG05](AFG05_PROTOCOL.md) | `afg05_router.py` | 10M & 100M offline + online complete |
+| AFG-06 compact recurrent states into parallel multi-token heads | [AFG06](AFG06_PROTOCOL.md) | `afg06_mtp.py` | 10M (`[10,20] r=64`) & 100M (4 arms) complete |
+| AFG-07 language-quality qualification | [AFG07](AFG07_PROTOCOL.md) | `afg07_quality.py` | 10M (2/5, fail) & 100M (3/5, fail) complete |
+| AFG-08 checkpoint scaling campaign 10M–1B tokens | [AFG08](AFG08_PROTOCOL.md) | `afg08_campaign.py`, `afg08_checkpoints.json` | 10M & 100M complete; 250M/500M/1B pending |
 
-**AFG-04 result** ([report](receipts/afg04_5080_20261128/REPORT.md)), native
+**AFG-04 result (10M)** ([report](receipts/afg04_5080_20261128/REPORT.md)), native
 10M checkpoint, FP32, zero greedy mismatches over 624 audited rollouts:
 the verifier costs about 57 ms at every width, a draft call 7 ms at 2
 visits to 40 ms at 14. Suffix repetition is the CAL-selected policy at
@@ -252,6 +252,40 @@ never beat identity. The two core passes take about 81% of a verifier
 call. The offline router ties the best fixed arm (1.02x [0.98, 1.06]).
 AFG-07: the 10M checkpoint fails language qualification (held-out loss
 9.72 nats/token, adjacent repeat rate 1.0, distinct-2 0.011).
+
+**AFG-05 online & AFG-06 result (10M)** ([report](receipts/afg05_06_10m_5080_20261129/REPORT.md)),
+FP32, zero greedy mismatches (528 + 72 rollouts, audited): online `routed`
+dispatches `repeat@4` (48 rounds) + `d2:identity:lr0.001@4` (18 rounds),
+lifting tokens per verifier call from `2.704` (`repeat`) to `2.909`;
+`joint_routed` dispatches across `d2/d6/d14` (`1.627 tok/vcall`). AFG-06
+(`capture=[10, 20]`, `r=64`) cuts draft call latency to `1.22–1.58 ms`
+(zero draft block visits, `1.391 tok/vcall` at `k=1`, CAL `2.312/4`). Both
+10M cells ran during host CPU contention, so raw speedups are flagged in
+the report alongside exact work counts.
+
+**AFG-08 scaling result (100M)** ([report](receipts/afg08_100m_5080_20261129/REPORT.md)),
+finished Stage-1 100M native FP32 checkpoint (`1f226c60…`, 3,997,421,432 B),
+uncontended RTX 5080 (`serial = 23.0–29.4 tok/s`), zero greedy mismatches
+and zero watchdog violations across all completed cells:
+- **AFG-07**: held-out CE drops `9.72 -> 6.663` nats/token, adjacent repeat
+  rate drops `1.000 -> 0.200` (pass), 24/24 unique continuations (pass),
+  next-token JS rises `0.118 -> 0.495` (pass), `distinct-2` rises
+  `0.011 -> 0.224` (fail). **3/5 gates pass — not yet language-qualified**.
+- **AFG-04 Cells A & B**: `serial` is CAL-selected; suffix repetition shrinks
+  to `1.063x [1.004, 1.115]` (`1.110 tok/vcall`). Every fixed-depth block
+  drafter loses to serial (`0.956x` at `d2` down to `0.686x` at `d14`; peak
+  trained `1.193 tok/vcall` at `d6`); Cell B BPD starts beat identity on CAL
+  at `d4, d12, d14` but still decode at `0.665–0.945x` serial.
+- **AFG-05 offline & online**: router collapses onto `repeat@4` (`1.022x
+  [0.942, 1.110]` online, `1.157 tok/vcall` vs `repeat@1` `1.074x [1.013, 1.133]`).
+  Cost-aware fits beat CE on CAL at 4/6 depths (`d6, d8, d12, d14`), lifting
+  `d12` decoded throughput from `0.716x -> 0.802x` (`1.129 -> 1.193 tok/vcall`).
+- **AFG-06 (4 registered arms)**: zero-visit compact-state MTP heads (`0.91–1.08 ms`/call)
+  are **CAL-selected over serial and repetition in all 4 arms** (`1.239–1.247 tok/vcall`,
+  beating every block drafter and repetition): **`coda [23] r=64` achieves
+  `1.107x [1.037, 1.187]`** over serial (`25.45` vs `23.00 tok/s`), `pass 2 [20] r=64`
+  `1.085x [0.994, 1.135]` (`1.247 tok/vcall`), and `r=16` matches `r=64` in
+  tokens per verifier call (`1.247`).
 
 All runners keep FP32 exact parity (every decoded output equals the
 independently checked greedy stream), the AFG-01 cache gates, the thermal

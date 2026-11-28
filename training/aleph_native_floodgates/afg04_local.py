@@ -43,10 +43,12 @@ def renew_lease():
 def run_cell(a, attempt, cell, panel_sha, extra):
     out, logs = attempt/f"cell-{cell}", attempt/f"cell-{cell}-watchdog"
     runner = [a.python, str(HERE/"afg04_depth.py"), "--execute", "--cell", cell, "--checkpoint", str(a.checkpoint),
+              "--checkpoint-tokens", str(a.checkpoint_tokens),
               "--data", str(a.panel), "--data-sha256", panel_sha, "--device", "cuda:0", "--threads", "2",
               "--wall-seconds", str(a.runner_wall), "--out", str(out), *extra]
     cmd = [a.python, str(HERE/"afg03_watchdog.py"), "--log-dir", str(logs), "--wall-seconds", str(a.wall),
-           "--ram-gib", "12", "--min-available-gib", "1.0", "--min-free-vram-gib", "10.5", "--", *runner]
+           "--ram-gib", "12", "--min-available-gib", str(a.min_available_gib), "--min-free-vram-gib", "10.5",
+           "--", *runner]
     started = time.time()
     code = subprocess.run(cmd, check=False).returncode
     renewal = renew_lease()
@@ -91,6 +93,8 @@ def main():
     p.add_argument("--panel", type=Path, required=True)
     p.add_argument("--root", type=Path, required=True)
     p.add_argument("--python", default=sys.executable)
+    p.add_argument("--checkpoint-tokens", type=int, default=10_000_000)
+    p.add_argument("--min-available-gib", type=float, default=1.0)
     p.add_argument("--wall", type=int, default=3600)
     p.add_argument("--runner-wall", type=int, default=3540)
     a = p.parse_args()

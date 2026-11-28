@@ -34,6 +34,7 @@ from pathlib import Path
 import afg03_checkpoint as A
 import afg04_depth as D
 import afg04_lib as L
+import afg08_campaign as G
 import native_cache as N
 import torch
 from torch.nn import functional as F
@@ -42,10 +43,14 @@ SCHEMA = "aleph.direct_a.afg05.v1"
 SPLITS = ("train", "cal", "dev")
 KS = (1, 2, 4)
 L2_GRID = (0.0, 1e-3, 1e-2, 1e-1)
+LAMBDAS = (0.0, 0.1, 1.0)
 FEATURES = ("position", "prompt_length", "run_length", "log1p_run_length", "margin", "entropy")
 ROUTER_STEPS = 500
 ROUTER_LR = 0.05
 METRIC = "offline per-round utility: sum emitted tokens / sum modeled per-round cost (not decoded speed)"
+DEFAULT = dict(max_new=8, repeats=3, threads=2, wall_seconds=3540, allocator_gib=10., precision="fp32",
+               device="cuda:0", checkpoint_tokens=10_000_000, cost_aware_steps=64, lambdas=list(LAMBDAS),
+               cost_aware_depths=None, joint_depths=[2, 6, 14], joint_lam_ce=0.1)
 FIXTURE = dict(depths=[2, 6, 14], steps=4, lr=1e-3, max_new=8, threads=1, device="cpu", precision="fp32",
                wall_seconds=1800, cost_aware_steps=4, lam_ce=1.0, cost_reps=4, mode="deep")
 
@@ -692,6 +697,427 @@ def audit_fixture(out):
             "greedy_mismatches": s["routed_dev"]["aggregate"]["greedy_mismatches"]}
 
 
+# ---------------------------------------------------------------- online execution on a native checkpoint
+
+def validate_execute_config(cfg):
+    if set(cfg) != set(DEFAULT):
+        raise ValueError("invalid AFG-05 execute config")
+    for key, lo, hi in (("max_new", 8, 16), ("repeats", 1, 3), ("threads", 1, 8),
+                        ("wall_seconds", 60, 7200), ("cost_aware_steps", 1, 256)):
+        if type(cfg[key]) is not int or not lo <= cfg[key] <= hi:
+            raise ValueError(f"invalid {key}")
+    if cfg["precision"] != "fp32" or cfg["device"] not in ("cpu", "cuda:0") or not 5 <= cfg["allocator_gib"] <= 12:
+        raise ValueError("precision, device or allocator bound")
+    if cfg["checkpoint_tokens"] not in G.TOKENS:
+        raise ValueError("checkpoint token count")
+    if not cfg["lambdas"] or any(
+            isinstance(x, bool) or not isinstance(x, (int, float)) or x < 0 for x in cfg["lambdas"]):
+        raise ValueError("lambdas")
+
+
+def fit_joint_mixture(d, depths, lr_by_depth, mode, banks, feat_index, mean, std, model, v_ms, steps, deadline,
+                      lam_ce=0.1):
+    """Jointly train depth drafters and a linear depth-mixture router with mixture_loss on Random(438) draws."""
+    adapters = {depth: L.make_adapter(d) for depth in depths}
+    words = {depth: L.SCHEDULES[depth] for depth in depths}
+    costs = [v_ms+model["draft"][f"d{depth}:identity:lr{lr_by_depth[str(depth)]:g}:{N.BLOCK}"] for depth in depths]
+    mean_t = torch.tensor(mean, device=d.device, dtype=torch.float32)
+    std_t = torch.tensor(std, device=d.device, dtype=torch.float32)
+    rw = torch.zeros(len(FEATURES), len(depths), device=d.device, dtype=torch.float32, requires_grad=True)
+    rb = torch.zeros(len(depths), device=d.device, dtype=torch.float32, requires_grad=True)
+    groups = [{"params": list(adapters[depth].parameters()), "lr": lr_by_depth[str(depth)]} for depth in depths]
+    groups.append({"params": [rw, rb], "lr": 1e-2})
+    params = [p for g in groups for p in g["params"]]
+    opt = torch.optim.AdamW(groups)
+    rng = random.Random(438)
+    draws, losses, norms, probs_hist = [], [], [], []
+    timer = Counter()
+    status = "ok"
+    start = time.monotonic()
+    for _ in range(steps):
+        deadline.check()
+        i = rng.randrange(len(banks["train"]))
+        e = banks["train"][i]
+        cut = rng.randrange(e["prompt_length"], len(e["seq"])-N.BLOCK+1)
+        cache = A.prefix_cache(d, e, cut, timer)
+        zs = [L.draft(d, e["seq"][cut-1], e["seq"][:cut-1], cache, adapters[depth], N.BLOCK, words[depth], mode)
+              for depth in depths]
+        y = torch.tensor(e["seq"][cut:cut+N.BLOCK], device=d.device, dtype=torch.long)
+        x = (torch.tensor(feat_index[(e["root"], cut)], device=d.device, dtype=torch.float32)-mean_t)/std_t
+        rlogits = x @ rw+rb
+        loss = mixture_loss(zs, y, costs, rlogits, lam_ce=lam_ce)
+        if not torch.isfinite(loss):
+            status = "nonfinite_loss"
+            break
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        norm = torch.nn.utils.clip_grad_norm_(params, L.CLIP)
+        opt.step()
+        d.frozen()
+        losses.append(float(loss.detach()))
+        norms.append(float(norm))
+        probs_hist.append([round(float(v), 6) for v in torch.softmax(rlogits.detach(), -1).tolist()])
+        draws.append([i, cut])
+    A.sync(d.device)
+    for a in adapters.values():
+        a.eval().requires_grad_(False)
+    cal_by_depth = {
+        str(depth): L.teacher_forced(d, adapters[depth], banks["cal"], words[depth], mode, timer=timer)
+        for depth in depths}
+    for v in cal_by_depth.values():
+        v.pop("per_root", None)
+    router = Router([f"d{depth}:joint@{N.BLOCK}" for depth in depths], mean, std,
+                    rw.detach().cpu().tolist(), rb.detach().cpu().tolist())
+    first, last = L.loss_windows(losses)
+    receipt = {"depths": list(depths), "costs_ms": costs, "lam_ce": lam_ce, "updates": len(losses),
+               "status": status, "losses": losses, "grad_norms_preclip": norms, "draws_sha256": N.digest(draws),
+               "loss_first_window_mean": statistics.fmean(first) if first else None,
+               "loss_last_window_mean": statistics.fmean(last) if last else None,
+               "failed_fit": L.failed_fit(status, losses), "final_probs": probs_hist[-1] if probs_hist else None,
+               "cal_heldout_by_depth": cal_by_depth,
+               "adapter_hashes": {str(depth): N.tensor_hash(adapters[depth]) for depth in depths},
+               "router": rounded(router.to_json())}
+    return receipt, adapters, router, {"seconds": time.monotonic()-start,
+                                       "host_to_device_seconds": timer["host_to_device_seconds"]}
+
+
+def select_cost_aware_lambda(fits, depth):
+    """Highest final CAL mean accepted length at this depth; ties go to the lower lambda."""
+    mine = [f for f in fits if f["depth"] == depth]
+
+    def final(f):
+        held = f["heldout"].get(str(f["updates"]))
+        return held["mean_accepted"] if held else -1
+    return min(mine, key=lambda f: (-final(f), f["objective"]["lam_ce"]))
+
+
+def run_execute(out, data, data_sha, cfg, checkpoint, afg04_dir):
+    validate_execute_config(cfg)
+    deadline = A.Deadline(cfg["wall_seconds"])
+    out.mkdir(parents=True, exist_ok=False)
+    stage, observations, started = "input", {}, time.perf_counter()
+    d = qualification_prompts = None
+    afg04_dir = Path(afg04_dir)
+    context = {"source_manifest": source_manifest(), "config": cfg, "data_sha256": data_sha,
+               "checkpoint_tokens": cfg["checkpoint_tokens"], "afg04_dir": str(afg04_dir)}
+    try:
+        by, panel_receipt = D.parse_panel(data, 49152, fixture=False)
+        context["panel"] = panel_receipt
+        A.atomic_json(out/"input_panel.json", data)
+        group_of = {w["root"]: w["group"] for s in SPLITS for w in by[s]}
+        afg04_report_path = afg04_dir/"report.json"
+        router_dataset_path = afg04_dir/"router_dataset.jsonl"
+        afg04_report = json.loads(afg04_report_path.read_text(encoding="utf-8"))
+        afg04_stable = afg04_report["stable"]
+        if afg04_stable.get("cell") != "a" or afg04_stable.get("data_sha256") != data_sha:
+            raise ValueError("afg04-dir must be a completed cell A on the same panel")
+        router_rows = read_jsonl(router_dataset_path)
+        check_dataset(router_rows)
+        stage = "device"
+        device, hardware = A.setup_device(cfg)
+        observations["hardware"] = hardware
+        if device.type == "cuda":
+            deadline.thermal = A.ThermalGate(deadline)
+            observations["gpu_at_start"] = deadline.reading()
+        stage = "checkpoint"
+        t = time.perf_counter()
+        model, checkpoint_sha = G.load_for_run(checkpoint, cfg["checkpoint_tokens"], device)
+        if checkpoint_sha != afg04_stable.get("checkpoint_sha256"):
+            raise ValueError("checkpoint differs from AFG-04 cell A")
+        model = model.to(device).eval().requires_grad_(False)
+        d = N.Decoder(model, torch.float32)
+        target_hash = N.tensor_hash(model)
+        observations["load"] = {"seconds": time.perf_counter()-t, "memory": A.memory(device)}
+        stage = "parity"
+        qualification_prompts = [w["ids"] for w in by["cal"][:2]]
+        qualification = N.qualify(d, qualification_prompts, n=cfg["max_new"])
+        stage = "teacher"
+        t = time.perf_counter()
+        refs, reference_receipt = A.teacher_references(d, by, cfg["max_new"], deadline)
+        banks, bank_work = {}, {}
+        for split in SPLITS:
+            bank, work, timing = A.teacher_bank(d, by[split], refs[split], deadline)
+            for e in bank:
+                e["group"] = group_of[e["root"]]
+            banks[split], bank_work[split] = bank, {**work, **timing}
+        host_kv = sum(w["host_kv_bytes"] for w in bank_work.values())
+        if host_kv > A.HOST_CACHE_CAP:
+            raise ValueError("teacher host KV banks exceed the registered 256 MiB cap")
+        observations["teacher"] = {"seconds": time.perf_counter()-t, "banks": bank_work, "host_kv_bytes": host_kv,
+                                   "memory": A.memory(device)}
+        stage = "load_cell_a"
+        mode = afg04_stable["config"]["mode"]
+        depths = afg04_stable["config"]["depths"]
+        lr_by_depth = afg04_stable["lr_by_depth"]
+        fit_by_name = {f["name"]: f for f in afg04_stable["fits"]}
+        cell_a_by_policy = {c["policy"]: c for c in afg04_stable["cells"]}
+        fixed_policies, drafter_map = [], {}
+        fixed_policies.append(L.Policy("serial", "serial"))
+        fixed_policies.append(L.Policy("repeat", "repeat"))
+        for depth in depths:
+            word = L.SCHEDULES[depth]
+            uname = f"d{depth}:untrained"
+            u = L.make_adapter(d).eval().requires_grad_(False)
+            if uname in cell_a_by_policy and N.tensor_hash(u) != cell_a_by_policy[uname]["adapter_hash"]:
+                raise AssertionError(f"untrained adapter mismatch: {uname}")
+            up = L.Policy(uname, "draft", word, mode, u)
+            fixed_policies.append(up)
+            drafter_map[uname] = up
+            tname = f"d{depth}:identity:lr{lr_by_depth[str(depth)]:g}"
+            frec = fit_by_name[tname]
+            a = L.make_adapter(d)
+            a.load_state_dict(torch.load(afg04_dir/frec["artifact"], map_location=device, weights_only=True),
+                              strict=True)
+            a.eval().requires_grad_(False)
+            if N.tensor_hash(a) != frec["weights_hash"]:
+                raise AssertionError(f"loaded cell A adapter hash mismatch: {tname}")
+            tp = L.Policy(tname, "draft", word, mode, a)
+            fixed_policies.append(tp)
+            drafter_map[tname] = tp
+        stage = "router_offline"
+        study, router = offline_study(router_rows, afg04_report["observations"]["call_costs"])
+        arms = online_arms(router.arm_names, drafter_map)
+        cmodel = cost_model(afg04_report["observations"]["call_costs"])
+        v_ms = verify_ms(cmodel, N.BLOCK+1)
+
+        stage = "cost_aware"
+        ca_depths = list(depths) if cfg["cost_aware_depths"] is None else list(cfg["cost_aware_depths"])
+        ca_fits, ca_adapters, ca_fit_obs = [], {}, {}
+        for depth in ca_depths:
+            word = L.SCHEDULES[depth]
+            lr = lr_by_depth[str(depth)]
+            base_name = f"d{depth}:identity:lr{lr:g}"
+            d_ms = cmodel["draft"][f"{base_name}:{N.BLOCK}"]
+            for lam in cfg["lambdas"]:
+                name = f"d{depth}:cost_aware:lam{lam:g}:lr{lr:g}"
+                deadline.cool(f"fit:{name}")
+                adapter = L.make_adapter(d)
+                receipt, fobs = fit_cost_aware(d, adapter, banks["train"], banks["cal"], word, mode, lr,
+                                               cfg["cost_aware_steps"], deadline, d_ms, v_ms, lam_ce=lam)
+                ca_fit_obs[name] = {**fobs, "memory": A.memory(device)}
+                ca_adapters[name] = adapter
+                ca_fits.append({"name": name, "depth": depth, "word": list(word), "mode": mode,
+                                "ce_baseline_name": base_name,
+                                "ce_baseline_cal_mean_accepted": fit_by_name[base_name]["heldout"][
+                                    str(fit_by_name[base_name]["updates"])]["mean_accepted"],
+                                **receipt, **D.save_adapter(out, name, adapter)})
+        observations["cost_aware_fit"] = ca_fit_obs
+        stage = "joint_mixture"
+        jdepths = [depth for depth in cfg["joint_depths"] if depth in depths]
+        feat_index = {(r["root"], r["cut"]): row_features(r) for r in router_rows}
+        deadline.cool("fit:joint_mixture")
+        joint_receipt, joint_adapters, joint_router, joint_obs = fit_joint_mixture(
+            d, jdepths, lr_by_depth, mode, banks, feat_index, study["router"]["mean"], study["router"]["std"],
+            cmodel, v_ms, cfg["cost_aware_steps"], deadline, lam_ce=cfg["joint_lam_ce"])
+        observations["joint_mixture_fit"] = {**joint_obs, "memory": A.memory(device)}
+        joint_saved = {}
+        for depth, adapter in joint_adapters.items():
+            joint_saved[str(depth)] = D.save_adapter(out, f"d{depth}:joint_mixture", adapter)
+        joint_receipt["artifacts"] = joint_saved
+
+        stage = "calibration"
+        ca_winners = {}
+        ca_decode_policies = []
+        for depth in ca_depths:
+            win = select_cost_aware_lambda(ca_fits, depth)
+            ca_winners[str(depth)] = win["name"]
+            p = L.Policy(win["name"], "draft", L.SCHEDULES[depth], mode, ca_adapters[win["name"]])
+            cal = {str(k): L.evaluate(d, p, k, by["cal"], refs["cal"], cfg["max_new"], deadline)[0] for k in KS}
+            chosen = min(KS, key=lambda k: (cal[str(k)]["tariff"], k))
+            ca_decode_policies.append((p, cal, chosen))
+        joint_policy_map = {f"d{depth}:joint": L.Policy(
+            f"d{depth}:joint", "draft", L.SCHEDULES[depth], mode, joint_adapters[depth]) for depth in jdepths}
+        joint_arms = online_arms(joint_router.arm_names, joint_policy_map)
+
+        stage = "development"
+        stable = {"schema": SCHEMA, "status": "native_checkpoint", "fixture": False,
+                  "checkpoint_sha256": checkpoint_sha, "target_weights_hash": target_hash,
+                  "source_manifest": context["source_manifest"], "data_sha256": data_sha, "panel": panel_receipt,
+                  "config": cfg, "qualification": qualification, "teacher": reference_receipt,
+                  "teacher_streams_sha256": N.digest(refs), "teacher_host_kv_bytes": host_kv,
+                  "afg04_report_sha256": N.file_sha(afg04_report_path),
+                  "router_dataset_sha256": N.file_sha(router_dataset_path),
+                  "router_offline": study, "cost_aware_fits": ca_fits, "cost_aware_selected_by_depth": ca_winners,
+                  "joint_mixture": joint_receipt, "cells": []}
+        A.atomic_json(out/"progress.json", {"status": "qualified", "stage": stage, "target_hash": target_hash})
+
+        decode_queue = []
+        for p in fixed_policies:
+            k = cell_a_by_policy[p.name]["selected_length"]
+            decode_queue.append(("fixed", p, k, cell_a_by_policy[p.name]["calibration"]))
+        decode_queue.append(("routed", router, arms, None))
+        decode_queue.append(("joint_routed", joint_router, joint_arms, None))
+        for p, cal, k in ca_decode_policies:
+            decode_queue.append(("cost_aware", p, k, cal))
+
+        trace, rows_by_policy, walls_by_policy = [], {}, {}
+        observations["decode"] = {}
+        for kind, obj, arg, cal_info in decode_queue:
+            if kind in ("routed", "joint_routed"):
+                pname = "routed" if kind == "routed" else "joint_routed"
+                evaluate_routed(d, obj, arg, by["cal"][:1], refs["cal"], cfg["max_new"], deadline)
+                timings, reference = [], None
+                for _ in range(cfg["repeats"]):
+                    s, rows, t = evaluate_routed(d, obj, arg, by["dev"], refs["dev"], cfg["max_new"], deadline,
+                                                 timed=True)
+                    for row in rows:
+                        row["policy"] = pname
+                    if reference is None:
+                        reference = (s, rows)
+                    elif reference != (s, rows):
+                        raise AssertionError("timed repeat changed routed decode decisions or work")
+                    timings.append(t)
+                stable["cells"].append({"policy": pname, "kind": kind, "selected_length": None,
+                                        "development": reference[0]})
+                rows_by_policy[pname] = reference[1]
+                walls_by_policy[pname] = [t["row_wall_seconds"] for t in timings]
+                for row in reference[1]:
+                    r = {"schema": SCHEMA+".development", "split": "dev", "target_hash": target_hash,
+                         "adapter_hash": None, **row, "training_ready": False}
+                    r["receipt_hash"] = N.digest(r)
+                    trace.append(r)
+                observations["decode"][pname] = {
+                    "samples": timings,
+                    "median_tokens_per_second": statistics.median(t["tokens_per_second"] for t in timings),
+                    "median_wall_seconds": statistics.median(t["wall_seconds"] for t in timings)}
+            else:
+                p, k = obj, arg
+                L.evaluate(d, p, k, by["cal"][:1], refs["cal"], cfg["max_new"], deadline)
+                timings, reference = [], None
+                for _ in range(cfg["repeats"]):
+                    s, rows, t = L.evaluate(d, p, k, by["dev"], refs["dev"], cfg["max_new"], deadline, timed=True)
+                    if reference is None:
+                        reference = (s, rows)
+                    elif reference != (s, rows):
+                        raise AssertionError("timed repeat changed decode decisions or work")
+                    timings.append(t)
+                ahash = N.tensor_hash(p.adapter) if p.adapter is not None else None
+                stable["cells"].append({"policy": p.name, "kind": p.kind, "source": kind,
+                                        "word": list(p.word) if p.word else None, "adapter_hash": ahash,
+                                        "calibration": cal_info, "selected_length": k, "development": reference[0]})
+                rows_by_policy[p.name] = reference[1]
+                walls_by_policy[p.name] = [t["row_wall_seconds"] for t in timings]
+                for row in reference[1]:
+                    r = {"schema": SCHEMA+".development", "split": "dev", "target_hash": target_hash,
+                         "adapter_hash": ahash, **row, "training_ready": False}
+                    r["receipt_hash"] = N.digest(r)
+                    trace.append(r)
+                observations["decode"][p.name] = {
+                    "samples": timings,
+                    "median_tokens_per_second": statistics.median(t["tokens_per_second"] for t in timings),
+                    "median_wall_seconds": statistics.median(t["wall_seconds"] for t in timings)}
+
+        base = observations["decode"]["serial"]["median_tokens_per_second"]
+        for v in observations["decode"].values():
+            v["speedup_over_serial"] = v["median_tokens_per_second"]/base
+
+        stage = "final_identity"
+        d.frozen()
+        if N.tensor_hash(model) != target_hash:
+            raise AssertionError("target mutated")
+        path = out/"development_rollouts.jsonl"
+        with path.open("x", encoding="utf-8", newline="\n") as f:
+            for row in trace:
+                f.write(json.dumps(row, sort_keys=True, allow_nan=False)+"\n")
+        stable["trace_sha256"] = N.file_sha(path)
+        stats = D.confidence(rows_by_policy, walls_by_policy, ca_fits, group_of)
+        best_fixed = afg04_stable["cal_selected_policy"]
+        if best_fixed in walls_by_policy:
+            u_routed = D.group_units({"routed": rows_by_policy["routed"]},
+                                     {"routed": walls_by_policy["routed"], best_fixed: walls_by_policy[best_fixed]},
+                                     serial=best_fixed)["routed"]
+            stats["routed_over_cal_best_fixed"] = {
+                "baseline_policy": best_fixed,
+                "speedup": L.cluster_bootstrap(u_routed, L.ratio("serial_wall", "wall")),
+            }
+        observations["statistics"] = stats
+        observations["walls_by_policy"] = walls_by_policy
+        observations["final_memory"] = A.memory(device)
+        observations["overall_peak_memory"] = A.overall_memory(observations)
+        observations["elapsed_seconds"] = time.perf_counter()-started
+        if deadline.thermal is not None:
+            observations["thermal"] = deadline.thermal.receipt()
+        result = {"stable": stable, "observations": observations}
+        A.atomic_json(out/"report.json", result)
+        A.atomic_json(out/"progress.json", {"status": "complete", "stage": stage})
+        return result
+    except Exception as error:
+        failure = {"status": "blocked", "stage": stage, "error_type": type(error).__name__,
+                   "reason": str(error)[:2000], "elapsed_seconds": time.perf_counter()-started,
+                   "receipt": getattr(error, "receipt", None), "failed_prompt": getattr(error, "failed_prompt", None)}
+        if d is not None:
+            observations["overall_peak_memory"] = A.overall_memory({**observations, "at_failure": A.memory(d.device)})
+        if deadline.thermal is not None:
+            observations["thermal"] = deadline.thermal.receipt()
+            observations["gpu_at_failure"] = deadline.reading()
+        A.atomic_json(out/"progress.json", {**failure, "context": context, "observations": observations})
+        raise
+
+
+def audit_report(out):
+    """Weight-free audit of an online AFG-05 execution directory."""
+    report = json.loads((out/"report.json").read_text(encoding="utf-8"))
+    progress = json.loads((out/"progress.json").read_text(encoding="utf-8"))
+    s, obs = report["stable"], report["observations"]
+    if progress["status"] != "complete" or s["source_manifest"] != source_manifest():
+        raise ValueError("incomplete run or source mismatch")
+    data = json.loads((out/"input_panel.json").read_text(encoding="utf-8"))
+    by, panel = D.parse_panel(data, 49152, fixture=False)
+    if panel != s["panel"]:
+        raise ValueError("panel receipt")
+    group_of = {w["root"]: w["group"] for split in SPLITS for w in by[split]}
+    with torch.device("meta"):
+        target = N.full_model()
+    for f in s["cost_aware_fits"]:
+        if N.file_sha(out/f["artifact"]) != f["artifact_sha256"]:
+            raise ValueError("cost-aware adapter file digest")
+        with torch.device("cpu"):
+            m = N.DraftAdapter(target, 4)
+        m.load_state_dict(torch.load(out/f["artifact"], map_location="cpu", weights_only=True), strict=True)
+        if N.tensor_hash(m) != f["weights_hash"] or len(f["losses"]) != f["updates"]:
+            raise ValueError("cost-aware adapter tensor digest or loss log")
+        if L.failed_fit(f["status"], f["losses"]) != f["failed_fit"]:
+            raise ValueError("failed-fit flag")
+    path = out/"development_rollouts.jsonl"
+    if N.file_sha(path) != s["trace_sha256"] or b"\r" in path.read_bytes():
+        raise ValueError("trace digest or line endings")
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    dev_roots = [w["root"] for w in by["dev"]]
+    rows_by_policy = {}
+    for cell in s["cells"]:
+        mine = [r for r in rows if r["policy"] == cell["policy"]]
+        if [r["root"] for r in mine] != dev_roots:
+            raise ValueError(f"trace coverage: {cell['policy']}")
+        for r in mine:
+            obj = dict(r)
+            bound = obj.pop("receipt_hash")
+            if (N.digest(obj) != bound or r["training_ready"] is not False or not r["greedy_parity"]
+                    or r["target_hash"] != s["target_weights_hash"]):
+                raise ValueError("trace receipt")
+        agg = A.aggregate(mine)
+        if cell["kind"] in ("routed", "joint_routed"):
+            agg["arm_choices"] = dict(sorted(Counter(c for r in mine for c in r["choices"]).items()))
+        if agg != cell["development"]:
+            raise ValueError(f"development aggregate: {cell['policy']}")
+        rows_by_policy[cell["policy"]] = mine
+    outputs = {}
+    for r in rows:
+        if outputs.setdefault(r["root"], r["output"]) != r["output"]:
+            raise ValueError("policies disagree on greedy output")
+    expected_stats = D.confidence(rows_by_policy, obs["walls_by_policy"], s["cost_aware_fits"], group_of)
+    if (obs["statistics"]["development"] != expected_stats["development"]
+            or obs["statistics"]["heldout_cal_mean_accepted"] != expected_stats["heldout_cal_mean_accepted"]):
+        raise ValueError("grouped confidence intervals")
+    for o in obs["decode"].values():
+        if len(o["samples"]) != s["config"]["repeats"] or statistics.median(
+                t["tokens_per_second"] for t in o["samples"]) != o["median_tokens_per_second"]:
+            raise ValueError("timing summary")
+    return {"status": "audited_receipts", "policies": len(s["cells"]), "cost_aware_fits": len(s["cost_aware_fits"]),
+            "development_rollouts": len(rows), "greedy_mismatches": 0,
+            "routed_speedup": round(obs["decode"]["routed"]["speedup_over_serial"], 4),
+            "target_reloaded": False}
+
+
 # ---------------------------------------------------------------- offline from a real AFG-04 output
 
 def run_offline(dataset_path, report_path, out):
@@ -715,18 +1141,36 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--fixture", action="store_true")
     p.add_argument("--audit-fixture", type=Path)
+    p.add_argument("--audit-report", type=Path)
     p.add_argument("--offline", action="store_true")
+    p.add_argument("--execute", action="store_true")
+    p.add_argument("--checkpoint", type=Path)
+    p.add_argument("--checkpoint-tokens", type=int, default=DEFAULT["checkpoint_tokens"])
+    p.add_argument("--data", type=Path)
+    p.add_argument("--data-sha256")
+    p.add_argument("--afg04-dir", type=Path)
     p.add_argument("--router-dataset", type=Path)
     p.add_argument("--report", type=Path)
     p.add_argument("--out", type=Path)
+    p.add_argument("--device", choices=("cpu", "cuda:0"), default=DEFAULT["device"])
+    p.add_argument("--allocator-gib", type=float, default=DEFAULT["allocator_gib"])
+    p.add_argument("--lambdas", type=json.loads, default=DEFAULT["lambdas"])
+    p.add_argument("--cost-aware-depths", type=json.loads, default=DEFAULT["cost_aware_depths"])
+    p.add_argument("--joint-depths", type=json.loads, default=DEFAULT["joint_depths"])
+    p.add_argument("--joint-lam-ce", type=float, default=DEFAULT["joint_lam_ce"])
+    for k in ("max_new", "repeats", "threads", "wall_seconds", "cost_aware_steps"):
+        p.add_argument("--"+k.replace("_", "-"), type=int, default=DEFAULT[k])
     a = p.parse_args()
     if a.audit_fixture:
         print(json.dumps(audit_fixture(a.audit_fixture), sort_keys=True))
         return
+    if a.audit_report:
+        print(json.dumps(audit_report(a.audit_report), sort_keys=True))
+        return
     if not a.out:
         p.error("--out is required")
-    if a.fixture == a.offline:
-        p.error("choose exactly one of --fixture and --offline")
+    if sum(bool(x) for x in (a.fixture, a.offline, a.execute)) != 1:
+        p.error("choose exactly one of --fixture, --offline and --execute")
     try:
         if a.fixture:
             r = run_fixture(a.out)
@@ -739,7 +1183,7 @@ def main():
                               "round_robin_arms": len(r["stable"]["round_robin_dev"]["arm_choices"]),
                               "cost_aware_failed_fit": r["stable"]["cost_aware_fit"]["failed_fit"]},
                              sort_keys=True))
-        else:
+        elif a.offline:
             if not a.router_dataset or not a.report:
                 p.error("--offline needs --router-dataset and --report")
             r = run_offline(a.router_dataset, a.report, a.out)
@@ -747,6 +1191,22 @@ def main():
             print(json.dumps({"status": r["stable"]["status"], "selected_l2": r["stable"]["router"]["selected_l2"],
                               "dev_router": dev["router"], "dev_serial": dev["serial"],
                               "dev_router_over_serial": dev["router_over_serial"]}, sort_keys=True))
+        else:
+            if not (a.checkpoint and a.data and a.data_sha256 and a.afg04_dir):
+                p.error("--execute needs --checkpoint, --data, --data-sha256 and --afg04-dir")
+            sha = N.file_sha(a.data)
+            if sha != a.data_sha256:
+                raise ValueError("operator token-panel hash mismatch")
+            data = json.loads(a.data.read_text(encoding="utf-8"))
+            cfg = {**DEFAULT, "device": a.device, "allocator_gib": a.allocator_gib,
+                   "checkpoint_tokens": a.checkpoint_tokens, "lambdas": a.lambdas,
+                   "cost_aware_depths": a.cost_aware_depths, "joint_depths": a.joint_depths,
+                   "joint_lam_ce": a.joint_lam_ce,
+                   **{k: getattr(a, k) for k in ("max_new", "repeats", "threads", "wall_seconds", "cost_aware_steps")}}
+            r = run_execute(a.out, data, sha, cfg, a.checkpoint, a.afg04_dir)
+            print(json.dumps({"status": r["stable"]["status"],
+                              "decode": {k: round(v["speedup_over_serial"], 4)
+                                         for k, v in r["observations"]["decode"].items()}}, sort_keys=True))
     except A.ThermalPause as error:
         print(json.dumps({"status": "thermal_pause", "reason": str(error)[:500]}, sort_keys=True))
         sys.exit(A.PAUSE_EXIT)

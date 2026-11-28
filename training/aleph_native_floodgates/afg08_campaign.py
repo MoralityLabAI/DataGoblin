@@ -100,14 +100,17 @@ def plan(reg, local_dir, panel, python="python"):
             continue
         ckpt = str(Path(local_dir)/f"{c['tokens']}"/"model.safetensors")
         root = str(Path(local_dir)/f"{c['tokens']}"/"runs")
-        common = ["--execute", "--checkpoint", ckpt, "--data", panel, "--data-sha256", "<sha256 of panel>"]
+        common = ["--execute", "--checkpoint", ckpt, "--checkpoint-tokens", str(c["tokens"]),
+                  "--data", panel, "--data-sha256", "<sha256 of panel>"]
         steps.append({"tokens": c["tokens"], "status": "available", "sha256": c["sha256"], "commands": [
             [*LEASE, python, f"{folder}/afg07_quality.py", *common, "--out", f"{root}/afg07"],
-            [*LEASE, python, f"{folder}/afg04_local.py", "--checkpoint", ckpt, "--panel", panel, "--root",
-             f"{root}/afg04"],
+            [*LEASE, python, f"{folder}/afg04_local.py", "--checkpoint", ckpt,
+             "--checkpoint-tokens", str(c["tokens"]), "--panel", panel, "--root", f"{root}/afg04"],
             [python, f"{folder}/afg05_router.py", "--offline",
              "--router-dataset", f"{root}/afg04/<cell a>/router_dataset.jsonl",
              "--report", f"{root}/afg04/<cell a>/report.json", "--out", f"{root}/afg05-offline"],
+            [*LEASE, python, f"{folder}/afg05_router.py", *common,
+             "--afg04-dir", f"{root}/afg04/<cell a>", "--out", f"{root}/afg05-online"],
             [*LEASE, python, f"{folder}/afg06_mtp.py", *common, "--out", f"{root}/afg06"],
         ]})
     return steps
