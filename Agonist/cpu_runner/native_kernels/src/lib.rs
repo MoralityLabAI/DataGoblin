@@ -10,8 +10,8 @@ use std::time::Instant;
 
 use kernels::{matmul_linear, CpuCaps, IsaMode, LinearScratch};
 use model::{
-    run_block_with_cap, session_advance, session_advance_ccx_split, KvDType, NativeModel,
-    NativeSession,
+    run_block_with_cap, session_advance, session_advance_ccx_split, session_eval_all_logits,
+    AdaptiveKvMode, KvDType, NativeModel, NativeSession,
 };
 use pool::{WorkerPool, AFFINITY_E_CORES_ONLY, AFFINITY_P_CORES_ONLY};
 use quant::{DType, PackMode, PackedMatrix};
@@ -222,6 +222,7 @@ pub extern "C" fn aleph_session_create(
     schedule_len: i32,
     kv_dtype: i32,
     shared_kv_by_block: i32,
+    adaptive_kv_mode: i32,
 ) -> *mut c_void {
     let m = unsafe { &*(model as *const NativeModel) };
     let sched_raw = unsafe { std::slice::from_raw_parts(schedule_ptr, schedule_len as usize) };
@@ -233,8 +234,18 @@ pub extern "C" fn aleph_session_create(
         &sched,
         KvDType::from_i32(kv_dtype),
         shared_kv_by_block != 0,
+        AdaptiveKvMode::from_i32(adaptive_kv_mode),
     ));
     Box::into_raw(s) as *mut c_void
+}
+
+#[no_mangle]
+pub extern "C" fn aleph_session_replay_count(session: *const c_void) -> i32 {
+    if session.is_null() {
+        return 0;
+    }
+    let s = unsafe { &*(session as *const NativeSession) };
+    s.replay_count as i32
 }
 
 #[no_mangle]
@@ -294,6 +305,7 @@ pub extern "C" fn aleph_session_advance(
     adaptive_tau: f32,
     min_visits: i32,
     tail_visits: i32,
+    forced_core_visits: i32,
 ) {
     let p = unsafe { &*(pool as *const WorkerPool) };
     let m = unsafe { &*(model as *const NativeModel) };
@@ -314,7 +326,35 @@ pub extern "C" fn aleph_session_advance(
             adaptive_tau,
             min_visits.max(0) as usize,
             tail_visits.max(0) as usize,
+            forced_core_visits,
         );
+    });
+}
+
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub extern "C" fn aleph_eval_all_logits(
+    pool: *const c_void,
+    model: *const c_void,
+    schedule_ptr: *const i32,
+    schedule_len: i32,
+    token_ids: *const i64,
+    batch: i32,
+    seq_t: i32,
+    logits_all_out: *mut f32,
+    isa: i32,
+) {
+    let p = unsafe { &*(pool as *const WorkerPool) };
+    let m = unsafe { &*(model as *const NativeModel) };
+    let sched_raw = unsafe { std::slice::from_raw_parts(schedule_ptr, schedule_len as usize) };
+    let sched: Vec<usize> = sched_raw.iter().map(|&v| v as usize).collect();
+    let b = batch as usize;
+    let t = seq_t as usize;
+    let ids = unsafe { std::slice::from_raw_parts(token_ids, b * t) };
+    let out = unsafe { std::slice::from_raw_parts_mut(logits_all_out, b * t * m.vocab) };
+    let caps = CpuCaps::detect();
+    p.with_pinned_caller(|| {
+        session_eval_all_logits(p, m, &sched, ids, b, t, out, parse_isa(isa), caps);
     });
 }
 
@@ -396,6 +436,7 @@ pub extern "C" fn aleph_session_decode_loop(
                 adaptive_tau,
                 min_visits.max(0) as usize,
                 tail_visits.max(0) as usize,
+                0,
             );
             total_visits += s.last_executed_visits as i64;
             for row in 0..b {
@@ -483,8 +524,8 @@ pub extern "C" fn aleph_bench_parallel_hetero(
     let caps = CpuCaps::detect();
     let isa_m = parse_isa(isa);
 
-    let mut sa = NativeSession::new(ma, b, 64, &[0], KvDType::Fp32, false);
-    let mut sb = NativeSession::new(mb, b, 64, &[0], KvDType::Fp32, false);
+    let mut sa = NativeSession::new(ma, b, 64, &[0], KvDType::Fp32, false, AdaptiveKvMode::Fixed);
+    let mut sb = NativeSession::new(mb, b, 64, &[0], KvDType::Fp32, false, AdaptiveKvMode::Fixed);
 
     // Fill initial hidden states
     for v in &mut sa.scratch.x {
@@ -500,9 +541,9 @@ pub extern "C" fn aleph_bench_parallel_hetero(
         // Warmup
         std::thread::scope(|sc| {
             let h = sc.spawn(|| {
-                run_block_with_cap(&p1, mb, 0, &mut sb.caches[0], 64, 0, b, 0, 1, &mut sb.scratch, isa_m, caps);
+                run_block_with_cap(&p1, mb, 0, &mut sb.caches[0], None, 64, 0, b, 0, 1, &mut sb.scratch, isa_m, caps);
             });
-            run_block_with_cap(&p0, ma, 0, &mut sa.caches[0], 64, 0, b, 0, 1, &mut sa.scratch, isa_m, caps);
+            run_block_with_cap(&p0, ma, 0, &mut sa.caches[0], None, 64, 0, b, 0, 1, &mut sa.scratch, isa_m, caps);
             h.join().unwrap();
         });
         let t0 = Instant::now();
@@ -510,22 +551,22 @@ pub extern "C" fn aleph_bench_parallel_hetero(
             let pos = i % 32;
             std::thread::scope(|sc| {
                 let h = sc.spawn(|| {
-                    run_block_with_cap(&p1, mb, 0, &mut sb.caches[0], 64, 0, b, pos, 1, &mut sb.scratch, isa_m, caps);
+                    run_block_with_cap(&p1, mb, 0, &mut sb.caches[0], None, 64, 0, b, pos, 1, &mut sb.scratch, isa_m, caps);
                 });
-                run_block_with_cap(&p0, ma, 0, &mut sa.caches[0], 64, 0, b, pos, 1, &mut sa.scratch, isa_m, caps);
+                run_block_with_cap(&p0, ma, 0, &mut sa.caches[0], None, 64, 0, b, pos, 1, &mut sa.scratch, isa_m, caps);
                 h.join().unwrap();
             });
         }
         t0.elapsed().as_secs_f64()
     } else {
         let pool = WorkerPool::new(10, 1); // all 10 physical cores sequentially
-        run_block_with_cap(&pool, ma, 0, &mut sa.caches[0], 64, 0, b, 0, 1, &mut sa.scratch, isa_m, caps);
-        run_block_with_cap(&pool, mb, 0, &mut sb.caches[0], 64, 0, b, 0, 1, &mut sb.scratch, isa_m, caps);
+        run_block_with_cap(&pool, ma, 0, &mut sa.caches[0], None, 64, 0, b, 0, 1, &mut sa.scratch, isa_m, caps);
+        run_block_with_cap(&pool, mb, 0, &mut sb.caches[0], None, 64, 0, b, 0, 1, &mut sb.scratch, isa_m, caps);
         let t0 = Instant::now();
         for i in 0..it {
             let pos = i % 32;
-            run_block_with_cap(&pool, ma, 0, &mut sa.caches[0], 64, 0, b, pos, 1, &mut sa.scratch, isa_m, caps);
-            run_block_with_cap(&pool, mb, 0, &mut sb.caches[0], 64, 0, b, pos, 1, &mut sb.scratch, isa_m, caps);
+            run_block_with_cap(&pool, ma, 0, &mut sa.caches[0], None, 64, 0, b, pos, 1, &mut sa.scratch, isa_m, caps);
+            run_block_with_cap(&pool, mb, 0, &mut sb.caches[0], None, 64, 0, b, pos, 1, &mut sb.scratch, isa_m, caps);
         }
         t0.elapsed().as_secs_f64()
     }

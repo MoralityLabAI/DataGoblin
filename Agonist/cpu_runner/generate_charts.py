@@ -177,8 +177,153 @@ def generate(receipt_path: Path, out_dir: Path) -> list[Path]:
     return [p1, p2]
 
 
+def generate_cpu_loop_02(receipt_path: Path, out_dir: Path) -> list[Path]:
+    """Generate CPU-LOOP-02 100M qualification, depth map & compression retention figures."""
+    d = json.loads(receipt_path.read_text(encoding="utf-8"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    plt.rcParams.update({
+        "figure.facecolor": "white",
+        "axes.grid": True,
+        "grid.alpha": 0.25,
+        "font.size": 9,
+        "axes.titlesize": 10,
+        "axes.titleweight": "bold",
+    })
+
+    fig, axes = plt.subplots(2, 2, figsize=(13.5, 9.2), dpi=150)
+
+    # (A) Stage A: 10M vs 100M Held-out NLL across FP32 / BF16 / Q8 / Q4 (256 prompts)
+    ax = axes[0, 0]
+    precs = ["fp32", "bf16", "q8", "q4"]
+    x = np.arange(len(precs))
+    w = 0.36
+    sa = d["stage_a_10m_vs_100m"]
+    nll_10m = [sa["10m"][p]["nll_eval"]["overall_nll_nats"] for p in precs]
+    nll_100m = [sa["100m"][p]["nll_eval"]["overall_nll_nats"] for p in precs]
+    b1 = ax.bar(x - w / 2, nll_10m, w, label="10M Checkpoint (step 39)", color="#7f7f7f")
+    b2 = ax.bar(x + w / 2, nll_100m, w, label="100M Checkpoint (step 383)", color="#1f77b4")
+    for bars in (b1, b2):
+        for bar in bars:
+            h = bar.get_height()
+            ax.annotate(f"{h:.2f}", (bar.get_x() + bar.get_width() / 2, h),
+                        ha="center", va="bottom", fontsize=7.5, xytext=(0, 2), textcoords="offset points")
+    ax.set_ylim(0, 11.4)
+    ax.set_xticks(x)
+    ax.set_xticklabels([p.upper() for p in precs])
+    ax.set_ylabel("Held-Out Cross-Entropy NLL (nats, lower = better)")
+    ax.set_title("A. Stage A: 10M vs 100M NLL Across Precisions (256 Prompts)")
+    ax.legend(loc="upper right", fontsize=8)
+
+    # (B) Stage A: 100M Quantization Fidelity vs Controlled B=4 Decode TPS
+    ax = axes[0, 1]
+    qprecs = ["bf16", "q8", "q4"]
+    xq = np.arange(len(qprecs))
+    cos_100 = [sa["100m"][p]["parity_vs_fp32"]["mean_cosine"] for p in qprecs]
+    top1_100 = [sa["100m"][p]["parity_vs_fp32"]["top1_agreement"] for p in qprecs]
+    tok8_100 = [sa["100m"][p]["autoregressive_8tok"]["per_token_match"] for p in qprecs]
+    ctrl = d.get("controlled_100m_throughput_sweep", {}).get("rows", {})
+    tps_lbls = []
+    for p in qprecs:
+        cr = ctrl.get(f"100m_{p}_r2_cyclic", {}).get("throughput")
+        if cr:
+            tps_lbls.append(f"{p.upper()}\n(B1:{cr['b1_agg_decode_tps']:.1f} / B4:{cr['b4_agg_decode_tps']:.1f})")
+        else:
+            t1 = sa["100m"][p]["throughput"]["b1_agg_decode_tps"]
+            tps_lbls.append(f"{p.upper()}\n({t1:.1f} tok/s)")
+    ax.bar(xq - 0.25, cos_100, 0.24, label="Full-Logit Cosine", color="#1f77b4")
+    ax.bar(xq, top1_100, 0.24, label="Top-1 Agreement", color="#2ca02c")
+    ax.bar(xq + 0.25, tok8_100, 0.24, label="8-Tok Per-Token Match", color="#ff7f0e")
+    ax.set_ylim(0, 1.12)
+    ax.set_xticks(xq)
+    ax.set_xticklabels(tps_lbls)
+    ax.set_ylabel("Agreement vs FP32 Oracle (0-1)")
+    ax.set_title("B. 100M Quantization Fidelity & Decode TPS (4T Zen 5)")
+    ax.legend(loc="lower left", fontsize=7.5)
+
+    # (C) Stage C.1: Trained Recurrent Depth Map (R=1..4) — Quality vs Speed
+    ax = axes[1, 0]
+    dm = d["stage_c_trained_depth_map"]
+    rs = [r["reasoning_loops_R"] for r in dm]
+    vis = [r["logical_visits"] for r in dm]
+    nlls = [r["q8_nll_64prompts"]["overall_nll_nats"] for r in dm]
+    tps_b1, tps_b4 = [], []
+    for r_row in dm:
+        r_idx = r_row["reasoning_loops_R"]
+        ck = f"100m_q4_r{r_idx}_cyclic"
+        cr = ctrl.get(ck, {}).get("throughput") or r_row["q4_throughput"]
+        tps_b1.append(cr["b1_agg_decode_tps"])
+        tps_b4.append(cr["b4_agg_decode_tps"])
+    l1 = ax.plot(rs, nlls, marker="o", linewidth=2.2, color="#d62728", label="Q8 Held-Out NLL (nats)")
+    ax.set_xticks(rs)
+    ax.set_xticklabels([f"R={r}\n({v} visits)" for r, v in zip(rs, vis)])
+    ax.set_ylabel("Held-Out NLL (nats, lower = better)", color="#d62728")
+    ax.tick_params(axis="y", labelcolor="#d62728")
+    ax2 = ax.twinx()
+    l2 = ax2.plot(rs, tps_b1, marker="s", linestyle="--", linewidth=2, color="#1f77b4", label="Q4 B=1 Decode TPS")
+    l3 = ax2.plot(rs, tps_b4, marker="^", linestyle=":", linewidth=2, color="#2ca02c", label="Q4 B=4 Agg TPS")
+    ax2.set_ylabel("Q4 Decode Throughput (tok/s)", color="#1f77b4")
+    ax2.tick_params(axis="y", labelcolor="#1f77b4")
+    ax2.grid(False)
+    lines = l1 + l2 + l3
+    ax.legend(lines, [l.get_label() for l in lines], loc="upper center", fontsize=7.5)
+    ax.set_title("C. Stage C: 100M Trained Recurrent Depth Map (Native R=2)")
+
+    # (D) Stage C.2 & Stage B: Compression & Architecture Map (MATCHED 64-prompt NLL vs Active Block MB)
+    ax = axes[1, 1]
+    pts = []
+    # Native R=2 (matched 64-prompt NLL) and R=1 (matched 64-prompt NLL)
+    pts.append((505.7, dm[1]["q8_nll_64prompts"]["overall_nll_nats"], "Native R=2\n(10 core x2)", "o", "#1f77b4", (8, -4)))
+    pts.append((505.7, dm[0]["q8_nll_64prompts"]["overall_nll_nats"], "Depth R=1\n(10 core x1)", "*", "#2ca02c", (-68, -16)))
+    # Block-major distinct architecture (matched 64-prompt NLL)
+    bm = d["stage_b_cyclic_vs_block_major_100m"]["block_major_distinct"]
+    pts.append((505.7, bm["nll"]["overall_nll_nats"], "Block-Major\n(distinct fn)", "X", "#e377c2", (8, 6)))
+    # Core subsets (matched 64-prompt NLL)
+    sub_offsets = {
+        "5core_even_x4": (6, 4),
+        "5core_first_x4": (6, -12),
+        "3core_spread_x7": (6, -4),
+        "3core_first_x7": (6, -6),
+        "shell_only_0core": (6, 4),
+    }
+    for c in d["stage_c_core_subset_compression"]:
+        if c["compression"] == "full_10core_x2_native":
+            continue
+        short = c["compression"].replace("_matched20", "").replace("_matched21", "").replace("_4visits", "")
+        pts.append((c["active_blocks_q4_mb"], c["nll"]["overall_nll_nats"], short, "s", "#9467bd", sub_offsets.get(short, (5, 3))))
+    # SVD 100M (matched 64-prompt NLL)
+    svd_offsets = {0.75: (-76, 16), 0.5: (6, -8), 0.25: (6, -10)}
+    for s in d["stage_c_svd_compression_100m"]:
+        r_v = s["svd_rank_ratio"]
+        pts.append((s["block_weight_mb"], s["nll"]["overall_nll_nats"],
+                    f"SVD r={r_v:.2f}\n({s['block_weight_mb']:.0f} MB)", "D", "#d62728", svd_offsets.get(r_v, (5, 3))))
+
+    for mb_v, nll_v, lbl, mk, col, (dx, dy) in pts:
+        ax.scatter([mb_v], [nll_v], marker=mk, s=60, color=col, zorder=3)
+        ax.annotate(lbl, (mb_v, nll_v), textcoords="offset points", xytext=(dx, dy), fontsize=7.2)
+    # Connect SVD Pareto frontier
+    svd_xs = [505.7] + [s["block_weight_mb"] for s in d["stage_c_svd_compression_100m"]]
+    svd_ys = [dm[1]["q8_nll_64prompts"]["overall_nll_nats"]] + [s["nll"]["overall_nll_nats"] for s in d["stage_c_svd_compression_100m"]]
+    ax.plot(svd_xs, svd_ys, linestyle="--", color="#d62728", alpha=0.6, linewidth=1.5, label="SVD Compression Frontier")
+    ax.set_xlim(100, 600)
+    ax.set_ylim(4.12, 7.55)
+    ax.set_xlabel("Active Block Footprint in Q4_0 (MB, lower = smaller working set)")
+    ax.set_ylabel("Matched 64-Prompt Held-Out NLL (nats)")
+    ax.set_title("D. 100M Compression Retention: Post-Hoc SVD vs Core-Block Pruning")
+    ax.legend(loc="upper right", fontsize=7.5)
+
+    fig.suptitle("CPU-LOOP-02: Trained Baby Goblin 100M Qualification, Depth Map & Recurrent Compression", fontsize=12, fontweight="bold")
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    p_out = out_dir / "cpu_loop_02_100m_qualification.png"
+    fig.savefig(p_out)
+    plt.close(fig)
+    return [p_out]
+
+
 if __name__ == "__main__":
     base = Path("Agonist/cpu_runner")
     paths = generate(base / "baby_goblin_3l_receipt.json", base / "figures")
+    r2 = base / "cpu_loop_02_100m_receipt.json"
+    if r2.exists():
+        paths.extend(generate_cpu_loop_02(r2, base / "figures"))
     for p in paths:
         print("Generated:", p)
