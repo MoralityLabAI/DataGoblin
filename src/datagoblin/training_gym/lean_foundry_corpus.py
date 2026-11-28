@@ -137,8 +137,28 @@ def split_name(s: str) -> str:
 
 
 def normalized_statement(s: str) -> str:
-    # Exact conservative normalization, not alpha-equivalence.
+    # Exact conservative whitespace normalization.
     return " ".join(s.split())
+
+
+_ALPHA_ATOM = re.compile(r"\b([Phr])[0-9]{1,5}\b")
+
+
+def structural_statement_signature(s: str) -> str:
+    """Alpha-normalized structural signature collapsing sequential binder numbering (P_i, h_i, r_i)."""
+    mapping: dict[tuple[str, str], str] = {}
+    counts: dict[str, int] = defaultdict(int)
+
+    def repl(m: re.Match[str]) -> str:
+        prefix = m.group(1)
+        tok = m.group(0)
+        key = (prefix, tok)
+        if key not in mapping:
+            mapping[key] = f"{prefix}{counts[prefix]}"
+            counts[prefix] += 1
+        return mapping[key]
+
+    return _ALPHA_ATOM.sub(repl, normalized_statement(s))
 
 
 def check_file(root: Path, name: str, expected: str) -> Path:
@@ -229,6 +249,95 @@ def checked_pool_roots(entry: dict):
                    "manifest_sha256": entry["manifest_sha256"]}
 
 
+def mathlib_trace_v2_roots(entry: dict):
+    """Ingest kernel-traced Mathlib v4.19.0 tactic states with checked candidate trials."""
+    root, m = source_entry(entry)
+    if m.get("format") != "lcgrt-mathlib-trace-v2":
+        raise ValueError("unexpected Mathlib trace format")
+    split_sha = m.get("split_sha256") or {}
+    max_per_split = entry.get("max_rows_per_split")
+    for original_split, expected_sha in split_sha.items():
+        if "sealed" in original_split or "confirmation" in original_split:
+            continue
+        split = split_name(original_split)
+        if entry.get("evaluation_only") and split == "train":
+            split = "evaluation"
+        path = check_file(root, f"{original_split}.jsonl.gz", expected_sha)
+        emitted = 0
+        for row in rows(path):
+            if row.get("split") != original_split:
+                raise ValueError("mathlib shard row split mismatch")
+            if set(row.get("axioms") or []) - AXIOMS:
+                continue
+            cands = row.get("candidates") or []
+            if not cands:
+                continue
+            goals_before = row.get("goals_before") or []
+            if not goals_before:
+                continue
+            decl = str(row.get("decl") or row.get("state_id") or "")
+            file_rel = str(row.get("file") or "")
+            stmt = f"-- {file_rel} :: {decl}\n{goals_before[0]}"
+            yield {
+                "source": entry["id"],
+                "source_kind": "lcgrt_mathlib_trace_v2",
+                "split": split,
+                "source_split": original_split,
+                "lineage": f"mathlib:{file_rel}:{decl}",
+                "statement": stmt,
+                "root": goals_before[0],
+                "family": str(row.get("family") or "Mathlib"),
+                "depth": None,
+                "source_row": row,
+                "artifact_sha256": expected_sha,
+                "manifest_sha256": entry["manifest_sha256"],
+            }
+            emitted += 1
+            if max_per_split and emitted >= int(max_per_split):
+                break
+
+
+def bpd_lg02_roots(entry: dict):
+    """Ingest kernel-audited BPD-LG-02 positive proofs and negative finite-model refutations."""
+    root, m = source_entry(entry)
+    if m.get("schema") != "BPD-LG-02-v1":
+        raise ValueError("unexpected BPD-LG-02 manifest schema")
+    hashes = m.get("sha256") or {}
+    for original_split in ("train", "dev", "test"):
+        pub_name = f"{original_split}_public.jsonl"
+        host_name = f"{original_split}_host.jsonl"
+        if pub_name not in hashes or host_name not in hashes:
+            continue
+        split = split_name(original_split)
+        if entry.get("evaluation_only") and split == "train":
+            split = "evaluation"
+        pub_path = check_file(root, pub_name, hashes[pub_name])
+        host_path = check_file(root, host_name, hashes[host_name])
+        host_map = {r["case_id"]: r for r in rows(host_path)}
+        for pub in rows(pub_path):
+            cid = pub["case_id"]
+            h = host_map[cid]
+            stmt = pub["lean_statement"]
+            fam = str(h.get("family") or h.get("tactic_family") or "bpd_lg02")
+            depth = h.get("depth")
+            group = str(h.get("structural_group") or h.get("group_id") or cid)
+            yield {
+                "source": entry["id"],
+                "source_kind": "bpd_lg02_v1",
+                "split": split,
+                "source_split": original_split,
+                "lineage": f"bpd_lg02:{group}",
+                "statement": stmt,
+                "root": stmt,
+                "family": fam,
+                "depth": depth,
+                "source_row": {"public": pub, "host": h},
+                "artifact_sha256": hashes[pub_name],
+                "gold_sha256": hashes[host_name],
+                "manifest_sha256": entry["manifest_sha256"],
+            }
+
+
 def rank_examples(root: dict):
     """Derive multi-positive targets without leaking proof sizes or receipts into inputs."""
     row = root["source_row"]
@@ -252,6 +361,35 @@ def rank_examples(root: dict):
             yield {**base, "goal": goal, "candidates": candidates, "targets": labels,
                    "remaining_costs": costs, "objective": "minimum_known_proof_step",
                    "evidence": "archived_kernel_extracted_transition_table"}
+    elif root["source_kind"] == "lcgrt_mathlib_trace_v2":
+        cands = row.get("candidates") or []
+        candidates, labels, errors = [], [], []
+        for c in cands:
+            tac = str(c.get("tactic") or "").strip()
+            if not tac:
+                continue
+            ok = bool(c.get("ok") is True and int(c.get("goals_after", 1)) == 0)
+            candidates.append(tac)
+            labels.append(int(ok))
+            errors.append(str(c.get("error") or "")[:200] if not ok else "")
+        if candidates:
+            yield {**base, "goal": root["root"], "candidates": candidates, "targets": labels,
+                   "remaining_costs": [1 if y == 1 else None for y in labels],
+                   "failed_tactic_errors": [e for e, y in zip(errors, labels) if y == 0 and e][:4],
+                   "objective": "mathlib_checked_closing_tactic",
+                   "evidence": "archived_lean419_mathlib_candidate_trace"}
+    elif root["source_kind"] == "bpd_lg02_v1":
+        h = row["host"]
+        label = int(bool(h.get("provable") if "provable" in h else h.get("label")))
+        fam = str(h.get("family") or h.get("tactic_family") or "exact")
+        # Two-action provability/refutation decision menu with family witness
+        candidates = [f"prove_{fam}", "refute_finite_model"]
+        labels = [1, 0] if label == 1 else [0, 1]
+        yield {**base, "goal": root["root"], "candidates": candidates, "targets": labels,
+               "remaining_costs": [h.get("depth") if label == 1 else None, 1 if label == 0 else None],
+               "objective": "kernel_provability_vs_refutation",
+               "evidence": "kernel_audited_bpd_lg02_positive_and_negative",
+               "gold_sha256": root["gold_sha256"]}
     else:
         public, receipt = row["public"], row["receipts"]
         candidates, labels = [], []
@@ -272,35 +410,49 @@ def rank_examples(root: dict):
 
 
 def collate(admission: dict, out: Path) -> dict:
-    """Collate existing reviewed archives, hold out duplicates by lineage and statement."""
+    """Collate existing reviewed archives, hold out duplicates by lineage, statement, and alpha-structure."""
     out.mkdir(parents=True, exist_ok=False)
     def iterate_roots():
         for entry in admission["sources"]:
-            adapter = {"lcgrt_shards": lcgrt_roots,
-                       "checked_candidate_pack_v1": checked_pool_roots}.get(entry["adapter"])
+            adapter = {
+                "lcgrt_shards": lcgrt_roots,
+                "checked_candidate_pack_v1": checked_pool_roots,
+                "lcgrt_mathlib_trace_v2": mathlib_trace_v2_roots,
+                "bpd_lg02_v1": bpd_lg02_roots,
+            }.get(entry["adapter"])
             if adapter is None:
                 raise ValueError("unimplemented adapter; retain raw inventory rather than inventing labels")
             yield from adapter(entry)
     group_splits = defaultdict(set)
     statement_splits = defaultdict(set)
+    struct_splits = defaultdict(set)
     root_count = 0
     # First pass keeps only identity/split indexes. Second pass streams payload.
     for r in iterate_roots():
         root_count += 1
         group_splits[r["lineage"]].add(r["split"])
         statement_splits[digest(normalized_statement(r["statement"]))].add(r["split"])
+        struct_splits[digest(structural_statement_signature(r["statement"]))].add(r["split"])
     seen = set()
     counts = Counter()
     sources = Counter()
     excluded = Counter()
+    alpha_cross_split_audit = 0
+    strict_alpha = bool(admission.get("strict_alpha_quarantine", False))
     files = {}
     graph_files = {}
     graphs_seen = set()
     try:
         for r in iterate_roots():
-            if len(group_splits[r["lineage"]]) > 1 or len(statement_splits[digest(normalized_statement(r["statement"]))]) > 1:
+            if (len(group_splits[r["lineage"]]) > 1
+                    or len(statement_splits[digest(normalized_statement(r["statement"]))]) > 1):
                 excluded["cross_split_root"] += 1
                 continue
+            if len(struct_splits[digest(structural_statement_signature(r["statement"]))]) > 1 and r["split"] == "train":
+                alpha_cross_split_audit += 1
+                if strict_alpha:
+                    excluded["cross_split_alpha_train_root"] += 1
+                    continue
             for x in rank_examples(r):
                 # Cross-repository mirrors with identical model-visible problem and
                 # candidate menu collapse; lineage remains separately available.
@@ -316,7 +468,7 @@ def collate(admission: dict, out: Path) -> dict:
                 files[split].write(canonical(x) + "\n")
                 counts[split] += 1
                 sources[x["source"]] += 1
-            if r["source_kind"] == "lcgrt_shards" and r["split"] == "development":
+            if r["source_kind"] == "lcgrt_shards" and r["split"] in {"development", "test_depth", "test_family", "test_dep", "test_id", "test_mirror_id", "test_mirror_deep"}:
                 # Separate evaluator-only graph for bounded policy replay.
                 rr = r["source_row"]
                 graph_id = digest([r["lineage"], normalized_statement(r["statement"])])
@@ -327,7 +479,7 @@ def collate(admission: dict, out: Path) -> dict:
                         graph_files[s] = (out / f"{s}.graphs.jsonl").open("x", encoding="utf-8")
                     graph = {"graph_id": graph_id, "lineage": r["lineage"],
                              "source": r["source"], "statement": r["statement"],
-                             "root": r["root"], "family": r["family"],
+                             "root": r["root"], "family": r["family"], "depth": r["depth"],
                              "table": rr["table"], "size": rr["size"],
                              "source_artifact_sha256": r["artifact_sha256"],
                              "certificate": rr["certificate"]}
@@ -340,8 +492,10 @@ def collate(admission: dict, out: Path) -> dict:
     manifest = {"schema": SCHEMA, "record_kind": "checked_lean_action_ranking",
                 "roots_loaded": root_count, "rows_by_split": dict(counts),
                 "rows_by_source": dict(sources), "excluded": dict(excluded),
+                "alpha_structural_cross_split_train_roots": alpha_cross_split_audit,
+                "strict_alpha_quarantine": strict_alpha,
                 "admission_sha256": digest(admission), "teacher_data_included": False,
-                "split_scope": "original splits plus exact statement/lineage quarantine; near-duplicate audit still required",
+                "split_scope": "original splits plus exact statement/lineage quarantine and alpha-structural audit; holdouts preserved untouched",
                 "files": {s: {"path": s + ".jsonl", "sha256": sha_file(out / (s + ".jsonl"))}
                           for s in files},
                 "evaluator_graphs": {s: {"path": s + ".graphs.jsonl",

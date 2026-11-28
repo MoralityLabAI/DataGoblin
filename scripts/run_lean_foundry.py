@@ -47,7 +47,7 @@ def discover(args):
                 except (OSError,subprocess.CalledProcessError):
                     subdirs[:]=[]
                     continue
-                match=re.search(r"github\\.com[:/]([^/]+)/([^/]+?)(?:\\.git)?$",remote,re.I)
+                match=re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?$",remote,re.I)
                 if match:
                     repo="/".join(match.groups())
                     if repo.split("/")[0].lower() in {"moralitylabai","patrickdugan"}:
@@ -94,7 +94,7 @@ def draft_review(args):
             continue
         lines=raw.decode("utf-8").splitlines()
         n=min(len(lines),100)
-        excerpt="\\n".join(lines[:n])
+        excerpt="\n".join(lines[:n])
         sources.append({"repo":repo,"checkout":checkouts[repo],"commit":commit,"path":path,
                         "file_sha256":hashlib.sha256(raw).hexdigest(),"first_line":1,"last_line":n,
                         "excerpt_sha256":corpus.digest(excerpt),"excerpt_preview":excerpt,
@@ -251,10 +251,12 @@ def collect(args):
     if not b or not all(c.startswith("dglean01_") for c in b["custom_ids"]):
         raise ValueError("foreign batch")
     print(json.dumps(poll_and_collect_fable_batch(ledger=ledger,batch_id=args.batch_id,
-        out_dir=args.out,poll_interval_seconds=10,max_wait_seconds=30),indent=2))
+        out_dir=args.out,poll_interval_seconds=args.poll_interval_seconds,
+        max_wait_seconds=args.max_wait_seconds),indent=2))
 
 
 def decision(args):
+    from datagoblin.training_gym.dg_cotp_02.fable_client import extract_json_object
     from datagoblin.training_gym.lean_foundry_model import RECIPES
     req=checked_request(args.requests)
     cid=req["requests"][0]["custom_id"]
@@ -263,7 +265,7 @@ def decision(args):
     corpus.write(args.out/"provider_result.json",result)
     if result.get("status")!="succeeded" or result.get("stop_reason")!="end_turn":
         raise ValueError("incomplete provider response retained")
-    proposal=json.loads(result["visible_text"])
+    proposal=extract_json_object(result["visible_text"])
     if proposal.get("action") not in RECIPES or not proposal.get("decision_proxy") or not proposal.get("predictions"):
         raise ValueError("invalid proposal")
     record={"schema":corpus.SCHEMA,"request_sha256":req["request_sha256"],
@@ -317,6 +319,8 @@ def main():
     a=sp.add_parser("collect");a.set_defaults(fn=collect)
     a.add_argument("--ledger",type=Path,required=True);a.add_argument("--batch-id",required=True)
     a.add_argument("--out",type=Path,required=True)
+    a.add_argument("--poll-interval-seconds",type=float,default=10.0)
+    a.add_argument("--max-wait-seconds",type=float,default=1800.0)
     a=sp.add_parser("decision");a.set_defaults(fn=decision)
     a.add_argument("--requests",type=Path,required=True);a.add_argument("--results",type=Path,required=True)
     a.add_argument("--out",type=Path,required=True)

@@ -1,0 +1,506 @@
+{
+  "batch_id": "msgbatch_01VxGQvc1iMVnshMMeDrJuse",
+  "created_at_utc": "2026-11-28T19:26:48.236586+00:00",
+  "custody": "research_only",
+  "custom_id": "dglean01_p2_medium_32768_a0655fb9cdd7",
+  "decision_sha256": "3b7668f76a5f0767eae64c97e79c8b01bfd3954a2abf91bc8d93d185effd3ce9",
+  "pack_manifest_sha256": "b346988a618236dac38958fbc0bc606cc76e330dc71cc1df5707297f3c2684e0",
+  "parse_error": null,
+  "parsed_ok": true,
+  "phase": "phase2_frozen_decision",
+  "proposal": {
+    "action": "coprime",
+    "controls": [
+      "reread",
+      "tied",
+      "untied",
+      "flat",
+      "mlp_bag",
+      "shuffled_aux"
+    ],
+    "curriculum_design": {
+      "abstraction_transfer_metrics": {
+        "family_gap": "test_id minus test_family accuracy.",
+        "frontier_probe": "Linear decodability of the hop-k frontier set from slots at visit k, on development.",
+        "loop_stability": "Correct-to-wrong and wrong-to-correct rates between K=4 and K=8.",
+        "mirror_gap": "test_id minus test_mirror_id, and test_mirror_id minus test_mirror_deep.",
+        "pool_vs_rank": "Coverage and conditional rank accuracy reported separately per source and split.",
+        "radius_tracking_index": "Correlation across (proof depth d, loops K) cells between accuracy and the indicator K >= ceil(d/2).",
+        "rename_invariance": "Prediction agreement under binder and identifier renaming.",
+        "tactic_surface_invariance": "Agreement across exact, rw, rcases, induction renderings of the same premise graph on bpd_lg02, reported against the 100% BFS or union-find oracle."
+      },
+      "excluded_from_training": {
+        "all_test_splits": "untouched; development is the only split used for curves",
+        "bpd_lg02_v1": "256 train rows would be repeated about nine times; used as a fourth-family-held-out diagnostic with host labels private.",
+        "pr4_archive_588_goals": "evaluation-only, training_eligible false"
+      },
+      "open_data_requests": [
+        "source by split row table",
+        "candidate pool construction rule and size distribution",
+        "per-source truncation rate at 512 positions",
+        "the gym's mixed depth set"
+      ],
+      "phases": [
+        {
+          "data": "lcgrt_v1, proof depth 2-3, binder alpha-renaming augmentation",
+          "name": "operator",
+          "steps": "0-400",
+          "target_algorithm": "single frontier-propagation step"
+        },
+        {
+          "data": "lcgrt_v1, proof depth 2-6",
+          "name": "composition",
+          "steps": "400-1000",
+          "target_algorithm": "reuse of the same step across loops; loop count sampled independently of proof depth"
+        },
+        {
+          "data": "lcgrt_v1 plus train-split lcgrt_mirror",
+          "name": "liveness",
+          "steps": "1000-1600",
+          "target_algorithm": "backward leaf grounding and rejection of dead-leaf decoys"
+        },
+        {
+          "data": "square-root-tempered mix: lcgrt_v1 50.0%, lcgrt_mirror 32.7%, mathlib_full_v419 17.3%",
+          "name": "naturalisation",
+          "steps": "1600-2000",
+          "target_algorithm": "premise selection on natural proofs without losing chain following"
+        }
+      ],
+      "principle": "Identical example schedule for every arm and seed. Synthetic chains teach the step operator, mirror rows force provenance tracking, Mathlib adds natural premise selection."
+    },
+    "decision_proxy": "Pick the arm whose single-field contrast with an existing registered control best separates operator identification from capacity and cue shortcuts. coprime differs from reread only in mixed depth. Expect an effect smaller than the 18-point seed noise, so run three paired seeds and judge on loop sweeps over mirror holdouts.",
+    "falsifiers": [
+      "Absorbing-set hypothesis (H-B) is falsified if coprime c2w(4 to 8) on test_mirror_deep is not lower than reread c2w in at least 2 of 3 paired seeds, or the 3-seed mean reduction is under 2 points.",
+      "Any benefit of mixed depth is falsified for this pilot if the mean of coprime minus reread over K in {5,6,8} on test_mirror_deep is at or below 0, or if coprime trails reread by more than 5 points at K=4.",
+      "Alias identification (H-A) is falsified if reread shows no comb: acc(K=8) minus mean(acc(K=5), acc(K=6)) below +3 points on mirror_deep in all three seeds.",
+      "My rejection of H-A is falsified if that comb is at least +5 points in 2 of 3 seeds and coprime's comb is under +2 points.",
+      "Recurrence as the active ingredient is falsified if untied beats coprime by more than 10 points on mirror_deep at K=4 in all three seeds, or if flat is within 5 points of coprime on mirror_deep.",
+      "Algorithmic depth use is falsified if the radius-tracking index on test_depth is below 0.10 for coprime while test_depth accuracy exceeds 90%; that pattern means cue shortcuts.",
+      "The claim that original holdouts are cue-solvable is falsified if mlp_bag scores below 40% on test_depth and test_family.",
+      "Auxiliary content mattering is falsified if value_aux minus shuffled_aux is within plus or minus 2 points on mirror_deep across seeds.",
+      "The pilot is uninformative, not confirmatory, if across-seed sd on mirror_deep exceeds 20 points or if more than 15% of lcgrt_mirror rows are truncated at 512 positions.",
+      "The forecast is void if the gym's mixed depth set contains no coprime pair, or if lcgrt pool coverage is below 95%."
+    ],
+    "followup_gym": {
+      "decision_rules": {
+        "indistinguishable_from_rotation_null": "The probe is uninformative at this scale; do not interpret.",
+        "input_following_above_80_percent": "The loop re-derives from input each visit; recurrence is not carrying an algorithm; redesign before scaling.",
+        "state_following_above_60_percent_on_depth_at_least_4": "Evidence for carried computation; proceed to cont_sufficient and typed_workspace at five seeds."
+      },
+      "estimated_cost": "Inference only; under 2 CPU-hours per checkpoint (estimate).",
+      "name": "loop_sweep_cue_conflict_swap",
+      "preflight_before_any_training": "Model-independent pool coverage audit on development for every source; confirm the mixed depth set; measure truncation.",
+      "procedure": [
+        "Take final coprime and reread checkpoints, all seeds, development and test_mirror_deep.",
+        "At loop k in {2,3}, replace slot state with that of a donor example while keeping the input fixed; then replace the input while keeping slot state fixed.",
+        "Record whether the chosen tactic follows the state donor or the input donor, by proof depth.",
+        "Compare against an RMS-matched random rotation of the slot state as the null, per the BPD protocol."
+      ],
+      "purpose": "Decide whether carried slot state or reread input drives the decision at each loop, which separates an executed algorithm from a re-derived shortcut.",
+      "then": "Run the bpd_lg02 fourth-family-held-out test with host labels private, then live kernel-verified closure on a fixed mirror_deep subsample."
+    },
+    "predictions": {
+      "auxiliary_and_secondary": {
+        "cont_sufficient_minus_coprime_mirror_deep_K4": {
+          "interval_80": [
+            -8,
+            15
+          ],
+          "point": 3
+        },
+        "shuffled_aux_minus_coprime_mirror_deep_K4": {
+          "interval_80": [
+            -12,
+            4
+          ],
+          "point": -3
+        },
+        "typed_workspace_minus_coprime_mirror_deep_K4": {
+          "interval_80": [
+            -9,
+            11
+          ],
+          "point": 1
+        },
+        "value_aux_minus_shuffled_aux_mirror_deep_K4": {
+          "interval_80": [
+            -5,
+            14
+          ],
+          "point": 4
+        }
+      },
+      "comb_test_on_reread": {
+        "definition": "acc(K=8) minus mean of acc(K=5) and acc(K=6), mirror_deep",
+        "interval_80": [
+          -22,
+          3
+        ],
+        "point": -8,
+        "prob_comb_at_least_plus_3_points": 0.12,
+        "reading": "A positive comb supports alias identification (H-A); a negative value supports the absorbing-set reading (H-B) or drift."
+      },
+      "control_reread_test_mirror_deep_by_K": {
+        "1": {
+          "interval_80": [
+            12,
+            45
+          ],
+          "point": 25
+        },
+        "2": {
+          "interval_80": [
+            22,
+            65
+          ],
+          "point": 42
+        },
+        "3": {
+          "interval_80": [
+            32,
+            76
+          ],
+          "point": 55
+        },
+        "4": {
+          "interval_80": [
+            46,
+            83
+          ],
+          "point": 65
+        },
+        "5": {
+          "interval_80": [
+            35,
+            79
+          ],
+          "point": 58
+        },
+        "6": {
+          "interval_80": [
+            30,
+            77
+          ],
+          "point": 54
+        },
+        "8": {
+          "interval_80": [
+            22,
+            75
+          ],
+          "point": 48
+        }
+      },
+      "correct_to_wrong_transitions": {
+        "coprime_c2w_4_to_8": {
+          "interval_80": [
+            3,
+            20
+          ],
+          "point": 9
+        },
+        "coprime_w2c_4_to_8": {
+          "interval_80": [
+            0.5,
+            7
+          ],
+          "point": 2
+        },
+        "definition": "Share of mirror_deep states correct at K=4 and wrong at K=8, same weights; wrong-to-correct defined symmetrically.",
+        "prob_coprime_c2w_lower_than_reread": 0.68,
+        "reread_c2w_4_to_8": {
+          "interval_80": [
+            6,
+            35
+          ],
+          "point": 18
+        },
+        "reread_w2c_4_to_8": {
+          "interval_80": [
+            0.5,
+            7
+          ],
+          "point": 2
+        }
+      },
+      "depth_ood_test_depth": {
+        "change_from_K4_to_K8_coprime": {
+          "interval_80": [
+            -6,
+            3
+          ],
+          "point": -1
+        },
+        "coprime_at_K4": {
+          "interval_80": [
+            80,
+            99
+          ],
+          "point": 93
+        },
+        "coprime_minus_reread_at_K4": {
+          "interval_80": [
+            -3,
+            3
+          ],
+          "point": 0
+        },
+        "note": "I expect this split to be solved by local cues and not to discriminate arms.",
+        "radius_tracking_index_coprime": {
+          "interval_80": [
+            -0.05,
+            0.45
+          ],
+          "point": 0.15
+        }
+      },
+      "family_transfer": {
+        "coprime_test_dep_at_K4": {
+          "interval_80": [
+            72,
+            96
+          ],
+          "point": 88
+        },
+        "coprime_test_family_at_K4": {
+          "interval_80": [
+            78,
+            99
+          ],
+          "point": 92
+        },
+        "gap_test_id_minus_test_family": {
+          "interval_80": [
+            -1,
+            6
+          ],
+          "point": 1.5
+        }
+      },
+      "frozen_before_results": true,
+      "gradient_coherence_kappa_at_T4": {
+        "interval_80": [
+          0.8,
+          2.8
+        ],
+        "point": 1.6
+      },
+      "interpretation": "Depths 1,2,3,4,5,6,8 are inference loop counts K. Metric is offline top-1 tactic ranking on covered choice states, percent, 3-seed mean, with 80% intervals. Kernel-verified closure is forecast separately. Assumes the gym's mixed depth set is {3,4}.",
+      "live_kernel_verified_closure_conditional": {
+        "condition": "Only if a Lean 4 loop is run on a fixed mirror_deep subsample at budget b1, best-first.",
+        "coprime_K4": {
+          "interval_80": [
+            8,
+            60
+          ],
+          "point": 30
+        },
+        "coprime_minus_reread": {
+          "interval_80": [
+            -15,
+            15
+          ],
+          "point": 0
+        },
+        "note": "Not derivable from offline ranking. Reported in a separate table."
+      },
+      "mirror_holdouts": {
+        "across_seed_sd_mirror_deep": {
+          "interval_80": [
+            5,
+            20
+          ],
+          "point": 12
+        },
+        "coprime_test_mirror_deep_at_K4": {
+          "interval_80": [
+            45,
+            82
+          ],
+          "point": 64
+        },
+        "coprime_test_mirror_id_at_K4": {
+          "interval_80": [
+            55,
+            88
+          ],
+          "point": 72
+        },
+        "flat_trained_K1_mirror_deep": {
+          "interval_80": [
+            12,
+            48
+          ],
+          "point": 28
+        },
+        "mlp_bag_mirror_deep_above_measured_random_baseline": {
+          "interval_80": [
+            0,
+            12
+          ],
+          "point": 4
+        },
+        "mlp_bag_test_depth": {
+          "interval_80": [
+            35,
+            92
+          ],
+          "point": 65
+        },
+        "untied_minus_coprime_mirror_deep_at_K4": {
+          "interval_80": [
+            -12,
+            12
+          ],
+          "point": 0
+        }
+      },
+      "paired_difference_coprime_minus_reread_mirror_deep": {
+        "K3": {
+          "interval_80": [
+            -4,
+            20
+          ],
+          "point": 7
+        },
+        "K4": {
+          "interval_80": [
+            -7,
+            5
+          ],
+          "point": -1
+        },
+        "K5": {
+          "interval_80": [
+            -6,
+            15
+          ],
+          "point": 4
+        },
+        "K6": {
+          "interval_80": [
+            -8,
+            20
+          ],
+          "point": 6
+        },
+        "K8": {
+          "interval_80": [
+            -10,
+            26
+          ],
+          "point": 8
+        },
+        "prob_mean_difference_over_K5_K6_K8_is_positive": 0.6,
+        "prob_that_difference_exceeds_across_seed_sd": 0.25
+      },
+      "pool_coverage_model_independent": {
+        "lcgrt_sources": {
+          "interval_80": [
+            95,
+            100
+          ],
+          "point": 99
+        },
+        "mathlib_full_v419": {
+          "interval_80": [
+            35,
+            85
+          ],
+          "point": 60
+        },
+        "note": "Pool construction was not described in the packet. Measure before training."
+      },
+      "primary_coprime_test_mirror_deep_by_K": {
+        "1": {
+          "interval_80": [
+            15,
+            50
+          ],
+          "point": 30
+        },
+        "2": {
+          "interval_80": [
+            30,
+            70
+          ],
+          "point": 50
+        },
+        "3": {
+          "interval_80": [
+            45,
+            80
+          ],
+          "point": 62
+        },
+        "4": {
+          "interval_80": [
+            45,
+            82
+          ],
+          "point": 64
+        },
+        "5": {
+          "interval_80": [
+            42,
+            81
+          ],
+          "point": 62
+        },
+        "6": {
+          "interval_80": [
+            38,
+            80
+          ],
+          "point": 60
+        },
+        "8": {
+          "interval_80": [
+            30,
+            79
+          ],
+          "point": 56
+        }
+      },
+      "status": "Forecasts only. No training outcome has been observed."
+    },
+    "scientific_print": "# DG-LEAN-01 Phase 2: Coprime-Depth Recurrence for Lean 4 Proof Transformers (pre-registration print)\n\nStatus: design and frozen forecast only. No model in this print has been trained. Every number below is a cited prior observation, an arithmetic consequence of the corpus inventory, a design estimate, or a forecast, and is labelled as such. Custody: research_only; this print is not training data.\n\n## Abstract\n\nPrior local evidence gives no reason to presuppose that recurrence helps. Flat-S matched or beat two-clock HRM-S on test_mirror (65.3 \u00b1 18.3 vs 46.3 \u00b1 17.5 at b1, three seeds), the sign of HRM minus flat flipped with model size, and every learned model saturated the original depth, family and dependency holdouts through local structural cues. RLT feedback has no established benefit over direct or damped feedback. The one untested positive lead is the GW-01 corollary that training at coprime mixed depths identifies the one-step operator without step labels.\n\nI select the registered arm `coprime` as primary. It differs from the registered arm `reread` in exactly one field (mixed: true vs false), so the contrast is a single-factor test. I argue below that the GW-01 alias algebra applies only when the target depends on the loop index. Lean tactic ranking has a loop-invariant label, so mixed depth there trains a readout-stable absorbing set rather than disambiguating roots of unity. The two readings make different predictions for the fixed-depth control at K = 8, and the experiment separates them.\n\nI expect a small effect relative to the roughly 18-point seed standard deviation and say so in the frozen numbers. All forecasts are for offline tactic ranking unless marked as kernel-verified closure. Pool misses are scored separately from ranking errors.\n\n## Mathematical Foundations & Equations\n\n**Recurrent cell.** With immutable packet encoding c, typed slots z_k and reread operator Read:\n\n- u_{k+1} = F_\u03b8(z_k, Read(c, z_k))\n- z_{k+1} = z_k + \u03b7_k (u_{k+1} \u2212 z_k)\n- Direct feedback: \u03b7_k = 1. RLT: \u03b7_k = 1/(K \u2212 k), zero-based, so \u03b7_{K\u22121} = 1. An RLT trajectory must be recomputed for each K and is never a prefix of a longer one.\n\n**Scoring.** For candidate pool C(x) with candidate encodings c_a and readout g:\n\n- s_a = c_a^T B g(z_K), p(a | x) = exp(s_a) / \u03a3_{a' \u2208 C(x)} exp(s_{a'})\n\n**Regime A: loop-indexed targets (GW-01).** If the target at depth K is R^K z and a tied linear W is trained only at depth T, then W^T = R^T gives W = R\u00b7Rot(2\u03c0j/T), j \u2208 {0, \u2026, T\u22121}. Alias j is detected at test depth K iff T \u2224 jK, and all aliases are detected iff gcd(K, T) = 1. Training at T1, T2 with gcd(T1, T2) = 1 forces j = 0. This is a hand derivation, not kernel-verified, and it is untested on any neural model.\n\n**Regime B: loop-invariant targets (this pilot).** A Lean tactic label y(x) does not depend on K. Mixed-depth training demands, with readout \u03c0:\n\n- \u03c0(F^{T1}(z_0(x))) = \u03c0(F^{T2}(z_0(x))) = y(x)\n\nThis is not the GW-06 D1 obstruction. D1 needs F = M and F\u2218F = M on the state, which forces M\u00b2 = M. Here the constraint is on \u03c0\u2218F^T, and it is satisfiable whenever there is a set A_y \u2286 \u03c0^{-1}(y) with F(A_y) \u2286 A_y that is reachable in min(T1, T2) loops. Mixed depth therefore selects for absorbing, readout-stable dynamics. It is an anytime-convergence regulariser, not an alias filter.\n\n**Radius constraint (AF-17).** Let r(x) be the dependency radius of the decision and h the hops per loop (nominally h \u2264 B = 2 blocks per visit). A correct readout at loop T needs T \u2265 \u2308r(x)/h\u2309. If a fraction p_short of mixed-depth draws falls below this bound, the loss has a floor:\n\n- L \u2265 p_short \u00b7 H(y | information reachable in T loops)\n\nThis is the Regime-B analogue of the GW-06 D3 cross-entropy floor. With T \u2208 {3, 4} and h = 2, the nominal reach is 6 and 8 hops. The scaling report describes training proofs of depth 2 to 6, so T = 3 sits exactly at the boundary.\n\n**Forward error and gradient coherence (GW-01, unverified).**\n\n- e_k \u2264 \u03b5 (1 \u2212 L^k)/(1 \u2212 L); all-depth correctness needs L < 1 on the code tangent space.\n- \u03ba = \u2016\u03a3_t g_t\u2016\u00b2 / \u03a3_t \u2016g_t\u2016\u00b2 \u2208 [0, K]; tying accelerates descent iff \u03ba > 1. \u03ba has never been measured and is logged in this pilot.\n\n**Pool miss versus ranking error.** Let W(x) be the set of kernel-accepted progress tactics at state x.\n\n- Coverage: \u03ba_pool = P(W(x) \u2229 C(x) \u2260 \u2205). This is model-independent and measurable before training.\n- Conditional rank accuracy: \u03c1 = P(argmax_a s_a \u2208 W(x) | covered).\n- Per-state success q = \u03ba_pool \u00b7 \u03c1. Greedy closure of a d-step proof under independence is about q^d, so q = 0.95 gives 0.66 at d = 8. This is why mirror_deep is sensitive and shallow splits are not.\n- Offline top-1 against one reference tactic undercounts \u03c1 when several tactics are valid, and says nothing about closure.\n\nPrior evidence shows pool misses can dominate. In the PR #4 replay of 588 certified goals, automation@8 closed 307, and the archived menu held witnesses for only 20 of the 281 misses (ceiling 327/588 = 55.6%). So 261 of 281 misses (92.9%) were unreachable by any ranker. That archive is evaluation-only and is not used here.\n\n**Continuation-sufficient memory (GW-04).** A memory \u03c6 is value-sufficient iff \u03c6(h) = \u03c6(h') implies equal Q* rows (Theorem A), and its regret is the Jensen gap Reg(\u03c6) = E[max_a Q*] \u2212 E_{z,c}[max_a E[Q* | z, c]] (Theorem C). For proof search this means slots must be keyed by which hypotheses a partial derivation depends on, not only by a belief that the goal is closable. Mirror decoys are exactly the case where two histories share a posterior and differ in provenance.\n\n## Proposed Novel Architectures & Parameter Accounting\n\n**Primary: `coprime`** (arch slot, direct feedback, loops 4, mixed depth, reread, tied, aux 0).\n\nAssumption to verify before launch: the gym config exposes only mixed: true, not the depth set. The arm is only meaningful if the sampled set contains a coprime pair with max 4, which means {3, 4}. If the gym samples {2, 4}, the arm name is wrong and I withdraw the forecast.\n\n**Proposed pilot instantiation (my design estimate; the gym must report its own measured counts).** Width d = 192, 4 heads, FFN 4d, vocabulary 8,192, context L = 512 lexical positions, S = 16 typed slots, 12 role IDs, B = 2 shared recurrent blocks, 2 lexical encoder blocks executed once. L = 512 is chosen because mean tokens per row are 387 (lcgrt_v1), 530 (lcgrt_mirror), 400 (mathlib) and 1,324 (bpd_lg02). Truncation rate per source must be reported, since truncating mirror rows would delete the decoy structure.\n\n| Component | Formula | Parameters |\n|---|---|---:|\n| Token embedding | 8,192 \u00d7 192 | 1,572,864 |\n| Positional embedding | 512 \u00d7 192 | 98,304 |\n| Slot + role embeddings | (16 + 12) \u00d7 192 | 5,376 |\n| Lexical encoder, 2 blocks | 2 \u00d7 (4d\u00b2 + 4d + 8d\u00b2 + 5d + 4d) | 889,728 |\n| Recurrent blocks, 2 shared | 2 \u00d7 593,472 | 1,186,944 |\n| Bilinear scorer + final norm | d\u00b2 + d + 2d | 37,440 |\n| **Total, `coprime` / `reread` / `tied` / `flat`** | | **3,790,656** |\n| Value head (aux arms only) | d\u00b2 + d + d + 1 | +37,249 |\n| `untied` (8 unique recurrent blocks) | +6 \u00d7 593,472 | 7,351,488 |\n\nOne recurrent block is self-attention (148,224), cross-attention to context (148,224), FFN (295,872) and three layer norms (1,152), totalling 593,472.\n\n**Executed block visits and estimated compute per decision** (multiply-accumulates, MAC; FLOPs \u2248 2 \u00d7 MAC; forward pass; candidate pool assumed 16 \u00d7 16 tokens):\n\n| Quantity | MAC |\n|---|---:|\n| Lexical read, 512 positions \u00d7 2 blocks | 654,311,424 |\n| Candidate encoding | 229,638,144 |\n| Context key/value projection, cached once per tied block | 75,497,472 |\n| Each additional loop (2 block visits \u00d7 16 slots) | 23,003,136 |\n\n| Arm / loops | Recurrent block visits | Total MAC | \u2248 GFLOP |\n|---|---:|---:|---:|\n| K = 1 (`flat`) | 2 | 982.4 M | 1.96 |\n| K = 4 (`reread`, `coprime` at T = 4) | 8 | 1,051.5 M | 2.10 |\n| K = 8 (inference sweep) | 16 | 1,143.5 M | 2.29 |\n| `untied`, K = 4 (no key/value cache) | 8 | 1,277.9 M | 2.56 |\n\nThree consequences follow.\n\n1. Recurrence is about 8.8% of forward compute at K = 4. Loops are nearly free relative to the lexical read, so flat versus looped is close to FLOP-matched by construction (7% apart).\n2. `coprime` at mean T = 3.5 executes 7 block visits per example against 8 for `reread`. The example schedule is matched but block visits are not. Both must be reported.\n3. `untied` costs about 22% more FLOPs and 1.94 times the unique parameters. It is a capacity control, not a matched one.\n\n**RAM and wall time (estimates, to be replaced by measurements).** Parameters plus Adam state are about 45 MB. Peak training RAM at batch 64 is estimated under 3 GB. Training costs roughly 6.3 GFLOP per example. At 2,000 steps \u00d7 batch 64 = 128,000 examples I estimate 2 to 8 CPU-hours per arm-seed. Seven arms \u00d7 3 seeds is 21 runs. 0 GB GPU VRAM.\n\n**Secondary architectures.**\n\n- `value_aux` against `shuffled_aux`: same arch, same aux weight 0.25, same mixed and reread settings. This separates auxiliary label content from auxiliary loss mass (GW-06 H2), with `coprime` as the aux = 0 point.\n- `cont_sufficient`: tests the GW-04 claim that provenance-keyed memory is required on mirror decoys.\n- `typed_workspace`: tests whether PPT role-masked slots add anything over untyped slots at equal loops.\n\nI deprioritise `answer_rlt`, `dual_clock_hrm`, `hier_trm_ldt`, `plastic_memory`, `learned_halt` and `adaptive_alloc`. The first three have prior null or mixed evidence. The last three change more than one memory object or clock at once and cannot be interpreted before the single-clock baseline is characterised.\n\n## Learning Objectives & Loss Compatibility\n\n**Primary objective.** L = E_x E_{T ~ U{3,4}} [ \u2212log p_T(y(x) | x) ], on covered states only. Uncovered states are counted in \u03ba_pool and excluded from the ranking loss rather than trained toward a wrong in-pool tactic.\n\n**Rules adopted from the reviewed evidence.**\n\n- Never apply the final label at intermediate visits of one trajectory. Repeated-terminal supervision collapsed in the GW-06 toy (ID accuracy 0.0859 at weight 1.5). Mixed depth is different: each example gets one terminal loss at its sampled T.\n- Auxiliary targets must be content-bearing and controlled by a shuffled twin. In the toy, exact step labels were harmless and shuffled ones destructive at equal weight.\n- Loop count T is sampled independently of proof depth and never fed as an input, to prevent clock leakage (GW-01 H3).\n- Verdicts, reference tactics and certificate receipts stay outside predecision features.\n- Censored outcomes (timeout, server failure, out of budget) are never negative labels.\n\n**What the toy results do not license.** Terminal-only supervision reached 1.0 in the 2D rotation toy, so step labels were not necessary there. The adapter's stated scope is gradient directionality in a synthetic linear system. Nothing about transformers on Lean follows from it.\n\n## Custom Lean Curriculum for Reusable Algorithms\n\n**Inventory arithmetic.** 396,896 rows across 70,857 roots (5.6 rows per root), 336,848 in train (84.9%). 170.06 M example tokens against 20.37 M unique statement tokens gives 8.35-fold reuse of statements. Synthetic sources are 92.2% of rows and 92.5% of tokens; Mathlib is 7.7% of rows. Zero alpha-structural cross-split train roots. A source \u00d7 split table was not supplied; I need it before fixing mixture weights.\n\n**What each source can teach.**\n\n| Source | Rows | Reusable algorithm | Abstraction it should induce | Known shortcut |\n|---|---:|---|---|---|\n| lcgrt_v1 | 256,271 | Iterative frontier propagation over Horn chains: frontier \u2190 frontier \u222a {q : p \u2192 q, p \u2208 frontier} | A loop invariant held in slots and advanced by one application of F | Local structural cues solve depth 7 to 12 with 8 hops |\n| lcgrt_mirror | 109,571 | Backward liveness check: reject chains with dead leaves | Provenance of each derived fact (GW-04 Theorem B) | None known; the only split where methods differed |\n| mathlib_full_v419 | 30,670 | Premise selection and rewriting in natural proofs | Type-class and lemma-name regularities | Lexical memorisation of lemma names |\n| bpd_lg02_v1 | 384 | Same dependency chain under exact, rw, rcases, induction | Tactic-surface invariance; refutation by countermodel | A BFS or union-find oracle scores 100% |\n\n**Stages (identical schedule for every arm).**\n\n1. **Operator stage, steps 0 to 400.** lcgrt_v1 depth 2 to 3 only. Goal: learn one frontier step. Binder alpha-renaming augmentation, since the structural digest ignores names.\n2. **Composition stage, steps 400 to 1,000.** lcgrt_v1 depth 2 to 6. The same F must now be reused across loops.\n3. **Liveness stage, steps 1,000 to 1,600.** Interleave train-split mirror rows. Forward propagation alone now fails; the model must ground leaves.\n4. **Naturalisation stage, steps 1,600 to 2,000.** Square-root-tempered mixture p_s \u221d n_s^0.5: lcgrt_v1 50.0%, lcgrt_mirror 32.7%, mathlib 17.3%.\n\nbpd_lg02 is excluded from training. Its 256 train rows would be repeated about nine times at any useful weight. It serves as a fourth-family-held-out diagnostic with host labels kept private.\n\n**How to tell an algorithm from a shortcut.** If the model propagates a frontier, accuracy on proofs of depth d should rise once K \u2265 d/h and not before. I call this the radius-tracking index: the correlation, across (d, K) cells, between accuracy and the indicator K \u2265 \u2308d/2\u2309. A cue-driven model shows accuracy that is flat in K at every d. A linear probe for the hop-k frontier set from slots at visit k gives a second, independent check.\n\n## Expected Learning Dynamics & Failure Modes\n\n- **Early plateau at cue level.** I expect fast gains on lcgrt_v1 from local cues within stage 1 and a visible drop when mirror rows enter at stage 3.\n- **Boundary floor.** Depth-6 examples sampled at T = 3 sit at the nominal reach limit. If h < 2 in practice, `coprime` trains with an irreducible loss on those draws and may underperform `reread` at K = 4.\n- **Over-iteration drift.** HRM-S lost 9.7 points on test_mirror going from T = 8 to T = 16. Without contraction onto an absorbing set, extra loops convert correct answers to wrong ones. Mixed depth should reduce this; it is the main mechanism by which `coprime` could win.\n- **Seed dominance.** Seed standard deviation near 18 points can swamp any arm effect at three seeds.\n- **Pool-limited ceiling on Mathlib.** If coverage is low, ranking improvements are invisible in closure.\n- **Truncation artefacts** on mirror and bpd rows at L = 512.\n\n## Experimental Design & Falsifiable Hypotheses\n\n**Competing hypotheses.**\n\n- **H-A, alias identification.** GW-01 Regime A transfers. The fixed-depth control shows a comb: correct at K \u2208 {4, 8}, degraded at K \u2208 {1, 3, 5}, intermediate at K \u2208 {2, 6}. `coprime` removes the comb.\n- **H-B, absorbing-set regularisation.** Regime B holds. No comb. `coprime` degrades more slowly for K > 4 and has fewer correct-to-wrong transitions.\n- **H-C, cue dominance.** Loop count beyond 2 does not matter on original holdouts for any arm; `mlp_bag` is competitive there.\n- **H-D, capacity dominance.** `untied` wins at trained depth on mirror splits.\n- **H-E, null.** `coprime` and `reread` are indistinguishable within seed noise everywhere.\n\nMy prior: H-B 0.40, H-E 0.35, H-C true as a side fact 0.75, H-D 0.35, H-A 0.10. H-C and H-D are not exclusive of the others.\n\n**Protocol.** Three paired seeds (17, 29, 43), identical initialisation and example order within seed, final checkpoint only, no selection on any test split. Development is the only split used for curves. Inference loop sweep K \u2208 {1, 2, 3, 4, 5, 6, 8} on every arm. Report theorem-level paired bootstrap within seed and across-seed mean and standard deviation separately.\n\n**Power.** If the paired-difference standard deviation is 12 points, three seeds give a t-statistic near 1.4 for a 10-point effect. This pilot is directional. A confirmatory claim needs at least five seeds.\n\n**Metric separation.** Offline: \u03ba_pool, \u03c1, top-1 against reference, by split and K. Live: kernel-verified closure at b1 and b2 with axiom audit, on a fixed subsample, reported in its own table. Offline numbers are never relabelled as closure.",
+    "secondary_arms": [
+      "value_aux",
+      "cont_sufficient",
+      "typed_workspace"
+    ]
+  },
+  "provider_message_id": "msg_011ChVsVJuYnKTEYjxfZtSff",
+  "provider_result_sha256": "11ad4a34ab128604f84e35bb9cb8792c396cd19ef75b697d63ecff34442494c7",
+  "raw_jsonl_gz_sha256": "931baf744e8b16dba80d48aa85daea20f46be42cde322997ffdd92e0a3641ff9",
+  "raw_jsonl_sha256": "5e7099e30495aaf10e046f6a931283af824e0c6b9ddf0cfc4c9fcd932370ea2f",
+  "reconciled_micro_usd": 585228,
+  "request_sha256": "522843d4514fc599f949db7172e3262f33e65fb68738659a8e80d30fc3c04f68",
+  "required_controls": [
+    "flat",
+    "tied",
+    "untied"
+  ],
+  "schema": "dg.lean_foundry01.v1",
+  "stop_reason": "end_turn",
+  "training_eligible": false,
+  "truncated": false,
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 30107,
+    "output_tokens": 23240,
+    "output_tokens_details": {
+      "thinking_tokens": 11320
+    },
+    "service_tier": "batch",
+    "speed": "standard"
+  },
+  "visible_text_len": 27869
+}

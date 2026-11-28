@@ -95,3 +95,93 @@ def test_small_training_integration(tmp_path):
                             wall_seconds=120)
     assert result["completed_cells"]==2
     assert all(len(r["depth_curve"])==7 for r in result["results"])
+
+
+def test_fable_raw_response_preservation_and_archive(tmp_path):
+    from datagoblin.training_gym.dg_cotp_02.fable_client import extract_response_content
+    from datagoblin.training_gym.fable_archive import build_deduplicated_archive, parse_raw_batch_lines
+
+    msg = {
+        "id": "msg_test_001",
+        "model": "claude-fable-5-2",
+        "stop_reason": "max_tokens",
+        "content": [
+            {"type": "thinking", "thinking": "", "signature": "sig_abc"},
+            {"type": "text", "text": "visible proof sketch"},
+        ],
+        "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 5000,
+            "output_tokens_details": {"thinking_tokens": 3500},
+        },
+    }
+    ext = extract_response_content(msg)
+    assert ext["visible_text"] == "visible proof sketch"
+    assert ext["truncated"] is True
+    assert ext["refused"] is False
+    assert len(ext["thinking_blocks"]) == 1
+    assert ext["returned_thinking_chars"] == 0
+
+    raw_line = json.dumps({"custom_id": "dglean01_test1", "result": {"type": "succeeded", "message": msg}})
+    recs = parse_raw_batch_lines(batch_id="msgbatch_test1", raw_lines=[raw_line, raw_line])
+    assert len(recs) == 2
+    manifest = build_deduplicated_archive(
+        records=recs,
+        batch_manifests=[{"batch_id": "msgbatch_test1", "recovered": True}],
+        ledger_audits=[],
+        out_dir=tmp_path / "archive",
+    )
+    assert manifest["custody"] == "research_only"
+    assert manifest["training_eligible"] is False
+    assert manifest["totals"]["unique_records"] == 1
+    assert manifest["totals"]["duplicates_dropped"] == 1
+    assert manifest["totals"]["billed_output_tokens"] == 5000
+    assert manifest["totals"]["billed_thinking_tokens"] == 3500
+    assert manifest["totals"]["retained_returned_thinking_chars"] == 0
+    assert manifest["totals"]["unavailable_thinking_tokens_billed"] == 3500
+    assert (tmp_path / "archive" / "fable_complete_archive.jsonl.gz").is_file()
+
+
+def test_discover_regex_and_draft_review_newlines():
+    import re
+    from pathlib import Path
+    script_text = Path("scripts/run_lean_foundry.py").read_text(encoding="utf-8")
+    assert r'r"github\\.com' not in script_text
+    assert r'"\\n".join(lines[:n])' not in script_text
+    pat = re.compile(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?$", re.I)
+    assert pat.search("https://github.com/MoralityLabAI/DataGoblin.git").groups() == ("MoralityLabAI", "DataGoblin")
+    assert pat.search("git@github.com:patrickdugan/MathCan.git").groups() == ("patrickdugan", "MathCan")
+
+
+def test_all_novel_architectures_forward_backward_and_symbolic():
+    from datagoblin.training_gym.lean_foundry_model import NOVEL_ARCHITECTURE_ARMS, evaluate, compute_visit_transitions
+    from datagoblin.training_gym.lean_foundry_search import symbolic_horn_order
+
+    r = synthetic_root("train", "t_novel")
+    root = {"source": "fixture", "source_kind": "lcgrt_shards", "split": "train",
+            "source_split": "train", "lineage": "lcgrt:t_novel", "statement": r["statement"],
+            "family": "fixture", "depth": 2, "artifact_sha256": "a", "manifest_sha256": "m",
+            "source_row": r}
+    examples = list(rank_examples(root))
+    data = []
+    for i, x in enumerate(examples):
+        x["example_id"] = str(i)
+        data.append(admit_row(x, 256, 32))
+
+    for arm in ["mlp_bag", *NOVEL_ARCHITECTURE_ARMS]:
+        model = ProofTransformer(RECIPES[arm], width=32, slots=4, max_tokens=256)
+        loss = losses(model, batch(data), 3, arm)
+        assert torch.isfinite(loss), f"nonfinite loss for {arm}"
+        loss.backward()
+        assert model.embedding.weight.grad is not None, f"no grad for {arm}"
+        ev1, h1 = evaluate(model, data, 1, batch_size=2)
+        ev2, h2 = evaluate(model, data, 2, batch_size=2)
+        assert ev1["rows"] == len(data)
+        tr = compute_visit_transitions({1: h1, 2: h2})
+        assert "1->2" in tr
+
+    # Verify strong symbolic Horn baseline solves synthetic root in exact minimal steps
+    sym = replay(r, symbolic_horn_order(r["statement"]), 4)
+    assert sym["closed"] is True
+    assert sym["actions_tried"] == 2
+    assert sym["failed_tactics"] == 0
