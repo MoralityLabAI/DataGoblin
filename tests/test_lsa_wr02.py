@@ -72,3 +72,20 @@ def test_real_cpu_smoke_and_commitments(tmp_path):
         assert len({r["order_sha256"] for r in receipts}) == 1
         assert len({r["costs"]["forward_visits"] for r in receipts}) == 1
         assert all("cosine" in r["true_gradient_alignment"] for r in receipts)
+
+
+def test_historical_pilot_preparation(tmp_path):
+    p = tmp_path / "pilot"
+    request = prepare("horn", "pilot", 260204, p)
+    assert len(request["historical_reference"]["sources"]) >= 2
+    ref = request["historical_reference"]["forecast"]
+    validate_forecast(request, ref)
+    frozen = freeze(p/"request.json", None, p/"frozen.json", historical=True)
+    assert frozen["forecast_source"] == "historical" and not frozen["mock"]
+    assert frozen["forecast"] == ref
+    with pytest.raises(ValueError, match="prospective forecast"):
+        freeze(p/"request.json", None, p/"invalid.json")
+    host = json.loads((p/"host.json").read_text())
+    assert len(host["data"]["train"]) == 256
+    assert len(host["data"]["ood"]) == 128
+    assert len({row["id"] for rows in host["data"].values() for row in rows}) == 512
