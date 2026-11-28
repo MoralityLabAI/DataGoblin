@@ -1,10 +1,12 @@
 # DataGoblin research post-training
 
-**Status:** PT-00 design scaffold, 2026-11-28. No live jobs, weights, new data admission or paid spend authorized by this directory.
+**Status:** PT-00 design and CPU critic implementation, 2026-11-28. Hosted replay pending verification. No live jobs, weights, new data admission or paid spend authorized by this directory.
 
 Goal: make the ~1B direct-A Aleph checkpoint a research policy that can choose informative experiments, revise beliefs, budget recurrent computation and produce reproducible findings. The outer auto-research agent (e.g. Fable on Silico) designs and audits experiments; the inner learner (DataGoblin) learns from the recorded outcomes and eventually generates its own research trajectories.
 
 ## Entry points
+
+- [PT-00 executable critic and replay instructions](PT-00_IMPLEMENTATION.md)
 
 - [35-RU campaign protocol](campaigns/PT-01.md)
 - [PT-01X: EvalMath / Compactification research-policy gym, targeting the 1B-token checkpoint](campaigns/PT-01X.md)
@@ -12,7 +14,7 @@ Goal: make the ~1B direct-A Aleph checkpoint a research policy that can choose i
 - [Research transition contract](schemas/research_transition.v1.json)
 - [Silico agent handoff](SILICO_AGENT.md)
 
-Existing integration surfaces: [training archive](../training/README.md), [10B continuation handoff](../training/reports/2026-11-28_aleph_10b_colab_handoff.md), [data admission](../training/data/README.md), [RLT gyms](../training/rlt_gym/README.md), [training gym](../docs/training_gym.md), [hill climb](../gdk/README.md). Connect EvalMath and Compactification Distill through versioned adapters with frozen source revisions, independent evaluator receipts and explicit input/output contracts. Neither adapter is implemented in PT-00.
+Existing integration surfaces: [training archive](../training/README.md), [10B continuation handoff](../training/reports/2026-11-28_aleph_10b_colab_handoff.md), [data admission](../training/data/README.md), [RLT gyms](../training/rlt_gym/README.md), [training gym](../docs/training_gym.md), [hill climb](../gdk/README.md). Connect EvalMath and Compactification Distill through versioned adapters with frozen source revisions, independent evaluator receipts and explicit input/output contracts. PT-00 implements the MP-01 parity bridge and the Distill adaptive-evidence archive evaluator; COG-08, delayed revision, and trainer adapters remain to be implemented.
 
 ## Two loops
 
