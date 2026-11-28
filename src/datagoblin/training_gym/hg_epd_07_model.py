@@ -269,7 +269,21 @@ def score(b,tr,q,data):
     regret=best-data["q_full"].gather(-1,predicted.unsqueeze(-1)).squeeze(-1)
     observed=tr.gather(-1,(data["actions"]-1).clamp_min(0).unsqueeze(-1)).squeeze(-1)
     root_regret=(regret*nonterm).sum(1)/nonterm.sum(1).clamp_min(1)
+    delta=(b[:,1:,1:]-b[:,:-1,1:])-(gold[:,1:,1:]-gold[:,:-1,1:])
+    opaque=(data["x"][:,:-1,0]>.5)&(data["x"][:,:-1,9]==0)&((data["x"][:,1:,21]+data["x"][:,1:,22])>.5)
+    drift=(b[:,1:,1:]-b[:,:-1,1:]).abs().mean(-1)
+    by_family={}
+    for family in sorted(set(data["families"])):
+        idx=[i for i,f in enumerate(data["families"]) if f==family]
+        by_family[family]={"roots":len(idx),
+                           "trait_brier":float((b[idx,:,1:3]-truth[idx,:,1:3]).square().mean()),
+                           "posterior_mse":float((b[idx]-gold[idx]).square().mean()),
+                           "full_q_regret":float(root_regret[idx].mean())}
     return {"root_count":b.shape[0],
+            "by_family":by_family,
+            "posterior_update_mse":float(delta.square().mean()),
+            "static_opaque_drift":float(drift[opaque].mean()) if opaque.any() else None,
+            "static_opaque_consultations":int(opaque.sum()),
             "trait_brier":float((b[:,:,1:3]-truth[:,:,1:3]).square().mean()),
             "source_brier":float((b[:,:,3:]-truth[:,:,3:]).square().mean()),
             "posterior_mse":float((b-gold).square().mean()),
@@ -287,22 +301,30 @@ def evaluate(model,data,seed):
         if depth>model.loops:
             continue
         depths=torch.full(x.shape[:2],depth,dtype=torch.long)
+        start=time.perf_counter()
         b,tr,q,used,work=model.execute(x,"fixed",depths=depths)
-        result[f"fixed_{depth}"]={**score(b,tr,q,data),**work,"mean_depth":float(used.float().mean())}
+        elapsed=time.perf_counter()-start
+        result[f"fixed_{depth}"]={**score(b,tr,q,data),**work,"mean_depth":float(used.float().mean()),
+                                 "wall_seconds":elapsed}
     start=time.perf_counter()
     b,tr,q,used,work=model.execute(x,"adaptive")
+    elapsed=time.perf_counter()-start
     result["adaptive"]={**score(b,tr,q,data),**work,"mean_depth":float(used.float().mean()),
-                        "wall_seconds":time.perf_counter()-start}
+                        "wall_seconds":elapsed,
+                        "visit_savings_fraction":1-work["example_visits"]/(x.shape[0]*x.shape[1]*model.loops)}
     # Budget-near random depth control: same histogram of exit lengths,
     # deterministically permuted across roots separately at each time.
     # This is a retrospective cost-matched control, not a deployable policy.
     gen=torch.Generator().manual_seed(seed+819)
     random_depth=torch.stack([used[torch.randperm(used.shape[0],generator=gen),t]
                               for t in range(used.shape[1])],1)
+    start=time.perf_counter()
     b,tr,q,d,work=model.execute(x,"fixed",depths=random_depth)
+    elapsed=time.perf_counter()-start
     if int(d.sum())!=int(used.sum()):
         raise AssertionError("matched random depth budget")
-    result["random_matched"]={**score(b,tr,q,data),**work,"mean_depth":float(d.float().mean())}
+    result["random_matched"]={**score(b,tr,q,data),**work,"mean_depth":float(d.float().mean()),
+                              "wall_seconds":elapsed}
     if model.gate_mode=="learned":
         with torch.no_grad():
             full=model.full(x)
