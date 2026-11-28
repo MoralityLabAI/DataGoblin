@@ -7,6 +7,7 @@ Goal: make the ~1B direct-A Aleph checkpoint a research policy that can choose i
 ## Entry points
 
 - [35-RU campaign protocol](campaigns/PT-01.md)
+- [PT-01X: EvalMath / Compactification research-policy gym, targeting the 1B-token checkpoint](campaigns/PT-01X.md)
 - [Machine-readable campaign policy](campaigns/35ru.json)
 - [Research transition contract](schemas/research_transition.v1.json)
 - [Silico agent handoff](SILICO_AGENT.md)
@@ -41,6 +42,6 @@ Optional compactification: preserve raw state IDs and attach a separate quotient
 
 ## Checkpoint lineage
 
-Start from an explicitly verified direct-A checkpoint (10M engineering parent or a later admitted pre-training snapshot). Save immutable parent, architecture and tokenizer fingerprints, objective, optimizer/scheduler/RNG state or a declared reset, dataset manifest, code hash, seed, hardware, measured cost, and eval receipts. Branch SFT / weighted / preference / on-policy arms independently; do not overwrite the pre-training branch. Track cumulative processed positions separately from loss-bearing tokens, recurrent visits, teacher tokens and provider RUs.
+Target an explicitly verified direct-A checkpoint near 1B cumulative pre-training positions; retain the 10M engineering checkpoint for plumbing tests only. Save immutable parent, architecture and tokenizer fingerprints, objective, optimizer/scheduler/RNG state or a declared reset, dataset manifest, code hash, seed, hardware, measured cost, and eval receipts. Branch SFT / weighted / preference / on-policy arms independently; do not overwrite the pre-training branch. Track cumulative processed positions separately from loss-bearing tokens, recurrent visits, teacher tokens and provider RUs.
 
 PT-00 is deliberately provider-neutral. Raw teacher text, secrets, account data, restricted sources and unreviewed provider outputs remain outside this public repo. Verify licenses and provider terms (including training/distillation rights) before teacher calls or release; only authorized sanitized data enters training. No automatic grant renewal or calendar-triggered jobs.
