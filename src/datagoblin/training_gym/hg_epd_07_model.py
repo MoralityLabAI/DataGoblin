@@ -27,7 +27,7 @@ ARMS = {
     "learned_terminal": ("learned", "q_full", False, True),
     "learned_fixedcarry": ("learned", "q_full", True, False),
 }
-FEATURES = 27
+FEATURES = 37
 MAX_LOOPS = 4
 THINK_COST = 0.001
 
@@ -42,6 +42,12 @@ def feature(c, cues, t, budget, previous):
     row += [float(j in c.allowed_actions) for j in range(1,5)]
     row += [float(a == j) for j in ALL_ACTIONS]
     row += [float(dx), float(y)]
+    # Announced future channel/engine schedule is part of the public contract.
+    # Without this, distinct full-horizon value targets can share identical inputs.
+    for offset in (1, 2):
+        future=t+offset
+        row += [float(future<c.horizon and c.mode(future)==j) for j in range(4)]
+        row += [float(c.direction(future,1)) if future<c.horizon else 0.0]
     if len(row) != FEATURES:
         raise AssertionError("feature dimension changed")
     return row
