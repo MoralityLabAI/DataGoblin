@@ -25,8 +25,13 @@ def fixture():
             {"id": "test:split", "kind": "test", "cost": 1, "outcome_masses": [1, 1]},
         ],
     }
+    data = public["public_case"]["data"]
+    root_id = digest({"kind": "adaptive_evidence", "data": data})
+    public["root_id"] = root_id
+    public["public_case"].update(classification="public_development", kind="adaptive_evidence",
+                                 case_id="research-v1-" + root_id)
     referee = {
-        "root_id": "synthetic", "public_sha256": digest(public), "optimal_value": "3/1",
+        "root_id": root_id, "public_sha256": digest(public), "optimal_value": "3/1",
         "actions": [
             {"id": a["id"], "optimal_continuation_value": "0/1", "regret": "3/1"}
             for a in public["actions"][:3]
