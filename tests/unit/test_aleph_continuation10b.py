@@ -529,3 +529,186 @@ def test_host_offload_adamw_exact_parity() -> None:
     l_ref = float(loss_sum(logits(net_ref, ids, pos, seg, torch.bfloat16, remat=True), y))
     l_tpu = float(tpu_loss_fn(ids, pos, seg, y))
     assert math.isclose(l_ref, l_tpu, rel_tol=1e-3, abs_tol=1e-3)
+
+
+def test_stage1_launcher_requires_bound_qualification_receipt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Group-40 checkpoint without a passing bound QUALIFICATION_RECEIPT.json must never resume training."""
+    import stage1_hf_tpu_driver
+    import stage1_tpu_driver
+
+    code_hashes = stage1_tpu_driver.current_code_hashes(CONT_DIR)
+    contract_sha = digest(CONT_DIR / "stage_100m.json")
+    prior_sha = stage1_tpu_driver.PRIOR_MANIFEST_SHA
+    idx_sha = stage1_tpu_driver.STAGE_INDEX_SHA
+    rep_sha = stage1_tpu_driver.STAGE_REPLAY_SHA
+
+    def _make_run_dir(root: Path, *, step: int, device: str = "tpu") -> tuple[Path, str, dict[str, Any]]:
+        root.mkdir(parents=True, exist_ok=True)
+        ident = {
+            "schema": "aleph.direct-a.continuation.v1",
+            "backend": device,
+            "hardware": "TPU v5e",
+            "world_size": 1,
+            "optimizer_offload": "host_cpu_fp32_sdpa_compiled",
+            "runner": code_hashes["runner"],
+            "stream": code_hashes["stream"],
+            "tpu_backend": code_hashes["tpu_backend"],
+            "stage_contract": contract_sha,
+            "index": idx_sha,
+            "replay": rep_sha,
+            "prior_manifest": prior_sha,
+        }
+        _write_json(root / "IDENTITY.json", ident)
+        tag = f"group_{step:04d}_deadbeef1234"
+        ckpt_dir = root / tag
+        ckpt_dir.mkdir(parents=True, exist_ok=True)
+        msha = _write_json(
+            ckpt_dir / "manifest.json",
+            {"schema": "aleph.direct-a.continuation.v1", "step": step, "identity": ident, "parameters": []},
+        )
+        _write_json(root / "LATEST.json", {"directory": tag, "sha256": msha, "step": step})
+        return root, msha, ident
+
+    rec40 = {"group": 40, "stop": 10_262_144, "labels": 261_514, "lr": 1.282768e-5, "sha256": "a" * 64}
+    rec41 = {"group": 41, "stop": 10_524_288, "labels": 261_475, "lr": 1.315536e-5, "sha256": "b" * 64}
+
+    # 1. Exact crash-after-group-40 scenario on Drive launcher: LATEST.json exists at step 40, NO receipt.
+    drive_root = tmp_path / "drive"
+    local_root = tmp_path / "local"
+    local_root.mkdir()
+    (drive_root / "aleph-v2-run").mkdir(parents=True)
+    _write_json(
+        drive_root / "aleph-v2-run" / "LATEST.json", {"directory": "group_039", "sha256": prior_sha, "step": 39}
+    )
+    rel_dir = drive_root / "aleph-10b-continuation-v1" / "stage_100m"
+    rel_dir.mkdir(parents=True)
+    (rel_dir / "index.json").write_text("{}", encoding="utf-8")
+    (rel_dir / "REPLAY.json").write_text("{}", encoding="utf-8")
+    run_out_40, g40_sha, _ = _make_run_dir(
+        drive_root / "aleph-10b-continuation-v1" / "runs" / "stage_100m_tpu_v5e1", step=40
+    )
+
+    # Stub stage index/replay hash checks for the tiny temp fixtures and ensure runner is NEVER invoked.
+    monkeypatch.setattr(stage1_tpu_driver, "STAGE_INDEX_SHA", digest(rel_dir / "index.json"))
+    monkeypatch.setattr(stage1_tpu_driver, "STAGE_REPLAY_SHA", digest(rel_dir / "REPLAY.json"))
+    runner_calls: list[list[str]] = []
+    monkeypatch.setattr(stage1_tpu_driver, "run", lambda cmd: runner_calls.append(cmd))
+
+    with pytest.raises(ValueError, match=r"missing QUALIFICATION_RECEIPT\.json"):
+        stage1_tpu_driver.main(
+            [
+                "--drive-root",
+                str(drive_root),
+                "--local-root",
+                str(local_root),
+                "--device",
+                "tpu",
+            ]
+        )
+    assert runner_calls == []
+
+    # Restore exact pinned hashes for direct receipt binding checks
+    monkeypatch.setattr(stage1_tpu_driver, "STAGE_INDEX_SHA", idx_sha)
+    monkeypatch.setattr(stage1_tpu_driver, "STAGE_REPLAY_SHA", rep_sha)
+
+    # 2. Valid step-41 checkpoint with properly bound passing QUALIFICATION_RECEIPT.json PASSES
+    run_41, g41_sha, _ = _make_run_dir(tmp_path / "run_41_valid", step=41)
+    good_receipt = stage1_tpu_driver.build_qualification_receipt(
+        repo_commit="deadbeef",
+        device="tpu",
+        prior_manifest_sha256=prior_sha,
+        stage_contract_sha256=contract_sha,
+        stage_index_sha256=idx_sha,
+        stage_replay_sha256=rep_sha,
+        local_run_dir=run_41,
+        group_40_manifest_sha256=g40_sha,
+        group_41_manifest_sha256=g41_sha,
+        rec40=rec40,
+        rec41_unint=rec41,
+        rec41_res=copy.deepcopy(rec41),
+        parity={"passed": True, "loss_abs_diff": 0.0, "grad_norm_abs_diff": 0.0},
+        code_hashes=code_hashes,
+    )
+    _write_json(run_41 / "QUALIFICATION_RECEIPT.json", good_receipt)
+    verified = stage1_tpu_driver.verify_qualification_receipt(
+        run_41,
+        expected_device="tpu",
+        expected_prior_manifest_sha256=prior_sha,
+        expected_stage_contract_sha256=contract_sha,
+        expected_stage_index_sha256=idx_sha,
+        expected_stage_replay_sha256=rep_sha,
+        expected_code_hashes=code_hashes,
+    )
+    assert verified["parity"]["passed"] is True
+
+    # 3. Step-40 checkpoint EVEN WITH a receipt copied beside it is rejected
+    _write_json(run_out_40 / "QUALIFICATION_RECEIPT.json", good_receipt)
+    with pytest.raises(ValueError, match="unqualified step 40"):
+        stage1_tpu_driver.verify_qualification_receipt(
+            run_out_40,
+            expected_device="tpu",
+            expected_prior_manifest_sha256=prior_sha,
+            expected_stage_contract_sha256=contract_sha,
+            expected_stage_index_sha256=idx_sha,
+            expected_stage_replay_sha256=rep_sha,
+            expected_code_hashes=code_hashes,
+        )
+
+    # 4. Negative tamper matrix: parity failed, corpus mismatch, code mismatch, backend mismatch, checkpoint mismatch
+    tamper_cases: list[tuple[str, dict[str, Any], str]] = [
+        (
+            "parity",
+            {**good_receipt, "parity": {"passed": False, "loss_abs_diff": 0.0, "grad_norm_abs_diff": 0.0}},
+            "parity",
+        ),
+        ("corpus", {**good_receipt, "stage_index_sha256": "0" * 64}, "stage_index_sha256"),
+        ("replay", {**good_receipt, "stage_replay_sha256": "0" * 64}, "stage_replay_sha256"),
+        ("code", {**good_receipt, "code_hashes": {**code_hashes, "tpu_backend": "0" * 64}}, "code_hashes"),
+        ("backend", {**good_receipt, "device": "cuda"}, "device"),
+        ("checkpoint", {**good_receipt, "group_41_manifest_sha256": "0" * 64}, "group 41"),
+        ("identity_sha", {**good_receipt, "checkpoint_identity_sha256": "0" * 64}, r"IDENTITY\.json SHA-256"),
+    ]
+    for label, bad_rec, match_re in tamper_cases:
+        bad_dir = tmp_path / f"bad_{label}"
+        bad_run, _, _ = _make_run_dir(bad_dir, step=41)
+        _write_json(bad_run / "QUALIFICATION_RECEIPT.json", bad_rec)
+        with pytest.raises(ValueError, match=match_re):
+            stage1_tpu_driver.verify_qualification_receipt(
+                bad_run,
+                expected_device="tpu",
+                expected_prior_manifest_sha256=prior_sha,
+                expected_stage_contract_sha256=contract_sha,
+                expected_stage_index_sha256=idx_sha,
+                expected_stage_replay_sha256=rep_sha,
+                expected_code_hashes=code_hashes,
+            )
+
+    # 5. HF-backed driver also refuses to resume when HF repo has LATEST.json without QUALIFICATION_RECEIPT.json
+    class _FakeHfApi:
+        def __init__(self, token: str) -> None:
+            self.token = token
+
+        def whoami(self) -> dict[str, str]:
+            return {"name": "AlephFunk"}
+
+        def list_repo_files(self, repo_id: str, repo_type: str = "model") -> list[str]:
+            return [
+                "runs/stage_100m_tpu_v5e1/LATEST.json",
+                "runs/stage_100m_tpu_v5e1/group_0040_deadbeef1234/manifest.json",
+            ]
+
+    hf_local = tmp_path / "hf_local"
+    hf_rel = hf_local / "hf_stage_100m_ds" / "stage_100m"
+    hf_rel.mkdir(parents=True)
+    (hf_rel / "index.json").write_text("{}", encoding="utf-8")
+    (hf_rel / "REPLAY.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setenv("HF_TOKEN", "dummy-test-token")
+    monkeypatch.setattr(stage1_hf_tpu_driver, "HfApi", _FakeHfApi)
+    monkeypatch.setattr(stage1_hf_tpu_driver, "STAGE_INDEX_SHA", digest(hf_rel / "index.json"))
+    monkeypatch.setattr(stage1_hf_tpu_driver, "STAGE_REPLAY_SHA", digest(hf_rel / "REPLAY.json"))
+    hf_runner_calls: list[list[str]] = []
+    monkeypatch.setattr(stage1_hf_tpu_driver, "run", lambda cmd: hf_runner_calls.append(cmd))
+
+    with pytest.raises(ValueError, match=r"without QUALIFICATION_RECEIPT\.json"):
+        stage1_hf_tpu_driver.main(["--local-root", str(hf_local), "--device", "tpu"])
+    assert hf_runner_calls == []

@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import hashlib
 import json
 import os
 import shutil
@@ -34,20 +33,21 @@ from typing import Any
 
 from huggingface_hub import CommitOperationAdd, CommitOperationDelete, HfApi, snapshot_download
 
-PRIOR_MANIFEST_SHA = "aca6d5c46301b6bedda375ad3f597dcff29aa4bd7fd1ed0c97677e678a9858ab"
-STAGE_INDEX_SHA = "194a8b0febce37de7497c34b9d20c8f1e10879a1065fe297a8da5d4c607ae232"
-STAGE_REPLAY_SHA = "41a18f99e0287057f253fc2b1e599fe538cebb396d35ce59d4e23f4e07fba7cd"
-DEV_INDEX_SHA = "131cb6c80fae1a7063c58fa72a693fdbb92dc3b4dbd5c3084cbfd3bab3bd84bf"
-
 HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
 
+from stage1_tpu_driver import (  # noqa: E402
+    PRIOR_MANIFEST_SHA,
+    STAGE_INDEX_SHA,
+    STAGE_REPLAY_SHA,
+    build_qualification_receipt,
+    current_code_hashes,
+    sha256_file,
+    verify_qualification_receipt,
+)
 
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for buf in iter(lambda: f.read(1 << 20), b""):
-            h.update(buf)
-    return h.hexdigest()
+DEV_INDEX_SHA = "131cb6c80fae1a7063c58fa72a693fdbb92dc3b4dbd5c3084cbfd3bab3bd84bf"
 
 
 def run(cmd: list[str]) -> None:
@@ -59,8 +59,12 @@ def current_step(run_dir: Path) -> int:
     return int(json.loads((run_dir / "LATEST.json").read_text(encoding="utf-8"))["step"])
 
 
+def hf_run_state_files(api: HfApi, ckpt_repo: str, run_prefix: str) -> set[str]:
+    return set(api.list_repo_files(ckpt_repo, repo_type="model"))
+
+
 def hf_run_has_latest(api: HfApi, ckpt_repo: str, run_prefix: str) -> bool:
-    files = set(api.list_repo_files(ckpt_repo, repo_type="model"))
+    files = hf_run_state_files(api, ckpt_repo, run_prefix)
     return f"{run_prefix}/LATEST.json" in files
 
 
@@ -227,7 +231,7 @@ def hf_publish_latest_generation(
     }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset-repo", type=str, default="AlephFunk/aleph-10b-stage-100m-v1")
     parser.add_argument("--ckpt-repo", type=str, default="AlephFunk/aleph-10b-stage-100m-checkpoints")
@@ -238,7 +242,7 @@ def main() -> int:
     parser.add_argument("--target-abs-step", type=int, default=383)
     parser.add_argument("--session-wall-seconds", type=int, default=21_600)
     parser.add_argument("--skip-dev-eval", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     token = os.environ.get("HF_TOKEN", "").strip()
     if not token:
@@ -256,6 +260,8 @@ def main() -> int:
     runner_py = HERE / "runner.py"
     eval_py = HERE / "eval_dev_panel.py"
     contract_json = HERE / "stage_100m.json"
+    contract_sha = sha256_file(contract_json)
+    code_hashes = current_code_hashes(HERE)
 
     t_sess = time.monotonic()
     du = shutil.disk_usage(args.local_root)
@@ -278,8 +284,10 @@ def main() -> int:
 
     local_prior = local_hf_prior / "prior_10m"
 
-    # 2. Phase A: If no qualified checkpoint exists on HF yet, run groups 40-41 + HF-restored restart parity
-    if not hf_run_has_latest(api, args.ckpt_repo, run_prefix):
+    # 2. Phase A: If no checkpoint exists on HF yet, run groups 40-41 + HF-restored restart parity.
+    # If LATEST.json DOES exist on HF, fail closed unless QUALIFICATION_RECEIPT.json is present and verified!
+    remote_files = hf_run_state_files(api, args.ckpt_repo, run_prefix)
+    if f"{run_prefix}/LATEST.json" not in remote_files:
         print("\n=== PHASE A: TPU v5e-1 Qualification (groups 40-41 + HF Restart Parity) ===", flush=True)
         if not (local_prior / "LATEST.json").is_file():
             hf_download_subtree(args.ckpt_repo, "model", "prior_10m", local_hf_prior, token)
@@ -368,6 +376,7 @@ def main() -> int:
         )
         res_prog = json.loads((local_run / "PROGRESS.json").read_text(encoding="utf-8"))
         rec41_res = res_prog["records"][-1]
+        ckpt41_meta = json.loads((local_run / "CHECKPOINT_0041.json").read_text(encoding="utf-8"))
 
         loss_diff = abs(rec41_unint["loss"] - rec41_res["loss"])
         grad_diff = abs(rec41_unint["gradient_norm"] - rec41_res["gradient_norm"])
@@ -390,26 +399,46 @@ def main() -> int:
         if not parity_ok:
             raise RuntimeError("HF-restored TPU v5e-1 matched restart parity failed!")
 
-        qual_receipt = {
-            "schema": "aleph.direct-a.tpu-v5e1-stage100m-qualification.v1",
-            "repo_commit": repo_head,
-            "device": args.device,
-            "durable_store": f"hf://models/{args.ckpt_repo}/{run_prefix}",
-            "prior_manifest_sha256": PRIOR_MANIFEST_SHA,
-            "stage_index_sha256": STAGE_INDEX_SHA,
-            "stage_replay_sha256": STAGE_REPLAY_SHA,
-            "group_40": rec40,
-            "group_41_uninterrupted": rec41_unint,
-            "group_41_restored": rec41_res,
-            "parity": {"passed": parity_ok, "loss_abs_diff": loss_diff, "grad_norm_abs_diff": grad_diff},
-        }
+        qual_receipt = build_qualification_receipt(
+            repo_commit=repo_head,
+            device=args.device,
+            prior_manifest_sha256=PRIOR_MANIFEST_SHA,
+            stage_contract_sha256=contract_sha,
+            stage_index_sha256=STAGE_INDEX_SHA,
+            stage_replay_sha256=STAGE_REPLAY_SHA,
+            local_run_dir=local_run,
+            group_40_manifest_sha256=ckpt40_meta["manifest_sha256"],
+            group_41_manifest_sha256=ckpt41_meta["manifest_sha256"],
+            rec40=rec40,
+            rec41_unint=rec41_unint,
+            rec41_res=rec41_res,
+            parity={"passed": parity_ok, "loss_abs_diff": loss_diff, "grad_norm_abs_diff": grad_diff},
+            code_hashes=code_hashes,
+            durable_store=f"hf://models/{args.ckpt_repo}/{run_prefix}",
+        )
         (local_run / "QUALIFICATION_RECEIPT.json").write_text(json.dumps(qual_receipt, indent=2), encoding="utf-8")
         hf_publish_latest_generation(api, args.ckpt_repo, run_prefix, local_run, keep_generations=2, prune_older=False)
         shutil.rmtree(local_unint, ignore_errors=True)
         shutil.rmtree(stage40, ignore_errors=True)
         print("[qual-go] TPU v5e-1 qualified! Proceeding immediately to Stage-100M continuation...", flush=True)
-    elif not (local_run / "LATEST.json").is_file():
-        hf_download_latest_run_ckpt(api, args.ckpt_repo, run_prefix, local_run, token)
+    else:
+        if f"{run_prefix}/QUALIFICATION_RECEIPT.json" not in remote_files:
+            raise ValueError(
+                f"Refusing to resume training from {args.ckpt_repo}/{run_prefix}: "
+                "LATEST.json exists without QUALIFICATION_RECEIPT.json (incomplete qualification)"
+            )
+        if not (local_run / "LATEST.json").is_file():
+            hf_download_latest_run_ckpt(api, args.ckpt_repo, run_prefix, local_run, token)
+
+    verify_qualification_receipt(
+        local_run,
+        expected_device=args.device,
+        expected_prior_manifest_sha256=PRIOR_MANIFEST_SHA,
+        expected_stage_contract_sha256=contract_sha,
+        expected_stage_index_sha256=STAGE_INDEX_SHA,
+        expected_stage_replay_sha256=STAGE_REPLAY_SHA,
+        expected_code_hashes=code_hashes,
+    )
 
     # 3. Phase B: Capped resumable continuation to step 383 (100,000,000 positions)
     while True:

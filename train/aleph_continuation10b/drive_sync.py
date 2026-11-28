@@ -119,6 +119,7 @@ def sync_checkpoint_generation(
         "IDENTITY.json",
         "HANDOFF_RECEIPT.json",
         "HARDWARE_FIXTURE.json",
+        "QUALIFICATION_RECEIPT.json",
         "PROGRESS.json",
         "SESSION_SUMMARY.json",
     ):
