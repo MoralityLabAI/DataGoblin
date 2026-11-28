@@ -48,7 +48,8 @@ def kernel_check(statement, script, lean_exe, timeout=20):
            {"PATH", "SystemRoot", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "HOME", "USERPROFILE", "LANG", "LC_ALL"}}
     with tempfile.TemporaryDirectory(prefix="lean-foundry-") as d:
         path = Path(d) / "Certificate.lean"
-        path.write_text(source, encoding="utf-8")
+        # Write LF bytes explicitly so Lean 4.19/4.35 on Windows never raises isolated CR errors
+        path.write_bytes(source.replace("\r\n", "\n").replace("\r", "\n").encode("utf-8"))
         try:
             p = subprocess.run([str(lean_exe), str(path)], cwd=d, env=env, capture_output=True,
                                text=True, encoding="utf-8", timeout=timeout)

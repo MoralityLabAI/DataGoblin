@@ -17,52 +17,80 @@ from pathlib import Path
 from datagoblin.training_gym import lean_foundry_corpus as corpus
 
 CATALOG = Path("training/data/lean_foundry/source_catalog.json")
-SYSTEM = """You are the experimental architect for a small recurrent Lean proof
-transformer. Review the actual proof-corpus inventory, matched training pilot
-and source-pinned architecture reports. Propose a precise scientific hypothesis
-about tied depth, source rereading, proof-workspace slots, recurrence aliasing,
-value supervision or answer feedback. Choose a legal next training recipe
-from the registered menu. Give an extended public mathematical derivation,
-competing hypotheses, expected gains and explicit falsifiers. Distinguish
-offline action ranking from live kernel-verified proof search, and pool misses
-from ranking errors. Account for parameters, actual visits, verifier calls and
-the known mirror-holdout shortcut problem. Preserve the incumbent and use no
-protected evaluation data. Return one JSON object with keys:
-scientific_print (Markdown string), decision_proxy (concise public rationale),
-action (one registered arm ID), predictions (object with expected changes and
-uncertainty), controls (array), falsifiers (array), followup_gym (object).
-Your response is research-only, advisory and not training data. Do not provide
-arbitrary executable code or request access to credentials."""
+DELIM_JSON = "===JSON_METADATA==="
+DELIM_MD = "===MARKDOWN_BODY==="
+SYSTEM = """You are a senior machine learning and formal-verification researcher designing a small
+CPU-trained PyTorch recurrent transformer for Lean 4 tactic-action ranking (campaign DG-LEAN-01).
+Analyze the pinned Lean proof-corpus statistics, reviewed architecture and mathematics literature
+(PPT, LCGrt, recurrent depth aliasing, auxiliary loss factorials, RLT damping, BPD-LG-02, and
+Compactification Theory), and the registered tournament recipes in `architecture_recipes`.
+Formulate competing hypotheses on tied recurrent depth, repeated source cross-attention (rereading),
+latent proof-workspace slots, coprime depth mixing {3,4,5}, value-cost auxiliary supervision vs
+shuffled-cost controls, and remaining-time damping (RLT vs constant damp). Distinguish offline
+candidate action ranking from live kernel-verified proof search, and pool misses (no positive
+candidate in menu) from ranking errors. Select one registered arm ID from `architecture_recipes`
+for the next matched-seed CPU training experiment.
+Output EXACTLY TWO sections separated by these literal delimiter lines:
+===JSON_METADATA===
+A valid compact JSON object with exact keys:
+  `decision_proxy` (concise rationale <= 60 words),
+  `action` (exact arm ID from `architecture_recipes`),
+  `predictions` (dict with expected top-1, depth-transfer, pool-availability, and proof-closure deltas with uncertainty),
+  `controls` (array of matched baseline and ablation arm IDs from `architecture_recipes`),
+  `falsifiers` (array of quantitative refutation thresholds),
+  `followup_gym` (dict specifying the next independent experiment or revised architecture hypothesis).
+===MARKDOWN_BODY===
+Focused, rigorous public mathematical derivation: explicit recurrence equations, parameter and visit
+accounting table, competing hypotheses, expected gains with uncertainty, and concrete experimental
+design (1,000-1,600 high-signal words, clean Markdown, no outer code fences)."""
 
 
 def discover(args):
-    found={}
-    ambiguous=[]
+    candidates: dict[str, list[str]] = {}
     for base in args.roots:
         for directory, subdirs, files in os.walk(base):
             if ".git" in subdirs or ".git" in files:
-                root=Path(directory)
+                root = Path(directory)
                 try:
-                    remote=corpus.git(root,"config","--get","remote.origin.url").decode().strip()
-                except (OSError,subprocess.CalledProcessError):
-                    subdirs[:]=[]
+                    remote = corpus.git(root, "config", "--get", "remote.origin.url").decode().strip()
+                except (OSError, subprocess.CalledProcessError):
+                    subdirs[:] = []
                     continue
-                match=re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?$",remote,re.I)
+                match = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?$", remote, re.I)
                 if match:
-                    repo="/".join(match.groups())
-                    if repo.split("/")[0].lower() in {"moralitylabai","patrickdugan"}:
-                        if repo in found and found[repo]!=str(root):
-                            ambiguous.append(repo)
-                        else:
-                            found[repo]=str(root)
-                subdirs[:]=[]
+                    repo = "/".join(match.groups())
+                    if repo.split("/")[0].lower() in {"moralitylabai", "patrickdugan"}:
+                        candidates.setdefault(repo, []).append(str(root))
+                subdirs[:] = []
             else:
-                subdirs[:]=[d for d in subdirs if d not in {".git",".lake","node_modules",
-                            "__pycache__", ".venv","venv","runs","build"}]
+                subdirs[:] = [
+                    d
+                    for d in subdirs
+                    if d not in {".git", ".lake", "node_modules", "__pycache__", ".venv", "venv", "runs", "build"}
+                ]
+    found: dict[str, str] = {}
+    ambiguous: list[str] = []
+    for repo, paths in sorted(candidates.items()):
+        uniq = sorted(set(paths))
+        if len(uniq) == 1:
+            found[repo] = uniq[0]
+            continue
+        if args.prefer_canonical:
+            repo_short = repo.split("/")[-1].lower()
+            exact_name = [p for p in uniq if Path(p).name.lower() == repo_short and (Path(p) / ".git").is_dir()]
+            main_git_dir = [p for p in uniq if (Path(p) / ".git").is_dir()]
+            if len(exact_name) == 1:
+                found[repo] = exact_name[0]
+            elif len(main_git_dir) == 1:
+                found[repo] = main_git_dir[0]
+            else:
+                found[repo] = sorted(uniq, key=lambda p: (len(Path(p).name), p))[0]
+        else:
+            ambiguous.append(repo)
     if ambiguous:
-        raise ValueError("multiple local checkouts for "+", ".join(sorted(set(ambiguous))))
-    corpus.write(args.out,found)
-    print(json.dumps({"local_checkouts":len(found),"out":str(args.out)},indent=2))
+        raise ValueError("multiple local checkouts for " + ", ".join(sorted(set(ambiguous))))
+    corpus.write(args.out, found)
+    print(json.dumps({"local_checkouts": len(found), "out": str(args.out)}, indent=2))
 
 
 def draft_review(args):
@@ -125,7 +153,7 @@ def collate(args):
 
 
 def train(args):
-    from datagoblin.training_gym.lean_foundry_model import train_tournament
+    from datagoblin.training_gym.lean_foundry_model import RECIPES, train_tournament
     arms=args.arms
     if args.decision:
         frozen=corpus.read(args.decision)
@@ -134,7 +162,9 @@ def train(args):
             raise ValueError("frozen decision identity mismatch")
         if frozen["pack_manifest_sha256"]!=corpus.sha_file(args.pack/"manifest.json"):
             raise ValueError("decision and corpus pack differ")
-        arms=list(dict.fromkeys([*frozen["required_controls"],frozen["proposal"]["action"]]))
+        req_controls = [c for c in frozen["proposal"].get("controls", []) if isinstance(c, str) and c in RECIPES]
+        extra = [c for c in (args.extra_arms or []) if c in RECIPES]
+        arms=list(dict.fromkeys([*frozen["required_controls"], *req_controls, *extra, frozen["proposal"]["action"]]))
     print(json.dumps(train_tournament(args.pack,args.out,arms=arms,seeds=args.seeds,
         steps=args.steps,batch_size=args.batch_size,width=args.width,wall_seconds=args.wall_seconds,
         train_cap=args.train_cap,eval_cap=args.eval_cap),indent=2))
@@ -192,7 +222,11 @@ def prepare(args):
         search_report=corpus.read(args.search_report)
         if review.get("search_report_sha256")!=corpus.sha_file(args.search_report):
             raise ValueError("search report review missing")
-    packet={"schema":corpus.SCHEMA,"source_catalog":corpus.read(args.catalog),
+    cat = corpus.read(args.catalog)
+    packet={"schema":corpus.SCHEMA,
+            "corpus_inventory_summary":cat.get("historical_inventory",{}),
+            "existing_datasets_summary":[{k:d[k] for k in ("id","repo","adapter","reported_theorems","reported_cases") if k in d}
+                                         for d in cat.get("existing_datasets",[])],
             "corpus_summary":{k:m[k] for k in ("roots_loaded","rows_by_split","rows_by_source",
                                                 "excluded","scope","split_scope")},
             "pack_manifest_sha256":corpus.sha_file(args.pack/"manifest.json"),
@@ -201,10 +235,37 @@ def prepare(args):
             "sources":context,"authority":"research_only",
             "constraints":"CPU pilot only; fixed data/seed schedule; choose one proposed variant; no automatic promotion"}
     packet["packet_sha256"]=corpus.digest(packet)
+    if report is not None:
+        user_prompt = (
+            "ROUND-2 SCIENTIFIC CRITIQUE & ARCHITECTURE REVISION (DG-LEAN-01).\n"
+            "You are receiving the actual independent PyTorch CPU training report (`actual_development_report`), "
+            "the independent Lean 4.35 kernel-verified proof search report (`actual_search_report`), and your "
+            "frozen Round-1 decision (`prior_frozen_decision`).\n"
+            "1. Grade EVERY Round-1 prediction and falsifier strictly against the measured numbers (parameter counts, "
+            "learning curves, depth transfer across K in {1,2,3,4,5,6,8}, top-1 overall & by_source, pool availability, "
+            "and Lean 4.35 proof closure & actions tried vs lexical and shortest_oracle).\n"
+            "2. Diagnose every failure, anomaly, and implementation confound (including identical parameter counts "
+            "across flat/tied/reread, why flat beat reread/tied/untied, and why neural models closed 31/32 vs lexical 32/32).\n"
+            "3. Derive NEW mathematical training objectives with explicit loss formulas and gradients tailored to Lean "
+            "proof-action ranking and recurrent depth generalization.\n"
+            "4. Propose a concrete improved recurrent proof-transformer architecture specification (beyond the current "
+            "pilot's bottlenecks) AND select the single best next arm from `architecture_recipes` for the next matched "
+            "experiment, with updated predictions, controls, falsifiers, and followup_gym.\n"
+            "Keep `===MARKDOWN_BODY===` dense, rigorous, and complete (1,200-1,800 high-signal words).\n\n"
+            + json.dumps(packet, indent=2, sort_keys=True, ensure_ascii=False)
+        )
+    else:
+        user_prompt = (
+            "Analyze the pinned Lean proof-corpus inventory, architecture literature, and registered "
+            "tournament recipes below. Deliver a rigorous public mathematical derivation and select the "
+            "best next training recipe from `architecture_recipes`.\n\n"
+            + json.dumps(packet, indent=2, sort_keys=True, ensure_ascii=False)
+        )
+    cid_hash = corpus.digest({"system": SYSTEM, "packet_sha256": packet["packet_sha256"]})[:24]
     requests={"schema":corpus.SCHEMA,"custody":"research_only","training_eligible":False,
               "packet":packet,"max_tokens":args.max_tokens,
-              "requests":[{"custom_id":"dglean01_"+packet["packet_sha256"][:24],
-                           "root_id":"lean_architecture","system":SYSTEM,"user":corpus.canonical(packet)}]}
+              "requests":[{"custom_id":"dglean01_"+cid_hash,
+                           "root_id":"lean_architecture","system":SYSTEM,"user":user_prompt}]}
     requests["request_sha256"]=corpus.digest(requests)
     corpus.write(args.out,requests)
     print(requests["request_sha256"])
@@ -241,7 +302,7 @@ def submit(args):
     if estimate>int(args.max_new_usd*1_000_000) or estimate>ledger.summary()["remaining_usable_micro_usd"]:
         raise ValueError("reservation exceeds approved or remaining budget")
     print(json.dumps(submit_fable_batch(ledger=ledger,wave_name="dg_lean_foundry01",
-        requests_spec=d["requests"],out_dir=args.out,effort="high",max_tokens=d["max_tokens"]),indent=2))
+        requests_spec=d["requests"],out_dir=args.out,effort=args.effort,max_tokens=d["max_tokens"]),indent=2))
 
 
 def collect(args):
@@ -251,8 +312,19 @@ def collect(args):
     if not b or not all(c.startswith("dglean01_") for c in b["custom_ids"]):
         raise ValueError("foreign batch")
     print(json.dumps(poll_and_collect_fable_batch(ledger=ledger,batch_id=args.batch_id,
-        out_dir=args.out,poll_interval_seconds=args.poll_interval_seconds,
-        max_wait_seconds=args.max_wait_seconds),indent=2))
+        out_dir=args.out,poll_interval_seconds=10,max_wait_seconds=args.max_wait),indent=2))
+
+
+def _parse_actor_response(text: str) -> dict:
+    from datagoblin.training_gym.dg_cotp_02.fable_client import extract_json_object
+    if DELIM_JSON in text and DELIM_MD in text:
+        after_json = text.split(DELIM_JSON, 1)[1]
+        json_part, md_part = after_json.split(DELIM_MD, 1)
+        proposal = extract_json_object(json_part.strip())
+        if not proposal.get("scientific_print"):
+            proposal["scientific_print"] = md_part.strip()
+        return proposal
+    return extract_json_object(text)
 
 
 def decision(args):
@@ -265,7 +337,7 @@ def decision(args):
     corpus.write(args.out/"provider_result.json",result)
     if result.get("status")!="succeeded" or result.get("stop_reason")!="end_turn":
         raise ValueError("incomplete provider response retained")
-    proposal=extract_json_object(result["visible_text"])
+    proposal=_parse_actor_response(result["visible_text"])
     if proposal.get("action") not in RECIPES or not proposal.get("decision_proxy") or not proposal.get("predictions"):
         raise ValueError("invalid proposal")
     record={"schema":corpus.SCHEMA,"request_sha256":req["request_sha256"],
@@ -283,6 +355,7 @@ def main():
     sp=p.add_subparsers(dest="cmd",required=True)
     a=sp.add_parser("discover");a.set_defaults(fn=discover)
     a.add_argument("--roots",type=Path,nargs="+",required=True)
+    a.add_argument("--prefer-canonical",action="store_true")
     a.add_argument("--out",type=Path,required=True)
     a=sp.add_parser("draft-review");a.set_defaults(fn=draft_review)
     a.add_argument("--checkouts",type=Path,required=True);a.add_argument("--pack",type=Path,required=True)
@@ -301,6 +374,7 @@ def main():
     a.add_argument("--width",type=int,default=64);a.add_argument("--wall-seconds",type=int,default=900)
     a.add_argument("--train-cap",type=int,default=4096);a.add_argument("--eval-cap",type=int,default=512)
     a.add_argument("--decision",type=Path)
+    a.add_argument("--extra-arms",nargs="*",default=[])
     a=sp.add_parser("search");a.set_defaults(fn=search)
     a.add_argument("--pack",type=Path,required=True);a.add_argument("--run",type=Path,required=True)
     a.add_argument("--out",type=Path,required=True);a.add_argument("--max-roots",type=int,default=32)
@@ -310,14 +384,16 @@ def main():
     a.add_argument("--pack",type=Path,required=True);a.add_argument("--catalog",type=Path,default=CATALOG)
     a.add_argument("--review",type=Path,required=True);a.add_argument("--report",type=Path)
     a.add_argument("--prior-decision",type=Path);a.add_argument("--search-report",type=Path)
-    a.add_argument("--max-tokens",type=int,choices=[16384,24576,36000],default=24576)
+    a.add_argument("--max-tokens",type=int,choices=[16384,24576,36000,48000,64000],default=48000)
     a.add_argument("--out",type=Path,required=True)
     a=sp.add_parser("submit");a.set_defaults(fn=submit)
     a.add_argument("--requests",type=Path,required=True);a.add_argument("--approved-sha",required=True)
     a.add_argument("--ledger",type=Path,required=True);a.add_argument("--max-new-usd",type=Decimal,required=True)
+    a.add_argument("--effort",choices=["low","medium","high"],default="high")
     a.add_argument("--confirm-paid",action="store_true");a.add_argument("--out",type=Path,required=True)
     a=sp.add_parser("collect");a.set_defaults(fn=collect)
     a.add_argument("--ledger",type=Path,required=True);a.add_argument("--batch-id",required=True)
+    a.add_argument("--max-wait",type=int,default=1800)
     a.add_argument("--out",type=Path,required=True)
     a.add_argument("--poll-interval-seconds",type=float,default=10.0)
     a.add_argument("--max-wait-seconds",type=float,default=1800.0)

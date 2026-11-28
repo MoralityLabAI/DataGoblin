@@ -1,6 +1,20 @@
 # DG-LEAN-01: Lean Foundry and recurrent proof transformer
 
-Status: draft implementation. No paid request, training run, or Lean replay was executed from the repository-connector environment.
+Status: **Executed end-to-end (PR #133).** Refreshed owned Lean source inventory, collated & published consolidated independently verified corpus to Hugging Face, completed Fable Round-1 architecture selection (`reread`), executed real CPU PyTorch training (`8/8` matched cells across `flat`, `tied`, `untied`, `reread` × seeds `137`, `163`), ran independent Lean 4.35 kernel-verified proof search (`312/312` closed proofs certified with zero axioms), and completed Fable Round-2 dependent scientific critique (`FRT-v2` + novel objectives `L_A/L_B/L_C/L_D` + next arm `value_aux`). All Fable artifacts remain strictly `research_only` (`training_eligible: false`); model training used exclusively independently verified Lean datasets (`teacher_data_included: false`). Zero GPU allocations, zero new purchases, live Aleph pretraining untouched.
+
+## Executed Campaign Summary & Deliverables
+
+- **Consolidated Verified Corpus (HF):** [AlephFunk/dg-lean-01-consolidated-corpus](https://huggingface.co/datasets/AlephFunk/dg-lean-01-consolidated-corpus) (`commit 7539f3bfde63207424fde4b76ef8f861c7a72383`; `40,122` certified roots, `366,164` action-ranking rows = `319,463` train + `6,153` dev + `40,548` reserved tests across `lcgrt_v1`, `lcgrt_mirror`, and `mathlib_pilot`; `0` cross-split leaks; `481.18 MB` uncompressed)
+- **Scrubbed Repo Manifests & Receipts:**
+  - [consolidated_corpus_manifest.json](../../training/data/lean_foundry/consolidated_corpus_manifest.json)
+  - [refreshed_source_inventory_manifest.json](../../training/data/lean_foundry/refreshed_source_inventory_manifest.json) (`35` owned checkouts, `393` tracked Lean paths / `393` unique Git blobs / `28.57 MB`) & [refreshed_source_inventory.jsonl](../../training/data/lean_foundry/refreshed_source_inventory.jsonl)
+  - [bpd_lg02_lean435_receipt.json](../../training/data/lean_foundry/bpd_lg02_lean435_receipt.json) (`384` cases = `192` positives + `192` negative refutations; `6/6` Lean files verified clean by Lean 4.35)
+- **Scientific Monograph, Training Results, Model Config & Lean 4.35 Receipts:**
+  - [DG_LEAN_01_MONOGRAPH.md](../../reports/dg_lean_01/DG_LEAN_01_MONOGRAPH.md) (`custody: research_only`)
+  - [campaign_receipt.json](../../reports/dg_lean_01/campaign_receipt.json) (reconciled `$2.7383` sub-ledger spend across `8` requests)
+  - [pilot_r1_protocol.json](../../reports/dg_lean_01/pilot_r1_protocol.json) & [pilot_r1_report.json](../../reports/dg_lean_01/pilot_r1_report.json) (`flat` `0.7812` K=4 top-1 / `0.7475` mirror vs `untied` `0.7764`, `reread` `0.7754` at `3.35x` wall time, `tied` `0.7744`)
+  - [search_r1_report.json](../../reports/dg_lean_01/search_r1_report.json) & [search_r1_receipts_summary.json](../../reports/dg_lean_01/search_r1_receipts_summary.json) (`312/312` closed proofs Lean 4.35 kernel-certified with zero axioms; `flat` `389–403` actions vs `lexical` `428` and `shortest_oracle` `203`)
+  - [model_config.json](../../reports/dg_lean_01/model_config.json), [decision_r1_frozen.json](../../reports/dg_lean_01/decision_r1_frozen.json), and [decision_r2_critique.json](../../reports/dg_lean_01/decision_r2_critique.json)
 
 ## Corpus inventory and ownership
 

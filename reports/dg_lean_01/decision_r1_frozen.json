@@ -1,0 +1,85 @@
+{
+  "custody": "research_only",
+  "decision_sha256": "2bc07fc68ea03a5810fe66e16ce1d0668098b4207f67a9ee13725b620ab74319",
+  "pack_manifest_sha256": "741b1cdc1ed17e60a3e55baef25fa5e2596846636dbf42423939c7d1b18971eb",
+  "proposal": {
+    "action": "reread",
+    "controls": [
+      "tied",
+      "flat",
+      "untied"
+    ],
+    "decision_proxy": "Run `reread` first: all five more elaborate arms (coprime, value_aux, shuffled_aux, answer_rlt, answer_damp) include rereading, yet no report isolates it. It differs from `tied` by one factor, and `untied` bounds the capacity explanation. Offline ranking only; pool availability cannot move; closure is underpowered at seed sd of about 18 points.",
+    "falsifiers": [
+      "Paired-seed mean (reread minus tied) top-1 on test_mirror_id plus test_mirror_deep below +1.0 point, or its 90% paired interval includes 0: rereading unsupported; re-base later arms on tied",
+      "(untied minus tied) at least as large as (reread minus tied): gain is attributable to capacity, not source access",
+      "(tied minus flat) below +5 points on mirror splits: recurrence not needed at this scale; audit the implementation against the prior T-ladder",
+      "Any nonzero between-arm difference in pool availability: run void",
+      "Absolute between-arm top-1 difference above 1 point on saturated original splits: suspect regression or leakage",
+      "reread evaluated at K=6 or K=8 falls more than 5 points below K=4: fixed-depth instability confirmed; prioritise coprime"
+    ],
+    "followup_gym": {
+      "if_refuted": "keep tied as base; request registration of mixed-depth and auxiliary arms without rereading before testing them",
+      "if_supported": "coprime vs reread on the same seeds, evaluated at K in {3,4,5,6,8}; then value_aux vs shuffled_aux vs coprime",
+      "independent": "pool-miss vs rank-miss audit on fresh lineage-disjoint goals, reporting kernel-verified pool ceiling and conditional rank recall separately with Wilson intervals; BFS/union-find oracle as zero-neural baseline",
+      "unregistered_hypotheses": "latent slot count and typed roles are not a factor in architecture_recipes; register a slot ablation before making any workspace claim"
+    },
+    "predictions": {
+      "basis": "priors only; no development or search report exists for this campaign",
+      "depth_transfer_delta": {
+        "metric": "change in (test_mirror_deep minus test_mirror_id) top-1 gap, plus evaluation at K=6 and K=8",
+        "note": "fixed-depth training may degrade at K other than 4 in both arms",
+        "points": {
+          "interval_80pct": [
+            -4,
+            9
+          ],
+          "point": 2
+        }
+      },
+      "pool_availability_delta": {
+        "points": 0,
+        "uncertainty": "exactly 0 by construction; any nonzero value is a pipeline defect"
+      },
+      "proof_closure_delta": {
+        "if_later_measured_b1_mirror_points": {
+          "interval_80pct": [
+            -15,
+            25
+          ],
+          "point": 5
+        },
+        "note": "prior seed sd about 18 points; roughly 80 seeds per arm needed to resolve 8 points unpaired",
+        "status": "not measured in this offline experiment"
+      },
+      "top1_delta": {
+        "comparison": "reread minus tied, paired seeds, root-clustered",
+        "mirror_splits_points": {
+          "interval_80pct": [
+            -2,
+            10
+          ],
+          "point": 3
+        },
+        "saturated_original_splits_points": {
+          "interval_80pct": [
+            -0.5,
+            0.5
+          ],
+          "point": 0
+        }
+      }
+    },
+    "scientific_print": "# DG-LEAN-01: next arm selection — `reread`\n\n## 1. What the pinned evidence supports\n\n**Status.** `actual_development_report`, `actual_search_report` and `prior_frozen_decision` are all null. Every delta below is therefore a prior, not a measurement.\n\n**Corpus arithmetic.**\n\n- The rows total 109,571 + 256,271 + 322 = 366,164, which matches the split sum (train 319,463).\n- There are 40,122 roots, so about 9.1 rows per root. The root, not the row, is the independent unit, and intervals must be root-clustered.\n- The Lean inventory has 1,219 files and 84,889,171 bytes. Seven giant certificate files hold 74,515,825 bytes (87.8%), so the usable non-certificate source is about 10.4 MB.\n- `mathlib_pilot` has 322 rows, `test_file` 44 and `test_long` 79. At n = 44 a Wilson half-width is about ±15 points, so these splits cannot discriminate arms.\n- The near-duplicate audit is still open.\n\n**Prior campaign facts (LoopedTransformers c1–c4).**\n\n- Original holdouts saturate: validation top-1 is 99.9%, and the report attributes the solved depth splits to local structural cues.\n- Only the mirror split separates models.\n- Seed sd is about 18 closure points, and HRM-vs-flat flips sign with size.\n- Training-time recurrence mattered (T = 1 → 8 gave 8.9 → 50.8 on mirror, one seed).\n- RLT-01/02 did not establish a benefit of rectified over direct or matched-damped feedback.\n\n**Consequence.** The only informative splits here are `test_mirror_id` (2,420 rows) and `test_mirror_deep` (6,445 rows). The primary metric must be offline top-1 with paired seeds, not closure.\n\n## 2. Recurrence equations\n\nLet c = E(x) be the encoded public packet (goal, hypotheses, candidate menu), z_k the workspace state, K the loop count, and R the ranking readout over menu candidates.\n\n- **flat:** z_1 = F_θ(z_0(c)), K = 1.\n- **tied:** z_{k+1} = F_θ(z_k), for k = 0..3. The source enters only through z_0.\n- **untied:** z_{k+1} = F_{θ_k}(z_k), with four distinct cores.\n- **reread:** u_{k+1} = F_θ(z_k) + X_ψ(z_k, c), where X_ψ is shared cross-attention to c. Then z_{k+1} = u_{k+1}.\n- **feedback family:** z_{k+1} = z_k + η_k (u_{k+1} − z_k).\n  - direct: η_k = 1.\n  - RLT: η_k = 1/(K − k).\n  - damp: constant η.\n- **coprime:** K is sampled from {3,4,5} per batch (I assume uniformly, giving a mean of 4 visits), with the same terminal loss.\n- **value_aux:** L = L_rank + 0.25·L_cost. The cost target is c(a) = 1 + Σ size[g′] over the child goals of a, and is null if any child is unprovable.\n- **shuffled_aux:** the same loss with cost targets permuted.\n\n**Implementation caveat.** If z already contains all source tokens under self-attention, `reread` is nearly redundant with `tied`. The code must be checked for this before interpreting the result.\n\n**RLT closed form.** For K = 4, η = (1/4, 1/3, 1/2, 1). Because η_{K−1} = 1, the terminal state is z_K = u_K exactly, so RLT acts only through the penultimate state. Telescoping gives:\n\nz_{K−1} = (1/K)·z_0 + Σ_{j=1}^{K−1} u_j / ((K−j)(K−j+1))\n\nFor K = 4 the weights are 1/4, 1/12, 1/6, 1/2, which sum to 1. Two consequences follow:\n\n- The trajectory depends on the requested K, so a K = 4 prefix cannot be read out of a longer run.\n- A constant damp matching the z_0 weight needs (1−η)³ = 1/4, so η ≈ 0.37. The registered damp constant is not in the packet, so \"matched\" is unverified.\n\n**Depth aliasing.** In the linear rotation toy, terminal-only training at depth T fits A^T = B. This admits T aliases, θ = φ + 2πj/T. Alias j has zero error at depth K iff T divides jK. With per-depth targets at two coprime depths, 3θ ≡ 3φ and 4θ ≡ 4φ force θ ≡ φ, so mixing identifies the operator.\n\nThe theorem transfers to ranking only by analogy. Here the label is the same at every depth. Mixing therefore imposes readout invariance R(z_3) ≈ R(z_4) ≈ R(z_5), a pressure toward a readout-stable fixed set. It also cuts guaranteed compute to three loops, which could hurt deep mirror states.\n\n## 3. Parameter and visit accounting\n\nSymbols: P_e encoder, P_b core, P_x cross-attention, P_h rank head, P_v cost head. Actual counts are not in the packet and must come from the training receipts.\n\n| arm | parameters | core visits | source reads | extra loss |\n|---|---|---:|---:|---|\n| flat | P_e + P_b + P_h | 1 | 1 (init) | none |\n| tied | P_e + P_b + P_h | 4 | 1 (init) | none |\n| untied | P_e + 4P_b + P_h | 4 | 1 (init) | none |\n| reread | P_e + P_b + P_x + P_h | 4 | 4 | none |\n| coprime | as reread | 3/4/5 (mean 4) | = visits | none |\n| value_aux | as reread + P_v | 3/4/5 | = visits | 0.25 true cost |\n| shuffled_aux | as reread + P_v | 3/4/5 | = visits | 0.25 shuffled cost |\n| answer_rlt | as reread | 4 | 4 | none |\n| answer_damp | as reread | 4 | 4 | none |\n\nStructural observations:\n\n- Five of nine arms sit on top of `reread`, so it is the hub of the tournament.\n- `reread` vs `tied` is single-factor in architecture but adds P_x and four cross-attention passes. No registered arm removes this capacity and FLOP confound.\n- `untied` (4× core parameters, no rereading) bounds the capacity explanation.\n- The auxiliary factorial is incomplete: no arm has the auxiliary loss without mixing.\n- Slot count and typed roles are not a registered factor, so the workspace hypothesis is untestable in this tournament.\n\n## 4. Competing hypotheses\n\n- **H1 (rereading):** Mirror decoys copy the true derivation rule for rule, with dead leaves. Discriminating them requires chasing each chain to its leaves. With `tied`, all rules must be packed into z_0 and survive four rewrites. With rereading, each loop can look up the producers of the current frontier atom. Prediction: gain on mirror splits, largest on `test_mirror_deep`, none on saturated splits.\n- **H0 (redundancy):** The state already carries the source, so rereading adds only parameters. Prediction: reread − tied ≈ 0, or no larger than untied − tied.\n- **H2 (tying):** Shared weights give a depth-transferable step, and untied gives capacity. The c1 evidence (flat ≥ HRM, no size trend) forbids presupposing either.\n- **H3 (coprime mixing):** Mixing improves stability at K ≠ 4. It can only be tested by evaluating at K ∈ {3,4,5,6,8}, and it needs `reread` as its matched control.\n- **H4 (value cost):** The cost target refines the rank label, since the positive is the candidate with minimal finite cost. On mirror, though, negatives are already \"unprovable\", which the rank loss sees, so I expect the marginal information to be modest. The decisive contrast is value_aux > coprime ≥ shuffled_aux. If value_aux ≈ shuffled_aux, any gain is regularisation.\n- **H5 (damping):** Since z_K = u_K, RLT is a penultimate-state smoother. Prior campaigns found no reliable benefit, so I expect a small effect of unknown sign.\n\nThe Compactification results (CGC-01/02) are unformalised and unmeasured on trained models. They may later serve as a diagnostic for effective workspace rank, but they are not evidence for any arm. BPD-LG-02 (384 kernel-checked cases) is an evaluation-only stress set, and its BFS/union-find oracle scores 100% on the Horn fragment. That oracle is a mandatory zero-neural baseline: the scientific question here is architecture, not capability.\n\n## 5. Offline ranking is not proof search, and pool misses are not rank errors\n\n**Decomposition.** Top-1 = A · R, where A = P(menu contains a verified positive) and R = P(positive ranked first | present). Architecture changes only R.\n\n- On LCGRT on-path states, A = 1 by construction, because the theorems are certified and the menu is Lean's `expand`.\n- Off-path states in live search may have no positive at all and need an explicit \"none\" outcome.\n- On real goals the balance reverses. In the historical 588-goal replay, automation@8 closed 307, and only 20 of the 281 misses had a witness in the menu. Thus 261/281 (92.9%) of misses were pool misses that no ranker can fix, and the ceiling was 327/588 (55.6%). That archive is evaluation-only.\n\n**Closure amplifies and obscures.** On mirror, one wrong choice can consume the b1 budget, so closure behaves roughly like p^n. As an illustration with assumed n = 8, moving p from 0.92 to 0.95 moves closure from 51% to 66%. Even that 15-point swing is below one seed sd of 18. Resolving 8 points unpaired would need about 2·18²·2.8²/8² ≈ 80 seeds per arm.\n\nClosure is therefore not a decision metric for this pilot, and nothing here licenses a kernel-verified search claim.\n\n## 6. Why `reread` is selected\n\n`value_aux` plausibly has the highest ceiling. It also differs from any interpretable base by three factors (rereading, mixing, auxiliary loss). Under prior seed noise, a win or loss there could not be attributed.\n\n`reread` is the smallest step that validates the component every later arm assumes. It also becomes the matched control for `coprime`, `answer_rlt` and `answer_damp`.\n\n**Expected gains (priors, 80% intervals).**\n\n| quantity | comparison | expected | interval |\n|---|---|---:|---|\n| Mirror top-1 | reread − tied | +3 points | [−2, +10] |\n| Saturated-split top-1 | reread − tied | 0 | ±0.5 |\n| Deep-minus-id gap | reread − tied | +2 points | [−4, +9] |\n| Pool availability | any arm pair | 0 | exact |\n| Closure | not measured | — | — |\n\n## 7. Experimental design\n\n- **Arms:** `reread`, with `tied`, `flat` and `untied` as controls.\n- **Matching:** identical data order, step count, batch size and optimiser. The seed schedule is the registered one. With fewer than five paired seeds, the result is labelled pilot evidence only.\n- **Checkpointing:** evaluate the final checkpoint, with no selection on any test split.\n- **Primary metric:** top-1 on choice states of `test_mirror_id` and `test_mirror_deep`, with root-clustered bootstrap within seed and paired-seed intervals across seeds.\n- **Secondary metrics:**\n  - top-1 on saturated splits, as a regression guard;\n  - evaluation at K ∈ {2,4,6,8} for the looped arms;\n  - parameter counts and FLOPs per decision from receipts;\n  - A and R reported separately.\n- **Baselines:** lexical-order ranker and BFS/union-find oracle.\n\n**Refutation thresholds.**\n\n- **Rereading unsupported:** reread − tied below +1.0 point on mirror, or a 90% paired interval that includes 0.\n- **Capacity explanation:** untied − tied ≥ reread − tied.\n- **Recurrence check:** tied − flat below +5 points triggers an implementation audit.\n- **Pool integrity:** any nonzero availability difference voids the run.\n- **Depth instability:** a drop of more than 5 points at K = 6 or 8 relative to K = 4 prioritises `coprime`.\n\n**Next steps.**\n\n- If supported: `coprime` vs `reread` with multi-K evaluation, then the value_aux / shuffled_aux / coprime triple.\n- If refuted: re-base on `tied` and register non-reread mixing and auxiliary arms.\n- Independently of the outcome: a fresh, lineage-disjoint pool-miss vs rank-miss audit.\n\nNo arm is promoted automatically."
+  },
+  "provider_result_sha256": "86873d03b7207472f59ac9673670ffee51b40c1306e9a22b1e138d0808c20f0d",
+  "request_sha256": "557f5cf3ad4eb359254cf7b09e8c55bd2549b97b8e3239e1a4ba8c3acb4e70be",
+  "required_controls": [
+    "flat",
+    "tied",
+    "untied"
+  ],
+  "schema": "dg.lean_foundry01.v1",
+  "status": "advisory_pending_operator_run",
+  "training_eligible": false
+}
