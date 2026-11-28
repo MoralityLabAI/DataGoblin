@@ -6,7 +6,9 @@ oracle, not a deployed policy or a full game solver on long horizons.
 """
 from __future__ import annotations
 
+import gc
 import json
+import os
 import random
 import time
 from pathlib import Path
@@ -14,6 +16,17 @@ from pathlib import Path
 import torch
 from torch import nn
 from torch.nn import functional as fn
+
+try:
+    import psutil as _psutil
+except ImportError:  # pragma: no cover
+    _psutil = None
+
+
+def _current_rss_mb() -> float | None:
+    if _psutil is None:
+        return None
+    return round(_psutil.Process(os.getpid()).memory_info().rss / (1024 * 1024), 2)
 
 from .hg_epd_01 import (
     F, Config, Oracle, belief_targets, digest, initial_weights,
@@ -183,6 +196,14 @@ def score_predictions(belief, transition, q, data):
     hidden_brier = (belief[:, :, 1:3]-truth[:, :, 1:3]).square().mean(-1)
     nested = (belief[:, :, 3:]-truth[:, :, 3:]).abs().mean(-1)
     trans_err = (transition-data["transition"]).abs().mean(-1)
+    # Unjustified posterior drift on opaque consultations (mode==0 and prev action in {1,2})
+    x_feat = data["x"]
+    if belief.shape[1] > 1:
+        opaque_consult = (x_feat[:, 1:, 0] > 0.5) & ((x_feat[:, 1:, 17] + x_feat[:, 1:, 18]) > 0.5)
+        npc_step_drift = (belief[:, 1:, 1:3] - belief[:, :-1, 1:3]).abs().mean(-1)
+        opaque_drift = float((npc_step_drift * opaque_consult).sum() / opaque_consult.sum().clamp_min(1)) if opaque_consult.any() else 0.0
+    else:
+        opaque_drift = 0.0
 
     def avg(x, mask=None):
         if mask is None:
@@ -193,6 +214,7 @@ def score_predictions(belief, transition, q, data):
             "hidden_mae": avg(hidden), "hidden_brier": avg(hidden_brier),
             "nested_mae": avg(nested),
             "posterior_mae": avg((belief-gold).abs()),
+            "opaque_posterior_drift": opaque_drift,
             "transition_probability_mae": avg(trans_err, nont),
             "realized_transition_brier": avg((p-truth_dx).square(), nont),
             "decision_regret": avg(regret, nont),
@@ -261,7 +283,7 @@ def write_json(path, value):
 
 def train(out, *, arms=ARMS, seeds=(137, 163), count=32, eval_count=24,
           horizon=8, steps=100, batch_size=16, width=32, loops=3,
-          wall_seconds=900, data_seed=20261129):
+          wall_seconds=900, data_seed=20261129, max_rss_mb=2048):
     """Actual matched CPU updates; fixed public development and OOD panels."""
     if (not arms or len(set(arms)) != len(arms) or not set(arms) <= set(ARMS)
             or not seeds or len(set(seeds)) != len(seeds) or len(seeds) > 8
@@ -274,6 +296,7 @@ def train(out, *, arms=ARMS, seeds=(137, 163), count=32, eval_count=24,
     out.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(1)
     deadline = time.monotonic() + wall_seconds
+    peak_rss = _current_rss_mb() or 0.0
     raw = {s: make_split(s, count if s == "train" else eval_count, data_seed, horizon)
            for s in ("train", "dev", "ood")}
     data = {k: tensorize(v) for k, v in raw.items()}
@@ -282,8 +305,8 @@ def train(out, *, arms=ARMS, seeds=(137, 163), count=32, eval_count=24,
         raise AssertionError("root leak")
     protocol = {"arms": list(arms), "seeds": list(seeds), "steps": steps,
                 "horizon": horizon, "width": width, "loops": loops, "batch_size": batch_size,
-                "data_seed": data_seed, "splits": {k: {"roots": len(v), "digest": digest(v)}
-                                                  for k, v in raw.items()},
+                "data_seed": data_seed, "max_rss_mb": max_rss_mb,
+                "splits": {k: {"roots": len(v), "digest": digest(v)} for k, v in raw.items()},
                 "teacher_data_included": False,
                 "scope": "offline prefix prediction and one-step decision targets; public dev/OOD"}
     write_json(out/"protocol.json", protocol)
@@ -298,7 +321,9 @@ def train(out, *, arms=ARMS, seeds=(137, 163), count=32, eval_count=24,
         torch.manual_seed(seed)
         anchor = EpistemicNet("tied", width).state_dict()
         for arm in arms:
-            if time.monotonic() >= deadline:
+            cur_rss = _current_rss_mb() or 0.0
+            peak_rss = max(peak_rss, cur_rss)
+            if time.monotonic() >= deadline or (max_rss_mb and cur_rss > max_rss_mb):
                 break
             torch.manual_seed(seed)
             model = EpistemicNet(arm, width)
@@ -327,29 +352,50 @@ def train(out, *, arms=ARMS, seeds=(137, 163), count=32, eval_count=24,
                     history.append({"update": done, "loss": float(loss.detach())})
             model.eval()
             curves = {}
+            loop_flips = {}
             if done == steps:
                 depths = (1,) if arm in ("stateless", "gru") else (1, 2, 3, 4, 6)
                 with torch.no_grad():
+                    preds_by_depth = {}
                     for depth in depths:
                         if time.monotonic() >= deadline:
                             break
-                        curves[str(depth)] = {s: summarize_by_family(model(data[s]["x"], depth), data[s])
+                        preds_by_depth[depth] = {s: model(data[s]["x"], depth) for s in ("dev", "ood")}
+                        curves[str(depth)] = {s: summarize_by_family(preds_by_depth[depth][s], data[s])
                                               for s in ("dev", "ood")}
+                    if len(depths) > 1 and all(d in preds_by_depth for d in depths):
+                        for s in ("dev", "ood"):
+                            truth_bin = (data[s]["truth"][:, :, 1:3] >= 0.5)
+                            flips_s = {}
+                            for d_prev, d_next in zip(depths[:-1], depths[1:]):
+                                c_prev = (preds_by_depth[d_prev][s][0][:, :, 1:3] >= 0.5) == truth_bin
+                                c_next = (preds_by_depth[d_next][s][0][:, :, 1:3] >= 0.5) == truth_bin
+                                flips_s[f"{d_prev}->{d_next}"] = {
+                                    "correct_to_wrong": float((c_prev & ~c_next).float().mean()),
+                                    "wrong_to_correct": float((~c_prev & c_next).float().mean()),
+                                }
+                            loop_flips[s] = flips_s
+            cur_rss = _current_rss_mb() or 0.0
+            peak_rss = max(peak_rss, cur_rss)
             status = "completed" if done == steps and len(curves) == (1 if arm in ("stateless", "gru") else 5) else "censored"
             result = {"arm": arm, "seed": seed, "status": status, "updates": done,
                       "parameters": sum(p.numel() for p in model.parameters()),
                       "root_presentations": done*batch_size,
                       "recurrent_visits": done*batch_size*(horizon+1)*(1 if arm in ("stateless", "gru") else loops),
-                      "wall_seconds": time.monotonic()-start,
-                      "history": history, "depth_curves": curves}
+                      "wall_seconds": round(time.monotonic()-start, 3),
+                      "rss_mb": cur_rss, "peak_rss_mb": peak_rss,
+                      "history": history, "depth_curves": curves, "loop_flips": loop_flips}
             write_json(out/f"{arm}-{seed}.json", result)
             results.append(result)
             if status == "completed":
                 torch.save({"state_dict": model.state_dict(), "arm": arm, "width": width,
                             "protocol_sha256": digest(protocol), "data_seed": data_seed,
                             "training_horizon": horizon}, out/f"{arm}-{seed}.pt")
+            del model, opt
+            gc.collect()
     final = {"planned_cells": len(arms)*len(seeds),
              "completed_cells": sum(r["status"] == "completed" for r in results),
+             "peak_rss_mb": peak_rss,
              "protocol_sha256": digest(protocol), "results": results,
              "teacher_data_included": False,
              "scope": "descriptive CPU development results; no promotion or live-policy claim"}

@@ -1,0 +1,161 @@
+{
+  "custody": {
+    "fable_outputs_excluded": true,
+    "gold_separated_from_actor_inputs": true,
+    "teacher_data_included": false,
+    "training_admission": "ADMITTED_FOR_TRAIN_AND_PUBLIC_DEV_EVAL_PENDING_10M_SCALING_GATE"
+  },
+  "ecosystem_integration": {
+    "DG_LEAN_01": "Registers exact rational invariance lemmas (opaque posterior invariance, nested 2nd-order belief q^2+(1-q)^2, EPD-04 1-class value collapse) as Lean 4 formalization targets.",
+    "EvalMath": "Directly embeds ESF-01 CPF moment bounds (EPD-03), gold-calibration triad confounds, and compactification/revocation Nerode widths (EPD-04).",
+    "HybridTRMLDT": "Provides exact per-loop belief/value targets and EPD-06 VoT halting labels for tied recurrent TRM/LDT depth extrapolation.",
+    "SelfModels": "Maps first/second-order belief slots (sA, sB) and epistemic-drift metrics onto recursive self/other-model probes (nafsprobe / smtk)."
+  },
+  "generator_schema": "dg.hg_epd01.v1",
+  "published_archives": {
+    "dev_evaluator_gold.jsonl.gz": {
+      "compressed_bytes": 244540,
+      "compressed_sha256": "65a2408d6848e93adf104fcf53d43c4083f59e060a40b28c303a819ad2b22b7b",
+      "role": "evaluator_only_gold",
+      "split": "dev",
+      "uncompressed_bytes": 1148612,
+      "uncompressed_sha256": "912777e4ef5517bb0b3f0b554ea94cf8d5a5d7b96b91e585a1417172f7708924"
+    },
+    "dev_public.jsonl.gz": {
+      "compressed_bytes": 28900,
+      "compressed_sha256": "990e4d5c944946872bc292338b022ef108050228603e36a17690251b83226007",
+      "role": "actor_visible_public",
+      "split": "dev",
+      "uncompressed_bytes": 462892,
+      "uncompressed_sha256": "44fc6711b41db290fcda84e8af9f2cb957842d036e1385dfa39ac7a04a956c4b"
+    },
+    "ood_evaluator_gold.jsonl.gz": {
+      "compressed_bytes": 164632,
+      "compressed_sha256": "d8aac48b0960244616736bb9021d2e1f995727ea328ee0ca66f31aa8f74d4f73",
+      "role": "evaluator_only_gold",
+      "split": "ood",
+      "uncompressed_bytes": 702707,
+      "uncompressed_sha256": "db49ac6b8a11ce74b4fa5caed26c9729ec35ca004879922866ea475585540efc"
+    },
+    "ood_public.jsonl.gz": {
+      "compressed_bytes": 17573,
+      "compressed_sha256": "de7fd8df2a00f5df98e2d0ff055398b83b68e9fac5ee4dc7a70ae68f7a846ca2",
+      "role": "actor_visible_public",
+      "split": "ood",
+      "uncompressed_bytes": 280221,
+      "uncompressed_sha256": "c7d4ecb82c194ca7173817112e6f843d4cc1e30a0437c682e7c18bde921f2d0a"
+    },
+    "train_evaluator_gold.jsonl.gz": {
+      "compressed_bytes": 1525051,
+      "compressed_sha256": "92d1b6efa4aed7897785e42381fea3051a5d82c26f353f51926acb368c2d1737",
+      "role": "evaluator_only_gold",
+      "split": "train",
+      "uncompressed_bytes": 7166094,
+      "uncompressed_sha256": "cab4c287b00e171aacf86309ce1b90384ef8e2fc95fc382a1ba32354dc0d96b8"
+    },
+    "train_public.jsonl.gz": {
+      "compressed_bytes": 176517,
+      "compressed_sha256": "02876a48049c253331aad3dbb642c671c560054c8c82bf9a5021d62783caaebb",
+      "role": "actor_visible_public",
+      "split": "train",
+      "uncompressed_bytes": 2892477,
+      "uncompressed_sha256": "bff5d90bd6c7729129d25484148370855ccdb7072c7b686ad98f990efb796609"
+    }
+  },
+  "schema": "datagoblin.hg_epd01.corpus_manifest.v1",
+  "splits": {
+    "dev": {
+      "families": [
+        "opaque",
+        "direct",
+        "nested",
+        "confounded",
+        "direct_shift"
+      ],
+      "gold_bytes": 1148612,
+      "gold_sha256": "912777e4ef5517bb0b3f0b554ea94cf8d5a5d7b96b91e585a1417172f7708924",
+      "gold_tokens_aleph_smollm2": 777434,
+      "public_bytes": 462892,
+      "public_sha256": "44fc6711b41db290fcda84e8af9f2cb957842d036e1385dfa39ac7a04a956c4b",
+      "public_tokens_aleph_smollm2": 199258,
+      "roots": 400,
+      "structural_duplication_rate": 0.0,
+      "tokens_by_family": {
+        "confounded": 39957,
+        "direct": 39714,
+        "direct_shift": 40037,
+        "nested": 39688,
+        "opaque": 39862
+      },
+      "unique_visible_histories": 400,
+      "unique_visible_history_tokens_aleph_smollm2": 199258
+    },
+    "ood": {
+      "families": [
+        "nested_shift",
+        "confounded_shift"
+      ],
+      "gold_bytes": 702707,
+      "gold_sha256": "db49ac6b8a11ce74b4fa5caed26c9729ec35ca004879922866ea475585540efc",
+      "gold_tokens_aleph_smollm2": 480315,
+      "public_bytes": 280221,
+      "public_sha256": "c7d4ecb82c194ca7173817112e6f843d4cc1e30a0437c682e7c18bde921f2d0a",
+      "public_tokens_aleph_smollm2": 119945,
+      "roots": 240,
+      "structural_duplication_rate": 0.0,
+      "tokens_by_family": {
+        "confounded_shift": 60207,
+        "nested_shift": 59738
+      },
+      "unique_visible_histories": 240,
+      "unique_visible_history_tokens_aleph_smollm2": 119945
+    },
+    "train": {
+      "families": [
+        "opaque",
+        "direct",
+        "nested",
+        "confounded",
+        "direct_shift"
+      ],
+      "gold_bytes": 7166094,
+      "gold_sha256": "cab4c287b00e171aacf86309ce1b90384ef8e2fc95fc382a1ba32354dc0d96b8",
+      "gold_tokens_aleph_smollm2": 4847076,
+      "public_bytes": 2892477,
+      "public_sha256": "bff5d90bd6c7729129d25484148370855ccdb7072c7b686ad98f990efb796609",
+      "public_tokens_aleph_smollm2": 1244920,
+      "roots": 2500,
+      "structural_duplication_rate": 0.0,
+      "tokens_by_family": {
+        "confounded": 249256,
+        "direct": 248121,
+        "direct_shift": 250336,
+        "nested": 248031,
+        "opaque": 249176
+      },
+      "unique_visible_histories": 2500,
+      "unique_visible_history_tokens_aleph_smollm2": 1244920
+    }
+  },
+  "tokenizer": {
+    "name": "HuggingFaceTB/SmolLM2 (Aleph frozen tokenizer)",
+    "sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "verified_aleph_match": true
+  },
+  "totals": {
+    "combined_tokens_aleph_smollm2": 7668948,
+    "cross_split_root_overlap": 0,
+    "exact_oracle_spot_checks_passed": 66,
+    "family_shannon_entropy_bits": 2.6104,
+    "global_structural_duplication_rate": 0.0,
+    "gold_tokens_aleph_smollm2": 6104825,
+    "meets_1m_unique_token_target": true,
+    "public_tokens_aleph_smollm2": 1564123,
+    "total_roots": 3140,
+    "unique_config_cue_templates": 1551,
+    "unique_public_tokens_aleph_smollm2": 1564123,
+    "unique_roots": 3140,
+    "unique_visible_histories": 3140,
+    "wall_seconds": 64.109
+  }
+}

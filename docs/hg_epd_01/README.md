@@ -1,9 +1,11 @@
 # HG-EPD-01: Hypergame Epistemic Dynamics
 
-**Status:** implementation and regression suite; exact independent positive-control
-witness executed. The neural training and Python test suite require execution in
-a repository checkout. No model-provider call, GPU allocation, or live Aleph
-training change.
+**Status:** Phases 1–5 completed on CPU (`0 GB` VRAM, peak RSS `308.9 MB`, `0` paid API calls, Aleph pretraining untouched). Full ranked research report, 24 trained checkpoints, exact verification receipts, `EPD-02..06` extensions, closed-loop policy receipts, and the verified `1.56M`-unique-token Aleph-tokenized corpus are published under `reports/hg_epd_01/`:
+- [HG_EPD_01_RESEARCH_REPORT.md](../../reports/hg_epd_01/HG_EPD_01_RESEARCH_REPORT.md)
+- [hg_epd_01_master_receipt.json](../../reports/hg_epd_01/receipts/hg_epd_01_master_receipt.json)
+- [epd_extensions_receipt.json](../../reports/hg_epd_01/receipts/epd_extensions_receipt.json)
+- [corpus_manifest.json](../../reports/hg_epd_01/corpus/corpus_manifest.json)
+- Trained checkpoints: `reports/hg_epd_01/checkpoints/` (16 pilot checkpoints) and `reports/hg_epd_01/checkpoints_400/` (8 400-step scaling checkpoints).
 
 ## Motivation and historical boundary
 
