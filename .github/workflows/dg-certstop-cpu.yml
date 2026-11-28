@@ -1,0 +1,45 @@
+name: DG-CERTSTOP CPU qualification
+on:
+  pull_request:
+    paths:
+      - 'post_training/certstop/**'
+      - '.github/workflows/dg-certstop-cpu.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU fixture dependencies
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install safetensors numpy
+      - name: Fetch pinned CPU engine
+        uses: actions/checkout@v4
+        with:
+          ref: '538b2bce07d71b34f475eda1ea4f86e4348b162d'
+          path: pinned-engine
+          persist-credentials: false
+      - name: Verify procedural certificate gym
+        run: |
+          mkdir -p certstop-receipts
+          python post_training/certstop/rh_comp_08_12.py > certstop-receipts/reference.json
+          python post_training/certstop/gym.py > certstop-receipts/gym.json
+          python post_training/certstop/depth_bench.py --fixture --roots 100 --out certstop-receipts/depth.json
+      - name: Verify inference-only export
+        run: python post_training/certstop/export_100m.py --self-test > certstop-receipts/export.json
+      - name: Verify shared prefill and promotion
+        run: |
+          python post_training/certstop/resumable_prefill.py --engine pinned-engine/Agonist/cpu_runner/engine.py --out certstop-receipts/resumable.json
+          python post_training/certstop/shared_policy_cost.py certstop-receipts/resumable.json > certstop-receipts/reuse-cost.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dg-certstop-cpu-receipts
+          path: certstop-receipts/
