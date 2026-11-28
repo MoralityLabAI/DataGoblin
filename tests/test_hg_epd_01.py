@@ -171,3 +171,17 @@ def test_small_actual_training(tmp_path):
                  count=2,eval_count=2,horizon=3,steps=2,batch_size=2,width=16,
                  loops=2,wall_seconds=120)
     assert result["completed_cells"]==3
+
+
+def test_independent_opaque_reference_receipt():
+    from pathlib import Path
+    from datagoblin.training_gym.hg_epd_01 import opaque_reference
+
+    receipt = json.loads((Path(__file__).resolve().parents[1] /
+                          "reports/hg_epd_01/opaque_reference_receipt.json").read_text(encoding="utf-8"))
+    actual = opaque_reference()
+    for expected, row in zip(receipt["rows"], actual):
+        assert all(expected[k] == v for k, v in row.items())
+    assert len(actual) == len(receipt["rows"]) == 9
+    assert F(actual[8]["hidden_naive_brier"]) > F(actual[0]["hidden_naive_brier"])
+    assert F(actual[8]["public_next_brier"]) < F(actual[0]["public_next_brier"])
