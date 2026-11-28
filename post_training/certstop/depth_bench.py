@@ -12,7 +12,7 @@ from rh_comp_08_12 import schedule_audit, latest_end, factoring_frontier
 
 DEPTHS = (1, 2, 4, 8, 10)
 RULES = {
-    'scheduling': 'Return candidate {"order":[vertex indices],"cut":[reachable ideal bitmasks]}. Minimize peak; allocate before release. A cut must contain empty, exclude full and be closed under steps below the proposed peak. If sink_policy is null, request clarification.',
+    'scheduling': 'Return candidate {"order":[vertex indices],"cut":[reachable ideal bitmasks]}. Minimize peak; allocate before release; free nonsinks after last consumer. Under release, free sinks after their own allocation; under retain, keep them to the end. A cut must contain empty, exclude full and be closed under steps below the proposed peak. If sink_policy is null, request clarification.',
     'retention': 'Return candidate {"kept":[interval indices],"dual":{"times":[time indices],"uncovered_intervals":[indices],"value":integer}}. Maximize kept count under inclusive interval capacities. Dual charges selected capacities plus uncovered intervals.',
     'continuation': 'Return candidate {"witnesses":[[observation index,[action indices in pullback order]],...]}. Basis rows must be independent, contain observations in span and be closed under each action; rows are integer bitmasks over GF(2).',
     'factoring': 'Return candidate {"helpers":[block indices],"lambda":[nonnegative numerator,positive denominator]}. Blocks are [uses,body,reference,overhead,admissible]. Maximize closure saving under root cap and helper cap. Lambda is a rational upper-bound witness.',
