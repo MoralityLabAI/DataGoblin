@@ -20,6 +20,7 @@ import httpx
 
 from datagoblin.training_gym.dg_cotp_02.budget import BudgetLedger
 from datagoblin.training_gym.dg_cotp_02.evidence_v2 import digest
+from datagoblin.training_gym.dg_cotp_02.source_context_v2 import source_context
 from datagoblin.training_gym.dg_cotp_02.cot_proxy import (
     build_matched_cot_proxy_variants,
     write_cot_proxy_variant_pack,
@@ -56,6 +57,18 @@ from datagoblin.training_gym.dg_cotp_02.prints_and_atlas import (
 )
 from datagoblin.training_gym.dg_cotp_02.scoring import compute_campaign_metrics, score_episode
 from datagoblin.training_gym.dg_cotp_02.verifiers import execute_fixture_observation, verify_lean_snippet
+
+
+def _add_reviewed_source_context(args: argparse.Namespace, requests: list[dict[str, Any]]) -> None:
+    if not args.confirm_paid or args.source_review is None:
+        raise PermissionError("paid waves require explicit authorization and reviewed source excerpts")
+    review = json.loads(args.source_review.read_text(encoding="utf-8"))
+    checkouts = {k: Path(v) for k, v in review["checkouts"].items()}
+    roots = {r.root_id: r for r in load_frontier_roots(args.manifest)}
+    for request in requests:
+        root = roots[request["root_id"]]
+        context = source_context(root, review["selections"][root.root_id], checkouts)
+        request["user"] += "\n\nReviewed pinned source excerpts:\n" + json.dumps(context, sort_keys=True)
 
 
 def _select_balanced_exploration_roots(
@@ -216,6 +229,7 @@ def cmd_wave1(args: argparse.Namespace) -> None:
         }
         for r in target_roots
     ]
+    _add_reviewed_source_context(args, reqs)
     sub = submit_fable_batch(
         ledger=ledger,
         wave_name=wave_tag,
@@ -282,6 +296,7 @@ def cmd_wave3_deep(args: argparse.Namespace) -> None:
         }
         for _, r, b in selected
     ]
+    _add_reviewed_source_context(args, reqs)
     sub = submit_fable_batch(
         ledger=ledger,
         wave_name=wave_tag,
@@ -468,6 +483,7 @@ def cmd_wave4_counterfactual(args: argparse.Namespace) -> None:
                 }
             )
 
+    _add_reviewed_source_context(args, reqs)
     sub = submit_fable_batch(
         ledger=ledger,
         wave_name="wave4_critique_cf",
@@ -761,6 +777,9 @@ def main() -> int:
         sp.add_argument("--manifest", type=Path, default=Path("configs/dg_cotp_02/frontier_manifest.json"))
         sp.add_argument("--out", type=Path, default=Path("runs/dg_cotp_02_live"))
         sp.add_argument("--budget-usd", type=float, default=80.0)
+        if name in {"wave1", "wave3", "wave4"}:
+            sp.add_argument("--source-review", type=Path)
+            sp.add_argument("--confirm-paid", action="store_true")
         if name == "wave1":
             sp.add_argument("--wave", choices=("pilot", "pilot_r2", "explore"), default="pilot")
             sp.add_argument("--count", type=int, default=18)
@@ -771,6 +790,8 @@ def main() -> int:
         if name == "inky":
             sp.add_argument("--base-url", default="http://127.0.0.1:18090/v1")
     args = p.parse_args()
+    if args.cmd in {"wave1", "wave3", "wave4"} and not (args.confirm_paid and args.source_review):
+        p.error("paid waves require --confirm-paid and --source-review; confirm remaining credits first")
     if args.cmd == "wave1":
         cmd_wave1(args)
     elif args.cmd == "wave3":
