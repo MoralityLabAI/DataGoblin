@@ -19,6 +19,7 @@ from typing import Any
 import httpx
 
 from datagoblin.training_gym.dg_cotp_02.budget import BudgetLedger
+from datagoblin.training_gym.dg_cotp_02.evidence_v2 import digest
 from datagoblin.training_gym.dg_cotp_02.cot_proxy import (
     build_matched_cot_proxy_variants,
     evaluate_recurrent_depth_transfer_cpu,
@@ -129,6 +130,27 @@ def _parse_and_verify_wave1(
         if primary_pred is not None:
             primary_pred = str(primary_pred)
 
+        # Persist the complete visible proposal and its identity before oracle access.
+        frozen = {
+            "custom_id": cid,
+            "root_id": root_id,
+            "visible_text": rec["visible_text"],
+            "parsed_round1": parsed,
+            "primary_prediction": primary_pred,
+            "fixture_sha256": digest(root.fixture_spec),
+        }
+        frozen["freeze_sha256"] = digest(frozen)
+        frozen_dir = w1_dir / "frozen"
+        frozen_dir.mkdir(exist_ok=True)
+        frozen_path = frozen_dir / f"{cid}.json"
+        if frozen_path.exists():
+            if json.loads(frozen_path.read_text(encoding="utf-8")) != frozen:
+                raise ValueError(f"immutable frozen proposal differs: {cid}")
+        else:
+            with frozen_path.open("x", encoding="utf-8") as handle:
+                json.dump(frozen, handle, indent=2, sort_keys=True)
+                handle.write("\n")
+
         obs = execute_fixture_observation(
             root_id=root.root_id,
             fixture_spec=root.fixture_spec,
@@ -141,6 +163,7 @@ def _parse_and_verify_wave1(
             "reconciled_micro_usd": rec.get("reconciled_micro_usd", 0),
             "message_id": rec.get("message_id"),
             "parsed_round1": parsed,
+            "freeze_sha256": frozen["freeze_sha256"],
             "independent_observation": obs,
         }
         (w1_dir / f"{root_id}.json").write_text(json.dumps(bundle, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -247,9 +270,9 @@ def cmd_wave3_deep(args: argparse.Namespace) -> None:
     candidates.sort(key=lambda x: (-x[0][0], -x[0][1], -x[0][2], x[1].root_id))
     selected = candidates[: args.count]
 
-    wave_tag = "wave3b_deep_high" if args.recovery else "wave3_deep"
-    effort = "high" if args.recovery else "xhigh"
-    max_tok = 36000 if args.recovery else 48000
+    wave_tag = "wave3b_deep_high" if args.recovery else "wave3_deep_high"
+    effort = "high"
+    max_tok = 36000
 
     reqs = [
         {
@@ -356,7 +379,9 @@ def cmd_wave3_deep(args: argparse.Namespace) -> None:
             "mathematical_derivation": str(p1.get("mathematical_derivation", "")),
             "predictions": {**(p1.get("predictions") or {}), "frozen_before_observation": True},
             "predictions_frozen_before_observation": True,
-            "revised_after_discrepancy": not matched,
+            "revised_after_discrepancy": False,
+            "revision_claimed": bool(r2.get("revision")) and not matched,
+            "revision_status": "pending_independent_claim_review" if not matched else "not_required",
             "action_trace": [
                 {
                     "round": 1,
@@ -396,7 +421,7 @@ def cmd_wave3_deep(args: argparse.Namespace) -> None:
                     {
                         "failed_prediction": (p1.get("predictions") or {}).get("primary_prediction"),
                         "observed_value": w1["independent_observation"]["primary_observed_value"],
-                        "repair_action": "revised_in_wave3_continuation",
+                        "repair_action": "continuation_received_repair_pending_review",
                     }
                 ]
             ),
