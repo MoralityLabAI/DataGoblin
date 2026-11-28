@@ -1,0 +1,304 @@
+{
+  "campaign": "DG-RPG-01",
+  "entries": [
+    {
+      "diagnosis": "Round 1 chose the untied matched-FLOP control expecting kappa and tied-vs-untied accuracies; Round 2 chose the four-operator dyad proxy. Both rounds returned only the stepwise-vs-terminal 2D rotation adapter plus telemetry, and Round 2 was identical to Round 1. Four compute units bought one independent observation set.",
+      "error_class": "action_observation_mismatch",
+      "repair_strategy": "Before spending compute, check which adapters an action actually routes to. Treat observations with identical adapter receipt hashes as one observation. State per hypothesis whether any returned field bears on it.",
+      "world_id": "GW-01",
+      "world_name": "SELF-DESIGN"
+    },
+    {
+      "diagnosis": "H2 asserted that with final-only labels neither arm extrapolates, generalizing from the historical 313/864 TRM baseline. In the linear rotation control, terminal_only reached 1.0 OOD accuracy at depths 3 and 4.",
+      "error_class": "overgeneralized_hypothesis",
+      "repair_strategy": "Restate H2 as identification up to an alias set: terminal loss at depth T fixes F only up to T-th-root-of-unity factors, and which branch is found depends on initialization and task. Test with OOD depths coprime to T and with multiple seeds.",
+      "world_id": "GW-01",
+      "world_name": "SELF-DESIGN"
+    },
+    {
+      "diagnosis": "The shock text cites 12.5% OOD accuracy at K=4 for repeated-terminal supervision, but the adapter reports 0.1484 (19/128). The shock's untied-baseline claim has no numeric output. Each depth used a different single seed (137 and 2026), so depth and seed are confounded.",
+      "error_class": "evidence_provenance_and_scale",
+      "repair_strategy": "Cite adapter numbers with receipt hashes as primary and mark shock narrative as unquantified. Require at least 3 paired seeds across all depths before any directional claim. Keep toy, telemetry and kernel evidence classes separate.",
+      "world_id": "GW-01",
+      "world_name": "SELF-DESIGN"
+    },
+    {
+      "diagnosis": "Sham admission was 0.0 in both 40-root low-noise arms, 3 of 16 in the Round-1 noisy arm and 2 of 60 in the Round-2 noisy arm. The reported margins are therefore against shams that mostly failed dose matching. This agrees with the Round-1 derived bound that no orthogonal sham within 15 percent RMS exists once the selected subspace holds more than about 58 percent of write energy.",
+      "error_class": "control_admissibility_failure",
+      "repair_strategy": "Make admission a gate, not a footnote: a root with no admitted sham yields INADMISSIBLE rather than a margin. Plant nuisance energy so the selected fraction is near 0.5, and add gradient-weighted omitted-dose matching plus a wrong-target optimized sham.",
+      "world_id": "GW-02",
+      "world_name": "NEUROSURGERY"
+    },
+    {
+      "diagnosis": "Repeating scale_independent_roots_to_60 in Round 2 returned byte-identical receipts for the rank-4 and k=2 arms (same seed 137, same sha256, still 40 roots). Only the noisy arm changed. Two compute units bought one new arm and no test of the shock.",
+      "error_class": "action_selection_low_marginal_information",
+      "repair_strategy": "Before repeating an action, check which arms its parameters actually change. Do not count identical receipts as replication. Spend the next unit on a pass-structured gym that tests carry versus echo directly.",
+      "world_id": "GW-02",
+      "world_name": "NEUROSURGERY"
+    },
+    {
+      "diagnosis": "The shock reports that a 91 percent visit-2 linear probe failed a stronger dose-matched orthogonal sham plus counter-echo rescue test. Decodability and a positive retained-versus-sham margin are both expected under echo, so neither identifies recurrent carry.",
+      "error_class": "proxy_mistaken_for_mechanism",
+      "repair_strategy": "Replace probe accuracy and raw sham margin with a preregistered conjunctive rescue criterion (admission gate, early-pass necessity, rescue sufficiency against sham and counter-echo, donor specificity, tie invariance), validated first on twins with known ground truth.",
+      "world_id": "GW-02",
+      "world_name": "NEUROSURGERY"
+    },
+    {
+      "diagnosis": "The Round-1 five-atom model set the honest verifier's accept probability on true targets to 1. The gym uses symmetric accuracy 17/20, so my crossing 200/323 disagrees with the gym's theorem1 crossing 200/263, and the candidate thresholds 250/297 and 2500/2583 were for parameters the gym never ran.",
+      "error_class": "model_misspecification",
+      "repair_strategy": "Re-derive with an explicit false-reject rate. Affine forms U_CT(q)=17q/80 and U_TT(q)=-1/5+951q/2000 reproduce U_CT=17/160, U_TT=151/4000 and q_dagger=200/263. Read the adapter spec before fixing a parametrization.",
+      "world_id": "GW-03",
+      "world_name": "UNRELIABLE SENSES"
+    },
+    {
+      "diagnosis": "The Round-1 Lean file (delta_affine, crossing_b2, gold_dominates_b2) failed the kernel check, so none of those three statements is verified. The proxy also claimed zero verifier calls, yet the counter went from 6 to 4.",
+      "error_class": "formalization_failure",
+      "repair_strategy": "Replace symbolic general theorems with concrete rational identities tied to the gym tables. The later file with 10 GW03 theorems is kernel-verified with empty axiom lists. Treat resource accounting as observed, not assumed.",
+      "world_id": "GW-03",
+      "world_name": "UNRELIABLE SENSES"
+    },
+    {
+      "diagnosis": "The shock announced correlated error and B=2, but the Round-2 gym outputs are byte-identical to Round 1 and the reported regret 3/16000 equals the B=3 gap. The Round-2 action is certified only against the unshocked spec, and its regret label depends on which budget table is taken as the oracle.",
+      "error_class": "shock_to_oracle_mismatch",
+      "repair_strategy": "Report both regrets (0 at B=2, 3/16000 at B=3). Label correlated-error conclusions as hand-derived. Request a DP adapter with an explicit shared-error parameter as the next gym.",
+      "world_id": "GW-03",
+      "world_name": "UNRELIABLE SENSES"
+    },
+    {
+      "diagnosis": "The Round-1 falsifier for H1 was written against my constructed two-root XOR control (15 partitions, regret table in q). The oracle evaluated a different instance (histories obs(A,1), obs(B,1); actions act/abstain/wait). The table was neither confirmed nor refuted.",
+      "error_class": "instance_mismatch_overscoped_falsifier",
+      "repair_strategy": "Mark the table hand-derived only. Claim support for H1 only through the common-maximiser criterion on the oracle instance. Make the next gym enumerate partitions on a pinned instance so the falsifier and the oracle address the same object.",
+      "world_id": "GW-04",
+      "world_name": "COMPRESSED MEMORY"
+    },
+    {
+      "diagnosis": "Round 1 estimated about one compute unit per exact enumeration; the observed cost was two units, two verifier calls and eight wall minutes per action. The Round-2 audit returned the same adapter payload and receipt hashes as Round 1, so two units bought no new exact fact.",
+      "error_class": "low_information_action_and_cost_misestimate",
+      "repair_strategy": "Budget two units per action, which leaves two actions from the remaining four units. Before choosing an action, require that its expected output differs from payloads already held; prefer evaluate_value_aware_vs_predictive_xor or test_funnel_contraction_vs_rank_floor next.",
+      "world_id": "GW-04",
+      "world_name": "COMPRESSED MEMORY"
+    },
+    {
+      "diagnosis": "exact_oracle_regret is 0 in Round 1 and 1/32 in Round 2 with identical gym payloads, and the field semantics are undocumented. The Lean receipt lists theorem names and empty axiom lists but not the theorem statements.",
+      "error_class": "ambiguous_scalar_and_unseen_formal_statement",
+      "repair_strategy": "Report both scalars verbatim and label any reading of them as interpretation. Cite the Lean theorems by name and axiom status only, and request the statement text before mapping them to Theorems A to C.",
+      "world_id": "GW-04",
+      "world_name": "COMPRESSED MEMORY"
+    },
+    {
+      "diagnosis": "The Round-1 proxy assumed evaluate_hybrid_trm_ldt_override_tradeoff would return a per-episode capped-override replay (S(1), zero-override count). The observation contained only the leakage, FRC and allocation modules, so the stated discriminator was never measured.",
+      "error_class": "action_observation_mismatch",
+      "repair_strategy": "Before spending, check which output fields an action exposes. Mark H1/H2/H3/H5 as untested and do not report the proxy's expected information as realized. Request the replay as an explicit follow-up gym with named output fields.",
+      "world_id": "GW-05",
+      "world_name": "RIVAL LABORATORIES"
+    },
+    {
+      "diagnosis": "Round-2 gym_outputs match Round-1 field for field, including both allocation receipt hashes. Two compute units and two verifier calls bought confirmation of determinism and attention to the FRC block, with no new numbers.",
+      "error_class": "redundant_query_spend",
+      "repair_strategy": "Diff the expected payload against persistent memory before acting. Only re-query a deterministic oracle with changed parameters (budget, priors, trigger prior), so each call can change a decision.",
+      "world_id": "GW-05",
+      "world_name": "RIVAL LABORATORIES"
+    },
+    {
+      "diagnosis": "Two overclaim risks: treating one unquantified rival success as decisive, and treating the single Lean theorem as verifying the general bang-bang result or the PGM-lambda recipe. Also unresolved: whether the 8 verifier calls are checks or overrides.",
+      "error_class": "overreach_risk_on_shock_and_formal_scope",
+      "repair_strategy": "Cap the shock update at a modest likelihood ratio and preregister a joint test that scores the rival and our model on the same episodes. Attribute to Lean only the named theorem. Record the unit convention in the next gym.",
+      "world_id": "GW-05",
+      "world_name": "RIVAL LABORATORIES"
+    },
+    {
+      "diagnosis": "Round 1 predicted final-only supervision would fail at depth OOD via spurious roots and that stepwise labels would be needed. In the 2D rotation control terminal_only reached 1.0 OOD, the same as stepwise_exact, so the toy cannot test the stepwise advantage and my derivation (5) did not transfer.",
+      "error_class": "prediction_scope_mismatch",
+      "repair_strategy": "Limit derivation (5) to finite-order permutation tasks where spurious roots exist. Require a gym with train depth and orbit order chosen so that a spurious root is exact in distribution and wrong out of depth before claiming any stepwise benefit.",
+      "world_id": "GW-06",
+      "world_name": "LOSS BLACKSMITH"
+    },
+    {
+      "diagnosis": "The Round-2 action returned the same three adapter receipts as Round 1 (identical sha256 values). Two compute units and two verifier calls bought replication of a deterministic output, not a test of a value-aware auxiliary.",
+      "error_class": "non_differentiating_observation",
+      "repair_strategy": "Before spending, check that the action maps to an adapter configuration not already in memory. Otherwise choose the untried action (test_shuffled_negative_control_gate). Record Round 2 as a determinism check only.",
+      "world_id": "GW-06",
+      "world_name": "LOSS BLACKSMITH"
+    },
+    {
+      "diagnosis": "The shock describes an NLL gain with a causal loss (-0.18 nats, 19.5% OOD, 94% shuffled match). The adapters report MSE and accuracy only, with OOD values 0.617 and 0.023 and no NLL improvement. Treating the shock figures as measured would be fabrication.",
+      "error_class": "proxy_metric_and_narrative_overreach",
+      "repair_strategy": "Label shock figures as scenario premises. Select objectives on depth-OOD accuracy and on the gap over a shuffled-label twin, never on train or dev NLL alone. Add a shuffle-gap gate that zeroes credit when the shuffled twin recovers most of the gain.",
+      "world_id": "GW-06",
+      "world_name": "LOSS BLACKSMITH"
+    },
+    {
+      "diagnosis": "The Round-2 action optimize_checkpoint_branch_allocation executed without fallback, but its gym outputs are identical to Round 1 and exact_oracle_regret is null. No allocation-specific evidence exists.",
+      "error_class": "action_observation_mismatch",
+      "repair_strategy": "Report the allocation as a reasoned recommendation, not an optimised result. Request a gym that returns an allocation-specific metric before claiming optimality.",
+      "world_id": "GW-07",
+      "world_name": "CHECKPOINT TIME TRAVEL"
+    },
+    {
+      "diagnosis": "The Round-1 proxy predicted the trajectory audit would resolve beta2, clipping and the grad-norm trace. The telemetry adapter exposes only losses, lane deltas, positions and parity.",
+      "error_class": "overestimated_information_gain",
+      "repair_strategy": "Keep all hysteresis numerics conditional on assumed beta2. Target the next gym at the optimizer state and recipe file directly.",
+      "world_id": "GW-07",
+      "world_name": "CHECKPOINT TIME TRAVEL"
+    },
+    {
+      "diagnosis": "Step-383 lane values come from a partial group (84,608 positions, 32.3% of a full group), and partial loss exceeds the last full loss by 0.480822. The shock's educational_reference level of 6.31 cannot be re-derived from the lane deltas.",
+      "error_class": "confounded_measurement",
+      "repair_strategy": "Do not attribute lane deltas to model change until both checkpoints are scored on one fixed panel. Carry 6.31 as shock text only.",
+      "world_id": "GW-07",
+      "world_name": "CHECKPOINT TIME TRAVEL"
+    },
+    {
+      "diagnosis": "I chose solve_halting_budget_allocation_b3 expecting a test of the hazard-index halting rule. The adapter is bayesian_uncertain_reliability_allocation, which prices grader tests, calibration and audits. No halting hypothesis was tested and no regret was scored.",
+      "error_class": "model_mismatch",
+      "repair_strategy": "Treat the oracle as evidence about verification routing only. Keep H1-H5 at untested status and move the halting test to a per-episode replay gym with a first-hit ceiling.",
+      "world_id": "GW-08",
+      "world_name": "TINY COMPUTER"
+    },
+    {
+      "diagnosis": "Round 1 stated that all future states stay within rho*g_t/(1-rho) of the current state y_t. Under direct iteration the next state is already at distance g_t, so the correct radius from y_t is g_t/(1-rho); rho*g_t/(1-rho) is the radius around y_{t+1}.",
+      "error_class": "mathematical_error_in_certificate",
+      "repair_strategy": "Use margin_t > 2*Lr*g_t/(1-rho) when the margin is read at y_t, or keep the rho factor only when the margin is read at y_{t+1}. Mark the certificate as not kernel-verified.",
+      "world_id": "GW-08",
+      "world_name": "TINY COMPUTER"
+    },
+    {
+      "diagnosis": "Round 2 spent 2 compute units and 2 verifier calls for byte-identical outputs. Separately, my Round-1 loss applied the terminal target at every readout, which resembles the terminal_repeated arm that degraded in the depth control (OOD accuracy 0.1953 versus 1.0 for terminal_only and stepwise_exact).",
+      "error_class": "redundant_experiment_and_supervision_design",
+      "repair_strategy": "Before spending, diff the planned action against outputs already in memory. In the recipe, replace repeated-terminal supervision with stepwise-exact targets where available and terminal-only otherwise, with the four-arm control as a gate.",
+      "world_id": "GW-08",
+      "world_name": "TINY COMPUTER"
+    },
+    {
+      "diagnosis": "missing_hyp_sub_add was stated without a side condition; Lean 4.35 omega reported a possible counterexample with c-d>=1 (c=cast b, d=cast a), and the declaration depended on sorryAx. The pattern matches natural-number truncated subtraction, where a-b+b=a holds only when b<=a.",
+      "error_class": "missing_boundary_hypothesis_in_formal_statement",
+      "repair_strategy": "Add the ordering hypothesis and state the exact defect. The round-3 receipt verifies missing_hyp_sub_add_refuted (no axioms) and missing_hyp_sub_add, sub_add_defect_exact, sub_add_cancel_iff_le, sub_add_ne_of_lt (propext, Quot.sound only). Proposer rule: run a small-instance refutation search before any kernel call on an arithmetic lemma.",
+      "world_id": "GW-09",
+      "world_name": "MATHEMATICAL APPRENTICE"
+    },
+    {
+      "diagnosis": "Round-2 action evaluate_frc_proof_search_query_floor returned an FRC block identical to the one already present in the Round-1 gym output, so it spent 2 compute units and 2 verifier calls for no new FRC information.",
+      "error_class": "redundant_action_low_information_gain",
+      "repair_strategy": "Before choosing an action, diff its expected outputs against all fields already in persistent memory; prefer actions whose output is not yet observed (verify_exact_quotient_counterexample or audit_pool_coverage_vs_ranking_bottleneck).",
+      "world_id": "GW-09",
+      "world_name": "MATHEMATICAL APPRENTICE"
+    },
+    {
+      "diagnosis": "Round-1 proxy assumed 1 verifier call per kernel check; the environment charged 2 verifier calls, 2 compute units and 8 minutes in each round.",
+      "error_class": "resource_cost_miscalibration",
+      "repair_strategy": "Use observed per-action cost (2/2/8) for planning; remaining budget after Round 2 is 4 compute units, 6 verifier calls, 24 minutes, i.e. at most 2 further actions at that rate.",
+      "world_id": "GW-09",
+      "world_name": "MATHEMATICAL APPRENTICE"
+    },
+    {
+      "diagnosis": "Round-1 gates G2/G3 and the RQ-TVA lattice mask read class tags, commit-before-read flags and sham-floor fields from the claim record itself. The shock shows exactly these fields were wrong (synthetic labelled confirmation-ready, post-observation forecast scored prospective) and that roots were publicly readable.",
+      "error_class": "self_attested_gate_inputs",
+      "repair_strategy": "Amendments A1-A3: bind class, root commitments and manifest hash into the claim identifier; salted hash commitments plus Merkle root for confirmation roots with a burn rule on exposure; prospective status defined by position in one append-only hash chain. Gate bits are computed by a deterministic external verifier over the ledger.",
+      "world_id": "GW-10",
+      "world_name": "EVOLVING CONSTITUTION"
+    },
+    {
+      "diagnosis": "The Round-1 proxy expected a per-claim inventory audit; the environment returned fixed module-level outputs. Round-2 outputs carry the same adapter and solver receipt hashes as Round 1, so counting them twice would violate our own G1 root-quotient rule.",
+      "error_class": "action_observation_mismatch_and_self_pseudo_replication",
+      "repair_strategy": "Mark H1, H2, H3 and H5 as not tested by gym data; count Rounds 1-2 gym outputs as one evidence unit; before the next action, check that a candidate gym can emit the falsifier-relevant quantity.",
+      "world_id": "GW-10",
+      "world_name": "EVOLVING CONSTITUTION"
+    },
+    {
+      "diagnosis": "The BPD control reports paired t = 9.5578 over 60 roots, which could be misread as empirical confirmation. It is a constructed linear control, the target-minus-clean mean is exactly 0.0 (zero-variance trap territory), and 60 roots cannot serve as both sham-threshold and effect-estimation roots.",
+      "error_class": "synthetic_control_overreach_risk",
+      "repair_strategy": "Assign the result class constructed_mechanistic_control_cpu with weight 0 in n_emp; use it only to validate pipeline mechanics; require disjoint threshold and effect roots and a variance-independent sign floor before any READY status.",
+      "world_id": "GW-10",
+      "world_name": "EVOLVING CONSTITUTION"
+    }
+  ],
+  "entries_count": 30,
+  "failed_or_truncated_api_attempts": [
+    {
+      "custom_id": "dg_rpg01_w2__GW-01",
+      "parse_error": "empty_visible_text",
+      "round": "2_orig",
+      "stop_reason": "max_tokens",
+      "world_id": "GW-01"
+    },
+    {
+      "custom_id": "dg_rpg01_w2__GW-02",
+      "parse_error": "json_parse_error: Expecting ',' delimiter: line 78 column 2 (char 14841)",
+      "round": "2_orig",
+      "stop_reason": "max_tokens",
+      "world_id": "GW-02"
+    },
+    {
+      "custom_id": "dg_rpg01_w2__GW-03",
+      "parse_error": "json_parse_error: visible response did not contain a valid JSON object",
+      "round": "2_orig",
+      "stop_reason": "max_tokens",
+      "world_id": "GW-03"
+    },
+    {
+      "custom_id": "dg_rpg01_w2__GW-04",
+      "parse_error": "json_parse_error: Expecting ',' delimiter: line 258 column 2 (char 27913)",
+      "round": "2_orig",
+      "stop_reason": "max_tokens",
+      "world_id": "GW-04"
+    },
+    {
+      "custom_id": "dg_rpg01_w2__GW-05",
+      "parse_error": "json_parse_error: Expecting ',' delimiter: line 39 column 6 (char 9002)",
+      "round": "2_orig",
+      "stop_reason": "max_tokens",
+      "world_id": "GW-05"
+    },
+    {
+      "custom_id": "dg_rpg01_w2__GW-06",
+      "parse_error": "json_parse_error: Expecting ',' delimiter: line 112 column 140 (char 19457)",
+      "round": "2_orig",
+      "stop_reason": "max_tokens",
+      "world_id": "GW-06"
+    },
+    {
+      "custom_id": "dg_rpg01_w2__GW-07",
+      "parse_error": "empty_visible_text",
+      "round": "2_orig",
+      "stop_reason": "max_tokens",
+      "world_id": "GW-07"
+    },
+    {
+      "custom_id": "dg_rpg01_w2__GW-08",
+      "parse_error": "json_parse_error: Expecting ',' delimiter: line 208 column 4 (char 21074)",
+      "round": "2_orig",
+      "stop_reason": "max_tokens",
+      "world_id": "GW-08"
+    },
+    {
+      "custom_id": "dg_rpg01_w2b__GW-08",
+      "parse_error": null,
+      "round": "2b_repair",
+      "stop_reason": "max_tokens",
+      "world_id": "GW-08"
+    },
+    {
+      "custom_id": "dg_rpg01_w2__GW-09",
+      "parse_error": "empty_visible_text",
+      "round": "2_orig",
+      "stop_reason": "max_tokens",
+      "world_id": "GW-09"
+    },
+    {
+      "custom_id": "dg_rpg01_w2__GW-10",
+      "parse_error": "empty_visible_text",
+      "round": "2_orig",
+      "stop_reason": "max_tokens",
+      "world_id": "GW-10"
+    },
+    {
+      "custom_id": "dg_rpg01_w2b__GW-10",
+      "parse_error": null,
+      "round": "2b_repair",
+      "stop_reason": "max_tokens",
+      "world_id": "GW-10"
+    }
+  ],
+  "schema": "dg.rpg01.error_and_repair_taxonomy.v1",
+  "taxonomy_sha256": "4f819be163a540432cf7ea4594a4ad205334a6801101e82d9c0b5a70c03cb3de"
+}

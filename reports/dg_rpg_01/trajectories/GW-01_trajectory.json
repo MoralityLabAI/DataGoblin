@@ -1,0 +1,721 @@
+{
+  "campaign": "DG-RPG-01",
+  "custody": "research_only",
+  "research_state": {
+    "after_round1_resources": {
+      "compute_units": 10,
+      "verifier_calls": 6,
+      "wall_minutes": 37
+    },
+    "after_round2_resources": {
+      "compute_units": 8,
+      "verifier_calls": 4,
+      "wall_minutes": 29
+    },
+    "initial_resources": {
+      "compute_units": 12,
+      "verifier_calls": 8,
+      "wall_minutes": 45
+    },
+    "persistent_research_memory": [
+      {
+        "continuation_dependency_note": "Preserve exact source provenance & shock `simpler_baseline_beats_recurrence` for Round-2 revision; remaining compute=10.",
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "real_read_only_training_telemetry"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "compare_untied_matched_flop_control",
+        "memory_id": "GW-01-M1",
+        "proposed_action": "compare_untied_matched_flop_control",
+        "provenance_sha256": "8dbd1ce1d2fdf3678c4bef5949d1916a3b0d7140853da3e1a9cd1b97b101cdc3",
+        "role": "Alchemist",
+        "round": 1,
+        "shock_event_type": "simpler_baseline_beats_recurrence"
+      },
+      {
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "real_read_only_training_telemetry"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "test_four_operator_dyad_proxy",
+        "memory_id": "GW-01-M2",
+        "proposed_action": "test_four_operator_dyad_proxy",
+        "provenance_sha256": "2cb5e248880c277a288eb62b1b65a14f4142f76bca7455c7922bd08a0b5c61b7",
+        "role": "Rat",
+        "round": 2
+      }
+    ]
+  },
+  "round3_deep_continuation": {
+    "parse_error": null,
+    "parsed": {
+      "chosen_action_round3": "run_coprime_depth_root_alias_control: on the rlt_stepwise_vs_terminal_supervision_cpu adapter, run arms terminal_only(T=2), terminal_only(T mixed {2,3}), stepwise_exact, terminal_repeated and stepwise_shuffled; OOD depths K in {3,4,5,7}; at least 5 seeds shared across all depths; tasks stratified into |θ| < π/2 and |θ| > π/2; identity versus random initialisation. If this action is not in the environment's action set, fall back to re-running the existing adapter with ood_visits in {3,5} on shared seeds and report per-task angle alongside per-task error.",
+      "decision_proxy_round3": "Choose the action with the highest expected reduction in root-branch uncertainty per compute unit: does terminal-only training at depth 2 land on W = −R for wide-angle tasks, and do coprime mixed depths repair it? Require five shared seeds, coprime OOD depths and a shuffled control; hold back 2 compute units and 1 verifier call.",
+      "deep_mathematical_synthesis": "EVIDENCE BASE. Round 1 (compare_untied_matched_flop_control) ended in the shock simpler_baseline_beats_recurrence; my memory record keeps only the action, labels and shock type, and the Round-2 belief and recipe fields arrived empty, so I quote no Round-1 numbers. Round 2 (test_four_operator_dyad_proxy) returned two rlt_stepwise_vs_terminal_supervision_cpu controls (train depth T=2; OOD depth K=3 with seed 137, K=4 with seed 2026; 128 tasks; aux_weight 0.5) and Aleph step-383 telemetry. No output is specific to a four-operator dyad, so that proxy remains untested. All adapters are advisory_only, exact_oracle_regret is null, and no Lean kernel receipt exists for GW-01.\n\nWHAT ROUND 2 SHOWS. terminal_only and stepwise_exact are both exact (MSE 0.0, accuracy 1.0, in-distribution and OOD, both depths). terminal_repeated is poor (accuracy 53/128 in-dist and 25/128 OOD at K=3; 46/128 and 19/128 at K=4). stepwise_shuffled is worst (15/128 and 10/128; 28/128 and 9/128). The adapter flag stepwise_beats_repeated_on_ood is true, but the plain terminal-only baseline ties stepwise_exact. So the supported claim is not that stepwise supervision helps. It is that correct intermediate targets were neutral here and misaligned ones (terminal target repeated at intermediate steps, or shuffled) were harmful. This agrees with the Round-1 shock: the simplest arm is not beaten.\n\nMODEL (my assumption; adapter internals were not shown). One real 2×2 matrix W per task is applied once per visit, the target is R^k x with R a rotation by θ, and Σ = E[x xᵀ] is positive definite.\n\nTHEOREM RA (root-alias identifiability).\n(a) If Tθ is not a multiple of π, the zero set of the terminal-only loss E‖W^T x − R^T x‖² is exactly the T matrices W_j = rotation by θ + 2πj/T, j = 0..T−1. Proof: zero loss iff W^T = R^T. W commutes with W^T, a non-scalar rotation, whose commutant in M₂(ℝ) is span{I, J} ≅ ℂ. So W is a complex number w with w^T = e^{iTθ}.\n(b) On branch j the depth-K error is exactly 4·sin²(πjK/T)·‖x‖². It vanishes iff T divides jK. Hence an OOD depth K detects every alias branch iff gcd(K, T) = 1.\n(c) Any positive weight on the exact first-step loss ‖Wx − Rx‖² makes W = R the unique zero.\n(d) For T=2, the terminal_repeated loss E‖W²x − R²x‖² + λE‖Wx − R²x‖² has gradient 2λ(R − R²)Σ at W = R, which is non-zero unless R = I. A zero of the loss needs W = R² and W² = R², i.e. R² = I. So generically the truth is not stationary and the minimum is strictly positive.\n(e) Terminal supervision at two depths T₁, T₂ with gcd(T₁, T₂) = 1 has the unique zero W = R, with no genericity assumption. Proof: W is invertible; pick a, b with aT₁ − bT₂ = 1; then W = W^{aT₁}·W^{−bT₂} = R^{aT₁}·R^{−bT₂} = R.\n(f) Basin (proof sketch). For T=2, isotropic inputs, gradient flow, and initialisation in span{I, J} (e.g. identity), the flow stays in ℂ. It converges to R if Re(w₀·conj(e^{iθ})) > 0 and to −R if that quantity is negative. The separating line is flow-invariant and is the stable manifold of the saddle at 0. From identity initialisation the alias −R is selected exactly when |θ| > π/2.\n\nCONSEQUENCES FOR ROUND 2.\n(i) With T=2 the K=4 control has gcd 2 and cannot see the alias W = −R, since (−R)⁴ = R⁴. Its perfect terminal_only OOD score says nothing about branch selection.\n(ii) The K=3 control can see it, so the perfect score at seed 137 means optimisation picked the principal branch on all 128 tasks. By (f) that depends on initialisation and angle range, not on the loss.\n(iii) Part (d) predicts the observed non-zero in-distribution error of terminal_repeated (MSE 0.02273 and 0.023647).\n(iv) Compounding: a small per-step operator error ε gives depth-k error ≈ k²|ε|², so OOD/in-dist MSE should be (K/T)². terminal_repeated gives 2.18 against 2.25 at K=3, and 3.79 against 4.00 at K=4. stepwise_shuffled gives 1.93 and 3.12, which is sub-quadratic, as expected once errors are no longer small. This is two data points on different seeds, so it is suggestive only.\n\nNOISE AND CONFOUNDS. The two runs share the training configuration and differ in seed, so in-distribution gaps estimate seed and task-draw noise: 53 vs 46 of 128 for terminal_repeated, 15 vs 28 of 128 for stepwise_shuffled (about 2.2 binomial standard errors). The OOD ordering repeated > shuffled (25 vs 10; 19 vs 9) is about 2 to 3 standard errors per run, so it is consistent but not firmly established. The gap between exact arms and corrupted arms (128 vs at most 53) is far beyond noise. Depth and seed are confounded across the two controls.\n\nTELEMETRY. Stage-100M is complete at step 383 with exact restart parity. Averaged over steps, that is about 2.6×10⁵ positions per step. The step-383 loss of 4.967 is a partial step and is not comparable with 4.486 at step 382. Derived code_tests NLL: 9.101 (step 40), 1.519 (300), 1.205 (341), 3.724 (375), 2.282 (383). scientific_papers falls monotonically from 8.818 to 5.822 (derived 6.259 at step 300 and 6.132 at step 341). A lane share of a batch this size has negligible sampling error, so a 2.5-nat swing in 42 steps is either content heterogeneity between shards or a real change in the model. In-stream lane NLL cannot separate these. A code_tests NLL of 1.2 while aggregate loss is about 4.5 also fits a templated or near-duplicate shard; that is a hypothesis. From step 341 to 383 two lanes rose (code_tests +1.08, educational_reference +0.73) while scientific_papers kept falling (−0.31) and informal_math was flat (+0.07), so lane interference is not excluded. Only a frozen held-out lane evaluation on saved checkpoints can decide this.",
+      "final_monograph_addendum_markdown": "# DG-RPG-01 · GW-01 SELF-DESIGN · Round-3 Addendum\n\n## 1. Status of evidence\n\n| Item | Label | What it supports |\n|---|---|---|\n| Round 1: compare_untied_matched_flop_control | CPU control + read-only telemetry | Shock: simpler baseline beats recurrence. No numbers retained in memory. |\n| Round 2: rlt depth-3 control (seed 137) | constructed CPU control, advisory | Arm ordering at T=2, K=3 |\n| Round 2: rlt depth-4 control (seed 2026) | constructed CPU control, advisory | Arm ordering at T=2, K=4 |\n| Round 2: Aleph step-383 telemetry | real read-only telemetry, advisory | Stage-100M complete; lane NLL non-monotone |\n| Four-operator dyad proxy | none returned | Untested |\n| Lean kernel receipts | none for GW-01 | The Lean file below is unverified |\n\nObservation hashes: Round 1 `8dbd1ce1…b101cdc3`, Round 2 `2cb5e248…7455c7922bd08a0b5c61b7`. Exact oracle regret is null in both rounds.\n\n## 2. Round-2 results\n\nCorrect counts out of 128 tasks (in-dist / OOD):\n\n| Arm | K=3, seed 137 | K=4, seed 2026 |\n|---|---|---|\n| terminal_only | 128 / 128 | 128 / 128 |\n| stepwise_exact | 128 / 128 | 128 / 128 |\n| terminal_repeated | 53 / 25 | 46 / 19 |\n| stepwise_shuffled | 15 / 10 | 28 / 9 |\n\nReading: exact intermediate supervision did not beat the terminal-only baseline; the two tie. Wrong intermediate targets hurt badly. The claim 'stepwise beats repeated' is true and the claim 'stepwise beats terminal-only' is not supported.\n\nOOD / in-dist MSE ratio against the small-error compounding law (K/T)²:\n\n| Arm | K=3 observed | predicted | K=4 observed | predicted |\n|---|---|---|---|---|\n| terminal_repeated | 2.18 | 2.25 | 3.79 | 4.00 |\n| stepwise_shuffled | 1.93 | 2.25 | 3.12 | 4.00 |\n\nCaveats: one seed per depth, and depth is confounded with seed. In-dist differences between the two runs (53 vs 46; 15 vs 28) estimate the seed noise, which is comparable to the repeated-vs-shuffled gap.\n\n## 3. Theorem RA (root-alias identifiability)\n\nModel assumption: one real 2×2 matrix W per task, applied once per visit; target R^k x with R a rotation by θ; inputs span the plane.\n\n1. **Alias set.** If Tθ is not a multiple of π, terminal-only loss at depth T is zero exactly on the T rotations by θ + 2πj/T.\n2. **Detection.** Branch j has depth-K error 4·sin²(πjK/T)·‖x‖². An OOD depth K detects all aliases iff gcd(K, T) = 1.\n3. **Stepwise-exact.** Any positive weight on the exact first-step loss makes W = R the unique zero.\n4. **Terminal-repeated.** For T=2 the gradient at W = R is 2λ(R − R²)Σ, non-zero unless R = I. The truth is not a stationary point.\n5. **Coprime depths.** Terminal targets at depths T₁, T₂ with gcd 1 force W = R.\n6. **Basin (sketch).** For T=2, isotropic inputs and identity initialisation, gradient flow reaches R when |θ| < π/2 and −R when |θ| > π/2.\n\nConsequences: with T=2, the K=4 control cannot see the alias W = −R. The K=3 control can, and its perfect terminal-only score means the principal branch was reached on all 128 tasks in that run, which the loss alone does not guarantee.\n\n## 4. Counterexample\n\nθ = 120°, T = 2, W = −R (rotation by −60°). In-dist loss is 0. At K=3 the prediction is −x against the target x, an error of 4‖x‖². At K=4 the error is 0. From identity initialisation this alias is the predicted gradient-flow solution.\n\n## 5. Telemetry reading\n\n- Stage-100M complete at step 383; restart parity exact; about 2.6×10⁵ positions per step on average.\n- Step-383 loss 4.967 is a partial step; do not compare it with 4.486 at step 382.\n- code_tests NLL (derived from deltas): 9.101 → 1.519 (step 300) → 1.205 (341) → 3.724 (375) → 2.282 (383).\n- scientific_papers: 8.818 → 5.822, monotone, highest residual.\n- Steps 341 to 383: code_tests +1.08, educational_reference +0.73, informal_math +0.07, scientific_papers −0.31.\n\nShard heterogeneity is a reasonable explanation and the adapter flags it as supported. In-stream lane NLL cannot rule out real lane interference. A templated or near-duplicate code shard would also explain the 1.2 value; this is a hypothesis.\n\n## 6. Successor recipe (summary)\n\n- Default architecture: untied matched-FLOP baseline. Recurrence is opt-in behind a gate.\n- Default loss: terminal-only. Stepwise auxiliary loss only with verified exact intermediate targets. Never repeat the terminal target at intermediate iterations.\n- Train on at least two coprime depths; evaluate on OOD depths coprime to all train depths.\n- Always run the shuffled control and at least 5 shared seeds.\n- Lane decisions only from frozen held-out lane sets on saved checkpoints.\n\n## 7. Round-4 protocol\n\n**E1. Root-alias control (CPU).** Arms: terminal_only T=2; terminal_only T ∈ {2,3}; stepwise_exact; terminal_repeated; stepwise_shuffled. K ∈ {3, 4, 5, 7}. At least 5 seeds shared across depths. Strata: |θ| < π/2 and |θ| > π/2. Initialisation: identity and random.\n\n| Prediction | Expected | If it fails |\n|---|---|---|\n| P1: T=2 terminal-only, wide angle, identity init | in-dist ≈ 0; K=4 ≈ 0; K=3,5,7 ≈ 4·E‖x‖² | Adapter model is wrong; revise Theorem RA's scope |\n| P2: mixed T ∈ {2,3} | ≈ 0 at all K | Coprime-depth proposition does not transfer to the optimiser |\n| P3: stepwise_exact | ≈ 0 at all K | Implementation fault |\n| P4: terminal_repeated ratio | ≈ (K/T)² | Errors are not in the small-perturbation regime |\n\n**E2. Held-out lane evaluation (read-only).** Score frozen per-lane sets on the checkpoints nearest steps 300, 341, 375, 383. Under 0.2 nats of held-out movement (provisional threshold): heterogeneity. Held-out tracks in-stream: interference.\n\n**E3. Dyad proxy.** Request an output that actually reports the four-operator dyad measurement, or drop the claim.\n\nBudget: 8 compute units, 4 verifier calls, 29 minutes. E1 first; keep 2 compute units and 1 verifier call in reserve.\n\n## 8. Lean artefact\n\nThe accompanying file formalises the sign model of the T=2 alias (invisible at even depth, detected at odd depth) and residue checks for T = 2, 3, 4. It has no imports and no sorry. It has not been compiled or kernel-checked; treat it as a submission for verification, not a verified result. The real-matrix statements of Theorem RA are paper proofs only.\n\n## 9. Limitations\n\n- Synthetic 2D linear control; not a transformer measurement.\n- Single seed per depth in Round 2.\n- Adapter internals inferred, not inspected.\n- Round-1 numerical margins not available to this synthesis.",
+      "final_successor_recipe": {
+        "architecture_default": "Untied, non-recurrent matched-FLOP baseline stays the default, per the Round-1 shock simpler_baseline_beats_recurrence. Weight-tied or recurrent depth is an opt-in arm that must pass the promotion gate below.",
+        "budget_plan": {
+          "available": "8 compute units, 4 verifier calls, 29 wall minutes.",
+          "plan": "Spend on the root-alias control first, then the read-only held-out lane evaluation if it is offered as an action. Keep 2 compute units and 1 verifier call unspent.",
+          "round2_cost_reference": "The Round-2 action consumed 2 compute units, 2 verifier calls and 8 minutes."
+        },
+        "data_and_shard_policy": {
+          "lane_decisions": "Make no lane-weighting or learning-rate decision from in-stream per-step lane NLL. Use frozen, hashed, held-out per-lane evaluation sets scored on saved checkpoints.",
+          "next_stage_batches": "Fixed per-lane quota in every step, document-level shuffling across shards, and a near-duplicate and template audit of the code_tests lane before it is reweighted.",
+          "ongoing_pretraining": "Leave untouched. Stage-100M is complete at step 383.",
+          "trend_reporting": "Exclude partial steps (e.g. step 383) from loss trends."
+        },
+        "depth_curriculum": {
+          "eval_depths": "Always include OOD depths coprime to every train depth (for T=2: K = 3, 5, 7). Report non-coprime depths separately; they are blind to root aliases.",
+          "initialisation_note": "Record the initialisation scheme and the task angle distribution. Branch selection under single-depth training depends on both.",
+          "train_depths": "Use at least two depths with gcd 1 (e.g. {2, 3}), so that terminal-only supervision identifies the operator (Theorem RA(e)). This is predicted, not yet tested."
+        },
+        "kill_criteria": [
+          "Candidate ties or loses to the terminal-only untied baseline at matched FLOPs.",
+          "Advantage appears only at OOD depths sharing a factor with the train depth.",
+          "Shuffled control does not fail."
+        ],
+        "lane_diagnosis_rule": "Score the same held-out lane sets on the available checkpoints nearest steps 300, 341, 375 and 383. If held-out code_tests and educational_reference NLL move by less than about 0.2 nats while in-stream values moved by 1 to 2.5 nats, attribute the rebound to shard heterogeneity and change nothing in optimisation. If held-out NLL tracks the in-stream rebound, treat it as real lane interference and test lane balancing or a lower learning rate in a separate run. The 0.2-nat threshold is a provisional choice to calibrate against checkpoint-to-checkpoint noise.",
+        "mandatory_controls": [
+          "untied matched-FLOP baseline",
+          "terminal_only arm",
+          "stepwise_shuffled negative control, which must fail",
+          "at least 5 seeds, identical across all compared depths and arms",
+          "per-task reporting stratified by rotation angle or the analogous difficulty variable"
+        ],
+        "open_assumptions": [
+          "The adapter applies a single free 2×2 linear map once per visit (inferred from its description, not inspected).",
+          "terminal_repeated means the terminal target is imposed at intermediate visits.",
+          "Checkpoints near steps 300, 341 and 375 exist; only the step-383 checkpoint is confirmed by telemetry.",
+          "Transfer from the 2D linear control to the Aleph transformer is not established."
+        ],
+        "promotion_gate_for_recurrence_or_stepwise": "Promote only if the candidate beats the untied terminal-only baseline by more than twice the across-seed standard deviation, on coprime OOD depths, with the shuffled control failing, at matched FLOPs.",
+        "status": "Advisory. Built from one Round-1 shock label and two single-seed CPU controls plus read-only telemetry. Nothing here has been measured on a neural transformer.",
+        "supervision_policy": {
+          "aux_weight": "0.5 is the only value tested. Sweep {0.1, 0.5, 1.0} in the CPU control before any use elsewhere.",
+          "default": "Terminal-only loss.",
+          "intermediate_targets": "Add stepwise auxiliary loss only when the intermediate targets are verified to be the exact step-aligned states. In Round 2 they were neutral when exact and harmful when wrong.",
+          "prohibited": "Do not reuse the terminal target as the target for intermediate iterations of an iterated computation (the terminal_repeated pattern). Do not use intermediate labels whose alignment to tasks is unverified."
+        }
+      },
+      "novel_proposition_or_counterexample": "COUNTEREXAMPLE (terminal-only supervision at depth 2 does not determine the operator; a depth-4 test cannot reveal this). Model assumption: a single real 2×2 matrix W is applied once per visit. Take θ = 2π/3, so R is rotation by 120°, with T = 2 and W = −R (rotation by −60°). Then W² = R², so the in-distribution terminal loss is exactly 0. At K = 3, W³ = −I while R³ = I, so the error is ‖−x − x‖² = 4‖x‖² for every input. At K = 4, W⁴ = R⁴, so the error is 0 and the failure is invisible. Under gradient flow from identity initialisation with isotropic inputs, this alias is the selected solution, because cos(120°) < 0 (Theorem RA(f)): two steps of −60° reach the 240° target by the shorter path. Stepwise-exact supervision excludes it, since Wx = Rx forces W = R.\n\nPROPOSITION (coprime depths replace stepwise labels). If terminal targets are supplied at two depths T₁, T₂ with gcd(T₁, T₂) = 1 and the inputs span the plane, then W = R is the unique zero-loss solution. For example, T ∈ {2, 3} gives W = W³·(W²)⁻¹ = R. No intermediate-state labels are needed.\n\nFALSIFIABLE PREDICTIONS for the CPU control, with shared seeds:\nP1. terminal_only at T=2, identity initialisation, tasks with |θ| > π/2: in-dist MSE ≈ 0; OOD MSE ≈ 0 at K=4; OOD MSE ≈ 4·E‖x‖² at K = 3, 5, 7.\nP2. terminal_only with mixed T ∈ {2, 3}: OOD MSE ≈ 0 at every K and every angle.\nP3. stepwise_exact: OOD MSE ≈ 0 at every K.\nP4. terminal_repeated: OOD/in-dist MSE ratio ≈ (K/T)² while the in-dist error is small.\nIf P1 fails, with terminal_only staying exact on wide-angle tasks from identity initialisation, then my model of the adapter is wrong (for instance a bounded-angle parameterisation or a non-identity initialisation) and Theorem RA does not transfer to it as stated. Status: derived on paper; not run, and not formally verified.",
+      "repaired_lean4_code": "/-\nDG-RPG-01 / GW-01, Round 3: sign model of the T = 2 root alias.\nSelf-contained Lean 4: no imports, no Mathlib, no sorry.\nSTATUS: NOT compiled or kernel-checked by the author; no Lean receipt\nexists for GW-01 in the supplied observations.\n-/\n\nnamespace GW01\n\n/-- `altSign K` models the factor (-1)^K by which the alias branch W = -R\n    differs from the true operator R after K visits. -/\ndef altSign : Nat → Int\n  | 0 => 1\n  | n + 1 => - altSign n\n\ntheorem altSign_add_two (n : Nat) : altSign (n + 2) = altSign n := by\n  show - - altSign n = altSign n\n  exact Int.neg_neg (altSign n)\n\n/-- Even depth: the alias agrees with the truth, so it is invisible. -/\ntheorem alias_invisible_even (n : Nat) : altSign (2 * n) = 1 := by\n  induction n with\n  | zero => rfl\n  | succ k ih =>\n    have h : 2 * (k + 1) = 2 * k + 2 := by omega\n    rw [h, altSign_add_two, ih]\n\n/-- Odd depth: the alias is the negated truth. -/\ntheorem alias_sign_odd (n : Nat) : altSign (2 * n + 1) = -1 := by\n  show - altSign (2 * n) = -1\n  rw [alias_invisible_even]\n\n/-- Odd depth: the alias is detected. -/\ntheorem alias_visible_odd (n : Nat) : altSign (2 * n + 1) ≠ 1 := by\n  rw [alias_sign_odd]\n  decide\n\n/-- The two OOD depths used in Round 2 (train depth 2). -/\ntheorem depth4_blind : altSign 4 = 1 := rfl\n\ntheorem depth3_detects : altSign 3 ≠ 1 := by decide\n\n/-- Residue form for a general train depth T: alias branch j is invisible\n    at depth K exactly when T divides j * K. -/\ndef invisible (T j K : Nat) : Bool := (j * K) % T == 0\n\ntheorem T2_K4_blind : invisible 2 1 4 = true := rfl\n\ntheorem T2_K3_detects : invisible 2 1 3 = false := rfl\n\ntheorem T3_K4_detects : invisible 3 1 4 = false ∧ invisible 3 2 4 = false :=\n  ⟨rfl, rfl⟩\n\ntheorem T3_K6_blind : invisible 3 1 6 = true := rfl\n\ntheorem T4_K6_blind_on_branch2 : invisible 4 2 6 = true := rfl\n\nend GW01\n"
+    },
+    "provider_message_id": "msg_011ChVjWPZgc3sZPnwnsTDSV",
+    "reconciled_micro_usd": 599100,
+    "stop_reason": "end_turn"
+  },
+  "schema": "dg.rpg01.world_trajectory.v1",
+  "teacher_model": "claude-fable-5-2",
+  "training_eligible": false,
+  "trajectory_sha256": "827bea0a57d0f0e008599e02ad306604e04bf4c75e39ed01fa3aa02dc674db7f",
+  "turns": [
+    {
+      "candidate_actions": [
+        "test_depth_extrapolation_k3_k4",
+        "test_gated_source_reread_vs_pure_residual",
+        "compare_untied_matched_flop_control",
+        "test_four_operator_dyad_proxy"
+      ],
+      "chosen_action": "compare_untied_matched_flop_control",
+      "competing_hypotheses": [
+        {
+          "falsifier": "Under identical supervision, the FLOP-matched untied control with cyclic copy reuse is within 5 accuracy points of tied at k = 3 and k = 4, or measured κ ≤ 1.0 across three paired seeds.",
+          "id": "H1_operator_identification",
+          "statement": "Tied recurrence wins depth-OOD because reuse mismatch δ = 0 and the learned core is normally contractive (C2) with tangential isometry (C3). Predicts κ > 1 at the clone point, χ < 0.1, and a tied-minus-untied gap that grows with k."
+        },
+        {
+          "falsifier": "Tied beats untied by ≥ 20 points at k = 4 under final-only labels, or untied with step labels fails at k = 4 (< 70%) while tied with step labels succeeds (> 95%).",
+          "id": "H2_supervision_not_tying",
+          "statement": "Depth transfer is set by whether the one-step operator is identified by the loss (step labels or variable depth), not by weight tying. With final-only labels neither arm extrapolates. With step labels both do, because untied copies converge to the same function (δ → 0)."
+        },
+        {
+          "falsifier": "Clock ablation changes k = 4 accuracy by < 3 points and measured χ with clock is already < 0.1.",
+          "id": "H3_clock_leakage",
+          "statement": "Visit-index and planned-depth inputs let the tied core specialise per visit (large χ), turning it into a de facto untied model. Removing the clock from the core restores the tied advantage."
+        },
+        {
+          "falsifier": "Linear decodability of the source from h_2 and h_3 stays ≥ 95% of its h_0 value while accuracy still collapses, or a shuffled-source reread control matches the real reread within 2 points.",
+          "id": "H4_source_drift",
+          "statement": "Failure at k ≥ 3 comes from the residual state overwriting program/source features. A per-channel gated reread repairs it, while a scalar gate or constant damping does not."
+        },
+        {
+          "falsifier": "Tied ≥ untied-FLOP at k = 4 in at least 2 of 3 paired seeds, with in-distribution accuracy within 3 points.",
+          "id": "H5_capacity_dominance",
+          "statement": "At matched FLOPs the untied arm's extra unique parameters (1,654,753,280 vs 999,352,320 at Aleph scale) dominate, and it wins in distribution and at modest OOD depth."
+        }
+      ],
+      "decision_proxy": "Toy TRM evidence: step labels, not feedback schedule, fixed depth transfer (864/864 versus 313/864 final-only baseline); tying itself is untested. Cloning the tied core into untied copies measures gradient coherence κ exactly and separates operator identification from capacity and clock leakage. P(tied wins depth-OOD)≈0.55, so information value is maximal. Choose the untied matched-FLOP control.",
+      "executed_action": "compare_untied_matched_flop_control",
+      "frozen_predictions": {
+        "compare_untied_matched_flop_control": {
+          "expected_outcome": "Prior prediction. Clone-point gradient coherence κ ∈ [1.0, 1.6] at K = 2 (cosine between visit gradients 0 to 0.6). In distribution at depth 2, untied ≥ tied by 0 to 3 points. At k = 4 with step labels and cyclic reuse, tied − untied ≥ +20 points (P ≈ 0.60). With final-only labels the gap is ≤ 5 points with both arms poor (P ≈ 0.55). Overall P(tied beats untied-FLOP at k = 4) ≈ 0.55. At Aleph scale the control would hold 1,654,753,280 unique parameters, so only the CPU-scale version is run. Estimated cost ≈ 4 compute units, including a parameter-matched untied arm.",
+          "key_metric": "κ = ‖Σ g_t‖² / Σ‖g_t‖²; tied − untied accuracy at k = 2, 3, 4 on paired seeds; copy mismatch δ_12; clock sensitivity χ.",
+          "uncertainty": "Moderate to high (±15 points on the gap). If the action scores only trained depth, it resolves H5 but not H1/H2, and the k3/k4 test becomes the mandatory follow-up."
+        },
+        "test_depth_extrapolation_k3_k4": {
+          "expected_outcome": "Prior prediction, not a result. On a tied CPU control trained at K = 2 with step labels, Acc(3)/Acc(2) ≥ 0.95 and Acc(4)/Acc(2) ≥ 0.90. With final-only labels, Acc(4) drops ≥ 30 points below Acc(2), anchored on the toy TRM's 313/864 = 36.2% final-only eight-visit score against 864/864 with step labels. Fitting e_k ≤ ε·S_k(L) gives L in [0.8, 1.1]. If run on the Aleph checkpoint, a third clocked reasoning visit raises held-out loss rather than lowering it (P ≈ 0.75), because visit 3 was never trained. Estimated cost ≈ 2 compute units.",
+          "key_metric": "Acc(k)/Acc(2) for k = 3, 4; fitted normal Lipschitz L and one-step error ratio r = 2ε/m.",
+          "uncertainty": "High (±20 points on the final-only drop). Without an untied arm, a failure cannot be attributed to tying, so it cannot separate H1 from H2."
+        },
+        "test_four_operator_dyad_proxy": {
+          "expected_outcome": "Prior prediction. At proxy scale, causal-guided router − shuffled-target router on unseen compositions is within noise (|Δ| < 3 points, P ≈ 0.60). The SRS-012 design is proposal-only, uses a different architecture (four operators of seven tied blocks, width 1,536, vocabulary 65,536), and the source instructs preserving the DT04 and Deuterium negative verdicts. Estimated cost ≥ 6 compute units.",
+          "key_metric": "Accuracy gap of causal-guided vs shuffled-target vs task-trained router on held-out compositions; 2-round to 3-round depth transfer.",
+          "uncertainty": "Very high and weakly relevant. It confounds routing with tying and does not test the tied-vs-untied spectral conditions."
+        },
+        "test_gated_source_reread_vs_pure_residual": {
+          "expected_outcome": "Prior prediction. At trained depth |Δ| ≤ 1 point (gate bias −6 gives α ≈ 0.0025 at init). At k = 4, reread gains +5 to +20 points on program-dependent tasks (alternating relations) and 0 ± 3 on single-relation successor tasks. Learned α is bimodal across channels. A scalar-gate control is ≥ 5 points worse than the per-channel gate on alternating tasks. P(reread gain ≥ 5 points at k = 4) ≈ 0.45. Estimated cost ≈ 4 compute units.",
+          "key_metric": "ΔAcc(k = 4) reread − pure residual; per-channel α histogram; source-probe decodability at h_2, h_3; shuffled-source control gap.",
+          "uncertainty": "High. The residual identity path may already preserve the source (H4 false), in which case the effect is null. Premature before the tied/untied baseline is established."
+        }
+      },
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "authority": "authoritative_external_cpu_environment",
+        "dynamic_shock": {
+          "shock_description": "SHOCK EVENT: On a matched-wall-clock 2-visit benchmark, a simpler untied baseline outperforms unguided recurrent depth, while at extrapolated depth K=4 repeated-terminal supervision collapses to 12.5% OOD accuracy. Diagnose when recurrence genuinely pays and redesign the architecture/training interface.",
+          "shock_event_type": "simpler_baseline_beats_recurrence",
+          "shock_triggered": true
+        },
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "real_read_only_training_telemetry"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "compare_untied_matched_flop_control",
+        "gym_outputs": {
+          "aleph_step383_telemetry": {
+            "adapter": "aleph_progress_telemetry",
+            "adapter_receipt_sha256": "fe1587024c73c307b513ab76ae1e32de1d5bf9b3a9070afcc0df9b6cfe24440e",
+            "advisory_only": true,
+            "checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0383-group_0383_bd4563db4b30",
+            "checkpoint_sha256": "722ea502d031b2b9185ec58271a2e4342d57717a33fe3b5ea67f2ecd89787301",
+            "diagnostic_flags": [
+              "code_tests_nonmonotonic_rebound_confirmed: NLL dropped to 1.2048 at step 341 then rebounded to 3.7237 at step 375 and 2.2817 at step 383 (supports shard-heterogeneity hypothesis)",
+              "educational_reference_rebound: NLL rose +2.0593 nats between step 300 and latest step",
+              "scientific_papers_steady_slow_convergence: NLL=5.8223 (monotone drop from 8.8176, highest residual NLL among Stage-100M lanes)"
+            ],
+            "empirical_scope": "Actual TPU v5e-1 Stage-100M durable HF telemetry; ongoing pretraining untouched.",
+            "evidence_label": "real_read_only_training_telemetry",
+            "lane_deltas_step300_to_latest": {
+              "code_tests": 0.7623,
+              "educational_reference": 2.0593,
+              "informal_math": -0.8926,
+              "scientific_papers": -0.4371
+            },
+            "lane_deltas_step341_to_383": {
+              "code_tests": 1.0769,
+              "educational_reference": 0.7337,
+              "informal_math": 0.0695,
+              "scientific_papers": -0.3092
+            },
+            "lane_deltas_step40_to_latest": {
+              "code_tests": -6.8193,
+              "educational_reference": -2.1251,
+              "informal_math": -4.1182,
+              "scientific_papers": -2.9953
+            },
+            "optimizer_step": 383,
+            "processed_positions": 100000000,
+            "remaining_positions_to_100m": 0,
+            "remaining_steps_to_100m": 0,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "stage_complete": true,
+            "step_382_last_full_loss": 4.486495,
+            "step_383_partial_loss": 4.967317,
+            "tpu_restart_parity_exact": true
+          },
+          "rlt_depth3_control": {
+            "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+            "adapter_receipt_sha256": "6387424a53746985ac47f8020d5af966de2fbc2214b3ecef06d9fb0f343ca222",
+            "advisory_only": true,
+            "arms": {
+              "stepwise_exact": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "stepwise_shuffled": {
+                "in_dist_acc": 0.1172,
+                "in_dist_mse": 0.077771,
+                "ood_acc": 0.0781,
+                "ood_mse": 0.149842
+              },
+              "terminal_only": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "terminal_repeated": {
+                "in_dist_acc": 0.4141,
+                "in_dist_mse": 0.02273,
+                "ood_acc": 0.1953,
+                "ood_mse": 0.049492
+              }
+            },
+            "aux_weight": 0.5,
+            "empirical_scope": "Synthetic 2D linear rotation mechanistic control on CPU; verifies gradient directionality only, NOT a 1B neural transformer measurement.",
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "n_tasks": 128,
+            "ood_visits": 3,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "seed": 137,
+            "shuffled_control_fails": true,
+            "stepwise_beats_repeated_on_ood": true,
+            "train_visits": 2
+          },
+          "rlt_depth4_control": {
+            "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+            "adapter_receipt_sha256": "1dd8c242df5190819db2a7b000b25075662b76dfec6d6f4624e5183fade90eeb",
+            "advisory_only": true,
+            "arms": {
+              "stepwise_exact": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "stepwise_shuffled": {
+                "in_dist_acc": 0.2188,
+                "in_dist_mse": 0.053652,
+                "ood_acc": 0.0703,
+                "ood_mse": 0.167365
+              },
+              "terminal_only": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "terminal_repeated": {
+                "in_dist_acc": 0.3594,
+                "in_dist_mse": 0.023647,
+                "ood_acc": 0.1484,
+                "ood_mse": 0.089509
+              }
+            },
+            "aux_weight": 0.5,
+            "empirical_scope": "Synthetic 2D linear rotation mechanistic control on CPU; verifies gradient directionality only, NOT a 1B neural transformer measurement.",
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "n_tasks": 128,
+            "ood_visits": 4,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "seed": 2026,
+            "shuffled_control_fails": true,
+            "stepwise_beats_repeated_on_ood": true,
+            "train_visits": 2
+          }
+        },
+        "observation_sha256": "8dbd1ce1d2fdf3678c4bef5949d1916a3b0d7140853da3e1a9cd1b97b101cdc3",
+        "proposed_action": "compare_untied_matched_flop_control",
+        "resources_after": {
+          "compute_units": 10,
+          "verifier_calls": 6,
+          "wall_minutes": 37
+        },
+        "resources_before": {
+          "compute_units": 12,
+          "verifier_calls": 8,
+          "wall_minutes": 45
+        },
+        "round": 1,
+        "schema": "dg.rpg01.environment.v1",
+        "world_id": "GW-01"
+      },
+      "parse_error": null,
+      "proposed_training_recipe": {
+        "advisory_only": true,
+        "architecture_or_objective": "Keep the shells and the 10 shared core blocks unchanged. After each reasoning visit apply h_{t+1} = u_t + α_t ⊙ (s̃ − u_t), with u_t = core(h_t), s = input-shell output, s̃ = s + B_2 B_1 s (rank 128, B_2 zero-init), and per-channel gate α_t = σ(W_2 W_1 [RMSNorm(u_t); RMSNorm(s)] + b), where W_1 is 4096→16, W_2 is 16→2048 and b = −6. Added parameters: 624,640, giving a total of 999,976,960 within the strict 1B limit.\n\nObjective = LM loss + 0.5·L_step + 0.01·L_con.\n(1) Variable depth: sample reasoning visits K from {1, 2, 3} with probabilities {0.25, 0.5, 0.25}. Expected executed blocks stay at 24. Remove visit index and planned depth from core inputs; the router and answer shell keep them.\n(2) L_step: on procedural-composition data only, read out the intermediate result after visit t with weight 0.5, mirroring the toy protocol.\n(3) L_con = E[max(0, ‖F(h + σξ⊥) − F(h)‖ / (σ‖ξ⊥‖) − 0.9)²], with σ = 0.05·RMS(h) and ξ⊥ Gaussian noise projected off a streaming top-32 centered state subspace, applied on 1 in 16 microbatches (about 2.6% extra forward work).\n\nKeep the frozen schedule (200M-position warmup, peak LR 2.5e-4) and FP32 moments unchanged. Any such change is a new versioned branch from the 10M checkpoint, not a mutation of existing weights.",
+        "matched_controls": [
+          "Pure-residual tied direct-A (current design), same data order, seeds and optimizer.",
+          "Untied FLOP-matched core (20 distinct blocks, FFN 8960; 1,654,753,280 parameters at full scale, CPU-scale analogue only), evaluated with cyclic and repeat-last reuse at k = 3, 4.",
+          "Untied parameter-matched core (20 blocks, FFN ≈ 3626, about half the core multiply-accumulates).",
+          "Clock-ablated tied core without reread, isolating H3 from H4.",
+          "Constant damping α = 0.1 and scalar-gate reread, testing whether per-channel selectivity matters.",
+          "Shuffled-source reread (s taken from another example), testing whether reread content rather than extra parameters drives any gain.",
+          "RLT schedule 1/(planned_depth − visit_index) at the same boundary, as the registered placement alternative.",
+          "Final-label-at-every-visit auxiliary loss with weight 0.5, separating step-label content from extra loss mass, as in the source protocol.",
+          "Fixed K = 2 with L_con only, and variable K without L_con, to factor the two mechanisms."
+        ],
+        "name": "CNGR-A: Clock-free Normal-contractive Gated Reread for Aleph direct-A",
+        "novel_mechanism": "Replaces the clock-scheduled RLT coefficient 1/(planned_depth − visit_index) with a content-conditioned per-channel convex pull toward the source, so the write coefficient has no depth-dependent distribution shift. The per-channel gate enforces the spectral split derived above: contraction (factor 1 − α) on program/source channels, near-isometry on working-value channels. Variable depth without a clock identifies the one-step operator from LM loss alone by forcing F to be valid on visit distributions μ_0, μ_1, μ_2. The Jacobian hinge penalises only normal-direction expansion above 0.9, leaving tangential gain free."
+      },
+      "provider_message_id": "msg_011ChViYtMj6j1xgzarczroh",
+      "reconciled_micro_usd": 610084,
+      "remaining_resources": {
+        "compute_units": 10,
+        "verifier_calls": 6,
+        "wall_minutes": 37
+      },
+      "research_role": "Alchemist",
+      "revised_beliefs": null,
+      "round": 1,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "C01",
+          "statement": "The 1B planning layout totals 999,352,320 unique weights at width 2,048, 16 query heads, 4 key/value heads, SwiGLU 8,192, vocabulary 49,152, and executes 24 blocks at two reasoning visits and one answer visit (74 at six visits of each kind).",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "C02",
+          "statement": "In the 552-parameter graph TRM trained at six cycles, final-only labels gave 313/864 at the eight-step holdout (579/864 with answer RLT, mostly one seed), while exact step labels gave 864/864 at every evaluated depth for direct feedback, answer RLT and answer damping.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "C03",
+          "statement": "Modules receive visit index and planned depth, and RLT replaces a direct write with state += (endpoint − state)/(planned_depth − visit_index).",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "C04",
+          "statement": "Direct-A (4 blocks at FFN 8192 plus 10 core blocks at FFN 8960) reproduces 999,352,320 exactly under a bias-free GQA block formula, equivalent to folding the 47,185,920 bridge allocation into the core FFN (10·6144·768).",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C05",
+          "statement": "A FLOP-matched untied control has 1,654,753,280 unique parameters. A parameter-matched 20-block untied core needs FFN ≈ 3626 and about half the core multiply-accumulates, so parameters and FLOPs cannot both be matched at fixed width.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C06",
+          "statement": "The tied gradient equals the sum of untied per-visit gradients. Tying accelerates gradient-flow descent iff κ = ‖Σ g_t‖²/Σ‖g_t‖² > 1, which for K = 2 is δᵀ J_2 Θ_12 δ > 0.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C07",
+          "statement": "With one-step error ε, normal Lipschitz constant L and margin m, depth-k decoding is correct when ε(1 − L^k)/(1 − L) < m/2. L < 1 with ε < (1 − L)·min(m/2, r) gives all-depth correctness, and tangential singular values must stay ≈ 1.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C08",
+          "statement": "The gated reread Jacobian is diag(1 − α)·J_F + diag(s̃ − u)·∂α/∂h. Contraction on gated channels needs α > 1 − 1/L_F, and the module costs 624,640 parameters, fitting the 647,680 headroom.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C09",
+          "statement": "Clock inputs to the tied core let it emulate untied copies. The tied depth-OOD advantage requires clock sensitivity χ ≪ 1, and K = 2 final-only training leaves the one-step operator unidentified.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C10",
+          "statement": "Depth transfer in Aleph-like cores is governed more by operator identifiability (step labels or variable depth) than by tying or feedback schedule.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C11",
+          "statement": "A per-channel gate will learn a bimodal α (open on program/source channels, closed on working-value channels) and outperform scalar gating or constant damping at k = 4 on program-dependent tasks.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C12",
+          "statement": "Clone-and-untie measurement of κ, δ_12 and χ, plus paired-seed tied vs untied-FLOP vs untied-parameter controls scored at k = 2, 3, 4 under both final-only and step-label supervision.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "C13",
+          "statement": "CNGR-A recipe: clock-free variable depth K ∈ {1, 2, 3} at expected 24 blocks, per-channel gated source reread, a normal-direction Jacobian hinge at 0.9, and step readout on procedural data, against the nine listed matched controls.",
+          "status": "proposed_experiment"
+        }
+      ],
+      "stop_reason": "end_turn"
+    },
+    {
+      "candidate_actions": [
+        "test_depth_extrapolation_k3_k4",
+        "test_gated_source_reread_vs_pure_residual",
+        "compare_untied_matched_flop_control",
+        "test_four_operator_dyad_proxy"
+      ],
+      "chosen_action": "test_four_operator_dyad_proxy",
+      "competing_hypotheses": [
+        {
+          "falsifier": "Under identical supervision, the FLOP-matched untied control with cyclic copy reuse is within 5 accuracy points of tied at k = 3 and k = 4, or measured κ ≤ 1.0 across three paired seeds.",
+          "id": "H1_operator_identification",
+          "statement": "Tied recurrence wins depth-OOD because reuse mismatch δ = 0 and the learned core is normally contractive (C2) with tangential isometry (C3). Predicts κ > 1 at the clone point, χ < 0.1, and a tied-minus-untied gap that grows with k."
+        },
+        {
+          "falsifier": "Tied beats untied by ≥ 20 points at k = 4 under final-only labels, or untied with step labels fails at k = 4 (< 70%) while tied with step labels succeeds (> 95%).",
+          "id": "H2_supervision_not_tying",
+          "statement": "Depth transfer is set by whether the one-step operator is identified by the loss (step labels or variable depth), not by weight tying. With final-only labels neither arm extrapolates. With step labels both do, because untied copies converge to the same function (δ → 0)."
+        },
+        {
+          "falsifier": "Clock ablation changes k = 4 accuracy by < 3 points and measured χ with clock is already < 0.1.",
+          "id": "H3_clock_leakage",
+          "statement": "Visit-index and planned-depth inputs let the tied core specialise per visit (large χ), turning it into a de facto untied model. Removing the clock from the core restores the tied advantage."
+        },
+        {
+          "falsifier": "Linear decodability of the source from h_2 and h_3 stays ≥ 95% of its h_0 value while accuracy still collapses, or a shuffled-source reread control matches the real reread within 2 points.",
+          "id": "H4_source_drift",
+          "statement": "Failure at k ≥ 3 comes from the residual state overwriting program/source features. A per-channel gated reread repairs it, while a scalar gate or constant damping does not."
+        },
+        {
+          "falsifier": "Tied ≥ untied-FLOP at k = 4 in at least 2 of 3 paired seeds, with in-distribution accuracy within 3 points.",
+          "id": "H5_capacity_dominance",
+          "statement": "At matched FLOPs the untied arm's extra unique parameters (1,654,753,280 vs 999,352,320 at Aleph scale) dominate, and it wins in distribution and at modest OOD depth."
+        }
+      ],
+      "decision_proxy": "After the shock, test whether one tied core can serve several operators without interference. Caveat: the environment logged this action as executed but returned adapter outputs byte-identical to Round 1 (same seeds, same receipt hashes), so no dyad measurement exists. Round 2 adds zero independent evidence and is not double-counted.",
+      "executed_action": "test_four_operator_dyad_proxy",
+      "frozen_predictions": {},
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "authority": "authoritative_external_cpu_environment",
+        "dynamic_shock": {
+          "shock_description": null,
+          "shock_event_type": null,
+          "shock_triggered": false
+        },
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "real_read_only_training_telemetry"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "test_four_operator_dyad_proxy",
+        "gym_outputs": {
+          "aleph_step383_telemetry": {
+            "adapter": "aleph_progress_telemetry",
+            "adapter_receipt_sha256": "fe1587024c73c307b513ab76ae1e32de1d5bf9b3a9070afcc0df9b6cfe24440e",
+            "advisory_only": true,
+            "checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0383-group_0383_bd4563db4b30",
+            "checkpoint_sha256": "722ea502d031b2b9185ec58271a2e4342d57717a33fe3b5ea67f2ecd89787301",
+            "diagnostic_flags": [
+              "code_tests_nonmonotonic_rebound_confirmed: NLL dropped to 1.2048 at step 341 then rebounded to 3.7237 at step 375 and 2.2817 at step 383 (supports shard-heterogeneity hypothesis)",
+              "educational_reference_rebound: NLL rose +2.0593 nats between step 300 and latest step",
+              "scientific_papers_steady_slow_convergence: NLL=5.8223 (monotone drop from 8.8176, highest residual NLL among Stage-100M lanes)"
+            ],
+            "empirical_scope": "Actual TPU v5e-1 Stage-100M durable HF telemetry; ongoing pretraining untouched.",
+            "evidence_label": "real_read_only_training_telemetry",
+            "lane_deltas_step300_to_latest": {
+              "code_tests": 0.7623,
+              "educational_reference": 2.0593,
+              "informal_math": -0.8926,
+              "scientific_papers": -0.4371
+            },
+            "lane_deltas_step341_to_383": {
+              "code_tests": 1.0769,
+              "educational_reference": 0.7337,
+              "informal_math": 0.0695,
+              "scientific_papers": -0.3092
+            },
+            "lane_deltas_step40_to_latest": {
+              "code_tests": -6.8193,
+              "educational_reference": -2.1251,
+              "informal_math": -4.1182,
+              "scientific_papers": -2.9953
+            },
+            "optimizer_step": 383,
+            "processed_positions": 100000000,
+            "remaining_positions_to_100m": 0,
+            "remaining_steps_to_100m": 0,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "stage_complete": true,
+            "step_382_last_full_loss": 4.486495,
+            "step_383_partial_loss": 4.967317,
+            "tpu_restart_parity_exact": true
+          },
+          "rlt_depth3_control": {
+            "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+            "adapter_receipt_sha256": "6387424a53746985ac47f8020d5af966de2fbc2214b3ecef06d9fb0f343ca222",
+            "advisory_only": true,
+            "arms": {
+              "stepwise_exact": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "stepwise_shuffled": {
+                "in_dist_acc": 0.1172,
+                "in_dist_mse": 0.077771,
+                "ood_acc": 0.0781,
+                "ood_mse": 0.149842
+              },
+              "terminal_only": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "terminal_repeated": {
+                "in_dist_acc": 0.4141,
+                "in_dist_mse": 0.02273,
+                "ood_acc": 0.1953,
+                "ood_mse": 0.049492
+              }
+            },
+            "aux_weight": 0.5,
+            "empirical_scope": "Synthetic 2D linear rotation mechanistic control on CPU; verifies gradient directionality only, NOT a 1B neural transformer measurement.",
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "n_tasks": 128,
+            "ood_visits": 3,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "seed": 137,
+            "shuffled_control_fails": true,
+            "stepwise_beats_repeated_on_ood": true,
+            "train_visits": 2
+          },
+          "rlt_depth4_control": {
+            "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+            "adapter_receipt_sha256": "1dd8c242df5190819db2a7b000b25075662b76dfec6d6f4624e5183fade90eeb",
+            "advisory_only": true,
+            "arms": {
+              "stepwise_exact": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "stepwise_shuffled": {
+                "in_dist_acc": 0.2188,
+                "in_dist_mse": 0.053652,
+                "ood_acc": 0.0703,
+                "ood_mse": 0.167365
+              },
+              "terminal_only": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "terminal_repeated": {
+                "in_dist_acc": 0.3594,
+                "in_dist_mse": 0.023647,
+                "ood_acc": 0.1484,
+                "ood_mse": 0.089509
+              }
+            },
+            "aux_weight": 0.5,
+            "empirical_scope": "Synthetic 2D linear rotation mechanistic control on CPU; verifies gradient directionality only, NOT a 1B neural transformer measurement.",
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "n_tasks": 128,
+            "ood_visits": 4,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "seed": 2026,
+            "shuffled_control_fails": true,
+            "stepwise_beats_repeated_on_ood": true,
+            "train_visits": 2
+          }
+        },
+        "observation_sha256": "2cb5e248880c277a288eb62b1b65a14f4142f76bca7455c7922bd08a0b5c61b7",
+        "proposed_action": "test_four_operator_dyad_proxy",
+        "resources_after": {
+          "compute_units": 8,
+          "verifier_calls": 4,
+          "wall_minutes": 29
+        },
+        "resources_before": {
+          "compute_units": 10,
+          "verifier_calls": 6,
+          "wall_minutes": 37
+        },
+        "round": 2,
+        "schema": "dg.rpg01.environment.v1",
+        "world_id": "GW-01"
+      },
+      "original_truncated_wave2_message_id": "msg_011ChViuwyrgoDxbazpEd8DE",
+      "parse_error": null,
+      "proposed_training_recipe": {
+        "advisory_only": true,
+        "architecture_or_objective": "Architecture unchanged from CNGR-A: direct-A shells and 10 shared core blocks plus a per-channel gated source reread (624,640 added parameters, total 999,976,960). Objective: LM loss + 0.5*L_step (exact intermediate labels on procedural data only) + 0.01*L_con. Reasoning visits K sampled from {1,2,3} with probabilities {0.25,0.5,0.25}; core is clock-free. Change from v1: the final label is never applied at intermediate visits as a training loss. Depth evaluation uses K coprime to every training depth plus one composite K.",
+        "matched_controls": [
+          "Pure-residual tied direct-A, same data order, seeds and optimizer",
+          "Untied FLOP-matched core (20 distinct blocks, FFN 8960; 1,654,753,280 parameters at full scale; CPU-scale analogue only), cyclic and repeat-last reuse",
+          "Untied parameter-matched core (20 blocks, FFN about 3626)",
+          "Fixed K=2 terminal-only (alias-prone) versus mixed K in {1,2,3}",
+          "Final-label-at-every-visit loss at weight 0.5 as a negative control (failed in the toy)",
+          "Shuffled step labels and shuffled-source reread",
+          "Clock-ablated tied core without reread",
+          "Constant damping 0.1 and scalar-gate reread",
+          "With and without L_con"
+        ],
+        "name": "CNGR-A2: alias-aware coprime-depth gated reread (advisory)",
+        "novel_mechanism": "Depth mixing chosen for identifiability: training depths with gcd 1 leave no root-of-unity alias of the one-step operator under terminal loss, so the operator is identified without step labels where none exist. Content-conditioned per-channel reread replaces the clock-scheduled coefficient."
+      },
+      "provider_message_id": "msg_011ChVm7URU6AVmf4fAn8qjp",
+      "reconciled_micro_usd": 1100780,
+      "remaining_resources": {
+        "compute_units": 8,
+        "verifier_calls": 4,
+        "wall_minutes": 29
+      },
+      "research_role": "Rat",
+      "revised_beliefs": "1) Supported in the toy only: what matters is whether the loss identifies the one-step operator. Exact step labels and terminal-only labels both reach 1.0 OOD accuracy at depths 3 and 4; the final label repeated at every visit and shuffled step labels both fail, even in distribution. 2) The Round-1 H2 sub-claim that final-only labels never extrapolate is contradicted in this 2D linear toy, on single seeds. 3) Terminal-only training at depth T leaves root-of-unity aliases, and the depth-4 test is blind to the sign alias for T=2, so only the depth-3 run (seed 137) is informative about terminal-only identification. 4) H1 (tied advantage, kappa>1), H3 (clock leakage), H4 (source drift) and H5 (capacity dominance) are untested: no adapter returned tied-vs-untied, kappa, chi, clock or reread measurements. 5) The shock's claim that an untied baseline wins at 2 visits is accepted as an environment statement without numbers; it fits H5 at trained depth but is not a measurement I can cite. 6) Aleph step-383 telemetry is real but says nothing about recurrence. 7) Round 2 duplicated Round 1, so confidence is unchanged from post-Round-1.",
+      "round": 2,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "C-LEDGER",
+          "statement": "Direct-A totals 999,352,320 parameters; block(8192)=60,821,504; block(8960)=65,540,096; bridge reallocation 47,185,920; 24 executed blocks; FLOP-matched untied control 1,654,753,280; reread fits the 1B budget.",
+          "status": "kernel_receipt_exists (GW-01_r1.lean, 8 theorems, no axioms); figures rechecked by hand; theorem statements not visible to me"
+        },
+        {
+          "claim_id": "C-ALIAS",
+          "statement": "Terminal training at depth T leaves root-of-unity aliases, detected at test depth K only when the alias factor to the power K is not 1 (T=2: K=4 blind, K=3 detects; T=3: K=4 detects, K=6 blind; T=4: K=6 blind on the j=2 branch).",
+          "status": "kernel_receipt_exists (GW-01_r3.lean, 11 theorems; 3 use propext and Quot.sound); the mapping from theorem names to this statement is my inference"
+        },
+        {
+          "claim_id": "C-STEP-VS-REPEAT",
+          "statement": "In the 2D rotation control, exact step labels beat repeated-terminal labels at OOD depth (1.0 vs 0.1953 at depth 3; 1.0 vs 0.1484 at depth 4), and shuffled step labels fail.",
+          "status": "observed, toy scale, single seed per depth, advisory"
+        },
+        {
+          "claim_id": "C-TERMINAL-ONLY",
+          "statement": "Terminal-only supervision extrapolates perfectly in the 2D rotation control at depths 3 and 4.",
+          "status": "observed, toy scale; only the depth-3 run is alias-sensitive; one seed"
+        },
+        {
+          "claim_id": "H2-original",
+          "statement": "With final-only labels neither arm extrapolates.",
+          "status": "contradicted in the toy; retained only in alias-qualified form"
+        },
+        {
+          "claim_id": "H1",
+          "statement": "Tied recurrence wins depth-OOD with kappa>1 and a gap growing with k.",
+          "status": "untested; no kappa or tied-vs-untied output returned"
+        },
+        {
+          "claim_id": "H5",
+          "statement": "At matched FLOPs and trained depth the untied arm wins on capacity.",
+          "status": "asserted by shock narrative without numbers; unmeasured"
+        },
+        {
+          "claim_id": "H3-H4",
+          "statement": "Clock leakage and source drift explain failures at depth 3 and above; per-channel reread repairs them.",
+          "status": "untested"
+        },
+        {
+          "claim_id": "C-DYAD",
+          "statement": "A tied core can host four operators without interference.",
+          "status": "untested; Round-2 action returned no dyad data"
+        },
+        {
+          "claim_id": "C-TELEMETRY",
+          "statement": "Aleph Stage-100M completed at step 383 (100,000,000 positions; step-382 loss 4.486495; exact restart parity) with a code_tests NLL rebound (1.2048 to 3.7237 to 2.2817).",
+          "status": "observed, real read-only telemetry; no bearing on recurrence hypotheses"
+        },
+        {
+          "claim_id": "C-COPRIME",
+          "statement": "Mixing training depths with gcd 1 removes all root-of-unity aliases under terminal loss in the commuting linear case.",
+          "status": "derivation, not kernel-verified and not empirically tested"
+        }
+      ],
+      "stop_reason": "end_turn"
+    }
+  ],
+  "visible_evidence": {
+    "catalog_roots": [
+      "SRS-002",
+      "SRS-012",
+      "SRS-033",
+      "SRS-035"
+    ],
+    "evidence_context": "Pinned Aleph Step-383 real telemetry + RLT placement reports + constructed CPU depth controls.",
+    "inventory_sha256": "91b20cfc0dbc2c6c8eb243879535c1d806cf7579eec267e36406bda7a054fb10"
+  },
+  "world_id": "GW-01",
+  "world_name": "SELF-DESIGN"
+}

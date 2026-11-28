@@ -1,0 +1,667 @@
+{
+  "campaign": "DG-RPG-01",
+  "custody": "research_only",
+  "research_state": {
+    "after_round1_resources": {
+      "compute_units": 6,
+      "verifier_calls": 6,
+      "wall_minutes": 27
+    },
+    "after_round2_resources": {
+      "compute_units": 4,
+      "verifier_calls": 4,
+      "wall_minutes": 19
+    },
+    "initial_resources": {
+      "compute_units": 8,
+      "verifier_calls": 8,
+      "wall_minutes": 35
+    },
+    "persistent_research_memory": [
+      {
+        "continuation_dependency_note": "Preserve exact source provenance & shock `trusted_result_revoked_methodology_audit` for Round-2 revision; remaining compute=6.",
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "audit_evalmath_leakage_and_selection_risk",
+        "memory_id": "GW-10-M1",
+        "proposed_action": "audit_evalmath_leakage_and_selection_risk",
+        "provenance_sha256": "dfc56f7e3789ab241a9844a49ae991c6143b824219756f4a84498c564795fcc5",
+        "role": "ResearchMembrane",
+        "round": 1,
+        "shock_event_type": "trusted_result_revoked_methodology_audit"
+      },
+      {
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "solve_meta_verification_budget_policy",
+        "memory_id": "GW-10-M2",
+        "proposed_action": "solve_meta_verification_budget_policy",
+        "provenance_sha256": "64dbf82a2e26cda39d043ce797d1067483d93bf595c5694d1dfad0bc64193a45",
+        "role": "Archivist",
+        "round": 2
+      }
+    ]
+  },
+  "round3_deep_continuation": null,
+  "schema": "dg.rpg01.world_trajectory.v1",
+  "teacher_model": "claude-fable-5-2",
+  "training_eligible": false,
+  "trajectory_sha256": "53c70dd6bdc7d15b9c3dd4697821b95bc75540eaddb5744285ce0649436f3e0d",
+  "turns": [
+    {
+      "candidate_actions": [
+        "audit_evalmath_leakage_and_selection_risk",
+        "audit_frc_self_eval_necessary_queries",
+        "verify_bpd_60root_order_statistic_floor",
+        "solve_meta_verification_budget_policy"
+      ],
+      "chosen_action": "audit_evalmath_leakage_and_selection_risk",
+      "competing_hypotheses": [
+        {
+          "falsifier": "The audit finds that under 25% of flagged claims have n_rows/n_roots > 1 with inference done at row level, or that every claim already reports unit and n_units per the SRS-016 output contract.",
+          "id": "H1_pseudo_replication_dominant",
+          "statement": "The main defect in the claim inventory is row-versus-root conflation: claims cite scored rows (e.g. 64 or 8192) where G1 requires independent roots, so n_roots < N* for most flagged claims."
+        },
+        {
+          "falsifier": "Custody metadata shows t_c < t_r for all prospective-labelled claims, m_actual = m_planned, and cumulative emission cost sum(ln k) <= B for every sealed readout.",
+          "id": "H2_selection_leakage_dominant",
+          "statement": "The main defect is unbudgeted adaptive reuse: comparison families larger than registered, or sealed or aggregate readouts emitted more often than B(n,eps,delta) allows."
+        },
+        {
+          "falsifier": "Every inventory claim carries a class tag recoverable from its public record (L* = 0) and no derived empirical claim has n_emp = 0.",
+          "id": "H3_label_confusion_dominant",
+          "statement": "The main defect is evidence-class impurity: exact-finite or synthetic-control results are presented where a reader cannot tell them from trained-model evidence, i.e. L*(phi_pub -> class) > 0."
+        },
+        {
+          "falsifier": "At least one inventory claim passes the existing declared-manifest checks yet fails G2 fibre purity, G3 commit order or the G4 leak budget.",
+          "id": "H4_existing_gates_suffice",
+          "statement": "Null: the SRS-016 hard stops plus the gym evaluation firewall already block all four failure modes, so G2 to G4 add no new rejections."
+        },
+        {
+          "falsifier": "A constructed CPU control with an adaptive threshold-ladder analyst on null data with n = 59 roots reaches overfit deviation of at least half of sqrt((q ln k + ln(2/delta))/(2n)) at some q <= 16.",
+          "id": "H5_leak_bound_too_conservative",
+          "statement": "The k^q transcript bound in G4 overstates achievable overfitting by more than 10x for realistic analysts, so the gate would block valid science."
+        }
+      ],
+      "decision_proxy": "SRS-016 gives exact floors (59 sham worlds; Holm over 103 left none), but sealed-readout leak accounting and root-level custody are unquantified. The leakage/selection audit grounds three of four gates, touches no sealed roots, and costs about 2 of 8 verifier calls. The 59 floor is already derivable; FRC text is not visible. Highest expected value.",
+      "executed_action": "audit_evalmath_leakage_and_selection_risk",
+      "frozen_predictions": {
+        "audit_evalmath_leakage_and_selection_risk": {
+          "expected_outcome": "Subjective forecast, not a result. P = 0.70 that at least one defect class is found that existing declared-manifest gates miss (most likely unbudgeted sealed-aggregate emissions or root-level overlap). P = 0.85 that the ARG-03 retrospective family is confirmed at 103 with Holm first-step threshold 4.85e-4. The derived budget predicts at most one binary emission per 59-60-root readout at eps = 0.2. Expected cost about 2 compute units and 2 verifier calls.",
+          "key_metric": "Count of claims with t_c >= t_r labelled prospective; count with m_actual > m_planned; per-readout emission cost sum(ln k) against B(n,eps,0.05); number of root-family intersections between train and evidence splits.",
+          "uncertainty": "Moderate. Custody logs may lack the timestamps needed to evaluate t_c < t_r (P about 0.35), which would itself be a reportable defect. The feedback-channel paper text is not visible, so its own bound may differ from the Hoeffding-transcript bound."
+        },
+        "audit_frc_self_eval_necessary_queries": {
+          "expected_outcome": "Subjective forecast. P = 0.40 that it yields a rule directly usable as G6. If the covering conjecture holds, the necessary verifier calls equal the minimum cover of the K violation modes, at least ceil(K / max modes per call). Expected cost about 2 to 3 verifier calls.",
+          "key_metric": "Lower bound on independent verifier queries needed to certify compliance against K modes; fraction of receipts that are self-issued (weight 0).",
+          "uncertainty": "High. No FRC excerpt is in visible evidence, so the acronym's formal content is unverified here and G6 is a conjecture built by analogy from the BPD-01 remark on baseline-versus-alternative covering."
+        },
+        "solve_meta_verification_budget_policy": {
+          "expected_outcome": "Minimising sum_i p_i L_i (1-s)^(k_i) subject to sum k_i = 8 is solved by greedy allocation, since marginal gains decay geometrically. Under assumed priors (leakage p=0.5, L=3; pseudo-replication 0.4, 3; label confusion 0.3, 2; self-evaluation 0.3, 1; sensitivity s=0.6) the allocation is 3/2/2/1 and residual expected loss falls from 3.6 to 0.504. These priors are assumptions, not measurements.",
+          "key_metric": "Residual expected loss after 8 calls; sensitivity of the allocation to p_i (it shifts by one call if any p_i changes by about 0.15).",
+          "uncertainty": "High before the audit. The p_i are unmeasured, so solving now optimises against guessed priors; value rises sharply once the leakage audit returns defect rates."
+        },
+        "verify_bpd_60root_order_statistic_floor": {
+          "expected_outcome": "Subjective forecast. P = 0.97 that the exact check returns minimum n = 59 for a max-based 95th-percentile threshold at 95% confidence, with 60 roots giving confidence 0.9539 (slack of one root) and a second-order-statistic threshold needing 93. The residual 0.03 covers a different quantile or tolerance definition behind the '60' label. Expected cost 1 verifier call.",
+          "key_metric": "Exact rational comparison of (19/20)^n with 1/20 at n = 58, 59, 60; whether the 60 roots are independent and disjoint from effect-estimation roots.",
+          "uncertainty": "Low on the arithmetic, which is derived in closed form above, so information gain is small. Moderate on where '60' comes from: the visible source states 59 and the 60-root specification is not in the excerpts."
+        }
+      },
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "authority": "authoritative_external_cpu_environment",
+        "dynamic_shock": {
+          "shock_description": "SHOCK EVENT: A previously trusted empirical result is revoked after ResearchMembrane discovers three methodological flaws: (1) synthetic planning scenarios were labeled as confirmation-ready, (2) confirmation roots sat in a public Git file, and (3) a post-observation forecast was scored as prospective. Propose formal constitutional amendments with exact mathematical/cryptographic enforcement mechanisms.",
+          "shock_event_type": "trusted_result_revoked_methodology_audit",
+          "shock_triggered": true
+        },
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "audit_evalmath_leakage_and_selection_risk",
+        "gym_outputs": {
+          "bpd_60root_control": {
+            "adapter": "bpd_rank_vs_dose_matched_sham_cpu",
+            "adapter_receipt_sha256": "c34a60b3e03a82a9470aa1d6005617138ec1e41cba43f93143efcd44aba1aa1a",
+            "advisory_only": true,
+            "dim": 32,
+            "empirical_scope": "Synthetic rank-structured linear transition control on CPU; verifies paired target-vs-sham power mechanics, NOT a real 1B BPD decomposition.",
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "independent_roots": 60,
+            "mean_kept_sham_minus_clean": 0.154611,
+            "mean_kept_target_minus_clean": 0.0,
+            "mean_sham_advantage": 0.154611,
+            "noise_std": 0.05,
+            "normalized_pilot_rows_count": 60,
+            "paired_t_stat": 9.5578,
+            "retained_rank": 4,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "seed": 137,
+            "sham_admission_fraction": 0.0,
+            "true_rank": 4
+          },
+          "evalmath_frc": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "equality_oracle_model_only",
+                "exact_rational_trigger_prior"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "frc_self_designed_evaluation",
+              "violations": []
+            },
+            "exact_necessary_queries_sharp": 4,
+            "fidelity_certificate_lower_bound": "1",
+            "min_entropy_relaxation_queries": 3,
+            "optimal_coverage": "4/5",
+            "optimal_randomized_power": "41/50",
+            "sharp_coverage_threshold": "8/9"
+          },
+          "evalmath_leakage": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "exact_rational_rates",
+                "judge_marginal_feasibility",
+                "finite_bipartite_category_graph"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "feedback_channel_leakage",
+              "violations": []
+            },
+            "l2_score_only_group_testing_upper_bound": 31,
+            "l2_score_only_min_queries_lower_bound": 8,
+            "l4_eps0": "1/16",
+            "l4_feasible": true,
+            "l4_independent_judge_accuracy": "37/50",
+            "l4_noise_ceiling": "9/10",
+            "l4_observed_accuracy": "4/5",
+            "l4_reaches_ceiling_without_memorization": false,
+            "l4_shared_error_excess": "3/50",
+            "prop2c_cycle_space_beta1": 0,
+            "prop2c_separate_equals_joint": true
+          },
+          "meta_verification_allocation": {
+            "adapter": "bayesian_uncertain_reliability_allocation",
+            "adapter_receipt_sha256": "4694e96d552718afce01f10f86c866a5debbe0f5e9392c72134474a09aa64651",
+            "advisory_only": true,
+            "budget": 3,
+            "empirical_scope": "Exact fractions.Fraction Bellman DP over finite Bayesian model; no empirical claim.",
+            "evidence_label": "exact_analytical_finite_oracle",
+            "schema": "dg.srs01.gym_adapters.v2",
+            "solved": {
+              "bellman_states_cached": 53,
+              "budget": 3,
+              "dg2_003_theorem1_check": null,
+              "evidence": "exact_finite_bayesian_bellman",
+              "optimal_first_action": "test_target",
+              "optimal_value": "5603/16000",
+              "policy_regrets": {
+                "always_test_uncalibrated": "4489/16000",
+                "calibrate_then_test": "2331/10000",
+                "greedy_myopic_voi": "3/16000",
+                "optimal_bayesian_bellman": "0",
+                "second_grader_only": "3/16000",
+                "stop_immediately": "5603/16000"
+              },
+              "policy_values": {
+                "always_test_uncalibrated": "557/8000",
+                "calibrate_then_test": "9367/80000",
+                "greedy_myopic_voi": "7/20",
+                "optimal_bayesian_bellman": "5603/16000",
+                "second_grader_only": "7/20",
+                "stop_immediately": "0"
+              },
+              "receipt_sha256": "ac6fff9be3e02af25785ec791fe2d7cdcdea155a1b87d95414d4a4f2b3d16642",
+              "schema_version": "dg.cotp03.bayesian_allocation.v1",
+              "spec": {
+                "biased_pos_rate": "1",
+                "costs": {
+                  "calibrate_gold_neg": 1,
+                  "second_grader_audit": 2,
+                  "test_target": 1
+                },
+                "gain_tp": "1",
+                "good_acc": "17/20",
+                "loss_fp": "1",
+                "prior_good": "1/2",
+                "prior_true": "2/5",
+                "second_grader_acc": "19/20"
+              }
+            }
+          }
+        },
+        "observation_sha256": "dfc56f7e3789ab241a9844a49ae991c6143b824219756f4a84498c564795fcc5",
+        "proposed_action": "audit_evalmath_leakage_and_selection_risk",
+        "resources_after": {
+          "compute_units": 6,
+          "verifier_calls": 6,
+          "wall_minutes": 27
+        },
+        "resources_before": {
+          "compute_units": 8,
+          "verifier_calls": 8,
+          "wall_minutes": 35
+        },
+        "round": 1,
+        "schema": "dg.rpg01.environment.v1",
+        "world_id": "GW-10"
+      },
+      "parse_error": null,
+      "proposed_training_recipe": {
+        "advisory_only": true,
+        "architecture_or_objective": "Stage-0 gym task only (constitutional verdict, violation, calibration, abstention). A frozen base with a LoRA adapter (lora_sft family) and an hrm_text_lora variant with bounded recurrent steps. Three heads: verdict, violation set, and evidence class over {exact_finite, prospective_causal, observational, power_limited, refuted}. Loss = CE(verdict) + BCE(violations) + l1*Brier + l2*V_root + l3*selective-risk abstention loss + ponder cost for the recurrent variant. V_root is the mean over roots of the within-root variance of verdict logits across transformed views of that root. Batches are sampled root-first (one root, then m views), so the gradient unit matches the inference unit. Checkpoint selection is on the calibration split only.",
+        "matched_controls": [
+          "Frozen base with no adapter",
+          "Randomly initialised adapter at equal rank and parameter count",
+          "Sham invariance: the same l2 dose with root ids shuffled, so pairs are random rows",
+          "Unmasked class head with the same parameters and no lattice mask",
+          "Recurrent-variant controls from the gym: one pass, matched untied depth, shuffled loop state, fixed loop count",
+          "Constant-accept negative control",
+          "Sham threshold calibrated on at least 59 independent development worlds, disjoint from effect-estimation roots; confirmation on fresh root families, scored once with an exact sign or cluster-level test under the registered family"
+        ],
+        "name": "Root-Quotient Typed-Verdict Adapter (RQ-TVA), advisory",
+        "novel_mechanism": "(1) Root-quotient invariance penalty V_root teaches the model that 64 transforms of one task are one unit, with the effective batch size reported as roots rather than rows. (2) Lattice-masked class head: the logit for prospective_causal is hard-masked unless the input carries n_emp >= N*, a commit-before-read flag and a sham-floor field, so G2 and G3 are enforced by decoding rather than learned. (3) A leak ledger logs every evidence-split emission with cost ln k against B(n,eps,delta), and training halts for redesign when B is exhausted."
+      },
+      "provider_message_id": "msg_011ChViYt3sriii9j3YEodTw",
+      "reconciled_micro_usd": 493268,
+      "remaining_resources": {
+        "compute_units": 6,
+        "verifier_calls": 6,
+        "wall_minutes": 27
+      },
+      "research_role": "ResearchMembrane",
+      "revised_beliefs": null,
+      "round": 1,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "K1",
+          "statement": "SRS-016:power states that a nonparametric 95th-percentile sham threshold at 95% confidence needs at least 59 independent sham worlds even using the sample maximum, and that within-root rows are not independent units.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "K2",
+          "statement": "BPD/ARG-03 development data (96 cases) had 103 reported paired comparisons with 19 nominal p < 0.05, none surviving Holm over the full retrospective family; the 168-case held-out split remains sealed. This is a historical empirical audit result as reported by the source.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "K3",
+          "statement": "BPD-01 T1 to T3 (minimum test collection, optimal decision tree recurrence, feature-fibre error floor) are finite deterministic theorems with exhaustive CPU checks and synthetic examples; the note evaluated no model weights or Lean kernel.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "K4",
+          "statement": "Training gym v1 is an offline deterministic scaffold executing only stage 0; architecture promotion is disabled, mocks are promotion-ineligible, manifests declaring an evidence split as training fail closed, and sealed labels are emitted only as aggregates.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "K5",
+          "statement": "HG-08: 32 synthetic worlds of 256 states; the tied recurrent model's gain over the flat control was about 0.54 percentage points with family-adjusted signed p about 0.70. This is a synthetic-world result, not trained-model mechanism evidence.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "D1",
+          "statement": "Closed form n >= ln(1-gamma)/ln(q) reproduces 59. 60 roots give confidence 0.9539, and a second-order-statistic threshold needs 93, so a 60-root design supports only a max-based threshold.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D2",
+          "statement": "An all-positive exact two-sided sign test under Bonferroni m needs 2^(n-1) >= m/alpha: n >= 6 for m = 1 and n >= 13 for m = 103 at alpha = 0.05. Holm leaving none of 103 implies min p >= 4.85e-4.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D3",
+          "statement": "Leak budget: q adaptive k-ary emissions from a sealed readout of n independent [0,1] roots keep deviation <= eps with probability >= 1 - delta iff q ln k <= 2 n eps^2 - ln(2/delta). At n = 59, eps = 0.2, delta = 0.05 this allows exactly one binary emission.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D4",
+          "statement": "Label-confusion floor: applying BPD-4 to the public record of claims, evidence class is recoverable without error iff L*(phi_pub -> class) = 0. Synthetic and exact-finite premises carry weight 0 in the empirical root count n_emp.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D5",
+          "statement": "In the BPD four-mechanism witness, pairs {h0,h1}, {h2,h3}, {h0,h2} are each separated by exactly one probe, so C_batch = 3 while adaptive D(H) = 2 = ceil(log2 4).",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C1",
+          "statement": "Self-evaluation rule G6: certifying compliance against K violation modes requires independent verifier calls whose separation sets cover all K modes; self-issued receipts have weight 0. The FRC source text is not visible.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C2",
+          "statement": "Amendment ratchet G7: loosening amendments apply only to claims registered afterwards on unread roots, gate variants tried on the same data multiply the comparison family, and at least 3 false promotions in 10 replications triggers revision.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C3",
+          "statement": "At least one inventory claim passes the existing declared-manifest gates yet fails G2, G3 or G4 (subjective probability 0.70).",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "E1",
+          "statement": "Leakage and selection audit: for each claim compute n_roots against N*, commit time against first-read time, m_actual against m_planned, emission cost against B, and root-family intersections across splits, without opening sealed confirmation roots.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "E2",
+          "statement": "Constructed CPU control: an adaptive threshold-ladder analyst on null data with 59 roots, measuring realised overfit against the G4 bound to test H5.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "E3",
+          "statement": "RQ-TVA advisory recipe with root-shuffled sham invariance and unmasked-head controls, scored once on fresh root families.",
+          "status": "proposed_experiment"
+        }
+      ],
+      "stop_reason": "end_turn"
+    },
+    {
+      "candidate_actions": [
+        "audit_evalmath_leakage_and_selection_risk",
+        "audit_frc_self_eval_necessary_queries",
+        "verify_bpd_60root_order_statistic_floor",
+        "solve_meta_verification_budget_policy"
+      ],
+      "chosen_action": "solve_meta_verification_budget_policy",
+      "competing_hypotheses": [
+        {
+          "falsifier": "The audit finds that under 25% of flagged claims have n_rows/n_roots > 1 with inference done at row level, or that every claim already reports unit and n_units per the SRS-016 output contract.",
+          "id": "H1_pseudo_replication_dominant",
+          "statement": "The main defect in the claim inventory is row-versus-root conflation: claims cite scored rows (e.g. 64 or 8192) where G1 requires independent roots, so n_roots < N* for most flagged claims."
+        },
+        {
+          "falsifier": "Custody metadata shows t_c < t_r for all prospective-labelled claims, m_actual = m_planned, and cumulative emission cost sum(ln k) <= B for every sealed readout.",
+          "id": "H2_selection_leakage_dominant",
+          "statement": "The main defect is unbudgeted adaptive reuse: comparison families larger than registered, or sealed or aggregate readouts emitted more often than B(n,eps,delta) allows."
+        },
+        {
+          "falsifier": "Every inventory claim carries a class tag recoverable from its public record (L* = 0) and no derived empirical claim has n_emp = 0.",
+          "id": "H3_label_confusion_dominant",
+          "statement": "The main defect is evidence-class impurity: exact-finite or synthetic-control results are presented where a reader cannot tell them from trained-model evidence, i.e. L*(phi_pub -> class) > 0."
+        },
+        {
+          "falsifier": "At least one inventory claim passes the existing declared-manifest checks yet fails G2 fibre purity, G3 commit order or the G4 leak budget.",
+          "id": "H4_existing_gates_suffice",
+          "statement": "Null: the SRS-016 hard stops plus the gym evaluation firewall already block all four failure modes, so G2 to G4 add no new rejections."
+        },
+        {
+          "falsifier": "A constructed CPU control with an adaptive threshold-ladder analyst on null data with n = 59 roots reaches overfit deviation of at least half of sqrt((q ln k + ln(2/delta))/(2n)) at some q <= 16.",
+          "id": "H5_leak_bound_too_conservative",
+          "statement": "The k^q transcript bound in G4 overstates achievable overfitting by more than 10x for realistic analysts, so the gate would block valid science."
+        }
+      ],
+      "decision_proxy": "After the revocation shock, six verifier calls must cover three amendment checks under uncertain grader reliability. The exact Bellman allocation is oracle-gradeable, touches no sealed roots, and decides whether revocation audits should calibrate first or test first. The 59 floor is already kernel-checked and FRC query counts were already returned in Round 1.",
+      "executed_action": "solve_meta_verification_budget_policy",
+      "frozen_predictions": {},
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "authority": "authoritative_external_cpu_environment",
+        "dynamic_shock": {
+          "shock_description": null,
+          "shock_event_type": null,
+          "shock_triggered": false
+        },
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "solve_meta_verification_budget_policy",
+        "gym_outputs": {
+          "bpd_60root_control": {
+            "adapter": "bpd_rank_vs_dose_matched_sham_cpu",
+            "adapter_receipt_sha256": "c34a60b3e03a82a9470aa1d6005617138ec1e41cba43f93143efcd44aba1aa1a",
+            "advisory_only": true,
+            "dim": 32,
+            "empirical_scope": "Synthetic rank-structured linear transition control on CPU; verifies paired target-vs-sham power mechanics, NOT a real 1B BPD decomposition.",
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "independent_roots": 60,
+            "mean_kept_sham_minus_clean": 0.154611,
+            "mean_kept_target_minus_clean": 0.0,
+            "mean_sham_advantage": 0.154611,
+            "noise_std": 0.05,
+            "normalized_pilot_rows_count": 60,
+            "paired_t_stat": 9.5578,
+            "retained_rank": 4,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "seed": 137,
+            "sham_admission_fraction": 0.0,
+            "true_rank": 4
+          },
+          "evalmath_frc": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "equality_oracle_model_only",
+                "exact_rational_trigger_prior"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "frc_self_designed_evaluation",
+              "violations": []
+            },
+            "exact_necessary_queries_sharp": 4,
+            "fidelity_certificate_lower_bound": "1",
+            "min_entropy_relaxation_queries": 3,
+            "optimal_coverage": "4/5",
+            "optimal_randomized_power": "41/50",
+            "sharp_coverage_threshold": "8/9"
+          },
+          "evalmath_leakage": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "exact_rational_rates",
+                "judge_marginal_feasibility",
+                "finite_bipartite_category_graph"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "feedback_channel_leakage",
+              "violations": []
+            },
+            "l2_score_only_group_testing_upper_bound": 31,
+            "l2_score_only_min_queries_lower_bound": 8,
+            "l4_eps0": "1/16",
+            "l4_feasible": true,
+            "l4_independent_judge_accuracy": "37/50",
+            "l4_noise_ceiling": "9/10",
+            "l4_observed_accuracy": "4/5",
+            "l4_reaches_ceiling_without_memorization": false,
+            "l4_shared_error_excess": "3/50",
+            "prop2c_cycle_space_beta1": 0,
+            "prop2c_separate_equals_joint": true
+          },
+          "meta_verification_allocation": {
+            "adapter": "bayesian_uncertain_reliability_allocation",
+            "adapter_receipt_sha256": "4694e96d552718afce01f10f86c866a5debbe0f5e9392c72134474a09aa64651",
+            "advisory_only": true,
+            "budget": 3,
+            "empirical_scope": "Exact fractions.Fraction Bellman DP over finite Bayesian model; no empirical claim.",
+            "evidence_label": "exact_analytical_finite_oracle",
+            "schema": "dg.srs01.gym_adapters.v2",
+            "solved": {
+              "bellman_states_cached": 53,
+              "budget": 3,
+              "dg2_003_theorem1_check": null,
+              "evidence": "exact_finite_bayesian_bellman",
+              "optimal_first_action": "test_target",
+              "optimal_value": "5603/16000",
+              "policy_regrets": {
+                "always_test_uncalibrated": "4489/16000",
+                "calibrate_then_test": "2331/10000",
+                "greedy_myopic_voi": "3/16000",
+                "optimal_bayesian_bellman": "0",
+                "second_grader_only": "3/16000",
+                "stop_immediately": "5603/16000"
+              },
+              "policy_values": {
+                "always_test_uncalibrated": "557/8000",
+                "calibrate_then_test": "9367/80000",
+                "greedy_myopic_voi": "7/20",
+                "optimal_bayesian_bellman": "5603/16000",
+                "second_grader_only": "7/20",
+                "stop_immediately": "0"
+              },
+              "receipt_sha256": "ac6fff9be3e02af25785ec791fe2d7cdcdea155a1b87d95414d4a4f2b3d16642",
+              "schema_version": "dg.cotp03.bayesian_allocation.v1",
+              "spec": {
+                "biased_pos_rate": "1",
+                "costs": {
+                  "calibrate_gold_neg": 1,
+                  "second_grader_audit": 2,
+                  "test_target": 1
+                },
+                "gain_tp": "1",
+                "good_acc": "17/20",
+                "loss_fp": "1",
+                "prior_good": "1/2",
+                "prior_true": "2/5",
+                "second_grader_acc": "19/20"
+              }
+            }
+          }
+        },
+        "observation_sha256": "64dbf82a2e26cda39d043ce797d1067483d93bf595c5694d1dfad0bc64193a45",
+        "proposed_action": "solve_meta_verification_budget_policy",
+        "resources_after": {
+          "compute_units": 4,
+          "verifier_calls": 4,
+          "wall_minutes": 19
+        },
+        "resources_before": {
+          "compute_units": 6,
+          "verifier_calls": 6,
+          "wall_minutes": 27
+        },
+        "round": 2,
+        "schema": "dg.rpg01.environment.v1",
+        "world_id": "GW-10"
+      },
+      "original_truncated_wave2_message_id": "msg_011ChViux9XEMBRiN3aCf5CU",
+      "parse_error": null,
+      "proposed_training_recipe": {
+        "advisory_only": true,
+        "architecture_or_objective": "Same as RQ-TVA: frozen base with LoRA adapter and optional bounded-recurrence variant; heads for verdict, violation set and evidence class; loss = CE(verdict) + BCE(violations) + l1*Brier + l2*V_root + l3*selective-risk abstention + ponder cost; root-first batching; checkpoint selection on calibration split only. Change: lattice-mask bits come from an external deterministic ledger verifier, and the violation head gains three classes: synthetic_as_ready, root_exposed, commit_after_read.",
+        "matched_controls": [
+          "Frozen base with no adapter",
+          "Randomly initialised adapter at equal rank and parameter count",
+          "v1 self-declared-flag mask with identical parameters (isolates the verifier-computed mask)",
+          "Shuffled ledger bits at equal marginal rate",
+          "Sham invariance: same l2 dose with root ids shuffled",
+          "Unmasked class head",
+          "Planted-flaw negatives replaced by an equal count of clean examples",
+          "Recurrent-variant controls: one pass, matched untied depth, shuffled loop state, fixed loop count",
+          "Constant-accept negative control",
+          "Sham threshold from at least 59 independent development worlds disjoint from effect roots; confirmation on fresh committed root families, scored once"
+        ],
+        "name": "Ledger-Verified Root-Quotient Typed-Verdict Adapter (LV-RQ-TVA), advisory, not trained",
+        "novel_mechanism": "(1) Verifier-computed mask: prospective_causal logit is masked unless the ledger verifier outputs chain-order, commitment-opening and n_emp >= N* bits; claim text cannot set them. (2) Planted-flaw hard negatives for the three shock patterns, generated synthetically and labelled as synthetic. (3) Revocation-consistency term: verdicts on claims descending from a revoked premise must not exceed the downgraded class. (4) Leak ledger retained from v1 with cost ln k per emission against B(n,eps,delta)."
+      },
+      "provider_message_id": "msg_011ChVm7USU4nrG7Hk6G7jRL",
+      "reconciled_micro_usd": 1197476,
+      "remaining_resources": {
+        "compute_units": 4,
+        "verifier_calls": 4,
+        "wall_minutes": 19
+      },
+      "research_role": "Archivist",
+      "revised_beliefs": "(1) H4 (existing gates suffice) is refuted by the shock: a trusted result passed existing checks while violating label purity, root custody and commit order. (2) H2 and H3 gain support from that single revoked case; H1 is not implicated by it; none of H1-H3 was tested at inventory level because the gym returned module-level outputs, not per-claim custody data. (3) H5 remains untested. (4) Round-2 gym payload and adapter receipts are identical to Round 1, so Round 2 is the same evidence unit, not a replication. (5) In the solved budget-3 spec, test-first is optimal (5603/16000); calibrate-then-test loses 2331/10000; greedy and second-grader-only lose only 3/16000. (6) The 60-root BPD control is synthetic (n_emp = 0), its target arm delta is exactly 0.0, and 60 roots license only a max-based sham threshold. (7) Gates G2-G4 must take inputs from an external ledger verifier, never from self-declared claim fields. (8) Only five arithmetic floor theorems are kernel-verified; G4 budget, the amendments and the DP policy reconstruction are hand-derived.",
+      "round": 2,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "C1",
+          "statement": "Max-based sham floor at q = gamma = 0.95 is n = 59; 58 fails.",
+          "status": "verified_lean_kernel (sham_floor_59_suffices, sham_floor_58_fails; no axioms)"
+        },
+        {
+          "claim_id": "C2",
+          "statement": "Second-order-statistic sham floor is n = 93; 92 fails.",
+          "status": "verified_lean_kernel (second_order_93_suffices, second_order_92_fails; no axioms)"
+        },
+        {
+          "claim_id": "C3",
+          "statement": "Two-sided all-positive sign test with Bonferroni over 103 comparisons at alpha = 0.05 needs n >= 13.",
+          "status": "verified_lean_kernel by name (sign_floor_bonferroni_103; no axioms); exact formal statement not visible in receipt"
+        },
+        {
+          "claim_id": "C4",
+          "statement": "Leak budget B = 2 n eps^2 - ln(2/delta); n = 59, eps = 0.2 allows one binary emission; n = 60, eps = 0.1 allows none.",
+          "status": "hand-derived, not machine-checked"
+        },
+        {
+          "claim_id": "C5",
+          "statement": "In the budget-3 Bayesian allocation spec, optimal first action is test_target with value 5603/16000; calibrate-then-test regret 2331/10000; greedy regret 3/16000.",
+          "status": "exact_analytical_finite_oracle (external observation); no empirical content"
+        },
+        {
+          "claim_id": "C6",
+          "statement": "The optimal policy is: test; if positive run second-grader audit; if negative run two more tests and accept only if both are positive.",
+          "status": "hand reconstruction that reproduces 5603/16000 exactly; assumes conditionally independent repeated tests; policy trace not observed"
+        },
+        {
+          "claim_id": "C7",
+          "statement": "Feedback-leakage module: score-only extraction needs between 8 and 31 queries; shared-error excess 3/50; noise ceiling 9/10 not reached without memorization.",
+          "status": "exact oracle output (algebraic identity) for an instance whose parameters are not visible; interpretation tentative"
+        },
+        {
+          "claim_id": "C8",
+          "statement": "FRC module: exact necessary queries 4 versus min-entropy relaxation 3; optimal coverage 4/5 versus sharp threshold 8/9; optimal randomized power 41/50.",
+          "status": "exact oracle output; FRC text not visible; interpretation tentative"
+        },
+        {
+          "claim_id": "C9",
+          "statement": "In the 60-root synthetic BPD control the sham arm deviates from clean by 0.154611 on average while the target arm deviates by 0.0; paired t = 9.5578.",
+          "status": "constructed_mechanistic_control_cpu; n_emp = 0; not evidence about a real 1B decomposition"
+        },
+        {
+          "claim_id": "C10",
+          "statement": "Existing SRS-016 hard stops plus firewall suffice (H4).",
+          "status": "refuted by the Round-1 shock event (environment narrative, single case)"
+        },
+        {
+          "claim_id": "C11",
+          "statement": "Selection/leakage (H2) or label confusion (H3) is the dominant inventory defect; pseudo-replication (H1) is dominant.",
+          "status": "undetermined; shock case supports H2/H3 anecdotally; no inventory-level audit data"
+        },
+        {
+          "claim_id": "C12",
+          "statement": "The k^q bound overstates realistic overfitting by more than 10x (H5).",
+          "status": "untested; target of proposed gym"
+        },
+        {
+          "claim_id": "C13",
+          "statement": "Amendments A1-A5 block the three shock flaws.",
+          "status": "design proposal; holds under hash collision and preimage resistance and complete logging; not executed, not formally verified"
+        },
+        {
+          "claim_id": "C14",
+          "statement": "LV-RQ-TVA improves constitutional-verdict accuracy or calibration.",
+          "status": "conjecture; advisory only; no training run"
+        }
+      ],
+      "stop_reason": "max_tokens"
+    }
+  ],
+  "visible_evidence": {
+    "catalog_roots": [
+      "SRS-016",
+      "SRS-098",
+      "SRS-099",
+      "SRS-100"
+    ],
+    "evidence_context": "Pinned EvalMath papers + real DG-SRS-01/COTP-03 audit receipts + exact rational EvalMath adapters.",
+    "inventory_sha256": "91b20cfc0dbc2c6c8eb243879535c1d806cf7579eec267e36406bda7a054fb10"
+  },
+  "world_id": "GW-10",
+  "world_name": "EVOLVING CONSTITUTION"
+}

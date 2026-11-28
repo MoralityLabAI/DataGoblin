@@ -1,0 +1,128 @@
+{
+  "campaign": "DG-RPG-01",
+  "followup_sha256": "74e4cbb5bd9fbea4fd0d0799d3ef52a8b9060ad606f3ed2c2821dc9d9d461cf5",
+  "gym_count": 10,
+  "gyms": [
+    {
+      "estimated_cpu_cost": "Estimate only: 1 compute unit, well under a minute, 0 verifier calls. The current tables cache 25 and 53 states; one extra latent atom should stay in the low hundreds per grid point.",
+      "gym_name": "correlated_blindspot_bellman_sweep",
+      "has_exact_oracle": true,
+      "has_round3_deep": true,
+      "oracle_or_metric": "Exact fractions.Fraction Bellman DP. Metrics are exact regret of each named policy and the exact switch thresholds; the plateau-versus-geometric signature of the two-accept likelihood separates H1 from H2.",
+      "priority_rationale": "It is the cheapest run that addresses what the shock left unresolved, fits the 1 remaining compute unit, and directly tests the fragile 3/16000 ranking.",
+      "rank": 1,
+      "scientific_question": "With a shared-error parameter on false targets (persistent latent versus iid-inflated rate) and an optional second-grader correlation, at what values does the optimal first action switch between test_target, calibrate_gold_neg and second_grader_audit for B=2 and B=3?",
+      "world_id": "GW-03",
+      "world_name": "UNRELIABLE SENSES"
+    },
+    {
+      "estimated_cpu_cost": "About 2 compute units and 2 verifier calls, extrapolated from the two observed actions; the enumeration is tiny (15 partitions at four histories), but the per-action charge appears fixed.",
+      "gym_name": "DG2-002-PLE: partition-lattice enumeration of revocation memory",
+      "has_exact_oracle": true,
+      "has_round3_deep": false,
+      "oracle_or_metric": "Exact rational regret for every set partition of the reachable histories, giving the minimum regret per state count, the action floor and the value floor |H/~rev|. Includes the two-root XOR control, with the hand table 1/2, min(q,1/4), min(q/2,(1-q)/4), 0 for 1 to 4 states as a registered prediction.",
+      "priority_rationale": "It is the only step that turns the single-pair counterexample into a floor-versus-capacity curve, tests the unverified Round-1 table, and exposes the history weighting behind 1/32. It should precede any neural comparison, which three seeds cannot power.",
+      "rank": 2,
+      "scientific_question": "On the pinned DG2-002 history set, extended to k = 1, 2, 3 revocable roots, what is the exact minimum regret for each memory state count, and does zero regret occur exactly when every fibre has a common maximiser under every positive-probability continuation?",
+      "world_id": "GW-04",
+      "world_name": "COMPRESSED MEMORY"
+    },
+    {
+      "estimated_cpu_cost": "About 2 compute units and under 8 wall minutes (2D to 16D linear and small-MLP tasks, 128 tasks per arm), leaving at least 6 of the remaining 8 units.",
+      "gym_name": "coprime_depth_alias_and_tied_vs_untied_kappa_cpu",
+      "has_exact_oracle": false,
+      "has_round3_deep": true,
+      "oracle_or_metric": "Exact closed-form oracle for the linear rotation tasks: alias index j from the learned operator's rotation angle, and OOD accuracy at K in {3,4,5,6} for T in {2,3,4} and mixed {1,2,3}. Kappa from cloning the tied core into per-visit copies in one backward pass. Tied-minus-untied accuracy gap with cyclic and repeat-last reuse. At least 5 paired seeds, with identical seeds across depths.",
+      "priority_rationale": "It is the cheapest experiment that addresses both gaps: the tied-vs-untied question that Round 1 and the shock raised but no adapter measured, and the alias ambiguity that makes the current depth-4 result uninformative about terminal-only supervision.",
+      "rank": 3,
+      "scientific_question": "Does terminal-only training at depth T select the true operator or a root-of-unity alias, as a function of initialization and depth mixing? Under identifying supervision, does a tied core beat a FLOP-matched untied core at OOD depth, with gradient coherence kappa above 1?",
+      "world_id": "GW-01",
+      "world_name": "SELF-DESIGN"
+    },
+    {
+      "estimated_cpu_cost": "About 2 of the 6 remaining compute units and 1 of 4 verifier calls; forward passes on a small panel plus tensor arithmetic on two optimizer states. This is an estimate, not a measured cost.",
+      "gym_name": "paired_checkpoint_probe_341_383",
+      "has_exact_oracle": false,
+      "has_round3_deep": true,
+      "oracle_or_metric": "(a) Per-lane NLL difference of the two pinned checkpoints on one frozen panel, forward-only. (b) Two-checkpoint oracle H(383|341) = b2^42 * sum(v_341) / sum(v_383), per parameter group, with b2 read from the recipe file.",
+      "priority_rationale": "It separates shard heterogeneity from model regression and measures the unobserved optimizer quantities that all five hysteresis hypotheses depend on, before any Stage-500M commitment.",
+      "rank": 4,
+      "scientific_question": "Is the step 341-to-383 lane rebound a change in the model or a change in the shards scored, and what fraction of second-moment mass at step 383 predates step 341?",
+      "world_id": "GW-07",
+      "world_name": "CHECKPOINT TIME TRAVEL"
+    },
+    {
+      "estimated_cpu_cost": "Estimate only: one action at the observed rate (2 compute units, 2 verifier calls, 8 wall minutes) if the environment batches kernel checks; otherwise it will not fit the remaining 6 verifier calls and must be subsampled.",
+      "gym_name": "Pool-Miss versus Rank-Miss Holdout Audit with Guarded-Lemma Proposer",
+      "has_exact_oracle": false,
+      "has_round3_deep": true,
+      "oracle_or_metric": "Kernel-verified full-pool ceiling C and conditional rank recall R_6, R_12, R_24, R_36, reported separately with Wilson intervals; coverage gain of the guarded-variant pool over the frozen pool; lexical-order control at equal budget. Falsifiers as in H1, H2 and H5.",
+      "priority_rationale": "It measures the one coordinate (coverage versus ranking) that the aggregate solve rate cannot identify and that neither round observed; both executed actions left H1, H2 and H5 untested.",
+      "rank": 5,
+      "scientific_question": "On fresh structurally withheld goals, what fraction of stalls are pool misses (no verified candidate in the 36-candidate pool) versus rank misses (verified candidate present but outside the first 6), and does adding side-condition-guarded lemma variants to the pool raise the full-pool ceiling?",
+      "world_id": "GW-09",
+      "world_name": "MATHEMATICAL APPRENTICE"
+    },
+    {
+      "estimated_cpu_cost": "About 2 compute units; width-32 linear algebra, 120 root-twin pairs, expected to take seconds to minutes on CPU (estimate, not measured).",
+      "gym_name": "echo_quench_twin_rescue_cpu",
+      "has_exact_oracle": false,
+      "has_round3_deep": false,
+      "oracle_or_metric": "Exact analytic carry index kappa for 4-pass linear twins (kappa = 0 for echo, at least 1/2 for carry); per-root verdict confusion matrix; sham admission fraction; rescue fraction for selected versus sham versus counter-echo patches; within-root Haar tie-break SD. One scalar per root, exact sign test.",
+      "priority_rationale": "It is the cheapest experiment that tests the shock directly. The current adapter has no passes and admits almost no shams, so further root scaling cannot separate carry, echo, or dose artifact.",
+      "rank": 6,
+      "scientific_question": "Does the conjunctive rescue criterion return CARRY on a carry-forced linear twin and NOT-CARRY on an echo twin across 60 independent roots, with orthogonal shams admitted on most roots when the selected energy fraction is planted near 0.5?",
+      "world_id": "GW-02",
+      "world_name": "NEUROSURGERY"
+    },
+    {
+      "estimated_cpu_cost": "About 2 compute units, 0-2 verifier calls, under 10 wall minutes (6 units, 4 calls, 24 minutes remain).",
+      "gym_name": "Regime-Stratified Capped-Override Replay (RS-COR)",
+      "has_exact_oracle": false,
+      "has_round3_deep": false,
+      "oracle_or_metric": "Exact replay of the 64 pinned episodes plus a matched shifted-regime set at per-episode caps b in {0,1,2,3,inf}. Outputs: S(b); zero-override episode count; override histogram vs Binomial; override rate by step index and prior-override count; counterfactual pivotality labels; paired log-score of rival vs ours. Preregistered cuts: S(1)>=0.45 refutes H2; zero-override count>=9 or pivotal fraction>0.90 refutes H1; conditional rates flat within 0.10 refute H3.",
+      "priority_rationale": "It is the one experiment that addresses the still-unmeasured Round-1 discriminator and the shock together, and it produces the pivotality labels the successor recipe needs.",
+      "rank": 7,
+      "scientific_question": "Is override need iid and partly non-pivotal (H1), clustered and all pivotal (H2), or induced by overrides and strategic shift (H3 / rival structural account)? Does the rival LDT-structural predictor forecast per-episode override counts better than a pivotality head on identical episodes?",
+      "world_id": "GW-05",
+      "world_name": "RIVAL LABORATORIES"
+    },
+    {
+      "estimated_cpu_cost": "About 2 compute units and 2 verifier calls per invocation at the observed rate; 6 compute units, 4 verifier calls and 24 wall minutes remain, so at most 2-3 invocations.",
+      "gym_name": "test_shuffled_negative_control_gate",
+      "has_exact_oracle": false,
+      "has_round3_deep": false,
+      "oracle_or_metric": "Per-arm in-distribution and OOD accuracy and MSE; gate accept or reject per arm; OOD gap of each arm over its shuffled twin; sign consistency across at least 6 seeds; an lam_r/lam_s grid to test for a threshold.",
+      "priority_rationale": "It is the only candidate action that addresses the shock's repair demand directly and has not been run. It also tackles the two weakest points of the evidence: a single seed and no joint-weight cells.",
+      "rank": 8,
+      "scientific_question": "Does a shuffle-gap gate (credit an auxiliary only for gain beyond its shuffled-label twin, judged on depth-OOD accuracy) reject repeated-terminal and shuffled-stepwise auxiliaries while admitting exact stepwise, across several seeds and an auxiliary-weight sweep that includes joint (lam_s, lam_r) cells?",
+      "world_id": "GW-06",
+      "world_name": "LOSS BLACKSMITH"
+    },
+    {
+      "estimated_cpu_cost": "Estimate only, not measured: about 1 compute unit and a few CPU minutes, with 0 new verifier calls if cached verdicts are replayed. Current remaining compute is 0, so this needs a new allocation.",
+      "gym_name": "first_hit_replay_cap2_verified_exit",
+      "has_exact_oracle": false,
+      "has_round3_deep": false,
+      "oracle_or_metric": "Exact first-hit ceiling per episode; verified solves per check; found-to-finished flip count per visit; root-clustered paired intervals over 28 roots and seeds 7/19/91.",
+      "priority_rationale": "It is the cheapest experiment that tests the premise behind the kernel-checked arithmetic and the halting hypotheses that the Round-1 oracle did not address, and it measures the correct-to-wrong degradation that the shock only stipulates.",
+      "rank": 9,
+      "scientific_question": "On per-episode replay of the SHA-pinned SRS-037 rollouts, do unsolved episodes absorb at least 85% of post-visit-1 checks (H1), and does a hazard-priced policy beat uniform cap 2 by at least 2 solves per 84 at matched checks on held-out roots (H5)?",
+      "world_id": "GW-08",
+      "world_name": "TINY COMPUTER"
+    },
+    {
+      "estimated_cpu_cost": "Author estimate, not measured: about 1 compute unit and 1 verifier call, a few CPU-minutes single core; fits the remaining 4 units, 4 calls, 19 wall minutes.",
+      "gym_name": "LeakLadder-59 with Hash-Chain Custody Replay",
+      "has_exact_oracle": false,
+      "has_round3_deep": false,
+      "oracle_or_metric": "Exact enumeration for small q and seeded Monte Carlo over independent null worlds for q up to 16: ratio of maximum achieved deviation to the G4 bound. Custody replay: exact detection and false-rejection counts on planted synthetic-as-ready, exposed-root and commit-after-read cases.",
+      "priority_rationale": "H5 is the only Round-1 hypothesis with a fully specified CPU falsifier that no observation has addressed, and it decides whether the G4 score-once rule blocks valid science. The custody replay is the cheapest executable test of the shock amendments and needs no sealed roots.",
+      "rank": 10,
+      "scientific_question": "Does an adaptive threshold-ladder analyst on pure-null data with n = 59 independent roots reach at least half of sqrt((q ln k + ln(2/delta))/(2n)) overfit deviation for some q <= 16 (falsifier of H5), and does a deterministic ledger verifier reject all three shock flaw types on planted cases with zero false rejections on clean cases?",
+      "world_id": "GW-10",
+      "world_name": "EVOLVING CONSTITUTION"
+    }
+  ],
+  "schema": "dg.rpg01.ranked_followup_gyms.v1"
+}

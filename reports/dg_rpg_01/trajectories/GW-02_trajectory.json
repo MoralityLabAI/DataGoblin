@@ -1,0 +1,576 @@
+{
+  "campaign": "DG-RPG-01",
+  "custody": "research_only",
+  "research_state": {
+    "after_round1_resources": {
+      "compute_units": 8,
+      "verifier_calls": 8,
+      "wall_minutes": 32
+    },
+    "after_round2_resources": {
+      "compute_units": 6,
+      "verifier_calls": 6,
+      "wall_minutes": 24
+    },
+    "initial_resources": {
+      "compute_units": 10,
+      "verifier_calls": 10,
+      "wall_minutes": 40
+    },
+    "persistent_research_memory": [
+      {
+        "continuation_dependency_note": "Preserve exact source provenance & shock `mechanism_fails_stronger_sham` for Round-2 revision; remaining compute=8.",
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "scale_independent_roots_to_60",
+        "memory_id": "GW-02-M1",
+        "proposed_action": "scale_independent_roots_to_60",
+        "provenance_sha256": "115632924d86974f565d792c7511f1bc187e6b83c249cc2d6b641fe066c13ff1",
+        "role": "Rat",
+        "round": 1,
+        "shock_event_type": "mechanism_fails_stronger_sham"
+      },
+      {
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "scale_independent_roots_to_60",
+        "memory_id": "GW-02-M2",
+        "proposed_action": "scale_independent_roots_to_60",
+        "provenance_sha256": "1385b0a43f37172482d25394640dca1b26e094e887e3634b68eff301202b8c02",
+        "role": "Alchemist",
+        "round": 2
+      }
+    ]
+  },
+  "round3_deep_continuation": null,
+  "schema": "dg.rpg01.world_trajectory.v1",
+  "teacher_model": "claude-fable-5-2",
+  "training_eligible": false,
+  "trajectory_sha256": "352c714e9663dd51a3bceca18e2e35917884bf253e583286a5a5ccff29d15419",
+  "turns": [
+    {
+      "candidate_actions": [
+        "run_bpd_rank4_vs_orthogonal_sham",
+        "stress_test_underrank_k2_collapse",
+        "run_noisy_small_n_sham_audit",
+        "scale_independent_roots_to_60"
+      ],
+      "chosen_action": "scale_independent_roots_to_60",
+      "competing_hypotheses": [
+        {
+          "falsifier": "Root-level carry index kappa is indistinguishable from 0 (within the 60-root sham envelope), or the tie-averaged k=2 retention matches the echo law phi = k/m with no excess collapse.",
+          "id": "H1_recurrent_carry",
+          "statement": "The selected pass-specific subspace carries state across passes. Later passes read what earlier passes wrote into it."
+        },
+        {
+          "falsifier": "Ablating the subspace only at passes before the last raises NLL beyond the sham floor (kappa > 0.25 at root level), or donor patches at pass 1 produce donor-specific final outputs.",
+          "id": "H2_semantic_echo",
+          "statement": "The subspace is regenerated from the re-read input each pass and matters only through the final-pass readout. Retained-versus-sham margin is positive, but no recurrent mechanism exists."
+        },
+        {
+          "falsifier": "A sham optimized by the same selector for a label-permuted score, with the same rank tuple and matched omitted gradient-weighted dose, still loses to the true selection by at least 0.02 nats at root level.",
+          "id": "H3_dose_mismatch_artifact",
+          "statement": "The sham advantage reflects unequal effective dose. Shams match retained-write RMS within 15% but not the gradient-weighted omitted dose, and the selector is optimized while shams are not."
+        },
+        {
+          "falsifier": "Within-root SD of the margin across Haar tie-breaks and gauge rotations is under 20% of the root-mean margin, and the sign is stable in at least 54 of 60 roots.",
+          "id": "H4_tie_break_selection_artifact",
+          "statement": "Near-degenerate spectra make the selected subspace arbitrary. Margins reflect tie-break luck and the 114-tuple selection family rather than a stable mechanism."
+        }
+      ],
+      "decision_proxy": "Eight NC-08 roots cannot calibrate a 95th-percentile sham tail (EvalMath requires 59; eight give 34% coverage), and a rank-4-versus-sham margin cannot separate echo from recurrence. Sixty fresh constructed development roots give a root-level floor plus pilot effect. Uncertain: compute fit, orthogonal-sham admission. Highest expected information; sealed sets untouched.",
+      "executed_action": "scale_independent_roots_to_60",
+      "frozen_predictions": {
+        "run_bpd_rank4_vs_orthogonal_sham": {
+          "expected_outcome": "Positive rank-4-over-sham margin, about 0.05 to 0.3 nats on a planted control, under H1 and H2 alike, so it does not separate echo from carry. About 40% chance that fewer than all orthogonal shams pass the 15% RMS gate, since admission requires f <= 0.58.",
+          "key_metric": "Root-level retained-minus-sham NLL margin and orthogonal-sham admission fraction.",
+          "uncertainty": "High for interpretation. Without a calibrated sham tail the margin has no null envelope. The control's energy split f is unknown to me."
+        },
+        "run_noisy_small_n_sham_audit": {
+          "expected_outcome": "With about 8 roots the sample-maximum sham bound covers the 95th percentile with only 33.7% confidence. Among 64 sham-by-root cells, the chance of at least one nominal p < 0.05 is about 96% if cells are treated as independent.",
+          "key_metric": "Sham false-positive count and spread of the max-sham threshold.",
+          "uncertainty": "Low. The result is nearly determined analytically, so it adds little and cannot serve as calibration."
+        },
+        "scale_independent_roots_to_60": {
+          "expected_outcome": "Max-sham threshold reaches 95.4% confidence for the 95th percentile. Root-level effects of at least 0.44 root SD become resolvable at 90% power under Bonferroni-3. My prior is 0.7 that a planted genuine arm clears the calibrated floor and 0.3 that the cost exceeds the 10 units.",
+          "key_metric": "Root-level sham 95th-percentile envelope for margin and kappa, and the development root-mean effect against that floor.",
+          "uncertainty": "Moderate. Assumes each fresh root carries selected, sham and pass-restricted arms. Unit cost is not stated in the evidence."
+        },
+        "stress_test_underrank_k2_collapse": {
+          "expected_outcome": "Tie-averaged retained signal energy near 0.5 (accuracy about 87% on the AMM-borrowed scale) if echo or commuting. Between 0 and about 0.06 (50-65%) if mixing carry. Single tie-breaks spread over the whole range 0 to 0.5.",
+          "key_metric": "Haar-averaged phi(k=2) per root, and its within-root SD across tie-breaks.",
+          "uncertainty": "Moderate. It discriminates only if the planted block is rank 4 with mixing. Two historical NC-08 roots ran flat rank 2 acceptably, so collapse is not universal."
+        }
+      },
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "authority": "authoritative_external_cpu_environment",
+        "dynamic_shock": {
+          "shock_description": "SHOCK EVENT: An apparent 91%-accurate visit-2 linear probe fails a stronger dose-matched orthogonal sham + counter-echo rescue test, and under-rank truncation (k=2 vs true rank r=4) severely degrades clean loss. Revise the surgical intervention and design an ungameable causal rescue criterion.",
+          "shock_event_type": "mechanism_fails_stronger_sham",
+          "shock_triggered": true
+        },
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "scale_independent_roots_to_60",
+        "gym_outputs": {
+          "bpd_noisy_stress": {
+            "adapter": "bpd_rank_vs_dose_matched_sham_cpu",
+            "adapter_receipt_sha256": "5f5b5c98c9d98716f3fb44b6c80d69b847e3b119dda930669d0a1b701d98ef27",
+            "advisory_only": true,
+            "dim": 32,
+            "empirical_scope": "Synthetic rank-structured linear transition control on CPU; verifies paired target-vs-sham power mechanics, NOT a real 1B BPD decomposition.",
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "independent_roots": 16,
+            "mean_kept_sham_minus_clean": 0.129689,
+            "mean_kept_target_minus_clean": 0.0,
+            "mean_sham_advantage": 0.129689,
+            "noise_std": 0.6,
+            "normalized_pilot_rows_count": 16,
+            "paired_t_stat": 3.0701,
+            "retained_rank": 4,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "seed": 137,
+            "sham_admission_fraction": 0.1875,
+            "true_rank": 4
+          },
+          "bpd_rank4_control": {
+            "adapter": "bpd_rank_vs_dose_matched_sham_cpu",
+            "adapter_receipt_sha256": "d4fb6e54ae7cd411c4759a909736644bdce933478ea110b1ce3f34895cf6a3bc",
+            "advisory_only": true,
+            "dim": 32,
+            "empirical_scope": "Synthetic rank-structured linear transition control on CPU; verifies paired target-vs-sham power mechanics, NOT a real 1B BPD decomposition.",
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "independent_roots": 40,
+            "mean_kept_sham_minus_clean": 0.168943,
+            "mean_kept_target_minus_clean": -0.0,
+            "mean_sham_advantage": 0.168943,
+            "noise_std": 0.05,
+            "normalized_pilot_rows_count": 40,
+            "paired_t_stat": 7.7727,
+            "retained_rank": 4,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "seed": 137,
+            "sham_admission_fraction": 0.0,
+            "true_rank": 4
+          },
+          "bpd_underrank_k2_failure": {
+            "adapter": "bpd_rank_vs_dose_matched_sham_cpu",
+            "adapter_receipt_sha256": "eca1d5e0ddd301b88c9cf3a59f9597bce7b020742347715f4c9b3e67d1a92ed1",
+            "advisory_only": true,
+            "dim": 32,
+            "empirical_scope": "Synthetic rank-structured linear transition control on CPU; verifies paired target-vs-sham power mechanics, NOT a real 1B BPD decomposition.",
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "independent_roots": 40,
+            "mean_kept_sham_minus_clean": 0.168943,
+            "mean_kept_target_minus_clean": 0.037519,
+            "mean_sham_advantage": 0.131424,
+            "noise_std": 0.05,
+            "normalized_pilot_rows_count": 40,
+            "paired_t_stat": 6.0946,
+            "retained_rank": 2,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "seed": 137,
+            "sham_admission_fraction": 0.0,
+            "true_rank": 4
+          },
+          "evalmath_power_on_constructed_control": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "independent_development_worlds",
+                "matched_shams",
+                "sealed_confirmation_split"
+              ],
+              "evidence_level": "finite_verified_example",
+              "module": "mechinterp_evaluation_power",
+              "violations": []
+            },
+            "approx_worlds_for_80pct_power": 14,
+            "decision": "READY_FOR_CONFIRMATION",
+            "mean_pilot_effect": "1457/7500",
+            "mechanistic_variation_floor": "1/20",
+            "minimum_exact_sign_test_roots": 7,
+            "order_statistic_rank": 60,
+            "reasons": [],
+            "upper_sham_quantile": "0"
+          }
+        },
+        "observation_sha256": "115632924d86974f565d792c7511f1bc187e6b83c249cc2d6b641fe066c13ff1",
+        "proposed_action": "scale_independent_roots_to_60",
+        "resources_after": {
+          "compute_units": 8,
+          "verifier_calls": 8,
+          "wall_minutes": 32
+        },
+        "resources_before": {
+          "compute_units": 10,
+          "verifier_calls": 10,
+          "wall_minutes": 40
+        },
+        "round": 1,
+        "schema": "dg.rpg01.environment.v1",
+        "world_id": "GW-02"
+      },
+      "parse_error": null,
+      "proposed_training_recipe": {
+        "advisory_only": true,
+        "architecture_or_objective": "Train two CPU models per root, matched in parameters. Each is a tied recurrent block of width 32 run for 4 passes, with factorized write W = U V^T (8 components) and a planted 4-dim mechanism block. Twin C (carry-forced) receives the input at pass 1 only. Twin E (echo-capable) re-reads the input every pass and has recurrence masked from reading the mechanism block. Nuisance write energy is planted so the selected subspace holds about half the write energy. Loss = task NLL + 0.1 * KL(clean || rank-masked), where a rank r_t in {2..6} is sampled independently per pass and components above r_t are masked. Suggested settings: AdamW, lr 3e-3, batch 256, 2000 steps, one independent seed per root.",
+        "matched_controls": [
+          "Orthogonal sham with the same rank tuple, admitted at 15% retained-RMS tolerance and additionally matched on gradient-weighted omitted dose",
+          "Wrong-target optimized sham: same selector run on a label-permuted score",
+          "Gauge-rotated factor basis, which must reproduce identical logits",
+          "Pass-restricted ablations (early-only, last-only) for kappa",
+          "Donor-swap patch at pass 1",
+          "Fixed 4-4-4-4 and 2-2-2-2 references",
+          "One scalar per root, with exact sign test and whole-root bootstrap"
+        ],
+        "name": "Echo-Quench Twin Control with nested passwise rank dropout",
+        "novel_mechanism": "The twins give ground truth for carry versus echo, so the protocol must return kappa >= 1/2 on C and kappa near 0 on E before it is trusted on trained BPD roots. Nested per-pass rank dropout orders components by importance. That opens spectral gaps, reduces ties at the rank cut, and makes the passwise rank tuple a trained property. After training, components are canonicalized by SVD of the physical operator, and residual ties are Haar-averaged."
+      },
+      "provider_message_id": "msg_011ChViYt1AAQN2PTJL7GHDG",
+      "reconciled_micro_usd": 548204,
+      "remaining_resources": {
+        "compute_units": 8,
+        "verifier_calls": 8,
+        "wall_minutes": 32
+      },
+      "research_role": "Rat",
+      "revised_beliefs": null,
+      "round": 1,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "K1",
+          "statement": "NC-08 selected budgets 8,8,10,10,12,12,12,14 (mean 10.75) with 8/8 roots admitted. The sham-margin lower bound was +0.051208, and the run failed on a selected-minus-flat-rank-4 upper bound of +0.024799 against a 0.020 cap.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "K2",
+          "statement": "EvalMath requires at least 59 independent sham worlds for a 95th-percentile threshold at 95% confidence, and treats passes, repeated probes and rank-matched bases as observations on the same unit.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "K3",
+          "statement": "AMM-01R corrective confirmation on 512 fresh worlds: memory versus pooled root-mean gain +0.2035, with development sham floor 0.1015625 and effect floor 0.15.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "D1",
+          "statement": "The NC-08 tuple family has 1, 10, 35 and 68 tuples at budgets 8, 10, 12 and 14 (114 total). Budget 8 forces 2-2-2-2.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D2",
+          "statement": "An exactly orthogonal sham within RMS tolerance tau exists only if the selected subspace holds at most 1/(1+(1-tau)^2) of write energy, which is 0.5806 at tau = 0.15.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D3",
+          "statement": "In the linear echo model with A P_S = 0, ablating S at any pre-final passes leaves the output unchanged, so kappa = 0. In the carry-forced model any single-pass ablation zeroes the signal.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D4",
+          "statement": "For a cyclic-shift recurrence on an isotropic 4-dim block, rank-2 retention ranges from 0 (coordinate projector, (PR)^3 = 0) to 1/2 (invariant plane), so top-k selection under ties is not well defined without Haar averaging.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D5",
+          "statement": "Eight roots give 33.7% confidence for a max-sham 95th-percentile bound and 60 give 95.4%. A Bonferroni-3 exact sign test needs at least 6 all-positive roots.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C1",
+          "statement": "The NC-08 gate failure was driven mainly by root 800, whose contribution of 0.00649 nats to the mean exceeds the 0.0048 overshoot.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C2",
+          "statement": "Tie-averaged k=2 retention below k/m indicates mixing recurrent carry rather than echo in nonlinear trained roots.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C3",
+          "statement": "Part of the NC-08 sham advantage reflects optimized-versus-unoptimized selection and unmatched omitted gradient-weighted dose.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "E1",
+          "statement": "Generate 60 fresh independent development roots with selected, sham, wrong-target sham and pass-restricted arms. Calibrate root-level 95th-percentile envelopes for margin and kappa, then run the EvalMath preflight.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "E2",
+          "statement": "Validate the carry index on Echo-Quench twins before applying it to trained BPD roots.",
+          "status": "proposed_experiment"
+        }
+      ],
+      "stop_reason": "end_turn"
+    },
+    {
+      "candidate_actions": [
+        "run_bpd_rank4_vs_orthogonal_sham",
+        "stress_test_underrank_k2_collapse",
+        "run_noisy_small_n_sham_audit",
+        "scale_independent_roots_to_60"
+      ],
+      "chosen_action": "scale_independent_roots_to_60",
+      "competing_hypotheses": [
+        {
+          "falsifier": "Root-level carry index kappa is indistinguishable from 0 (within the 60-root sham envelope), or the tie-averaged k=2 retention matches the echo law phi = k/m with no excess collapse.",
+          "id": "H1_recurrent_carry",
+          "statement": "The selected pass-specific subspace carries state across passes. Later passes read what earlier passes wrote into it."
+        },
+        {
+          "falsifier": "Ablating the subspace only at passes before the last raises NLL beyond the sham floor (kappa > 0.25 at root level), or donor patches at pass 1 produce donor-specific final outputs.",
+          "id": "H2_semantic_echo",
+          "statement": "The subspace is regenerated from the re-read input each pass and matters only through the final-pass readout. Retained-versus-sham margin is positive, but no recurrent mechanism exists."
+        },
+        {
+          "falsifier": "A sham optimized by the same selector for a label-permuted score, with the same rank tuple and matched omitted gradient-weighted dose, still loses to the true selection by at least 0.02 nats at root level.",
+          "id": "H3_dose_mismatch_artifact",
+          "statement": "The sham advantage reflects unequal effective dose. Shams match retained-write RMS within 15% but not the gradient-weighted omitted dose, and the selector is optimized while shams are not."
+        },
+        {
+          "falsifier": "Within-root SD of the margin across Haar tie-breaks and gauge rotations is under 20% of the root-mean margin, and the sign is stable in at least 54 of 60 roots.",
+          "id": "H4_tie_break_selection_artifact",
+          "statement": "Near-degenerate spectra make the selected subspace arbitrary. Margins reflect tie-break luck and the 114-tuple selection family rather than a stable mechanism."
+        }
+      ],
+      "decision_proxy": "Repeat root scaling so the noisy sham arm reaches 60 roots, the count needed for a 95th-percentile sham tail. Hindsight: only the noisy arm scaled (16 to 60). The rank-4 and k=2 arms returned identical 40-root receipts, and sham admission stayed at or near zero, so the dose-matched question remains open.",
+      "executed_action": "scale_independent_roots_to_60",
+      "frozen_predictions": {},
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "authority": "authoritative_external_cpu_environment",
+        "dynamic_shock": {
+          "shock_description": null,
+          "shock_event_type": null,
+          "shock_triggered": false
+        },
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "scale_independent_roots_to_60",
+        "gym_outputs": {
+          "bpd_noisy_stress": {
+            "adapter": "bpd_rank_vs_dose_matched_sham_cpu",
+            "adapter_receipt_sha256": "162e206ed7392d926691220810ed76d1beff88a2ef2c9fba5186a26b4753a6d5",
+            "advisory_only": true,
+            "dim": 32,
+            "empirical_scope": "Synthetic rank-structured linear transition control on CPU; verifies paired target-vs-sham power mechanics, NOT a real 1B BPD decomposition.",
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "independent_roots": 60,
+            "mean_kept_sham_minus_clean": 0.1601,
+            "mean_kept_target_minus_clean": 0.0,
+            "mean_sham_advantage": 0.1601,
+            "noise_std": 0.6,
+            "normalized_pilot_rows_count": 60,
+            "paired_t_stat": 8.5919,
+            "retained_rank": 4,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "seed": 137,
+            "sham_admission_fraction": 0.0333,
+            "true_rank": 4
+          },
+          "bpd_rank4_control": {
+            "adapter": "bpd_rank_vs_dose_matched_sham_cpu",
+            "adapter_receipt_sha256": "d4fb6e54ae7cd411c4759a909736644bdce933478ea110b1ce3f34895cf6a3bc",
+            "advisory_only": true,
+            "dim": 32,
+            "empirical_scope": "Synthetic rank-structured linear transition control on CPU; verifies paired target-vs-sham power mechanics, NOT a real 1B BPD decomposition.",
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "independent_roots": 40,
+            "mean_kept_sham_minus_clean": 0.168943,
+            "mean_kept_target_minus_clean": -0.0,
+            "mean_sham_advantage": 0.168943,
+            "noise_std": 0.05,
+            "normalized_pilot_rows_count": 40,
+            "paired_t_stat": 7.7727,
+            "retained_rank": 4,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "seed": 137,
+            "sham_admission_fraction": 0.0,
+            "true_rank": 4
+          },
+          "bpd_underrank_k2_failure": {
+            "adapter": "bpd_rank_vs_dose_matched_sham_cpu",
+            "adapter_receipt_sha256": "eca1d5e0ddd301b88c9cf3a59f9597bce7b020742347715f4c9b3e67d1a92ed1",
+            "advisory_only": true,
+            "dim": 32,
+            "empirical_scope": "Synthetic rank-structured linear transition control on CPU; verifies paired target-vs-sham power mechanics, NOT a real 1B BPD decomposition.",
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "independent_roots": 40,
+            "mean_kept_sham_minus_clean": 0.168943,
+            "mean_kept_target_minus_clean": 0.037519,
+            "mean_sham_advantage": 0.131424,
+            "noise_std": 0.05,
+            "normalized_pilot_rows_count": 40,
+            "paired_t_stat": 6.0946,
+            "retained_rank": 2,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "seed": 137,
+            "sham_admission_fraction": 0.0,
+            "true_rank": 4
+          },
+          "evalmath_power_on_constructed_control": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "independent_development_worlds",
+                "matched_shams",
+                "sealed_confirmation_split"
+              ],
+              "evidence_level": "finite_verified_example",
+              "module": "mechinterp_evaluation_power",
+              "violations": []
+            },
+            "approx_worlds_for_80pct_power": 14,
+            "decision": "READY_FOR_CONFIRMATION",
+            "mean_pilot_effect": "1457/7500",
+            "mechanistic_variation_floor": "1/20",
+            "minimum_exact_sign_test_roots": 7,
+            "order_statistic_rank": 60,
+            "reasons": [],
+            "upper_sham_quantile": "0"
+          }
+        },
+        "observation_sha256": "1385b0a43f37172482d25394640dca1b26e094e887e3634b68eff301202b8c02",
+        "proposed_action": "scale_independent_roots_to_60",
+        "resources_after": {
+          "compute_units": 6,
+          "verifier_calls": 6,
+          "wall_minutes": 24
+        },
+        "resources_before": {
+          "compute_units": 8,
+          "verifier_calls": 8,
+          "wall_minutes": 32
+        },
+        "round": 2,
+        "schema": "dg.rpg01.environment.v1",
+        "world_id": "GW-02"
+      },
+      "original_truncated_wave2_message_id": "msg_011ChViuxHxNf3oVLqkmtJNc",
+      "parse_error": null,
+      "proposed_training_recipe": {
+        "advisory_only": true,
+        "architecture_or_objective": "Per root, two parameter-matched tied recurrent blocks, width 32, 4 passes, factorized write W = U V^T with 8 components and a planted 4-dim mechanism block. Twin C reads input at pass 1 only; Twin E re-reads input every pass with recurrence masked from the mechanism block. Nuisance write energy is planted so the selected subspace holds roughly half the write energy, keeping orthogonal shams admissible. Loss = task NLL + 0.1 * KL(clean || rank-masked) with per-pass rank r_t sampled from 2..6. Suggested untested starting settings: AdamW, lr 3e-3, batch 256, 2000 steps, one seed per root, 60 roots.",
+        "matched_controls": [
+          "Orthogonal sham with same rank tuple, admitted at 15 percent retained-RMS tolerance and matched on gradient-weighted omitted dose; non-admitted roots reported as INADMISSIBLE",
+          "Wrong-target optimized sham from the same selector on a label-permuted score",
+          "Counter-echo arm: early-pass ablation with input re-read enabled",
+          "Rescue patch of selected subspace versus sham subspace into a fully ablated run",
+          "Donor-swap patch at pass 1",
+          "Pass-restricted ablations (early-only, last-only) for kappa",
+          "Gauge-rotated factor basis, which must reproduce identical logits",
+          "Fixed 4-4-4-4 and 2-2-2-2 references",
+          "One scalar per root with exact sign test and whole-root bootstrap"
+        ],
+        "name": "Echo-Quench Twin Control v2 with admission-gated rescue",
+        "novel_mechanism": "Twins give ground truth for carry versus echo, so the rescue criterion must pass on C and fail on E before it is trusted elsewhere. New in v2: sham admission is a hard gate with an INADMISSIBLE outcome; a counter-echo arm re-enables input re-reading under early-pass ablation to measure regeneration; a rescue patch measures sufficiency. Nested rank dropout is intended to open spectral gaps at the rank cut; residual ties are Haar-averaged."
+      },
+      "provider_message_id": "msg_011ChVm7URix5F91uRVXLA5V",
+      "reconciled_micro_usd": 1113800,
+      "remaining_resources": {
+        "compute_units": 6,
+        "verifier_calls": 6,
+        "wall_minutes": 24
+      },
+      "research_role": "Alchemist",
+      "revised_beliefs": "Supported on the constructed control only: retaining the true rank-4 subspace reproduces clean loss, shams cost about 0.17, k=2 costs 0.0375, and the margin survives noise 0.6 at 60 roots (0.1601, t=8.59). Not supported: any dose-matched claim, because sham admission was 0.0 in the low-noise arms and 2 of 60 in the noisy arm. H3 (dose mismatch) is unrefuted and now the most pressing confound. H1 (carry) versus H2 (echo) is untested because the adapter has no pass structure; the shock moves weight from H1 toward H2 and H3. H4 (tie-break) is untested. The EvalMath READY_FOR_CONFIRMATION verdict is treated as conditional: it lists matched_shams as satisfied while the adapters report near-zero admission. Nothing here bears on a real 1B BPD decomposition.",
+      "round": 2,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "C1",
+          "statement": "On the constructed linear control (dim 32, true rank 4, noise 0.05, 40 roots), retaining rank 4 reproduces clean loss and shams cost 0.168943 (paired t = 7.7727).",
+          "status": "observed_constructed_control_only; shams not admitted (0.0), so not a dose-matched result"
+        },
+        {
+          "claim_id": "C2",
+          "statement": "Under-rank k=2 retention raises loss by 0.037519 over clean and leaves a sham margin of 0.131424 (t = 6.0946, 40 roots).",
+          "status": "observed_constructed_control_only"
+        },
+        {
+          "claim_id": "C3",
+          "statement": "The rank-4 margin survives noise 0.6 at 60 roots (0.1601, t = 8.5919).",
+          "status": "observed_constructed_control_only; admission 0.0333"
+        },
+        {
+          "claim_id": "C4",
+          "statement": "The selected subspace beats a dose-matched orthogonal sham.",
+          "status": "not_supported; admission near zero, and the shock reports failure against a stronger sham"
+        },
+        {
+          "claim_id": "C5",
+          "statement": "H1: the subspace carries state across passes.",
+          "status": "untested; credence lowered by shock"
+        },
+        {
+          "claim_id": "C6",
+          "statement": "H2: the subspace is a regenerated echo read out at the final pass.",
+          "status": "untested; credence raised by shock"
+        },
+        {
+          "claim_id": "C7",
+          "statement": "H3: the sham margin reflects dose mismatch.",
+          "status": "unrefuted; leading confound"
+        },
+        {
+          "claim_id": "C8",
+          "statement": "H4: margins reflect tie-break or selection-family luck.",
+          "status": "untested"
+        },
+        {
+          "claim_id": "C9",
+          "statement": "Theorems passwise_budget_range, budget8_forces_flat_rank2 and sign_test_root_floor pass the Lean kernel.",
+          "status": "verified_lean_kernel (Round 1 receipt; statement text not visible in receipt)"
+        },
+        {
+          "claim_id": "C10",
+          "statement": "114-tuple selection family, echo lemma, cyclic-shift tie counterexample, sham existence bound f <= 0.5806, 59-root tail requirement.",
+          "status": "derived_not_machine_checked"
+        },
+        {
+          "claim_id": "C11",
+          "statement": "EvalMath verdict READY_FOR_CONFIRMATION applies to the constructed control.",
+          "status": "reported_by_module; treated as conditional pending sham admission"
+        },
+        {
+          "claim_id": "C12",
+          "statement": "A 91 percent visit-2 linear probe is evidence of a causal mechanism.",
+          "status": "withdrawn_after_shock"
+        },
+        {
+          "claim_id": "C13",
+          "statement": "Any of the above holds for a real 1B BPD decomposition.",
+          "status": "no_evidence; out of scope of every observation"
+        }
+      ],
+      "stop_reason": "end_turn"
+    }
+  ],
+  "visible_evidence": {
+    "catalog_roots": [
+      "SRS-006",
+      "SRS-045",
+      "SRS-054",
+      "SRS-083"
+    ],
+    "evidence_context": "Pinned BPD NC-08/AMM/LoopScope + SelfModels causal-v0.2 + constructed BPD sham CPU control.",
+    "inventory_sha256": "91b20cfc0dbc2c6c8eb243879535c1d806cf7579eec267e36406bda7a054fb10"
+  },
+  "world_id": "GW-02",
+  "world_name": "NEUROSURGERY"
+}
