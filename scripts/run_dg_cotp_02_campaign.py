@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 from pathlib import Path
 from typing import Any
 
@@ -56,7 +55,7 @@ from datagoblin.training_gym.dg_cotp_02.prints_and_atlas import (
     write_episode_artifacts,
 )
 from datagoblin.training_gym.dg_cotp_02.scoring import compute_campaign_metrics, score_episode
-from datagoblin.training_gym.dg_cotp_02.verifiers import execute_fixture_observation, verify_lean_snippet
+from datagoblin.training_gym.dg_cotp_02.verifiers import execute_fixture_observation
 
 
 def _add_reviewed_source_context(args: argparse.Namespace, requests: list[dict[str, Any]]) -> None:
@@ -188,11 +187,6 @@ def _parse_and_verify_wave1(
             1 for v in verified.values() if v["independent_observation"].get("prediction_exact_match") is True
         ),
     }
-
-
-def _extract_lean_theorem_name(lean_code: str) -> str | None:
-    m = re.search(r"\b(?:theorem|lemma)\s+([A-Za-z_][A-Za-z0-9_']*)", lean_code)
-    return m.group(1) if m else None
 
 
 def cmd_wave1(args: argparse.Namespace) -> None:
@@ -347,30 +341,22 @@ def cmd_wave3_deep(args: argparse.Namespace) -> None:
         )
         obs_list = [w1["independent_observation"]]
 
-        # If Fable produced a candidate Lean 4 statement, run real local Lean 4 kernel + axiom audit!
+        # Model-authored Lean is executable code. Preserve it for a separately
+        # approved isolated replay rather than running it in the API-key process.
         lean_stmt = str(r2.get("candidate_lean_statement", "")).strip()
-        if lean_stmt and ("theorem " in lean_stmt or "lemma " in lean_stmt) and "import Mathlib" not in lean_stmt:
-            thm_name = _extract_lean_theorem_name(lean_stmt)
-            if thm_name:
-                lean_check = verify_lean_snippet(lean_stmt, thm_name)
-                if lean_check.get("passed"):
-                    lean_verified_count += 1
-                obs_list.append(
-                    {
-                        "schema_version": "dg.cotp02.independent_observation.v1",
-                        "root_id": root_id,
-                        "verifier_kind": "lean4_kernel_check",
-                        "verifier_status": lean_check["status"],
-                        "primary_observed_value": "verified" if lean_check["passed"] else "failed",
-                        "proposed_prediction": "verified",
-                        "prediction_exact_match": bool(lean_check["passed"]),
-                        "verifier_output": lean_check,
-                        "evalmath_audit_receipt": None,
-                        "remaining_novel_claims_status": "conjectural_until_independently_proved",
-                        "execution_environment": "local_cpu_only_isolated",
-                        "observation_sha256": f"lean-{root_id}",
-                    }
-                )
+        if lean_stmt:
+            candidate = {
+                "schema_version": "dg.cotp03.independent_observation.v1",
+                "root_id": root_id,
+                "verifier_kind": "lean4_kernel_check",
+                "verifier_status": "candidate_unverified",
+                "candidate_source_sha256": digest(lean_stmt),
+                "primary_observed_value": None,
+                "prediction_exact_match": False,
+                "remaining_novel_claims_status": "pending_isolated_replay_and_claim_review",
+            }
+            candidate["observation_sha256"] = digest(candidate)
+            obs_list.append(candidate)
 
         p1 = w1["parsed_round1"]
         u1 = w1.get("usage", {})
