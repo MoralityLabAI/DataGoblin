@@ -1,0 +1,48 @@
+name: LSA-WR-02 CPU smoke
+on:
+  push:
+    branches: [research/lsa-wr02-calibration]
+    paths:
+      - 'src/datagoblin/training_gym/lsa_wr02.py'
+      - 'tests/test_lsa_wr02.py'
+      - '.github/workflows/lsa-wr02-cpu.yml'
+  pull_request:
+    paths:
+      - 'src/datagoblin/training_gym/lsa_wr02.py'
+      - 'tests/test_lsa_wr02.py'
+      - '.github/workflows/lsa-wr02-cpu.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pytest tests/test_lsa_wr02.py -q
+      - name: Run all eight architecture smoke tournaments
+        shell: bash
+        run: |
+          set -euo pipefail
+          for family in pointer modular xor horn dag_peak retention belief revocation; do
+            out="runs/lsa_wr02/$family"
+            python -m datagoblin.training_gym.lsa_wr02 prepare --family "$family" --profile smoke --data-seed 20261129 --out "$out"
+            python -m datagoblin.training_gym.lsa_wr02 freeze --request "$out/request.json" --out "$out/frozen.json"
+            python -m datagoblin.training_gym.lsa_wr02 run --request "$out/request.json" --host "$out/host.json" --frozen "$out/frozen.json" --out "$out/results"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lsa-wr02-smoke-receipts
+          path: runs/lsa_wr02/*/results/*.json
+          if-no-files-found: warn
