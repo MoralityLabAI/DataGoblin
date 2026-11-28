@@ -28,3 +28,7 @@ Interpretation: correct intermediate labels helped in this model, at this budget
 Limitations: public development split, small model, three seeds, fixed hyperparameters, no confidence intervals or paired bootstrap yet, same operation alphabet in both tests, no claim of transfer to language or research. Equal labels does not equal equal compute. This aggregate summary is original research documentation, not a saved generated run. Next: hidden rule-family custody, alternate encodings, label-mask/length controls, budget sweeps, then approved Aleph branch trials.
 
 [Research protocol](../../papers/synthData/SYNVAL.md)
+
+## Continuation experiments
+
+- [SYNVAL-01/02](SELECTION.md): 288 trials of trace length, intermediate-label selection and warmup dependence. Includes all aggregate final accuracy cells, paired diagnostics, reproduction commands and budget audit.

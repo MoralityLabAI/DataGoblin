@@ -70,3 +70,16 @@ For formal proofs, derive theorem→proof, proof→theorem, proof state→tactic
 For games, preserve observation, legal action set, chosen action, state transition, reward, optional alternative and verified counterfactual, information acquired and cost. Separate observable state from privileged simulator state so a policy is never trained to depend on unavailable inputs.
 
 [Evidence ledger](BIBLIOGRAPHY.md) · [Experiment protocol](SYNVAL.md)
+
+## Update: SYNVAL-01/02 (2026-11-29)
+
+[Measured CPU continuation study](../../training/synval/SELECTION.md) (288 public development trials). This does not establish a language-model token ranking. It supports conditional priorities for the small shared recurrent proxy:
+
+| Student regime | Equal context/visits | Equal supervised targets |
+| --- | --- | --- |
+| Cold | Full verified labels | Random intermediate plus endpoint |
+| Partly full-trace-trained | Full verified labels; hardest/random are competitive compact choices | Endpoint (benefits from additional exposure) |
+| Saturated | Verified arms near ceiling; prefer new families | Verified arms near ceiling; prefer new families |
+| Endpoint-trained with weak extrapolation | Endpoint continues familiar-task gains; verified full traces help state accuracy | Endpoint wins familiar length, while full traces improve state prediction; neither solves extrapolation |
+
+Treat random verified intermediate selection as a cheap baseline before paying for loss-based ranking. Condition any future data-value estimator on checkpoint history and held-out shift diagnostics. The old numerical priors remain hypotheses; do not promote these proxy results to a Baby Goblin data-admission ranking.
