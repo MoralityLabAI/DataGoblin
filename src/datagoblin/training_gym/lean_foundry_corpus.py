@@ -30,8 +30,11 @@ def digest(obj: Any) -> str:
 
 
 def sha_file(path: Path) -> str:
+    h = hashlib.sha256()
     with path.open("rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def read(path: Path) -> dict:
@@ -171,6 +174,8 @@ def lcgrt_roots(entry: dict):
         count = 0
         for row in rows(path):
             count += 1
+            if row.get("split") != original_split:
+                raise ValueError("shard row split mismatch")
             if row.get("certificate", {}).get("status") != "passed":
                 continue
             proof = row["proof"]
@@ -269,25 +274,31 @@ def rank_examples(root: dict):
 def collate(admission: dict, out: Path) -> dict:
     """Collate existing reviewed archives, hold out duplicates by lineage and statement."""
     out.mkdir(parents=True, exist_ok=False)
-    loaded = []
-    for entry in admission["sources"]:
-        adapter = {"lcgrt_shards": lcgrt_roots, "checked_candidate_pack_v1": checked_pool_roots}.get(entry["adapter"])
-        if adapter is None:
-            raise ValueError("unimplemented adapter; retain raw inventory rather than inventing labels")
-        loaded.extend(adapter(entry))
+    def iterate_roots():
+        for entry in admission["sources"]:
+            adapter = {"lcgrt_shards": lcgrt_roots,
+                       "checked_candidate_pack_v1": checked_pool_roots}.get(entry["adapter"])
+            if adapter is None:
+                raise ValueError("unimplemented adapter; retain raw inventory rather than inventing labels")
+            yield from adapter(entry)
     group_splits = defaultdict(set)
     statement_splits = defaultdict(set)
-    for r in loaded:
+    root_count = 0
+    # First pass keeps only identity/split indexes. Second pass streams payload.
+    for r in iterate_roots():
+        root_count += 1
         group_splits[r["lineage"]].add(r["split"])
-        statement_splits[normalized_statement(r["statement"])].add(r["split"])
+        statement_splits[digest(normalized_statement(r["statement"]))].add(r["split"])
     seen = set()
     counts = Counter()
     sources = Counter()
     excluded = Counter()
     files = {}
+    graph_files = {}
+    graphs_seen = set()
     try:
-        for r in loaded:
-            if len(group_splits[r["lineage"]]) > 1 or len(statement_splits[normalized_statement(r["statement"])]) > 1:
+        for r in iterate_roots():
+            if len(group_splits[r["lineage"]]) > 1 or len(statement_splits[digest(normalized_statement(r["statement"]))]) > 1:
                 excluded["cross_split_root"] += 1
                 continue
             for x in rank_examples(r):
@@ -305,18 +316,37 @@ def collate(admission: dict, out: Path) -> dict:
                 files[split].write(canonical(x) + "\n")
                 counts[split] += 1
                 sources[x["source"]] += 1
+            if r["source_kind"] == "lcgrt_shards" and r["split"] == "development":
+                # Separate evaluator-only graph for bounded policy replay.
+                rr = r["source_row"]
+                graph_id = digest([r["lineage"], normalized_statement(r["statement"])])
+                if graph_id not in graphs_seen:
+                    graphs_seen.add(graph_id)
+                    s = r["split"]
+                    if s not in graph_files:
+                        graph_files[s] = (out / f"{s}.graphs.jsonl").open("x", encoding="utf-8")
+                    graph = {"graph_id": graph_id, "lineage": r["lineage"],
+                             "source": r["source"], "statement": r["statement"],
+                             "root": r["root"], "family": r["family"],
+                             "table": rr["table"], "size": rr["size"],
+                             "source_artifact_sha256": r["artifact_sha256"],
+                             "certificate": rr["certificate"]}
+                    graph_files[s].write(canonical(graph) + "\n")
     finally:
-        for h in files.values():
+        for h in [*files.values(), *graph_files.values()]:
             h.close()
     if not counts["train"]:
         raise ValueError("no independently admitted training examples")
     manifest = {"schema": SCHEMA, "record_kind": "checked_lean_action_ranking",
-                "roots_loaded": len(loaded), "rows_by_split": dict(counts),
+                "roots_loaded": root_count, "rows_by_split": dict(counts),
                 "rows_by_source": dict(sources), "excluded": dict(excluded),
                 "admission_sha256": digest(admission), "teacher_data_included": False,
                 "split_scope": "original splits plus exact statement/lineage quarantine; near-duplicate audit still required",
                 "files": {s: {"path": s + ".jsonl", "sha256": sha_file(out / (s + ".jsonl"))}
                           for s in files},
+                "evaluator_graphs": {s: {"path": s + ".graphs.jsonl",
+                                         "sha256": sha_file(out / (s + ".graphs.jsonl"))}
+                                     for s in graph_files},
                 "training_ready": True, "scope": "local bounded research pilot only"}
     write(out / "manifest.json", manifest)
     return manifest
