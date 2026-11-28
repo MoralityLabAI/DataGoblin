@@ -74,7 +74,7 @@ def assess_claims(claims: list[dict], receipts: list[dict], artifact_root: Path)
             ):
                 rejected.append("invalid_join:" + rid)
                 continue
-            if kind in {"exact_finite", "empirical"} and claim.get("universal") is True:
+            if verdict == "supported" and kind in {"exact_finite", "empirical"} and claim.get("universal") is True:
                 rejected.append("finite_or_empirical_cannot_certify_universal:" + rid)
                 continue
             artifact = (root / r.get("artifact_path", "")).resolve()
