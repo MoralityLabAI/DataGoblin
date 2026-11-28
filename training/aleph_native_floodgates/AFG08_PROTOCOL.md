@@ -13,6 +13,12 @@ availability. Registry: `afg08_checkpoints.json`.
 | 100M | pending | the continuation run `aleph-10b-continuation-v1` has staged its 100M-token data; no checkpoint exported |
 | 250M, 500M, 1B | pending | not trained |
 
+2026-11-29: another agent's `export_100m_to_hf.py` started at 01:22
+local and had exited before 02:28, exporting the continuation run's 100M checkpoint to
+Hugging Face. The 100M entry stays pending until that native FP32 export
+is finished and its bytes and SHA-256 are recorded here; AFG-04 cell B
+was held until the export exited so as not to compete with it.
+
 The campaign never reads, writes or copies files of an active
 pretraining run and never uses its Colab runtime. A checkpoint enters
 the registry only as a finished native FP32 export with its byte count,

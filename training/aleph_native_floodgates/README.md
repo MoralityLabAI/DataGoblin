@@ -240,6 +240,19 @@ measures language drafting. Follow-up: [AFG-04](AFG04_PROTOCOL.md).
 | AFG-07 language-quality qualification | [AFG07](AFG07_PROTOCOL.md) | `afg07_quality.py` | baseline runs in AFG-04 cell B |
 | AFG-08 checkpoint scaling campaign 10M–1B tokens | [AFG08](AFG08_PROTOCOL.md) | `afg08_campaign.py`, `afg08_checkpoints.json` | 10M available, rest pending |
 
+**AFG-04 result** ([report](receipts/afg04_5080_20261128/REPORT.md)), native
+10M checkpoint, FP32, zero greedy mismatches over 624 audited rollouts:
+the verifier costs about 57 ms at every width, a draft call 7 ms at 2
+visits to 40 ms at 14. Suffix repetition is the CAL-selected policy at
+2.18x serial [2.11, 2.26]; no fixed-depth drafter at any learning rate or
+initialization beats serial with confidence. Lower learning rates help
+only at 14 visits (1e-4); random starts lead at 4–12 visits on held-out
+acceptance and lose at 14, where identity and SVD tie; BPD-guided starts
+never beat identity. The two core passes take about 81% of a verifier
+call. The offline router ties the best fixed arm (1.02x [0.98, 1.06]).
+AFG-07: the 10M checkpoint fails language qualification (held-out loss
+9.72 nats/token, adjacent repeat rate 1.0, distinct-2 0.011).
+
 All runners keep FP32 exact parity (every decoded output equals the
 independently checked greedy stream), the AFG-01 cache gates, the thermal
 gate, failure receipts and the AFG-03 memory bounds; each has a CPU

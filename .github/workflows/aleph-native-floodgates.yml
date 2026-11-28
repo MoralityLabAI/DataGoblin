@@ -112,7 +112,8 @@ jobs:
         with:
           python-version: '3.11.18'
       - run: python -m pip install 'torch==2.15.0+cpu' --index-url https://download.pytorch.org/whl/cpu
-      - run: python -m pip install 'numpy==2.2.6' 'safetensors==0.7.0'
+      # safetensors.torch (used by the AFG-08 registered-load fixture) imports packaging.
+      - run: python -m pip install 'numpy==2.2.6' 'safetensors==0.7.0' 'packaging==25.0'
       - run: python -m py_compile training/aleph_native_floodgates/afg04_lib.py training/aleph_native_floodgates/afg04_depth.py training/aleph_native_floodgates/afg04_panel.py training/aleph_native_floodgates/afg04_local.py training/aleph_native_floodgates/afg05_router.py training/aleph_native_floodgates/afg06_mtp.py training/aleph_native_floodgates/afg07_quality.py training/aleph_native_floodgates/afg08_campaign.py
       - run: python training/aleph_native_floodgates/afg04_depth.py --fixture --cell a --out /tmp/afg04a
       - run: python training/aleph_native_floodgates/afg04_depth.py --audit-fixture /tmp/afg04a | tee /tmp/afg04a-audit.json
