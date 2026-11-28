@@ -1,0 +1,36 @@
+name: DG-CERTSTOP-05 native parity
+on:
+  pull_request:
+    paths:
+      - 'Agonist/cpu_runner/**'
+      - '.github/workflows/native-certstop-05.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build native engine
+        working-directory: Agonist/cpu_runner/native_kernels
+        run: cargo build --release
+      - name: Install CPU fixture dependencies
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install pytest numpy
+      - name: Verify native shared-prefill parity and guards
+        run: |
+          mkdir -p native-certstop-receipts
+          set -o pipefail
+          python -m pytest -s -v Agonist/cpu_runner/test_native_shared_prefill.py --junitxml=native-certstop-receipts/junit.xml | tee native-certstop-receipts/pytest.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-certstop-05
+          path: native-certstop-receipts/
