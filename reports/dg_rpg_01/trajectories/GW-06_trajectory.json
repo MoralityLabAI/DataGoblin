@@ -1,0 +1,634 @@
+{
+  "campaign": "DG-RPG-01",
+  "custody": "research_only",
+  "research_state": {
+    "after_round1_resources": {
+      "compute_units": 8,
+      "verifier_calls": 6,
+      "wall_minutes": 32
+    },
+    "after_round2_resources": {
+      "compute_units": 6,
+      "verifier_calls": 4,
+      "wall_minutes": 24
+    },
+    "initial_resources": {
+      "compute_units": 10,
+      "verifier_calls": 8,
+      "wall_minutes": 40
+    },
+    "persistent_research_memory": [
+      {
+        "continuation_dependency_note": "Preserve exact source provenance & shock `objective_improves_loss_degrades_causality` for Round-2 revision; remaining compute=8.",
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "run_rlt_4arm_loss_factorial_high_weight",
+        "memory_id": "GW-06-M1",
+        "proposed_action": "run_rlt_4arm_loss_factorial_high_weight",
+        "provenance_sha256": "be1de2414c6b8ff28abd8aba8146bd540265d95d07a2ac4f8499b044f276ff49",
+        "role": "Alchemist",
+        "round": 1,
+        "shock_event_type": "objective_improves_loss_degrades_causality"
+      },
+      {
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "test_value_aware_aux_on_revocation",
+        "memory_id": "GW-06-M2",
+        "proposed_action": "test_value_aware_aux_on_revocation",
+        "provenance_sha256": "3a801c15616764331ec651c15231507c2ba712f8a3f6c54aba6795677a7d8f20",
+        "role": "Rat",
+        "round": 2
+      }
+    ]
+  },
+  "round3_deep_continuation": null,
+  "schema": "dg.rpg01.world_trajectory.v1",
+  "teacher_model": "claude-fable-5-2",
+  "training_eligible": false,
+  "trajectory_sha256": "4c46c98f5f0be50fc37242c33741a014cfbc93ebc23cd0cfabe73806047250a7",
+  "turns": [
+    {
+      "candidate_actions": [
+        "run_rlt_4arm_loss_factorial_low_weight",
+        "run_rlt_4arm_loss_factorial_high_weight",
+        "test_shuffled_negative_control_gate",
+        "test_value_aware_aux_on_revocation"
+      ],
+      "chosen_action": "run_rlt_4arm_loss_factorial_high_weight",
+      "competing_hypotheses": [
+        {
+          "falsifier": "At high weight the repeated-terminal arm matches or beats final-only at depths 4 and 8 in all paired seeds. Or its depth-4 errors are not shifted toward later walk nodes. Or damage scales with total auxiliary weight regardless of the ratio lam_r/lam_s.",
+          "id": "H1_fixed_point_incompatibility",
+          "statement": "Repeated-terminal supervision harms depth transfer because its zero set requires an idempotent terminal map. The tied cell is pushed toward a clocked or absorbing solution. Damage has a threshold in lam_r/lam_s and shows as depth-4 errors biased toward later walk nodes and raised clock leakage kappa."
+        },
+        {
+          "falsifier": "With gradient-norm-matched weights, the stepwise and repeated-terminal arms differ by 30 pp or more at depth 8 with the same sign in every paired seed.",
+          "id": "H2_loss_mass_regulariser",
+          "statement": "Any extra per-visit loss helps or hurts through gradient mass alone, independent of label content. Stepwise and repeated-terminal arms should then move the same way once effective weights are matched."
+        },
+        {
+          "falsifier": "A consistent-sign ordering of the non-stepwise arms across all paired seeds at two or more evaluated depths, with a gap larger than the between-seed range within an arm.",
+          "id": "H3_ceiling_and_seed_noise",
+          "statement": "On this 552-parameter benchmark the factorial is uninformative. Stepwise arms saturate and the remaining arm differences are seed variance, as with the one-seed-dominated 313 to 579 gain."
+        },
+        {
+          "falsifier": "Clock leakage kappa rises under repeated-terminal training and depth-4 errors are systematic rather than diffuse. Or damage persists on graphs whose orbits are short enough that the terminal node is locally determined.",
+          "id": "H4_locality_not_idempotence",
+          "statement": "The damage comes from one-hop-per-cycle locality: at visit t < T the target S^T x_0 is not computable. The loss injects label noise rather than driving a clocked fixed point."
+        },
+        {
+          "falsifier": "TTC does not beat within-depth shuffled-label and random-basis controls on depth-8 accuracy. Or kappa is unchanged. Or the cross-depth patch lift over sham is zero or negative at nonzero competence.",
+          "id": "H5_ttc_clock_removal",
+          "statement": "Cross-depth positives with same-visit negatives remove the visit clock from the top-rank write subspace. This raises both depth-8 accuracy under final-only labels and cross-depth patch hit rate above the norm-matched sham."
+        }
+      ],
+      "decision_proxy": "Exact step labels already hit 864/864 at weight 0.5 (SRS-004), so low weight likely re-saturates. The idempotence theorem predicts dose-dependent depth-4/8 damage from repeated-terminal loss; high weight best separates fixed-point, loss-mass and ceiling hypotheses. Only three seed roots, so descriptive. Highest expected information per compute unit: high-weight factorial.",
+      "executed_action": "run_rlt_4arm_loss_factorial_high_weight",
+      "frozen_predictions": {
+        "run_rlt_4arm_loss_factorial_high_weight": {
+          "expected_outcome": "Same assumed arms with auxiliary weight of roughly 2 or more, so lam_r is at least the final-loss weight. Stepwise: 90% or more at depth 8 (probability 0.75, with some risk of optimisation instability in 160 updates). Repeated-terminal: 15-40% at depth 8 and at least 10 pp below final-only at depth 4 (probability 0.6). Both arm at equal weights: intermediate at 50-90% with high seed spread, from the zero-margin tie in (4). Predicted depth-8 gap, stepwise minus repeated-terminal: 40 pp or more.",
+          "key_metric": "Depth-4 and depth-8 exact-match by arm, the paired-seed sign of the stepwise minus repeated-terminal gap, the depth-4 error-direction histogram, and logged lam_eff per arm.",
+          "uncertainty": "Moderate. The arm definitions and weight values are my assumptions. High weight may destabilise the 552-parameter fit and mimic H1 through H2, so lam_eff logging is needed. Evidence is descriptive at three roots."
+        },
+        "run_rlt_4arm_loss_factorial_low_weight": {
+          "expected_outcome": "Assumed arms (not shown to me): final-only, +stepwise, +repeated-terminal, +both, with auxiliary weight at or below the pinned 0.5. I predict stepwise and both arms at 95% or more at depths 4, 6 and 8. Final-only lands near the historical 36% at depth 8, with a plausible range of 25-65% from seed variance. Repeated-terminal sits within 15 pp of final-only. Probability of a consistent-sign H1 signature across seeds is about 0.25.",
+          "key_metric": "Depth-8 exact-match per arm, the paired-seed contrast (repeated-terminal minus final-only), and the fraction of depth-4 errors shifted toward later walk nodes.",
+          "uncertainty": "High. The ceiling compresses three of the four arms, and three seeds give a minimum sign-test p of 0.25. This most likely reproduces saturation without separating H1, H2 and H3."
+        },
+        "test_shuffled_negative_control_gate": {
+          "expected_outcome": "A shuffled-label auxiliary gives no gain over the off arm, with absolute difference under 5 pp (probability 0.7). Donor admission coverage differs between shuffled and true labels unless the permutation is within-depth, as MMS-01 warns.",
+          "key_metric": "Paired contrast (shuffled minus off) on depth-8 accuracy and macro recall, plus admission coverage per depth and visit.",
+          "uncertainty": "Low on direction but low on information. No positive auxiliary effect exists yet to gate. A 32-root contrast resolves only about 10 pp, so passing the gate would not license a later small gain."
+        },
+        "test_value_aware_aux_on_revocation": {
+          "expected_outcome": "Inconclusive. Probability of a resolvable effect of 5 pp or more is about 0.15. The only revocation-adjacent evidence I see is a design note to compare reset, soft carry and no-op reuse under rule revision, with no measured outcomes.",
+          "key_metric": "Post-revision accuracy under reset, soft carry and no-op reuse with and without the value-aware gate, plus the fraction of gated-off label-vacuous frames.",
+          "uncertainty": "Very high. There is no visible baseline, task definition or noise estimate. The LBF-11 balanced-rescue screen (+1.56 pp, interval [-14.1, +17.2]) cautions against tuning a reweighting before an effect is isolated."
+        }
+      },
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "authority": "authoritative_external_cpu_environment",
+        "dynamic_shock": {
+          "shock_description": "SHOCK EVENT: A candidate auxiliary objective improves training/dev NLL by -0.18 nats while degrading depth-OOD accuracy (repeated-terminal collapses to 19.5% OOD; shuffled control matches 94% of the NLL gain, revealing a pure regularization artifact). Forge a repaired objective with built-in negative-control invariance.",
+          "shock_event_type": "objective_improves_loss_degrades_causality",
+          "shock_triggered": true
+        },
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "run_rlt_4arm_loss_factorial_high_weight",
+        "gym_outputs": {
+          "rlt_factorial_w025": {
+            "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+            "adapter_receipt_sha256": "7fd231ae8f2fc32e080d5d6a845386e9749411fce33f324a5cf8f655b8c530ed",
+            "advisory_only": true,
+            "arms": {
+              "stepwise_exact": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "stepwise_shuffled": {
+                "in_dist_acc": 0.4766,
+                "in_dist_mse": 0.019231,
+                "ood_acc": 0.2266,
+                "ood_mse": 0.039948
+              },
+              "terminal_only": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "terminal_repeated": {
+                "in_dist_acc": 0.8672,
+                "in_dist_mse": 0.006265,
+                "ood_acc": 0.6172,
+                "ood_mse": 0.013819
+              }
+            },
+            "aux_weight": 0.25,
+            "empirical_scope": "Synthetic 2D linear rotation mechanistic control on CPU; verifies gradient directionality only, NOT a 1B neural transformer measurement.",
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "n_tasks": 128,
+            "ood_visits": 3,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "seed": 137,
+            "shuffled_control_fails": true,
+            "stepwise_beats_repeated_on_ood": true,
+            "train_visits": 2
+          },
+          "rlt_factorial_w150": {
+            "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+            "adapter_receipt_sha256": "0e2bbbbc8251bb8bd864ff96f80ff557636fe3f6eb00535df9ea8b48a45cf849",
+            "advisory_only": true,
+            "arms": {
+              "stepwise_exact": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "stepwise_shuffled": {
+                "in_dist_acc": 0.0078,
+                "in_dist_mse": 0.850832,
+                "ood_acc": 0.0,
+                "ood_mse": 1.000677
+              },
+              "terminal_only": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "terminal_repeated": {
+                "in_dist_acc": 0.0859,
+                "in_dist_mse": 0.140343,
+                "ood_acc": 0.0234,
+                "ood_mse": 0.292485
+              }
+            },
+            "aux_weight": 1.5,
+            "empirical_scope": "Synthetic 2D linear rotation mechanistic control on CPU; verifies gradient directionality only, NOT a 1B neural transformer measurement.",
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "n_tasks": 128,
+            "ood_visits": 3,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "seed": 137,
+            "shuffled_control_fails": true,
+            "stepwise_beats_repeated_on_ood": true,
+            "train_visits": 2
+          },
+          "xor_revocation_oracle": {
+            "adapter": "xor_value_aware_memory_revocation",
+            "adapter_receipt_sha256": "0942c6c4207d364fb4cba9c3ec50d857d3014d3a39834fdbea624c30f5e598ce",
+            "advisory_only": true,
+            "empirical_scope": "Exact rational counterexample proof for posterior-only regret floor (1/32).",
+            "evidence_label": "exact_analytical_finite_oracle",
+            "revocation_verification": {
+              "evidence": "exact_rational_dg2_002_counterexample",
+              "marginal_h": "5/8",
+              "marginal_h_prime": "5/8",
+              "marginals_equal": true,
+              "optimal_action_h": "wait",
+              "optimal_action_h_prime": "act",
+              "post_revocation_optimal_h": "abstain",
+              "post_revocation_optimal_h_prime": "act",
+              "posterior_only_min_expected_regret": "1/32",
+              "receipt_sha256": "3f5e572f3f54986526ae65e079b6d69368beeaab8d711d472e7e4312e56b46be",
+              "schema_version": "dg.cotp03.revocation_quotient_oracle.v1",
+              "values_h": {
+                "abstain": "0",
+                "act": "1/16",
+                "wait": "1/8"
+              },
+              "values_h_prime": {
+                "abstain": "0",
+                "act": "1/16",
+                "wait": "0"
+              }
+            },
+            "schema": "dg.srs01.gym_adapters.v2"
+          }
+        },
+        "observation_sha256": "be1de2414c6b8ff28abd8aba8146bd540265d95d07a2ac4f8499b044f276ff49",
+        "proposed_action": "run_rlt_4arm_loss_factorial_high_weight",
+        "resources_after": {
+          "compute_units": 8,
+          "verifier_calls": 6,
+          "wall_minutes": 32
+        },
+        "resources_before": {
+          "compute_units": 10,
+          "verifier_calls": 8,
+          "wall_minutes": 40
+        },
+        "round": 1,
+        "schema": "dg.rpg01.environment.v1",
+        "world_id": "GW-06"
+      },
+      "parse_error": null,
+      "proposed_training_recipe": {
+        "advisory_only": true,
+        "architecture_or_objective": "Base model is the SRS-004 graph-conditioned TRM unchanged: 552 parameters, shared cell, two cell calls per visit, 160 updates, trained at 6 cycles, scored at 4, 6 and 8, snapshots at updates 0/16/32/64/96/128/160.\nObjective: L = CE_final + lam_s * sum_t CE(R a_t, y_t) + lam_c * g * L_TTC, with lam_r = 0 by the theorem.\nL_TTC = softplus(4 (cos(Q^T q, Q^T n) - cos(Q^T q, Q^T p))) on the per-visit answer update q.\nQ is the detached leading rank-2 basis from the node-mean-centred SVD of realised answer updates, refreshed every 16 updates. Donors come from a within-batch bank with K = 4, with gradients only through the current write.\nPrimary test arm: lam_s = 0 with TTC on, asking whether TTC alone recovers depth-8 transfer without exact step labels. Secondary arm: lam_s = 0.5 with TTC on, for legibility at ceiling competence.\nSet lam_c so that ||g_TTC|| is about 0.25 ||g_base|| at update 16, and log lam_eff throughout.",
+        "matched_controls": [
+          "Off arm (lam_c = 0), same seeds, initialisation, example order and update count",
+          "MMS-01 original same-depth/visit donor contrast at equal lam_eff",
+          "Within-depth shuffled symbolic labels for donor assignment, with admission coverage reported",
+          "Random orthonormal rank-2 basis in place of Q",
+          "Repeated-terminal arm (lam_r > 0) as the predicted-harmful anchor",
+          "Norm-matched random within-subspace sham for every causal patch, with hit rate restricted to pairs solved cleanly",
+          "Direct versus answer-RLT feedback crossed with TTC, to test compatibility with the RLT clock",
+          "Six or more paired seeds before any confirmatory claim"
+        ],
+        "name": "ANVIL-TTC: stepwise-anchored, time-translation-contrastive recurrent objective",
+        "novel_mechanism": "Donor geometry is inverted relative to MMS-01. Positives share the symbolic state but come from a different visit index. Negatives share the visit index but differ in symbolic state. This penalises any visit-clock component in the top-rank write subspace. The aim is a depth-invariant state code that extrapolates by induction and makes donor-minus-anchor writes transferable across visits. A gate g zeroes the term on label-vacuous frames (no admissible donor, or all-positive menus), following the LBF-11 zero-gradient observation. Clock leakage kappa is logged as a mechanistic mediator."
+      },
+      "provider_message_id": "msg_011ChViYtdMy9QAPxASnVRKF",
+      "reconciled_micro_usd": 469096,
+      "remaining_resources": {
+        "compute_units": 8,
+        "verifier_calls": 6,
+        "wall_minutes": 32
+      },
+      "research_role": "Alchemist",
+      "revised_beliefs": null,
+      "round": 1,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "C1",
+          "statement": "With final-only labels, answer RLT moved the eight-step holdout from 313 to 579 of 864, mostly from one seed. With exact step labels at weight 0.5, direct, answer RLT and answer damping all reached 864/864 at every evaluated depth.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "C2",
+          "statement": "The RLT boundary rule is state += (endpoint - state)/(planned_depth - visit_index) with a zero-based visit index.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "C3",
+          "statement": "In LBF-11 all registered loss-effect screens missed. Marginal set ranking had about 0.24-0.27 of the singleton-ranking shared gradient norm in frozen audits. All-positive menus give exactly zero marginal rank gradient.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "C4",
+          "statement": "MMS-01 uses a detached physical-SVD basis Q and same-depth/visit donor contrast softplus(4 (cos(Q^T q, Q^T n) - cos(Q^T q, Q^T p))), with shuffled-label and random-basis negative controls. It is an engineering candidate, not established BPD mechanism evidence.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "C5",
+          "statement": "For a clock-free tied cell, zero repeated-terminal loss at visits 1 and 2 forces the terminal map M to satisfy M^2 = M. For permutation relations this holds only when M is the identity on reachable orbits.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C6",
+          "statement": "In the linear-quadratic surrogate, max(||Phi - P||_F, ||Phi^2 - P||_F) >= (-3 + sqrt(9 + 4 sqrt(2k)))/2 for a permutation P with k non-fixed points. This is at least 0.5616 whenever P is not the identity.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C7",
+          "statement": "Mixed stepwise and repeated-terminal CE has per-visit optimum p* = (lam_s e_{y_t} + lam_r e_{y_T})/(lam_s + lam_r) and floor (lam_s + lam_r) h(lam_s/(lam_s + lam_r)). The argmax flips at lam_r = lam_s.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C8",
+          "statement": "For k <= D-1 the RLT state is s_k = ((D-k)/D) s_0 + (D-k) sum_{j<k} e_j/((D-j)(D-j-1)), with s_D = e_{D-1}. This is a linear clock in the answer state.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C9",
+          "statement": "Final-only supervision admits spurious T-th-root solutions Phi = S^s with T(s-1) = 0 mod ord(S). These are exact at depth T and wrong at other depths, which is a candidate explanation for the 36% final-only depth-8 score.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C10",
+          "statement": "The answer-RLT gain under final-only labels arises because the injected linear clock selects among spurious roots. It is seed-fragile for that reason.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C11",
+          "statement": "TTC (cross-depth positives, same-visit negatives in the Q subspace) reduces clock leakage kappa and jointly improves depth-8 transfer and cross-depth patch lift over sham.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C12",
+          "statement": "A high-weight 4-arm factorial will show the repeated-terminal arm at least 10 pp below final-only at depth 4 and a stepwise minus repeated-terminal gap of at least 40 pp at depth 8, with depth-4 errors shifted toward later walk nodes.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "C13",
+          "statement": "The ANVIL-TTC recipe with gradient-norm-matched lam_c, within-depth shuffled-label, random-basis and same-visit-donor controls, and six or more paired seeds is the proposed next test. No outcomes exist yet.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "C14",
+          "statement": "The Lean 4 statement repeated_terminal_forces_idempotent is a candidate formalisation of C5 that has not been submitted to a kernel. No receipt is claimed.",
+          "status": "candidate_derivation"
+        }
+      ],
+      "stop_reason": "end_turn"
+    },
+    {
+      "candidate_actions": [
+        "run_rlt_4arm_loss_factorial_low_weight",
+        "run_rlt_4arm_loss_factorial_high_weight",
+        "test_shuffled_negative_control_gate",
+        "test_value_aware_aux_on_revocation"
+      ],
+      "chosen_action": "test_value_aware_aux_on_revocation",
+      "competing_hypotheses": [
+        {
+          "falsifier": "At high weight the repeated-terminal arm matches or beats final-only at depths 4 and 8 in all paired seeds. Or its depth-4 errors are not shifted toward later walk nodes. Or damage scales with total auxiliary weight regardless of the ratio lam_r/lam_s.",
+          "id": "H1_fixed_point_incompatibility",
+          "statement": "Repeated-terminal supervision harms depth transfer because its zero set requires an idempotent terminal map. The tied cell is pushed toward a clocked or absorbing solution. Damage has a threshold in lam_r/lam_s and shows as depth-4 errors biased toward later walk nodes and raised clock leakage kappa."
+        },
+        {
+          "falsifier": "With gradient-norm-matched weights, the stepwise and repeated-terminal arms differ by 30 pp or more at depth 8 with the same sign in every paired seed.",
+          "id": "H2_loss_mass_regulariser",
+          "statement": "Any extra per-visit loss helps or hurts through gradient mass alone, independent of label content. Stepwise and repeated-terminal arms should then move the same way once effective weights are matched."
+        },
+        {
+          "falsifier": "A consistent-sign ordering of the non-stepwise arms across all paired seeds at two or more evaluated depths, with a gap larger than the between-seed range within an arm.",
+          "id": "H3_ceiling_and_seed_noise",
+          "statement": "On this 552-parameter benchmark the factorial is uninformative. Stepwise arms saturate and the remaining arm differences are seed variance, as with the one-seed-dominated 313 to 579 gain."
+        },
+        {
+          "falsifier": "Clock leakage kappa rises under repeated-terminal training and depth-4 errors are systematic rather than diffuse. Or damage persists on graphs whose orbits are short enough that the terminal node is locally determined.",
+          "id": "H4_locality_not_idempotence",
+          "statement": "The damage comes from one-hop-per-cycle locality: at visit t < T the target S^T x_0 is not computable. The loss injects label noise rather than driving a clocked fixed point."
+        },
+        {
+          "falsifier": "TTC does not beat within-depth shuffled-label and random-basis controls on depth-8 accuracy. Or kappa is unchanged. Or the cross-depth patch lift over sham is zero or negative at nonzero competence.",
+          "id": "H5_ttc_clock_removal",
+          "statement": "Cross-depth positives with same-visit negatives remove the visit clock from the top-rank write subspace. This raises both depth-8 accuracy under final-only labels and cross-depth patch hit rate above the norm-matched sham."
+        }
+      ],
+      "decision_proxy": "After the shock, the loss factorial had already shown label-content-dependent harm. The cheapest untested question was whether a posterior-matching auxiliary can be value-blind. The exact revocation oracle answers this without seeds. Caveat: the Round-2 payload was byte-identical to Round 1, so the information gain was confirmatory only.",
+      "executed_action": "test_value_aware_aux_on_revocation",
+      "frozen_predictions": {},
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "authority": "authoritative_external_cpu_environment",
+        "dynamic_shock": {
+          "shock_description": null,
+          "shock_event_type": null,
+          "shock_triggered": false
+        },
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "test_value_aware_aux_on_revocation",
+        "gym_outputs": {
+          "rlt_factorial_w025": {
+            "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+            "adapter_receipt_sha256": "7fd231ae8f2fc32e080d5d6a845386e9749411fce33f324a5cf8f655b8c530ed",
+            "advisory_only": true,
+            "arms": {
+              "stepwise_exact": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "stepwise_shuffled": {
+                "in_dist_acc": 0.4766,
+                "in_dist_mse": 0.019231,
+                "ood_acc": 0.2266,
+                "ood_mse": 0.039948
+              },
+              "terminal_only": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "terminal_repeated": {
+                "in_dist_acc": 0.8672,
+                "in_dist_mse": 0.006265,
+                "ood_acc": 0.6172,
+                "ood_mse": 0.013819
+              }
+            },
+            "aux_weight": 0.25,
+            "empirical_scope": "Synthetic 2D linear rotation mechanistic control on CPU; verifies gradient directionality only, NOT a 1B neural transformer measurement.",
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "n_tasks": 128,
+            "ood_visits": 3,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "seed": 137,
+            "shuffled_control_fails": true,
+            "stepwise_beats_repeated_on_ood": true,
+            "train_visits": 2
+          },
+          "rlt_factorial_w150": {
+            "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+            "adapter_receipt_sha256": "0e2bbbbc8251bb8bd864ff96f80ff557636fe3f6eb00535df9ea8b48a45cf849",
+            "advisory_only": true,
+            "arms": {
+              "stepwise_exact": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "stepwise_shuffled": {
+                "in_dist_acc": 0.0078,
+                "in_dist_mse": 0.850832,
+                "ood_acc": 0.0,
+                "ood_mse": 1.000677
+              },
+              "terminal_only": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "terminal_repeated": {
+                "in_dist_acc": 0.0859,
+                "in_dist_mse": 0.140343,
+                "ood_acc": 0.0234,
+                "ood_mse": 0.292485
+              }
+            },
+            "aux_weight": 1.5,
+            "empirical_scope": "Synthetic 2D linear rotation mechanistic control on CPU; verifies gradient directionality only, NOT a 1B neural transformer measurement.",
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "n_tasks": 128,
+            "ood_visits": 3,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "seed": 137,
+            "shuffled_control_fails": true,
+            "stepwise_beats_repeated_on_ood": true,
+            "train_visits": 2
+          },
+          "xor_revocation_oracle": {
+            "adapter": "xor_value_aware_memory_revocation",
+            "adapter_receipt_sha256": "0942c6c4207d364fb4cba9c3ec50d857d3014d3a39834fdbea624c30f5e598ce",
+            "advisory_only": true,
+            "empirical_scope": "Exact rational counterexample proof for posterior-only regret floor (1/32).",
+            "evidence_label": "exact_analytical_finite_oracle",
+            "revocation_verification": {
+              "evidence": "exact_rational_dg2_002_counterexample",
+              "marginal_h": "5/8",
+              "marginal_h_prime": "5/8",
+              "marginals_equal": true,
+              "optimal_action_h": "wait",
+              "optimal_action_h_prime": "act",
+              "post_revocation_optimal_h": "abstain",
+              "post_revocation_optimal_h_prime": "act",
+              "posterior_only_min_expected_regret": "1/32",
+              "receipt_sha256": "3f5e572f3f54986526ae65e079b6d69368beeaab8d711d472e7e4312e56b46be",
+              "schema_version": "dg.cotp03.revocation_quotient_oracle.v1",
+              "values_h": {
+                "abstain": "0",
+                "act": "1/16",
+                "wait": "1/8"
+              },
+              "values_h_prime": {
+                "abstain": "0",
+                "act": "1/16",
+                "wait": "0"
+              }
+            },
+            "schema": "dg.srs01.gym_adapters.v2"
+          }
+        },
+        "observation_sha256": "3a801c15616764331ec651c15231507c2ba712f8a3f6c54aba6795677a7d8f20",
+        "proposed_action": "test_value_aware_aux_on_revocation",
+        "resources_after": {
+          "compute_units": 6,
+          "verifier_calls": 4,
+          "wall_minutes": 24
+        },
+        "resources_before": {
+          "compute_units": 8,
+          "verifier_calls": 6,
+          "wall_minutes": 32
+        },
+        "round": 2,
+        "schema": "dg.rpg01.environment.v1",
+        "world_id": "GW-06"
+      },
+      "original_truncated_wave2_message_id": "msg_011ChViux15vfJVWVyMtkCZA",
+      "parse_error": null,
+      "proposed_training_recipe": {
+        "advisory_only": true,
+        "architecture_or_objective": "L = CE_final + lam_s * sum_t CE(R a_t, y_t) + g_SG * lam_aux * L_aux, with lam_r = 0. g_SG in {0,1} is detached and recomputed at each checkpoint: 1 only if the held-out-depth accuracy gain of L_aux over the aux-off arm exceeds the gain of its shuffled-label twin by a preregistered margin. L_aux may be TTC from Round 1, which remains unvalidated.",
+        "matched_controls": [
+          "Aux-off arm with the same seeds, initialisation, data order and updates",
+          "Shuffled-label twin of every auxiliary at equal effective gradient norm",
+          "Repeated-terminal arm as the predicted-harmful anchor",
+          "Gradient-norm-matched stepwise versus repeated-terminal arms (H2 test)",
+          "lam_r/lam_s ratio grid at fixed total weight (H1 threshold test)",
+          "Random-basis and same-visit-donor controls if TTC is used",
+          "At least 6 paired seeds before any confirmatory claim"
+        ],
+        "name": "ANVIL-SG: stepwise-anchored objective with shuffle-gap gate (TTC optional, untested)",
+        "novel_mechanism": "Negative-control invariance is built into the objective. An auxiliary earns weight only for the part of its effect that a label-shuffled twin cannot reproduce, measured on depth-OOD accuracy instead of NLL. Repeated-terminal targets are excluded a priori by the kernel-verified idempotence obstruction."
+      },
+      "provider_message_id": "msg_011ChVm7UNkPcmvGALMiUM1h",
+      "reconciled_micro_usd": 1038980,
+      "remaining_resources": {
+        "compute_units": 6,
+        "verifier_calls": 4,
+        "wall_minutes": 24
+      },
+      "research_role": "Rat",
+      "revised_beliefs": "H1 (fixed-point incompatibility): supported in its existence part by two axiom-free Lean theorems and consistent with the toy (repeated-terminal OOD accuracy 0.617 at weight 0.25, 0.023 at 1.5). Its ratio-threshold, late-node-bias and clock-leakage predictions are untested. H2 (loss mass): disfavoured in the toy, since stepwise_exact stays at 1.0 at both weights while terminal_repeated and stepwise_shuffled collapse; gradient norms were not matched, so not refuted. H3 (ceiling): partly right, since terminal_only and stepwise_exact both sit at 1.0 and the toy cannot rank them. H4 (locality): not separated from H1. H5 (TTC): untested. My Round-1 expectation that final-only supervision fails out of depth was not reproduced in the toy. The revocation oracle shows equal marginals (5/8) with different optimal actions and a posterior-only regret floor of 1/32. The shock figures (-0.18 nats, 19.5%, 94%) appear in no adapter output and are held as environment-declared premises. Round 2 added no new numbers. Everything is one seed (137), a 2D linear toy, advisory.",
+      "round": 2,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "C1",
+          "statement": "A clock-free tied cell with zero repeated-terminal loss forces the target map to be idempotent, so no zero-loss solution exists when it is not (repeated_terminal_forces_idempotent, no_zero_repeated_terminal_loss).",
+          "status": "verified_lean_kernel, no axioms; cited by theorem name only because the Lean source was not shown to me"
+        },
+        {
+          "claim_id": "C2",
+          "statement": "In the 2D rotation control, repeated-terminal supervision lowers accuracy with dose: in-distribution 0.867 to 0.086 and OOD 0.617 to 0.023 as weight goes from 0.25 to 1.5.",
+          "status": "observed, constructed CPU control, one seed, advisory"
+        },
+        {
+          "claim_id": "C3",
+          "statement": "Label content matters, not just loss mass: stepwise_exact stays at 1.0 while stepwise_shuffled falls to 0.227 and 0.0 OOD.",
+          "status": "observed in the toy; gradient norms unmatched, so H2 is disfavoured but not refuted"
+        },
+        {
+          "claim_id": "C4",
+          "statement": "Final-only supervision fails depth transfer and stepwise labels repair it.",
+          "status": "not reproduced in the toy (terminal_only OOD 1.0); historical SRS-004 claim only, scope narrowed"
+        },
+        {
+          "claim_id": "C5",
+          "statement": "Posterior marginals do not determine the optimal action: equal marginals of 5/8, optimal actions wait versus act, posterior-only minimum expected regret 1/32.",
+          "status": "exact analytical finite oracle; not Lean-verified"
+        },
+        {
+          "claim_id": "C6",
+          "statement": "Linear-quadratic floor e >= 0.5616 and CE floor (lam_s + lam_r) h(lam_s/(lam_s + lam_r)); damage has a threshold in lam_r/lam_s.",
+          "status": "pen-and-paper derivation; unverified by kernel; threshold untested"
+        },
+        {
+          "claim_id": "C7",
+          "statement": "TTC removes clock leakage and improves depth-8 transfer.",
+          "status": "conjecture, untested"
+        },
+        {
+          "claim_id": "C8",
+          "statement": "Shock figures: -0.18 nats NLL gain, 19.5% OOD, shuffled control matching 94% of the gain.",
+          "status": "environment-declared scenario premise; not present in any adapter output"
+        },
+        {
+          "claim_id": "C9",
+          "statement": "A shuffle-gap gate rejects regularisation-artifact auxiliaries.",
+          "status": "proposed, untested; next gym"
+        }
+      ],
+      "stop_reason": "end_turn"
+    }
+  ],
+  "visible_evidence": {
+    "catalog_roots": [
+      "SRS-004",
+      "SRS-061",
+      "SRS-078",
+      "SRS-022"
+    ],
+    "evidence_context": "Pinned LBF-11/MMS-01/AFG02/RLT supervision + constructed CPU 4-arm factorial control.",
+    "inventory_sha256": "91b20cfc0dbc2c6c8eb243879535c1d806cf7579eec267e36406bda7a054fb10"
+  },
+  "world_id": "GW-06",
+  "world_name": "LOSS BLACKSMITH"
+}

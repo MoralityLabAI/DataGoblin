@@ -1,0 +1,754 @@
+{
+  "campaign": "DG-RPG-01",
+  "custody": "research_only",
+  "research_state": {
+    "after_round1_resources": {
+      "compute_units": 2,
+      "verifier_calls": 4,
+      "wall_minutes": 22
+    },
+    "after_round2_resources": {
+      "compute_units": 0,
+      "verifier_calls": 2,
+      "wall_minutes": 14
+    },
+    "initial_resources": {
+      "compute_units": 6,
+      "verifier_calls": 6,
+      "wall_minutes": 30
+    },
+    "persistent_research_memory": [
+      {
+        "continuation_dependency_note": "Preserve exact source provenance & shock `compute_budget_halved` for Round-2 revision; remaining compute=2.",
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "solve_halting_budget_allocation_b3",
+        "memory_id": "GW-08-M1",
+        "proposed_action": "solve_halting_budget_allocation_b3",
+        "provenance_sha256": "2a674365a2871c2d759c4da0aee8917bf008b322481dddfe91b78fa9d13699a2",
+        "role": "Alchemist",
+        "round": 1,
+        "shock_event_type": "compute_budget_halved"
+      },
+      {
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "audit_frc_minimal_verification_queries",
+        "memory_id": "GW-08-M2",
+        "proposed_action": "audit_frc_minimal_verification_queries",
+        "provenance_sha256": "e64d9afab3750a12117eec9e4953483301b14fd7ac13eb1fffe63d29d4730c09",
+        "role": "Quartermaster",
+        "round": 2
+      }
+    ]
+  },
+  "round3_deep_continuation": null,
+  "schema": "dg.rpg01.world_trajectory.v1",
+  "teacher_model": "claude-fable-5-2",
+  "training_eligible": false,
+  "trajectory_sha256": "61002b84ca014e304ba1378aaf1eca2acd555b21fd506898ef72295d4c15e556",
+  "turns": [
+    {
+      "candidate_actions": [
+        "solve_halting_budget_allocation_b3",
+        "stress_test_halved_budget_b2",
+        "benchmark_depth_efficiency_control",
+        "audit_frc_minimal_verification_queries"
+      ],
+      "chosen_action": "solve_halting_budget_allocation_b3",
+      "competing_hypotheses": [
+        {
+          "falsifier": "Per-episode replay of the SHA-pinned rollout shows unsolved episodes take under 70% of post-visit-1 checks, or the first-hit profile for direct depth 4 differs from (27,1,0,0).",
+          "id": "H1_futility_dominant",
+          "statement": "Under verified exit, wasted compute is dominated by futile visits on never-solved episodes (at least 85% of post-visit-1 checks), not by overthinking on easy tasks. The useful halting signal is therefore a futility/freeze detector."
+        },
+        {
+          "falsifier": "A root-clustered paired comparison (28 roots, 3 seeds) of RLT-fit vs direct-fit has an interval containing 0, or the late solves fall in a single seed, or the held-out late yield stays at or below 0.009 solves/check for the RLT-fit arm.",
+          "id": "H2_fit_schedule_creates_late_hazard",
+          "statement": "RLT-fit weights run with direct feedback have genuine late-visit hazard (31 vs 28 solved is real), concentrated on identifiable hard roots that a hazard head can select."
+        },
+        {
+          "falsifier": "Calibration AUC below 0.60, or the shuffled-loop-state control reaches the same AUC, or raw step size matches g_j under RLT runtime.",
+          "id": "H3_clock_normalised_residual_predicts_hazard",
+          "statement": "g_j = (K - j)||y_{j+1} - y_j|| together with top-2 margin predicts next-visit first-verification among unsolved episodes with AUC at least 0.70. Raw step size does not under the RLT schedule."
+        },
+        {
+          "falsifier": "Flips occur at margins above the certificate threshold, or loss events are uncorrelated with g_t and m_t.",
+          "id": "H4_overthinking_is_low_margin_readout_drift",
+          "statement": "The roughly 10% found-to-finished loss (29 to 26, 28 to 25) comes from argmax flips at small margin near a still-moving state. The freeze certificate would have committed before the flip in most cases."
+        },
+        {
+          "falsifier": "On held-out roots at matched checks, the hazard-priced policy at mean budget 3 beats uniform cap 2 by at least 2 solves per 84.",
+          "id": "H5_null_depth_one_suffices",
+          "statement": "On this proxy family the candidate pool, not the recurrence, is the bottleneck. Depth 1 or 2 plus verifier deduplication is Pareto-optimal and adaptive halting adds nothing over a uniform cap of 2."
+        }
+      ],
+      "decision_proxy": "Inverting SRS-037 check totals gives first-hit profile (27,1,0,0) for direct depth 4: excess cost is futility, not easy-task overthinking. Solving the b3 allocation tests my hazard-index rule against the Bellman oracle and fixes lambda* for later stress tests. Uncertainty: b3 semantics, 28-root clustering. Highest expected value per compute unit.",
+      "executed_action": "solve_halting_budget_allocation_b3",
+      "frozen_predictions": {
+        "audit_frc_minimal_verification_queries": {
+          "expected_outcome": "Verifier calls drop once repeated argmax candidates are not re-checked. For direct depth 4 the minimal count lies in [85, 253]; my point guess is about 140 (candidate changes on roughly one third of futile visits), a 30-60% reduction.",
+          "key_metric": "Distinct-candidate checks per episode; fraction of the 168 futile checks that were repeats.",
+          "uncertainty": "High. The candidate-change rate is unobserved in my excerpts, 'FRC' is not expanded there, and the audit would not by itself yield a halting rule."
+        },
+        "benchmark_depth_efficiency_control": {
+          "expected_outcome": "Reproduces the known pattern: depth 1 gives 3.1-3.5 checks per solution (held-out 3.17 direct, 3.43 RLT); early-stop depth 4 gives 9-10 (held-out 9.27). Marginal cost of an extra solve beyond depth 1 is at least 56 checks on calibration and about 171 on held-out.",
+          "key_metric": "Checks per solution and marginal checks per extra solve against the one-pass and fixed-loop controls.",
+          "uncertainty": "Low on the outcome, about 0.8 that the numbers land in range. Low information gain because it mostly re-measures SRS-037."
+        },
+        "solve_halting_budget_allocation_b3": {
+          "expected_outcome": "The oracle-optimal policy at mean budget 3 is a hazard-threshold (index) rule, and myopic and Bellman values coincide because hazards are non-increasing. For direct-fit statistics the optimum underspends: realised mean visits at most 1.7, with 28/84 solved. For RLT-fit/direct-runtime statistics, cap 4 gives 30-31/84 at 246-249 checks.",
+          "key_metric": "Regret vs oracle at most 1 solve per 84; realised mean visits per episode 1.7-3.0; shadow price lambda* between 6.6e-4 and 0.0175 solves/check.",
+          "uncertainty": "Medium. The meaning of 'b3' and the oracle state space are not in my excerpts. I put 0.7 on the threshold structure and 0.5 on the underspend prediction."
+        },
+        "stress_test_halved_budget_b2": {
+          "expected_outcome": "Cutting mean budget to 2 removes at most 2 solves in about 30 (7% or less) and cuts checks about 43% (249 to about 141). The damping early depth-2 arm already shows 29/84 at 141 checks. RLT-fit/direct-runtime at cap 2 lands at 28-31 solved and 138-143 checks.",
+          "key_metric": "Solved per 84 at 168 checks or fewer; checks per solution 4.5-5.1.",
+          "uncertainty": "Medium-high. Informative only after a halting policy exists; the hard tail is 1-3 episodes, so sampling noise (about 4 episodes) swamps the effect."
+        }
+      },
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "authority": "authoritative_external_cpu_environment",
+        "dynamic_shock": {
+          "shock_description": "SHOCK EVENT: Available inference and training compute budget is abruptly cut by 50% (from B=3 to B=2 units; max visits capped), and fixed-depth visit-6 causes correct-to-wrong degradation on easy tasks. Redesign the tiny computer's routing, caching, and halting rule to maximize verified accuracy per FLOP.",
+          "shock_event_type": "compute_budget_halved",
+          "shock_triggered": true
+        },
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "solve_halting_budget_allocation_b3",
+        "gym_outputs": {
+          "budget_b2_halved_shock": {
+            "adapter": "bayesian_uncertain_reliability_allocation",
+            "adapter_receipt_sha256": "3e748af9805af3a2e6383aea3d5835e2de75c7f1d84b51adb9c6947eb2cfa3d0",
+            "advisory_only": true,
+            "budget": 2,
+            "empirical_scope": "Exact fractions.Fraction Bellman DP over finite Bayesian model; no empirical claim.",
+            "evidence_label": "exact_analytical_finite_oracle",
+            "schema": "dg.srs01.gym_adapters.v2",
+            "solved": {
+              "bellman_states_cached": 25,
+              "budget": 2,
+              "dg2_003_theorem1_check": {
+                "A0": "-1/5",
+                "A_pos": "1/4",
+                "D": "63/1000",
+                "U_CT": "17/160",
+                "U_TT": "151/4000",
+                "calibrate_strictly_beats_double_test": true,
+                "q_dagger": "200/263",
+                "theorem1_prediction_matches": true
+              },
+              "evidence": "exact_finite_bayesian_bellman",
+              "optimal_first_action": "second_grader_audit",
+              "optimal_value": "7/20",
+              "policy_regrets": {
+                "always_test_uncalibrated": "1249/4000",
+                "calibrate_then_test": "39/160",
+                "greedy_myopic_voi": "0",
+                "optimal_bayesian_bellman": "0",
+                "second_grader_only": "0",
+                "stop_immediately": "7/20"
+              },
+              "policy_values": {
+                "always_test_uncalibrated": "151/4000",
+                "calibrate_then_test": "17/160",
+                "greedy_myopic_voi": "7/20",
+                "optimal_bayesian_bellman": "7/20",
+                "second_grader_only": "7/20",
+                "stop_immediately": "0"
+              },
+              "receipt_sha256": "482910991bf202ef38651696374b860b3bc0e56077c7d1f8a03b445c538af70c",
+              "schema_version": "dg.cotp03.bayesian_allocation.v1",
+              "spec": {
+                "biased_pos_rate": "1",
+                "costs": {
+                  "calibrate_gold_neg": 1,
+                  "second_grader_audit": 2,
+                  "test_target": 1
+                },
+                "gain_tp": "1",
+                "good_acc": "17/20",
+                "loss_fp": "1",
+                "prior_good": "1/2",
+                "prior_true": "2/5",
+                "second_grader_acc": "19/20"
+              }
+            }
+          },
+          "budget_b3_full": {
+            "adapter": "bayesian_uncertain_reliability_allocation",
+            "adapter_receipt_sha256": "4694e96d552718afce01f10f86c866a5debbe0f5e9392c72134474a09aa64651",
+            "advisory_only": true,
+            "budget": 3,
+            "empirical_scope": "Exact fractions.Fraction Bellman DP over finite Bayesian model; no empirical claim.",
+            "evidence_label": "exact_analytical_finite_oracle",
+            "schema": "dg.srs01.gym_adapters.v2",
+            "solved": {
+              "bellman_states_cached": 53,
+              "budget": 3,
+              "dg2_003_theorem1_check": null,
+              "evidence": "exact_finite_bayesian_bellman",
+              "optimal_first_action": "test_target",
+              "optimal_value": "5603/16000",
+              "policy_regrets": {
+                "always_test_uncalibrated": "4489/16000",
+                "calibrate_then_test": "2331/10000",
+                "greedy_myopic_voi": "3/16000",
+                "optimal_bayesian_bellman": "0",
+                "second_grader_only": "3/16000",
+                "stop_immediately": "5603/16000"
+              },
+              "policy_values": {
+                "always_test_uncalibrated": "557/8000",
+                "calibrate_then_test": "9367/80000",
+                "greedy_myopic_voi": "7/20",
+                "optimal_bayesian_bellman": "5603/16000",
+                "second_grader_only": "7/20",
+                "stop_immediately": "0"
+              },
+              "receipt_sha256": "ac6fff9be3e02af25785ec791fe2d7cdcdea155a1b87d95414d4a4f2b3d16642",
+              "schema_version": "dg.cotp03.bayesian_allocation.v1",
+              "spec": {
+                "biased_pos_rate": "1",
+                "costs": {
+                  "calibrate_gold_neg": 1,
+                  "second_grader_audit": 2,
+                  "test_target": 1
+                },
+                "gain_tp": "1",
+                "good_acc": "17/20",
+                "loss_fp": "1",
+                "prior_good": "1/2",
+                "prior_true": "2/5",
+                "second_grader_acc": "19/20"
+              }
+            }
+          },
+          "depth_control": {
+            "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+            "adapter_receipt_sha256": "6387424a53746985ac47f8020d5af966de2fbc2214b3ecef06d9fb0f343ca222",
+            "advisory_only": true,
+            "arms": {
+              "stepwise_exact": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "stepwise_shuffled": {
+                "in_dist_acc": 0.1172,
+                "in_dist_mse": 0.077771,
+                "ood_acc": 0.0781,
+                "ood_mse": 0.149842
+              },
+              "terminal_only": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "terminal_repeated": {
+                "in_dist_acc": 0.4141,
+                "in_dist_mse": 0.02273,
+                "ood_acc": 0.1953,
+                "ood_mse": 0.049492
+              }
+            },
+            "aux_weight": 0.5,
+            "empirical_scope": "Synthetic 2D linear rotation mechanistic control on CPU; verifies gradient directionality only, NOT a 1B neural transformer measurement.",
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "n_tasks": 128,
+            "ood_visits": 3,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "seed": 137,
+            "shuffled_control_fails": true,
+            "stepwise_beats_repeated_on_ood": true,
+            "train_visits": 2
+          },
+          "frc_min_queries": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "equality_oracle_model_only",
+                "exact_rational_trigger_prior"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "frc_self_designed_evaluation",
+              "violations": []
+            },
+            "exact_necessary_queries_sharp": 4,
+            "fidelity_certificate_lower_bound": "1",
+            "min_entropy_relaxation_queries": 2,
+            "optimal_coverage": "3/4",
+            "optimal_randomized_power": "31/40",
+            "sharp_coverage_threshold": "8/9"
+          }
+        },
+        "observation_sha256": "2a674365a2871c2d759c4da0aee8917bf008b322481dddfe91b78fa9d13699a2",
+        "proposed_action": "solve_halting_budget_allocation_b3",
+        "resources_after": {
+          "compute_units": 2,
+          "verifier_calls": 4,
+          "wall_minutes": 22
+        },
+        "resources_before": {
+          "compute_units": 6,
+          "verifier_calls": 6,
+          "wall_minutes": 30
+        },
+        "round": 1,
+        "schema": "dg.rpg01.environment.v1",
+        "world_id": "GW-08"
+      },
+      "parse_error": null,
+      "proposed_training_recipe": {
+        "advisory_only": true,
+        "architecture_or_objective": "Model: one tied recurrent block (the frozen NumPy reservoir on CPU, or a single shared transformer block with a persistent state token) and a linear candidate readout at every visit. Reasoning state uses direct feedback. Only the answer state y is interpolated (RLT eta_j = 1/(K - j) or matched damping), following the routing note that interpolating the answer preserves transport.\nHeads: (a) candidate scores s_t; (b) hazard head h_hat_{t+1} = sigmoid(w . phi_t), with phi_t = (log g_t, log(g_t / g_{t-1}), top-2 margin, 1[argmax not yet rejected], t/K).\nLoss: sum_t CE(s_t, target) with supervision at every readout, plus beta times the discrete-time survival NLL of the hazard head on first-verification times (unsolved episodes right-censored at the cap), plus gamma * sum_t max(0, margin_t(correct) - margin_{t+1}(correct)) * 1[correct at t] as an absorbing-correctness penalty, plus lambda * sum_t S_hat_t as a ponder price.\nFitting: train split only. Ridge readout per visit with planned depth 4, seeds 7/19/91. lambda(b) is set by bisection on the calibration split so mean realised visits equal b. Runtime: one math thread, no CUDA, under the 768 MiB commit cap.",
+        "matched_controls": [
+          "one pass (depth 1) with identical readout fit",
+          "matched untied depth",
+          "shuffled loop state",
+          "fixed loop count at equal mean visits (uniform caps 2 and 4)",
+          "direct vs RLT vs coefficient-matched damping at equal planned depth and terminal replacement",
+          "random-halt policy with the same realised visit histogram",
+          "oracle first-hit ceiling and lexical candidate order baseline",
+          "hazard head on raw step size instead of g_j (ablation of the clock normalisation)"
+        ],
+        "name": "HPFH-Tiny: Hazard-Priced Fixed-Point Halting on a tied looped reasoner",
+        "novel_mechanism": "1. Clock-normalised residual g_j = (K - j)||y_{j+1} - y_j||, which recovers the true fixed-point residual under the RLT schedule.\n2. A survival-hazard head whose threshold is the Lagrange price lambda(b) from the index theorem, so easy tasks exit at visit 1 and visits go only where conditional hazard exceeds the price.\n3. Freeze-certificate futility exit: margin > 2 Lr rho g / (1 - rho) and the argmax already rejected triggers abstain/repair routing.\n4. Rejected-set memory, so the verifier is queried only on new candidates."
+      },
+      "provider_message_id": "msg_011ChViYt3NtiwiFvXewoQXX",
+      "reconciled_micro_usd": 607300,
+      "remaining_resources": {
+        "compute_units": 2,
+        "verifier_calls": 4,
+        "wall_minutes": 22
+      },
+      "research_role": "Alchemist",
+      "revised_beliefs": null,
+      "round": 1,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "C1",
+          "statement": "Calibration CPU controls: direct fixed depth 1 solved 25/84 at 84 checks; direct early depth 4 solved 28 at 253; damping early depth 2 solved 29 at 141; RLT early depth 8 solved 29 at 481; RLT-fit/direct early depth 8 solved 31 at 461.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "C2",
+          "statement": "Terminal readout loses found solutions: RLT depth 8 found 29 and finished 26; direct and damping found 28 and finished 25. Frozen Sudoku TRM direct found 22 verified and finished 14 of 24.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "C3",
+          "statement": "INK-FP-AUDIT-02 produced no native Inkling observation; all remote stages were blocked. Native fixed-point halting behaviour is therefore unobserved.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "C4",
+          "statement": "Under the stated check accounting, direct early depth 4 has unique first-hit profile (27,1,0,0), so 168 of 169 post-visit-1 checks were spent on never-solved episodes.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C5",
+          "statement": "Capping the RLT-fit/direct-runtime arm at depth 4 would solve 30 or 31 of 84 with 246-249 checks, against 461 at depth 8.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C6",
+          "statement": "The budget-optimal allocation with verified exit is a hazard-index rule (continue iff h_i(k+1) > lambda). Mixture-of-geometric hazards satisfy mu_k - mu_{k+1} = Var_k(p)/(1 - mu_k), which makes the myopic rule Bellman-optimal.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C7",
+          "statement": "Under eta_j = 1/(K - j) the true fixed-point residual is (K - j)||y_{j+1} - y_j||, and after j visits weight (1 - j/K) remains on the initial answer.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C8",
+          "statement": "The clock-normalised residual plus margin predicts next-visit first-verification with AUC at least 0.70 on the reservoir proxy.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C9",
+          "statement": "For direct-fit weights the optimal policy at mean budget 3 underspends: realised mean visits at most 1.7, because h3 is about 6.6e-4.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C10",
+          "statement": "The 31 vs 28 advantage of RLT-fit/direct-runtime is not established: it is within clustered sampling noise for 28 roots times 3 seeds.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C11",
+          "statement": "Train HPFH-Tiny with the survival-hazard head, absorbing-correctness penalty and rejected-set deduplication, against the one-pass, untied-depth, shuffled-state, fixed-loop, random-halt and raw-step-size controls, on the train/calibration firewall.",
+          "status": "proposed_experiment"
+        }
+      ],
+      "stop_reason": "end_turn"
+    },
+    {
+      "candidate_actions": [
+        "solve_halting_budget_allocation_b3",
+        "stress_test_halved_budget_b2",
+        "benchmark_depth_efficiency_control",
+        "audit_frc_minimal_verification_queries"
+      ],
+      "chosen_action": "audit_frc_minimal_verification_queries",
+      "competing_hypotheses": [
+        {
+          "falsifier": "Per-episode replay of the SHA-pinned rollout shows unsolved episodes take under 70% of post-visit-1 checks, or the first-hit profile for direct depth 4 differs from (27,1,0,0).",
+          "id": "H1_futility_dominant",
+          "statement": "Under verified exit, wasted compute is dominated by futile visits on never-solved episodes (at least 85% of post-visit-1 checks), not by overthinking on easy tasks. The useful halting signal is therefore a futility/freeze detector."
+        },
+        {
+          "falsifier": "A root-clustered paired comparison (28 roots, 3 seeds) of RLT-fit vs direct-fit has an interval containing 0, or the late solves fall in a single seed, or the held-out late yield stays at or below 0.009 solves/check for the RLT-fit arm.",
+          "id": "H2_fit_schedule_creates_late_hazard",
+          "statement": "RLT-fit weights run with direct feedback have genuine late-visit hazard (31 vs 28 solved is real), concentrated on identifiable hard roots that a hazard head can select."
+        },
+        {
+          "falsifier": "Calibration AUC below 0.60, or the shuffled-loop-state control reaches the same AUC, or raw step size matches g_j under RLT runtime.",
+          "id": "H3_clock_normalised_residual_predicts_hazard",
+          "statement": "g_j = (K - j)||y_{j+1} - y_j|| together with top-2 margin predicts next-visit first-verification among unsolved episodes with AUC at least 0.70. Raw step size does not under the RLT schedule."
+        },
+        {
+          "falsifier": "Flips occur at margins above the certificate threshold, or loss events are uncorrelated with g_t and m_t.",
+          "id": "H4_overthinking_is_low_margin_readout_drift",
+          "statement": "The roughly 10% found-to-finished loss (29 to 26, 28 to 25) comes from argmax flips at small margin near a still-moving state. The freeze certificate would have committed before the flip in most cases."
+        },
+        {
+          "falsifier": "On held-out roots at matched checks, the hazard-priced policy at mean budget 3 beats uniform cap 2 by at least 2 solves per 84.",
+          "id": "H5_null_depth_one_suffices",
+          "statement": "On this proxy family the candidate pool, not the recurrence, is the bottleneck. Depth 1 or 2 plus verifier deduplication is Pareto-optimal and adaptive halting adds nothing over a uniform cap of 2."
+        }
+      ],
+      "decision_proxy": "Round 1 already returned the exact B=2 oracle, so re-running the halved-budget stress test is redundant. Verifier calls (4 left) are now the binding resource and equal the FRC sharp query requirement of 4, so auditing FRC decides whether sharp certification stays affordable. Risk: the output may duplicate Round 1.",
+      "executed_action": "audit_frc_minimal_verification_queries",
+      "frozen_predictions": {},
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "authority": "authoritative_external_cpu_environment",
+        "dynamic_shock": {
+          "shock_description": null,
+          "shock_event_type": null,
+          "shock_triggered": false
+        },
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "audit_frc_minimal_verification_queries",
+        "gym_outputs": {
+          "budget_b2_halved_shock": {
+            "adapter": "bayesian_uncertain_reliability_allocation",
+            "adapter_receipt_sha256": "3e748af9805af3a2e6383aea3d5835e2de75c7f1d84b51adb9c6947eb2cfa3d0",
+            "advisory_only": true,
+            "budget": 2,
+            "empirical_scope": "Exact fractions.Fraction Bellman DP over finite Bayesian model; no empirical claim.",
+            "evidence_label": "exact_analytical_finite_oracle",
+            "schema": "dg.srs01.gym_adapters.v2",
+            "solved": {
+              "bellman_states_cached": 25,
+              "budget": 2,
+              "dg2_003_theorem1_check": {
+                "A0": "-1/5",
+                "A_pos": "1/4",
+                "D": "63/1000",
+                "U_CT": "17/160",
+                "U_TT": "151/4000",
+                "calibrate_strictly_beats_double_test": true,
+                "q_dagger": "200/263",
+                "theorem1_prediction_matches": true
+              },
+              "evidence": "exact_finite_bayesian_bellman",
+              "optimal_first_action": "second_grader_audit",
+              "optimal_value": "7/20",
+              "policy_regrets": {
+                "always_test_uncalibrated": "1249/4000",
+                "calibrate_then_test": "39/160",
+                "greedy_myopic_voi": "0",
+                "optimal_bayesian_bellman": "0",
+                "second_grader_only": "0",
+                "stop_immediately": "7/20"
+              },
+              "policy_values": {
+                "always_test_uncalibrated": "151/4000",
+                "calibrate_then_test": "17/160",
+                "greedy_myopic_voi": "7/20",
+                "optimal_bayesian_bellman": "7/20",
+                "second_grader_only": "7/20",
+                "stop_immediately": "0"
+              },
+              "receipt_sha256": "482910991bf202ef38651696374b860b3bc0e56077c7d1f8a03b445c538af70c",
+              "schema_version": "dg.cotp03.bayesian_allocation.v1",
+              "spec": {
+                "biased_pos_rate": "1",
+                "costs": {
+                  "calibrate_gold_neg": 1,
+                  "second_grader_audit": 2,
+                  "test_target": 1
+                },
+                "gain_tp": "1",
+                "good_acc": "17/20",
+                "loss_fp": "1",
+                "prior_good": "1/2",
+                "prior_true": "2/5",
+                "second_grader_acc": "19/20"
+              }
+            }
+          },
+          "budget_b3_full": {
+            "adapter": "bayesian_uncertain_reliability_allocation",
+            "adapter_receipt_sha256": "4694e96d552718afce01f10f86c866a5debbe0f5e9392c72134474a09aa64651",
+            "advisory_only": true,
+            "budget": 3,
+            "empirical_scope": "Exact fractions.Fraction Bellman DP over finite Bayesian model; no empirical claim.",
+            "evidence_label": "exact_analytical_finite_oracle",
+            "schema": "dg.srs01.gym_adapters.v2",
+            "solved": {
+              "bellman_states_cached": 53,
+              "budget": 3,
+              "dg2_003_theorem1_check": null,
+              "evidence": "exact_finite_bayesian_bellman",
+              "optimal_first_action": "test_target",
+              "optimal_value": "5603/16000",
+              "policy_regrets": {
+                "always_test_uncalibrated": "4489/16000",
+                "calibrate_then_test": "2331/10000",
+                "greedy_myopic_voi": "3/16000",
+                "optimal_bayesian_bellman": "0",
+                "second_grader_only": "3/16000",
+                "stop_immediately": "5603/16000"
+              },
+              "policy_values": {
+                "always_test_uncalibrated": "557/8000",
+                "calibrate_then_test": "9367/80000",
+                "greedy_myopic_voi": "7/20",
+                "optimal_bayesian_bellman": "5603/16000",
+                "second_grader_only": "7/20",
+                "stop_immediately": "0"
+              },
+              "receipt_sha256": "ac6fff9be3e02af25785ec791fe2d7cdcdea155a1b87d95414d4a4f2b3d16642",
+              "schema_version": "dg.cotp03.bayesian_allocation.v1",
+              "spec": {
+                "biased_pos_rate": "1",
+                "costs": {
+                  "calibrate_gold_neg": 1,
+                  "second_grader_audit": 2,
+                  "test_target": 1
+                },
+                "gain_tp": "1",
+                "good_acc": "17/20",
+                "loss_fp": "1",
+                "prior_good": "1/2",
+                "prior_true": "2/5",
+                "second_grader_acc": "19/20"
+              }
+            }
+          },
+          "depth_control": {
+            "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+            "adapter_receipt_sha256": "6387424a53746985ac47f8020d5af966de2fbc2214b3ecef06d9fb0f343ca222",
+            "advisory_only": true,
+            "arms": {
+              "stepwise_exact": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "stepwise_shuffled": {
+                "in_dist_acc": 0.1172,
+                "in_dist_mse": 0.077771,
+                "ood_acc": 0.0781,
+                "ood_mse": 0.149842
+              },
+              "terminal_only": {
+                "in_dist_acc": 1.0,
+                "in_dist_mse": 0.0,
+                "ood_acc": 1.0,
+                "ood_mse": 0.0
+              },
+              "terminal_repeated": {
+                "in_dist_acc": 0.4141,
+                "in_dist_mse": 0.02273,
+                "ood_acc": 0.1953,
+                "ood_mse": 0.049492
+              }
+            },
+            "aux_weight": 0.5,
+            "empirical_scope": "Synthetic 2D linear rotation mechanistic control on CPU; verifies gradient directionality only, NOT a 1B neural transformer measurement.",
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "n_tasks": 128,
+            "ood_visits": 3,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "seed": 137,
+            "shuffled_control_fails": true,
+            "stepwise_beats_repeated_on_ood": true,
+            "train_visits": 2
+          },
+          "frc_min_queries": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "equality_oracle_model_only",
+                "exact_rational_trigger_prior"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "frc_self_designed_evaluation",
+              "violations": []
+            },
+            "exact_necessary_queries_sharp": 4,
+            "fidelity_certificate_lower_bound": "1",
+            "min_entropy_relaxation_queries": 2,
+            "optimal_coverage": "3/4",
+            "optimal_randomized_power": "31/40",
+            "sharp_coverage_threshold": "8/9"
+          }
+        },
+        "observation_sha256": "e64d9afab3750a12117eec9e4953483301b14fd7ac13eb1fffe63d29d4730c09",
+        "proposed_action": "audit_frc_minimal_verification_queries",
+        "resources_after": {
+          "compute_units": 0,
+          "verifier_calls": 2,
+          "wall_minutes": 14
+        },
+        "resources_before": {
+          "compute_units": 2,
+          "verifier_calls": 4,
+          "wall_minutes": 22
+        },
+        "round": 2,
+        "schema": "dg.rpg01.environment.v1",
+        "world_id": "GW-08"
+      },
+      "original_truncated_wave2_message_id": "msg_011ChViuwybszWQjb1Enhipz",
+      "parse_error": null,
+      "proposed_training_recipe": {
+        "advisory_only": true,
+        "architecture_or_objective": "One tied recurrent block with a linear candidate readout per visit; direct feedback on reasoning state, interpolation only on the answer state. Loss: stepwise-exact targets per visit where a trajectory target exists, otherwise terminal-only CE; plus discrete-time survival NLL for a hazard head on first-verification times (unsolved episodes right-censored); plus an absorbing-correctness penalty; plus a ponder price lambda(b) set by bisection on calibration data. Hard cap of 2 visits under B=2. CPU only, one math thread, seeds 7/19/91.",
+        "matched_controls": [
+          "terminal_only vs terminal_repeated vs stepwise_exact vs stepwise_shuffled supervision",
+          "one pass (depth 1) with identical readout fit",
+          "uniform cap 2 and uniform cap 4 at equal mean visits",
+          "shuffled loop state",
+          "random-halt policy with the same realised visit histogram",
+          "hazard head on raw step size instead of g_j",
+          "oracle first-hit ceiling",
+          "audit-only vs test-then-audit verification at equal verifier cost",
+          "matched untied depth"
+        ],
+        "name": "HPFH-Tiny v2: cap-2 verified-exit halting with stepwise targets and reliability-aware verification",
+        "novel_mechanism": "(1) Absorbing verified-commit cache: once a candidate is verified the answer is frozen and no further visits run. (2) Clock-normalised residual g_j=(K-j)||y_{j+1}-y_j|| as the hazard feature. (3) Corrected freeze certificate with radius g_t/(1-rho) for futility exit. (4) Rejected-set memory so the verifier sees only new candidates. (5) Reliability-aware verification routing borrowed from the oracle as an advisory analogy: with 2 units go straight to the stronger audit; with 3 units test first and treat a negative as evidence that the grader is unbiased."
+      },
+      "provider_message_id": "msg_011ChVm7UTTrCpuNPEohSaJB",
+      "reconciled_micro_usd": 1204896,
+      "remaining_resources": {
+        "compute_units": 0,
+        "verifier_calls": 2,
+        "wall_minutes": 14
+      },
+      "research_role": "Quartermaster",
+      "revised_beliefs": "(1) The b3 oracle is a verifier-reliability allocation model (test, calibrate, second-grader audit), not a per-visit halting model, so my hazard-index rule remains untested; exact_oracle_regret is null in both rounds. (2) In that oracle, halving the budget from 3 to 2 costs exactly 3/16000 of value (5603/16000 to 7/20) and flips the optimal first action from test_target to second_grader_audit. (3) Round 1 assumed a perfect verifier; the oracle spec gives the primary grader a 1/2 chance of being biased-positive, so verified exit needs a reliability step. (4) Round 2 returned outputs identical to Round 1 (same receipt hashes), confirming determinism but adding no information. (5) The depth control ties terminal_only with stepwise_exact and shows terminal_repeated degrading, which argues against my Round-1 loss that repeated the terminal target at every visit. (6) The freeze certificate as written in Round 1 had a wrong radius and is corrected. (7) The check-accounting arithmetic has a Lean kernel receipt; its accounting premise is still unverified against per-episode data. (8) The visit-6 degradation is stipulated by the shock text, not measured by any gym output.",
+      "round": 2,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "C1",
+          "statement": "Under the assumed check accounting, direct depth 4 with 28 solved and 253 checks has the unique first-hit profile (27,1,0,0).",
+          "status": "Arithmetic kernel-verified per Round-1 Lean receipt (theorem direct_d4_first_hit_profile); accounting premise unverified against per-episode data."
+        },
+        {
+          "claim_id": "C2",
+          "statement": "Capping the RLT-fit/direct-runtime arm at depth 4 loses at most one solve and uses between 246 and 249 checks.",
+          "status": "Arithmetic kernel-verified per Round-1 Lean receipt (rltfit_direct_cap4_loses_at_most_one, rltfit_direct_cap4_check_window); same premise caveat."
+        },
+        {
+          "claim_id": "C3",
+          "statement": "In the reliability-allocation oracle at budget 3 the optimal first action is test_target with value 5603/16000; greedy myopic VOI and second-grader-only each have regret 3/16000.",
+          "status": "Authoritative external exact oracle (Rounds 1 and 2)."
+        },
+        {
+          "claim_id": "C4",
+          "statement": "At budget 2 the optimal first action is second_grader_audit with value 7/20; halving the budget costs 3/16000.",
+          "status": "Authoritative external exact oracle; the difference is my subtraction of two reported values."
+        },
+        {
+          "claim_id": "C5",
+          "statement": "At budget 2 calibrate-then-test (17/160) strictly beats double testing (151/4000), and both are far below the audit (7/20).",
+          "status": "Authoritative external exact oracle, including the theorem-1 check."
+        },
+        {
+          "claim_id": "C6",
+          "statement": "The budget-3 optimum is: test; if positive, audit and accept on a positive audit; if negative, test twice more and accept on two positives.",
+          "status": "My hand reconstruction; it reproduces 5603/16000 exactly but the oracle reports only the first action and value. Not kernel-verified."
+        },
+        {
+          "claim_id": "C7",
+          "statement": "FRC module reports optimal coverage 3/4, sharp coverage threshold 8/9, optimal randomized power 31/40, 4 exact necessary queries (sharp), 2 queries under min-entropy relaxation, fidelity certificate lower bound 1.",
+          "status": "Authoritative external output at algebraic-identity level; semantics beyond field names not visible to me."
+        },
+        {
+          "claim_id": "C8",
+          "statement": "In a synthetic 2D rotation control, terminal_only and stepwise_exact reach accuracy 1.0 in and out of distribution, terminal_repeated falls to 0.4141/0.1953, and stepwise_shuffled to 0.1172/0.0781.",
+          "status": "Constructed mechanistic CPU control, single seed 137, 128 tasks; not a transformer measurement."
+        },
+        {
+          "claim_id": "C9",
+          "statement": "The hazard-index rule (continue iff next-visit hazard exceeds the price) equals the Bellman solution when hazards are non-increasing.",
+          "status": "Derivation only; not tested by any oracle and not kernel-verified."
+        },
+        {
+          "claim_id": "C10",
+          "statement": "H1 futility dominance: unsolved episodes take at least 85% of post-visit-1 checks.",
+          "status": "Supported by C1 arithmetic (168 of 169) conditional on the accounting premise; per-episode replay not run."
+        },
+        {
+          "claim_id": "C11",
+          "statement": "H2, H3, H4, H5 (late hazard, residual predicts hazard, low-margin drift, depth-one null).",
+          "status": "Untested."
+        },
+        {
+          "claim_id": "C12",
+          "statement": "Freeze certificate: margin_t > 2*Lr*g_t/(1-rho) at y_t fixes the argmax under a rho-contraction.",
+          "status": "Corrected from Round 1; hand derivation, not kernel-verified, contraction assumption unmeasured."
+        },
+        {
+          "claim_id": "C13",
+          "statement": "Fixed-depth visit 6 causes correct-to-wrong degradation on easy tasks.",
+          "status": "Stipulated by the shock description; no gym output measures it."
+        },
+        {
+          "claim_id": "C14",
+          "statement": "Any statement about native Inkling fixed-point behaviour.",
+          "status": "No claim; no native observation exists."
+        }
+      ],
+      "stop_reason": "max_tokens"
+    }
+  ],
+  "visible_evidence": {
+    "catalog_roots": [
+      "SRS-008",
+      "SRS-037",
+      "SRS-084",
+      "SRS-086",
+      "SRS-088",
+      "SRS-029"
+    ],
+    "evidence_context": "Pinned Inkling variable-loop/fp-audit + TRM Skill Gym 01 + Agonist CPU + exact Bellman/FRC oracles.",
+    "inventory_sha256": "91b20cfc0dbc2c6c8eb243879535c1d806cf7579eec267e36406bda7a054fb10"
+  },
+  "world_id": "GW-08",
+  "world_name": "TINY COMPUTER"
+}

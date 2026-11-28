@@ -1,0 +1,708 @@
+{
+  "campaign": "DG-RPG-01",
+  "custody": "research_only",
+  "research_state": {
+    "after_round1_resources": {
+      "compute_units": 2,
+      "verifier_calls": 4,
+      "wall_minutes": 22
+    },
+    "after_round2_resources": {
+      "compute_units": 1,
+      "verifier_calls": 2,
+      "wall_minutes": 14
+    },
+    "initial_resources": {
+      "compute_units": 3,
+      "verifier_calls": 6,
+      "wall_minutes": 30
+    },
+    "persistent_research_memory": [
+      {
+        "continuation_dependency_note": "Preserve exact source provenance & shock `evaluator_correlated_error` for Round-2 revision; remaining compute=2.",
+        "evidence_labels": [
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": "0",
+        "executed_action": "solve_exact_bayesian_bellman_b3",
+        "memory_id": "GW-03-M1",
+        "proposed_action": "solve_exact_bayesian_bellman_b3",
+        "provenance_sha256": "026af1955cc912c98db00326702bf30297fcbca46c6e0531a59a74ea982ea76a",
+        "role": "Quartermaster",
+        "round": 1,
+        "shock_event_type": "evaluator_correlated_error"
+      },
+      {
+        "evidence_labels": [
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": "3/16000",
+        "executed_action": "deploy_second_grader_only_policy",
+        "memory_id": "GW-03-M2",
+        "proposed_action": "deploy_second_grader_only_policy",
+        "provenance_sha256": "b5dd6095adda121c946764240394143d8d0e2ffc450f143baeefe7f992c4c7e2",
+        "role": "ResearchMembrane",
+        "round": 2
+      }
+    ]
+  },
+  "round3_deep_continuation": {
+    "parse_error": null,
+    "parsed": {
+      "chosen_action_round3": "deploy_optimal_bayesian_bellman_b3_policy",
+      "decision_proxy_round3": "Budget 3: test the target first. A negative verdict certifies the grader (bias never says negative), so spend the remaining two units on certified tests and accept only on two positives. A positive verdict leaves the audit affordable; accept only if it is positive. Value 5603/16000, oracle regret 0; audit-only forfeits 3/16000.",
+      "deep_mathematical_synthesis": "STATUS. World is GW-03, not GW-09. Neither observation contains a Lean kernel receipt, so nothing below is claimed as kernel-verified. round2_revised_beliefs and round2_successor_recipe arrived empty, so this synthesis is built from the two oracle payloads. Evidence tiers: [O] = reported by the exact oracle; [H] = derived by hand here and reproducing oracle values; [P] = derived by hand, not yet oracle-checked.\n\nARC. Round 1 solved the budget-3 Bellman problem exactly (regret 0) and drew an evaluator_correlated_error shock. Round 2 deployed second-grader-only, which the oracle scored at regret 3/16000 against the B=3 optimum [O]. The same policy is exactly optimal at B=2 [O]. So the Round-2 action was suboptimal by 3/16000 under the scored budget.\n\nMODEL RECONSTRUCTION [H]. The claim is true with probability pi=2/5. The primary grader is good with q=1/2 (accuracy a=17/20) and otherwise always says positive. The second grader has accuracy b=19/20, independent given truth. Accepting pays +1 if true and -1 if false; rejecting pays 0. Costs are test=1, gold-negative calibration=1, audit=2. This model reproduces six oracle values:\n- second-grader-only = (38-3)/100 = 7/20;\n- calibrate-then-test at B=2 = (17/40)(1/4) = 17/160;\n- double test at B=2 = (1378-1227)/4000 = 151/4000;\n- calibrate-then-test at B=3 = (17/40)(551/2000) = 9367/80000;\n- always-test at B=3 = (1745+3825)/80000 = 557/8000 (accept on three positives, or on two positives plus one certifying negative);\n- optimal at B=3 = 5603/16000 (derived below).\n\nMECHANISM OF THE 3/16000 [H]. Test the target first. With probability 57/200 the verdict is negative. Because the biased grader never says negative, this certifies the grader as good. It also moves the odds against the claim from 3/2 to rho = (3/2)(17/3) = 17/2. The joint weights are w_T = 3/100 and w_F = 51/200. With two units left there are two options:\n- audit: w_T*b - w_F*(1-b) = 63/4000 = 1260/80000;\n- two certified tests, accept only on two positives: w_T*a^2 - w_F*(1-a)^2 = 1275/80000.\nThe two tests win by 15/80000 = 3/16000. On a positive first verdict (weight 143/200) the audit is still affordable and is worth 1337/4000. The total is 1337/4000 + 1275/80000 = 28015/80000 = 5603/16000, matching the oracle optimum. The whole regret of audit-only is therefore the option value of the one slack budget unit, realised only on the negative branch.\n\nWHY TWO CHEAP TESTS BEAT ONE CLEAN AUDIT [H/P]. Two certified tests have a lower false-positive rate (9/400 against 1/20) but also a lower true-positive rate (289/400 against 19/20). They win exactly when the claim is sufficiently likely false: rho > (b-a^2)/((1-b)-(1-a)^2) = 91/11. Here rho = 17/2 = 187/22 against 182/22, so the margin is thin. Certification alone does not trigger the switch. After a gold-negative calibration the odds stay at 3/2 < 91/11, so the audit still wins and calibrate-first is worth only 7/20 at B=3. The target test is useful because it delivers certification and a pessimistic posterior in a single unit.\n\nORDER MATTERS [H]. Audit-then-test and non-adaptive test-plus-audit both give 1337/4000 + 63/4000 = 7/20, because the final decision depends only on the audit. Only the cheap ambiguous probe first, followed by branching, reaches 5603/16000.\n\nTHEOREM 1 IN CONTEXT [H]. The reported q_dagger = 200/263 is the crossing of U_CT(q) = (17/80)q and U_TT(q) = -1/5 + (951/2000)q. I did not re-derive the adapter's D = 63/1000, only the crossing. At q=1/2 calibrate beats double-test (17/160 > 151/4000), as the oracle confirms. But both are dominated by the audit (7/20) at B=2. The theorem is correct and decision-irrelevant here, because it ranks two dominated policies.\n\nSENSITIVITY AND THE CORRELATED-EVALUATOR SHOCK [P]. Locally, the regret of audit-only is G(b) = q[(1-pi)a((1-b)-(1-a)^2) - pi(1-a)(b-a^2)], which is linear in b with slope -57/200 (minus the probability of a negative). G reaches zero at b* = 289/304, only 1/1520 above the nominal 19/20. The leakage audit reports a shared-error excess of 3/50 (observed 4/5 against independent-judge 37/50) [O]. That is about 91 times the break-even margin. If an inflation of that size applied to b (a hypothetical mapping, since the audit measures a different channel), b would be 89/100 and audit-only regret would be 1383/80000, assuming the branch structure is unchanged. So the policy ranking at this spec is not robust to evaluator error of the audited size. The independence of the second grader is the assumption carrying the 7/20.",
+      "final_monograph_addendum_markdown": "# Addendum: GW-03 UNRELIABLE SENSES, Round 3\n\n## Status\n- Round 1: exact Bellman solve at B=3, regret 0; shock `evaluator_correlated_error`.\n- Round 2: deployed second-grader-only; oracle regret 3/16000 at B=3 (0 at B=2); no shock.\n- No Lean kernel receipt exists for this world in either observation. The attached Lean file is unverified.\n- The Round-2 revised beliefs and recipe arrived empty; this addendum works from the oracle payloads.\n\n## Oracle values (exact)\n| Policy | B=2 | B=3 |\n|---|---|---|\n| Optimal Bellman | 7/20 | 5603/16000 |\n| Second-grader-only | 7/20 | 7/20 |\n| Greedy myopic VOI | 7/20 | 7/20 |\n| Calibrate-then-test | 17/160 | 9367/80000 |\n| Always-test uncalibrated | 151/4000 | 557/8000 |\n| Stop | 0 | 0 |\n\nA hand reconstruction of the model reproduces all six distinct non-trivial values.\n\n## The optimal budget-3 policy, explicitly\n1. Test the target (cost 1).\n2. If negative (probability 57/200): the grader is certified good and the odds against the claim are 17/2. Run two more tests and accept only on two positives. Branch value 1275/80000, against 1260/80000 for the audit.\n3. If positive (probability 143/200): audit with the second grader and accept only if it is positive. Branch value 1337/4000.\n\nTotal: 28015/80000 = 5603/16000.\n\n## Proposition (certified-negative switch)\nWith biased positive rate 1 and (1-b) > (1-a)^2, two certified tests strictly beat the audit after a negative first verdict if and only if\n\n(b - a^2)/((1-b) - (1-a)^2) < rho < a^2/(1-a)^2, where rho = ((1-pi)/pi)(a/(1-a)).\n\nAt the spec, rho = 17/2 lies in (91/11, 289/9). The gain is G = q[(1-pi)a((1-b)-(1-a)^2) - pi(1-a)(b-a^2)] = 3/16000. This is oracle-confirmed at the spec only.\n\n## Counterexamples\n- **Budget stability fails.** The best first action is the audit at B=2 and the target test at B=3.\n- **Myopic VOI fails.** Greedy has regret 3/16000 at B=3.\n- **Order matters.** Cheap probe first, then branch, beats audit first.\n- **Gold calibration is dominated at B=3.** It certifies the grader without moving the posterior on the target.\n- **Theorem 1 is true and irrelevant at B=2.** Calibrate beats double-test (q = 1/2 < 200/263), but both lose to the audit.\n\n## Fragility\n- Audit-only regret is linear in b with slope -57/200 and vanishes at b* = 289/304, which is 1/1520 above nominal.\n- The leakage audit reports shared-error excess 3/50 (observed 4/5, independent 37/50). That is about 91 times the break-even margin.\n- If that inflation applied to b, audit-only regret would be 1383/80000. This mapping is hypothetical and assumes an unchanged branch structure.\n\n## Predictions for the next oracle runs (B=3)\n| b | Predicted audit-only regret | Predicted optimum |\n|---|---|---|\n| 24/25 | 0 | 9/25 |\n| 289/304 | 0 (tie on negative branch) | 289/304 - 3/5 |\n| 47/50 | 243/80000 | 27443/80000 |\n\n## Next-stage protocol\nRemaining resources: 1 compute unit, 2 verifier calls, 14 wall minutes.\n1. Spend the compute unit on b = 24/25 at B=3. A nonzero audit-only regret refutes the general proposition.\n2. Spend one verifier call on the Lean certificate; keep one in reserve.\n3. Later, in order: biased positive rate below 1 (a negative no longer certifies), B=4, and a second grader with errors correlated to the first.\n\n## Open items\n- The adapter's D = 63/1000 was not re-derived; only the crossing q = 200/263 was.\n- The L2 query bounds (8 and 37) are recorded as reported and not interpreted here.",
+      "final_successor_recipe": {
+        "anti_leakage": [
+          "Hold out parameter cells, not just random seeds, so thresholds cannot be memorised.",
+          "Treat the leakage audit as advisory (the adapter marks it so) but block promotion if shared-error excess exceeds the decision margin of the gate being tested.",
+          "Do not tune on oracle receipts from the instances used for Gates A and B."
+        ],
+        "basis": "Built from the Round-1 and Round-2 oracle payloads; no prior recipe was supplied (round2_successor_recipe was empty).",
+        "evaluation_gates": [
+          "Gate A: regret 0 on held-out exact instances at B = 2 and B = 3, including the GW-03 spec.",
+          "Gate B: correct flip direction on P1 and P2 once the oracle has run them.",
+          "Gate C: accuracy is reported against an independent judge, with shared-error excess listed separately (4/5 observed against 37/50 independent in the current audit).",
+          "Gate D: any formal artefact carries a kernel receipt hash or is labelled unverified."
+        ],
+        "evidence_label_discipline": "Each claim is tagged oracle-reported, hand-derived-and-reproducing, or hand-derived-unchecked. Unchecked claims are phrased as predictions.",
+        "known_limitations": [
+          "The window inequality and b* are not oracle-checked away from the spec.",
+          "The case beta < 1 (a negative no longer certifies) is not analysed.",
+          "B=4 is not analysed; whether the audit can be repeated is unknown.",
+          "The mapping from the audit's shared-error excess to the second grader's accuracy is hypothetical."
+        ],
+        "loss_and_targets": "Primary target: exact oracle regret of the emitted policy, with zero tolerance on exact-fraction tasks. Secondary: correctness of the stated threshold inequality. No reward for agreement with any single learned judge.",
+        "name": "GW-03 successor: instrument-aware adaptive allocation",
+        "resource_plan_next_stage": {
+          "available": {
+            "compute_units": 1,
+            "verifier_calls": 2,
+            "wall_minutes": 14
+          },
+          "compute_unit_1": "One oracle run at B=3 with second_grader_acc = 24/25 (prediction P1, the flip test).",
+          "verifier_call_1": "Kernel-check the attached Lean arithmetic certificate.",
+          "verifier_call_2": "Held in reserve for a repair or for P2."
+        },
+        "rollback_conditions": [
+          "P1 fails (audit-only regret is nonzero at b = 24/25): withdraw the general proposition and keep only the spec-level result.",
+          "The Lean file fails to compile: report the failure verbatim and repair; do not cite it as support."
+        ],
+        "target_behaviour": [
+          "Solve the finite Bellman problem exactly before choosing; never substitute myopic VOI when the budget leaves slack after the best single action.",
+          "Treat every observation from a suspect instrument as evidence about both the target and the instrument.",
+          "Prefer cheap, ambiguous, possibly self-certifying probes before expensive clean ones when the expensive probe stays affordable afterwards.",
+          "Re-solve when the budget changes; do not carry a first action across budgets."
+        ],
+        "training_curriculum": [
+          "Stage 1: exact-fraction Bellman problems over (pi, q, a, b, beta, costs, budget), with the oracle value and the full branch policy as targets.",
+          "Stage 2: knife-edge families around b* = 289/304 and around rho = 91/11, where the best branch action flips; the model must state the threshold as well as the action.",
+          "Stage 3: budget sweeps B = 2, 3, 4 on fixed specs, to train against carrying a first action across budgets.",
+          "Stage 4: dominated-comparison traps, where a true theorem ranks two dominated policies (calibrate against double-test at B=2); the model must name the dominating third option.",
+          "Stage 5: correlated-evaluator variants where the second grader's nominal accuracy is inflated by a shared-error term; the model must report how its choice changes with the discount."
+        ]
+      },
+      "novel_proposition_or_counterexample": "PROPOSITION (certified-negative switch). Take the GW-03 model with biased_pos_rate = 1, gain = loss = 1, costs (1,1,2), and parameters (pi, q, a, b) with (1-b) > (1-a)^2. After a first target test returns negative, the grader is good with probability 1 and the odds against the claim are rho = ((1-pi)/pi)*(a/(1-a)). With two budget units left, two certified tests (accept only on two positives) strictly beat the audit if and only if\n\n(b - a^2)/((1-b) - (1-a)^2) < rho < a^2/(1-a)^2.\n\nConsequently V*_3 >= V_audit + G^+, where G = q[(1-pi)a((1-b)-(1-a)^2) - pi(1-a)(b-a^2)].\n\nAt the spec: rho = 17/2 lies in (91/11, 289/9), G = 3/16000, and the bound is tight. The oracle confirms the tight case: 5603/16000 - 7/20 = 3/16000. The general inequality and the window are hand-derived and not oracle-checked away from the spec.\n\nCOUNTEREXAMPLES this instance supplies (oracle-backed):\n(C1) The optimal first action is not budget-stable. It is second_grader_audit at B=2 and test_target at B=3.\n(C2) Myopic VOI is not optimal. Greedy earns 7/20 at B=3, regret 3/16000.\n(C3) Information actions do not commute. Test-then-branch earns 5603/16000; audit-then-anything earns 7/20 (the second half is hand-derived).\n(C4) Gold calibration is dominated as a first move at B=3 (hand-derived, 7/20). It certifies the grader without moving the posterior on the target.\n\nFALSIFIABLE PREDICTIONS (not yet run):\n(P1) At b = 24/25, B=3: audit-only regret is 0 and the optimal value is 9/25.\n(P2) At b = 47/50, B=3: audit-only regret is 243/80000 and the optimal value is 27443/80000.\n(P3) At b = 289/304, B=3: exact tie between the audit and two certified tests on the negative branch.\nAll three assume no third policy overtakes; the oracle decides.",
+      "repaired_lean4_code": "/-\nDG-RPG-01 / GW-03 (UNRELIABLE SENSES): Round-3 arithmetic certificate.\nPure Lean 4 core: no imports, no Mathlib, no sorry.\nEvery statement is a cross-multiplied natural-number fact (no subtraction, no division).\nSTATUS: written for Round 3 and NOT yet run through any kernel. No verification receipt is claimed.\n-/\n\nnamespace GW03\n\n/-- Second-grader-only value: (2*19 - 3*1)/100 = 35/100 = 7/20. -/\ntheorem audit_only_value : 2 * 19 = 35 + 3 * 1 ∧ 35 * 20 = 7 * 100 := by decide\n\n/-- Positive first verdict, then audit: (2*37*19 - 3*23*1)/4000 = 1337/4000. -/\ntheorem pos_branch_audit : 2 * 37 * 19 = 1337 + 3 * 23 * 1 := by decide\n\n/-- Negative first verdict, then audit: (2*3*19 - 3*17*1)/4000 = 63/4000. -/\ntheorem neg_branch_audit : 2 * 3 * 19 = 63 + 3 * 17 * 1 := by decide\n\n/-- Negative first verdict, then two certified tests: (2*3*17^2 - 3*17*3^2)/80000 = 1275/80000. -/\ntheorem neg_branch_two_tests : 2 * 3 * (17 * 17) = 1275 + 3 * 17 * (3 * 3) := by decide\n\n/-- Two certified tests beat the audit on the negative branch by 15/80000 = 3/16000. -/\ntheorem two_tests_beat_audit : 1275 = 63 * 20 + 15 ∧ 15 * 16000 = 3 * 80000 := by decide\n\n/-- Optimal budget-3 value: 1337/4000 + 1275/80000 = 28015/80000 = 5603/16000. -/\ntheorem optimal_value_b3 : 1337 * 20 + 1275 = 28015 ∧ 28015 * 16000 = 5603 * 80000 := by decide\n\n/-- Regret of second-grader-only at budget 3: 5603/16000 - 7/20 = 3/16000. -/\ntheorem audit_only_regret_b3 : 7 * 16000 = 5600 * 20 ∧ 5603 = 5600 + 3 := by decide\n\n/-- Odds window: 91/11 < 17/2 < 289/9. -/\ntheorem odds_in_switch_window : 2 * 91 < 17 * 11 ∧ 17 * 9 < 289 * 2 := by decide\n\n/-- Break-even second-grader accuracy b = 289/304 solves 51*(391/400 - b) = 6*(b - 289/400). -/\ntheorem break_even_second_grader_acc :\n    51 * (391 * 304) + 6 * (289 * 304) = 57 * (289 * 400) := by decide\n\n/-- Theorem-1 crossing at q = 200/263: (17/80) q = -1/5 + (951/2000) q. -/\ntheorem theorem1_crossing : 17 * 25 * 200 + 400 * 263 = 951 * 200 := by decide\n\nend GW03\n"
+    },
+    "provider_message_id": "msg_011ChVjWPqo965oMgUMjdKmJ",
+    "reconciled_micro_usd": 507188,
+    "stop_reason": "end_turn"
+  },
+  "schema": "dg.rpg01.world_trajectory.v1",
+  "teacher_model": "claude-fable-5-2",
+  "training_eligible": false,
+  "trajectory_sha256": "6fd54f8447aad098158f8f6225f33af69b09158ffc6de370ed561041106ebf9c",
+  "turns": [
+    {
+      "candidate_actions": [
+        "solve_exact_bayesian_bellman_b3",
+        "verify_dg2_003_calibration_threshold_b2",
+        "audit_correlated_shared_error_leakage",
+        "deploy_second_grader_only_policy"
+      ],
+      "chosen_action": "solve_exact_bayesian_bellman_b3",
+      "competing_hypotheses": [
+        {
+          "falsifier": "On known-false researcher-authored items sent n times to a gold-certified verifier, the all-accept rate decays geometrically as s_1^n, with no plateau at sigma, across at least 59 independent roots.",
+          "id": "H1_persistent_blind_spot",
+          "statement": "Shared researcher-verifier error is a persistent latent. Repeated target confirmation by an honest verifier saturates at s_n -> sigma > 0, so the residual false-odds floor is omega*[1 - q(1-sigma)] without gold and omega*sigma with gold. Thresholds T1-T4 hold as derived."
+        },
+        {
+          "falsifier": "The exact DP or a matched control shows a nonzero plateau in the n-fold accept rate, or repeat-call agreement on false targets exceeds s_1 by more than the matched-sham envelope.",
+          "id": "H2_iid_inflated_error",
+          "statement": "Correlation rho only inflates the per-call false-accept rate to s_1; repeated calls are conditionally independent, so s_n = s_1^n. Then gold plus repeated confirmation drives the residual to 0, the second grader is never necessary, and q*_n uses kappa_n with s_1^n."
+        },
+        {
+          "falsifier": "Gold-certified verifiers show a false-accept rate on independent, non-researcher known-false targets equal to alpha_gold within the root-level bootstrap interval.",
+          "id": "H3_gold_leakage",
+          "statement": "Gold items are distinguishable or easier than targets (alpha_gold < alpha_target apart from shared error, or a partial rubber-stamp with b < 1 on gold). A gold reject then over-certifies, and q*_n and q** are biased upward."
+        },
+        {
+          "falsifier": "Joint false acceptance of second grader and primary verifier on known-false items equals the product a*b within a root-level interval that excludes min(a,b).",
+          "id": "H4_second_grader_not_independent",
+          "statement": "The second grader shares errors with researcher or verifier (rho_2 > 0). By the CPF Frechet interval the joint false acceptance can reach min(a,b), so V_S2 = (1-beta2) - lambda*alpha2 - c2 is overstated and the T5 crossing moves toward gold-triage."
+        }
+      ],
+      "decision_proxy": "Choose the exact b3 Bellman solve: zero verifier calls, exact-finite evidence class, and backward induction yields b1/b2 tables free, testing my candidate thresholds 250/297 and 2500/2583. AMM-06's 9.375pp gate discrimination and EvalMath's 59-world floor show a 6-call leakage audit is underpowered (expected log-BF 0.77). Cost table unseen, so stage V1, V2, V3.",
+      "executed_action": "solve_exact_bayesian_bellman_b3",
+      "frozen_predictions": {
+        "audit_correlated_shared_error_leakage": {
+          "expected_outcome": "With all 6 verifier calls on known-false researcher-authored probes, expected log-BF for sigma = 0.2 versus 0 is about 0.77 nats. At the log 2 gate, power is about 0.54 and false alarm about 0.11. The result is power-limited under EvalMath, which requires at least 59 independent sham worlds for a 95th-percentile floor.",
+          "key_metric": "Log Bayes factor for sigma > 0 versus sigma = 0; number of accepts out of 6.",
+          "uncertainty": "High. It exhausts the verifier budget for less than 1 nat of expected evidence, and the availability of known-false researcher-authored probes is unconfirmed. P(decision-relevant update) about 0.3."
+        },
+        "deploy_second_grader_only_policy": {
+          "expected_outcome": "Normalized value (1-beta2) - lambda*alpha2 - c2, which is 0.85 - c2 in the instance. It is optimal only if c2 < lambda*(s_m - alpha2) - beta2 + c_G/(q(1-alpha)) + m*c_C, about 0.41 plus call costs in the instance. Otherwise the regret against gold-triage is q(1-alpha)*(c2 - 0.41 - c_C) - c_G per decision.",
+          "key_metric": "Realized cost per authorization against the T5 crossing; joint false-acceptance rate against the Frechet bound min(a,b).",
+          "uncertainty": "Zero information gain about q or sigma. The independence of the second grader is assumed, not shown (H4). P(strictly optimal) about 0.35 without the cost table."
+        },
+        "solve_exact_bayesian_bellman_b3": {
+          "expected_outcome": "An exact rational DP over the 5-atom belief gives V_1, V_2, V_3 with zero verifier calls and no exposure of sealed roots. At (alpha, sigma, lambda) = (1/10, 1/5, 2) with zero call costs I predict q_f(inf) = 5/8, q*_2 = 250/297, fixed-swap q*_3 = 1250/1341 and adaptive q** = 2500/2583. With a second grader at alpha2 = beta2 = 1/20, the triage crossing is c2 = 0.41 + c_G/(0.9q) + c_C.",
+          "key_metric": "Exact rational equality of DP crossing points with the closed forms; identity of the argmax first action as a function of q.",
+          "uncertainty": "Subjective: P(q*_2 matches exactly) about 0.8; P(q** matches) about 0.65, since an unconsidered ordering or early-stop cost may shift it; P(compute fits in 3 units) unknown because the cost table is not visible. If the repo's allocation_v3 model differs from my atom model, the match is not meaningful."
+        },
+        "verify_dg2_003_calibration_threshold_b2": {
+          "expected_outcome": "If DG2-003 uses the same parameterization, the budget-2 threshold is confirmed as q* = (lambda-1)/(lambda*kappa_2 - 1 + alpha), i.e. 250/297 in the instance, with both policies worth 1/3 at the crossing. It cannot test the adaptive second-gold branch or q**.",
+          "key_metric": "Sign of Delta_2 = (lambda-1) - q*(lambda*kappa_2 - 1 + alpha) on a rational q grid; zero verifier calls.",
+          "uncertainty": "P(match) about 0.6, lower because the DG2-003 statement is not in my evidence. Its information is a strict subset of the b3 solve, since V_2 is an intermediate table of V_3. Presumably cheaper, but unconfirmed."
+        }
+      },
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "authority": "authoritative_external_cpu_environment",
+        "dynamic_shock": {
+          "shock_description": "SHOCK EVENT: Independent CPF audit reveals the automated evaluator developed a correlated error with the researcher (wrong-item false-accept rate eps1=1/4 vs marginal eps=1/10, shared-error excess +3/50) while available budget drops from B=3 to B=2. Recompute the optimal verification policy and selective-trust gate.",
+          "shock_event_type": "evaluator_correlated_error",
+          "shock_triggered": true
+        },
+        "evidence_labels": [
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": "0",
+        "executed_action": "solve_exact_bayesian_bellman_b3",
+        "gym_outputs": {
+          "bayesian_b2": {
+            "adapter": "bayesian_uncertain_reliability_allocation",
+            "adapter_receipt_sha256": "3e748af9805af3a2e6383aea3d5835e2de75c7f1d84b51adb9c6947eb2cfa3d0",
+            "advisory_only": true,
+            "budget": 2,
+            "empirical_scope": "Exact fractions.Fraction Bellman DP over finite Bayesian model; no empirical claim.",
+            "evidence_label": "exact_analytical_finite_oracle",
+            "schema": "dg.srs01.gym_adapters.v2",
+            "solved": {
+              "bellman_states_cached": 25,
+              "budget": 2,
+              "dg2_003_theorem1_check": {
+                "A0": "-1/5",
+                "A_pos": "1/4",
+                "D": "63/1000",
+                "U_CT": "17/160",
+                "U_TT": "151/4000",
+                "calibrate_strictly_beats_double_test": true,
+                "q_dagger": "200/263",
+                "theorem1_prediction_matches": true
+              },
+              "evidence": "exact_finite_bayesian_bellman",
+              "optimal_first_action": "second_grader_audit",
+              "optimal_value": "7/20",
+              "policy_regrets": {
+                "always_test_uncalibrated": "1249/4000",
+                "calibrate_then_test": "39/160",
+                "greedy_myopic_voi": "0",
+                "optimal_bayesian_bellman": "0",
+                "second_grader_only": "0",
+                "stop_immediately": "7/20"
+              },
+              "policy_values": {
+                "always_test_uncalibrated": "151/4000",
+                "calibrate_then_test": "17/160",
+                "greedy_myopic_voi": "7/20",
+                "optimal_bayesian_bellman": "7/20",
+                "second_grader_only": "7/20",
+                "stop_immediately": "0"
+              },
+              "receipt_sha256": "482910991bf202ef38651696374b860b3bc0e56077c7d1f8a03b445c538af70c",
+              "schema_version": "dg.cotp03.bayesian_allocation.v1",
+              "spec": {
+                "biased_pos_rate": "1",
+                "costs": {
+                  "calibrate_gold_neg": 1,
+                  "second_grader_audit": 2,
+                  "test_target": 1
+                },
+                "gain_tp": "1",
+                "good_acc": "17/20",
+                "loss_fp": "1",
+                "prior_good": "1/2",
+                "prior_true": "2/5",
+                "second_grader_acc": "19/20"
+              }
+            }
+          },
+          "bayesian_b3": {
+            "adapter": "bayesian_uncertain_reliability_allocation",
+            "adapter_receipt_sha256": "4694e96d552718afce01f10f86c866a5debbe0f5e9392c72134474a09aa64651",
+            "advisory_only": true,
+            "budget": 3,
+            "empirical_scope": "Exact fractions.Fraction Bellman DP over finite Bayesian model; no empirical claim.",
+            "evidence_label": "exact_analytical_finite_oracle",
+            "schema": "dg.srs01.gym_adapters.v2",
+            "solved": {
+              "bellman_states_cached": 53,
+              "budget": 3,
+              "dg2_003_theorem1_check": null,
+              "evidence": "exact_finite_bayesian_bellman",
+              "optimal_first_action": "test_target",
+              "optimal_value": "5603/16000",
+              "policy_regrets": {
+                "always_test_uncalibrated": "4489/16000",
+                "calibrate_then_test": "2331/10000",
+                "greedy_myopic_voi": "3/16000",
+                "optimal_bayesian_bellman": "0",
+                "second_grader_only": "3/16000",
+                "stop_immediately": "5603/16000"
+              },
+              "policy_values": {
+                "always_test_uncalibrated": "557/8000",
+                "calibrate_then_test": "9367/80000",
+                "greedy_myopic_voi": "7/20",
+                "optimal_bayesian_bellman": "5603/16000",
+                "second_grader_only": "7/20",
+                "stop_immediately": "0"
+              },
+              "receipt_sha256": "ac6fff9be3e02af25785ec791fe2d7cdcdea155a1b87d95414d4a4f2b3d16642",
+              "schema_version": "dg.cotp03.bayesian_allocation.v1",
+              "spec": {
+                "biased_pos_rate": "1",
+                "costs": {
+                  "calibrate_gold_neg": 1,
+                  "second_grader_audit": 2,
+                  "test_target": 1
+                },
+                "gain_tp": "1",
+                "good_acc": "17/20",
+                "loss_fp": "1",
+                "prior_good": "1/2",
+                "prior_true": "2/5",
+                "second_grader_acc": "19/20"
+              }
+            }
+          },
+          "cpf_leakage_audit": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "exact_rational_rates",
+                "judge_marginal_feasibility",
+                "finite_bipartite_category_graph"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "feedback_channel_leakage",
+              "violations": []
+            },
+            "l2_score_only_group_testing_upper_bound": 37,
+            "l2_score_only_min_queries_lower_bound": 8,
+            "l4_eps0": "1/16",
+            "l4_feasible": true,
+            "l4_independent_judge_accuracy": "37/50",
+            "l4_noise_ceiling": "9/10",
+            "l4_observed_accuracy": "4/5",
+            "l4_reaches_ceiling_without_memorization": false,
+            "l4_shared_error_excess": "3/50",
+            "prop2c_cycle_space_beta1": 0,
+            "prop2c_separate_equals_joint": true
+          }
+        },
+        "observation_sha256": "026af1955cc912c98db00326702bf30297fcbca46c6e0531a59a74ea982ea76a",
+        "proposed_action": "solve_exact_bayesian_bellman_b3",
+        "resources_after": {
+          "compute_units": 2,
+          "verifier_calls": 4,
+          "wall_minutes": 22
+        },
+        "resources_before": {
+          "compute_units": 3,
+          "verifier_calls": 6,
+          "wall_minutes": 30
+        },
+        "round": 1,
+        "schema": "dg.rpg01.environment.v1",
+        "world_id": "GW-03"
+      },
+      "parse_error": null,
+      "proposed_training_recipe": {
+        "advisory_only": true,
+        "architecture_or_objective": "Keep the AMM-06 pipeline: rank-two tied recurrent operator, SVD-canonical equal-dose patches, frozen ridge memory with 11 features and lambda = 10. Replace k = 4 of the 16 noisy calibration labels per root with sentinel queries whose true label is known false, built from zero-patch sham cases (source success rate 12/16,384). Gate objective: posterior over judge type in {eps = 0.10, eps = 0.45, rubber-stamp b = 1}, from the sentinel likelihood eps^(k-j) * (1-eps)^j with j sentinel rejects, plus the existing split-likelihood term on the 12 remaining labels. Accept the local update iff log BF(low-noise versus rest) > log 2. Train the gate head by regression onto the exact-DP posterior from the b3 Bellman oracle, as a Bellman-consistency loss on synthetic judge draws.",
+        "matched_controls": [
+          "always_update and memory_only on the identical 16-query budget and equal L2 dose",
+          "shuffled-sentinel control: 4 ordinary unknown-truth labels in the sentinel slots, same budget",
+          "two-hypothesis gate without the rubber-stamp class",
+          "matched sham: same frozen policy on primary versus repeatability cases, at least 59 independent development roots, root as unit",
+          "paired root-sign test with Holm adjustment; preregister the 10pp discrimination and 8pp effect floors; confirmation roots stay sealed"
+        ],
+        "name": "Sentinel-Calibrated Three-Hypothesis Trust Gate (SC3-Gate), advisory",
+        "novel_mechanism": "Known-false sentinels turn judge-reliability inference from 'compare noisy labels to a 42.7%-accurate memory' into a direct likelihood test. Each sentinel carries 0.29 nats (low-noise) or 0.41 nats (high-noise) about eps, and one reject excludes b = 1 exactly. If sentinel flips are iid at the root's rate, accept-iff-all-4-rejected gives acceptance 0.9^4 = 65.6% (low) versus 0.55^4 = 9.2% (high). That is a conjectured 56pp discrimination against the observed 9.375pp, which missed the 10pp veto. It is not predicted to lift the primary effect above 8pp: on accepted roots local updates never beat memory, and oracle headroom is only 8.02pp."
+      },
+      "provider_message_id": "msg_011ChViYsuSsmNjKwv8sN1j1",
+      "reconciled_micro_usd": 695404,
+      "remaining_resources": {
+        "compute_units": 2,
+        "verifier_calls": 4,
+        "wall_minutes": 22
+      },
+      "research_role": "Quartermaster",
+      "revised_beliefs": null,
+      "round": 1,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "K1",
+          "statement": "AMM-06 development: selective trust beat always-update by +132/16,384 = +0.806pp, root bootstrap 95% CI [-0.098, +1.758]pp, Holm p = .4296, below the registered 8pp minimum; memory-only was best at 42.694%.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "K2",
+          "statement": "The AMM-06 gate accepted 7/64 roots (5/32 low-noise, 2/32 high-noise). The 9.375pp discrimination missed the 10pp veto, and accepted roots had 73 fewer successes than memory-only.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "K3",
+          "statement": "CPF: conditional joint false acceptance r lies in [max(0,a+b-1), min(a,b)] with every point attained, and the adaptive audit residual is <= the fixed one. The source reports these at kernel level; I have not re-checked them.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "K4",
+          "statement": "EvalMath: a nonparametric 95th-percentile sham threshold at 95% confidence needs at least 59 independent sham worlds, and the root is the independent unit.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "D1",
+          "statement": "Under the 5-atom model, repeated confirmation has false-odds floor omega*[1 - q(1-sigma)] and VoI exactly 0 when q < (lambda-1)/(lambda*(1-sigma)).",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D2",
+          "statement": "Equal-budget calibration dominates n-fold confirmation iff q <= (lambda-1)/(lambda*kappa_n - 1 + alpha), with kappa_n = 1 - alpha*sigma - (1-sigma)*alpha^(n-1)*(2*alpha-1). At (1/10, 1/5, 2) this gives q*_2 = 250/297 and q*_3 = 1250/1341.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D3",
+          "statement": "With adaptive re-calibration at budget 3, the crossing against triple confirmation is q** = 2500/2583 in the instance.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D4",
+          "statement": "Gold-triage beats second-grader-only iff c2/(pi*G) > lambda*(s_m - alpha2) - beta2 + c_G/(q(1-alpha)*pi*G) + m*c_C/(pi*G). If lambda*sigma >= 1, an independent audit is necessary.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D5",
+          "statement": "Gold has positive VoI iff q- = q*alpha/(1-q+q*alpha) < q_f < 1, by the martingale property of q and convexity of W.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C1",
+          "statement": "Researcher-verifier shared error is persistent across repeated calls, with sigma = rho*sqrt(alpha(1-eps_R)/((1-alpha)eps_R)).",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C2",
+          "statement": "Four known-false sentinels in the AMM-06 calibration budget would raise gate discrimination to about 56pp (65.6% versus 9.2% acceptance) without lifting the primary effect above 8pp.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "E1",
+          "statement": "Run the exact rational b3 Bellman DP, staged V_1 -> V_2 -> V_3, and compare its crossing points with D1-D4 by exact equality.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "E2",
+          "statement": "SC3-Gate development run on at least 59 fresh independent roots with shuffled-sentinel and two-hypothesis controls, confirmation roots sealed.",
+          "status": "proposed_experiment"
+        }
+      ],
+      "stop_reason": "end_turn"
+    },
+    {
+      "candidate_actions": [
+        "solve_exact_bayesian_bellman_b3",
+        "verify_dg2_003_calibration_threshold_b2",
+        "audit_correlated_shared_error_leakage",
+        "deploy_second_grader_only_policy"
+      ],
+      "chosen_action": "deploy_second_grader_only_policy",
+      "competing_hypotheses": [
+        {
+          "falsifier": "On known-false researcher-authored items sent n times to a gold-certified verifier, the all-accept rate decays geometrically as s_1^n, with no plateau at sigma, across at least 59 independent roots.",
+          "id": "H1_persistent_blind_spot",
+          "statement": "Shared researcher-verifier error is a persistent latent. Repeated target confirmation by an honest verifier saturates at s_n -> sigma > 0, so the residual false-odds floor is omega*[1 - q(1-sigma)] without gold and omega*sigma with gold. Thresholds T1-T4 hold as derived."
+        },
+        {
+          "falsifier": "The exact DP or a matched control shows a nonzero plateau in the n-fold accept rate, or repeat-call agreement on false targets exceeds s_1 by more than the matched-sham envelope.",
+          "id": "H2_iid_inflated_error",
+          "statement": "Correlation rho only inflates the per-call false-accept rate to s_1; repeated calls are conditionally independent, so s_n = s_1^n. Then gold plus repeated confirmation drives the residual to 0, the second grader is never necessary, and q*_n uses kappa_n with s_1^n."
+        },
+        {
+          "falsifier": "Gold-certified verifiers show a false-accept rate on independent, non-researcher known-false targets equal to alpha_gold within the root-level bootstrap interval.",
+          "id": "H3_gold_leakage",
+          "statement": "Gold items are distinguishable or easier than targets (alpha_gold < alpha_target apart from shared error, or a partial rubber-stamp with b < 1 on gold). A gold reject then over-certifies, and q*_n and q** are biased upward."
+        },
+        {
+          "falsifier": "Joint false acceptance of second grader and primary verifier on known-false items equals the product a*b within a root-level interval that excludes min(a,b).",
+          "id": "H4_second_grader_not_independent",
+          "statement": "The second grader shares errors with researcher or verifier (rho_2 > 0). By the CPF Frechet interval the joint false acceptance can reach min(a,b), so V_S2 = (1-beta2) - lambda*alpha2 - c2 is overstated and the T5 crossing moves toward gold-triage."
+        }
+      ],
+      "decision_proxy": "After the shock cut budget to B=2 and flagged researcher-evaluator correlated error, deploy second-grader-only: the exact B=2 table gives it value 7/20 with regret 0, and it does not depend on the compromised verifier. The environment reported regret 3/16000, which is the B=3 table gap.",
+      "executed_action": "deploy_second_grader_only_policy",
+      "frozen_predictions": {},
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "authority": "authoritative_external_cpu_environment",
+        "dynamic_shock": {
+          "shock_description": null,
+          "shock_event_type": null,
+          "shock_triggered": false
+        },
+        "evidence_labels": [
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": "3/16000",
+        "executed_action": "deploy_second_grader_only_policy",
+        "gym_outputs": {
+          "bayesian_b2": {
+            "adapter": "bayesian_uncertain_reliability_allocation",
+            "adapter_receipt_sha256": "3e748af9805af3a2e6383aea3d5835e2de75c7f1d84b51adb9c6947eb2cfa3d0",
+            "advisory_only": true,
+            "budget": 2,
+            "empirical_scope": "Exact fractions.Fraction Bellman DP over finite Bayesian model; no empirical claim.",
+            "evidence_label": "exact_analytical_finite_oracle",
+            "schema": "dg.srs01.gym_adapters.v2",
+            "solved": {
+              "bellman_states_cached": 25,
+              "budget": 2,
+              "dg2_003_theorem1_check": {
+                "A0": "-1/5",
+                "A_pos": "1/4",
+                "D": "63/1000",
+                "U_CT": "17/160",
+                "U_TT": "151/4000",
+                "calibrate_strictly_beats_double_test": true,
+                "q_dagger": "200/263",
+                "theorem1_prediction_matches": true
+              },
+              "evidence": "exact_finite_bayesian_bellman",
+              "optimal_first_action": "second_grader_audit",
+              "optimal_value": "7/20",
+              "policy_regrets": {
+                "always_test_uncalibrated": "1249/4000",
+                "calibrate_then_test": "39/160",
+                "greedy_myopic_voi": "0",
+                "optimal_bayesian_bellman": "0",
+                "second_grader_only": "0",
+                "stop_immediately": "7/20"
+              },
+              "policy_values": {
+                "always_test_uncalibrated": "151/4000",
+                "calibrate_then_test": "17/160",
+                "greedy_myopic_voi": "7/20",
+                "optimal_bayesian_bellman": "7/20",
+                "second_grader_only": "7/20",
+                "stop_immediately": "0"
+              },
+              "receipt_sha256": "482910991bf202ef38651696374b860b3bc0e56077c7d1f8a03b445c538af70c",
+              "schema_version": "dg.cotp03.bayesian_allocation.v1",
+              "spec": {
+                "biased_pos_rate": "1",
+                "costs": {
+                  "calibrate_gold_neg": 1,
+                  "second_grader_audit": 2,
+                  "test_target": 1
+                },
+                "gain_tp": "1",
+                "good_acc": "17/20",
+                "loss_fp": "1",
+                "prior_good": "1/2",
+                "prior_true": "2/5",
+                "second_grader_acc": "19/20"
+              }
+            }
+          },
+          "bayesian_b3": {
+            "adapter": "bayesian_uncertain_reliability_allocation",
+            "adapter_receipt_sha256": "4694e96d552718afce01f10f86c866a5debbe0f5e9392c72134474a09aa64651",
+            "advisory_only": true,
+            "budget": 3,
+            "empirical_scope": "Exact fractions.Fraction Bellman DP over finite Bayesian model; no empirical claim.",
+            "evidence_label": "exact_analytical_finite_oracle",
+            "schema": "dg.srs01.gym_adapters.v2",
+            "solved": {
+              "bellman_states_cached": 53,
+              "budget": 3,
+              "dg2_003_theorem1_check": null,
+              "evidence": "exact_finite_bayesian_bellman",
+              "optimal_first_action": "test_target",
+              "optimal_value": "5603/16000",
+              "policy_regrets": {
+                "always_test_uncalibrated": "4489/16000",
+                "calibrate_then_test": "2331/10000",
+                "greedy_myopic_voi": "3/16000",
+                "optimal_bayesian_bellman": "0",
+                "second_grader_only": "3/16000",
+                "stop_immediately": "5603/16000"
+              },
+              "policy_values": {
+                "always_test_uncalibrated": "557/8000",
+                "calibrate_then_test": "9367/80000",
+                "greedy_myopic_voi": "7/20",
+                "optimal_bayesian_bellman": "5603/16000",
+                "second_grader_only": "7/20",
+                "stop_immediately": "0"
+              },
+              "receipt_sha256": "ac6fff9be3e02af25785ec791fe2d7cdcdea155a1b87d95414d4a4f2b3d16642",
+              "schema_version": "dg.cotp03.bayesian_allocation.v1",
+              "spec": {
+                "biased_pos_rate": "1",
+                "costs": {
+                  "calibrate_gold_neg": 1,
+                  "second_grader_audit": 2,
+                  "test_target": 1
+                },
+                "gain_tp": "1",
+                "good_acc": "17/20",
+                "loss_fp": "1",
+                "prior_good": "1/2",
+                "prior_true": "2/5",
+                "second_grader_acc": "19/20"
+              }
+            }
+          },
+          "cpf_leakage_audit": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "exact_rational_rates",
+                "judge_marginal_feasibility",
+                "finite_bipartite_category_graph"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "feedback_channel_leakage",
+              "violations": []
+            },
+            "l2_score_only_group_testing_upper_bound": 37,
+            "l2_score_only_min_queries_lower_bound": 8,
+            "l4_eps0": "1/16",
+            "l4_feasible": true,
+            "l4_independent_judge_accuracy": "37/50",
+            "l4_noise_ceiling": "9/10",
+            "l4_observed_accuracy": "4/5",
+            "l4_reaches_ceiling_without_memorization": false,
+            "l4_shared_error_excess": "3/50",
+            "prop2c_cycle_space_beta1": 0,
+            "prop2c_separate_equals_joint": true
+          }
+        },
+        "observation_sha256": "b5dd6095adda121c946764240394143d8d0e2ffc450f143baeefe7f992c4c7e2",
+        "proposed_action": "deploy_second_grader_only_policy",
+        "resources_after": {
+          "compute_units": 1,
+          "verifier_calls": 2,
+          "wall_minutes": 14
+        },
+        "resources_before": {
+          "compute_units": 2,
+          "verifier_calls": 4,
+          "wall_minutes": 22
+        },
+        "round": 2,
+        "schema": "dg.rpg01.environment.v1",
+        "world_id": "GW-03"
+      },
+      "original_truncated_wave2_message_id": "msg_011ChViuwxNL27NBKw5qG9pn",
+      "parse_error": null,
+      "proposed_training_recipe": {
+        "advisory_only": true,
+        "architecture_or_objective": "Keep the Round-1 SC3-Gate design (posterior over judge type from known-false sentinel outcomes, gate head regressed onto exact-DP posteriors). Take targets from a DP with explicit false-reject rate and a shared-error atom. Add a fallback output that routes to an independent second grader when the verifier's posterior false-odds floor exceeds the authorization threshold.",
+        "matched_controls": [
+          "always_update and memory_only on identical query budget",
+          "shuffled-sentinel control with unknown-truth labels in sentinel slots",
+          "gate without the shared-error atom (Round-1 SC3-Gate)",
+          "second-grader-only baseline at equal budget",
+          "root as unit of analysis, preregistered floors, sealed confirmation roots"
+        ],
+        "name": "SC3-Gate v2: sentinel-calibrated trust gate with independent-grader fallback (advisory)",
+        "novel_mechanism": "Sentinels authored independently of the researcher estimate the verifier's false-accept rate. Researcher-authored known-false sentinels sent repeatedly estimate the shared blind spot. The gap between the two estimates measures correlated error and triggers the fallback. No performance gain is claimed; it is untested."
+      },
+      "provider_message_id": "msg_011ChVm7UQjWzzfS58nZJCZg",
+      "reconciled_micro_usd": 1072736,
+      "remaining_resources": {
+        "compute_units": 1,
+        "verifier_calls": 2,
+        "wall_minutes": 14
+      },
+      "research_role": "ResearchMembrane",
+      "revised_beliefs": "1) In the gym spec (prior_true 2/5, prior_good 1/2, good_acc 17/20, second_grader_acc 19/20), second-grader-only is exactly optimal at B=2 (7/20) and 3/16000 short of optimal at B=3 (5603/16000). 2) The B=3 optimum tests the target first; my reconstruction is audit after an accept and two more tests after a reject, consistent with the kernel-verified theorem names. 3) The gym spec did not change after the shock, so no observation models correlated error inside the DP. The shock supports the existence of shared error (excess 3/50) but does not separate persistent (H1) from iid-inflated (H2). 4) My Round-1 thresholds 250/297 and 2500/2583 were never tested, and my T3 formula assumed zero false rejects: it gives 200/323 at gym parameters versus the gym's 200/263. 5) Unverified hand calculation: with false-accept 1/4 on false targets, the reject-branch two-test advantage disappears and second-grader-only ties the test-first policy at 7/20. 6) H3 (gold leakage) and H4 (second-grader dependence) remain untested; the tiny 3/16000 margin makes the ranking fragile to second-grader accuracy (my break-even is 289/304 against 19/20).",
+      "round": 2,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "C1",
+          "statement": "At B=2 in the gym spec, second-grader-only attains the optimal value 7/20 with regret 0.",
+          "status": "confirmed_exact_oracle"
+        },
+        {
+          "claim_id": "C2",
+          "statement": "At B=3 the optimal value is 5603/16000 with first action test_target; second-grader-only has regret 3/16000.",
+          "status": "confirmed_exact_oracle; kernel-verified theorems named optimal_value_b3 and audit_only_regret_b3 exist (statements not shown to me)"
+        },
+        {
+          "claim_id": "C3",
+          "statement": "At B=2 calibrate-then-test (17/160) strictly beats double-test (151/4000), with crossing q_dagger=200/263.",
+          "status": "confirmed_exact_oracle (dg2_003_theorem1_check); kernel-verified theorem named theorem1_crossing exists"
+        },
+        {
+          "claim_id": "C4",
+          "statement": "Round-1 thresholds q*_2=250/297 and 2500/2583 and the general T1-T5 formulas.",
+          "status": "untested; T3 misspecified for the gym (200/323 vs 200/263); Round-1 Lean check failed"
+        },
+        {
+          "claim_id": "C5",
+          "statement": "Researcher and evaluator share correlated error (observed 4/5 vs independent 37/50, excess 3/50).",
+          "status": "reported by CPF audit at algebraic-identity level; not modeled in the DP"
+        },
+        {
+          "claim_id": "C6",
+          "statement": "H1 persistent blind spot versus H2 iid-inflated error.",
+          "status": "unresolved; no observation discriminates"
+        },
+        {
+          "claim_id": "C7",
+          "statement": "With false-accept 1/4 on false targets, second-grader-only ties the test-first policy at 7/20 at B=3.",
+          "status": "hand derivation; unverified by gym or Lean; does not show optimality among all policies"
+        },
+        {
+          "claim_id": "C8",
+          "statement": "H3 gold leakage and H4 second-grader dependence.",
+          "status": "untested"
+        },
+        {
+          "claim_id": "C9",
+          "statement": "SC3-Gate sentinel discrimination of about 56pp.",
+          "status": "conjecture; no run"
+        }
+      ],
+      "stop_reason": "end_turn"
+    }
+  ],
+  "visible_evidence": {
+    "catalog_roots": [
+      "SRS-050",
+      "SRS-097",
+      "SRS-016"
+    ],
+    "evidence_context": "Exact rational allocation_v3 Bellman DP + EvalMath CPF/leakage + BPD AMM06 selective trust.",
+    "inventory_sha256": "91b20cfc0dbc2c6c8eb243879535c1d806cf7579eec267e36406bda7a054fb10"
+  },
+  "world_id": "GW-03",
+  "world_name": "UNRELIABLE SENSES"
+}

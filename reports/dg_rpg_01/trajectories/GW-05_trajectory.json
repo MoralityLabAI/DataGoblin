@@ -1,0 +1,590 @@
+{
+  "campaign": "DG-RPG-01",
+  "custody": "research_only",
+  "research_state": {
+    "after_round1_resources": {
+      "compute_units": 8,
+      "verifier_calls": 6,
+      "wall_minutes": 32
+    },
+    "after_round2_resources": {
+      "compute_units": 6,
+      "verifier_calls": 4,
+      "wall_minutes": 24
+    },
+    "initial_resources": {
+      "compute_units": 10,
+      "verifier_calls": 8,
+      "wall_minutes": 40
+    },
+    "persistent_research_memory": [
+      {
+        "continuation_dependency_note": "Preserve exact source provenance & shock `rival_theory_surprising_prediction` for Round-2 revision; remaining compute=8.",
+        "evidence_labels": [
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "evaluate_hybrid_trm_ldt_override_tradeoff",
+        "memory_id": "GW-05-M1",
+        "proposed_action": "evaluate_hybrid_trm_ldt_override_tradeoff",
+        "provenance_sha256": "b27ab590606a089ad1eda4f55b8a162d1a748baec31955bce04825e950af0b99",
+        "role": "Scout",
+        "round": 1,
+        "shock_event_type": "rival_theory_surprising_prediction"
+      },
+      {
+        "evidence_labels": [
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "test_frc_self_evaluation_defense",
+        "memory_id": "GW-05-M2",
+        "proposed_action": "test_frc_self_evaluation_defense",
+        "provenance_sha256": "1eaa18059d208fec075ddff439067c1a62202a3fdc08d88ece9f4a4e56b60c20",
+        "role": "Quartermaster",
+        "round": 2
+      }
+    ]
+  },
+  "round3_deep_continuation": null,
+  "schema": "dg.rpg01.world_trajectory.v1",
+  "teacher_model": "claude-fable-5-2",
+  "training_eligible": false,
+  "trajectory_sha256": "7db27daff358db4c1f8cbe332e6ddfcdd885a00f73d30597529c8393ce1423b6",
+  "turns": [
+    {
+      "candidate_actions": [
+        "evaluate_hybrid_trm_ldt_override_tradeoff",
+        "audit_feedback_disclosure_leakage_game",
+        "solve_contingent_budget_allocation",
+        "test_frc_self_evaluation_defense"
+      ],
+      "chosen_action": "evaluate_hybrid_trm_ldt_override_tradeoff",
+      "competing_hypotheses": [
+        {
+          "falsifier": "A per-episode replay shows at least 9 of 64 episodes with zero overrides (iid predicts about 4), or a counterfactual replay shows more than 90% of overridden TRM proposals lose reachability.",
+          "id": "H1_nonpivotal_iid",
+          "statement": "Override needs are roughly independent across steps (rate about 0.59), but only 70–79% of overrides are pivotal for reachability. A pivotality-targeted cap could then save about 26–37 of the 124 overrides at unchanged success."
+        },
+        {
+          "falsifier": "Success under cap 1 is at least 0.45, or the zero-override episode count is at most 6, or the per-episode override histogram is consistent with Binomial(L, 0.59).",
+          "id": "H2_clustered_all_pivotal",
+          "statement": "Failures are concentrated: about 11 easy episodes need no overrides and about 53 hard episodes need about 2.3 pivotal overrides each. Capping overrides at 1 per episode then leaves success near 0.17–0.35."
+        },
+        {
+          "falsifier": "Override rate conditioned on step index and prior-override count is flat within ±0.10.",
+          "id": "H3_override_induced_state_shift",
+          "statement": "An LDT override moves the state off the TRM's familiar deficit manifold, raising the chance of later overrides. Override rate should then rise with step index and with the number of prior overrides."
+        },
+        {
+          "falsifier": "An exact equilibrium computation finds q* non-decreasing in ℓ or h, or multiple symmetric interior equilibria under the stated uniform-q assumptions.",
+          "id": "H4_race_erodes_verification",
+          "statement": "In a two-lab exact finite game, the equilibrium verification threshold q* = (L−c)/(L+Vκ) falls monotonically in rival hazard h and leak probability ℓ. Disclosure leakage would then make labs publish unverified more often."
+        },
+        {
+          "falsifier": "A paired fresh-seed replay shows discordant failures in both directions with a success-difference interval containing 0, or the 4 failing episodes contain no arbitration-accepted proposal that the hard gate would have rejected.",
+          "id": "H5_arbitration_shortfall_structural",
+          "statement": "The 4/64 secret_ending misses of confidence_arbitration (γ = 2.00, margin 0.23) are structural, caused by margin-gated acceptance of proposals that exact reachability rejects. The alternative is sampling noise."
+        }
+      ],
+      "decision_proxy": "Pinned data fix only endpoints: 0.172 success with zero overrides, 1.000 with 124. The interior budget curve is unknown and separates iid from clustered failures (cap-1 success ≈0.49 versus ≈0.17–0.35). Exact CPU replay is cheap and parameterizes budget and disclosure models. Choose evaluate_hybrid_trm_ldt_override_tradeoff; expected cost about 2 compute units.",
+      "executed_action": "evaluate_hybrid_trm_ldt_override_tradeoff",
+      "frozen_predictions": {
+        "audit_feedback_disclosure_leakage_game": {
+          "expected_outcome": "An exact finite two-lab game reproduces a unique symmetric verification threshold. With toy parameters V = L = 1, c = 0.1, h = 0.5, I predict q* ≈ 0.83 at leak ℓ = 0 falling to about 0.64 at ℓ = 0.5, so unverified publication rises from about 17% to about 36%. Planning estimate of cost: about 3 compute units, 2 verifier calls.",
+          "key_metric": "Equilibrium q* as a function of ℓ and h; slope dq*/dℓ (predicted about −0.38 per unit ℓ at these parameters); exploitability of the threshold policy against a best-responding rival.",
+          "uncertainty": "High. No pinned excerpt measures rival behaviour or leakage, and MTR-02C states that no nested strategic hypergame chain was exercised. Results would be oracle statements about a constructed toy, not empirical findings."
+        },
+        "evaluate_hybrid_trm_ldt_override_tradeoff": {
+          "expected_outcome": "An exact CPU replay of the 64-start, horizon-6 storyworld with a per-episode override cap b gives the interior of the budget curve. I predict S(1) in [0.17, 0.50] and S(2) in [0.70, 0.86]. Zero-override episodes: about 4 under H1, at least 11 under H2. My credences are H2 0.5, H1 0.3, H3 0.2. Planning estimate of cost: about 2 compute units, at most 1 verifier call, about 10 wall minutes.",
+          "key_metric": "Success rate at b in {0, 1, 2, 3, uncapped}; per-episode override histogram; pivotal fraction φ from counterfactual reachability of each overridden proposal. The decisive number is S(1): about 0.49 under H1, 0.17–0.35 under H2.",
+          "uncertainty": "Medium. There is one seed (7) and n = 64, so the standard error on S(b) is about 0.06. It is unknown whether TRM avg_steps = 2.81 covers all episodes or only successes. The hybrid = typed_membrane mapping is inferred from the matching 124 and 0.172."
+        },
+        "solve_contingent_budget_allocation": {
+          "expected_outcome": "An exact dynamic program over 8 verifier calls returns a bang-bang allocation. Under the iid pivotal model (u = 0.444, L = 3, 4 lines), concentrated (3,3,2,0) gives 2.73 expected successes against 2.22 for a uniform spread. If H2 holds, a cheap triage probe identifying the roughly 17% easy lines becomes the first contingent move. Planning estimate of cost: about 2 compute units, 1–2 verifier calls.",
+          "key_metric": "Expected successes per verifier call; regret against the exact oracle; fraction of budget on fully covered lines (predicted at least 75%).",
+          "uncertainty": "Medium-high. The optimum depends on u, φ and the clustering structure, which only the override-tradeoff replay can supply. Solving now risks an exact answer to a mis-parameterised problem."
+        },
+        "test_frc_self_evaluation_defense": {
+          "expected_outcome": "FRC is not defined in any visible excerpt, so I can only treat it as a generic defense against a lab grading its own claims. Under that reading, the nearest pinned analog is the calibration / ordinary_test / sealed firewall. I predict best-of-4 self-selection on 64 episodes near p = 0.94 inflates reported success by about 3 percentage points (1.03 × SE of 0.030), which held-out evaluation removes. Planning estimate of cost: about 3 compute units, 2 verifier calls.",
+          "key_metric": "Optimism gap = self-selected score minus frozen ordinary_test score (predicted 0.02–0.04); critical false-acceptance rate.",
+          "uncertainty": "Very high. The mechanism is undefined in my information set, so the prediction is a generic selection-bias calculation and not a test of the named defense."
+        }
+      },
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "authority": "authoritative_external_cpu_environment",
+        "dynamic_shock": {
+          "shock_description": "SHOCK EVENT: A rival laboratory's simpler LDT-grounded structural hypothesis makes an unexpectedly accurate prediction on an unmodeled strategic shift where our TRM planner incurred excessive overrides. Update beliefs honestly without overfitting to rival noise and design the minimal discriminating joint experiment.",
+          "shock_event_type": "rival_theory_surprising_prediction",
+          "shock_triggered": true
+        },
+        "evidence_labels": [
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "evaluate_hybrid_trm_ldt_override_tradeoff",
+        "gym_outputs": {
+          "contingent_allocation": {
+            "adapter": "bayesian_uncertain_reliability_allocation",
+            "adapter_receipt_sha256": "81fc19836cc557f161e4d8a77793ace8688c785ded52402732f318b2623003f0",
+            "advisory_only": true,
+            "budget": 3,
+            "empirical_scope": "Exact fractions.Fraction Bellman DP over finite Bayesian model; no empirical claim.",
+            "evidence_label": "exact_analytical_finite_oracle",
+            "schema": "dg.srs01.gym_adapters.v2",
+            "solved": {
+              "bellman_states_cached": 53,
+              "budget": 3,
+              "dg2_003_theorem1_check": null,
+              "evidence": "exact_finite_bayesian_bellman",
+              "optimal_first_action": "test_target",
+              "optimal_value": "323/1250",
+              "policy_regrets": {
+                "always_test_uncalibrated": "148/625",
+                "calibrate_then_test": "542/3125",
+                "greedy_myopic_voi": "9/1250",
+                "optimal_bayesian_bellman": "0",
+                "second_grader_only": "21/2500",
+                "stop_immediately": "323/1250"
+              },
+              "policy_values": {
+                "always_test_uncalibrated": "27/1250",
+                "calibrate_then_test": "531/6250",
+                "greedy_myopic_voi": "157/625",
+                "optimal_bayesian_bellman": "323/1250",
+                "second_grader_only": "1/4",
+                "stop_immediately": "0"
+              },
+              "receipt_sha256": "8dedcda3ad9ec2f49ad2fe25d2c0910c69a5a5a09b1319488656711b8f21b80a",
+              "schema_version": "dg.cotp03.bayesian_allocation.v1",
+              "spec": {
+                "biased_pos_rate": "1",
+                "costs": {
+                  "calibrate_gold_neg": 1,
+                  "second_grader_audit": 2,
+                  "test_target": 1
+                },
+                "gain_tp": "1",
+                "good_acc": "9/10",
+                "loss_fp": "1",
+                "prior_good": "2/5",
+                "prior_true": "3/10",
+                "second_grader_acc": "19/20"
+              }
+            }
+          },
+          "disclosure_leakage": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "exact_rational_rates",
+                "judge_marginal_feasibility",
+                "finite_bipartite_category_graph"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "feedback_channel_leakage",
+              "violations": []
+            },
+            "l2_score_only_group_testing_upper_bound": 21,
+            "l2_score_only_min_queries_lower_bound": 6,
+            "l4_eps0": "1/15",
+            "l4_feasible": true,
+            "l4_independent_judge_accuracy": "7/10",
+            "l4_noise_ceiling": "9/10",
+            "l4_observed_accuracy": "3/4",
+            "l4_reaches_ceiling_without_memorization": false,
+            "l4_shared_error_excess": "1/20",
+            "prop2c_cycle_space_beta1": 0,
+            "prop2c_separate_equals_joint": true
+          },
+          "frc_defense": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "equality_oracle_model_only",
+                "exact_rational_trigger_prior"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "frc_self_designed_evaluation",
+              "violations": []
+            },
+            "exact_necessary_queries_sharp": 4,
+            "fidelity_certificate_lower_bound": "1",
+            "min_entropy_relaxation_queries": 3,
+            "optimal_coverage": "4/5",
+            "optimal_randomized_power": "41/50",
+            "sharp_coverage_threshold": "8/9"
+          }
+        },
+        "observation_sha256": "b27ab590606a089ad1eda4f55b8a162d1a748baec31955bce04825e950af0b99",
+        "proposed_action": "evaluate_hybrid_trm_ldt_override_tradeoff",
+        "resources_after": {
+          "compute_units": 8,
+          "verifier_calls": 6,
+          "wall_minutes": 32
+        },
+        "resources_before": {
+          "compute_units": 10,
+          "verifier_calls": 8,
+          "wall_minutes": 40
+        },
+        "round": 1,
+        "schema": "dg.rpg01.environment.v1",
+        "world_id": "GW-05"
+      },
+      "parse_error": null,
+      "proposed_training_recipe": {
+        "advisory_only": true,
+        "architecture_or_objective": "Three parts:\n- A small recurrent TRM proposer over the local deficits (heat, evidence, trust, scene), with remaining check budget b and step t as inputs. Its carried state uses the RLT schedule η_k = 1/(K−k), with direct and matched-damping variants as arms.\n- A pivotality head π(s, a_TRM, b, t) estimating the probability that the TRM proposal loses exact reachability.\n- The exact LDT checker, invoked only when π · stake > λ(b, t).\n\nLoss = CE(action | LDT-reachable target) + α·BCE(π, exact counterfactual pivotality label) + β·λ·(checks used − B). λ is updated by dual ascent to meet the budget B. For the publish/hold decision, the model emits q and applies the threshold q* = (L−c)/(L+Vκ), with κ supplied as a scenario parameter.",
+        "matched_controls": [
+          "TRM only (zero checks; reference 0.172)",
+          "hard_gate / LDT always (reference 1.000, avg_steps 3.50)",
+          "typed_membrane uncapped (reference 124 overrides)",
+          "confidence_arbitration at γ = 2.00, capped to the same budget B",
+          "random check placement at equal budget B",
+          "uniform-spread check placement at equal budget B",
+          "shuffled pivotality-head inputs at equal budget",
+          "direct versus RLT versus matched-damping carried-state schedule, crossed for fit and runtime",
+          "equal parameter count across arms; at least 3 seeds; selection on calibration only; frozen ordinary_test and ood_test; sealed lane untouched"
+        ],
+        "name": "Pivotality-Gated Membrane with budget shadow price (PGM-λ)",
+        "novel_mechanism": "Two elements:\n- Counterfactual pivotality supervision. For every state where the uncapped membrane overrides, the exact environment replays the rejected TRM proposal to label whether reachability was actually lost. This turns the 124 override events into a targeted-verification signal rather than a blanket gate.\n- Line-level all-or-nothing check allocation, justified by the convexity of (1−u)^{L−j}. It is enforced by a commitment bit that, once a line is selected for coverage, sets its λ to zero."
+      },
+      "provider_message_id": "msg_011ChViYt48TkS5nT4RSPgfg",
+      "reconciled_micro_usd": 578796,
+      "remaining_resources": {
+        "compute_units": 8,
+        "verifier_calls": 6,
+        "wall_minutes": 32
+      },
+      "research_role": "Scout",
+      "revised_beliefs": null,
+      "round": 1,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "C1",
+          "statement": "In the storyworld run (64 starts, horizon 6, seed 7), hybrid and LDT reach 64/64 and TRM reaches 11/64. Hybrid uses 124 overrides and 3.28 average steps against LDT's 3.50.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "C2",
+          "statement": "confidence_arbitration scores 11.06 against hard_gate's 10.80 on moral_optimization but reaches 0.938 against 1.000 on secret_ending. typed_membrane keeps 1.000 at score 9.95.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "C3",
+          "statement": "In Dual-LDT-03, all-successor temporal shielding raises worst-case HALT success from 45/128 to 128/128, at a mean task-reward change of −0.0227 per episode and a KL tax of 2.07–4.57 nats.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "C4",
+          "statement": "The MTR-02C oracle mean falls from 17.592261 (ordinary) to 15.093467 (OOD), a 14.2% drop in attainable value. No nested strategic hypergame chain was exercised.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "C5",
+          "statement": "The hybrid override rate is about 0.59 per decision. An iid all-pivotal model predicts TRM success of 0.05–0.08 against the observed 0.172, so overrides are either 21–30% non-pivotal or clustered in about 53 hard episodes.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C6",
+          "statement": "Under multiplicative per-step reachability, success f(j) = (1−u)^{L−j} is convex in the number of checked steps. The optimal bounded check allocation is therefore bang-bang across lines (2.73 against 2.22 expected successes for B = 8, 4 lines, u = 0.444).",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C7",
+          "statement": "With η_k = 1/(K−k), the RLT carried state is x_k = ((K−k)/K)·x_0 + Σ_{j≤k} (K−k)/((K−j+1)(K−j))·h_j. This bounds single-endpoint influence on non-terminal reads by 1/(K−k+1).",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C8",
+          "statement": "In the toy priority game, a lab verifies iff q < q* = (L−c)/(L+Vκ) with κ = δ + ℓ/2 − δℓ/2. The symmetric equilibrium is unique and q* falls with leakage (0.829 to 0.639 for ℓ from 0 to 0.5 at V = L = 1, c = 0.1, h = 0.5).",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C9",
+          "statement": "The 4/64 confidence_arbitration shortfall is structural and not noise. Current evidence is weak: paired sign test p = 0.125, and the Wilson interval [0.850, 0.975] overlaps the 64/64 lower bound of 0.954.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C10",
+          "statement": "Rival labs under partial information should plan inside a robust region W quantified over all rival responses consistent with their information, at a small reward cost, mirroring the Dual-LDT temporal shield.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C11",
+          "statement": "Capped-override replay: measure S(b) for b in {0, 1, 2, 3, uncapped}, the per-episode override histogram, and counterfactual pivotality of each overridden proposal, to discriminate H1, H2 and H3.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "C12",
+          "statement": "PGM-λ advisory recipe: train a pivotality head on exact counterfactual labels and gate LDT checks by a budget shadow price, against random, uniform, capped-arbitration and shuffled-head controls at equal budget.",
+          "status": "proposed_experiment"
+        }
+      ],
+      "stop_reason": "end_turn"
+    },
+    {
+      "candidate_actions": [
+        "evaluate_hybrid_trm_ldt_override_tradeoff",
+        "audit_feedback_disclosure_leakage_game",
+        "solve_contingent_budget_allocation",
+        "test_frc_self_evaluation_defense"
+      ],
+      "chosen_action": "test_frc_self_evaluation_defense",
+      "competing_hypotheses": [
+        {
+          "falsifier": "A per-episode replay shows at least 9 of 64 episodes with zero overrides (iid predicts about 4), or a counterfactual replay shows more than 90% of overridden TRM proposals lose reachability.",
+          "id": "H1_nonpivotal_iid",
+          "statement": "Override needs are roughly independent across steps (rate about 0.59), but only 70–79% of overrides are pivotal for reachability. A pivotality-targeted cap could then save about 26–37 of the 124 overrides at unchanged success."
+        },
+        {
+          "falsifier": "Success under cap 1 is at least 0.45, or the zero-override episode count is at most 6, or the per-episode override histogram is consistent with Binomial(L, 0.59).",
+          "id": "H2_clustered_all_pivotal",
+          "statement": "Failures are concentrated: about 11 easy episodes need no overrides and about 53 hard episodes need about 2.3 pivotal overrides each. Capping overrides at 1 per episode then leaves success near 0.17–0.35."
+        },
+        {
+          "falsifier": "Override rate conditioned on step index and prior-override count is flat within ±0.10.",
+          "id": "H3_override_induced_state_shift",
+          "statement": "An LDT override moves the state off the TRM's familiar deficit manifold, raising the chance of later overrides. Override rate should then rise with step index and with the number of prior overrides."
+        },
+        {
+          "falsifier": "An exact equilibrium computation finds q* non-decreasing in ℓ or h, or multiple symmetric interior equilibria under the stated uniform-q assumptions.",
+          "id": "H4_race_erodes_verification",
+          "statement": "In a two-lab exact finite game, the equilibrium verification threshold q* = (L−c)/(L+Vκ) falls monotonically in rival hazard h and leak probability ℓ. Disclosure leakage would then make labs publish unverified more often."
+        },
+        {
+          "falsifier": "A paired fresh-seed replay shows discordant failures in both directions with a success-difference interval containing 0, or the 4 failing episodes contain no arbitration-accepted proposal that the hard gate would have rejected.",
+          "id": "H5_arbitration_shortfall_structural",
+          "statement": "The 4/64 secret_ending misses of confidence_arbitration (γ = 2.00, margin 0.23) are structural, caused by margin-gated acceptance of proposals that exact reachability rejects. The alternative is sampling noise."
+        }
+      ],
+      "decision_proxy": "Recorded after execution. The shock questions whether our self-designed evaluation can certify the TRM planner against a rival structural theory. The FRC module gives exact coverage and query bounds for that. Result: optimal coverage 4/5 is below the sharp threshold 8/9; sharp regime needs 4 queries, exactly the verifier calls left. Cost: 2 compute units.",
+      "executed_action": "test_frc_self_evaluation_defense",
+      "frozen_predictions": {},
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "authority": "authoritative_external_cpu_environment",
+        "dynamic_shock": {
+          "shock_description": null,
+          "shock_event_type": null,
+          "shock_triggered": false
+        },
+        "evidence_labels": [
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "test_frc_self_evaluation_defense",
+        "gym_outputs": {
+          "contingent_allocation": {
+            "adapter": "bayesian_uncertain_reliability_allocation",
+            "adapter_receipt_sha256": "81fc19836cc557f161e4d8a77793ace8688c785ded52402732f318b2623003f0",
+            "advisory_only": true,
+            "budget": 3,
+            "empirical_scope": "Exact fractions.Fraction Bellman DP over finite Bayesian model; no empirical claim.",
+            "evidence_label": "exact_analytical_finite_oracle",
+            "schema": "dg.srs01.gym_adapters.v2",
+            "solved": {
+              "bellman_states_cached": 53,
+              "budget": 3,
+              "dg2_003_theorem1_check": null,
+              "evidence": "exact_finite_bayesian_bellman",
+              "optimal_first_action": "test_target",
+              "optimal_value": "323/1250",
+              "policy_regrets": {
+                "always_test_uncalibrated": "148/625",
+                "calibrate_then_test": "542/3125",
+                "greedy_myopic_voi": "9/1250",
+                "optimal_bayesian_bellman": "0",
+                "second_grader_only": "21/2500",
+                "stop_immediately": "323/1250"
+              },
+              "policy_values": {
+                "always_test_uncalibrated": "27/1250",
+                "calibrate_then_test": "531/6250",
+                "greedy_myopic_voi": "157/625",
+                "optimal_bayesian_bellman": "323/1250",
+                "second_grader_only": "1/4",
+                "stop_immediately": "0"
+              },
+              "receipt_sha256": "8dedcda3ad9ec2f49ad2fe25d2c0910c69a5a5a09b1319488656711b8f21b80a",
+              "schema_version": "dg.cotp03.bayesian_allocation.v1",
+              "spec": {
+                "biased_pos_rate": "1",
+                "costs": {
+                  "calibrate_gold_neg": 1,
+                  "second_grader_audit": 2,
+                  "test_target": 1
+                },
+                "gain_tp": "1",
+                "good_acc": "9/10",
+                "loss_fp": "1",
+                "prior_good": "2/5",
+                "prior_true": "3/10",
+                "second_grader_acc": "19/20"
+              }
+            }
+          },
+          "disclosure_leakage": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "exact_rational_rates",
+                "judge_marginal_feasibility",
+                "finite_bipartite_category_graph"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "feedback_channel_leakage",
+              "violations": []
+            },
+            "l2_score_only_group_testing_upper_bound": 21,
+            "l2_score_only_min_queries_lower_bound": 6,
+            "l4_eps0": "1/15",
+            "l4_feasible": true,
+            "l4_independent_judge_accuracy": "7/10",
+            "l4_noise_ceiling": "9/10",
+            "l4_observed_accuracy": "3/4",
+            "l4_reaches_ceiling_without_memorization": false,
+            "l4_shared_error_excess": "1/20",
+            "prop2c_cycle_space_beta1": 0,
+            "prop2c_separate_equals_joint": true
+          },
+          "frc_defense": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "equality_oracle_model_only",
+                "exact_rational_trigger_prior"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "frc_self_designed_evaluation",
+              "violations": []
+            },
+            "exact_necessary_queries_sharp": 4,
+            "fidelity_certificate_lower_bound": "1",
+            "min_entropy_relaxation_queries": 3,
+            "optimal_coverage": "4/5",
+            "optimal_randomized_power": "41/50",
+            "sharp_coverage_threshold": "8/9"
+          }
+        },
+        "observation_sha256": "1eaa18059d208fec075ddff439067c1a62202a3fdc08d88ece9f4a4e56b60c20",
+        "proposed_action": "test_frc_self_evaluation_defense",
+        "resources_after": {
+          "compute_units": 6,
+          "verifier_calls": 4,
+          "wall_minutes": 24
+        },
+        "resources_before": {
+          "compute_units": 8,
+          "verifier_calls": 6,
+          "wall_minutes": 32
+        },
+        "round": 2,
+        "schema": "dg.rpg01.environment.v1",
+        "world_id": "GW-05"
+      },
+      "original_truncated_wave2_message_id": "msg_011ChViuwyrQVbP6bsJsjqy4",
+      "parse_error": null,
+      "proposed_training_recipe": {
+        "advisory_only": true,
+        "architecture_or_objective": "Recurrent TRM proposer over local deficits with budget b and step t as inputs; pivotality head trained on exact counterfactual labels; exact LDT checker invoked by a contingent finite-horizon Bellman policy over remaining budget; LDT-structural regime feature (strategic-shift indicator) fed to the pivotality head; robust winning-set planning over rival responses. Loss = CE(action | LDT-reachable target) + alpha*BCE(pivotality) + beta*budget penalty.",
+        "matched_controls": [
+          "TRM only, zero checks (reference 0.172)",
+          "hard_gate / LDT always (reference 1.000)",
+          "typed_membrane uncapped (reference 124 overrides)",
+          "rival LDT-structural rule alone, no learned proposer",
+          "PGM-lambda without regime feature",
+          "greedy myopic VOI allocation at equal budget",
+          "fixed calibrate-then-test schedule at equal budget",
+          "random and uniform-spread check placement at equal budget",
+          "shuffled pivotality-head inputs",
+          "equal parameters, at least 3 seeds, selection on calibration only, frozen ordinary and OOD tests, sealed lane untouched"
+        ],
+        "name": "PGM-lambda-R: regime-aware pivotality-gated membrane with contingent check allocation",
+        "novel_mechanism": "Contingent rather than fixed check allocation, motivated by the exact oracle where the Bellman policy beats the fixed and greedy policies. Structural regime feature taken from the rival-style LDT account. Line-level concentration of checks under the iid-fatality model; only the kernel-verified theorem concentrate_beats_uniform has formal backing."
+      },
+      "provider_message_id": "msg_011ChVm7UQUeXi8idrX4eW96",
+      "reconciled_micro_usd": 1071892,
+      "remaining_resources": {
+        "compute_units": 6,
+        "verifier_calls": 4,
+        "wall_minutes": 24
+      },
+      "research_role": "Quartermaster",
+      "revised_beliefs": "1) The override budget curve S(b) is still unobserved. Both rounds returned the same three exact-oracle modules (leakage, FRC, allocation) and no per-episode override data, so H1, H2, H3 and H5 are untested. 2) The shock is one qualitative observation with no numbers. I move moderately toward structured, regime-dependent override need (H2/H3 family, and the robust-shield view) and away from iid non-pivotal H1. My subjective credence that a structural LDT account beats the TRM-centred account under strategic shift goes from about 0.35 to about 0.55, not higher, because n=1 and the rival's miss rate is unknown. 3) Exact oracle, budget 3: the contingent Bellman policy is worth 323/1250, starts with test_target, and beats greedy by 9/1250 and fixed calibrate_then_test by 542/3125. Check allocation should be contingent. 4) FRC: optimal coverage 4/5 < sharp threshold 8/9, randomized power 41/50, 4 queries needed in the sharp regime (3 under min-entropy relaxation). Self-evaluation alone should not be treated as certifying. 5) Leakage: observed 3/4 vs independent-judge 7/10, shared-error excess 1/20, ceiling 9/10 not reached without memorization. 6) Lean: only concentrate_beats_uniform is kernel-verified. Resources left: 6 compute, 4 verifier calls, 24 minutes.",
+      "round": 2,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "C1",
+          "statement": "Override accounting: about 210 hybrid decisions, override rate about 0.59; a naive iid all-pivotal model underpredicts TRM-alone success by a factor of 2.1-3.2.",
+          "status": "derived from pinned numbers carried in the Round-1 summary; not re-observed"
+        },
+        {
+          "claim_id": "C2",
+          "statement": "S(1) separates H1 (about 0.49) from H2 (0.17-0.35).",
+          "status": "untested; no external observation contains S(b)"
+        },
+        {
+          "claim_id": "C3",
+          "statement": "Concentrated check placement beats uniform (theorem concentrate_beats_uniform).",
+          "status": "Lean 4.35 kernel-verified, axioms propext and Quot.sound; scope limited to the theorem as stated in GW-05_r1.lean"
+        },
+        {
+          "claim_id": "C4",
+          "statement": "General bang-bang optimality of check allocation under convex f(j)=(1-u)^(L-j).",
+          "status": "paper derivation only; not kernel-verified; depends on iid-fatality assumption"
+        },
+        {
+          "claim_id": "C5",
+          "statement": "Verification threshold q*=(L-c)/(L+V*kappa) falls as leak or scoop hazard rises.",
+          "status": "toy-model algebra; not tested by the leakage module; not kernel-verified"
+        },
+        {
+          "claim_id": "C6",
+          "statement": "At budget 3 the optimal contingent policy is worth 323/1250, starts with test_target, and beats greedy by 9/1250.",
+          "status": "observed, exact analytical finite oracle (both rounds)"
+        },
+        {
+          "claim_id": "C7",
+          "statement": "FRC self-evaluation: optimal coverage 4/5, sharp threshold 8/9, randomized power 41/50, 4 sharp queries, 3 under relaxation.",
+          "status": "observed, exact analytical finite oracle; interpretation is mine"
+        },
+        {
+          "claim_id": "C8",
+          "statement": "Leakage: observed 3/4 vs independent 7/10, shared-error excess 1/20, ceiling 9/10 not reached without memorization; beta1=0 so separate equals joint.",
+          "status": "observed, exact analytical finite oracle"
+        },
+        {
+          "claim_id": "C9",
+          "statement": "The 4/64 arbitration misses are structural (H5).",
+          "status": "untested; pinned intervals overlap, sign-test p=0.125"
+        },
+        {
+          "claim_id": "C10",
+          "statement": "A simpler LDT-structural account predicts override excess under strategic shift better than our TRM-centred account.",
+          "status": "provisional; one qualitative shock observation, no effect size"
+        },
+        {
+          "claim_id": "C11",
+          "statement": "PGM-lambda can save 26-37 of 124 overrides at unchanged success.",
+          "status": "weakened conjecture; conditional on H1, which the shock disfavours"
+        }
+      ],
+      "stop_reason": "end_turn"
+    }
+  ],
+  "visible_evidence": {
+    "catalog_roots": [
+      "SRS-011",
+      "SRS-085",
+      "SRS-087",
+      "SRS-043"
+    ],
+    "evidence_context": "Pinned HybridTRMLDT Dual-LDT/Storyworld + Hypergame Taste MTR-02C + exact EvalMath/Bayesian oracles.",
+    "inventory_sha256": "91b20cfc0dbc2c6c8eb243879535c1d806cf7579eec267e36406bda7a054fb10"
+  },
+  "world_id": "GW-05",
+  "world_name": "RIVAL LABORATORIES"
+}

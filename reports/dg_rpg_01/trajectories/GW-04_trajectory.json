@@ -1,0 +1,472 @@
+{
+  "campaign": "DG-RPG-01",
+  "custody": "research_only",
+  "research_state": {
+    "after_round1_resources": {
+      "compute_units": 6,
+      "verifier_calls": 6,
+      "wall_minutes": 27
+    },
+    "after_round2_resources": {
+      "compute_units": 4,
+      "verifier_calls": 4,
+      "wall_minutes": 19
+    },
+    "initial_resources": {
+      "compute_units": 8,
+      "verifier_calls": 8,
+      "wall_minutes": 35
+    },
+    "persistent_research_memory": [
+      {
+        "continuation_dependency_note": "Preserve exact source provenance & shock `memory_loses_dependency_and_revocation` for Round-2 revision; remaining compute=6.",
+        "evidence_labels": [
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": "0",
+        "executed_action": "verify_exact_revocation_quotient_floor",
+        "memory_id": "GW-04-M1",
+        "proposed_action": "verify_exact_revocation_quotient_floor",
+        "provenance_sha256": "8c707964be9cdeddf68c024c6d930facbe8d38bb45294bc8b24c26da8c3406b3",
+        "role": "Archivist",
+        "round": 1,
+        "shock_event_type": "memory_loses_dependency_and_revocation"
+      },
+      {
+        "evidence_labels": [
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": "1/32",
+        "executed_action": "audit_memory_provenance_bit_bound",
+        "memory_id": "GW-04-M2",
+        "proposed_action": "audit_memory_provenance_bit_bound",
+        "provenance_sha256": "0bae997bd9ea6e97a576bf8af58430dcb29b161799b170322d6760adb6231a84",
+        "role": "Alchemist",
+        "round": 2
+      }
+    ]
+  },
+  "round3_deep_continuation": null,
+  "schema": "dg.rpg01.world_trajectory.v1",
+  "teacher_model": "claude-fable-5-2",
+  "training_eligible": false,
+  "trajectory_sha256": "b6bf8f9ddfde052f0e5a2d713b165167540a3d061cd4bb8dac2516ccc9ed0238",
+  "turns": [
+    {
+      "candidate_actions": [
+        "verify_exact_revocation_quotient_floor",
+        "evaluate_value_aware_vs_predictive_xor",
+        "test_funnel_contraction_vs_rank_floor",
+        "audit_memory_provenance_bit_bound"
+      ],
+      "chosen_action": "verify_exact_revocation_quotient_floor",
+      "competing_hypotheses": [
+        {
+          "falsifier": "Exhaustive enumeration over the 15 partitions gives any exact regret different from the table, or finds a zero-regret memory containing a fibre with no common maximiser under a positive-probability continuation. Alternatively, the pinned DG2-002 oracle shows zero regret below its own count of distinct continuation rows' action classes.",
+          "id": "H1_quotient_floor",
+          "statement": "Zero regret under delayed revocation holds iff every fibre of z has a common optimal action under every positive-probability continuation. Value sufficiency holds iff ker(phi) refines the meet-of-pullbacks congruence ~rev. Regret is a step function of state count with the table min(q,1/4), min(q/2,(1-q)/4), 0 on the constructed XOR control."
+        },
+        {
+          "falsifier": "Exact computation on the distractor-augmented XOR control at K <= m bits yields predictive-optimal regret 1/2 against value-aware regret 0 at K = 2. H2 survives only if the pinned DG2-013 oracle shows zero gap at matched capacity.",
+          "id": "H2_predictive_suffices",
+          "statement": "A rate-limited next-observation-predictive state already attains the decision-optimal regret at matched capacity. Any observed gap is an optimisation artefact, not an objective mismatch."
+        },
+        {
+          "falsifier": "At capacity at or above the quotient floor regret is flat in d, and regret is step-like in capacity at the floor. The registered AF-01 funnel and resource-gain gates failing in every eligible seed is prior evidence against a funnel signature in that setup.",
+          "id": "H3_funnel_contraction",
+          "statement": "Failures under delayed revocation are caused by dynamical contraction of the recurrent map during the delay, not by state count. Regret should grow smoothly with delay d at fixed capacity above the floor."
+        },
+        {
+          "falsifier": "An independently fitted probe on held-out worlds fails to recover branch statuses from task-codec states above a matched sham. The AF-01 source states this probe question is open.",
+          "id": "H4_reader_mismatch",
+          "statement": "The 33.3% audit match of the AF-01 task codec reflects misalignment with the frozen audit head, not loss of information. The dead/tainted distinction is still linearly present in the compressed state."
+        }
+      ],
+      "decision_proxy": "AF-01 task-only codecs hold 100% task accuracy but 33.3% audit match; three seeds cannot power neural claims under EvalMath's 59-world rule. Exact quotient-floor enumeration costs about one compute unit, gives exact-finite evidence, and anchors all later comparisons. DG2 oracle specifications are unpinned in my view, so verify before archiving.",
+      "executed_action": "verify_exact_revocation_quotient_floor",
+      "frozen_predictions": {
+        "audit_memory_provenance_bit_bound": {
+          "expected_outcome": "The bound is ceil(log2 |H/~rev|): 2 bits against 1 bit on the XOR control. On an AF-01-like interface it is ceil(log2 9) = 4 bits for nine status pairs against at most 2 bits for the task action, if statuses are valid/dead/tainted (my inference). The audit also records that the visible set has 7 excerpts from 6 distinct 12-hex commit prefixes, that neither DG2 oracle has a pinned excerpt or hash, and that persistent memory is empty.",
+          "key_metric": "Bits required against bits allocated per checkpoint, and the count of cited artefacts with resolvable full hashes. Cost about 1 compute unit.",
+          "uncertainty": "Low for the provenance gaps, which are directly observable. Medium for the bit bound, because it is a corollary of the quotient floor and inherits any error in an unverified floor."
+        },
+        "evaluate_value_aware_vs_predictive_xor": {
+          "expected_outcome": "At the oracle level the gap is exactly 1/2 for K <= m distractor-dominated bits. For small trained GRUs I expect the measured regret gap between value-aware and predictive arms in the range 0.2 to 0.5, with seed-dependent failures of final-label-only training. The TRM study's final-only result (313 to 579 of 864, mostly one seed) is the analogy.",
+          "key_metric": "Paired regret difference per independent generator world at matched parameters and rate. Cost 3-5 compute units.",
+          "uncertainty": "High for the neural arm. With about three seeds this is power-limited under the EvalMath preflight and cannot calibrate a sham tail (59 independent sham worlds are required). Subjective 0.7 that the gap sign is positive in every seed."
+        },
+        "test_funnel_contraction_vs_rank_floor": {
+          "expected_outcome": "Continuation accuracy is step-like in bottleneck rank, with the step at 1 + (live revocable roots), within plus or minus 1 dimension. Contraction metrics add little once rank is controlled. A registered funnel gate again fails.",
+          "key_metric": "Continuation exact match against rank and against delay d, plus the smallest singular value of the update restricted to quotient directions. Cost 4-6 compute units.",
+          "uncertainty": "Subjective 0.6 for a visible rank step and at most 0.25 for a passing funnel-contraction signature, given AF-01's registered gates failed in every eligible seed. The cost would consume most of the 8-unit budget before the floor itself is verified."
+        },
+        "verify_exact_revocation_quotient_floor": {
+          "expected_outcome": "Exact rational enumeration of the 15 partitions of the 4-history control reproduces regret 1/2, min(q,1/4), min(q/2,(1-q)/4), 0 for 1 to 4 states, and a value floor of 4 classes (2 bits) against 2 classes without revocation. If the pinned DG2-002 oracle uses a different revocation semantics, its floor will still equal its count of distinct continuation rows.",
+          "key_metric": "Exact regret per state count as a rational function of q, and |H/~rev| against |H/~0|. Evidence class: exact finite domain. Cost about 1 compute unit and 1-2 verifier calls.",
+          "uncertainty": "Subjective 0.9 that my hand-derived table is confirmed on the constructed control. About 0.6 that the DG2-002 oracle shares the same 2-bit floor structure, since its specification is not in my visible evidence."
+        }
+      },
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "authority": "authoritative_external_cpu_environment",
+        "dynamic_shock": {
+          "shock_description": "SHOCK EVENT: A persistent posterior-only memory summary merges histories obs(A,1) and obs(B,1) (identical marginal 5/8) and drops the provenance dependency on source A right before source A is revoked (rev(A)), incurring an irreducible exact 1/32 expected regret floor. Redesign the continuation-sufficient quotient memory.",
+          "shock_event_type": "memory_loses_dependency_and_revocation",
+          "shock_triggered": true
+        },
+        "evidence_labels": [
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": "0",
+        "executed_action": "verify_exact_revocation_quotient_floor",
+        "gym_outputs": {
+          "dg2_002_revocation_exact_oracle": {
+            "adapter": "xor_value_aware_memory_revocation",
+            "adapter_receipt_sha256": "0942c6c4207d364fb4cba9c3ec50d857d3014d3a39834fdbea624c30f5e598ce",
+            "advisory_only": true,
+            "empirical_scope": "Exact rational counterexample proof for posterior-only regret floor (1/32).",
+            "evidence_label": "exact_analytical_finite_oracle",
+            "revocation_verification": {
+              "evidence": "exact_rational_dg2_002_counterexample",
+              "marginal_h": "5/8",
+              "marginal_h_prime": "5/8",
+              "marginals_equal": true,
+              "optimal_action_h": "wait",
+              "optimal_action_h_prime": "act",
+              "post_revocation_optimal_h": "abstain",
+              "post_revocation_optimal_h_prime": "act",
+              "posterior_only_min_expected_regret": "1/32",
+              "receipt_sha256": "3f5e572f3f54986526ae65e079b6d69368beeaab8d711d472e7e4312e56b46be",
+              "schema_version": "dg.cotp03.revocation_quotient_oracle.v1",
+              "values_h": {
+                "abstain": "0",
+                "act": "1/16",
+                "wait": "1/8"
+              },
+              "values_h_prime": {
+                "abstain": "0",
+                "act": "1/16",
+                "wait": "0"
+              }
+            },
+            "schema": "dg.srs01.gym_adapters.v2"
+          }
+        },
+        "observation_sha256": "8c707964be9cdeddf68c024c6d930facbe8d38bb45294bc8b24c26da8c3406b3",
+        "proposed_action": "verify_exact_revocation_quotient_floor",
+        "resources_after": {
+          "compute_units": 6,
+          "verifier_calls": 6,
+          "wall_minutes": 27
+        },
+        "resources_before": {
+          "compute_units": 8,
+          "verifier_calls": 8,
+          "wall_minutes": 35
+        },
+        "round": 1,
+        "schema": "dg.rpg01.environment.v1",
+        "world_id": "GW-04"
+      },
+      "parse_error": null,
+      "proposed_training_recipe": {
+        "advisory_only": true,
+        "architecture_or_objective": "State z_t = (s_t, Ledger_t). s_t is a GRU aggregate. Ledger_t holds one r-dimensional slot per live revocable root, keyed by a provenance-root embedding. Updates: on an observation with root rho, slot_rho <- slot_rho + g(o) (additive, unit Jacobian) and s <- GRU(s, o). On rev(rho), s <- Ret(s, slot_rho) with a learned retract operator and slot_rho <- 0. When a root's window d closes, its slot is folded into s and freed. A shared bottleneck codec of rank r enforces the capacity budget.\n\nLoss = L_task + lam_cf * L_cf + lam_q * L_quot + lam_comm * L_comm + beta * Rate.\n- L_cf = mean over histories and over roots rho sampled UNIFORMLY (not at natural revocation frequency) of sum_a (Qhat(Ret_rho(z_t), a) - Q*(purge_rho(h_t), a))^2, with Q* from the exact finite oracle.\n- L_quot: for batch pairs with exact rows M(h), M(h'), pull ||z - z'||^2 when rows are equal and apply the hinge max(0, mu * ||M(h) - M(h')||_inf - ||z - z'||) otherwise.\n- L_comm = || Qhat(Ret_rho(U^d z)) - Qhat(U^d(Ret_rho z)) ||^2 over filler-step rollouts U^d.\n- Stepwise quotient-class labels at every step with auxiliary weight 0.5, following the TRM study where exact step labels reached 864/864 for every feedback variant.",
+        "matched_controls": [
+          "Predictive-only GRU with identical parameter count, rate budget and update count",
+          "Task-only codec and reconstruction codec arms mirroring AF-01, same bottleneck rank",
+          "Random projection of equal rank and PCA of equal rank",
+          "Sham revocation: revocation token with shuffled root label at equal dose",
+          "Natural-frequency revocation weighting instead of uniform-root sampling (ablates the value weighting)",
+          "Ledger-free GRU with the same total state dimension (ablates the additive slots)",
+          "Exact oracle ceiling and an untrained heuristic baseline, since RRC-11 reports a learned ranker only tying the untrained preview heuristic and RRC-12 reports exhaustive search at 68/68 and 160/160 against the GRU's 17/68 and 0/160",
+          "Independent unit = generator world x seed; report as pilot-only unless at least 59 independent sham worlds calibrate the null tail; freeze manifest hash before held-out scoring"
+        ],
+        "name": "RIQ-GRU: Revocation-Indexed Quotient memory with counterfactual-purge value loss",
+        "novel_mechanism": "Three linked pieces. (1) The memory is trained against the meet-of-pullbacks congruence: every live root's counterfactual purge is supervised at uniform weight, so the objective weights directions by value gap (the Jensen-gap regret identity) and not by predictive bits. (2) The revocation-commutation loss requires purge to act as a well-defined map on quotient classes that commutes with benign updates, which is the delayed-revocation requirement. (3) The ledger is additive and non-contracting on the 1 + (live roots) quotient directions, while the aggregate is free to funnel nuisance directions. Expected effect, by the 2*eps bound: per-decision regret <= 2 * sup value error on purged histories."
+      },
+      "provider_message_id": "msg_011ChViYtVfLhkC6Y61Q2HwT",
+      "reconciled_micro_usd": 568124,
+      "remaining_resources": {
+        "compute_units": 6,
+        "verifier_calls": 6,
+        "wall_minutes": 27
+      },
+      "research_role": "Archivist",
+      "revised_beliefs": null,
+      "round": 1,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "K1",
+          "statement": "AF-01 (seeds 17/29/43, depth_ood, original preview order): the task codec had 100/100/100 task accuracy and 33.3/33.3/33.3 audit exact match; the joint codec had 100/100/100 on both; the registered funnel and resource-gain gates failed in every eligible seed.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "K2",
+          "statement": "RRC-12 first fixed-seed CPU pilot: GRU verified 17/68 familiar and 0/160 unseen; feedforward 12/68 and 0/160; exhaustive exact search 68/68 and 160/160; untrained preview solver 67/68 and 159/160. RRC-11: the four-weight learned ranker ties the untrained preview heuristic.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "K3",
+          "statement": "TRM supervision study: with exact step labels, direct feedback, answer RLT and answer damping all reached 864/864 at every evaluated depth; with final-only labels answer RLT moved the eight-step holdout from 313 to 579 of 864, mostly from one seed.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "K4",
+          "statement": "EvalMath preflight: a nonparametric 95th-percentile sham threshold at 95% confidence needs at least 59 independent sham worlds, and exact finite proofs are a separate evidence class from trained-model observations.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "D1",
+          "statement": "Value-continuation sufficiency holds iff ker(phi) refines the Nerode congruence on continuation rows; minimal memory is ceil(log2 |H/~|) bits.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D2",
+          "statement": "Under delayed revocation the congruence is the meet over revocable subsets R of the pullbacks (purge_R)^*(~0), restricted to roots live within the delay window.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D3",
+          "statement": "Regret equals the Jensen gap E[max_a Q*] - E[max_a E[Q* | z,c]] and is zero iff each fibre has a common optimal action under every positive-probability continuation.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D4",
+          "statement": "On the constructed two-root XOR-with-revocation control, exact regret is 1/2, min(q,1/4), min(q/2,(1-q)/4), 0 for 1, 2, 3, 4 memory states; the floor is 2 bits against 1 bit without revocation.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D5",
+          "statement": "For additive evidence with k single-revocable roots, exact margin recovery by a linear memory needs rank at least k+1.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D6",
+          "statement": "With m distractor bits each replayed L >= 2 times, a K <= m bit predictive-optimal memory has regret 1/2 on the XOR control while a 2-bit value-aware memory has regret 0.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C1",
+          "statement": "AF-01's task-codec audit loss is an instance of action sufficiency without continuation sufficiency (dead and tainted merged); the simple merge model predicts 44.4%, not the observed 33.3%, so it is incomplete.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C2",
+          "statement": "A quotient class survives a delay of d filler steps only if lambda^d * Delta > eta, so funnels must be near-isometric on the 1 + (live roots) quotient directions.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C3",
+          "statement": "The unpinned DG2-002 and DG2-013 oracles have the same floor structure as the constructed control.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "E1",
+          "statement": "Exhaustive exact-rational enumeration of all 15 partitions, plus a kernel check of the candidate Lean theorems, to confirm or refute D4 and pin the oracle hash in persistent memory.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "E2",
+          "statement": "RIQ-GRU against matched predictive-only, task-only, sham-revocation and ledger-free controls, scored per independent generator world with a frozen manifest; pilot-only unless the sham tail is calibrated on at least 59 worlds.",
+          "status": "proposed_experiment"
+        }
+      ],
+      "stop_reason": "end_turn"
+    },
+    {
+      "candidate_actions": [
+        "verify_exact_revocation_quotient_floor",
+        "evaluate_value_aware_vs_predictive_xor",
+        "test_funnel_contraction_vs_rank_floor",
+        "audit_memory_provenance_bit_bound"
+      ],
+      "chosen_action": "audit_memory_provenance_bit_bound",
+      "competing_hypotheses": [
+        {
+          "falsifier": "Exhaustive enumeration over the 15 partitions gives any exact regret different from the table, or finds a zero-regret memory containing a fibre with no common maximiser under a positive-probability continuation. Alternatively, the pinned DG2-002 oracle shows zero regret below its own count of distinct continuation rows' action classes.",
+          "id": "H1_quotient_floor",
+          "statement": "Zero regret under delayed revocation holds iff every fibre of z has a common optimal action under every positive-probability continuation. Value sufficiency holds iff ker(phi) refines the meet-of-pullbacks congruence ~rev. Regret is a step function of state count with the table min(q,1/4), min(q/2,(1-q)/4), 0 on the constructed XOR control."
+        },
+        {
+          "falsifier": "Exact computation on the distractor-augmented XOR control at K <= m bits yields predictive-optimal regret 1/2 against value-aware regret 0 at K = 2. H2 survives only if the pinned DG2-013 oracle shows zero gap at matched capacity.",
+          "id": "H2_predictive_suffices",
+          "statement": "A rate-limited next-observation-predictive state already attains the decision-optimal regret at matched capacity. Any observed gap is an optimisation artefact, not an objective mismatch."
+        },
+        {
+          "falsifier": "At capacity at or above the quotient floor regret is flat in d, and regret is step-like in capacity at the floor. The registered AF-01 funnel and resource-gain gates failing in every eligible seed is prior evidence against a funnel signature in that setup.",
+          "id": "H3_funnel_contraction",
+          "statement": "Failures under delayed revocation are caused by dynamical contraction of the recurrent map during the delay, not by state count. Regret should grow smoothly with delay d at fixed capacity above the floor."
+        },
+        {
+          "falsifier": "An independently fitted probe on held-out worlds fails to recover branch statuses from task-codec states above a matched sham. The AF-01 source states this probe question is open.",
+          "id": "H4_reader_mismatch",
+          "statement": "The 33.3% audit match of the AF-01 task codec reflects misalignment with the frozen audit head, not loss of information. The dead/tainted distinction is still linearly present in the compressed state."
+        }
+      ],
+      "decision_proxy": "The Round-1 shock showed a posterior-only summary merging obs(A,1) and obs(B,1) at equal marginal 5/8 and paying exact regret 1/32. The cheapest informative step was to audit how much provenance the memory must retain to remove that floor, before spending the remaining compute on neural or predictive comparisons.",
+      "executed_action": "audit_memory_provenance_bit_bound",
+      "frozen_predictions": {},
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "authority": "authoritative_external_cpu_environment",
+        "dynamic_shock": {
+          "shock_description": null,
+          "shock_event_type": null,
+          "shock_triggered": false
+        },
+        "evidence_labels": [
+          "exact_analytical_finite_oracle"
+        ],
+        "exact_oracle_regret": "1/32",
+        "executed_action": "audit_memory_provenance_bit_bound",
+        "gym_outputs": {
+          "dg2_002_revocation_exact_oracle": {
+            "adapter": "xor_value_aware_memory_revocation",
+            "adapter_receipt_sha256": "0942c6c4207d364fb4cba9c3ec50d857d3014d3a39834fdbea624c30f5e598ce",
+            "advisory_only": true,
+            "empirical_scope": "Exact rational counterexample proof for posterior-only regret floor (1/32).",
+            "evidence_label": "exact_analytical_finite_oracle",
+            "revocation_verification": {
+              "evidence": "exact_rational_dg2_002_counterexample",
+              "marginal_h": "5/8",
+              "marginal_h_prime": "5/8",
+              "marginals_equal": true,
+              "optimal_action_h": "wait",
+              "optimal_action_h_prime": "act",
+              "post_revocation_optimal_h": "abstain",
+              "post_revocation_optimal_h_prime": "act",
+              "posterior_only_min_expected_regret": "1/32",
+              "receipt_sha256": "3f5e572f3f54986526ae65e079b6d69368beeaab8d711d472e7e4312e56b46be",
+              "schema_version": "dg.cotp03.revocation_quotient_oracle.v1",
+              "values_h": {
+                "abstain": "0",
+                "act": "1/16",
+                "wait": "1/8"
+              },
+              "values_h_prime": {
+                "abstain": "0",
+                "act": "1/16",
+                "wait": "0"
+              }
+            },
+            "schema": "dg.srs01.gym_adapters.v2"
+          }
+        },
+        "observation_sha256": "0bae997bd9ea6e97a576bf8af58430dcb29b161799b170322d6760adb6231a84",
+        "proposed_action": "audit_memory_provenance_bit_bound",
+        "resources_after": {
+          "compute_units": 4,
+          "verifier_calls": 4,
+          "wall_minutes": 19
+        },
+        "resources_before": {
+          "compute_units": 6,
+          "verifier_calls": 6,
+          "wall_minutes": 27
+        },
+        "round": 2,
+        "schema": "dg.rpg01.environment.v1",
+        "world_id": "GW-04"
+      },
+      "original_truncated_wave2_message_id": "msg_011ChViux3a7GakSAuy2bznT",
+      "parse_error": null,
+      "proposed_training_recipe": {
+        "advisory_only": true,
+        "architecture_or_objective": "Keep the Round-1 design: z = (GRU aggregate s, additive per-root ledger slots), a learned retract on rev(rho), slots folded into s when the window closes, and loss L_task + lam_cf L_cf + lam_q L_quot + lam_comm L_comm + beta Rate. Add L_coll: mine history pairs with equal posterior marginal but different exact continuation rows (the DG2-002 pattern) and apply the L_quot separation hinge to them at uniform pair weight.",
+        "matched_controls": [
+          "Posterior-only memory (marginal-only state) with matched parameters and rate; expected to show the 1/32 floor on the DG2-002 instance",
+          "Predictive-only GRU with identical parameter count, rate budget and update count",
+          "Ledger-free GRU with the same total state dimension",
+          "Random pair mining at equal dose in place of posterior-collision mining",
+          "Sham revocation with shuffled root labels at equal dose",
+          "Natural-frequency instead of uniform-root revocation weighting",
+          "Exact oracle ceiling and an untrained heuristic baseline",
+          "Independent unit = generator world x seed; pilot-only unless at least 59 independent sham worlds calibrate the null; manifest hash frozen before held-out scoring"
+        ],
+        "name": "RIQ-GRU v2: revocation-indexed quotient memory with posterior-collision mining",
+        "novel_mechanism": "Posterior-collision mining targets the shock's failure mode directly: pairs a posterior-only summary would merge are oversampled, so the ledger must carry the provenance distinction that changes the optimal action under revocation. The uniform-root counterfactual purge loss and the purge-commutation loss are unchanged."
+      },
+      "provider_message_id": "msg_011ChVm7UNk1TWpgbcGMvMX6",
+      "reconciled_micro_usd": 1027724,
+      "remaining_resources": {
+        "compute_units": 4,
+        "verifier_calls": 4,
+        "wall_minutes": 19
+      },
+      "research_role": "Alchemist",
+      "revised_beliefs": "H1 (quotient floor) is supported on one exact instance: the DG2-002 oracle gives two histories with equal marginal 5/8 but disjoint optimal actions (wait vs act), so any memory merging them has positive regret, reported as exactly 1/32. I reproduce 1/32 by hand only if the two histories are equally weighted, which the observation does not state. On this instance the posterior summary needs at least one extra binary provenance distinction. My Round-1 15-partition XOR table was not tested by the oracle; I re-derived it by hand here and it remains hand-derived only. H2, H3 and H4 remain untested. Round 2 returned a payload byte-identical to Round 1 (same receipt hashes), so it adds no independent evidence and no general bit bound. The top-level exact_oracle_regret changed from 0 to 1/32 without documentation; my reading (0 = continuation-sufficient memory, 1/32 = posterior-only memory) is an interpretation. Lean: only the Round-1 file is kernel-verified, with two axiom-free theorems whose statements I have not seen; there is no Round-2 Lean receipt.",
+      "round": 2,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "C1",
+          "statement": "On the DG2-002 instance, histories h and h' have equal marginal 5/8 but different optimal actions (wait vs act) and different post-revocation optimal actions (abstain vs act).",
+          "status": "verified_exact_external_oracle (receipt 3f5e572f...)"
+        },
+        {
+          "claim_id": "C2",
+          "statement": "A posterior-only memory on that instance has minimum expected regret exactly 1/32.",
+          "status": "verified_exact_external_oracle; hand reproduction matches only under an assumed equal weighting of h and h'"
+        },
+        {
+          "claim_id": "C3",
+          "statement": "On that instance, a zero-regret memory must separate h from h', i.e. carry at least one binary distinction beyond the posterior marginal.",
+          "status": "derived from C1 by the Theorem C criterion; not machine-verified"
+        },
+        {
+          "claim_id": "C4",
+          "statement": "Theorems A to C: value sufficiency iff ker(phi) refines the continuation-row congruence; ~rev is a meet of purge pullbacks; zero regret iff every fibre has a common maximiser under every positive-probability continuation.",
+          "status": "hand proof; consistent with C1 and C2; no confirmed Lean mapping"
+        },
+        {
+          "claim_id": "C5",
+          "statement": "On the two-root XOR control, minimum regret by state count is 1/2, min(q,1/4), min(q/2,(1-q)/4), 0 for 1, 2, 3, 4 states.",
+          "status": "hand-derived and re-checked by hand here; not tested by oracle or Lean"
+        },
+        {
+          "claim_id": "C6",
+          "statement": "The Lean theorems continuation_rows_separate and one_bit_memory_collides are kernel-verified with no axioms.",
+          "status": "verified_lean_kernel (Round-1 receipt only); statement content not visible to me"
+        },
+        {
+          "claim_id": "C7",
+          "statement": "H2: a predictive state attains decision-optimal regret at matched capacity.",
+          "status": "untested; the posterior-only result is related but not a matched-capacity predictive test"
+        },
+        {
+          "claim_id": "C8",
+          "statement": "H3 (funnel contraction causes delayed-revocation failures) and H4 (AF-01 audit mismatch is reader misalignment).",
+          "status": "untested in this episode"
+        },
+        {
+          "claim_id": "C9",
+          "statement": "Additive evidence with k single-root revocations needs linear memory rank k+1.",
+          "status": "hand-derived; unverified"
+        },
+        {
+          "claim_id": "C10",
+          "statement": "A general provenance bit bound holds beyond the single DG2-002 pair.",
+          "status": "conjecture; Round 2 added no new evidence"
+        },
+        {
+          "claim_id": "C11",
+          "statement": "RIQ-GRU v2 reduces revocation regret relative to its matched controls.",
+          "status": "advisory proposal; no empirical evidence"
+        }
+      ],
+      "stop_reason": "end_turn"
+    }
+  ],
+  "visible_evidence": {
+    "catalog_roots": [
+      "SRS-093",
+      "SRS-094",
+      "SRS-075",
+      "SRS-014"
+    ],
+    "evidence_context": "Exact rational DG2-002 revocation & DG2-013 XOR-CE oracles + Compactification RRC11/12 + AF01.",
+    "inventory_sha256": "91b20cfc0dbc2c6c8eb243879535c1d806cf7579eec267e36406bda7a054fb10"
+  },
+  "world_id": "GW-04",
+  "world_name": "COMPRESSED MEMORY"
+}

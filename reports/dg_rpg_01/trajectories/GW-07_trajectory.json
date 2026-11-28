@@ -1,0 +1,692 @@
+{
+  "campaign": "DG-RPG-01",
+  "custody": "research_only",
+  "research_state": {
+    "after_round1_resources": {
+      "compute_units": 8,
+      "verifier_calls": 6,
+      "wall_minutes": 37
+    },
+    "after_round2_resources": {
+      "compute_units": 6,
+      "verifier_calls": 4,
+      "wall_minutes": 29
+    },
+    "initial_resources": {
+      "compute_units": 10,
+      "verifier_calls": 8,
+      "wall_minutes": 45
+    },
+    "persistent_research_memory": [
+      {
+        "continuation_dependency_note": "Preserve exact source provenance & shock `new_checkpoint_shifts_schedule` for Round-2 revision; remaining compute=8.",
+        "evidence_labels": [
+          "exact_analytical_finite_oracle",
+          "real_read_only_training_telemetry"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "audit_aleph_step383_full_trajectory",
+        "memory_id": "GW-07-M1",
+        "proposed_action": "audit_aleph_step383_full_trajectory",
+        "provenance_sha256": "851328d9f9d6a32ebf8cceecc7b5f226de3033edc992227ccfc53305717a9848",
+        "role": "Archivist",
+        "round": 1,
+        "shock_event_type": "new_checkpoint_shifts_schedule"
+      },
+      {
+        "evidence_labels": [
+          "exact_analytical_finite_oracle",
+          "real_read_only_training_telemetry"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "optimize_checkpoint_branch_allocation",
+        "memory_id": "GW-07-M2",
+        "proposed_action": "optimize_checkpoint_branch_allocation",
+        "provenance_sha256": "770678ecd592292bc1ead6d20522f968bc5ccb11e32f933bc72afe56791612ac",
+        "role": "Quartermaster",
+        "round": 2
+      }
+    ]
+  },
+  "round3_deep_continuation": {
+    "parse_error": null,
+    "parsed": {
+      "chosen_action_round3": "paired_frozen_probe_backeval_step341_vs_step383_then_commit_step383_parent",
+      "decision_proxy_round3": "Keep step-383 as Stage-500M parent; retain step-341 as a durable rewind option. Rewind only if a paired frozen-probe evaluation shows 383's held-out mixture NLL worse than 341's by more than a 42-step recovery margin. Never rank checkpoints on training-batch lane NLL. Cap score-only dev queries at five per dev version.",
+      "deep_mathematical_synthesis": "SCOPE AND HONESTY. I hold the full Round-2 observation but only memory stubs for Round 1 (action, evidence labels, shock type new_checkpoint_shifts_schedule). round2_revised_beliefs and round2_successor_recipe arrived empty, and exact_oracle_regret is null in both rounds. I therefore make no regret claim. Nothing proposed below (probe evaluation, pilot, Lean check) has been run, and no Lean kernel receipt exists for the attached file. The Round-3 action label is my own proposal; the action vocabulary was not supplied, so the environment may apply a fallback.\n\nARC. Round 1 audited the step-383 trajectory and was hit by a schedule-shifting checkpoint. Round 2 optimised branch allocation and returned two real telemetry snapshots (steps 341 and 383) plus an exact leakage bound for the Stage-500M dev channel. The Round-3 question is the time-travel question: branch Stage-500M from step 383 (stage complete, 100,000,000 positions, restart parity exact) or rewind to step 341, where code_tests looked far better.\n\nHAND-CHECKED CONSISTENCY (arithmetic only).\n(1) Lane deltas telescope exactly. code: -7.8962 + 1.0769 = -6.8193. edu: -2.8588 + 0.7337 = -2.1251. math: -4.1877 + 0.0695 = -4.1182. sci: -2.6861 - 0.3092 = -2.9953. The step-300 window telescopes the same way.\n(2) Derived levels. code_tests was 1.5194 at step 300, 1.2048 at 341, 3.7237 at 375 and 2.2817 at 383. scientific_papers was 6.2594, 6.1315 and 5.8223 at steps 300, 341 and 383. Absolute levels for the other two lanes are not in the observation.\n(3) Positions. 89,167,488 + 10,832,512 = 100,000,000. The mean step up to 341 is about 261,488 positions and the mean over the last 42 steps is about 257,917. If full steps are roughly uniform, step 383 is a partial batch of about 43 percent of a full step (an estimate, not a telemetry field). Its loss of 4.967317 is then not comparable with the step-382 full loss of 4.486495, and the +0.480822 gap is not evidence of regression.\n(4) Leakage rationals. 3/4 - 7/10 = 1/20 is the shared-error excess. eps0 = (1/20)/(3/4) = 1/15, equivalently (3/4)(14/15) = 7/10. Reading eps0 as the share of observed accuracy due to shared judge error is my inference from these identities, not a documented definition.\n\nKEY INFERENCE. code_tests fell 1.4420 nats in the 8 steps from 375 to 383, against 0.3146 nats in the 41 steps from 300 to 341. That is a per-step rate about 23 times higher, and learning at step ~380 does not plausibly do that. So the lane-NLL instrument has batch-composition noise of at least about 1.4 nats on an 8-step scale. The step-341 reading of 1.2048, which the adapter itself flagged for a duplication/boilerplate audit, is then a snapshot of the model plus the shard, not of the model alone. educational_reference differs: it rose in two consecutive windows (+1.3256, then +0.7337), so it is the lane where true forgetting is most plausible and needs a clean measurement. informal_math is flat (+0.0695) and scientific_papers improves (-0.3092) with the highest residual (5.8223).\n\nTHREE RESULTS.\n(A) Snapshot non-identifiability. Write the training-batch lane NLL as y(t) = m(t) + s(shard(t)), with m the model's population lane loss and s a shard offset. The observed code_tests pair (1.2048, 2.2817) is fitted exactly by a model that improved from 341 to 383 and by one that regressed. Checkpoint ranking is not identified by this telemetry.\n(B) Paired-probe identification. On a frozen probe P, the difference D = L(theta_383; P) - L(theta_341; P) cancels s exactly and concentrates at rate O(sigma_d / sqrt(n)), where sigma_d is the paired per-sequence standard deviation.\n(C) Time-travel asymmetry. Let V_c(n) be the best achievable held-out loss after n further steps from checkpoint c. If replaying the realised 42-step segment is admissible (supported, not proven, by exact restart parity), then V_341(n+42) <= V_383(n). Hence V_341(n) - V_383(n) <= V_341(n) - V_341(n+42). Rewinding at equal additional budget can lose at most the marginal value of 42 steps. For Stage-500M that is about 2.7 percent of a horizon of roughly 1,530 steps. This bounds optimal-policy values, not any fixed realised schedule.\n\nLEAKAGE. Under the module's L2 model (instance parameters not shown to me), the modelled extraction needs at least 6 score-only queries and 21 suffice by group testing. Capping at 5 queries per dev version stays strictly below the lower bound, though each query still leaks partial information. L4 gives observed 3/4 against independent 7/10 with ceiling 9/10, and the ceiling is not reachable without memorisation. A judged score approaching 9/10 should therefore be treated as a leakage alarm. beta_1 = 0 means the category graph is a forest, so separate equals joint and per-lane audits lose nothing while the graph stays acyclic.\n\nDECISION. Step 341 is durable (its sha256 is known), so the rewind option costs nothing to hold. By (A) the telemetry cannot justify exercising it; by (B) a cheap paired evaluation can. Keep 383 as the default parent, measure, then decide. Define the schedule in positions rather than steps so that a new checkpoint cannot shift it again.",
+      "final_monograph_addendum_markdown": "# Addendum R3 — GW-07 CHECKPOINT TIME TRAVEL\n\n## 0. Status\n- **Evidence used:** Round-2 authoritative observation (sha256 `770678ec…12ac`) with labels `real_read_only_training_telemetry` and `exact_analytical_finite_oracle`; Round-1 memory stub only (sha256 `851328d9…9848`).\n- **Not available:** Round-1 observation body, Round-2 revised beliefs and recipe (both empty), any oracle regret (null in both rounds), any Lean kernel receipt.\n- **Not done:** no experiment, pilot or verification proposed here has been executed. The telemetry adapters are marked `advisory_only`.\n\n## 1. Telemetry (derived values are hand arithmetic)\n| Lane | Δ 300→341 | Δ 341→383 | Δ 300→383 | Level @383 |\n|---|---|---|---|---|\n| code_tests | −0.3146 | +1.0769 | +0.7623 | 2.2817 |\n| educational_reference | +1.3256 | +0.7337 | +2.0593 | not reported |\n| informal_math | −0.9621 | +0.0695 | −0.8926 | not reported |\n| scientific_papers | −0.1279 | −0.3092 | −0.4371 | 5.8223 |\n\n- All deltas telescope exactly across the two snapshots.\n- code_tests path: 1.5194 (300) → 1.2048 (341) → 3.7237 (375) → 2.2817 (383).\n- The 375→383 fall of 1.4420 nats in 8 steps is about 23 times the per-step rate of 300→341. This is taken as evidence that batch composition dominates the lane reading.\n- Step 383 is a partial batch (estimated at about 43 percent of a full step, assuming uniform full steps). Its loss of 4.967317 is not comparable with the step-382 full loss of 4.486495.\n\n## 2. Proposition GW07-R3\n1. **Non-identifiability.** With y = m + s (model plus shard offset), the code_tests snapshots at 341 and 383 are fitted exactly by an improving model and by a regressing one. Lane snapshots cannot rank checkpoints.\n2. **Paired identification.** On a frozen probe shared by both checkpoints, s cancels. The paired difference D = L(383) − L(341) is the decision statistic.\n3. **Time-travel asymmetry.** Under replay-closure, V_341(n) ≤ V_383(n) + δ_42(n). Rewinding loses at most the marginal value of 42 steps (about 2.7 percent of the Stage-500M horizon). Its gain must be measured.\n4. **Dev channel**, conditional on the leakage module's model. At most 5 score-only queries per dev version (5 < 6 ≤ 21). Judged accuracy deflates by 14/15 at the measured point (3/4 → 7/10). The 9/10 ceiling is unreachable without memorisation. Per-lane audits are exact while β₁ = 0.\n\nA self-contained Lean 4 file (no imports, no placeholders) encodes items 1–3 and the arithmetic of item 4. **It is pending kernel verification.**\n\n## 3. Decision\nKeep step 383 as the Stage-500M parent and keep step 341 as a durable rewind option. Rewind only if the 95 percent lower bound of paired D_mix exceeds τ = max(0.10 nats, probe gain over the first 42 pilot steps). Index the schedule by positions so that a new checkpoint cannot shift it.\n\n## 4. Next-stage protocol\n| ID | Experiment | Discriminates | Pass / trigger |\n|---|---|---|---|\n| E1 | Back-evaluate 341 and 383 on frozen per-lane probes | shard heterogeneity vs forgetting | D_code ≤ 0 within CI supports heterogeneity; D_edu lower bound > 0 supports forgetting |\n| E2 | Shard manifest and duplicate audit, steps 335–345 and 370–383 | cause of the 1.2048 reading | lane NLL tracks shard id or duplicate rate |\n| E3 | Position-weighted loss accounting | partial-batch artefact | step-383 gap explained by batch size or mix |\n| E4 | 42-step pilot from 383 with stratified mixing, probes at both ends | calibrates τ; tests whether swings vanish | lane-NLL swing amplitude drops well below 1.4 nats |\n| E5 | Conditional 42-step replay from 341 (only if E1 triggers) | value of rewinding | paired probe gain over the 383 pilot exceeds τ |\n| E6 | Kernel check of the Lean companion | formal status of §2 | receipt recorded verbatim, pass or fail |\n\n## 5. Limitations\n- The partial-batch share, the reading of ε₀ and the query-cap semantics are inferences from reported numbers; the module's instance parameters were not visible.\n- Item 3 bounds optimal-policy values under an assumed replay-closure; it does not bound any fixed realised schedule.\n- The sample-size formula needs σ_d, which is unmeasured.\n- The prior favouring shard heterogeneity for code_tests rests on the rate argument and the adapter flag, not on a controlled measurement. The two-window rise in educational_reference remains unexplained.",
+      "final_successor_recipe": {
+        "data": {
+          "code_tests_audit": "Exact and near-duplicate rate and boilerplate fraction for shards served near steps 335-345 and 370-383.",
+          "lane_weights": "Unchanged by default. Raise the educational_reference sampling weight only if the lower confidence bound of paired D_edu is above 0.",
+          "mixing": "Shard-stratified interleaving, so each optimizer step sees a stable lane mix and a stable within-lane shard mix.",
+          "shard_manifest": "Per-step log of lane, shard id and shard hash for every batch. Back-fill steps 300 to 383 if logs allow."
+        },
+        "dev_leakage_controls": {
+          "alarm": "Judged accuracy approaching the 9/10 noise ceiling triggers a memorisation audit, because the ceiling is not reachable without memorisation per the L4 result.",
+          "decomposition": "Audit lanes separately while beta_1 = 0. Recompute beta_1 whenever the category graph changes; if it becomes positive, switch to a joint audit.",
+          "judge_correction": "Report judged accuracy raw and multiplied by 14/15. Re-measure the shared-error excess with an independent judge at each new operating point.",
+          "score_only_query_cap": "At most 5 queries per frozen dev version (below the module lower bound of 6). Rotate the dev version when the cap is reached."
+        },
+        "evaluation": {
+          "back_evaluation": "Evaluate steps 341 and 383 on all four probes before any Stage-500M training. Add step 300 if that checkpoint is durable.",
+          "cadence": "Run the same probes at every durable checkpoint. Training-batch lane NLL is diagnostic only.",
+          "frozen_probes": "One held-out probe set per lane, hash-disjoint from training shards, near-duplicate filtered for code_tests, fixed for the whole stage.",
+          "statistic": "Paired per-sequence NLL difference with an empirical-Bernstein or bootstrap 95 percent interval, per lane and for the training mixture."
+        },
+        "parent_checkpoint": {
+          "id": "aleph-direct-a-stage100m-tpu-v5e1-step0383-group_0383_bd4563db4b30",
+          "sha256": "722ea502d031b2b9185ec58271a2e4342d57717a33fe3b5ea67f2ecd89787301",
+          "why": "stage_complete true, restart parity exact, informal_math flat and scientific_papers improving over steps 341 to 383"
+        },
+        "resource_plan": {
+          "A1_paired_probe_backeval_and_shard_audit": {
+            "compute_units": 2,
+            "verifier_calls": 1,
+            "wall_minutes": 8
+          },
+          "A2_lean_kernel_check_of_attached_file": {
+            "compute_units": 0,
+            "verifier_calls": 1,
+            "wall_minutes": 3
+          },
+          "A3_42_step_pilot_from_383_with_stratified_mixing": {
+            "compute_units": 2,
+            "verifier_calls": 1,
+            "wall_minutes": 10
+          },
+          "note": "Units are planning allocations inferred from the Round-2 action cost (2 compute, 2 verifier calls, 8 minutes). Whether each item fits its allocation is unknown.",
+          "remaining": {
+            "compute_units": 6,
+            "verifier_calls": 4,
+            "wall_minutes": 29
+          },
+          "reserve_for_shock_or_conditional_341_replay": {
+            "compute_units": 2,
+            "verifier_calls": 1,
+            "wall_minutes": 8
+          }
+        },
+        "retained_rewind_option": {
+          "exercise_rule": "Branch from 341 only if the paired mixture difference D_mix = L(383;P) - L(341;P) has a 95 percent lower confidence bound above tau. tau = max(0.10 nats, the probe improvement measured over the first 42 pilot steps from 383). Otherwise 341 stays archived.",
+          "id": "aleph-direct-a-stage100m-tpu-v5e1-step0341-group_0341_370a39debccc",
+          "sha256": "0230ee6d59dd487abca068435f036f216905bc9156df19504dd20984694c5f50"
+        },
+        "schedule": {
+          "hyperparameters": "No learning-rate or lane-weight change until the paired probe result exists.",
+          "index": "processed positions, never optimizer steps or latest-checkpoint identity (the response to the Round-1 shock new_checkpoint_shifts_schedule)",
+          "partial_batches": "Log the position count of every step. Exclude or position-weight partial steps such as step 383 in loss comparisons."
+        },
+        "stage": "Stage-500M: continue from 100,000,000 to 500,000,000 processed positions (about 1,530 full steps at about 261.5k positions per step).",
+        "status": "Proposal only. Nothing in this recipe has been executed or verified. Thresholds are pre-registration defaults to be calibrated.",
+        "stop_conditions": [
+          "Lower confidence bound of paired D_mix above tau: halt the 383 continuation, run the conditional 341 replay with stratified mixing, and re-decide.",
+          "Restart parity not exact on any resume: halt and investigate before further training.",
+          "Dev query cap reached with no fresh dev version: no further checkpoint selection on dev.",
+          "A probe-to-train duplicate is found: invalidate that lane's probe results and rebuild the probe."
+        ]
+      },
+      "novel_proposition_or_counterexample": "PROPOSITION GW07-R3 (checkpoint time travel is not decidable from lane snapshots, is decidable from paired probes, and has bounded downside).\n\n(i) COUNTEREXAMPLE to the claim that the lower training-batch code_tests NLL at step 341 makes it the better branch point. Take the observed values, scaled by 10^4: y(341) = 12048 and y(383) = 22817, with y = m + s.\nWorld A (shard heterogeneity): m(341) = 10000, s(341) = 2048, m(383) = 9000, s(383) = 13817. The model improved.\nWorld B (true forgetting): m(341) = 12048, m(383) = 22817, s = 0. The model regressed.\nBoth worlds reproduce the telemetry exactly and prescribe opposite branch decisions. Any rule that ranks checkpoints by this statistic is wrong in one of them. The 23x rate anomaly between steps 375-383 and 300-341 shows that s is not negligible: 14420 * 41 = 591220 exceeds 23 * 3146 * 8 = 578864.\n\n(ii) IDENTIFICATION. For any frozen probe P shared by both checkpoints, (m(383) + s(P)) - (m(341) + s(P)) = m(383) - m(341). The paired difference is shard-free. With n probe sequences and paired standard deviation sigma_d, a gap tau is resolved at 5 percent size and 80 percent power once n >= (2.8 * sigma_d / tau)^2. As an illustration only, sigma_d = 0.5 nats and tau = 0.1 nats give n of about 196; sigma_d has not been measured.\n\n(iii) ASYMMETRY. If V_341(n+42) <= V_383(n) (replay-closure), then V_341(n) <= V_383(n) + delta_42(n), where delta_42(n) = V_341(n) - V_341(n+42). Rewinding cannot lose more than the marginal value of 42 steps. Its possible gain is not bounded by this argument and must be measured.\n\n(iv) DEV-CHANNEL COROLLARY, conditional on the module's model. At most 5 score-only queries per dev version, since 5 < 6 <= 21. Judged accuracy is reported raw and deflated by 14/15 at the measured operating point, since (3/4)(14/15) = 7/10. Per-lane audits are exact while beta_1 = 0.\n\nFALSIFIABLE PREDICTIONS for the paired probe, with D = L(383) - L(341).\nUnder shard heterogeneity: D_code <= 0 and D_math <= 0 within error, D_sci < 0, and training-batch lane NLL tracks shard identity.\nUnder true forgetting: D_code is about +1.08 and D_edu is about +0.73, matching the training-batch deltas.\nMixed outcome I consider most likely, stated as a prior and not a result: D_code is near or below 0, and D_edu is positive but smaller than +0.73.\n\nSTATUS. Parts (i) to (iii) and the arithmetic of (iv) are encoded in the attached Lean file. That file has not been kernel-checked.",
+      "repaired_lean4_code": "/-\nDG-RPG-01 / GW-07 (CHECKPOINT TIME TRAVEL) -- Round-3 formal companion.\nSelf-contained Lean 4: no imports, no placeholders, core tactics only (decide, omega).\nStatus: NOT yet kernel-checked. No verification receipt exists for this file.\nAll NLL values are scaled by 10^4 and taken from the Round-2 telemetry observation.\n-/\n\nnamespace DGRPG01.GW07\n\n/-! ## 1. Telemetry bookkeeping -/\n\n/-- Positions at step 341 plus the remainder equal the 100M stage budget. -/\ntheorem positions_close : 89167488 + 10832512 = 100000000 := by decide\n\ntheorem steps_close : 341 + 42 = 383 := by decide\n\n/-- Lane deltas (step 40 -> 341 -> 383) telescope exactly:\n    code_tests, educational_reference, informal_math, scientific_papers. -/\ntheorem lane_telescoping_from_step40 :\n    78962 = 68193 + 10769 ∧ 28588 = 21251 + 7337 ∧\n    41877 = 41182 + 695 ∧ 26861 + 3092 = 29953 := by decide\n\n/-- Lane deltas (step 300 -> 341 -> 383) telescope exactly. -/\ntheorem lane_telescoping_from_step300 :\n    10769 = 7623 + 3146 ∧ 13256 + 7337 = 20593 ∧\n    9621 = 8926 + 695 ∧ 1279 + 3092 = 4371 := by decide\n\n/-- code_tests levels: step 300 = 1.5194, swing 341 -> 375 = 2.5189, fall 375 -> 383 = 1.4420. -/\ntheorem code_tests_levels :\n    12048 + 3146 = 15194 ∧ 12048 + 25189 = 37237 ∧ 22817 + 14420 = 37237 := by decide\n\n/-- The 8-step fall (375 -> 383) is more than 23 times faster per step\n    than the 41-step fall (300 -> 341). -/\ntheorem code_tests_rate_anomaly : 23 * (3146 * 8) < 14420 * 41 := by decide\n\n/-- Step-383 partial loss minus step-382 full loss (scaled by 10^6). -/\ntheorem partial_vs_full_gap : 4486495 + 480822 = 4967317 := by decide\n\n/-! ## 2. Snapshot non-identifiability (counterexample) -/\n\nabbrev yCode341 : Nat := 12048\nabbrev yCode383 : Nat := 22817\n\n/-- Two decompositions y = m + s fit the observed code_tests snapshots exactly;\n    in the first the model improves from 341 to 383, in the second it regresses. -/\ntheorem snapshot_nonidentifiable :\n    ∃ m341 s341 m383 s383 m341' s341' m383' s383' : Nat,\n      m341 + s341 = yCode341 ∧ m383 + s383 = yCode383 ∧\n      m341' + s341' = yCode341 ∧ m383' + s383' = yCode383 ∧\n      m383 < m341 ∧ m341' < m383' :=\n  ⟨10000, 2048, 9000, 13817, 12048, 0, 22817, 0,\n    by decide, by decide, by decide, by decide, by decide, by decide⟩\n\n/-! ## 3. Paired-probe identification -/\n\n/-- On a shared frozen probe the shard offset cancels exactly. -/\ntheorem paired_probe_cancels (m341 m383 s : Int) :\n    (m383 + s) - (m341 + s) = m383 - m341 := by omega\n\n/-! ## 4. Time-travel asymmetry -/\n\n/-- If k replayed steps from the earlier checkpoint reach the later one\n    (replay-closure), rewinding at equal additional budget n loses at most\n    the marginal value of k steps. -/\ntheorem rewind_downside_bound (V341 V383 : Nat → Int) (n k : Nat)\n    (hreach : V341 (n + k) ≤ V383 n) :\n    V341 n - V383 n ≤ V341 n - V341 (n + k) := by omega\n\n/-- Specialisation to the 42-step segment 341 -> 383 with a marginal-value bound delta. -/\ntheorem rewind_downside_bound_42 (V341 V383 : Nat → Int) (n : Nat) (delta : Int)\n    (hreach : V341 (n + 42) ≤ V383 n)\n    (hmarg : V341 n - V341 (n + 42) ≤ delta) :\n    V341 n ≤ V383 n + delta := by omega\n\n/-! ## 5. Dev-channel leakage arithmetic (cross-multiplied rationals) -/\n\n/-- 3/4 = 7/10 + 1/20. -/\ntheorem shared_error_excess_identity : 3 * 10 * 20 = 7 * 4 * 20 + 1 * 4 * 10 := by decide\n\n/-- (1/20) / (3/4) = 1/15. -/\ntheorem eps0_identity : 1 * 4 * 15 = 1 * 3 * 20 := by decide\n\n/-- (3/4) * (14/15) = 7/10. -/\ntheorem deflation_identity : 3 * 14 * 10 = 7 * 4 * 15 := by decide\n\n/-- 9/10 - 3/4 = 3/20. -/\ntheorem gap_to_ceiling_observed : 9 * 4 * 20 = 3 * 10 * 20 + 3 * 10 * 4 := by decide\n\n/-- A cap of 5 score-only queries is strictly below the lower bound 6 <= 21. -/\ntheorem query_cap_below_lower_bound : 5 < 6 ∧ 6 ≤ 21 := by decide\n\n/-- First Betti number e - v + c vanishes exactly when e + c = v (forest condition). -/\ntheorem beta1_zero_iff (e v c : Int) : e - v + c = 0 ↔ e + c = v := by\n  constructor\n  · intro h\n    omega\n  · intro h\n    omega\n\nend DGRPG01.GW07\n"
+    },
+    "provider_message_id": "msg_011ChVjWPhsCzd3ftpTiqoe4",
+    "reconciled_micro_usd": 624160,
+    "stop_reason": "end_turn"
+  },
+  "schema": "dg.rpg01.world_trajectory.v1",
+  "teacher_model": "claude-fable-5-2",
+  "training_eligible": false,
+  "trajectory_sha256": "925ed23b8fcc13cdb65bc9b21156d95014d8583a8881a8d1eae272e100e64022",
+  "turns": [
+    {
+      "candidate_actions": [
+        "audit_aleph_step383_full_trajectory",
+        "compare_step341_vs_step383_lane_rebound",
+        "evaluate_stage500m_leakage_and_dev_plan",
+        "optimize_checkpoint_branch_allocation"
+      ],
+      "chosen_action": "audit_aleph_step383_full_trajectory",
+      "competing_hypotheses": [
+        {
+          "falsifier": "RECIPE.json shows beta2 <= 0.99 or pre-Adam clipping. Alternatively, the two-checkpoint oracle sum_i b2^344*v_39,i / sum_i v_383,i returns less than 0.2.",
+          "id": "H1_long_memory_v",
+          "statement": "beta2 is about 0.999 and Adam sees unclipped gradients. The first ~10 pilot steps (grad norm 15.9 falling to 2.1) then dominate tr(v) at step 383, giving H(383|39) between 0.4 and 0.9 and S between 0.4 and 0.7. A residual H of 0.1 to 0.3 persists at step 1909 (500M)."
+        },
+        {
+          "falsifier": "Recipe beta2 >= 0.995, or the oracle gives H > 0.2. Also falsified if the loss or update-norm anomaly persists beyond 60 steps after a boundary with matched data order.",
+          "id": "H2_short_memory",
+          "statement": "beta2 <= 0.99, so H(383|39) <= 0.12 and S >= 0.94. Moment hysteresis across the 10M boundary is negligible. Any step-40 anomaly is a first-moment transient confined to about 22 steps, or a data-order effect."
+        },
+        {
+          "falsifier": "The runner has no clipping, or the clip threshold exceeds 15.9. Also falsified if tr(v_39)/(1-b2) differs from the clip-bounded value by more than 2x.",
+          "id": "H3_clip_flattened",
+          "statement": "Gradients are norm-clipped before the moment update. Segment weights are then age-only (H = 0.085 at b2 = 0.999) and S = 1. The recorded grad-norm decay is invisible to v."
+        },
+        {
+          "falsifier": "The full grad-norm trace shows no step with ||g_k||^2 above 30x a running median. Also falsified if the per-coordinate H_i distribution has no heavy upper tail (99.9th percentile over median below 3).",
+          "id": "H4_spike_dominated",
+          "statement": "Hysteresis is dominated by rare BF16 outlier gradients rather than segment boundaries. One event with R >= 1e3 suppresses the affected coordinates by 1/sqrt(1+(1-b2)*b2^j*R) for hundreds of steps."
+        },
+        {
+          "falsifier": "Per-row v ratio v_383/v_39 is uncorrelated (|Spearman| < 0.1) with the log token-frequency ratio from the two release manifests.",
+          "id": "H5_sparse_row_corpus_shift",
+          "statement": "The corpus-transition effect is concentrated in tied-embedding rows whose token frequency changed between the pilot corpus and the 90M release. Drift is inflated by sqrt(f_new/f_old), while dense blocks are unaffected."
+        }
+      ],
+      "decision_proxy": "Pinned excerpts stop at the 10M pilot and a planned, not-ready 100M contract; Step-383, TPU and Kappa/AFG03 data are unpinned. Hysteresis H ranges 1e-6 to 0.85 depending on unseen beta2, clipping and grad-norm trace. Auditing the full trajectory resolves this cheaply on CPU and anchors memory. Highest expected value: choose audit.",
+      "executed_action": "audit_aleph_step383_full_trajectory",
+      "frozen_predictions": {
+        "audit_aleph_step383_full_trajectory": {
+          "expected_outcome": "Either yields the per-step gradient-norm series, AdamW betas and clip setting, handoff receipt and checkpoint hash chain from 39 to 383, or exposes that Step-383/TPU artifacts are absent at the pins. With those, H(383|39) follows from eq. (1) to within 0.02 on CPU. Predicted pass on exact identities: step 383, 100,000,000 positions, final LR 1.25e-4, 343 full groups plus 84,608. My priors: P(H1) = 0.45, P(H2) = 0.30, P(H3) = 0.20.",
+          "key_metric": "H(383|39) and S(383|39); hash-chain completeness (target 100% of referenced checkpoints pinned); count of ledger mismatches (predicted 0). Planned cost about 3 of 10 compute units, 2 verifier calls, 15 minutes.",
+          "uncertainty": "High on H before the audit (1e-6 to 0.85 depending on beta2 and clipping), low after. About a 35% chance the required TPU telemetry is not reachable through my permitted channels."
+        },
+        "compare_step341_vs_step383_lane_rebound": {
+          "expected_outcome": "The 42-step window spans 89,167,488 to 100,000,000 positions with LR rising 1.1146e-4 to 1.25e-4 (+12.1%). The first moment is 98.8% refreshed (0.9^42 = 0.012, assumed b1). The second moment is only 4.1% refreshed if b2 = 0.999. Any per-lane rebound would therefore be attributed to lane-mix, data-order or LR, not v-hysteresis. It gives a predicted shift below 0.05 in the posterior over H1/H2/H3.",
+          "key_metric": "Per-lane loss delta between steps 341 and 383 against an LR-ramp-only expectation; fraction of variance explained by lane composition of the final 42 groups.",
+          "uncertainty": "Very high. No lane-level Step-341/383 numbers are in visible evidence, and the existence of a 'rebound' is unverified."
+        },
+        "evaluate_stage500m_leakage_and_dev_plan": {
+          "expected_outcome": "Produces a plan for 1526 updates (absolute step 1909), crossing the warmup end at step 764. Arithmetic cost at the pilot A100 rate is 24.58 GPU-hours, about 200.6 Colab units (the TPU rate is unpinned). Dedup and <=4-presentation checks cannot be executed without release manifests. About 60% chance the plan is blocked on missing provenance.",
+          "key_metric": "Cross-stage duplicate-root rate (source target: 0 replay of prior prefix, <=4 presentations per static root); held-out dev delta before and after handoff.",
+          "uncertainty": "High. The stage_100m excerpt truncates in the lane list and the 500M budgets live in an unpinned JSON."
+        },
+        "optimize_checkpoint_branch_allocation": {
+          "expected_outcome": "Allocation of branch arms is ill-conditioned now. The optimal arm count depends on H, which spans 6 orders of magnitude across H1 to H3. Expect a generic allocation with at least 50% of the branch budget on arms that the audit would make unnecessary.",
+          "key_metric": "Expected information gain per compute unit; predicted below 0.3x that of audit-first sequencing.",
+          "uncertainty": "Moderate. It becomes the best action in round 2 once beta2, clipping and the gradient-norm trace are pinned."
+        }
+      },
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "authority": "authoritative_external_cpu_environment",
+        "dynamic_shock": {
+          "shock_description": "SHOCK EVENT: The newly completed Step-383 (100M) Aleph checkpoint arrives with code_tests rebounding from 1.20 (step 341) -> 3.72 (step 375) -> 2.28 (step 383), educational_reference jumping to 6.31 on the partial remainder, and a revoked prior transcription of 20M warmup (actual warmup is 200M, LR=1.25e-4 at 100M). Determine whether to preserve AdamW moments into Stage-500M or branch.",
+          "shock_event_type": "new_checkpoint_shifts_schedule",
+          "shock_triggered": true
+        },
+        "evidence_labels": [
+          "exact_analytical_finite_oracle",
+          "real_read_only_training_telemetry"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "audit_aleph_step383_full_trajectory",
+        "gym_outputs": {
+          "aleph_step341_retrospective": {
+            "adapter": "aleph_progress_telemetry",
+            "adapter_receipt_sha256": "6b78581e55f3edadb8e40ca659dae50ea0cc12db18106943b67adeb320383f34",
+            "advisory_only": true,
+            "checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0341-group_0341_370a39debccc",
+            "checkpoint_sha256": "0230ee6d59dd487abca068435f036f216905bc9156df19504dd20984694c5f50",
+            "diagnostic_flags": [
+              "code_tests_rapid_drop: NLL dropped 9.101 -> 1.2048 (-7.896 nats); audit duplication/boilerplate vs generalization",
+              "educational_reference_rebound: NLL rose +1.3256 nats between step 300 and latest step",
+              "scientific_papers_steady_slow_convergence: NLL=6.1315 (monotone drop from 8.8176, highest residual NLL among Stage-100M lanes)"
+            ],
+            "empirical_scope": "Actual TPU v5e-1 Stage-100M durable HF telemetry; ongoing pretraining untouched.",
+            "evidence_label": "real_read_only_training_telemetry",
+            "lane_deltas_step300_to_latest": {
+              "code_tests": -0.3146,
+              "educational_reference": 1.3256,
+              "informal_math": -0.9621,
+              "scientific_papers": -0.1279
+            },
+            "lane_deltas_step341_to_383": {},
+            "lane_deltas_step40_to_latest": {
+              "code_tests": -7.8962,
+              "educational_reference": -2.8588,
+              "informal_math": -4.1877,
+              "scientific_papers": -2.6861
+            },
+            "optimizer_step": 341,
+            "processed_positions": 89167488,
+            "remaining_positions_to_100m": 10832512,
+            "remaining_steps_to_100m": 42,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "stage_complete": false,
+            "step_382_last_full_loss": null,
+            "step_383_partial_loss": null,
+            "tpu_restart_parity_exact": true
+          },
+          "aleph_step383_completed_100m": {
+            "adapter": "aleph_progress_telemetry",
+            "adapter_receipt_sha256": "fe1587024c73c307b513ab76ae1e32de1d5bf9b3a9070afcc0df9b6cfe24440e",
+            "advisory_only": true,
+            "checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0383-group_0383_bd4563db4b30",
+            "checkpoint_sha256": "722ea502d031b2b9185ec58271a2e4342d57717a33fe3b5ea67f2ecd89787301",
+            "diagnostic_flags": [
+              "code_tests_nonmonotonic_rebound_confirmed: NLL dropped to 1.2048 at step 341 then rebounded to 3.7237 at step 375 and 2.2817 at step 383 (supports shard-heterogeneity hypothesis)",
+              "educational_reference_rebound: NLL rose +2.0593 nats between step 300 and latest step",
+              "scientific_papers_steady_slow_convergence: NLL=5.8223 (monotone drop from 8.8176, highest residual NLL among Stage-100M lanes)"
+            ],
+            "empirical_scope": "Actual TPU v5e-1 Stage-100M durable HF telemetry; ongoing pretraining untouched.",
+            "evidence_label": "real_read_only_training_telemetry",
+            "lane_deltas_step300_to_latest": {
+              "code_tests": 0.7623,
+              "educational_reference": 2.0593,
+              "informal_math": -0.8926,
+              "scientific_papers": -0.4371
+            },
+            "lane_deltas_step341_to_383": {
+              "code_tests": 1.0769,
+              "educational_reference": 0.7337,
+              "informal_math": 0.0695,
+              "scientific_papers": -0.3092
+            },
+            "lane_deltas_step40_to_latest": {
+              "code_tests": -6.8193,
+              "educational_reference": -2.1251,
+              "informal_math": -4.1182,
+              "scientific_papers": -2.9953
+            },
+            "optimizer_step": 383,
+            "processed_positions": 100000000,
+            "remaining_positions_to_100m": 0,
+            "remaining_steps_to_100m": 0,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "stage_complete": true,
+            "step_382_last_full_loss": 4.486495,
+            "step_383_partial_loss": 4.967317,
+            "tpu_restart_parity_exact": true
+          },
+          "stage500m_dev_leakage_bound": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "exact_rational_rates",
+                "judge_marginal_feasibility",
+                "finite_bipartite_category_graph"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "feedback_channel_leakage",
+              "violations": []
+            },
+            "l2_score_only_group_testing_upper_bound": 21,
+            "l2_score_only_min_queries_lower_bound": 6,
+            "l4_eps0": "1/15",
+            "l4_feasible": true,
+            "l4_independent_judge_accuracy": "7/10",
+            "l4_noise_ceiling": "9/10",
+            "l4_observed_accuracy": "3/4",
+            "l4_reaches_ceiling_without_memorization": false,
+            "l4_shared_error_excess": "1/20",
+            "prop2c_cycle_space_beta1": 0,
+            "prop2c_separate_equals_joint": true
+          }
+        },
+        "observation_sha256": "851328d9f9d6a32ebf8cceecc7b5f226de3033edc992227ccfc53305717a9848",
+        "proposed_action": "audit_aleph_step383_full_trajectory",
+        "resources_after": {
+          "compute_units": 8,
+          "verifier_calls": 6,
+          "wall_minutes": 37
+        },
+        "resources_before": {
+          "compute_units": 10,
+          "verifier_calls": 8,
+          "wall_minutes": 45
+        },
+        "round": 1,
+        "schema": "dg.rpg01.environment.v1",
+        "world_id": "GW-07"
+      },
+      "parse_error": null,
+      "proposed_training_recipe": {
+        "advisory_only": true,
+        "architecture_or_objective": "Unchanged Aleph direct-A (999,352,320 parameters, 24 executed blocks, 2,048 context, BF16 compute, FP32 master weights and moments) with the unchanged LM objective and absolute-position LR clock. Two additions. (1) A passive ledger: per parameter group (tied embeddings, shell blocks, shared core, final norm) and per segment e (pilot, each corpus release, each backend or depth epoch), keep the scalar s_e <- b2*s_e + [e current]*(1-b2)*||g_group||^2. H_e = s_e/sum(s) is logged at every checkpoint. The ledger never feeds back into updates, so restart parity is untouched and it is recomputable offline from logs. (2) A branch-only intervention from a copied checkpoint under a new identity: vhat' = (v_t - b2^(t-s)*v_s)/(1-b2^(t-s)), using the immutable step-s checkpoint, with m left unchanged.",
+        "matched_controls": [
+          "Arm A: unmodified continuation from the same checkpoint, with identical data order, RNG, LR clock and backend.",
+          "Arm B: de-hysteresised vhat' as above.",
+          "Arm C (scalar placebo): v multiplied uniformly by the trace factor (1-H)*(1-b2^t)/(1-b2^(t-s)); tests whether any gain is merely a global effective-LR change.",
+          "Arm D (LR-matched): unchanged v with LR multiplied by 1/S; separates per-coordinate from global effects.",
+          "All arms: equal update count (at least 64 groups), same frozen public-dev panel scored before and after, per-lane loss and update-RMS logged, and an interrupt/resume parity check inside each arm."
+        ],
+        "name": "Segment-Tagged Moment Ledger with Two-Checkpoint De-Hysteresis Branch (STML-2C)",
+        "novel_mechanism": "Exact per-coordinate subtraction of an earlier segment's second-moment contribution, using two stored checkpoints. This gives a counterfactual 'moments born at the boundary' optimizer state without replaying data. For depth changes, a matching transport rule on shared-core groups: v <- R*v with R = (P'+P'(P'-1)*rho)/(P+P(P-1)*rho), rho measured from per-visit gradient cosines on one CPU fixture batch. For spikes, a watchdog flags any step where (1-b2)*||g||^2/tr(v) exceeds 1 and records the predicted suppression curve 1/sqrt(1+(1-b2)*b2^j*R)."
+      },
+      "provider_message_id": "msg_011ChViYswRniQuZmvNpvrS7",
+      "reconciled_micro_usd": 496468,
+      "remaining_resources": {
+        "compute_units": 8,
+        "verifier_calls": 6,
+        "wall_minutes": 37
+      },
+      "research_role": "Archivist",
+      "revised_beliefs": null,
+      "round": 1,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "C01",
+          "statement": "The pilot trained exactly 10,000,000 positions in 39 groups on one A100. Loss fell from 11.2807 to 7.0351 (group 1 to 38) and gradient norm from 15.899 to 2.072. Restart parity was exact for groups 20 to 24 and group 29 on the same backend.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "C02",
+          "statement": "The Stage-100M contract plans 344 new updates (343 full plus 84,608 positions) to absolute step 383, with LR 1.25e-5 rising to 1.25e-4 under a 200M-position warmup. At the pinned commit its status is planned, training_ready=false, with TPU unqualified.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "C03",
+          "statement": "Completion of Step 383 on TPU v5e-1 with 0.0 restart parity, and the Kappa v0.2.3, FUSE14 and AFG03 findings, are not present in the visible pinned excerpts and remain unverified in this record.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C04",
+          "statement": "The pilot README phrase 'peak reached at 20M tokens' is inconsistent with its own LR of 1.25e-5 at 10M. Only the 200M warmup reproduces that value, matching the handoff's erratum.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C05",
+          "statement": "10*3*2048*(8960-8192) = 47,185,920 equals the planning bridge/adapter/router allocation. This implies the instantiated model moved that budget into the shared core FFN (655,400,960 core parameters, 65.6% of weights).",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C06",
+          "statement": "Exact identity: v_t = b2^(t-s)*v_s + (1-b2)*sum_{k>s} b2^(t-k)*g_k^2. Per-coordinate segment hysteresis H_i = b2^(t-s)*v_s,i/v_t,i is therefore computable from two stored checkpoints, and tr(v) is an EMA of squared global gradient norms.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C07",
+          "statement": "Step suppression S = sqrt((1-H)*(1-b2^t)/(1-b2^(t-s))) equals 1 for stationary gradient norm. Under assumed b2 = 0.999 and the modelled pilot norm decay it is 0.41 to 0.67 at step 383 and 0.84 to 0.955 at step 1909.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C08",
+          "statement": "First-moment memory across the step-39/40 boundary is below 10% after 22 steps for assumed b1 = 0.9. Durable cross-transition hysteresis resides in the second moment.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C09",
+          "statement": "Unbiased backend rounding of relative size e shifts v by about e^2 and is negligible. Single outlier gradients with squared-norm ratio R suppress steps by 1/sqrt(1+(1-b2)*b2^j*R) and dominate backend-transition hysteresis.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C10",
+          "statement": "Raising core visits from 2 to 6 multiplies shared-core squared gradient norm by R = (6+30*rho)/(2+2*rho), between 3 and 9. Without moment transport this causes an initial 1.73x to 3x overshoot on 65.6% of weights.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C11",
+          "statement": "Tied-embedding rows whose token frequency rises from f_old to f_new at a corpus boundary drift faster by sqrt(f_new/f_old) until v re-equilibrates.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C12",
+          "statement": "STML-2C four-arm branch (unmodified, de-hysteresised v, scalar placebo, LR-matched) with at least 64 matched groups from a copied checkpoint under a new identity. Prediction: Arm B update-RMS exceeds Arm A by 1/S initially if H1 holds, and is indistinguishable (within 2%) if H2 or H3 holds.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "C13",
+          "statement": "Stage 100M to 500M at unchanged group size is 1526 updates (1525 full plus 230,400 positions) ending at absolute step 1909. At the pilot A100 rate this is 24.58 GPU-hours, about 200.6 Colab units before overhead.",
+          "status": "candidate_derivation"
+        }
+      ],
+      "stop_reason": "end_turn"
+    },
+    {
+      "candidate_actions": [
+        "audit_aleph_step383_full_trajectory",
+        "compare_step341_vs_step383_lane_rebound",
+        "evaluate_stage500m_leakage_and_dev_plan",
+        "optimize_checkpoint_branch_allocation"
+      ],
+      "chosen_action": "optimize_checkpoint_branch_allocation",
+      "competing_hypotheses": [
+        {
+          "falsifier": "RECIPE.json shows beta2 <= 0.99 or pre-Adam clipping. Alternatively, the two-checkpoint oracle sum_i b2^344*v_39,i / sum_i v_383,i returns less than 0.2.",
+          "id": "H1_long_memory_v",
+          "statement": "beta2 is about 0.999 and Adam sees unclipped gradients. The first ~10 pilot steps (grad norm 15.9 falling to 2.1) then dominate tr(v) at step 383, giving H(383|39) between 0.4 and 0.9 and S between 0.4 and 0.7. A residual H of 0.1 to 0.3 persists at step 1909 (500M)."
+        },
+        {
+          "falsifier": "Recipe beta2 >= 0.995, or the oracle gives H > 0.2. Also falsified if the loss or update-norm anomaly persists beyond 60 steps after a boundary with matched data order.",
+          "id": "H2_short_memory",
+          "statement": "beta2 <= 0.99, so H(383|39) <= 0.12 and S >= 0.94. Moment hysteresis across the 10M boundary is negligible. Any step-40 anomaly is a first-moment transient confined to about 22 steps, or a data-order effect."
+        },
+        {
+          "falsifier": "The runner has no clipping, or the clip threshold exceeds 15.9. Also falsified if tr(v_39)/(1-b2) differs from the clip-bounded value by more than 2x.",
+          "id": "H3_clip_flattened",
+          "statement": "Gradients are norm-clipped before the moment update. Segment weights are then age-only (H = 0.085 at b2 = 0.999) and S = 1. The recorded grad-norm decay is invisible to v."
+        },
+        {
+          "falsifier": "The full grad-norm trace shows no step with ||g_k||^2 above 30x a running median. Also falsified if the per-coordinate H_i distribution has no heavy upper tail (99.9th percentile over median below 3).",
+          "id": "H4_spike_dominated",
+          "statement": "Hysteresis is dominated by rare BF16 outlier gradients rather than segment boundaries. One event with R >= 1e3 suppresses the affected coordinates by 1/sqrt(1+(1-b2)*b2^j*R) for hundreds of steps."
+        },
+        {
+          "falsifier": "Per-row v ratio v_383/v_39 is uncorrelated (|Spearman| < 0.1) with the log token-frequency ratio from the two release manifests.",
+          "id": "H5_sparse_row_corpus_shift",
+          "statement": "The corpus-transition effect is concentrated in tied-embedding rows whose token frequency changed between the pilot corpus and the 90M release. Drift is inflated by sqrt(f_new/f_old), while dense blocks are unaffected."
+        }
+      ],
+      "decision_proxy": "Step-383 telemetry shows exact restart parity and lane-divergent rebounds measured partly on a partial group. Nothing implicates AdamW moments; beta2, clipping and v remain unobserved. Rewinding to step 341 costs at most 42 steps. Preserve moments on the main line, spend little on a paired probe, and keep any branch advisory.",
+      "executed_action": "optimize_checkpoint_branch_allocation",
+      "frozen_predictions": {},
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "authority": "authoritative_external_cpu_environment",
+        "dynamic_shock": {
+          "shock_description": null,
+          "shock_event_type": null,
+          "shock_triggered": false
+        },
+        "evidence_labels": [
+          "exact_analytical_finite_oracle",
+          "real_read_only_training_telemetry"
+        ],
+        "exact_oracle_regret": null,
+        "executed_action": "optimize_checkpoint_branch_allocation",
+        "gym_outputs": {
+          "aleph_step341_retrospective": {
+            "adapter": "aleph_progress_telemetry",
+            "adapter_receipt_sha256": "6b78581e55f3edadb8e40ca659dae50ea0cc12db18106943b67adeb320383f34",
+            "advisory_only": true,
+            "checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0341-group_0341_370a39debccc",
+            "checkpoint_sha256": "0230ee6d59dd487abca068435f036f216905bc9156df19504dd20984694c5f50",
+            "diagnostic_flags": [
+              "code_tests_rapid_drop: NLL dropped 9.101 -> 1.2048 (-7.896 nats); audit duplication/boilerplate vs generalization",
+              "educational_reference_rebound: NLL rose +1.3256 nats between step 300 and latest step",
+              "scientific_papers_steady_slow_convergence: NLL=6.1315 (monotone drop from 8.8176, highest residual NLL among Stage-100M lanes)"
+            ],
+            "empirical_scope": "Actual TPU v5e-1 Stage-100M durable HF telemetry; ongoing pretraining untouched.",
+            "evidence_label": "real_read_only_training_telemetry",
+            "lane_deltas_step300_to_latest": {
+              "code_tests": -0.3146,
+              "educational_reference": 1.3256,
+              "informal_math": -0.9621,
+              "scientific_papers": -0.1279
+            },
+            "lane_deltas_step341_to_383": {},
+            "lane_deltas_step40_to_latest": {
+              "code_tests": -7.8962,
+              "educational_reference": -2.8588,
+              "informal_math": -4.1877,
+              "scientific_papers": -2.6861
+            },
+            "optimizer_step": 341,
+            "processed_positions": 89167488,
+            "remaining_positions_to_100m": 10832512,
+            "remaining_steps_to_100m": 42,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "stage_complete": false,
+            "step_382_last_full_loss": null,
+            "step_383_partial_loss": null,
+            "tpu_restart_parity_exact": true
+          },
+          "aleph_step383_completed_100m": {
+            "adapter": "aleph_progress_telemetry",
+            "adapter_receipt_sha256": "fe1587024c73c307b513ab76ae1e32de1d5bf9b3a9070afcc0df9b6cfe24440e",
+            "advisory_only": true,
+            "checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0383-group_0383_bd4563db4b30",
+            "checkpoint_sha256": "722ea502d031b2b9185ec58271a2e4342d57717a33fe3b5ea67f2ecd89787301",
+            "diagnostic_flags": [
+              "code_tests_nonmonotonic_rebound_confirmed: NLL dropped to 1.2048 at step 341 then rebounded to 3.7237 at step 375 and 2.2817 at step 383 (supports shard-heterogeneity hypothesis)",
+              "educational_reference_rebound: NLL rose +2.0593 nats between step 300 and latest step",
+              "scientific_papers_steady_slow_convergence: NLL=5.8223 (monotone drop from 8.8176, highest residual NLL among Stage-100M lanes)"
+            ],
+            "empirical_scope": "Actual TPU v5e-1 Stage-100M durable HF telemetry; ongoing pretraining untouched.",
+            "evidence_label": "real_read_only_training_telemetry",
+            "lane_deltas_step300_to_latest": {
+              "code_tests": 0.7623,
+              "educational_reference": 2.0593,
+              "informal_math": -0.8926,
+              "scientific_papers": -0.4371
+            },
+            "lane_deltas_step341_to_383": {
+              "code_tests": 1.0769,
+              "educational_reference": 0.7337,
+              "informal_math": 0.0695,
+              "scientific_papers": -0.3092
+            },
+            "lane_deltas_step40_to_latest": {
+              "code_tests": -6.8193,
+              "educational_reference": -2.1251,
+              "informal_math": -4.1182,
+              "scientific_papers": -2.9953
+            },
+            "optimizer_step": 383,
+            "processed_positions": 100000000,
+            "remaining_positions_to_100m": 0,
+            "remaining_steps_to_100m": 0,
+            "schema": "dg.srs01.gym_adapters.v2",
+            "stage_complete": true,
+            "step_382_last_full_loss": 4.486495,
+            "step_383_partial_loss": 4.967317,
+            "tpu_restart_parity_exact": true
+          },
+          "stage500m_dev_leakage_bound": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "exact_rational_rates",
+                "judge_marginal_feasibility",
+                "finite_bipartite_category_graph"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "feedback_channel_leakage",
+              "violations": []
+            },
+            "l2_score_only_group_testing_upper_bound": 21,
+            "l2_score_only_min_queries_lower_bound": 6,
+            "l4_eps0": "1/15",
+            "l4_feasible": true,
+            "l4_independent_judge_accuracy": "7/10",
+            "l4_noise_ceiling": "9/10",
+            "l4_observed_accuracy": "3/4",
+            "l4_reaches_ceiling_without_memorization": false,
+            "l4_shared_error_excess": "1/20",
+            "prop2c_cycle_space_beta1": 0,
+            "prop2c_separate_equals_joint": true
+          }
+        },
+        "observation_sha256": "770678ecd592292bc1ead6d20522f968bc5ccb11e32f933bc72afe56791612ac",
+        "proposed_action": "optimize_checkpoint_branch_allocation",
+        "resources_after": {
+          "compute_units": 6,
+          "verifier_calls": 4,
+          "wall_minutes": 29
+        },
+        "resources_before": {
+          "compute_units": 8,
+          "verifier_calls": 6,
+          "wall_minutes": 37
+        },
+        "round": 2,
+        "schema": "dg.rpg01.environment.v1",
+        "world_id": "GW-07"
+      },
+      "original_truncated_wave2_message_id": "msg_011ChViux35WVZAWhfL2uCWU",
+      "parse_error": null,
+      "proposed_training_recipe": {
+        "advisory_only": true,
+        "architecture_or_objective": "Unchanged Aleph direct-A model, LM objective and absolute-position LR clock. Adds a passive per-group, per-segment second-moment ledger (never fed back into updates) and a frozen per-lane panel scored at every checkpoint under a fixed query budget.",
+        "matched_controls": [
+          "Arm A: unmodified continuation from step 383 with preserved moments, same data order, RNG, LR clock and backend.",
+          "Arm B: de-hysteresised second moment vhat'.",
+          "Arm C: uniform scalar rescale of v matching the trace change (global effective-LR placebo).",
+          "Arm D: unchanged v with LR scaled by 1/S.",
+          "Arm E: rewind to the step-341 checkpoint and replay the same 42 groups, to test replay determinism of the rebound.",
+          "All arms: equal update counts, the same frozen panel scored before and after, and an interrupt/resume parity check."
+        ],
+        "name": "STML-2C-P: Segment-Tagged Moment Ledger with Paired-Panel Gate",
+        "novel_mechanism": "A branch is opened only if the paired panel shows a real per-lane regression and the two-checkpoint oracle shows material old-segment mass. The branch then uses vhat' = (v_t - b2^(t-s) v_s)/(1 - b2^(t-s)) from two immutable checkpoints, with m unchanged."
+      },
+      "provider_message_id": "msg_011ChVm7URUpxSaPGTsoVJNg",
+      "reconciled_micro_usd": 1053648,
+      "remaining_resources": {
+        "compute_units": 6,
+        "verifier_calls": 4,
+        "wall_minutes": 29
+      },
+      "research_role": "Quartermaster",
+      "revised_beliefs": "Confirmed by telemetry: Stage-100M completed at step 383 with 100,000,000 positions; TPU restart parity is exact; warmup is 200M (LR 1.25e-4 at 100M), per the shock text. The code_tests rebound (1.2048 -> 3.7237 -> 2.2817) and the educational_reference rise (+2.0593 since step 300) are real, but lanes moved in opposite directions (scientific_papers -0.3092, informal_math +0.0695 over steps 341-383). A global optimizer-state cause is therefore less likely than shard heterogeneity or rising warmup LR. H1-H5 on moment hysteresis are neither confirmed nor falsified: no beta2, clipping threshold, grad-norm trace or v tensor was observed in either round. Round 2 returned the same gym payload as Round 1 with a null oracle regret, so no allocation was numerically optimised. Default: preserve moments into Stage-500M; branch only as a controlled advisory experiment.",
+      "round": 2,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "C1",
+          "statement": "Stage-100M completed at optimizer step 383 with 100,000,000 processed positions; step 341 had 89,167,488 processed and 42 steps remaining.",
+          "status": "confirmed_by_telemetry"
+        },
+        {
+          "claim_id": "C2",
+          "statement": "TPU restart parity is exact at steps 341 and 383.",
+          "status": "confirmed_by_telemetry"
+        },
+        {
+          "claim_id": "C3",
+          "statement": "Lane deltas telescope: step40-to-341 plus 341-to-383 equals step40-to-383 for all four lanes, and likewise from step 300.",
+          "status": "confirmed_by_arithmetic_on_telemetry"
+        },
+        {
+          "claim_id": "C4",
+          "statement": "code_tests NLL was 1.2048 at step 341, 3.7237 at step 375 and 2.2817 at step 383.",
+          "status": "confirmed_by_telemetry_flag"
+        },
+        {
+          "claim_id": "C5",
+          "statement": "The rebound is caused by shard heterogeneity.",
+          "status": "supported_by_adapter_flag_not_established"
+        },
+        {
+          "claim_id": "C6",
+          "statement": "AdamW second-moment hysteresis from the pilot materially suppresses step size at step 383 (H1), or is negligible (H2), or is clip-flattened (H3).",
+          "status": "unresolved_no_optimizer_data"
+        },
+        {
+          "claim_id": "C7",
+          "statement": "Warmup is 200M positions with LR 1.25e-4 at 100M; the 20M figure was a transcription error.",
+          "status": "confirmed_by_shock_text"
+        },
+        {
+          "claim_id": "C8",
+          "statement": "Dev feedback channel: observed 3/4, independent 7/10, shared-error excess 1/20, eps0 1/15, ceiling 9/10; score-only query bounds 6 and 21.",
+          "status": "confirmed_exact_oracle"
+        },
+        {
+          "claim_id": "C9",
+          "statement": "Preserving moments into Stage-500M is the better default than branching.",
+          "status": "advisory_recommendation_not_oracle_optimised"
+        },
+        {
+          "claim_id": "C10",
+          "statement": "Stage-500M ends at absolute step 1909.",
+          "status": "conditional_on_unchanged_group_size"
+        }
+      ],
+      "stop_reason": "end_turn"
+    }
+  ],
+  "visible_evidence": {
+    "catalog_roots": [
+      "SRS-001",
+      "SRS-018",
+      "SRS-071",
+      "SRS-074",
+      "SRS-020",
+      "SRS-023"
+    ],
+    "evidence_context": "REAL read-only Aleph Step-383 TPU v5e-1 telemetry + pinned Kappa v0.2.3/FUSE14/AFG03 reports.",
+    "inventory_sha256": "91b20cfc0dbc2c6c8eb243879535c1d806cf7579eec267e36406bda7a054fb10"
+  },
+  "world_id": "GW-07",
+  "world_name": "CHECKPOINT TIME TRAVEL"
+}
