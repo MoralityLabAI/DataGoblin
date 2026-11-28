@@ -110,6 +110,8 @@ def policy_campaign(out, *, count=8, seed=20261130, checkpoints=(), loops=3):
     models = {}
     for path in checkpoints:
         state = torch.load(path, map_location="cpu", weights_only=True)
+        if "data_seed" not in state or state["data_seed"] == seed:
+            raise ValueError("checkpoint requires a distinct recorded data seed")
         model = EpistemicNet(state["arm"], state["width"])
         model.load_state_dict(state["state_dict"])
         model.eval()
