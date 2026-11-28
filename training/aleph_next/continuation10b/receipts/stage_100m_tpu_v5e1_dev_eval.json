@@ -1,0 +1,100 @@
+{
+  "schema": "aleph.direct-a.stage100m-dev-eval.v1",
+  "dev_panel_index_sha256": "131cb6c80fae1a7063c58fa72a693fdbb92dc3b4dbd5c3084cbfd3bab3bd84bf",
+  "hardware": {
+    "backend": "tpu",
+    "hardware": "TPU v5e",
+    "world_size": 1,
+    "memory_limit": 17179869184,
+    "optimizer_offload": "host_cpu_fp32_sdpa_compiled"
+  },
+  "baseline_10m": {
+    "label": "aleph_10m_step039",
+    "checkpoint_directory": "group_039_7fbdb1f91cf8",
+    "manifest_sha256": "aca6d5c46301b6bedda375ad3f597dcff29aa4bd7fd1ed0c97677e678a9858ab",
+    "step": 39,
+    "overall_nll_nats": 8.68325,
+    "overall_perplexity": 5903.2018,
+    "total_positions": 1006090,
+    "total_labels": 1003191,
+    "per_lane": {
+      "code_tests": {
+        "packs": 123,
+        "positions": 250138,
+        "labels": 248804,
+        "nll_nats": 9.125057,
+        "perplexity": 9182.522
+      },
+      "educational_reference": {
+        "packs": 125,
+        "positions": 255436,
+        "labels": 255196,
+        "nll_nats": 8.37409,
+        "perplexity": 4333.3216
+      },
+      "informal_math": {
+        "packs": 123,
+        "positions": 250418,
+        "labels": 250128,
+        "nll_nats": 8.404774,
+        "perplexity": 4468.3473
+      },
+      "scientific_papers": {
+        "packs": 123,
+        "positions": 250098,
+        "labels": 249063,
+        "nll_nats": 8.838343,
+        "perplexity": 6893.5604
+      }
+    },
+    "wall_seconds": 38.84
+  },
+  "continued_100m": {
+    "label": "aleph_100m_step383",
+    "checkpoint_directory": "group_0383_bd4563db4b30",
+    "manifest_sha256": "722ea502d031b2b9185ec58271a2e4342d57717a33fe3b5ea67f2ecd89787301",
+    "step": 383,
+    "overall_nll_nats": 4.547087,
+    "overall_perplexity": 94.3572,
+    "total_positions": 1006090,
+    "total_labels": 1003191,
+    "per_lane": {
+      "code_tests": {
+        "packs": 123,
+        "positions": 250138,
+        "labels": 248804,
+        "nll_nats": 2.072855,
+        "perplexity": 7.9475
+      },
+      "educational_reference": {
+        "packs": 125,
+        "positions": 255436,
+        "labels": 255196,
+        "nll_nats": 5.353811,
+        "perplexity": 211.4125
+      },
+      "informal_math": {
+        "packs": 123,
+        "positions": 250418,
+        "labels": 250128,
+        "nll_nats": 4.813053,
+        "perplexity": 123.1069
+      },
+      "scientific_papers": {
+        "packs": 123,
+        "positions": 250098,
+        "labels": 249063,
+        "nll_nats": 5.925055,
+        "perplexity": 374.2989
+      }
+    },
+    "wall_seconds": 29.66
+  },
+  "overall_nll_delta_nats": -4.136163,
+  "per_lane_nll_delta_nats": {
+    "code_tests": -7.052202,
+    "educational_reference": -3.020279,
+    "informal_math": -3.591721,
+    "scientific_papers": -2.913288
+  }
+}
