@@ -8,6 +8,7 @@ import time
 import subprocess
 from pathlib import Path
 from gym import generate, verify, graph
+from shared_policy_cost import reuse_cost
 from rh_comp_08_12 import schedule_audit, latest_end, factoring_frontier
 
 DEPTHS = (1, 2, 4, 8, 10)
@@ -157,7 +158,7 @@ def attempt(t, depth, run):
 def choose(row, policy, threshold=1.0):
     aa = row['attempts']; t = row['task']; used=[]; checker_calls=0
     if policy == 'verified_clarify' and ambiguous(t):
-        return {'status':'clarify','correct':True,'certified':False,'block_token_visits':0,'model_s':0.,'checker_s':0.,'checker_calls':0,'attempts':0,'depth':None}
+        return {'status':'clarify','correct':True,'certified':False,'block_token_visits':0,'shared_prefill_counterfactual_visits':0,'model_s':0.,'checker_s':0.,'checker_calls':0,'attempts':0,'depth':None}
     if policy.startswith('fixed_'):
         aa = [a for a in aa if a['depth']==int(policy.split('_')[1])]
     chosen=None
@@ -179,7 +180,7 @@ def choose(row, policy, threshold=1.0):
         correct=bool(chosen and status!='unresolved' and chosen['score']['correct'])
     certified=bool(chosen and status=='answer' and chosen['score']['certified'])
     return {'status':status,'correct':correct,'certified':certified,'depth':chosen['depth'] if chosen else None,
-            'block_token_visits':sum(a['block_token_visits'] for a in used),'model_s':sum(a['model_s'] for a in used),
+            'block_token_visits':sum(a['block_token_visits'] for a in used),'shared_prefill_counterfactual_visits':reuse_cost(used)['shared'],'model_s':sum(a['model_s'] for a in used),
             'checker_s':sum(a['checker_s'] for a in used) if policy.startswith('verified') else 0.,
             'checker_calls':checker_calls,'attempts':len(used)}
 
@@ -187,9 +188,12 @@ def choose(row, policy, threshold=1.0):
 def summarize(rows, policy, threshold=1.0):
     s=[choose(r,policy,threshold) for r in rows]; n=len(s); c=sum(x['correct'] for x in s); z=sum(x['certified'] for x in s)
     v=sum(x['block_token_visits'] for x in s); ms=sum(x['model_s']+x['checker_s'] for x in s)
+    shared=sum(x['shared_prefill_counterfactual_visits'] for x in s)
     return {'n':n,'correct':c,'certified':z,'incorrect_outputs':sum(not x['correct'] and x['status']!='unresolved' for x in s),
             'unresolved':sum(x['status']=='unresolved' for x in s),'clarifications':sum(x['status']=='clarify' for x in s),
             'block_token_visits':v,'visits_per_certified':v/z if z else None,'visits_per_correct':v/c if c else None,
+            'shared_prefill_counterfactual_visits':shared,'shared_prefill_counterfactual_saving_fraction':(v-shared)/v if v else 0.,
+            'shared_counterfactual_visits_per_certified':shared/z if z else None,
             'replay_cost_s':ms,'checker_calls':sum(x['checker_calls'] for x in s),'attempts':sum(x['attempts'] for x in s)}
 
 
@@ -260,8 +264,12 @@ def main():
             assert results['confidence']['block_token_visits']>results['calibrated_fixed']['block_token_visits']
             assert all(a['score']['correct'] or not a['score']['certified'] for r in test for a in r['attempts'] if a['response'] and a['response']['action']!='clarify')
             assert results['fixed_4']['block_token_visits']==len(test)*30*44
+            for p in policies:
+                assert 0<=results[p]['shared_prefill_counterfactual_visits']<=results[p]['block_token_visits']
+                if p.startswith('fixed_'):
+                    assert results[p]['shared_prefill_counterfactual_visits']==results[p]['block_token_visits']
             assert parse('{"action":"halt","confidence":NaN,"candidate":{}}') is None
-        receipt={'schema':'dg-certstop-02-v1','mode':'artificial_fixture' if a.fixture else 'native_checkpoint','checkpoint_sha256':None if a.fixture else a.checkpoint_sha,'tokenizer_sha256':None if a.fixture else a.tokenizer_sha,'dtype':None if a.fixture else a.dtype,'depths':DEPTHS,'cold_restart':True,'calibration_threshold':threshold,'calibrated_fixed_depth':fixed_depth,'engine_sha':None if a.fixture else a.engine_sha,'roots_per_split':a.roots,'worst_case_block_token_visits':bound,'actual_sweep_block_token_visits':sum(x['block_token_visits'] for r in calibration+test for x in r['attempts']),'elapsed_s':time.perf_counter()-start,'test_policies':results,'by_family':by_family,'calibration_rows':calibration,'test_rows':test}
+        receipt={'schema':'dg-certstop-02-v1','mode':'artificial_fixture' if a.fixture else 'native_checkpoint','checkpoint_sha256':None if a.fixture else a.checkpoint_sha,'tokenizer_sha256':None if a.fixture else a.tokenizer_sha,'dtype':None if a.fixture else a.dtype,'depths':DEPTHS,'cold_restart':True,'shared_prefill_accounting':'counterfactual only; assumes cold output parity at each depth, no measured runtime savings or suffix reuse','calibration_threshold':threshold,'calibrated_fixed_depth':fixed_depth,'engine_sha':None if a.fixture else a.engine_sha,'roots_per_split':a.roots,'worst_case_block_token_visits':bound,'actual_sweep_block_token_visits':sum(x['block_token_visits'] for r in calibration+test for x in r['attempts']),'elapsed_s':time.perf_counter()-start,'test_policies':results,'by_family':by_family,'calibration_rows':calibration,'test_rows':test}
         with a.out.open('x') as f:json.dump(receipt,f,indent=2)
         print(json.dumps({k:v for k,v in receipt.items() if not k.endswith('_rows') and k!='by_family'},indent=2))
     finally:
