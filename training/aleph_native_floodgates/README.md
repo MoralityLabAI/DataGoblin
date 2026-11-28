@@ -229,3 +229,33 @@ lowered acceptance below the untrained controls. A post-hoc call-cost fit
 puts a 14-visit draft call at 83% of a 24-visit verifier call. The 10M
 checkpoint's greedy output is a single repeated token, so none of this
 measures language drafting. Follow-up: [AFG-04](AFG04_PROTOCOL.md).
+
+## AFG-04 to AFG-08
+
+| study | protocol | code | state |
+|---|---|---|---|
+| AFG-04 readout depth x learning rate x initialization, profiling, router data | [AFG04](AFG04_PROTOCOL.md) (amendment 2 is the executed design) | `afg04_lib.py`, `afg04_depth.py`, `afg04_panel.py`, `afg04_local.py` | native run below |
+| AFG-05 learned draft-depth router, cost-aware objective | [AFG05](AFG05_PROTOCOL.md) | `afg05_router.py` | prepared; offline mode reads AFG-04 cell A |
+| AFG-06 compact recurrent states into parallel multi-token heads | [AFG06](AFG06_PROTOCOL.md) | `afg06_mtp.py` | prepared |
+| AFG-07 language-quality qualification | [AFG07](AFG07_PROTOCOL.md) | `afg07_quality.py` | baseline runs in AFG-04 cell B |
+| AFG-08 checkpoint scaling campaign 10M–1B tokens | [AFG08](AFG08_PROTOCOL.md) | `afg08_campaign.py`, `afg08_checkpoints.json` | 10M available, rest pending |
+
+All runners keep FP32 exact parity (every decoded output equals the
+independently checked greedy stream), the AFG-01 cache gates, the thermal
+gate, failure receipts and the AFG-03 memory bounds; each has a CPU
+fixture with a refit replay audit and a weight-free `--audit-report`
+(`afg04-08-fixtures` CI job). `--checkpoint-tokens` selects a registered
+checkpoint: 10M keeps the pinned loader, other counts load strictly
+through `afg08_checkpoints.json`. The AFG-04 panel has a sealed test split
+in its own file; runners see only its digests.
+
+```powershell
+$py = 'C:\path\to\cuda-venv\Scripts\python.exe'
+python training/aleph_native_floodgates/afg04_panel.py --tokenizer D:\aleph\llama24\tokenizer.json --out D:\aleph-afg04\panel
+vramorama run --vram 11G --owner afg04-native-floodgates --guard-power 300 --pause-exit 75 --restart 3 --wait 21600 -- `
+  $py training/aleph_native_floodgates/afg04_local.py --checkpoint D:\aleph\native\model.safetensors `
+  --panel D:\aleph-afg04\panel\afg04-panel.json --root D:\aleph-afg04\runs --python $py
+python training/aleph_native_floodgates/afg05_router.py --offline --router-dataset <cell a>\router_dataset.jsonl `
+  --report <cell a>\report.json --out D:\aleph-afg04\afg05-offline
+python training/aleph_native_floodgates/afg08_campaign.py --plan
+```

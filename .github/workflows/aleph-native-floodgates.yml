@@ -103,3 +103,37 @@ jobs:
           name: afg03-checkpoint-runner-fixture
           path: /tmp/afg03/
           retention-days: 14
+  afg04-08-fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.18'
+      - run: python -m pip install 'torch==2.15.0+cpu' --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install 'numpy==2.2.6' 'safetensors==0.7.0'
+      - run: python -m py_compile training/aleph_native_floodgates/afg04_lib.py training/aleph_native_floodgates/afg04_depth.py training/aleph_native_floodgates/afg04_panel.py training/aleph_native_floodgates/afg04_local.py training/aleph_native_floodgates/afg05_router.py training/aleph_native_floodgates/afg06_mtp.py training/aleph_native_floodgates/afg07_quality.py training/aleph_native_floodgates/afg08_campaign.py
+      - run: python training/aleph_native_floodgates/afg04_depth.py --fixture --cell a --out /tmp/afg04a
+      - run: python training/aleph_native_floodgates/afg04_depth.py --audit-fixture /tmp/afg04a | tee /tmp/afg04a-audit.json
+      - run: python training/aleph_native_floodgates/afg04_depth.py --fixture --cell b --out /tmp/afg04b
+      - run: python training/aleph_native_floodgates/afg04_depth.py --audit-fixture /tmp/afg04b | tee /tmp/afg04b-audit.json
+      - run: python training/aleph_native_floodgates/afg05_router.py --fixture --out /tmp/afg05
+      - run: python training/aleph_native_floodgates/afg05_router.py --audit-fixture /tmp/afg05 | tee /tmp/afg05-audit.json
+      - run: python training/aleph_native_floodgates/afg06_mtp.py --fixture --out /tmp/afg06
+      - run: python training/aleph_native_floodgates/afg06_mtp.py --audit-fixture /tmp/afg06 | tee /tmp/afg06-audit.json
+      - run: python training/aleph_native_floodgates/afg07_quality.py --fixture --out /tmp/afg07
+      - run: python training/aleph_native_floodgates/afg07_quality.py --audit /tmp/afg07 | tee /tmp/afg07-audit.json
+      - run: python training/aleph_native_floodgates/afg08_campaign.py --fixture | tee /tmp/afg08-fixture.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afg04-08-fixtures
+          path: |
+            /tmp/afg04a/report.json
+            /tmp/afg04b/report.json
+            /tmp/afg05/report.json
+            /tmp/afg06/report.json
+            /tmp/afg07/report.json
+            /tmp/*-audit.json
+            /tmp/afg08-fixture.json
+          retention-days: 14
