@@ -1,0 +1,118 @@
+{
+  "custody": "research_only",
+  "decision_sha256": "cf283ad25c517870775ac60a7e1b02a6b2524536128a43e385783287377476bf",
+  "pack_manifest_sha256": "741b1cdc1ed17e60a3e55baef25fa5e2596846636dbf42423939c7d1b18971eb",
+  "proposal": {
+    "action": "value_aux",
+    "controls": [
+      "shuffled_aux",
+      "coprime",
+      "reread",
+      "flat",
+      "tied"
+    ],
+    "decision_proxy": "Reread refuted: +0.10 pt vs tied (mirror -0.49), identical parameters, about 3.4x wall time. Flat is non-inferior, depth curves are flat, so recurrence is inert after 960 training examples. The bottleneck is supervision, so run value_aux, the only registered objective change, against shuffled_aux and coprime on seeds 137/163.",
+    "falsifiers": [
+      "Paired mean (value_aux minus shuffled_aux) top-1 at K=4 below +1.0 point, or opposite signs in seeds 137 and 163: cost-information hypothesis unsupported",
+      "(shuffled_aux minus coprime) at least as large as (value_aux minus coprime): any gain is regularisation, not cost information",
+      "Two-seed mean top-1 of value_aux at K=4 at or below 0.78125 (flat evaluated at K=4): the reread+mixed+aux stack does not beat flat; retire the reread family at this budget",
+      "Any pool_availability_accuracy other than 1.0 or any pool_misses above 0: run void",
+      "Max-min top-1 over K in {3,4,5,6,8} above 3 points in coprime or value_aux: mixing introduced depth instability",
+      "unique_parameters: value_aux must equal shuffled_aux and exceed coprime by exactly the cost head; coprime must equal 653506 unless a counted reread module is added; otherwise interpretation void",
+      "Mean actions tried for value_aux at or above 428 (lexical), or fewer than 31/32 closed: no search value over lexical order",
+      "Per-root receipts show the unclosed root differs across the eight Round-2 neural runs: common-cause diagnosis refuted; treat 31/32 as ranking noise"
+    ],
+    "followup_gym": {
+      "arms_to_register": [
+        "hop_tied: tied core with per-loop height-truncated provability loss L_C, no reread",
+        "aux_tied: value cost without reread or mixing",
+        "waste_rank: waste-weighted pairwise loss L_B on flat"
+      ],
+      "budget_ladder": "flat and tied at 120/480/1920 updates on the same seeds, with EMA loss and evaluation at each rung; the pilot saw 960 examples versus 768k in campaign c1",
+      "if_refuted": "stop the reread-family arms; run the budget ladder and hop_tied against flat",
+      "if_supported": "repeat the value_aux/shuffled_aux/coprime triple with at least 5 paired seeds, then evaluate on test_mirror_id and test_mirror_deep",
+      "implementation_audit": "explain why reread has 653506 parameters like tied; confirm untied blocks are clone-initialised (step-1 loss equals tied to 16 digits); confirm whether search ran flat at loops=4; release per-root search receipts and per-row predictions; report lexical, random and step-0 offline top-1 and the menu-size distribution",
+      "independent": "pool-miss versus rank-miss audit on fresh lineage-disjoint goals with Wilson intervals; all 512 development menus here had a positive, so this pilot carries no pool-miss information",
+      "revised_architecture": "FRT-v2: incidence-biased encoder, menu-aligned candidate slots, counted cross-attention, gated tied 2-block core (about 73% of about 0.44M parameters), heads for rank, per-loop provability, cost and none"
+    },
+    "predictions": {
+      "basis": "priors updated on the Round-2 reports; 2 seeds, 512 development rows, 32 roots; pilot evidence only",
+      "depth_transfer_delta": {
+        "expected_spread_points": "at most 2 in every arm",
+        "metric": "top-1 at K=8 minus K=4, and max-min spread over K in {3,4,5,6,8}",
+        "value_aux_minus_coprime_points": {
+          "interval_80pct": [
+            -1.5,
+            1.5
+          ],
+          "point": 0.0
+        }
+      },
+      "pool_availability_delta": {
+        "points": 0,
+        "uncertainty": "exact by construction; expect availability 1.0 and 0 pool misses in every cell"
+      },
+      "proof_closure_delta": {
+        "actions_tried_value_aux_minus_coprime": {
+          "interval_80pct": [
+            -35,
+            25
+          ],
+          "point": -5
+        },
+        "expected_closed": "31/32 for each neural arm (probability about 0.7, assuming one common hard root)",
+        "reference": "lexical 428 actions 32/32; shortest_oracle 203 actions 32/32",
+        "roots_value_aux_minus_coprime": {
+          "interval_80pct": [
+            -1,
+            1
+          ],
+          "point": 0
+        }
+      },
+      "top1_delta": {
+        "metric": "development top-1 at K=4, paired seeds 137/163, same 512 rows",
+        "mirror_rows_value_aux_minus_shuffled_aux_points": {
+          "interval_80pct": [
+            -2.5,
+            4.0
+          ],
+          "point": 0.7
+        },
+        "prob_value_aux_beats_both_controls_by_1pt_in_both_seeds": 0.15,
+        "value_aux_minus_coprime_points": {
+          "interval_80pct": [
+            -1.5,
+            2.5
+          ],
+          "point": 0.4
+        },
+        "value_aux_minus_flat_points": {
+          "interval_80pct": [
+            -2.5,
+            2.0
+          ],
+          "point": -0.2
+        },
+        "value_aux_minus_shuffled_aux_points": {
+          "interval_80pct": [
+            -1.5,
+            2.5
+          ],
+          "point": 0.4
+        }
+      }
+    },
+    "scientific_print": "# DG-LEAN-01 Round 2: critique, new objectives, and next arm (`value_aux`)\n\n## 1. What was run\n\nAll 8 cells completed (4 arms × seeds 137 and 163), 120 updates each. `visit_examples` = 960 for flat is 120 × 8, so batch size was 8 and each model saw 960 training states, 0.3% of the 319,463 train rows. Campaign c1 used 768k samples.\n\nEvaluation used 512 development rows (348 lineages; 204 `lcgrt_mirror`, 308 `lcgrt_v1`). It did not use `test_mirror_id` or `test_mirror_deep`, the splits my Round-1 primary metric named. Search used 32 development roots at budget 48 and `loops: 4`.\n\nRecurrences as registered: flat z₁ = F_θ(z₀(c)); tied z_{k+1} = F_θ(z_k); untied z_{k+1} = F_{θ_k}(z_k); reread z_{k+1} = F_θ(z_k) + X(z_k, c), with K = 4 in training.\n\n| arm | unique params | core visits/example | mean wall s | top-1 K=4 (137 / 163) | mirror rows K=4 (mean) | search actions (137 / 163) | closed |\n|---|---:|---:|---:|---|---:|---|---|\n| flat (trained K=1) | 653,506 | 1 | 11.8 | 0.7930 / 0.7695 | 0.7475 | 403 / 389 | 31/32 |\n| tied | 653,506 | 4 | 11.8 | 0.7871 / 0.7617 | 0.7304 | 442 / 412 | 31/32 |\n| untied | 804,226 | 4 | 12.7 | 0.7852 / 0.7676 | 0.7328 | 443 / 415 | 31/32 |\n| reread | 653,506 | 4 | 39.5 | 0.7871 / 0.7637 | 0.7255 | 435 / 414 | 31/32 |\n| lexical | – | – | – | not reported | – | 428 | 32/32 |\n| shortest_oracle | – | – | – | – | – | 203 | 32/32 |\n\nFlat at its native K=1 scores 0.7813 / 0.7656.\n\n## 2. Grading Round 1\n\n**Predictions**\n\n| prediction | measured | grade |\n|---|---|---|\n| reread − tied, mirror: +3 [−2, +10] | 0.00 and −0.98 pt; mean −0.49 (development mirror rows) | Point estimate wrong; inside the interval only because it was wide |\n| reread − tied, \"saturated\" originals: 0 ± 0.5 | 0.00 and +0.97; mean +0.49 | Marginal. The premise failed: `lcgrt_v1` top-1 is about 0.80, not 0.999 |\n| Depth transfer: +2 [−4, +9]; degradation away from K=4 | Mirror test splits not run. reread K=8 − K=4: 0.00 / +0.59; tied: 0.00 / +0.59 | Primary metric ungradable; \"degradation\" not observed |\n| Pool availability delta: exactly 0 | 1.0 and 0 misses in all 56 cell-depths | Correct |\n| Closure: \"not measured\"; if measured, +5 [−15, +25] | reread − tied = 0 roots (31 vs 31), at budget 48 on development roots | Inside interval; uninformative |\n| reread = P_e + P_b + P_x + P_h | reread = tied = 653,506, so counted P_x = 0 | Wrong |\n| untied = P_e + 4P_b + P_h | +150,720 = 3 × 50,240 | Correct; P_b = 50,240 |\n\n**Falsifiers**\n\n1. *reread − tied < +1.0 on mirror, or 90% interval includes 0.* **Fired.** With n = 2 (t = 6.31) the overall interval is +0.10 [−0.52, +0.71] and the mirror interval is −0.49 [−3.6, +2.6]. Rereading is unsupported.\n2. *untied − tied ≥ reread − tied.* **Fired, vacuously.** The means are +0.20 and +0.10 pt (one row or less); there is no gain to attribute.\n3. *tied − flat < +5 on mirror.* **Fired.** Tied K=4 minus flat K=1 is +0.98 / −0.49 (mean +0.25). An implementation audit is due.\n4. *Pool availability differs.* Not fired.\n5. *More than 1 pt spread on saturated splits.* Not fired at native depth (maximum 0.97), but the guard is void because nothing is saturated.\n6. *Reread drops more than 5 pt at K=6/8.* Not fired. Every arm varies by at most 1.6 pt over K ∈ {1,…,8}.\n\nBy my registered `if_refuted` rule, later arms should re-base on tied. The data go further: flat is at least as good.\n\n## 3. Diagnosis\n\n**D1. Arm differences are below resolution.** The binomial standard error at p ≈ 0.78, n = 512 is 1.8 pt. The same arm differs by about 2.3 pt between seeds. All arm contrasts are 1–4 rows (at most 0.8 pt). \"Flat beat the others\" is therefore a statement of non-inferiority at a quarter of the core visits, not a ranking.\n\n**D2. The recurrence is functionally inert.** Three observations support this:\n\n- Flat, trained at K=1, is unchanged when run at K=8 (0.7930 and 0.7617). The loop updates δ_k = F(z_k) − z_k must then lie close to the readout's null space: R(z_k + δ_k) ≈ R(z_k).\n- Within a seed, batch losses at steps 40, 80 and 120 agree across arms to about 0.02 (for example 0.354–0.373 at step 40). The batch, not the arm, determines the loss.\n- Tied costs the same wall time as flat (11.8 s) despite four times the visits. The core is 50,240 of 653,506 parameters (7.7%) and a negligible share of compute.\n\nThe model is an encoder with a small residual perturbation. A terminal-only loss over 960 examples gives the loop nothing it must compute.\n\n**D3. Identical parameter counts.** Reread changes the function (step-1 loss 0.5729 vs 0.5762) and the cost (3.4× wall time) but adds zero counted parameters. Either the reread path is parameter-free or weight-shared, or its module is allocated in every arm. The receipts cannot distinguish these. Either way, reread is dominated at this budget: equal accuracy at over three times the cost.\n\n**D4. Untied is clone-initialised.** Its step-1 loss equals tied's to 16 digits in both seeds. Untied therefore starts as tied and has had only 120 small steps to diverge, so the capacity control is weak.\n\n**D5. Top-1 of about 0.78 is uninterpretable.** Initial losses of 0.21–0.58 are below ln 2. If the loss is a listwise cross-entropy (an inference), many menus are forced or tiny and contribute zero gradient. The lexical, random and step-0 offline top-1 values are missing.\n\n**D6. One seed-specific hint.** In seed 137, mirror top-1 rises with K for tied (0.716 at K=1 to 0.784 at K=8) while `lcgrt_v1` falls (0.821 to 0.789). Seed 163 shows nothing of the kind. This is 5–14 rows, unreplicated, and I treat it as a hypothesis only.\n\n**D7. Search.** Search results are separate from offline ranking: they are kernel-certified closures on archived accepted menus.\n\n- Flat uses 396 actions on average, against 428 for lexical order and 203 for the oracle. It removes 32 of the 225 excess actions (14%).\n- Tied, untied and reread (425–429) are indistinguishable from lexical order.\n- Each of the eight neural runs closes 31/32. The Wilson 95% interval for 31/32 is [0.84, 0.99], so this is not a demonstrated regression against 32/32.\n- Lexical and oracle close every root from the same menus. The neural miss is therefore a ranking or budget failure, not a pool miss.\n- Eight of eight runs missing exactly one root suggests a common cause, but aggregates cannot confirm it is the same root. Candidates: a decoy subtree ranked first that exhausts the 48-action budget, input truncation on a large context, or tie-handling. Per-root receipts are needed.\n- Flat appears to have been searched at loops = 4, off its training depth.\n- The replay kernel is Lean 4.35; the data authority was Lean 4.19.0. This should be recorded even though the fragment is `apply`/`constructor` only.\n\n**D8. Pool versus rank.** Availability is 1.0 on all 512 menus, so every one of the roughly 110–120 errors per model is a ranking error. This pilot says nothing about pool misses on real goals.\n\n## 4. New training objectives\n\nNotation: menu candidates a with scores s_a and p = softmax(s). c_a is Lean's minimal proof cost through a (∞ if any child is unprovable). h_a is the derivation height from the same least fixpoint over `table`. The positive is \"+\".\n\n**A. Cost-tempered listwise loss.** The `alt` skeleton has valid but longer derivations, which one-hot cross-entropy treats as wrong.\n\n- Target: q_a ∝ 1[c_a < ∞] · exp(−(c_a − c_min)/τ).\n- Loss: L_A = −Σ_a q_a log p_a.\n- Gradient: ∂L_A/∂s_a = p_a − q_a.\n- As τ → 0 this recovers the one-hot loss. Provable alternatives stop receiving a full negative push.\n\n**B. Waste-weighted pairwise loss, aligned with actions tried.** Let w_a be the number of Lean calls a score-ordered search spends under dead candidate a before backtracking (1 for `dead`, 2–4 for `deep`).\n\n- Loss: L_B = Σ_{a: c_a = ∞} w_a · log(1 + exp(s_a − s_+)).\n- Gradients: ∂L_B/∂s_a = w_a σ(s_a − s_+), and ∂L_B/∂s_+ = −Σ_a w_a σ(s_a − s_+).\n- Since log(1 + eˣ) ≥ ln 2 · 1[x ≥ 0], L_B / ln 2 upper-bounds the wasted actions Σ_a w_a 1[s_a ≥ s_+]. This is the quantity separating 396–429 from 203.\n\n**C. Height-truncated provability, a depth-identifying target.** Backward chaining on Horn clauses is the least fixpoint of the immediate-consequence operator. Give each loop k a per-candidate logit v_a^{(k)} with a target that changes with k:\n\n- Target: y_a^{(k)} = 1[c_a < ∞ and h_a ≤ k]. It is monotone in k and stationary once k ≥ h.\n- Loss: L_C = Σ_k Σ_a BCE(σ(v_a^{(k)}), y_a^{(k)}).\n- Gradient: ∂L_C/∂v_a^{(k)} = σ(v_a^{(k)}) − y_a^{(k)}.\n\nFor a tied core with J_i = ∂F/∂z at z_{i−1} and g_k = ∂ℓ_k/∂z_k:\n\n∇_θ L = Σ_k Σ_{j ≤ k} (∂F/∂θ at z_{j−1})ᵀ · (J_{j+1}ᵀ ⋯ J_kᵀ) · g_k\n\n- Terminal-only training keeps only k = K. Visit j is reached through K − j Jacobians, and a readout-null core (D2) is a stationary solution.\n- Under L_C, every visit gets a direct j = k term. Because y^{(k)} ≠ y^{(k+1)} below the fixpoint, an identity-like core cannot fit.\n- Targets at consecutive depths are coprime, which is the identifying condition in the alias argument. The learned step should be one propagation round, so more loops means more rounds.\n\nIt also supplies about |menu| bits per state per loop, and a \"none\" probability Π_a (1 − σ(v_a)) for off-path states.\n\n**D. Fixed-point term for extrapolation.** For K ≥ h_root: L_D = ‖F(z_K) − z_K‖² / ‖z_K‖². With the denominator stop-gradiented, ∇_{z_K} L_D = 2 (J − I)ᵀ (F(z_K) − z_K) / ‖z_K‖². It makes surplus loops harmless.\n\n**Proposed total (to be registered):** L = L_A + 0.5 L_B + 0.25 L_C + 0.05 L_D.\n\n## 5. Architecture proposal: FRT-v2 (unregistered)\n\nPilot bottlenecks addressed: the 7.7% core, uncounted rereading, lexical inputs under alpha-renaming, and the absence of per-candidate state.\n\n- **Input.** Atom, fact and rule nodes with same-atom and premise/conclusion incidence attention biases. Atoms get per-example random identifiers, since names carry no meaning. Earlier campaigns found graph incidence mattered.\n- **Slots.** One per menu candidate (permutation-equivariant), one per frontier goal, 8 free workspace slots, plus GOAL, VALUE and NONE.\n- **Core.** Two tied blocks at d = 96. Each has slot self-attention, a separately counted cross-attention to c, and a feed-forward layer.\n- **Update.** A learned gate replaces fixed schedules: z_{k+1} = z_k + g_k ⊙ (u_{k+1} − z_k), with g_k = σ(W[z_k; u_{k+1}]). RLT and constant damping are special cases.\n- **Depth.** K ~ U{3,4,5} in training; evaluation at K up to 8, with a halt when v^{(k)} stabilises.\n- **Heads.** Rank s_a, per-loop provability v_a^{(k)}, log-cost, and none.\n\nApproximate parameter budget:\n\n| component | parameters |\n|---|---:|\n| Tied core (2 blocks × ~149k) | ~299k |\n| Gate | ~19k |\n| One encoder block | ~112k |\n| Embeddings and heads | ~7k |\n| **Total** | **~0.44M** |\n\nThe core would be about 73% of parameters, and visits become the dominant compute.\n\n## 6. Next registered arm: `value_aux`\n\n**Why this arm.** The diagnosis says the limit is supervision, not architecture. Only `value_aux` and `shuffled_aux` change the objective. The cost target c(a) = 1 + Σ size[g′] is the registered proxy for objectives A and C: fitting it requires information about subtree depth, which the rank label does not demand.\n\n**Why not the others.**\n\n- `coprime` alone targets a depth instability that was not observed.\n- `answer_rlt` and `answer_damp` damp a loop that is already inert.\n\n**Design.**\n\n- Arms: `value_aux`, `shuffled_aux`, `coprime`, on seeds 137 and 163 with the identical schedule.\n- Anchors: the existing `reread`, `flat` and `tied` cells.\n- Contrasts: value_aux − shuffled_aux isolates cost information; value_aux − coprime isolates the auxiliary term.\n- Evaluation: K ∈ {1,…,8}, by source; search with per-root receipts.\n- Pre-run checks: the cost-loss scale (an unnormalised regression at weight 0.25 could swamp a rank loss of 0.1–0.5) and null-cost handling.\n\n**Predictions (80% intervals).**\n\n| quantity | expected | interval |\n|---|---:|---|\n| value_aux − shuffled_aux, top-1 at K=4 | +0.4 pt | [−1.5, +2.5] |\n| value_aux − coprime, top-1 at K=4 | +0.4 pt | [−1.5, +2.5] |\n| value_aux − flat, top-1 at K=4 | −0.2 pt | [−2.5, +2.0] |\n| Depth spread over K ∈ {3,…,8} | ≤ 2 pt | – |\n| Pool availability delta | 0 | exact |\n| Closure, value_aux − coprime | 0 roots | [−1, +1] |\n| Actions tried, value_aux − coprime | −5 | [−35, +25] |\n\nI put about 15% on value_aux beating both controls by at least 1 pt in both seeds. With two seeds and 512 rows the minimum detectable effect is about 1.5 pt, so this remains pilot evidence.\n\n**Refutation.**\n\n- value_aux − shuffled_aux below +1.0 pt, or opposite signs across seeds.\n- shuffled_aux − coprime at least as large as value_aux − coprime (regularisation only).\n- value_aux at or below flat's 0.78125.\n- Any pool difference.\n- Depth spread above 3 pt.\n- Parameter receipts inconsistent with a counted cost head.\n- Search actions at or above 428.\n\n**Independent of the outcome.** Run the implementation audit, a 120/480/1920-update ladder for flat and tied, and the fresh lineage-disjoint pool-miss audit. No arm is promoted automatically."
+  },
+  "provider_result_sha256": "931d707d652fe3e5fa141795af0e8fc9fea14c6f75da86b63f526b90bfe0dac1",
+  "request_sha256": "845451496e62f71b0db396ceb8675408ce9512ff6618dd666516836cab88804d",
+  "required_controls": [
+    "flat",
+    "tied",
+    "untied"
+  ],
+  "schema": "dg.lean_foundry01.v1",
+  "status": "advisory_pending_operator_run",
+  "training_eligible": false
+}

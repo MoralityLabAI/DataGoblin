@@ -95,3 +95,114 @@ def test_small_training_integration(tmp_path):
                             wall_seconds=120)
     assert result["completed_cells"]==2
     assert all(len(r["depth_curve"])==7 for r in result["results"])
+
+
+def test_mathlib_trace_adapter_and_fenced_decision_repair(tmp_path):
+    from datagoblin.training_gym.dg_cotp_02.fable_client import extract_json_object
+    from datagoblin.training_gym.lean_foundry_corpus import digest
+
+    # 1. Verify mathlib trace adapter collates kernel-checked candidate trials cleanly
+    mdir = tmp_path / "mathlib_fixture"
+    mdir.mkdir()
+    for sp, decl, ok_val in (("train", "Nat.add_zero", True), ("val", "Nat.zero_add", False)):
+        row = {
+            "tactic": "rfl",
+            "goals_before": ["n : Nat\n|- n + 0 = n"],
+            "goals_after": [],
+            "decl": decl,
+            "file": f"Mathlib/Data/{sp}.lean",
+            "family": "Data",
+            "axioms": [],
+            "split": sp,
+            "candidates": [
+                {"tactic": "rfl", "ok": ok_val},
+                {"tactic": "omega", "ok": True},
+            ],
+        }
+        gz = mdir / f"{sp}.jsonl.gz"
+        with gzip.open(gz, "wt", encoding="utf-8") as h:
+            h.write(json.dumps(row) + "\n")
+    mf = mdir / "manifest.json"
+    write(
+        mf,
+        {
+            "format": "lcgrt-mathlib-trace-v1",
+            "split_sha256": {
+                "train": sha_file(mdir / "train.jsonl.gz"),
+                "val": sha_file(mdir / "val.jsonl.gz"),
+            },
+        },
+    )
+    adm = {
+        "sources": [
+            {
+                "id": "mathlib_fix",
+                "adapter": "lcgrt_mathlib_trace",
+                "manifest": str(mf),
+                "manifest_sha256": sha_file(mf),
+                "approved_for_training": True,
+                "research_only": False,
+                "teacher_derived": False,
+                "reviewer": "fixture",
+                "rights_basis": "test",
+                "lineage_review": "test",
+            }
+        ]
+    }
+    res = collate(adm, tmp_path / "mpack")
+    assert res["rows_by_split"] == {"train": 1, "development": 1}
+    assert res["rows_by_source"] == {"mathlib_fix": 2}
+
+    # 2. Verify fenced JSON parsing + newline digest consistency (repaired from draft_review bug)
+    fenced = '```json\n{"action": "coprime", "decision_proxy": "test", "predictions": {"top1": 0.5}}\n```'
+    parsed = extract_json_object(fenced)
+    assert parsed["action"] == "coprime"
+    lines = ["line1", "line2"]
+    assert digest("\n".join(lines)) != digest("\\n".join(lines))
+
+
+def test_dg_lean_01_committed_artifacts_and_custody_integrity():
+    import re
+    from pathlib import Path
+
+    repo = Path(__file__).resolve().parents[1]
+    reports = repo / "reports" / "dg_lean_01"
+    data_dir = repo / "training" / "data" / "lean_foundry"
+
+    rc = json.loads((reports / "campaign_receipt.json").read_text(encoding="utf-8"))
+    assert rc["campaign"] == "DG-LEAN-01"
+    assert rc["custody"] == "research_only"
+    assert rc["training_eligible"] is False
+    assert rc["teacher_data_included_in_training"] is False
+    assert rc["gpu_allocated"] is False
+    assert rc["live_aleph_modified"] is False
+    assert rc["pilot_training"]["completed_cells"] == 8
+    assert rc["lean435_proof_search"]["total_closed"] == rc["lean435_proof_search"]["total_kernel_certified"]
+    assert rc["lean435_proof_search"]["total_kernel_certified"] == 312
+    assert rc["fable_decisions"]["round1_action"] == "reread"
+    assert rc["fable_decisions"]["round2_next_action"] == "value_aux"
+
+    for name in (
+        "DG_LEAN_01_MONOGRAPH.md",
+        "pilot_r1_protocol.json",
+        "pilot_r1_report.json",
+        "search_r1_report.json",
+        "search_r1_receipts_summary.json",
+        "model_config.json",
+        "decision_r1_frozen.json",
+        "decision_r2_critique.json",
+    ):
+        assert (reports / name).is_file(), f"Missing {name}"
+
+    d1 = json.loads((reports / "decision_r1_frozen.json").read_text(encoding="utf-8"))
+    d2 = json.loads((reports / "decision_r2_critique.json").read_text(encoding="utf-8"))
+    assert d1["custody"] == "research_only" and d1["training_eligible"] is False
+    assert d2["custody"] == "research_only" and d2["training_eligible"] is False
+
+    # Verify zero leaked local paths or secrets across committed manifests and reports
+    secret_re = re.compile(r"(C:\\Users|C:/Users|D:\\|D:/|sk-ant-|hf_[A-Za-z0-9]{10,})")
+    for base in (reports, data_dir):
+        for p in base.rglob("*"):
+            if p.is_file():
+                txt = p.read_text(encoding="utf-8", errors="ignore")
+                assert secret_re.search(txt) is None, f"Sensitive path/token found in {p}"

@@ -1,0 +1,147 @@
+{
+  "custody": "research_only_advisory_config_plus_executed_pilot_spec",
+  "executed_pilot_architecture": {
+    "class": "datagoblin.training_gym.lean_foundry_model.ProofTransformer",
+    "executed_arms": [
+      "flat",
+      "tied",
+      "untied",
+      "reread"
+    ],
+    "heads": 4,
+    "max_actions": 96,
+    "max_tokens": 768,
+    "measured_unique_parameters": {
+      "flat": 653506,
+      "reread": 653506,
+      "tied": 653506,
+      "untied": 804226
+    },
+    "optimizer": {
+      "grad_clip_norm": 1.0,
+      "lr": 0.0003,
+      "type": "AdamW"
+    },
+    "parameter_accounting_note": "SlotBlock.__init__ allocates cross_attention in every arm even when reread=False, so flat/tied/reread report 653,506 unique parameters while untied (4 blocks) reports 804,226 (+150,720 = 3 * 50,240 per SlotBlock). Caught independently by Fable Round-2 critique.",
+    "registered_tournament_recipes": {
+      "answer_damp": {
+        "aux": 0.0,
+        "feedback": "damp",
+        "loops": 4,
+        "mixed": false,
+        "reread": true,
+        "untied": false
+      },
+      "answer_rlt": {
+        "aux": 0.0,
+        "feedback": "rlt",
+        "loops": 4,
+        "mixed": false,
+        "reread": true,
+        "untied": false
+      },
+      "coprime": {
+        "aux": 0.0,
+        "feedback": "direct",
+        "loops": 4,
+        "mixed": true,
+        "reread": true,
+        "untied": false
+      },
+      "flat": {
+        "aux": 0.0,
+        "feedback": "direct",
+        "loops": 1,
+        "mixed": false,
+        "reread": false,
+        "untied": false
+      },
+      "reread": {
+        "aux": 0.0,
+        "feedback": "direct",
+        "loops": 4,
+        "mixed": false,
+        "reread": true,
+        "untied": false
+      },
+      "shuffled_aux": {
+        "aux": 0.25,
+        "feedback": "direct",
+        "loops": 4,
+        "mixed": true,
+        "reread": true,
+        "untied": false
+      },
+      "tied": {
+        "aux": 0.0,
+        "feedback": "direct",
+        "loops": 4,
+        "mixed": false,
+        "reread": false,
+        "untied": false
+      },
+      "untied": {
+        "aux": 0.0,
+        "feedback": "direct",
+        "loops": 4,
+        "mixed": false,
+        "reread": false,
+        "untied": true
+      },
+      "value_aux": {
+        "aux": 0.25,
+        "feedback": "direct",
+        "loops": 4,
+        "mixed": true,
+        "reread": true,
+        "untied": false
+      }
+    },
+    "slots": 8,
+    "tokenizer": "deterministic_blake2s_hashed_lexical",
+    "training_budget": {
+      "batch_size": 8,
+      "eval_cap": 512,
+      "seeds": [
+        137,
+        163
+      ],
+      "steps": 120,
+      "train_cap": 4096
+    },
+    "vocab_size": 8192,
+    "width": 64
+  },
+  "fable_round1_selected_arm": {
+    "action": "reread",
+    "controls": [
+      "tied",
+      "flat",
+      "untied"
+    ],
+    "custody": "research_only",
+    "decision_sha256": "2bc07fc68ea03a5810fe66e16ce1d0668098b4207f67a9ee13725b620ab74319",
+    "training_eligible": false
+  },
+  "fable_round2_revised_proposal": {
+    "controls": [
+      "shuffled_aux",
+      "coprime",
+      "reread",
+      "flat",
+      "tied"
+    ],
+    "custody": "research_only",
+    "decision_sha256": "cf283ad25c517870775ac60a7e1b02a6b2524536128a43e385783287377476bf",
+    "next_registered_arm": "value_aux",
+    "proposed_arms_to_register": [
+      "hop_tied: tied core with per-loop height-truncated provability loss L_C, no reread",
+      "aux_tied: value cost without reread or mixing",
+      "waste_rank: waste-weighted pairwise loss L_B on flat"
+    ],
+    "revised_architecture_summary": "FRT-v2: incidence-biased encoder, menu-aligned candidate slots, counted cross-attention, gated tied 2-block core (about 73% of about 0.44M parameters), heads for rank, per-loop provability, cost and none",
+    "training_eligible": false,
+    "unregistered_successor_spec": "FRT-v2"
+  },
+  "schema": "dg.lean_foundry01.v1"
+}

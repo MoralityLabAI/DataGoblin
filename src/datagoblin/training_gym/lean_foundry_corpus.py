@@ -55,8 +55,8 @@ def rows(path: Path):
                 yield json.loads(line)
 
 
-def git(root: Path, *args: str) -> bytes:
-    return subprocess.check_output(["git", "-C", str(root), *args])
+def git(root: Path, *args: str, timeout: int = 30) -> bytes:
+    return subprocess.check_output(["git", "-C", str(root), *args], timeout=timeout, stderr=subprocess.DEVNULL)
 
 
 def scan_repositories(catalog: dict, checkouts: dict, out: Path, *, copy_sources=False,
@@ -80,7 +80,7 @@ def scan_repositories(catalog: dict, checkouts: dict, out: Path, *, copy_sources
         try:
             commit = git(root, "rev-parse", "HEAD").decode().strip()
             tree = git(root, "ls-tree", "-r", "-l", "-z", commit).split(b"\0")
-        except (OSError, subprocess.CalledProcessError):
+        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
             unavailable.append({"repo": repo, "reason": "checkout_unavailable"})
             continue
         n = 0
@@ -229,6 +229,52 @@ def checked_pool_roots(entry: dict):
                    "manifest_sha256": entry["manifest_sha256"]}
 
 
+def mathlib_trace_roots(entry: dict):
+    """Stream kernel-checked Mathlib4 tactic-state candidate trials (`lcgrt-mathlib-trace-v1/v2`)."""
+    root, m = source_entry(entry)
+    if m.get("format") not in {"lcgrt-mathlib-trace-v1", "lcgrt-mathlib-trace-v2"}:
+        raise ValueError("unexpected Mathlib trace format")
+    split_shas = m.get("split_sha256") or {}
+    for original_split, expected_sha in sorted(split_shas.items()):
+        if "sealed" in original_split or "confirmation" in original_split:
+            continue
+        split = split_name(original_split)
+        if entry.get("evaluation_only") and split == "train":
+            split = "evaluation"
+        fname = f"{original_split}.jsonl.gz"
+        path = check_file(root, fname, expected_sha)
+        for row in rows(path):
+            if row.get("split") != original_split:
+                raise ValueError("mathlib trace split mismatch")
+            axioms = row.get("axioms")
+            if axioms is None or set(axioms) - AXIOMS:
+                continue
+            cands = row.get("candidates") or []
+            goals_before = row.get("goals_before") or []
+            if not cands or not goals_before:
+                continue
+            if any(not isinstance(c.get("ok"), bool) or not c.get("tactic") for c in cands):
+                continue
+            decl = str(row.get("decl") or "")
+            file_rel = str(row.get("file") or "")
+            if not decl or not file_rel:
+                continue
+            yield {
+                "source": entry["id"],
+                "source_kind": "lcgrt_mathlib_trace",
+                "split": split,
+                "source_split": original_split,
+                "lineage": f"mathlib:{file_rel}:{decl}",
+                "statement": f"{file_rel}::{decl}",
+                "root": goals_before[0],
+                "family": str(row.get("family") or "Mathlib"),
+                "depth": None,
+                "source_row": row,
+                "artifact_sha256": expected_sha,
+                "manifest_sha256": entry["manifest_sha256"],
+            }
+
+
 def rank_examples(root: dict):
     """Derive multi-positive targets without leaking proof sizes or receipts into inputs."""
     row = root["source_row"]
@@ -252,6 +298,14 @@ def rank_examples(root: dict):
             yield {**base, "goal": goal, "candidates": candidates, "targets": labels,
                    "remaining_costs": costs, "objective": "minimum_known_proof_step",
                    "evidence": "archived_kernel_extracted_transition_table"}
+    elif root["source_kind"] == "lcgrt_mathlib_trace":
+        cands = row["candidates"]
+        candidates = [str(c["tactic"]) for c in cands]
+        labels = [int(bool(c["ok"])) for c in cands]
+        if candidates:
+            yield {**base, "goal": root["root"], "candidates": candidates, "targets": labels,
+                   "remaining_costs": [None] * len(candidates), "objective": "mathlib_kernel_checked_tactic_trial",
+                   "evidence": "archived_mathlib4_kernel_candidate_trial"}
     else:
         public, receipt = row["public"], row["receipts"]
         candidates, labels = [], []
@@ -277,6 +331,7 @@ def collate(admission: dict, out: Path) -> dict:
     def iterate_roots():
         for entry in admission["sources"]:
             adapter = {"lcgrt_shards": lcgrt_roots,
+                       "lcgrt_mathlib_trace": mathlib_trace_roots,
                        "checked_candidate_pack_v1": checked_pool_roots}.get(entry["adapter"])
             if adapter is None:
                 raise ValueError("unimplemented adapter; retain raw inventory rather than inventing labels")
