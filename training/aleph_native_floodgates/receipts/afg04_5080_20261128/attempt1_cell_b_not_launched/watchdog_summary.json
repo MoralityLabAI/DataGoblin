@@ -1,0 +1,80 @@
+{
+ "event": "summary",
+ "free_vram_bytes": 792723456,
+ "preflight": {
+  "available_bytes": 8796639232,
+  "caps": {
+   "min_available_bytes": 1073741824,
+   "min_free_vram_bytes": 11274289152,
+   "ram_tree_bytes": 12884901888,
+   "temperature_c": 95,
+   "vram_dedicated_bytes": 12348030976,
+   "vram_shared_bytes": 1073741824,
+   "wall_seconds": 3600.0
+  },
+  "cmd": [
+   "C:\\Users\\patri\\.venvs\\dg-rv2-torch\\Scripts\\python.exe",
+   "C:\\Users\\patri\\OneDrive\\Documents\\GitHub\\DataGoblin-afg03\\training\\aleph_native_floodgates\\afg04_depth.py",
+   "--execute",
+   "--cell",
+   "b",
+   "--checkpoint",
+   "D:\\aleph-afg03\\export\\native\\model.safetensors",
+   "--data",
+   "D:\\aleph-afg04\\panel\\afg04-panel.json",
+   "--data-sha256",
+   "d08ad1daa33fa5a3ab19c36e4117af9d8b428cdf20d05f2774f83a7d5627d967",
+   "--device",
+   "cuda:0",
+   "--threads",
+   "2",
+   "--wall-seconds",
+   "3540",
+   "--out",
+   "D:\\aleph-afg04\\runs\\attempt-20261128T154401Z\\cell-b",
+   "--lr-by-depth",
+   "{\"12\": 0.0001, \"14\": 0.0001, \"2\": 0.001, \"4\": 0.0003, \"6\": 0.0003, \"8\": 0.0001}",
+   "--decode-depths",
+   "[2, 14]",
+   "--quality"
+  ],
+  "event": "preflight",
+  "gpu": {
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "memory.free": 756.0,
+   "memory.total": 16303.0,
+   "memory.used": 15160.0,
+   "power.draw": 24.61,
+   "temperature.gpu": 66.0,
+   "utilization.gpu": 0.0
+  },
+  "gpu_holders": [
+   {
+    "dedicated": 105246720,
+    "name": "dwm.exe",
+    "pid": 2676,
+    "shared": 23207514112
+   },
+   {
+    "dedicated": 15897833472,
+    "name": "vmwp.exe",
+    "pid": 12912,
+    "shared": 1004535808
+   }
+  ],
+  "nvml": {
+   "clock_events": "0x0",
+   "default_limit_w": 80.0,
+   "enforced_limit_w": 80.0,
+   "memory_free_bytes": 792621056,
+   "memory_used_bytes": 16302313472,
+   "power_capped": false,
+   "power_w": 24.622,
+   "temperature_c": 66,
+   "utilization_gpu": 0
+  },
+  "time": 1795882764.334513
+ },
+ "status": "not_launched_insufficient_vram",
+ "violations": []
+}

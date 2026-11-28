@@ -15,6 +15,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import shutil
 import subprocess
 import sys
 import time
@@ -22,6 +24,20 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PAUSE_EXIT = 75
+
+
+def renew_lease():
+    """Re-reserve this lease the moment a cell exits.
+
+    After its first 10 + 10 minutes a lease is charged only for memory its processes hold, so between
+    two cells it holds nothing and the next queued lease takes the card (AFG-04 attempt 1: cell B found
+    792 MB free). Renewing inside vramorama's 15 s settle window keeps the card for the next cell.
+    """
+    lease, exe = os.environ.get("VRAMORAMA_LEASE"), shutil.which("vramorama")
+    if not lease or not exe:
+        return {"lease": lease, "renewed": False, "reason": "not running under a vramorama lease"}
+    r = subprocess.run([exe, "renew", lease], capture_output=True, text=True, check=False)
+    return {"lease": lease, "renewed": r.returncode == 0, "output": (r.stdout+r.stderr).strip()[-300:]}
 
 
 def run_cell(a, attempt, cell, panel_sha, extra):
@@ -33,7 +49,9 @@ def run_cell(a, attempt, cell, panel_sha, extra):
            "--ram-gib", "12", "--min-available-gib", "1.0", "--min-free-vram-gib", "10.5", "--", *runner]
     started = time.time()
     code = subprocess.run(cmd, check=False).returncode
-    result = {"cell": cell, "out": str(out), "watchdog_exit": code, "seconds": time.time()-started, "extra": extra}
+    renewal = renew_lease()
+    result = {"cell": cell, "out": str(out), "watchdog_exit": code, "seconds": time.time()-started, "extra": extra,
+              "lease_renewal": renewal}
     summary = logs/"watchdog_summary.json"
     if summary.exists():
         w = json.loads(summary.read_text(encoding="utf-8"))
