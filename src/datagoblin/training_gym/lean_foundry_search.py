@@ -6,7 +6,7 @@ uses an oracle-filtered action menu, so it is a proxy for live proof search.
 """
 from __future__ import annotations
 
-import json
+import hashlib
 import os
 import random
 import re
@@ -30,7 +30,7 @@ TACTIC = re.compile(r"(?:apply [hr][0-9]{1,4}|constructor)")
 
 def render_certificate(statement, script):
     m = STATEMENT.fullmatch(statement)
-    if not m or not script or len(script)>256 or any(not TACTIC.fullmatch(t) for t in script):
+    if len(statement)>32000 or not m or not script or len(script)>256 or any(not TACTIC.fullmatch(t) for t in script):
         raise ValueError("proof outside constrained LCGrt grammar")
     return ("theorem foundry_certificate " + m.group(1) + " : " + m.group(2) + " := by\n"
             + "\n".join("  "+t for t in script)
@@ -50,11 +50,11 @@ def kernel_check(statement, script, lean_exe, timeout=15):
             p=subprocess.run([str(lean_exe),str(path)],cwd=d,env=env,capture_output=True,
                              text=True,encoding="utf-8",timeout=timeout)
         except subprocess.TimeoutExpired:
-            return {"status":"timeout","source_sha256":digest(source)}
+            return {"status":"timeout","source_sha256":hashlib.sha256(source.encode("utf-8")).hexdigest()}
         text=p.stdout+p.stderr
     clean=bool(re.search(r"(?m)^'foundry_certificate' does not depend on any axioms\s*$",text))
     return {"status":"kernel_certified" if p.returncode==0 and clean else "rejected",
-            "source_sha256":digest(source),"returncode":p.returncode,"output":text[-2000:]}
+            "source_sha256":hashlib.sha256(source.encode("utf-8")).hexdigest(),"returncode":p.returncode,"output":text[-2000:]}
 
 
 def replay(graph, order, budget):
@@ -90,6 +90,7 @@ def replay(graph, order, budget):
 
 @torch.no_grad()
 def model_order(model, graph, loops, max_tokens, max_actions):
+    fallbacks=[0]
     def order(goal,candidates):
         raw={"statement":graph["statement"],"goal":goal,"candidates":candidates,
              "targets":[0]*len(candidates),"remaining_costs":[None]*len(candidates),
@@ -97,16 +98,19 @@ def model_order(model, graph, loops, max_tokens, max_actions):
              "family":graph["family"],"objective":"replay_only","depth":None}
         row=admit_row(raw,max_tokens,max_actions)
         if row is None:
-            return candidates  # Explicitly metered lexical fallback is returned below.
+            fallbacks[0]+=1
+            return candidates
         src,cand,mask,*_=batch([row])
         logits=model(src,cand,mask,loops)[0][0].tolist()
         return [candidates[i] for i in sorted(range(len(candidates)),key=lambda i:(-logits[i],i))]
-    return order
+    return order, fallbacks
 
 
 def evaluate_search(pack, run, out, *, max_roots=32, seed=271, budget=48, loops=4, lean_exe=None):
     if not 1<=max_roots<=128 or not 1<=budget<=128 or not 1<=loops<=16:
         raise ValueError("bounded search envelope required")
+    if lean_exe is not None:
+        lean_exe=Path(lean_exe).resolve(strict=True)
     manifest=read(pack/"manifest.json")
     proto=read(run/"protocol.json")
     if proto["pack_manifest_sha256"]!=sha_file(pack/"manifest.json"):
@@ -129,6 +133,8 @@ def evaluate_search(pack, run, out, *, max_roots=32, seed=271, budget=48, loops=
             return sorted(candidates,key=lambda t:(cost(t),t))
         for arm,order in (("lexical",lambda g,c:c),("shortest_oracle",oracle)):
             result=replay(graph,order,budget)
+            result["kernel_replay"]=(kernel_check(graph["statement"],result["proof"],lean_exe)
+                                      if result["closed"] and lean_exe else None)
             receipts.append({"graph_id":graph["graph_id"],"arm":arm,**result})
     for cell in report["results"]:
         if cell["status"]!="completed":
@@ -142,8 +148,9 @@ def evaluate_search(pack, run, out, *, max_roots=32, seed=271, budget=48, loops=
         model.load_state_dict(state["state_dict"])
         model.eval()
         for graph in roots:
-            order=model_order(model,graph,loops,proto["max_tokens"],proto["max_actions"])
+            order,fallbacks=model_order(model,graph,loops,proto["max_tokens"],proto["max_actions"])
             result=replay(graph,order,budget)
+            result["lexical_fallbacks"]=fallbacks[0]
             result["kernel_replay"]=(kernel_check(graph["statement"],result["proof"],lean_exe)
                                       if result["closed"] and lean_exe else None)
             receipts.append({"graph_id":graph["graph_id"],"arm":arm,"seed":s,
