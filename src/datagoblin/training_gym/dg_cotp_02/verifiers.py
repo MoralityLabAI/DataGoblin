@@ -13,6 +13,8 @@ classifies unchecked claims as `conjectural`; never fabricates evaluator gold.
 
 from __future__ import annotations
 
+import hashlib
+
 import shutil
 import subprocess
 import tempfile
@@ -118,14 +120,24 @@ def verify_lean_snippet(
             axioms = [a.strip() for a in rhs.split(",") if a.strip()]
         elif "does not depend on any axioms" in line:
             axioms = []
+    # Require affirmative axiom-audit output naming the requested theorem.
+    audit_lines = [
+        line for line in stdout.splitlines()
+        if (f"'{theorem_name}'" in line or f'"{theorem_name}"' in line)
+        and ("depends on axioms:" in line or "does not depend on any axioms" in line)
+    ]
     nonstandard = [a for a in axioms if a not in STANDARD_LEAN_AXIOMS]
-    passed = proc.returncode == 0 and not nonstandard
+    passed = proc.returncode == 0 and len(audit_lines) == 1 and not nonstandard
     return {
         "verifier": "lean4_kernel_check",
         "lean_toolchain": lean_bin.parent.parent.name,
         "status": "verified_lean_kernel" if passed else "failed_kernel_or_axiom_audit",
         "passed": passed,
         "returncode": proc.returncode,
+        "theorem_name": theorem_name,
+        "axiom_audit_lines": audit_lines,
+        "candidate_source_sha256": hashlib.sha256(code.encode("utf-8")).hexdigest(),
+        "executed_source_sha256": hashlib.sha256(full_source.encode("utf-8")).hexdigest(),
         "axioms": axioms,
         "nonstandard_axioms": nonstandard,
         "stdout": stdout[:800],
