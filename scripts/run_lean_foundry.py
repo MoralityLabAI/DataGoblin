@@ -7,6 +7,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import hashlib
+import os
+import re
+import subprocess
 from decimal import Decimal
 from pathlib import Path
 
@@ -29,6 +33,80 @@ action (one registered arm ID), predictions (object with expected changes and
 uncertainty), controls (array), falsifiers (array), followup_gym (object).
 Your response is research-only, advisory and not training data. Do not provide
 arbitrary executable code or request access to credentials."""
+
+
+def discover(args):
+    found={}
+    ambiguous=[]
+    for base in args.roots:
+        for directory, subdirs, files in os.walk(base):
+            if ".git" in subdirs or ".git" in files:
+                root=Path(directory)
+                try:
+                    remote=corpus.git(root,"config","--get","remote.origin.url").decode().strip()
+                except (OSError,subprocess.CalledProcessError):
+                    subdirs[:]=[]
+                    continue
+                match=re.search(r"github\\.com[:/]([^/]+)/([^/]+?)(?:\\.git)?$",remote,re.I)
+                if match:
+                    repo="/".join(match.groups())
+                    if repo.split("/")[0].lower() in {"moralitylabai","patrickdugan"}:
+                        if repo in found and found[repo]!=str(root):
+                            ambiguous.append(repo)
+                        else:
+                            found[repo]=str(root)
+                subdirs[:]=[]
+            else:
+                subdirs[:]=[d for d in subdirs if d not in {".git",".lake","node_modules",
+                            "__pycache__", ".venv","venv","runs","build"}]
+    if ambiguous:
+        raise ValueError("multiple local checkouts for "+", ".join(sorted(set(ambiguous))))
+    corpus.write(args.out,found)
+    print(json.dumps({"local_checkouts":len(found),"out":str(args.out)},indent=2))
+
+
+def draft_review(args):
+    checkouts=corpus.read(args.checkouts)
+    pins=[
+        ("MoralityLabAI/LoopedTransformers","f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+         "research/lean_cgrt_hrm400/LEAN_DATA_PIPELINE.md"),
+        ("MoralityLabAI/LoopedTransformers","f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+         "research/lean_cgrt_hrm400/LOCAL_SCALING_RESULTS.md"),
+        ("MoralityLabAI/LoopedTransformers","f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+         "research/lean_cgrt_hrm400/PPT_PLAN_A_DRAM_PLASTIC_PROOF_TRANSFORMER.md"),
+        ("MoralityLabAI/DataGoblin","2b472ec6c63c46c29b62616c58314d5cb9c70d8a",
+         "reports/dg_rpg_01/monographs/GW-01_monograph.md"),
+        ("MoralityLabAI/DataGoblin","2b472ec6c63c46c29b62616c58314d5cb9c70d8a",
+         "reports/dg_rpg_01/monographs/GW-06_monograph.md"),
+        ("MoralityLabAI/EvalMath","3c9afc089d4e3ef57b876d19952a270fe44944dc",
+         "experiments/bpd_lean_curriculum_v2/README.md"),
+    ]
+    sources=[]
+    missing=[]
+    for repo,commit,path in pins:
+        if repo not in checkouts:
+            missing.append({"repo":repo,"path":path,"reason":"checkout missing"})
+            continue
+        try:
+            raw=corpus.git(Path(checkouts[repo]),"show",f"{commit}:{path}")
+        except subprocess.CalledProcessError:
+            missing.append({"repo":repo,"path":path,"reason":"pinned source missing"})
+            continue
+        lines=raw.decode("utf-8").splitlines()
+        n=min(len(lines),100)
+        excerpt="\\n".join(lines[:n])
+        sources.append({"repo":repo,"checkout":checkouts[repo],"commit":commit,"path":path,
+                        "file_sha256":hashlib.sha256(raw).hexdigest(),"first_line":1,"last_line":n,
+                        "excerpt_sha256":corpus.digest(excerpt),"excerpt_preview":excerpt,
+                        "approved_for_actor":False,"rights_basis":""})
+    result={"approved_for_actor":False,"reviewer":"",
+            "pack_manifest_sha256":corpus.sha_file(args.pack/"manifest.json"),
+            "sources":sources,"missing_sources":missing}
+    for name in ("report","prior_decision","search_report"):
+        p=getattr(args,name,None)
+        if p:result[name+"_sha256"]=corpus.sha_file(p)
+    corpus.write(args.out,result)
+    print(json.dumps({"sources":len(sources),"missing":len(missing)},indent=2))
 
 
 def scan(args):
@@ -89,7 +167,6 @@ def prepare(args):
         if not s.get("approved_for_actor") or not s.get("rights_basis"):
             raise PermissionError("source not approved")
         raw=corpus.git(Path(s["checkout"]),"show",f"{s['commit']}:{s['path']}")
-        import hashlib
         if hashlib.sha256(raw).hexdigest()!=s["file_sha256"]:
             raise ValueError("source identity mismatch")
         lines=raw.decode("utf-8").splitlines()
@@ -202,6 +279,13 @@ def decision(args):
 def main():
     p=argparse.ArgumentParser()
     sp=p.add_subparsers(dest="cmd",required=True)
+    a=sp.add_parser("discover");a.set_defaults(fn=discover)
+    a.add_argument("--roots",type=Path,nargs="+",required=True)
+    a.add_argument("--out",type=Path,required=True)
+    a=sp.add_parser("draft-review");a.set_defaults(fn=draft_review)
+    a.add_argument("--checkouts",type=Path,required=True);a.add_argument("--pack",type=Path,required=True)
+    a.add_argument("--report",type=Path);a.add_argument("--prior-decision",type=Path)
+    a.add_argument("--search-report",type=Path);a.add_argument("--out",type=Path,required=True)
     a=sp.add_parser("scan");a.set_defaults(fn=scan)
     a.add_argument("--catalog",type=Path,default=CATALOG);a.add_argument("--checkouts",type=Path,required=True)
     a.add_argument("--approved-sources",type=Path);a.add_argument("--out",type=Path,required=True)
