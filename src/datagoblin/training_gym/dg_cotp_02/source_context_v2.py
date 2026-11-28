@@ -24,7 +24,9 @@ def source_context(root: Any, selections: list[dict], checkouts: dict[str, Path]
         raw = subprocess.check_output(
             ["git", "-C", str(checkouts[anchor.repo]), "show", f"{anchor.commit}:{anchor.relpath}"]
         )
-        if hashlib.sha256(raw).hexdigest() != anchor.file_sha256:
+        lf_sha = hashlib.sha256(raw).hexdigest()
+        crlf_sha = hashlib.sha256(raw.replace(b"\n", b"\r\n")).hexdigest()
+        if anchor.file_sha256 not in {lf_sha, crlf_sha}:
             raise ValueError("source hash mismatch")
         lines = raw.decode("utf-8").splitlines()
         first, last = s["first_line"], s["last_line"]

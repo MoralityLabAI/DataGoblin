@@ -18,8 +18,6 @@ from typing import Any
 import httpx
 
 from datagoblin.training_gym.dg_cotp_02.budget import BudgetLedger
-from datagoblin.training_gym.dg_cotp_02.evidence_v2 import digest
-from datagoblin.training_gym.dg_cotp_02.source_context_v2 import source_context
 from datagoblin.training_gym.dg_cotp_02.cot_proxy import (
     build_matched_cot_proxy_variants,
     write_cot_proxy_variant_pack,
@@ -29,6 +27,7 @@ from datagoblin.training_gym.dg_cotp_02.counterfactual import (
     evaluate_counterfactual_regret,
     fork_research_state,
 )
+from datagoblin.training_gym.dg_cotp_02.evidence_v2 import digest
 from datagoblin.training_gym.dg_cotp_02.fable_client import (
     WAVE1_SYSTEM_PROMPT,
     WAVE2_SYSTEM_PROMPT,
@@ -55,6 +54,7 @@ from datagoblin.training_gym.dg_cotp_02.prints_and_atlas import (
     write_episode_artifacts,
 )
 from datagoblin.training_gym.dg_cotp_02.scoring import compute_campaign_metrics, score_episode
+from datagoblin.training_gym.dg_cotp_02.source_context_v2 import source_context
 from datagoblin.training_gym.dg_cotp_02.verifiers import execute_fixture_observation
 
 
