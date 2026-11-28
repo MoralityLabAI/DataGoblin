@@ -1,0 +1,109 @@
+{
+  "schema": "dg.lean_foundry01.sources.v1",
+  "scope": "Historical 224-repository inventory plus newer DataGoblin and RSI candidates; rescan every local checkout, record missing repositories and new source families. Not a current raw corpus count.",
+  "historical_inventory": {
+    "as_of": "2026-11-19",
+    "repositories_scanned": 224,
+    "repositories_with_lean": 21,
+    "lean_files": 1219,
+    "bytes": 84889171,
+    "nongiant_files": 1212,
+    "nongiant_bytes": 10373346,
+    "giant_certificate_files": 7,
+    "source": "https://github.com/MoralityLabAI/DataGoblin/blob/cce1e070fad5b1e83e1e6bd01a6cc1a98e533087/training/reports/2026-11-19_all_repos_lean_retotal.md"
+  },
+  "source_repositories": [
+    "MoralityLabAI/EvalMath",
+    "MoralityLabAI/LoopedTransformers",
+    "MoralityLabAI/BPD",
+    "MoralityLabAI/HybridTRMLDT",
+    "MoralityLabAI/complicency-bench",
+    "MoralityLabAI/Compactification-Theory",
+    "MoralityLabAI/DataGoblin",
+    "MoralityLabAI/RSITopology",
+    "patrickdugan/OntologicalProofs",
+    "patrickdugan/leanp2p",
+    "patrickdugan/semaev-index-calculus",
+    "patrickdugan/MathCan",
+    "patrickdugan/btc-verified",
+    "patrickdugan/neoplatonic-lean",
+    "patrickdugan/TradeLayer-Rust",
+    "patrickdugan/bitcoin-rs",
+    "patrickdugan/beyond-bayes",
+    "patrickdugan/bitcoin-liquidity-formal",
+    "patrickdugan/UTXO-Ref",
+    "patrickdugan/tensor-lab",
+    "patrickdugan/BitAgent",
+    "patrickdugan/SystemicRiskBench",
+    "patrickdugan/cryptanalytic-discovery-lab"
+  ],
+  "existing_datasets": [
+    {
+      "id": "lcgrt_v1",
+      "repo": "MoralityLabAI/LoopedTransformers",
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "path": "research/lean_cgrt_hrm400/results/data/lcgrt-v1_manifest.json",
+      "reported_theorems": 26800,
+      "reported_train_theorems": 24000,
+      "reported_train_states": 163124,
+      "artifact": "local external gzip JSONL shards (27 MB reported)",
+      "split_policy": "preserve all original splits; c4 historical evaluation only",
+      "adapter": "lcgrt_shards"
+    },
+    {
+      "id": "lcgrt_mirror_mathlib",
+      "repo": "MoralityLabAI/LoopedTransformers",
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "path": "research/lean_cgrt_hrm400/LEAN_DATA_PIPELINE.md",
+      "adapter": "manifest/release specific; inspect local manifests, reserve all original test families",
+      "artifact": "local manifests and external archives"
+    },
+    {
+      "id": "dg_checked_pool",
+      "repo": "MoralityLabAI/DataGoblin",
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "path": "src/datagoblin/training_gym/rlt_lean_pool_export.py",
+      "adapter": "checked_candidate_pack_v1",
+      "artifact": "local export manifest"
+    },
+    {
+      "id": "bpd_lg02",
+      "repo": "MoralityLabAI/EvalMath",
+      "commit": "a3032ba2055bd4847075bf8531fa133daecb18fb",
+      "path": "experiments/bpd_lean_curriculum_v2/generate.py",
+      "reported_cases": 384,
+      "reported_train_cases": 256,
+      "reported_kernel_audit": "https://github.com/MoralityLabAI/EvalMath/blob/3c9afc089d4e3ef57b876d19952a270fe44944dc/experiments/bpd_lean_curriculum_v2/KERNEL_AUDIT.md",
+      "adapter": "regenerate pinned and verify exact source hashes before use",
+      "mirror_warning": "BPD and LoopedTransformers mirrors share ancestry; do not count as independent"
+    },
+    {
+      "id": "mathcan_and_rh",
+      "repo": "patrickdugan/MathCan",
+      "adapter": "source inventory plus separately reviewed theorem/trace exports",
+      "artifact": "local checkout; existing RHD and other datasets must be identified and inspected locally"
+    },
+    {
+      "id": "lean_ram",
+      "repo": "MoralityLabAI/LoopedTransformers",
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "path": "experiments/lean_ram03/RESULTS.md",
+      "adapter": "review separate verified transitions manifest; no automatic labels"
+    },
+    {
+      "id": "cogentic",
+      "repo": "MoralityLabAI/EvalMath",
+      "commit": "3c9afc089d4e3ef57b876d19952a270fe44944dc",
+      "path": "research/cogentic_suite/README.md",
+      "adapter": "review separately; no automatic admission"
+    },
+    {
+      "id": "formal_game_catalog",
+      "repo": "MoralityLabAI/DataGoblin",
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "path": "training/data/formal_game_catalog.json",
+      "adapter": "existing external candidate registry; no auto-download or training admission"
+    }
+  ],
+  "custody": "Only independently authorized data. Exclude all Fable research outputs and generated proof artifacts from that custody. No protected test or evaluation-only material is training eligible. Raw source inventory is not a proof corpus."
+}
