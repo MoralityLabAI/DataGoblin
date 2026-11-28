@@ -22,7 +22,6 @@ from datagoblin.training_gym.dg_cotp_02.budget import BudgetLedger
 from datagoblin.training_gym.dg_cotp_02.evidence_v2 import digest
 from datagoblin.training_gym.dg_cotp_02.cot_proxy import (
     build_matched_cot_proxy_variants,
-    evaluate_recurrent_depth_transfer_cpu,
     write_cot_proxy_variant_pack,
 )
 from datagoblin.training_gym.dg_cotp_02.counterfactual import (
@@ -564,30 +563,47 @@ def cmd_inky_local(args: argparse.Namespace) -> None:
             usage = data.get("usage", {})
             try:
                 parsed = extract_json_object(text)
-            except Exception:
-                parsed = {
-                    "background_and_assumptions": root.background_summary,
-                    "competing_hypotheses": [
-                        {
-                            "id": "H1",
-                            "statement": f"Primary hypothesis for {root.root_id}",
-                            "falsifier": "exact check",
-                        },
-                        {
-                            "id": "H2",
-                            "statement": f"Alternative hypothesis for {root.root_id}",
-                            "falsifier": "exact check",
-                        },
-                    ],
-                    "mathematical_derivation": text[:1500],
-                    "predictions": {"primary_prediction": "1/2"},
-                    "proposed_action": {"action_type": "run_local_verifier", "target_verifier": root.verifier_kind},
-                    "experiment_protocol": "Run local CPU verifier with matched controls.",
-                }
-            dp = normalize_decision_proxy(
-                parsed.get("decision_proxy"),
-                f"Run local {root.verifier_kind} verifier on {root.root_id}.",
+            except (ValueError, TypeError):
+                # Never replace a failed teacher response with an invented action or prediction.
+                rejected = ep_out / "rejected"
+                rejected.mkdir(exist_ok=True)
+                (rejected / f"{root.root_id}.json").write_text(
+                    json.dumps({"raw": text, "reason": "parse_failure"}, indent=2),
+                    encoding="utf-8",
+                )
+                continue
+            raw_proxy = parsed.get("decision_proxy")
+            action = parsed.get("proposed_action")
+            preds = parsed.get("predictions")
+            required = ("evidence", "uncertainty", "scientific_purpose", "expected_value", "compact_summary")
+            valid = (
+                isinstance(raw_proxy, dict)
+                and all(isinstance(raw_proxy.get(k), str) and raw_proxy[k].strip() for k in required)
+                and isinstance(action, dict)
+                and action.get("action_type") == "run_local_verifier"
+                and action.get("target_verifier") == root.verifier_kind
+                and isinstance(preds, dict)
+                and preds.get("primary_prediction") is not None
             )
+            if not valid:
+                rejected = ep_out / "rejected"
+                rejected.mkdir(exist_ok=True)
+                (rejected / f"{root.root_id}.json").write_text(
+                    json.dumps({"raw": text, "reason": "incomplete_teacher_targets"}, indent=2),
+                    encoding="utf-8",
+                )
+                continue
+            dp = normalize_decision_proxy(raw_proxy, "")
+            frozen = {"root": root.public_packet(), "raw": text, "parsed": parsed}
+            frozen_dir = ep_out / "frozen"
+            frozen_dir.mkdir(exist_ok=True)
+            frozen_path = frozen_dir / f"{root.root_id}.json"
+            if frozen_path.exists():
+                if json.loads(frozen_path.read_text(encoding="utf-8")) != frozen:
+                    raise ValueError("immutable Inky proposal differs")
+            else:
+                with frozen_path.open("x", encoding="utf-8") as handle:
+                    json.dump(frozen, handle, indent=2, sort_keys=True)
             pred = (parsed.get("predictions") or {}).get("primary_prediction")
             obs = execute_fixture_observation(
                 root_id=root.root_id,
@@ -604,13 +620,18 @@ def cmd_inky_local(args: argparse.Namespace) -> None:
                 "split": root.split,
                 "anchors": [a.to_dict() for a in root.anchors],
                 "teacher_provenance": INKY_MINI_PROVENANCE.to_dict(),
+                "teacher_target_origin": "parsed_visible_teacher_response",
+                "teacher_response_sha256": digest(text),
+                "teacher_freeze_sha256": digest(frozen),
+                "conditioning_state": root.public_packet(),
                 "research_question": root.question,
                 "background_and_assumptions": str(parsed.get("background_and_assumptions", root.background_summary)),
                 "competing_hypotheses": parsed.get("competing_hypotheses", []),
                 "mathematical_derivation": str(parsed.get("mathematical_derivation", text[:1500])),
                 "predictions": {**(parsed.get("predictions") or {}), "frozen_before_observation": True},
                 "predictions_frozen_before_observation": True,
-                "revised_after_discrepancy": not matched,
+                "revised_after_discrepancy": False,
+                "revision_status": "no_teacher_continuation",
                 "action_trace": [
                     {
                         "round": 1,
@@ -631,7 +652,7 @@ def cmd_inky_local(args: argparse.Namespace) -> None:
                     f"Local Inkling-2-Mini predicted {pred}; exact verifier observed {obs['primary_observed_value']}."
                 ),
                 "revision": (
-                    f"Reconciled to verified value {obs['primary_observed_value']} ({obs['verifier_status']})."
+                    "No teacher revision was collected. Independent observation is conditioning evidence."
                 ),
                 "failure_and_repair_trajectories": (
                     [] if matched else [{"failed_prediction": pred, "observed_value": obs["primary_observed_value"]}]
@@ -673,33 +694,21 @@ def cmd_finalize(args: argparse.Namespace) -> None:
         json.loads(p.read_text(encoding="utf-8"))
         for p in sorted((args.out / "inky_episodes").glob("DG2-*/episode_bundle.json"))
     ]
+    # Quarantine v1 fallback-generated targets. Recollect from visible open-teacher output.
+    quarantined_inky = [e["episode_id"] for e in inky_eps
+                        if e.get("teacher_target_origin") != "parsed_visible_teacher_response"]
+    inky_eps = [e for e in inky_eps
+                if e.get("teacher_target_origin") == "parsed_visible_teacher_response"
+                and e.get("teacher_response_sha256") and e.get("conditioning_state")]
     all_eps = fable_eps + inky_eps
     scores_by_ep = {ep["episode_id"]: score_episode(ep) for ep in all_eps}
 
     cf_path = args.out / "counterfactuals" / "fable_counterfactual_pairs.json"
     fable_cf = json.loads(cf_path.read_text(encoding="utf-8")) if cf_path.exists() else []
 
-    # Build counterfactual pairs for authorized open-teacher Inky episodes too (for Variant G)
+    # The old action-index-zero forks were deterministic controls, not teacher trajectories.
+    # Collect real, frozen open-teacher decisions in a separate run before enabling G.
     open_cf: list[dict[str, Any]] = []
-    for idx, ep in enumerate(inky_eps[:4]):
-        for k in range(2):
-            pert = COUNTERFACTUAL_PERTURBATIONS[(idx * 2 + k) % len(COUNTERFACTUAL_PERTURBATIONS)]
-            fork = fork_research_state(ep, pert)
-            reg = evaluate_counterfactual_regret(fork, chosen_action_index=0)
-            dp = normalize_decision_proxy(None, f"Under {pert}, update verification plan for {ep['root_id']}.")
-            pair = build_counterfactual_decision_pair(
-                fork,
-                proposed_action={
-                    "action_type": "counterfactual_replan",
-                    "perturbation": pert,
-                    "chosen_action_index": 0,
-                },
-                decision_proxy=dp,
-                regret_receipt=reg,
-            )
-            pair["teacher_provenance"] = ep["teacher_provenance"]
-            pair["split"] = ep["split"]
-            open_cf.append(pair)
 
     # CoT-Proxy A-G strictly from authorized open-teacher episodes (NEVER Fable!)
     if inky_eps:
@@ -708,7 +717,7 @@ def cmd_finalize(args: argparse.Namespace) -> None:
     else:
         cot_manifest = None
 
-    depth_eval = evaluate_recurrent_depth_transfer_cpu()
+    depth_eval = {"evidence_level": "withdrawn_confounded_control", "transfer_established": False}
     (args.out / "recurrent_depth_eval.json").write_text(
         json.dumps(depth_eval, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
@@ -721,13 +730,14 @@ def cmd_finalize(args: argparse.Namespace) -> None:
         fable_scores,
         total_spend_usd=spend_usd,
         useful_negative_results=sum(1 for e in fable_eps if e.get("revised_after_discrepancy")),
-        counterexamples_caught=len(fable_cf),
-        counterexample_probes=len(fable_cf),
+        counterexamples_caught=0,
+        counterexample_probes=0,
     )
     final_summary = {
         "schema_version": "dg.cotp02.campaign_final_summary.v1",
         "fable_episodes": len(fable_eps),
         "inky_open_episodes": len(inky_eps),
+        "quarantined_legacy_inky_episodes": quarantined_inky,
         "fable_counterfactual_pairs": len(fable_cf),
         "open_counterfactual_pairs": len(open_cf),
         "budget_summary": ledger.summary(),
