@@ -13,8 +13,8 @@ from datagoblin.training_gym.dg_cotp_02.budget import (
     BudgetLedger,
     estimate_max_cost_micro_usd,
 )
-from datagoblin.training_gym.dg_cotp_02.evidence_v2 import assess_claims
 from datagoblin.training_gym.dg_cotp_02.evalmath_adapters import mechinterp_power_preflight
+from datagoblin.training_gym.dg_cotp_02.evidence_v2 import assess_claims
 from datagoblin.training_gym.dg_cotp_02.fable_client import (
     poll_and_collect_fable_batch,
     submit_fable_batch,

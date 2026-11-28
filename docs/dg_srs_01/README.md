@@ -114,6 +114,11 @@ Generate research dossiers at selected checkpoint boundaries after the underlyin
 
 All Fable outputs are research-only. Do not export them, paraphrases, or derived teacher targets into student training unless the applicable agreement expressly authorizes the use. Open-teacher collection is a separate permissions-reviewed workflow. No promotion, automatic recipe patch or architecture claim follows from generating a print.
 
-## Pending
+## Status & completed suite deliverables
 
-Local unit tests, source preflight and API integration tests; review of actual checkpoint files; expansion to 100 distinct real recipes; automatic gym receipt adapters, checkpoint hooks and genuinely prospective outcomes. The committed pilot adds a general dossier lifecycle and a source-grounded catalog; it does not claim that a model has been trained or that Fable has produced any print yet.
+- **Offline tests & lint:** `tests/test_dg_srs_01.py` and `tests/test_dg_srs_01_suite.py` pass offline; `ruff check` passes cleanly.
+- **100-configuration catalog:** `configs/dg_srs_01/expanded_catalog_100.json` (100 distinct source-grounded configs across DataGoblin, LoopedTransformers, BPD, HybridTRMLDT, EvalMath, Compactification-Theory) and `reports/dg_srs_01/recipe_inventory_manifest.json` (`100/100` unique config hashes & Git blob pins, 10 retained failures).
+- **Prospective Aleph dossier:** `configs/dg_srs_01/aleph_candidate01_recipe.json` (verbatim SHA-256 `58fd8c28...`) and `configs/dg_srs_01/aleph_step341_prospective_snapshot.json` (live read-only step 341 / 89.17M positions TPU v5e-1 snapshot, ongoing pretraining untouched).
+- **Wave-1 Fable 5.2 requests (HELD):** 4 reviewed high-effort `36,000`-token requests (`SRS-001`, `SRS-002`, `SRS-004`, `SRS-006`) under `reports/dg_srs_01/wave1_fable_requests/` and preflight receipt `reports/dg_srs_01/fable_wave1_preflight.json` (`paid_calls_executed: 0`, estimated max batch `\$3.1144` vs `\$28.6153` remaining usable in the shared DG-COTP budget ledger).
+- **Gym adapters, EvalMath planner, checkpoint hooks & benchmark:** `src/datagoblin/training_gym/dg_srs_01_{catalog,gyms,hooks,benchmark}.py`, `scripts/build_dg_srs_01_suite.py`, `reports/dg_srs_01/{gym_adapter_receipts.json,evalmath_experiment_plan.json,research_decision_benchmark.json,checkpoint_lineage_demo/,open_teacher_lane/,DG_SRS_01_REPORT.md}`.
+- **Pending:** Operator confirmation of Anthropic promotional credit eligibility and explicit authorization before running `scripts/run_dg_srs_01.py submit --confirm-paid`, followed by step-383 (100M) held-out dev panel observation and Round-2 continuation.

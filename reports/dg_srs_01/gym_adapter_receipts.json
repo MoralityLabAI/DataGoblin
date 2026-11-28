@@ -1,0 +1,166 @@
+{
+  "adapters": {
+    "aleph_progress_telemetry": {
+      "adapter": "aleph_progress_telemetry",
+      "adapter_receipt_sha256": "cbb72e532c7813a532f81e4c00eb12b7148410e45b1c48f24fea35690a097b26",
+      "advisory_only": true,
+      "checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0341-group_0341_370a39debccc",
+      "checkpoint_sha256": "0230ee6d59dd487abca068435f036f216905bc9156df19504dd20984694c5f50",
+      "diagnostic_flags": [
+        "code_tests_rapid_drop: NLL dropped 9.101 -> 1.2048 (-7.896 nats); audit duplication/boilerplate vs generalization",
+        "educational_reference_rebound: NLL rose +1.3256 nats (4.2493 -> 5.5749) between step 300 and 341",
+        "scientific_papers_slow_convergence: NLL remains 6.1315 at 89.2M positions (smallest drop -2.686 nats)"
+      ],
+      "estimated_remaining_tpu_minutes": 34.11,
+      "lane_deltas_step300_to_341": {
+        "code_tests": -0.3146,
+        "educational_reference": 1.3256,
+        "informal_math": -0.9621,
+        "scientific_papers": -0.1279
+      },
+      "lane_deltas_step40_to_341": {
+        "code_tests": -7.8962,
+        "educational_reference": -2.8588,
+        "informal_math": -4.1877,
+        "scientific_papers": -2.6861
+      },
+      "processed_positions": 89167488,
+      "remaining_positions_to_100m": 10832512,
+      "remaining_steps_to_100m": 42,
+      "schema": "dg.srs01.gym_adapters.v1",
+      "tpu_restart_parity_exact": true
+    },
+    "bayesian_allocation": {
+      "adapter": "bayesian_uncertain_reliability_allocation",
+      "adapter_receipt_sha256": "745a674f8087f89db226fda5f7ac15f1b7b8928f7c0fa6c67c777251ad7e9991",
+      "advisory_only": true,
+      "budget": 3,
+      "schema": "dg.srs01.gym_adapters.v1",
+      "solved": {
+        "bellman_states_cached": 53,
+        "budget": 3,
+        "dg2_003_theorem1_check": null,
+        "evidence": "exact_finite_bayesian_bellman",
+        "optimal_first_action": "test_target",
+        "optimal_value": "5603/16000",
+        "policy_regrets": {
+          "always_test_uncalibrated": "4489/16000",
+          "calibrate_then_test": "2331/10000",
+          "greedy_myopic_voi": "3/16000",
+          "optimal_bayesian_bellman": "0",
+          "second_grader_only": "3/16000",
+          "stop_immediately": "5603/16000"
+        },
+        "policy_values": {
+          "always_test_uncalibrated": "557/8000",
+          "calibrate_then_test": "9367/80000",
+          "greedy_myopic_voi": "7/20",
+          "optimal_bayesian_bellman": "5603/16000",
+          "second_grader_only": "7/20",
+          "stop_immediately": "0"
+        },
+        "receipt_sha256": "ac6fff9be3e02af25785ec791fe2d7cdcdea155a1b87d95414d4a4f2b3d16642",
+        "schema_version": "dg.cotp03.bayesian_allocation.v1",
+        "spec": {
+          "biased_pos_rate": "1",
+          "costs": {
+            "calibrate_gold_neg": 1,
+            "second_grader_audit": 2,
+            "test_target": 1
+          },
+          "gain_tp": "1",
+          "good_acc": "17/20",
+          "loss_fp": "1",
+          "prior_good": "1/2",
+          "prior_true": "2/5",
+          "second_grader_acc": "19/20"
+        }
+      }
+    },
+    "bpd_rank_sham_cpu": {
+      "adapter": "bpd_rank_vs_dose_matched_sham_cpu",
+      "adapter_receipt_sha256": "637757097c1944ff1329450f77a19371dd4cb157a10e6301ad263f5882c7addf",
+      "advisory_only": true,
+      "dim": 32,
+      "independent_roots": 40,
+      "mean_kept_sham_minus_clean": 0.168943,
+      "mean_kept_target_minus_clean": -0.0,
+      "mean_sham_advantage": 0.168943,
+      "paired_t_stat": 7.7727,
+      "retained_rank": 4,
+      "schema": "dg.srs01.gym_adapters.v1",
+      "seed": 137,
+      "sham_admission_fraction": 0.0
+    },
+    "rlt_supervision_cpu": {
+      "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+      "adapter_receipt_sha256": "242aa73181293d537126a1d0c1d193970c89ae7ee57f536ff384a639dd7f3dd8",
+      "advisory_only": true,
+      "arms": {
+        "stepwise_exact": {
+          "in_dist_2visit_acc": 1.0,
+          "in_dist_2visit_mse": 0.0,
+          "ood_3visit_acc": 1.0,
+          "ood_3visit_mse": 0.0
+        },
+        "stepwise_shuffled": {
+          "in_dist_2visit_acc": 0.1172,
+          "in_dist_2visit_mse": 0.077771,
+          "ood_3visit_acc": 0.0781,
+          "ood_3visit_mse": 0.149842
+        },
+        "terminal_only": {
+          "in_dist_2visit_acc": 1.0,
+          "in_dist_2visit_mse": 0.0,
+          "ood_3visit_acc": 1.0,
+          "ood_3visit_mse": 0.0
+        },
+        "terminal_repeated": {
+          "in_dist_2visit_acc": 0.4141,
+          "in_dist_2visit_mse": 0.02273,
+          "ood_3visit_acc": 0.1953,
+          "ood_3visit_mse": 0.049492
+        }
+      },
+      "n_tasks": 128,
+      "schema": "dg.srs01.gym_adapters.v1",
+      "seed": 137,
+      "shuffled_control_fails": true,
+      "stepwise_beats_repeated_on_ood": true
+    },
+    "xor_value_memory": {
+      "adapter": "xor_value_aware_memory_revocation",
+      "adapter_receipt_sha256": "9096bbff268910683dc9a3d0e5494b87e8251e03f75bec071ba91befb0ee69c1",
+      "advisory_only": true,
+      "revocation_verification": {
+        "evidence": "exact_rational_dg2_002_counterexample",
+        "marginal_h": "5/8",
+        "marginal_h_prime": "5/8",
+        "marginals_equal": true,
+        "optimal_action_h": "wait",
+        "optimal_action_h_prime": "act",
+        "post_revocation_optimal_h": "abstain",
+        "post_revocation_optimal_h_prime": "act",
+        "posterior_only_min_expected_regret": "1/32",
+        "receipt_sha256": "3f5e572f3f54986526ae65e079b6d69368beeaab8d711d472e7e4312e56b46be",
+        "schema_version": "dg.cotp03.revocation_quotient_oracle.v1",
+        "values_h": {
+          "abstain": "0",
+          "act": "1/16",
+          "wait": "1/8"
+        },
+        "values_h_prime": {
+          "abstain": "0",
+          "act": "1/16",
+          "wait": "0"
+        }
+      },
+      "schema": "dg.srs01.gym_adapters.v1"
+    }
+  },
+  "campaign": "DG-SRS-01",
+  "cpu_only": true,
+  "ongoing_pretraining_untouched": true,
+  "receipts_sha256": "045cd451c47498cae4c29d9ba0a422be52aeeac25a6d13edf428f97914840422",
+  "schema": "dg.srs01.gym_adapter_receipts.v1"
+}

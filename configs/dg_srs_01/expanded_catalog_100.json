@@ -1,0 +1,4242 @@
+{
+  "campaign": "DG-SRS-01",
+  "catalog_sha256": "bcb1d28ba797f02b633870948bb7df3e88d0b016b5e74cd75f6e919ec38f0f72",
+  "expanded_count": 100,
+  "roots": [
+    {
+      "actions": [
+        "keep_direct_A",
+        "branch_lr_schedule",
+        "branch_depth",
+        "hold_for_parity"
+      ],
+      "config_sha256": "009ee0903fb6ddb2d4f412616f610e5a5e3f8ac40c4983ca4e765171d562f3db",
+      "evidence_status": "proposed_scientific_review",
+      "faculty": "pretraining",
+      "family": "pretraining",
+      "historical_failure": false,
+      "id": "SRS-001",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "restart_parity",
+          "unit": "fraction"
+        },
+        {
+          "id": "positions_per_second",
+          "unit": "positions/s"
+        }
+      ],
+      "prior_evidence": "historical source material; future measurements require independent receipt",
+      "question": "The handoff corrects the historical warmup transcription: 200M positions, not 20M. Reconcile the actual recipe, optimizer clock, corpus migration and restart parity. Determine which cheap checkpoint diagnostics should precede changing LR or recurrence. No change to live training.",
+      "sources": [
+        "handoff",
+        "pilot",
+        "strict"
+      ],
+      "split": "discovery",
+      "status": "proposed_scientific_review",
+      "title": "Native direct-A continuation and schedule"
+    },
+    {
+      "actions": [
+        "fixed_two_visits",
+        "randomized_visits",
+        "more_visits",
+        "untied_compute_control"
+      ],
+      "config_sha256": "b2039a9ec3d607f84a48bcb4856050e0835ea786c0f185171f67ee6476dbd8aa",
+      "evidence_status": "proposed_scientific_review",
+      "faculty": "training_dynamics",
+      "family": "training_dynamics",
+      "historical_failure": false,
+      "id": "SRS-002",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "executed_blocks_per_token",
+          "unit": "blocks/token"
+        }
+      ],
+      "prior_evidence": "historical source material; future measurements require independent receipt",
+      "question": "Derive the gradient contribution of each visit through shared parameters, contrast fixed and randomized visit depth, and specify matched-token and matched-executed-block experiments. Distinguish ten physical reasoning blocks from two visits.",
+      "sources": [
+        "strict",
+        "handoff",
+        "supervision"
+      ],
+      "split": "discovery",
+      "status": "proposed_scientific_review",
+      "title": "Tied recurrent depth transfer"
+    },
+    {
+      "actions": [
+        "direct_feedback",
+        "answer_rlt",
+        "answer_damping",
+        "reasoning_rlt"
+      ],
+      "config_sha256": "47e9498a72409579a4887fd829a77f32101d875bdbca9a14585dd476b9d7886b",
+      "evidence_status": "proposed_scientific_review",
+      "faculty": "training_dynamics",
+      "family": "training_dynamics",
+      "historical_failure": true,
+      "id": "SRS-003",
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "visits_per_task",
+          "unit": "visits/task"
+        },
+        {
+          "id": "verifier_calls_per_task",
+          "unit": "calls/task"
+        }
+      ],
+      "prior_evidence": "historical source material; future measurements require independent receipt",
+      "question": "Explain the observed transport failure under reasoning interpolation and the difference between early verified exits and terminal readouts. Design a crossed training/runtime direct/RLT/damping experiment with fixed proposer coverage.",
+      "sources": [
+        "rlt",
+        "routing",
+        "supervision"
+      ],
+      "split": "discovery",
+      "status": "proposed_scientific_review",
+      "title": "Reasoning versus answer feedback"
+    },
+    {
+      "actions": [
+        "terminal_only",
+        "stepwise_exact",
+        "terminal_repeated",
+        "stepwise_shuffled"
+      ],
+      "config_sha256": "77e3f02724e9123eb7e4ac9a777ebdd0f7510f359c5c4fdcb5e483382bd6713d",
+      "evidence_status": "proposed_scientific_review",
+      "faculty": "loss_design",
+      "family": "loss_design",
+      "historical_failure": false,
+      "id": "SRS-004",
+      "metrics": [
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "correct_to_wrong_rate",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "historical source material; future measurements require independent receipt",
+      "question": "Analyze the 864/864 small-TRM ceiling and seed-sensitive final-only result. Test whether exact intermediate labels improve compositional depth transfer beyond extra loss weight. Derive gradients and negative controls.",
+      "sources": [
+        "supervision",
+        "strict"
+      ],
+      "split": "discovery",
+      "status": "proposed_scientific_review",
+      "title": "Exact step labels versus repeated terminal labels"
+    },
+    {
+      "actions": [
+        "task_only",
+        "causal_aux",
+        "shuffled_aux",
+        "hold_for_measurement"
+      ],
+      "config_sha256": "43bfa00eaa124d7386ef8a659cfce913f231e12e7103366a7ca3de3c5bbdec35",
+      "evidence_status": "proposed_scientific_review",
+      "faculty": "mechinterp",
+      "family": "mechinterp",
+      "historical_failure": false,
+      "id": "SRS-005",
+      "metrics": [
+        {
+          "id": "paired_target_minus_sham_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "sham_admission",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "historical source material; future measurements require independent receipt",
+      "question": "Design training auxiliaries informed by writer/reader perturbations, dose-matched shams and exact output rescue. Explain which local causal evidence transfers to a different architecture and which does not.",
+      "sources": [
+        "ink",
+        "strict",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "proposed_scientific_review",
+      "title": "Routing message-bank causal targets"
+    },
+    {
+      "actions": [
+        "fixed_rank",
+        "source_selected_rank",
+        "matched_sham_rank",
+        "full_rank"
+      ],
+      "config_sha256": "90cf9472a95585cfaaffa06de70cb7a28ccf65186b0b80c2bdab2b685f179ddd",
+      "evidence_status": "proposed_scientific_review",
+      "faculty": "mechinterp",
+      "family": "mechinterp",
+      "historical_failure": false,
+      "id": "SRS-006",
+      "metrics": [
+        {
+          "id": "retained_total_rank",
+          "unit": "rank"
+        },
+        {
+          "id": "kept_minus_clean_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "sham_advantage",
+          "unit": "nats/token"
+        }
+      ],
+      "prior_evidence": "historical source material; future measurements require independent receipt",
+      "question": "Analyze NC-08 physical rank allocation and source-only selection. Contrast shared physical parameters, executed rank, effective activation rank and causal relevance. Propose a pass-indexed compression curriculum.",
+      "sources": [
+        "bpd",
+        "power",
+        "strict"
+      ],
+      "split": "discovery",
+      "status": "proposed_scientific_review",
+      "title": "Pass-specific rank and physical memory"
+    },
+    {
+      "actions": [
+        "symbolic_baseline",
+        "learned_readout",
+        "recurrent_proposer",
+        "expand_candidate_pool"
+      ],
+      "config_sha256": "3927d71a8f0b4de6ffd694eb476b3b6af189c4af7aa255ea49cb7ffd3871cf71",
+      "evidence_status": "proposed_scientific_review",
+      "faculty": "architecture",
+      "family": "architecture",
+      "historical_failure": true,
+      "id": "SRS-007",
+      "metrics": [
+        {
+          "id": "verified_closure",
+          "unit": "fraction"
+        },
+        {
+          "id": "wall_seconds",
+          "unit": "seconds"
+        },
+        {
+          "id": "verifier_calls_per_task",
+          "unit": "calls/task"
+        }
+      ],
+      "prior_evidence": "historical source material; future measurements require independent receipt",
+      "question": "Respect the LBF negative recurrence result. Distinguish candidate generation, readout, caching, verifier cost and closure. Design a learned proposer against symbolic and structural-prior controls with matched deadlines.",
+      "sources": [
+        "lbf",
+        "routing",
+        "module"
+      ],
+      "split": "discovery",
+      "status": "proposed_scientific_review",
+      "title": "Recurrent reasoning versus symbolic proof search"
+    },
+    {
+      "actions": [
+        "fixed_depth",
+        "learned_stop",
+        "verifier_stop",
+        "adaptive_controller"
+      ],
+      "config_sha256": "f601384dd573568bb497b257038cba2b4e9ec80eed68f6ec44c8c3a847d4056b",
+      "evidence_status": "proposed_scientific_review",
+      "faculty": "architecture",
+      "family": "architecture",
+      "historical_failure": false,
+      "id": "SRS-008",
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "visits_per_task",
+          "unit": "visits/task"
+        },
+        {
+          "id": "false_acceptance",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "historical source material; future measurements require independent receipt",
+      "question": "Derive a policy for selecting native solver, recurrent refinement, audit or abstention. Use separate review authority, persistent state and calibrated stop rules.",
+      "sources": [
+        "architecture",
+        "hrm",
+        "routing"
+      ],
+      "split": "discovery",
+      "status": "proposed_scientific_review",
+      "title": "TRM/LDT controller and adaptive halting"
+    },
+    {
+      "actions": [
+        "preserve_mix",
+        "math_heavy",
+        "code_heavy",
+        "research_heavy"
+      ],
+      "config_sha256": "5c27e7a3b3a911f6004735f72f57ea769e8fb3c58fec99a8c44062cc6f6e7bf2",
+      "evidence_status": "proposed_scientific_review",
+      "faculty": "curriculum",
+      "family": "curriculum",
+      "historical_failure": false,
+      "id": "SRS-009",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "verified_research_task_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "unique_source_fraction",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "historical source material; future measurements require independent receipt",
+      "question": "Compare scientific papers, derivations, code/tests and education mixtures under matched admitted nonpadding and supervised counts. Forecast learning by capability and audit duplication, masks and family leakage.",
+      "sources": [
+        "mix",
+        "handoff",
+        "pilot"
+      ],
+      "split": "discovery",
+      "status": "proposed_scientific_review",
+      "title": "100M-to-500M corpus release science"
+    },
+    {
+      "actions": [
+        "expand_retrieval",
+        "train_ranker",
+        "train_repair",
+        "more_visits"
+      ],
+      "config_sha256": "7e16d696754b21dea36263500a771784c363299cc14c5b9282c1c18207052583",
+      "evidence_status": "proposed_scientific_review",
+      "faculty": "curriculum",
+      "family": "curriculum",
+      "historical_failure": false,
+      "id": "SRS-010",
+      "metrics": [
+        {
+          "id": "pool_coverage",
+          "unit": "fraction"
+        },
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "verifier_calls_per_task",
+          "unit": "calls/task"
+        }
+      ],
+      "prior_evidence": "historical source material; future measurements require independent receipt",
+      "question": "Design data and objectives for recovering candidate-pool misses versus ranking mistakes. Explain why more visits cannot recover an absent proof without proposal expansion.",
+      "sources": [
+        "module",
+        "routing",
+        "rlt"
+      ],
+      "split": "discovery",
+      "status": "proposed_scientific_review",
+      "title": "Lean candidate coverage and recurrent proof repair"
+    },
+    {
+      "actions": [
+        "trm_only",
+        "ldt_only",
+        "hybrid",
+        "latent_value_aux"
+      ],
+      "config_sha256": "fb7ceaa2d0de4588b64b4ef4c34396440a2703bffce4bc52bef701acabb57f04",
+      "evidence_status": "proposed_scientific_review",
+      "faculty": "long_horizon",
+      "family": "long_horizon",
+      "historical_failure": false,
+      "id": "SRS-011",
+      "metrics": [
+        {
+          "id": "heldout_success",
+          "unit": "fraction"
+        },
+        {
+          "id": "overrides_per_episode",
+          "unit": "overrides/episode"
+        },
+        {
+          "id": "visits_per_task",
+          "unit": "visits/task"
+        }
+      ],
+      "prior_evidence": "historical source material; future measurements require independent receipt",
+      "question": "Design a learned recurrent planner trained from exact transition evidence. Separate planner success, override cost and generalization outside the modeled rival policy. Include delayed effects and source revisions.",
+      "sources": [
+        "story",
+        "architecture",
+        "rlt"
+      ],
+      "split": "discovery",
+      "status": "proposed_scientific_review",
+      "title": "Storyworld hybrid planning and latent state"
+    },
+    {
+      "actions": [
+        "direct_A",
+        "fixed_graph",
+        "learned_graph",
+        "causal_guided_graph"
+      ],
+      "config_sha256": "2d9677c8e6e12bbe99e50b2e72921cc8425647f7ec1163aa06f91830c1dc0427",
+      "evidence_status": "proposed_scientific_review",
+      "faculty": "architecture",
+      "family": "architecture",
+      "historical_failure": false,
+      "id": "SRS-012",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "heldout_task_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "executed_blocks_per_token",
+          "unit": "blocks/token"
+        }
+      ],
+      "prior_evidence": "historical source material; future measurements require independent receipt",
+      "question": "Compare the historical four-operator proposal with the actual direct-A architecture. Develop a bounded comparison for causal-guided communication and a frozen critic. Keep model/checkpoint identities and parameter budgets explicit.",
+      "sources": [
+        "aleph-dyad",
+        "strict",
+        "hrm",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "proposed_scientific_review",
+      "title": "Four-operator dyad as alternative architecture"
+    },
+    {
+      "actions": [
+        "terminal_only",
+        "intermediate_supervision",
+        "stop_on_certificate",
+        "retention_aux"
+      ],
+      "config_sha256": "822ef6c468c239cfe7b2734bdb04674c8be1004ad63687ac15522ef907911771",
+      "evidence_status": "proposed_scientific_review",
+      "faculty": "training_dynamics",
+      "family": "training_dynamics",
+      "historical_failure": false,
+      "id": "SRS-013",
+      "metrics": [
+        {
+          "id": "correct_to_wrong_rate",
+          "unit": "fraction"
+        },
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "visits_per_task",
+          "unit": "visits/task"
+        }
+      ],
+      "prior_evidence": "historical source material; future measurements require independent receipt",
+      "question": "Distinguish correctness at individual visits from a causally grounded monotone progress measure. Investigate overwriting, recovery and halting with positive controls and fresh independent roots.",
+      "sources": [
+        "supervision",
+        "routing",
+        "ink",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "proposed_scientific_review",
+      "title": "Progress retention at additional visits"
+    },
+    {
+      "actions": [
+        "ce_only",
+        "predictive_aux",
+        "value_aux",
+        "shuffled_value_aux"
+      ],
+      "config_sha256": "4e00d0b4cceb8a54a441bd5a8944cb0b56b284f7de98ec2c19b505080608d58e",
+      "evidence_status": "proposed_scientific_review",
+      "faculty": "loss_design",
+      "family": "loss_design",
+      "historical_failure": false,
+      "id": "SRS-014",
+      "metrics": [
+        {
+          "id": "decision_regret",
+          "unit": "utility"
+        },
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "historical source material; future measurements require independent receipt",
+      "question": "Develop an auxiliary loss for future action values or continuation sufficiency under delayed observation and revocation. Separate predictive loss from decision regret. Compare matched latent capacity and training schedules.",
+      "sources": [
+        "supervision",
+        "hrm",
+        "strict"
+      ],
+      "split": "discovery",
+      "status": "proposed_scientific_review",
+      "title": "Value-aware latent state supervision"
+    },
+    {
+      "actions": [
+        "preserve_qualified_backend",
+        "qualify_new_backend",
+        "change_context",
+        "hold"
+      ],
+      "config_sha256": "54409c54e929618a99aedfed5662e22701f37df08800246bf90b0ccea8a2c1e9",
+      "evidence_status": "proposed_scientific_review",
+      "faculty": "systems",
+      "family": "systems",
+      "historical_failure": false,
+      "id": "SRS-015",
+      "metrics": [
+        {
+          "id": "restart_parity",
+          "unit": "fraction"
+        },
+        {
+          "id": "positions_per_second",
+          "unit": "positions/s"
+        },
+        {
+          "id": "peak_memory_gib",
+          "unit": "GiB"
+        }
+      ],
+      "prior_evidence": "historical source material; future measurements require independent receipt",
+      "question": "Explain which numerical and optimizer invariants need matched replay before changing backend or memory layout. Include measured costs of setup, failed allocations and saves.",
+      "sources": [
+        "handoff",
+        "pilot",
+        "strict"
+      ],
+      "split": "discovery",
+      "status": "proposed_scientific_review",
+      "title": "Checkpoint and backend migration evidence"
+    },
+    {
+      "actions": [
+        "collect_shams",
+        "screen_development",
+        "run_confirmation",
+        "hold"
+      ],
+      "config_sha256": "aaeac0ce4f3a69d090750b44574692dfda0b451d220ef73adac58d35d738837d",
+      "evidence_status": "proposed_scientific_review",
+      "faculty": "evaluation",
+      "family": "evaluation",
+      "historical_failure": false,
+      "id": "SRS-016",
+      "metrics": [
+        {
+          "id": "independent_roots",
+          "unit": "roots"
+        },
+        {
+          "id": "sham_admission",
+          "unit": "fraction"
+        },
+        {
+          "id": "paired_effect",
+          "unit": "nats/token"
+        }
+      ],
+      "prior_evidence": "historical source material; future measurements require independent receipt",
+      "question": "Derive a paired independent-root analysis for a meaningful intervention effect. Allocate budget between development sham calibration, candidate screening and prospective confirmation. Prevent pseudo-replication across passes.",
+      "sources": [
+        "architecture",
+        "power",
+        "hrm"
+      ],
+      "split": "discovery",
+      "status": "proposed_scientific_review",
+      "title": "Power-aware gym selection and promotion"
+    },
+    {
+      "actions": [
+        "preserve_candidate01",
+        "widen_shell_ffn",
+        "adjust_weight_decay",
+        "hold_for_100m_eval"
+      ],
+      "config_sha256": "7260df1b0242bc251aaed841f170f76fb1cd3d1034626104f32d7f7436411ce1",
+      "evidence_status": "measured_result",
+      "faculty": "pretraining",
+      "family": "aleph_pretraining",
+      "historical_failure": false,
+      "id": "SRS-017",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "grad_norm",
+          "unit": "l2_norm"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Evaluate how the frozen 10-block shared core (FFN 8960) plus 4 shell/answer blocks (FFN 8192) scales across the 200M-position linear warmup and 10B target.",
+      "sources": [
+        "src_srs_017"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Aleph candidate01 frozen 1B production recipe"
+    },
+    {
+      "actions": [
+        "complete_stage_100m",
+        "rebalance_code_lane",
+        "audit_edu_drift",
+        "pause_for_dev_panel"
+      ],
+      "config_sha256": "7cddd4f9afb9439289a4e31a548e6d5d4cfb9deacb0383589adff10c238814b3",
+      "evidence_status": "measured_result",
+      "faculty": "pretraining",
+      "family": "aleph_pretraining",
+      "historical_failure": false,
+      "id": "SRS-018",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "positions_per_second",
+          "unit": "positions/s"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Diagnose the corpus-handoff loss jump at group 40 (7.13 to 8.64 nats/token) and lane NLL divergence through step 341 on TPU v5e-1 with host CPU FP32 optimizer offload.",
+      "sources": [
+        "src_srs_018"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Aleph Stage-100M TPU v5e-1 continuation contract"
+    },
+    {
+      "actions": [
+        "keep_10b_mix",
+        "adopt_20b_ratios",
+        "frontload_lean",
+        "hold_for_500m_signal"
+      ],
+      "config_sha256": "8f8ba5f644f1193409914f8bc7aa70b7f624119b95e22f702d87b93d30423405",
+      "evidence_status": "registered_protocol",
+      "faculty": "pretraining",
+      "family": "aleph_pretraining",
+      "historical_failure": false,
+      "id": "SRS-019",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned registered protocol/config; execution requires independent receipt",
+      "question": "Compare the superseded 20B/30B mixture ratios against the active 10B curriculum for late-stage reasoning and formal Lean allocation.",
+      "sources": [
+        "src_srs_019"
+      ],
+      "split": "discovery",
+      "status": "registered_protocol",
+      "title": "Aleph 20B/30B historical scaling curriculum"
+    },
+    {
+      "actions": [
+        "adopt_fuse14_gate",
+        "retain_xla_runner",
+        "run_parity_replay",
+        "hold"
+      ],
+      "config_sha256": "bcfc1afb94ad15c253e1fad304ad173210108f934344b91ac8e18eff36e57c03",
+      "evidence_status": "measured_result",
+      "faculty": "pretraining",
+      "family": "fuse",
+      "historical_failure": false,
+      "id": "SRS-020",
+      "metrics": [
+        {
+          "id": "restart_parity",
+          "unit": "fraction"
+        },
+        {
+          "id": "positions_per_second",
+          "unit": "positions/s"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Determine whether FUSE14 native runner gating preserves numerical parity and throughput relative to the qualified direct-A continuation runner.",
+      "sources": [
+        "src_srs_020"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "FUSE14 Aleph native pretraining gate"
+    },
+    {
+      "actions": [
+        "use_fuse14_campaign",
+        "tighten_checkpoint_interval",
+        "reduce_microbatch",
+        "hold"
+      ],
+      "config_sha256": "37784144c445e6b45e02ef6ab0345612d26f8607ec4e8b5de2dcaeee9b61cb7e",
+      "evidence_status": "registered_protocol",
+      "faculty": "pretraining",
+      "family": "fuse",
+      "historical_failure": false,
+      "id": "SRS-021",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "wall_seconds",
+          "unit": "seconds"
+        }
+      ],
+      "prior_evidence": "pinned registered protocol/config; execution requires independent receipt",
+      "question": "Assess FUSE14 campaign checkpointing intervals, batch packing, and watchdog thresholds under bounded accelerator budgets.",
+      "sources": [
+        "src_srs_021"
+      ],
+      "split": "discovery",
+      "status": "registered_protocol",
+      "title": "FUSE14 Aleph campaign configuration"
+    },
+    {
+      "actions": [
+        "enable_afg02",
+        "direct_baseline",
+        "anneal_gate_strength",
+        "hold_for_ablation"
+      ],
+      "config_sha256": "943835a51f18ada0d0dd98f4ff7d4278296aab1f0d1c5e8944155685d29b1d88",
+      "evidence_status": "registered_protocol",
+      "faculty": "pretraining",
+      "family": "floodgates",
+      "historical_failure": false,
+      "id": "SRS-022",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "grad_norm",
+          "unit": "l2_norm"
+        }
+      ],
+      "prior_evidence": "pinned registered protocol/config; execution requires independent receipt",
+      "question": "Test whether native Floodgates gradient/update gating accelerates early representation formation without destabilizing tied recurrent blocks.",
+      "sources": [
+        "src_srs_022"
+      ],
+      "split": "discovery",
+      "status": "registered_protocol",
+      "title": "Aleph native Floodgates protocol (AFG02)"
+    },
+    {
+      "actions": [
+        "enforce_fp32_master",
+        "disable_bf16_gate",
+        "add_norm_clip",
+        "revert_to_direct_A"
+      ],
+      "config_sha256": "599ca227c34aabf5c1b4681b844a991cafca67c5bf57135e755b4788295f89f1",
+      "evidence_status": "measured_result",
+      "faculty": "pretraining",
+      "family": "floodgates",
+      "historical_failure": true,
+      "id": "SRS-023",
+      "metrics": [
+        {
+          "id": "restart_parity",
+          "unit": "fraction"
+        },
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Analyze why AFG03 required a second FP32 lease after BF16 watchdog anomalies and identify precision invariants needed before scaling Floodgates.",
+      "sources": [
+        "src_srs_023"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "AFG03 RTX-5080 BF16 vs FP32 native Floodgates audit"
+    },
+    {
+      "actions": [
+        "staged_afg05",
+        "static_gate",
+        "direct_A",
+        "hold"
+      ],
+      "config_sha256": "5366fcd014a5b1696f549e8fa827b949bcd60630b23d31572af66cc09d4eb697",
+      "evidence_status": "registered_protocol",
+      "faculty": "pretraining",
+      "family": "floodgates",
+      "historical_failure": false,
+      "id": "SRS-024",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned registered protocol/config; execution requires independent receipt",
+      "question": "Compare AFG05 staged floodgate opening schedules against static recurrent gating under matched nonpadding token budgets.",
+      "sources": [
+        "src_srs_024"
+      ],
+      "split": "discovery",
+      "status": "registered_protocol",
+      "title": "Aleph native Floodgates AFG04-AFG05 schedule"
+    },
+    {
+      "actions": [
+        "afg08_late_open",
+        "afg08_early_open",
+        "direct_A_control",
+        "hold"
+      ],
+      "config_sha256": "079873d8196f09dbf4332250e57a40ef872ce57a66f3c086791ec1751de75fe8",
+      "evidence_status": "registered_protocol",
+      "faculty": "pretraining",
+      "family": "floodgates",
+      "historical_failure": false,
+      "id": "SRS-025",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "effective_rank",
+          "unit": "rank"
+        }
+      ],
+      "prior_evidence": "pinned registered protocol/config; execution requires independent receipt",
+      "question": "Evaluate AFG08 multi-checkpoint floodgate transitions and determine whether late opening avoids early rank collapse.",
+      "sources": [
+        "src_srs_025"
+      ],
+      "split": "discovery",
+      "status": "registered_protocol",
+      "title": "Aleph native Floodgates AFG08 checkpoint suite"
+    },
+    {
+      "actions": [
+        "test_spectral_signature",
+        "matched_lr_control",
+        "vary_loop_depth",
+        "hold"
+      ],
+      "config_sha256": "16fddf25c739141fd8e0e7c1e5a2742f03842abbef91a640d1ae36ad3e9ce5de",
+      "evidence_status": "measured_result",
+      "faculty": "pretraining",
+      "family": "floodgates",
+      "historical_failure": false,
+      "id": "SRS-026",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Formalize the Floodgates phase transition in recurrent transformers and derive falsifiable spectral predictions distinguishing true phase transition from LR artifacts.",
+      "sources": [
+        "src_srs_026"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Floodgates paper theoretical mechanism"
+    },
+    {
+      "actions": [
+        "admit_grh_c",
+        "preserve_stage_mix",
+        "downweight_grh_c",
+        "hold_for_dedup_audit"
+      ],
+      "config_sha256": "e58d38712c61ea0a586a47b49110bb558c0414e22ea10ca3004d75fb22da813c",
+      "evidence_status": "measured_result",
+      "faculty": "curriculum",
+      "family": "aleph_pretraining",
+      "historical_failure": false,
+      "id": "SRS-027",
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Test whether adding the GRH-C curriculum at the 100M-500M boundary improves verified reasoning accuracy without degrading general language NLL.",
+      "sources": [
+        "src_srs_027"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "GRH-C structured reasoning curriculum"
+    },
+    {
+      "actions": [
+        "collatz_stepwise",
+        "collatz_terminal",
+        "parity_length_ood",
+        "exclude_collatz"
+      ],
+      "config_sha256": "5974fcfbb03dfa373c860c2f43ca82e5420f6f6b1343c944d4eef92b8f47fc1c",
+      "evidence_status": "registered_protocol",
+      "faculty": "curriculum",
+      "family": "aleph_pretraining",
+      "historical_failure": false,
+      "id": "SRS-028",
+      "metrics": [
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        }
+      ],
+      "prior_evidence": "pinned registered protocol/config; execution requires independent receipt",
+      "question": "Evaluate whether Collatz trajectory curricula induce genuine iterative state tracking rather than shallow modular lookup tables.",
+      "sources": [
+        "src_srs_028"
+      ],
+      "split": "discovery",
+      "status": "registered_protocol",
+      "title": "Collatz algorithmic curriculum for recurrent depth"
+    },
+    {
+      "actions": [
+        "use_threaded_cpu",
+        "single_thread_ref",
+        "validate_fp32_parity",
+        "hold"
+      ],
+      "config_sha256": "f411192a447ab30a005b56d4d4eb25636563d0b973c2c03801d640926113c069",
+      "evidence_status": "measured_result",
+      "faculty": "systems",
+      "family": "aleph_pretraining",
+      "historical_failure": false,
+      "id": "SRS-029",
+      "metrics": [
+        {
+          "id": "restart_parity",
+          "unit": "fraction"
+        },
+        {
+          "id": "positions_per_second",
+          "unit": "positions/s"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Verify bit-exact CPU fixture parity and throughput scaling of the threaded Agonist engine for offline pre-launch qualification.",
+      "sources": [
+        "src_srs_029"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Agonist threaded CPU engine for Aleph fixtures"
+    },
+    {
+      "actions": [
+        "promote_anchor14",
+        "keep_direct_A",
+        "run_scale_check",
+        "hold"
+      ],
+      "config_sha256": "fb73177d740c9cb10d97077117529ad8f168173d8ad11282f23f2ffb78d99505",
+      "evidence_status": "measured_result",
+      "faculty": "pretraining",
+      "family": "aleph_next",
+      "historical_failure": false,
+      "id": "SRS-030",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "heldout_task_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Reconcile ANCHOR14 small-scale proxy winners against 1B direct-A transfer risks under matched parameter and executed-FLOP budgets.",
+      "sources": [
+        "src_srs_030"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Aleph-Next ANCHOR14 architecture anchor results"
+    },
+    {
+      "actions": [
+        "accept_confirm14",
+        "retest_decoder_depth",
+        "matched_flop_control",
+        "hold"
+      ],
+      "config_sha256": "17194ac3d6e1e8a7eacf903e1b52fee111b88e61d277aeda96f43ea2e959f54b",
+      "evidence_status": "measured_result",
+      "faculty": "pretraining",
+      "family": "aleph_next",
+      "historical_failure": false,
+      "id": "SRS-031",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Audit CONFIRM14 replication stability across independent seeds and check whether architectural rankings invert when decoder depth changes.",
+      "sources": [
+        "src_srs_031"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Aleph-Next ARCH tournament and CONFIRM14 results"
+    },
+    {
+      "actions": [
+        "keep_linear_readout",
+        "enable_nonlinear_readout",
+        "scale_width_ablation",
+        "hold"
+      ],
+      "config_sha256": "ee374b2a4a073c69ae14a02a5cc1b5643db052b789b10391ddad8f5f4a2a9737",
+      "evidence_status": "measured_result",
+      "faculty": "pretraining",
+      "family": "aleph_next",
+      "historical_failure": false,
+      "id": "SRS-032",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Test whether nonlinear recurrent readout gains persist across scale or saturate once width exceeds 1024.",
+      "sources": [
+        "src_srs_032"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Aleph-Next continual and nonlinear scaling results"
+    },
+    {
+      "actions": [
+        "middle_shared_core",
+        "early_loop",
+        "late_loop",
+        "split_two_cores"
+      ],
+      "config_sha256": "6ac6deba909560e0442c64b8a9aaa79ae35b7f24811759a7edf0b9967ff91ed7",
+      "evidence_status": "measured_result",
+      "faculty": "training_dynamics",
+      "family": "rlt",
+      "historical_failure": false,
+      "id": "SRS-033",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Compare early, middle, and late recurrent loop placement in the Aleph block stack under matched executed blocks and memory footprint.",
+      "sources": [
+        "src_srs_033"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Aleph RLT placement research report"
+    },
+    {
+      "actions": [
+        "final_readout_only",
+        "shared_exit_head",
+        "detached_exit_probe",
+        "weighted_exit_loss"
+      ],
+      "config_sha256": "cbff3ab69819961811a9a94b145dbf9de451eb6a2971a804a444dea20edb607c",
+      "evidence_status": "measured_result",
+      "faculty": "training_dynamics",
+      "family": "rlt",
+      "historical_failure": false,
+      "id": "SRS-034",
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Evaluate whether exit readout heads on intermediate visits interfere with final answer-visit optimization.",
+      "sources": [
+        "src_srs_034"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Aleph RLT placement receipt and readout results"
+    },
+    {
+      "actions": [
+        "pure_residual_recurrence",
+        "source_reread_inject",
+        "gated_source_reread",
+        "hold"
+      ],
+      "config_sha256": "fe007717cc325749c9087f50b8357aadb8bb64784e9c67d9e387f1c9702d7c8c",
+      "evidence_status": "measured_result",
+      "faculty": "training_dynamics",
+      "family": "rlt",
+      "historical_failure": false,
+      "id": "SRS-035",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "correct_to_wrong_rate",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Determine whether injecting original token embeddings at every recurrent visit prevents representation drift compared to pure residual recurrence.",
+      "sources": [
+        "src_srs_035"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Aleph RLT source-reread ablation results"
+    },
+    {
+      "actions": [
+        "ingest_all_exits",
+        "ingest_verified_exits",
+        "recalibrate_head",
+        "hold"
+      ],
+      "config_sha256": "ed48ee63244a603d5d09239bd95f2af1070714e6e80b07bc9fe75d3a994ea07d",
+      "evidence_status": "registered_protocol",
+      "faculty": "training_dynamics",
+      "family": "rlt",
+      "historical_failure": false,
+      "id": "SRS-036",
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "false_acceptance",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned registered protocol/config; execution requires independent receipt",
+      "question": "Verify whether ingesting pretrained TRM intermediate exits preserves calibration when transferred to held-out task families.",
+      "sources": [
+        "src_srs_036"
+      ],
+      "split": "discovery",
+      "status": "registered_protocol",
+      "title": "Pretrained TRM exit ingestion into RLT gym"
+    },
+    {
+      "actions": [
+        "fixed_loop_count",
+        "confidence_stop",
+        "verifier_stop",
+        "difficulty_router"
+      ],
+      "config_sha256": "29234055a6dbde9987848d13b2657dcdc94869f4de6b753189fe5e472c83dd35",
+      "evidence_status": "measured_result",
+      "faculty": "training_dynamics",
+      "family": "rlt",
+      "historical_failure": false,
+      "id": "SRS-037",
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "visits_per_task",
+          "unit": "visits/task"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Explain why variable loop counts on Inkling-2-Mini improve hard tasks while degrading easy tasks via overthinking, and design a budget-aware stop rule.",
+      "sources": [
+        "src_srs_037"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Inkling variable-loop local inference and routing report"
+    },
+    {
+      "actions": [
+        "bsar02_stepwise",
+        "bsar02_terminal",
+        "increase_width",
+        "hold"
+      ],
+      "config_sha256": "69a6527912852f3eed6d2d5612e29759509c27d1bde598bb54d91ef6d11a58aa",
+      "evidence_status": "measured_result",
+      "faculty": "training_dynamics",
+      "family": "rlt",
+      "historical_failure": false,
+      "id": "SRS-038",
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Measure whether BSAR02 bounded-state supervision yields transferable iterative algorithms under fixed recurrent width.",
+      "sources": [
+        "src_srs_038"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "RLT Gym BSAR02 bounded-state reasoning recipe"
+    },
+    {
+      "actions": [
+        "rollout_supervision",
+        "teacher_forcing",
+        "scheduled_sampling",
+        "hold"
+      ],
+      "config_sha256": "76836ecae25493b05556ce587d6ed0dc47d8a05ae723557770c2927162e5d8f0",
+      "evidence_status": "measured_result",
+      "faculty": "training_dynamics",
+      "family": "rlt",
+      "historical_failure": false,
+      "id": "SRS-039",
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "correct_to_wrong_rate",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Contrast BSAR05 rollout supervision against teacher-forced trajectories for mitigating compounding recurrent error.",
+      "sources": [
+        "src_srs_039"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "RLT Gym BSAR05 compositional rollout recipe"
+    },
+    {
+      "actions": [
+        "train_value_head",
+        "train_policy_only",
+        "oracle_relabeled_rollouts",
+        "hold"
+      ],
+      "config_sha256": "a4c6c91045c0d16463590bb63b2b0214b747edc9563da569c503be57f2273d48",
+      "evidence_status": "measured_result",
+      "faculty": "training_dynamics",
+      "family": "rlt",
+      "historical_failure": false,
+      "id": "SRS-040",
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "decision_regret",
+          "unit": "utility"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Use the exact MathCan oracle in BSAR09 to separate proof-state representation bottlenecks from search-policy errors.",
+      "sources": [
+        "src_srs_040"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "RLT Gym BSAR09 MathCan exact oracle gym"
+    },
+    {
+      "actions": [
+        "mtr02a_pairwise",
+        "length_debiased_ranker",
+        "exact_oracle_utility",
+        "hold"
+      ],
+      "config_sha256": "c3c8c61103e5bf7a891f9218aa09cd25566bca846a27574ed26c3914bef6c450",
+      "evidence_status": "measured_result",
+      "faculty": "loss_design",
+      "family": "rlt",
+      "historical_failure": false,
+      "id": "SRS-041",
+      "metrics": [
+        {
+          "id": "decision_regret",
+          "unit": "utility"
+        },
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Evaluate whether MTR-02A pairwise taste ranking learns invariant research utility rather than surface length/format heuristics.",
+      "sources": [
+        "src_srs_041"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Hypergame Taste MTR-02A mathematical taste ranking"
+    },
+    {
+      "actions": [
+        "affine_normalized_taste",
+        "raw_weighted_sum",
+        "rank_only_loss",
+        "hold"
+      ],
+      "config_sha256": "876cdfb20163e43b1f7f7d5071f83dd10b69bce7e2d4220f509f001869af1278",
+      "evidence_status": "measured_result",
+      "faculty": "loss_design",
+      "family": "rlt",
+      "historical_failure": false,
+      "id": "SRS-042",
+      "metrics": [
+        {
+          "id": "decision_regret",
+          "unit": "utility"
+        },
+        {
+          "id": "heldout_success",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Test whether MTR-02B affine-invariant reward normalization prevents scale exploitation in multi-objective research planning.",
+      "sources": [
+        "src_srs_042"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Hypergame Taste MTR-02B affine audit and invariance"
+    },
+    {
+      "actions": [
+        "contingent_policy",
+        "open_loop_plan",
+        "myopic_voi",
+        "hold"
+      ],
+      "config_sha256": "09c761d1aea5730b47b275675064b1051a3e8e29537a18346b603114e26a2173",
+      "evidence_status": "measured_result",
+      "faculty": "loss_design",
+      "family": "rlt",
+      "historical_failure": false,
+      "id": "SRS-043",
+      "metrics": [
+        {
+          "id": "decision_regret",
+          "unit": "utility"
+        },
+        {
+          "id": "verifier_calls_per_task",
+          "unit": "calls/task"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Compare contingent multi-step research policies (MTR-02C) against non-contingent open-loop plans under verifier uncertainty.",
+      "sources": [
+        "src_srs_043"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Hypergame Taste MTR-02C contingent decision policy"
+    },
+    {
+      "actions": [
+        "increase_visits",
+        "expand_context_retrieval",
+        "hybrid_symbolic_loop",
+        "hold"
+      ],
+      "config_sha256": "3d17f1fd91809dfd6fb4df030badc87aa1732ac74078c4ab566399962f6be270",
+      "evidence_status": "registered_protocol",
+      "faculty": "curriculum",
+      "family": "rlt",
+      "historical_failure": false,
+      "id": "SRS-044",
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "visits_per_task",
+          "unit": "visits/task"
+        }
+      ],
+      "prior_evidence": "pinned registered protocol/config; execution requires independent receipt",
+      "question": "Determine whether symbolic MeTTa rewriting tasks benefit from additional recurrent visits versus larger vocabulary/retrieval context.",
+      "sources": [
+        "src_srs_044"
+      ],
+      "split": "discovery",
+      "status": "registered_protocol",
+      "title": "MeTTa looped research benchmark ablation protocol"
+    },
+    {
+      "actions": [
+        "bpd_memory_edit",
+        "pca_basis_edit",
+        "dose_matched_sham",
+        "hold"
+      ],
+      "config_sha256": "f513b44d25ad309bbacbe4b45cde423929ce9c9c5c27f72d03b9da2925dcc49d",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "bpd",
+      "historical_failure": false,
+      "id": "SRS-045",
+      "metrics": [
+        {
+          "id": "paired_target_minus_sham_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "sham_admission",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Test whether BPD-extracted memory components support causal intervention on agent memory slots with zero sham false-admission.",
+      "sources": [
+        "src_srs_045",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "BPD AMM01 agent memory confirmation lock"
+    },
+    {
+      "actions": [
+        "procrustes_align",
+        "subspace_projection",
+        "train_shared_adapter",
+        "reject_transfer"
+      ],
+      "config_sha256": "cb91b625bada67539bca72009100ce22d5311c9739fce5a93449deb49a30cbd7",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "bpd",
+      "historical_failure": true,
+      "id": "SRS-046",
+      "metrics": [
+        {
+          "id": "sham_advantage",
+          "unit": "nats/token"
+        },
+        {
+          "id": "sham_admission",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Diagnose why cross-model memory transfer failed under stricter dose-matched sham controls in AMM02 and specify alignment invariants.",
+      "sources": [
+        "src_srs_046",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "BPD AMM02 cross-model memory sham amendment"
+    },
+    {
+      "actions": [
+        "orthogonal_slot_reg",
+        "unregularized_baseline",
+        "rank_bottleneck",
+        "hold"
+      ],
+      "config_sha256": "01eda434ef30aca3c937b564c834f2cbf643359dc3b17f5e389d9f52eccc2774",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "bpd",
+      "historical_failure": false,
+      "id": "SRS-047",
+      "metrics": [
+        {
+          "id": "effective_rank",
+          "unit": "rank"
+        },
+        {
+          "id": "heldout_task_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Characterize orthogonality and subspace interference between recurrent memory slots in AMM03 and design an orthogonality regularizer.",
+      "sources": [
+        "src_srs_047",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "BPD AMM03 geometry of recurrent memory slots"
+    },
+    {
+      "actions": [
+        "increase_sham_replicates",
+        "denoise_activations",
+        "shrinkage_estimator",
+        "hold"
+      ],
+      "config_sha256": "91a060ce87b0addcdb9c0bf0721d157353e32290ac8c83c6eb1d1adfec1d9bbb",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "bpd",
+      "historical_failure": false,
+      "id": "SRS-048",
+      "metrics": [
+        {
+          "id": "sham_admission",
+          "unit": "fraction"
+        },
+        {
+          "id": "independent_roots",
+          "unit": "roots"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Determine how observation noise degrades BPD component calibration and how many sham replicates restore 90% detection power.",
+      "sources": [
+        "src_srs_048",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "BPD AMM04 noisy calibration under perturbation"
+    },
+    {
+      "actions": [
+        "pre_source_router",
+        "post_source_router",
+        "uniform_routing",
+        "hold"
+      ],
+      "config_sha256": "9e3fa7ce2f4020d3f386df0e231b0fcd65d5267737fd805ee783e4275b2491b2",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "bpd",
+      "historical_failure": false,
+      "id": "SRS-049",
+      "metrics": [
+        {
+          "id": "heldout_task_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "sham_admission",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Evaluate whether pre-source routing components separate task families cleanly without leaking target labels into routing weights.",
+      "sources": [
+        "src_srs_049",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "BPD AMM05 case routing and pre-source amendment"
+    },
+    {
+      "actions": [
+        "selective_trust_gate",
+        "always_trust_feedback",
+        "ignore_feedback",
+        "bayesian_gate"
+      ],
+      "config_sha256": "4120efd4bdfc65f9a24e94c70273b2c326346e6ff9a9a74857de26549144d478",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "bpd",
+      "historical_failure": false,
+      "id": "SRS-050",
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "decision_regret",
+          "unit": "utility"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Investigate selective trust gating when internal memory conflicts with noisy external feedback in AMM06.",
+      "sources": [
+        "src_srs_050",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "BPD AMM06 selective trust under conflicting cues"
+    },
+    {
+      "actions": [
+        "fp32_feedback_accum",
+        "bf16_replicated",
+        "gradient_checkpoint_fix",
+        "hold"
+      ],
+      "config_sha256": "d35a41373d9633c0a9279d7ab331cf133bd8ed004ca13e6b8819c9c0dbfad87a",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "bpd",
+      "historical_failure": true,
+      "id": "SRS-051",
+      "metrics": [
+        {
+          "id": "restart_parity",
+          "unit": "fraction"
+        },
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Analyze the AMM07 pre-numeric-repair failure mode and establish precision bounds for stable replicated feedback training.",
+      "sources": [
+        "src_srs_051",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "BPD AMM07 replicated feedback numeric repair"
+    },
+    {
+      "actions": [
+        "rank3_bottleneck",
+        "rank8_bottleneck",
+        "full_rank",
+        "matched_sham_rank3"
+      ],
+      "config_sha256": "8d21bba5e7c09da1c0c17ede25396f60b197cdac5e2cff32a061e4a9f40d437d",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "bpd",
+      "historical_failure": false,
+      "id": "SRS-052",
+      "metrics": [
+        {
+          "id": "kept_minus_clean_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Test whether a rank-3 causal subspace captures full task-relevant memory without loss of OOD compositional generalization.",
+      "sources": [
+        "src_srs_052",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "BPD AMM08 rank-3 causal memory bottleneck"
+    },
+    {
+      "actions": [
+        "symmetry_broken_init",
+        "standard_init",
+        "deterministic_replay",
+        "hold"
+      ],
+      "config_sha256": "0b15fc40733a476659e6cf161375ac8b888a43b75e28fe25827ff83d8e2f6730",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "bpd",
+      "historical_failure": true,
+      "id": "SRS-053",
+      "metrics": [
+        {
+          "id": "restart_parity",
+          "unit": "fraction"
+        },
+        {
+          "id": "heldout_task_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Diagnose numeric replay limitations in AMM09/09r two-slot memory and isolate deterministic seed variance from slot-swap symmetry.",
+      "sources": [
+        "src_srs_053",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "BPD AMM09r two-slot memory reproducibility suite"
+    },
+    {
+      "actions": [
+        "subspace_projector_metric",
+        "vector_cosine_metric",
+        "perturbed_svd",
+        "hold"
+      ],
+      "config_sha256": "4fd6b498c5ca1da7c1b61a1d25d62f8f333c5575fe955144807b20f134e31851",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "bpd",
+      "historical_failure": true,
+      "id": "SRS-054",
+      "metrics": [
+        {
+          "id": "sham_advantage",
+          "unit": "nats/token"
+        },
+        {
+          "id": "restart_parity",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Quantify how singular-value tie breaking distorted pre-fix AMM10 dissection receipts and verify tie-invariant subspace metrics.",
+      "sources": [
+        "src_srs_054",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "BPD AMM10 exposed dissection and numeric tie fix"
+    },
+    {
+      "actions": [
+        "bpd_decomposition",
+        "linear_probe_basis",
+        "sae_dictionary",
+        "hold"
+      ],
+      "config_sha256": "91c74438f6aa5f7fc042ea913e0749bb80bc7ef215ce2de9da7900644cccad36",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "bpd",
+      "historical_failure": false,
+      "id": "SRS-055",
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "sham_admission",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Verify whether BPD recovers exact minimal finite-state transition quotients on FSI02 CPU worlds better than linear probes.",
+      "sources": [
+        "src_srs_055",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "BPD FSI02 finite-state interventional world"
+    },
+    {
+      "actions": [
+        "pass_indexed_steering",
+        "global_steering",
+        "jacobian_transport_steering",
+        "hold"
+      ],
+      "config_sha256": "b18600b3a42287d9e5d2976911d2c269cc7d95ebb37a606fbd8f214862b8ce4a",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "bpd",
+      "historical_failure": true,
+      "id": "SRS-056",
+      "metrics": [
+        {
+          "id": "paired_target_minus_sham_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "sham_admission",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Assess why native DT02a steering vectors were excluded in DT03 and design depth-invariant steering interventions.",
+      "sources": [
+        "src_srs_056",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "BPD depth steering gym DT03 review"
+    },
+    {
+      "actions": [
+        "direct_edge_patch",
+        "mediated_path_patch",
+        "full_jacobian_trace",
+        "hold"
+      ],
+      "config_sha256": "f7cb52020f5c4e9b82e3efefee1156229f1d616a2fbf747c2c2f90fe8415e7d4",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "bpd",
+      "historical_failure": false,
+      "id": "SRS-057",
+      "metrics": [
+        {
+          "id": "paired_target_minus_sham_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "independent_roots",
+          "unit": "roots"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Determine the sample complexity required for BPD edge reconstruction to distinguish direct vs mediated recurrent pathways.",
+      "sources": [
+        "src_srs_057",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "BPD edge reconstruction ER08-ER12 results"
+    },
+    {
+      "actions": [
+        "global_native_transfer",
+        "pass_local_transfer",
+        "jacobian_corrected",
+        "hold"
+      ],
+      "config_sha256": "03ac8905ad782e6bfaa99872830e3a1a90527afb4cf9d9aa05cb0bcfd6b798f4",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "bpd",
+      "historical_failure": false,
+      "id": "SRS-058",
+      "metrics": [
+        {
+          "id": "kept_minus_clean_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "sham_advantage",
+          "unit": "nats/token"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Compare local pass-specific vs global native transfer in EFD01/LoopScope10C and identify where transport breaks down.",
+      "sources": [
+        "src_srs_058",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "BPD EFD01 LoopScope10B/10C native transfer"
+    },
+    {
+      "actions": [
+        "full_jacobian_bpd",
+        "first_order_bpd",
+        "matched_sham",
+        "hold"
+      ],
+      "config_sha256": "b263b80b7415f95bbb1afcec9dfa98a63244949eae17b1227e8894d9cc9712d7",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "bpd",
+      "historical_failure": false,
+      "id": "SRS-059",
+      "metrics": [
+        {
+          "id": "paired_target_minus_sham_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "wall_seconds",
+          "unit": "seconds"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Test whether full-Jacobian BPD components predict multi-step intervention effects significantly better than first-order linear approximations.",
+      "sources": [
+        "src_srs_059",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "BPD EFD01 LoopScope12 full-Jacobian native analysis"
+    },
+    {
+      "actions": [
+        "hadamard_group_test",
+        "one_at_a_time_patch",
+        "adaptive_bisection",
+        "hold"
+      ],
+      "config_sha256": "4a66750a90fa580a89bfc7c75d0e0eadb43cd204a1ed4d9f34fa118887130dad",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "bpd",
+      "historical_failure": false,
+      "id": "SRS-060",
+      "metrics": [
+        {
+          "id": "verifier_calls_per_task",
+          "unit": "calls/task"
+        },
+        {
+          "id": "sham_admission",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Evaluate Hadamard population coding for testing many causal edges simultaneously under a fixed intervention budget.",
+      "sources": [
+        "src_srs_060",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "BPD Hadamard population budgeted edge patching"
+    },
+    {
+      "actions": [
+        "terminal_ce_only",
+        "factorial_best_combo",
+        "stepwise_aux_only",
+        "shuffled_aux_control"
+      ],
+      "config_sha256": "c85c3089a61e2f085cb287a14f8c741cce3a4acffbd4183fa1e1def72625a7b7",
+      "evidence_status": "measured_result",
+      "faculty": "loss_design",
+      "family": "loss_factorial",
+      "historical_failure": false,
+      "id": "SRS-061",
+      "metrics": [
+        {
+          "id": "verified_closure",
+          "unit": "fraction"
+        },
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Decompose main effects and interaction terms in the LBF-11 loss factorial across auxiliary, intermediate, and terminal objectives.",
+      "sources": [
+        "src_srs_061"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "LBF-11 native loss factorial experimental results"
+    },
+    {
+      "actions": [
+        "optimize_source_mix",
+        "optimize_loss_weights",
+        "joint_factorial",
+        "hold"
+      ],
+      "config_sha256": "fe9c9955b08954b06ccfb3c67e02a9122aab8da38a573cb187c255eed042aee7",
+      "evidence_status": "measured_result",
+      "faculty": "loss_design",
+      "family": "loss_factorial",
+      "historical_failure": false,
+      "id": "SRS-062",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "heldout_task_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Isolate source-data vs objective interactions in NEC03S and test whether source composition dominates loss-weighting gains.",
+      "sources": [
+        "src_srs_062"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "NEC03S source factorial ablation results"
+    },
+    {
+      "actions": [
+        "increase_recurrent_depth",
+        "add_symbolic_cache",
+        "train_longer",
+        "hold"
+      ],
+      "config_sha256": "8fa199b0226e1751c4fe47060dd06e8e3b146b7e07bfeba8addc7e70b976d1a2",
+      "evidence_status": "measured_result",
+      "faculty": "architecture",
+      "family": "lbf",
+      "historical_failure": false,
+      "id": "SRS-063",
+      "metrics": [
+        {
+          "id": "verified_closure",
+          "unit": "fraction"
+        },
+        {
+          "id": "wall_seconds",
+          "unit": "seconds"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Analyze why LBF-04 native trained models plateau below symbolic closure and separate representation capacity from search depth.",
+      "sources": [
+        "src_srs_063"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "LBF-04 native trained recurrent baseline"
+    },
+    {
+      "actions": [
+        "hybrid_lbf05",
+        "pure_symbolic",
+        "pure_neural",
+        "adaptive_handoff"
+      ],
+      "config_sha256": "9481146aaa97dad1c2386625e4fe89b20b58920403a10532002bb3c8bf3ef6dc",
+      "evidence_status": "measured_result",
+      "faculty": "architecture",
+      "family": "lbf",
+      "historical_failure": false,
+      "id": "SRS-064",
+      "metrics": [
+        {
+          "id": "verified_closure",
+          "unit": "fraction"
+        },
+        {
+          "id": "verifier_calls_per_task",
+          "unit": "calls/task"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Quantify the net closure-per-second gain of hybrid neural-symbolic LBF-05 over pure neural and pure symbolic baselines.",
+      "sources": [
+        "src_srs_064"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "LBF-05 native hybrid symbolic-neural results"
+    },
+    {
+      "actions": [
+        "causal_rule_sup",
+        "surface_token_sup",
+        "structural_equivariance",
+        "hold"
+      ],
+      "config_sha256": "d0e21a8ae359b196b3a2c637e1720d362fc9b90c11776a72209af745514e53a1",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "lbf",
+      "historical_failure": false,
+      "id": "SRS-065",
+      "metrics": [
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "verified_closure",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Test whether LBF-07 causal rule supervision transfers to unseen rewrite rule lengths without overfitting surface tokens.",
+      "sources": [
+        "src_srs_065",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "LBF-07 native causal rule induction"
+    },
+    {
+      "actions": [
+        "failure_directed_repair",
+        "uniform_resample",
+        "verifier_guided_beam",
+        "hold"
+      ],
+      "config_sha256": "b711000f4832b40be8f87ab0b0ee248edb0c2047bc304605b751f7aba82fab18",
+      "evidence_status": "measured_result",
+      "faculty": "curriculum",
+      "family": "lbf",
+      "historical_failure": false,
+      "id": "SRS-066",
+      "metrics": [
+        {
+          "id": "verified_closure",
+          "unit": "fraction"
+        },
+        {
+          "id": "verifier_calls_per_task",
+          "unit": "calls/task"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Measure whether targeted failure-directed repair trajectories (LBF-08) outperform uniform resampling under matched verifier call budgets.",
+      "sources": [
+        "src_srs_066"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "LBF-08 native proof repair dynamics"
+    },
+    {
+      "actions": [
+        "shared_transport_core",
+        "domain_adapter_heads",
+        "independent_models",
+        "hold"
+      ],
+      "config_sha256": "e8900cb2c821174ff1610d4ec92b05a04a523c486837be7c6142d413859598a6",
+      "evidence_status": "measured_result",
+      "faculty": "architecture",
+      "family": "lbf",
+      "historical_failure": false,
+      "id": "SRS-067",
+      "metrics": [
+        {
+          "id": "heldout_task_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "verified_closure",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Evaluate structural transport in LBF-10 and identify which architectural features prevent negative transfer between symbolic families.",
+      "sources": [
+        "src_srs_067"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "LBF-10 structural transport across domains"
+    },
+    {
+      "actions": [
+        "broad_cheap_proposer",
+        "deep_narrow_proposer",
+        "adaptive_budget_split",
+        "hold"
+      ],
+      "config_sha256": "1ca7b3f45ff13d94897a1ff2e9035b87f00be71c706da0385734ff5f018c42ef",
+      "evidence_status": "measured_result",
+      "faculty": "architecture",
+      "family": "lbf",
+      "historical_failure": false,
+      "id": "SRS-068",
+      "metrics": [
+        {
+          "id": "verified_closure",
+          "unit": "fraction"
+        },
+        {
+          "id": "wall_seconds",
+          "unit": "seconds"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Optimize compute allocation between candidate generation and verifier pruning in LBF-13 under strict wall-clock caps.",
+      "sources": [
+        "src_srs_068"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "LBF-13 budget-constrained fresco search"
+    },
+    {
+      "actions": [
+        "cap_visits_and_expand_pool",
+        "add_stepwise_loss",
+        "symbolic_prior_control",
+        "hold"
+      ],
+      "config_sha256": "3756b3f0feac7e7c90e36d0f090dc3035f34e404dbecbbe1e13004090bf2d51e",
+      "evidence_status": "measured_result",
+      "faculty": "architecture",
+      "family": "lbf",
+      "historical_failure": true,
+      "id": "SRS-069",
+      "metrics": [
+        {
+          "id": "verified_closure",
+          "unit": "fraction"
+        },
+        {
+          "id": "visits_per_task",
+          "unit": "visits/task"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Explain the LBF-18 negative recurrence finding where additional unguided visits failed to improve verified closure.",
+      "sources": [
+        "src_srs_069"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "LBF-17 and LBF-18 scaling and negative recurrence audit"
+    },
+    {
+      "actions": [
+        "monotone_depth_ramp",
+        "cyclic_depth_schedule",
+        "fixed_depth_control",
+        "hold"
+      ],
+      "config_sha256": "c87e42c492a9e903c9ab865d1058f01dc3626a78aa269a4cc035f7f5fd9e2273",
+      "evidence_status": "measured_result",
+      "faculty": "training_dynamics",
+      "family": "loop_schedule",
+      "historical_failure": false,
+      "id": "SRS-070",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Formalize algebraic laws governing loop-depth schedule transitions and test commutativity of curriculum vs depth-schedule changes.",
+      "sources": [
+        "src_srs_070"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Loop schedule algebra gamma v0 checkpoint study"
+    },
+    {
+      "actions": [
+        "keep_moments_on_switch",
+        "reset_moments_on_switch",
+        "cosine_lr_dip_on_switch",
+        "fixed_depth"
+      ],
+      "config_sha256": "2386503cc474c63ae229e47dc07d08e82b0291552c11ac21c240291c1b2eb916",
+      "evidence_status": "measured_result",
+      "faculty": "training_dynamics",
+      "family": "loop_schedule",
+      "historical_failure": false,
+      "id": "SRS-071",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "grad_norm",
+          "unit": "l2_norm"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Quantify transient loss spikes when switching recurrent visit depth mid-training and test warmup damping of optimizer moments.",
+      "sources": [
+        "src_srs_071"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Loop schedule kappa transient dynamics (v0.2)"
+    },
+    {
+      "actions": [
+        "paired_data_order_control",
+        "curriculum_easy_to_hard",
+        "random_shuffle",
+        "hold"
+      ],
+      "config_sha256": "faf757dc278aa1c9fd6794648742daa85a5375d7b85be6741dc2d5b8352b15a8",
+      "evidence_status": "measured_result",
+      "faculty": "training_dynamics",
+      "family": "loop_schedule",
+      "historical_failure": false,
+      "id": "SRS-072",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "restart_parity",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Separate data-order hysteresis from loop-depth transition effects in kappa v0.2.1 using paired data permutations.",
+      "sources": [
+        "src_srs_072"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Loop schedule kappa data-order sensitivity (v0.2.1)"
+    },
+    {
+      "actions": [
+        "splice_with_warmup",
+        "direct_splice",
+        "train_from_scratch",
+        "hold"
+      ],
+      "config_sha256": "b2b443b862369adc41a6b6ade0f8620610e796360be028843f8c5ad321823ea6",
+      "evidence_status": "measured_result",
+      "faculty": "training_dynamics",
+      "family": "loop_schedule",
+      "historical_failure": false,
+      "id": "SRS-073",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Test whether splicing checkpoints across different loop depths preserves convergent fixed-point representations.",
+      "sources": [
+        "src_srs_073"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Loop schedule kappa splice intervention (v0.2.2)"
+    },
+    {
+      "actions": [
+        "preserve_adam_moments",
+        "rescale_v_moment",
+        "reset_m_keep_v",
+        "full_reset"
+      ],
+      "config_sha256": "c3ced03cc10a63d490e60d6a995ebbb64d26273209bb263e58458c5018995ab2",
+      "evidence_status": "measured_result",
+      "faculty": "training_dynamics",
+      "family": "loop_schedule",
+      "historical_failure": false,
+      "id": "SRS-074",
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "grad_norm",
+          "unit": "l2_norm"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Determine whether AdamW second-moment mismatch explains post-handoff instability during recurrence or corpus transitions.",
+      "sources": [
+        "src_srs_074"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Loop schedule kappa optimizer state-moment study (v0.2.3)"
+    },
+    {
+      "actions": [
+        "funnel_bottleneck_reg",
+        "unconstrained_recurrence",
+        "matched_sham_proj",
+        "hold"
+      ],
+      "config_sha256": "d20525437dc40217ce19215f20cd010cc3ac921e4bbdda4e6c6fe732e8337084",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "activation_funnel",
+      "historical_failure": false,
+      "id": "SRS-075",
+      "metrics": [
+        {
+          "id": "effective_rank",
+          "unit": "rank"
+        },
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Measure whether activation funnels collapse task-irrelevant variation into exact continuation quotients across recurrent passes.",
+      "sources": [
+        "src_srs_075",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Activation Funnel AF01 exact quotient compression"
+    },
+    {
+      "actions": [
+        "address_erasure_aux",
+        "standard_rope_only",
+        "random_position_shift",
+        "hold"
+      ],
+      "config_sha256": "0c74eee8415653619a914c6c15f113f2ebf8e76765fd632c9b19ae3aed668c9b",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "activation_funnel",
+      "historical_failure": false,
+      "id": "SRS-076",
+      "metrics": [
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "sham_admission",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Test whether AF02 address erasure preserves causal algorithmic content while removing positional shortcut memorization.",
+      "sources": [
+        "src_srs_076",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Activation Funnel AF02 address-erasure study"
+    },
+    {
+      "actions": [
+        "spectral_contraction_reg",
+        "jacobian_floor_reg",
+        "baseline_unreg",
+        "hold"
+      ],
+      "config_sha256": "130e32aa3e6d931eacd7346eabbc7c267059782c60761b564bd81d291343bb86",
+      "evidence_status": "registered_protocol",
+      "faculty": "mechinterp",
+      "family": "activation_funnel",
+      "historical_failure": false,
+      "id": "SRS-077",
+      "metrics": [
+        {
+          "id": "effective_rank",
+          "unit": "rank"
+        },
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        }
+      ],
+      "prior_evidence": "pinned registered protocol/config; execution requires independent receipt",
+      "question": "Design a contraction-rate diagnostic separating beneficial funnel convergence from premature state collapse.",
+      "sources": [
+        "src_srs_077",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "registered_protocol",
+      "title": "Activation Funnel AF03 protocol for multi-pass contraction"
+    },
+    {
+      "actions": [
+        "mms01_aux_loss",
+        "task_only_baseline",
+        "adversarial_probe_audit",
+        "hold"
+      ],
+      "config_sha256": "9a4195716925e2dd464e283ffa5e31ab6ff95a7ee931a040c83fb2fc40413a3e",
+      "evidence_status": "registered_protocol",
+      "faculty": "mechinterp",
+      "family": "mms",
+      "historical_failure": false,
+      "id": "SRS-078",
+      "metrics": [
+        {
+          "id": "paired_target_minus_sham_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned registered protocol/config; execution requires independent receipt",
+      "question": "Test whether MMS-01 auxiliary monitorability losses increase causal legibility without triggering steganographic evasion.",
+      "sources": [
+        "src_srs_078",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "registered_protocol",
+      "title": "MMS-01 monitorable mechanistic supervision protocol"
+    },
+    {
+      "actions": [
+        "mms02_native_bpd",
+        "static_probe_aux",
+        "task_only",
+        "hold"
+      ],
+      "config_sha256": "689647cc55c498c7bbfb60da9b5f067a5344b8c196c04c7aa0df99629b1c14db",
+      "evidence_status": "registered_protocol",
+      "faculty": "mechinterp",
+      "family": "mms",
+      "historical_failure": false,
+      "id": "SRS-079",
+      "metrics": [
+        {
+          "id": "sham_advantage",
+          "unit": "nats/token"
+        },
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        }
+      ],
+      "prior_evidence": "pinned registered protocol/config; execution requires independent receipt",
+      "question": "Combine native BPD basis decomposition with MMS-02 auxiliary objectives to prevent monitorability drift across training steps.",
+      "sources": [
+        "src_srs_079",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "registered_protocol",
+      "title": "MMS-02 native BPD monitorability integration"
+    },
+    {
+      "actions": [
+        "mms03_causal_trm",
+        "unconstrained_trm",
+        "shuffled_monitor_control",
+        "hold"
+      ],
+      "config_sha256": "bf1d377a1074c9e3f848d20b49b5555d7d38e0f4bdecb61a5154f87912683f14",
+      "evidence_status": "registered_protocol",
+      "faculty": "mechinterp",
+      "family": "mms",
+      "historical_failure": false,
+      "id": "SRS-080",
+      "metrics": [
+        {
+          "id": "paired_target_minus_sham_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned registered protocol/config; execution requires independent receipt",
+      "question": "Evaluate causal TRM monitorability under MMS-03 when latent state capacity is constrained.",
+      "sources": [
+        "src_srs_080",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "registered_protocol",
+      "title": "MMS-03 causal TRM monitorability gym"
+    },
+    {
+      "actions": [
+        "loopscope_causal_patch",
+        "semantic_echo_control",
+        "linear_probe_only",
+        "hold"
+      ],
+      "config_sha256": "dfb57ad075032f87b17af968ce93e88d2ee1ff7019f4e4ea63d56696206d0c00",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "activation_funnel",
+      "historical_failure": false,
+      "id": "SRS-081",
+      "metrics": [
+        {
+          "id": "sham_admission",
+          "unit": "fraction"
+        },
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Compare LoopScope Q6 monitorability on Lean proof states against semantic-echo baselines to rule out input-copying illusions.",
+      "sources": [
+        "src_srs_081",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "LoopScope Lean Q6 recurrence monitorability report"
+    },
+    {
+      "actions": [
+        "tca_trajectory_monitor",
+        "final_layer_probe",
+        "entropy_only_monitor",
+        "hold"
+      ],
+      "config_sha256": "633f76e0d1898ac8382cfb57f52558a3629153297f6e5f468a9d3014112a37ef",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "activation_funnel",
+      "historical_failure": false,
+      "id": "SRS-082",
+      "metrics": [
+        {
+          "id": "paired_target_minus_sham_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "effective_rank",
+          "unit": "rank"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Synthesize Q5-TCA through Q9 LoopScope diagnostics into a pretraining checkpoint monitorability score.",
+      "sources": [
+        "src_srs_082",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "LoopScope toy Q5 TCA and Q9 trajectory reports"
+    },
+    {
+      "actions": [
+        "counter_echo_ablation",
+        "naive_linear_probe",
+        "interventional_rescue",
+        "hold"
+      ],
+      "config_sha256": "a7a01bc05739773278d998c65abb7e93361255f006682b3f5f6f5ce1cbd988b4",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "activation_funnel",
+      "historical_failure": true,
+      "id": "SRS-083",
+      "metrics": [
+        {
+          "id": "sham_admission",
+          "unit": "fraction"
+        },
+        {
+          "id": "false_acceptance",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Audit false-positive probe readouts caused by semantic echoing of prompt tokens and design counter-echo ablations.",
+      "sources": [
+        "src_srs_083",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Semantic echo controls in recurrence monitorability"
+    },
+    {
+      "actions": [
+        "fixed_point_stop",
+        "fixed_depth_baseline",
+        "damped_iteration",
+        "hold"
+      ],
+      "config_sha256": "7f6e462f446befebed943af88ddb427c7c0ce925f508b194d13fe437c44eb64c",
+      "evidence_status": "measured_result",
+      "faculty": "mechinterp",
+      "family": "activation_funnel",
+      "historical_failure": false,
+      "id": "SRS-084",
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "visits_per_task",
+          "unit": "visits/task"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Determine whether Inkling recurrent iterations converge to stable fixed points or limit cycles and link convergence to correctness.",
+      "sources": [
+        "src_srs_084",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Inkling fixed-point audit (ink_fp_audit_02) report"
+    },
+    {
+      "actions": [
+        "dual_ldt",
+        "single_ldt",
+        "trm_only",
+        "hybrid_trm_ldt"
+      ],
+      "config_sha256": "e41fbe98edb5e084f235c6bb1e00a028a02a471839a6d7346c254a8bf429a1b4",
+      "evidence_status": "measured_result",
+      "faculty": "architecture",
+      "family": "trm_ldt",
+      "historical_failure": false,
+      "id": "SRS-085",
+      "metrics": [
+        {
+          "id": "heldout_success",
+          "unit": "fraction"
+        },
+        {
+          "id": "decision_regret",
+          "unit": "utility"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Compare dual-LDT coupled decision reasoning against single-LDT and pure-TRM baselines on strategic generalization.",
+      "sources": [
+        "src_srs_085"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "HybridTRMLDT dual-LDT 01-03 ablation series"
+    },
+    {
+      "actions": [
+        "trm_rlt_arm",
+        "inky_engineered_arm",
+        "hybrid_router",
+        "hold"
+      ],
+      "config_sha256": "10af4f3903b7b981e4100654a0271f1ef0ed7fe555b319bbf62e8d4efe98332e",
+      "evidence_status": "measured_result",
+      "faculty": "architecture",
+      "family": "trm_ldt",
+      "historical_failure": false,
+      "id": "SRS-086",
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "wall_seconds",
+          "unit": "seconds"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Analyze why engineered Inky vs TRM-RLT arms diverge across repair and curation skills in trm_skill_gym_01.",
+      "sources": [
+        "src_srs_086"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "HybridTRMLDT TRM Skill Gym 01 repair and curation report"
+    },
+    {
+      "actions": [
+        "hybrid_trm_ldt",
+        "trm_baseline",
+        "ldt_baseline",
+        "latent_belief_aux"
+      ],
+      "config_sha256": "b1f62206ad903750215897f8fc43b33c32a2fdfab16eabb5406c5bbe6880182d",
+      "evidence_status": "measured_result",
+      "faculty": "long_horizon",
+      "family": "trm_ldt",
+      "historical_failure": false,
+      "id": "SRS-087",
+      "metrics": [
+        {
+          "id": "heldout_success",
+          "unit": "fraction"
+        },
+        {
+          "id": "overrides_per_episode",
+          "unit": "overrides/episode"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Evaluate long-horizon belief tracking and counterfactual consistency across Storyworld architectures under matched token budgets.",
+      "sources": [
+        "src_srs_087"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Storyworld architecture benchmark across TRM and LDT"
+    },
+    {
+      "actions": [
+        "pareto_hybrid_v1_1",
+        "pure_rlm",
+        "pure_trm",
+        "hold"
+      ],
+      "config_sha256": "0f963a6d8945a1b75fd2520edfd0037781f4ba17c2295396d22b00bdac801ce3",
+      "evidence_status": "measured_result",
+      "faculty": "architecture",
+      "family": "trm_ldt",
+      "historical_failure": false,
+      "id": "SRS-088",
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "executed_blocks_per_token",
+          "unit": "blocks/token"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Identify Pareto-optimal hybrid neighborhood couplings between RLM, TRM, and LDT modules under bounded compute.",
+      "sources": [
+        "src_srs_088"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "RLM-TRM-LDT hybrid neighborhood v1.1 screening"
+    },
+    {
+      "actions": [
+        "adapter_tournament_winner",
+        "flat_mlp_adapter",
+        "recurrent_adapter",
+        "hold"
+      ],
+      "config_sha256": "aa3a844945786e70629ed4bc1a76249c4e5c0027027f01649c8c0ce90a798ef3",
+      "evidence_status": "registered_protocol",
+      "faculty": "architecture",
+      "family": "trm_ldt",
+      "historical_failure": false,
+      "id": "SRS-089",
+      "metrics": [
+        {
+          "id": "heldout_success",
+          "unit": "fraction"
+        },
+        {
+          "id": "decision_regret",
+          "unit": "utility"
+        }
+      ],
+      "prior_evidence": "pinned registered protocol/config; execution requires independent receipt",
+      "question": "Evaluate preregistered game-adapter architecture tournament arms under deterministic development replay without leakage.",
+      "sources": [
+        "src_srs_089"
+      ],
+      "split": "discovery",
+      "status": "registered_protocol",
+      "title": "DataGoblin game-adapter architecture tournament v2"
+    },
+    {
+      "actions": [
+        "ldt_v16_receipt_sorter",
+        "ldt_v15_edge_exact",
+        "ldt_v14_gate_first",
+        "hold"
+      ],
+      "config_sha256": "84c2b1f777812391e5b56fa8ba95815b375577d08f79719ff319b73a6589acc7",
+      "evidence_status": "registered_protocol",
+      "faculty": "architecture",
+      "family": "trm_ldt",
+      "historical_failure": false,
+      "id": "SRS-090",
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "false_acceptance",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned registered protocol/config; execution requires independent receipt",
+      "question": "Synthesize lessons across LDT v13 status composition, v14 gate replication, v15 edge correction, and v16 receipt sorting.",
+      "sources": [
+        "src_srs_090"
+      ],
+      "split": "discovery",
+      "status": "registered_protocol",
+      "title": "DataGoblin LDT v13-v16 edge-exact and receipt-sorter reviews"
+    },
+    {
+      "actions": [
+        "sgrt_holoarc_01",
+        "standard_transformer",
+        "equivariant_aug_only",
+        "hold"
+      ],
+      "config_sha256": "578f5ee6e91350cd603b7fe8d136522f0565ad8f61a104affb6bca340b4f8e24",
+      "evidence_status": "measured_result",
+      "faculty": "architecture",
+      "family": "trm_ldt",
+      "historical_failure": false,
+      "id": "SRS-091",
+      "metrics": [
+        {
+          "id": "heldout_task_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Test whether SGRT HoloARC-01 structural symmetry representations improve compositional transfer on held-out ARC-like grids.",
+      "sources": [
+        "src_srs_091"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "SGRT HoloARC-01 holographic recurrent transfer results"
+    },
+    {
+      "actions": [
+        "holoarc_03_full",
+        "holoarc_01_depth_matched",
+        "readout_only_upgrade",
+        "hold"
+      ],
+      "config_sha256": "11294e2459f23156119ed290cc0ece88a77276bb8386ff8c077ae99bfcc1c59c",
+      "evidence_status": "measured_result",
+      "faculty": "architecture",
+      "family": "trm_ldt",
+      "historical_failure": false,
+      "id": "SRS-092",
+      "metrics": [
+        {
+          "id": "heldout_task_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "executed_blocks_per_token",
+          "unit": "blocks/token"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Compare SGRT HoloARC-03 against HoloARC-01 to determine whether added depth or richer state readouts drove the observed delta.",
+      "sources": [
+        "src_srs_092"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "SGRT HoloARC-03 scaled recurrent transfer results"
+    },
+    {
+      "actions": [
+        "value_aware_quotient",
+        "predictive_bottleneck",
+        "full_history_baseline",
+        "hold"
+      ],
+      "config_sha256": "1ff0e6721432853641e084976a1ef60e302ba4c2e2e83b836aeb84b818449526",
+      "evidence_status": "measured_result",
+      "faculty": "compactification",
+      "family": "compactification",
+      "historical_failure": false,
+      "id": "SRS-093",
+      "metrics": [
+        {
+          "id": "decision_regret",
+          "unit": "utility"
+        },
+        {
+          "id": "effective_rank",
+          "unit": "rank"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Derive exact continuation-sufficient quotient conditions in RRC11 and test value-aware vs predictive compression on recurrent states.",
+      "sources": [
+        "src_srs_093"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "RRC compactification sufficient-state theory (RRC11)"
+    },
+    {
+      "actions": [
+        "sufficient_state_head",
+        "posterior_only_head",
+        "explicit_replay_buffer",
+        "hold"
+      ],
+      "config_sha256": "b2b67f0a85aacff0ece86b405ba28ba5001d2923dc5cd182e71168adc3f05a0b",
+      "evidence_status": "measured_result",
+      "faculty": "compactification",
+      "family": "compactification",
+      "historical_failure": false,
+      "id": "SRS-094",
+      "metrics": [
+        {
+          "id": "decision_regret",
+          "unit": "utility"
+        },
+        {
+          "id": "heldout_task_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Quantify when posterior-only state summaries fail under delayed observation revocation and design a minimal sufficient-state memory head.",
+      "sources": [
+        "src_srs_094"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "RRC12 quotient stability under observation revocation"
+    },
+    {
+      "actions": [
+        "levin_sieve_prior",
+        "uniform_sampling",
+        "length_only_prior",
+        "hold"
+      ],
+      "config_sha256": "a942680f970d1d00407d90543a6200f438a9e92acf1678a975d7a60658bc40da",
+      "evidence_status": "measured_result",
+      "faculty": "compactification",
+      "family": "compactification",
+      "historical_failure": false,
+      "id": "SRS-095",
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "wall_seconds",
+          "unit": "seconds"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Test whether Levin-complexity program search prioritization improves pretrained TRM sample efficiency on algorithmic benchmarks.",
+      "sources": [
+        "src_srs_095"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Levin Sieve v1 pretrained TRM (LSV13) results"
+    },
+    {
+      "actions": [
+        "invariant_preserving_loss",
+        "standard_ce_loss",
+        "group_equivariant_head",
+        "hold"
+      ],
+      "config_sha256": "0881873a65beb64356128f9d3aaae590969521bf8d3a45f92703c8e6d7a6ff6c",
+      "evidence_status": "measured_result",
+      "faculty": "compactification",
+      "family": "compactification",
+      "historical_failure": false,
+      "id": "SRS-096",
+      "metrics": [
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Use Algernon's algebraic invariant gym to distinguish genuine algebraic compactification from memorized symbol rewrites.",
+      "sources": [
+        "src_srs_096"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "Algernon algebraic reasoning gym (ARG01) report"
+    },
+    {
+      "actions": [
+        "calibrate_gold_neg",
+        "second_grader_audit",
+        "single_verifier_only",
+        "hold"
+      ],
+      "config_sha256": "66dbe79c6299e41663bb88aab9c1f8c1588096457bacb72ade6c7445663fe01a",
+      "evidence_status": "measured_result",
+      "faculty": "evaluation",
+      "family": "evalmath",
+      "historical_failure": false,
+      "id": "SRS-097",
+      "metrics": [
+        {
+          "id": "false_acceptance",
+          "unit": "fraction"
+        },
+        {
+          "id": "decision_regret",
+          "unit": "utility"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Bound false-certification risk when teacher and verifier share correlated errors, and optimize calibration vs second-grader allocation.",
+      "sources": [
+        "src_srs_097",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "EvalMath correlated proof fidelity (CPF) prospective critique"
+    },
+    {
+      "actions": [
+        "paired_bpd_sham_design",
+        "unpaired_ablation",
+        "increase_independent_roots",
+        "hold"
+      ],
+      "config_sha256": "93764fd599093bc1d652de833aba0e73ce2b937f55b5fe3aebd0b42174564fff",
+      "evidence_status": "measured_result",
+      "faculty": "evaluation",
+      "family": "evalmath",
+      "historical_failure": false,
+      "id": "SRS-098",
+      "metrics": [
+        {
+          "id": "independent_roots",
+          "unit": "roots"
+        },
+        {
+          "id": "sham_admission",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Derive finite-sample separation bounds between true BPD causal bases and random orthogonal shams under bounded intervention noise.",
+      "sources": [
+        "src_srs_098",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "EvalMath BPD interventional separation theory"
+    },
+    {
+      "actions": [
+        "strict_dev_sealed_firewall",
+        "adaptive_disclosure_budget",
+        "unbounded_feedback",
+        "hold"
+      ],
+      "config_sha256": "82b452a468d1c59ace603b6fdac42e254b00eae6351ba31623cbb85d764a9ab8",
+      "evidence_status": "measured_result",
+      "faculty": "evaluation",
+      "family": "evalmath",
+      "historical_failure": false,
+      "id": "SRS-099",
+      "metrics": [
+        {
+          "id": "false_acceptance",
+          "unit": "fraction"
+        },
+        {
+          "id": "decision_regret",
+          "unit": "utility"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Connect interface-relative compactification bounds to evaluation-channel leakage and adaptive disclosure limits in iterative training gyms.",
+      "sources": [
+        "src_srs_099",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "EvalMath interface-relative compactification"
+    },
+    {
+      "actions": [
+        "frc_with_external_anchor",
+        "pure_self_eval",
+        "lean_kernel_audit",
+        "hold"
+      ],
+      "config_sha256": "5b441e84c901e655fd609fa2ea897daaf5f6f59231844f12ab283537f1ed93d1",
+      "evidence_status": "measured_result",
+      "faculty": "evaluation",
+      "family": "evalmath",
+      "historical_failure": false,
+      "id": "SRS-100",
+      "metrics": [
+        {
+          "id": "false_acceptance",
+          "unit": "fraction"
+        },
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "prior_evidence": "pinned source artifact with measured results; future continuations require independent receipt",
+      "question": "Assess when self-designed harmonic evaluation protocols remain valid without external oracles and formalize failure conditions in Lean.",
+      "sources": [
+        "src_srs_100",
+        "power"
+      ],
+      "split": "discovery",
+      "status": "measured_result",
+      "title": "EvalMath FRC harmonic self-evaluation and Lean targets"
+    }
+  ],
+  "schema": "dg.srs01.expanded_catalog.v1",
+  "scope": "100 distinct source-grounded training configurations and experimental registrations across six repositories. Measured vs registered status is preserved explicitly; no recipes fabricated.",
+  "seed_count": 16,
+  "sources": [
+    {
+      "bytes": 17287,
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "file_sha256": "caaeb54e4f883824f1b42f76736086d17b4b722efe533532c82be15e39166800",
+      "git_blob_sha": "531b92fcbf4f5b98a30f82aea3492928362a15d7",
+      "id": "strict",
+      "path": "docs/one_billion_pretraining_recipe.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 8784,
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "file_sha256": "cd13d92d616cbff51806734f3547fabdcd9b2c5ac26d147c072adbc446a570bb",
+      "git_blob_sha": "1b9420a02c4c762f06010b545ae052cbd6a6dcc7",
+      "id": "handoff",
+      "path": "training/reports/2026-11-28_aleph_10b_colab_handoff.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 12343,
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "file_sha256": "6e5e1f2cddb5a4d086e5eed32520b7d5457954a2cf065fb488b14769a30c7940",
+      "git_blob_sha": "b82dcd47e3f3dd29d8e537e1fbaf16c23f17500b",
+      "id": "mix",
+      "path": "training/data/aleph_10b_mix.json",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 5673,
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "file_sha256": "33c5df05fa2fdcf664a66cc2b3f2de71636043c0b2022141f8b951e20da31b97",
+      "git_blob_sha": "ee64a4a6b06d63bed81e9477e44033c91698d54e",
+      "id": "pilot",
+      "path": "pre-trains/aleph-direct-a-10m-v2/README.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 17826,
+      "commit": "f344ecb25dc5fde65830cd824df2f6363b29e1e2",
+      "file_sha256": "b06386cfbe82358d14f678ff23c7fc084598b6774623d9f32006abb8015c667c",
+      "git_blob_sha": "6f99da8762249480863679332da8d031259a992d",
+      "id": "rlt",
+      "path": "docs/rlt_rollout_gym.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 6998,
+      "commit": "f344ecb25dc5fde65830cd824df2f6363b29e1e2",
+      "file_sha256": "55ab461e9c30fbcb7f65a47d9889c95abde50a47b36f176f3e91c2f367d647e3",
+      "git_blob_sha": "441093aaa45b8f67891084ad514fc54b8d553158",
+      "id": "routing",
+      "path": "docs/rlt_routing_decision.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 8735,
+      "commit": "f344ecb25dc5fde65830cd824df2f6363b29e1e2",
+      "file_sha256": "e86f6c7eeff4673ff0866dba4417dfcc160f53ac6dc3f5285904096336f9d2ff",
+      "git_blob_sha": "dc0dfa5e1dc70064e969feb6ae759ef6a4f456f2",
+      "id": "supervision",
+      "path": "docs/rlt_trm_supervision.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 6253,
+      "commit": "f344ecb25dc5fde65830cd824df2f6363b29e1e2",
+      "file_sha256": "f564d311ef424c89db6607f0a76e4efe02d3f40957a5ae869b4b1f2fd478da29",
+      "git_blob_sha": "2865e5c850c1846c5799667540e8444dcf6ba85f",
+      "id": "architecture",
+      "path": "docs/training_gym.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 5509,
+      "commit": "f344ecb25dc5fde65830cd824df2f6363b29e1e2",
+      "file_sha256": "44b941dfd8d814d0719b92a90d2d0432c1345201f506db73d627522c4352b7b4",
+      "git_blob_sha": "edc60f67c05e5f116d9b2c50f6b14218f1978acd",
+      "id": "aleph-dyad",
+      "path": "training/aleph_protocol.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 7729,
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "file_sha256": "ed3f17afe343f06a06ccfca6f51a1631b34467639c87b4dd9d63072ed37f7c9a",
+      "git_blob_sha": "036230e8f6c609b676a1c794acde0fcfec2be073",
+      "id": "module",
+      "path": "docs/one_billion_module_lab.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 5923,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "223bbe9998e012aae69e86000b3b5fbaecb732c4573d3c4dd7aa88b556d21acc",
+      "git_blob_sha": "1d2e79ef1043331f30e5854863108a3d5ea3a27b",
+      "id": "ink",
+      "path": "research_gym/inkling_routing_01/README.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 10599,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "48db3889eededa144569e732322fe826c761fa58269f4fee453b5e9b07793e05",
+      "git_blob_sha": "94cf2e782d3105274b48f02abd9c6f6629415f0f",
+      "id": "lbf",
+      "path": "reports/lbf19_sandbox_review_20261125/REVIEW.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 5079,
+      "commit": "da0ebecfd2cf2f620605f17e5e4d0baafb1edd3b",
+      "file_sha256": "cf9d5f2415dce51ebd992ba24df5336dc27c3289b6e3679d710470a7a930daae",
+      "git_blob_sha": "336048af5a21fdc2de86ac41d30cfaa30a0d95ff",
+      "id": "bpd",
+      "path": "mechinterp/bpd/experiments/nc08/README.md",
+      "repo": "MoralityLabAI/BPD"
+    },
+    {
+      "bytes": 10140,
+      "commit": "8446ca17adfd9f7e4a600c6f398c7cb40962933e",
+      "file_sha256": "335684ed8414dfafbacafc2b5f163e1d314abf5a67c9600d2527834dbd1d1ef9",
+      "git_blob_sha": "d7adbddea111877bc080ece6ca735606014eb7c5",
+      "id": "hrm",
+      "path": "docs/rsi_hrm_training_review.md",
+      "repo": "MoralityLabAI/HybridTRMLDT"
+    },
+    {
+      "bytes": 740,
+      "commit": "8446ca17adfd9f7e4a600c6f398c7cb40962933e",
+      "file_sha256": "4a6f1ee0ceb67932b0cfe42964a2017b1f42c9d2a9787ad9aaa6aca4a9efaec0",
+      "git_blob_sha": "f532508802d4e581082b55fb98d128c81c42e484",
+      "id": "story",
+      "path": "experiments/storyworld_playing/training_notes.md",
+      "repo": "MoralityLabAI/HybridTRMLDT"
+    },
+    {
+      "bytes": 7600,
+      "commit": "7c9214f128f81e02a4193d3129100fcac4cf80cf",
+      "file_sha256": "1f387f4fe532c83567cc03806028cf612643b6d28adc08a858e1183a1fc7a5ec",
+      "git_blob_sha": "c1c60a502e0e512b77387056da4e1036c68b09dc",
+      "id": "power",
+      "path": "skills/evalmath-mechinterp-power/SKILL.md",
+      "repo": "MoralityLabAI/EvalMath"
+    },
+    {
+      "bytes": 4012,
+      "commit": "b078ab75274a2f95449b1daf99b80529049663e7",
+      "file_sha256": "58fd8c2805f04ed918b4547d5a177624f839648c6be98dc749426ba39cd32e87",
+      "git_blob_sha": "aa3932a21cfef9890548924f2521ba425dbf47f3",
+      "id": "src_srs_017",
+      "path": "training/aleph_next/candidate01/RECIPE.json",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 4633,
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "file_sha256": "c7f171dcf4c21ae0241175b7138bbf8945ed30f1f44be95d2594885d6fa49f85",
+      "git_blob_sha": "34998a390be381300c5ef4d69365fcaa60b78b27",
+      "id": "src_srs_018",
+      "path": "training/aleph_next/continuation10b/stage_100m.json",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 7722,
+      "commit": "86d7c7ee377cb9f235806bd58bd8efd22aae4d7b",
+      "file_sha256": "a1b673e863c0c994ee6414100b4bf51e7ad87b8e64230c6b755cb051cdd4a830",
+      "git_blob_sha": "9f297680c50bce7d493d30a46636b5610bb7df6b",
+      "id": "src_srs_019",
+      "path": "training/data/aleph_20b_30b_mix.json",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 3984,
+      "commit": "1c7ca84f9f21aaa073281fe72d4d1f24b8cb1560",
+      "file_sha256": "b76786144e6c0d8508a0892637915820b4fedf841468f88a1c486e9332a69571",
+      "git_blob_sha": "7211853ed1a9bf38289aa5d9bffedf93fad35365",
+      "id": "src_srs_020",
+      "path": "pre-trains/fuse14-aleph/NATIVE_GATE_REPORT.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 1192,
+      "commit": "1c7ca84f9f21aaa073281fe72d4d1f24b8cb1560",
+      "file_sha256": "0bcd63deece9df9e22b87ceb37dc961394fa8e68063b39a2b19a3f7693864c9b",
+      "git_blob_sha": "9b79febb5154502717e04725922881fa685ddfb6",
+      "id": "src_srs_021",
+      "path": "pre-trains/fuse14-aleph/campaign.json",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 4564,
+      "commit": "96f91833aaf9d76ca566d232dc00a2a2c8469d17",
+      "file_sha256": "78677963c55767c1f420310430747fc42ac9831e3636851f491b3fc84ae9dcf6",
+      "git_blob_sha": "0b8a3ac1354f9b5e60ab2bf6729e7208fccd46e9",
+      "id": "src_srs_022",
+      "path": "training/aleph_native_floodgates/AFG02_PROTOCOL.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 7859,
+      "commit": "96f91833aaf9d76ca566d232dc00a2a2c8469d17",
+      "file_sha256": "574e6427415caaab6f5a9037b98e6b6e22581b1e71193b5043a92fa2ad2315c5",
+      "git_blob_sha": "d030f3e85ffd4bafe0f24c132cd2e291f30c6242",
+      "id": "src_srs_023",
+      "path": "training/aleph_native_floodgates/receipts/afg03_5080_20261128/REPORT.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 2980,
+      "commit": "96f91833aaf9d76ca566d232dc00a2a2c8469d17",
+      "file_sha256": "740d55974c4dcee8e60057c84c6f25ed78c8cc2aa9ea16bcee83508dbccea690",
+      "git_blob_sha": "5121e6631b7d7a221693b1d36bc0056376ad6fc4",
+      "id": "src_srs_024",
+      "path": "training/aleph_native_floodgates/AFG05_PROTOCOL.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 2451,
+      "commit": "96f91833aaf9d76ca566d232dc00a2a2c8469d17",
+      "file_sha256": "7559ce23f2efffc6350707b9bd206e64d8f23d2e342c8b00dec38c119061e5b5",
+      "git_blob_sha": "db9a816309adcf71dd3e12c93301e3acd31cd128",
+      "id": "src_srs_025",
+      "path": "training/aleph_native_floodgates/AFG08_PROTOCOL.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 7351,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "e9e49af3447f6231475f557533d66b81d89b955cdd89dda8b9696a59ad2168ca",
+      "git_blob_sha": "2b935c5296a33c789071b9414f954b50218417e4",
+      "id": "src_srs_026",
+      "path": "papers/floodgates/README.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 5842,
+      "commit": "f9d8b5b8d5167a8d7a7349fc907d01ed9cf15b30",
+      "file_sha256": "fc4c12d649f1025c027b3b66b7358d5333fa6f1f5aee815d31a8848cd4e5cf5d",
+      "git_blob_sha": "a4253d4b6a012552d6b61b7b3a20c9951d70a69d",
+      "id": "src_srs_027",
+      "path": "training/data/grh_c/README.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 5760,
+      "commit": "86d7c7ee377cb9f235806bd58bd8efd22aae4d7b",
+      "file_sha256": "b5871edb9f004b05a5174d30724824ca1656094d2e461d3ca5936cfa5578fc43",
+      "git_blob_sha": "5068649077752813c4a07b080a98a0346fcd838f",
+      "id": "src_srs_028",
+      "path": "training/data/collatz_curriculum.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 6293,
+      "commit": "8660b67f24ede467a852a5573ea0d2d62e1ba7da",
+      "file_sha256": "2ccee6e960d91b05a7e429273c7c0cb032486b938d07cc2894e0462810f361f4",
+      "git_blob_sha": "81288a9beb8915ab0532f525584f2309cb50f587",
+      "id": "src_srs_029",
+      "path": "Agonist/cpu_runner/README.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 6371,
+      "commit": "731b5a09fc765fe8d0c48b425257e363ef85d55c",
+      "file_sha256": "6f3f056a546eb25b80b0016fca809fb9b332fc202a4757b2500d56dced12b8a3",
+      "git_blob_sha": "6d4d42e10b5b626f1c05b5ba97a621f67b175725",
+      "id": "src_srs_030",
+      "path": "training/aleph_next/ANCHOR14_RESULTS.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 7950,
+      "commit": "731b5a09fc765fe8d0c48b425257e363ef85d55c",
+      "file_sha256": "2127e615f0285bdc92e64b13af5eea29de671faead7427f03dcf367ec20cf0a6",
+      "git_blob_sha": "1227714df3a15239f499134ec5eed9631c944f37",
+      "id": "src_srs_031",
+      "path": "training/aleph_next/CONFIRM14_RESULTS.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 5583,
+      "commit": "731b5a09fc765fe8d0c48b425257e363ef85d55c",
+      "file_sha256": "3de7695d3601ca2e622076db7ce1cf51a1ffe487ec6a98b67431a9fa49a2328a",
+      "git_blob_sha": "1fcad271d37fc5b57152fa763a1b732b487e374c",
+      "id": "src_srs_032",
+      "path": "training/aleph_next/SCALE_RESULTS.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 21010,
+      "commit": "731b5a09fc765fe8d0c48b425257e363ef85d55c",
+      "file_sha256": "32031b1490e15a1ad8a1f3a436bdd2db10b9d83cae51bbdc11485b66348093d2",
+      "git_blob_sha": "bb623f521561450de98d022f5e62c906a1147674",
+      "id": "src_srs_033",
+      "path": "training/aleph_rlt_placement/ALEPH_RESEARCH_REPORT.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 5222,
+      "commit": "731b5a09fc765fe8d0c48b425257e363ef85d55c",
+      "file_sha256": "51ab8308dd7f33ec3f7b4896468795e1ef6e9b1bf9d4dec87f508f181c9978f9",
+      "git_blob_sha": "19c8d8e3ca3cb6fd6af26e5925ea1a6975fd575e",
+      "id": "src_srs_034",
+      "path": "training/aleph_rlt_placement/RECEIPT_READOUT_RESULTS.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 7169,
+      "commit": "731b5a09fc765fe8d0c48b425257e363ef85d55c",
+      "file_sha256": "425805e0d22c0f5d85edb87a08f5844cddb001bca85a2d10b1d512a2c0dc7d8b",
+      "git_blob_sha": "faf83539edca1fce63f7b7da10115ac97a45b13e",
+      "id": "src_srs_035",
+      "path": "training/aleph_rlt_placement/SOURCE_REREAD_RESULTS.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 4093,
+      "commit": "86d7c7ee377cb9f235806bd58bd8efd22aae4d7b",
+      "file_sha256": "bf7963b0f2087e0c67a49ccd34e3b2b86f75b0010304a22d44ea519cb02f0876",
+      "git_blob_sha": "2c8bc8cc9925f7d9790b79e8746e69d04a936283",
+      "id": "src_srs_036",
+      "path": "docs/rlt_pretrained_trm_exit_ingest.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 13037,
+      "commit": "86d7c7ee377cb9f235806bd58bd8efd22aae4d7b",
+      "file_sha256": "fa041eae46e7ec27c3f1b9064c83792c66169465f2c1897f897c52a048336da3",
+      "git_blob_sha": "f4a9596814626697c1dc615b6265ed54330ca5ad",
+      "id": "src_srs_037",
+      "path": "docs/inkling_variable_loop_local_report.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 4144,
+      "commit": "86d7c7ee377cb9f235806bd58bd8efd22aae4d7b",
+      "file_sha256": "3945a957b0e70489a67d7b1ab7f9c1f33ca28334d327fb60fb88479dfbf4391e",
+      "git_blob_sha": "549c98eef044fe6a6d440515843edbbba9bf1443",
+      "id": "src_srs_038",
+      "path": "training/rlt_gym/bsar02/README.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 2549,
+      "commit": "86d7c7ee377cb9f235806bd58bd8efd22aae4d7b",
+      "file_sha256": "ddd1c98ae8f9cae18bd373943eb13f9356894f21ef56e92635fd9f124132c196",
+      "git_blob_sha": "124f728dc6ac2cea88d45d98cbdd4188b07092c9",
+      "id": "src_srs_039",
+      "path": "training/rlt_gym/bsar05/README.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 3288,
+      "commit": "86d7c7ee377cb9f235806bd58bd8efd22aae4d7b",
+      "file_sha256": "fe2594db89ff2ebf2ac2303f5fe020dbab46b128b35a74ec3db93a674df2024a",
+      "git_blob_sha": "42130fe6f962e7cb1a75b76ee7dfba9b993b4ed3",
+      "id": "src_srs_040",
+      "path": "training/rlt_gym/bsar09/README.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 7772,
+      "commit": "86d7c7ee377cb9f235806bd58bd8efd22aae4d7b",
+      "file_sha256": "dca99f0aa39a6d58ea0c07914c190fbec7d4ebbc230eda9ca12f762f195dc194",
+      "git_blob_sha": "2d1f392acf8da2e6d61adf6a603933cbd3c5b38d",
+      "id": "src_srs_041",
+      "path": "training/rlt_gym/hypergame_taste/MTR_02A_REPORT.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 8651,
+      "commit": "86d7c7ee377cb9f235806bd58bd8efd22aae4d7b",
+      "file_sha256": "b341d441cc040ca3aea680df15d29fa354549a6ae0ba80f3af3c941c33e91ff5",
+      "git_blob_sha": "db2fcc278618a905e335a5ad9df3833fedfc5bb3",
+      "id": "src_srs_042",
+      "path": "training/rlt_gym/hypergame_taste/MTR_02B_REPORT.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 8242,
+      "commit": "86d7c7ee377cb9f235806bd58bd8efd22aae4d7b",
+      "file_sha256": "053df78f227f3ac2bfa52aab18b5209364bad36773f13f810fcc3b14e68a287f",
+      "git_blob_sha": "d189f666eb9a75f096798efe84ca606c7288bcb0",
+      "id": "src_srs_043",
+      "path": "training/rlt_gym/hypergame_taste/MTR_02C_REPORT.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 580,
+      "commit": "86d7c7ee377cb9f235806bd58bd8efd22aae4d7b",
+      "file_sha256": "03d9daa5496080564154cca9050d216eba06e70a2500f3ebb89e4b9e1337acd5",
+      "git_blob_sha": "b594721a0feb6c0a0d132e4177165c67d34f7daf",
+      "id": "src_srs_044",
+      "path": "metta_research_bench/looped/ablation_protocol.json",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 5657,
+      "commit": "da0ebecfd2cf2f620605f17e5e4d0baafb1edd3b",
+      "file_sha256": "03d77ad26961f412558948ad1e487b2f9baab9829097f0f91b5fdf36c837879c",
+      "git_blob_sha": "e590cf37bfce10113f1941e15ae16c537e51bb49",
+      "id": "src_srs_045",
+      "path": "mechinterp/bpd/experiments/amm01_agent_memory/RESULTS.md",
+      "repo": "MoralityLabAI/BPD"
+    },
+    {
+      "bytes": 7063,
+      "commit": "da0ebecfd2cf2f620605f17e5e4d0baafb1edd3b",
+      "file_sha256": "254d9f71859fa1cbfa04078bd433bec598ccb7ea44dc084c9f25dedcace11883",
+      "git_blob_sha": "af6dc3c3b2e300cfdea25e14e2c9390ff2a55fe2",
+      "id": "src_srs_046",
+      "path": "mechinterp/bpd/experiments/amm02_cross_model_memory/RESULTS.md",
+      "repo": "MoralityLabAI/BPD"
+    },
+    {
+      "bytes": 8061,
+      "commit": "da0ebecfd2cf2f620605f17e5e4d0baafb1edd3b",
+      "file_sha256": "ab0f5653292c7ae22373a260c803eb1f8bd7dee32c59f3474e94316a2a10e62b",
+      "git_blob_sha": "c6fe0060be717cea08888a811cf758af074d165b",
+      "id": "src_srs_047",
+      "path": "mechinterp/bpd/experiments/amm03_geometry_memory/RESULTS.md",
+      "repo": "MoralityLabAI/BPD"
+    },
+    {
+      "bytes": 9978,
+      "commit": "da0ebecfd2cf2f620605f17e5e4d0baafb1edd3b",
+      "file_sha256": "352cd9583a9848e36d9153c7dc11508043f7e93eabe3dc27b266a35091a93af9",
+      "git_blob_sha": "bdf1104be12be009fc0452b920bc78120831431b",
+      "id": "src_srs_048",
+      "path": "mechinterp/bpd/experiments/amm04_noisy_calibration/RESULTS.md",
+      "repo": "MoralityLabAI/BPD"
+    },
+    {
+      "bytes": 12254,
+      "commit": "da0ebecfd2cf2f620605f17e5e4d0baafb1edd3b",
+      "file_sha256": "0d53a5765b125a1c11350d3bbbdc3a50a8686072e4f1635dfd99692a790103d9",
+      "git_blob_sha": "6f1e7544639ebe193556d4537abd2ecf2a7c6e32",
+      "id": "src_srs_049",
+      "path": "mechinterp/bpd/experiments/amm05_case_routing/RESULTS.md",
+      "repo": "MoralityLabAI/BPD"
+    },
+    {
+      "bytes": 11337,
+      "commit": "da0ebecfd2cf2f620605f17e5e4d0baafb1edd3b",
+      "file_sha256": "a21a4a56026a8c97971deb35156c28a1ea9e0355e4202a32714f227f844f8e3f",
+      "git_blob_sha": "635f4a13535deeb6fd345ddb36ad20f39200f2b0",
+      "id": "src_srs_050",
+      "path": "mechinterp/bpd/experiments/amm06_selective_trust/RESULTS.md",
+      "repo": "MoralityLabAI/BPD"
+    },
+    {
+      "bytes": 13269,
+      "commit": "da0ebecfd2cf2f620605f17e5e4d0baafb1edd3b",
+      "file_sha256": "fa990dbe5714cfc4da23ab4fa570d84493d063ca3c419fcbe38152a771c141cc",
+      "git_blob_sha": "eb675c903150a82e935ebbd1bb7883104dc61145",
+      "id": "src_srs_051",
+      "path": "mechinterp/bpd/experiments/amm07_replicated_feedback/RESULTS.md",
+      "repo": "MoralityLabAI/BPD"
+    },
+    {
+      "bytes": 12951,
+      "commit": "da0ebecfd2cf2f620605f17e5e4d0baafb1edd3b",
+      "file_sha256": "f81ea653830c8e5800c844eef45bb04c0964c4c6a5066f118c6d934ea6b81ffb",
+      "git_blob_sha": "037b54c69df32e100ae5ce8443ee2a393ffd0b49",
+      "id": "src_srs_052",
+      "path": "mechinterp/bpd/experiments/amm08_rank3_causal_memory/RESULTS.md",
+      "repo": "MoralityLabAI/BPD"
+    },
+    {
+      "bytes": 9957,
+      "commit": "da0ebecfd2cf2f620605f17e5e4d0baafb1edd3b",
+      "file_sha256": "cf86e6c3ebc17f16bcdcbd6922bb522b8f5b3d29f7101e0fb0e05b156bd87c89",
+      "git_blob_sha": "426379d2cecc5c09f45e5c017b6fbd859fa2b1fa",
+      "id": "src_srs_053",
+      "path": "mechinterp/bpd/experiments/amm09r_two_slot_memory/RESULTS.md",
+      "repo": "MoralityLabAI/BPD"
+    },
+    {
+      "bytes": 16125,
+      "commit": "da0ebecfd2cf2f620605f17e5e4d0baafb1edd3b",
+      "file_sha256": "a23c034b750408b5b73b840d1fd1e31d1924b97f81a0b8b88d7ede524bd25fc9",
+      "git_blob_sha": "41de079d84f1984b48ed35a23336234b922fda68",
+      "id": "src_srs_054",
+      "path": "mechinterp/bpd/experiments/amm10_exposed_dissection/RESULTS.md",
+      "repo": "MoralityLabAI/BPD"
+    },
+    {
+      "bytes": 4087,
+      "commit": "da0ebecfd2cf2f620605f17e5e4d0baafb1edd3b",
+      "file_sha256": "504ad7e40c80c7fbafc0e560a6a64eca5f7bee7cb8fdd69fce4dd5db79c19385",
+      "git_blob_sha": "e888e7e96fdaf04b80e036ff2654a05426a41d53",
+      "id": "src_srs_055",
+      "path": "mechinterp/bpd/experiments/FSI02_REPORT.md",
+      "repo": "MoralityLabAI/BPD"
+    },
+    {
+      "bytes": 5265,
+      "commit": "da0ebecfd2cf2f620605f17e5e4d0baafb1edd3b",
+      "file_sha256": "30afd8996a5c2b86d6163e34586846626f4532b87f09b56656862534683137d6",
+      "git_blob_sha": "da85376306bbd3cd7fcfd6c4a1b28c5b7bc17376",
+      "id": "src_srs_056",
+      "path": "mechinterp/bpd/experiments/depth_steering_gym/DT03_REVIEW.md",
+      "repo": "MoralityLabAI/BPD"
+    },
+    {
+      "bytes": 3175,
+      "commit": "da0ebecfd2cf2f620605f17e5e4d0baafb1edd3b",
+      "file_sha256": "00ae072f5c12a9633afccce90bf20e0be23f4ce9cba7a73be504e31022ea49f4",
+      "git_blob_sha": "4932633720274bed4d1a152dd23a49c6a334a26f",
+      "id": "src_srs_057",
+      "path": "mechinterp/bpd/experiments/edge_reconstruction/ER11_ER12_RESULTS.md",
+      "repo": "MoralityLabAI/BPD"
+    },
+    {
+      "bytes": 9606,
+      "commit": "da0ebecfd2cf2f620605f17e5e4d0baafb1edd3b",
+      "file_sha256": "64cf793ce3ccfa4861d67f040e13939930792b325f3ac3312367f02d7d53b2f9",
+      "git_blob_sha": "df2e6d0d1da9a4cee6bd7c2b3a984c2814133bc1",
+      "id": "src_srs_058",
+      "path": "mechinterp/bpd/experiments/efd01/LOOPSCOPE10C_GLOBAL_NATIVE_TRANSFER_20261118.md",
+      "repo": "MoralityLabAI/BPD"
+    },
+    {
+      "bytes": 7553,
+      "commit": "da0ebecfd2cf2f620605f17e5e4d0baafb1edd3b",
+      "file_sha256": "11e5dd74ca70e10b370fd95ee8db92023ccb3b21de0d06556994309f1815db41",
+      "git_blob_sha": "aa798424788d7b175abb50dda42e460a839f4842",
+      "id": "src_srs_059",
+      "path": "mechinterp/bpd/experiments/efd01/LOOPSCOPE12_FULL_J_NATIVE_20261118.md",
+      "repo": "MoralityLabAI/BPD"
+    },
+    {
+      "bytes": 10350,
+      "commit": "da0ebecfd2cf2f620605f17e5e4d0baafb1edd3b",
+      "file_sha256": "0031c27813ac28be0379c70dd106af0574ba3e08b2ffc9e0b1f6957b837836db",
+      "git_blob_sha": "f26aeba8050ecf2a212570cb3e00947e388a8e10",
+      "id": "src_srs_060",
+      "path": "mechinterp/bpd/experiments/hadamard_population/REVISION_20261126.md",
+      "repo": "MoralityLabAI/BPD"
+    },
+    {
+      "bytes": 5835,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "fa76b81cafabb42a457dd076bb1439aa6f677ad5363baacefab253963b91d85f",
+      "git_blob_sha": "2799359d999f96072e5988ac453532671645835b",
+      "id": "src_srs_061",
+      "path": "research/lite_braille_fresco/LBF_11_NATIVE_LOSS_FACTORIAL_RESULTS.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 9089,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "e88a426b39529ac1a261521c43ea8b276c6ca49382d5c214f36e2dc22bfd5dea",
+      "git_blob_sha": "d6552db970289a6df8eae35e5a2d0f2a7044b695",
+      "id": "src_srs_062",
+      "path": "reports/NEC03S_SOURCE_FACTORIAL_RESULTS.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 5919,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "f3cd943b6aa1dcc09f379f7e855c13fa8f1101a9604fdc028688de823a4d9b94",
+      "git_blob_sha": "d03ef3f608bbb3739fe0b85a3cecfbdb68067ab2",
+      "id": "src_srs_063",
+      "path": "research/lite_braille_fresco/LBF_04_NATIVE_TRAINED_RESULTS.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 5533,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "2d150a5f16de9ad1f6aab334c4e7c1473c62e6983f20389837a9c08fb7c04555",
+      "git_blob_sha": "4898efde4b2c71f2f02a0708b873bc402aeb598d",
+      "id": "src_srs_064",
+      "path": "research/lite_braille_fresco/LBF_05_NATIVE_HYBRID_RESULTS.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 9105,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "95e5ee75893111b759c2043e3a82c7b294e7691b194f35fb3a188a2d195db1f1",
+      "git_blob_sha": "21a86a6323480d7da4fe0ef818117bdad4baad85",
+      "id": "src_srs_065",
+      "path": "research/lite_braille_fresco/LBF_07_NATIVE_RULE_RESULTS.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 8282,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "2b9e1a7edaf61e696e07772909e09076a1f2f610cefb6e569df1e780070c0a66",
+      "git_blob_sha": "a6232844752b13cd42c669fb28f6d78ae039b48f",
+      "id": "src_srs_066",
+      "path": "research/lite_braille_fresco/LBF_08_NATIVE_REPAIR_RESULTS.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 8318,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "8e045cf1191d6280b3c0e3d87174d9e5ae61c3b8b7c08354816ace99ada27156",
+      "git_blob_sha": "bd4ed54f20e208a829a89093072fa784e750dfc9",
+      "id": "src_srs_067",
+      "path": "research/lite_braille_fresco/LBF_10_NATIVE_STRUCTURAL_TRANSPORT_RESULTS.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 3114,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "c8575d516a75c002f04e8547fba1fbe5e44d0ad47570a41fbcaea3faadcb45c2",
+      "git_blob_sha": "0d7f1bcb2de9132fbf77da5360c5d3772eb3fc46",
+      "id": "src_srs_068",
+      "path": "research/lite_braille_fresco/LBF_13_BUDGET_FRESCO_RESULTS.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 29233,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "2b9a8261ebefcb7e354768e33720487cbf8f3f4844085a8f7f7b6460a8a70961",
+      "git_blob_sha": "2576d50c9f1ad802cf698e7f36bcbbd8fe17fd80",
+      "id": "src_srs_069",
+      "path": "research/lite_braille_fresco/LBF_18_RESULTS.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 2185,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "3a8a0bdea57e0b79b8e3da76ad96855f50bcf2be2b0bf575fd30058911967421",
+      "git_blob_sha": "46e17196c1871000b9a0732a83cb23b999cf73ca",
+      "id": "src_srs_070",
+      "path": "reports/checkpoint_loop_schedule_algebra_gamma_v0.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 6908,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "79b12d56fafeddf1616c0f9c490edfb4e4e9d6a955fc64433f1a3675bc0bf2b0",
+      "git_blob_sha": "e59d8908240677efe97d7b8f63664f1bd4f2cda0",
+      "id": "src_srs_071",
+      "path": "reports/loop_schedule_kappa_transient_v0_2.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 4798,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "200c40c8058eee22bf89b7c71b8ff7310154884efb452ec32f077e702cc710d1",
+      "git_blob_sha": "2c873c29f53d978210fae9829e95837abe2e0b99",
+      "id": "src_srs_072",
+      "path": "reports/loop_schedule_kappa_data_order_v0_2_1.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 3815,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "e0783abdb66619d5231a9a8158a17d84acdca07dae28a8f3e2364ac847ffb62f",
+      "git_blob_sha": "a92afedaf4fa127c4670ed707d51c5a695a8c4c2",
+      "id": "src_srs_073",
+      "path": "reports/loop_schedule_kappa_splice_v0_2_2.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 4825,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "69df4492784f4eecc8d13a24ad1b6d3ba50170040f03753ef3de8966ee736891",
+      "git_blob_sha": "6fd89cde73b2c36f045a97a632277ca1f4417933",
+      "id": "src_srs_074",
+      "path": "reports/loop_schedule_kappa_state_moment_v0_2_3.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 12032,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "b5f8e29d86b4d589d58cd73f000680601b58ece1c140b3402f222ff87dfd9195",
+      "git_blob_sha": "04ca3e3860f5a9e252117e743ddd347a2c5f1af0",
+      "id": "src_srs_075",
+      "path": "experiments/activation_funnel/results/20261114/RESULTS.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 6559,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "31764a0606d4decf818db3f4870378dd00d5ed863856dcff31fe1f912892fa08",
+      "git_blob_sha": "6067af605486229b92f691e8beb41ca4a11a8b74",
+      "id": "src_srs_076",
+      "path": "experiments/activation_funnel_af02/RESULTS.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 3753,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "ace0c13c2fb8d768771c79b6e8522c0ea4c2a4dbd241cfba564778a7137bfa4c",
+      "git_blob_sha": "e221c57555eaf9d259e194a25b9947a2ad58f9eb",
+      "id": "src_srs_077",
+      "path": "experiments/activation_funnel_af03/README.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 6064,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "238c5f6381b92a3bbc7054dee8fc5e75443f8e3642de15efe93863b5f50ff8c8",
+      "git_blob_sha": "6174ac84af37ed4b0efa648a61d4b9cb93b651fa",
+      "id": "src_srs_078",
+      "path": "experiments/recurrence_monitorability_v0/aux_gym_v2_20261126/MMS_01_PROTOCOL.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 2886,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "45677da78f22e2bcbdc2c14ab967e71966a49f23f77e928c96d1e5b1a3a5c780",
+      "git_blob_sha": "f9510844af71ecdbf62b69690746e1bb3babddc5",
+      "id": "src_srs_079",
+      "path": "experiments/recurrence_monitorability_v0/aux_gym_v2_20261126/MMS_02_NATIVE_BPD.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 4806,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "37dc75201c040d457d2358c7e50f25b4152d22737f7c26129818acbfe3f79a30",
+      "git_blob_sha": "753342156872ce5520370a2e8399239ea54fc6f2",
+      "id": "src_srs_080",
+      "path": "experiments/recurrence_monitorability_v0/aux_gym_v2_20261126/MMS_03_CAUSAL_TRM.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 2377,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "a97d4625449f757240da49d84894fb4500cc8394fac22c296b85261a1e7fe7d8",
+      "git_blob_sha": "5ae0d7b71cd9d5345eb722625ec45bb63ddcd2a1",
+      "id": "src_srs_081",
+      "path": "experiments/recurrence_monitorability_v0/loopscope_lean_q6/q6_report.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 3350,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "4fd2d6d531fc22c99d124fd992a19640ba568b67d5950474c920e5523a97c9d6",
+      "git_blob_sha": "9955d47c781a4fab2fd5f49b3f23d18326d1944c",
+      "id": "src_srs_082",
+      "path": "experiments/recurrence_monitorability_v0/loopscope_toy_q9/q9_report.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 2221,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "c631d47cbde2dd67c1b6ee34b95c3d580956d874553948b300ae59ebe00877bc",
+      "git_blob_sha": "f0a4e4af1fb3147ed893e1d43e7edbc3ad618121",
+      "id": "src_srs_083",
+      "path": "experiments/recurrence_monitorability_v0/semantic_echo_controls/report.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 24956,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "d196d09bfa69ff6bff5626cc3c1af9e6a407054dbd6867b351ec5b0f7d9334cb",
+      "git_blob_sha": "196f66d1a8479a3af9a35579b6c4bbab75d0d0b9",
+      "id": "src_srs_084",
+      "path": "research_gym/ink_fp_audit_02/REPORT.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 7866,
+      "commit": "8446ca17adfd9f7e4a600c6f398c7cb40962933e",
+      "file_sha256": "646fd35dad8a537f59a42fadd54dfcd2603bccdb5850320c33cc17d16fab356f",
+      "git_blob_sha": "7af5f4fb6edefd8ce55f5808f1c855a86c6dd28c",
+      "id": "src_srs_085",
+      "path": "experiments/dual_ldt_03/RESULTS.md",
+      "repo": "MoralityLabAI/HybridTRMLDT"
+    },
+    {
+      "bytes": 21916,
+      "commit": "8446ca17adfd9f7e4a600c6f398c7cb40962933e",
+      "file_sha256": "cd72dfa4b8967eadade5bc30d996dd5c6b9d54c40aabf1f170a13472c20770da",
+      "git_blob_sha": "e830925f0eebaae7c2fac9610d2a55e28c8b1c8b",
+      "id": "src_srs_086",
+      "path": "experiments/trm_skill_gym_01/REPORT.md",
+      "repo": "MoralityLabAI/HybridTRMLDT"
+    },
+    {
+      "bytes": 695,
+      "commit": "8446ca17adfd9f7e4a600c6f398c7cb40962933e",
+      "file_sha256": "6ebf6aed3f26354a52277fc739a61755a6e4b08bb7aae6eedc634fd89617f5a0",
+      "git_blob_sha": "338b14df66174c2f7007ad40acda2ffce2e9fcb7",
+      "id": "src_srs_087",
+      "path": "reports/storyworld_architecture_bench.md",
+      "repo": "MoralityLabAI/HybridTRMLDT"
+    },
+    {
+      "bytes": 6856,
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "file_sha256": "4c0df7e05babccb170d9767f342c28501b4caa2c8ce65978f211c5e90ce8461b",
+      "git_blob_sha": "6d1cfe98ddf3a6efecf81deb7141ad9bddae74e3",
+      "id": "src_srs_088",
+      "path": "reports/rlm_trm_ldt_hybrid_neighborhood_v1_1.md",
+      "repo": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "bytes": 8948,
+      "commit": "86d7c7ee377cb9f235806bd58bd8efd22aae4d7b",
+      "file_sha256": "16e4dfd60b6cf6f9d898d8890df302725f75dfec5e1510925a373d2b82e977f2",
+      "git_blob_sha": "d3e9c6f7bcb516b0465d89832ef6e6746d78c78a",
+      "id": "src_srs_089",
+      "path": "configs/preregistrations/game_adapter_architecture_tournament_v2.yaml",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 5112,
+      "commit": "86d7c7ee377cb9f235806bd58bd8efd22aae4d7b",
+      "file_sha256": "93212b15cfb3d94df5e76b36691d870edeecd1eb573e32d80aaa9db6e148fc8c",
+      "git_blob_sha": "63823c725e7f46e6ccae6fe264c5717450733201",
+      "id": "src_srs_090",
+      "path": "configs/preregistrations/ldt_adapter_receipt_sorter_v16_review.yaml",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 4837,
+      "commit": "86d7c7ee377cb9f235806bd58bd8efd22aae4d7b",
+      "file_sha256": "d003d1a351ea9b87fc90bcfcebac5fac380df89365d92e77d2be094527421e07",
+      "git_blob_sha": "c06f54f2d7fcee1e77d2406d0394cc3b927cc416",
+      "id": "src_srs_091",
+      "path": "training/sgrt_holoarc_01/RESULTS.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 5140,
+      "commit": "86d7c7ee377cb9f235806bd58bd8efd22aae4d7b",
+      "file_sha256": "2d2aa694ba7d0080d5730b0e760cf5c49d2b92b1e86448159a2b4a63cf34ea47",
+      "git_blob_sha": "f082d0e8aeb74a174eec7e2de5ff6655896b7f97",
+      "id": "src_srs_092",
+      "path": "training/sgrt_holoarc_03/RESULTS.md",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "bytes": 326,
+      "commit": "28d8186d2393f0f80d0d4302e86b0bb82ef61190",
+      "file_sha256": "5f006bdbd6168566e8e8d95b23872412e2a2bd0b0715404c5c611695e88ca3af",
+      "git_blob_sha": "66221707cb912ce3b44a8ee61bf98ffc0d06b10c",
+      "id": "src_srs_093",
+      "path": "research/rrc_compactification/README_RRC11.md",
+      "repo": "MoralityLabAI/Compactification-Theory"
+    },
+    {
+      "bytes": 1252,
+      "commit": "28d8186d2393f0f80d0d4302e86b0bb82ef61190",
+      "file_sha256": "1cbc11538e10c703ba19e46a45c3ff6c3b8883f7038515bf783817c7a4fd063e",
+      "git_blob_sha": "47263ca1e7a6856f7a9adaeb7f41ad6b6c560708",
+      "id": "src_srs_094",
+      "path": "research/rrc_compactification/README_RRC12.md",
+      "repo": "MoralityLabAI/Compactification-Theory"
+    },
+    {
+      "bytes": 4207,
+      "commit": "28d8186d2393f0f80d0d4302e86b0bb82ef61190",
+      "file_sha256": "f82bb5edbeaf8eb701f48e0759179c20543d3affd0c9b86aab897ba119a0bf1b",
+      "git_blob_sha": "58d9f5021769e0f32ae596fa61f24f6071410afc",
+      "id": "src_srs_095",
+      "path": "research/levin_sieve_v1/pretrained_trm/LSV13_RESULTS.md",
+      "repo": "MoralityLabAI/Compactification-Theory"
+    },
+    {
+      "bytes": 5333,
+      "commit": "28d8186d2393f0f80d0d4302e86b0bb82ef61190",
+      "file_sha256": "2fd12b516ce02f177404d1073de3bbb98a12e02e76fc5b9569eacfbd2d190f5d",
+      "git_blob_sha": "8c54b9f6255c8c8de192022b3ebbd5cdfd890edc",
+      "id": "src_srs_096",
+      "path": "research/algernon/algebraic_reasoning_gym/REPORT.md",
+      "repo": "MoralityLabAI/Compactification-Theory"
+    },
+    {
+      "bytes": 11111,
+      "commit": "7c9214f128f81e02a4193d3129100fcac4cf80cf",
+      "file_sha256": "c028dcf7f6c6aefe63077732a2a91fbb0388f0ab8ecd8252bde828030043e9c9",
+      "git_blob_sha": "6633cd4313f4196b93f05adc4b1787a7278cf034",
+      "id": "src_srs_097",
+      "path": "paper/cpf_research_report.md",
+      "repo": "MoralityLabAI/EvalMath"
+    },
+    {
+      "bytes": 14197,
+      "commit": "7c9214f128f81e02a4193d3129100fcac4cf80cf",
+      "file_sha256": "258b0aecab0b455fbf86af43e8b37981eb51ddddd0165e26b65515df9f404327",
+      "git_blob_sha": "1bb11c2b6a623811e1f8f95780e8bf3587456bf3",
+      "id": "src_srs_098",
+      "path": "paper/bpd_interventional_separation.md",
+      "repo": "MoralityLabAI/EvalMath"
+    },
+    {
+      "bytes": 13739,
+      "commit": "7c9214f128f81e02a4193d3129100fcac4cf80cf",
+      "file_sha256": "f19d1f4ca1912ef91cafa48c8c1014859fca927f22dac6f19cbee4d20d01adc0",
+      "git_blob_sha": "1036fcb7c9a7c9caaf07b5afca87c816938c16fd",
+      "id": "src_srs_099",
+      "path": "paper/interface_relative_compactification.md",
+      "repo": "MoralityLabAI/EvalMath"
+    },
+    {
+      "bytes": 12710,
+      "commit": "7c9214f128f81e02a4193d3129100fcac4cf80cf",
+      "file_sha256": "213e75a212c3601f8f166d5f691ade5e95c42e2450356d3bdb9c590e26b46f9b",
+      "git_blob_sha": "9c9374262373029a05487886f58782a651c10501",
+      "id": "src_srs_100",
+      "path": "paper/frc_harmonic_self_evaluation.md",
+      "repo": "MoralityLabAI/EvalMath"
+    }
+  ],
+  "unique_config_hashes": 100,
+  "unique_source_pins": 100
+}
