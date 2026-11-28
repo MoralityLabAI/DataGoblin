@@ -48,9 +48,24 @@ def collate(args):
 
 def train(args):
     from datagoblin.training_gym.lean_foundry_model import train_tournament
-    print(json.dumps(train_tournament(args.pack,args.out,arms=args.arms,seeds=args.seeds,
+    arms=args.arms
+    if args.decision:
+        frozen=corpus.read(args.decision)
+        claimed=frozen.pop("decision_sha256")
+        if corpus.digest(frozen)!=claimed or frozen["custody"]!="research_only":
+            raise ValueError("frozen decision identity mismatch")
+        if frozen["pack_manifest_sha256"]!=corpus.sha_file(args.pack/"manifest.json"):
+            raise ValueError("decision and corpus pack differ")
+        arms=list(dict.fromkeys([*frozen["required_controls"],frozen["proposal"]["action"]]))
+    print(json.dumps(train_tournament(args.pack,args.out,arms=arms,seeds=args.seeds,
         steps=args.steps,batch_size=args.batch_size,width=args.width,wall_seconds=args.wall_seconds,
         train_cap=args.train_cap,eval_cap=args.eval_cap),indent=2))
+
+
+def search(args):
+    from datagoblin.training_gym.lean_foundry_search import evaluate_search
+    print(json.dumps(evaluate_search(args.pack,args.run,args.out,max_roots=args.max_roots,
+        budget=args.budget,loops=args.loops,lean_exe=args.lean_exe),indent=2))
 
 
 def prepare(args):
@@ -88,11 +103,24 @@ def prepare(args):
                         "lines":[a,b],"excerpt":excerpt,"excerpt_sha256":s["excerpt_sha256"]})
     if not context or sum(len(x["excerpt"]) for x in context)>65000:
         raise ValueError("bounded substantive reviewed excerpts required")
+    prior=None
+    if args.prior_decision:
+        prior=corpus.read(args.prior_decision)
+        if review.get("prior_decision_sha256")!=corpus.sha_file(args.prior_decision):
+            raise ValueError("prior decision review missing")
+        if prior["pack_manifest_sha256"]!=corpus.sha_file(args.pack/"manifest.json"):
+            raise ValueError("prior decision and corpus differ")
+    search_report=None
+    if args.search_report:
+        search_report=corpus.read(args.search_report)
+        if review.get("search_report_sha256")!=corpus.sha_file(args.search_report):
+            raise ValueError("search report review missing")
     packet={"schema":corpus.SCHEMA,"source_catalog":corpus.read(args.catalog),
             "corpus_summary":{k:m[k] for k in ("roots_loaded","rows_by_split","rows_by_source",
                                                 "excluded","scope","split_scope")},
             "pack_manifest_sha256":corpus.sha_file(args.pack/"manifest.json"),
             "architecture_recipes":RECIPES,"actual_development_report":report,
+            "prior_frozen_decision":prior,"actual_search_report":search_report,
             "sources":context,"authority":"research_only",
             "constraints":"CPU pilot only; fixed data/seed schedule; choose one proposed variant; no automatic promotion"}
     packet["packet_sha256"]=corpus.digest(packet)
@@ -162,6 +190,7 @@ def decision(args):
     if proposal.get("action") not in RECIPES or not proposal.get("decision_proxy") or not proposal.get("predictions"):
         raise ValueError("invalid proposal")
     record={"schema":corpus.SCHEMA,"request_sha256":req["request_sha256"],
+            "pack_manifest_sha256":req["packet"]["pack_manifest_sha256"],
             "provider_result_sha256":corpus.digest(result),"proposal":proposal,
             "training_eligible":False,"custody":"research_only",
             "status":"advisory_pending_operator_run","required_controls":["flat","tied","untied"]}
@@ -185,9 +214,16 @@ def main():
     a.add_argument("--steps",type=int,default=120);a.add_argument("--batch-size",type=int,default=8)
     a.add_argument("--width",type=int,default=64);a.add_argument("--wall-seconds",type=int,default=900)
     a.add_argument("--train-cap",type=int,default=4096);a.add_argument("--eval-cap",type=int,default=512)
+    a.add_argument("--decision",type=Path)
+    a=sp.add_parser("search");a.set_defaults(fn=search)
+    a.add_argument("--pack",type=Path,required=True);a.add_argument("--run",type=Path,required=True)
+    a.add_argument("--out",type=Path,required=True);a.add_argument("--max-roots",type=int,default=32)
+    a.add_argument("--budget",type=int,default=48);a.add_argument("--loops",type=int,default=4)
+    a.add_argument("--lean-exe",type=Path)
     a=sp.add_parser("prepare");a.set_defaults(fn=prepare)
     a.add_argument("--pack",type=Path,required=True);a.add_argument("--catalog",type=Path,default=CATALOG)
     a.add_argument("--review",type=Path,required=True);a.add_argument("--report",type=Path)
+    a.add_argument("--prior-decision",type=Path);a.add_argument("--search-report",type=Path)
     a.add_argument("--max-tokens",type=int,choices=[16384,24576,36000],default=24576)
     a.add_argument("--out",type=Path,required=True)
     a=sp.add_parser("submit");a.set_defaults(fn=submit)
