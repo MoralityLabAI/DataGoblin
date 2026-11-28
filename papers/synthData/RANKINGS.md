@@ -1,0 +1,72 @@
+# Synthetic-token value: research priors
+
+These rankings are hypotheses carried forward from the review, not measured coefficients. Target: research-oriented, roughly 1B-parameter recurrent language model. Re-rank after each checkpoint and separately for general language, math, proof, planning, and research taste. Correctness gates precede ranking.
+
+## Reasoning-token ranking
+
+| Rank | Type | Rationale |
+| ---: | --- | --- |
+| 1 | Verified derivation or decision | Valid inference changes state or establishes a claim. |
+| 2 | Error diagnosis and repair | Localizes a plausible failure and demonstrates a checked fix. |
+| 3 | Alternative approach comparison | Explicit costs, constraints and expected information. |
+| 4 | Grounded state transition | Observable consequence of an action. |
+| 5 | Correct final answer in defined context | Concentrated target, cheap per root. |
+| 6 | Unfiltered full reasoning trace | Potentially useful long-horizon supervision mixed with errors or redundancy. |
+| 7 | Generic explanatory filler | Often repeats already learned material. |
+
+Full trajectories remain in a provenance-controlled archive when rights permit. Compare endpoint, concise, full and compact representations of the same independently checked source episodes. Long traces may be valuable at early checkpoints lacking implicit knowledge.
+
+## Evaluation signal priorities
+
+| Evaluation type | Prior | Qualification |
+| --- | --- | --- |
+| Multiple choice | Moderate | Distractor quality, calibration and shortcut controls matter. |
+| Exact mathematics | High | Endpoint correctness does not certify process. |
+| Executable code | High | Include hidden and adversarial inputs. |
+| Formal proof | Very high | Kernel replay and assumptions audit. |
+| Game engine | High | Independently owned transitions and rewards. |
+| Counterfactual evaluation | Very high | Use paired initial states and actual simulator/oracle checks. |
+| Mechanistic intervention | Very high for specialized research | Causal claims need matched shams, held-out roots and interventions. |
+| Research-budget decisions | Potentially very high | Requires verified outcomes and metered costs. |
+| Subjective LLM judge | Variable | Calibrate and cross-check against external evidence. |
+| Self-reported confidence | Conditional | Pair with correctness and proper scoring rules. |
+
+## Hypothesized transfer matrix
+
+Ordinal scale 1–5; columns are capabilities. No numerical precision or empirical ranking is implied.
+
+| Data family | Language | Math | Proof | World | Plan | Taste | Repair |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Human text | 5 | 3 | 1 | 3 | 2 | 3 | 1 |
+| Synthetic textbooks | 5 | 4 | 2 | 2 | 2 | 3 | 2 |
+| Verified mathematics | 2 | 5 | 4 | 2 | 3 | 3 | 3 |
+| Lean proofs | 1 | 5 | 5 | 2 | 4 | 3 | 4 |
+| Raw gameplay | 2 | 1 | 1 | 5 | 4 | 2 | 2 |
+| Annotated gameplay | 3 | 2 | 2 | 5 | 5 | 4 | 4 |
+| Procedural logic | 1 | 4 | 4 | 4 | 4 | 2 | 3 |
+| Full teacher traces | 4 | 4 | 3 | 3 | 4 | 4 | 4 |
+| Verified decision traces | 3 | 4 | 4 | 4 | 5 | 5 | 5 |
+| Research rollouts | 3 | 4 | 3 | 3 | 5 | 5 | 5 |
+| Error/repair pairs | 2 | 4 | 5 | 4 | 4 | 5 | 5 |
+
+## Provisional 20M custom research-token recipe
+
+| Lane | Tokens | Share | Source/verification |
+| --- | ---: | ---: | --- |
+| Research decision traces | 5M | 25% | Research Verifiers, GoblinBench, curated teacher responses; validate decisions, evidence and cost separately. |
+| Lean and executable mathematics | 4M | 20% | MathCan, approved dependencies, kernel replay and assumption checks. |
+| Games and counterfactual worlds | 3M | 15% | Owned game engines and Storyworlds; replay transitions and branch outcomes. |
+| Procedural computation | 3M | 15% | Logic, modular arithmetic, brackets, search and graph tasks; generator-family holdouts. |
+| Failure diagnosis and repair | 3M | 15% | Verifier feedback, actual failures, independently checked repairs. |
+| Structured literature | 2M | 10% | Rights-cleared sources transformed into self-contained tutorials, FAQs, comparisons and problems. |
+| Total | 20M | 100% | Deduplicate by underlying problem/source and report tokenizer counts. |
+
+This is a research supplement, not a replacement for the active broad pretraining mixture. Count each actual training token once even if its source serves several skills. Spend expensive Fable/Astra calls on difficult research decisions, novel derivations and repair; use cheaper local generation for grounded formatting where terms permit. No paid requests or active run changes authorized by this document.
+
+## Representation expansion
+
+For formal proofs, derive theorem→proof, proof→theorem, proof state→tactic, failed tactic→diagnosis, failed proof→repair, assumptions→counterexample, proof pair→cost comparison, theorem→generalization proposal, informal→formal proof, research question→lemma retrieval. Kernel verification only promotes valid proof claims; a proposed generalization needs its own check.
+
+For games, preserve observation, legal action set, chosen action, state transition, reward, optional alternative and verified counterfactual, information acquired and cost. Separate observable state from privileged simulator state so a policy is never trained to depend on unavailable inputs.
+
+[Evidence ledger](BIBLIOGRAPHY.md) · [Experiment protocol](SYNVAL.md)
