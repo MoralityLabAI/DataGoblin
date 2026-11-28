@@ -15,6 +15,9 @@ This subfolder is an isolated gym and skill. It does not alter the existing Data
 trainer, main entry points or RLT collections. Its data exports are candidate records,
 rather than an admitted pretraining corpus.
 
+The [Dory gym pilot report](dory_gym_pilot.md) documents two bounded local
+campaigns and shows how to replay their supplied trace archives offline.
+
 ## Quick smoke: no model or network
 
 From the DataGoblin repository root, with Python 3.10+:
