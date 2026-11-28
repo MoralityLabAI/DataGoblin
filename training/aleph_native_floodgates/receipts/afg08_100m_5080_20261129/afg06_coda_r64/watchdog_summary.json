@@ -1,0 +1,91 @@
+{
+  "caps": {
+    "min_available_bytes": 536870912,
+    "min_free_vram_bytes": 11274289152,
+    "ram_tree_bytes": 12884901888,
+    "temperature_c": 95,
+    "vram_dedicated_bytes": 12348030976,
+    "vram_shared_bytes": 1073741824,
+    "wall_seconds": 3600.0
+  },
+  "elapsed_seconds": 201.18699999997625,
+  "event": "summary",
+  "exit_code": 0,
+  "min_available_bytes": 11950292992,
+  "peaks": {
+    "gpu_dedicated_bytes": 4637827072,
+    "gpu_memory_used_mib": 4809.09765625,
+    "gpu_shared_bytes": 845152256,
+    "power_w": 81.532,
+    "temperature_c": 82,
+    "tree_private_bytes": 10146299904,
+    "tree_rss_bytes": 4442402816
+  },
+  "power_capped_samples": 0,
+  "preflight": {
+    "available_bytes": 17177612288,
+    "caps": {
+      "min_available_bytes": 536870912,
+      "min_free_vram_bytes": 11274289152,
+      "ram_tree_bytes": 12884901888,
+      "temperature_c": 95,
+      "vram_dedicated_bytes": 12348030976,
+      "vram_shared_bytes": 1073741824,
+      "wall_seconds": 3600.0
+    },
+    "cmd": [
+      "<USER_HOME>\\.venvs\\dg-rv2-torch\\Scripts\\python.exe",
+      "<USER_HOME>\\wt\\dg-floodgates\\training\\aleph_native_floodgates\\afg06_mtp.py",
+      "--execute",
+      "--checkpoint",
+      "<USER_HOME>\\aleph-100m-export\\native\\model.safetensors",
+      "--checkpoint-tokens",
+      "100000000",
+      "--data",
+      "<LOCAL_DATA>\\panel\\afg04-panel.json",
+      "--data-sha256",
+      "d08ad1daa33fa5a3ab19c36e4117af9d8b428cdf20d05f2774f83a7d5627d967",
+      "--device",
+      "cuda:0",
+      "--capture",
+      "[23]",
+      "--rank",
+      "64",
+      "--out",
+      "<LOCAL_DATA>\\100m\\afg06-coda_r64"
+    ],
+    "event": "preflight",
+    "gpu": {
+      "clocks_event_reasons.active": "0x0000000000000004",
+      "memory.free": 15915.0,
+      "memory.total": 16303.0,
+      "memory.used": 0.0,
+      "power.draw": 23.52,
+      "temperature.gpu": 75.0,
+      "utilization.gpu": 0.0
+    },
+    "gpu_holders": [
+      {
+        "dedicated": 113102848,
+        "name": "dwm.exe",
+        "pid": 2676,
+        "shared": 25940365312
+      }
+    ],
+    "nvml": {
+      "clock_events": "0x4",
+      "default_limit_w": 80.0,
+      "enforced_limit_w": 80.0,
+      "memory_free_bytes": 16688087040,
+      "memory_used_bytes": 406847488,
+      "power_capped": false,
+      "power_w": 27.447,
+      "temperature_c": 75,
+      "utilization_gpu": 0
+    },
+    "time": 1795901553.4224565
+  },
+  "samples": 201,
+  "status": "exited",
+  "violations": []
+}

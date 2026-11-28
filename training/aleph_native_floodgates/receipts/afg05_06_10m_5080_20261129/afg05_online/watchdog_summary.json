@@ -1,0 +1,95 @@
+{
+  "caps": {
+    "min_available_bytes": 536870912,
+    "min_free_vram_bytes": 11274289152,
+    "ram_tree_bytes": 12884901888,
+    "temperature_c": 95,
+    "vram_dedicated_bytes": 12348030976,
+    "vram_shared_bytes": 1073741824,
+    "wall_seconds": 3600.0
+  },
+  "elapsed_seconds": 2321.9839999999967,
+  "event": "summary",
+  "exit_code": 0,
+  "min_available_bytes": 1245564928,
+  "peaks": {
+    "gpu_dedicated_bytes": 4455374848,
+    "gpu_memory_used_mib": 11940.8125,
+    "gpu_shared_bytes": 845152256,
+    "power_w": 80.612,
+    "temperature_c": 82,
+    "tree_private_bytes": 10149462016,
+    "tree_rss_bytes": 5394886656
+  },
+  "power_capped_samples": 0,
+  "preflight": {
+    "available_bytes": 5562449920,
+    "caps": {
+      "min_available_bytes": 536870912,
+      "min_free_vram_bytes": 11274289152,
+      "ram_tree_bytes": 12884901888,
+      "temperature_c": 95,
+      "vram_dedicated_bytes": 12348030976,
+      "vram_shared_bytes": 1073741824,
+      "wall_seconds": 3600.0
+    },
+    "cmd": [
+      "<USER_HOME>\\.venvs\\dg-rv2-torch\\Scripts\\python.exe",
+      "<USER_HOME>\\wt\\dg-floodgates\\training\\aleph_native_floodgates\\afg05_router.py",
+      "--execute",
+      "--checkpoint",
+      "<LOCAL_DATA>\\export\\native\\model.safetensors",
+      "--checkpoint-tokens",
+      "10000000",
+      "--data",
+      "<LOCAL_DATA>\\panel\\afg04-panel.json",
+      "--data-sha256",
+      "d08ad1daa33fa5a3ab19c36e4117af9d8b428cdf20d05f2774f83a7d5627d967",
+      "--afg04-dir",
+      "<LOCAL_DATA>\\runs\\attempt-20261128T154401Z\\cell-a",
+      "--device",
+      "cuda:0",
+      "--out",
+      "<LOCAL_DATA>\\afg05-10m-online-try4-20261128T204430Z"
+    ],
+    "event": "preflight",
+    "gpu": {
+      "clocks_event_reasons.active": "0x0000000000000004",
+      "memory.free": 15494.0,
+      "memory.total": 16303.0,
+      "memory.used": 422.0,
+      "power.draw": 15.77,
+      "temperature.gpu": 63.0,
+      "utilization.gpu": 0.0
+    },
+    "gpu_holders": [
+      {
+        "dedicated": 105865216,
+        "name": "dwm.exe",
+        "pid": 2676,
+        "shared": 25972609024
+      },
+      {
+        "dedicated": 442044416,
+        "name": "llama-server.exe",
+        "pid": 63904,
+        "shared": 104857600
+      }
+    ],
+    "nvml": {
+      "clock_events": "0x4",
+      "default_limit_w": 80.0,
+      "enforced_limit_w": 80.0,
+      "memory_free_bytes": 16246534144,
+      "memory_used_bytes": 848400384,
+      "power_capped": false,
+      "power_w": 15.767,
+      "temperature_c": 63,
+      "utilization_gpu": 0
+    },
+    "time": 1795898670.8923428
+  },
+  "samples": 2316,
+  "status": "exited",
+  "violations": []
+}

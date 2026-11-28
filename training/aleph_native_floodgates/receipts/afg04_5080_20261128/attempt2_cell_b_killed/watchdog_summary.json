@@ -1,0 +1,103 @@
+{
+ "caps": {
+  "min_available_bytes": 1073741824,
+  "min_free_vram_bytes": 11274289152,
+  "ram_tree_bytes": 12884901888,
+  "temperature_c": 95,
+  "vram_dedicated_bytes": 12348030976,
+  "vram_shared_bytes": 1073741824,
+  "wall_seconds": 3600.0
+ },
+ "elapsed_seconds": 2045.7339999999967,
+ "event": "summary",
+ "exit_code": 15,
+ "min_available_bytes": 924438528,
+ "peaks": {
+  "gpu_dedicated_bytes": 5986308096,
+  "gpu_memory_used_mib": 6095.09765625,
+  "gpu_shared_bytes": 845152256,
+  "power_w": 80.369,
+  "temperature_c": 82,
+  "tree_private_bytes": 10146283520,
+  "tree_rss_bytes": 4832706560
+ },
+ "power_capped_samples": 0,
+ "preflight": {
+  "available_bytes": 13166153728,
+  "caps": {
+   "min_available_bytes": 1073741824,
+   "min_free_vram_bytes": 11274289152,
+   "ram_tree_bytes": 12884901888,
+   "temperature_c": 95,
+   "vram_dedicated_bytes": 12348030976,
+   "vram_shared_bytes": 1073741824,
+   "wall_seconds": 3600.0
+  },
+  "cmd": [
+   "C:\\Users\\patri\\.venvs\\dg-rv2-torch\\Scripts\\python.exe",
+   "C:\\Users\\patri\\OneDrive\\Documents\\GitHub\\DataGoblin-afg03\\training\\aleph_native_floodgates\\afg04_depth.py",
+   "--execute",
+   "--cell",
+   "b",
+   "--checkpoint",
+   "D:\\aleph-afg03\\export\\native\\model.safetensors",
+   "--data",
+   "D:\\aleph-afg04\\panel\\afg04-panel.json",
+   "--data-sha256",
+   "d08ad1daa33fa5a3ab19c36e4117af9d8b428cdf20d05f2774f83a7d5627d967",
+   "--device",
+   "cuda:0",
+   "--threads",
+   "2",
+   "--wall-seconds",
+   "3540",
+   "--out",
+   "D:\\aleph-afg04\\runs\\attempt-20261128T170802Z\\cell-b",
+   "--lr-by-depth",
+   "{\"12\": 0.0001, \"14\": 0.0001, \"2\": 0.001, \"4\": 0.0003, \"6\": 0.0003, \"8\": 0.0001}",
+   "--decode-depths",
+   "[2, 14]",
+   "--quality"
+  ],
+  "event": "preflight",
+  "gpu": {
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "memory.free": 15915.0,
+   "memory.total": 16303.0,
+   "memory.used": 0.0,
+   "power.draw": 27.37,
+   "temperature.gpu": 71.0,
+   "utilization.gpu": 0.0
+  },
+  "gpu_holders": [
+   {
+    "dedicated": 104751104,
+    "name": "dwm.exe",
+    "pid": 2676,
+    "shared": 23828795392
+   }
+  ],
+  "nvml": {
+   "clock_events": "0x0",
+   "default_limit_w": 80.0,
+   "enforced_limit_w": 80.0,
+   "memory_free_bytes": 16688087040,
+   "memory_used_bytes": 406847488,
+   "power_capped": false,
+   "power_w": 27.937,
+   "temperature_c": 71,
+   "utilization_gpu": 0
+  },
+  "time": 1795885683.2707922
+ },
+ "samples": 2041,
+ "status": "killed",
+ "violations": [
+  {
+   "cap": "min_available_bytes",
+   "limit": 1073741824,
+   "observed": 924438528,
+   "t": 2045.484
+  }
+ ]
+}
