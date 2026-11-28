@@ -205,6 +205,8 @@ def tournament(frozen, checkout, out, *, steps=100, count=32, eval_count=16,
     torch.set_num_threads(1)
     deadline=time.monotonic()+wall_seconds
     data=pack(data_seed,count,eval_count)
+    if {k:digest(v) for k,v in data.items()}!=frozen["data_sha256"]:
+        raise ValueError("dataset differs from preregistered packet")
     cells={"AA":(a,r),"AB":(a,s),"BA":(b,r),"BB":(b,s)}
     protocol={"schema":"dg.lsa_wr01.tournament.v1","frozen_sha256":frozen["frozen_sha256"],
               "target_family":frozen["target_family"],"steps":steps,"batch_size":batch_size,
