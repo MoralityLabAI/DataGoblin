@@ -13,14 +13,14 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from .lsa_wr01_arch import baseline_arch, baseline_recipe, validate_arch, native_identity, LSA_PIN
-from .lsa_wr01_work import FAMILIES, build, digest, recipe_indices
+from .lsa_wr01_work import DEPTHS, DESCRIPTIONS, FAMILIES, build, case, digest, encode, independent, recipe_indices, solve
 
 ROOT = Path(__file__).resolve().parents[3]
 CONDITIONS = {"T0": ("0", False), "T25": ("1/4", False),
               "T50": ("1/2", False), "T100": ("1", False), "S25": ("1/4", True)}
 PROFILES = {
     "smoke": {"steps": [2], "seeds": [137], "count": 4, "eval_count": 2},
-    "pilot": {"steps": [100, 300], "seeds": [137, 163, 211, 257], "count": 32, "eval_count": 16},
+    "pilot": {"steps": [100, 300], "seeds": [181, 199, 223, 251], "count": 32, "eval_count": 16},
     "confirm": {"steps": [100, 300, 1000], "seeds": [307, 331, 367, 401, 433, 461, 503, 541],
                 "count": 32, "eval_count": 32},
 }
@@ -66,34 +66,89 @@ def shuffled_rows(rows, seed):
 
 
 def panel(seed, count, eval_count, excluded):
-    """Fresh exact roots; keep balanced depths and never expose host rows to actor."""
+    """Draw exact-root-disjoint rows, with bounded rejection per depth."""
     result = {}
     seen = set(excluded)
     for split in ("ood", "dev", "train"):
         n = count if split == "train" else eval_count
-        wanted = n // 2
         require(n % 2 == 0, "even per-family count")
-        by = Counter()
         selected = []
-        for row in build(split, n * 2, seed):
-            key = (row["family"], row["depth"])
-            if row["id"] not in seen and by[key] < wanted:
-                seen.add(row["id"])
-                selected.append(row)
-                by[key] += 1
-        require(len(selected) == n * len(FAMILIES), "insufficient disjoint roots; register new seed")
+        for family in FAMILIES:
+            for depth in DEPTHS[split]:
+                rng = random.Random(int(digest(["wr02", split, seed, family, depth])[:15], 16))
+                accepted = 0
+                for _ in range(50000):
+                    x = case(family, depth, rng)
+                    key = digest([family, x])
+                    if key in seen:
+                        continue
+                    answer, trace = solve(family, x)
+                    require(answer == independent(family, x) and 0 <= answer <= 31,
+                            "independent oracle disagreement")
+                    seen.add(key)
+                    selected.append({"id": key, "family": family, "depth": depth, "input": x,
+                                     "tokens": encode(family, x), "answer": answer, "trace": trace})
+                    accepted += 1
+                    if accepted == n // 2:
+                        break
+                require(accepted == n // 2, f"root pool exhausted: {family} depth {depth}")
         result[split] = selected
     return result
 
 
 def historical_ids(root):
-    seeds = set()
+    seen = set()
     for rnd in ("round1", "round2"):
         for family in FAMILIES:
             f = read(root / "reports" / "lsa_wr01" / rnd / (family + "_frozen.json"))
-            seeds.add(f["data_seed"])
-    return {row["id"] for seed in seeds for split in ("train", "dev", "ood")
-            for row in build(split, 32 if split == "train" else 16, seed)}
+            seen.update(f["proposal"]["probe_answers"])
+            for split in ("train", "dev", "ood"):
+                rows = build(split, 32 if split == "train" else 16, f["data_seed"])
+                require(digest(rows) == f["data_sha256"][split],
+                        "historical panel reconstruction mismatch")
+                seen.update(row["id"] for row in rows)
+    return seen
+
+
+def historical_reference(root, family, request):
+    """Persistence forecast from matching WR01 uniform-recipe cells.
+
+    Exact architecture hash matching; no use of proposed-recipe cells.
+    Jeffreys-style 0.5 per-bin smoothing. No trend extrapolation or causal
+    trace-effect estimate from a confounded historical comparison.
+    """
+    values = defaultdict(list)
+    sources = []
+    for rnd in ("round1", "round2"):
+        base = root / "reports" / "lsa_wr01" / rnd
+        f = read(base / (family + "_frozen.json"))
+        rec = read(base / (family + "_tournament_receipt.json"))
+        require(rec["frozen_sha256"] == f["frozen_sha256"], "historical receipt lineage")
+        for arch, cell, identity in (("A", "AB", "identity"), ("B", "BB", "baseline_identity")):
+            if f[identity]["full_architecture_sha256"] != digest(request["architecture"][arch]):
+                continue
+            matching = [x for x in rec["cell_summaries"]
+                        if x["cell"] == cell and x["status"] == "completed" and x["updates"] == 100]
+            for row in matching:
+                values[(arch, "macro")].append(row["ood_macro"])
+                values[(arch, "target")].append(row["ood_by_family"][family])
+            if matching:
+                sources.append({"round": rnd, "cell": cell, "receipt_sha256": digest(rec),
+                                "observations": len(matching)})
+    distributions = {}
+    for key in request["forecast_keys"]:
+        arch, _, _, metric = key.split(":")
+        observations = values[(arch, metric)]
+        require(observations, "missing matched historical observations")
+        counts = [.5] * 10
+        for value in observations:
+            counts[min(9, int(value * 10))] += 1
+        distributions[key] = [x/sum(counts) for x in counts]
+    forecast = {"distributions": distributions,
+                "benefit_probability": {k: .5 for k in request["pair_keys"]},
+                "mechanism": "Historical persistence: uniform-recipe 100-step performance, with smoothed bins.",
+                "falsifier": "Prospective scores on fresh panels; historical data cannot isolate trace effects."}
+    return {"forecast": forecast, "sources": sources, "method": "wr01_matched_persistence_v1"}
 
 
 def prepare(family, profile, data_seed, out, *, root=ROOT, prior_host=None, checkout=None):
@@ -130,11 +185,13 @@ def prepare(family, profile, data_seed, out, *, root=ROOT, prior_host=None, chec
                "native_rechecked": checkout is not None, "host_sha256": digest(host),
                "steps": p["steps"], "seed_count": len(p["seeds"]), "count": p["count"],
                "eval_count": p["eval_count"], "conditions": CONDITIONS,
-               "sampler": baseline_recipe(), "forecast_keys": keys, "pair_keys": pair_keys,
+               "sampler": baseline_recipe(), "task_definitions": DESCRIPTIONS, "forecast_keys": keys, "pair_keys": pair_keys,
                "accuracy_bins": "[0,.1), [.1,.2), ... [.9,1]",
                "pair_event": "OOD accuracy strictly greater than same architecture T0 at same seed",
                "explanation": "Explain computation, uncertainty, auxiliary interference, and a falsifiable intervention.",
                **CUSTODY}
+    if profile != "smoke":
+        request["historical_reference"] = historical_reference(root, family, request)
     out = Path(out)
     write(out / "host.json", host)
     write(out / "request.json", request)
@@ -165,13 +222,20 @@ def reference(request):
             "falsifier": "This reference is a plumbing control only."}
 
 
-def freeze(request_path, forecast_path, out):
+def freeze(request_path, forecast_path, out, *, historical=False):
     request = read(request_path)
-    mock = forecast_path is None
-    require(not mock or request["profile"] == "smoke", "real prospective forecast required")
-    forecast = reference(request) if mock else read(forecast_path)
+    require(not historical or forecast_path is None, "choose exactly one forecast source")
+    mock = forecast_path is None and not historical
+    require(not mock or request["profile"] == "smoke", "prospective forecast required")
+    if historical:
+        require("historical_reference" in request, "missing historical forecast")
+        forecast = request["historical_reference"]["forecast"]
+    else:
+        forecast = reference(request) if mock else read(forecast_path)
     validate_forecast(request, forecast)
-    record = {"request_sha256": digest(request), "forecast": forecast, "mock": mock, **CUSTODY}
+    record = {"request_sha256": digest(request), "forecast": forecast, "mock": mock,
+              "forecast_source": "historical" if historical else "uniform_smoke" if mock else "external",
+              **CUSTODY}
     record["frozen_sha256"] = digest(record)
     write(out, record)
     return record
@@ -213,6 +277,7 @@ def run(request_path, host_path, frozen_path, out):
     require(not frozen["mock"] or request["profile"] == "smoke", "mock restriction")
     forecast = frozen["forecast"]
     validate_forecast(request, forecast)
+    historical = request.get("historical_reference", {}).get("forecast", reference(request))
     p = PROFILES[request["profile"]]
     require(request["steps"] == p["steps"], "registered steps")
     data = host["data"]
@@ -274,18 +339,33 @@ def run(request_path, host_path, frozen_path, out):
             actual = accuracy(row, metric)
             scores.append({"key": key, "seed": seed, "actual": actual,
                            "rps": ranked_score(forecast["distributions"][key], actual),
-                           "reference_rps": ranked_score([.1]*10, actual)})
+                           "reference_rps": ranked_score([.1]*10, actual),
+                           "historical_rps": ranked_score(historical["distributions"][key], actual)})
             if cond != "T0":
                 base = accuracy(index[(arch, "T0", step, seed)], metric)
                 event = actual > base
                 probability = forecast["benefit_probability"][key]
                 effects.append({"key": key, "seed": seed, "delta": actual-base,
-                                "brier": (probability-int(event))**2, "reference_brier": .25})
+                                "brier": (probability-int(event))**2, "reference_brier": .25,
+                                "historical_brier": (historical["benefit_probability"][key]-int(event))**2})
             if cond == "T25":
                 placebo = accuracy(index[(arch, "S25", step, seed)], metric)
                 effects.append({"key": key+":true_minus_shuffled", "seed": seed, "delta": actual-placebo})
+    by_key = defaultdict(list)
+    for effect in effects:
+        by_key[effect["key"]].append(effect["delta"])
+    summary = []
+    for key, deltas in sorted(by_key.items()):
+        rng = random.Random(int(digest(key)[:15], 16))
+        n = len(deltas)
+        boot = sorted(sum(rng.choices(deltas, k=n))/n for _ in range(4096))
+        summary.append({"key": key, "n": n, "mean_delta": sum(deltas)/n,
+                        "positive": sum(x > 0 for x in deltas), "ties": sum(x == 0 for x in deltas),
+                        "negative": sum(x < 0 for x in deltas),
+                        "descriptive_seed_bootstrap_95": [boot[102], boot[3993]] if n > 1 else None})
     report = {"rows": len(rows), "expected_rows": 2*len(CONDITIONS)*len(p["seeds"])*len(p["steps"]),
-              "forecast_scores": scores, "paired_effects": effects,
+              "forecast_scores": scores, "paired_effects": effects, "paired_summary": summary,
+              "forecast_source": frozen["forecast_source"],
               "corruption": host["corruption"], "mock": frozen["mock"], **CUSTODY}
     write(out / "report.json", report)
     return report
@@ -304,6 +384,7 @@ def main():
     f = sub.add_parser("freeze")
     f.add_argument("--request", required=True)
     f.add_argument("--forecast")
+    f.add_argument("--historical", action="store_true")
     f.add_argument("--out", required=True)
     t = sub.add_parser("run")
     for k in ("request", "host", "frozen", "out"):
@@ -313,7 +394,7 @@ def main():
         prepare(args.family, args.profile, args.data_seed, args.out,
                 prior_host=args.prior_host, checkout=args.lsa_root)
     elif args.command == "freeze":
-        freeze(args.request, args.forecast, args.out)
+        freeze(args.request, args.forecast, args.out, historical=args.historical)
     else:
         run(args.request, args.host, args.frozen, args.out)
 
