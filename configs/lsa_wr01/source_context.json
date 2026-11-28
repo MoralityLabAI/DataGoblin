@@ -1,0 +1,163 @@
+{
+  "schema": "dg.lsa_wr01.source_context.v1",
+  "scope": "Bounded exact excerpts of owned research documentation and source, not a complete review. Historical results and research-only findings are context for proposals, never student labels.",
+  "sources": [
+    {
+      "repository": "MoralityLabAI/LoopedTransformers",
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "path": "docs/lsa_typed_architecture_calculus_v0.md",
+      "git_blob": "62335a9c2cf7be6dfa80d9c7d87accf898ce76b4",
+      "excerpts": [
+        {
+          "start_line": 39,
+          "text": "## 2. Typed state and block semantics\n\nLet \\(S\\) be a finite collection of registers. Register \\(s\\) has type \\(X_s\\), and the full state is \\(X=\\prod_{s\\in S}X_s\\). A block \\(b\\) has a declared read set \\(R_b\\), write set \\(W_b\\), and parameter schema \\(T_b\\). For a fixed parameter value \\(\\theta_b\\), its typed local map lifts to a total-state map\n\\[\nU_{b,\\theta_b}:X\\to X\n\\]\nthat preserves registers outside \\(W_b\\). This includes graph operators, attention blocks, slot updates, learned gates, and deterministic membrane operators provided that their registers and authority are declared. An input re-injection is an explicit read of the fixed input register rather than an invisible extra edge.\n\nFor visits \\(w=(b_1,\\ldots,b_L)\\), define\n\\[\n\\llbracket w\\rrbracket_\\theta\n=U_{b_L,\\theta_L}\\circ\\cdots\\circ U_{b_1,\\theta_1}.\n\\]"
+        },
+        {
+          "start_line": 69,
+          "text": "## 3. The parameter-sharing partition lattice\n\nFix \\(L\\) visit positions with compatible parameter schemas. A sharing pattern \\(P\\) partitions \\(\\{0,\\ldots,L-1\\}\\) into groups that use the **same physical parameter object**. Two names for the same partition have the same identity under first-appearance canonicalization.\n\nDefine \\(P\\preceq Q\\) when \\(P\\) *refines* \\(Q\\): every tied class of \\(P\\) is contained in a tied class of \\(Q\\). The untied pattern is the bottom (finest) element; a fully tied pattern is the top element when all visits have compatible schemas. Higher in this order means fewer independent blocks, not greater reasoning power.\n"
+        },
+        {
+          "start_line": 144,
+          "text": "## 6. Recurrent dynamics and dependency topology\n\n**Proposition P5 (conditional convergence).** If an autonomous full-step operator \\(T:X\\to X\\) maps a complete metric space to itself and is globally \\(c\\)-Lipschitz for \\(0\\le c<1\\), then it has a unique fixed point and\n\\[\nd(T^t(x),x^\\star)\\le c^t d(x,x^\\star),\\qquad\nd(T^t(x),x^\\star)\\le \\frac{c}{1-c}d(T^t(x),T^{t-1}(x)).\n\\]\nThis is the Banach contraction theorem plus a geometric tail bound. It applies to a tied block or a full multi-clock macro-update under the stated conditions. Standard residual attention blocks with arbitrary weights need not satisfy contraction. The existing LSA measured gradient alignment exponent \\(\\gamma\\) is not a contraction certificate.\n"
+        }
+      ]
+    },
+    {
+      "repository": "MoralityLabAI/LoopedTransformers",
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "path": "reports/checkpoint_lsad_architecture_discovery_v1_closeout.md",
+      "git_blob": "51036c50eca1811c5e2a79e802fccc898ec53d3e",
+      "excerpts": [
+        {
+          "start_line": 3,
+          "text": "## Outcome\n\nLoop Schedule Architecture Discovery v1 closes with zero qualifying\narchitectures. A1 screened twelve balanced primitive-period schedule words at\nS0 and provisionally selected two K4/L8 schedules. A2 tested those schedules and\ntheir shared periodic control across three seeds at four times A1 exposure.\nNeither schedule met the registered two-positive-seed requirement.\n\nThis is the `valid_null_result` declared before proposals and outcomes in\n`architecture_discovery_v1_registration.json`: zero or one qualifying\narchitectures. No B, S1, S2, or locked-evaluation stage is opened, and the\npresealed reserve remains unused.\n\n## Quantitative finding\n\nThe primary macro score has 768 equally weighted calibration examples at the\ntraining depth, giving quantum `1/768 = 0.0013020833`. Relative to the matched\nperiodic control:\n\n| Schedule | Seed deltas | Mean delta | Net-item deltas | Positive seeds |"
+        },
+        {
+          "start_line": 16,
+          "text": "## Quantitative finding\n\nThe primary macro score has 768 equally weighted calibration examples at the\ntraining depth, giving quantum `1/768 = 0.0013020833`. Relative to the matched\nperiodic control:\n\n| Schedule | Seed deltas | Mean delta | Net-item deltas | Positive seeds |\n| --- | --- | ---: | --- | ---: |\n| Paired block `[0,0,1,1,2,2,3,3]` | `-0.006510, -0.010417, +0.001302` | -0.005208 | `-5, -8, +1` | 1/3 |\n| Interleaved return `[0,1,2,3,1,0,2,3]` | `-0.002604, -0.003906, -0.002604` | -0.003038 | `-2, -3, -2` | 0/3 |\n\nFor these two A2-tested K4/L8 schedules at approximately 5M parameters, on the\nregistered pointer-chase, modular-recurrence, and rewrite-normalization bundle,\n`|mean delta| <= 0.005209` and maximum per-seed absolute delta is `0.010417`.\nThis bound is not a statement about every word in the grammar, larger scales,\nSudoku, routing, or general language-model quality.\n\n## Interpretation\n"
+        },
+        {
+          "start_line": 33,
+          "text": "## Interpretation\n\nA1's single-seed advantage was selection at the measurement floor. Under fixed\nscreening compute, a v2 should favor at least two shorter seeds over one longer\nseed before promotion. The close candidate/control results support the fidelity\nof matching on unique parameters, applications, estimated FLOPs, exposure, and\ngradient policy, while stopping short of formal instrument certification.\n\nTogether with LSA v0, this is a second clean negative on a proposed loop-design\ndegree of freedom at toy scale: LSA v0 did not observe the predicted\nresidual-scaling boundary transfer, and LSAD v1 did not observe a replicated\ndispatch-order benefit. This does not show that either axis is universally\nflat. It shifts the next discriminating study toward scale transfer or a new\nalgebraic axis rather than additional same-scale words from the sealed reserve.\n\n## Provenance\n"
+        }
+      ]
+    },
+    {
+      "repository": "MoralityLabAI/LoopedTransformers",
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "path": "docs/loop_schedule_architecture_discovery_v1.md",
+      "git_blob": "3aae9308fb6b6834304900b825008972e482611f",
+      "excerpts": [
+        {
+          "start_line": 33,
+          "text": "## Task Contract\n\nAll models use the same 2,048-token vocabulary and 64-token examples. The five\nfamilies are pointer chasing, modular recurrence, rewrite normalization, 4x4\nSudoku query completion, and deterministic routing examples. Synthetic task\ndepth is held out: train depths are 1-4, calibration depths are 5-6, and locked\nevaluation depths are 7-8. Sudoku full-puzzle correctness and routing macro\naccuracy are retained alongside answer-token accuracy.\n\nThe dataset bundle is materialized once and hash checked. Architecture search\ncannot consume the locked evaluation split before Stage D.\n\n## Funnel\n\nThe execution ladder is:\n\n1. Stage A1 screens 12 candidates and matched controls at 5M parameters.\n2. Stage A2 replicates at most six survivors over three seeds at 5M."
+        },
+        {
+          "start_line": 14,
+          "text": "## Intervention\n\nFor physical modules `K in {2, 3, 4}` and expanded visits `L in {6, 8}`, the\nsearch enumerates canonical restricted-growth words. It retains words with\nbalanced module usage and primitive period `L`, then removes the periodic\nmodule-order templates used as controls.\n\nEach candidate is paired with the periodic control having the same `(K, L)`.\nThe pair has identical physical blocks, hidden width, unique parameter count,\nexpanded visit count, estimated FLOPs, optimizer exposure, normalization,\nresidual scaling, gradient policy, supervision, and task batches. Only the\nmodule dispatch order changes.\n\nTwelve candidates are selected without outcomes by deterministic farthest-point\nsampling over seven schedule descriptors. Twelve additional candidates are"
+        }
+      ]
+    },
+    {
+      "repository": "MoralityLabAI/LoopedTransformers",
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "path": "research/lite_braille_fresco/LBF_11_NATIVE_LOSS_FACTORIAL_RESULTS.md",
+      "git_blob": "2799359d999f96072e5988ac453532671645835b",
+      "excerpts": [
+        {
+          "start_line": 1,
+          "text": "# LBF-11: Outcome/ranking factorial and frozen gradient audit\n\n**Date:** 2026-11-24. **Disposition:** ALL_REGISTERED_LOSS_EFFECT_SCREENS_MISSED. One individual numerical competence pass. Development only.\n\n[Registration](LBF_11_LOSS_FACTORIAL_REGISTRATION.md) · [Native and archived diagnostic run 45276730811](https://github.com/MoralityLabAI/LoopedTransformers/actions/runs/45276730811) · Tested commit bb30808a3e461fd5d4cffb6fb0615637685bb39e.\n\n- [Native evidence bundle](https://github.com/MoralityLabAI/LoopedTransformers/actions/runs/45276730811/artifacts/14868743447), SHA-256 22190e5315333ebec3dc2dcccc60a7dbd54db576730493fd7d55cbafcdc113dd.\n- [Archived train-only diagnostic](https://github.com/MoralityLabAI/LoopedTransformers/actions/runs/45276730811/artifacts/14868051383), SHA-256 22eee078c46fe240127015d966a1cdb95845ffd8d696c0a42a1491868a17ca92. Both expire 2026-12-07.\n\n## Source and treatment custody\n\nFresh structural suite seed 20261203. Real Lean 4.19 certified 48 train-only reference proofs; 259 reference frames, 178 with multiple shortest actions. Frozen seed-107 360-step behavior collection produced 97 witnessed visited frames, 71 multi-optimal (73.20%) across 27 lineages. All 48 train episodes and recoveries passed independent replay. Visited arms shared exactly 196/181 visits and 135/131 multi-positive updates for seeds 107/109. Every model had 57,475 parameters, 720 AdamW steps, two recurrent passes, one CPU thread, and matched seed-specific initialization and draw schedules. The seed-107 B1/R1 repeat passed exact named-tensor and optimizer-log equality. All 19 engineering tests passed.\n\nOn reference frames all models use the original full-set BCE and marginal ranking. On the same visited frames the factorial changes outcome labels (B1 or BS) and ranking (R1 or RS). The balanced condition uses full BCE with marginal ranking plus conditional-positive KL to uniform. Endpoint losses and gradients equal the original objective on the known native labels.\n\n## Frozen gradient audit\n"
+        }
+      ]
+    },
+    {
+      "repository": "MoralityLabAI/LoopedTransformers",
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "path": "research/lean_cgrt_hrm400/LOCAL_SCALING_RESULTS.md",
+      "git_blob": "184e7715923c8cec39c1215e0b7b596917b94699",
+      "excerpts": [
+        {
+          "start_line": 20,
+          "text": "## 1. The original holdouts saturate; the mirror holdout does not\n\nCertified success % at b1, best-first search, seed 17 unless noted. Columns 2–5 are the original holdouts, columns 6–7 the two calibration splits.\n\n| model | test_id | test_depth (7–12) | test_family | test_dep (3-premise) | test_reason | **test_mirror** |\n|---|---:|---:|---:|---:|---:|---:|\n| random DFS | 23.7 | 4.7 | 21.0 | 29.7 | 6.0 | 4.4 |\n| BFS | 7.0 | 0.0 | 6.0 | 7.0 | 0.0 | 0.3 |\n| HRM-S | 100 | 100 | 100 | 93.3 | 99.7 | 50.8 |\n| flat-S | 100 | 100 | 100 | 93.3 | 99.3 | 58.1 |\n| HRM-M | 100 | 100 | 100 | 93.3 | 99.3 | 78.9 |\n| flat-M | 100 | 100 | 100 | 93.3 | 99.3 | 46.4 |\n| HRM-L | 100 | 100 | 100 | 93.3 | 99.3 | 29.2 |\n| flat-L | 100 | 100 | 100 | 94.3 | 99.3 | 63.9 |\n\n(The random-DFS and BFS rows are model-free; the HRM-S and flat-S `test_id` cells are from their main evaluation jobs.)\n"
+        },
+        {
+          "start_line": 41,
+          "text": "## 2. HRM vs flat: no reliable difference; seed variance dominates\n\n`test_mirror`, best-first:\n\n| model | seed 17 | seed 29 | seed 43 | mean ± sd (b1) | mean ± sd (b2) |\n|---|---:|---:|---:|---:|---:|\n| HRM-S (5.19M) | 50.8 | 26.9 | 61.1 | 46.3 ± 17.5 | 85.6 ± 10.6 |\n| flat-S (5.36M) | 58.1 | 51.7 | 86.1 | 65.3 ± 18.3 | 87.1 ± 10.3 |\n\n- Flat-S is nominally ahead at b1 by 19 points, and the two are level at b2. Three seeds per arm do not separate them: the seed sd is about 18 points.\n- Paired theorem-bootstrap intervals are narrow but conditional on one seed. Within a seed, HRM−flat is −7.2 [−11.7, −2.8] at S, **+32.5** [+26.9, +37.8] at M and **−34.7** [−39.7, −29.7] at L.\n- The sign flips with size, which is what seed noise of this magnitude produces.\n- There is **no size trend**: HRM gives 46 (S, 3-seed mean), 79 (M) and 29 (L); flat gives 65, 46 and 64.\n- HRM-S at T = 8 uses 3.8× the FLOPs of flat-S per decision. The FLOP-matched comparison, HRM-S vs flat-M (1.75 vs 1.35 GFLOP/decision), is +4.4 [+0.3, +8.6] for HRM-S at seed 17.\n\n## 3. Recurrent depth: needed in training; extra test-time loops help only the single-clock loop\n"
+        }
+      ]
+    },
+    {
+      "repository": "MoralityLabAI/EvalMath",
+      "commit": "1353f78c80c067039ea0e6a95488e29c4a19d622",
+      "path": "gyms/SyntheticFoundry/SYNTHETIC_CURRICULUM_SPEC.md",
+      "git_blob": "88869e9df548bf307d0a89be82f500cb5bc09fdc",
+      "excerpts": [
+        {
+          "start_line": 7,
+          "text": "## 1. Corpus Overview (20 Implemented Exact Families)\n\nAll 20 families use canonical JSON hashing (`sha256`) for deterministic, seed-independent `discovery` (80%) vs `development` (20%) assignment (`int(task_id[:8], 16) % 5 == 0`), guaranteeing **0 overlap** across splits and profiles. Every answer is exact rational (`fractions.Fraction` serialized as lowest-terms strings), integer, boolean, or structured list/null—zero floating-point tolerances.\n\n### A. Baseline Suite — 16 Implemented Families (`src/spiral_ln/evaluation_synthetic_foundry.py`)\n\nGenerated across all 3 difficulty profiles (`baseline`, `boundary`, `structural_shift`) and 2 splits (`discovery` target 64/family, `development` target 32/family) under `gyms/SyntheticFoundry/corpus/baseline_packs/`:\n"
+        },
+        {
+          "start_line": 55,
+          "text": "## 3. Proposed Next-Wave Candidate Generators (Pending Independent Implementation)\n\nSynthesized from all six referee panels for ESF-01 v3 (not yet implemented; listed as formal engineering specifications):\n\n| Proposed Family | Input Contract | Dual Independent Gold | Canonical Split Strategy | Primary Transfer Target |\n|---|---|---|---|---|\n| `online_revocation` | Horizon $n \\le 6$, alphabet, decision $f$, revocation rule (none/named/anonymous), state budget $k$ | Backward Nerode partition refinement vs brute-force response-vector hashing + online automaton DP | Isomorphism class of $(f, \\text{rule})$; hold out horizon $n+1$ and unseen rules | Recurrent memory width (`DG2-002-PLE`, `SRS-052/053`) |"
+        }
+      ]
+    },
+    {
+      "repository": "MoralityLabAI/EvalMath",
+      "commit": "a5f90c7c1588244241977ffdbe05fe40812110c8",
+      "path": "gyms/ProofCompactBench/trace_core.mjs",
+      "git_blob": "de23ddc611b9e89e58b04bda533cedeafda04065",
+      "excerpts": [
+        {
+          "start_line": 11,
+          "text": " const evidenceFields={\n  factoring:\"parent_cost, closure_cost, all_inline_cost, helpers_used (integers); inadmissible_helpers (all uniform_capture=false indices, sorted).\",\n  scheduling:\"allocation_weights (array in submitted execution order), peak (integer).\",\n  repair:\"allocation_weights (array in repaired execution order), peak, first_invalid_step (zero-based step in original proposal), missing_predecessors (sorted indices at that step).\",\n  retention:\"occupancy (array in time order), retained_count, reloads (integers).\",\n  uniform:\"twist_ranks (array in twist order), common_rank, kernel_dimension, kernel_size (integers).\",\n  continuation:\"class_count, immediate_class_count, closed_observation_rank, state_count (integers); sorted_class_sizes (ascending array of positive integers).\"\n };\n const prompts={\n  factoring:\"Compare root-only and closure-wide savings, explain helper capture and the parent/helper caps. Show why the alternative would cost more or violate a constraint.\",\n  scheduling:\"Show the live frontier at the bottleneck, explain allocation before eviction, and justify the optimum with a recurrence, lower bound, or exhaustive certificate.\",\n  repair:\"Locate the first violated dependency in the original proposal, then explain the revised order and why the repaired cost is optimal.\","
+        }
+      ]
+    },
+    {
+      "repository": "MoralityLabAI/DataGoblin",
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "path": "training/data/README.md",
+      "git_blob": "ec346ce9dbdfce05ed87adfb2fb17ccb6d9e8bcf",
+      "excerpts": [
+        {
+          "start_line": 1,
+          "text": "# Aleph data planning\n\n[COL-DG-01](collatz_curriculum.md) supplies an offline arithmetic curriculum\nwith independent trace replay, parameter-disjoint public splits and scaled-copy\nchecks. Its generator admits finite cycle witnesses after verification and\nrecords no token quota credit until tokenizer and mixture admission run.\n\n**Active initial endpoint: 10B cumulative positions.** Use the [10B curriculum manifest](aleph_10b_mix.json) and [Colab continuation handoff](../reports/2026-11-28_aleph_10b_colab_handoff.md). The 10M direct-A pilot counts toward this target; the first new release is 90M positions. The new plan is pending source admission and runner migration.\n\nThe historical [19 November 2026 landscape report](../reports/2026-11-19_data_landscape.md) evaluates the owned corpus receipts and public sources for a proposed 20B-token run with a conditional 30B continuation.\n\n| File | Contents |\n| --- | --- |"
+        },
+        {
+          "start_line": 21,
+          "text": "## Meaning of the records\n\nThese files are planning metadata. `training_ready` remains false. Public source sizes use the publishers' counting methods; owned receipts also use several different tokenizers and serialization formats. Aleph's tokenizer revision and accepted unique counts remain unresolved.\n\nSource cards were read on the audit date. Pin data-file revisions at intake and retain original document, problem and episode IDs. The corpus export should contain achieved quotas after filtering, repeat caps and shortfall substitution. Keep the desired quotas beside those achieved values.\n\nThe proposed static-root cap is four presentations total across all views of a root. Up to four distinct verified views can share that allowance. Preserve original split custody during extraction, grouping all descendants of a held-out root with that root.\n\n## Objective integration\n"
+        }
+      ]
+    },
+    {
+      "repository": "MoralityLabAI/DataGoblin",
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "path": "docs/one_billion_pretraining_recipe.md",
+      "git_blob": "531b92fcbf4f5b98a30f82aea3492928362a15d7",
+      "excerpts": [
+        {
+          "start_line": 1,
+          "text": "# DataGoblin 1B pretraining recipe\n\n**Active continuation (2026-11-28):** [10B curriculum](../training/data/aleph_10b_mix.json) and [Colab handoff](../training/reports/2026-11-28_aleph_10b_colab_handoff.md). Use the completed native direct-A 10M checkpoint at the qualified 2,048-token context; larger contexts and altered corpus/runner identities require qualification. The planning layout and earlier mixed-pilot evidence below remain historical design evidence.\n\nStart the 1B staging comparison with direct feedback at both boundaries\nand the constant mixed curriculum. Use exact traversal on the rule\nbenchmark and a direct learned ranker after native Lean stalls. Keep RLT\nand damping as registered placement alternatives. These decisions come\nfrom the checked Lean holdout and the integrated two-seed pilot below.\nThe strict-1B layout is a planning allocation. Confirm its parameter\ncount and profile the instantiated model on the training backend before\nallocating the main run.\n\n## Module layout\n\n| Module | Starting allocation | State and boundary |\n|---|---:|---|\n| Tied embeddings and text readout | 100,663,296 | The input shell owns the causal token context. The output shell reads the final state through the tied vocabulary. |\n| Input and output shell | 121,643,008 | One block on each side of the recurrent center. The input block runs once per context and the output block runs once for the selected answer state. |\n| Recurrent reasoning stack | 608,215,040 | Ten blocks shared across reasoning visits. The state carries causal token context, grounded premises, or a task message across visits. |\n| Recurrent answer stack | 121,643,008 | Two blocks shared across answer visits. It receives the current reasoning state and the previous soft answer. Readouts emit only typed proposals. |\n| Bridges, adapters, and router | 47,185,920 | Eight dense maps, 12 rank-256 pairs, and a two-matrix router. Include learned retrieval, proposer, and codec weights in this allocation when instantiating the model. |\n| Final RMS norm | 2,048 | Normalizes the final readout state. |\n\nThe layout totals **999,352,320 unique weights** at width 2,048 with\n16 query heads, four key/value heads, SwiGLU width 8,192, and vocabulary\n49,152. It leaves 647,680 parameters within a strict one-billion limit."
+        }
+      ]
+    },
+    {
+      "repository": "MoralityLabAI/DataGoblin",
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "path": "training/reports/2026-11-19_all_repos_lean_retotal.md",
+      "git_blob": "64aeb6451a6683e215998521137e207eb9bc17c7",
+      "excerpts": [
+        {
+          "start_line": 59,
+          "text": "## Corrected totals\n\n| Measure | Result |\n|---|---:|\n| Repositories enumerated | 224 |\n| With Lean files | 21 |\n| Lean source files | **1,219** |\n| Source bytes | **84,889,171** |\n| Files larger than 1,000,000 bytes | **7** |\n| Bytes in seven Semaev certificate files | **74,515,825** |\n| Source files excluding those seven | **1,212** |\n| Source bytes excluding those seven | **10,373,346** |\n\nThe previous four-repository inventory reported **679 files and 80,613,571 bytes**. Scanning all enumerated repositories adds **540 files and 4,275,600 bytes**. Among normal-sized source, the expansion is proportionally much larger because the seven Semaev files dominated the earlier byte total.\n\n### Training accounting\n"
+        },
+        {
+          "start_line": 74,
+          "text": "### Training accounting\n\nThe current tree scan cannot establish a token total without a frozen Aleph tokenizer and a content/split audit. In particular, large Semaev certificate blobs should be counted apart from theorem statements, tactic traces, and proof-repair examples. Repositories may contain imported upstream code, duplicate lemmas, generated test fixtures or held-out material. A valid DataGoblin corpus intake must deduplicate by source/statement ancestry, preserve reserved test sets and run Lean kernel checks against pinned toolchains.\n"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}
