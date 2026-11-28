@@ -19,9 +19,12 @@ SPLITS = ("train", "calibration", "public_eval")
 
 
 def exact_options(data):
+    require(set(data) == {"hypotheses", "tests", "budget", "correct_reward", "wrong_reward"}, "unexpected data fields")
     hypotheses = data["hypotheses"]
     tests = data["tests"]
     require(1 <= len(hypotheses) <= 32 and len(tests) <= 12, "fixture size bound")
+    require(all(set(h) == {"weight", "class"} for h in hypotheses), "unexpected hypothesis fields")
+    require(all(set(t) == {"id", "cost", "bits"} for t in tests), "unexpected test fields")
     weights = tuple(h["weight"] for h in hypotheses)
     require(all(type(w) is int and w > 0 for w in weights), "invalid prior weights")
     require(all(h["class"] in ("A", "B") for h in hypotheses), "invalid hypothesis class")
@@ -87,7 +90,14 @@ def audit_row(public, referee):
     require(public["family"] == "adaptive_evidence", "wrong family")
     require(public["root_id"] == referee["root_id"] and digest(public) == referee["public_sha256"],
             "public/referee binding mismatch")
-    data = public["public_case"]["data"]
+    public_case = public["public_case"]
+    require(set(public_case) == {"classification", "case_id", "kind", "data"}, "unexpected public case fields")
+    require(public_case["classification"] == "public_development" and public_case["kind"] == "adaptive_evidence",
+            "unexpected public case scope")
+    data = public_case["data"]
+    root_id = digest({"kind": "adaptive_evidence", "data": data})
+    require(public["root_id"] == root_id and public_case["case_id"] == "research-v1-" + root_id,
+            "root content identity mismatch")
     # Recompute from the public finite problem. Do not execute an upstream policy tree.
     options = exact_options(data)
     p_actions = {r["id"]: r for r in public["actions"]}
