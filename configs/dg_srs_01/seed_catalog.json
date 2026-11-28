@@ -1,0 +1,668 @@
+{
+  "schema": "dg.srs01.seed_catalog.v1",
+  "campaign": "DG-SRS-01",
+  "target_distinct_real_recipes": 100,
+  "seed_count": 16,
+  "scope": "Source-grounded research questions and candidate configurations, not executed recipes. Bind actual recipe/checkpoint separately. No claim of 100 existing recipes.",
+  "sources": [
+    {
+      "id": "strict",
+      "repo": "MoralityLabAI/DataGoblin",
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "path": "docs/one_billion_pretraining_recipe.md",
+      "git_blob_sha": "531b92fcbf4f5b98a30f82aea3492928362a15d7"
+    },
+    {
+      "id": "handoff",
+      "repo": "MoralityLabAI/DataGoblin",
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "path": "training/reports/2026-11-28_aleph_10b_colab_handoff.md",
+      "git_blob_sha": "1b9420a02c4c762f06010b545ae052cbd6a6dcc7"
+    },
+    {
+      "id": "mix",
+      "repo": "MoralityLabAI/DataGoblin",
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "path": "training/data/aleph_10b_mix.json",
+      "git_blob_sha": "b82dcd47e3f3dd29d8e537e1fbaf16c23f17500b"
+    },
+    {
+      "id": "pilot",
+      "repo": "MoralityLabAI/DataGoblin",
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "path": "pre-trains/aleph-direct-a-10m-v2/README.md",
+      "git_blob_sha": "ee64a4a6b06d63bed81e9477e44033c91698d54e"
+    },
+    {
+      "id": "rlt",
+      "repo": "MoralityLabAI/DataGoblin",
+      "commit": "f344ecb25dc5fde65830cd824df2f6363b29e1e2",
+      "path": "docs/rlt_rollout_gym.md",
+      "git_blob_sha": "6f99da8762249480863679332da8d031259a992d"
+    },
+    {
+      "id": "routing",
+      "repo": "MoralityLabAI/DataGoblin",
+      "commit": "f344ecb25dc5fde65830cd824df2f6363b29e1e2",
+      "path": "docs/rlt_routing_decision.md",
+      "git_blob_sha": "441093aaa45b8f67891084ad514fc54b8d553158"
+    },
+    {
+      "id": "supervision",
+      "repo": "MoralityLabAI/DataGoblin",
+      "commit": "f344ecb25dc5fde65830cd824df2f6363b29e1e2",
+      "path": "docs/rlt_trm_supervision.md",
+      "git_blob_sha": "dc0dfa5e1dc70064e969feb6ae759ef6a4f456f2"
+    },
+    {
+      "id": "architecture",
+      "repo": "MoralityLabAI/DataGoblin",
+      "commit": "f344ecb25dc5fde65830cd824df2f6363b29e1e2",
+      "path": "docs/training_gym.md",
+      "git_blob_sha": "2865e5c850c1846c5799667540e8444dcf6ba85f"
+    },
+    {
+      "id": "aleph-dyad",
+      "repo": "MoralityLabAI/DataGoblin",
+      "commit": "f344ecb25dc5fde65830cd824df2f6363b29e1e2",
+      "path": "training/aleph_protocol.md",
+      "git_blob_sha": "edc60f67c05e5f116d9b2c50f6b14218f1978acd"
+    },
+    {
+      "id": "module",
+      "repo": "MoralityLabAI/DataGoblin",
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "path": "docs/one_billion_module_lab.md",
+      "git_blob_sha": "036230e8f6c609b676a1c794acde0fcfec2be073"
+    },
+    {
+      "id": "ink",
+      "repo": "MoralityLabAI/LoopedTransformers",
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "path": "research_gym/inkling_routing_01/README.md",
+      "git_blob_sha": "1d2e79ef1043331f30e5854863108a3d5ea3a27b"
+    },
+    {
+      "id": "lbf",
+      "repo": "MoralityLabAI/LoopedTransformers",
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "path": "reports/lbf19_sandbox_review_20261125/REVIEW.md",
+      "git_blob_sha": "94cf2e782d3105274b48f02abd9c6f6629415f0f"
+    },
+    {
+      "id": "bpd",
+      "repo": "MoralityLabAI/BPD",
+      "commit": "da0ebecfd2cf2f620605f17e5e4d0baafb1edd3b",
+      "path": "mechinterp/bpd/experiments/nc08/README.md",
+      "git_blob_sha": "336048af5a21fdc2de86ac41d30cfaa30a0d95ff"
+    },
+    {
+      "id": "hrm",
+      "repo": "MoralityLabAI/HybridTRMLDT",
+      "commit": "8446ca17adfd9f7e4a600c6f398c7cb40962933e",
+      "path": "docs/rsi_hrm_training_review.md",
+      "git_blob_sha": "d7adbddea111877bc080ece6ca735606014eb7c5"
+    },
+    {
+      "id": "story",
+      "repo": "MoralityLabAI/HybridTRMLDT",
+      "commit": "8446ca17adfd9f7e4a600c6f398c7cb40962933e",
+      "path": "experiments/storyworld_playing/training_notes.md",
+      "git_blob_sha": "f532508802d4e581082b55fb98d128c81c42e484"
+    },
+    {
+      "id": "power",
+      "repo": "MoralityLabAI/EvalMath",
+      "commit": "7c9214f128f81e02a4193d3129100fcac4cf80cf",
+      "path": "skills/evalmath-mechinterp-power/SKILL.md",
+      "git_blob_sha": "c1c60a502e0e512b77387056da4e1036c68b09dc"
+    }
+  ],
+  "roots": [
+    {
+      "id": "SRS-001",
+      "faculty": "pretraining",
+      "title": "Native direct-A continuation and schedule",
+      "sources": [
+        "handoff",
+        "pilot",
+        "strict"
+      ],
+      "question": "The handoff corrects the historical warmup transcription: 200M positions, not 20M. Reconcile the actual recipe, optimizer clock, corpus migration and restart parity. Determine which cheap checkpoint diagnostics should precede changing LR or recurrence. No change to live training.",
+      "actions": [
+        "keep_direct_A",
+        "branch_lr_schedule",
+        "branch_depth",
+        "hold_for_parity"
+      ],
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "restart_parity",
+          "unit": "fraction"
+        },
+        {
+          "id": "positions_per_second",
+          "unit": "positions/s"
+        }
+      ],
+      "status": "proposed_scientific_review",
+      "split": "discovery",
+      "prior_evidence": "historical source material; future measurements require independent receipt"
+    },
+    {
+      "id": "SRS-002",
+      "faculty": "training_dynamics",
+      "title": "Tied recurrent depth transfer",
+      "sources": [
+        "strict",
+        "handoff",
+        "supervision"
+      ],
+      "question": "Derive the gradient contribution of each visit through shared parameters, contrast fixed and randomized visit depth, and specify matched-token and matched-executed-block experiments. Distinguish ten physical reasoning blocks from two visits.",
+      "actions": [
+        "fixed_two_visits",
+        "randomized_visits",
+        "more_visits",
+        "untied_compute_control"
+      ],
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "executed_blocks_per_token",
+          "unit": "blocks/token"
+        }
+      ],
+      "status": "proposed_scientific_review",
+      "split": "discovery",
+      "prior_evidence": "historical source material; future measurements require independent receipt"
+    },
+    {
+      "id": "SRS-003",
+      "faculty": "training_dynamics",
+      "title": "Reasoning versus answer feedback",
+      "sources": [
+        "rlt",
+        "routing",
+        "supervision"
+      ],
+      "question": "Explain the observed transport failure under reasoning interpolation and the difference between early verified exits and terminal readouts. Design a crossed training/runtime direct/RLT/damping experiment with fixed proposer coverage.",
+      "actions": [
+        "direct_feedback",
+        "answer_rlt",
+        "answer_damping",
+        "reasoning_rlt"
+      ],
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "visits_per_task",
+          "unit": "visits/task"
+        },
+        {
+          "id": "verifier_calls_per_task",
+          "unit": "calls/task"
+        }
+      ],
+      "status": "proposed_scientific_review",
+      "split": "discovery",
+      "prior_evidence": "historical source material; future measurements require independent receipt"
+    },
+    {
+      "id": "SRS-004",
+      "faculty": "loss_design",
+      "title": "Exact step labels versus repeated terminal labels",
+      "sources": [
+        "supervision",
+        "strict"
+      ],
+      "question": "Analyze the 864/864 small-TRM ceiling and seed-sensitive final-only result. Test whether exact intermediate labels improve compositional depth transfer beyond extra loss weight. Derive gradients and negative controls.",
+      "actions": [
+        "terminal_only",
+        "stepwise_exact",
+        "terminal_repeated",
+        "stepwise_shuffled"
+      ],
+      "metrics": [
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "correct_to_wrong_rate",
+          "unit": "fraction"
+        }
+      ],
+      "status": "proposed_scientific_review",
+      "split": "discovery",
+      "prior_evidence": "historical source material; future measurements require independent receipt"
+    },
+    {
+      "id": "SRS-005",
+      "faculty": "mechinterp",
+      "title": "Routing message-bank causal targets",
+      "sources": [
+        "ink",
+        "strict",
+        "power"
+      ],
+      "question": "Design training auxiliaries informed by writer/reader perturbations, dose-matched shams and exact output rescue. Explain which local causal evidence transfers to a different architecture and which does not.",
+      "actions": [
+        "task_only",
+        "causal_aux",
+        "shuffled_aux",
+        "hold_for_measurement"
+      ],
+      "metrics": [
+        {
+          "id": "paired_target_minus_sham_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "sham_admission",
+          "unit": "fraction"
+        }
+      ],
+      "status": "proposed_scientific_review",
+      "split": "discovery",
+      "prior_evidence": "historical source material; future measurements require independent receipt"
+    },
+    {
+      "id": "SRS-006",
+      "faculty": "mechinterp",
+      "title": "Pass-specific rank and physical memory",
+      "sources": [
+        "bpd",
+        "power",
+        "strict"
+      ],
+      "question": "Analyze NC-08 physical rank allocation and source-only selection. Contrast shared physical parameters, executed rank, effective activation rank and causal relevance. Propose a pass-indexed compression curriculum.",
+      "actions": [
+        "fixed_rank",
+        "source_selected_rank",
+        "matched_sham_rank",
+        "full_rank"
+      ],
+      "metrics": [
+        {
+          "id": "retained_total_rank",
+          "unit": "rank"
+        },
+        {
+          "id": "kept_minus_clean_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "sham_advantage",
+          "unit": "nats/token"
+        }
+      ],
+      "status": "proposed_scientific_review",
+      "split": "discovery",
+      "prior_evidence": "historical source material; future measurements require independent receipt"
+    },
+    {
+      "id": "SRS-007",
+      "faculty": "architecture",
+      "title": "Recurrent reasoning versus symbolic proof search",
+      "sources": [
+        "lbf",
+        "routing",
+        "module"
+      ],
+      "question": "Respect the LBF negative recurrence result. Distinguish candidate generation, readout, caching, verifier cost and closure. Design a learned proposer against symbolic and structural-prior controls with matched deadlines.",
+      "actions": [
+        "symbolic_baseline",
+        "learned_readout",
+        "recurrent_proposer",
+        "expand_candidate_pool"
+      ],
+      "metrics": [
+        {
+          "id": "verified_closure",
+          "unit": "fraction"
+        },
+        {
+          "id": "wall_seconds",
+          "unit": "seconds"
+        },
+        {
+          "id": "verifier_calls_per_task",
+          "unit": "calls/task"
+        }
+      ],
+      "status": "proposed_scientific_review",
+      "split": "discovery",
+      "prior_evidence": "historical source material; future measurements require independent receipt"
+    },
+    {
+      "id": "SRS-008",
+      "faculty": "architecture",
+      "title": "TRM/LDT controller and adaptive halting",
+      "sources": [
+        "architecture",
+        "hrm",
+        "routing"
+      ],
+      "question": "Derive a policy for selecting native solver, recurrent refinement, audit or abstention. Use separate review authority, persistent state and calibrated stop rules.",
+      "actions": [
+        "fixed_depth",
+        "learned_stop",
+        "verifier_stop",
+        "adaptive_controller"
+      ],
+      "metrics": [
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "visits_per_task",
+          "unit": "visits/task"
+        },
+        {
+          "id": "false_acceptance",
+          "unit": "fraction"
+        }
+      ],
+      "status": "proposed_scientific_review",
+      "split": "discovery",
+      "prior_evidence": "historical source material; future measurements require independent receipt"
+    },
+    {
+      "id": "SRS-009",
+      "faculty": "curriculum",
+      "title": "100M-to-500M corpus release science",
+      "sources": [
+        "mix",
+        "handoff",
+        "pilot"
+      ],
+      "question": "Compare scientific papers, derivations, code/tests and education mixtures under matched admitted nonpadding and supervised counts. Forecast learning by capability and audit duplication, masks and family leakage.",
+      "actions": [
+        "preserve_mix",
+        "math_heavy",
+        "code_heavy",
+        "research_heavy"
+      ],
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "verified_research_task_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "unique_source_fraction",
+          "unit": "fraction"
+        }
+      ],
+      "status": "proposed_scientific_review",
+      "split": "discovery",
+      "prior_evidence": "historical source material; future measurements require independent receipt"
+    },
+    {
+      "id": "SRS-010",
+      "faculty": "curriculum",
+      "title": "Lean candidate coverage and recurrent proof repair",
+      "sources": [
+        "module",
+        "routing",
+        "rlt"
+      ],
+      "question": "Design data and objectives for recovering candidate-pool misses versus ranking mistakes. Explain why more visits cannot recover an absent proof without proposal expansion.",
+      "actions": [
+        "expand_retrieval",
+        "train_ranker",
+        "train_repair",
+        "more_visits"
+      ],
+      "metrics": [
+        {
+          "id": "pool_coverage",
+          "unit": "fraction"
+        },
+        {
+          "id": "verified_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "verifier_calls_per_task",
+          "unit": "calls/task"
+        }
+      ],
+      "status": "proposed_scientific_review",
+      "split": "discovery",
+      "prior_evidence": "historical source material; future measurements require independent receipt"
+    },
+    {
+      "id": "SRS-011",
+      "faculty": "long_horizon",
+      "title": "Storyworld hybrid planning and latent state",
+      "sources": [
+        "story",
+        "architecture",
+        "rlt"
+      ],
+      "question": "Design a learned recurrent planner trained from exact transition evidence. Separate planner success, override cost and generalization outside the modeled rival policy. Include delayed effects and source revisions.",
+      "actions": [
+        "trm_only",
+        "ldt_only",
+        "hybrid",
+        "latent_value_aux"
+      ],
+      "metrics": [
+        {
+          "id": "heldout_success",
+          "unit": "fraction"
+        },
+        {
+          "id": "overrides_per_episode",
+          "unit": "overrides/episode"
+        },
+        {
+          "id": "visits_per_task",
+          "unit": "visits/task"
+        }
+      ],
+      "status": "proposed_scientific_review",
+      "split": "discovery",
+      "prior_evidence": "historical source material; future measurements require independent receipt"
+    },
+    {
+      "id": "SRS-012",
+      "faculty": "architecture",
+      "title": "Four-operator dyad as alternative architecture",
+      "sources": [
+        "aleph-dyad",
+        "strict",
+        "hrm",
+        "power"
+      ],
+      "question": "Compare the historical four-operator proposal with the actual direct-A architecture. Develop a bounded comparison for causal-guided communication and a frozen critic. Keep model/checkpoint identities and parameter budgets explicit.",
+      "actions": [
+        "direct_A",
+        "fixed_graph",
+        "learned_graph",
+        "causal_guided_graph"
+      ],
+      "metrics": [
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "heldout_task_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "executed_blocks_per_token",
+          "unit": "blocks/token"
+        }
+      ],
+      "status": "proposed_scientific_review",
+      "split": "discovery",
+      "prior_evidence": "historical source material; future measurements require independent receipt"
+    },
+    {
+      "id": "SRS-013",
+      "faculty": "training_dynamics",
+      "title": "Progress retention at additional visits",
+      "sources": [
+        "supervision",
+        "routing",
+        "ink",
+        "power"
+      ],
+      "question": "Distinguish correctness at individual visits from a causally grounded monotone progress measure. Investigate overwriting, recovery and halting with positive controls and fresh independent roots.",
+      "actions": [
+        "terminal_only",
+        "intermediate_supervision",
+        "stop_on_certificate",
+        "retention_aux"
+      ],
+      "metrics": [
+        {
+          "id": "correct_to_wrong_rate",
+          "unit": "fraction"
+        },
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        },
+        {
+          "id": "visits_per_task",
+          "unit": "visits/task"
+        }
+      ],
+      "status": "proposed_scientific_review",
+      "split": "discovery",
+      "prior_evidence": "historical source material; future measurements require independent receipt"
+    },
+    {
+      "id": "SRS-014",
+      "faculty": "loss_design",
+      "title": "Value-aware latent state supervision",
+      "sources": [
+        "supervision",
+        "hrm",
+        "strict"
+      ],
+      "question": "Develop an auxiliary loss for future action values or continuation sufficiency under delayed observation and revocation. Separate predictive loss from decision regret. Compare matched latent capacity and training schedules.",
+      "actions": [
+        "ce_only",
+        "predictive_aux",
+        "value_aux",
+        "shuffled_value_aux"
+      ],
+      "metrics": [
+        {
+          "id": "decision_regret",
+          "unit": "utility"
+        },
+        {
+          "id": "dev_nll",
+          "unit": "nats/token"
+        },
+        {
+          "id": "depth_ood_accuracy",
+          "unit": "fraction"
+        }
+      ],
+      "status": "proposed_scientific_review",
+      "split": "discovery",
+      "prior_evidence": "historical source material; future measurements require independent receipt"
+    },
+    {
+      "id": "SRS-015",
+      "faculty": "systems",
+      "title": "Checkpoint and backend migration evidence",
+      "sources": [
+        "handoff",
+        "pilot",
+        "strict"
+      ],
+      "question": "Explain which numerical and optimizer invariants need matched replay before changing backend or memory layout. Include measured costs of setup, failed allocations and saves.",
+      "actions": [
+        "preserve_qualified_backend",
+        "qualify_new_backend",
+        "change_context",
+        "hold"
+      ],
+      "metrics": [
+        {
+          "id": "restart_parity",
+          "unit": "fraction"
+        },
+        {
+          "id": "positions_per_second",
+          "unit": "positions/s"
+        },
+        {
+          "id": "peak_memory_gib",
+          "unit": "GiB"
+        }
+      ],
+      "status": "proposed_scientific_review",
+      "split": "discovery",
+      "prior_evidence": "historical source material; future measurements require independent receipt"
+    },
+    {
+      "id": "SRS-016",
+      "faculty": "evaluation",
+      "title": "Power-aware gym selection and promotion",
+      "sources": [
+        "architecture",
+        "power",
+        "hrm"
+      ],
+      "question": "Derive a paired independent-root analysis for a meaningful intervention effect. Allocate budget between development sham calibration, candidate screening and prospective confirmation. Prevent pseudo-replication across passes.",
+      "actions": [
+        "collect_shams",
+        "screen_development",
+        "run_confirmation",
+        "hold"
+      ],
+      "metrics": [
+        {
+          "id": "independent_roots",
+          "unit": "roots"
+        },
+        {
+          "id": "sham_admission",
+          "unit": "fraction"
+        },
+        {
+          "id": "paired_effect",
+          "unit": "nats/token"
+        }
+      ],
+      "status": "proposed_scientific_review",
+      "split": "discovery",
+      "prior_evidence": "historical source material; future measurements require independent receipt"
+    }
+  ]
+}
