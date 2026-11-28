@@ -1,0 +1,130 @@
+{
+  "schema": "dg.hg_epd07.independent_reference.v1",
+  "method": "Executed separate Python Fraction enumeration over 32 latent atoms, explicit transition probabilities and finite observation-tree Bellman recursion, without importing repository code.",
+  "cues": [
+    1,
+    -1
+  ],
+  "observation": [
+    1,
+    1
+  ],
+  "action": 1,
+  "cases": [
+    {
+      "config": {
+        "horizon": 3,
+        "engine_accuracy": 6,
+        "cue_accuracy": 6,
+        "reliability_prior": 6,
+        "good_accuracy": 7,
+        "bad_accuracy": 3,
+        "hazard": 2,
+        "audit_budget": 2,
+        "family": "static_opaque",
+        "allowed_actions": [
+          0,
+          1,
+          2
+        ]
+      },
+      "q_one": {
+        "0": "3/4",
+        "1": "47/64",
+        "2": "47/64"
+      },
+      "q_full": {
+        "0": "3/4",
+        "1": "47/64",
+        "2": "47/64"
+      },
+      "first_observation_probability": "1/4",
+      "posterior_after_consult_a_plus_plus": [
+        "3/4",
+        "3/4",
+        "1/4",
+        "3/4",
+        "3/4"
+      ]
+    },
+    {
+      "config": {
+        "horizon": 3,
+        "engine_accuracy": 6,
+        "cue_accuracy": 6,
+        "reliability_prior": 6,
+        "good_accuracy": 7,
+        "bad_accuracy": 3,
+        "hazard": 2,
+        "audit_budget": 2,
+        "family": "dynamic_confounded_shift",
+        "allowed_actions": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "q_one": {
+        "0": "3/4",
+        "1": "39/64",
+        "2": "39/64",
+        "3": "9/16",
+        "4": "9/16"
+      },
+      "q_full": {
+        "0": "3/4",
+        "1": "39/64",
+        "2": "39/64",
+        "3": "9/16",
+        "4": "9/16"
+      },
+      "first_observation_probability": "9/32",
+      "posterior_after_consult_a_plus_plus": [
+        "5/6",
+        "2/3",
+        "3/8",
+        "19/24",
+        "3/4"
+      ]
+    },
+    {
+      "config": {
+        "horizon": 3,
+        "engine_accuracy": 6,
+        "cue_accuracy": 6,
+        "reliability_prior": 6,
+        "good_accuracy": 7,
+        "bad_accuracy": 3,
+        "hazard": 2,
+        "audit_budget": 0,
+        "family": "static_direct",
+        "allowed_actions": [
+          0,
+          1,
+          2
+        ]
+      },
+      "q_one": {
+        "0": "3/4",
+        "1": "47/64",
+        "2": "47/64"
+      },
+      "q_full": {
+        "0": "3/4",
+        "1": "793/1024",
+        "2": "793/1024"
+      },
+      "first_observation_probability": "5/16",
+      "posterior_after_consult_a_plus_plus": [
+        "3/4",
+        "9/10",
+        "1/4",
+        "33/40",
+        "3/4"
+      ]
+    }
+  ],
+  "teacher_data_included": false
+}
