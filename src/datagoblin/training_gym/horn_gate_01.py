@@ -13,7 +13,6 @@ import re
 import subprocess
 import tempfile
 from collections import Counter
-from functools import lru_cache
 from hashlib import blake2s, sha256
 from pathlib import Path
 
@@ -172,28 +171,42 @@ def certify_pair(rows):
         raise AssertionError("opposite labels required")
     # For the directed local message-passing model, no differing premise
     # can enter a candidate's causal cone before depth visits.
+    intern = {}
+    left = local_signatures(pa, a["depth"], intern)
+    right = local_signatures(pb, a["depth"], intern)
     for k in range(a["depth"]):
-        for v in pa["candidate_nodes"]:
-            if local_signature(pa, v, k) != local_signature(pb, v, k):
-                raise AssertionError("premature local distinction")
+        if any(left[k][v] != right[k][v] for v in pa["candidate_nodes"]):
+            raise AssertionError("premature local distinction")
+    if any(left[a["depth"]][v] == right[a["depth"]][v] for v in pa["candidate_nodes"]):
+        raise AssertionError("missing depth boundary")
     return True
 
 
-def local_signature(public, v, k):
+def local_signatures(public, depth, intern):
+    """Exact interned structural tuples, with one shared table across a pair.
+
+    Equality is literal tuple equality, not probabilistic hash equality.
+    The signatures cover permutation-invariant, node-anonymous incoming
+    message passing with shared weights and fact-only initial features.
+    """
     facts = {h for _, ps, h in public["rules"] if not ps}
-    incoming = {}
+    incoming = [[] for _ in range(public["n"])]
     for _, ps, h in public["rules"]:
         if ps:
-            incoming.setdefault(h, []).append(ps)
+            incoming[h].append(ps)
 
-    @lru_cache(maxsize=None)
-    def sig(u, radius):
-        base = int(u in facts)
-        if radius == 0:
-            return digest([base])
-        return digest([base, sig(u, radius-1),
-                       sorted(sorted(sig(p, radius-1) for p in ps) for ps in incoming.get(u, []))])
-    return sig(v,k)
+    def identify(key):
+        return intern.setdefault(key, len(intern))
+
+    layers = [[identify(("fact", int(v in facts))) for v in range(public["n"])]]
+    for _ in range(depth):
+        old = layers[-1]
+        layers.append([
+            identify(("step", int(v in facts), old[v],
+                      tuple(sorted(tuple(sorted(old[p] for p in ps)) for ps in incoming[v]))))
+            for v in range(public["n"])
+        ])
+    return layers
 
 
 def dataset(split, count, seed):
