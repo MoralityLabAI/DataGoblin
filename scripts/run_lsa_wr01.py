@@ -58,7 +58,7 @@ CONTRACT = {
                               "verification":"independent exact answer oracle and leakage audit",
                               "holdout_rule":"reserve structurally disjoint problem families"}]},
     "predictions":{"candidate_dev":0.35,"candidate_ood":0.25,"baseline_dev":0.3,"baseline_ood":0.2,
-                   "candidate_target_family_ood":0.4,"expected_unique_parameters":30000,"expected_visits":6},
+                   "candidate_target_family_ood":0.4,"expected_unique_parameters":27552,"expected_visits":6},
     "probe_answers":{"REPLACE_WITH_EVERY_ACTUAL_PROBE_ID":0},
     "scientific_print":"350 to 2500 words, mathematical derivation, competing designs, task-conditioned recipe, constraints and failure analysis.",
     "decision_proxy":"10 to 100 words before experiment.",
@@ -79,10 +79,10 @@ Input is padded integer tokens, 128 vocabulary, 160 maximum context.
 The baseline has the same physical module count, width and visit count, uses
 cyclic dispatch to the chosen readout stream, all three registers read,
 unit residuals, full gradient, and the same registered loss sites. Four
-cells AAxABxBAxBB compare candidate/baseline architecture and candidate/uniform
+cells AA, AB, BA, BB compare candidate/baseline architecture and candidate/uniform
 recipe. Uniform recipe has all eight family weights 125, mixed depth, no
 intermediate loss. The proposed recipe uses integer permille weights summing
-to 1000, mixed or easy_then_hard curriculum, trace_weight 0/1/4/1/2/1 encoded
+to 1000, mixed or easy_then_hard curriculum, trace_weight encoded
 as one of the strings 0, 1/4, 1/2, 1. Nonzero trace weight requires a
 nonfinal supervision site. Trace-capable families use independently computed
 algorithm prefixes, aligned to visit fraction; DAG and retention final-only.
