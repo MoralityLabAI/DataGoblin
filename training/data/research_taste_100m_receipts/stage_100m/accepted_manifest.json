@@ -1,0 +1,126 @@
+{
+  "accepted_dev_unique_tokens": 8179492,
+  "accepted_test_unique_tokens": 8152497,
+  "accepted_train_decision_target_tokens": 30398622,
+  "accepted_train_processed_positions": 65181379,
+  "accepted_train_unique_tokens": 65181379,
+  "date": "2026-11-29",
+  "jsonl_exports": {
+    "dev.jsonl": {
+      "bytes": 43481576,
+      "restricted_local_only": false,
+      "rows": 2038,
+      "sha256": "862fb6724cd3114217c9f8a0d38ed5b7fd513ea4a605055a6bcd09986464d7d2"
+    },
+    "restricted_test.jsonl": {
+      "bytes": 43596410,
+      "restricted_local_only": true,
+      "rows": 2077,
+      "sha256": "f07022985c9be36270688db44c51d1d13490642020c4e9113b51927e3f9e56f7"
+    },
+    "train.jsonl": {
+      "bytes": 345475646,
+      "restricted_local_only": false,
+      "rows": 16233,
+      "sha256": "938e002c89def1fd88afb2fd12cb4029378234353ca536d04a98fe6b11aab8d1"
+    }
+  },
+  "objective_masks": {
+    "ntp_full": "All tokens loss-bearing over approved chronological prose",
+    "post_pre_decision_mask": "Loss applied only to text[pre_decision_char_end:] (post-decision outcomes, answers, assessments, or post-execution reviews)"
+  },
+  "parent_lane_debits_if_admitted": {
+    "educational_reference": 0,
+    "informal_math": 20003136,
+    "open_reasoning": 0,
+    "scientific_papers": 45178243
+  },
+  "raw_payload_commit": false,
+  "receipts": {
+    "candidate_inventory.jsonl": {
+      "sha256": "ec9b011fa6c86698df13689aa7477d81fd7b6f2822844e593dce26fbf318010c"
+    },
+    "evaluation_plan.md": {
+      "sha256": "c38897e5133cf11434fbf35f21a252bd87a33695e1458e489640cf443d07fc0d"
+    },
+    "pinned_sources.json": {
+      "sha256": "653d24e58935a234ac12d5921fcd20f412363e31885315a0fda50ce30bea859d"
+    },
+    "rights_review.jsonl": {
+      "sha256": "9c0b1bde09a759a4f0cf629bae370e64a05a55ebda3d62af7b3841bc79cf991d"
+    },
+    "root_custody.jsonl": {
+      "sha256": "d96bfde3780610bc740bec5437c262bfc5be7b3fd42d7530a651e858e76098c8"
+    },
+    "yield_report.json": {
+      "sha256": "d1bba45af910e0e4fce516b2f4fdde1c22405e74020fde5738e336c830306c63"
+    }
+  },
+  "schema": "dg-research-taste-accepted-manifest-v1",
+  "shards": [
+    {
+      "bytes": 40262129,
+      "file": "shards/train-00000-of-00005.parquet",
+      "loss_bearing_tokens": 32091484,
+      "rows": 4000,
+      "sha256": "07a7a6311402a7c84e9b0c595c6b88091f2a98d5a4fa3917a517264cc6d9ea1f",
+      "split": "train",
+      "unique_tokens": 32091484
+    },
+    {
+      "bytes": 10591112,
+      "file": "shards/train-00001-of-00005.parquet",
+      "loss_bearing_tokens": 6918223,
+      "rows": 4000,
+      "sha256": "4e5c06655b4d74dcb68441b1d6d4ee7266e777d92cb429394a6f9bcacbc31619",
+      "split": "train",
+      "unique_tokens": 6918223
+    },
+    {
+      "bytes": 9416072,
+      "file": "shards/train-00002-of-00005.parquet",
+      "loss_bearing_tokens": 6167832,
+      "rows": 4000,
+      "sha256": "0f02552c75c82f640da285723fc973e1ffb32712c651f3c3e54be270b444edac",
+      "split": "train",
+      "unique_tokens": 6167832
+    },
+    {
+      "bytes": 18464229,
+      "file": "shards/train-00003-of-00005.parquet",
+      "loss_bearing_tokens": 17220550,
+      "rows": 4000,
+      "sha256": "11feec8bd15c0f0da690bcf68ce334a9f7b6021cb586fb6efbc34b2170129241",
+      "split": "train",
+      "unique_tokens": 17220550
+    },
+    {
+      "bytes": 2505155,
+      "file": "shards/train-00004-of-00005.parquet",
+      "loss_bearing_tokens": 2783290,
+      "rows": 233,
+      "sha256": "12957e055c98c93ba1ad82ab6901737a80562c1d5facb6f10b9853d948d204bd",
+      "split": "train",
+      "unique_tokens": 2783290
+    },
+    {
+      "bytes": 10354263,
+      "file": "shards/dev-00000-of-00001.parquet",
+      "loss_bearing_tokens": 8179492,
+      "rows": 2038,
+      "sha256": "993a86c89483eba3d57a236a10e3c7909a34a5fabe2b08e126ab0763a69b5526",
+      "split": "dev",
+      "unique_tokens": 8179492
+    }
+  ],
+  "stage": "100m",
+  "status": "staged_pending_admission_review",
+  "tokenizer": {
+    "name": "HuggingFaceTB/SmolLM2-135M",
+    "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "verified": true,
+    "vocab": 49152
+  },
+  "training_ready": false
+}

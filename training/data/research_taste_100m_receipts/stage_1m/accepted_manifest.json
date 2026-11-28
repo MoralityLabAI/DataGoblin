@@ -1,0 +1,90 @@
+{
+  "accepted_dev_unique_tokens": 192116,
+  "accepted_test_unique_tokens": 210793,
+  "accepted_train_decision_target_tokens": 507417,
+  "accepted_train_processed_positions": 1070015,
+  "accepted_train_unique_tokens": 1070015,
+  "date": "2026-11-29",
+  "jsonl_exports": {
+    "dev.jsonl": {
+      "bytes": 1022302,
+      "restricted_local_only": false,
+      "rows": 44,
+      "sha256": "a49716ac6ee7ee28751119407033a3df67060577ad6678f4aa89b1f3dffad8fa"
+    },
+    "restricted_test.jsonl": {
+      "bytes": 1166179,
+      "restricted_local_only": true,
+      "rows": 52,
+      "sha256": "f6157cf4dba9c4f312a177ea24939627f8ed60033c28fc901c702147d562b164"
+    },
+    "train.jsonl": {
+      "bytes": 5699065,
+      "restricted_local_only": false,
+      "rows": 240,
+      "sha256": "d709287b9be966a56698754847d882c3c9ff19a85c7fceff7145f47cdf8adcf6"
+    }
+  },
+  "objective_masks": {
+    "ntp_full": "All tokens loss-bearing over approved chronological prose",
+    "post_pre_decision_mask": "Loss applied only to text[pre_decision_char_end:] (post-decision outcomes, answers, assessments, or post-execution reviews)"
+  },
+  "parent_lane_debits_if_admitted": {
+    "educational_reference": 0,
+    "informal_math": 302339,
+    "open_reasoning": 0,
+    "scientific_papers": 767676
+  },
+  "raw_payload_commit": false,
+  "receipts": {
+    "candidate_inventory.jsonl": {
+      "sha256": "689a0e138fb3b66dda79386e43531f4ed8fe4f3a32173c29029359fc8f7afba8"
+    },
+    "evaluation_plan.md": {
+      "sha256": "c38897e5133cf11434fbf35f21a252bd87a33695e1458e489640cf443d07fc0d"
+    },
+    "pinned_sources.json": {
+      "sha256": "653d24e58935a234ac12d5921fcd20f412363e31885315a0fda50ce30bea859d"
+    },
+    "rights_review.jsonl": {
+      "sha256": "9c0b1bde09a759a4f0cf629bae370e64a05a55ebda3d62af7b3841bc79cf991d"
+    },
+    "root_custody.jsonl": {
+      "sha256": "cbd91ceb3404b15ca472a05e3fd4974dc61cd70f6449ef034e0230382d5cf960"
+    },
+    "yield_report.json": {
+      "sha256": "fae9cf4217578708e4f929594ebe3f0506b5b9ee72e3a9c6948b371a9d70585e"
+    }
+  },
+  "schema": "dg-research-taste-accepted-manifest-v1",
+  "shards": [
+    {
+      "bytes": 1419309,
+      "file": "shards/train-00000-of-00001.parquet",
+      "loss_bearing_tokens": 1070015,
+      "rows": 240,
+      "sha256": "6241c7adcb2e400b352e4cf42e7b158235dcd06fa14294ec7ce94dc18408967c",
+      "split": "train",
+      "unique_tokens": 1070015
+    },
+    {
+      "bytes": 272747,
+      "file": "shards/dev-00000-of-00001.parquet",
+      "loss_bearing_tokens": 192116,
+      "rows": 44,
+      "sha256": "065db9740760aff78ed6fad28ce1d8a4d0aad21b7f494a57c7efbe7cdfc6aa6d",
+      "split": "dev",
+      "unique_tokens": 192116
+    }
+  ],
+  "stage": "1m",
+  "status": "staged_pending_admission_review",
+  "tokenizer": {
+    "name": "HuggingFaceTB/SmolLM2-135M",
+    "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "verified": true,
+    "vocab": 49152
+  },
+  "training_ready": false
+}
