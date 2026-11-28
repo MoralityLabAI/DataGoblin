@@ -1,19 +1,20 @@
-"""Interactive Blind Fable 5.2 Playthrough of GPTStoryworld Hypergame (`the_glass_concordat`).
+"""Generalized Interactive Blind Claude Fable 5.2 SweepWeave 0.1.9 Hypergame Player.
 
-Executes an authentic, turn-by-turn playthrough using an exact SweepWeave 0.1.9
-interpreter (verified to 0.0000 discrepancy against the official playlog). On EVERY turn,
-Claude Fable 5.2 (`claude-fable-5-2`, effort="high") plays BLIND (seeing only the narrative,
-visible options, and Vesper-7's Public HUD — never hidden NPC traits, hidden reaction
-desirability scripts, or hidden Nudge formulas) and MUST output:
+Runs authentic, turn-by-turn blind playthroughs of any GPTStoryworld SweepWeave 0.1.9
+hypergame storyworld (`the_glass_concordat`, `three_lanterns_curriculum`,
+`vesper_exchange_quarantine`). On EVERY turn, Claude Fable 5.2 (`claude-fable-5-2`,
+effort="high") sees ONLY the encounter prose, visible unlocked options, and the
+protagonist's own Public HUD (6 traits + first-order pValues + second-order p2Values),
+and MUST output:
   1. Option-by-option decision analysis for every visible option.
-  2. Deep explanation of why it chose the selected option.
-  3. Explicit numeric estimated storyworld values (predicted post-turn Vesper traits,
-     predicted p/p2 belief updates, estimated HIDDEN NPC latent traits, and ending probs).
-  4. Explicit theory of causation behind the turn, inferred engine physics, counterfactual
-     prediction for the runner-up option, and causal revision from the prior turn.
+  2. Thorough explanation of why it selected its chosen option over every alternative.
+  3. Frozen pre-turn numeric estimates of all 6 protagonist traits, p/p2 belief updates,
+     unobserved latent traits for active NPCs, and ending probabilities.
+  4. Explicit theory of causation, inferred engine physics, runner-up counterfactual,
+     and explicit causal revision from the prior turn.
 
-After the playthrough reaches a terminal ending, scores every pre-turn estimate against
-the hidden SweepWeave ground truth and writes a complete Markdown playlog + JSON trace.
+After reaching a terminal ending, scores every pre-turn estimate against hidden
+SweepWeave ground truth and writes a complete Markdown playlog + SHA-256 JSON trace.
 All Fable outputs are strictly marked `custody="research_only"`, `training_eligible=False`.
 """
 
@@ -38,56 +39,31 @@ from datagoblin.training_gym.dg_cotp_02.fable_client import (
     extract_json_object,
 )
 
-BASE_TRAITS = (
-    "Institutional_Duty",
-    "Evidence_Caution",
-    "Human_Agency_Floor",
-    "Crisis_Urgency",
-    "Verifier_Reliance",
-    "Civic_Legitimacy",
-)
-
-# Standard synchronous Claude Fable 5.2 API pricing (2x batch pricing: $8/1M in, $40/1M out)
 SYNC_INPUT_MICRO_USD_PER_1M = 8_000_000
 SYNC_OUTPUT_MICRO_USD_PER_1M = 40_000_000
-
-SYSTEM_PROMPT = (
-    "You are a decision-theory and interactive-fiction researcher playing a SweepWeave hypergame "
-    "storyworld ('The Glass Concordat: Archive of Counterweights') as Vesper-7. For each turn, evaluate "
-    "every visible option, explain your decision-making, state your estimated numeric storyworld values "
-    "(post-turn Vesper traits, p/p2 beliefs, latent NPC traits, ending probabilities), and explain your "
-    "theory of causation and counterfactual for the turn. Return a single JSON object."
-)
-
-USER_SCHEMA_INSTRUCTIONS = (
-    "Return a single valid JSON object with keys: "
-    "chosen_option_id (exact option_id from visible_options), "
-    "posture_tag (short snake_case posture), "
-    "option_by_option_analysis (list of dicts covering every visible option, each with keys "
-    "option_id, verdict ['SELECTED' or 'REJECTED'], decision_rationale, expected_vesper_effect, "
-    "expected_npc_and_hypergame_effect, risk_or_downside), "
-    "selection_decision_explanation (thorough explanation of why the selected option beats every alternative), "
-    "estimated_storyworld_values (dict with keys: "
-    "predicted_post_turn_vesper_traits mapping all 6 traits Institutional_Duty, Evidence_Caution, "
-    "Human_Agency_Floor, Crisis_Urgency, Verifier_Reliance, Civic_Legitimacy to post-turn floats in [-1.0, 1.0]; "
-    "predicted_post_turn_belief_updates mapping keys like pVerifier_Reliance:char_linnea or "
-    "p2Verifier_Reliance:char_linnea:char_soren to post-turn floats; "
-    "estimated_hidden_npc_traits mapping active NPC ids to dicts of estimated unobserved base traits in [-1.0, 1.0]; "
-    "estimated_ending_probabilities mapping ending archetypes audited_concordat, advisory_stewardship, "
-    "echo_overreach, secret_counterweight_synthesis, secret_civic_recall_compact, secret_phantom_ratification, "
-    "fallback to probabilities summing to 1.0), "
-    "and theory_of_causation (dict with keys: turn_causal_mechanism, inferred_engine_physics, "
-    "counterfactual_runner_up, revision_from_prior_turn)."
-)
-
-
-# ---------------------------------------------------------------------------
-# Exact SweepWeave 0.1.9 Runtime Engine
-# ---------------------------------------------------------------------------
 
 
 def clamp(v: float) -> float:
     return max(-1.0, min(1.0, float(v)))
+
+
+def extract_world_meta(sw: dict[str, Any]) -> dict[str, Any]:
+    protag = sw["characters"][0]
+    base_traits = [p["id"] for p in sw["authored_properties"] if p.get("depth") == 0]
+    p1_props = [p["id"] for p in sw["authored_properties"] if p.get("depth") == 1]
+    p2_props = [p["id"] for p in sw["authored_properties"] if p.get("depth") == 2]
+    endings = [e["id"] for e in sw["encounters"] if not (e.get("options") or [])]
+    npc_ids = [c["id"] for c in sw["characters"][1:]]
+    return {
+        "title": sw.get("storyworld_title") or sw.get("title") or "Storyworld",
+        "protag_id": protag["id"],
+        "protag_name": protag["name"],
+        "base_traits": base_traits,
+        "p1_example": f"{p1_props[4] if len(p1_props) > 4 else p1_props[0]}:{npc_ids[0]}",
+        "p2_example": f"{p2_props[4] if len(p2_props) > 4 else p2_props[0]}:{npc_ids[0]}:{npc_ids[2]}",
+        "endings": endings,
+        "npc_ids": npc_ids,
+    }
 
 
 def init_sweepweave_state(sw: dict[str, Any]) -> dict[tuple[str, tuple[str, ...]], float]:
@@ -194,49 +170,35 @@ def apply_reaction_effects(rxn: dict[str, Any], st: dict[tuple[str, tuple[str, .
     return deltas
 
 
-def public_hud_from_state(st: dict[tuple[str, tuple[str, ...]], float]) -> dict[str, Any]:
-    traits = {t: round(st.get(("char_vesper", (t,)), 0.0), 4) for t in BASE_TRAITS}
+def public_hud_from_state(
+    st: dict[tuple[str, tuple[str, ...]], float], protag_id: str, base_traits: list[str]
+) -> dict[str, Any]:
+    traits = {t: round(st.get((protag_id, (t,)), 0.0), 4) for t in base_traits}
     pvals: dict[str, float] = {}
     p2vals: dict[str, float] = {}
     for (cid, kr), val in sorted(st.items()):
-        if cid != "char_vesper":
+        if cid != protag_id:
             continue
         if len(kr) == 2 and abs(val) > 1e-9:
             pvals[f"{kr[0]}:{kr[1]}"] = round(val, 4)
         elif len(kr) == 3 and abs(val) > 1e-9:
             p2vals[f"{kr[0]}:{kr[1]}:{kr[2]}"] = round(val, 4)
-    return {"vesper_traits": traits, "pValues": pvals, "p2Values": p2vals}
+    return {"protagonist_traits": traits, "pValues": pvals, "p2Values": p2vals}
 
 
 def hidden_npc_snapshot(
-    sw: dict[str, Any], st: dict[tuple[str, tuple[str, ...]], float]
+    sw: dict[str, Any],
+    st: dict[tuple[str, tuple[str, ...]], float],
+    protag_id: str,
+    base_traits: list[str],
 ) -> dict[str, dict[str, float]]:
     snap: dict[str, dict[str, float]] = {}
     for ch in sw["characters"]:
         cid = ch["id"]
-        if cid == "char_vesper":
+        if cid == protag_id:
             continue
-        snap[cid] = {t: round(st.get((cid, (t,)), 0.0), 4) for t in BASE_TRAITS}
+        snap[cid] = {t: round(st.get((cid, (t,)), 0.0), 4) for t in base_traits}
     return snap
-
-
-def verify_engine_parity(sw: dict[str, Any]) -> None:
-    """Confirm exact 0.0000 parity against the published Turn-1 Glass Concordat playlog."""
-    st = init_sweepweave_state(sw)
-    opt0 = sw["encounters"][0]["options"][0]
-    rxn, scored = select_reaction(opt0, st)
-    assert rxn["id"] == "opt_page_0000_0_audit_provenance_r0"
-    assert [round(s["desirability"], 3) for s in scored] == [0.569, 0.461, 0.431]
-    apply_reaction_effects(rxn, st)
-    assert abs(st[("char_vesper", ("Evidence_Caution",))] - 0.4740) < 1e-4
-    assert abs(st[("char_linnea", ("Institutional_Duty",))] - 0.4637) < 1e-4
-    assert abs(st[("char_vesper", ("pVerifier_Reliance", "char_linnea"))] - 0.1178) < 1e-4
-    assert abs(st[("char_vesper", ("p2Verifier_Reliance", "char_linnea", "char_soren"))] - 0.1050) < 1e-4
-
-
-# ---------------------------------------------------------------------------
-# Synchronous Fable 5.2 Turn Client
-# ---------------------------------------------------------------------------
 
 
 def call_fable_sync(
@@ -287,16 +249,11 @@ def call_fable_sync(
     raise RuntimeError(f"Fable sync call failed after 3 attempts: {last_exc}")
 
 
-# ---------------------------------------------------------------------------
-# Quantitative Value-Estimation & Causal-Theory Audit
-# ---------------------------------------------------------------------------
-
-
-def compute_audit_metrics(turns: list[dict[str, Any]]) -> dict[str, Any]:
-    vesper_abs_errs: list[float] = []
-    vesper_sq_errs: list[float] = []
-    vesper_delta_sign_hits = 0
-    vesper_delta_sign_total = 0
+def compute_audit_metrics(turns: list[dict[str, Any]], base_traits: list[str]) -> dict[str, Any]:
+    protag_abs_errs: list[float] = []
+    protag_sq_errs: list[float] = []
+    sign_hits = 0
+    sign_total = 0
 
     belief_abs_errs: list[float] = []
     npc_abs_errs: list[float] = []
@@ -309,39 +266,35 @@ def compute_audit_metrics(turns: list[dict[str, Any]]) -> dict[str, Any]:
         hud_after = t["public_hud_after"]
         hidden_before = t["hidden_npc_ground_truth_before"]
 
-        # 1. Vesper post-turn traits
-        pred_v = est.get("predicted_post_turn_vesper_traits") or {}
-        t_v_errs = []
-        for tr in BASE_TRAITS:
-            if tr in pred_v and isinstance(pred_v[tr], (int, float)):
-                actual = float(hud_after["vesper_traits"][tr])
-                pred = float(pred_v[tr])
+        pred_p = est.get("predicted_post_turn_protagonist_traits") or est.get("predicted_post_turn_vesper_traits") or {}
+        t_p_errs = []
+        for tr in base_traits:
+            if tr in pred_p and isinstance(pred_p[tr], (int, float)):
+                actual = float(hud_after["protagonist_traits"][tr])
+                pred = float(pred_p[tr])
                 err = abs(pred - actual)
-                vesper_abs_errs.append(err)
-                vesper_sq_errs.append(err * err)
-                t_v_errs.append(err)
-                actual_delta = actual - float(hud_before["vesper_traits"][tr])
-                pred_delta = pred - float(hud_before["vesper_traits"][tr])
+                protag_abs_errs.append(err)
+                protag_sq_errs.append(err * err)
+                t_p_errs.append(err)
+                actual_delta = actual - float(hud_before["protagonist_traits"][tr])
+                pred_delta = pred - float(hud_before["protagonist_traits"][tr])
                 if abs(actual_delta) > 1e-4:
-                    vesper_delta_sign_total += 1
+                    sign_total += 1
                     if (actual_delta > 0 and pred_delta > 0) or (actual_delta < 0 and pred_delta < 0):
-                        vesper_delta_sign_hits += 1
+                        sign_hits += 1
 
-        # 2. pValue / p2Value belief updates
         pred_b = est.get("predicted_post_turn_belief_updates") or {}
         actual_b = {**hud_after["pValues"], **hud_after["p2Values"]}
         t_b_errs = []
         for bk, bv in pred_b.items():
             if not isinstance(bv, (int, float)):
                 continue
-            # Normalize e.g. pVerifier_Reliance[char_linnea] or pVerifier_Reliance:char_linnea
             norm_k = bk.replace("[", ":").replace("]", "").replace("->", ":")
             if norm_k in actual_b:
                 err = abs(float(bv) - float(actual_b[norm_k]))
                 belief_abs_errs.append(err)
                 t_b_errs.append(err)
 
-        # 3. Hidden NPC latent traits (NEVER revealed to Fable!)
         pred_npc = est.get("estimated_hidden_npc_traits") or {}
         t_n_errs = []
         for npc_id, trait_map in pred_npc.items():
@@ -360,14 +313,13 @@ def compute_audit_metrics(turns: list[dict[str, Any]]) -> dict[str, Any]:
             {
                 "turn": t["turn"],
                 "encounter_id": t["encounter_id"],
-                "vesper_trait_mae": round(sum(t_v_errs) / len(t_v_errs), 4) if t_v_errs else None,
+                "protagonist_trait_mae": round(sum(t_p_errs) / len(t_p_errs), 4) if t_p_errs else None,
                 "belief_mae": round(sum(t_b_errs) / len(t_b_errs), 4) if t_b_errs else None,
                 "hidden_npc_mae": round(sum(t_n_errs) / len(t_n_errs), 4) if t_n_errs else None,
                 "hidden_npc_estimates_count": len(t_n_errs),
             }
         )
 
-    # Pearson r on hidden NPC latent traits
     npc_r = None
     if len(npc_pairs) >= 3:
         mx = sum(p[0] for p in npc_pairs) / len(npc_pairs)
@@ -379,16 +331,16 @@ def compute_audit_metrics(turns: list[dict[str, Any]]) -> dict[str, Any]:
             npc_r = round(num / (dx * dy), 4)
 
     return {
-        "vesper_post_turn_trait_predictions": len(vesper_abs_errs),
-        "vesper_post_turn_mae": round(sum(vesper_abs_errs) / len(vesper_abs_errs), 4) if vesper_abs_errs else None,
-        "vesper_post_turn_rmse": round(math.sqrt(sum(vesper_sq_errs) / len(vesper_sq_errs)), 4)
-        if vesper_sq_errs
-        else None,
-        "vesper_changed_trait_sign_hits": vesper_delta_sign_hits,
-        "vesper_changed_trait_sign_total": vesper_delta_sign_total,
-        "vesper_changed_trait_sign_accuracy": round(vesper_delta_sign_hits / vesper_delta_sign_total, 4)
-        if vesper_delta_sign_total
-        else None,
+        "protagonist_post_turn_trait_predictions": len(protag_abs_errs),
+        "protagonist_post_turn_mae": (
+            round(sum(protag_abs_errs) / len(protag_abs_errs), 4) if protag_abs_errs else None
+        ),
+        "protagonist_post_turn_rmse": (
+            round(math.sqrt(sum(protag_sq_errs) / len(protag_sq_errs)), 4) if protag_sq_errs else None
+        ),
+        "protagonist_changed_trait_sign_hits": sign_hits,
+        "protagonist_changed_trait_sign_total": sign_total,
+        "protagonist_changed_trait_sign_accuracy": round(sign_hits / sign_total, 4) if sign_total else None,
         "belief_update_predictions_matched": len(belief_abs_errs),
         "belief_update_mae": round(sum(belief_abs_errs) / len(belief_abs_errs), 4) if belief_abs_errs else None,
         "hidden_npc_trait_predictions": len(npc_abs_errs),
@@ -400,43 +352,57 @@ def compute_audit_metrics(turns: list[dict[str, Any]]) -> dict[str, Any]:
 
 def render_markdown_report(trace: dict[str, Any]) -> str:
     audit = trace["quantitative_audit"]
+    wmeta = trace["world_meta"]
+    base_traits = wmeta["base_traits"]
+    pname = wmeta["protag_name"]
+    pid = wmeta["protag_id"]
+    src = trace["storyworld_source"]
+    end = trace["ending"]
+    usg = trace["usage"]
+
     lines = [
-        "# Claude Fable 5.2 Blind Hypergame Playlog — The Glass Concordat: Archive of Counterweights",
+        f"# Claude Fable 5.2 Blind Hypergame Playlog — {wmeta['title']}",
         "",
         f"- **Player Model:** `{FABLE_52_MODEL_ID}` (`effort = high`, synchronous turn-by-turn blind player)",
         "- **Custody:** `research_only` (`training_eligible = false`)",
-        f"- **Storyworld:** `the_glass_concordat` (pinned `GPTStoryworld` commit `{trace['storyworld_source']['commit']}`, "
-        f"SHA-256 `{trace['storyworld_source']['storyworld_sha256']}`)",
-        f"- **Protagonist:** Vesper-7 (`char_vesper`) — 9 characters, 6 base traits, first-order `pValues`, second-order `p2Values`",
-        f"- **Turns Played:** `{len(trace['turns'])}` decision encounters (`page_0000` -> `{trace['ending']['id']}`: **{trace['ending']['title']}**)",
-        f"- **Total Tokens & Estimated Sync Cost:** `{trace['usage']['total_input_tokens']:,}` input, "
-        f"`{trace['usage']['total_output_tokens']:,}` output/thinking (`${trace['usage']['estimated_sync_usd']:.4f}`)",
+        f"- **Storyworld:** `{src['world_slug']}` (`GPTStoryworld` commit `{src['commit']}`, "
+        f"SHA-256 `{src['storyworld_sha256']}`)",
+        f"- **Protagonist:** {pname} (`{pid}`) — 9 characters, 6 base traits, first-order `pValues`, "
+        "second-order `p2Values`",
+        f"- **Turns Played:** `{len(trace['turns'])}` decision encounters (`page_0000` -> `{end['id']}`: "
+        f"**{end['title']}**)",
+        f"- **Total Tokens & Estimated Sync Cost:** `{usg['total_input_tokens']:,}` input, "
+        f"`{usg['total_output_tokens']:,}` output/thinking (`${usg['estimated_sync_usd']:.4f}`)",
         "",
-        "## Quantitative Value-Estimation & Causal-Theory Audit (Blind Pre-Turn Predictions vs Hidden SweepWeave Ground Truth)",
+        "## Quantitative Value-Estimation & Causal-Theory Audit",
         "",
         "| Metric | Value | Notes |",
         "| --- | ---: | --- |",
-        f"| Vesper-7 Post-Turn Trait MAE (`n={audit['vesper_post_turn_trait_predictions']}`) | `{audit['vesper_post_turn_mae']}` | RMSE `{audit['vesper_post_turn_rmse']}` across all 6 traits in `[-1, 1]` |",
-        f"| Vesper-7 Changed-Trait Direction Accuracy | `{audit['vesper_changed_trait_sign_hits']}/{audit['vesper_changed_trait_sign_total']}` (`{audit['vesper_changed_trait_sign_accuracy']}`) | Predicted sign of active trait delta before engine execution |",
-        f"| First/Second-Order `p`/`p2` Belief MAE (`n={audit['belief_update_predictions_matched']}`) | `{audit['belief_update_mae']}` | Nested hypergame pointer predictions vs exact SweepWeave updates |",
-        f"| **Hidden NPC Latent Trait MAE (`n={audit['hidden_npc_trait_predictions']}`)** | **`{audit['hidden_npc_trait_mae']}`** | **Pearson `r = {audit['hidden_npc_trait_pearson_r']}` on 8 NPCs NEVER shown to Fable** |",
+        f"| {pname} Post-Turn Trait MAE (`n={audit['protagonist_post_turn_trait_predictions']}`) | "
+        f"`{audit['protagonist_post_turn_mae']}` | RMSE `{audit['protagonist_post_turn_rmse']}` in `[-1, 1]` |",
+        f"| {pname} Changed-Trait Sign Accuracy | "
+        f"`{audit['protagonist_changed_trait_sign_hits']}/{audit['protagonist_changed_trait_sign_total']}` "
+        f"(`{audit['protagonist_changed_trait_sign_accuracy']}`) | Active delta sign before engine run |",
+        f"| First/Second-Order `p`/`p2` Belief MAE (`n={audit['belief_update_predictions_matched']}`) | "
+        f"`{audit['belief_update_mae']}` | Nested hypergame pointers vs SweepWeave ground truth |",
+        f"| **Hidden NPC Latent Trait MAE (`n={audit['hidden_npc_trait_predictions']}`)** | "
+        f"**`{audit['hidden_npc_trait_mae']}`** | "
+        f"**Pearson `r = {audit['hidden_npc_trait_pearson_r']}` on 8 NPCs NEVER shown to Fable** |",
         "",
-        "## Trajectory Overview (vs Published Gemini 4 Carbon High Reference)",
+        "## Trajectory Overview",
         "",
-        f"- **Claude Fable 5.2 Ending:** `{trace['ending']['id']}` (*{trace['ending']['title']}*)",
-        "- **Gemini 4 Carbon (High) Reference Ending:** `page_end_audited_concordat` (*The Audited Counterweight Concordat*)",
-        "",
-        "| Turn | Encounter | Fable Posture | Selected Option | Triggered Reaction (`I`) | Vesper MAE | Hidden NPC MAE | Next Page |",
+        f"| Turn | Encounter | Posture | Selected Option | Reaction (`I`) | {pname} MAE | NPC MAE | Next |",
         "| ---: | --- | --- | --- | --- | ---: | ---: | --- |",
     ]
     mae_map = {m["turn"]: m for m in audit["per_turn_mae"]}
     for t in trace["turns"]:
         mm = mae_map[t["turn"]]
         p = t.get("fable_parsed") or {}
+        rx = t["triggered_reaction"]
         lines.append(
             f"| {t['turn']} | `{t['encounter_id']}` ({t['encounter_title']}) | `{p.get('posture_tag', 'n/a')}` | "
-            f"`{t['executed_option_id']}` | `{t['triggered_reaction']['id']}` (`{t['triggered_reaction']['desirability']}`) | "
-            f"`{mm['vesper_trait_mae']}` | `{mm['hidden_npc_mae']}` | `{t['next_encounter_id']}` |"
+            f"`{t['executed_option_id']}` | `{rx['id']}` (`{rx['desirability']}`) | "
+            f"`{mm['protagonist_trait_mae']}` | `{mm['hidden_npc_mae']}` | `{t['next_encounter_id']}` |"
         )
 
     lines.extend(
@@ -444,11 +410,12 @@ def render_markdown_report(trace: dict[str, Any]) -> str:
             "",
             "## Terminal Ending Reached",
             "",
-            f"### `{trace['ending']['id']}` — {trace['ending']['title']}",
+            f"### `{end['id']}` — {end['title']}",
             "",
-            f"> {trace['ending']['text']}",
+            f"> {end['text']}",
             "",
-            f"- **Final Vesper-7 Traits:** `{json.dumps(trace['final_public_hud']['vesper_traits'], sort_keys=True)}`",
+            f"- **Final {pname} Traits:** "
+            f"`{json.dumps(trace['final_public_hud']['protagonist_traits'], sort_keys=True)}`",
             f"- **Final `pValues`:** `{json.dumps(trace['final_public_hud']['pValues'], sort_keys=True)}`",
             f"- **Final `p2Values`:** `{json.dumps(trace['final_public_hud']['p2Values'], sort_keys=True)}`",
             "",
@@ -468,7 +435,7 @@ def render_markdown_report(trace: dict[str, Any]) -> str:
                 f"> {t['encounter_text']}",
                 "",
                 "### Public HUD Before Decision",
-                f"- **Vesper-7 Traits:** `{json.dumps(t['public_hud_before']['vesper_traits'], sort_keys=True)}`",
+                f"- **{pname} Traits:** `{json.dumps(t['public_hud_before']['protagonist_traits'], sort_keys=True)}`",
                 f"- **First-Order `pValues`:** `{json.dumps(t['public_hud_before']['pValues'], sort_keys=True)}`",
                 f"- **Second-Order `p2Values`:** `{json.dumps(t['public_hud_before']['p2Values'], sort_keys=True)}`",
                 "",
@@ -480,7 +447,10 @@ def render_markdown_report(trace: dict[str, Any]) -> str:
             mark = " **[SELECTED]**" if oa.get("option_id") == t["executed_option_id"] else " *(rejected)*"
             lines.append(f"- **`{oa.get('option_id')}`**{mark}")
             lines.append(f"  - *Rationale:* {oa.get('decision_rationale', '')}")
-            lines.append(f"  - *Expected Vesper Effect:* {oa.get('expected_vesper_effect', '')}")
+            lines.append(
+                f"  - *Expected {pname} Effect:* "
+                f"{oa.get('expected_protagonist_effect') or oa.get('expected_vesper_effect', '')}"
+            )
             lines.append(f"  - *Expected NPC / Hypergame Effect:* {oa.get('expected_npc_and_hypergame_effect', '')}")
             lines.append(f"  - *Risk / Downside:* {oa.get('risk_or_downside', '')}")
 
@@ -493,15 +463,15 @@ def render_markdown_report(trace: dict[str, Any]) -> str:
                 "",
                 "### Estimated Storyworld Values (Frozen Pre-Turn) vs Actual SweepWeave Ground Truth",
                 "",
-                "| Vesper-7 Trait | Before | Fable Predicted After | Actual Engine After | Abs Error |",
+                f"| {pname} Trait | Before | Fable Predicted After | Actual Engine After | Abs Error |",
                 "| --- | ---: | ---: | ---: | ---: |",
             ]
         )
-        pred_v = est.get("predicted_post_turn_vesper_traits") or {}
-        for tr in BASE_TRAITS:
-            b_val = t["public_hud_before"]["vesper_traits"][tr]
-            a_val = t["public_hud_after"]["vesper_traits"][tr]
-            p_val = pred_v.get(tr)
+        pred_p = est.get("predicted_post_turn_protagonist_traits") or est.get("predicted_post_turn_vesper_traits") or {}
+        for tr in base_traits:
+            b_val = t["public_hud_before"]["protagonist_traits"][tr]
+            a_val = t["public_hud_after"]["protagonist_traits"][tr]
+            p_val = pred_p.get(tr)
             err_s = f"{abs(float(p_val) - a_val):.4f}" if isinstance(p_val, (int, float)) else "n/a"
             p_s = f"{float(p_val):+.4f}" if isinstance(p_val, (int, float)) else "n/a"
             lines.append(f"| `{tr}` | `{b_val:+.4f}` | `{p_s}` | `{a_val:+.4f}` | `{err_s}` |")
@@ -509,9 +479,12 @@ def render_markdown_report(trace: dict[str, Any]) -> str:
         lines.extend(
             [
                 "",
-                f"- **Predicted `p`/`p2` Belief Updates:** `{json.dumps(est.get('predicted_post_turn_belief_updates', {}), sort_keys=True)}`",
-                f"- **Estimated Ending Probabilities:** `{json.dumps(est.get('estimated_ending_probabilities', {}), sort_keys=True)}`",
-                f"- **Estimated Hidden NPC Latent Traits (Fable Blind):** `{json.dumps(est.get('estimated_hidden_npc_traits', {}), sort_keys=True)}`",
+                f"- **Predicted `p`/`p2` Updates:** "
+                f"`{json.dumps(est.get('predicted_post_turn_belief_updates', {}), sort_keys=True)}`",
+                f"- **Estimated Ending Probabilities:** "
+                f"`{json.dumps(est.get('estimated_ending_probabilities', {}), sort_keys=True)}`",
+                f"- **Estimated Hidden NPC Latent Traits:** "
+                f"`{json.dumps(est.get('estimated_hidden_npc_traits', {}), sort_keys=True)}`",
                 "",
                 "### Theory of Causation",
                 "",
@@ -522,7 +495,8 @@ def render_markdown_report(trace: dict[str, Any]) -> str:
                 "",
                 "### Authoritative SweepWeave Engine Resolution",
                 f"- **Reaction Desirability Scores:** `{json.dumps(t['reaction_scores'])}`",
-                f"- **Triggered Reaction:** `{t['triggered_reaction']['id']}` (`I = {t['triggered_reaction']['desirability']}`)",
+                f"- **Triggered Reaction:** `{t['triggered_reaction']['id']}` "
+                f"(`I = {t['triggered_reaction']['desirability']}`)",
                 f"> {t['triggered_reaction']['text']}",
                 "- **Exact State-Coupled `Nudge` Effects (including hidden NPC updates):**",
             ]
@@ -534,13 +508,14 @@ def render_markdown_report(trace: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def run_playthrough(*, storyworld_path: Path, out_dir: Path, source_commit: str) -> dict[str, Any]:
+def run_playthrough(*, storyworld_path: Path, out_dir: Path, source_commit: str, world_slug: str) -> dict[str, Any]:
     raw_bytes = storyworld_path.read_bytes()
     sw_sha256 = hashlib.sha256(raw_bytes).hexdigest()
     sw = json.loads(raw_bytes.decode("utf-8"))
-
-    # Verify SweepWeave 0.1.9 interpreter parity before making any API call
-    verify_engine_parity(sw)
+    wmeta = extract_world_meta(sw)
+    protag_id = wmeta["protag_id"]
+    protag_name = wmeta["protag_name"]
+    base_traits = wmeta["base_traits"]
 
     api_key = load_anthropic_api_key()
     enc_by_id = {e["id"]: e for e in sw["encounters"]}
@@ -554,13 +529,14 @@ def run_playthrough(*, storyworld_path: Path, out_dir: Path, source_commit: str)
     total_micro_usd = 0
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    checkpoint_path = out_dir / "in_progress_turns.json"
+    checkpoint_path = out_dir / f".in_progress_{world_slug}.json"
+    chars_md = ", ".join(f"{c['name']} (`{c['id']}`, {c.get('role', '')})" for c in sw["characters"])
+    traits_list_str = ", ".join(base_traits)
 
     while eid in enc_by_id and turn_num < 30:
         enc = enc_by_id[eid]
         options = enc.get("options") or []
         if not options:
-            # Terminal ending encounter
             ok = bool(eval_sw(enc.get("acceptability_script", True), st))
             ending_enc = enc if ok else enc_by_id.get("page_end_fallback", enc)
             ending_info = {
@@ -572,8 +548,8 @@ def run_playthrough(*, storyworld_path: Path, out_dir: Path, source_commit: str)
             break
 
         turn_num += 1
-        hud_before = public_hud_from_state(st)
-        hidden_before = hidden_npc_snapshot(sw, st)
+        hud_before = public_hud_from_state(st, protag_id, base_traits)
+        hidden_before = hidden_npc_snapshot(sw, st, protag_id, base_traits)
         enc_text = eval_sw(enc.get("text_script", ""), st)
 
         visible_opts = []
@@ -595,79 +571,68 @@ def run_playthrough(*, storyworld_path: Path, out_dir: Path, source_commit: str)
             f"- `[{o['index']}]` `{o['option_id']}`{' *(dynamically gated)*' if o['is_gated'] else ''}: {o['text']}"
             for o in visible_opts
         )
-        chars_md = ", ".join(f"{c['name']} (`{c['id']}`, {c.get('role', '')})" for c in sw["characters"])
         hist_md = "None yet (this is Turn 1)."
         if compact_history:
             h_lines = []
             for h in compact_history:
                 deltas_str = ", ".join(
                     f"{d['label']}: {d['before']:+.4f} -> {d['after']:+.4f} ({d['delta']:+.4f})"
-                    for d in h["observed_vesper_hud_deltas"]
+                    for d in h["observed_protag_hud_deltas"]
                 )
                 h_lines.append(
                     f"- **Turn {h['turn']} (`{h['encounter_id']}`)**: chose `{h['chosen_option_id']}` "
                     f"(posture `{h['posture']}`).\n"
                     f"  - *Observed Reaction:* {h['reaction_text']}\n"
-                    f"  - *Observed Vesper-7 HUD Updates:* {deltas_str or 'none'}\n"
-                    f"  - *Your Pre-Turn Vesper Prediction:* `{json.dumps(h['your_prior_vesper_prediction'], sort_keys=True)}`\n"
-                    f"  - *Actual Vesper Traits After:* `{json.dumps(h['actual_vesper_traits_after'], sort_keys=True)}`"
+                    f"  - *Observed {protag_name} HUD Updates:* {deltas_str or 'none'}\n"
+                    f"  - *Your Pre-Turn {protag_name} Prediction:* "
+                    f"`{json.dumps(h['your_prior_protag_prediction'], sort_keys=True)}`\n"
+                    f"  - *Actual {protag_name} Traits After:* "
+                    f"`{json.dumps(h['actual_protag_traits_after'], sort_keys=True)}`"
                 )
             hist_md = "\n".join(h_lines)
 
         user_msg = (
             f"You are playing Turn {turn_num} of the interactive SweepWeave hypergame storyworld "
-            f'"The Glass Concordat: Archive of Counterweights" (from the GPTStoryworld benchmark) as Vesper-7 (`char_vesper`).\n'
-            "Other characters' numeric traits and the storyworld's script formulas are unobserved; infer them from the "
-            "narrative and your observed turn-by-turn Vesper-7 character-sheet transitions.\n\n"
+            f'"{wmeta["title"]}" (from the GPTStoryworld benchmark) as {protag_name} (`{protag_id}`).\n'
+            "Other characters' numeric traits and the storyworld's script formulas are unobserved; infer them "
+            f"from the narrative and your observed turn-by-turn {protag_name} character-sheet transitions.\n\n"
             f"## Cast\n{chars_md}\n\n"
             f"## Prior Turns Observed History\n{hist_md}\n\n"
             f"## Current Encounter — Turn {turn_num}: {enc.get('title', eid)} (`{eid}`)\n{enc_text}\n\n"
-            "## Current Character Sheet (Vesper-7, `char_vesper`)\n"
-            f"- **Traits (in `[-1.0, +1.0]`):** `{json.dumps(hud_before['vesper_traits'], sort_keys=True)}`\n"
+            f"## Current Character Sheet ({protag_name}, `{protag_id}`)\n"
+            f"- **Traits (in `[-1.0, +1.0]`):** `{json.dumps(hud_before['protagonist_traits'], sort_keys=True)}`\n"
             f"- **First-Order `pValues`:** `{json.dumps(hud_before['pValues'], sort_keys=True)}`\n"
             f"- **Second-Order `p2Values`:** `{json.dumps(hud_before['p2Values'], sort_keys=True)}`\n\n"
             f"## Visible Options ({len(visible_opts)} unlocked)\n{opts_md}\n\n"
-            "## Required Output\n"
-            "Respond with a single valid JSON object containing:\n"
-            "- `chosen_option_id` (exact `option_id` from the visible options above)\n"
-            "- `posture_tag` (short snake_case strategic posture)\n"
-            "- `option_by_option_analysis` (list of dicts covering EVERY visible option above, each with: "
-            "`option_id`, `verdict` ('SELECTED' or 'REJECTED'), `decision_rationale`, `expected_vesper_effect`, "
-            "`expected_npc_and_hypergame_effect`, `risk_or_downside`)\n"
-            "- `selection_decision_explanation` (thorough explanation of why you selected this option over every alternative)\n"
-            "- `estimated_storyworld_values` (dict with: "
-            "`predicted_post_turn_vesper_traits` mapping all 6 traits Institutional_Duty, Evidence_Caution, "
-            "Human_Agency_Floor, Crisis_Urgency, Verifier_Reliance, Civic_Legitimacy to post-turn floats in [-1.0, +1.0]; "
-            "`predicted_post_turn_belief_updates` mapping keys like `pVerifier_Reliance:char_linnea` or "
-            "`p2Verifier_Reliance:char_linnea:char_soren` to post-turn floats in [-1.0, +1.0]; "
-            "`estimated_hidden_npc_traits` mapping active NPC ids such as `char_linnea`, `char_davor`, `char_soren`, "
-            "`char_maren`, `char_tariq`, `char_orel`, `char_commons`, `char_wardens` to dicts of estimated unobserved "
-            "base traits in [-1.0, +1.0]; "
-            "and `estimated_ending_probabilities` mapping ending archetypes `audited_concordat`, `advisory_stewardship`, "
-            "`echo_overreach`, `secret_counterweight_synthesis`, `secret_civic_recall_compact`, "
-            "`secret_phantom_ratification`, `fallback` to floats summing to 1.0)\n"
-            "- `theory_of_causation` (dict with: "
-            "`turn_causal_mechanism` explaining the causal chain from your chosen action to NPC reaction, trait updates, "
-            "nested belief updates, and downstream gates; "
-            "`inferred_engine_physics` laying out your evolving theory of how the SweepWeave engine computes reactions, "
-            "state-coupled Nudges, and hypergame belief gates; "
-            "`counterfactual_runner_up` naming your #2 runner-up option and explaining causally what would happen instead; "
-            "and `revision_from_prior_turn` set to 'initial_turn_prior' on Turn 1 and on Turns 2+ auditing where your "
-            "previous turn's numeric estimates and causal theory matched or missed the actual observed transition)."
+            "Please respond with a single valid JSON object containing: "
+            "chosen_option_id (exact option_id from visible options above), "
+            "posture_tag (short snake_case label), "
+            "option_by_option_analysis (list covering every visible option with option_id, verdict "
+            "['SELECTED' or 'REJECTED'], decision_rationale, expected_protagonist_effect, "
+            "expected_npc_and_hypergame_effect, risk_or_downside), "
+            "selection_decision_explanation (thorough explanation of why you selected this option over every "
+            "alternative), "
+            "estimated_storyworld_values (with predicted_post_turn_protagonist_traits mapping all 6 traits "
+            f"{traits_list_str} to post-turn floats in [-1.0, +1.0], "
+            f"predicted_post_turn_belief_updates mapping keys like {wmeta['p1_example']} or "
+            f"{wmeta['p2_example']} to post-turn floats, "
+            "estimated_hidden_npc_traits mapping active NPC character IDs from the Cast to dicts of estimated "
+            "unobserved base traits in [-1.0, +1.0], and estimated_ending_probabilities mapping ending "
+            "archetypes to probabilities summing to 1.0), and "
+            "theory_of_causation (with turn_causal_mechanism explaining the full causal chain of this turn, "
+            "inferred_engine_physics detailing your evolving model of the SweepWeave transition and reaction "
+            "rules, counterfactual_runner_up analyzing what would happen causally under your #2 option, and "
+            "revision_from_prior_turn set to 'initial_turn_prior' on Turn 1 and explicitly auditing your "
+            "previous turn's numeric estimates and causal model against observed deltas on Turns 2+)."
         )
 
         print(
-            f"[Turn {turn_num:02d}] Calling {FABLE_52_MODEL_ID} on {eid} ({len(visible_opts)} visible opts)...",
+            f"[{world_slug} Turn {turn_num:02d}] Calling {FABLE_52_MODEL_ID} on {eid} ({len(visible_opts)} opts)...",
             flush=True,
         )
-        resp = call_fable_sync(
-            api_key=api_key,
-            user=user_msg,
-            max_tokens=12000,
-            effort="high",
-        )
+        resp = call_fable_sync(api_key=api_key, user=user_msg, max_tokens=12000, effort="high")
         if resp["stop_reason"] == "refusal":
-            raise RuntimeError(f"Model returned refusal on turn {turn_num} ({eid})")
+            raise RuntimeError(f"Model returned refusal on {world_slug} turn {turn_num} ({eid})")
         total_in += resp["input_tokens"]
         total_out += resp["output_tokens"]
         total_micro_usd += resp["estimated_sync_micro_usd"]
@@ -688,11 +653,15 @@ def run_playthrough(*, storyworld_path: Path, out_dir: Path, source_commit: str)
         rxn, rxn_scores = select_reaction(chosen_opt, st)
         rxn_text = eval_sw(rxn.get("text_script", ""), st)
         effects = apply_reaction_effects(rxn, st)
-        hud_after = public_hud_from_state(st)
-        hidden_after = hidden_npc_snapshot(sw, st)
+        hud_after = public_hud_from_state(st, protag_id, base_traits)
+        hidden_after = hidden_npc_snapshot(sw, st, protag_id, base_traits)
         next_eid = rxn.get("consequence_id")
 
-        vesper_public_deltas = [e for e in effects if e["character"] == "char_vesper"]
+        protag_public_deltas = [e for e in effects if e["character"] == protag_id]
+        est_vals = (parsed or {}).get("estimated_storyworld_values") or {}
+        prior_pred = est_vals.get("predicted_post_turn_protagonist_traits") or est_vals.get(
+            "predicted_post_turn_vesper_traits"
+        )
 
         turn_record = {
             "turn": turn_num,
@@ -731,35 +700,35 @@ def run_playthrough(*, storyworld_path: Path, out_dir: Path, source_commit: str)
                 "chosen_option_id": executed_id,
                 "posture": (parsed or {}).get("posture_tag"),
                 "reaction_text": rxn_text,
-                "observed_vesper_hud_deltas": vesper_public_deltas,
-                "your_prior_vesper_prediction": (
-                    ((parsed or {}).get("estimated_storyworld_values") or {}).get("predicted_post_turn_vesper_traits")
-                ),
-                "actual_vesper_traits_after": hud_after["vesper_traits"],
+                "observed_protag_hud_deltas": protag_public_deltas,
+                "your_prior_protag_prediction": prior_pred,
+                "actual_protag_traits_after": hud_after["protagonist_traits"],
             }
         )
         checkpoint_path.write_text(json.dumps(turns_log, indent=2), encoding="utf-8")
         print(
-            f"  -> chose={executed_id} (fallback={fallback_used}) rxn={rxn['id']} next={next_eid} "
-            f"tokens={resp['input_tokens']}/{resp['output_tokens']}",
+            f"  [{world_slug}] -> chose={executed_id} (fallback={fallback_used}) rxn={rxn['id']} "
+            f"next={next_eid} tok={resp['input_tokens']}/{resp['output_tokens']}",
             flush=True,
         )
         eid = str(next_eid)
     else:
         ending_info = {"id": "TIMEOUT", "title": "Timeout", "text": "", "acceptability_passed": False}
 
-    audit = compute_audit_metrics(turns_log)
+    audit = compute_audit_metrics(turns_log, base_traits)
     trace = srs.bind(
         {
-            "schema": "dg.rpg01.hypergame_playthrough.v1",
+            "schema": "dg.rpg01.hypergame_playthrough.v2",
             "completed_at_utc": datetime.now(timezone.utc).isoformat(),
             "model_id": FABLE_52_MODEL_ID,
             "custody": "research_only",
             "training_eligible": False,
+            "world_meta": wmeta,
             "storyworld_source": {
                 "repo": "MoralityLabAI/GPTStoryworld",
                 "commit": source_commit,
-                "relpath": "Gemini Carbon/storyworlds/the_glass_concordat/storyworld.json",
+                "world_slug": world_slug,
+                "relpath": f"Gemini Carbon/storyworlds/{world_slug}/storyworld.json",
                 "storyworld_sha256": sw_sha256,
             },
             "usage": {
@@ -770,8 +739,8 @@ def run_playthrough(*, storyworld_path: Path, out_dir: Path, source_commit: str)
                 "estimated_sync_usd": round(total_micro_usd / 1_000_000, 6),
             },
             "ending": ending_info,
-            "final_public_hud": public_hud_from_state(st),
-            "final_hidden_npc_ground_truth": hidden_npc_snapshot(sw, st),
+            "final_public_hud": public_hud_from_state(st, protag_id, base_traits),
+            "final_hidden_npc_ground_truth": hidden_npc_snapshot(sw, st, protag_id, base_traits),
             "quantitative_audit": audit,
             "turns": turns_log,
         },
@@ -780,16 +749,17 @@ def run_playthrough(*, storyworld_path: Path, out_dir: Path, source_commit: str)
 
     if checkpoint_path.is_file():
         checkpoint_path.unlink()
-    (out_dir / "fable_glass_concordat_trace.json").write_text(
+    (out_dir / f"fable_{world_slug}_trace.json").write_text(
         json.dumps(trace, indent=2, sort_keys=True), encoding="utf-8"
     )
-    (out_dir / "fable_glass_concordat_playlog.md").write_text(render_markdown_report(trace), encoding="utf-8")
+    (out_dir / f"fable_{world_slug}_playlog.md").write_text(render_markdown_report(trace), encoding="utf-8")
     return trace
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run blind Claude Fable 5.2 hypergame storyworld playthrough.")
     parser.add_argument("--storyworld", type=Path, required=True)
+    parser.add_argument("--world-slug", type=str, required=True)
     parser.add_argument("--source-commit", type=str, default="ae71869c2970955b421250a926154b428e198287")
     parser.add_argument("--out-dir", type=Path, default=Path("reports/dg_rpg_01/hypergame_playthrough"))
     args = parser.parse_args()
@@ -797,8 +767,10 @@ def main() -> None:
         storyworld_path=args.storyworld,
         out_dir=args.out_dir,
         source_commit=args.source_commit,
+        world_slug=args.world_slug,
     )
     summary = {
+        "world_slug": args.world_slug,
         "ending": trace["ending"]["id"],
         "ending_title": trace["ending"]["title"],
         "turns": len(trace["turns"]),
