@@ -5,7 +5,7 @@ import argparse
 import json
 from pathlib import Path
 
-from datagoblin.training_gym.hg_epd_01 import export_pack
+from datagoblin.training_gym.hg_epd_01 import export_pack, opaque_reference
 
 
 def audit_trilogy(path):
@@ -51,6 +51,7 @@ def audit_trilogy(path):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     sp = p.add_subparsers(dest="command", required=True)
+    sp.add_parser("witness")
     g = sp.add_parser("generate")
     g.add_argument("--out", type=Path, required=True)
     g.add_argument("--split", choices=("train", "dev", "ood"), required=True)
@@ -82,7 +83,9 @@ def main():
     c.add_argument("--checkpoints", type=Path, nargs="*", default=[])
     c.add_argument("--loops", type=int, default=3)
     args = p.parse_args()
-    if args.command == "generate":
+    if args.command == "witness":
+        r = {"rows": opaque_reference(), "evidence": "exact rational opaque-channel witness"}
+    elif args.command == "generate":
         r = export_pack(args.out, args.split, args.count, args.seed, args.horizon, args.lookahead)
     elif args.command == "audit":
         r = {"worlds": [audit_trilogy(path) for path in args.traces],
