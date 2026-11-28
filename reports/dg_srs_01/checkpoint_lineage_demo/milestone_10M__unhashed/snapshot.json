@@ -1,0 +1,34 @@
+{
+  "architecture": {
+    "context": 2048,
+    "executed_blocks": 24,
+    "feedback": "direct",
+    "precision": "BF16 compute; FP32 master and AdamW moments",
+    "reasoning_visits": 2,
+    "shared_reasoning_blocks": 10,
+    "unique_trainable_parameters": 999352320
+  },
+  "backend": "A100-SXM4-40GB, CUDA; historical engineering pilot",
+  "checkpoint_id": "aleph-direct-A-10m-replacement-v2-historical",
+  "checkpoint_sha256": null,
+  "data_manifest_sha256": null,
+  "loss_bearing_labels": 4825552,
+  "observed_development_summary": {
+    "final_learning_rate": 1.25e-05,
+    "full_size_restart_parity_reported": true,
+    "heldout_quality": null,
+    "last_full_group_loss_nats_per_label": 7.0351,
+    "peak_allocated_memory_gb": 20.4,
+    "peak_reserved_memory_gb": 21.5,
+    "throughput_positions_per_second_approx": 4520
+  },
+  "processed_positions": 10000000,
+  "schedule_note": "Handoff identifies 200M warmup positions and corrects pilot README transcription of 20M; freeze actual runner recipe before prospectively forecasting.",
+  "schema": "dg.srs01.checkpoint_snapshot.v1",
+  "scope": "Historical report only. No live checkpoint verification; hashes deliberately null. Use retrospective mode only. Current checkpoint must be supplied by the local operator.",
+  "source_ids": [
+    "pilot",
+    "handoff",
+    "strict"
+  ]
+}

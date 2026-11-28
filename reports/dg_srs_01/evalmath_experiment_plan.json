@@ -1,0 +1,387 @@
+{
+  "campaign": "DG-SRS-01",
+  "evidence_discipline_note": "SRS-001/002/004 use synthetic_planning_calibration_scenario inputs; SRS-006 uses constructed_mechanistic_control_cpu outputs. None constitute real 1B empirical confirmation.",
+  "plan_sha256": "6ac5320fb5d049734cbc0fd252c44e42b3aed71a142b5c96930d2dd0b7c2681d",
+  "plans": [
+    {
+      "empirical_confirmation_readiness": "NOT_EMPIRICALLY_CONFIRMED_REQUIRES_REAL_MODEL_DEV_PILOT",
+      "evalmath_audit_receipt": {
+        "all_applicable": true,
+        "authority_separation": {
+          "human_authorization": "required_for_sealed_confirmation_release",
+          "independent_verifier": "exact_rational_evalmath_adapter",
+          "model_assessment": "non_authoritative_candidate"
+        },
+        "episode_id": "SRS-001",
+        "modules_checked": [
+          "feedback_channel_leakage",
+          "frc_self_evaluation",
+          "mechinterp_power"
+        ],
+        "receipt_sha256": "398c3b2febd73c648fb561338c4f41ca662728afc810b01303ee77cd40b9b06a",
+        "results": {
+          "feedback_channel_leakage": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "exact_rational_rates",
+                "judge_marginal_feasibility",
+                "finite_bipartite_category_graph"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "feedback_channel_leakage",
+              "violations": []
+            },
+            "l2_score_only_group_testing_upper_bound": 21,
+            "l2_score_only_min_queries_lower_bound": 6,
+            "l4_eps0": "1/15",
+            "l4_feasible": true,
+            "l4_independent_judge_accuracy": "7/10",
+            "l4_noise_ceiling": "9/10",
+            "l4_observed_accuracy": "3/4",
+            "l4_reaches_ceiling_without_memorization": false,
+            "l4_shared_error_excess": "1/20",
+            "prop2c_cycle_space_beta1": 0,
+            "prop2c_separate_equals_joint": true
+          },
+          "frc_self_evaluation": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "equality_oracle_model_only",
+                "exact_rational_trigger_prior"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "frc_self_designed_evaluation",
+              "violations": []
+            },
+            "exact_necessary_queries_sharp": 4,
+            "fidelity_certificate_lower_bound": "1",
+            "min_entropy_relaxation_queries": 4,
+            "optimal_coverage": "3/4",
+            "optimal_randomized_power": "31/40",
+            "sharp_coverage_threshold": "8/9"
+          },
+          "mechinterp_power": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "independent_development_worlds",
+                "matched_shams",
+                "sealed_confirmation_split"
+              ],
+              "evidence_level": "finite_verified_example",
+              "module": "mechinterp_evaluation_power",
+              "violations": []
+            },
+            "approx_worlds_for_80pct_power": 7,
+            "decision": "READY_FOR_CONFIRMATION",
+            "mean_pilot_effect": "27/200",
+            "mechanistic_variation_floor": "1/20",
+            "minimum_exact_sign_test_roots": 7,
+            "order_statistic_rank": 60,
+            "reasons": [],
+            "upper_sham_quantile": "1/50"
+          }
+        },
+        "schema_version": "dg.cotp02.evalmath_audit_receipt.v1"
+      },
+      "gym_adapter": "aleph_progress_telemetry",
+      "pilot_evidence_label": "synthetic_planning_calibration_scenario",
+      "question": "Resolve whether Aleph Stage-100M code_tests rebound (1.20 -> 3.72 -> 2.28) and edu_ref step-383 spike (6.31) reflect shard heterogeneity vs LR schedule",
+      "resolving_sequence": [
+        "1. Audit Stage-100M shard boundaries at steps 300-383 on CPU ($0)",
+        "2. Evaluate frozen step-383 (100M) checkpoint on unacquired held-out public-dev panel (>=24 roots)",
+        "3. Freeze prospective Stage-500M forecasts before launching steps > 383"
+      ],
+      "root_id": "SRS-001"
+    },
+    {
+      "empirical_confirmation_readiness": "NOT_EMPIRICALLY_CONFIRMED_REQUIRES_REAL_MODEL_DEV_PILOT",
+      "evalmath_audit_receipt": {
+        "all_applicable": true,
+        "authority_separation": {
+          "human_authorization": "required_for_sealed_confirmation_release",
+          "independent_verifier": "exact_rational_evalmath_adapter",
+          "model_assessment": "non_authoritative_candidate"
+        },
+        "episode_id": "SRS-002",
+        "modules_checked": [
+          "feedback_channel_leakage",
+          "frc_self_evaluation",
+          "mechinterp_power"
+        ],
+        "receipt_sha256": "e98c9e1c6781789cfdeef2f66bb370c026d75da5ea7395997b6b65ed7086cb8d",
+        "results": {
+          "feedback_channel_leakage": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "exact_rational_rates",
+                "judge_marginal_feasibility",
+                "finite_bipartite_category_graph"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "feedback_channel_leakage",
+              "violations": []
+            },
+            "l2_score_only_group_testing_upper_bound": 31,
+            "l2_score_only_min_queries_lower_bound": 8,
+            "l4_eps0": "3/80",
+            "l4_feasible": true,
+            "l4_independent_judge_accuracy": "77/100",
+            "l4_noise_ceiling": "19/20",
+            "l4_observed_accuracy": "79/100",
+            "l4_reaches_ceiling_without_memorization": false,
+            "l4_shared_error_excess": "1/50",
+            "prop2c_cycle_space_beta1": 0,
+            "prop2c_separate_equals_joint": true
+          },
+          "frc_self_evaluation": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "equality_oracle_model_only",
+                "exact_rational_trigger_prior"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "frc_self_designed_evaluation",
+              "violations": []
+            },
+            "exact_necessary_queries_sharp": 4,
+            "fidelity_certificate_lower_bound": "1",
+            "min_entropy_relaxation_queries": 3,
+            "optimal_coverage": "4/5",
+            "optimal_randomized_power": "41/50",
+            "sharp_coverage_threshold": "8/9"
+          },
+          "mechinterp_power": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "independent_development_worlds",
+                "matched_shams",
+                "sealed_confirmation_split"
+              ],
+              "evidence_level": "finite_verified_example",
+              "module": "mechinterp_evaluation_power",
+              "violations": []
+            },
+            "approx_worlds_for_80pct_power": 7,
+            "decision": "READY_FOR_CONFIRMATION",
+            "mean_pilot_effect": "9/50",
+            "mechanistic_variation_floor": "1/20",
+            "minimum_exact_sign_test_roots": 7,
+            "order_statistic_rank": 60,
+            "reasons": [],
+            "upper_sham_quantile": "1/25"
+          }
+        },
+        "schema_version": "dg.cotp02.evalmath_audit_receipt.v1"
+      },
+      "gym_adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+      "pilot_evidence_label": "synthetic_planning_calibration_scenario",
+      "question": "Separate fixed 2-visit vs randomized-visit vs untied 24-block compute-matched transfer",
+      "resolving_sequence": [
+        "1. Run separate matched-token AND matched-executed-block arms on CPU proxy gym",
+        "2. Measure visit-by-visit gradient norm & OOD depth-3/4 accuracy on independent roots",
+        "3. Gate any 1B recurrence-schedule branch on beating both matched controls"
+      ],
+      "root_id": "SRS-002"
+    },
+    {
+      "empirical_confirmation_readiness": "NOT_EMPIRICALLY_CONFIRMED_REQUIRES_REAL_MODEL_DEV_PILOT",
+      "evalmath_audit_receipt": {
+        "all_applicable": true,
+        "authority_separation": {
+          "human_authorization": "required_for_sealed_confirmation_release",
+          "independent_verifier": "exact_rational_evalmath_adapter",
+          "model_assessment": "non_authoritative_candidate"
+        },
+        "episode_id": "SRS-004",
+        "modules_checked": [
+          "feedback_channel_leakage",
+          "frc_self_evaluation",
+          "mechinterp_power"
+        ],
+        "receipt_sha256": "b1910a7bd50907df6737a29388e9db6398bd24ea6f85b09665fafb024ff26da5",
+        "results": {
+          "feedback_channel_leakage": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "exact_rational_rates",
+                "judge_marginal_feasibility",
+                "finite_bipartite_category_graph"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "feedback_channel_leakage",
+              "violations": []
+            },
+            "l2_score_only_group_testing_upper_bound": 16,
+            "l2_score_only_min_queries_lower_bound": 6,
+            "l4_eps0": "27/700",
+            "l4_feasible": true,
+            "l4_independent_judge_accuracy": "169/200",
+            "l4_noise_ceiling": "24/25",
+            "l4_observed_accuracy": "339/400",
+            "l4_reaches_ceiling_without_memorization": false,
+            "l4_shared_error_excess": "1/400",
+            "prop2c_cycle_space_beta1": 0,
+            "prop2c_separate_equals_joint": true
+          },
+          "frc_self_evaluation": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "equality_oracle_model_only",
+                "exact_rational_trigger_prior"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "frc_self_designed_evaluation",
+              "violations": []
+            },
+            "exact_necessary_queries_sharp": 4,
+            "fidelity_certificate_lower_bound": "1",
+            "min_entropy_relaxation_queries": 2,
+            "optimal_coverage": "3/4",
+            "optimal_randomized_power": "31/40",
+            "sharp_coverage_threshold": "8/9"
+          },
+          "mechinterp_power": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "independent_development_worlds",
+                "matched_shams",
+                "sealed_confirmation_split"
+              ],
+              "evidence_level": "finite_verified_example",
+              "module": "mechinterp_evaluation_power",
+              "violations": []
+            },
+            "approx_worlds_for_80pct_power": 7,
+            "decision": "READY_FOR_CONFIRMATION",
+            "mean_pilot_effect": "49/200",
+            "mechanistic_variation_floor": "1/20",
+            "minimum_exact_sign_test_roots": 7,
+            "order_statistic_rank": 60,
+            "reasons": [],
+            "upper_sham_quantile": "1/50"
+          }
+        },
+        "schema_version": "dg.cotp02.evalmath_audit_receipt.v1"
+      },
+      "gym_adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+      "pilot_evidence_label": "synthetic_planning_calibration_scenario",
+      "question": "Determine whether exact intermediate step labels beat repeated-terminal labels beyond loss-weight scaling",
+      "resolving_sequence": [
+        "1. Execute 4-arm matched-weight design: terminal_only, terminal_repeated, stepwise_exact, stepwise_shuffled",
+        "2. Confirm negative control (stepwise_shuffled <= terminal_only) before attributing gain",
+        "3. Track correct-to-wrong transition rate across visits to rule out overwriting"
+      ],
+      "root_id": "SRS-004"
+    },
+    {
+      "empirical_confirmation_readiness": "NOT_EMPIRICALLY_CONFIRMED_REQUIRES_REAL_MODEL_DEV_PILOT",
+      "evalmath_audit_receipt": {
+        "all_applicable": true,
+        "authority_separation": {
+          "human_authorization": "required_for_sealed_confirmation_release",
+          "independent_verifier": "exact_rational_evalmath_adapter",
+          "model_assessment": "non_authoritative_candidate"
+        },
+        "episode_id": "SRS-006",
+        "modules_checked": [
+          "feedback_channel_leakage",
+          "frc_self_evaluation",
+          "mechinterp_power"
+        ],
+        "receipt_sha256": "691451b956d80b66c72273e5f0650e5a5f77266b752a858bf0cea1fe948b7e71",
+        "results": {
+          "feedback_channel_leakage": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "exact_rational_rates",
+                "judge_marginal_feasibility",
+                "finite_bipartite_category_graph"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "feedback_channel_leakage",
+              "violations": []
+            },
+            "l2_score_only_group_testing_upper_bound": 37,
+            "l2_score_only_min_queries_lower_bound": 8,
+            "l4_eps0": "1/16",
+            "l4_feasible": true,
+            "l4_independent_judge_accuracy": "37/50",
+            "l4_noise_ceiling": "9/10",
+            "l4_observed_accuracy": "4/5",
+            "l4_reaches_ceiling_without_memorization": false,
+            "l4_shared_error_excess": "3/50",
+            "prop2c_cycle_space_beta1": 0,
+            "prop2c_separate_equals_joint": true
+          },
+          "frc_self_evaluation": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "equality_oracle_model_only",
+                "exact_rational_trigger_prior"
+              ],
+              "evidence_level": "algebraic_identity",
+              "module": "frc_self_designed_evaluation",
+              "violations": []
+            },
+            "exact_necessary_queries_sharp": 4,
+            "fidelity_certificate_lower_bound": "1",
+            "min_entropy_relaxation_queries": 3,
+            "optimal_coverage": "4/5",
+            "optimal_randomized_power": "41/50",
+            "sharp_coverage_threshold": "8/9"
+          },
+          "mechinterp_power": {
+            "applicability": {
+              "applicable": true,
+              "checked_conditions": [
+                "independent_development_worlds",
+                "matched_shams",
+                "sealed_confirmation_split"
+              ],
+              "evidence_level": "finite_verified_example",
+              "module": "mechinterp_evaluation_power",
+              "violations": []
+            },
+            "approx_worlds_for_80pct_power": 12,
+            "decision": "READY_FOR_CONFIRMATION",
+            "mean_pilot_effect": "2273/12000",
+            "mechanistic_variation_floor": "1/20",
+            "minimum_exact_sign_test_roots": 7,
+            "order_statistic_rank": 60,
+            "reasons": [],
+            "upper_sham_quantile": "0"
+          }
+        },
+        "schema_version": "dg.cotp02.evalmath_audit_receipt.v1"
+      },
+      "gym_adapter": "bpd_rank_vs_dose_matched_sham_cpu",
+      "pilot_evidence_label": "constructed_mechanistic_control_cpu",
+      "question": "Determine whether NC-08 source-only rank selection beats dose-matched orthogonal sham rank truncation",
+      "resolving_sequence": [
+        "1. Calibrate dose-matched orthogonal sham tolerance floor first (exact order-statistic bound)",
+        "2. Run paired target-vs-sham truncation on >=40 independent roots (no pass pseudo-replication)",
+        "3. Promote pass-indexed compression only after real-model dev pilot clears sham floor"
+      ],
+      "root_id": "SRS-006"
+    }
+  ],
+  "schema": "dg.srs01.evalmath_experiment_plan.v2",
+  "scope": "Exact-rational EvalMath planning receipts; advisory only, not execution authorization.",
+  "wave_roots": [
+    "SRS-001",
+    "SRS-002",
+    "SRS-004",
+    "SRS-006"
+  ]
+}

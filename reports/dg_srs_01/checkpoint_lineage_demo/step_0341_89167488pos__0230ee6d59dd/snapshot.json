@@ -1,0 +1,166 @@
+{
+  "architecture": {
+    "answer_visits": 1,
+    "context": 2048,
+    "core_ff": 8960,
+    "executed_blocks": 24,
+    "execution_order": "[0, 1..10, 1..10, 11, 12, 13]",
+    "feedback": "direct",
+    "full_gradient_all_visits": true,
+    "head": "tied",
+    "kv_heads": 4,
+    "norm": "pre-RMSNorm with final RMSNorm",
+    "physical_shell_and_answer_blocks": 4,
+    "policy": "direct-A",
+    "position": "RoPE (base=10000)",
+    "precision": "explicit BF16 dense compute; FP32 master weights and AdamW moments (host CPU offload)",
+    "query_heads": 16,
+    "reasoning_visits": 2,
+    "shared_reasoning_blocks": 10,
+    "shell_and_answer_ff": 8192,
+    "unique_trainable_parameters": 999352320,
+    "vocab": 49152,
+    "width": 2048
+  },
+  "backend": "TPU v5e-1 (world_size=1, 16 GiB HBM, host_cpu_fp32_sdpa_compiled, torch 2.14.1+cpu); handed off from A100-SXM4-40GB at step 39 / 10M positions",
+  "checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0341-group_0341_370a39debccc",
+  "checkpoint_sha256": "0230ee6d59dd487abca068435f036f216905bc9156df19504dd20984694c5f50",
+  "chronology_status": "retrospective_superseded_by_step_383",
+  "data_manifest_sha256": "194a8b0febce37de7497c34b9d20c8f1e10879a1065fe297a8da5d4c607ae232",
+  "durable_step": 339,
+  "durable_store_commit": "bc73a6ff84c0b3632c30c402d044cee800e9bc9d",
+  "durable_store_uri": "hf://models/AlephFunk/aleph-10b-stage-100m-checkpoints/runs/stage_100m_tpu_v5e1/group_0341_370a39debccc",
+  "handoff_receipt_sha256": "1c50109d4401efa99859df56fcf81bb445256412c6dea7011261d3860fc37f7f",
+  "loss_bearing_labels": 83809006,
+  "observed_at_utc": "2026-11-28T16:02:35.000Z",
+  "observed_development_summary": {
+    "heldout_quality": null,
+    "milestone_trajectory": {
+      "step_001_262k": {
+        "grad_norm": 15.898951,
+        "loss": 11.280681,
+        "lr": 3.2768e-07,
+        "pos_per_s": 4513.63
+      },
+      "step_039_10m_pilot_end": {
+        "grad_norm": 2.006815,
+        "loss": 7.125203,
+        "lr": 1.25e-05,
+        "pos_per_s": 4429.05
+      },
+      "step_040_10_26m_tpu_handoff": {
+        "grad_norm": 5.124412,
+        "lane_nll": {
+          "code_tests": 9.101,
+          "educational_reference": 8.4337,
+          "informal_math": 8.514,
+          "scientific_papers": 8.8176
+        },
+        "loss": 8.643974,
+        "lr": 1.282768e-05,
+        "pos_per_s": 3822.95
+      },
+      "step_100_26m": {
+        "grad_norm": 1.820743,
+        "lane_nll": {
+          "code_tests": 4.6708,
+          "educational_reference": 7.1974,
+          "informal_math": 6.5453,
+          "scientific_papers": 7.6433
+        },
+        "loss": 6.555638,
+        "lr": 3.248848e-05,
+        "pos_per_s": 4690.68
+      },
+      "step_200_52_2m": {
+        "grad_norm": 1.975133,
+        "lane_nll": {
+          "code_tests": 2.0445,
+          "educational_reference": 6.6753,
+          "informal_math": 6.0393,
+          "scientific_papers": 6.9799
+        },
+        "loss": 5.523365,
+        "lr": 6.525648e-05,
+        "pos_per_s": 5488.93
+      },
+      "step_300_78_4m": {
+        "grad_norm": 1.517014,
+        "lane_nll": {
+          "code_tests": 1.5194,
+          "educational_reference": 4.2493,
+          "informal_math": 5.2884,
+          "scientific_papers": 6.2594
+        },
+        "loss": 4.109119,
+        "lr": 9.802448e-05,
+        "pos_per_s": 5237.95
+      },
+      "step_341_89_2m_current": {
+        "grad_norm": 1.923553,
+        "lane_nll": {
+          "code_tests": 1.2048,
+          "educational_reference": 5.5749,
+          "informal_math": 4.3263,
+          "scientific_papers": 6.1315
+        },
+        "loss": 4.409248,
+        "lr": 0.00011145936,
+        "pos_per_s": 5292.67
+      }
+    },
+    "stage_100m_cumulative_lane_labels": {
+      "code_tests": 17498256,
+      "educational_reference": 35152544,
+      "informal_math": 17572551,
+      "scientific_papers": 8760103
+    },
+    "step_341_gradient_norm": 1.9235526323318481,
+    "step_341_loss_nats_per_label": 4.4092482165476605,
+    "step_341_median_microbatch_seconds": 0.24898690199916018,
+    "step_341_update_wall_seconds": 49.52964110399989,
+    "step_341_useful_positions_per_second": 5292.669079704474
+  },
+  "optimizer_step": 341,
+  "processed_positions": 89167488,
+  "progress_json_sha256": "39fc3842fa0cd09fdbcab13b7eb6a706acd18b3ea6195d5ab8d16b7c0d9bdf7b",
+  "qualification_parity": {
+    "grad_norm_abs_diff": 0.0,
+    "group_41_uninterrupted_vs_restored_passed": true,
+    "hardware_fixture_grad_rel_l2": 0.00935011070241478,
+    "hardware_fixture_grad_rel_l2_limit": 0.12,
+    "loss_abs_diff": 0.0
+  },
+  "qualification_receipt_sha256": "834a7e34facb26f61a8461b46a5b8fd4255e2c81b2e7509971c274fc21bd5ae2",
+  "recipe_sha256": "58fd8c2805f04ed918b4547d5a177624f839648c6be98dc749426ba39cd32e87",
+  "schedule": {
+    "batch_nonpadding_positions": 262144,
+    "clock": "absolute processed non-padding positions",
+    "cosine_decay_ends_positions": 20000000000,
+    "current_lr_step_341": 0.00011145936,
+    "ending_lr": 2.5e-05,
+    "expected_lr_at_100m": 0.000125,
+    "optimizer": "AdamW (beta1=0.9, beta2=0.95, eps=1e-8, wd_matrices=0.1, wd_norms=0.0, clip=1.0)",
+    "peak_lr": 0.00025,
+    "stable_until_positions": 16000000000,
+    "warmup_positions": 200000000
+  },
+  "schema": "dg.srs01.checkpoint_snapshot.v1",
+  "scope": "Historical intermediate snapshot at step 341 (89.17M positions). Stage-100M subsequently completed at step 383 (2026-11-28T16:49:28Z); therefore any forecasts from step 341 about step 383 MUST be treated as retrospective. Use aleph_step383_100m_prospective_snapshot.json for new prospective forecasts.",
+  "source_ids": [
+    "handoff",
+    "pilot",
+    "strict"
+  ],
+  "stage_100m_new_labels": 78983454,
+  "stage_100m_new_positions": 79167488,
+  "stage_complete": false,
+  "stage_contract_sha256": "c7f171dcf4c21ae0241175b7138bbf8945ed30f1f44be95d2594885d6fa49f85",
+  "stage_group": 302,
+  "stage_replay_sha256": "41a18f99e0287057f253fc2b1e599fe538cebb396d35ce59d4e23f4e07fba7cd",
+  "state_sha256": "dc41dfe9c1ed34f8956453f302c6a22763e75732baa4b1a81b16f341012cc582",
+  "superseded_by_snapshot": "configs/dg_srs_01/aleph_step383_100m_prospective_snapshot.json",
+  "target_milestone_positions": 100000000,
+  "target_milestone_step": 383,
+  "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+}

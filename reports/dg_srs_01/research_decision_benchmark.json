@@ -1,0 +1,115 @@
+{
+  "baseline_results": {
+    "dev_eval": {
+      "greedy_myopic": {
+        "mean_regret_exact": "11/16",
+        "mean_regret_float": 0.6875,
+        "optimal_rate": 0.0
+      },
+      "n_tasks": 8,
+      "oracle_upper_bound": {
+        "mean_regret_exact": "0",
+        "mean_regret_float": 0.0,
+        "optimal_rate": 1.0
+      },
+      "random_uniform": {
+        "expected_optimal_rate": 0.25,
+        "expected_regret_exact": "35/64",
+        "expected_regret_float": 0.546875
+      },
+      "utility_provenance_counts": {
+        "hand_coded_stylized_rubric_utility": 8
+      }
+    },
+    "private_confirmation_sealed_aggregate_only": {
+      "greedy_myopic": {
+        "mean_regret_exact": "712279/1920000",
+        "mean_regret_float": 0.370979,
+        "optimal_rate": 0.0
+      },
+      "n_tasks": 16,
+      "oracle_upper_bound": {
+        "mean_regret_exact": "0",
+        "mean_regret_float": 0.0,
+        "optimal_rate": 1.0
+      },
+      "random_uniform": {
+        "expected_optimal_rate": 0.3281,
+        "expected_regret_exact": "46615753/153600000",
+        "expected_regret_float": 0.303488
+      },
+      "utility_provenance_counts": {
+        "exact_analytical_finite_oracle": 16
+      }
+    },
+    "train_discovery": {
+      "greedy_myopic": {
+        "mean_regret_exact": "316171/640000",
+        "mean_regret_float": 0.494017,
+        "optimal_rate": 0.0
+      },
+      "n_tasks": 16,
+      "oracle_upper_bound": {
+        "mean_regret_exact": "0",
+        "mean_regret_float": 0.0,
+        "optimal_rate": 1.0
+      },
+      "random_uniform": {
+        "expected_optimal_rate": 0.2656,
+        "expected_regret_exact": "2043899/5120000",
+        "expected_regret_float": 0.399199
+      },
+      "utility_provenance_counts": {
+        "constructed_mechanistic_control_cpu": 2,
+        "exact_analytical_finite_oracle": 4,
+        "hand_coded_stylized_rubric_utility": 10
+      }
+    }
+  },
+  "benchmark_sha256": "fef999dd6b5149e2a937b17de8cd82e69303c2852a2be5709b63a5066f155976",
+  "campaign": "DG-SRS-01",
+  "confirmation_sealed_prompt_export": "FORBIDDEN",
+  "domains": [
+    "architectures",
+    "curricula",
+    "eval_power_allocation",
+    "interventions",
+    "recurrence_schedules",
+    "training_objectives"
+  ],
+  "evidence_label_audit": "Public tasks separate exact_analytical_finite_oracle (4), constructed_mechanistic_control_cpu (2), and hand_coded_stylized_rubric_utility (18). Privately stewarded confirmation roots (16) are 100% exact_analytical_finite_oracle and never committed to public Git.",
+  "private_confirmation_tasks_scored_offline": 16,
+  "public_tasks": 24,
+  "schema": "dg.srs01.decision_benchmark.v2",
+  "split_verification": {
+    "families_by_split": {
+      "dev_eval": [
+        "echo_and_funnel_audit",
+        "hybrid_trm_ldt_storyworld",
+        "kappa_moment_splice",
+        "loss_factorial_deconfound"
+      ],
+      "train_discovery": [
+        "aleph_block_topology",
+        "aleph_stage_mix",
+        "bayesian_verifier_alloc",
+        "bpd_sham_control",
+        "feedback_transport",
+        "lbf_proposer_vs_depth",
+        "stepwise_credit",
+        "value_aware_memory"
+      ]
+    },
+    "family_disjoint_verified": true,
+    "public_sealed_fixtures_count": 0,
+    "split_counts": {
+      "dev_eval": 8,
+      "train_discovery": 16
+    },
+    "utility_provenance_counts": {
+      "constructed_mechanistic_control_cpu": 2,
+      "exact_analytical_finite_oracle": 4,
+      "hand_coded_stylized_rubric_utility": 18
+    }
+  }
+}

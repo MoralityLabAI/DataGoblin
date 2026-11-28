@@ -1,0 +1,382 @@
+{
+  "actor_packet_review": {
+    "review_note": "Step-341 intermediate snapshot (retrospective because step 383 is now observed).",
+    "reviewer": "dg_srs_01_hook_demo"
+  },
+  "authorization": "advisory_only",
+  "campaign": "DG-SRS-01",
+  "custody": "research_only",
+  "mode": "retrospective",
+  "packet_sha256": "4584b6db203eaa260d68ae1f1352d0971e291e42ec6acd40ec0c61d10e8432b9",
+  "recipe": {
+    "config": {
+      "challenger": null,
+      "checkpoint": {
+        "commit": "atomically publish hash-verified completed optimizer step plus cursor, never partial accumulated gradients",
+        "cross_topology_resume": false,
+        "restart_acceptance": "bitwise ordered IDs, target masks, routes, cursor and counters; CPU deterministic state exact; accelerator parity must be measured on intended topology",
+        "state": [
+          "model",
+          "optimizer",
+          "processed-token scheduler",
+          "update index",
+          "Python RNG",
+          "NumPy RNG",
+          "torch RNG and per-rank device RNG",
+          "world size and sharding layout",
+          "per-lane packer cursors, counters and mixture deficits",
+          "source/recipe/tokenizer/manifest digests"
+        ]
+      },
+      "construction": {
+        "answer_passes": 1,
+        "bias": false,
+        "core_ff": 8960,
+        "core_passes": 2,
+        "dropout": 0,
+        "executed_blocks": 24,
+        "full_gradient_all_visits": true,
+        "head": "tied",
+        "kv_heads": 4,
+        "norm": "pre-RMSNorm with final RMSNorm",
+        "parameters": 999352320,
+        "physical_shared_core_blocks": 10,
+        "physical_shell_and_answer_blocks": 4,
+        "policy": "direct",
+        "position": "RoPE",
+        "query_heads": 16,
+        "rope_base": 10000,
+        "seed": 137,
+        "shell_and_answer_ff": 8192,
+        "source_module": "training/aleph_rlt_placement/gym.py",
+        "target_context": 2048,
+        "vocab": 49152,
+        "width": 2048
+      },
+      "launch_authorized": false,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "clip_global_norm": 1,
+        "cosine_decay_ends_tokens": 20000000000,
+        "decay_group": "ndim >= 2, including tied embedding exactly once",
+        "ending_lr": 2.5e-05,
+        "eps": 1e-08,
+        "gradient_reduction": "sum cross-entropy numerator across all labeled targets, divide by global label count before clipping",
+        "name": "AdamW",
+        "peak_lr": 0.00025,
+        "schedule_clock": "processed non-padding positions; equal in both arms",
+        "schedule_evaluation": "processed position after current update",
+        "stable_until_tokens": 16000000000,
+        "warmup_tokens": 200000000,
+        "weight_decay_matrices": 0.1,
+        "weight_decay_norms": 0
+      },
+      "precision": {
+        "dense_compute": "bfloat16",
+        "loss_reduction": "float32",
+        "master_parameters": "float32",
+        "moment_estimates": "float32"
+      },
+      "run": "Aleph-A-10B",
+      "schema": "datagoblin.aleph.direct-production-recipe.v1",
+      "stream": {
+        "batch_nonpadding": 262144,
+        "checkpoints": [
+          10000000,
+          100000000,
+          500000000,
+          1000000000,
+          2000000000,
+          5000000000,
+          8000000000,
+          10000000000
+        ],
+        "context": 2048,
+        "lane_positions": {
+          "custom_research": 2500000000,
+          "failure_directed": 500000000,
+          "general": 3500000000,
+          "procedural": 1500000000,
+          "verified": 2000000000
+        },
+        "mask": "document-isolated causal, no transitions across bands/docs, checked prompts masked",
+        "round_robin": "select the most under-target lane by next-pack token deficit; tie by lane name; independently frozen ordered shard cursors per lane",
+        "snapshot_repeat_policy": "exactly one pre-admitted presentation; no wraparound on exhaustion",
+        "static_max_views": 4,
+        "subtasks": {
+          "allocation": "custom_research",
+          "composition": "verified",
+          "general": "general",
+          "lean": "verified",
+          "operator": "procedural",
+          "repair": "failure_directed",
+          "state": "procedural"
+        },
+        "target": 10000000000,
+        "update_boundaries": "stop at next registered checkpoint, even if final update partial"
+      },
+      "tokenizer": {
+        "add_bos": false,
+        "add_eos": false,
+        "file": "tokenizer.json",
+        "implementation": "tokenizers==0.22.2",
+        "license_declaration": "Apache-2.0 (upstream model card)",
+        "literal_special_spellings": "text",
+        "pad": 0,
+        "repo": "HuggingFaceTB/SmolLM2-135M",
+        "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+        "sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+        "vocab": 49152
+      }
+    },
+    "config_sha256": "a2efcc2234f620b8bb52fcefff88a20611d4c05ceede73de8ed3fe49a25ba0d1",
+    "file_sha256": "58fd8c2805f04ed918b4547d5a177624f839648c6be98dc749426ba39cd32e87",
+    "id": "datagoblin.aleph.direct-production-recipe.v1",
+    "kind": "training_config"
+  },
+  "root": {
+    "actions": [
+      "keep_direct_A",
+      "branch_lr_schedule",
+      "branch_depth",
+      "hold_for_parity"
+    ],
+    "faculty": "pretraining",
+    "id": "SRS-001",
+    "metrics": [
+      {
+        "id": "dev_nll",
+        "unit": "nats/token"
+      },
+      {
+        "id": "restart_parity",
+        "unit": "fraction"
+      },
+      {
+        "id": "positions_per_second",
+        "unit": "positions/s"
+      }
+    ],
+    "prior_evidence": "historical source material; future measurements require independent receipt",
+    "question": "The handoff corrects the historical warmup transcription: 200M positions, not 20M. Reconcile the actual recipe, optimizer clock, corpus migration and restart parity. Determine which cheap checkpoint diagnostics should precede changing LR or recurrence. No change to live training.",
+    "sources": [
+      "handoff",
+      "pilot",
+      "strict"
+    ],
+    "split": "discovery",
+    "status": "proposed_scientific_review",
+    "title": "Native direct-A continuation and schedule"
+  },
+  "schema": "dg.srs01.v1",
+  "snapshot": {
+    "architecture": {
+      "answer_visits": 1,
+      "context": 2048,
+      "core_ff": 8960,
+      "executed_blocks": 24,
+      "execution_order": "[0, 1..10, 1..10, 11, 12, 13]",
+      "feedback": "direct",
+      "full_gradient_all_visits": true,
+      "head": "tied",
+      "kv_heads": 4,
+      "norm": "pre-RMSNorm with final RMSNorm",
+      "physical_shell_and_answer_blocks": 4,
+      "policy": "direct-A",
+      "position": "RoPE (base=10000)",
+      "precision": "explicit BF16 dense compute; FP32 master weights and AdamW moments (host CPU offload)",
+      "query_heads": 16,
+      "reasoning_visits": 2,
+      "shared_reasoning_blocks": 10,
+      "shell_and_answer_ff": 8192,
+      "unique_trainable_parameters": 999352320,
+      "vocab": 49152,
+      "width": 2048
+    },
+    "backend": "TPU v5e-1 (world_size=1, 16 GiB HBM, host_cpu_fp32_sdpa_compiled, torch 2.14.1+cpu); handed off from A100-SXM4-40GB at step 39 / 10M positions",
+    "checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0341-group_0341_370a39debccc",
+    "checkpoint_sha256": "0230ee6d59dd487abca068435f036f216905bc9156df19504dd20984694c5f50",
+    "chronology_status": "retrospective_superseded_by_step_383",
+    "data_manifest_sha256": "194a8b0febce37de7497c34b9d20c8f1e10879a1065fe297a8da5d4c607ae232",
+    "durable_step": 339,
+    "durable_store_commit": "bc73a6ff84c0b3632c30c402d044cee800e9bc9d",
+    "durable_store_uri": "hf://models/AlephFunk/aleph-10b-stage-100m-checkpoints/runs/stage_100m_tpu_v5e1/group_0341_370a39debccc",
+    "handoff_receipt_sha256": "1c50109d4401efa99859df56fcf81bb445256412c6dea7011261d3860fc37f7f",
+    "loss_bearing_labels": 83809006,
+    "observed_at_utc": "2026-11-28T16:02:35.000Z",
+    "observed_development_summary": {
+      "heldout_quality": null,
+      "milestone_trajectory": {
+        "step_001_262k": {
+          "grad_norm": 15.898951,
+          "loss": 11.280681,
+          "lr": 3.2768e-07,
+          "pos_per_s": 4513.63
+        },
+        "step_039_10m_pilot_end": {
+          "grad_norm": 2.006815,
+          "loss": 7.125203,
+          "lr": 1.25e-05,
+          "pos_per_s": 4429.05
+        },
+        "step_040_10_26m_tpu_handoff": {
+          "grad_norm": 5.124412,
+          "lane_nll": {
+            "code_tests": 9.101,
+            "educational_reference": 8.4337,
+            "informal_math": 8.514,
+            "scientific_papers": 8.8176
+          },
+          "loss": 8.643974,
+          "lr": 1.282768e-05,
+          "pos_per_s": 3822.95
+        },
+        "step_100_26m": {
+          "grad_norm": 1.820743,
+          "lane_nll": {
+            "code_tests": 4.6708,
+            "educational_reference": 7.1974,
+            "informal_math": 6.5453,
+            "scientific_papers": 7.6433
+          },
+          "loss": 6.555638,
+          "lr": 3.248848e-05,
+          "pos_per_s": 4690.68
+        },
+        "step_200_52_2m": {
+          "grad_norm": 1.975133,
+          "lane_nll": {
+            "code_tests": 2.0445,
+            "educational_reference": 6.6753,
+            "informal_math": 6.0393,
+            "scientific_papers": 6.9799
+          },
+          "loss": 5.523365,
+          "lr": 6.525648e-05,
+          "pos_per_s": 5488.93
+        },
+        "step_300_78_4m": {
+          "grad_norm": 1.517014,
+          "lane_nll": {
+            "code_tests": 1.5194,
+            "educational_reference": 4.2493,
+            "informal_math": 5.2884,
+            "scientific_papers": 6.2594
+          },
+          "loss": 4.109119,
+          "lr": 9.802448e-05,
+          "pos_per_s": 5237.95
+        },
+        "step_341_89_2m_current": {
+          "grad_norm": 1.923553,
+          "lane_nll": {
+            "code_tests": 1.2048,
+            "educational_reference": 5.5749,
+            "informal_math": 4.3263,
+            "scientific_papers": 6.1315
+          },
+          "loss": 4.409248,
+          "lr": 0.00011145936,
+          "pos_per_s": 5292.67
+        }
+      },
+      "stage_100m_cumulative_lane_labels": {
+        "code_tests": 17498256,
+        "educational_reference": 35152544,
+        "informal_math": 17572551,
+        "scientific_papers": 8760103
+      },
+      "step_341_gradient_norm": 1.9235526323318481,
+      "step_341_loss_nats_per_label": 4.4092482165476605,
+      "step_341_median_microbatch_seconds": 0.24898690199916018,
+      "step_341_update_wall_seconds": 49.52964110399989,
+      "step_341_useful_positions_per_second": 5292.669079704474
+    },
+    "optimizer_step": 341,
+    "processed_positions": 89167488,
+    "progress_json_sha256": "39fc3842fa0cd09fdbcab13b7eb6a706acd18b3ea6195d5ab8d16b7c0d9bdf7b",
+    "qualification_parity": {
+      "grad_norm_abs_diff": 0.0,
+      "group_41_uninterrupted_vs_restored_passed": true,
+      "hardware_fixture_grad_rel_l2": 0.00935011070241478,
+      "hardware_fixture_grad_rel_l2_limit": 0.12,
+      "loss_abs_diff": 0.0
+    },
+    "qualification_receipt_sha256": "834a7e34facb26f61a8461b46a5b8fd4255e2c81b2e7509971c274fc21bd5ae2",
+    "recipe_sha256": "58fd8c2805f04ed918b4547d5a177624f839648c6be98dc749426ba39cd32e87",
+    "schedule": {
+      "batch_nonpadding_positions": 262144,
+      "clock": "absolute processed non-padding positions",
+      "cosine_decay_ends_positions": 20000000000,
+      "current_lr_step_341": 0.00011145936,
+      "ending_lr": 2.5e-05,
+      "expected_lr_at_100m": 0.000125,
+      "optimizer": "AdamW (beta1=0.9, beta2=0.95, eps=1e-8, wd_matrices=0.1, wd_norms=0.0, clip=1.0)",
+      "peak_lr": 0.00025,
+      "stable_until_positions": 16000000000,
+      "warmup_positions": 200000000
+    },
+    "schema": "dg.srs01.checkpoint_snapshot.v1",
+    "scope": "Historical intermediate snapshot at step 341 (89.17M positions). Stage-100M subsequently completed at step 383 (2026-11-28T16:49:28Z); therefore any forecasts from step 341 about step 383 MUST be treated as retrospective. Use aleph_step383_100m_prospective_snapshot.json for new prospective forecasts.",
+    "source_ids": [
+      "handoff",
+      "pilot",
+      "strict"
+    ],
+    "stage_100m_new_labels": 78983454,
+    "stage_100m_new_positions": 79167488,
+    "stage_complete": false,
+    "stage_contract_sha256": "c7f171dcf4c21ae0241175b7138bbf8945ed30f1f44be95d2594885d6fa49f85",
+    "stage_group": 302,
+    "stage_replay_sha256": "41a18f99e0287057f253fc2b1e599fe538cebb396d35ce59d4e23f4e07fba7cd",
+    "state_sha256": "dc41dfe9c1ed34f8956453f302c6a22763e75732baa4b1a81b16f341012cc582",
+    "superseded_by_snapshot": "configs/dg_srs_01/aleph_step383_100m_prospective_snapshot.json",
+    "target_milestone_positions": 100000000,
+    "target_milestone_step": 383,
+    "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+  },
+  "source_scope": "historical context; no prospective gold released",
+  "sources": [
+    {
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "excerpt": "# Aleph direct-A: 10B Colab continuation handoff\n\n**Active target, 2026-11-28:** 10,000,000,000 cumulative non-padding positions. The [10B curriculum](../data/aleph_10b_mix.json) supersedes the older 20B/30B recommendation for the initial run. The older manifests remain historical scaling alternatives. Status: HOLD on accelerator launch until the new runner and first admitted shard release pass their gates.\n\n## Preserve the completed pilot\n\nThe [10M receipt](../../pre-trains/aleph-direct-a-10m-v2/README.md) reports a complete native direct-A run and full-size restart parity on an A100. Restore `MyDrive/aleph-v2-run/group_039_7fbdb1f91cf8` using its original manifest; copy the immutable checkpoint to a new continuation workspace and check every file hash before loading. Keep the original directory untouched. Do not use the GGUF or Llama-expanded export for training continuation. Verify actual unique trainable parameters (999,352,320), the SmolLM2 tokenizer SHA-256 (9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c), tied weights, direct feedback, 24 executed blocks, 2,048-token context, explicit BF16 compute and FP32 master weights/moments. Retain warmup and the absolute position clock (10M already processed, 39 optimizer steps including one partial group). The frozen recipe (`candidate01/RECIPE.json`, PR 74 head `b078ab75274a2f95449b1daf99b80529049663e7`) sets warmup to **200M positions**, peak LR 2.5e-4, stable through 16B and cosine decay to 2.5e-5 at 20B. Thus LR at 10M is 1.25e-5 and at 100M is 1.25e-4. Preserve that schedule by default; 10B is a checkpoint before terminal decay. A revised decay policy requires an explicitly versioned schedule and a separate decision, without restarting warmup or optimizer moments. The previous 20M warmup statement in this runbook and the pilot summary was a transcription error.\n\n## First corpus release: 10M to 100M\n\nThe first new release is 90M processed positions: 40M educational reference, 10M scientific papers, 20M code/tests, 20M mathematical derivations. Start with rights-reviewed public source shards while bespoke corpus work continues. A manifest must pin source revision and file checksums, rights/attribution, tokenizer hash, each root and source family, split, lane, objective, actual packed non-padding and loss-bearing counts, masks, and repeated presentations. Globally deduplicate with the pilot and reserved families; exclude unknown-rights data, secrets and evaluation labels. Pretraining content is source-attributed rather than a verified fact claim. No static root appears more than four times across all views. Keep private/raw payloads and sealed roots out of Git. Stream and preprocess on CPU or an unbilled runtime; stage immutable shards on durable storage before GPU allocation. Audit the 90M packed positions and replay the first/last groups on CPU. All 90M positions must be newly processed after the existing checkpoint; no replay of the 10M prefix.\n\nAt subsequent checkpoints add OpenMathReasoning, OpenScienceReasoning-2, OpenThoughts3, OpenCodeReasoning-2 and independently admitted Fable/Opus/GPT-attributed research episodes. The JSON gives exact stage budgets through 500M, 2B, 5B, 8B and 10B. Defer unavailable data or publish an explicit revised, reconciled mixture. Do not count duplicate aggregates, inflate a lane by repeating the 10M corpus, or substitute a new teacher for an attributed source. Research relevance and rights are separate admission gates. Preserve distinct hypothesis/action/outcome/revision supervision, with unknown grades masked and independent proof/test/replay evidence as appropriate. YaRN/longer contexts are a separate branch after matched 2K retention and position/mask/recurrence/throughput checks; 2K remains the qualified initial context.\n\n## Runner migration (blocking)\n\nThe source runner is on [PR 74](https://github.com/MoralityLabAI/DataGoblin/pull/74), branch `research/aleph-recovery-sources-20261125`. Relevant files are `training/aleph_next/recovery/train_replacement_xla.py`, `training/aleph_next/recovery/verify_bundle.py`, and `training/aleph_next/candidate01/colab10m_xla.py`. The existing path enforces a 10M/39-group release, a fixed corpus/index hash, and exact checkpoint identity; it cannot simply accept a larger --max-groups. Keep its qualification and old release unchanged.\n\nImplement a versioned continuation entrypoint and detached replay for the new shard index. Use a one-time handoff receipt binding the old checkpoint manifest hash, recipe/model/tokenizer/code hashes, prior absolute optimizer step and position, old cursor and new release/index hash. Load and verify weights, FP32 moments, RNG, optimizer step and prior records against the original identity, then deliberately create a new cursor at the next release boundary. Preserve the old records, immutable checkpoint and cumulative position ledger; record the identity transition separately. Subsequent restarts must match the new identity exactly. Never disable the old identity check or rewrite the old checkpoint. Keep existing 262,144-position group size, allow the boundary remainder (90M = 343 full groups + 84,608 positions; 344 new updates, absolute optimizer step 383 at 100M, assuming all groups complete), and weight gradients by valid labels across microbatches. Keep causal document isolation, all-masked pack handling, and exact group counts. Compare a short uninterrupted run to interrupt/resume on CPU fixtures and on one A100 before extending the cap. Verify that corpus mismatch, altered hashes, wrong optimizer step and stale cursor fail closed. Evaluate frozen public-dev panels separately before and after the handoff; no test labels enter the trainer.\n\n## Colab session sequence\n\n1. CPU: prepare/train-only shard manifest, rights review, pack/replay, checkpoint hash validation, migration tests and budget receipt. Do not provision a GPU for downloads or data assembly.\n2. A100 40 GB: mount Drive and test read/write/hash/atomic checkpoint publication before constructing the model. Restore using the verified native checkpoint (the receipt reports a 11.99 GB full checkpoint). Keep at least two checkpoint generations plus staging space; allow generous reserve for saves, copies and hash verification. Confirm free HBM and actual billing rate.\n3. Run one bounded update group at the original context and precision. Confirm finite loss/gradient, expected position and label counts, and absolute LR; make the new native checkpoint durable. Run matched restart parity on the next groups. Stop for a GO/HOLD review if any fail.\n4. Continue in explicitly capped sessions toward 100M. Save at least at session end and on a measured interval; sync to Drive, verify hashes, publish pointer last, keep the last good generation. Leave time for the save and disconnect the accelerator after the cap. Do not automatically retry allocations that bill without delivering a runtime.\n5. Before 500M and later milestones review measured end-to-end positions/sec, total compute units, accepted remaining supply, fresh held-out loss and verified task measures. At 10B preserve native training and inference exports and optionally design the next run.\n\n## Budget estimate at the qualified A100 rate\n\nThe pilot reported ~4,520 positions/sec and 8.16 compute units/hour. From the durable 10M checkpoint, arithmetic-only training estimates (excluding restore, evaluation, saving, idle and allocation overhead) are:\n\n| Target | New positions | GPU hours | Colab units |\n| --- | ---: | ---: | ---: |\n| 100M | 90M | 5.53 | 45.1 |\n| 500M | 490M | 30.11 | 245.7 |\n| 2B | 1.99B | 122.30 | 998.0 |\n| 10B | 9.99B | 613.94 | 5,010 |\n\nLast recorded balance was 974.92 units; verify current balance and rate. At the historical rate that supports at most ~1.94B additional positions before overhead. Reserve headroom and set a separately approved per-session spend cap; the initial 100M estimate excludes overhead. A faster accelerator/backend, improved throughput or additional allocation is required to complete 10B on this budget. TPU remains unqualified. No launch, spend, fresh data admission or performance claim is made by this handoff.\n\n## Launch receipt\n\nRecord the new release and checkpoint hashes, frozen tokenizer/recipe, achieved per-lane processed and loss-token counts, repeat and split audit, backend and resource caps, paired restart evidence, fixed dev scoring snapshot, durable checkpoint location, current account balance and GO/HOLD. The target manifest is a plan; it does not assert availability of 10B admitted tokens or qualify an unimplemented migration.\n\nUse the [Neon execution packet](../aleph_next/continuation10b/NEON.md) and [stage contract](../aleph_next/continuation10b/stage_100m.json) for implementation and intake.",
+      "excerpt_sha256": "b8930caa51fd933b5a5709bdefd71697d469740adc8f6db6db759c26e9b79bcf",
+      "file_sha256": "cd13d92d616cbff51806734f3547fabdcd9b2c5ac26d147c072adbc446a570bb",
+      "first_line": 1,
+      "git_blob_sha": "1b9420a02c4c762f06010b545ae052cbd6a6dcc7",
+      "id": "handoff",
+      "last_line": 46,
+      "path": "training/reports/2026-11-28_aleph_10b_colab_handoff.md",
+      "repo": "MoralityLabAI/DataGoblin",
+      "reviewer": "dg_srs_01_hook_demo"
+    },
+    {
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "excerpt": "# Aleph direct A: first 10M positions (replacement v2 corpus)\n\nThe 999,352,320-parameter direct-A model has been trained for exactly 10,000,000 positions (39 update groups) on one A100-SXM4-40GB under the frozen recipe, and the final checkpoint has been converted to safetensors and GGUF. This is an engineering pilot: it shows that the runner, the data cursor and the checkpoint/restore path work at full size. It is not a usable language model, and its final loss of about 7.1 nats/token says nothing about final quality.\n\n## Result\n\n| Item | Value |\n| --- | --- |\n| Positions | 10,000,000 (39 groups of 262,144; group 39 is the 38,528-position remainder) |\n| Supervised labels | 4,825,552 (general 3,494,982; custom research 481,255; verified 496,906; procedural 317,244; failure-directed 35,165), equal to the release receipt |\n| Loss, group 1 / 20 / 29 / 38 | 11.2807 / 8.1331 / 7.4763 / 7.0351 (full log: [training_log.csv](training_log.csv)) |\n| Gradient norm, group 1 / 38 | 15.899 / 2.072 |\n| Learning rate | linear warm-up of the frozen schedule, 1.25e-05 at the end (peak 2.5e-4 is reached at 20M tokens) |\n| Throughput | 57.8 to 58.2 s per full group, about 4,520 useful positions/s |\n| Peak memory | 20.4 GB allocated, 21.5 GB reserved, of 42.4 GB |\n| Hardware | one A100-SXM4-40GB, torch 2.14.1+cu130, explicit BF16 compute with FP32 master weights and FP32 AdamW moments |\n| Corpus | replacement v2, archive SHA-256 `a0579b316349cb11ede4e3833cdfcb9ec852755f0442ff68dfffef579e4ccdfe`, index `53d27abfcea62a06dccf4e2463c7b83b9b3693abfca4f796d24536e5282730c0` |\n\nThe original Aleph-10M archive was lost, so this is a new train-only release with the same recipe. Do not compare its losses with the original private evaluation panel.\n\n## Restart parity at full size\n\nThe run was done in four Colab sessions with checkpoints on Google Drive. Groups 20 to 24 were run twice, once uninterrupted and once after restoring the group-19 checkpoint on a fresh VM, and the two runs agree exactly: loss and gradient norm are identical to every printed digit and the per-lane label counts are identical. Group 29 reproduced the same way after a second restore. The restore covers weights, AdamW moments, RNG state and the data cursor together.\n\n## Export\n\n| File | Bytes | SHA-256 |\n| --- | ---: | --- |\n| native/model.safetensors (FP32, 14 unique blocks) | 3,997,421,432 | `2e40e32da6a6d975fbd7dc7bd56cd440321531e2e755b9bcc215a289c64232a8` |\n| llama24/model.safetensors (BF16, 24-layer Llama layout) | 3,347,280,432 | `f39e58d61eb380347551b410e53b4990c140cc9a24227ac28362586114a6a681` |\n| gguf/aleph-direct-a-10m-v2-bf16.gguf | 3,349,237,888 | `d7b9290f7fe21bd500025365b5b2d3d5bfc554ac5b87d2581b95629c6271cdc2` |\n| gguf/aleph-direct-a-10m-v2-Q4_K_M.gguf | 1,029,509,248 | `c66b3756710fe71ab4501abdfadcfc3ce0b7e2a3acb2c7e61b1991acc2b40d5f` |\n\nThe files are on Google Drive under `MyDrive/aleph-v2-run/export/` with a `MANIFEST.json` of every hash, next to the training checkpoints (`group_001`, `group_019`, `group_029`, `group_039_7fbdb1f91cf8`). A private repository `AlephFunk/aleph-direct-a-10m-v2` exists on Hugging Face and is empty; the upload has not been done.\n\nThe model uses 4 shell/answer blocks (FFN 8192) and 10 shared core blocks (FFN 8960), run in the order [0, 1..10, 1..10, 11, 12, 13]. The Llama-layout export writes the shared blocks twice, zero-pads the narrow FFNs to 8960 (function-preserving) and reorders the q/k projections from interleaved to half-split rotary layout. It is 1.67 B stored parameters, which is why Q4_K_M is 1.03 GB.\n\n## Checks on the export\n\n- Native FP32 against the Llama-layout BF16 model on a 24-token sequence: mean absolute logit difference 0.0095 on logits of mean magnitude 0.80 (1.2% relative), argmax agreement 23 of 24 positions. This is a BF16-rounding comparison, not an FP32-exact one (the FP32 version ran out of memory on a 12 GB runtime and was not repeated).\n- llama.cpp tokenizes four test prompts to exactly the ids of the original `tokenizers` library (SmolLM2 tokenizer; its SHA-256 matches the recipe pin `9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c`).\n- The first generated token of both GGUFs equals the native FP32 model's top choice on 4 of 4 prompts. Run the GGUF with `llama-completion -no-cnv`; `llama-cli` applies a chat template this model was not trained for.\n\n## Cost and runs\n\nFour A100 sessions did the training (groups 1-9, 1-24, 20-29 and 30-39; the second and third repeat steps to test restore), one more A100 session trained nothing while Drive access was being sorted out, and a free CPU runtime did the conversion. The account balance went from 999.53 to 974.92 compute units (about 24.6 units) over the whole effort, well above the original 10-unit ceiling, because of timed-out allocations that billed without a usable runtime, one lost run (checkpoints written without Drive) and that idle session. The training itself is 39 groups at about 58 s each. The TPU v6e-1 requests produced no TPU result, and the runner's TPU path was not qualified on hardware.\n\n## Reproduce and receipts\n\nReceipts, logs, the CUDA backend for `colab10m_xla.py` and the launcher are in PR 74, branch `research/aleph-recovery-sources-20261125`, folder `training/aleph_next/recovery/` (`A100_PILOT.md`, `receipts/`). The corpus verifier is `training/aleph_next/recovery/verify_bundle.py`.\n\n## Limits\n\n- One device, one backend (CUDA). TPU and distributed training are not qualified.\n- No held-out evaluation was run, and the loss at 10M positions is not a quality estimate.\n- No license has been chosen for the weights. The tokenizer is Apache-2.0 and the corpus includes CC BY 4.0 text.",
+      "excerpt_sha256": "aca6e4439ca4a91e198d6a8d37f6c1bdb40cb0fa0a25e6ea7b9b3f69e6544e0c",
+      "file_sha256": "33c5df05fa2fdcf664a66cc2b3f2de71636043c0b2022141f8b951e20da31b97",
+      "first_line": 1,
+      "git_blob_sha": "ee64a4a6b06d63bed81e9477e44033c91698d54e",
+      "id": "pilot",
+      "last_line": 56,
+      "path": "pre-trains/aleph-direct-a-10m-v2/README.md",
+      "repo": "MoralityLabAI/DataGoblin",
+      "reviewer": "dg_srs_01_hook_demo"
+    },
+    {
+      "commit": "cce1e070fad5b1e83e1e6bd01a6cc1a98e533087",
+      "excerpt": "# DataGoblin 1B pretraining recipe\n\n**Active continuation (2026-11-28):** [10B curriculum](../training/data/aleph_10b_mix.json) and [Colab handoff](../training/reports/2026-11-28_aleph_10b_colab_handoff.md). Use the completed native direct-A 10M checkpoint at the qualified 2,048-token context; larger contexts and altered corpus/runner identities require qualification. The planning layout and earlier mixed-pilot evidence below remain historical design evidence.\n\nStart the 1B staging comparison with direct feedback at both boundaries\nand the constant mixed curriculum. Use exact traversal on the rule\nbenchmark and a direct learned ranker after native Lean stalls. Keep RLT\nand damping as registered placement alternatives. These decisions come\nfrom the checked Lean holdout and the integrated two-seed pilot below.\nThe strict-1B layout is a planning allocation. Confirm its parameter\ncount and profile the instantiated model on the training backend before\nallocating the main run.\n\n## Module layout\n\n| Module | Starting allocation | State and boundary |\n|---|---:|---|\n| Tied embeddings and text readout | 100,663,296 | The input shell owns the causal token context. The output shell reads the final state through the tied vocabulary. |\n| Input and output shell | 121,643,008 | One block on each side of the recurrent center. The input block runs once per context and the output block runs once for the selected answer state. |\n| Recurrent reasoning stack | 608,215,040 | Ten blocks shared across reasoning visits. The state carries causal token context, grounded premises, or a task message across visits. |\n| Recurrent answer stack | 121,643,008 | Two blocks shared across answer visits. It receives the current reasoning state and the previous soft answer. Readouts emit only typed proposals. |\n| Bridges, adapters, and router | 47,185,920 | Eight dense maps, 12 rank-256 pairs, and a two-matrix router. Include learned retrieval, proposer, and codec weights in this allocation when instantiating the model. |\n| Final RMS norm | 2,048 | Normalizes the final readout state. |\n\nThe layout totals **999,352,320 unique weights** at width 2,048 with\n16 query heads, four key/value heads, SwiGLU width 8,192, and vocabulary\n49,152. It leaves 647,680 parameters within a strict one-billion limit.\nThe tuned router owns the visit budget. The planning layout executes 24\nblocks at two reasoning visits and one answer visit, and 74 at six visits\nof each kind. Profile the real visit histogram as well as the maximum.\n\nThe router owns the evidence epoch and planned refinement horizon. A\nmodule receives the input mask, typed context, visit index, and planned\ndepth. At each configured RLT boundary, replace a direct write with\n`state += (endpoint - state) / (planned_depth - visit_index)` using a\nzero-based visit index. The verifier may stop at any readout. Keep the\noriginal planned clock in the receipt. A new epoch clears committed\nproof state and prevents the caller from replaying an old action as a\ncurrent certificate. A tested persistence policy may carry soft answer\nstate. The environment owns certificate checks, and the next epoch\nmust verify a reused result before committing it.\n\nRun inexpensive native Lean tactics first. After a stall, retrieve from\nthe current environment and offer grounded actions to the learned ranker\nor the lexical fallback. Stop on the first kernel-checked proof. For a\nrule revision, compare reset, soft carry, and current-epoch no-op reuse.\nCharge traversal and checking work as well as neural block calls. Prior\npilots supported direct transport for graph reasoning. The integrated\nresults below preserve that default and measure answer interpolation\non jointly trained weights.\n[Prior routing evidence](rlt_routing_decision.md)\n\n## Lean training-pool evidence\n\nThe 36 development goals in the frozen `lean-pool-compose-v4` training\nsplit yielded the following verified results. The proposal limit applies\nper goal. Work at limit 12 is the replayed cost of following that order\nand stopping after the first kernel-checked proof.\n\n| Proposal order | Proofs at 6 | At 12 | At 24 | Anywhere in pool | Tactic requests at 12 | Kernel checks at 12 |\n|---|---:|---:|---:|---:|---:|---:|\n| Legacy | 4 | 8 | 8 | 8 | 388 | 8 |\n| Wider retrieval | 8 | 12 | 16 | 16 | 352 | 12 |\n| Composed tactics | 12 | 28 | 32 | 32 | 268 | 28 |\n\nWider retrieval and composed tactics share the same retrieved lemmas.\nThey recovered 72 of 76 goal–witness-lemma pairs and every witness lemma\non 32 goals. Legacy recovered 64 pairs and every witness lemma on 24\ngoals. At full pool depth, changing how the same retrieved lemmas were\ncomposed doubled the verified goal count on this split.\nThe four composed-pool misses all belonged to `append_filter_map`, and\nthe retriever had found every lemma in their registered witnesses.\nFive other families had a proof beyond the first six proposals for every\ngoal. These are distinct opportunities for better composition and ranking.\n\nThe audit paid for the deduplicated union of all three pools. It issued\n2,424 tactic requests and 124 kernel checks, yielding 124 positives and\n2,300 negatives. The tactic requests took 495.51 seconds and the kernel\nchecks took 14.93 seconds on this host. The registered learned ranker\nstill compares a limit of six. Keep wider prefixes in the coverage audit\nto measure whether remaining misses come from order or candidate supply.\n\n## Lean structural holdout\n\nNative Lean ran eight tactics on each of 28 held-out goals. It returned\nzero verified proofs and reached a recursion limit on four attempts.\nThe grounded fallback reused a common checked cache and follows each\nproposal order to its first verified action at each limit.\n\n| Proposal order | Proofs at 6 | At 12 | At 24 | Anywhere in pool | Tactic requests at 12 | Kernel checks at 12 |\n|---|---:|---:|---:|---:|---:|---:|\n| Legacy | 0 | 4 | 4 | 4 | 336 | 4 |\n| Wider retrieval | 4 | 8 | 12 | 12 | 296 | 8 |\n| Composed tactics | 8 | 8 | 16 | 16 | 264 | 8 |\n\nWider retrieval and composition each recovered 88 of 104\ngoal–witness-lemma pairs, including every indexed pair. Both retrieved\nall witness lemmas on 24 goals. Legacy recovered 64 pairs and complete\nwitness lemma sets on 12 goals. Composition doubled the number of\nverified goals within six proposals relative to the wider order.\n\nThe held-out collection used 1,904 deduplicated proposal checks and 72\nkernel checks in addition to the 224 native tactic requests. It retained\n72 positive and 1,832 negative proposal outcomes and kept the four native\nresource failures in the task receipts. Candidate tactics accumulated\n244.83 seconds and kernel checks 15.13 seconds on this host. Native tactics\naccumulated another 163.09 seconds. At the six-proposal limit the\ncomposed order used 144 fallback tactic requests and eight kernel checks.\nUse that work and coverage as the primary lexical control for the mixed\npilot. The verified ceiling in the composed pool is 16 of 28 goals.\nStandalone Lean replay compiled 244 proof declarations across the two\nsplits, including registered witnesses and accepted proposals. The\nchecked pack binds each goal and candidate to its environment and receipt.\n\n## Training and promotion\n\nInclude the [checked Campsite repair pack](rlt_hermes_repair.md#training-pack)\nin Aleph development under procedural games. Supervise the repaired grid\nand compare direct, answer-state RLT, and matched damping on the same data.\nScore both verified repairs and verification work on held-out puzzle roots.",
+      "excerpt_sha256": "b65113c54a0400ae205573383dafa6dbafab62e98fde622dfffa514e93536812",
+      "file_sha256": "caaeb54e4f883824f1b42f76736086d17b4b722efe533532c82be15e39166800",
+      "first_line": 1,
+      "git_blob_sha": "531b92fcbf4f5b98a30f82aea3492928362a15d7",
+      "id": "strict",
+      "last_line": 120,
+      "path": "docs/one_billion_pretraining_recipe.md",
+      "repo": "MoralityLabAI/DataGoblin",
+      "reviewer": "dg_srs_01_hook_demo"
+    }
+  ],
+  "training_eligible": false
+}

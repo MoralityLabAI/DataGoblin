@@ -1,0 +1,372 @@
+{
+  "actor_provenance": "offline_gym_interactive_policy_pilot",
+  "chronology_mode": "retrospective_for_step1_to_383_prospective_for_frozen_100m_dev_and_stage_500m",
+  "custody": "open_teacher_authorized",
+  "decision_count": 6,
+  "fable_data_included": false,
+  "investigation_id": "DG-SRS-COTP-INV-001",
+  "investigation_sha256": "dfbfa756ed466329d37c56f2114344ccc48ed5f69c37dd15129268ae7d5e9606",
+  "mathematical_derivation": "Under the frozen candidate01 schedule, the learning rate at cumulative non-padding position $P$ satisfies $\\eta(P) = \\eta_{\\max} \\cdot \\min(1, P / P_w)$ with $P_w = 2\\times 10^8$ and $\\eta_{\\max} = 2.5\\times 10^{-4}$, yielding $\\eta(10^7)=1.25\\times 10^{-5}$ at Step 39 and $\\eta(10^8)=1.25\\times 10^{-4}$ at Step 383. Because Stage-100M packs four distinct data lanes with non-stationary shard boundaries, the per-group cross-entropy decomposes as $\\mathcal{L}_g = \\sum_{\\ell} w_{g,\\ell}\\,\\mathcal{L}_{g,\\ell}$. A non-monotonic jump in a single lane $\\Delta \\mathcal{L}_{g,\\ell} > 1.5$ nats alongside exact TPU restart parity ($|\\Delta L_{\\text{restart}}| = 0$, $|\\Delta \\|g\\|_2| = 0$) separates shard-order heterogeneity from numerical/optimizer corruption.",
+  "preserved_failures": [
+    "Step 1: code_tests_rapid_drop: NLL dropped 9.101 -> 1.2048 (-7.896 nats); audit duplication/boilerplate vs generalization",
+    "Step 1: educational_reference_rebound: NLL rose +1.3256 nats between step 300 and latest step",
+    "Step 2: code_tests_nonmonotonic_rebound_confirmed: NLL dropped to 1.2048 at step 341 then rebounded to 3.7237 at step 375 and 2.2817 at step 383 (supports shard-heterogeneity hypothesis)",
+    "Step 2: educational_reference_rebound: NLL rose +2.0593 nats between step 300 and latest step"
+  ],
+  "recipe_id": "datagoblin.aleph.direct-production-recipe.v1",
+  "revisions": [
+    "Step 2: Confirmed Stage-100M completion at step 383 (100M pos, exact TPU parity=True); reclassified step 341->383 as retrospective.",
+    "Step 3: Completed `evalmath_feedback_leakage` (exact_analytical_finite_oracle) audit.",
+    "Step 4 (B=3): Exact Bayes optimal first action=test_target (value=5603/16000), uncalibrated regret=4489/16000.",
+    "Step 5 (B=2): Exact Bayes optimal first action=second_grader_audit (value=7/20), uncalibrated regret=1249/4000.",
+    "Step 6: Completed `evalmath_frc_self_eval` (exact_analytical_finite_oracle) audit."
+  ],
+  "root_id": "SRS-001",
+  "schema": "dg.srs_cotp01.v1",
+  "successor_recipe": {
+    "advisory_only": true,
+    "changes": [
+      "Keep frozen candidate01 architecture (10 shared core blocks x 2 visits, 24 executed blocks) and 200M warmup untouched.",
+      "Run offline shard-duplication audit on Stage-100M code_tests (steps 300-383) and evaluate frozen Step-383 on unacquired public-dev panel.",
+      "Freeze prospective Stage-500M per-lane forecasts before launching step 384."
+    ],
+    "parent_checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0383-group_0383_bd4563db4b30",
+    "parent_checkpoint_sha256": "722ea502d031b2b9185ec58271a2e4342d57717a33fe3b5ea67f2ecd89787301",
+    "proposed_action": "keep_direct_A_freeze_dev_panel_before_stage_500m"
+  },
+  "title": "Aleph Direct-A Stage-100M Completion (Step 383) and Prospective Stage-500M Continuation",
+  "training_eligible": true,
+  "trajectory": [
+    {
+      "decision_proxy": "Evidence: Step-341 snapshot shows code_tests at 1.20 nats and edu_ref rebound to 5.57. Uncertainty: whether this trend persists to the 100M boundary. Purpose: establish baseline retrospective Step-341 telemetry before checking Step 383.",
+      "executed_action": "inspect_step341_telemetry",
+      "expected_role": "baseline_retrospective_telemetry",
+      "observation": {
+        "evidence_label": "real_read_only_training_telemetry",
+        "gym": "aleph_progress_telemetry",
+        "receipt": {
+          "adapter": "aleph_progress_telemetry",
+          "adapter_receipt_sha256": "6b78581e55f3edadb8e40ca659dae50ea0cc12db18106943b67adeb320383f34",
+          "advisory_only": true,
+          "checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0341-group_0341_370a39debccc",
+          "checkpoint_sha256": "0230ee6d59dd487abca068435f036f216905bc9156df19504dd20984694c5f50",
+          "diagnostic_flags": [
+            "code_tests_rapid_drop: NLL dropped 9.101 -> 1.2048 (-7.896 nats); audit duplication/boilerplate vs generalization",
+            "educational_reference_rebound: NLL rose +1.3256 nats between step 300 and latest step",
+            "scientific_papers_steady_slow_convergence: NLL=6.1315 (monotone drop from 8.8176, highest residual NLL among Stage-100M lanes)"
+          ],
+          "empirical_scope": "Actual TPU v5e-1 Stage-100M durable HF telemetry; ongoing pretraining untouched.",
+          "evidence_label": "real_read_only_training_telemetry",
+          "lane_deltas_step300_to_latest": {
+            "code_tests": -0.3146,
+            "educational_reference": 1.3256,
+            "informal_math": -0.9621,
+            "scientific_papers": -0.1279
+          },
+          "lane_deltas_step341_to_383": {},
+          "lane_deltas_step40_to_latest": {
+            "code_tests": -7.8962,
+            "educational_reference": -2.8588,
+            "informal_math": -4.1877,
+            "scientific_papers": -2.6861
+          },
+          "optimizer_step": 341,
+          "processed_positions": 89167488,
+          "remaining_positions_to_100m": 10832512,
+          "remaining_steps_to_100m": 42,
+          "schema": "dg.srs01.gym_adapters.v2",
+          "stage_complete": false,
+          "step_382_last_full_loss": null,
+          "step_383_partial_loss": null,
+          "tpu_restart_parity_exact": true
+        }
+      },
+      "params": {},
+      "proposed_action": "inspect_step341_telemetry",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 1
+    },
+    {
+      "decision_proxy": "Evidence: Step 341 left 42 groups to 100M with code_tests suspiciously low (1.20). Uncertainty: did code_tests stay near 1.20 or rebound on later shards? Purpose: inspect verified Step-383 (100M) completion telemetry.",
+      "executed_action": "inspect_step383_completion",
+      "expected_role": "retrospective_hypothesis_test",
+      "observation": {
+        "evidence_label": "real_read_only_training_telemetry",
+        "gym": "aleph_progress_telemetry",
+        "receipt": {
+          "adapter": "aleph_progress_telemetry",
+          "adapter_receipt_sha256": "fe1587024c73c307b513ab76ae1e32de1d5bf9b3a9070afcc0df9b6cfe24440e",
+          "advisory_only": true,
+          "checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0383-group_0383_bd4563db4b30",
+          "checkpoint_sha256": "722ea502d031b2b9185ec58271a2e4342d57717a33fe3b5ea67f2ecd89787301",
+          "diagnostic_flags": [
+            "code_tests_nonmonotonic_rebound_confirmed: NLL dropped to 1.2048 at step 341 then rebounded to 3.7237 at step 375 and 2.2817 at step 383 (supports shard-heterogeneity hypothesis)",
+            "educational_reference_rebound: NLL rose +2.0593 nats between step 300 and latest step",
+            "scientific_papers_steady_slow_convergence: NLL=5.8223 (monotone drop from 8.8176, highest residual NLL among Stage-100M lanes)"
+          ],
+          "empirical_scope": "Actual TPU v5e-1 Stage-100M durable HF telemetry; ongoing pretraining untouched.",
+          "evidence_label": "real_read_only_training_telemetry",
+          "lane_deltas_step300_to_latest": {
+            "code_tests": 0.7623,
+            "educational_reference": 2.0593,
+            "informal_math": -0.8926,
+            "scientific_papers": -0.4371
+          },
+          "lane_deltas_step341_to_383": {
+            "code_tests": 1.0769,
+            "educational_reference": 0.7337,
+            "informal_math": 0.0695,
+            "scientific_papers": -0.3092
+          },
+          "lane_deltas_step40_to_latest": {
+            "code_tests": -6.8193,
+            "educational_reference": -2.1251,
+            "informal_math": -4.1182,
+            "scientific_papers": -2.9953
+          },
+          "optimizer_step": 383,
+          "processed_positions": 100000000,
+          "remaining_positions_to_100m": 0,
+          "remaining_steps_to_100m": 0,
+          "schema": "dg.srs01.gym_adapters.v2",
+          "stage_complete": true,
+          "step_382_last_full_loss": 4.486495,
+          "step_383_partial_loss": 4.967317,
+          "tpu_restart_parity_exact": true
+        }
+      },
+      "params": {},
+      "proposed_action": "inspect_step383_completion",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 2
+    },
+    {
+      "decision_proxy": "Evidence: Step 383 confirmed code_tests rebounded to 3.72 (step 375) and 2.28 (step 383). Uncertainty: how much feedback leakage occurs if we screen 24 dev items repeatedly? Purpose: bound score-only leakage before touching the frozen Step-383 dev panel.",
+      "executed_action": "eval_leakage_audit",
+      "expected_role": "evalmath_leakage_guard",
+      "observation": {
+        "evidence_label": "exact_analytical_finite_oracle",
+        "gym": "evalmath_feedback_leakage",
+        "receipt": {
+          "adapter_receipt_sha256": "4bf07d4c176b18dee426d11c705212b7f18468e6149dcfc44c87735a6416282a",
+          "applicability": {
+            "applicable": true,
+            "checked_conditions": [
+              "exact_rational_rates",
+              "judge_marginal_feasibility",
+              "finite_bipartite_category_graph"
+            ],
+            "evidence_level": "algebraic_identity",
+            "module": "feedback_channel_leakage",
+            "violations": []
+          },
+          "l2_score_only_group_testing_upper_bound": 21,
+          "l2_score_only_min_queries_lower_bound": 6,
+          "l4_eps0": "1/15",
+          "l4_feasible": true,
+          "l4_independent_judge_accuracy": "7/10",
+          "l4_noise_ceiling": "9/10",
+          "l4_observed_accuracy": "3/4",
+          "l4_reaches_ceiling_without_memorization": false,
+          "l4_shared_error_excess": "1/20",
+          "prop2c_cycle_space_beta1": 0,
+          "prop2c_separate_equals_joint": true
+        }
+      },
+      "params": {
+        "clean_accuracy": "3/4",
+        "judge_error": "1/10",
+        "judge_error_on_wrong": "1/5",
+        "num_failures": 4,
+        "num_items": 24
+      },
+      "proposed_action": "eval_leakage_audit",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 3
+    },
+    {
+      "decision_proxy": "Evidence: Leakage audit bounds shared-error excess at 1/20. Uncertainty: whether to calibrate a noisy dev grader before testing Stage-500M mixture hypotheses under budget B=3. Purpose: compute exact Bayes-optimal verification schedule.",
+      "executed_action": "eval_bayesian_alloc",
+      "expected_role": "bayesian_allocation_voi",
+      "observation": {
+        "evidence_label": "exact_analytical_finite_oracle",
+        "gym": "bayesian_allocation_oracle",
+        "receipt": {
+          "adapter": "bayesian_uncertain_reliability_allocation",
+          "adapter_receipt_sha256": "4694e96d552718afce01f10f86c866a5debbe0f5e9392c72134474a09aa64651",
+          "advisory_only": true,
+          "budget": 3,
+          "empirical_scope": "Exact fractions.Fraction Bellman DP over finite Bayesian model; no empirical claim.",
+          "evidence_label": "exact_analytical_finite_oracle",
+          "schema": "dg.srs01.gym_adapters.v2",
+          "solved": {
+            "bellman_states_cached": 53,
+            "budget": 3,
+            "dg2_003_theorem1_check": null,
+            "evidence": "exact_finite_bayesian_bellman",
+            "optimal_first_action": "test_target",
+            "optimal_value": "5603/16000",
+            "policy_regrets": {
+              "always_test_uncalibrated": "4489/16000",
+              "calibrate_then_test": "2331/10000",
+              "greedy_myopic_voi": "3/16000",
+              "optimal_bayesian_bellman": "0",
+              "second_grader_only": "3/16000",
+              "stop_immediately": "5603/16000"
+            },
+            "policy_values": {
+              "always_test_uncalibrated": "557/8000",
+              "calibrate_then_test": "9367/80000",
+              "greedy_myopic_voi": "7/20",
+              "optimal_bayesian_bellman": "5603/16000",
+              "second_grader_only": "7/20",
+              "stop_immediately": "0"
+            },
+            "receipt_sha256": "ac6fff9be3e02af25785ec791fe2d7cdcdea155a1b87d95414d4a4f2b3d16642",
+            "schema_version": "dg.cotp03.bayesian_allocation.v1",
+            "spec": {
+              "biased_pos_rate": "1",
+              "costs": {
+                "calibrate_gold_neg": 1,
+                "second_grader_audit": 2,
+                "test_target": 1
+              },
+              "gain_tp": "1",
+              "good_acc": "17/20",
+              "loss_fp": "1",
+              "prior_good": "1/2",
+              "prior_true": "2/5",
+              "second_grader_acc": "19/20"
+            }
+          }
+        }
+      },
+      "params": {
+        "budget": 3,
+        "good_acc": "17/20",
+        "prior_good": "1/2",
+        "prior_true": "2/5"
+      },
+      "proposed_action": "eval_bayesian_alloc",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 4
+    },
+    {
+      "decision_proxy": "Evidence: Stage-100M is complete (100M pos) and warmup ends at 200M. Uncertainty: if we only have budget B=2 for an early Stage-500M check, does calibration beat double-testing? Purpose: check exact DG2-003 Theorem 1 regime at B=2.",
+      "executed_action": "eval_bayesian_alloc",
+      "expected_role": "budget_counterfactual_check",
+      "observation": {
+        "evidence_label": "exact_analytical_finite_oracle",
+        "gym": "bayesian_allocation_oracle",
+        "receipt": {
+          "adapter": "bayesian_uncertain_reliability_allocation",
+          "adapter_receipt_sha256": "3e748af9805af3a2e6383aea3d5835e2de75c7f1d84b51adb9c6947eb2cfa3d0",
+          "advisory_only": true,
+          "budget": 2,
+          "empirical_scope": "Exact fractions.Fraction Bellman DP over finite Bayesian model; no empirical claim.",
+          "evidence_label": "exact_analytical_finite_oracle",
+          "schema": "dg.srs01.gym_adapters.v2",
+          "solved": {
+            "bellman_states_cached": 25,
+            "budget": 2,
+            "dg2_003_theorem1_check": {
+              "A0": "-1/5",
+              "A_pos": "1/4",
+              "D": "63/1000",
+              "U_CT": "17/160",
+              "U_TT": "151/4000",
+              "calibrate_strictly_beats_double_test": true,
+              "q_dagger": "200/263",
+              "theorem1_prediction_matches": true
+            },
+            "evidence": "exact_finite_bayesian_bellman",
+            "optimal_first_action": "second_grader_audit",
+            "optimal_value": "7/20",
+            "policy_regrets": {
+              "always_test_uncalibrated": "1249/4000",
+              "calibrate_then_test": "39/160",
+              "greedy_myopic_voi": "0",
+              "optimal_bayesian_bellman": "0",
+              "second_grader_only": "0",
+              "stop_immediately": "7/20"
+            },
+            "policy_values": {
+              "always_test_uncalibrated": "151/4000",
+              "calibrate_then_test": "17/160",
+              "greedy_myopic_voi": "7/20",
+              "optimal_bayesian_bellman": "7/20",
+              "second_grader_only": "7/20",
+              "stop_immediately": "0"
+            },
+            "receipt_sha256": "482910991bf202ef38651696374b860b3bc0e56077c7d1f8a03b445c538af70c",
+            "schema_version": "dg.cotp03.bayesian_allocation.v1",
+            "spec": {
+              "biased_pos_rate": "1",
+              "costs": {
+                "calibrate_gold_neg": 1,
+                "second_grader_audit": 2,
+                "test_target": 1
+              },
+              "gain_tp": "1",
+              "good_acc": "17/20",
+              "loss_fp": "1",
+              "prior_good": "1/2",
+              "prior_true": "2/5",
+              "second_grader_acc": "19/20"
+            }
+          }
+        }
+      },
+      "params": {
+        "budget": 2,
+        "good_acc": "17/20",
+        "prior_good": "1/2",
+        "prior_true": "2/5"
+      },
+      "proposed_action": "eval_bayesian_alloc",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 5
+    },
+    {
+      "decision_proxy": "Evidence: Step 383 parity is exact (0.0 diff) and lane rebound is shard-driven. Uncertainty: minimum queries needed to verify self-designed dev checks before Stage-500M. Purpose: compute exact FRC equality-oracle query floor.",
+      "executed_action": "eval_frc_audit",
+      "expected_role": "frc_query_floor",
+      "observation": {
+        "evidence_label": "exact_analytical_finite_oracle",
+        "gym": "evalmath_frc_self_eval",
+        "receipt": {
+          "adapter_receipt_sha256": "c6c6dbdfbb1b4277daecf818a047f9a079f71f371ed840a9455650dad584c52e",
+          "applicability": {
+            "applicable": true,
+            "checked_conditions": [
+              "equality_oracle_model_only",
+              "exact_rational_trigger_prior"
+            ],
+            "evidence_level": "algebraic_identity",
+            "module": "frc_self_designed_evaluation",
+            "violations": []
+          },
+          "exact_necessary_queries_sharp": 4,
+          "fidelity_certificate_lower_bound": "1",
+          "min_entropy_relaxation_queries": 4,
+          "optimal_coverage": "3/4",
+          "optimal_randomized_power": "31/40",
+          "sharp_coverage_threshold": "8/9"
+        }
+      },
+      "params": {
+        "error_delta": "1/10",
+        "query_budget": 3,
+        "trigger_prior": [
+          "1/4",
+          "1/4",
+          "1/4",
+          "1/4"
+        ]
+      },
+      "proposed_action": "eval_frc_audit",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 6
+    }
+  ]
+}
