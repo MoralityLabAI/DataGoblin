@@ -108,7 +108,7 @@ class EpistemicNet(nn.Module):
         self.width = width
         self.enc = nn.Sequential(nn.Linear(WIDTH_IN, width), nn.GELU(), nn.Linear(width, width))
         self.initial = nn.Parameter(torch.zeros(2, width))
-        self.block = Block(width)
+        self.block = None if arm == "gru" else Block(width)
         self.gru = nn.GRUCell(width, 2*width) if arm == "gru" else None
         self.engine = nn.Linear(width, 1)
         self.npc = nn.Linear(width, 6)
@@ -346,7 +346,8 @@ def train(out, *, arms=ARMS, seeds=(137, 163), count=32, eval_count=24,
             results.append(result)
             if status == "completed":
                 torch.save({"state_dict": model.state_dict(), "arm": arm, "width": width,
-                            "protocol_sha256": digest(protocol)}, out/f"{arm}-{seed}.pt")
+                            "protocol_sha256": digest(protocol), "data_seed": data_seed,
+                            "training_horizon": horizon}, out/f"{arm}-{seed}.pt")
     final = {"planned_cells": len(arms)*len(seeds),
              "completed_cells": sum(r["status"] == "completed" for r in results),
              "protocol_sha256": digest(protocol), "results": results,
