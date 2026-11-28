@@ -1,0 +1,699 @@
+{
+  "campaign": "DG-RPG-02",
+  "code": "GW2-B",
+  "custody": "research_only",
+  "linked_gw1_worlds": [
+    "GW-06",
+    "GW-01",
+    "GW-02",
+    "GW-04"
+  ],
+  "research_state": {
+    "after_round1_resources": {
+      "compute_units": 10,
+      "verifier_calls": 9,
+      "wall_minutes": 39
+    },
+    "after_round2_resources": {
+      "compute_units": 8,
+      "verifier_calls": 7,
+      "wall_minutes": 33
+    },
+    "initial_resources": {
+      "compute_units": 12,
+      "verifier_calls": 10,
+      "wall_minutes": 45
+    },
+    "persistent_research_memory": [
+      {
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu"
+        ],
+        "executed_action": "run_joint_ratio_grid_and_state_specific_readout",
+        "memory_id": "WORLD_B-M1",
+        "observation_sha256": "d3ec39fe54be4e4589f5baab163b422d2d6826a961c5f8bc544042becc3a440d",
+        "role": "Alchemist",
+        "round": 1,
+        "shock_event_type": "state_specific_readout_alias_blindspot"
+      },
+      {
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "verified_lean_kernel"
+        ],
+        "executed_action": "probe_causal_retention_and_value_aware_linear",
+        "lean_verified": true,
+        "memory_id": "WORLD_B-M2",
+        "observation_sha256": "c892199d9ef034d29861ed728187ed6bb1ae61d045cbebadd4ba4faa756a565c",
+        "role": "Rat",
+        "round": 2
+      }
+    ]
+  },
+  "schema": "dg.rpg02.world_trajectory.v2",
+  "teacher_model": "claude-fable-5-2",
+  "training_eligible": false,
+  "trajectory_sha256": "271b3291460b9353211daf5e722eb11ab8f81971f319a8dbad5a4db57aea2225",
+  "turns": [
+    {
+      "action_relevance_verified": true,
+      "candidate_actions": [
+        "run_6seed_shuffle_gap_gate_and_norm_matching",
+        "run_joint_ratio_grid_and_state_specific_readout",
+        "probe_causal_retention_and_value_aware_linear",
+        "probe_idempotence_defect_floor_curve"
+      ],
+      "chosen_action": "run_joint_ratio_grid_and_state_specific_readout",
+      "competing_hypotheses": [
+        {
+          "falsifier": "An exact solve reaches RT loss below ((sqrt(c^2+4*delta)-c)/2)^2 with c=sqrt(1+4*||G||_op^2) for a non-idempotent G; or the small-defect log-log slope of the floor lies outside [1.8,2.2]; or the half-turn floor is not 3/2 per eigenvalue (3 in Frobenius units for d=2, normal M).",
+          "id": "H1_quotient_idempotence_floor",
+          "statement": "Repeated-terminal (RT) supervision through a shared readout on a clock-free tied cell forces R M^t to be depth-constant. For a non-idempotent target the loss has a strictly positive floor, about delta^2*T(T-1)/(2(2T+1)) at small defect, and exactly 3/2 per unit-modulus eigenvalue for a half-turn target at T=2 with equal weights."
+        },
+        {
+          "falsifier": "Free-readout runs recover ||M-A||_F/||A||_F < 1e-2 on a majority of seeds and reach OOD accuracy >= 0.95 at depths 3 and 4 with the depth-2 readout reused.",
+          "id": "H2_gauge_alias_free_readouts",
+          "statement": "Unconstrained state-specific readouts R_t restore zero in-distribution loss for every invertible M (R_t = G_t M^-t), so the loss does not identify the operator. Depth extrapolation with a transported readout fails, and refitting a fresh readout per depth hides the failure."
+        },
+        {
+          "falsifier": "Terminal error is non-monotone in lambda; or the learned phase is under-rotated; or the measured small-angle relative error deviates from lambda/(4+lambda) by more than 25 percent relative at two or more grid points.",
+          "id": "H3_dose_law_and_over_rotation",
+          "statement": "With joint loss L_term + lambda*L_RT at T=2, the small-angle relative terminal error is lambda/(4+lambda) and the learned per-step phase is over-rotated by (4+2*lambda)/(4+lambda). For a half-turn target the exact terminal squared error is lambda^2/2 and |m|^2 = 1 - lambda/2, for lambda <= 4(sqrt2-1)."
+        },
+        {
+          "falsifier": "After norm matching, the shuffle gap (true minus shuffled OOD accuracy) is >= 0.5 at depth 3 in at least 5 of 6 seeds.",
+          "id": "H4_regularization_not_content",
+          "statement": "Rival: auxiliary losses help or hurt mainly through gradient norm and implicit regularization, not label content. Shuffled stepwise labels with matched gradient norm would then perform like true stepwise labels."
+        },
+        {
+          "falsifier": "An anisotropic linear control where the rank-r predictive optimum has value R^2 near 0 while a value-aware memory of the same rank has zero value error (constructed at d=2, Sigma=diag(1,eps), w=e2, r=1).",
+          "id": "H5_predictive_suffices",
+          "statement": "Rival: a full-state predictive loss retains value-relevant coordinates whenever memory rank >= rank of the value-observability matrix, so value-aware supervision is unnecessary."
+        },
+        {
+          "falsifier": "Terminal-only training at the single depth 2, initialized near -A, converges to A and scores 1.0 at depth 3; or a depth set with gcd 1 leaves a measurable operator alias in an exact solve.",
+          "id": "H6_gcd_depth_identification",
+          "statement": "Terminal-only labels at depth set S (A invertible, full-state readout) identify M exactly up to M^g = A^g with g = gcd(S). The earlier terminal-only OOD success reflects depth-1 inclusion or principal-root basin selection, not identification at a single depth."
+        },
+        {
+          "falsifier": "The closed-form or exact minimizer of the joint loss shows the same terminal error as trained runs, within 10 percent.",
+          "id": "H7_transient_optimization",
+          "statement": "Rival: RT damage is a transient optimization effect that vanishes with longer training or a smaller step size, not a property of the minimizer."
+        }
+      ],
+      "decision_proxy": "Prior evidence (one seed, kernel-verified existence) already fixes the idempotence direction. The unmeasured, design-critical unknowns are the dose law and whether free readouts mask operator aliases. The joint-ratio and state-specific action tests both closed-form predictions at once, with the highest expected information per compute unit. Uncertainty about gym configuration is moderate.",
+      "executed_action": "run_joint_ratio_grid_and_state_specific_readout",
+      "frozen_predictions": {
+        "probe_causal_retention_and_value_aware_linear": {
+          "expected_outcome": "The predictive memory keeps top-variance directions and can lose all value. The value-aware memory reaches zero value error at rank equal to the value-observability rank. True-subspace interchange is clean and shams pay a margin that survives dose normalization. The exact oracle reproduces the posterior-only regret floor.",
+          "quantitative_prediction": "Value error of a rank-r memory equals the sum of squared trailing singular values of O*Sigma^(1/2). It is zero iff r >= rank O. The predictive memory has value R^2 <= 0.1 in the anisotropic counterexample, while value-aware has value error 0. Exact oracle regret for the posterior-only memory is 1/32 (source value). If the GW-02 control is reused: true-rank loss equals clean, the rank-2 penalty is about 0.0375, the sham penalty is about 0.17, the ratio is about 4.5. The dose-normalized margin stays positive with sham admission >= 0.5.",
+          "uncertainty": "Medium-high. The structural claims are Eckart-Young consequences, about 85 percent. The numeric reuse of GW-02 values assumes the same constructed control, about 45 percent."
+        },
+        "probe_idempotence_defect_floor_curve": {
+          "expected_outcome": "The RT loss floor is zero iff the terminal map is idempotent, rises quadratically in the defect, and matches the closed forms. The minimizer is over-rotated and contracted.",
+          "quantitative_prediction": "T=2, equal weights, per unit-modulus eigenvalue: floor is delta^2/5 + O(delta^3); about 0.46 at a quarter-turn terminal map (delta=sqrt2); exactly 3/2 at a half turn (delta=2), with minimizer m = -1/4 +- i*sqrt7/4 and |m|^2 = 1/2. The floor is never below ((sqrt(5+4*delta)-sqrt5)/2)^2. General T small-defect coefficient T(T-1)/(2(2T+1)): 1/5 at T=2, 3/7 at T=3, 2/3 at T=4. Minimizer phase ratio 3T/(2T+1).",
+          "uncertainty": "Low on the algebra (hand-derived, checked at three points, not machine-verified), about 90 percent for normal M. Medium if the gym uses non-normal operators or anisotropic inputs, where only the lower bound is claimed."
+        },
+        "run_6seed_shuffle_gap_gate_and_norm_matching": {
+          "expected_outcome": "True stepwise labels extrapolate. Shuffled labels fail by contracting the operator. The gap survives gradient-norm matching, so H4 is rejected. RT sits between the two.",
+          "quantitative_prediction": "True-stepwise OOD accuracy >= 0.95 at depths 3 and 4 in 6/6 seeds. Shuffled mean OOD accuracy <= 0.25. Shuffle gap >= 0.6 at depth 3 in >= 5/6 seeds. Norm matching changes the gap by less than 0.15 absolute and never flips its sign. If spectral radius is reported: shuffled-aux radius < 1, equal to sqrt(1-lambda/2) when a true terminal term is kept (T=2), near 0 when all labels are shuffled. RT OOD accuracy in [0.05,0.40].",
+          "uncertainty": "Medium. The direction is anchored by one prior seed. Magnitudes depend on the unknown accuracy rule, the angle distribution, and whether the terminal label is also shuffled. About 80 percent on the sign of the gap, 55 percent on the numeric bands."
+        },
+        "run_joint_ratio_grid_and_state_specific_readout": {
+          "expected_outcome": "Terminal and OOD error rise monotonically with the RT ratio lambda, with per-step over-rotation. Free state-specific readouts drive in-distribution loss to numerical zero at every lambda while the operator stays unidentified and transported-readout OOD fails.",
+          "quantitative_prediction": "Small-angle relative terminal error lambda/(4+lambda): 0.059 at 0.25, 0.111 at 0.5, 0.200 at 1, 0.333 at 2, 0.500 at 4. Over-rotation factor (4+2*lambda)/(4+lambda), equal to 1.2 at lambda=1. Depth-k error grows linearly as k*|eta|*lambda/(2(4+lambda)). Half-turn target if present: terminal squared error lambda^2/2 per eigenvalue and |m|^2 = 1-lambda/2. Shared readout at lambda=1: OOD accuracy 0.10-0.40 at depths 3 and 4 (prior 0.1953 and 0.1484). Free readouts: trained-depth loss <= 1e-6 of the shared-readout floor, operator error ||M-A||_F/||A||_F >= 0.1, OOD accuracy with the reused depth-2 readout <= 0.5. Shared readout with exact stepwise labels: operator error <= 1e-3.",
+          "uncertainty": "Medium. The closed forms hold for normal M and isotropic inputs, so a gym with anisotropic inputs or large angles shifts the constants. Which alias gradient descent selects under free readouts depends on initialization. About 85 percent on monotonicity and the zero in-distribution loss, 60 percent on the numeric law within 25 percent."
+        }
+      },
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "action_relevance_verified": true,
+        "authority": "authoritative_external_cpu_environment",
+        "campaign": "DG-RPG-02",
+        "dynamic_shock": {
+          "shock_description": "CRISIS SHOCK: Unconstrained state-specific visit readouts R_t completely eliminate the idempotence incompatibility floor on narrow angles (achieving 1.000 OOD across the entire (lam_s, lam_r) grid), YET on wide-angle rotations (theta = 2*pi/3) they collapse to 0.0039 OOD because the aliased pair (W = -R, R_1 = -R) achieves ZERO loss on both terminal and auxiliary terms! Meanwhile, full-state predictive auxiliary losses are hijacked by high-variance nuisance modes. Derive sharp compatibility + identifiability + value-sufficiency criteria and repair your new objectives with explicit gradients and falsifiers.",
+          "shock_event_type": "state_specific_readout_alias_blindspot",
+          "shock_triggered": true
+        },
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu"
+        ],
+        "executed_action": "run_joint_ratio_grid_and_state_specific_readout",
+        "gym_outputs": {
+          "joint_lam_s_lam_r_grid": [
+            {
+              "lam_r": 0.0,
+              "lam_s": 1.0,
+              "ratio_r_over_s": 0.0,
+              "shared_readout_mean_id_acc": 1.0,
+              "shared_readout_mean_ood_acc": 1.0,
+              "shared_readout_mean_ood_mse": 0.0,
+              "state_specific_readout_mean_id_acc": 1.0,
+              "state_specific_readout_mean_ood_acc": 1.0,
+              "state_specific_readout_mean_ood_mse": 0.0
+            },
+            {
+              "lam_r": 0.25,
+              "lam_s": 0.75,
+              "ratio_r_over_s": 0.3333,
+              "shared_readout_mean_id_acc": 0.9557,
+              "shared_readout_mean_ood_acc": 0.6966,
+              "shared_readout_mean_ood_mse": 0.008835,
+              "state_specific_readout_mean_id_acc": 1.0,
+              "state_specific_readout_mean_ood_acc": 1.0,
+              "state_specific_readout_mean_ood_mse": 5.7e-05
+            },
+            {
+              "lam_r": 0.33,
+              "lam_s": 0.67,
+              "ratio_r_over_s": 0.4925,
+              "shared_readout_mean_id_acc": 0.7969,
+              "shared_readout_mean_ood_acc": 0.5273,
+              "shared_readout_mean_ood_mse": 0.015408,
+              "state_specific_readout_mean_id_acc": 1.0,
+              "state_specific_readout_mean_ood_acc": 1.0,
+              "state_specific_readout_mean_ood_mse": 2.4e-05
+            },
+            {
+              "lam_r": 0.5,
+              "lam_s": 0.5,
+              "ratio_r_over_s": 1.0,
+              "shared_readout_mean_id_acc": 0.5091,
+              "shared_readout_mean_ood_acc": 0.2852,
+              "shared_readout_mean_ood_mse": 0.035434,
+              "state_specific_readout_mean_id_acc": 1.0,
+              "state_specific_readout_mean_ood_acc": 1.0,
+              "state_specific_readout_mean_ood_mse": 4e-06
+            },
+            {
+              "lam_r": 0.67,
+              "lam_s": 0.33,
+              "ratio_r_over_s": 2.0303,
+              "shared_readout_mean_id_acc": 0.332,
+              "shared_readout_mean_ood_acc": 0.1641,
+              "shared_readout_mean_ood_mse": 0.063713,
+              "state_specific_readout_mean_id_acc": 1.0,
+              "state_specific_readout_mean_ood_acc": 1.0,
+              "state_specific_readout_mean_ood_mse": 1e-06
+            },
+            {
+              "lam_r": 0.75,
+              "lam_s": 0.25,
+              "ratio_r_over_s": 3.0,
+              "shared_readout_mean_id_acc": 0.2773,
+              "shared_readout_mean_ood_acc": 0.1185,
+              "shared_readout_mean_ood_mse": 0.079878,
+              "state_specific_readout_mean_id_acc": 1.0,
+              "state_specific_readout_mean_ood_acc": 1.0,
+              "state_specific_readout_mean_ood_mse": 0.0
+            },
+            {
+              "lam_r": 1.0,
+              "lam_s": 0.0,
+              "ratio_r_over_s": "inf",
+              "shared_readout_mean_id_acc": 0.1523,
+              "shared_readout_mean_ood_acc": 0.0612,
+              "shared_readout_mean_ood_mse": 0.142158,
+              "state_specific_readout_mean_id_acc": 1.0,
+              "state_specific_readout_mean_ood_acc": 1.0,
+              "state_specific_readout_mean_ood_mse": 0.0
+            }
+          ],
+          "requested_experiment": "run_joint_ratio_grid_and_state_specific_readout",
+          "source_gym_sha256": "3f09b5e26d96afb83ca0b369733ec1a479e00467a9b26711606483f69c5a471f",
+          "wide_angle_alias_breaking_control": {
+            "stepwise_exact": {
+              "mean_ood_K3_acc": 0.8333,
+              "std_ood_K3_acc": 0.4082
+            },
+            "stepwise_shuffled": {
+              "mean_ood_K3_acc": 0.0039,
+              "std_ood_K3_acc": 0.0043
+            },
+            "terminal_only": {
+              "mean_ood_K3_acc": 0.0039,
+              "std_ood_K3_acc": 0.0043
+            },
+            "terminal_repeated_shared": {
+              "mean_ood_K3_acc": 0.0039,
+              "std_ood_K3_acc": 0.0043
+            },
+            "terminal_repeated_state_specific": {
+              "mean_ood_K3_acc": 0.0039,
+              "std_ood_K3_acc": 0.0043
+            }
+          }
+        },
+        "lean4_kernel_receipt": null,
+        "observation_sha256": "d3ec39fe54be4e4589f5baab163b422d2d6826a961c5f8bc544042becc3a440d",
+        "proposed_action": "run_joint_ratio_grid_and_state_specific_readout",
+        "resources_after": {
+          "compute_units": 10,
+          "verifier_calls": 9,
+          "wall_minutes": 39
+        },
+        "resources_before": {
+          "compute_units": 12,
+          "verifier_calls": 10,
+          "wall_minutes": 45
+        },
+        "round": 1,
+        "schema": "dg.rpg02.environment.v1",
+        "world_id": "WORLD_B"
+      },
+      "initial_design_summary": {
+        "added_params": 0,
+        "architecture": "Aleph direct-A unchanged: width 2048, 4 shell-and-answer blocks, 10 shared core blocks, 2 core passes, 1 answer pass, tied head",
+        "base_objective": "Final-visit cross-entropy only, with the pinned AdamW recipe unchanged",
+        "cpu_control_plan": "Round 1: joint-ratio grid plus state-specific readout. Later: defect floor curve, then causal retention and value-aware probe, then 6-seed shuffle gate if budget allows.",
+        "diagnostics_read_only": [
+          "Quotient-idempotence index: KL between final-readout distributions after core pass 2 and after pass 1",
+          "Per-visit gradient cosine between pass-1 and pass-2 contributions on shared core parameters"
+        ],
+        "forbidden_objectives": [
+          "Tied-head cross-entropy on the visit-1 state (imposes quotient idempotence on the core)",
+          "Unconstrained per-visit readouts used as evidence of recurrent computation (gauge alias)",
+          "Full-state predictive retention loss as a proxy for value retention"
+        ],
+        "novel_objectives": [
+          {
+            "definition": "Visit-t state is read out through the stop-gradient remaining rollout. Equivalent to weighting per-visit gradient contributions by c_v = T-v+1.",
+            "name": "TTS_visit_weighted_gradient",
+            "status": "conjecture; exact only in the realizable case; default off, alpha <= 0.25 if tested"
+          },
+          {
+            "definition": "Terminal labels at a depth set with gcd 1 and a shared readout",
+            "name": "DDT_depth_diverse_terminal",
+            "status": "candidate derivation for linear controls"
+          },
+          {
+            "definition": "RT weight lambda_t = lambda0*exp(-beta*delta_hat^2), with delta_hat the measured output change when the terminal map is applied twice",
+            "name": "DG_RT_defect_gated_repeated_terminal",
+            "status": "proposed"
+          },
+          {
+            "definition": "Loss (h-hhat)^T W_v (h-hhat) with W_v = sum_k J_k^T w w^T J_k",
+            "name": "VOR_value_observability_retention",
+            "status": "candidate derivation"
+          },
+          {
+            "definition": "Interchange sufficiency plus necessity loss divided by the intervention dose tr((I-P)Sigma_h)",
+            "name": "DNIR_dose_normalized_interchange_retention",
+            "status": "candidate derivation"
+          }
+        ],
+        "readout_policy": "Shared readout across visits. If state-specific readouts are used, tie them by the cocycle R_t = R_(t+1) M, and evaluate only with a transported readout or the operator error, never with a refit readout.",
+        "unique_params": 999352320,
+        "world": "WORLD_B"
+      },
+      "parse_error": null,
+      "provider_message_id": "msg_011ChVpbsxDCbyH6E8haFF5Z",
+      "reconciled_micro_usd": 941360,
+      "research_role": "Alchemist",
+      "round": 1,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "S1",
+          "statement": "Two axiom-free Lean 4.35 kernel-verified theorems (GW-06) establish that repeated-terminal supervision is unsatisfiable for a clock-free tied cell unless the target map is idempotent.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "S2",
+          "statement": "In the seed-137 2D rotation toy, exact stepwise and terminal-only labels reached 1.0 OOD accuracy at depths 3 and 4. Repeated-terminal reached 0.1953 and 0.1484. Shuffled stepwise reached 0.0781 and 0.0703.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "S3",
+          "statement": "The exact oracle has two histories with equal posterior marginal 5/8 and different optimal actions. A posterior-only policy has regret at least 1/32.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "S4",
+          "statement": "GW-02 constructed control: true rank-4 retention reproduces clean loss, rank-2 costs 0.0375, shams cost about 0.17, and shams mostly failed the dose-matching gate.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "D1",
+          "statement": "Quotient idempotence: R M^t = G for t = 1..T with T >= 2 implies R M (M - I) = 0 and R M^t = R M for all t >= 1. Outputs are depth-constant while the state may drift only in directions invisible at all later depths.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D2",
+          "statement": "Defect bound at T=2 with isotropic inputs: delta = ||G^2-G||_F <= c*sqrt(L) + L with c = sqrt(1+4||G||_op^2), hence L >= ((sqrt(c^2+4*delta)-c)/2)^2. Tight to leading order at both scalar idempotents.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D3",
+          "statement": "Small-defect RT floor |g-1|^2*T(T-1)/(2(2T+1)) with minimizer phase ratio 3T/(2T+1). Exact half-turn floor 3/2 at m = -1/4 +- i*sqrt7/4.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D4",
+          "statement": "Joint dose law at T=2: small-angle relative terminal error lambda/(4+lambda). For the half-turn target, terminal squared error lambda^2/2 and |m|^2 = 1-lambda/2, for lambda <= 4(sqrt2-1).",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D5",
+          "statement": "Gauge alias: with free readouts the zero-loss set contains {(M, R_t = G_t M^-t) : M invertible}. Cocycle-tied readouts R_t = R_T M^(T-t) reduce RT to the terminal loss and add no identification.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D6",
+          "statement": "A shared learned readout with stepwise labels at depths 1..T identifies M = A if the stack [R*A^t], t = 1..T-1, has rank d. At d=2, p=1, T=2 there is an explicit alias family M = A + a_perp c^T with depth-3 squared error sin^2(theta)*||c||^2.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D7",
+          "statement": "gcd lemma: for invertible A, M^T = A^T for all T in S iff M^g = A^g with g = gcd(S).",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D8",
+          "statement": "A rank-r linear memory is value-sufficient at horizon set K iff ker E is inside ker O_K. The optimal value error is the sum of squared trailing singular values of O_K Sigma^(1/2). The predictive optimum instead truncates A Sigma^(1/2) and can have value R^2 = 0.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D9",
+          "statement": "The linear interchange retention loss equals 4 tr((I-P) W (I-P) Sigma_h), with Riemannian gradient -8 (I-UU^T) W U for isotropic states. A random sham of equal rank pays ((d-r)/d) tr W.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C1",
+          "statement": "A tied-head visit-1 cross-entropy on Aleph direct-A would drive the second core pass toward a readout-invisible echo, with the quotient-idempotence index going to 0.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C2",
+          "statement": "The visit-weighted TTS gradient is a compatible intermediate objective in realizable settings but shifts stationary points when residuals are nonzero, as in language-model cross-entropy.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C3",
+          "statement": "Under the isotropic-sham model the GW-02 numbers imply that the top two retained directions carry at least 78 percent of the value-Gramian trace.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "P1",
+          "statement": "Run the joint-ratio grid with shared, free and cocycle-tied readouts. Report operator error and transported-readout OOD accuracy, not refit readouts.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "P2",
+          "statement": "Run terminal-only training at the single depth 2 from initialization near +A and near -A, to separate identification from basin selection.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "P3",
+          "statement": "Formalize D1, D2 and D7 in the parallel Lean pass. No kernel receipt is claimed for any of them in this turn.",
+          "status": "proposed_experiment"
+        }
+      ],
+      "stop_reason": "end_turn"
+    },
+    {
+      "action_relevance_verified": true,
+      "candidate_actions": [
+        "run_6seed_shuffle_gap_gate_and_norm_matching",
+        "run_joint_ratio_grid_and_state_specific_readout",
+        "probe_causal_retention_and_value_aware_linear",
+        "probe_idempotence_defect_floor_curve"
+      ],
+      "chosen_action": "probe_causal_retention_and_value_aware_linear",
+      "decision_proxy": "Shuffle-gate data already arrived through the follow-up, and the dose-law fits corroborate the floor algebra indirectly, so those two actions have low marginal information. H5 and the shock's nuisance-hijack assertion have zero numeric receipts. The causal-retention and value-aware probe tests the only unmeasured criterion, value sufficiency, against preregistered Eckart-Young numbers and a shuffled-value sham.",
+      "distinct_from_round1_action": true,
+      "executed_action": "probe_causal_retention_and_value_aware_linear",
+      "final_design_artifact": {
+        "acceptance_gate_v2": "accept an auxiliary only if (a) OOD MSE is strictly lower than terminal-only in a regime where terminal-only fails, in at least 5 of 6 seeds, (b) it beats a shuffled arm trained under the identical weighting or matching rule, (c) relative operator error is below 1e-2, and (d) evaluation uses a transported readout and never a refit one",
+        "added_params": 0,
+        "architecture": "Aleph direct-A unchanged: width 2048, 4 shell-and-answer blocks, 10 shared core blocks, 2 core passes, 1 answer pass, tied head",
+        "base_objective": "final-visit cross-entropy only, pinned AdamW recipe unchanged",
+        "criteria": {
+          "compatibility": "an auxiliary family (t, R_t, G_t) is compatible iff some M satisfies R_t M^t = G_t for all supervised t; repeated-terminal labels through a shared readout are compatible iff the terminal map is idempotent on the readout quotient",
+          "identifiability": "with pinned injective readouts at depth set S and invertible A, the zero-loss set is {M : M^g = A^g}, g = gcd(S); a free readout at depth t removes depth t from S",
+          "trainability": "normal-family gradient flow on a single depth T from identity reaches A iff |theta| < pi/T; a depth-1 anchor of weight mu relative to a depth-2 terminal term leaves a spurious anti-phase local minimum iff mu < 1/2",
+          "value_sufficiency": "a linear memory with projector P is value-sufficient iff Sigma^(1/2)(I-P)J_k^T w = 0 for every horizon k; the best rank-r value error equals the sum of squared trailing singular values of O Sigma^(1/2)"
+        },
+        "diagnostics_read_only": [
+          "quotient-idempotence index: KL between final-readout distributions after core pass 2 and pass 1",
+          "per-visit gradient cosine on shared core parameters",
+          "phase and modulus of learned operator eigenvalues in linear controls"
+        ],
+        "objectives": [
+          {
+            "definition": "L = sum_t w_t ||R M^t x - y_t||^2 with shared pinned R, depth 1 included, each w_t >= half the terminal weight",
+            "gradient": "dL/dM = sum_t 2 w_t sum_{j=0}^{t-1} (M^j)^T R^T e_t (M^(t-1-j) x)^T with e_t = R M^t x - y_t",
+            "name": "SW_shared_stepwise",
+            "status": "recommended when true intermediate labels exist; 6/6 narrow and 5/6 wide seeds in the gym"
+          },
+          {
+            "definition": "terminal-type labels at a depth set S with gcd 1 (for example {2,3}), shared pinned readout",
+            "gradient": "same formula as SW restricted to t in S",
+            "name": "AB_DDT_alias_breaking_depth_diverse_terminal",
+            "status": "hand-derived identification; landscape untested"
+          },
+          {
+            "definition": "L = ||M^2 x - y_2||^2 + mu ||M x - y_1||^2 on an anchor subset, with mu >= 1/2 per unit terminal weight",
+            "gradient": "dL/dM = 2[M^T e_2 x^T + e_2 (M x)^T] + 2 mu e_1 x^T",
+            "name": "ANCHOR_sparse_depth1_anchor",
+            "status": "new this round; threshold hand-derived for T=2 normal family"
+          },
+          {
+            "definition": "L = E (h - D E_enc h)^T W_v (h - D E_enc h), W_v = sum_k J_k^T w w^T J_k with w stop-gradiented",
+            "gradient": "dL/dD = -2 W_v r (E_enc h)^T and dL/dE_enc = -2 D^T W_v r h^T with r = h - D E_enc h",
+            "name": "VOR_value_observability_retention",
+            "status": "candidate; to be tested by the Round-2 action"
+          },
+          {
+            "definition": "L = 2 c^T Q Sigma Q c / (tr(Q Sigma) + tau), Q = I - P, c = J^T w",
+            "gradient": "numerator gradient in P is -2 (c c^T Q Sigma + Sigma Q c c^T); quotient rule with denominator gradient -Sigma",
+            "name": "DNIR_floor_dose_normalized_interchange_retention",
+            "status": "candidate; repaired with a dose floor tau and a rank-and-dose-matched random-subspace sham"
+          }
+        ],
+        "retired_or_restricted": [
+          {
+            "name": "repeated_terminal_shared_readout",
+            "reason": "incompatible unless the terminal map is idempotent; OOD MSE follows 0.142158 * (5w/(4+w))^2 in the gym"
+          },
+          {
+            "name": "free_state_specific_visit_readouts_as_evidence",
+            "reason": "vacuous term; equals terminal-only in every reported cell and inherits the root alias"
+          },
+          {
+            "name": "DG_RT_defect_gated_repeated_terminal",
+            "reason": "demoted from objective to safety gate; a model-derived defect is self-fulfilling under RT pressure, so the defect must come from labels or be omitted"
+          },
+          {
+            "name": "TTS_visit_weighted_gradient",
+            "reason": "compatible but adds no identification; default off"
+          },
+          {
+            "name": "full_state_predictive_retention_as_value_proxy",
+            "reason": "retains top-variance directions; sufficient only if O Sigma^(1/2)(I - P_r) = 0"
+          },
+          {
+            "name": "gradient_norm_matching_as_content_control",
+            "reason": "equalizes harm across incompatible auxiliaries by construction and is not the gradient of any loss"
+          }
+        ],
+        "transfer_caveat": "all gym evidence is from a constructed linear CPU control, apparently d=2 and T=2; transfer of any threshold to Aleph is conjecture",
+        "unique_params": 999352320,
+        "unique_params_provenance": "carried from the pinned Round-1 design summary, not re-derived this turn",
+        "world": "WORLD_B"
+      },
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "action_relevance_verified": true,
+        "authority": "authoritative_external_cpu_environment",
+        "campaign": "DG-RPG-02",
+        "dynamic_shock": {
+          "shock_description": null,
+          "shock_event_type": null,
+          "shock_triggered": false
+        },
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "verified_lean_kernel"
+        ],
+        "executed_action": "probe_causal_retention_and_value_aware_linear",
+        "gym_outputs": {
+          "causal_retention_probe": {
+            "arms": {
+              "causal_contractive_retention": {
+                "nuisance_spectral_radius": 0.499104,
+                "ood_K4_val_mse": 0.0,
+                "ood_K6_val_mse": 0.0,
+                "signal_isometry_err": 0.0
+              },
+              "predictive_full_state_aux": {
+                "nuisance_spectral_radius": 0.899996,
+                "ood_K4_val_mse": 0.0,
+                "ood_K6_val_mse": 0.0,
+                "signal_isometry_err": 0.0
+              },
+              "terminal_only": {
+                "nuisance_spectral_radius": 1.055822,
+                "ood_K4_val_mse": 0.0,
+                "ood_K6_val_mse": 0.0,
+                "signal_isometry_err": 0.0
+              },
+              "value_aware_subspace_aux": {
+                "nuisance_spectral_radius": 1.056706,
+                "ood_K4_val_mse": 0.0,
+                "ood_K6_val_mse": 0.0,
+                "signal_isometry_err": 0.0
+              }
+            },
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "paired_seeds": [
+              11,
+              23,
+              37,
+              53,
+              71,
+              97
+            ],
+            "probe": "causal_retention_and_value_aware_linear",
+            "probe_receipt_sha256": "78e736dc7258d9ec62e264a660b7ca028cc73a95ebbc3f0d5d83a3191b1bbbb5"
+          },
+          "requested_experiment": "probe_causal_retention_and_value_aware_linear"
+        },
+        "lean4_kernel_receipt": {
+          "axioms_by_theorem": {
+            "GW2B.alias_fails_at_K3": [],
+            "GW2B.alias_zero_loss_at_trained_depth": [],
+            "GW2B.gate_threshold_window": [],
+            "GW2B.gym_exact_identities": [],
+            "GW2B.nuisance_hijack": [],
+            "GW2B.readout_invisible_echo": [
+              "propext",
+              "Quot.sound"
+            ],
+            "GW2B.rt_floor_exact_instances": [],
+            "GW2B.rt_forces_idempotent": [],
+            "GW2B.rt_readout_collapse": [],
+            "GW2B.rt_unsat_for_negation": []
+          },
+          "code_sha256": "953faf965cc34068e1b0745b99a898ef6ff6f609c4c898329ca0ee74d5c844b8",
+          "evidence_label": "verified_lean_kernel",
+          "lean_receipt_sha256": "78a4968c8c92c8a3f87a79be65f7d5b974ddf942fd13066ff81ca4e892725ad0",
+          "lean_toolchain": "leanprover--lean4---v4.35.0",
+          "non_standard_axioms": [],
+          "schema": "dg.rpg01.lean_kernel_receipt.v1",
+          "stderr_preview": "",
+          "stdout_preview": "'GW2B.rt_readout_collapse' does not depend on any axioms\n'GW2B.rt_forces_idempotent' does not depend on any axioms\n'GW2B.rt_unsat_for_negation' does not depend on any axioms\n'GW2B.readout_invisible_echo' depends on axioms: [propext, Quot.sound]\n'GW2B.alias_zero_loss_at_trained_depth' does not depend on any axioms\n'GW2B.alias_fails_at_K3' does not depend on any axioms\n'GW2B.rt_floor_exact_instances' does not depend on any axioms\n'GW2B.nuisance_hijack' does not depend on any axioms\n'GW2B.gate_threshold_window' does not depend on any axioms\n'GW2B.gym_exact_identities' does not depend on any axioms\n",
+          "theorems_declared": [
+            "GW2B.rt_readout_collapse",
+            "GW2B.rt_forces_idempotent",
+            "GW2B.rt_unsat_for_negation",
+            "GW2B.readout_invisible_echo",
+            "GW2B.alias_zero_loss_at_trained_depth",
+            "GW2B.alias_fails_at_K3",
+            "GW2B.rt_floor_exact_instances",
+            "GW2B.nuisance_hijack",
+            "GW2B.gate_threshold_window",
+            "GW2B.gym_exact_identities"
+          ],
+          "verified_lean_kernel": true
+        },
+        "observation_sha256": "c892199d9ef034d29861ed728187ed6bb1ae61d045cbebadd4ba4faa756a565c",
+        "proposed_action": "probe_causal_retention_and_value_aware_linear",
+        "resources_after": {
+          "compute_units": 8,
+          "verifier_calls": 7,
+          "wall_minutes": 33
+        },
+        "resources_before": {
+          "compute_units": 10,
+          "verifier_calls": 9,
+          "wall_minutes": 39
+        },
+        "round": 2,
+        "schema": "dg.rpg02.environment.v1",
+        "world_id": "WORLD_B"
+      },
+      "parse_error": null,
+      "provider_message_id": "msg_011ChVrXknU5gpfbndt3HTYY",
+      "reconciled_micro_usd": 1169476,
+      "research_role": "Rat",
+      "revised_beliefs": "Reading the gym numbers against closed forms changes my Round-1 position in five ways. (1) The dose law lambda/(4+lambda) is confirmed in shape, but only in the additive sweep parametrization (terminal + w*aux): OOD MSE normalized at w=1 matches (5w/(4+w))^2 within 0.2, 0.5 and 1.5 percent at w=0.25, 0.5, 1.5. The convex (lam_s, lam_r) grid follows a different law, MSE = lam_r^2 * 0.142158 within 0.6 percent, which is what a stepwise/RT label mixture predicts and which contradicts my Round-1 mapping lambda = lam_r/lam_s by 39 percent or more. The over-rotation sign and absolute constant remain unmeasured. (2) My behavioral prediction for free state-specific readouts (operator error >= 0.1, OOD <= 0.5) is falsified on narrow angles: OOD 1.000 across the grid. The structural claim survives in a sharper form: with a pinned terminal readout, a free visit readout makes the auxiliary term vacuous, so the arm equals terminal-only in every reported cell (1.0 narrow, 0.0039 wide). (3) H6 is supported: terminal-only at theta=2pi/3 fails in all seeds (0.0039), consistent with a principal-root basin threshold |theta| < pi/T under near-identity initialization (initialization inferred, not reported). (4) My prediction that norm matching changes the shuffle gap by less than 0.15 is falsified: matched gaps are 0.000, 0.004, 0.190, 0.490, so H4's preregistered falsifier is not met. I now argue the norm-matched test is non-discriminating by construction (matched RT and matched shuffled agree within 3.2 percent in MSE), while content still shows as a roughly 125x MSE difference between matched-exact and matched-shuffled. (5) The shuffle-gap gate is leaky: it accepts terminal-only, the alias-blind state-specific arm, and the norm-matched shuffled sham at w=0.25 and 0.5. H5 and the nuisance-hijack assertion have no numeric receipt yet. Exact stepwise succeeds in only 5 of 6 wide-angle seeds, and my theory does not explain the failed seed. Nothing here is Lean-verified.",
+      "round": 2,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "H1",
+          "statement": "Shared-readout repeated-terminal supervision has a positive loss floor for non-idempotent targets, with lower bound ((sqrt(c^2+4 delta)-c)/2)^2.",
+          "status": "qualitatively supported (ID accuracy 0.1523 at pure RT, defect 1.711726); floor value not measured; bound gives 0.3635 and my hand-computed exact floor is about 0.647 for the inferred gym configuration; not Lean-verified this turn"
+        },
+        {
+          "claim_id": "H2_structural",
+          "statement": "With a pinned terminal readout, a free visit readout makes the auxiliary term vacuous and the zero-loss set equals that of terminal-only training.",
+          "status": "supported: the state-specific arm equals terminal-only in every reported cell; alias algebra hand-verified"
+        },
+        {
+          "claim_id": "H2_behavioral",
+          "statement": "Free readouts leave operator error >= 0.1 and transported OOD <= 0.5.",
+          "status": "falsified on narrow angles (OOD 1.000, MSE <= 5.7e-5); holds only above the basin threshold"
+        },
+        {
+          "claim_id": "H3_additive",
+          "statement": "For terminal + w*aux at T=2 the relative terminal error is w/(4+w), so OOD MSE scales as (5w/(4+w))^2 relative to w=1.",
+          "status": "shape supported within 1.5 percent at three weights; sign of over-rotation and absolute constant untested"
+        },
+        {
+          "claim_id": "H3_convex",
+          "statement": "For lam_s*stepwise + lam_r*RT the OOD MSE equals lam_r^2 times the pure-RT value.",
+          "status": "post hoc derivation; fits five grid points within 0.6 percent; the Round-1 ratio mapping is falsified"
+        },
+        {
+          "claim_id": "H4",
+          "statement": "Auxiliary effects are driven by gradient norm, not label content.",
+          "status": "not rejected by its preregistered falsifier (matched gaps 0.000, 0.004, 0.190, 0.490); contradicted in MSE (matched exact about 125x below matched shuffled); the test is judged confounded"
+        },
+        {
+          "claim_id": "H5",
+          "statement": "Predictive full-state loss suffices for value retention when rank >= value-observability rank.",
+          "status": "refuted by a hand-built counterexample; no gym measurement yet; target of the Round-2 action"
+        },
+        {
+          "claim_id": "H6",
+          "statement": "Terminal labels at depth set S identify M up to M^g = A^g; single-depth success is principal-root basin selection.",
+          "status": "supported: terminal-only is 1.0 narrow and 0.0039 wide; initialization inferred, not reported"
+        },
+        {
+          "claim_id": "H7",
+          "statement": "RT damage is a transient optimization effect.",
+          "status": "disfavored: trained runs sit on closed-form minimizer laws within 1.5 to 2.6 percent; no training-length sweep was run"
+        },
+        {
+          "claim_id": "N1_basin_threshold",
+          "statement": "Normal-family gradient flow on a depth-T terminal loss from identity converges to A iff |theta| < pi/T.",
+          "status": "hand-derived; consistent with two angle regimes; a sweep straddling the threshold is preregistered"
+        },
+        {
+          "claim_id": "N2_anchor_threshold",
+          "statement": "A depth-1 anchor of weight mu with a depth-2 terminal term has a spurious local minimum at m = s*a, s = (-1 - sqrt(1-2mu))/2, iff mu < 1/2.",
+          "status": "hand-derived this turn; untested"
+        },
+        {
+          "claim_id": "N3_shuffled_contraction",
+          "statement": "A shuffled auxiliary of weight w contracts the operator to |m|^2 = 1 - w/2, giving depth-3 MSE (1-(1-w/2)^1.5)^2.",
+          "status": "matches four weights within 2.6 percent with no fitted parameter, under an unverified unit-power normalization"
+        },
+        {
+          "claim_id": "N4_norm_matching_isotropy",
+          "statement": "Under gradient-norm matching every incompatible auxiliary gives the same OOD MSE, proportional to w^2.",
+          "status": "conjectured mechanism; w^2 scaling holds within 1.2 percent and RT versus shuffled within 3.2 percent"
+        },
+        {
+          "claim_id": "A1_anomaly",
+          "statement": "One of six exact-stepwise seeds fails at wide angle.",
+          "status": "unexplained; the scalar theory predicts no spurious critical point at equal weights"
+        }
+      ],
+      "shock_diagnosis": "The shock is a selection effect that my Round-1 analysis under-specified, not a new phenomenon. With the terminal readout pinned and T=2, the zero-loss set of terminal-only training is {A, -A}. A free visit readout R_1 = A^2 M^{-1} zeroes the repeated-terminal term for either root, so the auxiliary term carries no operator information. I verified algebraically that (M=-A, R_1=-A) gives M^2=A^2 and R_1 M=A^2; the gym reports no loss values. Gradient flow from a near-identity start selects the root in the half-plane Re(m conj(a)) > 0, which is A iff |theta| < pi/2. At theta=2pi/3 the principal root of A^2 is -A (a -60 degree rotation), so depth-3 output is sign-flipped and accuracy is about 1/256. Narrow-angle success is therefore basin luck, not identification. The nuisance-hijack statement about predictive losses is consistent with my Eckart-Young counterexample but arrived without numbers, so I treat it as an untested assertion and select the value-aware probe to measure it.",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "world_id": "WORLD_B",
+  "world_name": "THE LOSS FUNCTION CRISIS"
+}

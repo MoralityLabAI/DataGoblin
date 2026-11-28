@@ -1,0 +1,1650 @@
+{
+  "campaign": "DG-RPG-02",
+  "code": "GW2-C",
+  "custody": "research_only",
+  "linked_gw1_worlds": [
+    "GW-03",
+    "GW-04",
+    "GW-05",
+    "GW-08",
+    "GW-10"
+  ],
+  "research_state": {
+    "after_round1_resources": {
+      "compute_units": 10,
+      "verifier_calls": 9,
+      "wall_minutes": 39
+    },
+    "after_round2_resources": {
+      "compute_units": 8,
+      "verifier_calls": 7,
+      "wall_minutes": 33
+    },
+    "initial_resources": {
+      "compute_units": 12,
+      "verifier_calls": 10,
+      "wall_minutes": 45
+    },
+    "persistent_research_memory": [
+      {
+        "evidence_labels": [
+          "exact_analytical_finite_oracle"
+        ],
+        "executed_action": "run_revocation_partition_lattice_k1_k2_k3",
+        "memory_id": "WORLD_C-M1",
+        "observation_sha256": "300fe6dc1ee2dc21f9e42aba00aaf372be08a23d19c1c47365cfc9c3dc6c3468",
+        "role": "Archivist",
+        "round": 1,
+        "shock_event_type": "correlated_blindspot_meets_revocation_cascade"
+      },
+      {
+        "evidence_labels": [
+          "exact_analytical_finite_oracle",
+          "lean4_kernel_check_failed"
+        ],
+        "executed_action": "run_joint_revocation_and_correlated_verifier_dp",
+        "lean_verified": false,
+        "memory_id": "WORLD_C-M2",
+        "observation_sha256": "a9c4c41a8ce26a42d6d84ce4a2f838928fcd6ab32917111f15c3d670b5bc254c",
+        "role": "Quartermaster",
+        "round": 2
+      }
+    ]
+  },
+  "schema": "dg.rpg02.world_trajectory.v2",
+  "teacher_model": "claude-fable-5-2",
+  "training_eligible": false,
+  "trajectory_sha256": "117f8c79780f6efa2c7d7d8e8cdd3932d2879f2e8ef0c87af8a98539bdd559e8",
+  "turns": [
+    {
+      "action_relevance_verified": true,
+      "candidate_actions": [
+        "run_correlated_blindspot_bellman_h1_h2_h4",
+        "run_revocation_partition_lattice_k1_k2_k3",
+        "run_joint_revocation_and_correlated_verifier_dp",
+        "run_algebraic_slot_purge_state_repair"
+      ],
+      "chosen_action": "run_revocation_partition_lattice_k1_k2_k3",
+      "competing_hypotheses": [
+        {
+          "falsifier": "The lattice oracle shows positive regret for a provenance-keyed memory with rank-many coordinates, or the Bellman oracle shows V(H1) > V(H2) at matched single-call marginals.",
+          "id": "C-H1",
+          "statement": "Lattice unification: verifier hypotheses H2/H1/H4 and source revocations are points in one partition lattice of evidence items. Evidence value is monotone under refinement of the independence partition at fixed marginals, and the linear memory floor equals the rank of the revocation indicator family."
+        },
+        {
+          "falsifier": "Any K in the lattice oracle where posterior-only memory has strictly positive exact regret while per-source memory has zero. GW-04 already reports 1/32 on one instance.",
+          "id": "C-H2",
+          "statement": "Scalar sufficiency (rival): a single trust-weighted posterior is continuation-sufficient once trust weights are right, so no per-source ledger is needed."
+        },
+        {
+          "falsifier": "The joint DP reports a positive gap between the joint optimum and the composed marginal policies, or a first action differing from both marginal first actions.",
+          "id": "C-H3",
+          "statement": "Separability: the joint revocation-plus-correlated-verifier problem factorises, with revocation hazard rho acting only as inflated blindspot mass beta_eff = 1-(1-rho)(1-beta), so composing the two marginal-optimal policies is jointly optimal."
+        },
+        {
+          "falsifier": "The lattice or joint oracle shows an action-sufficient memory with positive regret at an upstream allocation stage, or a state-count value floor strictly above the action floor that changes the optimal allocation.",
+          "id": "C-H4",
+          "statement": "Action-floor adequacy: the memory needs only single-stage action-sufficiency; value information is unnecessary."
+        },
+        {
+          "falsifier": "The slot-purge control reports exact zero residual for a history-independent linear purge with overlapping source subspaces, or zero naive residual in a noncommuting control with nonzero commutator on p.",
+          "id": "C-H5",
+          "statement": "Noncommutative obstruction: exact history-independent linear purge exists iff per-source Krylov subspaces form a direct sum. In noncommuting multiplicative controls, exact repair requires suffix conjugation, and naive inverse repair leaves residual norm ||[S,M_j]p||."
+        },
+        {
+          "falsifier": "The Bellman oracle shows test_target-first has the smallest maximum regret across H1, H2 and H4 at B=3.",
+          "id": "C-H6",
+          "statement": "Robust-opening conjecture: under uncertainty over H1/H2/H4, the minimax-regret first call is a diversifying call (second grader or gold repeat-pair), not test_target."
+        }
+      ],
+      "decision_proxy": "GW-04 pinned one exact counterexample (posterior-only floor 1/32) but no general bound. The k1-k3 lattice directly tests my rank and action-floor theorems and fixes ledger slot count before any shock; interpretation of k is roughly 55/45 uncertain. Purpose: size memory first. Value: de-confounds later Bellman and joint DP runs at modest expected cost.",
+      "executed_action": "run_revocation_partition_lattice_k1_k2_k3",
+      "frozen_predictions": {
+        "run_algebraic_slot_purge_state_repair": {
+          "expected_outcome": "Closed-form controls: exact repair for orthogonal and direct-sum slots, failure of orthogonal projection for non-orthogonal slots, failure of naive inverse repair in noncommuting controls, exact repair by suffix conjugation.",
+          "quantitative_prediction": "P=0.95: orthogonal-slot purge residual exactly 0. P=0.90: oblique dual-basis purge residual 0 for independent non-orthogonal slots, with orthogonal-projector residual |sum_{i!=j} g_ji c_i|. P=0.85: noncommuting naive residual equals ||[S,M_j]p||. P=0.90 conditional on an O(2) rotation-reflection instance (itself P=0.30): residual 2|sin(theta)|*||p||. P=0.90: suffix-conjugated repair residual 0. P=0.75: minimal exact slot dimension equals the sum of per-source Krylov dimensions.",
+          "uncertainty": "Low on structure, since these are theorems under my stated model. Moderate on whether the gym control matches my parameterisation."
+        },
+        "run_correlated_blindspot_bellman_h1_h2_h4": {
+          "expected_outcome": "Exact Fraction values and optimal first actions per hypothesis at small budgets. The H2 (or no-correlation) row reproduces the pinned baseline; H1 shows a plateau for repeated same-verifier calls; H4 devalues the second-grader audit.",
+          "quantitative_prediction": "P=0.60: a baseline row equals 5603/16000 at B=3 (first action test_target) and 7/20 at B=2. P=0.85: V(H1) <= V(H2) at every reported B. P=0.60: H1 gain from B=2 to B=3 is <= 3/16000. P=0.55: H1 first action at B=3 is second_grader_audit. P=0.80: under H4, second-grader-only is strictly below 7/20. P=0.60: V(H4,B=2) < V(H1,B=2). P=0.50: regret of the baseline-optimal policy evaluated under H1 lies in [1/16000, 1/100].",
+          "uncertainty": "High on exact rationals because the oracle parameterisation of beta, gamma and gold items is unknown to me. Moderate on orderings, which follow from my Blackwell and association derivations only if marginals are matched."
+        },
+        "run_joint_revocation_and_correlated_verifier_dp": {
+          "expected_outcome": "An exact joint optimum that is not the composition of the marginal optima, with an interaction term concentrated where a revocation flips the accept decision.",
+          "quantitative_prediction": "P=0.80: joint optimal value <= min of the two marginal optimal values on the shared instance. P=0.60: the composed marginal policies have strictly positive joint regret. P=0.50: the joint first action differs from test_target. P=0.55: posterior-only memory regret in the joint problem is >= 1/32. P=0.70: any interior always-accept-on-pass instance matches beta_eff = 1-(1-rho)(1-beta) exactly.",
+          "uncertainty": "Highest of the four. Without marginal baselines run first, a surprising joint number cannot be attributed to the memory or the verifier component."
+        },
+        "run_revocation_partition_lattice_k1_k2_k3": {
+          "expected_outcome": "Exact regret floors or minimal state counts for posterior-only versus provenance-keyed memories across K=1,2,3, with separate action-floor and value-floor figures.",
+          "quantitative_prediction": "P=0.70: the K=1 row reproduces the GW-04 posterior-only regret 1/32 with the 5/8 collision. P=0.90: per-source provenance-keyed memory has regret exactly 0 at every K. P=0.70: posterior-only regret is nondecreasing in K if K indexes revocable sources or depth. If K indexes memory states: regret nonincreasing in K (P=0.90) and zero by K=3 (P=0.40). P=0.60: value-floor state count >= action-floor state count at every K; P=0.50 strict somewhere. P=0.60: all reported regrets are dyadic rationals. P=0.75: linear memory dimension equals the number of independently revocable sources.",
+          "uncertainty": "About 55/45 on whether K means revocation depth or source count versus memory budget; predictions are stated per reading. Exact values other than 1/32 are not predicted."
+        }
+      },
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "action_relevance_verified": true,
+        "authority": "authoritative_external_cpu_environment",
+        "campaign": "DG-RPG-02",
+        "dynamic_shock": {
+          "shock_description": "CRISIS SHOCK: Two failures collide simultaneously: (1) Under persistent blindspot rho = 2/17 (matching eps1 = 1/4), repeated primary tests plateau at two-accept false-positive likelihood 11/80 vs 1/16 under iid, AND if the second grader shares blindspots (gamma = 1/2 -> 1), audit value collapses from 7/20 down to 223/800 -> 83/400! (2) Across k=3 revocable roots, marginal-only compression pays 3/64 exact regret (action floor 5 < value floor 8 on threshold tasks, and all 8 states needed on 3-root XOR), while unkeyed linear state repair hits an irreducible k/(k+1) Bayes MMSE floor. Unify provenance-keyed state repair with correlated-verifier selective trust inside your compact TRM/LDT controller.",
+          "shock_event_type": "correlated_blindspot_meets_revocation_cascade",
+          "shock_triggered": true
+        },
+        "evidence_labels": [
+          "exact_analytical_finite_oracle"
+        ],
+        "executed_action": "run_revocation_partition_lattice_k1_k2_k3",
+        "gym_outputs": {
+          "requested_experiment": "run_revocation_partition_lattice_k1_k2_k3",
+          "revocation_partition_lattice_enumeration": {
+            "advisory_only": true,
+            "dg2_002_k1_joint_pre_and_post": {
+              "action_floor_min_zero_regret_states": 2,
+              "action_floor_strictly_below_value_floor": false,
+              "bell_partitions_enumerated": 2,
+              "min_regret_by_state_count": {
+                "1": "1/32",
+                "2": "0"
+              },
+              "num_histories": 2,
+              "optimal_partition_by_state_count": {
+                "1": [
+                  [
+                    "obs(A,1)",
+                    "obs(B,1)"
+                  ]
+                ],
+                "2": [
+                  [
+                    "obs(A,1)"
+                  ],
+                  [
+                    "obs(B,1)"
+                  ]
+                ]
+              },
+              "optimal_unmerged_value": "1/16",
+              "theorem_c_exact_iff_violations": 0,
+              "value_floor_quotient_size": 2,
+              "zero_regret_partitions_count": 1
+            },
+            "dg2_002_k1_pre_revocation": {
+              "action_floor_min_zero_regret_states": 2,
+              "action_floor_strictly_below_value_floor": false,
+              "bell_partitions_enumerated": 2,
+              "min_regret_by_state_count": {
+                "1": "1/32",
+                "2": "0"
+              },
+              "num_histories": 2,
+              "optimal_partition_by_state_count": {
+                "1": [
+                  [
+                    "obs(A,1)",
+                    "obs(B,1)"
+                  ]
+                ],
+                "2": [
+                  [
+                    "obs(A,1)"
+                  ],
+                  [
+                    "obs(B,1)"
+                  ]
+                ]
+              },
+              "optimal_unmerged_value": "3/32",
+              "theorem_c_exact_iff_violations": 0,
+              "value_floor_quotient_size": 2,
+              "zero_regret_partitions_count": 1
+            },
+            "empirical_scope": "Exact fractions.Fraction exhaustive enumeration of set-partition lattices (up to B_8 = 4,140 partitions); zero sampling or floating-point approximation.",
+            "evidence_label": "exact_analytical_finite_oracle",
+            "gym_name": "dg2_002_partition_lattice_enumeration",
+            "gym_receipt_sha256": "d0a6cf852ae6d5a5b595e17dfd0ed126c9a751ff0ce96a99baa4dc7204640112",
+            "k2_threshold_half_lattice": {
+              "action_floor_min_zero_regret_states": 4,
+              "action_floor_strictly_below_value_floor": false,
+              "bell_partitions_enumerated": 15,
+              "k_roots": 2,
+              "marginal_only_regret": "1/12",
+              "marginal_only_state_count": 3,
+              "min_regret_by_state_count": {
+                "1": "5/24",
+                "2": "1/12",
+                "3": "1/24",
+                "4": "0"
+              },
+              "num_histories": 4,
+              "optimal_partition_by_state_count": {
+                "1": [
+                  [
+                    "00",
+                    "01",
+                    "10",
+                    "11"
+                  ]
+                ],
+                "2": [
+                  [
+                    "00"
+                  ],
+                  [
+                    "01",
+                    "10",
+                    "11"
+                  ]
+                ],
+                "3": [
+                  [
+                    "00"
+                  ],
+                  [
+                    "10"
+                  ],
+                  [
+                    "01",
+                    "11"
+                  ]
+                ],
+                "4": [
+                  [
+                    "00"
+                  ],
+                  [
+                    "01"
+                  ],
+                  [
+                    "10"
+                  ],
+                  [
+                    "11"
+                  ]
+                ]
+              },
+              "optimal_unmerged_value": "3/8",
+              "theorem_c_exact_iff_violations": 0,
+              "threshold": "1/2",
+              "value_floor_quotient_size": 4,
+              "zero_regret_partitions_count": 1
+            },
+            "k3_threshold_half_lattice": {
+              "action_floor_min_zero_regret_states": 5,
+              "action_floor_strictly_below_value_floor": true,
+              "bell_partitions_enumerated": 4140,
+              "k_roots": 3,
+              "marginal_only_regret": "3/64",
+              "marginal_only_state_count": 4,
+              "min_regret_by_state_count": {
+                "1": "7/64",
+                "2": "3/64",
+                "3": "1/32",
+                "4": "1/64",
+                "5": "0",
+                "6": "0",
+                "7": "0",
+                "8": "0"
+              },
+              "num_histories": 8,
+              "optimal_partition_by_state_count": {
+                "1": [
+                  [
+                    "000",
+                    "001",
+                    "010",
+                    "011",
+                    "100",
+                    "101",
+                    "110",
+                    "111"
+                  ]
+                ],
+                "2": [
+                  [
+                    "000"
+                  ],
+                  [
+                    "001",
+                    "010",
+                    "011",
+                    "100",
+                    "101",
+                    "110",
+                    "111"
+                  ]
+                ],
+                "3": [
+                  [
+                    "000"
+                  ],
+                  [
+                    "100"
+                  ],
+                  [
+                    "001",
+                    "010",
+                    "011",
+                    "101",
+                    "110",
+                    "111"
+                  ]
+                ],
+                "4": [
+                  [
+                    "000"
+                  ],
+                  [
+                    "010"
+                  ],
+                  [
+                    "100"
+                  ],
+                  [
+                    "001",
+                    "011",
+                    "101",
+                    "110",
+                    "111"
+                  ]
+                ],
+                "5": [
+                  [
+                    "000"
+                  ],
+                  [
+                    "001"
+                  ],
+                  [
+                    "010"
+                  ],
+                  [
+                    "100"
+                  ],
+                  [
+                    "011",
+                    "101",
+                    "110",
+                    "111"
+                  ]
+                ],
+                "6": [
+                  [
+                    "000"
+                  ],
+                  [
+                    "001"
+                  ],
+                  [
+                    "010"
+                  ],
+                  [
+                    "100"
+                  ],
+                  [
+                    "011",
+                    "101",
+                    "110"
+                  ],
+                  [
+                    "111"
+                  ]
+                ],
+                "7": [
+                  [
+                    "000"
+                  ],
+                  [
+                    "001"
+                  ],
+                  [
+                    "010"
+                  ],
+                  [
+                    "100"
+                  ],
+                  [
+                    "011",
+                    "101"
+                  ],
+                  [
+                    "110"
+                  ],
+                  [
+                    "111"
+                  ]
+                ],
+                "8": [
+                  [
+                    "000"
+                  ],
+                  [
+                    "001"
+                  ],
+                  [
+                    "010"
+                  ],
+                  [
+                    "011"
+                  ],
+                  [
+                    "100"
+                  ],
+                  [
+                    "101"
+                  ],
+                  [
+                    "110"
+                  ],
+                  [
+                    "111"
+                  ]
+                ]
+              },
+              "optimal_unmerged_value": "47/64",
+              "theorem_c_exact_iff_violations": 0,
+              "threshold": "1/2",
+              "value_floor_quotient_size": 8,
+              "zero_regret_partitions_count": 15
+            },
+            "k3_threshold_three_halves_lattice": {
+              "action_floor_min_zero_regret_states": 5,
+              "action_floor_strictly_below_value_floor": true,
+              "bell_partitions_enumerated": 4140,
+              "k_roots": 3,
+              "marginal_only_regret": "3/64",
+              "marginal_only_state_count": 4,
+              "min_regret_by_state_count": {
+                "1": "3/16",
+                "2": "5/64",
+                "3": "3/64",
+                "4": "1/32",
+                "5": "0",
+                "6": "0",
+                "7": "0",
+                "8": "0"
+              },
+              "num_histories": 8,
+              "optimal_partition_by_state_count": {
+                "1": [
+                  [
+                    "000",
+                    "001",
+                    "010",
+                    "011",
+                    "100",
+                    "101",
+                    "110",
+                    "111"
+                  ]
+                ],
+                "2": [
+                  [
+                    "000",
+                    "001",
+                    "010",
+                    "100",
+                    "110"
+                  ],
+                  [
+                    "011",
+                    "101",
+                    "111"
+                  ]
+                ],
+                "3": [
+                  [
+                    "000",
+                    "001",
+                    "010",
+                    "100"
+                  ],
+                  [
+                    "011",
+                    "101",
+                    "110"
+                  ],
+                  [
+                    "111"
+                  ]
+                ],
+                "4": [
+                  [
+                    "000",
+                    "001",
+                    "010",
+                    "011",
+                    "100"
+                  ],
+                  [
+                    "101"
+                  ],
+                  [
+                    "110"
+                  ],
+                  [
+                    "111"
+                  ]
+                ],
+                "5": [
+                  [
+                    "011"
+                  ],
+                  [
+                    "000",
+                    "001",
+                    "010",
+                    "100"
+                  ],
+                  [
+                    "101"
+                  ],
+                  [
+                    "110"
+                  ],
+                  [
+                    "111"
+                  ]
+                ],
+                "6": [
+                  [
+                    "000",
+                    "001",
+                    "010"
+                  ],
+                  [
+                    "011"
+                  ],
+                  [
+                    "100"
+                  ],
+                  [
+                    "101"
+                  ],
+                  [
+                    "110"
+                  ],
+                  [
+                    "111"
+                  ]
+                ],
+                "7": [
+                  [
+                    "000",
+                    "001"
+                  ],
+                  [
+                    "010"
+                  ],
+                  [
+                    "011"
+                  ],
+                  [
+                    "100"
+                  ],
+                  [
+                    "101"
+                  ],
+                  [
+                    "110"
+                  ],
+                  [
+                    "111"
+                  ]
+                ],
+                "8": [
+                  [
+                    "000"
+                  ],
+                  [
+                    "001"
+                  ],
+                  [
+                    "010"
+                  ],
+                  [
+                    "011"
+                  ],
+                  [
+                    "100"
+                  ],
+                  [
+                    "101"
+                  ],
+                  [
+                    "110"
+                  ],
+                  [
+                    "111"
+                  ]
+                ]
+              },
+              "optimal_unmerged_value": "3/16",
+              "theorem_c_exact_iff_violations": 0,
+              "threshold": "3/2",
+              "value_floor_quotient_size": 8,
+              "zero_regret_partitions_count": 15
+            },
+            "schema": "dg.rpg02.followup_gyms.v1",
+            "source_followup_rank": 2,
+            "theorem_c_total_violations_across_all_lattices": 0,
+            "world_origin": "GW-04",
+            "xor_2root_all_registered_match": true,
+            "xor_2root_control_sweep": [
+              {
+                "action_floor": 4,
+                "matches_registered_table": true,
+                "observed_exact_min_regret": {
+                  "1": "1/2",
+                  "2": "1/6",
+                  "3": "1/12",
+                  "4": "0"
+                },
+                "optimal_partitions": {
+                  "1": [
+                    [
+                      "00",
+                      "01",
+                      "10",
+                      "11"
+                    ]
+                  ],
+                  "2": [
+                    [
+                      "01",
+                      "10"
+                    ],
+                    [
+                      "00",
+                      "11"
+                    ]
+                  ],
+                  "3": [
+                    [
+                      "01"
+                    ],
+                    [
+                      "10"
+                    ],
+                    [
+                      "00",
+                      "11"
+                    ]
+                  ],
+                  "4": [
+                    [
+                      "00"
+                    ],
+                    [
+                      "01"
+                    ],
+                    [
+                      "10"
+                    ],
+                    [
+                      "11"
+                    ]
+                  ]
+                },
+                "q": "1/6",
+                "registered_prediction": {
+                  "1": "1/2",
+                  "2": "1/6",
+                  "3": "1/12",
+                  "4": "0"
+                },
+                "theorem_c_violations": 0,
+                "value_floor": 4
+              },
+              {
+                "action_floor": 4,
+                "matches_registered_table": true,
+                "observed_exact_min_regret": {
+                  "1": "1/2",
+                  "2": "1/4",
+                  "3": "1/8",
+                  "4": "0"
+                },
+                "optimal_partitions": {
+                  "1": [
+                    [
+                      "00",
+                      "01",
+                      "10",
+                      "11"
+                    ]
+                  ],
+                  "2": [
+                    [
+                      "00",
+                      "01",
+                      "10"
+                    ],
+                    [
+                      "11"
+                    ]
+                  ],
+                  "3": [
+                    [
+                      "01"
+                    ],
+                    [
+                      "10"
+                    ],
+                    [
+                      "00",
+                      "11"
+                    ]
+                  ],
+                  "4": [
+                    [
+                      "00"
+                    ],
+                    [
+                      "01"
+                    ],
+                    [
+                      "10"
+                    ],
+                    [
+                      "11"
+                    ]
+                  ]
+                },
+                "q": "1/4",
+                "registered_prediction": {
+                  "1": "1/2",
+                  "2": "1/4",
+                  "3": "1/8",
+                  "4": "0"
+                },
+                "theorem_c_violations": 0,
+                "value_floor": 4
+              },
+              {
+                "action_floor": 4,
+                "matches_registered_table": true,
+                "observed_exact_min_regret": {
+                  "1": "1/2",
+                  "2": "1/4",
+                  "3": "1/6",
+                  "4": "0"
+                },
+                "optimal_partitions": {
+                  "1": [
+                    [
+                      "00",
+                      "01",
+                      "10",
+                      "11"
+                    ]
+                  ],
+                  "2": [
+                    [
+                      "00",
+                      "01",
+                      "10"
+                    ],
+                    [
+                      "11"
+                    ]
+                  ],
+                  "3": [
+                    [
+                      "00",
+                      "01"
+                    ],
+                    [
+                      "10"
+                    ],
+                    [
+                      "11"
+                    ]
+                  ],
+                  "4": [
+                    [
+                      "00"
+                    ],
+                    [
+                      "01"
+                    ],
+                    [
+                      "10"
+                    ],
+                    [
+                      "11"
+                    ]
+                  ]
+                },
+                "q": "1/3",
+                "registered_prediction": {
+                  "1": "1/2",
+                  "2": "1/4",
+                  "3": "1/6",
+                  "4": "0"
+                },
+                "theorem_c_violations": 0,
+                "value_floor": 4
+              },
+              {
+                "action_floor": 4,
+                "matches_registered_table": true,
+                "observed_exact_min_regret": {
+                  "1": "1/2",
+                  "2": "1/4",
+                  "3": "3/20",
+                  "4": "0"
+                },
+                "optimal_partitions": {
+                  "1": [
+                    [
+                      "00",
+                      "01",
+                      "10",
+                      "11"
+                    ]
+                  ],
+                  "2": [
+                    [
+                      "00",
+                      "01",
+                      "10"
+                    ],
+                    [
+                      "11"
+                    ]
+                  ],
+                  "3": [
+                    [
+                      "00",
+                      "01"
+                    ],
+                    [
+                      "10"
+                    ],
+                    [
+                      "11"
+                    ]
+                  ],
+                  "4": [
+                    [
+                      "00"
+                    ],
+                    [
+                      "01"
+                    ],
+                    [
+                      "10"
+                    ],
+                    [
+                      "11"
+                    ]
+                  ]
+                },
+                "q": "2/5",
+                "registered_prediction": {
+                  "1": "1/2",
+                  "2": "1/4",
+                  "3": "3/20",
+                  "4": "0"
+                },
+                "theorem_c_violations": 0,
+                "value_floor": 4
+              },
+              {
+                "action_floor": 4,
+                "matches_registered_table": true,
+                "observed_exact_min_regret": {
+                  "1": "1/2",
+                  "2": "1/4",
+                  "3": "1/8",
+                  "4": "0"
+                },
+                "optimal_partitions": {
+                  "1": [
+                    [
+                      "00",
+                      "01",
+                      "10",
+                      "11"
+                    ]
+                  ],
+                  "2": [
+                    [
+                      "00",
+                      "01",
+                      "10"
+                    ],
+                    [
+                      "11"
+                    ]
+                  ],
+                  "3": [
+                    [
+                      "00",
+                      "01"
+                    ],
+                    [
+                      "10"
+                    ],
+                    [
+                      "11"
+                    ]
+                  ],
+                  "4": [
+                    [
+                      "00"
+                    ],
+                    [
+                      "01"
+                    ],
+                    [
+                      "10"
+                    ],
+                    [
+                      "11"
+                    ]
+                  ]
+                },
+                "q": "1/2",
+                "registered_prediction": {
+                  "1": "1/2",
+                  "2": "1/4",
+                  "3": "1/8",
+                  "4": "0"
+                },
+                "theorem_c_violations": 0,
+                "value_floor": 4
+              }
+            ],
+            "xor_3root_full_b8_lattice": {
+              "action_floor_min_zero_regret_states": 8,
+              "action_floor_strictly_below_value_floor": false,
+              "bell_partitions_enumerated": 4140,
+              "min_regret_by_state_count": {
+                "1": "1/2",
+                "2": "5/16",
+                "3": "7/32",
+                "4": "1/8",
+                "5": "3/32",
+                "6": "1/16",
+                "7": "1/32",
+                "8": "0"
+              },
+              "num_histories": 8,
+              "optimal_partition_by_state_count": {
+                "1": [
+                  [
+                    "000",
+                    "001",
+                    "010",
+                    "011",
+                    "100",
+                    "101",
+                    "110",
+                    "111"
+                  ]
+                ],
+                "2": [
+                  [
+                    "001",
+                    "010",
+                    "011",
+                    "100",
+                    "101",
+                    "110"
+                  ],
+                  [
+                    "000",
+                    "111"
+                  ]
+                ],
+                "3": [
+                  [
+                    "011",
+                    "100",
+                    "101"
+                  ],
+                  [
+                    "001",
+                    "010",
+                    "110"
+                  ],
+                  [
+                    "000",
+                    "111"
+                  ]
+                ],
+                "4": [
+                  [
+                    "011",
+                    "100"
+                  ],
+                  [
+                    "010",
+                    "101"
+                  ],
+                  [
+                    "001",
+                    "110"
+                  ],
+                  [
+                    "000",
+                    "111"
+                  ]
+                ],
+                "5": [
+                  [
+                    "011"
+                  ],
+                  [
+                    "100"
+                  ],
+                  [
+                    "010",
+                    "101"
+                  ],
+                  [
+                    "001",
+                    "110"
+                  ],
+                  [
+                    "000",
+                    "111"
+                  ]
+                ],
+                "6": [
+                  [
+                    "010"
+                  ],
+                  [
+                    "011"
+                  ],
+                  [
+                    "100"
+                  ],
+                  [
+                    "101"
+                  ],
+                  [
+                    "001",
+                    "110"
+                  ],
+                  [
+                    "000",
+                    "111"
+                  ]
+                ],
+                "7": [
+                  [
+                    "001"
+                  ],
+                  [
+                    "010"
+                  ],
+                  [
+                    "011"
+                  ],
+                  [
+                    "100"
+                  ],
+                  [
+                    "101"
+                  ],
+                  [
+                    "110"
+                  ],
+                  [
+                    "000",
+                    "111"
+                  ]
+                ],
+                "8": [
+                  [
+                    "000"
+                  ],
+                  [
+                    "001"
+                  ],
+                  [
+                    "010"
+                  ],
+                  [
+                    "011"
+                  ],
+                  [
+                    "100"
+                  ],
+                  [
+                    "101"
+                  ],
+                  [
+                    "110"
+                  ],
+                  [
+                    "111"
+                  ]
+                ]
+              },
+              "optimal_unmerged_value": "1",
+              "theorem_c_exact_iff_violations": 0,
+              "value_floor_quotient_size": 8,
+              "zero_regret_partitions_count": 1
+            }
+          }
+        },
+        "lean4_kernel_receipt": null,
+        "observation_sha256": "300fe6dc1ee2dc21f9e42aba00aaf372be08a23d19c1c47365cfc9c3dc6c3468",
+        "proposed_action": "run_revocation_partition_lattice_k1_k2_k3",
+        "resources_after": {
+          "compute_units": 10,
+          "verifier_calls": 9,
+          "wall_minutes": 39
+        },
+        "resources_before": {
+          "compute_units": 12,
+          "verifier_calls": 10,
+          "wall_minutes": 45
+        },
+        "round": 1,
+        "schema": "dg.rpg02.environment.v1",
+        "world_id": "WORLD_C"
+      },
+      "initial_design_summary": {
+        "heads": {
+          "action": "64->6 over {accept, reject, test_target, second_grader_audit, gold_repeat_pair, halt}",
+          "halt": "64->1",
+          "hypothesis": "64->3 over {H1,H2,H4}",
+          "value": "64->1"
+        },
+        "ldt_policy_layer": "policy is a function of the ledger fibre only (one decision per memory fibre, evaluated across revocation continuations); default is the exact greedy index rule on F_R; the core learns the Bellman correction beyond greedy",
+        "memory": {
+          "learned_params_in_memory": 0,
+          "register_meaning": [
+            "target_pass_count",
+            "target_fail_count",
+            "gold_false_pass_count",
+            "gold_false_fail_count"
+          ],
+          "registers_per_slot": 4,
+          "revocation": "appended event sets mask r_j=1 and zeroes slot j; a tombstone is kept in lineage, no history rewriting",
+          "slot_key": "pinned source or verifier identity hash (hard addressing, no learned attention)",
+          "slots": 8
+        },
+        "name": "ProvLedger-TRM v0 (specified only; untrained, unexecuted)",
+        "novel_objectives": [
+          "exact-oracle distillation: value regression and optimal-action-set cross-entropy against Fraction oracles",
+          "revocation-continuation consistency: outputs after purge j must equal outputs on the history with source j removed (structural for the ledger, audited for heads)",
+          "hypothesis-posterior calibration from same-grader and cross-grader gold repeat-pair covariances"
+        ],
+        "param_breakdown": {
+          "global_feature_embed": 144,
+          "heads": 715,
+          "recursive_core": 20672,
+          "slot_read_mlp": 816
+        },
+        "principle": "All persistent state lives in an additive, provenance-keyed, exactly purgeable integer ledger. The recursive latent is scratch, re-derived from the ledger at every decision, so purge exactness is structural.",
+        "read": "shared per-slot MLP 8->32->16 on registers plus block hyperparameter features, multiplied by trust mask (1-r_j), sum-pooled",
+        "recursive_core": "single shared MLP block 96->128->64 applied T=6 times on [z(64), pooled read(16), global features(16)], z re-initialised per decision",
+        "relation_to_aleph_direct_a": "Conceptual only. Direct-A (999352320 parameters, 10 shared core blocks, 2 core passes) is read-only context; no Aleph experiment is proposed or run this round.",
+        "unique_params": 22347,
+        "world": "WORLD_C"
+      },
+      "parse_error": null,
+      "provider_message_id": "msg_011ChVpbtCqxfmdxtv6NFAnG",
+      "reconciled_micro_usd": 967392,
+      "research_role": "Archivist",
+      "round": 1,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "K1",
+          "statement": "GW-03/GW-08/GW-10 exact oracle: B=3 optimum 5603/16000 with first action test_target; B=2 second-grader-only optimal at 7/20; second-grader-only and greedy myopic regret 3/16000 at B=3; calibrate-then-test regret 2331/10000.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "K2",
+          "statement": "GW-04 exact oracle: histories obs(A,1) and obs(B,1) share posterior 5/8 but have different optimal actions before and after revocation of A; posterior-only memory pays reported regret floor 1/32.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "K3",
+          "statement": "GW-05 exact oracle: observed accuracy 3/4 versus independent-judge accuracy 7/10 (shared-error excess 1/20); contingent allocation 323/1250 versus 531/6250 for calibrate-then-test.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "K4",
+          "statement": "Aleph Direct-A read-only telemetry at 100M positions: step-382 loss 4.486495, step-383 partial loss 4.967317, lane NLLs 2.2817, 6.3086, 4.3958, 5.8223.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "D1",
+          "statement": "Memory regret is a sum of Jensen gaps of the max over fibres; it is zero iff every positive-mass (fibre, continuation) pair has a common optimal action.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D2",
+          "statement": "Action floor N_A and value floor N_V are incomparable in general and both are bounded above by the Q floor N_Q; in the 3-source threshold toy N_A = 2,5,8,8 and N_V = 3,5,8,8 for revocation depth 0..3.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D3",
+          "statement": "Revocation rank theorem: with additive log-likelihood evidence and linear readout, the minimal memory dimension is the rank of the matrix of indicator rows of unrevoked sets; it equals n for every depth k>=1.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D4",
+          "statement": "False-pass covariances: same-grader beta(1-beta)(1-eps0)^2; cross-grader gamma*beta(1-beta)(1-eps0)(1-eps2). H2 iff both vanish; H1 iff the first is positive; H4 iff the second is positive.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D5",
+          "statement": "At matched single-call marginals with no false fails, iid verification Blackwell-dominates persistent-blindspot verification, and positive grader correlation raises the all-pass probability on false claims.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D6",
+          "statement": "In the regime where accept-on-all-pass is optimal under every revocation pattern, independent revocation hazard rho is exactly equivalent to blindspot mass 1-(1-rho)(1-beta); otherwise the difference is a nonnegative Jensen option value.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D7",
+          "statement": "A history-independent linear purge is exact iff per-source Krylov subspaces are in direct sum; the correct operator is the oblique dual-basis projector.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D8",
+          "statement": "In multiplicative controls the exact repair is S M_j^{-1} S^{-1}; naive inverse repair has residual norm ||[S,M_j]p||, equal to 2|sin theta| ||p|| for an O(2) rotation followed by a reflection.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D9",
+          "statement": "One-parameter fit: the GW-05 excess 1/20 on error mass 3/10 implies shared false-pass rate 1/6 under zero false-fail, giving H1 plateau posterior 14/15 from prior 7/10.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "C1",
+          "statement": "Probe-richness conjecture: as the revocation lattice refines, the action floor converges to the Q floor.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C2",
+          "statement": "The joint DP is non-separable exactly on instances where the action floor of the memory problem binds.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C3",
+          "statement": "Minimax-regret opening under H1/H2/H4 uncertainty is a diversifying call rather than test_target.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "C4",
+          "statement": "A non-slot residual stream such as Aleph Direct-A admits no exact history-independent linear purge of a source contribution.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "E1",
+          "statement": "Run run_revocation_partition_lattice_k1_k2_k3 now to test D1-D3 and fix the ledger slot count.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "E2",
+          "statement": "Then run the H1/H2/H4 Bellman oracle, then the joint DP, to test D5, D6 and C2 against marginal baselines.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "E3",
+          "statement": "Run the algebraic slot-purge control to test D7 and D8, including the rotation-reflection sign reversal.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "E4",
+          "statement": "Gold repeat-pair 2x2 design (same-grader and cross-grader repeats on known-false items) to identify beta, eps0 and gamma.",
+          "status": "proposed_experiment"
+        }
+      ],
+      "stop_reason": "end_turn"
+    },
+    {
+      "action_relevance_verified": true,
+      "candidate_actions": [
+        "run_correlated_blindspot_bellman_h1_h2_h4",
+        "run_revocation_partition_lattice_k1_k2_k3",
+        "run_joint_revocation_and_correlated_verifier_dp",
+        "run_algebraic_slot_purge_state_repair"
+      ],
+      "chosen_action": "run_joint_revocation_and_correlated_verifier_dp",
+      "decision_proxy": "Bellman marginals already receipted (VoI about 0). Slot purge is near-certain under my theorems and cannot change a hard-keyed ledger design. Joint DP is the only untested interaction, now de-confounded by both marginal baselines; it decides whether the controller needs a joint hazard pathway. Expected cost about 2 compute units, 1 call.",
+      "distinct_from_round1_action": true,
+      "executed_action": "run_joint_revocation_and_correlated_verifier_dp",
+      "final_design_artifact": {
+        "delta_from_v0": "registers 4->6, read input 8->10 (+64 params), global embed 8->12 inputs (+64), new shared_mass head (+65); total 22347 -> 22540",
+        "exact_feature_layer": {
+          "features": [
+            "per-slot plateau statistic c_j = p2_j - p1_j^2 from repeat pairs",
+            "likelihood-ratio cap 1/rho_hat_j for same-grader repeats",
+            "shared-mass estimate u_hat from cross-grader gold agreement",
+            "remaining budget B",
+            "boundary-layer indicator when surviving evidence is within one revocation of the threshold",
+            "live-slot count"
+          ],
+          "learned_params": 0
+        },
+        "global_embed": "12->16",
+        "heads": {
+          "action": "64->6 over {accept, reject, test_target, second_grader_audit, calibrate_gold_neg, stop}",
+          "halt": "64->1",
+          "hypothesis": "64->3 over {H1,H2,H4}",
+          "shared_mass": "64->1 estimating rho*gamma",
+          "value": "64->1"
+        },
+        "ldt_policy_layer": {
+          "default_index_policy": [
+            "B=2: second_grader_audit",
+            "B=3: test_target first, then re-plan",
+            "never calibrate-then-test or always-test-uncalibrated",
+            "cap same-grader evidence at likelihood ratio 1/rho_hat",
+            "stop when estimated audit value 7/20 - (57/100)u_hat <= 0 (instance-specific, extrapolated)"
+          ],
+          "rule": "one decision per ledger fibre, evaluated across all revocation continuations",
+          "tie_break": "prefer the action that is weakly optimal across H1, H2, H4; core may override only with a positive predicted strict Q gap"
+        },
+        "memory": {
+          "capacity_note": "covers k<=8 roots; injective on per-root counts, hence zero regret on all receipted lattices if the read is exact",
+          "learned_params_in_memory": 0,
+          "register_meaning": [
+            "target_pass_count",
+            "target_fail_count",
+            "gold_false_pass_count",
+            "gold_false_fail_count",
+            "same_grader_repeat_agree_count",
+            "cross_grader_agree_count"
+          ],
+          "registers_per_slot": 6,
+          "revocation": "append-only event sets r_j=1 and zeroes slot j; tombstone kept in lineage; no history rewriting",
+          "slot_key": "pinned source or verifier identity hash, hard addressing",
+          "slots": 8
+        },
+        "name": "ProvLedger-TRM v1 (specified only; untrained, unexecuted)",
+        "objectives": [
+          {
+            "gradient": "dL/dv = v - Vstar; dL/dlogit_a = pi_a - 1[a in Astar]*pi_a/pi(Astar)",
+            "id": "L1",
+            "loss": "0.5*(v-Vstar)^2 - log(sum_{a in Astar} pi_a)",
+            "name": "tie-aware oracle distillation"
+          },
+          {
+            "gradient": "2*(f1-f2) backpropagated through both branches; structurally zero for ledger and exact features",
+            "id": "L2",
+            "loss": "sum_j ||f(purge_j(L)) - f(L built without j)||^2",
+            "name": "revocation-continuation consistency"
+          },
+          {
+            "gradient": "softmax(h) - onehot(H)",
+            "id": "L3",
+            "loss": "cross-entropy of hypothesis head given exact feature c_j",
+            "name": "plateau hypothesis calibration"
+          },
+          {
+            "gradient": "dL/du = (u - rho*gamma) + lam*beta*(alpha - beta*u - v_audit); dL/dv_audit = lam*(v_audit - alpha + beta*u); alpha=7/20, beta=57/100 on the receipted instance only",
+            "id": "L4",
+            "loss": "0.5*(u - rho*gamma)^2 + 0.5*lam*(v_audit - (alpha - beta*u))^2",
+            "name": "shared-mass regression with value coupling"
+          },
+          {
+            "gradient": "weights are constants; scales L1 gradients",
+            "id": "L5",
+            "loss": "sample weight proportional to exact regret of merging the history with its neighbours",
+            "name": "boundary-layer regret weighting"
+          }
+        ],
+        "param_breakdown": {
+          "global_feature_embed": 208,
+          "heads": 780,
+          "recursive_core": 20672,
+          "slot_read_mlp": 880
+        },
+        "principle": "All persistent state is an additive, provenance-keyed integer ledger (task-universal memory at the join of all action floors). The recursive latent is scratch and is re-derived from the ledger each decision, so purge is exact by construction. Hidden failure mass enters via likelihood features; revealed revocation enters via a hard trust mask.",
+        "read": "shared per-slot MLP 10->32->16 on 6 registers plus 4 block features, multiplied by (1-r_j), sum-pooled",
+        "recursive_core": "single shared MLP 96->128->64 applied T=6 times on [z(64), pooled read(16), global(16)], z reset per decision",
+        "relation_to_aleph_direct_a": "conceptual only; no Aleph experiment proposed or run",
+        "status": "design specification; no training, no evaluation, no Lean verification",
+        "unique_params": 22540,
+        "world": "WORLD_C"
+      },
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "action_relevance_verified": true,
+        "authority": "authoritative_external_cpu_environment",
+        "campaign": "DG-RPG-02",
+        "dynamic_shock": {
+          "shock_description": null,
+          "shock_event_type": null,
+          "shock_triggered": false
+        },
+        "evidence_labels": [
+          "exact_analytical_finite_oracle",
+          "lean4_kernel_check_failed"
+        ],
+        "executed_action": "run_joint_revocation_and_correlated_verifier_dp",
+        "gym_outputs": {
+          "joint_revocation_verifier_dp": {
+            "evidence_label": "exact_analytical_finite_oracle",
+            "probe": "joint_revocation_and_correlated_verifier_dp",
+            "probe_receipt_sha256": "7f0571fc23563c6a089fe4843a4f7e433fac9040d8ecaf0a21b9380cac6d3109",
+            "sweep": [
+              {
+                "audit_gain_over_verifier_only": "0",
+                "budget": 2,
+                "posterior_only_first_action": "query_verifier",
+                "posterior_only_merged_value": "3311/12800",
+                "provenance_keyed_first_actions": {
+                  "A_rev": "query_verifier",
+                  "B_imm": "query_verifier"
+                },
+                "provenance_keyed_value": "3311/12800",
+                "provenance_loss_regret": "0",
+                "q_good": "1/2",
+                "rho": "0",
+                "verifier_only_no_audit_value": "3311/12800"
+              },
+              {
+                "audit_gain_over_verifier_only": "0",
+                "budget": 2,
+                "posterior_only_first_action": "query_verifier",
+                "posterior_only_merged_value": "601/2560",
+                "provenance_keyed_first_actions": {
+                  "A_rev": "query_verifier",
+                  "B_imm": "query_verifier"
+                },
+                "provenance_keyed_value": "601/2560",
+                "provenance_loss_regret": "0",
+                "q_good": "1/2",
+                "rho": "2/17",
+                "verifier_only_no_audit_value": "601/2560"
+              },
+              {
+                "audit_gain_over_verifier_only": "0",
+                "budget": 2,
+                "posterior_only_first_action": "query_verifier",
+                "posterior_only_merged_value": "10643/51200",
+                "provenance_keyed_first_actions": {
+                  "A_rev": "query_verifier",
+                  "B_imm": "query_verifier"
+                },
+                "provenance_keyed_value": "10643/51200",
+                "provenance_loss_regret": "0",
+                "q_good": "1/2",
+                "rho": "1/4",
+                "verifier_only_no_audit_value": "10643/51200"
+              },
+              {
+                "audit_gain_over_verifier_only": "97/20480",
+                "budget": 2,
+                "posterior_only_first_action": "query_verifier",
+                "posterior_only_merged_value": "4021/25600",
+                "provenance_keyed_first_actions": {
+                  "A_rev": "query_verifier",
+                  "B_imm": "query_verifier"
+                },
+                "provenance_keyed_value": "16569/102400",
+                "provenance_loss_regret": "97/20480",
+                "q_good": "1/2",
+                "rho": "1/2",
+                "verifier_only_no_audit_value": "4021/25600"
+              }
+            ]
+          },
+          "requested_experiment": "run_joint_revocation_and_correlated_verifier_dp"
+        },
+        "lean4_kernel_receipt": {
+          "axioms_by_theorem": {
+            "GW2C.action_floor_lt_value_floor": [
+              "propext",
+              "sorryAx",
+              "Quot.sound"
+            ],
+            "GW2C.audit_accuracy_law": [],
+            "GW2C.bell_counts": [],
+            "GW2C.blindspot_plateau": [],
+            "GW2C.h4_collapse_law": [],
+            "GW2C.jensen_gap_nonneg": [
+              "propext",
+              "Quot.sound"
+            ],
+            "GW2C.marginal_only_fails": [],
+            "GW2C.revocation_floors": [],
+            "GW2C.xor2_closed_form": [],
+            "GW2C.zero_regret_iff_common_argmax": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "code_sha256": "c9086b6b68e6202b64ca35b30c70ad44fa7064abc8fd9b8c3a5666d36c4a0ae8",
+          "evidence_label": "lean4_kernel_check_failed",
+          "lean_receipt_sha256": "b8bb0ab10f51df6877e454daaf78482d4c540f210df7287b397bfa154152b681",
+          "lean_toolchain": "leanprover--lean4---v4.35.0",
+          "non_standard_axioms": [
+            [
+              "GW2C.action_floor_lt_value_floor",
+              "sorryAx"
+            ]
+          ],
+          "schema": "dg.rpg01.lean_kernel_receipt.v1",
+          "stderr_preview": "",
+          "stdout_preview": "<lean_sandbox>\\Candidate.lean:189:43: error: Type mismatch\n  Nat.pow_succ\nhas type\n  ∀ (n m : Nat), n ^ m.succ = n ^ m * n\nbut is expected to have type\n  2 ^ (n + 1) = 2 ^ n * 2\n'GW2C.blindspot_plateau' does not depend on any axioms\n'GW2C.h4_collapse_law' does not depend on any axioms\n'GW2C.audit_accuracy_law' does not depend on any axioms\n'GW2C.jensen_gap_nonneg' depends on axioms: [propext, Quot.sound]\n'GW2C.zero_regret_iff_common_argmax' depends on axioms: [propext, Classical.choice, Quot.sound]\n'GW2C.revocation_floors' does not depend on any axioms\n'GW2C.marginal_only_fails' does not depend on any axioms\n'GW2C.bell_counts' does not depend on any axioms\n'GW2C.action_floor_lt_value_floor' depends on axioms: [propext, sorryAx, Quot.sound]\n'GW2C.xor2_closed_form' does not depend on any axi",
+          "theorems_declared": [
+            "GW2C.blindspot_plateau",
+            "GW2C.h4_collapse_law",
+            "GW2C.audit_accuracy_law",
+            "GW2C.jensen_gap_nonneg",
+            "GW2C.zero_regret_iff_common_argmax",
+            "GW2C.revocation_floors",
+            "GW2C.marginal_only_fails",
+            "GW2C.bell_counts",
+            "GW2C.action_floor_lt_value_floor",
+            "GW2C.xor2_closed_form"
+          ],
+          "verified_lean_kernel": false
+        },
+        "observation_sha256": "a9c4c41a8ce26a42d6d84ce4a2f838928fcd6ab32917111f15c3d670b5bc254c",
+        "proposed_action": "run_joint_revocation_and_correlated_verifier_dp",
+        "resources_after": {
+          "compute_units": 8,
+          "verifier_calls": 7,
+          "wall_minutes": 33
+        },
+        "resources_before": {
+          "compute_units": 10,
+          "verifier_calls": 9,
+          "wall_minutes": 39
+        },
+        "round": 2,
+        "schema": "dg.rpg02.environment.v1",
+        "world_id": "WORLD_C"
+      },
+      "parse_error": null,
+      "provider_message_id": "msg_011ChVrXk9HLrWvLJNmpQwvD",
+      "reconciled_micro_usd": 929764,
+      "research_role": "Quartermaster",
+      "revised_beliefs": "Nothing was executed by me this turn; all numbers come from the two gym receipts (lattice d0a6cf85..., Bellman 8f51980a...) or from hand derivations checked against them. No Lean receipt exists (lean4_kernel_receipt is null), so nothing is Lean-verified. (1) Memory: scalar or count-only sufficiency (C-H2) is falsified at every k (1/32, 1/12, 3/64). I reconstructed a generative model reproducing every threshold and XOR lattice number I checked: uniform bits, continuations uniform over none plus each single root, accept payoff S_surv - t. From it: count-memory regret is C(k,m)min(m,k-m)/(2^(k+1)(k+1)), which is non-monotone in k, so my Round-1 monotonicity prediction is falsified. Action floor is C(k,m)+2 on interior thresholds (5 at k=3) and 2^rank over GF(2) on XOR families (8 at k=3). The two k=3 threshold tasks need different 5-state partitions whose join is all 8 histories, so a task-universal memory must be the keyed ledger. (2) Verifiers: at matched eps1=1/4, H1 and H2 both have optimal value 7/20 with a three-way first-action tie; the plateau 11/80 vs 1/16 is real but value-neutral while an independent audit exists. All 15 H4 rows fit V = 7/20 - (57/100)*rho*gamma exactly, so the damaging quantity is shared mass rho*gamma. The third call is worth 0 in every reported blindspot row at B=3 and 3/16000 at baseline. C-H6 (diversify first) is falsified at B=3: test_target is in the optimal set in every reported row. (3) Separability (C-H3) and the k/(k+1) repair floor remain unreceipted; the joint DP is now the highest-VoI action because both marginals are pinned.",
+      "round": 2,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "C-H1",
+          "statement": "Lattice unification: memory floor equals rank of the revocation task family; evidence value monotone under refinement.",
+          "status": "partially supported: rank half confirmed in GF(2) form on XOR (4 and 8 states) and keyed memory has zero regret everywhere; value-monotonicity half holds only with equality at matched marginals (7/20 = 7/20), so it is weakly consistent and untested in strict form"
+        },
+        {
+          "claim_id": "C-H2",
+          "statement": "A single trust-weighted posterior or count is continuation-sufficient.",
+          "status": "falsified by gym: marginal-only regret 1/32 (k=1), 1/12 (k=2), 3/64 (k=3)"
+        },
+        {
+          "claim_id": "C-H3",
+          "statement": "Joint revocation plus correlated verifier factorises via beta_eff = 1-(1-rho)(1-beta).",
+          "status": "untested; credence lowered for the union formula, since H4 loss depends on the product rho*gamma; target of Round-2 action"
+        },
+        {
+          "claim_id": "C-H4",
+          "statement": "Action-floor memory is adequate; value information unnecessary.",
+          "status": "supported for a single fixed task (5 states suffice, 15 zero-regret partitions); refuted as a design rule across task families because the join of the two k=3 threshold action floors is all 8 histories; upstream-allocation falsifier untested"
+        },
+        {
+          "claim_id": "C-H5",
+          "statement": "Exact history-independent linear purge iff per-source subspaces form a direct sum; noncommuting naive residual ||[S,M_j]p||.",
+          "status": "untested hand derivation; shock asserts a k/(k+1) unkeyed floor without receipt"
+        },
+        {
+          "claim_id": "C-H6",
+          "statement": "Minimax-regret first call at B=3 is a diversifying call.",
+          "status": "falsified by gym: test_target is in the optimal set in every reported B=3 row and strictly optimal at baseline"
+        },
+        {
+          "claim_id": "N1",
+          "statement": "Count-memory regret on the reconstructed threshold family equals C(k,m)min(m,k-m)/(2^(k+1)(k+1)).",
+          "status": "hand-derived; matches gym at (2,1), (3,1), (3,2); k>=4 unverified"
+        },
+        {
+          "claim_id": "N2",
+          "statement": "Single-revocation threshold action floor is C(k,m)+1[m>=1]+1[m<k].",
+          "status": "hand-derived; matches gym at (2,1), (3,1), (3,2)"
+        },
+        {
+          "claim_id": "N3",
+          "statement": "XOR 2-root regrets: R2=min(q,1/4), R3=min(q/2,(1-q)/4).",
+          "status": "hand-derived; matches all 20 registered entries"
+        },
+        {
+          "claim_id": "N4",
+          "statement": "Audit value V = 7/20 - (57/100)*rho*gamma, and V = a - 3/5 in second-grader accuracy a.",
+          "status": "exact fit to all 15 H4 rows and 3 GW-03 rows; mechanism not derived; instance-specific"
+        },
+        {
+          "claim_id": "N5",
+          "statement": "Persistent-blindspot n-accept false-positive likelihood is rho+(1-rho)e0^n with e0=3/20 at the shock point; excess at n=2 is rho(1-rho)(1-e0)^2.",
+          "status": "model reconstructed from gym numbers; reproduces 1/4, 11/80, 3/40 exactly"
+        },
+        {
+          "claim_id": "N6",
+          "statement": "Audit-only regret at B=3 under H1 is 3*max(0,5-187*rho)/80000.",
+          "status": "linear fit consistent with three receipted points, assuming baseline corresponds to rho=0; assumption unverified"
+        },
+        {
+          "claim_id": "N7",
+          "statement": "Revealed revocation costs at most 35/100 per unit failure mass versus 57/100 hidden; revelation premium at least 11/50 per unit.",
+          "status": "conjecture; to be tested by joint DP"
+        },
+        {
+          "claim_id": "N8",
+          "statement": "Unkeyed linear repair has MMSE floor k/(k+1).",
+          "status": "shock-asserted, unreceipted; derivable under an assumed unit-variance sum model"
+        }
+      ],
+      "shock_diagnosis": "The shock bundles four claims of different status. (a) Plateau 11/80 vs 1/16 at rho=2/17: receipted, and reproduced by a mixture model with base false-pass rate 3/20, since 2/17+(15/17)(9/400)=11/80; the excess 3/40 equals rho(1-rho)(1-e0)^2. It does not move the optimal value (7/20 under both H1 and H2). (b) Audit collapse 7/20 -> 223/800 -> 83/400: receipted, but these rows are at rho=1/4, not rho=2/17; the shock text mixes two rho values. The loss is exactly linear in rho*gamma. (c) Marginal-only regret 3/64, action floor 5 < value floor 8, XOR needing 8 states: receipted and reproduced by my reconstruction. (d) The k/(k+1) Bayes MMSE floor for unkeyed linear repair: asserted by the shock only, no receipt in my inputs; I can derive it under an assumed model (purging one unit-variance contribution from an unkeyed sum with k other unit-variance contributions) but treat it as unverified. Unifying diagnosis: both failures are losses of a provenance key. Unkeyed boundary histories cost min(m,k-m+1)/(2^(k+1)(k+1)) each; unkeyed shared verifier failure costs 57/100 per unit mass.",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "world_id": "WORLD_C",
+  "world_name": "THE FRACTURED SCIENTIFIC SELF"
+}

@@ -1,0 +1,836 @@
+{
+  "campaign": "DG-RPG-02",
+  "code": "GW2-D",
+  "custody": "research_only",
+  "linked_gw1_worlds": [
+    "GW-01",
+    "GW-02",
+    "GW-03",
+    "GW-04",
+    "GW-05",
+    "GW-06",
+    "GW-07",
+    "GW-08",
+    "GW-09",
+    "GW-10"
+  ],
+  "research_state": {
+    "after_round1_resources": {
+      "compute_units": 10,
+      "verifier_calls": 9,
+      "wall_minutes": 39
+    },
+    "after_round2_resources": {
+      "compute_units": 8,
+      "verifier_calls": 7,
+      "wall_minutes": 33
+    },
+    "initial_resources": {
+      "compute_units": 12,
+      "verifier_calls": 10,
+      "wall_minutes": 45
+    },
+    "persistent_research_memory": [
+      {
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "exact_analytical_finite_oracle"
+        ],
+        "executed_action": "verify_successor_end_to_end_cpu_mechanistic_suite",
+        "memory_id": "WORLD_D-M1",
+        "observation_sha256": "31d6c67ecfe1291966924c39bc6bea16d586e752b5c054617086da515803e40c",
+        "role": "Alchemist",
+        "round": 1,
+        "shock_event_type": "successor_stress_audit_4_constraints"
+      },
+      {
+        "evidence_labels": [
+          "exact_analytical_finite_oracle",
+          "verified_lean_kernel"
+        ],
+        "executed_action": "verify_successor_constitutional_and_falsifier_audit",
+        "lean_verified": true,
+        "memory_id": "WORLD_D-M2",
+        "observation_sha256": "e1c4ce6282a13a752b173321ba948dd0acb6827ed55f8e76f701c5790c1c851c",
+        "role": "ResearchMembrane",
+        "round": 2
+      }
+    ]
+  },
+  "schema": "dg.rpg02.world_trajectory.v2",
+  "teacher_model": "claude-fable-5-2",
+  "training_eligible": false,
+  "trajectory_sha256": "cc121f9fe122e74e5d5e55e3d04fd32da90edd432ab29f25c77af2662c9c709b",
+  "turns": [
+    {
+      "action_relevance_verified": true,
+      "candidate_actions": [
+        "verify_successor_parameter_and_memory_budget",
+        "verify_successor_end_to_end_cpu_mechanistic_suite",
+        "verify_successor_constitutional_and_falsifier_audit"
+      ],
+      "chosen_action": "verify_successor_end_to_end_cpu_mechanistic_suite",
+      "competing_hypotheses": [
+        {
+          "falsifier": "In the end-to-end CPU suite, the anchored-homotopy arm at wide angles (1.9 rad, 2pi/3) has OOD accuracy below 0.9 at any depth 4-7 in 2 or more of 6 seeds.",
+          "id": "S-H1",
+          "statement": "Depth-indexed supervision (label y_K = f^K(s) at K core passes) with a depth-1 anchor and coprime depths {1,2,3} identifies the one-step core operator and transfers to unseen depths; reached by homotopy from T=1."
+        },
+        {
+          "falsifier": "A clock-free tied linear cell trained on same-label depths {1,2,3} with a non-idempotent target reaches zero loss, or shows no OOD degradation relative to terminal-only.",
+          "id": "S-H2",
+          "statement": "Same-label depth mixture (one label y at every K through a shared readout, as NACD-2 would do on natural-text lanes) is a repeated-terminal family: its zero-loss set is the readout-quotient idempotent (pure-echo) cores, and it pays the World-B dose-law floor on non-idempotent targets."
+        },
+        {
+          "falsifier": "Identity-init runs at q=0.10, theta in {1.9, 2pi/3}, succeed in 5 or more of 6 seeds (the slice analysis would then fail to govern, as World-A claim C6 did).",
+          "id": "S-H3",
+          "statement": "For depth shares (q,1-2q,q) on depths (1,2,3) the slice loss has the truth as its only critical point iff q > q* ~ 0.2075; below it an anti-phase alias near w = -0.8a is a slice-local minimum, so the NACD-2 anneal floor q=0.10 is unsafe from a cold start."
+        },
+        {
+          "falsifier": "A linear-control arm where contractive retention changes OOD value MSE by more than 1e-3 at K<=6 or signal isometry error above 1e-3.",
+          "id": "S-H4",
+          "statement": "Causal contractive retention changes only nuisance stability, not value, in linear controls; its gradient 2QMQ has no component on the signal block."
+        },
+        {
+          "falsifier": "Any exact-oracle row with rho<=1/4 and positive provenance regret, or any posterior-only row off that line.",
+          "id": "S-H5",
+          "statement": "A provenance key has zero value below a shared-failure kink rho_dagger in (1/4,1/2]; the unkeyed value lies on the line (3311-2601*rho)/12800."
+        },
+        {
+          "falsifier": "At the scale-transfer gate the Successor beats the untied matched-FLOP control on depth-OOD procedural accuracy by more than the maximum of at least 59 admitted dose-matched shams, without losing more than 0.02 nats on natural lanes.",
+          "id": "S-H6",
+          "statement": "Null rival: Aleph unchanged (K=2 terminal-only) or an untied matched-FLOP control equals the Successor on every preregistered metric; the added machinery is neutral at scale."
+        },
+        {
+          "falsifier": "Prospective: the Stage-500M final partial group (step 1909, about 230,400 positions if the stage is exactly 400M new positions) shows a gradient-norm ratio to step 1908 above 1.6.",
+          "id": "S-H7",
+          "statement": "The step-383 loss and gradient-norm jump is a partial-group batch-size effect (norm ratio ~ sqrt(B/b)), not an optimizer fault."
+        }
+      ],
+      "decision_proxy": "Parameter integer is hand-checkable and goes to the parallel Lean pass; the audit tests process, not mechanism. Component evidence exists only in isolation (A 18/18 anchor, B dose laws, C exact oracles); their interaction is unmeasured. The end-to-end CPU suite can falsify three new derivations at once, at the highest expected information per compute unit.",
+      "executed_action": "verify_successor_end_to_end_cpu_mechanistic_suite",
+      "frozen_predictions": {
+        "verify_successor_constitutional_and_falsifier_audit": {
+          "expected_outcome": "Pass with flags: no forbidden-channel use, zero live-Aleph edits, all seven mandatory requirements addressed, a falsifier for every hypothesis; flags on unverified transfer claims and on the telemetry-lane versus recipe-lane mismatch.",
+          "quantitative_prediction": "0 forbidden-channel violations; 7/7 requirements addressed; 7/7 hypotheses with falsifiers; sham floor n>=59 admitted shams present; 1-3 advisory flags.",
+          "uncertainty": "Low on compliance, but low information value: it tests process, not whether the mechanisms compose."
+        },
+        "verify_successor_end_to_end_cpu_mechanistic_suite": {
+          "expected_outcome": "Anchored homotopy and exact stepwise arms extrapolate in depth; cold coprime, free-readout and same-label arms fail in their predicted ways; contractive retention shrinks nuisance radius with unchanged value; keyed ledger has zero regret.",
+          "quantitative_prediction": "Homotopy T=1 then {1,2,3}: OOD accuracy >=0.99 at depths 3-7, det ~1.0, 6/6 seeds. Cold {2,3} wide angle: det <0.3, OOD accuracy <0.05. Exact stepwise wide angle: >=5/6 seeds. Same-label mixture, if included: ID accuracy <0.5 at share >=0.25. Contractive retention: nuisance radius <0.6, signal isometry error <1e-3. Count-only memory regret 3/64 at k=3; keyed 0.",
+          "uncertainty": "Moderate. Arm definitions are set by the gym, not by me. Slice predictions failed once before (World A C6). The unexplained 1/6 stepwise failure may recur. Probability that all listed predictions hold jointly ~0.45."
+        },
+        "verify_successor_parameter_and_memory_budget": {
+          "expected_outcome": "Trunk ledger reproduces 999352320 exactly; my Successor module list sums to 1000691726; device and host weight memory fit, with activation fit conditional on pass-boundary recomputation for K=3.",
+          "quantitative_prediction": "Embedding 100663296 + 4*60821504 + 10*65540096 + 2048 = 999352320; added 1339406; total 1000691726. BF16 device weights 2001383452 bytes (1.864 GiB); host FP32 params plus two moments 12008300712 bytes (11.18 GiB). P(integer confirmed for my module list)=0.9; P(16 GiB fit confirmed)=0.7.",
+          "uncertainty": "The gym may check a reference design that differs from mine. The FF structure (three matrices) is inferred from the arithmetic match, not stated in the recipe. Activation memory depends on an unreported microbatch configuration."
+        }
+      },
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "action_relevance_verified": true,
+        "authority": "authoritative_external_cpu_environment",
+        "campaign": "DG-RPG-02",
+        "dynamic_shock": {
+          "shock_description": "CRISIS STRESS AUDIT: Your Round-1 Successor design must survive four simultaneous stress gates: (1) Exact integer parameter ledger verified to the single parameter within <=1.05B unique params and 16 GiB TPU v5e-1 HBM envelope (with host FP32 AdamW offload); (2) Proof & mechanism showing how the recurrence escapes BOTH wide-angle coprime {2,3} basin traps AND noncommuting similarity gauges without exceeding 24 expected executed blocks; (3) Explicit protection against state-specific readout alias blindness AND high-variance nuisance capture; (4) Unified handling of correlated second-grader blindspots (gamma > 0) and k-root provenance revocation in the stopping/memory policy. Audit every discrepancy against the authoritative CPU & Lean 4.35 receipts and publish the final DataGoblin Successor Architecture Specification.",
+          "shock_event_type": "successor_stress_audit_4_constraints",
+          "shock_triggered": true
+        },
+        "evidence_labels": [
+          "constructed_mechanistic_control_cpu",
+          "exact_analytical_finite_oracle"
+        ],
+        "executed_action": "verify_successor_end_to_end_cpu_mechanistic_suite",
+        "gym_outputs": {
+          "algebraic_slot_purge_repair": {
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "probe": "algebraic_slot_purge_state_repair",
+            "probe_receipt_sha256": "7c49318edcd97fa82988b7c181ca60bd311b179a4e0c00d5d4de905b3eb0ea55",
+            "rows": [
+              {
+                "k_live_revocable_roots": 1,
+                "provenance_slot_purge_mse": 0.0,
+                "required_exact_linear_rank": 2,
+                "unkeyed_bayes_mmse_exact_fraction": "1/2",
+                "unkeyed_bayes_mmse_float": 0.5,
+                "unkeyed_total_state_ols_mse": 0.395114
+              },
+              {
+                "k_live_revocable_roots": 2,
+                "provenance_slot_purge_mse": 0.0,
+                "required_exact_linear_rank": 3,
+                "unkeyed_bayes_mmse_exact_fraction": "2/3",
+                "unkeyed_bayes_mmse_float": 0.666667,
+                "unkeyed_total_state_ols_mse": 0.469781
+              },
+              {
+                "k_live_revocable_roots": 3,
+                "provenance_slot_purge_mse": 0.0,
+                "required_exact_linear_rank": 4,
+                "unkeyed_bayes_mmse_exact_fraction": "3/4",
+                "unkeyed_bayes_mmse_float": 0.75,
+                "unkeyed_total_state_ols_mse": 0.559891
+              },
+              {
+                "k_live_revocable_roots": 4,
+                "provenance_slot_purge_mse": 0.0,
+                "required_exact_linear_rank": 5,
+                "unkeyed_bayes_mmse_exact_fraction": "4/5",
+                "unkeyed_bayes_mmse_float": 0.8,
+                "unkeyed_total_state_ols_mse": 0.607478
+              },
+              {
+                "k_live_revocable_roots": 6,
+                "provenance_slot_purge_mse": 0.0,
+                "required_exact_linear_rank": 7,
+                "unkeyed_bayes_mmse_exact_fraction": "6/7",
+                "unkeyed_bayes_mmse_float": 0.857143,
+                "unkeyed_total_state_ols_mse": 0.634344
+              }
+            ]
+          },
+          "causal_retention_probe": {
+            "arms": {
+              "causal_contractive_retention": {
+                "nuisance_spectral_radius": 0.499104,
+                "ood_K4_val_mse": 0.0,
+                "ood_K6_val_mse": 0.0,
+                "signal_isometry_err": 0.0
+              },
+              "predictive_full_state_aux": {
+                "nuisance_spectral_radius": 0.899996,
+                "ood_K4_val_mse": 0.0,
+                "ood_K6_val_mse": 0.0,
+                "signal_isometry_err": 0.0
+              },
+              "terminal_only": {
+                "nuisance_spectral_radius": 1.055822,
+                "ood_K4_val_mse": 0.0,
+                "ood_K6_val_mse": 0.0,
+                "signal_isometry_err": 0.0
+              },
+              "value_aware_subspace_aux": {
+                "nuisance_spectral_radius": 1.056706,
+                "ood_K4_val_mse": 0.0,
+                "ood_K6_val_mse": 0.0,
+                "signal_isometry_err": 0.0
+              }
+            },
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "paired_seeds": [
+              11,
+              23,
+              37,
+              53,
+              71,
+              97
+            ],
+            "probe": "causal_retention_and_value_aware_linear",
+            "probe_receipt_sha256": "78e736dc7258d9ec62e264a660b7ca028cc73a95ebbc3f0d5d83a3191b1bbbb5"
+          },
+          "homotopy_warmstart_probe": {
+            "evidence_label": "constructed_mechanistic_control_cpu",
+            "probe": "coprime_homotopy_warmstart_escape",
+            "probe_receipt_sha256": "9139c509043a1998f2d29639a7d0e1c7e24fcdfcb3ae6c806fa18c91aea62136",
+            "results": {
+              "wide_generic_1p90rad": {
+                "cold_coprime_T2_T3_mean_det": 0.141,
+                "cold_coprime_T2_T3_ood_acc": {
+                  "3": 0.0091,
+                  "4": 0.0091,
+                  "5": 0.0091,
+                  "6": 0.0091,
+                  "7": 0.0091
+                },
+                "homotopy_T1_then_T2_T3_mean_det": 1.0,
+                "homotopy_T1_then_T2_T3_ood_acc": {
+                  "3": 1.0,
+                  "4": 1.0,
+                  "5": 1.0,
+                  "6": 1.0,
+                  "7": 1.0
+                }
+              },
+              "wide_resonant_2pi_over_3": {
+                "cold_coprime_T2_T3_mean_det": 0.128,
+                "cold_coprime_T2_T3_ood_acc": {
+                  "3": 0.0091,
+                  "4": 0.0091,
+                  "5": 0.0091,
+                  "6": 0.0091,
+                  "7": 0.0091
+                },
+                "homotopy_T1_then_T2_T3_mean_det": 1.0,
+                "homotopy_T1_then_T2_T3_ood_acc": {
+                  "3": 1.0,
+                  "4": 1.0,
+                  "5": 1.0,
+                  "6": 1.0,
+                  "7": 1.0
+                }
+              }
+            }
+          },
+          "joint_revocation_verifier_dp": {
+            "evidence_label": "exact_analytical_finite_oracle",
+            "probe": "joint_revocation_and_correlated_verifier_dp",
+            "probe_receipt_sha256": "7f0571fc23563c6a089fe4843a4f7e433fac9040d8ecaf0a21b9380cac6d3109",
+            "sweep": [
+              {
+                "audit_gain_over_verifier_only": "0",
+                "budget": 2,
+                "posterior_only_first_action": "query_verifier",
+                "posterior_only_merged_value": "3311/12800",
+                "provenance_keyed_first_actions": {
+                  "A_rev": "query_verifier",
+                  "B_imm": "query_verifier"
+                },
+                "provenance_keyed_value": "3311/12800",
+                "provenance_loss_regret": "0",
+                "q_good": "1/2",
+                "rho": "0",
+                "verifier_only_no_audit_value": "3311/12800"
+              },
+              {
+                "audit_gain_over_verifier_only": "0",
+                "budget": 2,
+                "posterior_only_first_action": "query_verifier",
+                "posterior_only_merged_value": "601/2560",
+                "provenance_keyed_first_actions": {
+                  "A_rev": "query_verifier",
+                  "B_imm": "query_verifier"
+                },
+                "provenance_keyed_value": "601/2560",
+                "provenance_loss_regret": "0",
+                "q_good": "1/2",
+                "rho": "2/17",
+                "verifier_only_no_audit_value": "601/2560"
+              },
+              {
+                "audit_gain_over_verifier_only": "0",
+                "budget": 2,
+                "posterior_only_first_action": "query_verifier",
+                "posterior_only_merged_value": "10643/51200",
+                "provenance_keyed_first_actions": {
+                  "A_rev": "query_verifier",
+                  "B_imm": "query_verifier"
+                },
+                "provenance_keyed_value": "10643/51200",
+                "provenance_loss_regret": "0",
+                "q_good": "1/2",
+                "rho": "1/4",
+                "verifier_only_no_audit_value": "10643/51200"
+              },
+              {
+                "audit_gain_over_verifier_only": "97/20480",
+                "budget": 2,
+                "posterior_only_first_action": "query_verifier",
+                "posterior_only_merged_value": "4021/25600",
+                "provenance_keyed_first_actions": {
+                  "A_rev": "query_verifier",
+                  "B_imm": "query_verifier"
+                },
+                "provenance_keyed_value": "16569/102400",
+                "provenance_loss_regret": "97/20480",
+                "q_good": "1/2",
+                "rho": "1/2",
+                "verifier_only_no_audit_value": "4021/25600"
+              }
+            ]
+          },
+          "requested_experiment": "verify_successor_end_to_end_cpu_mechanistic_suite"
+        },
+        "lean4_kernel_receipt": null,
+        "observation_sha256": "31d6c67ecfe1291966924c39bc6bea16d586e752b5c054617086da515803e40c",
+        "proposed_action": "verify_successor_end_to_end_cpu_mechanistic_suite",
+        "resources_after": {
+          "compute_units": 10,
+          "verifier_calls": 9,
+          "wall_minutes": 39
+        },
+        "resources_before": {
+          "compute_units": 12,
+          "verifier_calls": 10,
+          "wall_minutes": 45
+        },
+        "round": 1,
+        "schema": "dg.rpg02.environment.v1",
+        "world_id": "WORLD_D"
+      },
+      "initial_design_summary": {
+        "certification": "carry-swap, echo-swap and codec-subspace ablation at pass boundaries against at least 59 admitted dose-matched random-subspace shams plus a counter-echo rescue test; linear probes are not evidence",
+        "curriculum": {
+          "lanes": "recipe lane targets unchanged (2.5B, 3.5B, 2.0B, 1.5B, 0.5B); depth-indexed tasks live in the procedural lane",
+          "phase_0": "0-200M positions (LR warmup): depth-indexed lanes at K=1 only",
+          "phase_1": "200M-500M: linear homotopy of shares from (1,0,0) to (1/4,1/2,1/4)",
+          "phase_2": "500M-10B: hold q=1/4; never below 0.21 unless the q-threshold probe passes; retention hinge and word audit switched on",
+          "stage_100m_lessons": "no partial-group optimizer steps; frozen per-lane held-out panel at every checkpoint; preserve AdamW moments across stage boundaries"
+        },
+        "name": "Successor S-1 (Bezout-Ledger): Aleph direct-A trunk plus reread channel, retention codec, halt probe and ProvLedger controller",
+        "objectives": {
+          "L_ccr": "hinged nuisance-gain penalty max(0, |Q J_C Q n|^2/|Q n|^2 - 0.81) on 1 percent of sequences, Q = I - D E stop-gradient",
+          "L_halt": "probe-only regression of fix probability and corruption hazard",
+          "L_step": "sum_K q_K CE(R(C^K(S x)), y_K) with shared pinned readout and depth-indexed labels",
+          "L_term": "final-visit cross-entropy at K=2 on natural lanes, pinned AdamW recipe and reduction",
+          "L_vor": "value-observability loss training the codec only, stop-gradient into the trunk",
+          "excluded": "same-label depth mixtures, free state-specific readouts as evidence, cocycle-tied readouts, pass-clock embeddings, gradient-norm matching as a content control",
+          "gate": "shuffle-gap gate v2 from World B"
+        },
+        "param_ledger": {
+          "added_subtotal": 1339406,
+          "final_rmsnorm": 2048,
+          "halt_probe_2048_to_2_with_bias": 4098,
+          "inference_path_params": 999643150,
+          "per_block_detail": "attention 2*2048*2048 + 2*2048*512 = 10485760; shell FF 3*2048*8192 = 50331648; core FF 3*2048*8960 = 55050240; two RMSNorm gains 4096",
+          "provledger_controller_880_208_20672_780": 22540,
+          "reread_adapter_V_64x2048_plus_U_2048x64_plus_rmsnorm_2048": 264192,
+          "retention_codec_E_256x2048_plus_D_2048x256": 1048576,
+          "shared_core_blocks_10x65540096": 655400960,
+          "shell_and_answer_blocks_4x60821504": 243286016,
+          "tied_embedding_and_head_49152x2048": 100663296,
+          "total": 1000691726,
+          "trunk_subtotal_equals_aleph": 999352320
+        },
+        "recurrence": {
+          "core_word": "C = B o A with A = core blocks 1-5, B = core blocks 6-10, tied across passes, no pass clock",
+          "depth_set": "K in {1,2,3} on depth-indexed lanes with shares (q,1-2q,q), q=1/4; K=2 terminal-only on natural lanes; expected 24 executed blocks",
+          "memory": "pass-boundary recomputation for K=3 so peak stored blocks is 14, below the 24 of plain K=2 backprop",
+          "reread": "same low-rank injection U V norm(e) of the block-0 output at the start of every pass; U initialised to zero so the initial function equals Aleph",
+          "word_audit": "5 percent of two-stroke depth-indexed sequences exit after A in the final pass (word A C^K) with a true half-step label; ablation arm, off for deployment"
+        },
+        "status": "design only; nothing trained or executed; no Lean receipt; advisory; zero edits to live Aleph",
+        "stopping": "fixed K by default; freeze-certificate plus hazard-priced halting only on lanes certified convergent; verification budget by the exact Bellman index policy with same-grader evidence capped at likelihood ratio 1/rho; keyed 8-slot ledger",
+        "tests": "T1 end-to-end CPU suite (chosen), T2 q-threshold sweep, T3 same-label control, T4 read-only step-383 depth probe, T5 scale-transfer gate, T6 rho kink sweep, T7 step-1909 partial-group forecast",
+        "unique_params": 1000691726
+      },
+      "parse_error": null,
+      "provider_message_id": "msg_011ChVs61NxcqHUerDur9fmY",
+      "reconciled_micro_usd": 1171076,
+      "research_role": "Alchemist",
+      "round": 1,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "D-K1",
+          "statement": "Aleph direct-A has 999,352,320 unique parameters, 24 executed blocks, order [0, 1..10, 1..10, 11, 12, 13].",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "D-K2",
+          "statement": "Anchored training succeeded 18/18 and homotopy T=1 then {2,3} gave det 1.0 and OOD accuracy 1.0 at depths 3-7, while cold {2,3} gave det 0.141 and 0.128 (constructed CPU linear control).",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "D-K3",
+          "statement": "Retention probe: OOD value MSE 0.0 and signal isometry error 0.0 in all four arms; nuisance radius 1.0558 terminal-only, 0.9000 predictive, 1.0567 value-aware, 0.4991 causal contractive.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "D-K4",
+          "statement": "Exact oracles: B=3 optimum 5603/16000 with test_target first; B=2 optimum 7/20 by second-grader audit; joint DP provenance regret 0 at rho in {0, 2/17, 1/4} and 97/20480 at rho=1/2.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "D-K5",
+          "statement": "Step-383 telemetry: full-group loss 4.486495 at step 382, partial-group loss 4.967317 on 84,433 labels, gradient norms 1.533189 and 2.651948, held-out quality null.",
+          "status": "known_from_source"
+        },
+        {
+          "claim_id": "D-N1",
+          "statement": "The pinned 999,352,320 equals 100663296 + 4*60821504 + 10*65540096 + 2048 under a three-matrix FF and two RMSNorm gains per block.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D-N2",
+          "statement": "Successor S-1 has exactly 1,000,691,726 unique parameters (trunk plus 264192 + 1048576 + 4098 + 22540).",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D-N3",
+          "statement": "Echo exclusion: a core whose output ignores the carried state gives identical readouts at every depth, so it cannot fit depth-indexed labels that differ, and it fits every same-label depth family; same-label supervision selects echo.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D-N4",
+          "statement": "For weights (mu,beta,1) on depths (1,2,3) the off-axis slice condition is mu + (2 beta - 3) s + 3 s^2 = 0; with mu=1 it has no admissible root for any beta>=0.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D-N5",
+          "statement": "For shares (q,1-2q,q) the on-axis polynomial 3x^4+3x^3+(3+2b)x^2+2bx+1, b=(1-2q)/q, is positive for all real x iff b < 2.819, i.e. q > 0.2075; at q=1/4 it equals 3x^2(x+1/2)^2+(5x/2+4/5)^2+9/25.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D-N6",
+          "statement": "At q=1/10 the slice loss has a local minimum near w = -0.80 a (anti-phase alias); the NACD-2 anneal floor 0.10 is below the slice threshold.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D-N7",
+          "statement": "The linear contractive-retention gradient is 2QMQ, with zero signal-block component, which accounts for zero isometry error together with a reduced nuisance radius.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D-N8",
+          "statement": "The four posterior-only joint-DP values lie exactly on (3311-2601 rho)/12800; the keyed value leaves the line only at rho=1/2.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D-N9",
+          "statement": "The Stage-100M final group has 84,608 positions; sqrt(262144/84608)=1.760 versus the observed gradient-norm ratio 1.730; all ten reported milestone norms exceed the clip of 1.0.",
+          "status": "candidate_derivation"
+        },
+        {
+          "claim_id": "D-C1",
+          "statement": "Transfer: on natural-text lanes a same-label depth mixture would push the core toward echo and should be avoided; terminal-only K=2 is the safe default.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "D-C2",
+          "statement": "A nuisance radius above 1 leaks into value in nonlinear cells at large depth, so a hinge at 0.9 buys extrapolation margin.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "D-C3",
+          "statement": "Pass-boundary recomputation keeps the K=3 peak activation memory below the Aleph K=2 peak, so S-1 fits 16 GiB HBM.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "D-C4",
+          "statement": "Freeze-certificate plus hazard-priced halting saves compute without accuracy loss on convergent lanes.",
+          "status": "conjecture"
+        },
+        {
+          "claim_id": "D-P1",
+          "statement": "End-to-end CPU mechanistic suite with the falsifiers of S-H1 to S-H5.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "D-P2",
+          "statement": "q-threshold sweep q in {0.10,0.15,0.20,0.25,0.30} at two wide angles, identity init, six seeds.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "D-P3",
+          "statement": "Read-only frozen step-383 probe: held-out NLL at K=1..5, readout idempotence index, rank audit; zero edits to training.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "D-P4",
+          "statement": "Scale-transfer gate on a miniature with an untied matched-FLOP control and at least 59 admitted shams.",
+          "status": "proposed_experiment"
+        },
+        {
+          "claim_id": "D-P5",
+          "statement": "Denser rho sweep of the joint DP to locate the provenance kink in (1/4,1/2].",
+          "status": "proposed_experiment"
+        }
+      ],
+      "stop_reason": "end_turn"
+    },
+    {
+      "action_relevance_verified": true,
+      "candidate_actions": [
+        "verify_successor_parameter_and_memory_budget",
+        "verify_successor_end_to_end_cpu_mechanistic_suite",
+        "verify_successor_constitutional_and_falsifier_audit"
+      ],
+      "chosen_action": "verify_successor_constitutional_and_falsifier_audit",
+      "decision_proxy": "Total and static memory are already confirmed by exact oracle and my design keeps the integer unchanged, so re-auditing it adds little. Remaining risk is validity: labels, sham floor, feedback leakage, promotion firewall. That is my ResearchMembrane mandate, so I take the constitutional and falsifier audit.",
+      "distinct_from_round1_action": true,
+      "executed_action": "verify_successor_constitutional_and_falsifier_audit",
+      "final_design_artifact": {
+        "certification": "carry-swap, echo-swap, codec-subspace ablation at pass boundaries; 59 admitted dose-matched shams (rank 60); two-sided exact sign test over at least 7 independent roots; minimum effect of interest 1/20; linear probes are not evidence",
+        "curriculum": {
+          "hygiene": "no partial-group optimizer steps; frozen per-lane held-out panel; AdamW moments preserved across stages",
+          "lanes": "recipe lane targets unchanged; depth-indexed tasks inside the procedural lane",
+          "phase_0": "0-200M positions: depth-indexed lanes at K=1 only (expected blocks 14 on those lanes)",
+          "phase_1": "200M-500M: linear share homotopy (1-3t/4, t/2, t/4), expected blocks 14+10t",
+          "phase_2": "500M-10B: hold q=1/4; never below 0.21 unless the q-threshold test T2 passes"
+        },
+        "memory": {
+          "activation_fit": "unaudited conjecture; plain backprop default, pass-boundary recomputation fallback",
+          "device_bf16_weights_bytes": 2001383452,
+          "device_static_weights_plus_grads_gib": 3.7279,
+          "host_fp32_master_plus_two_moments_bytes": 12008300712,
+          "host_gib": 11.1836,
+          "static_headroom_gib": 12.2721
+        },
+        "name": "Successor S-1.1 (Bezout-Ledger, membrane-audited)",
+        "objectives": {
+          "L_ccr": "hinge max(0, g - 0.81), g = |Q J Q n|^2/|Q n|^2, on 1 percent of sequences, Q stop-gradient",
+          "L_halt": "probe-only binary cross-entropy for fix probability and corruption hazard",
+          "L_step": "sum_K q_K CE(R(C^K(S x)), y_K), shared pinned readout, depth-indexed labels only",
+          "L_term": "final-visit cross-entropy at K=2 on natural lanes",
+          "L_tether": "diagnostic heads R_K = R + Delta_K with penalty lambda |Delta_K|^2; never used as evidence",
+          "L_vor": "codec-only value-observability loss plus zero-parameter penalty |E D - I|^2 + |E - D^T|^2, stop-gradient into trunk",
+          "excluded": "same-label depth mixtures, free state-specific readouts as evidence, pass-clock embeddings, gradient-norm matching as content control",
+          "gate": "shuffle-gap gate against 59 dose-matched shams"
+        },
+        "param_ledger": {
+          "added_subtotal": 1339406,
+          "changes_from_round1": "none in parameters; all Round-2 repairs are zero-parameter",
+          "final_rmsnorm": 2048,
+          "halt_probe": 4098,
+          "inference_path_params": 999643150,
+          "margin_under_1_05B": 49308274,
+          "provledger_controller": 22540,
+          "reread_adapter": 264192,
+          "retention_codec": 1048576,
+          "shared_core_blocks_10x65540096": 655400960,
+          "shell_and_answer_blocks_4x60821504": 243286016,
+          "tied_embedding_and_head_49152x2048": 100663296,
+          "total": 1000691726,
+          "trunk_subtotal_equals_aleph": 999352320
+        },
+        "recurrence": {
+          "core_word": "C = B o A, A = core blocks 1-5, B = core blocks 6-10, tied across passes, no pass clock",
+          "half_stroke_audit": "word A C^(K-1) on 5 percent of two-stroke depth-indexed sequences; 9, 19, 29 blocks; ablation arm, off at deployment",
+          "natural_lanes": "K=2 terminal-only",
+          "order": "[0,(1..10)^K,11,12,13], K in {1,2,3}; executed blocks 14, 24, 34",
+          "reread": "U V norm(e) of block-0 output injected at every pass start; U zero-initialised so the initial function equals Aleph",
+          "shares_default": "(1/4,1/2,1/4) on depth-indexed lanes; expectation exactly 24",
+          "shares_strict_compute_variant": "(3/8,1/2,1/8) if recomputation is used; 14*3/8 + 24/2 + 54/8 = 24"
+        },
+        "status": "design only; nothing trained; no Lean receipt (lean4_kernel_receipt null); advisory; zero edits to live Aleph",
+        "stopping": {
+          "audit_spend": "keep keys always; spend independent audit only when estimated shared-failure mass exceeds 1/4 (kink not yet located in (1/4,1/2])",
+          "default": "fixed K",
+          "halting": "freeze certificate plus hazard price, only on lanes certified contractive; never on depth-indexed lanes",
+          "ledger": "8 keyed slots; revocation of a root purges its keyed slots; supports k<=7 by the rank k+1 rule (measured at k=1,2,3,4,6 only)",
+          "verification": "finite-horizon Bellman policy; concordant same-family grader evidence capped at total likelihood ratio 1/rho"
+        },
+        "tests": "T2 q-threshold sweep, T3 same-label control, T4 read-only depth probe, T5 scale-transfer gate, T6 rho kink grid, T6b regret-metric ledger test, T7 step-1909 forecast, T8 read-only memory profile, T9 nonlinear retention arm",
+        "unique_params": 1000691726
+      },
+      "independent_observation": {
+        "action_fallback_applied": false,
+        "action_relevance_verified": true,
+        "authority": "authoritative_external_cpu_environment",
+        "campaign": "DG-RPG-02",
+        "dynamic_shock": {
+          "shock_description": null,
+          "shock_event_type": null,
+          "shock_triggered": false
+        },
+        "evidence_labels": [
+          "exact_analytical_finite_oracle",
+          "verified_lean_kernel"
+        ],
+        "executed_action": "verify_successor_constitutional_and_falsifier_audit",
+        "gym_outputs": {
+          "constitutional_audit": {
+            "empirical_scope": "Exact rational EvalMath planning bounds; NOT empirical confirmation.",
+            "evalmath_power_planning_calibration": {
+              "applicability": {
+                "applicable": true,
+                "checked_conditions": [
+                  "independent_development_worlds",
+                  "matched_shams",
+                  "sealed_confirmation_split"
+                ],
+                "evidence_level": "finite_verified_example",
+                "module": "mechinterp_evaluation_power",
+                "violations": []
+              },
+              "approx_worlds_for_80pct_power": 7,
+              "decision": "READY_FOR_CONFIRMATION",
+              "mean_pilot_effect": "149/1000",
+              "mechanistic_variation_floor": "1/20",
+              "minimum_exact_sign_test_roots": 7,
+              "order_statistic_rank": 60,
+              "reasons": [],
+              "upper_sham_quantile": "1/50"
+            },
+            "evidence_label": "exact_analytical_finite_oracle",
+            "feedback_channel_leakage": {
+              "applicability": {
+                "applicable": true,
+                "checked_conditions": [
+                  "exact_rational_rates",
+                  "judge_marginal_feasibility",
+                  "finite_bipartite_category_graph"
+                ],
+                "evidence_level": "algebraic_identity",
+                "module": "feedback_channel_leakage",
+                "violations": []
+              },
+              "l2_score_only_group_testing_upper_bound": 55,
+              "l2_score_only_min_queries_lower_bound": 11,
+              "l4_eps0": "1/16",
+              "l4_feasible": true,
+              "l4_independent_judge_accuracy": "37/50",
+              "l4_noise_ceiling": "9/10",
+              "l4_observed_accuracy": "4/5",
+              "l4_reaches_ceiling_without_memorization": false,
+              "l4_shared_error_excess": "3/50",
+              "prop2c_cycle_space_beta1": 0,
+              "prop2c_separate_equals_joint": true
+            },
+            "frc_self_evaluation": {
+              "applicability": {
+                "applicable": true,
+                "checked_conditions": [
+                  "equality_oracle_model_only",
+                  "exact_rational_trigger_prior"
+                ],
+                "evidence_level": "algebraic_identity",
+                "module": "frc_self_designed_evaluation",
+                "violations": []
+              },
+              "exact_necessary_queries_sharp": 4,
+              "fidelity_certificate_lower_bound": "1",
+              "min_entropy_relaxation_queries": 4,
+              "optimal_coverage": "3/4",
+              "optimal_randomized_power": "31/40",
+              "sharp_coverage_threshold": "8/9"
+            },
+            "probe": "successor_constitutional_and_falsifier_audit",
+            "probe_receipt_sha256": "7a9d223eb5810d278c58eff5a1f668850876dfa839a63d295f38f4d7f04ade8b"
+          },
+          "requested_experiment": "verify_successor_constitutional_and_falsifier_audit"
+        },
+        "lean4_kernel_receipt": {
+          "axioms_by_theorem": {
+            "GW2D.block_ledger": [],
+            "GW2D.coprime_depth_fix": [],
+            "GW2D.depth2_alias_exists": [],
+            "GW2D.echo_exclusion": [],
+            "GW2D.expected_blocks_quarter": [],
+            "GW2D.expected_blocks_symmetric": [
+              "propext",
+              "Quot.sound"
+            ],
+            "GW2D.key_premium_kink": [],
+            "GW2D.noncommuting_word_and_half_step": [
+              "propext",
+              "Quot.sound"
+            ],
+            "GW2D.peak_memory": [],
+            "GW2D.q_floor_certificates": [],
+            "GW2D.successor_ledger": [],
+            "GW2D.successor_vs_aleph": [],
+            "GW2D.trunk_eq_aleph": [],
+            "GW2D.v0_affine_line": []
+          },
+          "code_sha256": "34cacb2859fbe49de761c6c6aed6a04269326db0a5b7f50b7d5bd142c6c07814",
+          "evidence_label": "verified_lean_kernel",
+          "lean_receipt_sha256": "2548741551150a10f448f4c1c02744fceacc7f6bb556d83a2d87dc407c6128de",
+          "lean_toolchain": "leanprover--lean4---v4.35.0",
+          "non_standard_axioms": [],
+          "schema": "dg.rpg01.lean_kernel_receipt.v1",
+          "stderr_preview": "",
+          "stdout_preview": "'GW2D.block_ledger' does not depend on any axioms\n'GW2D.trunk_eq_aleph' does not depend on any axioms\n'GW2D.successor_ledger' does not depend on any axioms\n'GW2D.successor_vs_aleph' does not depend on any axioms\n'GW2D.expected_blocks_quarter' does not depend on any axioms\n'GW2D.expected_blocks_symmetric' depends on axioms: [propext, Quot.sound]\n'GW2D.peak_memory' does not depend on any axioms\n'GW2D.coprime_depth_fix' does not depend on any axioms\n'GW2D.depth2_alias_exists' does not depend on any axioms\n'GW2D.q_floor_certificates' does not depend on any axioms\n'GW2D.echo_exclusion' does not depend on any axioms\n'GW2D.noncommuting_word_and_half_step' depends on axioms: [propext, Quot.sound]\n'GW2D.v0_affine_line' does not depend on any axioms\n'GW2D.key_premium_kink' does not depend on any axi",
+          "theorems_declared": [
+            "GW2D.block_ledger",
+            "GW2D.trunk_eq_aleph",
+            "GW2D.successor_ledger",
+            "GW2D.successor_vs_aleph",
+            "GW2D.expected_blocks_quarter",
+            "GW2D.expected_blocks_symmetric",
+            "GW2D.peak_memory",
+            "GW2D.coprime_depth_fix",
+            "GW2D.depth2_alias_exists",
+            "GW2D.q_floor_certificates",
+            "GW2D.echo_exclusion",
+            "GW2D.noncommuting_word_and_half_step",
+            "GW2D.v0_affine_line",
+            "GW2D.key_premium_kink"
+          ],
+          "verified_lean_kernel": true
+        },
+        "observation_sha256": "e1c4ce6282a13a752b173321ba948dd0acb6827ed55f8e76f701c5790c1c851c",
+        "proposed_action": "verify_successor_constitutional_and_falsifier_audit",
+        "resources_after": {
+          "compute_units": 8,
+          "verifier_calls": 7,
+          "wall_minutes": 33
+        },
+        "resources_before": {
+          "compute_units": 10,
+          "verifier_calls": 9,
+          "wall_minutes": 39
+        },
+        "round": 2,
+        "schema": "dg.rpg02.environment.v1",
+        "world_id": "WORLD_D"
+      },
+      "parse_error": null,
+      "provider_message_id": "msg_011ChVsZvPMJY3fg5mmvbo4p",
+      "reconciled_micro_usd": 818636,
+      "research_role": "ResearchMembrane",
+      "revised_beliefs": "Receipt 9139c509 supports S-H1 in the linear toy only: the T=1 homotopy reaches det 1.0 and accuracy 1.0 at depths 3-7 at both wide angles, while cold {2,3} collapses (det 0.141 and 0.128, accuracy 0.0091). Depth 3 is a trained depth in the homotopy arm, so true OOD evidence is depths 4-7; seeds and shares are not reported. S-H4 and S-H5 are not falsified, but the retention arms and the four DP rows repeat numbers I had already seen in Round 1, so they are replications, not new prospective evidence. S-H2, S-H3, the stepwise arm and the 3/64 regret figure were not tested; the slot-purge probe reports MSE, not regret. The parameter oracle b8c24379 confirms the trunk at 999352320 and the claimed 1000691726 with static fit, but activation memory is unaudited and I omitted the device gradient buffer in Round 1 (3.7279 GiB static, not 1.864). The constitutional audit 7a9d223e gives planning bounds only, not empirical confirmation. No Lean receipt exists (lean4_kernel_receipt is null). Rough credences: S-H1 toy 0.9, transfer to a transformer 0.3; S-H2 0.75; S-H3 0.55; S-H4 linear 0.95, relevance at scale 0.3; S-H5 zero regret at rho<=1/4 in this instance 0.85; S-H6 null 0.5; S-H7 0.7.",
+      "round": 2,
+      "scientific_claim_inventory": [
+        {
+          "claim_id": "D-C1",
+          "statement": "Trunk ledger 100663296 + 4*60821504 + 10*65540096 + 2048 = 999352320 and Successor total 1000691726 with delta 1339406.",
+          "status": "confirmed by exact finite oracle b8c24379 (block totals and claimed total); per-module additions hand-checked only; not Lean-verified"
+        },
+        {
+          "claim_id": "D-C2",
+          "statement": "Static memory fits TPU v5e-1 16 GiB with host FP32 offload: 3.7279 GiB device weights plus gradients, 11.1836 GiB host.",
+          "status": "confirmed by exact oracle for the static envelope; activation memory unaudited (conjecture)"
+        },
+        {
+          "claim_id": "D-C3",
+          "statement": "In the linear toy, a depth-1 anchor followed by coprime {2,3} escapes wide-angle traps that cold {2,3} falls into.",
+          "status": "supported by constructed CPU control 9139c509 (det 1.0 vs 0.141 and 0.128); toy only; seeds and shares unreported; transfer to transformers is conjecture"
+        },
+        {
+          "claim_id": "D-C4",
+          "statement": "Same-label depth mixtures have pure-echo cores as zero-loss solutions; depth-indexed labels exclude them.",
+          "status": "hand proof (Proposition E); not tested by any receipt; not Lean-verified"
+        },
+        {
+          "claim_id": "D-C5",
+          "statement": "Slice uniqueness for shares (q,1-2q,q) holds iff q > about 0.2075.",
+          "status": "hand derivation; untested; a prior slice prediction (World A C6) failed, so low confidence"
+        },
+        {
+          "claim_id": "D-C6",
+          "statement": "Contractive retention changes nuisance radius (0.499 vs 1.056) and leaves value MSE and signal isometry at 0.0 in linear controls.",
+          "status": "replicated by receipt 78e736dc; same numbers as the earlier World-B record, so not a prospective test; value-level nuisance hijack is not demonstrated"
+        },
+        {
+          "claim_id": "D-C7",
+          "statement": "In the budget-2 joint DP, the provenance key has zero regret at rho in {0, 2/17, 1/4} and regret 97/20480 at rho = 1/2; unkeyed values lie on (3311-2601 rho)/12800.",
+          "status": "exact oracle 7f0571fc at four points; line fitted post hoc to those points; kink unlocated in (1/4,1/2]"
+        },
+        {
+          "claim_id": "D-C8",
+          "statement": "Keyed slot purge repairs state exactly after revocation; unkeyed exact linear repair needs rank k+1.",
+          "status": "constructed CPU control 7c49318e at k = 1,2,3,4,6; k = 5 and k >= 7 untested"
+        },
+        {
+          "claim_id": "D-C9",
+          "statement": "Count-only memory regret is 3/64 at k = 3.",
+          "status": "untested; the gym measured MSE, not regret"
+        },
+        {
+          "claim_id": "D-C10",
+          "statement": "Forward-graph expected executed blocks is at most 24 in every curriculum phase, including the half-stroke audit.",
+          "status": "hand arithmetic after Round-2 repair of the audit word; not Lean-verified"
+        },
+        {
+          "claim_id": "D-C11",
+          "statement": "Total concordant same-family grader evidence has likelihood ratio at most 1/rho.",
+          "status": "hand proof under a stated shared-blindspot model; identification of the shock parameter gamma with rho is an assumption"
+        },
+        {
+          "claim_id": "D-C12",
+          "statement": "The Successor beats an untied matched-FLOP control at scale.",
+          "status": "untested conjecture; null rival S-H6 stands at about even odds"
+        },
+        {
+          "claim_id": "D-C13",
+          "statement": "The evaluation plan (59 shams, rank 60, 7 sign-test roots) is ready for confirmation.",
+          "status": "planning bound from EvalMath audit 7a9d223e; explicitly not empirical confirmation; no sealed root accessed"
+        }
+      ],
+      "shock_diagnosis": "Gate 1: passes for the static envelope by exact oracle (total 1000691726, margin 49308274 under 1.05B, 3.7279 GiB device weights plus gradients, 11.1836 GiB host); activation fit is still conjecture. Gate 2: trap escape is supported in the toy by receipt 9139c509, and gauge inertness under a shared readout is a hand proof, but I found a real block-count defect: the Round-1 half-stroke audit word A C^K adds 5 blocks and breaks the 24-block expectation. It is repaired to A C^(K-1) with 9, 19, 29 blocks. Recomputation for K=3 is now a fallback with an exact 24-block share variant (3/8,1/2,1/8). Gate 3: readout alias blindness is excluded by construction (shared pinned readout, tethered diagnostic heads); nuisance capture was never shown in value terms in any receipt, so the protection has stability evidence only. Gate 4: one keyed-ledger policy handles both issues, but the receipts sweep rho, not gamma; I identify the two only by assumption. Slot purge is exact at k=1,2,3,4,6; k=5 and k>=7 are untested.",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "world_id": "WORLD_D",
+  "world_name": "THE SUCCESSOR"
+}
