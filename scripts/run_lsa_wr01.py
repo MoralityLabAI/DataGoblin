@@ -20,7 +20,7 @@ from datagoblin.training_gym.lsa_wr01_arch import (
 )
 from datagoblin.training_gym.lsa_wr01_work import (
     DEPTHS, DESCRIPTIONS, FAMILIES, SCHEMA, TRACE_FAMILIES, build, canonical, digest,
-    independent, public, solve,
+    independent, pack, public, solve,
 )
 
 SOURCE_CONTEXT = Path("configs/lsa_wr01/source_context.json")
@@ -124,6 +124,15 @@ def check_hash(record,key):
 def prepare(args):
     dest=local(args.out)
     dest.mkdir(parents=True,exist_ok=False)
+    protocol={"steps":args.steps,"count":args.count,"eval_count":args.eval_count,
+              "batch_size":args.batch_size,"seeds":args.seeds,"wall_seconds":args.wall_seconds}
+    if not (1<=args.steps<=1000 and 2<=args.count<=256 and 2<=args.eval_count<=128
+            and 1<=args.batch_size<=32 and 1<=len(args.seeds)<=5 and len(set(args.seeds))==len(args.seeds)
+            and 1<=args.wall_seconds<=7200):
+        raise ValueError("bounded training protocol")
+    planned=pack(args.data_seed,args.count,args.eval_count)
+    data_sha256={k:digest(v) for k,v in planned.items()}
+    reserved={r["id"] for rows in planned.values() for r in rows}
     rng=random.Random(args.probe_seed)
     from datagoblin.training_gym.lsa_wr01_work import case, encode
     probes=[]; gold={}
@@ -131,7 +140,7 @@ def prepare(args):
         for _ in range(100):
             x=case(f,rng.choice((3,4,5)),rng)
             key=digest([f,x])
-            if key not in gold:
+            if key not in gold and key not in reserved:
                 break
         else:
             raise ValueError("probe domain exhausted")
@@ -141,12 +150,6 @@ def prepare(args):
         probes.append(public({"id":key,"family":f,"depth":len(trace) if trace else len(x.get("weights",x.get("intervals",[]))),
                               "input":x,"tokens":encode(f,x)}))
         gold[key]=ans
-    protocol={"steps":args.steps,"count":args.count,"eval_count":args.eval_count,
-              "batch_size":args.batch_size,"seeds":args.seeds,"wall_seconds":args.wall_seconds}
-    if not (1<=args.steps<=1000 and 2<=args.count<=256 and 2<=args.eval_count<=128
-            and 1<=args.batch_size<=32 and 1<=len(args.seeds)<=5 and len(set(args.seeds))==len(args.seeds)
-            and 1<=args.wall_seconds<=7200):
-        raise ValueError("bounded training protocol")
     prior=None
     if args.prior_report:
         report=read(local(args.prior_report))
@@ -157,7 +160,8 @@ def prepare(args):
         prior={"frozen_proposal":previous["proposal"],"independent_observations":report["factorial_and_forecast"],
                "planned_cells":report["planned_cells"],"completed_cells":report["completed_cells"],
                "scope":"prior public development outcomes; no task gold, no sealed evaluation"}
-    host={"schema":SCHEMA,"gold":gold,"data_seed":args.data_seed,"protocol":protocol}
+    host={"schema":SCHEMA,"gold":gold,"data_seed":args.data_seed,"protocol":protocol,
+          "data_sha256":data_sha256}
     host["host_sha256"]=digest(host)
     source=read(args.source_context)
     packet={"schema":SCHEMA,"target_family":args.family,"architecture_source_pin":LSA_PIN,
@@ -223,6 +227,8 @@ def collect(args):
     resultpath=out/f"results_{args.batch_id}.json"
     if resultpath.exists():
         existing=read(resultpath)
+        if not rawpath.exists() or sha256(gzip.decompress(rawpath.read_bytes())).hexdigest()!=existing["raw_sha256"]:
+            raise ValueError("raw archive absent or changed")
         print(json.dumps({"status":"already_collected","batch_id":args.batch_id,"archive_sha256":existing["raw_sha256"]}))
         return
     if rawpath.exists():
@@ -283,6 +289,9 @@ def freeze(args):
         if not args.results:
             raise ValueError("complete provider result required")
         result=read(local(args.results));row=result["records"][cid]
+        rawfile=local(args.results).parent/f"raw_{result['batch_id']}.jsonl.gz"
+        if sha256(gzip.decompress(rawfile.read_bytes())).hexdigest()!=result["raw_sha256"]:
+            raise ValueError("provider archive mismatch")
         if row["status"]!="succeeded" or row["stop_reason"]!="end_turn":
             raise ValueError("incomplete provider response retained in raw archive")
         p=json.loads(row["visible_text"])
@@ -295,7 +304,8 @@ def freeze(args):
         raise ValueError("candidate collapses to baseline under native LSA identity")
     record={"schema":SCHEMA,"request_sha256":request["request_sha256"],"host_sha256":host["host_sha256"],
             "target_family":packet["target_family"],"data_seed":host["data_seed"],
-            "protocol":host["protocol"],"proposal":p,"validation":v,"identity":ids,"baseline_identity":control,
+            "protocol":host["protocol"],"data_sha256":host["data_sha256"],"proposal":p,
+            "validation":v,"identity":ids,"baseline_identity":control,
             "provenance":provenance,"custody":"research_only","training_eligible":False}
     record["frozen_sha256"]=digest(record)
     out=local(args.out);out.mkdir(parents=True,exist_ok=False)
