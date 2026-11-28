@@ -272,8 +272,8 @@ def draw_sign(rng, truth, accuracy):
 
 
 def sample_episode(family, seed, horizon=8, *, lookahead=1):
-    if family not in FAMILIES:
-        raise ValueError("unknown family")
+    if family not in FAMILIES or not 2 <= horizon <= 12 or not 1 <= lookahead <= 3:
+        raise ValueError("unknown family or unsupported horizon/lookahead")
     rng = random.Random(seed)
     shifted = FAMILIES[family][1]
     c = Config(family, horizon, rng.randint(5, 7), rng.randint(5, 7),
@@ -345,3 +345,34 @@ def export_pack(out, split, count, seed=137, horizon=8, lookahead=1):
                            (out / "public.jsonl", out / "evaluator_gold.jsonl")}}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return manifest
+
+
+def opaque_reference():
+    """Closed count-law check of the independent BigInt witness, n=0..8.
+
+    The hidden bit has prior 5/8. True reactions are fair, independently of it,
+    and the misspecified filter assumes accuracy 7/8. The engine is separate,
+    has fair sign and emits increments with reliability 3/4.
+    """
+    p = F(5, 8)
+    rows = []
+    for n in range(9):
+        excess, public, mass = F(0), F(0), F(0)
+        for k in range(n+1):
+            w = F(math.comb(n,k), 2**n)
+            odds = F(5,3)*F(7)**(2*k-n)
+            estimate = odds/(1+odds)
+            excess += w*(estimate-p)**2
+            pos = F(3,4)**k*F(1,4)**(n-k)
+            neg = F(1,4)**k*F(3,4)**(n-k)
+            weight = F(math.comb(n,k),2)*(pos+neg)
+            posterior_engine = pos/(pos+neg)
+            next_prob = F(1,4)+posterior_engine/2
+            public += weight*next_prob*(1-next_prob)
+            mass += weight
+        if mass != 1:
+            raise AssertionError("invalid mixture")
+        rows.append({"observations": n, "hidden_exact_brier": str(p*(1-p)),
+                     "hidden_naive_brier": str(p*(1-p)+excess),
+                     "hidden_excess_brier": str(excess), "public_next_brier": str(public)})
+    return rows
