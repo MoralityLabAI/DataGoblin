@@ -25,17 +25,30 @@ from datagoblin.training_gym.lsa_wr01_work import (
 
 SOURCE_CONTEXT = Path("configs/lsa_wr01/source_context.json")
 RUN_ROOT = Path("runs/lsa_wr01")
-SYSTEM = """Act as the mathematical architecture scientist for DataGoblin.
-Design a small trainable model for the designated work-problem family using
-the actual Loop Schedule Algebra A=(S,Phi,w,rho,g,sigma,pi). Predict measurable
-outcomes before any independent model fit. Return one strict JSON object
-matching the supplied contract. Work problems, finite solver assumptions,
-failure evidence and prior null results are supplied. Produce a public
-scientific explanation with equations, alternatives, data recipe and
-falsifiers. Distinguish exact task answers, structural guarantees, and
-uncertain empirical accuracy forecasts. Do not claim unrun experiments,
-provide arbitrary code, request private data, or access hidden evaluation.
-Your complete response is research-only, not a student training target."""
+DELIM_JSON = "===JSON_METADATA==="
+DELIM_MD = "===MARKDOWN_BODY==="
+SYSTEM = """You are a senior machine learning researcher specializing in looped transformer
+architectures and algorithmic sequence reasoning (experiment LSA-WR-01).
+Given a mathematical work-problem family, ten exact probe instances, source-pinned
+literature on Loop Schedule Algebra A=(S,Phi,w,rho,g,sigma,pi) and prior empirical
+results, design a small CPU-trainable recurrent attention architecture within the
+bounded grammar and a concrete executable training mixture plus a 20M-token
+prospective curriculum plan. Predict measurable development/OOD accuracy, exact
+unique parameter count, and exact visit count before any model training runs.
+Solve all ten probe instances exactly. Distinguish exact probe solutions, structural
+guarantees, and uncertain empirical accuracy forecasts, citing the provided source
+excerpts and accounting for prior null results.
+Output EXACTLY TWO sections separated by these literal delimiter lines:
+===JSON_METADATA===
+One strict JSON object matching the exact keys of `illustrative_response_contract`
+(with `scientific_print` set to "" because the full mathematical rationale follows below):
+  architecture, recipe, scale_recipe, predictions, probe_answers,
+  scientific_print, decision_proxy, falsifiers.
+===MARKDOWN_BODY===
+Extensive public mathematical architecture rationale (500 to 2,200 words, clean
+Markdown, no outer code fences): equations, competing designs, task-conditioned
+data/supervision recipe, 20M-token curriculum justification, parameter/visit
+accounting, and failure analysis."""
 CONTRACT = {
     "architecture": {
         "S": ["x","h","z"],
@@ -171,9 +184,11 @@ def prepare(args):
             "scale_target":args.scale_target,"training_protocol":protocol,"host_sha256":host["host_sha256"],
             "prior":prior,"rules":RULES,"illustrative_response_contract":CONTRACT,
             "custody":"research_only","training_eligible":False}
+    user_text = json.dumps(packet, indent=2, sort_keys=True, ensure_ascii=False)
+    cid_digest = digest({"system": SYSTEM, "user": user_text})[:28]
     request={"schema":SCHEMA,"packet":packet,"effort":args.effort,"max_tokens":args.max_tokens,
-             "requests":[{"custom_id":"lsawr01_"+digest(packet)[:28],"root_id":args.family,
-                          "system":SYSTEM,"user":canonical(packet)}]}
+             "requests":[{"custom_id":"lsawr01_"+cid_digest,"root_id":args.family,
+                          "system":SYSTEM,"user":user_text}]}
     request["request_sha256"]=digest(request)
     write(dest/"request.json",request)
     write(dest/"host.json",host)
@@ -208,12 +223,61 @@ def submit(args):
                                        max_tokens=request["max_tokens"]),indent=2))
 
 
+def submit_wave(args):
+    from datagoblin.training_gym.dg_cotp_02.budget import estimate_max_cost_micro_usd
+    from datagoblin.training_gym.dg_cotp_02.fable_client import submit_fable_batch
+    if not args.confirm_paid:
+        raise PermissionError("explicit paid confirmation required")
+    if len(args.requests) != len(args.approved_shas) or not args.requests:
+        raise ValueError("each request file must have a matching approved_sha")
+    l = ledger(args.ledger)
+    specs = []
+    effort = None
+    max_tokens = None
+    total_est = 0
+    for rpath, expected_sha in zip(args.requests, args.approved_shas):
+        request = read(local(rpath))
+        check_hash(request, "request_sha256")
+        if request["request_sha256"] != expected_sha:
+            raise PermissionError(f"request sha mismatch for {rpath}")
+        if effort is None:
+            effort = request["effort"]
+            max_tokens = request["max_tokens"]
+        elif request["effort"] != effort or request["max_tokens"] != max_tokens:
+            raise ValueError("all requests in a parallel wave must share effort and max_tokens")
+        req = request["requests"][0]
+        if l.has_request(req["custom_id"]):
+            raise ValueError(f"already reserved: {req['custom_id']}; reconcile, do not retry")
+        total_est += estimate_max_cost_micro_usd(
+            input_tokens_est=max(256, int((len(req["system"]) + len(req["user"])) / 3.2)),
+            max_output_tokens=max_tokens,
+            mode="batch",
+        )
+        specs.append(req)
+    if total_est > int(args.max_new_usd * 1000000) or total_est > l.summary()["remaining_usable_micro_usd"]:
+        raise ValueError(f"wave reservation {total_est} exceeds approved cap or remaining usable budget")
+    print(
+        json.dumps(
+            submit_fable_batch(
+                ledger=l,
+                wave_name="lsa_wr01",
+                requests_spec=specs,
+                out_dir=local(args.out),
+                effort=effort,
+                max_tokens=max_tokens,
+            ),
+            indent=2,
+        )
+    )
+
+
 def collect(args):
     """Archive the complete provider-returned bytes before parsing/reconciling.
 
     This cannot recover reasoning withheld by the API. Never log API keys.
     No resubmit on timeout; use the same batch ID. Raw results research-only.
     """
+    import time
     import httpx
     from datagoblin.training_gym.dg_cotp_02.budget import load_anthropic_api_key
     from datagoblin.training_gym.dg_cotp_02.fable_client import _anthropic_headers
@@ -236,13 +300,18 @@ def collect(args):
     else:
         url=f"https://api.anthropic.com/v1/messages/batches/{args.batch_id}"
         headers=_anthropic_headers(load_anthropic_api_key())
+        deadline=time.monotonic()+max(0,int(getattr(args,"max_wait",0)))
         with httpx.Client(timeout=60.0,follow_redirects=False) as client:
-            status=client.get(url,headers=headers)
-            status.raise_for_status()
-            state=status.json()
-            if state.get("processing_status")!="ended":
-                print(json.dumps({"batch_id":args.batch_id,"status":state.get("processing_status")}))
-                return
+            while True:
+                status=client.get(url,headers=headers)
+                status.raise_for_status()
+                state=status.json()
+                if state.get("processing_status")=="ended":
+                    break
+                if time.monotonic()>=deadline:
+                    print(json.dumps({"batch_id":args.batch_id,"status":state.get("processing_status")}))
+                    return
+                time.sleep(10.0)
             response=client.get(url+"/results",headers=headers,timeout=120.0)
             response.raise_for_status()
             raw=response.content
@@ -294,9 +363,19 @@ def freeze(args):
             raise ValueError("provider archive mismatch")
         if row["status"]!="succeeded" or row["stop_reason"]!="end_turn":
             raise ValueError("incomplete provider response retained in raw archive")
-        p=json.loads(row["visible_text"])
+        from datagoblin.training_gym.dg_cotp_02.fable_client import extract_json_object
+        vis = row["visible_text"]
+        if DELIM_JSON in vis and DELIM_MD in vis:
+            after_json = vis.split(DELIM_JSON, 1)[1]
+            json_part, md_part = after_json.split(DELIM_MD, 1)
+            p = extract_json_object(json_part.strip())
+            if md_part.strip():
+                p["scientific_print"] = md_part.strip()
+        else:
+            p = extract_json_object(vis)
         provenance={"kind":"fable_research","message_id":row["message_id"],"raw_sha256":result["raw_sha256"],
-                    "usage":row["usage"],"training_eligible":False}
+                    "usage":row["usage"],"returned_block_types":row.get("returned_block_types",[]),
+                    "training_eligible":False}
     v=validate_proposal(p,packet)
     ids=native_identity(p["architecture"],args.lsa_root)
     control=native_identity(baseline_arch(p["architecture"]),args.lsa_root)
@@ -365,8 +444,14 @@ def main():
     a.add_argument("--request",type=Path,required=True);a.add_argument("--approved-sha",required=True)
     a.add_argument("--ledger",type=Path,required=True);a.add_argument("--max-new-usd",type=Decimal,required=True)
     a.add_argument("--confirm-paid",action="store_true");a.add_argument("--out",type=Path,required=True)
+    a=sp.add_parser("submit-wave");a.set_defaults(fn=submit_wave)
+    a.add_argument("--requests",type=Path,nargs="+",required=True)
+    a.add_argument("--approved-shas",nargs="+",required=True)
+    a.add_argument("--ledger",type=Path,required=True);a.add_argument("--max-new-usd",type=Decimal,required=True)
+    a.add_argument("--confirm-paid",action="store_true");a.add_argument("--out",type=Path,required=True)
     a=sp.add_parser("collect");a.set_defaults(fn=collect)
     a.add_argument("--ledger",type=Path,required=True);a.add_argument("--batch-id",required=True)
+    a.add_argument("--max-wait",type=int,default=0)
     a.add_argument("--out",type=Path,required=True)
     a=sp.add_parser("freeze");a.set_defaults(fn=freeze)
     a.add_argument("--request",type=Path,required=True);a.add_argument("--host",type=Path,required=True)

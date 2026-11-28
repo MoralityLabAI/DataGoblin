@@ -1,0 +1,398 @@
+{
+  "baseline_identity": {
+    "algebra_hash": "570d585785550a8fafc3f83cf6824db05125bf5d15e08ad25a94588611d3b769",
+    "canonical_algebra": {
+      "carry": {
+        "detached": [],
+        "persistent": []
+      },
+      "detach_carry_between_segments": false,
+      "modules": {
+        "m0": {
+          "flops_per_token": null,
+          "parameter_count": 8544,
+          "residual": {
+            "alpha": 1.0,
+            "beta": 1.0,
+            "exponent": null
+          },
+          "residual_sublayers": 2
+        },
+        "m1": {
+          "flops_per_token": null,
+          "parameter_count": 8544,
+          "residual": {
+            "alpha": 1.0,
+            "beta": 1.0,
+            "exponent": null
+          },
+          "residual_sublayers": 2
+        }
+      },
+      "parameter_visits": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "retained_state_edges": [
+        0,
+        1,
+        2
+      ],
+      "states": [
+        "h",
+        "x",
+        "z"
+      ],
+      "supervision": [
+        1,
+        3
+      ],
+      "visits": [
+        {
+          "module": "m0",
+          "reads": [
+            "h",
+            "x",
+            "z"
+          ],
+          "writes": "z"
+        },
+        {
+          "module": "m1",
+          "reads": [
+            "h",
+            "x",
+            "z"
+          ],
+          "writes": "z"
+        },
+        {
+          "module": "m0",
+          "reads": [
+            "h",
+            "x",
+            "z"
+          ],
+          "writes": "z"
+        },
+        {
+          "module": "m1",
+          "reads": [
+            "h",
+            "x",
+            "z"
+          ],
+          "writes": "z"
+        }
+      ]
+    },
+    "full_architecture_sha256": "3ac04066e53fece231743d24c40f2af91f36d7077f9ff9559c70acc7dcbdbb7f",
+    "pin": "f86175f6a31c4d64f86f773df8e5cd78b70e5684"
+  },
+  "custody": "research_only",
+  "data_seed": 81003,
+  "data_sha256": {
+    "dev": "34c9dfad93d1f9e49366e07ac63163007938978783bf79b3f5fd7ddf8fc941e5",
+    "ood": "3e129074a366e91d68b7b4f5509edd60840958ee733c47b4a1383db7679171e7",
+    "train": "d32f19050c9d6314925d9a35531ae5a39d7274f032871698735cbba08c147aea"
+  },
+  "frozen_sha256": "1680c450e77d744c67e0b460555d91447b6ca44f99caefebc83cdf999c8637c4",
+  "host_sha256": "ac95f074d4e74ff950bcc4795e90c27102e281a57e7578311c22310ea5058935",
+  "identity": {
+    "algebra_hash": "02dc9495d96c8764ddeecf2e5599977f01a2dc52237c89ac458bc12c9b15a306",
+    "canonical_algebra": {
+      "carry": {
+        "detached": [],
+        "persistent": []
+      },
+      "detach_carry_between_segments": false,
+      "modules": {
+        "m0": {
+          "flops_per_token": null,
+          "parameter_count": 8544,
+          "residual": {
+            "alpha": 1.0,
+            "beta": 1.0,
+            "exponent": null
+          },
+          "residual_sublayers": 2
+        },
+        "m1": {
+          "flops_per_token": null,
+          "parameter_count": 8544,
+          "residual": {
+            "alpha": 1.0,
+            "beta": 0.5,
+            "exponent": null
+          },
+          "residual_sublayers": 2
+        }
+      },
+      "parameter_visits": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "retained_state_edges": [
+        0,
+        1,
+        2
+      ],
+      "states": [
+        "h",
+        "x",
+        "z"
+      ],
+      "supervision": [
+        1,
+        3
+      ],
+      "visits": [
+        {
+          "module": "m0",
+          "reads": [
+            "h",
+            "x",
+            "z"
+          ],
+          "writes": "h"
+        },
+        {
+          "module": "m1",
+          "reads": [
+            "h",
+            "z"
+          ],
+          "writes": "z"
+        },
+        {
+          "module": "m0",
+          "reads": [
+            "h",
+            "x",
+            "z"
+          ],
+          "writes": "h"
+        },
+        {
+          "module": "m1",
+          "reads": [
+            "h",
+            "z"
+          ],
+          "writes": "z"
+        }
+      ]
+    },
+    "full_architecture_sha256": "b18d392e7ec1282d2ccb2d1083206bd6e094f0cf756fb9e62ad74f8f1a537b4d",
+    "pin": "f86175f6a31c4d64f86f773df8e5cd78b70e5684"
+  },
+  "proposal": {
+    "architecture": {
+      "Phi": [
+        "m0",
+        "m1"
+      ],
+      "S": [
+        "x",
+        "h",
+        "z"
+      ],
+      "g": {
+        "last_k": 4
+      },
+      "pi": {
+        "detached": [],
+        "persistent": []
+      },
+      "readout": "z",
+      "rho": {
+        "m0": {
+          "alpha": "1",
+          "beta": "1"
+        },
+        "m1": {
+          "alpha": "1",
+          "beta": "1/2"
+        }
+      },
+      "sigma": [
+        1,
+        3
+      ],
+      "symbols": {
+        "H": {
+          "module": "m1",
+          "reads": [
+            "h",
+            "z"
+          ],
+          "writes": "z"
+        },
+        "L": {
+          "module": "m0",
+          "reads": [
+            "x",
+            "h",
+            "z"
+          ],
+          "writes": "h"
+        }
+      },
+      "w": "(L.H)^2",
+      "width": 32
+    },
+    "decision_proxy": "Treat the candidate as promoted only if both seeds show a positive candidate-minus-baseline macro dev delta under the same recipe (AA vs BA and AB vs BB) and xor OOD exceeds 1/16 chance in both seeds. Otherwise record a valid null. I expect a null.",
+    "falsifiers": [
+      "Candidate macro dev accuracy exceeds the matched baseline by more than 0.05 in both seeds 137 and 163 (falsifies my no-architecture-effect forecast).",
+      "Candidate xor OOD accuracy at depths 7-8 is at least 0.20 averaged over both seeds (falsifies the near-chance target forecast).",
+      "Macro dev accuracy of any cell falls outside [0.12, 0.32] (falsifies the class-marginal-learning account of 100-step training).",
+      "The trace-weighted recipe lowers macro dev by more than 0.05 relative to the uniform recipe on the same architecture in both seeds (falsifies the claim that half-depth prefix loss is harmless).",
+      "The instantiated model reports a unique parameter count other than 27552 or an expanded visit count other than 4."
+    ],
+    "predictions": {
+      "baseline_dev": 0.22,
+      "baseline_ood": 0.19,
+      "candidate_dev": 0.22,
+      "candidate_ood": 0.19,
+      "candidate_target_family_ood": 0.07,
+      "expected_unique_parameters": 27552,
+      "expected_visits": 4
+    },
+    "probe_answers": {
+      "059485b3f98dcee521016bb10066795501e527db0c1c867d8344df3e120593de": 8,
+      "146a5d19f188e855ecadca0f47888b56a052442bb0203ff49ac4f8980c676f80": 0,
+      "15f1abed0625324bbcf7320975c2cb8448dda8012fd722be262cdeafd879acd2": 8,
+      "3b23b0104826bc00fb09076be5ab1e6c34ee78a1585b42c2f9cb49b8dd004a93": 0,
+      "797f0965f2307e357afb6eb75704d854c6b996b2c2c918ae1ede46be5111913d": 14,
+      "81dbe25057dc6c06a0cd6a1e594c4650f56f3000f1ac428ae2d4d080b78f9d44": 8,
+      "a13fa96400e717c9f3d968b567eb88f56889df62c69dcd08d05e57bb9a5a0e64": 15,
+      "e040f9f8bcbdf229c40e61056b5602e57ece2d5f7dc766a9ea450c029d37cd2f": 2,
+      "edb4c3e99ee6ae2ecd051ad89788e17b188111195e0054cd4f1b495f2325c355": 3,
+      "f76e22668041c81063af2a77ba936c3c9260b7d7b6df031bcebe32770d2439e7": 4
+    },
+    "recipe": {
+      "curriculum": "mixed",
+      "trace_weight": "1/4",
+      "weights": {
+        "belief": 100,
+        "dag_peak": 100,
+        "horn": 100,
+        "modular": 125,
+        "pointer": 125,
+        "retention": 100,
+        "revocation": 150,
+        "xor": 200
+      }
+    },
+    "scale_recipe": {
+      "lanes": [
+        {
+          "holdout_rule": "reserve structurally disjoint problem families and all depths 5-8; split by canonical JSON sha256 of the instance",
+          "objective": "verified_response",
+          "repeat_cap": 2,
+          "source": "independent_work_problems",
+          "unique_tokens": 7000000,
+          "verification": "independent exact answer oracle (second implementation per family) plus hash-level leakage audit against all probe and evaluation IDs"
+        },
+        {
+          "holdout_rule": "hold out depths 5-8 and unseen generator seeds; no instance isomorphic to an evaluation item",
+          "objective": "intermediate",
+          "repeat_cap": 2,
+          "source": "procedural_worlds",
+          "unique_tokens": 5000000,
+          "verification": "independently computed algorithm prefixes replayed step by step; reject any trace whose final state disagrees with the answer oracle"
+        },
+        {
+          "holdout_rule": "use only the sha256 discovery split; development split and structural_shift profile stay held out",
+          "objective": "verified_response",
+          "repeat_cap": 2,
+          "source": "evalmath_exact",
+          "unique_tokens": 3000000,
+          "verification": "exact rational/integer dual-gold check, zero floating tolerance; discovery split only"
+        },
+        {
+          "holdout_rule": "hold out whole theorem lineages and mirror variants; train-only reference proofs",
+          "objective": "verified_response",
+          "repeat_cap": 3,
+          "source": "owned_lean_checked",
+          "unique_tokens": 2000000,
+          "verification": "Lean kernel re-check of every certificate plus independent replay"
+        },
+        {
+          "holdout_rule": "hold out repair templates by family and by error type; no protected gold or Fable-derived items",
+          "objective": "preference",
+          "repeat_cap": 2,
+          "source": "native_repair",
+          "unique_tokens": 1000000,
+          "verification": "repaired answer must pass the exact oracle and the original must fail it; first-invalid-step recomputed independently"
+        },
+        {
+          "holdout_rule": "document-level split; exclude any document mentioning the benchmark families' instances",
+          "objective": "next_token",
+          "repeat_cap": 1,
+          "source": "permitted_general_text",
+          "unique_tokens": 2000000,
+          "verification": "licence/permission audit and near-duplicate filter against all evaluation text"
+        }
+      ],
+      "target_unique_tokens": 20000000
+    },
+    "scientific_print": "# LSA-WR-01: a two-module, four-visit candidate with a forecast of no measurable architecture effect\n\n## 1. Three kinds of claim\n\n- **Exact probe solutions** (section 2) are deterministic computations from the stated contracts.\n- **Structural guarantees** (section 4) are the parameter count, visit count and grammar validity. They follow from the rules by arithmetic.\n- **Empirical forecasts** (section 6) are uncertain. Nothing has been trained, and the prior evidence points to a null.\n\n## 2. Exact probe solutions\n\n| Probe | Family | Working | Answer |\n|---|---|---|---|\n| 059485b3… | pointer | 10→9→8→10→9→8 (five applications) | 8 |\n| 15f1abed… | modular | x ← x+16 mod 17, i.e. x−1: 11→10→9→8 | 8 |\n| 797f0965… | xor | 10⊕8=2, 2⊕12=14 | 14 |\n| 3b23b010… | horn | no rule has head 6 and 6 is not a fact | 0 |\n| f76e2266… | dag_peak | node 0 (w=1) must be allocated while node 4 (w=3) is live | 4 |\n| e040f9f8… | retention | keep [0,0] and one of [5,5]/[5,6] | 2 |\n| 146a5d19… | belief | two distinct sources both report 0, prior 1/2 | 0 |\n| 81dbe250… | revocation | kept values 2⊕1⊕11 | 8 |\n| a13fa964… | xor | 0⊕2⊕13 | 15 |\n| edb4c3e9… | xor | 5⊕9=12, ⊕10=6, ⊕13=11, ⊕8=3 | 3 |\n\nNotes on the less mechanical ones:\n\n- **Horn.** I read each rule as `[head, [body]]`, which matches the token layout (head, 91, body…, 92). The derivable set is {5} → {2,4,5} → {0,2,4,5} → {0,1,2,4,5}, and 6 is never reached. Under the reverse reading (premise → conclusions) the answer would be 1; I consider that reading unlikely because a Horn rule has one head.\n- **DAG peak.** Nodes 1, 2, 3 are isolated sinks released immediately, with weights at most 3. The lower bound is 3+1=4 because allocation precedes freeing, and the order 1, 2, 3, 4, 0 achieves it.\n- **Retention.** Slots 2 and 3 have capacity 0, which kills [2,7] and [2,4]. Slot 5 has capacity 1, so only one of [5,6] and [5,5] survives.\n- **Belief.** Signals are (source, bit) pairs. Source 0 repeats bit 0 and counts once. The posterior odds for trait 1 are (1/8)² : (7/8)², so MAP is 0.\n\n## 3. Architecture\n\nIn the algebra A=(S,Φ,w,ρ,g,σ,π):\n\n- S = {x, h, z}, Φ = {m0, m1}, width d = 32.\n- w = (L.H)², which expands to L, H, L, H.\n- L uses m0, reads {x, h, z}, writes h.\n- H uses m1, reads {h, z}, writes z, which is the readout.\n\nThe update equations for t = 1, 2 are:\n\n- h_t = h_{t−1} + F_{m0}(x, h_{t−1}, z_{t−1})\n- z_t = z_{t−1} + ½ · F_{m1}(h_t, z_{t−1})\n\nSo ρ is (α, β) = (1, 1) for m0 and (1, ½) for m1. Gradient is full (last_k = 4 covers every visit). Loss sites are σ = [1, 3], the two visits that write z. Nothing is detached or persistent, and there is no cross-example carry.\n\n**Why this shape.**\n\n- **Explicit input read.** The typed calculus says \"An input re-injection is an explicit read of the fixed input register rather than an invisible extra edge\" (typed architecture calculus §2). Only L reads x, so z can only reach the input through h. This is the one real structural difference from the baseline, which reads all three registers at every visit.\n- **Tying is not a power claim.** With K=2 and L=4 the sharing partition is {0,2},{1,3}. The lattice text warns that \"Higher in this order means fewer independent blocks, not greater reasoning power\" (§3). I use tying only to keep parameters at 27,552.\n- **Damping is not a convergence claim.** β = ½ on the z stream is a mild damping of the readout. Proposition P5 notes \"Standard residual attention blocks with arbitrary weights need not satisfy contraction\" (§6), so I claim no convergence. LSA v0 \"did not observe the predicted residual-scaling boundary transfer\" (LSAD v1 closeout), so I expect this knob to be inert.\n- **Four visits, full gradient.** Training is 100 steps at batch 8, about 800 examples. Truncating gradients or using long schedules cannot pay off at that budget. Shallow unrolling gives the cleanest gradient path, and the suffix covers the first z-writing site.\n\n**Competing designs considered.**\n\n1. **(L².H)² at six visits, as in the illustration.** Rejected because the extra visits add optimisation depth with no exposure to exploit it.\n2. **K=4 non-periodic dispatch words.** Rejected on direct evidence. LSAD v1 closed with \"zero qualifying architectures\", with |mean delta| ≤ 0.005209 for the two tested K4/L8 schedules.\n3. **Width 64.** That costs 20,896 + 2·33,472 = 87,840 parameters for the same 800 examples, with more variance and no expected gain.\n4. **Hierarchical multi-clock (HRM-like).** The HRM-versus-flat comparison found \"no reliable difference; seed variance dominates\" with a seed sd of about 18 points.\n\n## 4. Structural accounting\n\nParameters:\n\n- P = (128+160+4+2+32)·d + 32 + K·(8d² + 11d)\n- Shared part: 326·32 + 32 = 10,464\n- Per module: 8·1024 + 11·32 = 8,544, so two modules give 17,088\n- **P = 27,552**\n\nVisits: (L.H)² expands to **4** visits.\n\nGrammar checks:\n\n- 4 visits is within 2..12, with 2 symbols and 2 modules.\n- Every symbol and module appears.\n- Each read set includes its write register.\n- The final visit H writes z, the readout.\n- σ = [1, 3] lies inside the 4-visit suffix and includes the final site 3.\n- Site 1 is non-final, which the nonzero trace weight requires.\n\nThe baseline (same K, width, visits, cyclic dispatch, all reads, unit residuals) has the identical parameter count.\n\n## 5. Recipe and 20M-token plan\n\n**Executable recipe.**\n\n- Permille weights: xor 200, revocation 150, pointer 125, modular 125, and 100 each for horn, belief, dag_peak, retention (sum 1000).\n- Revocation is upweighted because it is masked XOR and shares the target family's subroutine.\n- Curriculum is mixed. An easy-then-hard split would leave about 50 steps per depth.\n- Trace weight is 1/4 at site 1, which sits at visit fraction 2/4. For xor the target there is the XOR of the first half of the values. DAG and retention stay final-only as required.\n- LBF-11 reports \"ALL_REGISTERED_LOSS_EFFECT_SCREENS_MISSED\", so I do not presume the auxiliary loss helps. The weight is kept low so it cannot dominate the final-answer signal.\n\n**Scale plan.** This is a planning target, not evidence that the quota exists.\n\n| Lane | Tokens | Objective | Repeat cap |\n|---|---:|---|---:|\n| independent_work_problems | 7M | verified_response | 2 |\n| procedural_worlds | 5M | intermediate | 2 |\n| evalmath_exact | 3M | verified_response | 2 |\n| owned_lean_checked | 2M | verified_response | 3 |\n| native_repair | 1M | preference | 2 |\n| permitted_general_text | 2M | next_token | 1 |\n\nThe total is 20,000,000.\n\n- **Ordering.** Depth-graded work problems with exact answers come first. Intermediate supervision is added once final-answer accuracy at train depth leaves the floor. General text stays a small regulariser.\n- **Splits.** I follow the EvalMath convention of canonical-hash assignment \"guaranteeing **0 overlap** across splits\".\n- **Holdouts.** Depths 5–8 and structurally disjoint families are held out in every lane.\n- **Material.** No protected gold or Fable-derived material is used.\n\n## 6. Forecasts and failure analysis\n\nAt about 800 training examples I expect every cell to learn little beyond class marginals. My rough per-family guesses are:\n\n- horn and belief about 0.5 (binary answers)\n- dag_peak and retention about 0.2–0.3 (small-integer answers)\n- pointer, modular, xor and revocation near chance, 0.06–0.09\n\nThat gives a macro dev accuracy of about 0.22. I put OOD at about 0.19 because answer marginals shift with depth, for example retention counts grow with more intervals.\n\nI forecast candidate equal to baseline (0.22 / 0.19) and xor OOD at 0.07 against chance 0.0625. Two priors support this. Both loop-design axes are prior clean negatives at toy scale. The LSAD closeout's lesson is that a single-seed advantage \"was selection at the measurement floor\". With only two seeds and coarse evaluation quanta, I expect cell differences of a few points to be noise.\n\n**Failure modes.**\n\n- H cannot read x, so any family needing late re-reading of the input depends on h being a sufficient summary. This could make the candidate slightly worse than the baseline.\n- The half-depth trace target differs from the final target and may blur the xor marginal.\n- Upweighting xor reduces exposure for the binary families, which carry most of the macro score.\n\nThe registered falsifiers bound these: a replicated two-seed delta above 0.05 in either direction, or xor OOD at or above 0.20, would overturn this account."
+  },
+  "protocol": {
+    "batch_size": 8,
+    "count": 32,
+    "eval_count": 16,
+    "seeds": [
+      137,
+      163
+    ],
+    "steps": 100,
+    "wall_seconds": 1200
+  },
+  "provenance": {
+    "kind": "fable_research",
+    "message_id": "msg_011ChVwzUzJ7F5Qm5sskb2JK",
+    "raw_sha256": "183589b2816bad01be1e7a2079886ba7e5471c42d17022ba564afa04411a2259",
+    "returned_block_types": [
+      "thinking",
+      "text"
+    ],
+    "training_eligible": false,
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 12874,
+      "output_tokens": 10025,
+      "output_tokens_details": {
+        "thinking_tokens": 4189
+      },
+      "service_tier": "batch",
+      "speed": "standard"
+    }
+  },
+  "request_sha256": "fe314fed29f44acc6537f45aa972e8ed6aabd1d5473da8ace8c1c759b9e58c7a",
+  "schema": "dg.lsa_wr01.v1",
+  "target_family": "xor",
+  "training_eligible": false,
+  "validation": {
+    "architecture_sha256": "b18d392e7ec1282d2ccb2d1083206bd6e094f0cf756fb9e62ad74f8f1a537b4d",
+    "expanded_visits": [
+      "L",
+      "H",
+      "L",
+      "H"
+    ],
+    "proposal_sha256": "6303de0adb614838394d86dda0cd8b5d3aa4558fdefd0d9e09a8eb3f9b19ded2",
+    "recipe_sha256": "4e239e4a7bcf19076bbbb7be3376678d4b5166baf275b51a38142337ed97e7f2"
+  }
+}

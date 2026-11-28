@@ -122,3 +122,50 @@ def test_gradient_suffix_has_no_early_module_gradient():
     objective(model,pack(137,2,2)["train"],baseline_recipe()).backward()
     assert model.modules_by_id["m0"].attn.in_proj_weight.grad is None
     assert model.modules_by_id["m1"].attn.in_proj_weight.grad is not None
+
+
+def test_lsa_wr01_committed_artifacts_and_custody_integrity():
+    import json
+    import re
+    from pathlib import Path
+    from datagoblin.training_gym.lsa_wr01_work import FAMILIES
+
+    repo = Path(__file__).resolve().parents[1]
+    reports = repo / "reports" / "lsa_wr01"
+    data_dir = repo / "training" / "data" / "lsa_wr01"
+
+    rc = json.loads((reports / "campaign_receipt.json").read_text(encoding="utf-8"))
+    assert rc["campaign"] == "LSA-WR-01"
+    assert rc["custody"] == "research_only"
+    assert rc["training_eligible"] is False
+    assert rc["teacher_data_included_in_training"] is False
+    assert rc["gpu_allocated"] is False
+    assert rc["live_aleph_modified"] is False
+    assert rc["families_completed_round1"] == 8
+    assert rc["families_completed_round2"] == 8
+    assert rc["total_cpu_models_trained"] == 128
+    assert rc["round1_probes_correct"] == 80
+    assert rc["round2_probes_correct"] == 80
+    assert rc["round1_param_forecast_exact_count"] == 8
+    assert rc["round2_param_forecast_exact_count"] == 8
+    assert (reports / "LSA_WR_01_RESEARCH_REPORT.md").is_file()
+
+    for fam in FAMILIES:
+        for rnd in ("round1", "round2"):
+            assert (reports / rnd / f"{fam}_frozen.json").is_file()
+            assert (reports / rnd / f"{fam}_probe_score.json").is_file()
+            assert (reports / rnd / f"{fam}_tournament_receipt.json").is_file()
+            fr = json.loads((reports / rnd / f"{fam}_frozen.json").read_text(encoding="utf-8"))
+            assert fr["custody"] == "research_only" and fr["training_eligible"] is False
+            assert fr["identity"]["algebra_hash"] != fr["baseline_identity"]["algebra_hash"]
+
+    for sp in ("train", "dev", "ood"):
+        m = json.loads((data_dir / f"independent_{sp}_manifest.json").read_text(encoding="utf-8"))
+        assert m["teacher_data_included"] is False
+
+    secret_re = re.compile(r"(C:\\Users|C:/Users|D:\\|D:/|sk-ant-|hf_[A-Za-z0-9]{10,})")
+    for base in (reports, data_dir, repo / "configs/lsa_wr01/source_context_qualified.json"):
+        paths = [base] if base.is_file() else list(base.rglob("*"))
+        for p in paths:
+            if p.is_file():
+                assert secret_re.search(p.read_text(encoding="utf-8", errors="ignore")) is None, f"Leak in {p}"

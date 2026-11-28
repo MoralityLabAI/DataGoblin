@@ -1,6 +1,19 @@
 # LSA-WR-01: work-problem-conditioned architecture and data recipes
 
-Draft experiment; no paid calls or full training results yet. This gym uses the existing [Loop Schedule Algebra](https://github.com/MoralityLabAI/LoopedTransformers/blob/f86175f6a31c4d64f86f773df8e5cd78b70e5684/reports/looped_transformer_algebra_v0.md) and [LSA-02 typed architecture calculus](https://github.com/MoralityLabAI/LoopedTransformers/blob/f86175f6a31c4d64f86f773df8e5cd78b70e5684/docs/lsa_typed_architecture_calculus_v0.md), rather than inventing a competing notation.
+Status: **Executed end-to-end across all 8 work-problem families × 2 rounds (PR #137).** Completed regression qualification (`14/14` passing + offline mock tournament), reconciled all prior API expenditure (`$25.2539`), executed 8 Round-1 task-conditioned Fable investigations + 64-model CPU 4-cell factorial tournaments (`AA/AB/BA/BB` × seeds `137`, `163`), and executed 8 dependent Round-2 Fable revisions + 64-model fresh-seed validation tournaments (**128 real PyTorch CPU models total**, zero VRAM, live Aleph untouched, `teacher_data_included: false`).
+
+## Executed Campaign Summary & Deliverables
+
+- **Research Report & Full Scientific Prints (R1 + R2, All 8 Families):** [LSA_WR_01_RESEARCH_REPORT.md](../../reports/lsa_wr01/LSA_WR_01_RESEARCH_REPORT.md) (`custody: research_only`, `training_eligible: false`)
+- **Campaign & Reconciled Batch Receipt:** [campaign_receipt.json](../../reports/lsa_wr01/campaign_receipt.json) (`sha256: c2a282663d6c...`; `160/160` exact work-problem probes solved across R1+R2; `16/16` exact `0`-error parameter & visit forecasts; `16/16` native `LoopedTransformers @ f86175f6...` LSA identity verifications; `LSA-WR-01` batch spend `$6.7642`, shared reconciled ledger total `$32.0180 / $129.00` usable, `$8.00` reserve intact)
+- **Per-Family Frozen Proposals, Probe Scores & 4-Cell Tournament Receipts:** [reports/lsa_wr01/round1/](../../reports/lsa_wr01/round1/) and [reports/lsa_wr01/round2/](../../reports/lsa_wr01/round2/)
+- **Independent Corpus Export Manifests (`teacher_data_included: false`):**
+  - [independent_train_manifest.json](../../training/data/lsa_wr01/independent_train_manifest.json) (`256` rows)
+  - [independent_dev_manifest.json](../../training/data/lsa_wr01/independent_dev_manifest.json) (`128` rows)
+  - [independent_ood_manifest.json](../../training/data/lsa_wr01/independent_ood_manifest.json) (`128` rows)
+- **Qualified 7-Source Context:** [source_context_qualified.json](../../configs/lsa_wr01/source_context_qualified.json) (retains all 7 pinned LoopedTransformers LSA/LSAD/LBF-11/LOCAL_SCALING & EvalMath SyntheticFoundry/ProofCompactBench excerpts; omits excerpts 8–10 that caused 0-token provider input refusals, transparently archived in `campaign_receipt.json`)
+
+This gym uses the existing [Loop Schedule Algebra](https://github.com/MoralityLabAI/LoopedTransformers/blob/f86175f6a31c4d64f86f773df8e5cd78b70e5684/reports/looped_transformer_algebra_v0.md) and [LSA-02 typed architecture calculus](https://github.com/MoralityLabAI/LoopedTransformers/blob/f86175f6a31c4d64f86f773df8e5cd78b70e5684/docs/lsa_typed_architecture_calculus_v0.md), rather than inventing a competing notation.
 
 ## Scientific question
 
