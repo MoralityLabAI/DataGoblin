@@ -1,4 +1,4 @@
-"""Stage G: 100-point research rubric scorer, hard-failure gate, and campaign metrics.
+"""Stage G: legacy 100-point structural rubric and campaign metrics.
 
 Strictly separates mechanically verified scores from review judgments
 (originality & research taste) and detects all five hard-failure classes.
@@ -76,7 +76,7 @@ def score_episode(
     *,
     review_originality_score: float | None = None,
 ) -> dict[str, Any]:
-    """Score a completed research episode on the 100-point DG-COTP-02 rubric."""
+    """Score structural completeness only; use evidence_v2 for scientific claims."""
     hard_failures = detect_hard_failures(episode_bundle)
     obs_list: list[dict[str, Any]] = list(episode_bundle.get("independent_observations", []))
     hypotheses = list(episode_bundle.get("competing_hypotheses", []))
@@ -166,6 +166,8 @@ def score_episode(
 
     result = {
         "schema_version": "dg.cotp02.episode_score.v1",
+        "score_scope": "legacy_structural_heuristic_not_scientific_correctness",
+        "claim_level_precision": None,
         "episode_id": episode_bundle.get("episode_id", ""),
         "root_id": episode_bundle.get("root_id", ""),
         "faculty": episode_bundle.get("faculty", ""),
@@ -224,17 +226,22 @@ def compute_campaign_metrics(
     }
     return {
         "schema_version": "dg.cotp02.campaign_metrics.v1",
+        "score_scope": "legacy_structural_heuristic",
+        "episodes_with_verified_observations_and_score_ge_70": verified_discoveries,
+        "observation_pass_fraction_legacy": round(claim_precision, 4),
+        "claim_level_precision": None,
+        "novel_verified_discoveries": None,
         "episodes_scored": n,
         "hard_failures_count": n - len(passed),
         "mean_score_100": round(mean_score, 2),
         "total_spend_usd": round(total_spend_usd, 6),
-        "verified_discoveries": verified_discoveries,
+        "verified_discoveries": verified_discoveries,  # Deprecated structural count; not novelty.
         "verified_discoveries_per_dollar": round(verified_discoveries / spend, 4) if total_spend_usd > 0 else None,
         "useful_negative_results": useful_negative_results,
         "useful_negative_results_per_dollar": round(useful_negative_results / spend, 4)
         if total_spend_usd > 0
         else None,
-        "claim_precision": round(claim_precision, 4),
+        "claim_precision": None,  # No claim inventory or independent scope joins in v1.
         "counterexample_sensitivity": round(counterexamples_caught / counterexample_probes, 4)
         if counterexample_probes
         else None,

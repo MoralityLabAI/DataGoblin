@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +20,6 @@ import httpx
 from datagoblin.training_gym.dg_cotp_02.budget import BudgetLedger
 from datagoblin.training_gym.dg_cotp_02.cot_proxy import (
     build_matched_cot_proxy_variants,
-    evaluate_recurrent_depth_transfer_cpu,
     write_cot_proxy_variant_pack,
 )
 from datagoblin.training_gym.dg_cotp_02.counterfactual import (
@@ -29,6 +27,7 @@ from datagoblin.training_gym.dg_cotp_02.counterfactual import (
     evaluate_counterfactual_regret,
     fork_research_state,
 )
+from datagoblin.training_gym.dg_cotp_02.evidence_v2 import digest
 from datagoblin.training_gym.dg_cotp_02.fable_client import (
     WAVE1_SYSTEM_PROMPT,
     WAVE2_SYSTEM_PROMPT,
@@ -55,7 +54,20 @@ from datagoblin.training_gym.dg_cotp_02.prints_and_atlas import (
     write_episode_artifacts,
 )
 from datagoblin.training_gym.dg_cotp_02.scoring import compute_campaign_metrics, score_episode
-from datagoblin.training_gym.dg_cotp_02.verifiers import execute_fixture_observation, verify_lean_snippet
+from datagoblin.training_gym.dg_cotp_02.source_context_v2 import source_context
+from datagoblin.training_gym.dg_cotp_02.verifiers import execute_fixture_observation
+
+
+def _add_reviewed_source_context(args: argparse.Namespace, requests: list[dict[str, Any]]) -> None:
+    if not args.confirm_paid or args.source_review is None:
+        raise PermissionError("paid waves require explicit authorization and reviewed source excerpts")
+    review = json.loads(args.source_review.read_text(encoding="utf-8"))
+    checkouts = {k: Path(v) for k, v in review["checkouts"].items()}
+    roots = {r.root_id: r for r in load_frontier_roots(args.manifest)}
+    for request in requests:
+        root = roots[request["root_id"]]
+        context = source_context(root, review["selections"][root.root_id], checkouts)
+        request["user"] += "\n\nReviewed pinned source excerpts:\n" + json.dumps(context, sort_keys=True)
 
 
 def _select_balanced_exploration_roots(
@@ -129,6 +141,27 @@ def _parse_and_verify_wave1(
         if primary_pred is not None:
             primary_pred = str(primary_pred)
 
+        # Persist the complete visible proposal and its identity before oracle access.
+        frozen = {
+            "custom_id": cid,
+            "root_id": root_id,
+            "visible_text": rec["visible_text"],
+            "parsed_round1": parsed,
+            "primary_prediction": primary_pred,
+            "fixture_sha256": digest(root.fixture_spec),
+        }
+        frozen["freeze_sha256"] = digest(frozen)
+        frozen_dir = w1_dir / "frozen"
+        frozen_dir.mkdir(exist_ok=True)
+        frozen_path = frozen_dir / f"{cid}.json"
+        if frozen_path.exists():
+            if json.loads(frozen_path.read_text(encoding="utf-8")) != frozen:
+                raise ValueError(f"immutable frozen proposal differs: {cid}")
+        else:
+            with frozen_path.open("x", encoding="utf-8") as handle:
+                json.dump(frozen, handle, indent=2, sort_keys=True)
+                handle.write("\n")
+
         obs = execute_fixture_observation(
             root_id=root.root_id,
             fixture_spec=root.fixture_spec,
@@ -141,6 +174,7 @@ def _parse_and_verify_wave1(
             "reconciled_micro_usd": rec.get("reconciled_micro_usd", 0),
             "message_id": rec.get("message_id"),
             "parsed_round1": parsed,
+            "freeze_sha256": frozen["freeze_sha256"],
             "independent_observation": obs,
         }
         (w1_dir / f"{root_id}.json").write_text(json.dumps(bundle, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -153,11 +187,6 @@ def _parse_and_verify_wave1(
             1 for v in verified.values() if v["independent_observation"].get("prediction_exact_match") is True
         ),
     }
-
-
-def _extract_lean_theorem_name(lean_code: str) -> str | None:
-    m = re.search(r"\b(?:theorem|lemma)\s+([A-Za-z_][A-Za-z0-9_']*)", lean_code)
-    return m.group(1) if m else None
 
 
 def cmd_wave1(args: argparse.Namespace) -> None:
@@ -194,6 +223,7 @@ def cmd_wave1(args: argparse.Namespace) -> None:
         }
         for r in target_roots
     ]
+    _add_reviewed_source_context(args, reqs)
     sub = submit_fable_batch(
         ledger=ledger,
         wave_name=wave_tag,
@@ -247,9 +277,9 @@ def cmd_wave3_deep(args: argparse.Namespace) -> None:
     candidates.sort(key=lambda x: (-x[0][0], -x[0][1], -x[0][2], x[1].root_id))
     selected = candidates[: args.count]
 
-    wave_tag = "wave3b_deep_high" if args.recovery else "wave3_deep"
-    effort = "high" if args.recovery else "xhigh"
-    max_tok = 36000 if args.recovery else 48000
+    wave_tag = "wave3b_deep_high" if args.recovery else "wave3_deep_high"
+    effort = "high"
+    max_tok = 36000
 
     reqs = [
         {
@@ -260,6 +290,7 @@ def cmd_wave3_deep(args: argparse.Namespace) -> None:
         }
         for _, r, b in selected
     ]
+    _add_reviewed_source_context(args, reqs)
     sub = submit_fable_batch(
         ledger=ledger,
         wave_name=wave_tag,
@@ -310,30 +341,22 @@ def cmd_wave3_deep(args: argparse.Namespace) -> None:
         )
         obs_list = [w1["independent_observation"]]
 
-        # If Fable produced a candidate Lean 4 statement, run real local Lean 4 kernel + axiom audit!
+        # Model-authored Lean is executable code. Preserve it for a separately
+        # approved isolated replay rather than running it in the API-key process.
         lean_stmt = str(r2.get("candidate_lean_statement", "")).strip()
-        if lean_stmt and ("theorem " in lean_stmt or "lemma " in lean_stmt) and "import Mathlib" not in lean_stmt:
-            thm_name = _extract_lean_theorem_name(lean_stmt)
-            if thm_name:
-                lean_check = verify_lean_snippet(lean_stmt, thm_name)
-                if lean_check.get("passed"):
-                    lean_verified_count += 1
-                obs_list.append(
-                    {
-                        "schema_version": "dg.cotp02.independent_observation.v1",
-                        "root_id": root_id,
-                        "verifier_kind": "lean4_kernel_check",
-                        "verifier_status": lean_check["status"],
-                        "primary_observed_value": "verified" if lean_check["passed"] else "failed",
-                        "proposed_prediction": "verified",
-                        "prediction_exact_match": bool(lean_check["passed"]),
-                        "verifier_output": lean_check,
-                        "evalmath_audit_receipt": None,
-                        "remaining_novel_claims_status": "conjectural_until_independently_proved",
-                        "execution_environment": "local_cpu_only_isolated",
-                        "observation_sha256": f"lean-{root_id}",
-                    }
-                )
+        if lean_stmt:
+            candidate = {
+                "schema_version": "dg.cotp03.independent_observation.v1",
+                "root_id": root_id,
+                "verifier_kind": "lean4_kernel_check",
+                "verifier_status": "candidate_unverified",
+                "candidate_source_sha256": digest(lean_stmt),
+                "primary_observed_value": None,
+                "prediction_exact_match": False,
+                "remaining_novel_claims_status": "pending_isolated_replay_and_claim_review",
+            }
+            candidate["observation_sha256"] = digest(candidate)
+            obs_list.append(candidate)
 
         p1 = w1["parsed_round1"]
         u1 = w1.get("usage", {})
@@ -356,7 +379,9 @@ def cmd_wave3_deep(args: argparse.Namespace) -> None:
             "mathematical_derivation": str(p1.get("mathematical_derivation", "")),
             "predictions": {**(p1.get("predictions") or {}), "frozen_before_observation": True},
             "predictions_frozen_before_observation": True,
-            "revised_after_discrepancy": not matched,
+            "revised_after_discrepancy": False,
+            "revision_claimed": bool(r2.get("revision")) and not matched,
+            "revision_status": "pending_independent_claim_review" if not matched else "not_required",
             "action_trace": [
                 {
                     "round": 1,
@@ -396,7 +421,7 @@ def cmd_wave3_deep(args: argparse.Namespace) -> None:
                     {
                         "failed_prediction": (p1.get("predictions") or {}).get("primary_prediction"),
                         "observed_value": w1["independent_observation"]["primary_observed_value"],
-                        "repair_action": "revised_in_wave3_continuation",
+                        "repair_action": "continuation_received_repair_pending_review",
                     }
                 ]
             ),
@@ -444,6 +469,7 @@ def cmd_wave4_counterfactual(args: argparse.Namespace) -> None:
                 }
             )
 
+    _add_reviewed_source_context(args, reqs)
     sub = submit_fable_batch(
         ledger=ledger,
         wave_name="wave4_critique_cf",
@@ -539,30 +565,47 @@ def cmd_inky_local(args: argparse.Namespace) -> None:
             usage = data.get("usage", {})
             try:
                 parsed = extract_json_object(text)
-            except Exception:
-                parsed = {
-                    "background_and_assumptions": root.background_summary,
-                    "competing_hypotheses": [
-                        {
-                            "id": "H1",
-                            "statement": f"Primary hypothesis for {root.root_id}",
-                            "falsifier": "exact check",
-                        },
-                        {
-                            "id": "H2",
-                            "statement": f"Alternative hypothesis for {root.root_id}",
-                            "falsifier": "exact check",
-                        },
-                    ],
-                    "mathematical_derivation": text[:1500],
-                    "predictions": {"primary_prediction": "1/2"},
-                    "proposed_action": {"action_type": "run_local_verifier", "target_verifier": root.verifier_kind},
-                    "experiment_protocol": "Run local CPU verifier with matched controls.",
-                }
-            dp = normalize_decision_proxy(
-                parsed.get("decision_proxy"),
-                f"Run local {root.verifier_kind} verifier on {root.root_id}.",
+            except (ValueError, TypeError):
+                # Never replace a failed teacher response with an invented action or prediction.
+                rejected = ep_out / "rejected"
+                rejected.mkdir(exist_ok=True)
+                (rejected / f"{root.root_id}.json").write_text(
+                    json.dumps({"raw": text, "reason": "parse_failure"}, indent=2),
+                    encoding="utf-8",
+                )
+                continue
+            raw_proxy = parsed.get("decision_proxy")
+            action = parsed.get("proposed_action")
+            preds = parsed.get("predictions")
+            required = ("evidence", "uncertainty", "scientific_purpose", "expected_value", "compact_summary")
+            valid = (
+                isinstance(raw_proxy, dict)
+                and all(isinstance(raw_proxy.get(k), str) and raw_proxy[k].strip() for k in required)
+                and isinstance(action, dict)
+                and action.get("action_type") == "run_local_verifier"
+                and action.get("target_verifier") == root.verifier_kind
+                and isinstance(preds, dict)
+                and preds.get("primary_prediction") is not None
             )
+            if not valid:
+                rejected = ep_out / "rejected"
+                rejected.mkdir(exist_ok=True)
+                (rejected / f"{root.root_id}.json").write_text(
+                    json.dumps({"raw": text, "reason": "incomplete_teacher_targets"}, indent=2),
+                    encoding="utf-8",
+                )
+                continue
+            dp = normalize_decision_proxy(raw_proxy, "")
+            frozen = {"root": root.public_packet(), "raw": text, "parsed": parsed}
+            frozen_dir = ep_out / "frozen"
+            frozen_dir.mkdir(exist_ok=True)
+            frozen_path = frozen_dir / f"{root.root_id}.json"
+            if frozen_path.exists():
+                if json.loads(frozen_path.read_text(encoding="utf-8")) != frozen:
+                    raise ValueError("immutable Inky proposal differs")
+            else:
+                with frozen_path.open("x", encoding="utf-8") as handle:
+                    json.dump(frozen, handle, indent=2, sort_keys=True)
             pred = (parsed.get("predictions") or {}).get("primary_prediction")
             obs = execute_fixture_observation(
                 root_id=root.root_id,
@@ -579,13 +622,18 @@ def cmd_inky_local(args: argparse.Namespace) -> None:
                 "split": root.split,
                 "anchors": [a.to_dict() for a in root.anchors],
                 "teacher_provenance": INKY_MINI_PROVENANCE.to_dict(),
+                "teacher_target_origin": "parsed_visible_teacher_response",
+                "teacher_response_sha256": digest(text),
+                "teacher_freeze_sha256": digest(frozen),
+                "conditioning_state": root.public_packet(),
                 "research_question": root.question,
                 "background_and_assumptions": str(parsed.get("background_and_assumptions", root.background_summary)),
                 "competing_hypotheses": parsed.get("competing_hypotheses", []),
                 "mathematical_derivation": str(parsed.get("mathematical_derivation", text[:1500])),
                 "predictions": {**(parsed.get("predictions") or {}), "frozen_before_observation": True},
                 "predictions_frozen_before_observation": True,
-                "revised_after_discrepancy": not matched,
+                "revised_after_discrepancy": False,
+                "revision_status": "no_teacher_continuation",
                 "action_trace": [
                     {
                         "round": 1,
@@ -606,7 +654,7 @@ def cmd_inky_local(args: argparse.Namespace) -> None:
                     f"Local Inkling-2-Mini predicted {pred}; exact verifier observed {obs['primary_observed_value']}."
                 ),
                 "revision": (
-                    f"Reconciled to verified value {obs['primary_observed_value']} ({obs['verifier_status']})."
+                    "No teacher revision was collected. Independent observation is conditioning evidence."
                 ),
                 "failure_and_repair_trajectories": (
                     [] if matched else [{"failed_prediction": pred, "observed_value": obs["primary_observed_value"]}]
@@ -648,33 +696,21 @@ def cmd_finalize(args: argparse.Namespace) -> None:
         json.loads(p.read_text(encoding="utf-8"))
         for p in sorted((args.out / "inky_episodes").glob("DG2-*/episode_bundle.json"))
     ]
+    # Quarantine v1 fallback-generated targets. Recollect from visible open-teacher output.
+    quarantined_inky = [e["episode_id"] for e in inky_eps
+                        if e.get("teacher_target_origin") != "parsed_visible_teacher_response"]
+    inky_eps = [e for e in inky_eps
+                if e.get("teacher_target_origin") == "parsed_visible_teacher_response"
+                and e.get("teacher_response_sha256") and e.get("conditioning_state")]
     all_eps = fable_eps + inky_eps
     scores_by_ep = {ep["episode_id"]: score_episode(ep) for ep in all_eps}
 
     cf_path = args.out / "counterfactuals" / "fable_counterfactual_pairs.json"
     fable_cf = json.loads(cf_path.read_text(encoding="utf-8")) if cf_path.exists() else []
 
-    # Build counterfactual pairs for authorized open-teacher Inky episodes too (for Variant G)
+    # The old action-index-zero forks were deterministic controls, not teacher trajectories.
+    # Collect real, frozen open-teacher decisions in a separate run before enabling G.
     open_cf: list[dict[str, Any]] = []
-    for idx, ep in enumerate(inky_eps[:4]):
-        for k in range(2):
-            pert = COUNTERFACTUAL_PERTURBATIONS[(idx * 2 + k) % len(COUNTERFACTUAL_PERTURBATIONS)]
-            fork = fork_research_state(ep, pert)
-            reg = evaluate_counterfactual_regret(fork, chosen_action_index=0)
-            dp = normalize_decision_proxy(None, f"Under {pert}, update verification plan for {ep['root_id']}.")
-            pair = build_counterfactual_decision_pair(
-                fork,
-                proposed_action={
-                    "action_type": "counterfactual_replan",
-                    "perturbation": pert,
-                    "chosen_action_index": 0,
-                },
-                decision_proxy=dp,
-                regret_receipt=reg,
-            )
-            pair["teacher_provenance"] = ep["teacher_provenance"]
-            pair["split"] = ep["split"]
-            open_cf.append(pair)
 
     # CoT-Proxy A-G strictly from authorized open-teacher episodes (NEVER Fable!)
     if inky_eps:
@@ -683,7 +719,7 @@ def cmd_finalize(args: argparse.Namespace) -> None:
     else:
         cot_manifest = None
 
-    depth_eval = evaluate_recurrent_depth_transfer_cpu()
+    depth_eval = {"evidence_level": "withdrawn_confounded_control", "transfer_established": False}
     (args.out / "recurrent_depth_eval.json").write_text(
         json.dumps(depth_eval, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
@@ -696,13 +732,14 @@ def cmd_finalize(args: argparse.Namespace) -> None:
         fable_scores,
         total_spend_usd=spend_usd,
         useful_negative_results=sum(1 for e in fable_eps if e.get("revised_after_discrepancy")),
-        counterexamples_caught=len(fable_cf),
-        counterexample_probes=len(fable_cf),
+        counterexamples_caught=0,
+        counterexample_probes=0,
     )
     final_summary = {
         "schema_version": "dg.cotp02.campaign_final_summary.v1",
         "fable_episodes": len(fable_eps),
         "inky_open_episodes": len(inky_eps),
+        "quarantined_legacy_inky_episodes": quarantined_inky,
         "fable_counterfactual_pairs": len(fable_cf),
         "open_counterfactual_pairs": len(open_cf),
         "budget_summary": ledger.summary(),
@@ -726,6 +763,9 @@ def main() -> int:
         sp.add_argument("--manifest", type=Path, default=Path("configs/dg_cotp_02/frontier_manifest.json"))
         sp.add_argument("--out", type=Path, default=Path("runs/dg_cotp_02_live"))
         sp.add_argument("--budget-usd", type=float, default=80.0)
+        if name in {"wave1", "wave3", "wave4"}:
+            sp.add_argument("--source-review", type=Path)
+            sp.add_argument("--confirm-paid", action="store_true")
         if name == "wave1":
             sp.add_argument("--wave", choices=("pilot", "pilot_r2", "explore"), default="pilot")
             sp.add_argument("--count", type=int, default=18)
@@ -736,6 +776,8 @@ def main() -> int:
         if name == "inky":
             sp.add_argument("--base-url", default="http://127.0.0.1:18090/v1")
     args = p.parse_args()
+    if args.cmd in {"wave1", "wave3", "wave4"} and not (args.confirm_paid and args.source_review):
+        p.error("paid waves require --confirm-paid and --source-review; confirm remaining credits first")
     if args.cmd == "wave1":
         cmd_wave1(args)
     elif args.cmd == "wave3":

@@ -149,10 +149,10 @@ def build_matched_cot_proxy_variants(
     rng = random.Random(seed)
     shuffled_pool = list(all_proxies)
     if len(shuffled_pool) > 1:
-        # Ensure derangement where possible so shuffled proxies genuinely come from another turn
-        rng.shuffle(shuffled_pool)
-        if shuffled_pool == all_proxies:
-            shuffled_pool = shuffled_pool[1:] + shuffled_pool[:1]
+        # A nonzero rotation guarantees different source indices. Identical text
+        # can still occur and must be measured in the experiment.
+        offset = rng.randrange(1, len(shuffled_pool))
+        shuffled_pool = shuffled_pool[offset:] + shuffled_pool[:offset]
 
     variants: dict[str, list[dict[str, Any]]] = {v: [] for v in COT_PROXY_VARIANTS}
     proxy_cursor = 0
@@ -201,6 +201,9 @@ def build_matched_cot_proxy_variants(
                 "split": ep["split"],
                 "teacher_provenance": ep["teacher_provenance"],
                 "inference_format": "student_thinking_enabled_prefill_open_think_tag",
+                "conditioning_state": ep.get("conditioning_state"),
+                "teacher_response_sha256": ep.get("teacher_response_sha256"),
+                "teacher_target_origin": ep.get("teacher_target_origin", "legacy_unattested"),
                 "turns": rendered_turns,
             }
             row["sample_sha256"] = sha256_json(row)
@@ -380,6 +383,9 @@ def evaluate_recurrent_depth_transfer_cpu(
         "seed": seed,
         "arms_ood_accuracy_by_depth": results,
         "evidence_level": "synthetic_cpu_control",
+        "transfer_established": False,
+        "confounded": True,
+        "warning": "Different initializations and label/loss manipulations; no proxy text enters this model.",
     }
 
 
