@@ -1,41 +1,54 @@
 {
   "adapters": {
-    "aleph_progress_telemetry": {
+    "aleph_progress_telemetry_step383": {
       "adapter": "aleph_progress_telemetry",
-      "adapter_receipt_sha256": "cbb72e532c7813a532f81e4c00eb12b7148410e45b1c48f24fea35690a097b26",
+      "adapter_receipt_sha256": "fe1587024c73c307b513ab76ae1e32de1d5bf9b3a9070afcc0df9b6cfe24440e",
       "advisory_only": true,
-      "checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0341-group_0341_370a39debccc",
-      "checkpoint_sha256": "0230ee6d59dd487abca068435f036f216905bc9156df19504dd20984694c5f50",
+      "checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0383-group_0383_bd4563db4b30",
+      "checkpoint_sha256": "722ea502d031b2b9185ec58271a2e4342d57717a33fe3b5ea67f2ecd89787301",
       "diagnostic_flags": [
-        "code_tests_rapid_drop: NLL dropped 9.101 -> 1.2048 (-7.896 nats); audit duplication/boilerplate vs generalization",
-        "educational_reference_rebound: NLL rose +1.3256 nats (4.2493 -> 5.5749) between step 300 and 341",
-        "scientific_papers_slow_convergence: NLL remains 6.1315 at 89.2M positions (smallest drop -2.686 nats)"
+        "code_tests_nonmonotonic_rebound_confirmed: NLL dropped to 1.2048 at step 341 then rebounded to 3.7237 at step 375 and 2.2817 at step 383 (supports shard-heterogeneity hypothesis)",
+        "educational_reference_rebound: NLL rose +2.0593 nats between step 300 and latest step",
+        "scientific_papers_steady_slow_convergence: NLL=5.8223 (monotone drop from 8.8176, highest residual NLL among Stage-100M lanes)"
       ],
-      "estimated_remaining_tpu_minutes": 34.11,
-      "lane_deltas_step300_to_341": {
-        "code_tests": -0.3146,
-        "educational_reference": 1.3256,
-        "informal_math": -0.9621,
-        "scientific_papers": -0.1279
+      "empirical_scope": "Actual TPU v5e-1 Stage-100M durable HF telemetry; ongoing pretraining untouched.",
+      "evidence_label": "real_read_only_training_telemetry",
+      "lane_deltas_step300_to_latest": {
+        "code_tests": 0.7623,
+        "educational_reference": 2.0593,
+        "informal_math": -0.8926,
+        "scientific_papers": -0.4371
       },
-      "lane_deltas_step40_to_341": {
-        "code_tests": -7.8962,
-        "educational_reference": -2.8588,
-        "informal_math": -4.1877,
-        "scientific_papers": -2.6861
+      "lane_deltas_step341_to_383": {
+        "code_tests": 1.0769,
+        "educational_reference": 0.7337,
+        "informal_math": 0.0695,
+        "scientific_papers": -0.3092
       },
-      "processed_positions": 89167488,
-      "remaining_positions_to_100m": 10832512,
-      "remaining_steps_to_100m": 42,
-      "schema": "dg.srs01.gym_adapters.v1",
+      "lane_deltas_step40_to_latest": {
+        "code_tests": -6.8193,
+        "educational_reference": -2.1251,
+        "informal_math": -4.1182,
+        "scientific_papers": -2.9953
+      },
+      "optimizer_step": 383,
+      "processed_positions": 100000000,
+      "remaining_positions_to_100m": 0,
+      "remaining_steps_to_100m": 0,
+      "schema": "dg.srs01.gym_adapters.v2",
+      "stage_complete": true,
+      "step_382_last_full_loss": 4.486495,
+      "step_383_partial_loss": 4.967317,
       "tpu_restart_parity_exact": true
     },
     "bayesian_allocation": {
       "adapter": "bayesian_uncertain_reliability_allocation",
-      "adapter_receipt_sha256": "745a674f8087f89db226fda5f7ac15f1b7b8928f7c0fa6c67c777251ad7e9991",
+      "adapter_receipt_sha256": "4694e96d552718afce01f10f86c866a5debbe0f5e9392c72134474a09aa64651",
       "advisory_only": true,
       "budget": 3,
-      "schema": "dg.srs01.gym_adapters.v1",
+      "empirical_scope": "Exact fractions.Fraction Bellman DP over finite Bayesian model; no empirical claim.",
+      "evidence_label": "exact_analytical_finite_oracle",
+      "schema": "dg.srs01.gym_adapters.v2",
       "solved": {
         "bellman_states_cached": 53,
         "budget": 3,
@@ -79,59 +92,71 @@
     },
     "bpd_rank_sham_cpu": {
       "adapter": "bpd_rank_vs_dose_matched_sham_cpu",
-      "adapter_receipt_sha256": "637757097c1944ff1329450f77a19371dd4cb157a10e6301ad263f5882c7addf",
+      "adapter_receipt_sha256": "d4fb6e54ae7cd411c4759a909736644bdce933478ea110b1ce3f34895cf6a3bc",
       "advisory_only": true,
       "dim": 32,
+      "empirical_scope": "Synthetic rank-structured linear transition control on CPU; verifies paired target-vs-sham power mechanics, NOT a real 1B BPD decomposition.",
+      "evidence_label": "constructed_mechanistic_control_cpu",
       "independent_roots": 40,
       "mean_kept_sham_minus_clean": 0.168943,
       "mean_kept_target_minus_clean": -0.0,
       "mean_sham_advantage": 0.168943,
+      "noise_std": 0.05,
+      "normalized_pilot_rows_count": 40,
       "paired_t_stat": 7.7727,
       "retained_rank": 4,
-      "schema": "dg.srs01.gym_adapters.v1",
+      "schema": "dg.srs01.gym_adapters.v2",
       "seed": 137,
-      "sham_admission_fraction": 0.0
+      "sham_admission_fraction": 0.0,
+      "true_rank": 4
     },
     "rlt_supervision_cpu": {
       "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
-      "adapter_receipt_sha256": "242aa73181293d537126a1d0c1d193970c89ae7ee57f536ff384a639dd7f3dd8",
+      "adapter_receipt_sha256": "6387424a53746985ac47f8020d5af966de2fbc2214b3ecef06d9fb0f343ca222",
       "advisory_only": true,
       "arms": {
         "stepwise_exact": {
-          "in_dist_2visit_acc": 1.0,
-          "in_dist_2visit_mse": 0.0,
-          "ood_3visit_acc": 1.0,
-          "ood_3visit_mse": 0.0
+          "in_dist_acc": 1.0,
+          "in_dist_mse": 0.0,
+          "ood_acc": 1.0,
+          "ood_mse": 0.0
         },
         "stepwise_shuffled": {
-          "in_dist_2visit_acc": 0.1172,
-          "in_dist_2visit_mse": 0.077771,
-          "ood_3visit_acc": 0.0781,
-          "ood_3visit_mse": 0.149842
+          "in_dist_acc": 0.1172,
+          "in_dist_mse": 0.077771,
+          "ood_acc": 0.0781,
+          "ood_mse": 0.149842
         },
         "terminal_only": {
-          "in_dist_2visit_acc": 1.0,
-          "in_dist_2visit_mse": 0.0,
-          "ood_3visit_acc": 1.0,
-          "ood_3visit_mse": 0.0
+          "in_dist_acc": 1.0,
+          "in_dist_mse": 0.0,
+          "ood_acc": 1.0,
+          "ood_mse": 0.0
         },
         "terminal_repeated": {
-          "in_dist_2visit_acc": 0.4141,
-          "in_dist_2visit_mse": 0.02273,
-          "ood_3visit_acc": 0.1953,
-          "ood_3visit_mse": 0.049492
+          "in_dist_acc": 0.4141,
+          "in_dist_mse": 0.02273,
+          "ood_acc": 0.1953,
+          "ood_mse": 0.049492
         }
       },
+      "aux_weight": 0.5,
+      "empirical_scope": "Synthetic 2D linear rotation mechanistic control on CPU; verifies gradient directionality only, NOT a 1B neural transformer measurement.",
+      "evidence_label": "constructed_mechanistic_control_cpu",
       "n_tasks": 128,
-      "schema": "dg.srs01.gym_adapters.v1",
+      "ood_visits": 3,
+      "schema": "dg.srs01.gym_adapters.v2",
       "seed": 137,
       "shuffled_control_fails": true,
-      "stepwise_beats_repeated_on_ood": true
+      "stepwise_beats_repeated_on_ood": true,
+      "train_visits": 2
     },
     "xor_value_memory": {
       "adapter": "xor_value_aware_memory_revocation",
-      "adapter_receipt_sha256": "9096bbff268910683dc9a3d0e5494b87e8251e03f75bec071ba91befb0ee69c1",
+      "adapter_receipt_sha256": "0942c6c4207d364fb4cba9c3ec50d857d3014d3a39834fdbea624c30f5e598ce",
       "advisory_only": true,
+      "empirical_scope": "Exact rational counterexample proof for posterior-only regret floor (1/32).",
+      "evidence_label": "exact_analytical_finite_oracle",
       "revocation_verification": {
         "evidence": "exact_rational_dg2_002_counterexample",
         "marginal_h": "5/8",
@@ -155,12 +180,12 @@
           "wait": "0"
         }
       },
-      "schema": "dg.srs01.gym_adapters.v1"
+      "schema": "dg.srs01.gym_adapters.v2"
     }
   },
   "campaign": "DG-SRS-01",
   "cpu_only": true,
   "ongoing_pretraining_untouched": true,
-  "receipts_sha256": "045cd451c47498cae4c29d9ba0a422be52aeeac25a6d13edf428f97914840422",
-  "schema": "dg.srs01.gym_adapter_receipts.v1"
+  "receipts_sha256": "6e576fa57c0ee97459a0d19f373e2a84af56d0febfb24dbcb717d7bd85bdc5e1",
+  "schema": "dg.srs01.gym_adapter_receipts.v2"
 }

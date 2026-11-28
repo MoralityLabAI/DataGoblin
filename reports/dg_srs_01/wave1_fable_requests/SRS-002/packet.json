@@ -1,13 +1,13 @@
 {
   "actor_packet_review": {
-    "review_note": "Prospective Wave-1 review of tied recurrent depth transfer (10 shared core blocks x 2 reasoning visits vs randomized/more visits/untied control) bound to verified Aleph step 341 checkpoint.",
+    "review_note": "Prospective Wave-1 review of tied recurrent depth transfer (10 shared core blocks x 2 reasoning visits vs randomized/more visits/untied control) bound to completed Aleph step 383.",
     "reviewer": "dg_srs_01_operator_review"
   },
   "authorization": "advisory_only",
   "campaign": "DG-SRS-01",
   "custody": "research_only",
   "mode": "prospective",
-  "packet_sha256": "41c38c862c6cb3970683e7d28b0a0e89878f81271f6c265b3f09c027daa2d96e",
+  "packet_sha256": "e0774954c661d2497cca1917e963a8ca20ee1957e014426cc7331a6d756e741a",
   "recipe": {
     "config": {
       "challenger": null,
@@ -194,17 +194,20 @@
       "vocab": 49152,
       "width": 2048
     },
-    "backend": "TPU v5e-1 (world_size=1, 16 GiB HBM, host_cpu_fp32_sdpa_compiled, torch 2.14.1+cpu); handed off from A100-SXM4-40GB at step 39 / 10M positions",
-    "checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0341-group_0341_370a39debccc",
-    "checkpoint_sha256": "0230ee6d59dd487abca068435f036f216905bc9156df19504dd20984694c5f50",
+    "backend": "TPU v5e-1 (world_size=1, 16 GiB HBM, host_cpu_fp32_sdpa_compiled, torch 2.14.1+cpu); completed 90M Stage-100M continuation after A100-SXM4-40GB 10M pilot",
+    "checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0383-group_0383_bd4563db4b30",
+    "checkpoint_sha256": "722ea502d031b2b9185ec58271a2e4342d57717a33fe3b5ea67f2ecd89787301",
+    "chronology_status": "completed_stage_100m_boundary_prospective_for_unacquired_dev_and_stage_500m",
     "data_manifest_sha256": "194a8b0febce37de7497c34b9d20c8f1e10879a1065fe297a8da5d4c607ae232",
-    "durable_step": 339,
-    "durable_store_commit": "bc73a6ff84c0b3632c30c402d044cee800e9bc9d",
-    "durable_store_uri": "hf://models/AlephFunk/aleph-10b-stage-100m-checkpoints/runs/stage_100m_tpu_v5e1/group_0341_370a39debccc",
+    "durable_step": 383,
+    "durable_store_commit": "11b3170a693193a6f3e7958f3645ba688b23d0ee",
+    "durable_store_uri": "hf://models/AlephFunk/aleph-10b-stage-100m-checkpoints/runs/stage_100m_tpu_v5e1/group_0383_bd4563db4b30",
     "handoff_receipt_sha256": "1c50109d4401efa99859df56fcf81bb445256412c6dea7011261d3860fc37f7f",
-    "loss_bearing_labels": 83809006,
-    "observed_at_utc": "2026-11-28T16:02:35.000Z",
+    "loss_bearing_labels": 94616534,
+    "next_milestone_positions": 500000000,
+    "observed_at_utc": "2026-11-28T16:49:28.000Z",
     "observed_development_summary": {
+      "evidence_label": "real_read_only_training_telemetry",
       "heldout_quality": null,
       "milestone_trajectory": {
         "step_001_262k": {
@@ -267,7 +270,7 @@
           "lr": 9.802448e-05,
           "pos_per_s": 5237.95
         },
-        "step_341_89_2m_current": {
+        "step_341_89_2m": {
           "grad_norm": 1.923553,
           "lane_nll": {
             "code_tests": 1.2048,
@@ -278,23 +281,65 @@
           "loss": 4.409248,
           "lr": 0.00011145936,
           "pos_per_s": 5292.67
+        },
+        "step_375_98_1m": {
+          "grad_norm": 2.083491,
+          "lane_nll": {
+            "code_tests": 3.7237,
+            "educational_reference": 5.48,
+            "informal_math": 4.6686,
+            "scientific_papers": 5.9724
+          },
+          "loss": 4.976655,
+          "lr": 0.00012260048,
+          "pos_per_s": 5199.59
+        },
+        "step_382_99_9m_last_full": {
+          "grad_norm": 1.533189,
+          "lane_nll": {
+            "code_tests": 2.2484,
+            "educational_reference": 5.4142,
+            "informal_math": 4.166,
+            "scientific_papers": 5.9724
+          },
+          "loss": 4.486495,
+          "lr": 0.00012489424,
+          "pos_per_s": 5297.21
+        },
+        "step_383_100m_stage_end": {
+          "grad_norm": 2.651948,
+          "lane_nll": {
+            "code_tests": 2.2817,
+            "educational_reference": 6.3086,
+            "informal_math": 4.3958,
+            "scientific_papers": 5.8223
+          },
+          "loss": 4.967317,
+          "lr": 0.000125,
+          "pos_per_s": 3160.84
         }
       },
       "stage_100m_cumulative_lane_labels": {
-        "code_tests": 17498256,
-        "educational_reference": 35152544,
-        "informal_math": 17572551,
-        "scientific_papers": 8760103
+        "code_tests": 19893477,
+        "educational_reference": 39960945,
+        "informal_math": 19977554,
+        "scientific_papers": 9959006
       },
-      "step_341_gradient_norm": 1.9235526323318481,
-      "step_341_loss_nats_per_label": 4.4092482165476605,
-      "step_341_median_microbatch_seconds": 0.24898690199916018,
-      "step_341_update_wall_seconds": 49.52964110399989,
-      "step_341_useful_positions_per_second": 5292.669079704474
+      "step_382_full_group_gradient_norm": 1.533189,
+      "step_382_full_group_loss_nats_per_label": 4.486495,
+      "step_382_useful_positions_per_second": 5297.21,
+      "step_383_partial_remainder_gradient_norm": 2.651948,
+      "step_383_partial_remainder_labels": 84433,
+      "step_383_partial_remainder_loss_nats_per_label": 4.967317
     },
-    "optimizer_step": 341,
-    "processed_positions": 89167488,
-    "progress_json_sha256": "39fc3842fa0cd09fdbcab13b7eb6a706acd18b3ea6195d5ab8d16b7c0d9bdf7b",
+    "optimizer_step": 383,
+    "processed_positions": 100000000,
+    "progress_json_sha256": "8f80e415db72904b817ec646843b106309364a92c08d94817e57ea456faae9b4",
+    "prospective_unacquired_targets": [
+      "frozen_step_383_public_dev_panel_nll",
+      "stage_500m_steps_384_to_1909_per_lane_nll_and_throughput",
+      "frozen_step_383_depth_ood_probe_and_bpd_rank_audit"
+    ],
     "qualification_parity": {
       "grad_norm_abs_diff": 0.0,
       "group_41_uninterrupted_vs_restored_passed": true,
@@ -308,30 +353,27 @@
       "batch_nonpadding_positions": 262144,
       "clock": "absolute processed non-padding positions",
       "cosine_decay_ends_positions": 20000000000,
-      "current_lr_step_341": 0.00011145936,
       "ending_lr": 2.5e-05,
-      "expected_lr_at_100m": 0.000125,
+      "expected_lr_at_200m_warmup_end": 0.00025,
+      "lr_at_step_383_100m": 0.000125,
       "optimizer": "AdamW (beta1=0.9, beta2=0.95, eps=1e-8, wd_matrices=0.1, wd_norms=0.0, clip=1.0)",
       "peak_lr": 0.00025,
       "stable_until_positions": 16000000000,
       "warmup_positions": 200000000
     },
     "schema": "dg.srs01.checkpoint_snapshot.v1",
-    "scope": "Live read-only snapshot of ongoing TPU v5e-1 Stage-100M run at step 341 (89.17M positions; 42 steps prior to 100M boundary at step 383). Exact checkpoint and corpus index SHA-256 verified from durable HF store. Prospective forecasting target: step 383 (100M) and post-100M development evaluations. Ongoing pretraining was not interrupted or modified.",
+    "scope": "Completed Stage-100M (step 383, 100,000,000 positions) read-only verified snapshot from durable HF store. All Stage-100M steps (1..383) are ALREADY OBSERVED and must be analyzed retrospectively. Only unacquired future measurements (frozen Step-383 held-out public-dev evaluation and future Stage-500M steps > 383) qualify for prospective forecasting.",
     "source_ids": [
       "handoff",
       "pilot",
       "strict"
     ],
-    "stage_100m_new_labels": 78983454,
-    "stage_100m_new_positions": 79167488,
-    "stage_complete": false,
+    "stage_100m_new_labels": 89790982,
+    "stage_100m_new_positions": 90000000,
+    "stage_complete": true,
     "stage_contract_sha256": "c7f171dcf4c21ae0241175b7138bbf8945ed30f1f44be95d2594885d6fa49f85",
-    "stage_group": 302,
     "stage_replay_sha256": "41a18f99e0287057f253fc2b1e599fe538cebb396d35ce59d4e23f4e07fba7cd",
-    "state_sha256": "dc41dfe9c1ed34f8956453f302c6a22763e75732baa4b1a81b16f341012cc582",
-    "target_milestone_positions": 100000000,
-    "target_milestone_step": 383,
+    "state_sha256": "d4da581195c96a892ef0837b40748ff6326663f720d8a41f62c7d066c2b9b045",
     "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
   },
   "source_scope": "historical context; no prospective gold released",

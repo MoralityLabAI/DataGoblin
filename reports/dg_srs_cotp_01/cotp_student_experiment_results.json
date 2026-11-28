@@ -1,0 +1,160 @@
+{
+  "authorized_inky_vocab_corpus_count": 9,
+  "campaign": "DG-SRS-COTP-01",
+  "custody": "open_teacher_authorized",
+  "dev_eval_count": 8,
+  "evidence_label": "cpu_matched_seed_compact_student_experiment",
+  "experiment_sha256": "230b1d82bba1299b542bbfd6eabe9915c8007705949650946c23f5996e5180a2",
+  "fable_data_included": false,
+  "general_domain_kl_replay_weight": 0.15,
+  "interpretation_note": "Honest CPU compact-GRU baseline implementing paper-faithful `<think></think>` masking, outside-block proxy targets, exact derangement negative control, and general-domain KL replay. Because the student is a small from-scratch GRU trained on N=16 tasks, null or small paired proxy deltas are expected and reported without inflation; full language-level CoT-Proxy transfer requires scaling to a pretrained reasoning student with authorized open teachers.",
+  "paired_seed_deltas": {
+    "dev_regret_B_minus_A": {
+      "mean": -0.035156,
+      "std": 0.068623
+    },
+    "dev_regret_B_minus_E": {
+      "mean": -0.0125,
+      "std": 0.035355
+    },
+    "private_conf_regret_B_minus_A": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "private_conf_regret_B_minus_E": {
+      "mean": 0.0,
+      "std": 0.0
+    }
+  },
+  "paper_reference": "arXiv:2611.33148 (CoT-Proxy)",
+  "private_confirmation_bundle_sha256": "c3abe2a96ba904281ef4389ceda9ea340ce54263998da8c7483a8e2c70efde2b",
+  "private_confirmation_count": 16,
+  "private_confirmation_payload_in_git": false,
+  "proxy_placement": "strictly_outside_think_block_with_zero_think_loss_mask",
+  "schema": "dg.srs_cotp01.student_experiment.v1",
+  "seeds": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208
+  ],
+  "shuffled_derangement_text_collision_rate": 0.0,
+  "train_discovery_count": 16,
+  "training_eligible": true,
+  "variant_summary": {
+    "A_action_only": {
+      "dev_opt_rate": {
+        "mean": 0.640625,
+        "std": 0.104315
+      },
+      "dev_regret": {
+        "mean": 0.266406,
+        "std": 0.075662
+      },
+      "general_kl_drift": {
+        "mean": 0.246113,
+        "std": 0.055826
+      },
+      "private_confirmation_opt_rate": {
+        "mean": 0.5,
+        "std": 0.0
+      },
+      "private_confirmation_regret": {
+        "mean": 0.103574,
+        "std": 0.0
+      }
+    },
+    "B_cot_proxy_outside_think": {
+      "dev_opt_rate": {
+        "mean": 0.6875,
+        "std": 0.094491
+      },
+      "dev_regret": {
+        "mean": 0.23125,
+        "std": 0.068628
+      },
+      "general_kl_drift": {
+        "mean": 0.211743,
+        "std": 0.039845
+      },
+      "private_confirmation_opt_rate": {
+        "mean": 0.5,
+        "std": 0.0
+      },
+      "private_confirmation_regret": {
+        "mean": 0.103574,
+        "std": 0.0
+      }
+    },
+    "C_structured_rationale": {
+      "dev_opt_rate": {
+        "mean": 0.640625,
+        "std": 0.123879
+      },
+      "dev_regret": {
+        "mean": 0.263281,
+        "std": 0.082405
+      },
+      "general_kl_drift": {
+        "mean": 0.224222,
+        "std": 0.039189
+      },
+      "private_confirmation_opt_rate": {
+        "mean": 0.5,
+        "std": 0.0
+      },
+      "private_confirmation_regret": {
+        "mean": 0.103574,
+        "std": 0.0
+      }
+    },
+    "E_shuffled_proxy_derangement": {
+      "dev_opt_rate": {
+        "mean": 0.671875,
+        "std": 0.093003
+      },
+      "dev_regret": {
+        "mean": 0.24375,
+        "std": 0.067315
+      },
+      "general_kl_drift": {
+        "mean": 0.218291,
+        "std": 0.041984
+      },
+      "private_confirmation_opt_rate": {
+        "mean": 0.5,
+        "std": 0.0
+      },
+      "private_confirmation_regret": {
+        "mean": 0.103574,
+        "std": 0.0
+      }
+    },
+    "Initial_frozen": {
+      "dev_opt_rate": {
+        "mean": 0.3125,
+        "std": 0.149404
+      },
+      "dev_regret": {
+        "mean": 0.508594,
+        "std": 0.136315
+      },
+      "general_kl_drift": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "private_confirmation_opt_rate": {
+        "mean": 0.25,
+        "std": 0.377964
+      },
+      "private_confirmation_regret": {
+        "mean": 0.353061,
+        "std": 0.249746
+      }
+    }
+  }
+}

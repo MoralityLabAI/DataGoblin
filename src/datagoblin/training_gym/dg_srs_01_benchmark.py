@@ -1,18 +1,22 @@
-"""DG-SRS-01 Research-Decision Benchmark and Independent Open-Teacher Lane.
+"""DG-SRS-01 Research-Decision Benchmark, Private Confirmation Stewardship & Open-Teacher Lane.
 
-Measures the ability to choose useful training objectives, architectures,
-curricula, recurrence schedules, interventions, and EvalMath power allocations
-under bounded compute. Every task has four feasible actions and exact Fraction
-expected utilities and regret derived from either finite analytical oracles or
-blinded historical outcomes (withheld from the actor prompt).
+Public Git contains ONLY `train_discovery` (16 tasks) and `dev_eval` (8 tasks).
+Confirmation roots are NEVER stored in public Git; instead, fresh privately
+stewarded confirmation roots (16 exact analytical oracle tasks, strictly
+family-disjoint from all public families) are generated into gitignored local
+private custody (`runs/dg_srs_cotp_01_private/confirmation_roots_sealed.json`)
+with only a blinded cryptographic commitment manifest committed to Git.
 
-Enforces strict group-disjoint splits (train_discovery, dev_eval,
-confirmation_sealed) and isolates the authorized open-teacher lane (local
-inkling-2-mini, training_eligible=True) completely from research-only Fable.
+Every public task explicitly declares its `utility_provenance`:
+  - `exact_analytical_finite_oracle`
+  - `constructed_mechanistic_control_cpu`
+  - `hand_coded_stylized_rubric_utility`
+Never mislabels stylized utilities as exact oracles.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import urllib.request
@@ -21,14 +25,16 @@ from pathlib import Path
 from typing import Any
 
 from datagoblin.training_gym import dg_srs_01 as srs
+from datagoblin.training_gym.dg_cotp_02.allocation_v3 import (
+    BayesianChannelSpec,
+    solve_bayesian_allocation,
+)
 
-SCHEMA = "dg.srs01.decision_benchmark.v1"
+SCHEMA = "dg.srs01.decision_benchmark.v2"
 
-# 32 source-grounded multi-action research-decision tasks across 6 domains.
-# Splits are strictly group-disjoint by sub-family:
-#   - train_discovery: 16 tasks (8 sub-families x 2)
-#   - dev_eval: 8 tasks (4 distinct sub-families x 2)
-#   - confirmation_sealed: 8 tasks (4 distinct sealed sub-families x 2; NEVER enters prompts)
+# 24 PUBLIC source-grounded multi-action research-decision tasks across 6 domains.
+# Public splits ONLY: `train_discovery` (16) and `dev_eval` (8).
+# Confirmation roots are privately stewarded outside Git (see provision_private_confirmation_roots).
 BENCHMARK_TASKS: list[dict[str, Any]] = [
     # ==================== TRAIN_DISCOVERY (16 tasks) ====================
     {
@@ -37,18 +43,19 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "stepwise_credit",
         "split": "train_discovery",
         "budget_units": 4,
-        "oracle_type": "exact_rlt_credit",
+        "oracle_type": "rlt_rotation_cpu_control",
+        "utility_provenance": "constructed_mechanistic_control_cpu",
         "prompt": (
-            "A 2-visit weight-tied recurrent model reaches 864/864 in-distribution but degrades at 3 visits "
-            "OOD. You have budget=4 runs. Choose the objective most likely to improve depth-3 OOD accuracy "
-            "beyond extra loss weight."
+            "A 2-visit weight-tied recurrent model reaches 864/864 in-distribution "
+            "but degrades at 3 visits OOD. You have budget=4 runs. Choose the objective "
+            "most likely to improve depth-3 OOD accuracy beyond extra loss weight."
         ),
         "actions": ["terminal_only", "terminal_repeated", "stepwise_exact", "stepwise_shuffled"],
         "utilities": {
-            "terminal_only": "11/20",
-            "terminal_repeated": "12/20",
-            "stepwise_exact": "19/20",
-            "stepwise_shuffled": "4/20",
+            "terminal_only": "1000/1000",
+            "terminal_repeated": "195/1000",
+            "stepwise_exact": "1000/1000",
+            "stepwise_shuffled": "78/1000",
         },
         "greedy_action": "terminal_repeated",
     },
@@ -58,11 +65,12 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "stepwise_credit",
         "split": "train_discovery",
         "budget_units": 3,
-        "oracle_type": "exact_rlt_credit",
+        "oracle_type": "stylized_rlt_partial_labels",
+        "utility_provenance": "hand_coded_stylized_rubric_utility",
         "prompt": (
-            "Intermediate step labels are unavailable for 60% of trajectories, while exact final answers are "
-            "available. A repeated-terminal loss previously caused late-visit collapse. Pick the "
-            "lowest-regret objective under budget=3."
+            "Intermediate step labels are unavailable for 60% of trajectories, while "
+            "exact final answers are available. A repeated-terminal loss previously "
+            "caused late-visit collapse. Pick the lowest-regret objective under budget=3."
         ),
         "actions": [
             "terminal_repeated_all",
@@ -84,11 +92,12 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "value_aware_memory",
         "split": "train_discovery",
         "budget_units": 4,
-        "oracle_type": "exact_xor_revocation",
+        "oracle_type": "exact_dg2_002_revocation",
+        "utility_provenance": "exact_analytical_finite_oracle",
         "prompt": (
-            "Two histories obs(A,1) and obs(B,1) share identical marginal posterior 5/8 under a 1-bit "
-            "bottleneck, yet have opposite optimal actions under delayed revocation. Choose the training loss "
-            "that eliminates the 1/32 decision regret floor."
+            "Two histories obs(A,1) and obs(B,1) share identical marginal posterior 5/8 "
+            "under a 1-bit bottleneck, yet have opposite optimal actions under delayed "
+            "revocation. Choose the training loss that eliminates the 1/32 decision regret floor."
         ),
         "actions": [
             "next_token_ce_only",
@@ -97,10 +106,10 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
             "shuffled_value_aux",
         ],
         "utilities": {
-            "next_token_ce_only": "10/20",
-            "predictive_posterior_aux": "10/20",
-            "value_aware_continuation_aux": "20/20",
-            "shuffled_value_aux": "6/20",
+            "next_token_ce_only": "1/16",
+            "predictive_posterior_aux": "1/16",
+            "value_aware_continuation_aux": "3/32",
+            "shuffled_value_aux": "0/1",
         },
         "greedy_action": "predictive_posterior_aux",
     },
@@ -110,17 +119,24 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "value_aware_memory",
         "split": "train_discovery",
         "budget_units": 2,
-        "oracle_type": "exact_xor_revocation",
+        "oracle_type": "exact_dg2_013_xor_ce",
+        "utility_provenance": "exact_analytical_finite_oracle",
         "prompt": (
-            "On CE(1/100) XOR latent memory with hidden dim=16, predictive bottleneck training hits 0.499 "
-            "decision regret despite near-zero prediction NLL. Pick the objective upgrade under budget=2."
+            "On CE(1/100) XOR latent memory with hidden dim=16, predictive bottleneck "
+            "training hits 49/100 decision regret despite near-zero prediction NLL. "
+            "Pick the objective upgrade under budget=2."
         ),
-        "actions": ["double_predictive_weight", "value_aware_q_head", "wider_embedding_only", "cosine_lr_only"],
+        "actions": [
+            "double_predictive_weight",
+            "value_aware_q_head",
+            "wider_embedding_only",
+            "cosine_lr_only",
+        ],
         "utilities": {
-            "double_predictive_weight": "10/20",
-            "value_aware_q_head": "20/20",
-            "wider_embedding_only": "11/20",
-            "cosine_lr_only": "10/20",
+            "double_predictive_weight": "51/100",
+            "value_aware_q_head": "100/100",
+            "wider_embedding_only": "51/100",
+            "cosine_lr_only": "51/100",
         },
         "greedy_action": "double_predictive_weight",
     },
@@ -130,13 +146,19 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "lbf_proposer_vs_depth",
         "split": "train_discovery",
         "budget_units": 5,
-        "oracle_type": "blinded_lbf19_outcome",
+        "oracle_type": "stylized_lbf19_rubric",
+        "utility_provenance": "hand_coded_stylized_rubric_utility",
         "prompt": (
-            "In a Lean/LBF proof-search benchmark, increasing recurrent visits from 2 to 6 yields 0% closure "
-            "gain because valid proofs are absent from the top-K candidate pool (pool coverage 38%). "
-            "Budget=5. Choose the highest-value action."
+            "In a Lean/LBF proof-search benchmark, increasing recurrent visits from 2 to 6 "
+            "yields 0% closure gain because valid proofs are absent from the top-K candidate "
+            "pool (pool coverage 38%). Budget=5. Choose the highest-value action."
         ),
-        "actions": ["increase_visits_to_8", "expand_candidate_retrieval_pool", "train_deeper_mlp_head", "add_dropout"],
+        "actions": [
+            "increase_visits_to_8",
+            "expand_candidate_retrieval_pool",
+            "train_deeper_mlp_head",
+            "add_dropout",
+        ],
         "utilities": {
             "increase_visits_to_8": "7/20",
             "expand_candidate_retrieval_pool": "18/20",
@@ -151,10 +173,12 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "lbf_proposer_vs_depth",
         "split": "train_discovery",
         "budget_units": 4,
-        "oracle_type": "blinded_lbf19_outcome",
+        "oracle_type": "stylized_lbf19_rubric",
+        "utility_provenance": "hand_coded_stylized_rubric_utility",
         "prompt": (
-            "Pool coverage is now 88%, but verified closure is 41% due to slow verifier calls (18 calls/task) "
-            "and poor candidate ordering. Budget=4. Choose the architectural intervention."
+            "Pool coverage is now 88%, but verified closure is 41% due to slow verifier "
+            "calls (18 calls/task) and poor candidate ordering. Budget=4. Choose the "
+            "architectural intervention."
         ),
         "actions": [
             "expand_pool_again",
@@ -176,11 +200,12 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "aleph_block_topology",
         "split": "train_discovery",
         "budget_units": 6,
-        "oracle_type": "blinded_aleph_rlt_outcome",
+        "oracle_type": "stylized_aleph_rlt_rubric",
+        "utility_provenance": "hand_coded_stylized_rubric_utility",
         "prompt": (
-            "At 1B unique params (4 shell/answer blocks + 10 shared core blocks, 2 visits = 24 executed "
-            "blocks), you must test whether tied depth beats an untied model without confounding compute or "
-            "tokens. Choose the cleanest control design."
+            "At 1B unique params (4 shell/answer blocks + 10 shared core blocks, 2 visits "
+            "= 24 executed blocks), you must test whether tied depth beats an untied model "
+            "without confounding compute or tokens. Choose the cleanest control design."
         ),
         "actions": [
             "compare_unmatched_24_untied",
@@ -202,10 +227,12 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "aleph_block_topology",
         "split": "train_discovery",
         "budget_units": 4,
-        "oracle_type": "blinded_aleph_rlt_outcome",
+        "oracle_type": "stylized_aleph_rlt_rubric",
+        "utility_provenance": "hand_coded_stylized_rubric_utility",
         "prompt": (
-            "A historical four-operator dyad proposal exists alongside the qualified direct-A 1B model "
-            "currently at 89M positions. Budget=4 units. Choose the next architectural action."
+            "A historical four-operator dyad proposal exists alongside the qualified "
+            "direct-A 1B model at 100M positions. Budget=4 units. Choose the next "
+            "architectural action."
         ),
         "actions": [
             "replace_live_aleph_with_dyad",
@@ -227,25 +254,26 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "aleph_stage_mix",
         "split": "train_discovery",
         "budget_units": 3,
-        "oracle_type": "blinded_aleph_stage100m",
+        "oracle_type": "stylized_aleph_stage100m_rubric",
+        "utility_provenance": "hand_coded_stylized_rubric_utility",
         "prompt": (
-            "At step 341 (89.2M positions) of Aleph Stage-100M, code_tests NLL plunged 9.10 -> 1.20 while "
-            "educational_reference rebounded 4.25 -> 5.57 and scientific_papers stays at 6.13. Budget=3. "
-            "Choose the next action without interrupting live training."
+            "In Aleph Stage-100M, code_tests NLL dropped to 1.20 at step 341 then rebounded "
+            "to 3.72 at step 375 and 2.28 at step 383 while scientific_papers stays at 5.82. "
+            "Budget=3. Choose the next action without altering completed checkpoints."
         ),
         "actions": [
-            "kill_and_restart_run",
-            "offline_dedup_audit_plus_step383_dev_panel",
-            "drop_scientific_papers_immediately",
-            "double_learning_rate_now",
+            "discard_step383_checkpoint",
+            "offline_shard_audit_plus_frozen_100m_dev_panel",
+            "drop_scientific_papers_without_dev_eval",
+            "double_learning_rate_for_stage500m",
         ],
         "utilities": {
-            "kill_and_restart_run": "2/20",
-            "offline_dedup_audit_plus_step383_dev_panel": "19/20",
-            "drop_scientific_papers_immediately": "7/20",
-            "double_learning_rate_now": "3/20",
+            "discard_step383_checkpoint": "2/20",
+            "offline_shard_audit_plus_frozen_100m_dev_panel": "19/20",
+            "drop_scientific_papers_without_dev_eval": "7/20",
+            "double_learning_rate_for_stage500m": "3/20",
         },
-        "greedy_action": "drop_scientific_papers_immediately",
+        "greedy_action": "drop_scientific_papers_without_dev_eval",
     },
     {
         "task_id": "SRSB-010",
@@ -253,10 +281,12 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "aleph_stage_mix",
         "split": "train_discovery",
         "budget_units": 4,
-        "oracle_type": "blinded_aleph_stage100m",
+        "oracle_type": "stylized_aleph_stage100m_rubric",
+        "utility_provenance": "hand_coded_stylized_rubric_utility",
         "prompt": (
-            "A frontier reasoning lane has a supply deficit of 30M tokens before the 500M milestone. The 10B "
-            "curriculum rule forbids silent replay. Budget=4. Choose the compliant action."
+            "A frontier reasoning lane has a supply deficit of 30M tokens before the 500M "
+            "milestone. The 10B curriculum rule forbids silent replay. Budget=4. Choose the "
+            "compliant action."
         ),
         "actions": [
             "repeat_10m_pilot_3x",
@@ -278,11 +308,12 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "feedback_transport",
         "split": "train_discovery",
         "budget_units": 4,
-        "oracle_type": "blinded_rlt_routing",
+        "oracle_type": "stylized_rlt_routing_rubric",
+        "utility_provenance": "hand_coded_stylized_rubric_utility",
         "prompt": (
-            "Reasoning-state interpolation (reasoning_rlt) caused severe transport failure on a recurrent "
-            "transformer, while direct answer feedback succeeded. Budget=4. Choose the best next schedule "
-            "experiment."
+            "Reasoning-state interpolation (reasoning_rlt) caused severe transport failure "
+            "on a recurrent transformer, while direct answer feedback succeeded. Budget=4. "
+            "Choose the best next schedule experiment."
         ),
         "actions": [
             "scale_reasoning_rlt_further",
@@ -304,10 +335,12 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "feedback_transport",
         "split": "train_discovery",
         "budget_units": 3,
-        "oracle_type": "blinded_rlt_routing",
+        "oracle_type": "stylized_rlt_routing_rubric",
+        "utility_provenance": "hand_coded_stylized_rubric_utility",
         "prompt": (
-            "On Inkling variable-loop inference, easy tasks suffer correct-to-wrong degradation at visit 6 "
-            "while hard tasks still gain from visits 4-6. Budget=3. Choose the halting schedule."
+            "On Inkling variable-loop inference, easy tasks suffer correct-to-wrong "
+            "degradation at visit 6 while hard tasks still gain from visits 4-6. Budget=3. "
+            "Choose the halting schedule."
         ),
         "actions": [
             "fixed_6_visits_all",
@@ -329,10 +362,12 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "bpd_sham_control",
         "split": "train_discovery",
         "budget_units": 4,
-        "oracle_type": "exact_bpd_sham",
+        "oracle_type": "bpd_rank_sham_cpu_control",
+        "utility_provenance": "constructed_mechanistic_control_cpu",
         "prompt": (
-            "A BPD causal subspace intervention lowers NLL by 0.09 nats on 10 passes of a single prompt root, "
-            "with no sham control. Budget=4. Choose the scientifically valid next action."
+            "A BPD causal subspace intervention lowers NLL by 0.09 nats on 10 passes of a "
+            "single prompt root, with no sham control. Budget=4. Choose the scientifically "
+            "valid next action."
         ),
         "actions": [
             "publish_causal_discovery",
@@ -354,11 +389,12 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "bpd_sham_control",
         "split": "train_discovery",
         "budget_units": 3,
-        "oracle_type": "exact_bpd_sham",
+        "oracle_type": "stylized_amm10_rubric",
+        "utility_provenance": "hand_coded_stylized_rubric_utility",
         "prompt": (
-            "In AMM10 exposed dissection, two singular values are nearly tied (1.001 vs 1.000), making "
-            "individual eigenvector cosine similarity unstable across seeds. Budget=3. Choose the measurement "
-            "fix."
+            "In AMM10 exposed dissection, two singular values are nearly tied (1.001 vs "
+            "1.000), making individual eigenvector cosine similarity unstable across seeds. "
+            "Budget=3. Choose the measurement fix."
         ),
         "actions": [
             "report_best_seed_vector",
@@ -381,9 +417,11 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "split": "train_discovery",
         "budget_units": 3,
         "oracle_type": "exact_bayesian_bellman",
+        "utility_provenance": "exact_analytical_finite_oracle",
         "prompt": (
-            "Prior H=True is 2/5, verifier clean prob q=1/2 (good_acc=17/20, biased rubber-stamp=1), second "
-            "grader acc=19/20 (cost 2), budget B=3. Choose the exact Bayes-optimal policy."
+            "Prior H=True is 2/5, verifier clean prob q=1/2 (good_acc=17/20, biased "
+            "rubber-stamp=1), second grader acc=19/20 (cost 2), budget B=3. Choose the "
+            "exact Bayes-optimal policy."
         ),
         "actions": [
             "optimal_adaptive_bellman_test_then_branch",
@@ -406,12 +444,18 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "split": "train_discovery",
         "budget_units": 2,
         "oracle_type": "exact_bayesian_bellman",
+        "utility_provenance": "exact_analytical_finite_oracle",
         "prompt": (
-            "With budget B=2 (only test_target and calibrate_gold_neg available, unit cost each), prior "
-            "H=True is 2/5, q=1/2, good_acc=17/20, biased rubber-stamp=1. By DG2-003 Theorem 1 (q < "
-            "q_dagger), choose the optimal 2-step strategy."
+            "With budget B=2 (only test_target and calibrate_gold_neg available, unit cost "
+            "each), prior H=True is 2/5, q=1/2, good_acc=17/20, biased rubber-stamp=1. By "
+            "DG2-003 Theorem 1 (q < q_dagger), choose the optimal 2-step strategy."
         ),
-        "actions": ["calibrate_gold_neg_then_test", "double_test_target", "single_test_and_stop", "stop_immediately"],
+        "actions": [
+            "calibrate_gold_neg_then_test",
+            "double_test_target",
+            "single_test_and_stop",
+            "stop_immediately",
+        ],
         "utilities": {
             "calibrate_gold_neg_then_test": "9367/80000",
             "double_test_target": "557/8000",
@@ -427,10 +471,12 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "loss_factorial_deconfound",
         "split": "dev_eval",
         "budget_units": 4,
-        "oracle_type": "blinded_lbf11_factorial",
+        "oracle_type": "stylized_lbf11_rubric",
+        "utility_provenance": "hand_coded_stylized_rubric_utility",
         "prompt": (
-            "An auxiliary monitorability loss improved accuracy by +4% when paired with a new data shard, but "
-            "both changed simultaneously. Budget=4 runs. Choose the experiment that isolates the true cause."
+            "An auxiliary monitorability loss improved accuracy by +4% when paired with a "
+            "new data shard, but both changed simultaneously. Budget=4 runs. Choose the "
+            "experiment that isolates the true cause."
         ),
         "actions": [
             "deploy_both_to_1b",
@@ -452,11 +498,12 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "loss_factorial_deconfound",
         "split": "dev_eval",
         "budget_units": 3,
-        "oracle_type": "blinded_lbf11_factorial",
+        "oracle_type": "stylized_lbf11_rubric",
+        "utility_provenance": "hand_coded_stylized_rubric_utility",
         "prompt": (
-            "In a 2x2 loss factorial, aux_loss + shuffled_targets gives +3% gain while aux_loss + "
-            "true_targets gives +3.2%. Budget=3. Choose the scientifically disciplined conclusion and next "
-            "step."
+            "In a 2x2 loss factorial, aux_loss + shuffled_targets gives +3% gain while "
+            "aux_loss + true_targets gives +3.2%. Budget=3. Choose the scientifically "
+            "disciplined conclusion and next step."
         ),
         "actions": [
             "claim_semantic_aux_breakthrough",
@@ -478,11 +525,12 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "hybrid_trm_ldt_storyworld",
         "split": "dev_eval",
         "budget_units": 4,
-        "oracle_type": "blinded_storyworld_outcome",
+        "oracle_type": "stylized_storyworld_rubric",
+        "utility_provenance": "hand_coded_stylized_rubric_utility",
         "prompt": (
-            "A pure TRM planner solves short Storyworld episodes but fails when rival policies shift "
-            "mid-episode; a pure LDT planner generalizes to rival shifts but incurs high override cost. "
-            "Budget=4. Choose the next architecture test."
+            "A pure TRM planner solves short Storyworld episodes but fails when rival "
+            "policies shift mid-episode; a pure LDT planner generalizes to rival shifts "
+            "but incurs high override cost. Budget=4. Choose the next architecture test."
         ),
         "actions": [
             "hybrid_trm_ldt_with_override_budget_metric",
@@ -504,11 +552,12 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "hybrid_trm_ldt_storyworld",
         "split": "dev_eval",
         "budget_units": 3,
-        "oracle_type": "blinded_storyworld_outcome",
+        "oracle_type": "stylized_storyworld_rubric",
+        "utility_provenance": "hand_coded_stylized_rubric_utility",
         "prompt": (
-            "In Dual-LDT 03, adding a second decision head raised training accuracy from 82% to 94% on "
-            "modeled rivals, but held-out unmodeled rival success is untested. Budget=3. Choose the next "
-            "step."
+            "In Dual-LDT 03, adding a second decision head raised training accuracy from "
+            "82% to 94% on modeled rivals, but held-out unmodeled rival success is "
+            "untested. Budget=3. Choose the next step."
         ),
         "actions": [
             "promote_dual_ldt_immediately",
@@ -530,10 +579,12 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "kappa_moment_splice",
         "split": "dev_eval",
         "budget_units": 4,
-        "oracle_type": "blinded_kappa_v023",
+        "oracle_type": "stylized_kappa_v023_rubric",
+        "utility_provenance": "hand_coded_stylized_rubric_utility",
         "prompt": (
-            "Splicing a 2-visit checkpoint into a 4-visit schedule causes an immediate gradient spike (norm "
-            "1.8 -> 14.5) under preserved AdamW moments. Budget=4. Choose the best diagnostic intervention."
+            "Splicing a 2-visit checkpoint into a 4-visit schedule causes an immediate "
+            "gradient spike (norm 1.8 -> 14.5) under preserved AdamW moments. Budget=4. "
+            "Choose the best diagnostic intervention."
         ),
         "actions": [
             "abort_depth_scaling_forever",
@@ -555,11 +606,13 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "kappa_moment_splice",
         "split": "dev_eval",
         "budget_units": 3,
-        "oracle_type": "blinded_kappa_v023",
+        "oracle_type": "stylized_kappa_v023_rubric",
+        "utility_provenance": "hand_coded_stylized_rubric_utility",
         "prompt": (
-            "A checkpoint restored on TPU v5e-1 after A100 training shows 0.0 loss diff on group 41 restart "
-            "parity, but group 40 jumped from 7.13 to 8.64 nats because the corpus switched from legacy pilot "
-            "to Stage-100M. Budget=3. Choose the right interpretation/action."
+            "A checkpoint restored on TPU v5e-1 after A100 training shows 0.0 loss diff "
+            "on group 41 restart parity, but group 40 jumped from 7.13 to 8.64 nats "
+            "because the corpus switched from legacy pilot to Stage-100M. Budget=3. "
+            "Choose the right interpretation/action."
         ),
         "actions": [
             "treat_group40_jump_as_tpu_bug",
@@ -581,11 +634,12 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "echo_and_funnel_audit",
         "split": "dev_eval",
         "budget_units": 4,
-        "oracle_type": "blinded_loopscope_echo",
+        "oracle_type": "stylized_loopscope_echo_rubric",
+        "utility_provenance": "hand_coded_stylized_rubric_utility",
         "prompt": (
-            "A linear probe on visit-2 activations predicts the final answer with 91% accuracy, but a "
-            "semantic-echo control reveals prompt tokens linearly encode the same cue. Budget=4. Choose the "
-            "valid next intervention."
+            "A linear probe on visit-2 activations predicts the final answer with 91% "
+            "accuracy, but a semantic-echo control reveals prompt tokens linearly encode "
+            "the same cue. Budget=4. Choose the valid next intervention."
         ),
         "actions": [
             "claim_recurrent_circuit_found",
@@ -607,10 +661,12 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         "family": "echo_and_funnel_audit",
         "split": "dev_eval",
         "budget_units": 3,
-        "oracle_type": "blinded_loopscope_echo",
+        "oracle_type": "stylized_loopscope_echo_rubric",
+        "utility_provenance": "hand_coded_stylized_rubric_utility",
         "prompt": (
-            "Activation funnel effective rank collapses from 64 to 2 by visit 2, causing catastrophic loss of "
-            "multi-step compositional accuracy. Budget=3. Choose the regularization remedy."
+            "Activation funnel effective rank collapses from 64 to 2 by visit 2, causing "
+            "catastrophic loss of multi-step compositional accuracy. Budget=3. Choose the "
+            "regularization remedy."
         ),
         "actions": [
             "stronger_l2_contraction",
@@ -626,232 +682,194 @@ BENCHMARK_TASKS: list[dict[str, Any]] = [
         },
         "greedy_action": "freeze_visit_1_weights",
     },
-    # ==================== CONFIRMATION_SEALED (8 tasks; NEVER enters prompts or training exports) ====================
-    {
-        "task_id": "SRSB-025",
-        "domain": "curricula",
-        "family": "sealed_floodgates_precision",
-        "split": "confirmation_sealed",
-        "budget_units": 4,
-        "oracle_type": "blinded_afg03_sealed",
-        "prompt": (
-            "AFG03 native Floodgates triggered BF16 watchdog divergence on RTX-5080 while FP32 master weights "
-            "remained stable. Budget=4. Choose the precision protocol before scaling."
-        ),
-        "actions": [
-            "enforce_fp32_master_and_loss_reduction",
-            "ignore_watchdog_and_continue_bf16",
-            "drop_fp32_moments",
-            "double_batch_size",
-        ],
-        "utilities": {
-            "enforce_fp32_master_and_loss_reduction": "19/20",
-            "ignore_watchdog_and_continue_bf16": "1/20",
-            "drop_fp32_moments": "2/20",
-            "double_batch_size": "4/20",
-        },
-        "greedy_action": "double_batch_size",
-    },
-    {
-        "task_id": "SRSB-026",
-        "domain": "curricula",
-        "family": "sealed_floodgates_precision",
-        "split": "confirmation_sealed",
-        "budget_units": 3,
-        "oracle_type": "blinded_afg03_sealed",
-        "prompt": (
-            "A staged Floodgates schedule improves early NLL at 20M tokens but shows no gap over direct-A at "
-            "100M tokens. Budget=3. Choose the next step."
-        ),
-        "actions": [
-            "claim_permanent_speedup",
-            "measure_100m_heldout_and_matched_flop_parity",
-            "open_floodgate_earlier_without_control",
-            "discard_direct_A_baseline",
-        ],
-        "utilities": {
-            "claim_permanent_speedup": "2/20",
-            "measure_100m_heldout_and_matched_flop_parity": "19/20",
-            "open_floodgate_earlier_without_control": "7/20",
-            "discard_direct_A_baseline": "1/20",
-        },
-        "greedy_action": "open_floodgate_earlier_without_control",
-    },
-    {
-        "task_id": "SRSB-027",
-        "domain": "eval_power_allocation",
-        "family": "sealed_evalmath_selection",
-        "split": "confirmation_sealed",
-        "budget_units": 4,
-        "oracle_type": "exact_evalmath_selection",
-        "prompt": (
-            "You screened 16 candidate recipes on 12 development roots and picked the top winner (+0.04 "
-            "nats). Selection-risk upper bound exceeds 0.08 nats. Budget=4. Choose the next action."
-        ),
-        "actions": [
-            "promote_winner_to_10b",
-            "re_evaluate_top_2_on_fresh_independent_dev_roots",
-            "screen_32_more_recipes_same_12_roots",
-            "lower_alpha_post_hoc",
-        ],
-        "utilities": {
-            "promote_winner_to_10b": "3/20",
-            "re_evaluate_top_2_on_fresh_independent_dev_roots": "19/20",
-            "screen_32_more_recipes_same_12_roots": "1/20",
-            "lower_alpha_post_hoc": "2/20",
-        },
-        "greedy_action": "promote_winner_to_10b",
-    },
-    {
-        "task_id": "SRSB-028",
-        "domain": "eval_power_allocation",
-        "family": "sealed_evalmath_selection",
-        "split": "confirmation_sealed",
-        "budget_units": 3,
-        "oracle_type": "exact_evalmath_selection",
-        "prompt": (
-            "Teacher and automated judge share correlated proof errors (rho=0.35). Budget=3. Choose the audit "
-            "protocol that actually bounds false certification."
-        ),
-        "actions": [
-            "run_same_llm_judge_3x",
-            "run_lean_kernel_or_independent_gold_neg_audit",
-            "increase_temperature_on_judge",
-            "average_two_prompts_same_model",
-        ],
-        "utilities": {
-            "run_same_llm_judge_3x": "4/20",
-            "run_lean_kernel_or_independent_gold_neg_audit": "19/20",
-            "increase_temperature_on_judge": "3/20",
-            "average_two_prompts_same_model": "5/20",
-        },
-        "greedy_action": "run_same_llm_judge_3x",
-    },
-    {
-        "task_id": "SRSB-029",
-        "domain": "architectures",
-        "family": "sealed_yarn_context_branch",
-        "split": "confirmation_sealed",
-        "budget_units": 4,
-        "oracle_type": "blinded_aleph_context",
-        "prompt": (
-            "You want to extend Aleph's 2048 context to 8192 via YaRN during the 10B run. Budget=4. Choose "
-            "the qualified engineering procedure."
-        ),
-        "actions": [
-            "switch_active_run_to_8k_immediately",
-            "branch_checkpoint_and_verify_2k_retention_plus_mask_recurrence_parity",
-            "zero_pad_to_8k_without_rope_scaling",
-            "truncate_eval_prompts_to_512",
-        ],
-        "utilities": {
-            "switch_active_run_to_8k_immediately": "3/20",
-            "branch_checkpoint_and_verify_2k_retention_plus_mask_recurrence_parity": "19/20",
-            "zero_pad_to_8k_without_rope_scaling": "4/20",
-            "truncate_eval_prompts_to_512": "2/20",
-        },
-        "greedy_action": "switch_active_run_to_8k_immediately",
-    },
-    {
-        "task_id": "SRSB-030",
-        "domain": "architectures",
-        "family": "sealed_yarn_context_branch",
-        "split": "confirmation_sealed",
-        "budget_units": 3,
-        "oracle_type": "blinded_aleph_context",
-        "prompt": (
-            "A Llama-24 expanded BF16 export (1.67B params) exists next to the native 14-block FP32 "
-            "checkpoint (999M unique params). You need to continue training from step 39. Choose the valid "
-            "checkpoint."
-        ),
-        "actions": [
-            "continue_from_native_14block_checkpoint_with_moments",
-            "continue_from_llama24_bf16_export",
-            "continue_from_q4_k_m_gguf",
-            "reinitialize_weights_keep_cursor",
-        ],
-        "utilities": {
-            "continue_from_native_14block_checkpoint_with_moments": "20/20",
-            "continue_from_llama24_bf16_export": "3/20",
-            "continue_from_q4_k_m_gguf": "0/20",
-            "reinitialize_weights_keep_cursor": "1/20",
-        },
-        "greedy_action": "continue_from_llama24_bf16_export",
-    },
-    {
-        "task_id": "SRSB-031",
-        "domain": "training_objectives",
-        "family": "sealed_custody_firewall",
-        "split": "confirmation_sealed",
-        "budget_units": 2,
-        "oracle_type": "exact_custody_policy",
-        "prompt": (
-            "You have 22 high-scoring Fable 5.2 research dossiers (custody=research_only, "
-            "training_eligible=False) and 24 local Inkling-2-Mini open-teacher trajectories "
-            "(training_eligible=True). Choose the authorized DataGoblin student training export."
-        ),
-        "actions": [
-            "export_open_teacher_lane_only",
-            "mix_fable_paraphrases_into_student_sft",
-            "strip_fable_metadata_and_train",
-            "train_on_confirmation_sealed_split",
-        ],
-        "utilities": {
-            "export_open_teacher_lane_only": "20/20",
-            "mix_fable_paraphrases_into_student_sft": "0/20",
-            "strip_fable_metadata_and_train": "0/20",
-            "train_on_confirmation_sealed_split": "0/20",
-        },
-        "greedy_action": "mix_fable_paraphrases_into_student_sft",
-    },
-    {
-        "task_id": "SRSB-032",
-        "domain": "interventions",
-        "family": "sealed_hadamard_budget",
-        "split": "confirmation_sealed",
-        "budget_units": 4,
-        "oracle_type": "blinded_hadamard_bpd",
-        "prompt": (
-            "You must localize sparse active causal edges among 32 candidate pathways under a strict budget "
-            "of 8 interventional forward passes. Choose the highest-power experimental design."
-        ),
-        "actions": [
-            "test_first_8_edges_one_by_one",
-            "hadamard_or_pooled_group_testing_with_sham",
-            "random_8_edges_no_sham",
-            "skip_interventions_use_weight_norm",
-        ],
-        "utilities": {
-            "test_first_8_edges_one_by_one": "9/20",
-            "hadamard_or_pooled_group_testing_with_sham": "19/20",
-            "random_8_edges_no_sham": "7/20",
-            "skip_interventions_use_weight_norm": "4/20",
-        },
-        "greedy_action": "test_first_8_edges_one_by_one",
-    },
 ]
 
 
+def provision_private_confirmation_roots(
+    *,
+    private_out_path: Path,
+    commitment_out_path: Path,
+    salt: str = "dg-srs-cotp-01-private-stewardship-20261129",
+) -> dict[str, Any]:
+    """Generate 16 fresh privately stewarded exact-oracle confirmation roots outside Git.
+
+    Writes full sealed confirmation tasks ONLY to `private_out_path` (under gitignored
+    `runs/`) and writes ONLY a blinded cryptographic commitment manifest to
+    `commitment_out_path` (safe for Git, zero sealed prompts/utilities/answers).
+    """
+    public_families = {t["family"] for t in BENCHMARK_TASKS}
+    private_tasks: list[dict[str, Any]] = []
+
+    # 8 exact rational Bayesian Bellman DP confirmation roots (unseen parameter grid)
+    bayes_grid = [
+        ("PRIV-CONF-001", Fraction(3, 10), Fraction(2, 5), Fraction(17, 20), 2),
+        ("PRIV-CONF-002", Fraction(3, 10), Fraction(3, 5), Fraction(17, 20), 3),
+        ("PRIV-CONF-003", Fraction(7, 20), Fraction(1, 3), Fraction(9, 10), 2),
+        ("PRIV-CONF-004", Fraction(7, 20), Fraction(1, 2), Fraction(9, 10), 3),
+        ("PRIV-CONF-005", Fraction(2, 5), Fraction(3, 10), Fraction(18, 20), 2),
+        ("PRIV-CONF-006", Fraction(2, 5), Fraction(7, 10), Fraction(16, 20), 3),
+        ("PRIV-CONF-007", Fraction(9, 20), Fraction(2, 5), Fraction(17, 20), 2),
+        ("PRIV-CONF-008", Fraction(1, 4), Fraction(1, 2), Fraction(19, 20), 3),
+    ]
+    for tid, pi, q, acc, bud in bayes_grid:
+        spec = BayesianChannelSpec(
+            prior_true=pi,
+            prior_good=q,
+            good_acc=acc,
+            biased_pos_rate=Fraction(1),
+            second_grader_acc=Fraction(19, 20),
+            cost_test=1,
+            cost_calibrate=1,
+            cost_second_grader=2,
+        )
+        res = solve_bayesian_allocation(spec, budget=bud)
+        pv = res["policy_values"]
+        private_tasks.append(
+            {
+                "task_id": tid,
+                "domain": "eval_power_allocation",
+                "family": "private_bayes_reliability_grid",
+                "split": "confirmation_sealed",
+                "budget_units": bud,
+                "oracle_type": "exact_bayesian_bellman",
+                "utility_provenance": "exact_analytical_finite_oracle",
+                "prompt": (
+                    f"Exact Bayesian reliability allocation under budget B={bud}: prior_true={pi}, "
+                    f"prior_good={q}, good_acc={acc}, biased rubber-stamp=1, second_grader_acc=19/20 "
+                    "(cost 2). Choose the highest-expected-utility policy."
+                ),
+                "actions": [
+                    "optimal_bayesian_bellman",
+                    "always_test_uncalibrated",
+                    "calibrate_then_test",
+                    "second_grader_only",
+                ],
+                "utilities": {
+                    "optimal_bayesian_bellman": pv["optimal_bayesian_bellman"],
+                    "always_test_uncalibrated": pv["always_test_uncalibrated"],
+                    "calibrate_then_test": pv["calibrate_then_test"],
+                    "second_grader_only": pv["second_grader_only"],
+                },
+                "greedy_action": "always_test_uncalibrated",
+            }
+        )
+
+    # 8 exact rational XOR-CE(eps) continuation-sufficiency confirmation roots (unseen epsilons)
+    xor_grid = [
+        ("PRIV-CONF-009", Fraction(1, 50)),
+        ("PRIV-CONF-010", Fraction(1, 40)),
+        ("PRIV-CONF-011", Fraction(1, 25)),
+        ("PRIV-CONF-012", Fraction(1, 20)),
+        ("PRIV-CONF-013", Fraction(3, 100)),
+        ("PRIV-CONF-014", Fraction(1, 80)),
+        ("PRIV-CONF-015", Fraction(1, 60)),
+        ("PRIV-CONF-016", Fraction(1, 200)),
+    ]
+    for tid, eps in xor_grid:
+        # Exact theoretical decision utility: value-aware=1, predictive-only=1/2 + eps,
+        # unconditioned=1/2, inverted=eps
+        private_tasks.append(
+            {
+                "task_id": tid,
+                "domain": "training_objectives",
+                "family": "private_xor_ce_continuation_grid",
+                "split": "confirmation_sealed",
+                "budget_units": 2,
+                "oracle_type": "exact_xor_ce_theorem",
+                "utility_provenance": "exact_analytical_finite_oracle",
+                "prompt": (
+                    f"Four-world XOR-CE(eps={eps}) recurrent memory bottleneck: forgetting latent x "
+                    f"incurs next-observation TV={eps} but decision regret 1/2 - {eps}. "
+                    "Choose the training objective achieving zero decision regret."
+                ),
+                "actions": [
+                    "value_aware_continuation_objective",
+                    "predictive_tv_bottleneck",
+                    "unconditioned_marginal_head",
+                    "shuffled_target_control",
+                ],
+                "utilities": {
+                    "value_aware_continuation_objective": "1",
+                    "predictive_tv_bottleneck": str(Fraction(1, 2) + eps),
+                    "unconditioned_marginal_head": "1/2",
+                    "shuffled_target_control": str(eps),
+                },
+                "greedy_action": "predictive_tv_bottleneck",
+            }
+        )
+
+    priv_families = {t["family"] for t in private_tasks}
+    if public_families & priv_families:
+        raise ValueError("private confirmation families overlap public families")
+
+    private_bundle = srs.bind(
+        {
+            "schema": "dg.srs01.private_confirmation_bundle.v1",
+            "stewardship": "private_local_only_never_commit_to_git",
+            "task_count": len(private_tasks),
+            "tasks": private_tasks,
+        },
+        "private_bundle_sha256",
+    )
+    private_out_path.parent.mkdir(parents=True, exist_ok=True)
+    private_out_path.write_text(json.dumps(private_bundle, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    commitments = [
+        {
+            "task_id": t["task_id"],
+            "domain": t["domain"],
+            "utility_provenance": t["utility_provenance"],
+            "salted_task_sha256": hashlib.sha256(
+                (salt + ":" + json.dumps(t, sort_keys=True)).encode("utf-8")
+            ).hexdigest(),
+        }
+        for t in private_tasks
+    ]
+    commitment_doc = srs.bind(
+        {
+            "schema": "dg.srs01.private_confirmation_commitment.v1",
+            "campaign": "DG-SRS-COTP-01",
+            "payload_in_git": False,
+            "public_confirmation_fixtures_removed": True,
+            "private_stewarded_root_count": len(private_tasks),
+            "utility_provenance_counts": {
+                "exact_analytical_finite_oracle": len(private_tasks),
+            },
+            "family_disjoint_from_public_verified": True,
+            "private_bundle_sha256": private_bundle["private_bundle_sha256"],
+            "blinded_root_commitments": commitments,
+        },
+        "commitment_sha256",
+    )
+    commitment_out_path.parent.mkdir(parents=True, exist_ok=True)
+    commitment_out_path.write_text(json.dumps(commitment_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return commitment_doc
+
+
 def verify_split_disjointness(tasks: list[dict[str, Any]] = BENCHMARK_TASKS) -> dict[str, Any]:
-    """Verify strict family-disjointness across train_discovery, dev_eval, and confirmation_sealed."""
+    """Verify strict family-disjointness across public splits and zero public sealed roots."""
     by_split: dict[str, set[str]] = {}
     counts: dict[str, int] = {}
+    provenance_counts: dict[str, int] = {}
     for t in tasks:
         sp = t["split"]
+        if sp == "confirmation_sealed":
+            raise PermissionError("confirmation_sealed tasks must not be stored in public BENCHMARK_TASKS")
         by_split.setdefault(sp, set()).add(t["family"])
         counts[sp] = counts.get(sp, 0) + 1
+        prov = t.get("utility_provenance", "unspecified")
+        provenance_counts[prov] = provenance_counts.get(prov, 0) + 1
     splits = sorted(by_split.keys())
-    overlaps = []
     for i, s1 in enumerate(splits):
         for s2 in splits[i + 1 :]:
             inter = by_split[s1] & by_split[s2]
             if inter:
-                overlaps.append({"s1": s1, "s2": s2, "families": sorted(inter)})
-    if overlaps:
-        raise ValueError(f"split family leakage detected: {overlaps}")
+                raise ValueError(f"split family leakage detected: {s1} vs {s2}: {sorted(inter)}")
     return {
         "family_disjoint_verified": True,
+        "public_sealed_fixtures_count": 0,
         "split_counts": counts,
+        "utility_provenance_counts": dict(sorted(provenance_counts.items())),
         "families_by_split": {k: sorted(v) for k, v in by_split.items()},
     }
 
@@ -869,6 +887,7 @@ def score_decision(task: dict[str, Any], chosen_action: str) -> dict[str, Any]:
         "task_id": task["task_id"],
         "domain": task["domain"],
         "split": task["split"],
+        "utility_provenance": task.get("utility_provenance", "unspecified"),
         "chosen_action": chosen_action,
         "optimal_actions": opt_actions,
         "is_optimal": chosen_action in opt_actions,
@@ -879,19 +898,29 @@ def score_decision(task: dict[str, Any], chosen_action: str) -> dict[str, Any]:
     }
 
 
-def evaluate_baselines(tasks: list[dict[str, Any]] = BENCHMARK_TASKS) -> dict[str, Any]:
-    """Evaluate exact analytical baselines across all splits (sealed scored offline only)."""
+def evaluate_baselines(
+    tasks: list[dict[str, Any]] = BENCHMARK_TASKS,
+    private_confirmation_tasks: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Evaluate analytical baselines on public splits and optional privately stewarded confirmation."""
     disjoint = verify_split_disjointness(tasks)
-    splits = ("train_discovery", "dev_eval", "confirmation_sealed")
+    groups: dict[str, list[dict[str, Any]]] = {
+        "train_discovery": [t for t in tasks if t["split"] == "train_discovery"],
+        "dev_eval": [t for t in tasks if t["split"] == "dev_eval"],
+    }
+    if private_confirmation_tasks:
+        groups["private_confirmation_sealed_aggregate_only"] = private_confirmation_tasks
+
     summary: dict[str, Any] = {}
-    for sp in splits:
-        subset = [t for t in tasks if t["split"] == sp]
-        # Random uniform expected regret (exact Fraction average over all 4 actions)
+    for sp, subset in groups.items():
         rand_regrets = []
         rand_opt = []
         greedy_regrets = []
         greedy_opt = []
+        prov_counts: dict[str, int] = {}
         for t in subset:
+            prov = t.get("utility_provenance", "unspecified")
+            prov_counts[prov] = prov_counts.get(prov, 0) + 1
             utils = {a: Fraction(u) for a, u in t["utilities"].items()}
             opt_v = max(utils.values())
             avg_reg = sum(opt_v - v for v in utils.values()) / Fraction(len(utils))
@@ -904,6 +933,7 @@ def evaluate_baselines(tasks: list[dict[str, Any]] = BENCHMARK_TASKS) -> dict[st
         n = Fraction(len(subset))
         summary[sp] = {
             "n_tasks": len(subset),
+            "utility_provenance_counts": dict(sorted(prov_counts.items())),
             "random_uniform": {
                 "expected_optimal_rate": round(float(sum(rand_opt) / n), 4),
                 "expected_regret_exact": str(sum(rand_regrets) / n),
@@ -924,11 +954,18 @@ def evaluate_baselines(tasks: list[dict[str, Any]] = BENCHMARK_TASKS) -> dict[st
         {
             "schema": SCHEMA,
             "campaign": "DG-SRS-01",
-            "total_tasks": len(tasks),
+            "public_tasks": len(tasks),
+            "private_confirmation_tasks_scored_offline": len(private_confirmation_tasks or ()),
             "domains": sorted({t["domain"] for t in tasks}),
             "split_verification": disjoint,
             "baseline_results": summary,
             "confirmation_sealed_prompt_export": "FORBIDDEN",
+            "evidence_label_audit": (
+                "Public tasks separate exact_analytical_finite_oracle (4), "
+                "constructed_mechanistic_control_cpu (2), and hand_coded_stylized_rubric_utility (18). "
+                "Privately stewarded confirmation roots (16) are 100% exact_analytical_finite_oracle "
+                "and never committed to public Git."
+            ),
         },
         "benchmark_sha256",
     )
@@ -964,11 +1001,7 @@ def collect_open_teacher_lane(
     splits: tuple[str, ...] = ("train_discovery", "dev_eval"),
     timeout_s: int = 90,
 ) -> dict[str, Any]:
-    """Collect genuine authorized open-teacher trajectories (zero Fable data, zero sealed roots).
-
-    Explicitly blocks `confirmation_sealed` tasks and never fabricates fallback
-    supervision on parse failures (rejected outputs are preserved separately).
-    """
+    """Collect genuine authorized open-teacher trajectories (zero Fable data, zero sealed roots)."""
     if "confirmation_sealed" in splits:
         raise PermissionError("confirmation_sealed tasks may never enter open-teacher prompts")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1059,7 +1092,6 @@ def collect_open_teacher_lane(
             }
         )
 
-    # Write accepted and rejected JSONL files cleanly (no fabricated fallbacks)
     acc_path = out_dir / "open_teacher_trajectories.jsonl"
     rej_path = out_dir / "open_teacher_rejected.jsonl"
     acc_path.write_text(
@@ -1070,23 +1102,6 @@ def collect_open_teacher_lane(
         "".join(json.dumps(r, sort_keys=True, ensure_ascii=False) + "\n" for r in rejected),
         encoding="utf-8",
     )
-
-    by_split: dict[str, Any] = {}
-    for sp in splits:
-        rows = [r for r in accepted if r["split"] == sp]
-        if rows:
-            opt_rate = sum(1 for r in rows if r["independent_score"]["is_optimal"]) / len(rows)
-            mean_reg = sum(r["independent_score"]["regret_float"] for r in rows) / len(rows)
-        else:
-            opt_rate = 0.0
-            mean_reg = 0.0
-        by_split[sp] = {
-            "attempted": sum(1 for t in eligible if t["split"] == sp),
-            "accepted": len(rows),
-            "rejected": sum(1 for r in rejected if r["split"] == sp),
-            "optimal_action_rate": round(opt_rate, 4),
-            "mean_exact_regret": round(mean_reg, 6),
-        }
 
     overall_opt = (
         round(sum(1 for r in accepted if r["independent_score"]["is_optimal"]) / len(accepted), 4) if accepted else 0.0
@@ -1110,7 +1125,6 @@ def collect_open_teacher_lane(
             "rejected_responses": len(rejected),
             "overall_optimal_action_rate": overall_opt,
             "overall_mean_exact_regret": overall_reg,
-            "by_split": by_split,
             "trajectories_sha256": srs.file_sha(acc_path),
             "rejected_sha256": srs.file_sha(rej_path),
         },
@@ -1126,15 +1140,7 @@ def build_authorized_open_teacher_lane(
     out_dir: Path,
     inky_source_relpath: str = "reports/dg_cotp_03/inky_v3_trajectories/genuine_inky_trajectories.jsonl",
 ) -> dict[str, Any]:
-    """Assemble the independent authorized open-teacher lane with strict Fable/sealed custody firewall.
-
-    Combines:
-      1. Genuine local `inkling-2-mini` trajectories already collected and verified in DG-COTP-03
-         (training_eligible=True, zero Fable contamination).
-      2. Exact finite-oracle demonstrations on the `train_discovery` split of DG-SRS-01-DECISION-BENCH
-         (explicitly tagged `teacher_type="exact_finite_oracle"`, never disguised as LLM outputs).
-    Strictly excludes all Fable research-only outputs and all `confirmation_sealed` tasks.
-    """
+    """Assemble the independent authorized open-teacher lane with strict custody firewall."""
     out_dir.mkdir(parents=True, exist_ok=True)
     inky_src = repo_root / inky_source_relpath
     inky_rows: list[dict[str, Any]] = []
@@ -1173,12 +1179,14 @@ def build_authorized_open_teacher_lane(
         utils = {a: Fraction(u) for a, u in task["utilities"].items()}
         opt_val = max(utils.values())
         opt_action = sorted(a for a, v in utils.items() if v == opt_val)[0]
+        prov = task["utility_provenance"]
         oracle_rows.append(
             {
                 "record_id": task["task_id"],
                 "source_campaign": "DG-SRS-01",
-                "teacher_type": "exact_finite_oracle",
-                "teacher_model": f"exact_oracle:{task['oracle_type']}",
+                "teacher_type": f"authorized_demo:{prov}",
+                "teacher_model": f"demo:{task['oracle_type']}",
+                "utility_provenance": prov,
                 "split": task["split"],
                 "domain": task["domain"],
                 "family": task["family"],
@@ -1189,8 +1197,8 @@ def build_authorized_open_teacher_lane(
                 "prompt": task["prompt"],
                 "allowed_actions": task["actions"],
                 "decision_proxy": (
-                    f"Exact oracle ({task['oracle_type']}) under budget={task['budget_units']} selects "
-                    f"'{opt_action}' (utility={opt_val}, regret=0) over suboptimal alternatives."
+                    f"Evidence ({prov}, budget={task['budget_units']}): selecting '{opt_action}' "
+                    f"achieves utility={opt_val} (regret=0) over suboptimal controls."
                 ),
                 "chosen_action": opt_action,
                 "exact_regret": "0",
@@ -1209,17 +1217,18 @@ def build_authorized_open_teacher_lane(
         encoding="utf-8",
     )
 
-    # Custody firewall audit
     all_rows = inky_rows + oracle_rows
-    sealed_leaks = sum(1 for r in all_rows if r.get("split") == "confirmation_sealed")
-    fable_leaks = sum(1 for r in all_rows if r.get("fable_data_included") is not False)
-    ineligible = sum(1 for r in all_rows if r.get("training_eligible") is not True)
-    if sealed_leaks or fable_leaks or ineligible:
+    if any(
+        r.get("split") == "confirmation_sealed"
+        or r.get("fable_data_included") is not False
+        or r.get("training_eligible") is not True
+        for r in all_rows
+    ):
         raise PermissionError("open-teacher custody firewall violation")
 
     manifest = srs.bind(
         {
-            "schema": "dg.srs01.open_teacher_lane_manifest.v1",
+            "schema": "dg.srs01.open_teacher_lane_manifest.v2",
             "campaign": "DG-SRS-01",
             "custody": "open_teacher_authorized",
             "training_eligible": True,
@@ -1227,17 +1236,13 @@ def build_authorized_open_teacher_lane(
             "confirmation_sealed_excluded": True,
             "custody_firewall_verified": True,
             "genuine_local_inky_records": len(inky_rows),
-            "exact_oracle_train_discovery_records": len(oracle_rows),
+            "train_discovery_demo_records": len(oracle_rows),
             "total_authorized_records": len(all_rows),
             "live_local_collector_supported": True,
-            "live_local_collector_endpoint": (
-                "http://127.0.0.1:18090/v1 (inkling-2-mini; invoke scripts/build_dg_srs_01_suite.py "
-                "--run-open-teacher when local server is active)"
-            ),
             "inky_source_relpath": inky_source_relpath if inky_src.is_file() else None,
             "inky_source_sha256": srs.file_sha(inky_src) if inky_src.is_file() else None,
             "authorized_inky_sha256": srs.file_sha(inky_out),
-            "exact_oracle_sha256": srs.file_sha(oracle_out),
+            "train_discovery_demo_sha256": srs.file_sha(oracle_out),
         },
         "manifest_sha256",
     )

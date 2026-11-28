@@ -1,8 +1,10 @@
 {
   "campaign": "DG-SRS-01",
-  "plan_sha256": "93e187c52d455a2ed1058716b48fc978e8aab2cb3170ee7609a44753c45457ef",
+  "evidence_discipline_note": "SRS-001/002/004 use synthetic_planning_calibration_scenario inputs; SRS-006 uses constructed_mechanistic_control_cpu outputs. None constitute real 1B empirical confirmation.",
+  "plan_sha256": "6ac5320fb5d049734cbc0fd252c44e42b3aed71a142b5c96930d2dd0b7c2681d",
   "plans": [
     {
+      "empirical_confirmation_readiness": "NOT_EMPIRICALLY_CONFIRMED_REQUIRES_REAL_MODEL_DEV_PILOT",
       "evalmath_audit_receipt": {
         "all_applicable": true,
         "authority_separation": {
@@ -85,15 +87,17 @@
         "schema_version": "dg.cotp02.evalmath_audit_receipt.v1"
       },
       "gym_adapter": "aleph_progress_telemetry",
-      "question": "Resolve whether Aleph Stage-100M code_tests rapid NLL drop and edu rebound stem from corpus duplication or LR schedule",
+      "pilot_evidence_label": "synthetic_planning_calibration_scenario",
+      "question": "Resolve whether Aleph Stage-100M code_tests rebound (1.20 -> 3.72 -> 2.28) and edu_ref step-383 spike (6.31) reflect shard heterogeneity vs LR schedule",
       "resolving_sequence": [
-        "1. Run read-only corpus duplication & n-gram overlap audit on Stage-100M code_tests vs edu lanes (CPU, $0)",
-        "2. Evaluate frozen step-341 and step-383 (100M) checkpoints on held-out public-dev panel across >=24 independent document roots",
-        "3. Only branch LR/mixture if paired dev-panel NLL delta clears the EvalMath mechanistic variation floor"
+        "1. Audit Stage-100M shard boundaries at steps 300-383 on CPU ($0)",
+        "2. Evaluate frozen step-383 (100M) checkpoint on unacquired held-out public-dev panel (>=24 roots)",
+        "3. Freeze prospective Stage-500M forecasts before launching steps > 383"
       ],
       "root_id": "SRS-001"
     },
     {
+      "empirical_confirmation_readiness": "NOT_EMPIRICALLY_CONFIRMED_REQUIRES_REAL_MODEL_DEV_PILOT",
       "evalmath_audit_receipt": {
         "all_applicable": true,
         "authority_separation": {
@@ -176,15 +180,17 @@
         "schema_version": "dg.cotp02.evalmath_audit_receipt.v1"
       },
       "gym_adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+      "pilot_evidence_label": "synthetic_planning_calibration_scenario",
       "question": "Separate fixed 2-visit vs randomized-visit vs untied 24-block compute-matched transfer",
       "resolving_sequence": [
-        "1. Run separate matched-token AND matched-executed-block arms on CPU proxy gym before touching 1B schedule",
-        "2. Measure visit-by-visit gradient norm & OOD depth-3/4 accuracy across independent compositional roots",
-        "3. Gate any 1B recurrence-schedule branch on beating both matched controls above mechanistic variation floor"
+        "1. Run separate matched-token AND matched-executed-block arms on CPU proxy gym",
+        "2. Measure visit-by-visit gradient norm & OOD depth-3/4 accuracy on independent roots",
+        "3. Gate any 1B recurrence-schedule branch on beating both matched controls"
       ],
       "root_id": "SRS-002"
     },
     {
+      "empirical_confirmation_readiness": "NOT_EMPIRICALLY_CONFIRMED_REQUIRES_REAL_MODEL_DEV_PILOT",
       "evalmath_audit_receipt": {
         "all_applicable": true,
         "authority_separation": {
@@ -267,15 +273,17 @@
         "schema_version": "dg.cotp02.evalmath_audit_receipt.v1"
       },
       "gym_adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+      "pilot_evidence_label": "synthetic_planning_calibration_scenario",
       "question": "Determine whether exact intermediate step labels beat repeated-terminal labels beyond loss-weight scaling",
       "resolving_sequence": [
         "1. Execute 4-arm matched-weight design: terminal_only, terminal_repeated, stepwise_exact, stepwise_shuffled",
-        "2. Confirm negative control (stepwise_shuffled <= terminal_only) before attributing gain to step labels",
-        "3. Track correct-to-wrong transition rate across visits to rule out late-visit overwriting"
+        "2. Confirm negative control (stepwise_shuffled <= terminal_only) before attributing gain",
+        "3. Track correct-to-wrong transition rate across visits to rule out overwriting"
       ],
       "root_id": "SRS-004"
     },
     {
+      "empirical_confirmation_readiness": "NOT_EMPIRICALLY_CONFIRMED_REQUIRES_REAL_MODEL_DEV_PILOT",
       "evalmath_audit_receipt": {
         "all_applicable": true,
         "authority_separation": {
@@ -289,7 +297,7 @@
           "frc_self_evaluation",
           "mechinterp_power"
         ],
-        "receipt_sha256": "f6935488d714a3ba845dec5bb6488f9ec5ef761f680ebe5cb42a4d20c39f0304",
+        "receipt_sha256": "691451b956d80b66c72273e5f0650e5a5f77266b752a858bf0cea1fe948b7e71",
         "results": {
           "feedback_channel_leakage": {
             "applicability": {
@@ -345,29 +353,30 @@
               "module": "mechinterp_evaluation_power",
               "violations": []
             },
-            "approx_worlds_for_80pct_power": 7,
+            "approx_worlds_for_80pct_power": 12,
             "decision": "READY_FOR_CONFIRMATION",
-            "mean_pilot_effect": "39/200",
+            "mean_pilot_effect": "2273/12000",
             "mechanistic_variation_floor": "1/20",
             "minimum_exact_sign_test_roots": 7,
             "order_statistic_rank": 60,
             "reasons": [],
-            "upper_sham_quantile": "3/100"
+            "upper_sham_quantile": "0"
           }
         },
         "schema_version": "dg.cotp02.evalmath_audit_receipt.v1"
       },
       "gym_adapter": "bpd_rank_vs_dose_matched_sham_cpu",
+      "pilot_evidence_label": "constructed_mechanistic_control_cpu",
       "question": "Determine whether NC-08 source-only rank selection beats dose-matched orthogonal sham rank truncation",
       "resolving_sequence": [
         "1. Calibrate dose-matched orthogonal sham tolerance floor first (exact order-statistic bound)",
-        "2. Run paired target-vs-sham truncation on >=40 independent roots (no pseudo-replication across passes)",
-        "3. Promote pass-indexed compression only if sham_admission <= alpha and paired effect exceeds variation floor"
+        "2. Run paired target-vs-sham truncation on >=40 independent roots (no pass pseudo-replication)",
+        "3. Promote pass-indexed compression only after real-model dev pilot clears sham floor"
       ],
       "root_id": "SRS-006"
     }
   ],
-  "schema": "dg.srs01.evalmath_experiment_plan.v1",
+  "schema": "dg.srs01.evalmath_experiment_plan.v2",
   "scope": "Exact-rational EvalMath planning receipts; advisory only, not execution authorization.",
   "wave_roots": [
     "SRS-001",

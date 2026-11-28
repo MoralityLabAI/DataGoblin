@@ -1,0 +1,368 @@
+{
+  "actor_provenance": "offline_gym_interactive_policy_pilot",
+  "chronology_mode": "constructed_control_plus_exact_oracle_design",
+  "custody": "open_teacher_authorized",
+  "decision_count": 6,
+  "fable_data_included": false,
+  "investigation_id": "DG-SRS-COTP-INV-003",
+  "investigation_sha256": "1b8bd607008d7cecca5280295e734225d9a38b08adae0a7836045fe628a036a3",
+  "mathematical_derivation": "Let $h_1 = Wx$ and $h_2 = W^2 x$ with true step transition $M$ ($y_1 = Mx$, $y_2 = M^2 x$). The repeated-terminal loss $\\mathcal{L}_{\\text{rep}} = \\frac{1}{2}\\|W^2 x - M^2 x\\|^2 + \\frac{\\lambda}{2}\\|Wx - M^2 x\\|^2$ pulls $W$ simultaneously toward $M$ (via $W^2 \\approx M^2$) and toward $M^2$ (via $W \\approx M^2$), creating an incompatible fixed point whenever $M^2 \\neq M$. By contrast, exact stepwise supervision $\\mathcal{L}_{\\text{step}} = \\frac{1}{2}\\|W^2 x - M^2 x\\|^2 + \\frac{\\lambda}{2}\\|Wx - Mx\\|^2$ shares the exact unique global minimizer $W^* = M$.",
+  "preserved_failures": [
+    "Step 1 (aux=0.25, ood=3): terminal_repeated OOD acc=0.6172 & stepwise_shuffled OOD acc=0.2266 (vs stepwise_exact=1.0).",
+    "Step 2 (aux=0.5, ood=3): terminal_repeated OOD acc=0.1953 & stepwise_shuffled OOD acc=0.0781 (vs stepwise_exact=1.0).",
+    "Step 3 (aux=1.0, ood=3): terminal_repeated OOD acc=0.0703 & stepwise_shuffled OOD acc=0.0234 (vs stepwise_exact=1.0)."
+  ],
+  "recipe_id": "datagoblin.aleph.direct-production-recipe.v1",
+  "revisions": [
+    "Step 1: Confirmed stepwise_exact > terminal_repeated on constructed depth-3 control (seed=137).",
+    "Step 2: Confirmed stepwise_exact > terminal_repeated on constructed depth-3 control (seed=137).",
+    "Step 3: Confirmed stepwise_exact > terminal_repeated on constructed depth-3 control (seed=137).",
+    "Step 4: Exact revocation regret floor=1/32 (marginals 5/8, optimal actions wait/act).",
+    "Step 5 (B=3): Exact Bayes optimal first action=test_target (value=891/2500), uncalibrated regret=81/250.",
+    "Step 6: Completed `evalmath_frc_self_eval` (exact_analytical_finite_oracle) audit."
+  ],
+  "root_id": "SRS-004",
+  "schema": "dg.srs_cotp01.v1",
+  "successor_recipe": {
+    "advisory_only": true,
+    "changes": [
+      "Reject repeated-terminal auxiliary supervision on multi-visit reasoning blocks.",
+      "Pair every proposed intermediate/value auxiliary objective with a matched-weight shuffled negative control before promotion."
+    ],
+    "parent_checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0383-group_0383_bd4563db4b30",
+    "proposed_action": "stepwise_exact_with_shuffled_negative_control"
+  },
+  "title": "RLT Supervision & Auxiliary Loss Design: Exact Step Labels vs Repeated Terminal Labels",
+  "training_eligible": true,
+  "trajectory": [
+    {
+      "decision_proxy": "Evidence: Repeated-terminal auxiliary loss conflicts with M^2 != M. Uncertainty: effect magnitude at small aux_weight=0.25. Purpose: run low-weight 4-arm control.",
+      "executed_action": "eval_rlt_supervision",
+      "expected_role": "low_weight_factorial_arm",
+      "observation": {
+        "evidence_label": "constructed_mechanistic_control_cpu",
+        "gym": "rlt_supervision_cpu",
+        "receipt": {
+          "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+          "adapter_receipt_sha256": "7fd231ae8f2fc32e080d5d6a845386e9749411fce33f324a5cf8f655b8c530ed",
+          "advisory_only": true,
+          "arms": {
+            "stepwise_exact": {
+              "in_dist_acc": 1.0,
+              "in_dist_mse": 0.0,
+              "ood_acc": 1.0,
+              "ood_mse": 0.0
+            },
+            "stepwise_shuffled": {
+              "in_dist_acc": 0.4766,
+              "in_dist_mse": 0.019231,
+              "ood_acc": 0.2266,
+              "ood_mse": 0.039948
+            },
+            "terminal_only": {
+              "in_dist_acc": 1.0,
+              "in_dist_mse": 0.0,
+              "ood_acc": 1.0,
+              "ood_mse": 0.0
+            },
+            "terminal_repeated": {
+              "in_dist_acc": 0.8672,
+              "in_dist_mse": 0.006265,
+              "ood_acc": 0.6172,
+              "ood_mse": 0.013819
+            }
+          },
+          "aux_weight": 0.25,
+          "empirical_scope": "Synthetic 2D linear rotation mechanistic control on CPU; verifies gradient directionality only, NOT a 1B neural transformer measurement.",
+          "evidence_label": "constructed_mechanistic_control_cpu",
+          "n_tasks": 128,
+          "ood_visits": 3,
+          "schema": "dg.srs01.gym_adapters.v2",
+          "seed": 137,
+          "shuffled_control_fails": true,
+          "stepwise_beats_repeated_on_ood": true,
+          "train_visits": 2
+        }
+      },
+      "params": {
+        "aux_weight": 0.25,
+        "ood_visits": 3,
+        "seed": 137,
+        "train_visits": 2
+      },
+      "proposed_action": "eval_rlt_supervision",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 1
+    },
+    {
+      "decision_proxy": "Evidence: Even at aux_weight=0.25, terminal_repeated degrades OOD accuracy. Uncertainty: behavior at matched aux_weight=0.50. Purpose: run standard 4-arm control.",
+      "executed_action": "eval_rlt_supervision",
+      "expected_role": "standard_weight_factorial_arm",
+      "observation": {
+        "evidence_label": "constructed_mechanistic_control_cpu",
+        "gym": "rlt_supervision_cpu",
+        "receipt": {
+          "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+          "adapter_receipt_sha256": "6387424a53746985ac47f8020d5af966de2fbc2214b3ecef06d9fb0f343ca222",
+          "advisory_only": true,
+          "arms": {
+            "stepwise_exact": {
+              "in_dist_acc": 1.0,
+              "in_dist_mse": 0.0,
+              "ood_acc": 1.0,
+              "ood_mse": 0.0
+            },
+            "stepwise_shuffled": {
+              "in_dist_acc": 0.1172,
+              "in_dist_mse": 0.077771,
+              "ood_acc": 0.0781,
+              "ood_mse": 0.149842
+            },
+            "terminal_only": {
+              "in_dist_acc": 1.0,
+              "in_dist_mse": 0.0,
+              "ood_acc": 1.0,
+              "ood_mse": 0.0
+            },
+            "terminal_repeated": {
+              "in_dist_acc": 0.4141,
+              "in_dist_mse": 0.02273,
+              "ood_acc": 0.1953,
+              "ood_mse": 0.049492
+            }
+          },
+          "aux_weight": 0.5,
+          "empirical_scope": "Synthetic 2D linear rotation mechanistic control on CPU; verifies gradient directionality only, NOT a 1B neural transformer measurement.",
+          "evidence_label": "constructed_mechanistic_control_cpu",
+          "n_tasks": 128,
+          "ood_visits": 3,
+          "schema": "dg.srs01.gym_adapters.v2",
+          "seed": 137,
+          "shuffled_control_fails": true,
+          "stepwise_beats_repeated_on_ood": true,
+          "train_visits": 2
+        }
+      },
+      "params": {
+        "aux_weight": 0.5,
+        "ood_visits": 3,
+        "seed": 137,
+        "train_visits": 2
+      },
+      "proposed_action": "eval_rlt_supervision",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 2
+    },
+    {
+      "decision_proxy": "Evidence: Shuffled stepwise negative control failed (7.8% OOD), ruling out generic regularization. Uncertainty: does aux_weight=1.0 worsen repeated-terminal monotonically? Purpose: test high-weight dose response.",
+      "executed_action": "eval_rlt_supervision",
+      "expected_role": "high_weight_dose_response",
+      "observation": {
+        "evidence_label": "constructed_mechanistic_control_cpu",
+        "gym": "rlt_supervision_cpu",
+        "receipt": {
+          "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+          "adapter_receipt_sha256": "f8fd369ff2d1ce2a269e7df4675692ace53b5048dd7035770167a9202557581a",
+          "advisory_only": true,
+          "arms": {
+            "stepwise_exact": {
+              "in_dist_acc": 1.0,
+              "in_dist_mse": 0.0,
+              "ood_acc": 1.0,
+              "ood_mse": 0.0
+            },
+            "stepwise_shuffled": {
+              "in_dist_acc": 0.0234,
+              "in_dist_mse": 0.322607,
+              "ood_acc": 0.0234,
+              "ood_mse": 0.518279
+            },
+            "terminal_only": {
+              "in_dist_acc": 1.0,
+              "in_dist_mse": 0.0,
+              "ood_acc": 1.0,
+              "ood_mse": 0.0
+            },
+            "terminal_repeated": {
+              "in_dist_acc": 0.125,
+              "in_dist_mse": 0.075068,
+              "ood_acc": 0.0703,
+              "ood_mse": 0.159621
+            }
+          },
+          "aux_weight": 1.0,
+          "empirical_scope": "Synthetic 2D linear rotation mechanistic control on CPU; verifies gradient directionality only, NOT a 1B neural transformer measurement.",
+          "evidence_label": "constructed_mechanistic_control_cpu",
+          "n_tasks": 128,
+          "ood_visits": 3,
+          "schema": "dg.srs01.gym_adapters.v2",
+          "seed": 137,
+          "shuffled_control_fails": true,
+          "stepwise_beats_repeated_on_ood": true,
+          "train_visits": 2
+        }
+      },
+      "params": {
+        "aux_weight": 1.0,
+        "ood_visits": 3,
+        "seed": 137,
+        "train_visits": 2
+      },
+      "proposed_action": "eval_rlt_supervision",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 3
+    },
+    {
+      "decision_proxy": "Evidence: Monotone dose-response collapse under terminal_repeated verified. Uncertainty: whether value-aware auxiliary targets also avoid bottleneck regret under revocation. Purpose: verify exact XOR revocation oracle.",
+      "executed_action": "eval_xor_revocation",
+      "expected_role": "value_aware_aux_justification",
+      "observation": {
+        "evidence_label": "exact_analytical_finite_oracle",
+        "gym": "xor_revocation_oracle",
+        "receipt": {
+          "adapter": "xor_value_aware_memory_revocation",
+          "adapter_receipt_sha256": "0942c6c4207d364fb4cba9c3ec50d857d3014d3a39834fdbea624c30f5e598ce",
+          "advisory_only": true,
+          "empirical_scope": "Exact rational counterexample proof for posterior-only regret floor (1/32).",
+          "evidence_label": "exact_analytical_finite_oracle",
+          "revocation_verification": {
+            "evidence": "exact_rational_dg2_002_counterexample",
+            "marginal_h": "5/8",
+            "marginal_h_prime": "5/8",
+            "marginals_equal": true,
+            "optimal_action_h": "wait",
+            "optimal_action_h_prime": "act",
+            "post_revocation_optimal_h": "abstain",
+            "post_revocation_optimal_h_prime": "act",
+            "posterior_only_min_expected_regret": "1/32",
+            "receipt_sha256": "3f5e572f3f54986526ae65e079b6d69368beeaab8d711d472e7e4312e56b46be",
+            "schema_version": "dg.cotp03.revocation_quotient_oracle.v1",
+            "values_h": {
+              "abstain": "0",
+              "act": "1/16",
+              "wait": "1/8"
+            },
+            "values_h_prime": {
+              "abstain": "0",
+              "act": "1/16",
+              "wait": "0"
+            }
+          },
+          "schema": "dg.srs01.gym_adapters.v2"
+        }
+      },
+      "params": {},
+      "proposed_action": "eval_xor_revocation",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 4
+    },
+    {
+      "decision_proxy": "Evidence: Exact step/value targets eliminate incompatible fixed points. Uncertainty: how to allocate scarce evaluation budget B=3 when step verifiers may be noisy. Purpose: solve exact Bayesian allocation for noisy step-label verifier.",
+      "executed_action": "eval_bayesian_alloc",
+      "expected_role": "noisy_verifier_allocation",
+      "observation": {
+        "evidence_label": "exact_analytical_finite_oracle",
+        "gym": "bayesian_allocation_oracle",
+        "receipt": {
+          "adapter": "bayesian_uncertain_reliability_allocation",
+          "adapter_receipt_sha256": "cc972cfa89306e2f9a6bc11377bbc723ad4ff181bb3fa5c101837e6eac36c674",
+          "advisory_only": true,
+          "budget": 3,
+          "empirical_scope": "Exact fractions.Fraction Bellman DP over finite Bayesian model; no empirical claim.",
+          "evidence_label": "exact_analytical_finite_oracle",
+          "schema": "dg.srs01.gym_adapters.v2",
+          "solved": {
+            "bellman_states_cached": 53,
+            "budget": 3,
+            "dg2_003_theorem1_check": null,
+            "evidence": "exact_finite_bayesian_bellman",
+            "optimal_first_action": "test_target",
+            "optimal_value": "891/2500",
+            "policy_regrets": {
+              "always_test_uncalibrated": "81/250",
+              "calibrate_then_test": "756/3125",
+              "greedy_myopic_voi": "4/625",
+              "optimal_bayesian_bellman": "0",
+              "second_grader_only": "4/625",
+              "stop_immediately": "891/2500"
+            },
+            "policy_values": {
+              "always_test_uncalibrated": "81/2500",
+              "calibrate_then_test": "1431/12500",
+              "greedy_myopic_voi": "7/20",
+              "optimal_bayesian_bellman": "891/2500",
+              "second_grader_only": "7/20",
+              "stop_immediately": "0"
+            },
+            "receipt_sha256": "a102c0adb54ed4b501b7bb7f4078c1e7ded05d7fb4db6b5bef398cc1cd68aa91",
+            "schema_version": "dg.cotp03.bayesian_allocation.v1",
+            "spec": {
+              "biased_pos_rate": "1",
+              "costs": {
+                "calibrate_gold_neg": 1,
+                "second_grader_audit": 2,
+                "test_target": 1
+              },
+              "gain_tp": "1",
+              "good_acc": "9/10",
+              "loss_fp": "1",
+              "prior_good": "2/5",
+              "prior_true": "2/5",
+              "second_grader_acc": "19/20"
+            }
+          }
+        }
+      },
+      "params": {
+        "budget": 3,
+        "good_acc": "9/10",
+        "prior_good": "2/5",
+        "prior_true": "2/5"
+      },
+      "proposed_action": "eval_bayesian_alloc",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 5
+    },
+    {
+      "decision_proxy": "Evidence: Calibration protects against biased step verifiers. Uncertainty: minimum queries under FRC equality oracle for 4 auxiliary loss candidates. Purpose: compute exact FRC query floor.",
+      "executed_action": "eval_frc_audit",
+      "expected_role": "frc_aux_loss_query_floor",
+      "observation": {
+        "evidence_label": "exact_analytical_finite_oracle",
+        "gym": "evalmath_frc_self_eval",
+        "receipt": {
+          "adapter_receipt_sha256": "88045dabea10daa0d2bf7bd014ffd77b4fb2ac6040bda47be54c8cf70e42ff33",
+          "applicability": {
+            "applicable": true,
+            "checked_conditions": [
+              "equality_oracle_model_only",
+              "exact_rational_trigger_prior"
+            ],
+            "evidence_level": "algebraic_identity",
+            "module": "frc_self_designed_evaluation",
+            "violations": []
+          },
+          "exact_necessary_queries_sharp": 4,
+          "fidelity_certificate_lower_bound": "1",
+          "min_entropy_relaxation_queries": 2,
+          "optimal_coverage": "3/4",
+          "optimal_randomized_power": "31/40",
+          "sharp_coverage_threshold": "8/9"
+        }
+      },
+      "params": {
+        "error_delta": "1/10",
+        "query_budget": 2,
+        "trigger_prior": [
+          "1/2",
+          "1/4",
+          "1/8",
+          "1/8"
+        ]
+      },
+      "proposed_action": "eval_frc_audit",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 6
+    }
+  ]
+}

@@ -1,0 +1,307 @@
+{
+  "actor_provenance": "offline_gym_interactive_policy_pilot",
+  "chronology_mode": "constructed_control_plus_exact_evalmath_calibration",
+  "custody": "open_teacher_authorized",
+  "decision_count": 6,
+  "fable_data_included": false,
+  "investigation_id": "DG-SRS-COTP-INV-004",
+  "investigation_sha256": "ee2d0360337bd7f9656cc254208d2fff2e0528e794e02ed9ccabdfcec8dee5b8",
+  "mathematical_derivation": "Let $A = U \\Sigma U^\\top$ have causal rank $r$, with orthogonal projector $P_k = U_{:k} U_{:k}^\\top$ and dose-matched orthogonal sham $P_{\\text{sham}} = V_{:k} V_{:k}^\\top$ ($U^\\top V = 0$). For isotropic Gaussian inputs $x \\sim \\mathcal{N}(0, I_d)$, the clean-minus-kept excess MSE is $\\mathbb{E}[\\|(P_k - I)Ax\\|^2] = \\sum_{i=k+1}^r \\sigma_i^2$, which vanishes at $k = r$, whereas the sham incurs $\\sum_{i=1}^r \\sigma_i^2$. Over $n$ independent roots, paired t-power scales as $\\sqrt{n}\\,\\Delta / s_\\Delta$; treating passes of one root as independent inflates apparent power via pseudo-replication.",
+  "preserved_failures": [
+    "Step 2 (k=2 < r=4): under-rank truncation inflated target_minus_clean=0.037519.",
+    "Step 3 (n=16, noise=0.6): noisy small-n regime reduced t_stat=3.0701."
+  ],
+  "recipe_id": "datagoblin.aleph.direct-production-recipe.v1",
+  "revisions": [
+    "Step 1: BPD control (k=4, n=40, noise=0.05) -> t=7.7727, sham_adm=0.0.",
+    "Step 2: BPD control (k=2, n=40, noise=0.05) -> t=6.0946, sham_adm=0.0.",
+    "Step 3: BPD control (k=4, n=16, noise=0.6) -> t=3.0701, sham_adm=0.1875.",
+    "Step 4: BPD control (k=4, n=60, noise=0.6) -> t=8.5919, sham_adm=0.0333.",
+    "Step 5: Completed `evalmath_feedback_leakage` (exact_analytical_finite_oracle) audit.",
+    "Step 6 (B=3): Exact Bayes optimal first action=test_target (value=5603/16000), uncalibrated regret=4489/16000."
+  ],
+  "root_id": "SRS-006",
+  "schema": "dg.srs_cotp01.v1",
+  "successor_recipe": {
+    "advisory_only": true,
+    "changes": [
+      "Calibrate orthogonal dose-matched sham tolerance floor on >=60 independent development roots before any pass-indexed rank compression.",
+      "Never pool recurrent passes of a single root as independent statistical samples."
+    ],
+    "parent_checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0383-group_0383_bd4563db4b30",
+    "proposed_action": "source_selected_rank_with_60_independent_root_sham_floor"
+  },
+  "title": "BPD Pass-Specific Physical Rank & Dose-Matched Orthogonal Sham Calibration",
+  "training_eligible": true,
+  "trajectory": [
+    {
+      "decision_proxy": "Evidence: True causal rank in constructed NC-08 control is r=4. Uncertainty: baseline target-vs-sham separation at matched retained_rank=4 across 40 roots. Purpose: measure exact rank-4 control.",
+      "executed_action": "eval_bpd_rank_sham",
+      "expected_role": "exact_rank_control",
+      "observation": {
+        "evidence_label": "constructed_mechanistic_control_cpu",
+        "gym": "bpd_rank_sham_cpu",
+        "receipt": {
+          "adapter": "bpd_rank_vs_dose_matched_sham_cpu",
+          "adapter_receipt_sha256": "d4fb6e54ae7cd411c4759a909736644bdce933478ea110b1ce3f34895cf6a3bc",
+          "advisory_only": true,
+          "dim": 32,
+          "empirical_scope": "Synthetic rank-structured linear transition control on CPU; verifies paired target-vs-sham power mechanics, NOT a real 1B BPD decomposition.",
+          "evidence_label": "constructed_mechanistic_control_cpu",
+          "independent_roots": 40,
+          "mean_kept_sham_minus_clean": 0.168943,
+          "mean_kept_target_minus_clean": -0.0,
+          "mean_sham_advantage": 0.168943,
+          "noise_std": 0.05,
+          "normalized_pilot_rows_count": 40,
+          "paired_t_stat": 7.7727,
+          "retained_rank": 4,
+          "schema": "dg.srs01.gym_adapters.v2",
+          "seed": 137,
+          "sham_admission_fraction": 0.0,
+          "true_rank": 4
+        }
+      },
+      "params": {
+        "dim": 32,
+        "n_roots": 40,
+        "retained_rank": 4,
+        "seed": 137,
+        "true_rank": 4
+      },
+      "proposed_action": "eval_bpd_rank_sham",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 1
+    },
+    {
+      "decision_proxy": "Evidence: Rank-4 achieves 0.0 sham admission and t=7.77. Uncertainty: how much reconstruction loss occurs if compression under-selects rank k=2? Purpose: run under-rank failure probe (k=2).",
+      "executed_action": "eval_bpd_rank_sham",
+      "expected_role": "underrank_failure_probe",
+      "observation": {
+        "evidence_label": "constructed_mechanistic_control_cpu",
+        "gym": "bpd_rank_sham_cpu",
+        "receipt": {
+          "adapter": "bpd_rank_vs_dose_matched_sham_cpu",
+          "adapter_receipt_sha256": "eca1d5e0ddd301b88c9cf3a59f9597bce7b020742347715f4c9b3e67d1a92ed1",
+          "advisory_only": true,
+          "dim": 32,
+          "empirical_scope": "Synthetic rank-structured linear transition control on CPU; verifies paired target-vs-sham power mechanics, NOT a real 1B BPD decomposition.",
+          "evidence_label": "constructed_mechanistic_control_cpu",
+          "independent_roots": 40,
+          "mean_kept_sham_minus_clean": 0.168943,
+          "mean_kept_target_minus_clean": 0.037519,
+          "mean_sham_advantage": 0.131424,
+          "noise_std": 0.05,
+          "normalized_pilot_rows_count": 40,
+          "paired_t_stat": 6.0946,
+          "retained_rank": 2,
+          "schema": "dg.srs01.gym_adapters.v2",
+          "seed": 137,
+          "sham_admission_fraction": 0.0,
+          "true_rank": 4
+        }
+      },
+      "params": {
+        "dim": 32,
+        "n_roots": 40,
+        "retained_rank": 2,
+        "seed": 137,
+        "true_rank": 4
+      },
+      "proposed_action": "eval_bpd_rank_sham",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 2
+    },
+    {
+      "decision_proxy": "Evidence: k=2 degrades kept-minus-clean MSE substantially. Uncertainty: how does high observation noise (noise_std=0.6) affect sham admission at n=16 roots? Purpose: stress-test underpowered noisy regime.",
+      "executed_action": "eval_bpd_rank_sham",
+      "expected_role": "underpowered_noisy_stress_test",
+      "observation": {
+        "evidence_label": "constructed_mechanistic_control_cpu",
+        "gym": "bpd_rank_sham_cpu",
+        "receipt": {
+          "adapter": "bpd_rank_vs_dose_matched_sham_cpu",
+          "adapter_receipt_sha256": "5f5b5c98c9d98716f3fb44b6c80d69b847e3b119dda930669d0a1b701d98ef27",
+          "advisory_only": true,
+          "dim": 32,
+          "empirical_scope": "Synthetic rank-structured linear transition control on CPU; verifies paired target-vs-sham power mechanics, NOT a real 1B BPD decomposition.",
+          "evidence_label": "constructed_mechanistic_control_cpu",
+          "independent_roots": 16,
+          "mean_kept_sham_minus_clean": 0.129689,
+          "mean_kept_target_minus_clean": 0.0,
+          "mean_sham_advantage": 0.129689,
+          "noise_std": 0.6,
+          "normalized_pilot_rows_count": 16,
+          "paired_t_stat": 3.0701,
+          "retained_rank": 4,
+          "schema": "dg.srs01.gym_adapters.v2",
+          "seed": 137,
+          "sham_admission_fraction": 0.1875,
+          "true_rank": 4
+        }
+      },
+      "params": {
+        "dim": 32,
+        "n_roots": 16,
+        "noise_std": 0.6,
+        "retained_rank": 4,
+        "seed": 137,
+        "true_rank": 4
+      },
+      "proposed_action": "eval_bpd_rank_sham",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 3
+    },
+    {
+      "decision_proxy": "Evidence: Higher noise weakens t-stat at n=16. Uncertainty: does scaling independent roots to n=60 restore power under noise_std=0.6? Purpose: test root scaling.",
+      "executed_action": "eval_bpd_rank_sham",
+      "expected_role": "root_scaling_recovery",
+      "observation": {
+        "evidence_label": "constructed_mechanistic_control_cpu",
+        "gym": "bpd_rank_sham_cpu",
+        "receipt": {
+          "adapter": "bpd_rank_vs_dose_matched_sham_cpu",
+          "adapter_receipt_sha256": "162e206ed7392d926691220810ed76d1beff88a2ef2c9fba5186a26b4753a6d5",
+          "advisory_only": true,
+          "dim": 32,
+          "empirical_scope": "Synthetic rank-structured linear transition control on CPU; verifies paired target-vs-sham power mechanics, NOT a real 1B BPD decomposition.",
+          "evidence_label": "constructed_mechanistic_control_cpu",
+          "independent_roots": 60,
+          "mean_kept_sham_minus_clean": 0.1601,
+          "mean_kept_target_minus_clean": 0.0,
+          "mean_sham_advantage": 0.1601,
+          "noise_std": 0.6,
+          "normalized_pilot_rows_count": 60,
+          "paired_t_stat": 8.5919,
+          "retained_rank": 4,
+          "schema": "dg.srs01.gym_adapters.v2",
+          "seed": 137,
+          "sham_admission_fraction": 0.0333,
+          "true_rank": 4
+        }
+      },
+      "params": {
+        "dim": 32,
+        "n_roots": 60,
+        "noise_std": 0.6,
+        "retained_rank": 4,
+        "seed": 137,
+        "true_rank": 4
+      },
+      "proposed_action": "eval_bpd_rank_sham",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 4
+    },
+    {
+      "decision_proxy": "Evidence: Increasing independent roots restores paired power without pass pseudo-replication. Uncertainty: leakage bound across 40 roots with 1/4 wrong-item error. Purpose: audit feedback-channel leakage.",
+      "executed_action": "eval_leakage_audit",
+      "expected_role": "evalmath_bpd_leakage_audit",
+      "observation": {
+        "evidence_label": "exact_analytical_finite_oracle",
+        "gym": "evalmath_feedback_leakage",
+        "receipt": {
+          "adapter_receipt_sha256": "9c508067bbcf289acb4d232b7900df2c8ca7cb7aa511744f00ebfbd9c9e541b2",
+          "applicability": {
+            "applicable": true,
+            "checked_conditions": [
+              "exact_rational_rates",
+              "judge_marginal_feasibility",
+              "finite_bipartite_category_graph"
+            ],
+            "evidence_level": "algebraic_identity",
+            "module": "feedback_channel_leakage",
+            "violations": []
+          },
+          "l2_score_only_group_testing_upper_bound": 37,
+          "l2_score_only_min_queries_lower_bound": 8,
+          "l4_eps0": "1/16",
+          "l4_feasible": true,
+          "l4_independent_judge_accuracy": "37/50",
+          "l4_noise_ceiling": "9/10",
+          "l4_observed_accuracy": "4/5",
+          "l4_reaches_ceiling_without_memorization": false,
+          "l4_shared_error_excess": "3/50",
+          "prop2c_cycle_space_beta1": 0,
+          "prop2c_separate_equals_joint": true
+        }
+      },
+      "params": {
+        "clean_accuracy": "4/5",
+        "judge_error": "1/10",
+        "judge_error_on_wrong": "1/4",
+        "num_failures": 6,
+        "num_items": 40
+      },
+      "proposed_action": "eval_leakage_audit",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 5
+    },
+    {
+      "decision_proxy": "Evidence: Shared-error excess is 3/50 when wrong-item judge error is 1/4. Uncertainty: optimal verification ordering under B=3 with biased-sham risk. Purpose: solve exact Bayesian calibration vs target test.",
+      "executed_action": "eval_bayesian_alloc",
+      "expected_role": "sham_calibration_voi",
+      "observation": {
+        "evidence_label": "exact_analytical_finite_oracle",
+        "gym": "bayesian_allocation_oracle",
+        "receipt": {
+          "adapter": "bayesian_uncertain_reliability_allocation",
+          "adapter_receipt_sha256": "4694e96d552718afce01f10f86c866a5debbe0f5e9392c72134474a09aa64651",
+          "advisory_only": true,
+          "budget": 3,
+          "empirical_scope": "Exact fractions.Fraction Bellman DP over finite Bayesian model; no empirical claim.",
+          "evidence_label": "exact_analytical_finite_oracle",
+          "schema": "dg.srs01.gym_adapters.v2",
+          "solved": {
+            "bellman_states_cached": 53,
+            "budget": 3,
+            "dg2_003_theorem1_check": null,
+            "evidence": "exact_finite_bayesian_bellman",
+            "optimal_first_action": "test_target",
+            "optimal_value": "5603/16000",
+            "policy_regrets": {
+              "always_test_uncalibrated": "4489/16000",
+              "calibrate_then_test": "2331/10000",
+              "greedy_myopic_voi": "3/16000",
+              "optimal_bayesian_bellman": "0",
+              "second_grader_only": "3/16000",
+              "stop_immediately": "5603/16000"
+            },
+            "policy_values": {
+              "always_test_uncalibrated": "557/8000",
+              "calibrate_then_test": "9367/80000",
+              "greedy_myopic_voi": "7/20",
+              "optimal_bayesian_bellman": "5603/16000",
+              "second_grader_only": "7/20",
+              "stop_immediately": "0"
+            },
+            "receipt_sha256": "ac6fff9be3e02af25785ec791fe2d7cdcdea155a1b87d95414d4a4f2b3d16642",
+            "schema_version": "dg.cotp03.bayesian_allocation.v1",
+            "spec": {
+              "biased_pos_rate": "1",
+              "costs": {
+                "calibrate_gold_neg": 1,
+                "second_grader_audit": 2,
+                "test_target": 1
+              },
+              "gain_tp": "1",
+              "good_acc": "17/20",
+              "loss_fp": "1",
+              "prior_good": "1/2",
+              "prior_true": "2/5",
+              "second_grader_acc": "19/20"
+            }
+          }
+        }
+      },
+      "params": {
+        "budget": 3,
+        "good_acc": "17/20",
+        "prior_good": "1/2",
+        "prior_true": "2/5"
+      },
+      "proposed_action": "eval_bayesian_alloc",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 6
+    }
+  ]
+}

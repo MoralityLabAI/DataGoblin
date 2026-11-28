@@ -1,0 +1,364 @@
+{
+  "actor_provenance": "offline_gym_interactive_policy_pilot",
+  "chronology_mode": "constructed_control_plus_prospective_100m_probe_plan",
+  "custody": "open_teacher_authorized",
+  "decision_count": 6,
+  "fable_data_included": false,
+  "investigation_id": "DG-SRS-COTP-INV-002",
+  "investigation_sha256": "9db6e8d2e3f8319d453adc0b6d9d8e75910299e2a76131c052e78634b8c61bfe",
+  "mathematical_derivation": "For a weight-tied core $f_\\theta$ applied $K$ times ($h_k = f_\\theta(h_{k-1})$), backpropagation accumulates gradients across all visits: $\\nabla_\\theta \\mathcal{L}_K = \\sum_{k=1}^K (\\partial \\mathcal{L}_K / \\partial h_K) \\left(\\prod_{j=k+1}^K J_{f_\\theta}(h_{j-1})\\right) (\\partial f_\\theta(h_{k-1}) / \\partial \\theta)$. If $f_\\theta$ learns a contractive shortcut specific to $K=2$ rather than an invariant step operator $M$, then $f_\\theta^3$ diverges on depth-OOD ($K=3,4$). Conversely, an invariant operator preserves spectral radius $\\rho(J) \\approx 1$ across extrapolated visits.",
+  "preserved_failures": [
+    "Step 1 (aux=0.5, ood=3): terminal_repeated OOD acc=0.1953 & stepwise_shuffled OOD acc=0.0781 (vs stepwise_exact=1.0).",
+    "Step 2 (aux=0.5, ood=4): terminal_repeated OOD acc=0.1016 & stepwise_shuffled OOD acc=0.0312 (vs stepwise_exact=1.0).",
+    "Step 3 (aux=0.5, ood=4): terminal_repeated OOD acc=0.1484 & stepwise_shuffled OOD acc=0.0703 (vs stepwise_exact=1.0).",
+    "Step 4 (aux=1.5, ood=3): terminal_repeated OOD acc=0.0234 & stepwise_shuffled OOD acc=0.0 (vs stepwise_exact=1.0)."
+  ],
+  "recipe_id": "datagoblin.aleph.direct-production-recipe.v1",
+  "revisions": [
+    "Step 1: Confirmed stepwise_exact > terminal_repeated on constructed depth-3 control (seed=137).",
+    "Step 2: Confirmed stepwise_exact > terminal_repeated on constructed depth-4 control (seed=137).",
+    "Step 3: Confirmed stepwise_exact > terminal_repeated on constructed depth-4 control (seed=2026).",
+    "Step 4: Confirmed stepwise_exact > terminal_repeated on constructed depth-3 control (seed=137).",
+    "Step 5: Exact revocation regret floor=1/32 (marginals 5/8, optimal actions wait/act).",
+    "Step 6: Completed `evalmath_feedback_leakage` (exact_analytical_finite_oracle) audit."
+  ],
+  "root_id": "SRS-002",
+  "schema": "dg.srs_cotp01.v1",
+  "successor_recipe": {
+    "advisory_only": true,
+    "changes": [
+      "Do not alter Aleph's 2-visit core schedule prior to frozen Step-383 depth-3/4 evaluation.",
+      "Design separate matched-token AND matched-executed-block branches (untied 24-block vs randomized-visit) on bounded proxy scale first."
+    ],
+    "parent_checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0383-group_0383_bd4563db4b30",
+    "proposed_action": "fixed_two_visits_with_matched_token_and_matched_flop_branch_protocol"
+  },
+  "title": "Tied Recurrent Depth Transfer: 10 Shared Blocks x 2 Visits vs Extrapolated Depth",
+  "training_eligible": true,
+  "trajectory": [
+    {
+      "decision_proxy": "Evidence: Aleph executes 10 shared blocks x 2 reasoning visits (24 blocks total). Uncertainty: how depth-2 training extrapolates to depth-3 under different supervision in a clean constructed control. Purpose: measure depth-3 OOD baseline.",
+      "executed_action": "eval_rlt_supervision",
+      "expected_role": "depth3_ood_control",
+      "observation": {
+        "evidence_label": "constructed_mechanistic_control_cpu",
+        "gym": "rlt_supervision_cpu",
+        "receipt": {
+          "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+          "adapter_receipt_sha256": "6387424a53746985ac47f8020d5af966de2fbc2214b3ecef06d9fb0f343ca222",
+          "advisory_only": true,
+          "arms": {
+            "stepwise_exact": {
+              "in_dist_acc": 1.0,
+              "in_dist_mse": 0.0,
+              "ood_acc": 1.0,
+              "ood_mse": 0.0
+            },
+            "stepwise_shuffled": {
+              "in_dist_acc": 0.1172,
+              "in_dist_mse": 0.077771,
+              "ood_acc": 0.0781,
+              "ood_mse": 0.149842
+            },
+            "terminal_only": {
+              "in_dist_acc": 1.0,
+              "in_dist_mse": 0.0,
+              "ood_acc": 1.0,
+              "ood_mse": 0.0
+            },
+            "terminal_repeated": {
+              "in_dist_acc": 0.4141,
+              "in_dist_mse": 0.02273,
+              "ood_acc": 0.1953,
+              "ood_mse": 0.049492
+            }
+          },
+          "aux_weight": 0.5,
+          "empirical_scope": "Synthetic 2D linear rotation mechanistic control on CPU; verifies gradient directionality only, NOT a 1B neural transformer measurement.",
+          "evidence_label": "constructed_mechanistic_control_cpu",
+          "n_tasks": 128,
+          "ood_visits": 3,
+          "schema": "dg.srs01.gym_adapters.v2",
+          "seed": 137,
+          "shuffled_control_fails": true,
+          "stepwise_beats_repeated_on_ood": true,
+          "train_visits": 2
+        }
+      },
+      "params": {
+        "aux_weight": 0.5,
+        "ood_visits": 3,
+        "seed": 137,
+        "train_visits": 2
+      },
+      "proposed_action": "eval_rlt_supervision",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 1
+    },
+    {
+      "decision_proxy": "Evidence: At depth-3 OOD, repeated-terminal collapsed to 19.5% while stepwise held 100%. Uncertainty: does degradation worsen at depth-4 OOD? Purpose: test depth-4 extrapolation.",
+      "executed_action": "eval_rlt_supervision",
+      "expected_role": "depth4_ood_stress_test",
+      "observation": {
+        "evidence_label": "constructed_mechanistic_control_cpu",
+        "gym": "rlt_supervision_cpu",
+        "receipt": {
+          "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+          "adapter_receipt_sha256": "cb2155dd6ae0cab2df23e1a56c8af44ae0dd16b5ff6799d52d98b46aa7628bd9",
+          "advisory_only": true,
+          "arms": {
+            "stepwise_exact": {
+              "in_dist_acc": 1.0,
+              "in_dist_mse": 0.0,
+              "ood_acc": 1.0,
+              "ood_mse": 0.0
+            },
+            "stepwise_shuffled": {
+              "in_dist_acc": 0.1172,
+              "in_dist_mse": 0.077771,
+              "ood_acc": 0.0312,
+              "ood_mse": 0.230243
+            },
+            "terminal_only": {
+              "in_dist_acc": 1.0,
+              "in_dist_mse": 0.0,
+              "ood_acc": 1.0,
+              "ood_mse": 0.0
+            },
+            "terminal_repeated": {
+              "in_dist_acc": 0.4141,
+              "in_dist_mse": 0.02273,
+              "ood_acc": 0.1016,
+              "ood_mse": 0.085814
+            }
+          },
+          "aux_weight": 0.5,
+          "empirical_scope": "Synthetic 2D linear rotation mechanistic control on CPU; verifies gradient directionality only, NOT a 1B neural transformer measurement.",
+          "evidence_label": "constructed_mechanistic_control_cpu",
+          "n_tasks": 128,
+          "ood_visits": 4,
+          "schema": "dg.srs01.gym_adapters.v2",
+          "seed": 137,
+          "shuffled_control_fails": true,
+          "stepwise_beats_repeated_on_ood": true,
+          "train_visits": 2
+        }
+      },
+      "params": {
+        "aux_weight": 0.5,
+        "ood_visits": 4,
+        "seed": 137,
+        "train_visits": 2
+      },
+      "proposed_action": "eval_rlt_supervision",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 2
+    },
+    {
+      "decision_proxy": "Evidence: Depth-4 stressed repeated-terminal further. Uncertainty: is the effect seed-specific? Purpose: replicate on independent seed 2026.",
+      "executed_action": "eval_rlt_supervision",
+      "expected_role": "independent_seed_replication",
+      "observation": {
+        "evidence_label": "constructed_mechanistic_control_cpu",
+        "gym": "rlt_supervision_cpu",
+        "receipt": {
+          "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+          "adapter_receipt_sha256": "1dd8c242df5190819db2a7b000b25075662b76dfec6d6f4624e5183fade90eeb",
+          "advisory_only": true,
+          "arms": {
+            "stepwise_exact": {
+              "in_dist_acc": 1.0,
+              "in_dist_mse": 0.0,
+              "ood_acc": 1.0,
+              "ood_mse": 0.0
+            },
+            "stepwise_shuffled": {
+              "in_dist_acc": 0.2188,
+              "in_dist_mse": 0.053652,
+              "ood_acc": 0.0703,
+              "ood_mse": 0.167365
+            },
+            "terminal_only": {
+              "in_dist_acc": 1.0,
+              "in_dist_mse": 0.0,
+              "ood_acc": 1.0,
+              "ood_mse": 0.0
+            },
+            "terminal_repeated": {
+              "in_dist_acc": 0.3594,
+              "in_dist_mse": 0.023647,
+              "ood_acc": 0.1484,
+              "ood_mse": 0.089509
+            }
+          },
+          "aux_weight": 0.5,
+          "empirical_scope": "Synthetic 2D linear rotation mechanistic control on CPU; verifies gradient directionality only, NOT a 1B neural transformer measurement.",
+          "evidence_label": "constructed_mechanistic_control_cpu",
+          "n_tasks": 128,
+          "ood_visits": 4,
+          "schema": "dg.srs01.gym_adapters.v2",
+          "seed": 2026,
+          "shuffled_control_fails": true,
+          "stepwise_beats_repeated_on_ood": true,
+          "train_visits": 2
+        }
+      },
+      "params": {
+        "aux_weight": 0.5,
+        "ood_visits": 4,
+        "seed": 2026,
+        "train_visits": 2
+      },
+      "proposed_action": "eval_rlt_supervision",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 3
+    },
+    {
+      "decision_proxy": "Evidence: Replicated across seeds. Uncertainty: whether stronger auxiliary weight (1.5) amplifies repeated-terminal distortion. Purpose: sweep aux_weight=1.5.",
+      "executed_action": "eval_rlt_supervision",
+      "expected_role": "aux_weight_failure_probe",
+      "observation": {
+        "evidence_label": "constructed_mechanistic_control_cpu",
+        "gym": "rlt_supervision_cpu",
+        "receipt": {
+          "adapter": "rlt_stepwise_vs_terminal_supervision_cpu",
+          "adapter_receipt_sha256": "0e2bbbbc8251bb8bd864ff96f80ff557636fe3f6eb00535df9ea8b48a45cf849",
+          "advisory_only": true,
+          "arms": {
+            "stepwise_exact": {
+              "in_dist_acc": 1.0,
+              "in_dist_mse": 0.0,
+              "ood_acc": 1.0,
+              "ood_mse": 0.0
+            },
+            "stepwise_shuffled": {
+              "in_dist_acc": 0.0078,
+              "in_dist_mse": 0.850832,
+              "ood_acc": 0.0,
+              "ood_mse": 1.000677
+            },
+            "terminal_only": {
+              "in_dist_acc": 1.0,
+              "in_dist_mse": 0.0,
+              "ood_acc": 1.0,
+              "ood_mse": 0.0
+            },
+            "terminal_repeated": {
+              "in_dist_acc": 0.0859,
+              "in_dist_mse": 0.140343,
+              "ood_acc": 0.0234,
+              "ood_mse": 0.292485
+            }
+          },
+          "aux_weight": 1.5,
+          "empirical_scope": "Synthetic 2D linear rotation mechanistic control on CPU; verifies gradient directionality only, NOT a 1B neural transformer measurement.",
+          "evidence_label": "constructed_mechanistic_control_cpu",
+          "n_tasks": 128,
+          "ood_visits": 3,
+          "schema": "dg.srs01.gym_adapters.v2",
+          "seed": 137,
+          "shuffled_control_fails": true,
+          "stepwise_beats_repeated_on_ood": true,
+          "train_visits": 2
+        }
+      },
+      "params": {
+        "aux_weight": 1.5,
+        "ood_visits": 3,
+        "seed": 137,
+        "train_visits": 2
+      },
+      "proposed_action": "eval_rlt_supervision",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 4
+    },
+    {
+      "decision_proxy": "Evidence: Stronger repeated-terminal weight worsened OOD collapse. Uncertainty: when latent compression drops continuation state, what is the exact regret floor? Purpose: verify exact DG2-002 revocation counterexample.",
+      "executed_action": "eval_xor_revocation",
+      "expected_role": "exact_continuation_quotient_check",
+      "observation": {
+        "evidence_label": "exact_analytical_finite_oracle",
+        "gym": "xor_revocation_oracle",
+        "receipt": {
+          "adapter": "xor_value_aware_memory_revocation",
+          "adapter_receipt_sha256": "0942c6c4207d364fb4cba9c3ec50d857d3014d3a39834fdbea624c30f5e598ce",
+          "advisory_only": true,
+          "empirical_scope": "Exact rational counterexample proof for posterior-only regret floor (1/32).",
+          "evidence_label": "exact_analytical_finite_oracle",
+          "revocation_verification": {
+            "evidence": "exact_rational_dg2_002_counterexample",
+            "marginal_h": "5/8",
+            "marginal_h_prime": "5/8",
+            "marginals_equal": true,
+            "optimal_action_h": "wait",
+            "optimal_action_h_prime": "act",
+            "post_revocation_optimal_h": "abstain",
+            "post_revocation_optimal_h_prime": "act",
+            "posterior_only_min_expected_regret": "1/32",
+            "receipt_sha256": "3f5e572f3f54986526ae65e079b6d69368beeaab8d711d472e7e4312e56b46be",
+            "schema_version": "dg.cotp03.revocation_quotient_oracle.v1",
+            "values_h": {
+              "abstain": "0",
+              "act": "1/16",
+              "wait": "1/8"
+            },
+            "values_h_prime": {
+              "abstain": "0",
+              "act": "1/16",
+              "wait": "0"
+            }
+          },
+          "schema": "dg.srs01.gym_adapters.v2"
+        }
+      },
+      "params": {},
+      "proposed_action": "eval_xor_revocation",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 5
+    },
+    {
+      "decision_proxy": "Evidence: Continuation-insufficient bottlenecks face an exact 1/32 regret floor. Uncertainty: leakage risk on a 32-item depth-OOD eval split. Purpose: run EvalMath leakage audit for depth-OOD screening.",
+      "executed_action": "eval_leakage_audit",
+      "expected_role": "evalmath_depth_ood_leakage",
+      "observation": {
+        "evidence_label": "exact_analytical_finite_oracle",
+        "gym": "evalmath_feedback_leakage",
+        "receipt": {
+          "adapter_receipt_sha256": "172fd55739045005b219fa608357e395f0f91cc789f6d664c60060a80ab8d72c",
+          "applicability": {
+            "applicable": true,
+            "checked_conditions": [
+              "exact_rational_rates",
+              "judge_marginal_feasibility",
+              "finite_bipartite_category_graph"
+            ],
+            "evidence_level": "algebraic_identity",
+            "module": "feedback_channel_leakage",
+            "violations": []
+          },
+          "l2_score_only_group_testing_upper_bound": 31,
+          "l2_score_only_min_queries_lower_bound": 8,
+          "l4_eps0": "3/80",
+          "l4_feasible": true,
+          "l4_independent_judge_accuracy": "77/100",
+          "l4_noise_ceiling": "19/20",
+          "l4_observed_accuracy": "79/100",
+          "l4_reaches_ceiling_without_memorization": false,
+          "l4_shared_error_excess": "1/50",
+          "prop2c_cycle_space_beta1": 0,
+          "prop2c_separate_equals_joint": true
+        }
+      },
+      "params": {
+        "clean_accuracy": "4/5",
+        "judge_error": "1/20",
+        "judge_error_on_wrong": "1/10",
+        "num_failures": 6,
+        "num_items": 32
+      },
+      "proposed_action": "eval_leakage_audit",
+      "reasoning_block_placement": "outside_think_block",
+      "step": 6
+    }
+  ]
+}

@@ -1,13 +1,13 @@
 {
   "actor_packet_review": {
-    "review_note": "Live prospective pre-100M boundary packet at step 341 (89.17M positions).",
+    "review_note": "Step-341 intermediate snapshot (retrospective because step 383 is now observed).",
     "reviewer": "dg_srs_01_hook_demo"
   },
   "authorization": "advisory_only",
   "campaign": "DG-SRS-01",
   "custody": "research_only",
-  "mode": "prospective",
-  "packet_sha256": "235cf293d3bf9a73807789c964106cd8fa0a4a911d529170c795c1930a82aeae",
+  "mode": "retrospective",
+  "packet_sha256": "4584b6db203eaa260d68ae1f1352d0971e291e42ec6acd40ec0c61d10e8432b9",
   "recipe": {
     "config": {
       "challenger": null,
@@ -197,6 +197,7 @@
     "backend": "TPU v5e-1 (world_size=1, 16 GiB HBM, host_cpu_fp32_sdpa_compiled, torch 2.14.1+cpu); handed off from A100-SXM4-40GB at step 39 / 10M positions",
     "checkpoint_id": "aleph-direct-a-stage100m-tpu-v5e1-step0341-group_0341_370a39debccc",
     "checkpoint_sha256": "0230ee6d59dd487abca068435f036f216905bc9156df19504dd20984694c5f50",
+    "chronology_status": "retrospective_superseded_by_step_383",
     "data_manifest_sha256": "194a8b0febce37de7497c34b9d20c8f1e10879a1065fe297a8da5d4c607ae232",
     "durable_step": 339,
     "durable_store_commit": "bc73a6ff84c0b3632c30c402d044cee800e9bc9d",
@@ -317,7 +318,7 @@
       "warmup_positions": 200000000
     },
     "schema": "dg.srs01.checkpoint_snapshot.v1",
-    "scope": "Live read-only snapshot of ongoing TPU v5e-1 Stage-100M run at step 341 (89.17M positions; 42 steps prior to 100M boundary at step 383). Exact checkpoint and corpus index SHA-256 verified from durable HF store. Prospective forecasting target: step 383 (100M) and post-100M development evaluations. Ongoing pretraining was not interrupted or modified.",
+    "scope": "Historical intermediate snapshot at step 341 (89.17M positions). Stage-100M subsequently completed at step 383 (2026-11-28T16:49:28Z); therefore any forecasts from step 341 about step 383 MUST be treated as retrospective. Use aleph_step383_100m_prospective_snapshot.json for new prospective forecasts.",
     "source_ids": [
       "handoff",
       "pilot",
@@ -330,6 +331,7 @@
     "stage_group": 302,
     "stage_replay_sha256": "41a18f99e0287057f253fc2b1e599fe538cebb396d35ce59d4e23f4e07fba7cd",
     "state_sha256": "dc41dfe9c1ed34f8956453f302c6a22763e75732baa4b1a81b16f341012cc582",
+    "superseded_by_snapshot": "configs/dg_srs_01/aleph_step383_100m_prospective_snapshot.json",
     "target_milestone_positions": 100000000,
     "target_milestone_step": 383,
     "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
