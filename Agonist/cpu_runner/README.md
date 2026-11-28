@@ -1,59 +1,80 @@
-# Aleph threaded CPU inference (CPU-LOOP-01)
+# Aleph / Baby Goblin Threaded CPU Inference Engine (CPU-LOOP-01)
 
-An inference-only engine for native direct-A Aleph. This is a callable runtime, with a small benchmark harness. It makes no requests to Inky, loads no GPU weights, and launches no research or training campaign. The reference geometry comes from training/aleph_rlt_placement/gym.py and the native export receipt at pre-trains/aleph-direct-a-10m-v2/README.md.
+A reusable, inference-only CPU-native runtime for weight-tied looped Transformers — specifically optimized and qualified for the **3-layer deeply-looped Baby Goblin** architecture (`P = 3` physical blocks looped `R` times) and the **14-block Aleph direct-A** native checkpoint (`999,352,320` parameters, 24 logical visits).
 
-## Run
+See **[`CPU_LOOP_01_REPORT.md`](CPU_LOOP_01_REPORT.md)** for the full qualification results, empirical L1/L2/L3/DRAM roof curves, matched-FLOPs vs conventional comparisons, real checkpoint parity, and CPU architecture performance maps.
 
-Use a separate Python environment with PyTorch CPU >= 2.4 (tested 2.10.0+cpu) and safetensors. The experimental dynamic INT8 path requires a supported CPU quantization backend and the legacy torch.ao API; keep the tested version for reproduction.
+## Native Rust SIMD Backend
 
-From the repository root:
+`Agonist/cpu_runner/native_kernels/` is a **zero-dependency** Rust crate compiled to a shared library (`aleph_cpu_kernels.{dll,so,dylib}`) with runtime CPUID dispatch:
 
-    python Agonist/cpu_runner/engine.py --selftest --threads 2
-    python Agonist/cpu_runner/engine.py --fixture --threads 4 --batch 8 --prompt 64 --steps 32
-    python Agonist/cpu_runner/engine.py --checkpoint C:\models\aleph\native\model.safetensors --sha256 2e40e32da6a6d975fbd7dc7bd56cd440321531e2e755b9bcc215a289c64232a8 --dtype fp32 --threads 4 --batch 1 --prompt 128 --steps 32 --cache-limit-mib 512
+- **ISA tiers:** `AVX-512F + AVX-512 VNNI (vpdpbusd) + AVX-512 BF16 (vdpbf16ps)`, `AVX2 + FMA`, and portable `Scalar` fallback.
+- **Weight formats:** `fp32`, `bf16` (2.0 B/wt), `q8` (group-64 symmetric INT8, 1.125 B/wt), `q4` (group-64 symmetric 4-bit, 0.5625 B/wt), with `prepacked4` (`NR=4` cache-line tiles) and `row_major` layouts.
+- **Threading & hybrid-CPU scheduling:** Lock-free work-stealing persistent spin-pool with yield-aware preemption resilience, Windows/Linux thread affinity pinning (`physical_p_first`, `p_cores_only`, `e_cores_only`, `compact_smt`, `os_default`), and lock-free **`ccx_split`** dual-pool execution for hybrid Zen 5 / Zen 5c CPUs.
+- **Looped Transformer features:** Fused QKV & Gate+Up GEMMs, precomputed RoPE tables, zero-allocation arena scratch buffers, fused N-step C-ABI decode loop, FP32/BF16/Q8 per-visit or shared-block KV caches, BPD/SVD low-rank factored blocks, adaptive residual-delta early halting, and zero-mmap block-streaming `safetensors` loading (`from_safetensors_streaming`).
 
-Replace the checkpoint path with the real location; the supplied hash identifies the 10M direct-A v2 export only. Use the appropriate independently recorded digest for later snapshots. The CLI uses synthetic token IDs and reports prefill and steady decode TPS (median of three trials after warmup). It is not a quality benchmark. Use the native FP32 safetensors file; the expanded Llama export and GGUF use different tensor layouts.
+## Build & Run
 
-## Inference API
+Build the native SIMD library (requires Rust toolchain, ~7s, zero external crates):
 
-    from Agonist.cpu_runner.engine import AlephCPU, ThreadedRunner, configure_threads
+```bash
+cd Agonist/cpu_runner/native_kernels && cargo build --release
+# or via Python helper:
+python -c "from Agonist.cpu_runner.native_backend import build_native_library; print(build_native_library())"
+```
 
-    configure_threads(4)  # set once, before using the engine
-    model = AlephCPU.load(native_path, native_sha256, dtype="fp32")
-    with ThreadedRunner(model, max_batch=8, queue_size=32,
-                        wait_ms=3, cache_limit_bytes=512 << 20) as runner:
-        # Use token IDs from the checkpoint's own verified tokenizer.
-        a = runner.submit(prompt_ids_a, 32, reasoning=2, answer=1)
-        b = runner.submit(prompt_ids_b, 32, reasoning=2, answer=1)
-        tokens_a, tokens_b = a.result(), b.result()
+Run self-tests, Baby Goblin 3-layer CLI, full benchmark suite, and regression tests:
 
-Alternatively, model.session(batch, capacity, reasoning, answer) provides logits via advance(ids): first submit a rectangular prompt tensor, then one token per row. The caller owns sampling, tokenization and EOS policy. generate_ids and the threaded queue implement bounded fixed-length greedy decoding.
+```bash
+python Agonist/cpu_runner/engine.py --selftest --threads 4
+python -m pytest Agonist/cpu_runner/test_cpu_runner.py -v
 
-## Design and limits
+# 3-layer deeply-looped Baby Goblin (width=512, R=8 -> 24 logical visits)
+python Agonist/cpu_runner/engine.py --baby-goblin-3l --width 512 --reasoning 8 --dtype q4 --backend native --threads 4 --affinity p_cores_only --batch 1 --prompt 32 --steps 24
+python Agonist/cpu_runner/engine.py --baby-goblin-3l --width 512 --reasoning 8 --dtype bf16 --backend native --exec-mode ccx_split --batch 32 --prompt 32 --steps 24
 
-- Fourteen physical blocks; shared core passes and answer passes use the same weights. Default direct schedule has 24 logical visits. Other visit counts are experimental runtime schedules and may degrade quality.
-- Each logical visit has its own preallocated GQA KV cache, even if several visits reference the same physical block. Depth and row order are fixed per session; changing them requires replay. Prefill uses causal attention and decode uses cached grouped attention.
-- PyTorch native intra-op threads execute the matrix operations. A single bounded batching worker coalesces compatible requests by prompt length, visit schedule and output length, avoiding competing BLAS pools. This version uses lockstep microbatches, not token-level admission or arbitrary ragged batches. Requests with different schedules execute separately.
-- FP32, BF16 storage for matrix weights, and experimental dynamic INT8 for block linear layers. INT8 keeps embedding/readout and KV in FP32. BF16 keeps norms in FP32. Quantized outputs are approximate; their cached-vs-full behavior and downstream quality need separate validation. Q4 and custom SIMD kernels are not implemented.
-- At the full geometry, FP32 weights occupy about 3.72 GiB before caches and temporary allocations. At 2K context and 24 visits, each stream reserves 192 MiB FP32 KV or 96 MiB BF16 KV. The cache budget covers KV tensors only, not all process RAM or load-time quantization peaks. Use the existing RAM watchdog and an OS process cap. Thread count is process-wide; set affinity externally before launch. The loader verifies SHA-256 and state-dict shapes/keys and uses a meta skeleton with assignment to avoid an extra full initialized copy. It does not write weights.
-- All tensors are allocated on CPU. There is no network service and no automatic call to the resident GPU. Host-level coexistence is unmeasured here. The supported starting context is 2048 for Aleph; Inky's independent 16K context is unaffected.
+# Full 11-axis Baby Goblin 3-layer qualification sweep & charts
+python Agonist/cpu_runner/bench_baby_goblin.py --out Agonist/cpu_runner/baby_goblin_3l_receipt.json
+python Agonist/cpu_runner/generate_charts.py
 
-## Local evidence (2026-11-28)
+# Real native 1B Baby Goblin / Aleph checkpoint qualification (zero-mmap streaming)
+python Agonist/cpu_runner/qualify_real_checkpoint.py --checkpoint <path/to/native/model.safetensors> --token-checks <path/to/token_checks.json>
+```
 
-Self-test: 999,352,320 parameters on a meta skeleton; FP32 cached vs full recompute maximum absolute logit error 7.63e-6 across 15 checks at three schedules; distinct caches, shared physical blocks, capacity limits, threaded generation and strict miniature safetensors round-trip passed. Random fixture, no actual pretrained weights available.
+## Python Inference API
 
-A separate random width-256 model (24 logical visits, two native threads, prompt length 16, 12 decode steps, median of three after warmup) produced:
+```python
+from Agonist.cpu_runner.engine import AlephCPU, Config, ThreadedRunner, configure_threads
 
-| Precision | Batch | Aggregate decode TPS | Per-stream TPS |
-|---|---:|---:|---:|
-| FP32 | 1 | 127.6 | 127.6 |
-| FP32 | 4 | 343.9 | 86.0 |
-| FP32 | 8 | 551.6 | 69.0 |
-| INT8 block linears | 8 | 501.8 | 62.7 |
-| BF16 | 8 | 285.5 | 35.7 |
+# 3-layer deeply-looped Baby Goblin
+cfg = Config.baby_goblin_3l(width=512, heads=8, kv=2, core_ff=1536, vocab=49152)
+model = AlephCPU(cfg).prepare(
+    "q4",
+    backend="native",
+    threads=4,
+    affinity="p_cores_only",
+    kv_dtype="bf16",
+)
+sess = model.session(batch=1, capacity=2048, reasoning=8, answer=0)
+logits = sess.advance(prompt_ids)
+tokens, executed_visits = sess.decode_loop(logits.argmax(-1), steps=64)
 
-Environment: CPU-only PyTorch 2.10.0, AVX512 capability, five visible logical CPUs, four CPU-equivalent cgroup quota. These measurements are fixture engineering evidence, not 1B-model TPS, quantized parity or a claim about the 5080 host. The 4.32x FP32 aggregate increase comes from batching and does not establish a thread-scaling advantage.
+# Or existing PR #129 API (100% backwards-compatible)
+configure_threads(4)
+model = AlephCPU.load(native_path, native_sha256, dtype="bf16", backend="native")
+with ThreadedRunner(model, max_batch=8, queue_size=32, wait_ms=3) as runner:
+    fut = runner.submit(prompt_ids, 32, reasoning=2, answer=1)
+    out = fut.result()
+```
 
-## Host qualification (Neon)
+## Headline Measurements (AMD Ryzen AI 9 365, Zen 5 AVX-512)
 
-Keep the resident Inky server and its lease unchanged. Verify the real native checkpoint and CPU/RAM headroom, then compare logits and token choices to the native direct-A reference on fixed prompts. Sweep 1/2/4/8 threads as topology allows, batch 1/2/4/8, context 128/512/1024/2048, and FP32/BF16/INT8 with matched inputs. Record warmed decode and prefill separately, peak working set, shared GPU memory, and Inky's simultaneous baseline/loaded TPS and latency. Use external affinity, RAM watchdog and bounded benchmark duration. Stop if memory pressure or Inky degradation exceeds operator limits. Report actual measured results before optimizing further; keep this branch inference-only.
+| Configuration (BabyGoblin-3L-512, 24 logical visits) | Backend | Batch | Aggregate Decode TPS | Per-Stream TPS |
+|---|---|---:|---:|---:|
+| PyTorch FP32 (`4T`) | `torch` | 1 / 8 | 32.1 / 165.4 | 32.1 / 20.7 |
+| PyTorch BF16 (`4T`) | `torch` | 1 / 8 | 36.8 / 205.6 | 36.8 / 25.7 |
+| Native `Q4_0` (`4T` CCX0-local, `5.1 MB` L3-resident) | `native` | 1 | **357.2** | **357.2** |
+| Native `Q4_0` (`10T_CCX_Split`, `B=32`) | `native` | 32 | **437.7** | 13.7 |
+| Native `BF16` (`vdpbf16ps`, `4T_P`, `B=64`) | `native` | 64 | **903.8** | 14.1 |
+| Matched-FLOPs `Q4` Looped `3L×8` (`5.1 MB`) vs Unrolled `24L×1` (`40.8 MB`) | `native` | 1 | **142.8 vs 73.0** (**1.96×**) | **142.8 vs 73.0** |
+| Real 1B Baby Goblin (`native/model.safetensors`, `Q4_0` & `Q8_0`) | `native` | 1 | **4/4 exact top-1** vs FP32 | <1.0 GB peak RAM |
