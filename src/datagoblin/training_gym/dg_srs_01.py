@@ -223,7 +223,10 @@ def proposal_prompt(packet: dict) -> str:
         "forecasts (objects with action_id, metric_id, unit, point, lower, upper, confidence), "
         "chosen_action (one allowed ID), decision_proxy (concise public evidence/uncertainty/purpose), "
         "controls (list of proposed matched controls), "
-        "counterfactuals (at least two objects with changed_assumption, action_id, rationale), "
+        "experiment_plan (arm_ids, primary_metric_id, independent_unit, minimum_meaningful_effect, "
+        "matching, resource_limit, stop_rule, confounds), where matching is an object with "
+        "matched_tokens and matched_compute describing separate comparisons or explicit infeasibility; "
+        "counterfactuals (at least four objects with changed_assumption, action_id, rationale), "
         "claims (objects with claim_id, statement, scope, status), and "
         "followup_tickets (advisory, bounded tests). "
         "Forecast the specified metrics for a proposed future run. For retrospective review, "
@@ -282,8 +285,25 @@ def parse_proposal(packet: dict, raw: str) -> dict:
         raise ValueError("chosen action must forecast every registered metric")
     if not isinstance(obj["controls"], list) or not obj["controls"]:
         raise ValueError("matched controls required")
-    if len(obj["counterfactuals"]) < 2:
-        raise ValueError("counterfactual decisions required")
+    plan = obj["experiment_plan"]
+    arms = plan["arm_ids"]
+    if len(set(arms)) < 2 or len(set(arms)) != len(arms) or not set(arms) <= allowed:
+        raise ValueError("experiment needs distinct registered arms")
+    if obj["chosen_action"] not in arms or plan["primary_metric_id"] not in metrics:
+        raise ValueError("primary endpoint or proposed action missing")
+    for arm in arms:
+        if (arm, plan["primary_metric_id"]) not in seen:
+            raise ValueError("primary forecast missing for experimental arm")
+    for field in ("independent_unit", "resource_limit", "stop_rule"):
+        require_text(plan[field])
+    for field in ("matched_tokens", "matched_compute"):
+        require_text(plan["matching"][field])
+    if finite_number(plan["minimum_meaningful_effect"]) <= 0:
+        raise ValueError("positive scientific effect threshold required")
+    if not isinstance(plan["confounds"], list) or not plan["confounds"]:
+        raise ValueError("confound inventory required")
+    if len(obj["counterfactuals"]) < 4:
+        raise ValueError("four counterfactual decisions required")
     for cf in obj["counterfactuals"]:
         if cf["action_id"] not in allowed:
             raise ValueError("unregistered counterfactual action")
@@ -447,7 +467,8 @@ def render_print(packet: dict, frozen: dict, observation: dict | None = None,
         lines.extend(["## " + k.replace("_", " ").title(), "", sections[k], ""])
     lines.extend(["## Frozen decision and forecasts", "", "```json",
                   json.dumps({k: frozen["proposal"][k] for k in
-                              ("chosen_action", "decision_proxy", "forecasts", "counterfactuals")},
+                              ("chosen_action", "decision_proxy", "forecasts", "experiment_plan",
+                               "counterfactuals")},
                              indent=2), "```", ""])
     if observation:
         lines.extend(["## Independent observation receipt", "", "```json",
