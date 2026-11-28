@@ -578,6 +578,7 @@ def run_continuation_stage(args: argparse.Namespace, backend: Any) -> dict[str, 
     else:
         prior_expected_step = int(contract["prior"]["optimizer_step"])
         prior_expected_pos = int(contract["prior"]["absolute_positions"])
+        prior_expected_schema = str(contract["prior"].get("checkpoint_schema", LEGACY_CHECKPOINT_SCHEMA))
         prior_code_hashes = (
             {k: PRIOR_10M_EXPECTED[k] for k in ("code", "cuda_reference", "native", "packer", "receipt")}
             if prior_expected_step == 39
@@ -596,6 +597,7 @@ def run_continuation_stage(args: argparse.Namespace, backend: Any) -> dict[str, 
             opt=opt,
             backend=backend,
             allow_backend_handoff=bool(args.allow_backend_handoff),
+            expected_prior_schema=prior_expected_schema,
             expected_prior_code_hashes=prior_code_hashes,
         )
         identity = build_continuation_identity(

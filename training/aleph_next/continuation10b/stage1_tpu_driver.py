@@ -109,6 +109,7 @@ def verify_qualification_receipt(
     expected_stage_index_sha256: str,
     expected_stage_replay_sha256: str,
     expected_code_hashes: dict[str, str],
+    min_qualified_step: int = QUALIFICATION_MIN_STEP,
 ) -> dict[str, Any]:
     """Fail closed unless a passing QUALIFICATION_RECEIPT.json binds checkpoint, corpus, code, and backend."""
     root = Path(run_dir).resolve()
@@ -130,10 +131,10 @@ def verify_qualification_receipt(
             f"Refusing to resume training: unexpected QUALIFICATION_RECEIPT.json schema {receipt.get('schema')!r}"
         )
 
-    if step < QUALIFICATION_MIN_STEP:
+    if step < min_qualified_step:
         raise ValueError(
-            f"Refusing to resume training from unqualified step {step} (< {QUALIFICATION_MIN_STEP}); "
-            "group 40 is never eligible to bypass qualification"
+            f"Refusing to resume training from unqualified step {step} (< {min_qualified_step}); "
+            f"group {min_qualified_step - 1} is never eligible to bypass qualification"
         )
 
     parity = receipt.get("parity")
@@ -213,8 +214,11 @@ def verify_qualification_receipt(
     g41_sha = receipt.get("group_41_manifest_sha256")
     if not isinstance(g41_sha, str) or len(g41_sha) != 64:
         raise ValueError("Refusing to resume training: missing group_41_manifest_sha256 in qualification receipt")
-    if step == QUALIFICATION_MIN_STEP and actual_msha != g41_sha:
-        raise ValueError("Refusing to resume training: step-41 checkpoint manifest SHA-256 != qualified group 41")
+    if step == min_qualified_step and actual_msha != g41_sha:
+        raise ValueError(
+            f"Refusing to resume training: step-{min_qualified_step} checkpoint "
+            f"manifest SHA-256 != qualified group {min_qualified_step}"
+        )
     return receipt
 
 
