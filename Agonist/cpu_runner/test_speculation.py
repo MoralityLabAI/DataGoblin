@@ -90,23 +90,25 @@ def test_cached_suffix_and_rewind(weights, dtype, isa):
             for count in (2, 4, 8, 16):
                 guess = ids(count)
                 for retain in (0, 1, count // 2, count):
-                    with TemporalSession(model, pool, 128, word, isa=isa) as fast:
-                        with TemporalSession(model, pool, 128, word, isa=isa) as ref:
-                            torch.testing.assert_close(fast.advance(prefix), ref.advance(prefix), rtol=0, atol=0)
-                            z = fast.suffix_logits(guess)
-                            zr = torch.cat([ref.advance([token]) for token in guess], dim=0)
-                            # Same causal function, possibly different rounding by kernel shape.
-                            torch.testing.assert_close(z, zr, rtol=2e-4, atol=2e-4)
-                            assert z.argmax(-1).equal(zr.argmax(-1))
-                            fast.rewind(prefix_length + retain)
-                            ref.rewind(prefix_length + retain)
-                            assert fast.length == ref.length
-                            # Force a different suffix, overwriting speculative slots.
-                            for token in ids(3):
-                                a = fast.advance([token])
-                                b = ref.advance([token])
-                                torch.testing.assert_close(a, b, rtol=2e-4, atol=2e-4)
-                                assert a.argmax(-1).equal(b.argmax(-1))
+                    with (
+                        TemporalSession(model, pool, 128, word, isa=isa) as fast,
+                        TemporalSession(model, pool, 128, word, isa=isa) as ref,
+                    ):
+                        torch.testing.assert_close(fast.advance(prefix), ref.advance(prefix), rtol=0, atol=0)
+                        z = fast.suffix_logits(guess)
+                        zr = torch.cat([ref.advance([token]) for token in guess], dim=0)
+                        # Same causal function, possibly different rounding by kernel shape.
+                        torch.testing.assert_close(z, zr, rtol=2e-4, atol=2e-4)
+                        assert z.argmax(-1).equal(zr.argmax(-1))
+                        fast.rewind(prefix_length + retain)
+                        ref.rewind(prefix_length + retain)
+                        assert fast.length == ref.length
+                        # Force a different suffix, overwriting speculative slots.
+                        for token in ids(3):
+                            a = fast.advance([token])
+                            b = ref.advance([token])
+                            torch.testing.assert_close(a, b, rtol=2e-4, atol=2e-4)
+                            assert a.argmax(-1).equal(b.argmax(-1))
     finally:
         model.close()
         pool.close()
