@@ -10,6 +10,7 @@ Exposes:
 from __future__ import annotations
 
 import ctypes
+import os
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -83,6 +84,12 @@ def _lib_filename() -> str:
 
 
 def _find_library() -> Path:
+    override = os.environ.get("ALEPH_NATIVE_LIBRARY")
+    if override:
+        path = Path(override).resolve(strict=True)
+        if not path.is_file():
+            raise FileNotFoundError(path)
+        return path
     here = Path(__file__).resolve().parent
     fname = _lib_filename()
     candidates = [
