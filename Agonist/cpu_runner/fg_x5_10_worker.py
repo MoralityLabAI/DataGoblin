@@ -251,7 +251,7 @@ def calibrate_artifacts(model, pool, word, panel, refs, artifact, steps, isa, co
 
 def arm_names(preset, steps):
     arms = ["ordinary", "compact_lookup", "lookup_full", "compact_adaptive", "adaptive_full",
-            "token_only", "compiled_local", "compiled_online", "host_gate", "neural_known",
+            "token_table", "token_only", "compiled_local", "compiled_online", "host_gate", "neural_known",
             "neural_full", "neural_blind", "neural_pca", "neural_logit", "neural_bpd",
             "neural_shuffled_gate", "neural_rlt"]
     # Lookup/diagnostic oracle sweep uses blocks including the known token.
@@ -290,10 +290,14 @@ def run_arm(model, pool, word, prompt, steps, isa, arm, artifact, cal, reference
         draft = lookup_draft
     elif arm == "token_only":
         block = 5
-        # Cheap context table is available even if a neural teacher mismatched.
+        if artifact["neural_blocked"] is not None:
+            raise RuntimeError(artifact["neural_blocked"])
+
         def draft(history, limit):
-            if "token" in artifact["heads"]:
-                return token_draft(artifact["heads"]["token"], history, limit)
+            return token_draft(artifact["heads"]["token"], history, limit)
+
+    elif arm == "token_table":
+        def draft(history, limit):
             return proposal(artifact["table"], history, limit, "token_only")[0]
 
     elif arm.startswith("compiled_"):
@@ -329,7 +333,8 @@ def measured(model, pool, word, row, steps, isa, arm, artifact, cal, ref, repeat
     except MemoryError:
         raise
     except (ValueError, RuntimeError, FloatingPointError) as exc:
-        return {"status": "blocked" if arm.startswith("neural_") and artifact["neural_blocked"] else "error",
+        return {"status": "blocked" if (arm.startswith("neural_") or arm == "token_only")
+                and artifact["neural_blocked"] else "error",
                 "parity": False, "tokens": 0, "total_s": time.perf_counter()-start,
                 "stats": {}, "error": f"{type(exc).__name__}: {exc}"}
 
@@ -424,6 +429,7 @@ def model_worker(config):
         raise ValueError("requested ISA unsupported")
     write_json(out/"identity.json", {**identity, "caps": caps, "primary_isa": isa, "packed_bytes": model.total_bytes(),
                                      "threads": config["threads"], "dtype": "q4", "schedule": list(schedule(2, 1))})
+    failures = 0
     try:
         preset = PRESETS[config["preset"]]
         panel = fixture_rows() if config["fixture"] else make_panel(Path(config["tokenizer"]), config["preset"])
@@ -471,6 +477,7 @@ def model_worker(config):
                             cell.update(root=row["root"], bucket=bucket(len(row["ids"])), arm=arm,
                                         repeat=repeat, steps=steps)
                             cal_rows.append(cell)
+                            failures += int(not cell["parity"])
                             emit(out/"calibration.jsonl", cell)
                 route, detail = fit_router(cal_rows)
                 write_json(out/f"route-{steps}.json", {"route": route, "detail": detail,
@@ -492,6 +499,7 @@ def model_worker(config):
                             cell.update(root=row["root"], family=row["family"], prompt_len=len(row["ids"]),
                                         arm=arm, repeat=repeat, steps=steps, isa=isa)
                             cells.append(cell)
+                            failures += int(cell["status"] in ("mismatch", "error"))
                             emit(out/"held.jsonl", cell)
                 summary = summarize_rows(cells, expected)
                 by_family = {}
@@ -503,3 +511,5 @@ def model_worker(config):
                                                          "by_family": by_family})
     finally:
         model.close()
+    if failures:
+        raise RuntimeError(f"{failures} failed measurement cells; raw receipts retained")
