@@ -78,7 +78,16 @@ def test_3l_schedules_kv_dtypes_svd_and_adaptive_halting():
 
     # Adaptive early halting reduces executed visits when tau is large
     m.prepare("q4", backend="native", threads=2, affinity="p_cores_only")
-    s_ad = m.session(2, 24, reasoning=8, answer=0, adaptive_kv_mode="masked", adaptive_tau=10.0, min_visits=3, tail_visits=0)
+    s_ad = m.session(
+        2,
+        24,
+        reasoning=8,
+        answer=0,
+        adaptive_kv_mode="masked",
+        adaptive_tau=10.0,
+        min_visits=3,
+        tail_visits=0,
+    )
     z = s_ad.advance(ids[:, :5])
     _, total_v = s_ad.decode_loop(z.argmax(-1), 4)
     assert total_v < 4 * 24
@@ -207,9 +216,9 @@ def test_prepacked16_parity_batch_independence_and_thread_invariance():
         s16_8t = nb.NativeSessionHandle(nm16, 9, 16, word, pool=p8, isa="auto")
         s16_1t = nb.NativeSessionHandle(nm16, 9, 16, word, pool=p1, isa="auto")
 
-        z4 = s4.advance(ids_full)
+        s4.advance(ids_full)
         z16 = s16_8t.advance(ids_full)
-        z1t = s16_1t.advance(ids_full)
+        s16_1t.advance(ids_full)
 
         # Multi-token cached decode step
         nxt = z16.argmax(-1)[:, None]
@@ -226,7 +235,7 @@ def test_prepacked16_parity_batch_independence_and_thread_invariance():
 
         # Batch independence: row 5 decoded alone must match row 5 inside B=9 batch!
         s_single = nb.NativeSessionHandle(nm16, 1, 16, word, pool=p8, isa="auto")
-        zs = s_single.advance(ids_full[5:6])
+        s_single.advance(ids_full[5:6])
         zs_d = s_single.advance(nxt[5:6])
         assert torch.allclose(zs_d[0], z16_d[5], atol=1e-4, rtol=1e-4), f"{dt} batch independence failed"
 
@@ -261,7 +270,13 @@ def test_persistent_alephp_save_load_and_integrity_rejection(tmp_path):
     assert packed_path.exists() and packed_path.stat().st_size > 256
 
     # Reload with matching SHA-256 -> bit-exact logits!
-    nm2 = nb.NativeModelHandle.load_packed(packed_path, cfg, expected_source_sha256=src_sha, dtype="q4", pack_mode="prepacked16")
+    nm2 = nb.NativeModelHandle.load_packed(
+        packed_path,
+        cfg,
+        expected_source_sha256=src_sha,
+        dtype="q4",
+        pack_mode="prepacked16",
+    )
     pool = nb.NativePool(4, "os_default")
     ids = torch.randint(0, cfg.vocab, (2, 8), generator=torch.Generator().manual_seed(55))
     s1 = nb.NativeSessionHandle(nm, 2, 16, word, pool=pool)
