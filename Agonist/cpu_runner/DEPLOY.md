@@ -57,6 +57,24 @@ existing completion request. Configure the actual checkpoint ID from /health
 and point the client to http://127.0.0.1:8080 or :8000. Existing Inky service
 configuration is unaffected. Do not send paid/provider calls from the runner.
 
+## Bounded deployment soak (second terminal)
+
+After the smoke tests succeed, start a separate terminal:
+
+    python -m Agonist.cpu_runner.soak --port 8080 --seconds 7200 --out runs/cpu-deploy/soak-100m.jsonl
+
+For a short commissioning test, add `--max-requests 6`. The soak checks the
+server checkpoint identity, precision, fixed 24-visit schedule, context and
+batch admission caps. It cycles deterministic synthetic token-ID prompts
+through single-row 128/512/1024/2048 context budgets and short explicit
+batches of 8 and 16 where admitted. The receipt records request latency,
+returned token counts, sampled server RSS, host RAM and swap, frequency
+and thermal readings where the OS exposes them. It stops submitting on
+resource-limit breaches or HTTP failures. An already admitted request may
+finish after client timeout; the soak never kills the server or other jobs.
+The receipt's throughput includes prefill, HTTP overhead and EOS handling.
+Missing sensors are reported as null rather than evidence of thermal safety.
+
 ## Host qualification before release
 
 1. Verify the build and all three test modules. The dedicated hosted workflow
