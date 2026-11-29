@@ -18,6 +18,7 @@ from Agonist.bpd_infer.fg_x5 import accepted, prompt_panel
 
 from . import fg_x5_carry as carry
 from . import fg_x5_compact as compact
+from . import fg_x5_group_runtime as group_runtime
 from . import fg_x5_grouped as grouped
 from . import fg_x5_rerank as rr
 from . import native_backend as nb
@@ -290,6 +291,7 @@ def run(a):
             if cue_table is not None:
                 modes += ("cue_history_control",)
             rerank_receipt = None
+            group_calibration = None
             if a.frontier_rerank:
                 def session_factory(capacity):
                     return FrontierSession(model, pool, capacity, word)
@@ -325,6 +327,20 @@ def run(a):
                     modes += ("last_prefill_serial", "last_prefill_supervised")
                 if a.grouped_verify:
                     modes += ("grouped_1", "grouped_2", "grouped_4", "grouped_8", "grouped_32")
+                if a.group_route:
+                    def group_factory(capacity):
+                        return grouped.GroupedSession(
+                            model, pool, capacity, word, basis=rankers["supervised"].basis, group=32,
+                        )
+
+                    cal_roots = [r["root"] for r in panel if r["split"] == "cal"]
+                    group_calibration = group_runtime.profile_groups(
+                        group_factory,
+                        [(root, prompt, ref) for root, (prompt, ref) in
+                         zip(cal_roots, records["cal"], strict=True)],
+                        bank, rankers["supervised"], tapped_costs, thresholds["supervised"], guard,
+                    )
+                    modes += ("group_route_length", "group_route_confidence")
                 rerank_receipt = {
                     "rank": rank, "fit_examples": examples, "bank_entries": len(bank),
                     "tapped_tariff": tapped_costs, "calibration_grids": grids,
@@ -381,6 +397,17 @@ def run(a):
 
                             with TemporalSession(model, pool, len(prompt)+a.steps, word) as ss:
                                 out, stat = greedy_speculate(ss, prompt, a.steps, block_size=H+1, draft=draft)
+                        elif mode in ("group_route_length", "group_route_confidence"):
+                            conditioned = mode.endswith("confidence")
+                            key = "confidence_routes" if conditioned else "length_routes"
+                            packed_ranker = compact.ProjectedRanker(rankers["supervised"])
+                            with group_factory(len(prompt)+a.steps) as ss:
+                                out, stat, sources = group_runtime.decode(
+                                    ss, prompt, a.steps, bank, packed_ranker, tapped_costs,
+                                    thresholds["supervised"], group_calibration[key], conditioned,
+                                )
+                            feedback = {"cache_hits": packed_ranker.hits, "cache_misses": packed_ranker.misses,
+                                        "groups": stat["group_counts"], "head_rows": stat["head_rows"]}
                         elif mode.startswith("grouped_"):
                             g = int(mode.split("_")[1])
                             packed_ranker = compact.ProjectedRanker(rankers["supervised"])
@@ -495,6 +522,11 @@ def run(a):
                },
                "costs": costs, "calibrated_scores": {f"{s}:{k}": v for (s,k),v in scores.items()},
                "frontier_rerank": rerank_receipt,
+               "group_calibration": (
+                   None if group_calibration is None else
+                   {k: v for k, v in group_calibration.items() if k != "rows"}
+               ),
+               "group_calibration_rows": [] if group_calibration is None else group_calibration["rows"],
                "fixture_kind": None if external else a.fixture_kind,
                "first_branch_accuracy": statistics.mean(branch_accuracies) if branch_accuracies else None,
                "first_decisions": first_decisions,
@@ -506,7 +538,7 @@ def run(a):
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with a.out.open("x") as f:
         json.dump(receipt, f, indent=2, allow_nan=False)
-    print(json.dumps({k: v for k,v in receipt.items() if k != "rows"}, indent=2))
+    print(json.dumps({k: v for k,v in receipt.items() if k not in ("rows", "group_calibration_rows")}, indent=2))
     return 0 if all(v["parity"] for v in summary.values()) else 2
 
 
@@ -526,9 +558,12 @@ def main():
     p.add_argument("--compact-rerank", action="store_true")
     p.add_argument("--last-prefill", action="store_true")
     p.add_argument("--grouped-verify", action="store_true")
+    p.add_argument("--group-route", action="store_true")
     p.add_argument("--fixture-kind", choices=("periodic", "carry"), default="periodic")
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
+    if a.group_route and not a.grouped_verify:
+        p.error("--group-route requires --grouped-verify")
     if a.grouped_verify and not a.last_prefill:
         p.error("--grouped-verify requires --last-prefill")
     if a.last_prefill and not a.compact_rerank:
