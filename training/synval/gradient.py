@@ -127,7 +127,7 @@ def audit(rows, steps, arms, marks, selected):
             expected += 3 * np.asarray(quotas(r['arm'], j, selected.get(r['arm'], ())))
         assert r['prefix_labels'] == expected.tolist()
         assert len(r['scores']) == 2 and all(len(a) == F for a in r['scores'])
-        assert all(0 <= a <= 1 and np.isfinite(l) and l >= 0 for v in r['scores'] for a, l in v)
+        assert all(0 <= a <= 1 and np.isfinite(loss) and loss >= 0 for v in r['scores'] for a, loss in v)
     return len(rows)
 
 

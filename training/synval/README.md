@@ -46,3 +46,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-05](TRANSFER.md): budget-neutral 16×16 directional transfer matrix, fresh-seed soft allocation, stability and calibration cost.
 
 - [SYNVAL-06](GRADIENT.md): gradient alignment vs finite directional transfer, calibration cost, fresh-seed soft routing and derivative check.
+
+- [SYNVAL-07](HORIZON.md): optimizer-aware one-step projection, predictive horizons, disjoint test samples and retrospective displacement diagnostics.
