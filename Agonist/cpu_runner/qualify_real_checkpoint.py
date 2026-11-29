@@ -23,13 +23,13 @@ import psutil
 import torch
 
 try:
-    from .engine import Config, schedule
     from . import native_backend as nb
+    from .engine import Config, schedule
 except ImportError:
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from engine import Config, schedule
     import native_backend as nb
+    from engine import Config, schedule
 
 
 EXPECTED_SHA256 = "2e40e32da6a6d975fbd7dc7bd56cd440321531e2e755b9bcc215a289c64232a8"
@@ -47,7 +47,15 @@ def verify_sha256(path: Path, expected: str) -> float:
     return time.perf_counter() - t0
 
 
-def bench_native_handle(nm: nb.NativeModelHandle, word, pool: nb.NativePool, batch: int, prompt: int, steps: int, repeats: int = 2):
+def bench_native_handle(
+    nm: nb.NativeModelHandle,
+    word,
+    pool: nb.NativePool,
+    batch: int,
+    prompt: int,
+    steps: int,
+    repeats: int = 2,
+):
     gen = torch.Generator(device="cpu").manual_seed(137)
     ids = torch.randint(0, nm.cfg.vocab, (batch, prompt), generator=gen, device="cpu")
     sess = nb.NativeSessionHandle(nm, batch, prompt + steps, word, pool=pool, isa="avx512")
@@ -109,7 +117,7 @@ def run_qualification(checkpoint: Path, token_checks_path: Path, out_path: Path)
         blk_mb = nm.block_bytes / 1e6
         cos_l, mae_l, max_l = [], [], []
         agrees = 0
-        for row, z_r in zip(checks, ref3_logits):
+        for row, z_r in zip(checks, ref3_logits, strict=True):
             ids = torch.tensor([row["tokenizers_ids"]], dtype=torch.long)
             s = nb.NativeSessionHandle(nm, 1, 32, word3, pool=pool, isa="avx512")
             z = s.advance(ids)
