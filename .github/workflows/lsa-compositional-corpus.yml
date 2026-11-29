@@ -1,0 +1,56 @@
+name: LSA compositional research corpus v2
+on:
+  pull_request:
+    paths:
+      - 'src/datagoblin/training_gym/lsa_compositional_corpus.py'
+      - 'tests/test_lsa_compositional_corpus.py'
+      - '.github/workflows/lsa-compositional-corpus.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lsa-compositional-corpus-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev]' tokenizers
+      - run: python -m pytest tests/test_lsa_compositional_corpus.py -q
+      - name: Generate independent multi-step work problems
+        run: |
+          python -m datagoblin.training_gym.lsa_compositional_corpus --out runs/lsa_compositional_v2 --train 2048 --dev 128 --ood 128
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+          import urllib.request
+          from datagoblin.training_gym.lsa_research_corpus import TOKENIZER_SHA256
+          url = "https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B/resolve/main/tokenizer.json"
+          with urllib.request.urlopen(url, timeout=30) as response:
+              data = response.read(16*1024*1024+1)
+          assert len(data) <= 16*1024*1024
+          assert hashlib.sha256(data).hexdigest() == TOKENIZER_SHA256
+          Path("runs/aleph-tokenizer.json").write_bytes(data)
+          PY
+          python -m datagoblin.training_gym.lsa_compositional_corpus --out runs/lsa_compositional_v2 --verify-only --tokenizer-path runs/aleph-tokenizer.json --report runs/lsa_compositional_v2/token_accounting.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("runs/lsa_compositional_v2")
+          m = json.loads((p/"manifest.json").read_text())
+          r = json.loads((p/"token_accounting.json").read_text())
+          assert m["unique_roots"] == r["unique_roots"] == 13824
+          assert r["train_tokens"] > 0
+          print("VERIFIED", r["unique_roots"], "records; training tokens:", r["train_tokens"])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lsa-compositional-research-corpus-v2
+          path: runs/lsa_compositional_v2/
+          if-no-files-found: error
