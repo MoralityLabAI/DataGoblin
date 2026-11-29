@@ -1,0 +1,39 @@
+name: DG MESH 02 audit
+on:
+  pull_request:
+    paths:
+      - 'post-training/dg-decision-01/**'
+      - 'tests/test_dg_mesh02.py'
+      - '.github/workflows/dg-mesh02-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy pytest ruff
+      - run: ruff check post-training/dg-decision-01/mesh02.py post-training/dg-decision-01/mesh02_quotient.py post-training/dg-decision-01/mesh02_rankproof.py tests/test_dg_mesh02.py
+      - run: python -m pytest -c /dev/null --confcutdir tests tests/test_dg_mesh02.py -q
+      - name: Reproduce procedural receipts
+        working-directory: post-training/dg-decision-01
+        run: |
+          python mesh02_quotient.py --out /tmp/quotient.json
+          python mesh02_rankproof.py --out /tmp/rankproof.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for run, receipt in [('quotient', 'mesh02_quotient'), ('rankproof', 'mesh02_rankproof')]:
+              a = json.loads(Path('/tmp/' + run + '.json').read_text())
+              b = json.loads(Path('results/' + receipt + '.json').read_text())
+              assert a == b, run
+          PY
