@@ -5,9 +5,10 @@ import json
 from pathlib import Path
 
 import matplotlib
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+
+matplotlib.use("Agg")
 
 
 def generate(receipt_path: Path, out_dir: Path) -> list[Path]:
@@ -88,7 +89,10 @@ def generate(receipt_path: Path, out_dir: Path) -> list[Path]:
     # (D) Matched-FLOPs Looped vs Unrolled Speedup
     ax = axes[1, 1]
     cc = d["conventional_vs_looped"]
-    c_labels = [f"{r['scenario'].split('(')[0]}\n{r['dtype'].upper()} ({r['looped_block_mb']:.0f} vs {r['unrolled_block_mb']:.0f}MB)" for r in cc]
+    c_labels = [
+        f"{r['scenario'].split('(')[0]}\n{r['dtype'].upper()} "
+        f"({r['looped_block_mb']:.0f} vs {r['unrolled_block_mb']:.0f}MB)" for r in cc
+    ]
     sp_b1 = [r["matched_flops_b1_speedup"] for r in cc]
     sp_b8 = [r["matched_flops_b8_speedup"] for r in cc]
     xc = np.arange(len(c_labels))
@@ -101,7 +105,11 @@ def generate(receipt_path: Path, out_dir: Path) -> list[Path]:
     ax.set_title("D. Matched-Executed-FLOPs: Cache-Resident Looped vs DRAM Unrolled")
     ax.legend(fontsize=8)
 
-    fig.suptitle("CPU-LOOP-01: Baby Goblin 3-Layer Looped CPU Architecture Performance Map (AMD Ryzen AI 9 365)", fontsize=12, fontweight="bold")
+    fig.suptitle(
+        "CPU-LOOP-01: Baby Goblin 3-Layer Looped CPU Architecture Performance Map (AMD Ryzen AI 9 365)",
+        fontsize=12,
+        fontweight="bold",
+    )
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     p1 = out_dir / "cpu_loop_01_architecture_map.png"
     fig.savefig(p1)
@@ -169,7 +177,11 @@ def generate(receipt_path: Path, out_dir: Path) -> list[Path]:
     ax.set_ylabel("Single-Stream Decode TPS (B=1)")
     ax.set_title("D. Adaptive Recurrence Depth Early Halting Speedup (Q4)")
 
-    fig.suptitle("CPU-LOOP-01: Kernel ISA, Dual-CCX Heterogeneity, KV-Cache & Adaptive Depth", fontsize=12, fontweight="bold")
+    fig.suptitle(
+        "CPU-LOOP-01: Kernel ISA, Dual-CCX Heterogeneity, KV-Cache & Adaptive Depth",
+        fontsize=12,
+        fontweight="bold",
+    )
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     p2 = out_dir / "cpu_loop_01_deep_dive.png"
     fig.savefig(p2)
@@ -255,7 +267,7 @@ def generate_cpu_loop_02(receipt_path: Path, out_dir: Path) -> list[Path]:
         tps_b4.append(cr["b4_agg_decode_tps"])
     l1 = ax.plot(rs, nlls, marker="o", linewidth=2.2, color="#d62728", label="Q8 Held-Out NLL (nats)")
     ax.set_xticks(rs)
-    ax.set_xticklabels([f"R={r}\n({v} visits)" for r, v in zip(rs, vis)])
+    ax.set_xticklabels([f"R={r}\n({v} visits)" for r, v in zip(rs, vis, strict=True)])
     ax.set_ylabel("Held-Out NLL (nats, lower = better)", color="#d62728")
     ax.tick_params(axis="y", labelcolor="#d62728")
     ax2 = ax.twinx()
@@ -265,15 +277,21 @@ def generate_cpu_loop_02(receipt_path: Path, out_dir: Path) -> list[Path]:
     ax2.tick_params(axis="y", labelcolor="#1f77b4")
     ax2.grid(False)
     lines = l1 + l2 + l3
-    ax.legend(lines, [l.get_label() for l in lines], loc="upper center", fontsize=7.5)
+    ax.legend(lines, [line.get_label() for line in lines], loc="upper center", fontsize=7.5)
     ax.set_title("C. Stage C: 100M Trained Recurrent Depth Map (Native R=2)")
 
     # (D) Stage C.2 & Stage B: Compression & Architecture Map (MATCHED 64-prompt NLL vs Active Block MB)
     ax = axes[1, 1]
     pts = []
     # Native R=2 (matched 64-prompt NLL) and R=1 (matched 64-prompt NLL)
-    pts.append((505.7, dm[1]["q8_nll_64prompts"]["overall_nll_nats"], "Native R=2\n(10 core x2)", "o", "#1f77b4", (8, -4)))
-    pts.append((505.7, dm[0]["q8_nll_64prompts"]["overall_nll_nats"], "Depth R=1\n(10 core x1)", "*", "#2ca02c", (-68, -16)))
+    pts.append((
+        505.7, dm[1]["q8_nll_64prompts"]["overall_nll_nats"], "Native R=2\n(10 core x2)",
+        "o", "#1f77b4", (8, -4)
+    ))
+    pts.append((
+        505.7, dm[0]["q8_nll_64prompts"]["overall_nll_nats"], "Depth R=1\n(10 core x1)",
+        "*", "#2ca02c", (-68, -16)
+    ))
     # Block-major distinct architecture (matched 64-prompt NLL)
     bm = d["stage_b_cyclic_vs_block_major_100m"]["block_major_distinct"]
     pts.append((505.7, bm["nll"]["overall_nll_nats"], "Block-Major\n(distinct fn)", "X", "#e377c2", (8, 6)))
@@ -289,7 +307,10 @@ def generate_cpu_loop_02(receipt_path: Path, out_dir: Path) -> list[Path]:
         if c["compression"] == "full_10core_x2_native":
             continue
         short = c["compression"].replace("_matched20", "").replace("_matched21", "").replace("_4visits", "")
-        pts.append((c["active_blocks_q4_mb"], c["nll"]["overall_nll_nats"], short, "s", "#9467bd", sub_offsets.get(short, (5, 3))))
+        pts.append((
+            c["active_blocks_q4_mb"], c["nll"]["overall_nll_nats"], short,
+            "s", "#9467bd", sub_offsets.get(short, (5, 3))
+        ))
     # SVD 100M (matched 64-prompt NLL)
     svd_offsets = {0.75: (-76, 16), 0.5: (6, -8), 0.25: (6, -10)}
     for s in d["stage_c_svd_compression_100m"]:
@@ -302,7 +323,9 @@ def generate_cpu_loop_02(receipt_path: Path, out_dir: Path) -> list[Path]:
         ax.annotate(lbl, (mb_v, nll_v), textcoords="offset points", xytext=(dx, dy), fontsize=7.2)
     # Connect SVD Pareto frontier
     svd_xs = [505.7] + [s["block_weight_mb"] for s in d["stage_c_svd_compression_100m"]]
-    svd_ys = [dm[1]["q8_nll_64prompts"]["overall_nll_nats"]] + [s["nll"]["overall_nll_nats"] for s in d["stage_c_svd_compression_100m"]]
+    svd_ys = [dm[1]["q8_nll_64prompts"]["overall_nll_nats"]] + [
+        s["nll"]["overall_nll_nats"] for s in d["stage_c_svd_compression_100m"]
+    ]
     ax.plot(svd_xs, svd_ys, linestyle="--", color="#d62728", alpha=0.6, linewidth=1.5, label="SVD Compression Frontier")
     ax.set_xlim(100, 600)
     ax.set_ylim(4.12, 7.55)
@@ -311,7 +334,11 @@ def generate_cpu_loop_02(receipt_path: Path, out_dir: Path) -> list[Path]:
     ax.set_title("D. 100M Compression Retention: Post-Hoc SVD vs Core-Block Pruning")
     ax.legend(loc="upper right", fontsize=7.5)
 
-    fig.suptitle("CPU-LOOP-02: Trained Baby Goblin 100M Qualification, Depth Map & Recurrent Compression", fontsize=12, fontweight="bold")
+    fig.suptitle(
+        "CPU-LOOP-02: Trained Baby Goblin 100M Qualification, Depth Map & Recurrent Compression",
+        fontsize=12,
+        fontweight="bold",
+    )
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     p_out = out_dir / "cpu_loop_02_100m_qualification.png"
     fig.savefig(p_out)
@@ -337,7 +364,9 @@ def generate_cpu_loop_03(receipt_path: Path, baseline_path: Path, out_dir: Path)
 
     # (A) Before vs After Phase Latency Breakdown (ms/step, 100M Q4 10T B=1 & B=8)
     ax = axes[0, 0]
-    b_profs = { (r["dtype"], r["threads"], r["batch"], r["ctx"]): r["profile"] for r in (base["profiles"] if base else []) }
+    b_profs = {
+        (r["dtype"], r["threads"], r["batch"], r["ctx"]): r["profile"] for r in (base["profiles"] if base else [])
+    }
     o_profs = { (r["dtype"], r["threads"], r["batch"], r["ctx"]): r["profile"] for r in d["optimized_phase_profiles"] }
     bars_cfg = [
         ("Before\n10T B=1", b_profs.get(("q4", 10, 1, 128))),
@@ -352,7 +381,9 @@ def generate_cpu_loop_03(receipt_path: Path, baseline_path: Path, out_dir: Path)
         ("QKV + O Proj", lambda m: m["qkv"] + m["o_proj"], "#2ca02c"),
         ("Attention (GQA)", lambda m: m["attn"], "#ff7f0e"),
         ("SiLU*Up", lambda m: m["silu_mul"], "#d62728"),
-        ("LM Head + Norm/Other", lambda m: m["lm_head"] + m["rmsnorm"] + m["rope_kv"] + m["residual"] + m["embed"] + m["sched_other"], "#9467bd"),
+        ("LM Head + Norm/Other",
+         lambda m: m["lm_head"] + m["rmsnorm"] + m["rope_kv"] + m["residual"] + m["embed"] + m["sched_other"],
+         "#9467bd"),
     ]
     bottoms = np.zeros(len(bars_cfg))
     for cname, fn, col in cats:
@@ -362,7 +393,8 @@ def generate_cpu_loop_03(receipt_path: Path, baseline_path: Path, out_dir: Path)
     for i, (_, pr) in enumerate(bars_cfg):
         tot = pr["ms_per_step"]["total"]
         ax.annotate(f"{tot:.1f} ms\n({pr['agg_tps']:.1f} tok/s)", (i, bottoms[i]),
-                    ha="center", va="bottom", fontsize=7.5, fontweight="bold", xytext=(0, 3), textcoords="offset points")
+                    ha="center", va="bottom", fontsize=7.5, fontweight="bold",
+                    xytext=(0, 3), textcoords="offset points")
     ax.set_ylim(0, max(bottoms) * 1.18)
     ax.set_xticks(x)
     ax.set_xticklabels([lbl for lbl, _ in bars_cfg])
@@ -376,7 +408,8 @@ def generate_cpu_loop_03(receipt_path: Path, baseline_path: Path, out_dir: Path)
     os_pts = [r for r in ts if r["affinity"] == "os_default"]
     ax.errorbar([r["threads"] for r in os_pts], [r["median_agg_decode_tps"] for r in os_pts],
                 yerr=[r["stddev_agg_decode_tps"] for r in os_pts],
-                marker="o", linewidth=2.2, capsize=3, color="#1f77b4", label="DataGoblin Native Q4 (Prepacked16, os_default)")
+                marker="o", linewidth=2.2, capsize=3, color="#1f77b4",
+                label="DataGoblin Native Q4 (Prepacked16, os_default)")
     pin_pts = [r for r in ts if r["affinity"] in ("p_cores_only", "physical_p_first")]
     if pin_pts:
         ax.plot([r["threads"] for r in pin_pts], [r["median_agg_decode_tps"] for r in pin_pts],
@@ -389,7 +422,8 @@ def generate_cpu_loop_03(receipt_path: Path, baseline_path: Path, out_dir: Path)
     if lcpp:
         ax.errorbar([r["n_threads"] for r in lcpp], [r["avg_ts"] for r in lcpp],
                     yerr=[r["stddev_ts"] for r in lcpp],
-                    marker="s", linestyle="--", linewidth=2, capsize=3, color="#2ca02c", label="llama.cpp Q4_0 (matched load)")
+                    marker="s", linestyle="--", linewidth=2, capsize=3, color="#2ca02c",
+                    label="llama.cpp Q4_0 (matched load)")
     ax.axhline(30.0, color="#555555", linestyle="-.", linewidth=1.0, alpha=0.7, label="30 TPS Single-Stream Target")
     ax.set_xlabel("Thread Count")
     ax.set_ylabel("Single-Stream Decode TPS (B=1, ctx=128)")
@@ -437,7 +471,11 @@ def generate_cpu_loop_03(receipt_path: Path, baseline_path: Path, out_dir: Path)
     ax.set_title("D. Zero-Alloc GQA-4 Attention Context Scaling (128 to 2048)")
     ax.legend(loc="lower left", fontsize=8)
 
-    fig.suptitle("CPU-LOOP-03: Native DataGoblin 1B (100M Checkpoint) CPU Optimization Map (AMD Ryzen AI 9 365)", fontsize=12, fontweight="bold")
+    fig.suptitle(
+        "CPU-LOOP-03: Native DataGoblin 1B (100M Checkpoint) CPU Optimization Map (AMD Ryzen AI 9 365)",
+        fontsize=12,
+        fontweight="bold",
+    )
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     p_out = out_dir / "cpu_loop_03_optimization_map.png"
     fig.savefig(p_out)
