@@ -34,3 +34,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-01/02](SELECTION.md): 288 trials of trace length, intermediate-label selection and warmup dependence. Includes all aggregate final accuracy cells, paired diagnostics, reproduction commands and budget audit.
 
 - [SYNVAL-02b](REPAIR.md): exact-budget trace timing, state repair, eight-operation composition and replication on new seeds.
+
+- [SYNVAL-02c](ENTRENCHMENT.md): repair scaling, recurrent-cell/head/full reset controls, loss-normalization control and censored recovery debt.
