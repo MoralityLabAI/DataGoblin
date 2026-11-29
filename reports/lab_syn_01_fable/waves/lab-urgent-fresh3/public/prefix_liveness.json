@@ -1,0 +1,119 @@
+{
+  "answer_keys": [
+    "cold_visits",
+    "optimal_visits",
+    "one_recent_visits",
+    "min_required_memory"
+  ],
+  "custody": "research_only",
+  "format": "===DECISION_JSON=== followed by a single JSON object, then ===SCIENTIFIC_PRINT=== followed by 1000–3000 words of mathematical derivations, limitations and testable propositions. Do not present a conjecture as a verified theorem.",
+  "packet_sha256": "bfced3175026de1b9b23afbd4a1b238ed5d140a2756f53b18b8b09e115c2b222",
+  "previous_observation": null,
+  "research_question": "Unify proof DAG liveness and fixed-history causal prefix reuse under a memory cap. Specify a state sufficient for an exact online or offline cache policy, a lower bound and its assumptions, and a condition for reuse to preserve semantics. Distinguish forward block visits, allocated memory, live KV memory and measured kernel time.",
+  "response_contract": {
+    "claims": [
+      {
+        "falsifier": "Concrete scope failure or discriminating witness",
+        "hypotheses": [
+          "Explicit assumptions"
+        ],
+        "id": "C1",
+        "lean_target": "Formal statement or required definitions",
+        "statement": "Precise mathematical claim",
+        "status": "proof_candidate|counterexample_candidate|conjecture"
+      }
+    ],
+    "data_recipe": {
+      "admission": "No provider material; measure unique and loss-bearing tokens",
+      "generator": "Independent task generator",
+      "holdout": "Reserved structure groups",
+      "labels": "Independent exact or kernel-checked targets",
+      "supervision": "Intermediate/terminal and gradient visibility"
+    },
+    "exact_answers": "Object mapping every requested answer key to an exact rational string.",
+    "experiment": {
+      "control": "Matched no-op/random/sham or symbolic control",
+      "cost_accounting": "Actual work and memory, not just nominal depth",
+      "falsifier": "Preregistered rejection criterion",
+      "hypothesis": "Mechanism-level prediction",
+      "independent_unit": "Root/lineage",
+      "metric": "Declared utility or measurement"
+    },
+    "packet_sha256": "COPY_PACKET_SHA"
+  },
+  "reviewed_new_evidence": [],
+  "round": 1,
+  "schema": "dg.lab_syn01.v1",
+  "scope": "finite synthetic discovery fixture and prospective research; no sealed evaluation, no native performance claim",
+  "seed": 20261224,
+  "source_contracts": [
+    {
+      "blob": "476891f937e01ffd0ff736fd42cd2f5566efb088",
+      "commit": "6c1722799857f7abc0cf6f3d52c664a0cf627ec5",
+      "id": "EVALSA-04",
+      "note": "Finite graded Bellman quotient retains stop rewards, action legality, costs, and successor class masses. Sup-norm Bellman residuals telescope; the strict action margin must exceed twice the successor error (one error for exact STOP). Delayed gain invalidates one-step exit heuristics.",
+      "path": "research/evalsa04/README.md",
+      "repository": "MoralityLabAI/EvalMath"
+    },
+    {
+      "blob": "a5ec632bf5ae3b4230929d2e70d3852bdb20671e",
+      "commit": "ebddd990f38c7e2cbce7a6f7a4c129c6208e48bd",
+      "id": "CERTSTOP",
+      "note": "At fixed history, native schedule is (0,(1..10)^d,11,12,13). Store causal core frontier and distinct logical-visit KV slots, append new core visits, regenerate tail. Cold P sum(10d+4); increasing-depth reuse P(1+10D+3k). Random-weight CPU reference 122310 vs 59478 block-token visits; conditional fixed-history parity, no trained checkpoint evaluation in this receipt.",
+      "path": "post_training/certstop/RESUMABLE_PREFILL.md",
+      "repository": "MoralityLabAI/DataGoblin"
+    },
+    {
+      "blob": "239d902538f167bfddbda08a1bfc5d3f3b2f7778",
+      "commit": "9fe2cab0ada8898c8a73eb57f4c577b09dc8cc4a",
+      "id": "RH-COMP",
+      "note": "Proof source size, exported closure, checker-specific RAM and verifier time differ. Allocation-before-release and convention-sensitive liveness require explicit metrics. Source comparison alone does not isolate causes.",
+      "path": "research/rh_proof_compactification/README.md",
+      "repository": "MoralityLabAI/Compactification-Theory"
+    },
+    {
+      "blob": "914a1f46455e22c77d12f1d4f2fd413456bb331e",
+      "commit": "a5f90c7c1588244241977ffdbe05fe40812110c8",
+      "id": "PCB",
+      "note": "Independent exact proof factoring, scheduling, retention, uniform witness and continuation families; synthetic costs are distinct from actual Lean kernel work. Native proof lane requires trusted receipts.",
+      "path": "gyms/ProofCompactBench/README.md",
+      "repository": "MoralityLabAI/EvalMath"
+    }
+  ],
+  "track": "prefix_liveness",
+  "training_eligible": false,
+  "work_contract": "Requests are a sequence [history_id,depth]. The number of fixed prompt tokens P for each history is supplied. A retained depth snapshot (history,d) has memory 1+d. Additive memory is stipulated; no other implicit shared-prefix storage. To answer (h,d) reuse the largest retained depth e<=d of that history, costing P*(10*(d-e)+3); if absent, cold cost P*(10*d+4). Every tail is regenerated. After serving, retain any subset of the old snapshots plus the newly computed (h,d), of total memory <= cap. No intermediate snapshot is created for free. Start empty. Report cold_visits, optimal_visits (known request sequence), one_recent_visits (keep only most recent served snapshot if it fits), and min_required_memory to achieve optimal_visits with smallest cap from 0 through the supplied cap.",
+  "work_problem": {
+    "cap": 6,
+    "requests": [
+      [
+        "a",
+        1
+      ],
+      [
+        "b",
+        2
+      ],
+      [
+        "a",
+        3
+      ],
+      [
+        "b",
+        1
+      ],
+      [
+        "a",
+        2
+      ],
+      [
+        "b",
+        3
+      ]
+    ],
+    "tokens": {
+      "a": 2,
+      "b": 5
+    }
+  }
+}

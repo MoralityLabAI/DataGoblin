@@ -1,0 +1,267 @@
+{
+  "custody": "research_only",
+  "decision": {
+    "claims": [
+      {
+        "falsifier": "A finite instance with zero regret and a fiber lacking a common maximizer, or the converse.",
+        "hypotheses": [
+          "Finite atoms and actions",
+          "Prior fully known",
+          "One committed action chosen after observing S",
+          "Utilities exact"
+        ],
+        "id": "C1",
+        "lean_target": "For Finset Ω, weights w : Ω → ℚ≥0, u : Ω → D → ℚ, σ : Ω → S: (∑ ω, w ω * sup_d u ω d) = ∑ s, sup_d ∑ ω in fiber s, w ω * u ω d ↔ ∀ s, ∃ d⋆, ∀ ω ∈ fiber s, w ω > 0 → ∀ d, u ω d ≤ u ω d⋆.",
+        "statement": "Champion criterion. For a finite atom set with prior mu, a finite action menu D, utility u(w,d) and a monitor with signal S, the committed-action regret R(S) = E[max_d u] - E[max_d E[u_d|S]] is nonnegative, and R(S)=0 iff every positive-probability fiber has an action d* with u(w,d*) >= u(w,d) for all d and all positive-mass atoms w in the fiber. For |D|=2 the per-fiber regret is (E|A|-|EA|)/2.",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "Arithmetic error in the three-atom witness, or a proof that pairwise atom-compatibility implies a common maximizer for |D| >= 3.",
+        "hypotheses": [
+          "Same setting as C1",
+          "|D| >= 3"
+        ],
+        "id": "C2",
+        "lean_target": "Explicit Fin 3 × Fin 3 rational utility matrix with decide/norm_num proof that the pairwise-compatibility predicate holds and the regret is positive.",
+        "statement": "Pairwise structure is not the right generalization. (a) Sign-constancy of every pairwise advantage on a fiber is sufficient but not necessary for zero regret. (b) Every pair of atoms sharing an optimal action is necessary but not sufficient: three atoms with argmax sets {a,b},{b,c},{a,c} have positive regret.",
+        "status": "counterexample_candidate"
+      },
+      {
+        "falsifier": "An instance in which optimal_net - greedy_net exceeds max(0, R0 - c_min), or a profitable purchase with R0 <= c_min.",
+        "hypotheses": [
+          "One-use probes, conditionally independent given the atom",
+          "Additive nonnegative prices",
+          "Single committed action after purchases",
+          "Greedy buys only on strictly positive immediate net gain"
+        ],
+        "id": "C3",
+        "lean_target": "Define the policy tree inductively over a Finset of remaining probes; prove value π ≤ oracle − expectedCost π by induction, and derive (ii) and (iii) as corollaries.",
+        "statement": "Acquisition bound. With R0 = oracle - blind and nonnegative prices c_i: (i) any adaptive policy has net <= blind + R0 - E[cost]; (ii) if R0 <= min_i c_i then buying nothing is optimal; (iii) blind <= greedy_net <= optimal_net and optimal_net - greedy_net <= max(0, R0 - c_min); (iv) this is approached by complementary probes: two XOR-complementary bits each have zero solo value, so greedy buys nothing while the pair attains oracle - c_1 - c_2.",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "A deterministic full-state-observed recurrence in which an adaptive stopping time strictly beats every F_0-measurable depth.",
+        "hypotheses": [
+          "Finite horizon",
+          "Stopping utility u(w,tau) with the depth price included",
+          "Deterministic recurrence for the collapse statement",
+          "No recall of earlier depths"
+        ],
+        "id": "C4",
+        "lean_target": "For a finite filtration given by partitions P_t with P_t = P_0 for all t, show every stopping time is P_0-measurable, hence sup over stopping times equals sup over P_0-measurable depth maps.",
+        "statement": "Committed versus adaptive. Let V_commit(G) be the best G-measurable committed depth and V_adapt(F) the optimal-stopping value for a filtration F with F_0 containing G. Then V_commit(G) <= V_adapt(F) <= oracle. If the recurrence is deterministic and the stopper observes the full state and all inputs at depth 0, then F_t = F_0 and V_adapt = V_commit(F_0). Strict separation therefore needs a lossy, depth-dependent readout or fresh inputs, and it can be zero even when the atom is revealed after one step, because past stop options are irrecoverable.",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "Preregistered: the gap is indistinguishable from the sham-monitor control across independent roots at the planned power.",
+        "hypotheses": [
+          "Linear or small-probe readout class",
+          "Deterministic native recurrence",
+          "Per-root forced-depth replays available"
+        ],
+        "id": "C5",
+        "lean_target": "None (empirical); only the definitions of the two readout-restricted values.",
+        "statement": "In trained looped models, readout-restricted monitors will show a positive adaptive-over-committed gap concentrated on fibers that violate the champion criterion for the depth-0 readout but satisfy it for a later-depth readout.",
+        "status": "conjecture"
+      }
+    ],
+    "data_recipe": {
+      "admission": "No provider material enters the data. Deduplicate by canonical form (atom and depth permutations) and report unique and loss-bearing token counts.",
+      "generator": "Independent synthetic generator of finite decision problems: atoms 3-8, depth menus 2-6, integer rewards and prior weights, quarter-valued probe likelihoods. Planted structure classes: champion fiber, Helly-failure fiber, XOR-complementary probes, delayed gain.",
+      "holdout": "Reserve whole structure groups (e.g. all Helly-failure fibers with |D| >= 4, all three-way complementary probe sets) and unseen atom/depth sizes.",
+      "labels": "Exact rational oracle, blind, optimal-adaptive (full dynamic program over purchase sets and posteriors), greedy and buy-all values, computed by an independent exact-arithmetic solver; a subset cross-checked with kernel-checked decide proofs.",
+      "supervision": "Terminal values only for the main arm; a separate arm with intermediate posterior tables visible. Record which tokens receive gradient."
+    },
+    "exact_answers": {
+      "all_net": "21/4",
+      "blind_utility": "51/8",
+      "greedy_net": "51/8",
+      "optimal_net": "51/8",
+      "oracle_utility": "13/2"
+    },
+    "experiment": {
+      "control": "Sham monitor (matched-norm random readout direction), no-op intervention, and a label-shuffled monitor; clean-repair versus corruption arms for each monitor-targeted intervention.",
+      "cost_accounting": "Measured wall-clock, FLOPs and peak memory per forced depth and per probe evaluation, including replay overhead, rather than nominal depth times price.",
+      "falsifier": "Reject if (a) champion-satisfying fibers show monitor-added utility above the sham effect, or (b) champion-violating fibers show none at preregistered power, or (c) forced-depth interventions fail intervention-matching checks.",
+      "hypothesis": "On a native looped model, the fibers of a depth-0 monitor that satisfy the champion criterion (estimated from forced-depth replays) are exactly those where extra monitors add no committed-depth utility; complementary monitor pairs add utility only on fibers violating it.",
+      "independent_unit": "Root/lineage: all depths and monitors replayed on the same root, bootstrap over roots only.",
+      "metric": "Per-root committed-depth utility under physically forced depth; estimated regret R(S) per monitor set; net utility after declared probe compute cost."
+    },
+    "packet_sha256": "05b1aa11b55a519e7503fb6cf7cef53ac04a78b12c130b62f664d619c728c31a"
+  },
+  "frozen_sha256": "6613d7550aa3103aaa9df5754ec2a237825868865c1ecedaaa5425bff8bbb67e",
+  "packet": {
+    "answer_keys": [
+      "oracle_utility",
+      "blind_utility",
+      "optimal_net",
+      "greedy_net",
+      "all_net"
+    ],
+    "custody": "research_only",
+    "format": "===DECISION_JSON=== followed by a single JSON object, then ===SCIENTIFIC_PRINT=== followed by 1000–3000 words of mathematical derivations, limitations and testable propositions. Do not present a conjecture as a verified theorem.",
+    "packet_sha256": "05b1aa11b55a519e7503fb6cf7cef53ac04a78b12c130b62f664d619c728c31a",
+    "previous_observation": null,
+    "research_question": "Generalize decision-dark fibers from binary STOP/CONTINUE to a finite depth/action menu. Develop a necessary and sufficient decision-sufficiency condition, prove an acquisition bound with complementary monitors, and separate committed-depth utility from fully adaptive future stopping. Specify what native BPD measurements would identify the required values.",
+    "response_contract": {
+      "claims": [
+        {
+          "falsifier": "Concrete scope failure or discriminating witness",
+          "hypotheses": [
+            "Explicit assumptions"
+          ],
+          "id": "C1",
+          "lean_target": "Formal statement or required definitions",
+          "statement": "Precise mathematical claim",
+          "status": "proof_candidate|counterexample_candidate|conjecture"
+        }
+      ],
+      "data_recipe": {
+        "admission": "No provider material; measure unique and loss-bearing tokens",
+        "generator": "Independent task generator",
+        "holdout": "Reserved structure groups",
+        "labels": "Independent exact or kernel-checked targets",
+        "supervision": "Intermediate/terminal and gradient visibility"
+      },
+      "exact_answers": "Object mapping every requested answer key to an exact rational string.",
+      "experiment": {
+        "control": "Matched no-op/random/sham or symbolic control",
+        "cost_accounting": "Actual work and memory, not just nominal depth",
+        "falsifier": "Preregistered rejection criterion",
+        "hypothesis": "Mechanism-level prediction",
+        "independent_unit": "Root/lineage",
+        "metric": "Declared utility or measurement"
+      },
+      "packet_sha256": "COPY_PACKET_SHA"
+    },
+    "reviewed_new_evidence": [],
+    "round": 1,
+    "schema": "dg.lab_syn01.v1",
+    "scope": "finite synthetic discovery fixture and prospective research; no sealed evaluation, no native performance claim",
+    "seed": 20261130,
+    "source_contracts": [
+      {
+        "blob": "cf1b8500dc99c2db51c5d33d334f2983f565da4a",
+        "commit": "848b7644583e29920ea804ce5186ae21813a97b8",
+        "id": "EVALSA-04B",
+        "note": "Binary STOP/CONTINUE advantage A. Conditional one-decision regret equals (E|A|-|EA|)/2, under common privileged continuation. Adaptive cost-aware probe acquisition can exploit complementary probes. Exact 16,875-system toy sweep; no trained-model evidence.",
+        "path": "research/evalsa04b/README.md",
+        "repository": "MoralityLabAI/EvalMath"
+      },
+      {
+        "blob": "476891f937e01ffd0ff736fd42cd2f5566efb088",
+        "commit": "6c1722799857f7abc0cf6f3d52c664a0cf627ec5",
+        "id": "EVALSA-04",
+        "note": "Finite graded Bellman quotient retains stop rewards, action legality, costs, and successor class masses. Sup-norm Bellman residuals telescope; the strict action margin must exceed twice the successor error (one error for exact STOP). Delayed gain invalidates one-step exit heuristics.",
+        "path": "research/evalsa04/README.md",
+        "repository": "MoralityLabAI/EvalMath"
+      },
+      {
+        "blob": "46e7322c3aeb4241e7b8d57f4ad44ad72a478db2",
+        "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+        "id": "RMP-MG",
+        "note": "Condition on full prior state and all inputs: deterministic recurrence creates no additional conditional mutual information about a target. Usable information, readout null directions and intervention sensitivity can change. Constructed controls are distinct from trained-model claims.",
+        "path": "papers/rmp_looped_mechinterp/monitorability_gap/theory.md",
+        "repository": "MoralityLabAI/LoopedTransformers"
+      },
+      {
+        "blob": "f874833f5803a9da7415b76e771348b44b36aa42",
+        "commit": "267d89bcf6bab38cba4fb5299c44246f1c1e09bf",
+        "id": "BPD",
+        "note": "Require physical intervention matching, independent roots, sham effects, clean repair versus corruption, scope and power preflight. Native causal effects need stronger evidence than observational readout capture.",
+        "path": "AGENTS.md",
+        "repository": "MoralityLabAI/BPD"
+      }
+    ],
+    "track": "decision_monitor",
+    "training_eligible": false,
+    "work_contract": "The hidden atom has integer prior weight. Utility of committing to depth d is reward[d] minus depth_price*d (all integer units). Full-information reference chooses the largest utility. Three one-use probes return bits with P(1|atom)=numerator/4; independent conditional on atom, nonnegative prices. Buy probes adaptively then choose one fixed depth, maximizing expected utility minus costs. Greedy purchases the best single probe only if the immediate expected net improvement is strictly positive; ties choose the lowest probe index. Report oracle_utility, blind_utility, optimal_net, greedy_net, all_net as exact rationals.",
+    "work_problem": {
+      "depth_price": 3,
+      "prices": [
+        "1/2",
+        "1/2",
+        "1/4"
+      ],
+      "probes": [
+        [
+          0,
+          0,
+          4,
+          4
+        ],
+        [
+          0,
+          4,
+          0,
+          4
+        ],
+        [
+          1,
+          3,
+          3,
+          1
+        ]
+      ],
+      "rewards": [
+        [
+          3,
+          6,
+          3,
+          12
+        ],
+        [
+          6,
+          10,
+          7,
+          7
+        ],
+        [
+          6,
+          6,
+          10,
+          9
+        ],
+        [
+          9,
+          6,
+          6,
+          4
+        ]
+      ],
+      "weights": [
+        2,
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "provenance": {
+    "kind": "reconciled_fable",
+    "message_id": "msg_011ChX8G3BdoMaw3KdD37rYH",
+    "raw_sha256": "25bf60819ca33fff8b03544f858cea5d16c851937101fe08ee636be0bc496740",
+    "result_sha256": "69b53225c47578ca0d825679ba09cc27bac880739107d3d836f4a1c073973726",
+    "submission": "5a5f70e253e8d5cd2e39f6b6177bb1b9d602b323adf592aa2f420285d69fbadb",
+    "training_eligible": false,
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 2115,
+      "output_tokens": 10390,
+      "output_tokens_details": {
+        "thinking_tokens": 3345
+      },
+      "service_tier": "batch",
+      "speed": "standard"
+    }
+  },
+  "schema": "dg.lab_syn01.v1",
+  "scientific_print": "## 0. Status\n\nNothing here has been executed, formalized in Lean, or measured on a model. The numbers in section 1 are hand-computed exact arithmetic on the public fixture. Claims C1–C4 have short proofs sketched below and are proof candidates until kernel-checked. C5 is a conjecture. I make no novelty claim: C1 is essentially a Blackwell/Jensen equality case.\n\n## 1. The work problem\n\nI read `rewards[atom][depth]` with depths 0..3, depth price 3, weights (2,1,2,3)/8. This indexing is an assumption; the contract does not state it explicitly.\n\nNet utilities u(ω,d) = reward − 3d:\n\n| atom | weight | d=0 | d=1 | d=2 | d=3 | max |\n|---|---|---|---|---|---|---|\n| 0 | 2 | 3 | 3 | −3 | 3 | 3 |\n| 1 | 1 | 6 | 7 | 1 | −2 | 7 |\n| 2 | 2 | 6 | 3 | 4 | 0 | 6 |\n| 3 | 3 | 9 | 3 | 0 | −5 | 9 |\n\n- **Oracle:** (2·3 + 7 + 2·6 + 3·9)/8 = 52/8 = **13/2**.\n- **Blind:** weighted sums by depth are 51, 28, 3, −11, so depth 0 gives **51/8**.\n- **Prior regret:** R₀ = 13/2 − 51/8 = 1/8. It comes entirely from atom 1 preferring depth 1 by a margin of 1.\n- **Probe 0** (bit = atom ∈ {2,3}): on bit 0 the atoms {0,1} give depth 1 a sum of 13 against 12; on bit 1 depth 0 stays best. Gross value 1/8, net 1/8 − 1/2 < 0.\n- **Probe 1** (bit = atom ∈ {1,3}): depth 0 stays best in both fibers (33 vs 16 and 18 vs 12). Gross value 0.\n- **Probe 2** (likelihoods 1/4, 3/4, 3/4, 1/4): on bit 1 the unnormalized depth sums are 21.75 vs 13.5; on bit 0 they are 29.25 vs 14.5. Gross value 0.\n- **Greedy:** no probe has positive immediate net gain, so it buys nothing: **51/8**.\n- **Optimal:** any policy that ever buys pays at least 1/4 in expected cost on that branch, while total gross gain is at most R₀ = 1/8 (C3). So buying nothing is optimal: **51/8**.\n- **Buy all:** probes 0 and 1 jointly identify the atom, so 13/2 − (1/2 + 1/2 + 1/4) = **21/4**.\n\nThe fixture is a \"cheap regret\" instance. The monitors are informative about the atom (two of them identify it), yet nearly all of that information is decision-dark. The prior fiber already almost satisfies the champion criterion with d\\* = 0.\n\n## 2. Decision sufficiency for a finite menu (C1)\n\n**Setup.** Ω is a finite atom set with prior μ, D a finite menu, u: Ω×D → ℚ. A monitor is a signal S (a deterministic partition, or a kernel treated by enlarging Ω). Define\n\nR(S) = E[max_d u(ω,d)] − E[max_d E[u(ω,d) | S]].\n\n**Theorem (champion criterion).** R(S) ≥ 0, and R(S) = 0 iff for every positive-probability signal value s there is d\\*(s) with u(ω,d\\*(s)) = max_d u(ω,d) for every ω with μ(ω|s) > 0.\n\n*Proof sketch.* Fix s. For every d, E[max_{d'} u | s] ≥ E[u_d | s], so the fiber regret is nonnegative. Let d\\* maximize E[u_d | s]. Then the fiber regret is E[max_{d'} u − u_{d\\*} | s], the expectation of a nonnegative variable. It vanishes iff that variable is zero on the support, which says d\\* is pointwise optimal. Conversely a pointwise champion attains E[max | s]. ∎\n\n**Binary reduction.** For D = {STOP, CONTINUE} and A = u_C − u_S, max(a,b) = (a+b+|a−b|)/2 gives fiber regret (E|A| − |EA|)/2. This is the EVALSA-04B identity, so the theorem is a strict generalization.\n\n**Decision-dark fibers.** I call a fiber *decision-dark* when it contains distinct atoms but has zero regret. A refinement is dark on a fiber when it leaves the fiber's regret unchanged. Geometrically, the advantage vector (u_d − u_0)_d must have its conditional support inside a single closed normal cone of the simplex (one argmax cell). The binary case is \"A does not change sign\".\n\n**What does not generalize (C2).**\n\n- (a) If every pairwise advantage u_d − u_{d'} is sign-constant on a fiber, pointwise dominance is a total preorder on D, so a maximum exists and regret is zero. This is not necessary: only the |D|−1 comparisons against the champion matter, and losing actions may reorder freely. A depth monitor therefore needs to certify fewer binary questions than the pairwise count suggests.\n- (b) Pairwise compatibility of atoms is not sufficient. Take three equiprobable atoms with utilities (1,1,0), (0,1,1), (1,0,1) over actions (a,b,c). Any two atoms share an optimal action, but each action averages 2/3 against an oracle value of 1, so the regret is 1/3. This Helly-type failure has no analogue for |D| = 2.\n\n**Robustness (link to EVALSA-04).** If the conditional values Q(s,d) = E[u_d | s] are known only up to sup-error ε, the selected action is certified when the top margin exceeds 2ε, or ε if one of the compared values is exact (for example a known stop reward). In the fixture the blind margin is (51−28)/8 = 23/8. This is the Bellman-quotient margin condition restricted to a one-shot commitment.\n\n## 3. Acquisition bound and complementary monitors (C3)\n\nLet π be any adaptive purchase policy ending with a committed action. Conditioning on the realized transcript T, C1 applied to T gives E[max_d E[u_d | T]] ≤ oracle. Hence\n\nNet(π) ≤ oracle − E[cost(π)] = blind + R₀ − E[cost(π)].\n\nConsequences:\n\n1. **No-purchase certificate.** If R₀ ≤ c_min, buying nothing is optimal. Any policy that buys with probability p pays at least p·c_min. The same bound applied at the root posterior of each buying branch shows a non-positive net gain per branch. The fixture has R₀ = 1/8 < 1/4.\n2. **Greedy sandwich.** Each greedy purchase strictly increases expected net, so blind ≤ greedy ≤ optimal. If optimal buys anything, optimal ≤ oracle − c_min, so optimal − greedy ≤ max(0, R₀ − c_min).\n3. **Tightness via complementarity.** Take a uniform atom (x,y) ∈ {0,1}², two actions, u = +1 if the action equals x⊕y and −1 otherwise. Probe 1 reads x and probe 2 reads y. Each alone leaves every fiber with EA = 0, so solo value is 0 and greedy stops at blind = 0. The pair gives oracle = 1, so optimal = 1 − c₁ − c₂. This is non-submodularity of value of information, the mechanism behind \"adaptive acquisition can exploit complementary probes\" in EVALSA-04B.\n\nA per-posterior refinement, stated but not proved here: at any posterior the remaining probe set B is worth buying into only if some subset B' has R(now) − R(after B') > the minimal expected cost of revealing B'. This yields a pruned dynamic program.\n\n## 4. Committed depth versus adaptive stopping (C4)\n\nLet G be the monitor information at commitment time and (F_t) the stopper's filtration with G ⊆ F₀. Every G-measurable depth is a stopping time, so V_commit(G) ≤ V_adapt(F) ≤ oracle. The second inequality is strict in general because stopping has no recall.\n\n**Collapse under full observation.** RMP-MG says that, conditional on the full prior state and all inputs, a deterministic recurrence creates no new conditional mutual information about a target. In filtration terms, if the stopper sees the full state h₀ and the inputs, then h_t is a function of them, F_t = F₀, and every stopping time is an F₀-measurable depth. Then V_adapt = V_commit(F₀). So any native adaptive-over-committed gap is a statement about *usable* information: the readout class at depth t extracts something the depth-0 readout class cannot. It is not new Shannon information. The separation is therefore defined relative to a readout class 𝓡:\n\nGap_𝓡 = V_adapt(σ(r_t(h_t))_{t}) − V_commit(σ(r₀(h₀))).\n\n**Delayed revelation need not help.** As an illustration only (not a requested answer), suppose the fixture's atom were revealed after one step. Continuing forfeits depth 0, and the best utilities over d ≥ 1 are 3, 7, 4, 3, averaging 30/8 < 51/8. The adaptive value equals the blind committed value despite perfect later information. In the other direction, EVALSA-04's delayed-gain warning applies: a one-step-lookahead exit rule can be strictly worse than commitment when utility dips before rising. Atom 0 has utilities 3, 3, −3, 3. Adaptive values must come from the Snell envelope (backward induction on the graded Bellman quotient), not from myopic exits.\n\n## 5. Native BPD measurements that identify the values\n\nTo evaluate C1–C4 on a real looped model one needs, per independent root:\n\n1. **Forced-depth outcomes u(root, d) for all d on the same root.** Deterministic replay makes the full counterfactual vector observable. This is what identifies E[max_d u] (the oracle) and the champion criterion; marginal per-depth averages identify only the blind value. Forcing depth is a physical intervention, so it needs intervention-matching checks and a no-op control.\n2. **Monitor signals S_i(root) from depth-0 state,** with sham readouts. These give Q(s,d) and R(S) for every monitor subset, hence all quantities in C3.\n3. **Depth-indexed readouts r_t(h_t)** under a fixed readout class, for Gap_𝓡.\n4. **Causal status of monitors.** Readout capture is observational. Claiming the monitored variable *drives* the depth-utility profile requires clean-repair versus corruption interventions with sham effect sizes, per BPD.\n5. **Costs** measured as actual compute and memory, for both depth and probes.\n\nRoots are the unit of analysis. Fibers with few roots make the champion test optimistic, since a champion appears to exist by chance. So I recommend a held-out-root estimate of regret and a power preflight on the minimal detectable margin, which the 2ε rule ties to estimation error.\n\n## 6. Limitations\n\n- Everything assumes finite Ω, a known prior and exact utilities. With estimated Q, only the margin-certified statements survive.\n- C3's bound is loose when the regret is spread over many atoms; only the R₀ ≤ c_min certificate is sharp.\n- C4's collapse assumes deterministic recurrence and full observation. Stochastic sampling or fresh inputs per step break it.\n- The fixture has no complementary probes in value (probe 0 alone captures all of R₀), so it constrains the no-purchase certificate but does not test complementarity.\n\n## 7. Testable propositions\n\n- **P1.** In the synthetic generator, exact dynamic-program values satisfy optimal − greedy ≤ max(0, R₀ − c_min) on all instances. Any violation refutes C3.\n- **P2.** For random instances with |D| ≥ 3, the fraction of fibers that are pairwise atom-compatible but have positive regret is nonzero and grows with |D| (an empirical question).\n- **P3.** Under full-state stoppers on deterministic toy recurrences, the adaptive and committed values coincide exactly. Under a linear-readout stopper they separate on constructed controls.\n- **P4 (C5, conjectural).** In trained looped models, Gap_𝓡 concentrates on fibers that violate the champion criterion at the depth-0 readout.",
+  "training_eligible": false
+}

@@ -1,0 +1,220 @@
+{
+  "custody": "research_only",
+  "decision": {
+    "claims": [
+      {
+        "falsifier": "A matrix T, depth set S and scalar zeta with zeta^gcd(S)=1 where some supervised row of (zeta T)^d differs from that of T^d; or a candidate class not closed under scaling (e.g. a norm-constrained or parameter-tied family), which is a scope failure.",
+        "hypotheses": [
+          "Commutative coefficient ring; zeta acts as a central scalar",
+          "Readout is R-linear (here: first row)",
+          "Candidate class is closed under multiplication by zeta"
+        ],
+        "id": "C1",
+        "lean_target": "theorem scalar_alias {R} [CommRing R] {n} [Fintype n] [DecidableEq n] (T : Matrix n n R) (z : R) (g d : Nat) (hz : z^g = 1) (hd : g ∣ d) : (z • T)^d = T^d  -- via smul_pow and pow_mul; corollary for depth e: (z • T)^e = z^e • T^e",
+        "statement": "Scalar-root alias obstruction. Let R be a commutative ring, T an n-by-n matrix over R, S a set of supervised depths with g = gcd(S), and zeta in R with zeta^g = 1. Then (zeta T)^d = T^d for every d in S, so zeta T is compatible with T under any readout at depths in S. If zeta^e != 1 and the readout of T^e is not annihilated by (zeta^e - 1), zeta T disagrees at depth e. Over F_q such a zeta exists iff gcd(g, q-1) does not divide e.",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "Two distinct matrices agreeing on u T^d for d=1..n while u,...,uT^(n-1) are independent for one of them.",
+        "hypotheses": [
+          "Field coefficients",
+          "Row readout u fixed and known",
+          "Depths 1..n all supervised (consecutive from the anchor)"
+        ],
+        "id": "C2",
+        "lean_target": "theorem krylov_ident {K} [Field K] {n} (T T' : Matrix (Fin n) (Fin n) K) (u : Fin n → K) (hind : LinearIndependent K (fun i : Fin n => u ᵥ* T^(i:ℕ))) (h : ∀ d ∈ Finset.Icc 1 n, u ᵥ* T^d = u ᵥ* T'^d) : T = T'",
+        "statement": "Krylov anchor identification. Over a field, if the readout vector u and uT, ..., uT^(n-1) are linearly independent, then supervising u T^d for d = 1..n determines T uniquely among all n-by-n matrices. For the fixture (n=2, u=e1, e1 T=(0,2)), depths {1,2} leave exactly one compatible matrix, at cost 3, above the cap of 2.",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "Brute-force enumeration of the 81 matrices giving any different count.",
+        "hypotheses": [
+          "Disagreement at depth 5 judged on the first row (the answer is unchanged if judged on the full matrix)",
+          "Subsets must satisfy total cost <= 2"
+        ],
+        "id": "C3",
+        "lean_target": "Define compat (S : List Nat) (M : Matrix (Fin 2) (Fin 2) (ZMod 3)) : Bool and prove each count by `decide` / `native_decide` over the Fintype of 81 matrices.",
+        "statement": "Fixture values (hand-derived by Cayley-Hamilton case analysis over the 9 trace/determinant classes, not machine-checked): terminal_aliases=36, anchor_aliases=9; per-subset (aliases, bad at depth 5): {1}:(9,8), {2}:(6,4), {3}:(15,14), {4}:(4,3), {6}:(36,33), {2,4}=(2,1), {2,6}=(2,1), {4,6}=(2,1). The unique surviving alias in each feasible pair is -T = [[0,1],[2,1]]. Hence min_ood_bad=1, min_aliases_at_best=2, min_cost_at_best=2.",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "Preregistered: the coprime+anchor arm shows no reduction in held-out twist-type errors relative to the common-factor arm at matched loss-bearing tokens, or the shuffled-label control matches the true-label arm.",
+        "hypotheses": [
+          "Model class can represent both T and its twists",
+          "Training reaches near-zero supervised loss",
+          "Readout is partial (not full-state)"
+        ],
+        "id": "C4",
+        "lean_target": "None (empirical); formal component is C1.",
+        "statement": "For gradient-trained weight-tied recurrent models on linear-recurrence tasks, supervision schedules whose depths share a common factor g produce held-out failures at depths not divisible by g concentrated on root-of-unity-twisted operators (sign or phase aliases). Adding a single depth coprime to g together with a depth-1 anchor removes that failure mode. A shuffled-intermediate-label control shows no such benefit.",
+        "status": "conjecture"
+      }
+    ],
+    "data_recipe": {
+      "admission": "No provider-generated material; report unique tokens and loss-bearing tokens per arm and match arms on loss-bearing tokens.",
+      "generator": "Independent sampler of (field F_p, dimension n, operator T, readout row u, depth set S, extrapolation depth e), stratified by gcd(S), by whether u is a cyclic vector for T, and by the order of T. No provider material.",
+      "holdout": "Reserve whole structure groups: operator conjugacy classes (trace/determinant pairs), and all depths in residue classes mod g not seen in training.",
+      "labels": "Exact u T^d computed by modular matrix arithmetic. Alias counts by exhaustive enumeration for small (p,n), cross-checked by a second implementation or kernel-checked `decide` proofs.",
+      "supervision": "Arms: terminal-only; common-factor depths; anchor-only (depth 1); anchor + coprime; consecutive 1..n (Krylov). Loss applied only at the declared depths; record which steps receive gradient (full BPTT vs truncated)."
+    },
+    "exact_answers": {
+      "anchor_aliases": "9",
+      "min_aliases_at_best": "2",
+      "min_cost_at_best": "2",
+      "min_ood_bad": "1",
+      "terminal_aliases": "36"
+    },
+    "experiment": {
+      "control": "Shuffled-label control: intermediate targets permuted across examples within the same depth (preserving marginals, token counts and gradient sites); plus a sham arm with extra terminal labels at equal cost.",
+      "cost_accounting": "Actual recurrent steps executed, stored activations for backprop, and loss-bearing tokens, not nominal depth; report the fixture-style cost of each schedule.",
+      "falsifier": "Reject if (a) twist-type errors are not over-represented among common-factor-arm failures versus a uniform-error baseline, or (b) the anchor+coprime arm does not beat the shuffled-label control at matched cost across lineages.",
+      "hypothesis": "Extrapolation failure under common-factor schedules is alias selection (convergence to zeta T or a readout-equivalent operator), not optimisation failure; it is removed by depths breaking the gcd plus an anchor making the readout Krylov-complete.",
+      "independent_unit": "Training seed / root lineage per (task group, arm); aliases within a lineage are not independent samples.",
+      "metric": "Exact-match at held-out depths; fraction of errors equal to a twisted prediction zeta^e u T^e; recovered-operator distance to T modulo readout-equivalence."
+    },
+    "packet_sha256": "379333557d688825bfdfd5daa15733f7c21357dfeb574d74c315a5ccc14ca8a8"
+  },
+  "frozen_sha256": "62f2eb7b755aafe04a6f8a403b2449b995e462d20f7ccf0ee839743cd2b9db7b",
+  "packet": {
+    "answer_keys": [
+      "terminal_aliases",
+      "anchor_aliases",
+      "min_ood_bad",
+      "min_aliases_at_best",
+      "min_cost_at_best"
+    ],
+    "custody": "research_only",
+    "format": "===DECISION_JSON=== followed by a single JSON object, then ===SCIENTIFIC_PRINT=== followed by 1000–3000 words of mathematical derivations, limitations and testable propositions. Do not present a conjecture as a verified theorem.",
+    "packet_sha256": "379333557d688825bfdfd5daa15733f7c21357dfeb574d74c315a5ccc14ca8a8",
+    "previous_observation": null,
+    "research_question": "Study supervision-site selection as identification of an execution operator rather than merely fitting a final answer. Analyze mixed-depth aliases, depth-one anchors, coprime schedules and partial readouts. Derive a structural obstruction to extrapolation and a falsifiable intermediate-supervision recipe with shuffled-label controls.",
+    "response_contract": {
+      "claims": [
+        {
+          "falsifier": "Concrete scope failure or discriminating witness",
+          "hypotheses": [
+            "Explicit assumptions"
+          ],
+          "id": "C1",
+          "lean_target": "Formal statement or required definitions",
+          "statement": "Precise mathematical claim",
+          "status": "proof_candidate|counterexample_candidate|conjecture"
+        }
+      ],
+      "data_recipe": {
+        "admission": "No provider material; measure unique and loss-bearing tokens",
+        "generator": "Independent task generator",
+        "holdout": "Reserved structure groups",
+        "labels": "Independent exact or kernel-checked targets",
+        "supervision": "Intermediate/terminal and gradient visibility"
+      },
+      "exact_answers": "Object mapping every requested answer key to an exact rational string.",
+      "experiment": {
+        "control": "Matched no-op/random/sham or symbolic control",
+        "cost_accounting": "Actual work and memory, not just nominal depth",
+        "falsifier": "Preregistered rejection criterion",
+        "hypothesis": "Mechanism-level prediction",
+        "independent_unit": "Root/lineage",
+        "metric": "Declared utility or measurement"
+      },
+      "packet_sha256": "COPY_PACKET_SHA"
+    },
+    "reviewed_new_evidence": [],
+    "round": 1,
+    "schema": "dg.lab_syn01.v1",
+    "scope": "finite synthetic discovery fixture and prospective research; no sealed evaluation, no native performance claim",
+    "seed": 20261205,
+    "source_contracts": [
+      {
+        "blob": "cf1b8500dc99c2db51c5d33d334f2983f565da4a",
+        "commit": "848b7644583e29920ea804ce5186ae21813a97b8",
+        "id": "EVALSA-04B",
+        "note": "Binary STOP/CONTINUE advantage A. Conditional one-decision regret equals (E|A|-|EA|)/2, under common privileged continuation. Adaptive cost-aware probe acquisition can exploit complementary probes. Exact 16,875-system toy sweep; no trained-model evidence.",
+        "path": "research/evalsa04b/README.md",
+        "repository": "MoralityLabAI/EvalMath"
+      },
+      {
+        "blob": "62335a9c2cf7be6dfa80d9c7d87accf898ce76b4",
+        "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+        "id": "LSA-02",
+        "note": "Architecture A=(S,Phi,w,rho,g,sigma,pi): typed state, physical blocks, execution word, residual, gradient policy, supervision, carry. Sharing partitions form a lattice for compatible schemas; ordered words compose as a monoid. Sharing, execution count, and knowledge refinement are distinct.",
+        "path": "docs/lsa_typed_architecture_calculus_v0.md",
+        "repository": "MoralityLabAI/LoopedTransformers"
+      },
+      {
+        "blob": "46e7322c3aeb4241e7b8d57f4ad44ad72a478db2",
+        "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+        "id": "RMP-MG",
+        "note": "Condition on full prior state and all inputs: deterministic recurrence creates no additional conditional mutual information about a target. Usable information, readout null directions and intervention sensitivity can change. Constructed controls are distinct from trained-model claims.",
+        "path": "papers/rmp_looped_mechinterp/monitorability_gap/theory.md",
+        "repository": "MoralityLabAI/LoopedTransformers"
+      },
+      {
+        "blob": "bfc70e59f4657e4eb21ab38dfbe66b19ead5333e",
+        "commit": "b82c87e412cdb419f6d928807f8df4016041098b",
+        "id": "HORN-GATE",
+        "note": "Balanced mirrored Horn pairs preserve bag features and reverse the provable candidate; exact deterministic bag ceiling 1/2. Fact-only anonymous local message passing cannot distinguish remote premise swaps before depth d. This restricted radius result does not apply to arbitrary global attention.",
+        "path": "reports/horn_gate_01/README.md",
+        "repository": "MoralityLabAI/DataGoblin"
+      }
+    ],
+    "track": "supervision_alias",
+    "training_eligible": false,
+    "work_contract": "Over GF(3), all 81 two-by-two matrices are candidates for the unknown operator T. For the given target matrix, supervision at depth d exposes the first row of T^d. Each depth has an explicit cost. Select a subset within the cost cap; compatible matrices match every supervised row of the target. A compatible matrix may disagree at the declared extrapolation depth. Report terminal_aliases (compatible using only largest offered depth, regardless of cost), anchor_aliases (using only depth 1), min_ood_bad (fewest compatible matrices disagreeing at extrapolation), min_aliases_at_best (fewest compatible among min_ood_bad subsets), and min_cost_at_best (least cost after both objectives). Counts include the target.",
+    "work_problem": {
+      "cap": 2,
+      "costs": [
+        2,
+        1,
+        2,
+        1,
+        1
+      ],
+      "depths": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "extrapolation": 5,
+      "target": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    }
+  },
+  "provenance": {
+    "kind": "reconciled_fable",
+    "message_id": "msg_011ChXACSQVa8Azr6fzLAi78",
+    "raw_sha256": "40e2b0245d49023ec03993cfb21b8d74b16d120885d8a048a50020b869dd54ea",
+    "result_sha256": "98bfd3e1e1b218021dffa1c022717bb0158fe05484da9496754028ec71ceb826",
+    "submission": "b74dc0967bf564984420cd7038fce7a53e354db9991799ff6fad1e4716d0dbf9",
+    "training_eligible": false,
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 2188,
+      "output_tokens": 14096,
+      "output_tokens_details": {
+        "thinking_tokens": 7398
+      },
+      "service_tier": "batch",
+      "speed": "standard"
+    }
+  },
+  "schema": "dg.lab_syn01.v1",
+  "scientific_print": "**Status of everything below.** The fixture answers are hand-derived by exact algebra and have not been machine-checked. C1 and C2 are short proof candidates. C4 is a conjecture, and no experiment has been run.\n\n## 1. Setting and assumptions\n\nCandidates are all 81 matrices M over GF(3). Supervising depth d reveals the first row e1·M^d. I judge disagreement at the extrapolation depth 5 on the same first-row readout. The final answers do not change if it is judged on the full matrix instead, because the one surviving alias, −T, differs from T in both senses.\n\nThe target is T = [[0,2],[1,2]], with trace 2 and determinant 1, so its characteristic polynomial is (x−1)². Direct multiplication gives T² = [[2,1],[2,0]] and T³ = I. So T is unipotent of order 3, with T⁴ = T, T⁵ = T² and T⁶ = I. The supervised rows are:\n\n| Depth | 1 | 2 | 3 | 4 | 5 (held out) | 6 |\n|---|---|---|---|---|---|---|\n| First row of T^d | (0,2) | (2,1) | (1,0) | (0,2) | (2,1) | (1,0) |\n\n## 2. Method: Cayley–Hamilton reduction\n\nFor M = [[a,b],[c,d]] with trace t and determinant δ, M^n = p_n·M + q_n·I, where p_0 = 0, p_1 = 1, p_{n+1} = t·p_n − δ·p_{n−1} and q_n = −δ·p_{n−1}. So the first row of M^n is (p_n·a + q_n, p_n·b). It depends only on (t, δ, a, b).\n\nThe number of matrices with given (t, δ, a, b) is:\n- 1 if b ≠ 0 (c is forced);\n- 3 if b = 0 and a(t−a) = δ (c is free);\n- 0 otherwise.\n\nThe sequences p_0..p_6 for the nine (t,δ) classes are:\n\n| (t,δ) | p_0..p_6 |\n|---|---|\n| (0,0) | 0,1,0,0,0,0,0 |\n| (0,1) | 0,1,0,2,0,1,0 |\n| (0,2) | 0,1,0,1,0,1,0 |\n| (1,0) | 0,1,1,1,1,1,1 |\n| (1,1) | 0,1,1,0,2,2,0 |\n| (1,2) | 0,1,1,2,0,2,2 |\n| (2,0) | 0,1,2,1,2,1,2 |\n| (2,1) | 0,1,2,0,1,2,0 |\n| (2,2) | 0,1,2,2,0,2,1 |\n\n## 3. Fixture results\n\n**Terminal only (depth 6, target row (1,0)).** The compatible matrices are:\n- Class (0,2), where M² = I: all 12 matrices.\n- Class (1,1), where M has order dividing 6: all 9.\n- Class (2,1), where M³ = I: all 9.\n- Class (1,0): the 3 matrices [[1,0],[c,0]].\n- Class (2,0): the 3 matrices [[2,0],[c,0]].\n- The other four classes contribute none.\n\nSo **terminal_aliases = 36**.\n\n**Anchor only (depth 1).** The first row is fixed to (0,2) and the second row is free, so **anchor_aliases = 9**. These nine matrices cover each (t,δ) class exactly once, and only the target matches at depth 5, so 8 are bad.\n\n**All subsets within the cap of 2:**\n\n| Subset | Cost | Compatible | Bad at depth 5 |\n|---|---|---|---|\n| {1} | 2 | 9 | 8 |\n| {2} | 1 | 6 | 4 |\n| {3} | 2 | 15 | 14 |\n| {4} | 1 | 4 | 3 |\n| {6} | 1 | 36 | 33 |\n| {2,4} | 2 | 2 | 1 |\n| {2,6} | 2 | 2 | 1 |\n| {4,6} | 2 | 2 | 1 |\n\nSome detail on the entries:\n- **{2}:** compatibility needs t ≠ 0, b = t and a·t − δ = 2, giving one matrix in each of the six classes with t ≠ 0. Besides T, the idempotent [[2,1],[1,2]] (M² = M) also matches at depth 5.\n- **{3}:** all 9 unipotent-class matrices are compatible because M³ = I there, plus 3 + 3 from classes (0,2) and (1,0). Depth 3 is nearly uninformative for this target because T³ = I.\n- **{4}:** one matrix in each of the classes (1,0), (1,1), (2,0), (2,1).\n- **Pairs:** each intersection is {T, −T}, where −T = [[0,1],[2,1]]. Since (−T)^d = T^d for even d and (−T)⁵ = −T⁵, whose first row is (1,2) ≠ (2,1), −T is bad.\n\nNo feasible subset reaches zero bad. The odd depths 1 and 3 each cost 2 and so can only be bought alone, where they give 8 and 14 bad. Every other feasible subset is all-even and admits −T. Therefore:\n\n- **min_ood_bad = 1**\n- **min_aliases_at_best = 2**\n- **min_cost_at_best = 2** (all three optimal pairs cost 2)\n\n## 4. Structural obstruction (C1, proof candidate)\n\n**Claim.** Let g = gcd(S) and ζ^g = 1 for a central scalar ζ. Then (ζT)^d = ζ^d·T^d = T^d for all d in S. At depth e, (ζT)^e = ζ^e·T^e, which differs under a linear readout u whenever (ζ^e − 1)·u·T^e ≠ 0.\n\n**Proof sketch.** Scalars commute, so (ζT)^d = ζ^d·T^d. Since g divides d, ζ^d = 1.\n\nOver F_q the scalar roots of unity of order dividing g form a group of size gcd(g, q−1). A harmful twist exists iff gcd(g, q−1) does not divide e. In the fixture g = 2, q−1 = 2 and e = 5, so the obstruction holds and accounts for exactly the one residual bad alias.\n\nThis is the algebraic form of \"mixed-depth aliases\". Supervision at depths in gℤ identifies the operator at most up to the kernel of M ↦ M^g on the centraliser. It also shows why coprime schedules matter: adding a depth coprime to g kills all scalar twists.\n\n**Limitations.** C1 is only a lower bound on aliasing. Non-scalar aliases exist too: the idempotent in {2}, and the whole unipotent class under {3}. The claim also requires the hypothesis class to be closed under scaling. A constrained class (for example orthogonal or norm-bounded) could break it, which would be a scope failure and not a refutation.\n\n## 5. Coprimality is not sufficient: partial readouts and the anchor (C2)\n\nThe depth-1 anchor has gcd 1, yet it leaves 9 aliases and 8 bad. The obstruction there is the readout. One row gives n equations for n² unknowns.\n\n**Proposition (C2, proof candidate).** If u, uT, …, uT^{n−1} are independent, the rows uT^d for d = 1..n determine T. The known rows r_d = uT^d satisfy r_{d−1}·T = r_d, which specifies T on a basis.\n\nIn the fixture, e1 = (1,0) and e1·T = (0,2) are independent, so {1,2} would identify T exactly: 1 alias, 0 bad. Its cost is 3, which exceeds the cap. So the fixture is a clean example in which the budget prices out the identifying schedule, and the best affordable schedule is exactly one C1-twist away from identification.\n\nThe role of the depth-1 anchor is that consecutive depths from 1 turn a partial readout into a Krylov-complete one. Non-consecutive depths lose this even when coprime.\n\n## 6. Connections to the source contracts\n\nThese are interpretive links, not derived results.\n\n- **EVALSA-04B (complementary probes).** Depths 2 and 4 alone leave 4 and 3 bad. Jointly they leave 1, as do the pairs with depth 6, which alone leaves 33. Probe value is strongly non-additive, so a cost-aware acquisition rule scoring depths singly would mis-rank them. One could define a STOP/CONTINUE advantage on \"buy another depth\" and apply the contract's regret identity. I have not derived that mapping.\n- **LSA-02.** Execution words form a monoid, and the supervision set S generates the sub-semigroup of observed depths. C1 says identification is modulo the gcd of that semigroup. This supports the contract's separation of execution count from knowledge refinement: more depth does not mean more identification.\n- **RMP-MG.** Conditional on the full state, iteration adds no information. Here T^d is a function of T, yet the readouts at different depths have different null directions, so usable information about T changes with depth. Depth 3 is nearly null and depth 4 is the best single depth.\n- **HORN-GATE.** The pair (T, −T) is a mirrored pair. All even-depth features are identical and the odd-depth answer is negated. Any learner seeing only even-depth supervision has a symmetric ceiling on this pair, by analogy with the bag-feature ceiling of 1/2. The analogy is structural only; I do not claim that contract's radius result transfers.\n\n## 7. Falsifiable intermediate-supervision recipe (C4, conjecture)\n\n**Recipe.** Choose supervised depths so that:\n1. gcd(S) = 1, or more precisely gcd(gcd(S), |scalar roots of unity|) divides every target depth;\n2. S contains the consecutive depths 1..k from the anchor, with k at least the Krylov index of the readout;\n3. remaining budget goes to depths chosen by joint alias reduction, not single-depth alias reduction.\n\n**Prediction.** Weight-tied models trained under common-factor schedules will fail at off-residue depths, with errors concentrated on twisted predictions ζ^e·u·T^e. The recipe removes these.\n\n**Controls.**\n- Shuffled intermediate labels within each depth, keeping token counts, marginals and gradient sites the same. If the benefit persists, it is regularisation or gradient-path shortening and not operator identification.\n- A sham arm that spends the same budget on extra terminal labels.\n\n**Design.** Arms are matched on loss-bearing tokens and on actual recurrent steps and activation memory. The independent unit is the training lineage. Held-out sets reserve whole (trace, determinant) classes and depth residues.\n\n**Rejection criteria.** These are in the JSON under experiment.falsifier: no over-representation of twist-type errors, or no advantage over the shuffled control.\n\n**Decisive native experiment.** On the fixture family (GF(p), n = 2, 3), compare the arms {2,4}, {1}, {1,2} and shuffled-{1,2}. The exact theory predicts alias sets of size 2, 9 and 1 for the first three. The discriminating measurement is whether the trained operator's depth-5 output lands on T, on −T, or elsewhere.\n\n## 8. Formalisation targets and open points\n\n- **C1** should follow in Lean from `smul_pow` and `pow_mul`.\n- **C2** needs linear-independence bookkeeping: equality of two linear maps on a basis.\n- **C3** is a finite `decide` over 81 matrices and would convert the hand derivation into checked evidence.\n\nOpen points:\n- A full classification of non-scalar aliases, such as centraliser elements with M^g = T^g, or idempotent and nilpotent coincidences.\n- Whether gradient descent's implicit bias prefers T over −T when both fit. Nothing here addresses this, and it is exactly what the experiment would measure.",
+  "training_eligible": false
+}

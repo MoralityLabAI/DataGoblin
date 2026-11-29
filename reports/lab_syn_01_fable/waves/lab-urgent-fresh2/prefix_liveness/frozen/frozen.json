@@ -1,0 +1,256 @@
+{
+  "custody": "research_only",
+  "decision": {
+    "claims": [
+      {
+        "falsifier": "Any instance where two executions with the same (t,S) have different optimal cost-to-go, or where realised cost differs from Cold minus the stated savings sum.",
+        "hypotheses": [
+          "Additive snapshot memory 1+d and no implicit shared-prefix storage",
+          "Costs are exactly P(10(d-e)+3) on reuse and P(10d+4) cold",
+          "No free intermediate snapshots; the tail is always regenerated",
+          "Cap is checked only on the retained set after serving"
+        ],
+        "id": "C1",
+        "lean_target": "def step (S : Finset (H × ℕ)) (r : H × ℕ) : ℕ; theorem cost_eq_cold_sub_savings : cost π reqs + savings π reqs = cold reqs; theorem bellman_exact : opt reqs cap = V 0 ∅",
+        "statement": "Savings decomposition and exact state. Under the work contract, the cost of any policy equals Cold minus the sum over reused requests t of P_{h_t}*(10*e_t+1), where e_t is the largest retained depth <= d_t of history h_t. The pair (request index t, retained snapshot set S) is a sufficient state for an exact offline dynamic program; the sequence-dependent online state is (S, belief over futures).",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "A legal policy with cost below the bound, which would require a snapshot at an unserved depth or cross-history reuse.",
+        "hypotheses": [
+          "Snapshots are created only at served (history, depth) pairs",
+          "Reuse cost is non-increasing in e",
+          "Start empty"
+        ],
+        "id": "C2",
+        "lean_target": "theorem lower_bound (π) : lb reqs ≤ cost π reqs; example : opt workReqs 5 = 304 := by decide",
+        "statement": "Cap-free lower bound. For every cap and every policy, cost >= sum_t P_{h_t}*(10*(d_t - e*_t)+3 + [no e*_t]) where e*_t is the largest depth <= d_t among earlier requests of the same history, and the cold formula applies when none exists. On the work problem this bound is 304 and is attained at cap 5, so optimal_visits = 304.",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "An alternating-history sequence on which one-recent reuses a snapshot.",
+        "hypotheses": [
+          "One-recent keeps exactly the last served snapshot if it fits",
+          "Reuse never crosses histories"
+        ],
+        "id": "C3",
+        "lean_target": "theorem oneRecent_alternating (h : ∀ i, hist (reqs i) ≠ hist (reqs (i+1))) : costOneRecent reqs = cold reqs",
+        "statement": "The one-recent policy has zero savings on any sequence whose consecutive requests have distinct histories, regardless of cap. On the work problem it costs 432 = cold, against 304 optimal. The gap is produced by delayed gain: b2 pays only four steps after it is stored.",
+        "status": "counterexample_candidate"
+      },
+      {
+        "falsifier": "An exhaustive DP over retained sets returning a different value for any cap.",
+        "hypotheses": [
+          "Work contract as stated",
+          "Hand enumeration, not machine-executed"
+        ],
+        "id": "C4",
+        "lean_target": "example : (List.range 6).map (opt workReqs) = [432,432,366,348,344,304] := by decide",
+        "statement": "Minimum memory. On the work problem the optimum by cap is 432, 432, 366, 348, 344, 304 for caps 0 to 5, so min_required_memory = 5. Saving all 128 visits forces a1 (memory 2) to be retained across steps 1-5 and b2 (memory 3) across steps 2-6, which overlap.",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "An instance where deleting a snapshot that is dead by this definition strictly raises optimal cost.",
+        "hypotheses": [
+          "Known request sequence (offline)",
+          "Largest-e reuse rule"
+        ],
+        "id": "C5",
+        "lean_target": "theorem dead_removal : dead S t x → V t (S.erase x) = V t S",
+        "statement": "Liveness quotient. Call a retained snapshot (h,e) dead at time t if no future request (h,d) has d >= e, or if every such request also has a retained (h,e') with e < e' <= d that the policy commits to keep until that request. Deleting dead snapshots preserves cost-to-go and weakly lowers memory, so the DP may be run on the quotient by live sets. This is the proof-DAG liveness rule with consumers given by future requests.",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "A trained checkpoint and fixed history where cold and resumed logits differ beyond tolerance, or where a tail block or depth-conditioned parameter reads or writes core KV.",
+        "hypotheses": [
+          "Causal masking",
+          "Tail blocks do not write into core KV slots",
+          "Fixed weights, dtype and kernel order"
+        ],
+        "id": "C6",
+        "lean_target": "theorem reuse_sound (hfac : ∀ e d, e ≤ d → core d = ext e d ∘ core e) : out (resume e d (core e x)) = out (cold d x)",
+        "statement": "Semantic preservation. Reuse of (h,e) for (h,d) is output-equivalent to cold computation if (i) the depth-d core state factors as T_{e→d} applied to the depth-e core frontier and KV slots, (ii) those slots depend only on history tokens, weights and the schedule prefix (0,(1..10)^e), not on the target depth or on tail blocks 11-13, and (iii) history and numeric configuration are fixed. Without bitwise determinism, parity holds only up to a tolerance that must be less than half the decision margin (argmax or stop).",
+        "status": "conjecture"
+      },
+      {
+        "falsifier": "A polynomial-time exact algorithm, or a completed reduction that settles the question positively.",
+        "hypotheses": [
+          "Sizes and savings are both depth-linked; no reduction has been written here"
+        ],
+        "id": "C7",
+        "lean_target": "Not targeted for formalization; the finite decide-checked instances serve as counterexamples to greedy rules.",
+        "statement": "The general offline problem (arbitrary histories, depths, P and cap) is NP-hard, by analogy with offline caching with item sizes. Retaining by saving density P(10e+1)/(1+e) is not optimal in general.",
+        "status": "conjecture"
+      }
+    ],
+    "data_recipe": {
+      "admission": "No provider material admitted; this response is research-only. Measure unique tokens and loss-bearing tokens per admitted instance and deduplicate by canonical instance form.",
+      "generator": "Independent seeded generator of (token map, request sequence, cap) instances with 2-4 histories, depths 1-6 and length 6-12, stratified by alternating, monotone and bursty history patterns; no provider text.",
+      "holdout": "Reserved structure groups: history-interleaving patterns and depth-order motifs (for example decreasing-then-increasing) are held out as whole groups, not as individual instances.",
+      "labels": "Exact optimum from exhaustive DP over retained sets, cross-checked by a second independent implementation and, for small instances, by Lean decide.",
+      "supervision": "Terminal label (optimal cost, minimum cap) plus intermediate per-step retained sets; record which is visible to any learner and whether gradients flow through intermediate labels."
+    },
+    "exact_answers": {
+      "cold_visits": "432",
+      "min_required_memory": "5",
+      "one_recent_visits": "432",
+      "optimal_visits": "304"
+    },
+    "experiment": {
+      "control": "Sham reuse: the snapshot is loaded then discarded and recomputed cold, matching I/O overhead. Random-retention policy at the same cap. Symbolic DP prediction as the exact reference.",
+      "cost_accounting": "Instrument a counter in each block forward call, weighted by tokens processed. Record the allocator high-water mark, including allocation before release. Record retained snapshot bytes separately. Time is reported but never substituted for visits.",
+      "falsifier": "Preregistered: any mismatch between counted visits and the model's prediction for any policy; any resumed/cold decision disagreement at fixed history; or a DP-optimal policy whose measured visits exceed one-recent on the same sequence.",
+      "hypothesis": "Realised forward block-token visits of a native resumable-prefill implementation equal the contract's cost model exactly for each policy (cold, one-recent, DP-optimal), and resumed outputs match cold outputs at fixed history. Peak allocated memory exceeds the retained cap by the size of the snapshot under construction.",
+      "independent_unit": "History (root/lineage); request sequences are sampled per history set, and statistics are aggregated over independent history sets rather than over requests.",
+      "metric": "(1) counted block-token visits, (2) peak allocated bytes, (3) live KV bytes after each request, (4) wall or kernel time, all reported separately; (5) max abs logit difference and argmax or stop-decision agreement between cold and resumed."
+    },
+    "packet_sha256": "678345cddc8b82e6ec5c75633d3d4566e127a9f69ccb5591fbda4be439686de6"
+  },
+  "frozen_sha256": "a052e9a4b5c470c59b474138e8c79dda52a2691a3c3977c9e3e8768fb738cb2e",
+  "packet": {
+    "answer_keys": [
+      "cold_visits",
+      "optimal_visits",
+      "one_recent_visits",
+      "min_required_memory"
+    ],
+    "custody": "research_only",
+    "format": "===DECISION_JSON=== followed by a single JSON object, then ===SCIENTIFIC_PRINT=== followed by 1000–3000 words of mathematical derivations, limitations and testable propositions. Do not present a conjecture as a verified theorem.",
+    "packet_sha256": "678345cddc8b82e6ec5c75633d3d4566e127a9f69ccb5591fbda4be439686de6",
+    "previous_observation": null,
+    "research_question": "Unify proof DAG liveness and fixed-history causal prefix reuse under a memory cap. Specify a state sufficient for an exact online or offline cache policy, a lower bound and its assumptions, and a condition for reuse to preserve semantics. Distinguish forward block visits, allocated memory, live KV memory and measured kernel time.",
+    "response_contract": {
+      "claims": [
+        {
+          "falsifier": "Concrete scope failure or discriminating witness",
+          "hypotheses": [
+            "Explicit assumptions"
+          ],
+          "id": "C1",
+          "lean_target": "Formal statement or required definitions",
+          "statement": "Precise mathematical claim",
+          "status": "proof_candidate|counterexample_candidate|conjecture"
+        }
+      ],
+      "data_recipe": {
+        "admission": "No provider material; measure unique and loss-bearing tokens",
+        "generator": "Independent task generator",
+        "holdout": "Reserved structure groups",
+        "labels": "Independent exact or kernel-checked targets",
+        "supervision": "Intermediate/terminal and gradient visibility"
+      },
+      "exact_answers": "Object mapping every requested answer key to an exact rational string.",
+      "experiment": {
+        "control": "Matched no-op/random/sham or symbolic control",
+        "cost_accounting": "Actual work and memory, not just nominal depth",
+        "falsifier": "Preregistered rejection criterion",
+        "hypothesis": "Mechanism-level prediction",
+        "independent_unit": "Root/lineage",
+        "metric": "Declared utility or measurement"
+      },
+      "packet_sha256": "COPY_PACKET_SHA"
+    },
+    "reviewed_new_evidence": [],
+    "round": 1,
+    "schema": "dg.lab_syn01.v1",
+    "scope": "finite synthetic discovery fixture and prospective research; no sealed evaluation, no native performance claim",
+    "seed": 20261214,
+    "source_contracts": [
+      {
+        "blob": "476891f937e01ffd0ff736fd42cd2f5566efb088",
+        "commit": "6c1722799857f7abc0cf6f3d52c664a0cf627ec5",
+        "id": "EVALSA-04",
+        "note": "Finite graded Bellman quotient retains stop rewards, action legality, costs, and successor class masses. Sup-norm Bellman residuals telescope; the strict action margin must exceed twice the successor error (one error for exact STOP). Delayed gain invalidates one-step exit heuristics.",
+        "path": "research/evalsa04/README.md",
+        "repository": "MoralityLabAI/EvalMath"
+      },
+      {
+        "blob": "a5ec632bf5ae3b4230929d2e70d3852bdb20671e",
+        "commit": "ebddd990f38c7e2cbce7a6f7a4c129c6208e48bd",
+        "id": "CERTSTOP",
+        "note": "At fixed history, native schedule is (0,(1..10)^d,11,12,13). Store causal core frontier and distinct logical-visit KV slots, append new core visits, regenerate tail. Cold P sum(10d+4); increasing-depth reuse P(1+10D+3k). Random-weight CPU reference 122310 vs 59478 block-token visits; conditional fixed-history parity, no trained checkpoint evaluation in this receipt.",
+        "path": "post_training/certstop/RESUMABLE_PREFILL.md",
+        "repository": "MoralityLabAI/DataGoblin"
+      },
+      {
+        "blob": "239d902538f167bfddbda08a1bfc5d3f3b2f7778",
+        "commit": "9fe2cab0ada8898c8a73eb57f4c577b09dc8cc4a",
+        "id": "RH-COMP",
+        "note": "Proof source size, exported closure, checker-specific RAM and verifier time differ. Allocation-before-release and convention-sensitive liveness require explicit metrics. Source comparison alone does not isolate causes.",
+        "path": "research/rh_proof_compactification/README.md",
+        "repository": "MoralityLabAI/Compactification-Theory"
+      },
+      {
+        "blob": "914a1f46455e22c77d12f1d4f2fd413456bb331e",
+        "commit": "a5f90c7c1588244241977ffdbe05fe40812110c8",
+        "id": "PCB",
+        "note": "Independent exact proof factoring, scheduling, retention, uniform witness and continuation families; synthetic costs are distinct from actual Lean kernel work. Native proof lane requires trusted receipts.",
+        "path": "gyms/ProofCompactBench/README.md",
+        "repository": "MoralityLabAI/EvalMath"
+      }
+    ],
+    "track": "prefix_liveness",
+    "training_eligible": false,
+    "work_contract": "Requests are a sequence [history_id,depth]. The number of fixed prompt tokens P for each history is supplied. A retained depth snapshot (history,d) has memory 1+d. Additive memory is stipulated; no other implicit shared-prefix storage. To answer (h,d) reuse the largest retained depth e<=d of that history, costing P*(10*(d-e)+3); if absent, cold cost P*(10*d+4). Every tail is regenerated. After serving, retain any subset of the old snapshots plus the newly computed (h,d), of total memory <= cap. No intermediate snapshot is created for free. Start empty. Report cold_visits, optimal_visits (known request sequence), one_recent_visits (keep only most recent served snapshot if it fits), and min_required_memory to achieve optimal_visits with smallest cap from 0 through the supplied cap.",
+    "work_problem": {
+      "cap": 5,
+      "requests": [
+        [
+          "a",
+          1
+        ],
+        [
+          "b",
+          2
+        ],
+        [
+          "a",
+          3
+        ],
+        [
+          "b",
+          1
+        ],
+        [
+          "a",
+          2
+        ],
+        [
+          "b",
+          3
+        ]
+      ],
+      "tokens": {
+        "a": 2,
+        "b": 4
+      }
+    }
+  },
+  "provenance": {
+    "kind": "reconciled_fable",
+    "message_id": "msg_011ChXAoeu4angVuNAofwUwj",
+    "raw_sha256": "fcb97652c3ccb557109f2ce6fc26b9f010db629b4757848a136ee198b4c9de88",
+    "result_sha256": "b4540f8633973bf1a2e16026ed03af5406c8fd4fa74106b0d883a354a9659171",
+    "submission": "9fd02fa71916ed5431e87474e1b4ed25e3850a0eb4df85a8773b3da920ec2eca",
+    "training_eligible": false,
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 2192,
+      "output_tokens": 10218,
+      "output_tokens_details": {
+        "thinking_tokens": 3370
+      },
+      "service_tier": "batch",
+      "speed": "standard"
+    }
+  },
+  "schema": "dg.lab_syn01.v1",
+  "scientific_print": "**Status.** Everything below is pen-and-paper derivation from the packet. No code, Lean, or native model was run. The finite answers are hand-enumerated and should be machine-checked. \"Proof candidate\" means I give an argument I believe complete but which is unverified.\n\n## 1. Model\n\nA request is r_t = (h_t, d_t), with token count P_h per history. The state after serving is a set S of retained snapshots (h, e), with memory m(S) = Σ(1+e) ≤ cap. Serving (h, d) from S costs\n\n- c(S, (h,d)) = P_h(10(d−e)+3), if e = max{e' ≤ d : (h,e') ∈ S} exists;\n- c(S, (h,d)) = P_h(10d+4), otherwise.\n\nThis matches the CERTSTOP schedule (0, (1..10)^d, 11, 12, 13):\n\n- Cold: 1 + 10d + 3 = 10d+4 block visits per token.\n- Reuse: block 0 and the first 10e core visits are skipped, and the 3-block tail is always regenerated, giving 10(d−e)+3.\n- Consistency check: for k requests of increasing depth ending at D with full chaining, the sum telescopes to P(10D + 3k + 1). This is the source's stated P(1+10D+3k).\n\nI did not check the source's 122310 vs 59478 figures. They are a random-weight CPU reference, not trained-model evidence.\n\n## 2. Savings decomposition and exact state (C1)\n\nThe saving of a reuse at depth e, relative to cold, is\n\n  P_h(10d+4) − P_h(10(d−e)+3) = P_h(10e+1).\n\nIt does not depend on the requested depth d, only on which snapshot is used. Hence\n\n  cost(π) = Cold − Σ_{t reused} P_{h_t}(10e_t+1).\n\nMinimising visits is therefore a packing problem. Each candidate snapshot x = (h, e) is created at a time when (h, e) is served, occupies 1+e units over a holding interval, and collects P_h(10e+1) for each later request (h, d ≥ e) for which it is the largest retained eligible depth.\n\n**Sufficient state.** Per-step cost and legal transitions depend only on (S, r_t), and legal next states are subsets of S ∪ {(h_t, d_t)} within cap. So (t, S) is a sufficient offline state, with Bellman recursion\n\n  V(t, S) = c(S, r_t) + min over S' ⊆ S ∪ {r_t}, m(S') ≤ cap, of V(t+1, S').\n\nOnline, no finite statistic of the past beyond S is needed for feasibility. Optimality requires a model of future requests, so the online state is (S, belief over futures).\n\n**Link to EVALSA-04.** This is a finite graded Bellman problem. The source's margin condition says: with value estimates of sup-error ε, the greedy retention action is safe when its strict margin exceeds 2ε. I take that condition as given by the source and did not re-derive it. The \"delayed gain\" warning is realised concretely in the work problem (see section 5).\n\n## 3. Liveness quotient (C5)\n\nIn proof-DAG terms, a snapshot is a stored intermediate lemma and its consumers are the future requests that would reuse it. Snapshot (h, e) is dead at t if no future request (h, d) has d ≥ e, or if it is shadowed on every such request by a deeper retained snapshot that stays retained.\n\nDeleting dead snapshots changes no future cost and only frees memory, so V is invariant. The DP can be run on live sets only.\n\nTwo asymmetries with ordinary DAG liveness:\n\n- **Depth direction.** Deeper is not better. (a,3) is useless for (a,2). Dominance runs \"largest e ≤ d\", so a deep snapshot can be dead while a shallow one is live.\n- **Convention sensitivity (RH-COMP).** The contract caps memory only after serving. An implementation that allocates the new snapshot before releasing old ones has a higher peak (see section 6).\n\n## 4. Lower bound (C2)\n\nSnapshots exist only at served (h, d) pairs, and reuse cost is decreasing in e. So no policy at any cap can serve r_t more cheaply than by using e*_t, the largest earlier-requested depth ≤ d_t of the same history.\n\nThe assumptions are essential:\n\n- no free intermediate snapshots;\n- no cross-history sharing;\n- tail always regenerated.\n\nIf computing depth 3 could checkpoint depth 2 for free, the bound would fall.\n\n## 5. Work problem\n\nData: P_a = 2, P_b = 4, cap = 5.\n\n| t | Request | Cold cost | Snapshot memory |\n|---|---------|-----------|-----------------|\n| 1 | (a,1) | 28 | 2 |\n| 2 | (b,2) | 96 | 3 |\n| 3 | (a,3) | 68 | 4 |\n| 4 | (b,1) | 56 | 2 |\n| 5 | (a,2) | 48 | 3 |\n| 6 | (b,3) | 136 | 4 |\n\n**cold_visits = 432.**\n\n**Reuse opportunities.**\n\n- t3 can use a1, saving 2·11 = 22.\n- t4 cannot use b2, because depth 2 > 1.\n- t5 can use a1, saving 22. It cannot use a3.\n- t6 can use b2, saving 4·21 = 84, or b1, saving 44.\n\n**Lower bound.** 28 + 96 + 46 + 56 + 26 + 52 = 304.\n\n**Attainment at cap 5.** Retain a1 after t1 and {a1, b2} after t2 (memory 5). Discard a3 and b1 when computed. Drop a1 after t5. Serve t6 from b2. Total saving is 22 + 22 + 84 = 128, so **optimal_visits = 304**.\n\n**One-recent.** Histories strictly alternate, so the single retained snapshot always belongs to the other history. There is no reuse, and **one_recent_visits = 432**. This instantiates C3. It is also the delayed-gain phenomenon: b2's value arrives four steps later, and retaining the freshest item (a3, b1, a2) is worthless or inferior.\n\n**Cap sweep (hand enumeration).**\n\n| Cap | Best retention plan | Saving | Optimum |\n|-----|---------------------|--------|---------|\n| 0, 1 | nothing fits | 0 | 432 |\n| 2 | a1 until t3 (22), then b1 from t4 (44) | 66 | 366 |\n| 3 | b2 alone | 84 | 348 |\n| 4 | a1 through t5 (44) plus b1 from t4 (44) | 88 | 344 |\n| 5 | a1 and b2 | 128 | 304 |\n\nAt cap 2, the alternative of holding a1 through t5 gives only 44. Saving 128 requires all three maximal reuses, which forces a1 and b2 to coexist after t2, needing 2 + 3 = 5. So **min_required_memory = 5**.\n\nThe sweep is non-monotone in which items are kept: b2 at cap 3, then a1 and b1 at cap 4, then a1 and b2 at cap 5. This is a small witness against simple greedy or density rules (C7). Saving densities per memory unit are 11 for a1, 28 for b2 and 22 for b1, yet cap 4 excludes the densest item.\n\n## 6. Four quantities that must not be conflated\n\n1. **Forward block visits.** This is the cost above. It is exact and model-defined: 304 against 432.\n2. **Retained (capped) memory.** m(S) after each step under the optimal policy is 2, 5, 5, 5, 3, 0.\n3. **Peak allocated memory.** If the new snapshot is materialised before release, the peak is max_t (m(S_{t−1}) + 1 + d_t). That is 9 at t3, when {a1, b2} are held while a3 is built. If instead a resumed computation appends in place or never materialises discarded snapshots, the peak is lower. This is convention-dependent and nothing here measures it.\n4. **Live KV memory.** This is the memory of snapshots with a future consumer. Here it coincides with the retained memory, because the optimal policy retains only live items. For one-recent, live memory is 0 at every step, although retained memory is positive.\n5. **Measured kernel time.** No measurement exists in this packet. Visits are a proxy whose proportionality to time is an empirical hypothesis. The PCB source makes the same distinction between synthetic costs and actual Lean kernel work.\n\n## 7. Semantic preservation (C6, conjectural for real models)\n\nReuse is sound when the computation is a causal prefix factorisation:\n\n  core state at depth d = T_{e→d}(core state at depth e),\n\nwith stored KV slots that are functions of (history, weights, schedule prefix) only.\n\nFailure modes to test:\n\n- depth-conditioned parameters or embeddings, so that the state at iteration e depends on the target d;\n- tail blocks writing into shared KV;\n- non-deterministic kernels or dtype changes;\n- any change to the history, since the contract is fixed-history only.\n\nThe source reports conditional fixed-history parity with random weights. Trained-checkpoint parity is untested. With approximate parity, decisions are preserved only if the perturbation is below half the decision margin, by analogy with the EVALSA-04 margin rule. For exact STOP comparisons the source says one error term suffices. I have not verified that refinement.\n\n## 8. Testable propositions\n\n- **T1.** An exhaustive DP reproduces [432, 432, 366, 348, 344, 304] for caps 0 to 5.\n- **T2.** On random instances, the optimum equals the cap-free lower bound if and only if the \"last eligible predecessor\" holding intervals fit within cap simultaneously. The \"if\" direction follows from the work-problem argument. The \"only if\" direction needs care with ties and is a conjecture.\n- **T3.** One-recent equals cold exactly on alternating-history sequences (C3).\n- **T4.** Native counted visits equal the model's predictions, and peak allocation minus retained cap equals the in-construction snapshot size under allocate-before-release.\n\n## 9. Lean plan\n\nMinimal definitions: `Snapshot := H × ℕ`, `mem`, `serveCost`, `legalNext`, and `opt` by recursion on the request list over `Finset Snapshot`.\n\nTargets, in order:\n\n1. `cost_eq_cold_sub_savings` (C1);\n2. `lower_bound` (C2);\n3. `oneRecent_alternating` (C3);\n4. `decide` or `native_decide` on the work instance (C4), noting that `native_decide` enlarges the trusted base;\n5. `dead_removal` (C5).\n\nC6 needs an abstract `core`/`ext` semigroup-action interface and is only as strong as its factorisation hypothesis.\n\n## 10. Limitations\n\n- This is a single six-request instance with hand arithmetic.\n- The additive memory model ignores real shared-prefix storage.\n- The hardness claim (C7) is by analogy only.\n- No claim is made about trained models, wall-clock time, or novelty.",
+  "training_eligible": false
+}

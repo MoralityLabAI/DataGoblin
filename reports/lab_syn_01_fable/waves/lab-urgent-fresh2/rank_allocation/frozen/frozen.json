@@ -1,0 +1,265 @@
+{
+  "custody": "research_only",
+  "decision": {
+    "claims": [
+      {
+        "falsifier": "Any finite word and matrix assignment where the two sides differ; hand algebra only, not kernel-checked.",
+        "hypotheses": [
+          "Associative ring, not necessarily commutative",
+          "One variant per physical module, shared across all visits",
+          "Finite word"
+        ],
+        "id": "C1",
+        "lean_target": "theorem telescoping (A B : ι → Matrix n n R) (w : List ι) : wordProd B w - wordProd A w = ∑ t : Fin w.length, wordProd B (w.drop (t+1)) * (B (w.get t) - A (w.get t)) * wordProd A (w.take t), with wordProd defined so that later letters multiply on the left; induction on w.",
+        "statement": "Shared telescoping identity. For matrices over any ring, a word w of length L executed left to right, full modules A_i, variants B_i and D_i = B_i - A_i: B_w - A_w = sum_{t=1..L} (B_{w_L}...B_{w_{t+1}}) D_{w_t} (A_{w_{t-1}}...A_{w_1}). Grouping visits by physical module gives B_w - A_w = sum_i J_i(D_i), with J_i(D) = sum_{t: w_t=i} S_t D P_t, where the suffix S_t depends on the other modules' variants and on later visits of module i itself.",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "Exact integer recomputation of the eight selections giving different composed errors or a different local ranking (4, 5, 1 for modules 0, 1, 2).",
+        "hypotheses": [
+          "Local criterion is the sum over compressed modules of ||A_i - B_i||_F^2",
+          "Variants are the packet's second-row-zeroed matrices",
+          "Hand arithmetic, not machine-verified"
+        ],
+        "id": "C2",
+        "lean_target": "Concrete Matrix (Fin 2) (Fin 2) ℤ definitions; errors 58176 and 43840 by decide or norm_num; enumerate Fin 2 → Fin 2 → Fin 2 selections for the minimum under each cap.",
+        "statement": "Locally optimal rank allocation is not globally optimal. On the fixture matrices with grouped word [0,0,1,1,2,2] and a derived cap of 8 (not the packet cap of 10), the selection minimising the sum of per-module squared Frobenius errors compresses modules 0 and 2 (local error 4+1=5) and has composed error 58176, while compressing modules 1 and 2 (local error 5+1=6) has composed error 43840. At the packet cap of 10 with the cyclic word, every feasible selection has error 4352, so the local rule spends 10 memory units where 6 suffice.",
+        "status": "counterexample_candidate"
+      },
+      {
+        "falsifier": "A feasible fixture selection with nonzero approximate cyclic product.",
+        "hypotheses": [
+          "Linear modules, no residual connection or nonlinearity",
+          "Left-to-right execution on column vectors"
+        ],
+        "id": "C3",
+        "lean_target": "lemma: B_i * N * B_j = 0 → wordProd B (pre ++ [j] ++ mid ++ [i] ++ post) = 0 when wordProd B mid = N; then the fixture instance by decide.",
+        "statement": "Annihilation lemma. If some compressed module j is visited at step s, some module i at step t > s, and the executed intermediate product N from step s+1 to t-1 satisfies N(im B_j) ⊆ ker B_i, then B_w = 0 and the error is ||A_w||_F^2 regardless of all other rank choices. In the fixture every rank-one variant has image in span(e1), A_0 e1 = 0, A_2 and B_2 preserve span(e1), and the cyclic word revisits module 0 after every other module, so every feasible cyclic selection has error ||A_cyc||_F^2 = 4352. The grouped word never revisits module 0, so the lemma does not apply there.",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "Block-diagonal instance where the composed error differs from the sum, or where two words with equal visit counts differ.",
+        "hypotheses": [
+          "Orthogonal block structure shared by all modules and variants",
+          "Linear maps",
+          "Frobenius norm"
+        ],
+        "id": "C4",
+        "lean_target": "Matrix.blockDiagonal statement: products of commuting block-supported matrices, with Frobenius norm additivity over blocks.",
+        "statement": "Sufficient condition for separability. If V is an orthogonal direct sum of subspaces V_i, and each full and compressed module i preserves V_i and acts as the identity on its orthogonal complement, then for any word visiting module i n_i times, ||B_w - A_w||_F^2 = sum_i ||(B_i^{n_i} - A_i^{n_i})|V_i||_F^2. The objective is separable across modules and independent of schedule order, but the per-module term depends on the visit count n_i, not only on ||D_i||_F.",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "Preregistered: rank correlation between predicted and measured NLL change no better than the layerwise criterion across independent roots, or allocation rankings identical across schedules within noise.",
+        "hypotheses": [
+          "Perturbations small enough for first-order terms to dominate",
+          "Jacobian estimates on held-out roots",
+          "No support from CPU-LOOP-02, whose panels are not cross-comparable"
+        ],
+        "id": "C5",
+        "lean_target": "None for the empirical claim; the first-order remainder bound (remainder is O(max_i ||D_i||^2) with explicit constants from operator norms) is formalisable.",
+        "statement": "For trained looped networks under small compression, a rank allocation that minimises the visit-summed first-order objective ||sum_i J_i(D_i)||^2, with Jacobians taken along the actual schedule and including cross-module terms, predicts end-to-end degradation better than layerwise reconstruction error, and its ranking of modules changes between cyclic and block-major schedules.",
+        "status": "conjecture"
+      }
+    ],
+    "data_recipe": {
+      "admission": "No provider material; measure unique tokens and loss-bearing tokens per item, deduplicate by canonical matrix and word form; this packet is training_eligible=false and is excluded.",
+      "generator": "Independent seeded generator of small integer or rational matrix modules, words (cyclic, grouped, random interleavings with matched visit counts), rank variants and memory caps; no provider-written material.",
+      "holdout": "Reserve whole structure groups: nilpotent or annihilating families, block-diagonal separable families, and unseen word shapes and module counts.",
+      "labels": "Exact rational composed errors and optimal selections by exhaustive enumeration, with a subset cross-checked by kernel-evaluated Lean decide.",
+      "supervision": "Terminal composed error plus intermediate per-visit telescoping terms; gradient visibility declared per item (terminal only versus per-visit)."
+    },
+    "exact_answers": {
+      "cyclic_full_rank_modules": "0",
+      "full_order_gap": "31040",
+      "min_cyclic_error": "4352",
+      "min_grouped_error": "2880",
+      "min_worst_error": "4352"
+    },
+    "experiment": {
+      "control": "Sham compression (full-rank refactorisation W = UV that is function-preserving up to numerical tolerance, same code path and memory layout), random rank-matched projection, and a schedule-only arm with full weights that measures the pure order gap.",
+      "cost_accounting": "Stored bytes per physical module counted once, plus actual executed visits, wall-clock and peak memory per arm; untied per-visit repair arms reported at their true (unshared) memory cost.",
+      "falsifier": "Preregistered: interaction contrast indistinguishable from the sham interaction across roots at the powered sample size, or per-visit repair fractions uncorrelated with the telescoping prediction, rejects the mechanism.",
+      "hypothesis": "The degradation from compressing a shared module is carried by the schedule-dependent visit-summed sensitivity, so a 2x2 design (full or compressed) x (cyclic or block-major) shows a nonzero interaction, and per-visit clean repair recovers error in proportion to the telescoping terms S_t D P_t.",
+      "independent_unit": "Root/lineage: independently trained checkpoints or seeds; prompts within a root are not independent units.",
+      "metric": "NLL difference to the same-schedule full model, measured separately from the full-versus-full schedule gap; interaction contrast (compressed minus full under cyclic) minus (compressed minus full under grouped); fraction of error repaired per visit."
+    },
+    "packet_sha256": "42ec5afbf983a2bb58ea75f768071649bf56e7bde9be0a4182151c0cde368fad"
+  },
+  "frozen_sha256": "21f12726c23394884b2d71096fbc908053f183d6218dd1a0bc48f888cba5b419",
+  "packet": {
+    "answer_keys": [
+      "min_cyclic_error",
+      "min_grouped_error",
+      "min_worst_error",
+      "cyclic_full_rank_modules",
+      "full_order_gap"
+    ],
+    "custody": "research_only",
+    "format": "===DECISION_JSON=== followed by a single JSON object, then ===SCIENTIFIC_PRINT=== followed by 1000–3000 words of mathematical derivations, limitations and testable propositions. Do not present a conjecture as a verified theorem.",
+    "packet_sha256": "42ec5afbf983a2bb58ea75f768071649bf56e7bde9be0a4182151c0cde368fad",
+    "previous_observation": null,
+    "research_question": "Develop a recurrence-aware parameter-compression objective for shared physical operators. Relate the telescoping error of ordered compositions to directional sensitivities, parameter sharing and schedule ordering. Find a counterexample to locally optimal rank allocation, or state sufficient conditions for separability. Derive a sound BPD-guided experiment that distinguishes approximation error from schedule change.",
+    "response_contract": {
+      "claims": [
+        {
+          "falsifier": "Concrete scope failure or discriminating witness",
+          "hypotheses": [
+            "Explicit assumptions"
+          ],
+          "id": "C1",
+          "lean_target": "Formal statement or required definitions",
+          "statement": "Precise mathematical claim",
+          "status": "proof_candidate|counterexample_candidate|conjecture"
+        }
+      ],
+      "data_recipe": {
+        "admission": "No provider material; measure unique and loss-bearing tokens",
+        "generator": "Independent task generator",
+        "holdout": "Reserved structure groups",
+        "labels": "Independent exact or kernel-checked targets",
+        "supervision": "Intermediate/terminal and gradient visibility"
+      },
+      "exact_answers": "Object mapping every requested answer key to an exact rational string.",
+      "experiment": {
+        "control": "Matched no-op/random/sham or symbolic control",
+        "cost_accounting": "Actual work and memory, not just nominal depth",
+        "falsifier": "Preregistered rejection criterion",
+        "hypothesis": "Mechanism-level prediction",
+        "independent_unit": "Root/lineage",
+        "metric": "Declared utility or measurement"
+      },
+      "packet_sha256": "COPY_PACKET_SHA"
+    },
+    "reviewed_new_evidence": [],
+    "round": 1,
+    "schema": "dg.lab_syn01.v1",
+    "scope": "finite synthetic discovery fixture and prospective research; no sealed evaluation, no native performance claim",
+    "seed": 20261213,
+    "source_contracts": [
+      {
+        "blob": "62335a9c2cf7be6dfa80d9c7d87accf898ce76b4",
+        "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+        "id": "LSA-02",
+        "note": "Architecture A=(S,Phi,w,rho,g,sigma,pi): typed state, physical blocks, execution word, residual, gradient policy, supervision, carry. Sharing partitions form a lattice for compatible schemas; ordered words compose as a monoid. Sharing, execution count, and knowledge refinement are distinct.",
+        "path": "docs/lsa_typed_architecture_calculus_v0.md",
+        "repository": "MoralityLabAI/LoopedTransformers"
+      },
+      {
+        "blob": "46e7322c3aeb4241e7b8d57f4ad44ad72a478db2",
+        "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+        "id": "RMP-MG",
+        "note": "Condition on full prior state and all inputs: deterministic recurrence creates no additional conditional mutual information about a target. Usable information, readout null directions and intervention sensitivity can change. Constructed controls are distinct from trained-model claims.",
+        "path": "papers/rmp_looped_mechinterp/monitorability_gap/theory.md",
+        "repository": "MoralityLabAI/LoopedTransformers"
+      },
+      {
+        "blob": "f874833f5803a9da7415b76e771348b44b36aa42",
+        "commit": "267d89bcf6bab38cba4fb5299c44246f1c1e09bf",
+        "id": "BPD",
+        "note": "Require physical intervention matching, independent roots, sham effects, clean repair versus corruption, scope and power preflight. Native causal effects need stronger evidence than observational readout capture.",
+        "path": "AGENTS.md",
+        "repository": "MoralityLabAI/BPD"
+      },
+      {
+        "blob": "de129ebeb2581441371bb28bc7caf0a661ebf524",
+        "commit": "e2009419799e19d138b48903eac009e049ef71ce",
+        "id": "CPU-LOOP-02",
+        "note": "Reported native 100M checkpoint Q4_0 NLL 5.0002 versus FP32 4.9853, 91.8% top-1 agreement. Block pruning degrades quality; rank-ratio .5 SVD+Q4 retains NLL 4.6872 in its depth-map panel at 319 MB blocks. Cyclic and block-major execution differ. Different panels; no direct cross-panel NLL inference.",
+        "path": "Agonist/cpu_runner/CPU_LOOP_02_REPORT.md",
+        "repository": "MoralityLabAI/DataGoblin"
+      }
+    ],
+    "track": "rank_allocation",
+    "training_eligible": false,
+    "work_contract": "Each physical module has a full 2x2 integer matrix, and a rank-at-most-one variant obtained by zeroing its second row. Choose one variant per module, shared across all visits. Memory cost is sum of the selected module costs, not per-visit charges. Execute words left to right on column vectors. On the two basis vectors the squared output error sums to the squared Frobenius difference between approximate and full composed maps. Respect the memory cap; report min_cyclic_error, min_grouped_error, min_worst_error over both words, cyclic_full_rank_modules (fewest full modules among cyclic optima), and full_order_gap (squared Frobenius distance between full words).",
+    "work_problem": {
+      "cap": 10,
+      "cyclic": [
+        0,
+        1,
+        2,
+        0,
+        1,
+        2
+      ],
+      "full": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            -2,
+            -2
+          ],
+          [
+            0,
+            -1
+          ]
+        ]
+      ],
+      "full_cost": [
+        4,
+        4,
+        4
+      ],
+      "grouped": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "rank1_cost": [
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "provenance": {
+    "kind": "reconciled_fable",
+    "message_id": "msg_011ChXAoevoC3HBBab9GBLEB",
+    "raw_sha256": "fcb97652c3ccb557109f2ce6fc26b9f010db629b4757848a136ee198b4c9de88",
+    "result_sha256": "9b34de99c14a7c3ef40bbed7e9bf17b7a68d54a9ca91684339036a0ffeda214c",
+    "submission": "9fd02fa71916ed5431e87474e1b4ed25e3850a0eb4df85a8773b3da920ec2eca",
+    "training_eligible": false,
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 2231,
+      "output_tokens": 11261,
+      "output_tokens_details": {
+        "thinking_tokens": 3670
+      },
+      "service_tier": "batch",
+      "speed": "standard"
+    }
+  },
+  "schema": "dg.lab_syn01.v1",
+  "scientific_print": "**Status of everything below.** The fixture arithmetic is hand-computed exact integer arithmetic. It has not been machine-checked. No experiment has been run. Claims are labelled as proof candidates, counterexample candidates or conjectures, and none is asserted as a verified theorem or as novel.\n\n## 1. Setup and conventions\n\nFollowing LSA-02, an architecture has physical blocks Φ and an execution word w. Sharing means every visit to letter i uses the same physical operator. Sharing, execution count and schedule order are separate things.\n\nIn the work problem, words execute left to right on column vectors. So the composed map of w = (w_1, …, w_L) is M_w = M_{w_L} ⋯ M_{w_1}.\n\nThe full modules and their rank-one variants (second row zeroed) are:\n\n- A0 = [[0,0],[0,2]], B0 = 0, local error ‖A0−B0‖² = 4.\n- A1 = [[1,2],[1,2]], B1 = [[1,2],[0,0]], local error 5.\n- A2 = [[−2,−2],[0,−1]], B2 = [[−2,−2],[0,0]], local error 1.\n\nFull costs are 4 each and rank-one costs are 2 each, charged once per module. With cap 10, at most two modules can be full, so at least one must be compressed. There are seven feasible selections.\n\n## 2. Fixture computation\n\n**Full words.**\n\n- Cyclic: A1·A0 = [[0,4],[0,4]], and P = A2·A1·A0 = [[0,−16],[0,−4]]. Then A_cyc = P² = [[0,64],[0,16]], with ‖A_cyc‖² = 4096 + 256 = 4352.\n- Grouped: A0² = [[0,0],[0,4]], A1² = [[3,6],[3,6]], A2² = [[4,6],[0,1]]. Then A1²·A0² = [[0,24],[0,24]] and A_grp = [[0,240],[0,24]], with ‖A_grp‖² = 57600 + 576 = 58176.\n- Order gap: full_order_gap = (240−64)² + (24−16)² = 30976 + 64 = **31040**.\n\n**Selections** (F = full, R = rank-one, listed for modules 0, 1, 2).\n\nAny selection with module 0 compressed has B0 = 0, so both words are zero. That covers four selections: RFF, RFR, RRF, RRR. For the three with module 0 full:\n\n- FFR: the cycle product is B2·A1·A0 = [[0,−16],[0,0]], which squares to 0. Grouped: B2² = [[4,4],[0,0]], giving [[0,192],[0,0]] and error 48² + 24² = 2880.\n- FRF: B1·A0 = [[0,4],[0,0]], the cycle is [[0,−8],[0,0]], which squares to 0. Grouped: B1²·A0² = [[0,8],[0,0]], then A2² gives [[0,32],[0,0]] and error 208² + 24² = 43840.\n- FRR: the cycle is [[0,−8],[0,0]], which squares to 0. Grouped: [[0,32],[0,0]], error 43840.\n\n| Selection | Cost | Cyclic error | Grouped error | Worst |\n|---|---|---|---|---|\n| FFR | 10 | 4352 | 2880 | 4352 |\n| FRF | 10 | 4352 | 43840 | 43840 |\n| FRR | 8 | 4352 | 43840 | 43840 |\n| R** (four selections) | 6–10 | 4352 | 58176 | 58176 |\n\n**Answers.**\n\n- min_cyclic_error = **4352**. Every feasible selection attains it.\n- min_grouped_error = **2880**, attained by FFR.\n- min_worst_error = **4352**, attained by FFR.\n- cyclic_full_rank_modules = **0**. RRR, at cost 6, is a cyclic optimum.\n- full_order_gap = **31040**.\n\n## 3. Telescoping with sharing (C1)\n\nWrite D_i = B_i − A_i. The standard telescoping identity for products holds in any associative ring:\n\nB_w − A_w = Σ_t S̃_t · D_{w_t} · P_t,\n\nwhere P_t = A_{w_{t−1}} ⋯ A_{w_1} is the full prefix and S̃_t = B_{w_L} ⋯ B_{w_{t+1}} is the approximate suffix. The proof is induction on L, inserting hybrid products.\n\nSharing turns this into a sum over physical modules of visit-summed linear maps:\n\nJ_i(D) = Σ_{t: w_t = i} S̃_t D P_t.\n\nThree structural consequences follow.\n\n1. **Directional sensitivity.** The error contribution of module i is D_i seen through the pairs (S̃_t, P_t). A direction of D_i matters only if it is reachable through the prefix image and not annihilated by the suffix. Local Frobenius error ignores both filters.\n\n2. **Sharing couples visits.** For a module visited more than once, S̃_t contains B_i itself. The dependence on D_i is therefore polynomial of degree n_i, not linear. Contributions from different visits add coherently before the norm is taken. They can reinforce or cancel, so per-visit accounting is wrong even to first order.\n\n3. **Order dependence.** P_t and S̃_t are schedule functions. Two words with the same visit counts give different J_i. In the fixture, cyclic and grouped words share the multiset {0,0,1,1,2,2} yet differ by 31040 even at full rank.\n\nA sound bound follows by submultiplicativity:\n\n‖B_w − A_w‖_F ≤ Σ_t ‖S̃_t‖_op · ‖D_{w_t}‖_F · ‖P_t‖_op.\n\nIt is an upper bound only. The fixture shows it can be far from tight in either direction as a ranking tool.\n\nThe squared objective is E(w) = ‖Σ_i J_i(D_i)‖². It contains cross terms ⟨J_i(D_i), J_j(D_j)⟩. Separability across modules requires those cross terms to vanish and each J_i not to depend on the other modules' choices. Neither holds in general.\n\n## 4. Counterexample to locally optimal allocation (C2) and the annihilation lemma (C3)\n\n**Cyclic word at the packet cap.** Every rank-one variant has image inside span(e1). A0·e1 = 0. A2 and B2 map e1 to −2·e1. Any compressed module in cycle 1 therefore puts the state into span(e1). It stays there until the next visit to module 0, which kills it.\n\nSo every feasible selection gives a zero map and error ‖A_cyc‖² = 4352. This is an instance of C3: if B_i·N·B_j = 0 for an executed intermediate product N, the whole word vanishes and all other rank choices are irrelevant. Two things follow.\n\n- A local rule that keeps as much rank as the budget allows spends 10 units to get exactly what 6 units gives.\n- The recurrence-aware objective is completely flat on the feasible set. No sensitivity-weighted local score can see this without the composed structure.\n\n**Grouped word at a derived cap of 8** (one full module; this cap is my variation, not the packet's). Local errors are 4, 5, 1 for modules 0, 1, 2.\n\n- The local rule compresses modules 0 and 2 (sum 5). Composed error is 58176, total loss.\n- Compressing modules 1 and 2 (sum 6) gives 43840.\n\nThe local ranking is strictly reversed against the true ranking. The reason is directional. D_0 is small in norm but lies exactly along the only direction that the prefix-free first position feeds into everything downstream.\n\n**Honest note.** At the packet cap of 10 the local choice for the grouped word (compress module 2 only) happens to coincide with the optimum, 2880. The counterexample needs either the cyclic word or the tighter cap.\n\n**Schedule interaction.** The same selection FFR has relative squared error 100% under the cyclic word (4352/4352) and about 4.95% under the grouped word (2880/58176). Approximation error is not a property of the compressed weights alone.\n\n## 5. Sufficient condition for separability (C4)\n\nSuppose the state space splits orthogonally as ⊕V_i, and module i, both full and compressed, acts only on V_i. Then all modules commute, and the composed map is ⊕ A_i^{n_i}. The error is\n\nΣ_i ‖B_i^{n_i} − A_i^{n_i}‖²,\n\nwhich is separable and schedule-independent. Even here the per-module term is the recurrence-aware quantity ‖B_i^{n_i} − A_i^{n_i}‖², not ‖D_i‖². A module with spectral radius above 1 has its error amplified by repeated visits.\n\nWeaker conditions, such as mutual Frobenius-orthogonality of the ranges of the J_i together with a small-perturbation regime, would give approximate separability. I state that only as a direction, not a result.\n\n## 6. Proposed objective\n\nFor a schedule family W and memory cap c, choose variants r to minimise\n\nmax_{w∈W} or Σ_{w∈W} of ‖Σ_i J_i^{w,r}(D_i(r_i))‖²\n\nsubject to Σ_i cost_i(r_i) ≤ c, with cost charged per physical module.\n\nA practical first-order surrogate replaces S̃_t by the full suffix S_t. This gives a quadratic form in (D_i) with Gram blocks\n\nG_ij = Σ_{t∈visits(i), u∈visits(j)} (P_t P_uᵀ) ⊗ (S_tᵀ S_u).\n\nThe diagonal blocks of G correspond to a visit-summed, sensitivity-weighted SVD. The off-diagonal blocks are exactly what local allocation drops. The fixture shows the surrogate can itself fail: the annihilation is a higher-order effect, since S̃ ≠ S. The surrogate's validity is therefore part of conjecture C5, not a result.\n\n## 7. Relation to RMP-MG\n\nDeterministic recurrence creates no new conditional mutual information. Compression of a shared operator is likewise a deterministic change that can only destroy information along the trajectory.\n\nThe fixture's cyclic collapse is a clean constructed case. After one cycle the state is confined to span(e1), which is a null direction of the next shared visit. The readout distinction RMP-MG draws between usable information, null directions and intervention sensitivity is the same structure as the (P_t, S̃_t) filters above.\n\nThis is a constructed control, not a claim about trained models.\n\n## 8. BPD-guided experiment separating approximation error from schedule change\n\nCPU-LOOP-02 reports that cyclic and block-major execution differ, and that SVD+Q4 numbers come from different panels with no cross-panel inference. A sound design must therefore hold the panel fixed and cross the two factors.\n\n**Arms**, all on the same roots, tokens and evaluation panel:\n\n- (a) full, cyclic;\n- (b) full, grouped;\n- (c) compressed, cyclic;\n- (d) compressed, grouped.\n\n**Estimands.**\n\n- Schedule effect: b − a. The fixture analogue is 31040.\n- Approximation effect within a schedule: c − a and d − b.\n- Interaction: (c − a) − (d − b). A nonzero interaction is the signature that compression error is schedule-mediated.\n\n**Controls.**\n\n- Sham: a function-preserving full-rank factorisation through the same low-rank code path. It catches kernel, quantisation and memory-layout artefacts.\n- Random rank-matched projection. It separates rank reduction as such from SVD direction choice.\n\n**Physical intervention matching.** Per-visit clean repair restores the full operator at a single visit t in the compressed model, which unties sharing for that visit. The telescoping identity predicts the size of the repaired error component from S̃_t D P_t. Per-visit corruption inserts the compressed operator at one visit in the full model. BPD's distinction between repair and corruption matters because S̃_t differs between the two.\n\n**Units and preflight.** Units are independent roots or lineages. A power preflight on the sham variance comes before any claim.\n\n**Cost accounting.** Untied repair arms use more stored parameters and must be reported at true memory. Shared arms are charged per physical module plus actual executed visits.\n\n**Falsifier.** If the interaction is no larger than the sham interaction, or the repair fractions do not track the telescoping prediction, the mechanism is rejected for that model.\n\n## 9. Lean targets\n\n1. Define `wordProd` over `List ι` with left multiplication by later letters, and prove C1 by list induction in a noncommutative ring.\n2. State the fixture as concrete `Matrix (Fin 2) (Fin 2) ℤ` values. Prove the five answers and both C2 instances by `decide` or `norm_num`, enumerating all selections.\n3. Prove the annihilation lemma C3.\n4. Prove block-diagonal separability C4.\n\nItems 1 to 3 look routine. Item 4 needs some care with the Frobenius norm on block matrices.\n\n## 10. Limitations\n\n- The fixture is 2×2, linear and integer, with a degenerate compression (row zeroing, not best rank-one SVD) and one variant that is identically zero. The cyclic collapse depends on these choices.\n- Real blocks have residual paths and nonlinearities. Under residuals the annihilation lemma would generally fail, and J_i becomes a Jacobian along a data-dependent trajectory.\n- C5 is untested.\n- No statement here bears on CPU-LOOP-02's reported NLL figures beyond motivating the same-panel factorial design.",
+  "training_eligible": false
+}
