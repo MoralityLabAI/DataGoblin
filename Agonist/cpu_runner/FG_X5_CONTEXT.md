@@ -100,3 +100,30 @@ work. The new policy must reproduce source and length accounting of
 the uncompiled arms, with independent exact score/decision replay
 tests. All online proposal compute remains charged. No quality or
 speed claim until the campaign returns; production remains untouched.
+
+
+## FG-X5.6 results and FG-X5.7 compact Rust transaction
+
+[CI 46275123335](https://github.com/MoralityLabAI/DataGoblin/actions/runs/46275123335)
+at 69fa9b2ce054dfb2e75b2130dc829938e5495468: 6 tests, 540/540
+greedy parity, both compiled accounting gates true. Local draft cost
+14.444 -> 8.432 ms, online 16.666 -> 11.687 ms; compilation 1.078 ms.
+Original adaptive .993x, compiled local .987x, compiled online .985x
+end-to-end vs ordinary. No net speedup on this runner. Target competence
+100%, 85.19%, 83.80%; all arms share weights within run. Host variation
+precludes interpreting cross-run TPS as improvements.
+
+FG-X5.7 adds a compact native greedy transaction for multi-token suffixes:
+the original exact suffix operation writes into reusable caller workspace;
+Rust scans all rows with the same finite check and first-index argmax
+semantics, commits the contiguous matching prefix, truncates rejected
+positions, and returns (committed length, next token). No full logit
+tensor is constructed or scanned by Python on this path. The lm-head
+arithmetic and logits workspace size remain unchanged; no claimed fused
+readout or memory savings in the model itself. Single-token execution
+continues using the original native path, and shadow auditing remains a
+separate control. Nonfinite logits roll back the whole transaction.
+Test both FP32 and Q4, rejection positions, workspace reuse and suffix
+replay. Three matched compact policy arms require identical accounting
+and greedy IDs. All native verification time is charged. Production
+defaults and existing suffix/frontier ABI are unchanged.

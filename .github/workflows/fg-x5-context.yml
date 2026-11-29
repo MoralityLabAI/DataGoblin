@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - 'Agonist/cpu_runner/fg_x5_context.py'
+      - 'Agonist/cpu_runner/speculation.py'
+      - 'Agonist/cpu_runner/native_kernels/src/speculative.rs'
+      - 'Agonist/cpu_runner/test_fg_x5_transaction.py'
       - 'Agonist/cpu_runner/fg_x5_policy.py'
       - 'Agonist/cpu_runner/test_fg_x5_policy.py'
       - 'Agonist/cpu_runner/test_fg_x5_context.py'
@@ -28,7 +31,7 @@ jobs:
           python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install numpy==1.26.4 pytest==8.3.5 psutil==6.1.1 safetensors==0.5.3 tokenizers==0.21.1
       - run: cargo build --release --manifest-path Agonist/cpu_runner/native_kernels/Cargo.toml
-      - run: python -m pytest -q -o addopts='' Agonist/cpu_runner/test_fg_x5_context.py Agonist/cpu_runner/test_fg_x5_policy.py
+      - run: python -m pytest -q -o addopts='' Agonist/cpu_runner/test_fg_x5_context.py Agonist/cpu_runner/test_fg_x5_policy.py Agonist/cpu_runner/test_fg_x5_transaction.py
       - run: python -m Agonist.cpu_runner.fg_x5_context --dtype q4 --steps 24 --repeats 2 --out /tmp/fg-x5-context.json
       - uses: actions/upload-artifact@v4
         if: always()

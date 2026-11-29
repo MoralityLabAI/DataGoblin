@@ -271,7 +271,8 @@ def run(a):
             compiled = CompiledScores(global_cells, local_cells, costs)
             compile_s = time.perf_counter()-start
             modes = ("ordinary", "repeat", "token_only", "context_fixed", "lookup", "adaptive",
-                     "local_survival", "online_survival", "compiled_local", "compiled_online")
+                     "local_survival", "online_survival", "compiled_local", "compiled_online",
+                     "compact_adaptive", "compact_lookup", "compact_compiled_local")
             rng = random.Random(1401)
             for r in panel:
                 if r["split"] != "test":
@@ -292,16 +293,20 @@ def run(a):
                         feedback = {}
                         if mode == "ordinary":
                             out, stat = ordinary_greedy(model, pool, word, prompt, a.steps)
-                        elif mode in ("local_survival", "online_survival", "compiled_local", "compiled_online"):
+                        elif mode in ("local_survival", "online_survival", "compiled_local", "compiled_online",
+                                      "compact_compiled_local"):
                             online = mode in ("online_survival", "compiled_online")
-                            if mode.startswith("compiled"):
+                            if mode.startswith("compiled") or mode == "compact_compiled_local":
                                 policy = CompiledSurvivalPolicy(table, global_cells, local_cells, costs,
                                                                 lookup_draft, online=online, compiled=compiled)
                             else:
                                 policy = SurvivalPolicy(table, global_cells, local_cells, costs,
                                                         lookup_draft, online=online)
                             with TemporalSession(model, pool, len(prompt)+a.steps, word) as ss:
-                                out, stat = greedy_speculate(ss, prompt, a.steps, block_size=H+1, draft=policy)
+                                out, stat = greedy_speculate(
+                                    ss, prompt, a.steps, block_size=H+1, draft=policy,
+                                    compact=mode == "compact_compiled_local",
+                                )
                             if policy.online:
                                 policy.observe([*prompt, *out])
                             sources = policy.sources
@@ -311,13 +316,18 @@ def run(a):
                             if isinstance(policy, CompiledSurvivalPolicy):
                                 feedback.update(cache_hits=policy.cache_hits, cache_misses=policy.cache_misses)
                         else:
-                            def draft(history, limit, current=mode, counts=sources):
+                            compact = mode.startswith("compact_")
+                            current = mode.removeprefix("compact_") if compact else mode
+
+                            def draft(history, limit, current=current, counts=sources):
                                 seq, source = proposal(table, history, limit, current, scores, costs[0])
                                 counts[source] += 1
                                 return seq
 
                             with TemporalSession(model, pool, len(prompt)+a.steps, word) as ss:
-                                out, stat = greedy_speculate(ss, prompt, a.steps, block_size=H+1, draft=draft)
+                                out, stat = greedy_speculate(
+                                    ss, prompt, a.steps, block_size=H+1, draft=draft, compact=compact,
+                                )
                         rows.append({"root": r["root"], "family": family, "prompt_len": len(prompt),
                                      "arm": mode, "repeat": rep, "tokens": len(out), "parity": out == ref,
                                      "total_s": stat["prefill_seconds"]+stat["decode_seconds"],
@@ -329,7 +339,9 @@ def run(a):
     # just final greedy IDs. Compare matched root/repeat cells.
     indexed = {(r["root"], r["repeat"], r["arm"]): r for r in rows}
     decision_parity = {}
-    for slow, fast in (("local_survival", "compiled_local"), ("online_survival", "compiled_online")):
+    for slow, fast in (("local_survival", "compiled_local"), ("online_survival", "compiled_online"),
+                       ("adaptive", "compact_adaptive"), ("lookup", "compact_lookup"),
+                       ("compiled_local", "compact_compiled_local")):
         fields = ("proposed_guesses", "accepted_guesses", "rounds", "target_rows", "committed_rows")
         pairs = [(r, indexed[r["root"], r["repeat"], fast]) for r in rows if r["arm"] == slow]
         decision_parity[fast] = all(a["sources"] == b["sources"] and
@@ -338,7 +350,7 @@ def run(a):
     summary = summarize(rows)
     by_family = {f: summarize(rows, f) for f in sorted({r["family"] for r in rows})}
     accuracy = {k: statistics.mean(v) for k, v in competence.items()}
-    receipt = {"schema": "fg-x5.context.v3", "fixture": not external, "training": training,
+    receipt = {"schema": "fg-x5.context.v4", "fixture": not external, "training": training,
                "source_sha256": a.sha256, "dtype": a.dtype, "competence": accuracy,
                "competence_gate": None if external else all(v >= .8 for v in accuracy.values()),
                "panel_sha256": hashlib.sha256(json.dumps(panel, sort_keys=True).encode()).hexdigest(),

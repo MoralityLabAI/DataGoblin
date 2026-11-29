@@ -95,6 +95,35 @@ class TemporalSession:
         self.inner.length += len(ids)
         return torch.from_numpy(out)
 
+    def verify_greedy(self, ids):
+        """Compact native transaction: append, argmax, accept prefix and rollback."""
+        ids = self._ids(ids)
+        if len(ids) > MAX_SUFFIX:
+            raise ValueError("suffix too long")
+        vp, i32 = ctypes.c_void_p, ctypes.c_int32
+        ip, fp = ctypes.POINTER(ctypes.c_int64), ctypes.POINTER(ctypes.c_float)
+        fn = self.lib.aleph_session_verify_greedy
+        fn.argtypes = [vp, vp, vp, ip, i32, fp, ctypes.c_size_t, ip, i32]
+        fn.restype = i32
+        size = len(ids)*self.vocab
+        work = getattr(self, "_greedy_workspace", None)
+        if work is None or work.size < size:
+            work = np.empty(size, dtype=np.float32)
+            self._greedy_workspace = work
+        arr = np.ascontiguousarray(ids, dtype=np.int64)
+        result = (ctypes.c_int64*2)()
+        rc = fn(self.pool_ptr, self.model_ptr, self.inner._ptr, arr.ctypes.data_as(ip),
+                len(ids), work.ctypes.data_as(fp), work.size, result, self.inner.isa)
+        if rc == -5:
+            raise FloatingPointError("nonfinite target logits; transaction rolled back")
+        if rc:
+            raise ValueError(f"native greedy transaction rejected ({rc})")
+        committed, next_token = int(result[0]), int(result[1])
+        if not 1 <= committed <= len(ids) or not 0 <= next_token < self.vocab:
+            raise RuntimeError("invalid compact verifier receipt")
+        self.inner.length += committed
+        return committed, next_token
+
     def rewind(self, length):
         """Retain exactly the committed prefix; discard validity of later slots."""
         self._check()
@@ -169,7 +198,7 @@ def greedy_id(z):
     return int(z.argmax(-1).item())
 
 
-def greedy_speculate(session, prompt, new_tokens, *, block_size=8, draft=lookup_draft, shadow=False):
+def greedy_speculate(session, prompt, new_tokens, *, block_size=8, draft=lookup_draft, shadow=False, compact=False):
     """Emit greedy tokens, accepting only a contiguous target-verified prefix.
 
     A known next token is always fed first. After a mismatch, the target's
@@ -179,6 +208,8 @@ def greedy_speculate(session, prompt, new_tokens, *, block_size=8, draft=lookup_
     In shadow mode, each multi-position call is rewound and replayed one token
     at a time before commitment. That mode is an audit, not a speedup.
     """
+    if compact and shadow:
+        raise ValueError("compact and shadow modes are separate")
     prompt = list(prompt)
     if session.length or not 1 <= new_tokens <= session.capacity - len(prompt):
         raise ValueError("fresh session and bounded generation required")
@@ -204,7 +235,12 @@ def greedy_speculate(session, prompt, new_tokens, *, block_size=8, draft=lookup_
         block = [next_token, *guesses]
         start = session.length
         t = time.perf_counter()
-        z = session.suffix_logits(block) if guesses else session.advance(block)
+        # Keep ordinary one-token arithmetic; compact only actual suffixes.
+        transaction = compact and bool(guesses)
+        if transaction:
+            accepted, next_id = session.verify_greedy(block)
+        else:
+            z = session.suffix_logits(block) if guesses else session.advance(block)
         stats.target_seconds += time.perf_counter() - t
         stats.rounds += 1
         stats.multi_rounds += bool(guesses)
@@ -221,20 +257,22 @@ def greedy_speculate(session, prompt, new_tokens, *, block_size=8, draft=lookup_
             )
             stats.shadow_seconds += time.perf_counter() - t
             z = ref
-        if not bool(torch.isfinite(z).all()):
-            raise FloatingPointError("nonfinite target logits")
-        target = z.argmax(-1).tolist()
-        accepted = 1
-        while accepted < len(block) and target[accepted - 1] == block[accepted]:
-            accepted += 1
-        if accepted < len(block):
-            session.rewind(start + accepted)
+        if not transaction:
+            if not bool(torch.isfinite(z).all()):
+                raise FloatingPointError("nonfinite target logits")
+            target = z.argmax(-1).tolist()
+            accepted = 1
+            while accepted < len(block) and target[accepted - 1] == block[accepted]:
+                accepted += 1
+            if accepted < len(block):
+                session.rewind(start + accepted)
+            next_id = target[accepted - 1]
         stats.accepted_guesses += accepted - 1
         stats.committed_rows += accepted
         stats.rejected_suffix_rows += len(block) - accepted
         history.extend(block[:accepted])
         output.extend(block[:accepted])
-        next_token = target[accepted - 1]
+        next_token = next_id
     stats.decode_seconds = time.perf_counter() - t0
     return output, stats.receipt(len(output))
 

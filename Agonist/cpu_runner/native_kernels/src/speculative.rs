@@ -185,3 +185,83 @@ pub extern "C" fn aleph_session_suffix_frontier(
     p.with_pinned_caller(|| suffix(p, m, s, ids, out, mode, Some(frontier)));
     0
 }
+
+
+// FG-X5.7: compact greedy transaction. Reuse caller-owned logit workspace,
+// scan finite logits with first-index tie breaking, commit only the verified
+// prefix, and return two integers. No target cache is exposed to the drafter.
+fn truncate_fixed(s: &mut NativeSession, length: usize) {
+    for mask in &mut s.kv_valid {
+        mask[length..s.length].fill(0);
+    }
+    s.token_history[0].truncate(length);
+    s.length = length;
+}
+
+#[no_mangle]
+pub extern "C" fn aleph_session_verify_greedy(
+    pool: *const c_void,
+    model: *const c_void,
+    session: *mut c_void,
+    tokens: *const i64,
+    n: i32,
+    workspace: *mut f32,
+    workspace_len: usize,
+    result: *mut i64,
+    isa: i32,
+) -> i32 {
+    if pool.is_null() || model.is_null() || session.is_null()
+        || tokens.is_null() || workspace.is_null() || result.is_null()
+        || !(1..=MAX_SUFFIX as i32).contains(&n) || !(0..=3).contains(&isa)
+    { return -1; }
+    let p = unsafe { &*(pool as *const WorkerPool) };
+    let m = unsafe { &*(model as *const NativeModel) };
+    let s = unsafe { &mut *(session as *mut NativeSession) };
+    let n = n as usize;
+    if !fixed_session(s) || s.capacity > m.context || n > s.capacity - s.length
+        || s.schedule.iter().any(|&i| i >= m.blocks.len()) || m.vocab == 0
+    { return -2; }
+    let ids = unsafe { std::slice::from_raw_parts(tokens, n) };
+    if ids.iter().any(|&i| i < 0 || i as usize >= m.vocab) { return -3; }
+    let Some(size) = n.checked_mul(m.vocab) else { return -4; };
+    if workspace_len < size { return -4; }
+    let z = unsafe { std::slice::from_raw_parts_mut(workspace, size) };
+    let mode = match isa {
+        1 => IsaMode::Scalar,
+        2 => IsaMode::Avx2,
+        3 => IsaMode::Avx512,
+        _ => IsaMode::Auto,
+    };
+    let start = s.length;
+    p.with_pinned_caller(|| suffix(p, m, s, ids, z, mode, None));
+    let mut winners = [0i64; MAX_SUFFIX];
+    // Match torch.argmax's first maximal index and the original all-row
+    // finite gate, including rejected rows. Roll back before reporting error.
+    for (i, row) in z.chunks_exact(m.vocab).enumerate() {
+        let mut best = f32::NEG_INFINITY;
+        let mut idx = 0;
+        for (j, &v) in row.iter().enumerate() {
+            if !v.is_finite() {
+                truncate_fixed(s, start);
+                return -5;
+            }
+            if v > best {
+                best = v;
+                idx = j;
+            }
+        }
+        winners[i] = idx as i64;
+    }
+    let mut committed = 1;
+    while committed < n && winners[committed - 1] == ids[committed] {
+        committed += 1;
+    }
+    let next = winners[committed - 1];
+    if committed < n {
+        truncate_fixed(s, start + committed);
+    }
+    let out = unsafe { std::slice::from_raw_parts_mut(result, 2) };
+    out[0] = committed as i64;
+    out[1] = next;
+    0
+}
