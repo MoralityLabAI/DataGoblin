@@ -61,3 +61,8 @@ EvalMath #122 provides a self-contained canonical binary frontier encoding and e
 ## EXTREMAL-20 executable packed memory reference
 
 EvalMath #122 now includes direct sparse witness lookup using the existing F3/v1 binary encoding, with exact prefix validation, suffix witness checks, and safe-integer Number/BigInt dispatch. 3527 exact reference lookup cases and 25344 matched policy classifications pass; transport avoids expanded record decodes, repair still expands prior solver state. No new training packets in this pass. Prior native codec microbenchmark is completed but does not establish robust speedup (binary median wall lower and process CPU higher than pointwise; unrestricted JSON transport faster). The new packed timing harness remains pending. Future labels for resource allocation should distinguish retained payload bytes, transient workspace, actual lookup cost and repair expansion.
+
+
+## EXTREMAL-21 packed selective repair reference
+
+EvalMath #122 adds exact same-scope packed incremental repair, preserving raw clean witness rows and expanding only dirty surviving seeds. 771 byte/status parity tests, 576 matched epochs, 25344 exact classifications. No new training corpus in this pass. Prior native streaming lookup is slower than expanded execution on the public repeated-lookup workload (74.80 vs 31.91ms median); avoid treating a smaller retained encoding as a guarantee of lower compute cost. New repair timing harness pending. Future cost labels should include decoding/validation and scope-change costs, and keep serialized cap distinct from process memory.
