@@ -67,6 +67,11 @@ def parser():
     a.add_argument("--historical-usd", required=True)
     a.add_argument("--reconciliation", type=Path, required=True)
     a.add_argument("--rates", type=Path, required=True)
+    a = sub.add_parser("protect-math")
+    a.add_argument("--ledger", type=Path, required=True)
+    a.add_argument("--verified-remaining-usd", required=True)
+    a.add_argument("--balance-evidence", type=Path, required=True)
+    a.add_argument("--confirm-allocation", action="store_true")
     a = sub.add_parser("status")
     a.add_argument("--ledger", type=Path, required=True)
     a = sub.add_parser("submit")
@@ -131,6 +136,10 @@ def run(args):
     else:
         ledger = t.Ledger(args.ledger)
     try:
+        if command == "protect-math":
+            from .allocation import activation
+            return activation(ledger, t.dollars(args.verified_remaining_usd),
+                              args.balance_evidence, args.confirm_allocation)
         if command in {"init", "status"}:
             return ledger.status()
         if command == "submit":
