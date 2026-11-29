@@ -9,7 +9,7 @@ import time
 from itertools import product
 
 import torch
-from entrenchment import optimizer, score, train
+from entrenchment import optimizer, train
 from proxy import MOD, Model, split, tensors
 
 FAMILIES = ("affine", "permutation")
