@@ -139,9 +139,10 @@ def build_challenge(source, out, tokenizer, *, per_label=CHALLENGE_PER_LABEL):
         counts = Counter()
         total = 0
         patterns = ((False, True), (True, False), (False, False))
+        desired_patterns = [(True, True)] * per_label + [patterns[i % 3] for i in range(per_label)]
+        rng.shuffle(desired_patterns)
         with c.Writer(out/split) as writer:
-            for i in range(2*per_label):
-                desired = (True, True) if i < per_label else patterns[(i-per_label)%3]
+            for desired in desired_patterns:
                 for _ in range(256):
                     payload = challenge_payload(rng, split, desired)
                     row, label = v2.make("factorial", split, payload)
@@ -202,6 +203,7 @@ def verify(source, out, tokenizer):
     report = json.loads((out/"manifest.json").read_text(encoding="utf-8"))
     source_report = json.loads((source/"manifest.json").read_text(encoding="utf-8"))
     c.require(v1.sha(source_report) == report["source_manifest_sha256"], "source pin")
+    c.require(source_report["train_tokens"] == report["source_train_tokens"], "source token ledger")
     caps = report["policy"]["answer_caps"]
     ratio = report["policy"]["factorial_negative_ratio"]
     selected, before = select(c.pairs(source, "train"), caps=caps, negative_ratio=ratio)
