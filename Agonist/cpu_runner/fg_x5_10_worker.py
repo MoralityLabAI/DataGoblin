@@ -484,10 +484,11 @@ def model_worker(config):
     if isa not in supported_isas(caps):
         model.close()
         raise ValueError("requested ISA unsupported")
-    write_json(out/"identity.json", {**identity, "caps": caps, "primary_isa": isa, "packed_bytes": model.total_bytes(),
-                                     "threads": config["threads"], "dtype": "q4", "schedule": list(schedule(2, 1))})
     failures = 0
     try:
+        write_json(out/"identity.json", {**identity, "caps": caps, "primary_isa": isa,
+                                         "packed_bytes": model.total_bytes, "threads": config["threads"],
+                                         "dtype": "q4", "schedule": list(schedule(2, 1))})
         preset = PRESETS[config["preset"]]
         panel = fixture_rows() if config["fixture"] else make_panel(Path(config["tokenizer"]), config["preset"])
         validate_panel(panel, cfg.vocab)

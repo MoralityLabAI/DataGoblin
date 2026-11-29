@@ -51,6 +51,12 @@ jobs:
               result = json.loads((root / f"summary-{steps}.json").read_text())
               assert all(result["summary"][arm]["eligible"] for arm in ARMS), result["summary"]
           PY
+      - name: Print fixture worker failure
+        if: failure()
+        run: |
+          if [ -f /tmp/fg-x5-integrated/fixture/worker.log ]; then
+            tail -n 80 /tmp/fg-x5-integrated/fixture/worker.log
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
