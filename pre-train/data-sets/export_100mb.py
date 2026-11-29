@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
+
 from huggingface_hub import hf_hub_download
 
 HERE = Path(__file__).resolve().parent
@@ -61,7 +62,7 @@ def export(catalog, release, output):
         target.mkdir(parents=True, exist_ok=False)
         parts, segments = [], []
         fp, path, length = None, None, 0
-        def close():
+        def close(parts=parts):
             nonlocal fp, path, length
             if fp is None:
                 return
@@ -83,7 +84,7 @@ def export(catalog, release, output):
                             fp = path.open("xb")
                         b = source.read(min(CAP-length, 1024*1024))
                         if not b:
-                            raise IOError("unexpected end of member")
+                            raise OSError("unexpected end of member")
                         segments.append({"source": relative, "source_sha256": sha, "source_offset": offset,
                                          "part": path.name, "part_offset": length, "bytes": len(b)})
                         fp.write(b)

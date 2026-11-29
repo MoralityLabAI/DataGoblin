@@ -9,11 +9,11 @@ import json
 import tempfile
 from pathlib import Path
 
-from verify_custody import HERE, PLAN, digest, check, verify_members, verify_index
+from verify_custody import HERE, PLAN, check, digest, verify_index, verify_members
 
 
 def publish(work: Path, repo: str, shard: int):
-    from huggingface_hub import HfApi, get_token, snapshot_download, hf_hub_download
+    from huggingface_hub import HfApi, get_token, hf_hub_download, snapshot_download
 
     if not get_token():
         raise RuntimeError("HF authentication missing")
@@ -29,7 +29,8 @@ def publish(work: Path, repo: str, shard: int):
     check(HERE / "campaign.json", receipt["campaign_sha256"])
     check(work / "prior" / "index" / "INDEX_RECEIPT.json", receipt["custody_index_sha256"])
     check(local / "REPLAY.json", receipt["replay_sha256"])
-    if receipt["packed_nonpadding_positions"] != spec["positions"] or replay["full_groups"] != spec["update_groups"] or not replay["restart_parity_verified"]:
+    if (receipt["packed_nonpadding_positions"] != spec["positions"]
+            or replay["full_groups"] != spec["update_groups"] or not replay["restart_parity_verified"]):
         raise ValueError("shard accounting/replay mismatch")
     if set(verify_members(local)) != set(verify_index(local, "index.json", receipt["index_sha256"], "train")):
         raise ValueError("member/index mismatch")

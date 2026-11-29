@@ -17,9 +17,13 @@ from pathlib import Path
 from verify_custody import PLAN, digest
 
 HEX = re.compile(r"^[0-9a-f]{40}$")
-BLOCK = re.compile(r"(?i)(^|/)(?:\.git|vendor|third_party|third-party|node_modules|dist|build|generated|benchmarks?|evals?|heldout|sealed|fixtures?|testdata|snapshots?)(/|$)")
+BLOCK = re.compile(
+    r"(?i)(^|/)(?:\.git|vendor|third_party|third-party|node_modules|dist|build|"
+    r"generated|benchmarks?|evals?|heldout|sealed|fixtures?|testdata|snapshots?)(/|$)"
+)
 CODE_EXT = {".py", ".rs", ".c", ".cc", ".cpp", ".h", ".hpp", ".cu", ".cuh", ".go", ".ts", ".tsx", ".js", ".jsx",
-            ".java", ".kt", ".swift", ".lean", ".metta", ".md", ".rst", ".txt", ".toml", ".yaml", ".yml", ".sh", ".lua", ".jl"}
+            ".java", ".kt", ".swift", ".lean", ".metta", ".md", ".rst", ".txt", ".toml", ".yaml",
+            ".yml", ".sh", ".lua", ".jl"}
 
 
 def sha(data):
@@ -80,7 +84,8 @@ class PartWriter:
 
 def reviewed_manifest(path):
     o = json.loads(path.read_text())
-    required = ("repo", "revision", "lane", "slug", "rights", "rights_status", "custody", "review_scope", "reviewer", "review_date")
+    required = ("repo", "revision", "lane", "slug", "rights", "rights_status", "custody",
+                "review_scope", "reviewer", "review_date")
     if o.get("schema") != "aleph.next1150m.source-review.v1" or any(not o.get(k) for k in required):
         raise ValueError("incomplete source review")
     if o["rights_status"] != "cleared" or o["custody"] != "train":
@@ -128,7 +133,8 @@ def collect_git(spec, approval_sha, checkout, writer):
             raise ValueError("reviewed path missing or ambiguous")
         meta, stored_path = items[0].split(b"\t", 1)
         mode, typ, blob = meta.decode().split()
-        if stored_path.decode() != path or mode not in ("100644", "100755") or typ != "blob" or blob != rec["blob_sha1"]:
+        if (stored_path.decode() != path or mode not in ("100644", "100755")
+                or typ != "blob" or blob != rec["blob_sha1"]):
             raise ValueError("reviewed Git blob mismatch")
         data = git(checkout, "cat-file", "blob", blob)
         if sha(data) != rec["sha256"] or len(data) > 500_000:
@@ -169,7 +175,8 @@ def collect_hf(spec, approval_sha, writer):
             break
         if spec.get("language_field") and item.get(spec["language_field"]) not in spec.get("languages", ["en"]):
             continue
-        if spec.get("row_rights_field") and item.get(spec["row_rights_field"]) not in spec.get("allowed_row_rights", []):
+        if (spec.get("row_rights_field")
+                and item.get(spec["row_rights_field"]) not in spec.get("allowed_row_rights", [])):
             continue
         text = item.get(spec["text_field"])
         ident = item.get(spec["id_field"])

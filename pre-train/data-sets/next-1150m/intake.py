@@ -100,7 +100,8 @@ def reject_reason(o, lane, prior_roots, assigned):
     for k in ("source_sha256", "review_receipt_sha256"):
         if not HEX64.fullmatch(str(o.get(k, ""))):
             return "missing_source_or_review_digest"
-    for k in ("doc_id", "root", "family", "source_uri", "source_revision", "source_path", "parent_lane", "verification"):
+    for k in ("doc_id", "root", "family", "source_uri", "source_revision", "source_path",
+              "parent_lane", "verification"):
         if not isinstance(o.get(k), str) or not o[k].strip():
             return "missing_provenance"
     root = o["root"]
@@ -141,12 +142,13 @@ def load_primitives(checkout):
     check(train / "stream.py", PLAN["geometry"]["stream_sha256"])
     for p in (train, packing, production):
         sys.path.insert(0, str(p))
-    from production import load_tokenizer, TOKENIZER_SHA256
-    if TOKENIZER_SHA256 != PLAN["geometry"]["tokenizer_sha256"]:
+    from production import TOKENIZER_SHA256, load_tokenizer
+    if PLAN["geometry"]["tokenizer_sha256"] != TOKENIZER_SHA256:
         raise ValueError("production tokenizer pin mismatch")
     from intake_stage100m import LaneStoreWriter, NormalizedDoc, build_members_ledger
     from stream import STAGE_INDEX_SCHEMA, replay_stage_release
-    return load_tokenizer, LaneStoreWriter, NormalizedDoc, build_members_ledger, STAGE_INDEX_SCHEMA, replay_stage_release
+    return (load_tokenizer, LaneStoreWriter, NormalizedDoc, build_members_ledger,
+            STAGE_INDEX_SCHEMA, replay_stage_release)
 
 
 def admit(work, checkout, tokenizer):
@@ -206,7 +208,8 @@ def admit(work, checkout, tokenizer):
                             stats["cross_lane_root"] += 1
                             continue
                         root_id = rr[0] if rr else -1
-                        if rr and con.execute("SELECT COUNT(*) FROM docs WHERE root_id=?", (root_id,)).fetchone()[0] >= 4:
+                        if (rr and con.execute("SELECT COUNT(*) FROM docs WHERE root_id=?",
+                                               (root_id,)).fetchone()[0] >= 4):
                             stats["view_cap"] += 1
                             continue
                         w = window_keys(a)
@@ -223,7 +226,8 @@ def admit(work, checkout, tokenizer):
                             continue
                         source_key = str(o.get("source_repo") or o["source_uri"])
                         if lane == "code":
-                            used = con.execute("SELECT COALESCE(SUM(positions),0) FROM docs WHERE source_key=?", (source_key,)).fetchone()[0]
+                            used = con.execute("SELECT COALESCE(SUM(positions),0) FROM docs WHERE source_key=?",
+                                               (source_key,)).fetchone()[0]
                             if used + a.size > PLAN["code_max_repo_positions"]:
                                 stats["code_repo_cap"] += 1
                                 continue
@@ -234,8 +238,11 @@ def admit(work, checkout, tokenizer):
                         record["token_sha256"] = exact
                         record["prior_window_hits"] = prior_hits
                         record["sampled_windows"] = int(w.size)
-                        con.execute("INSERT INTO docs(root_id,exact,source_key,positions,metadata,ids) VALUES(?,?,?,?,?,?)",
-                                    (root_id, exact, source_key, int(a.size), json.dumps(record, ensure_ascii=False), a.tobytes()))
+                        con.execute(
+                            "INSERT INTO docs(root_id,exact,source_key,positions,metadata,ids) VALUES(?,?,?,?,?,?)",
+                            (root_id, exact, source_key, int(a.size), json.dumps(record, ensure_ascii=False),
+                             a.tobytes()),
+                        )
                         con.executemany("INSERT OR IGNORE INTO windows VALUES (?,?)", ((key, root_id) for key in keys))
                         stats["admitted"] += 1
                         stats["positions"] += int(a.size)
@@ -250,8 +257,12 @@ def admit(work, checkout, tokenizer):
 
 
 def select_roots(con, lane, quota, assigned):
-    rows = con.execute("SELECT r.id,r.root,SUM(d.positions) FROM roots r JOIN docs d ON d.root_id=r.id WHERE r.lane=? GROUP BY r.id", (lane,)).fetchall()
-    candidates = sorted((x for x in rows if x[1] not in assigned), key=lambda x: hashlib.sha256(("next1150m:" + x[1]).encode()).digest())
+    rows = con.execute(
+        "SELECT r.id,r.root,SUM(d.positions) FROM roots r JOIN docs d ON d.root_id=r.id "
+        "WHERE r.lane=? GROUP BY r.id", (lane,)
+    ).fetchall()
+    candidates = sorted((x for x in rows if x[1] not in assigned),
+                        key=lambda x: hashlib.sha256(("next1150m:" + x[1]).encode()).digest())
     chosen, total = [], 0
     for rr in candidates:
         if total >= quota:
@@ -264,9 +275,10 @@ def select_roots(con, lane, quota, assigned):
 
 
 def build(work, checkout, tokenizer, shard):
-    idx, idx_sha = index_receipt(work)
+    _, idx_sha = index_receipt(work)
     check(tokenizer, PLAN["geometry"]["tokenizer_sha256"])
-    load_tokenizer, LaneStoreWriter, NormalizedDoc, build_members_ledger, STAGE_INDEX_SCHEMA, replay_stage_release = load_primitives(checkout)
+    (load_tokenizer, LaneStoreWriter, NormalizedDoc, build_members_ledger,
+     STAGE_INDEX_SCHEMA, replay_stage_release) = load_primitives(checkout)
     load_tokenizer(tokenizer)
 
     class MultiViewLaneWriter(LaneStoreWriter):
@@ -277,7 +289,7 @@ def build(work, checkout, tokenizer, shard):
             self.root_pres: Counter[str] = Counter()
             self.root_family: dict[str, str] = {}
     
-        def add(self, doc: NormalizedDoc, token_ids: list[int]) -> None:  # noqa: D401
+        def add(self, doc: NormalizedDoc, token_ids: list[int]) -> None:
             if self.shard_bytes >= self.max_shard_bytes and self.shard_records > 0:
                 self._flush_shard()
                 self._open_new_shard()
@@ -298,7 +310,9 @@ def build(work, checkout, tokenizer, shard):
             if pres == 1:
                 self.conn.execute("INSERT INTO roots VALUES (?, ?)", (doc.root, fam))
             self.root_pres[doc.root] = pres
-            self.shard_views_buffer.append((doc.root, pres, "", self.shard_records, hashlib.sha256(raw).hexdigest(), None))
+            self.shard_views_buffer.append(
+                (doc.root, pres, "", self.shard_records, hashlib.sha256(raw).hexdigest(), None)
+            )
             self.shard_records += 1
             self.shard_bytes += len(line)
             self.total_records += 1
@@ -337,7 +351,9 @@ def build(work, checkout, tokenizer, shard):
             debit = Counter()
             for root_id, root, _ in roots:
                 all_roots.append(root)
-                for positions, metadata, data in con.execute("SELECT positions,metadata,ids FROM docs WHERE root_id=? ORDER BY id", (root_id,)):
+                for positions, metadata, data in con.execute(
+                    "SELECT positions,metadata,ids FROM docs WHERE root_id=? ORDER BY id", (root_id,)
+                ):
                     row = json.loads(metadata)
                     ids = np.frombuffer(data, dtype="<u4").tolist()
                     if len(ids) != positions:
@@ -361,7 +377,8 @@ def build(work, checkout, tokenizer, shard):
         (tmp / "index.json").write_bytes(jsonbytes(index))
         index_sha = digest(tmp / "index.json")
         replay = replay_stage_release(tmp, index_sha)
-        if not replay["restart_parity_verified"] or replay["full_groups"] != spec["update_groups"] or replay["update_groups"] != spec["update_groups"]:
+        if (not replay["restart_parity_verified"] or replay["full_groups"] != spec["update_groups"]
+                or replay["update_groups"] != spec["update_groups"]):
             raise ValueError("HOLD: replay/group/restart parity failure")
         (tmp / "REPLAY.json").write_bytes(jsonbytes(replay))
         if len(set(all_roots)) != len(all_roots):
@@ -390,7 +407,9 @@ def status(work):
     try:
         assigned, n = assigned_roots(work)
         available = Counter()
-        for lane, root, positions in con.execute("SELECT r.lane,r.root,SUM(d.positions) FROM roots r JOIN docs d ON d.root_id=r.id GROUP BY r.id"):
+        for lane, root, positions in con.execute(
+            "SELECT r.lane,r.root,SUM(d.positions) FROM roots r JOIN docs d ON d.root_id=r.id GROUP BY r.id"
+        ):
             if root not in assigned:
                 available[lane] += positions
         targets = PLAN["shards"][n]["lane_targets"] if n < len(PLAN["shards"]) else {}

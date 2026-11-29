@@ -56,7 +56,7 @@ def index_custody(work: Path):
     full, roots = set(), set()
     exact = []
     stats = {}
-    for split in ("train", "eval"):
+    def index_split(split):
         windows, chunks = [], []
         seen_rows = seen_tokens = pending = 0
 
@@ -114,6 +114,9 @@ def index_custody(work: Path):
         del merged
         for p in chunks:
             p.unlink()
+
+    for split in ("train", "eval"):
+        index_split(split)
 
     np.save(tmp / "exact.npy", np.unique(np.asarray(exact, dtype=np.uint64)))
     (tmp / "full_sha256.json").write_text(json.dumps(sorted(full)))
