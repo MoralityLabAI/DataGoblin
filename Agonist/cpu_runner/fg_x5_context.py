@@ -16,11 +16,16 @@ from torch.nn import functional as F
 
 from Agonist.bpd_infer.fg_x5 import accepted, prompt_panel
 
+from . import fg_x5_carry as carry
+from . import fg_x5_rerank as rr
 from . import native_backend as nb
 from .engine import AlephCPU, Config, rms, rotary_table, schedule
-from .serve import load_model
+from .fg_x5_native import FrontierSession
 from .fg_x5_policy import SurvivalPolicy, offline_survival
-from .fg_x5_prefix import PrefixPolicy, calibrate as calibrate_prefix, fit_tables as fit_prefix_tables
+from .fg_x5_prefix import PrefixPolicy
+from .fg_x5_prefix import calibrate as calibrate_prefix
+from .fg_x5_prefix import fit_tables as fit_prefix_tables
+from .serve import load_model
 from .speculation import TemporalSession, greedy_speculate, lookup_draft, ordinary_greedy
 
 H = 8
@@ -238,7 +243,7 @@ def run(a):
         panel = prompt_panel(a, cfg.vocab)
     else:
         cfg = Config(width=64, vocab=128, heads=4, kv=2, core_ff=128, context=128)
-        panel = fixture_panel()
+        panel = carry.panel() if a.fixture_kind == "carry" else fixture_panel()
     if any(len(r["ids"])+a.steps > cfg.context for r in panel):
         raise ValueError("context exceeds model bound")
     if psutil.virtual_memory().available < a.min_free_mib*2**20:
@@ -246,11 +251,13 @@ def run(a):
     if external:
         model = load_model(a.checkpoint, a.sha256, a.packed_cache, cfg, a.dtype, "prepacked16")
     else:
-        net, training = train_fixture(cfg)
+        net, training = carry.train(cfg) if a.fixture_kind == "carry" else train_fixture(cfg)
         model = nb.NativeModelHandle(net, dtype=a.dtype, pack_mode="prepacked16")
         del net
     word = schedule(2, 1)
     rows, competence = [], defaultdict(list)
+    branch_accuracies = []
+    first_decisions = []
     try:
         with nb.NativePool(a.threads, "os_default") as pool:
             def guard():
@@ -264,6 +271,7 @@ def run(a):
                         guard()
                         out, _ = ordinary_greedy(model, pool, word, r["ids"], a.steps)
                         records[split].append((r["ids"], out))
+            cue_table = carry.fit_cue_paths(records["fit"]) if not external and a.fixture_kind == "carry" else None
             table = fit_table(records["fit"])
             costs = profile(model, pool, word, records["cal"])
             scores = calibrate(table, records["cal"], costs)
@@ -275,6 +283,41 @@ def run(a):
             }
             modes = ("ordinary", "repeat", "token_only", "context_fixed", "lookup", "adaptive",
                      "local_survival", "online_survival", "modal_prefix", "optimal_prefix")
+            if cue_table is not None:
+                modes += ("cue_history_control",)
+            rerank_receipt = None
+            if a.frontier_rerank:
+                def session_factory(capacity):
+                    return FrontierSession(model, pool, capacity, word)
+
+                tapped = {"fit": [], "cal": []}
+                for split in tapped:
+                    for prompt, ref in records[split]:
+                        guard()
+                        with session_factory(len(prompt)+a.steps) as ss:
+                            tr = rr.collect_frontier(ss, prompt, a.steps)
+                        if tr[1] != ref:
+                            raise RuntimeError(f"tapped teacher parity failed on {split} root")
+                        tapped[split].append(tr)
+                bank, rankers, rank, examples = rr.fit_rankers(tapped["fit"])
+                tapped_costs = rr.profile_tapped(session_factory, tapped["cal"])
+                thresholds, grids = {}, {}
+                for mode, ranker in rankers.items():
+                    thresholds[mode], grids[mode] = rr.select_threshold(
+                        bank, ranker, tapped["cal"], tapped_costs,
+                    )
+                # Untapped context model uses the same learned candidate score.
+                thresholds["untapped_context"], grids["untapped_context"] = rr.select_threshold(
+                    bank, rankers["context"], tapped["cal"], costs,
+                )
+                modes += ("tapped_serial", "rerank_untapped_context", *(
+                    f"rerank_{mode}" for mode in rankers
+                ))
+                rerank_receipt = {
+                    "rank": rank, "fit_examples": examples, "bank_entries": len(bank),
+                    "tapped_tariff": tapped_costs, "calibration_grids": grids,
+                    "thresholds": {k: (v if v != float("inf") else None) for k, v in thresholds.items()},
+                }
             rng = random.Random(1401)
             for r in panel:
                 if r["split"] != "test":
@@ -284,8 +327,33 @@ def run(a):
                 guard()
                 ref, _ = ordinary_greedy(model, pool, word, prompt, a.steps)
                 if not external:
-                    gold = periodic(family, r["phase"]+r["length"], a.steps)
+                    if a.fixture_kind == "carry":
+                        gold = carry.continuation(r["bit"], a.steps)
+                        branch_accuracies.append(int(ref[:2] == gold[:2]))
+                    else:
+                        gold = periodic(family, r["phase"]+r["length"], a.steps)
                     competence[family].append(sum(x == y for x, y in zip(ref, gold, strict=True))/a.steps)
+                if cue_table is not None and a.frontier_rerank:
+                    with session_factory(len(prompt)+a.steps) as ss:
+                        tr = rr.collect_frontier(ss, prompt, a.steps)
+                    if tr[1] != ref:
+                        raise RuntimeError("tapped test teacher parity failure")
+                    history = [*prompt, ref[0]]
+                    cs = rr.candidates(bank, history, H)
+                    # Pure reranking diagnostic: all arms choose among exactly
+                    # the same full-length candidates, without cost thresholds.
+                    cs = [c for c in cs if len(c.path) == H]
+                    for name, ranker in rankers.items():
+                        state = tr[2][0]
+                        pred = ranker.predict(cs, ref[0], state)
+                        best = cs[int(pred.argmax())] if cs else None
+                        accepted_n = rr.accepted(best.path, ref[1:]) if best is not None else 0
+                        oracle = max((rr.accepted(c.path, ref[1:]) for c in cs), default=0)
+                        first_decisions.append({
+                            "root": r["root"], "mode": name, "candidates": len(cs),
+                            "accepted": accepted_n, "oracle": oracle,
+                            "target_first_branch_correct": ref[:2] == gold[:2],
+                        })
                 for rep in range(a.repeats):
                     order = list(modes)
                     rng.shuffle(order)
@@ -295,6 +363,30 @@ def run(a):
                         feedback = {}
                         if mode == "ordinary":
                             out, stat = ordinary_greedy(model, pool, word, prompt, a.steps)
+                        elif mode == "cue_history_control":
+                            def draft(history, limit):
+                                return carry.cue_draft(cue_table, history, limit)
+
+                            with TemporalSession(model, pool, len(prompt)+a.steps, word) as ss:
+                                out, stat = greedy_speculate(ss, prompt, a.steps, block_size=H+1, draft=draft)
+                        elif mode == "rerank_untapped_context":
+                            def draft(history, limit, counts=sources):
+                                seq, source = rr.choose(
+                                    bank, rankers["context"], history, limit, None, costs,
+                                    thresholds["untapped_context"],
+                                )
+                                counts[source] += 1
+                                return seq
+
+                            with TemporalSession(model, pool, len(prompt)+a.steps, word) as ss:
+                                out, stat = greedy_speculate(ss, prompt, a.steps, block_size=H+1, draft=draft)
+                        elif mode == "tapped_serial" or mode.startswith("rerank_"):
+                            name = "context" if mode == "tapped_serial" else mode.removeprefix("rerank_")
+                            threshold = float("inf") if mode == "tapped_serial" else thresholds[name]
+                            with session_factory(len(prompt)+a.steps) as ss:
+                                out, stat, sources = rr.decode(
+                                    ss, prompt, a.steps, bank, rankers[name], tapped_costs, threshold,
+                                )
                         elif mode in ("modal_prefix", "optimal_prefix"):
                             name = mode.removesuffix("_prefix")
                             policy = PrefixPolicy(prefix_tables[name], prefix_cal[name], costs, lookup_draft)
@@ -330,7 +422,7 @@ def run(a):
     summary = summarize(rows)
     by_family = {f: summarize(rows, f) for f in sorted({r["family"] for r in rows})}
     accuracy = {k: statistics.mean(v) for k, v in competence.items()}
-    receipt = {"schema": "fg-x5.context.v3", "fixture": not external, "training": training,
+    receipt = {"schema": "fg-x5.context.v4", "fixture": not external, "training": training,
                "source_sha256": a.sha256, "dtype": a.dtype, "competence": accuracy,
                "competence_gate": None if external else all(v >= .8 for v in accuracy.values()),
                "panel_sha256": hashlib.sha256(json.dumps(panel, sort_keys=True).encode()).hexdigest(),
@@ -345,6 +437,14 @@ def run(a):
                    for name, scores in prefix_cal.items()
                },
                "costs": costs, "calibrated_scores": {f"{s}:{k}": v for (s,k),v in scores.items()},
+               "frontier_rerank": rerank_receipt,
+               "fixture_kind": None if external else a.fixture_kind,
+               "first_branch_accuracy": statistics.mean(branch_accuracies) if branch_accuracies else None,
+               "first_decisions": first_decisions,
+               "carry_interpretation_gate": (
+                   None if not branch_accuracies else
+                   statistics.mean(branch_accuracies) >= .8 and all(v >= .8 for v in accuracy.values())
+               ),
                "summary": summary, "by_family": by_family, "rows": rows}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with a.out.open("x") as f:
@@ -364,6 +464,8 @@ def main():
     p.add_argument("--threads", type=int, default=2)
     p.add_argument("--repeats", type=int, default=2)
     p.add_argument("--min-free-mib", type=int, default=1024)
+    p.add_argument("--frontier-rerank", action="store_true")
+    p.add_argument("--fixture-kind", choices=("periodic", "carry"), default="periodic")
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
     if not 12 <= a.steps <= 128 or not 1 <= a.threads <= 16 or not 1 <= a.repeats <= 5:
