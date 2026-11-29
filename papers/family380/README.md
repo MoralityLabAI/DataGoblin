@@ -51,3 +51,8 @@ EvalMath #122 `node gyms/Family380/frontier_advantage.mjs --jsonl` exports 936 u
 ## EXTREMAL-18 gated horizon training export
 
 EvalMath #122 `node gyms/Family380/frontier_gated_horizon.mjs --jsonl` emits 934 unique training-only packets from 24 public roots across four caps; 3736 exact action-cost pairs, 1868 actual candidate byte labels, sound lower bounds, admitted/rejected outcomes and exact certificate/cap checks. Group all epochs/caps by world_id. Offline Q labels use realized future; actual size estimates are advisory. Retain the negative result: lazy gating lowers rejected constructions but the strongest fixed policy wins both raw aggregate and overhead-inclusive proxy. No public development roots exported, no generated corpus committed. Native CLI assertion workflow added; source replay verified.
+
+
+## EXTREMAL-19 compact representation result
+
+EvalMath #122 provides a self-contained canonical binary frontier encoding and exact incremental size accounting. In public finite development fixtures, 98 distinct receipts compress 73424 -> 3749 bytes; all 25344 selected policy classifications verify. This changes resource constraints substantially: binary transport fits the entire tested 128-byte retained cap, so the prior JSON-size prediction labels are encoding-specific and must not be treated as byte labels for the compact format. No new generated training packets in this pass. Future resource-action exports should name encoding/version and charge codec/lookup work separately. Preserve exact witness checks and the prior negative learned admission results. Native timing harness added; no measured performance claim.
