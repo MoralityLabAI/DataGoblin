@@ -27,11 +27,15 @@ def _query_win_perf_counters() -> dict[str, Any]:
     ps_cmd = (
         "$p = Get-CimInstance Win32_PerfFormattedData_Counters_ProcessorInformation -ErrorAction SilentlyContinue "
         "| Where-Object { $_.Name -match '^0,\\d+$' } "
-        "| ForEach-Object { @{ name=$_.Name; freq_mhz=[int]($_.ProcessorFrequency * $_.PercentProcessorPerformance / 100); util=$_.PercentProcessorUtility; perf_pct=$_.PercentProcessorPerformance } }; "
+        "| ForEach-Object { @{ name=$_.Name; freq_mhz=[int]($_.ProcessorFrequency * $_.PercentProcessorPerformance / "
+        "100); util=$_.PercentProcessorUtility; perf_pct=$_.PercentProcessorPerformance } }; "
         "$m = Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory -ErrorAction SilentlyContinue "
-        "| Select-Object CacheFaultsPersec, PageFaultsPersec, PageReadsPersec, PagesInputPersec, AvailableMBytes, CommittedBytes; "
-        "$t = Get-CimInstance -Namespace root/wmi -ClassName MSAcpi_ThermalZoneTemperature -ErrorAction SilentlyContinue "
-        "| ForEach-Object { @{ zone=$_.InstanceName; temp_c=[math]::Round(($_.CurrentTemperature / 10.0) - 273.15, 1) } }; "
+        "| Select-Object CacheFaultsPersec, PageFaultsPersec, PageReadsPersec, PagesInputPersec, AvailableMBytes, "
+        "CommittedBytes; "
+        "$t = Get-CimInstance -Namespace root/wmi -ClassName MSAcpi_ThermalZoneTemperature -ErrorAction "
+        "SilentlyContinue "
+        "| ForEach-Object { @{ zone=$_.InstanceName; temp_c=[math]::Round(($_.CurrentTemperature / 10.0) - 273.15, "
+        "1) } }; "
         "@{ cpus=$p; memory=$m; thermals=$t } | ConvertTo-Json -Depth 4 -Compress"
     )
     try:
