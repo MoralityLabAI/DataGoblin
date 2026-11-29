@@ -79,7 +79,7 @@ impl SharedPrompt {
             s.scratch.x[i*d..(i+1)*d].copy_from_slice(&m.embed_f32[t*d..(t+1)*d]);
         }
         let mut cache = s.slot(m);
-        run_block_with_cap(p, m, 0, &mut cache, capacity, 0, 1, 0, n,
+        run_block_with_cap(p, m, 0, &mut cache, None, capacity, 0, 1, 0, n,
                            &mut s.scratch, isa, CpuCaps::detect());
         s.core.push(cache);
         s.frontier[..n*d].copy_from_slice(&s.scratch.x[..n*d]);
@@ -111,7 +111,7 @@ impl SharedPrompt {
         for _ in self.depth..depth {
             for physical in 1..=CORE {
                 let mut slot = self.slot(m);
-                run_block_with_cap(p, m, physical, &mut slot, self.capacity,
+                run_block_with_cap(p, m, physical, &mut slot, None, self.capacity,
                                    0, 1, 0, n, &mut self.scratch, self.isa, caps);
                 self.core.push(slot);
                 self.charge(n, true);
@@ -125,7 +125,7 @@ impl SharedPrompt {
             for _ in 0..TAIL { let slot = self.slot(m); self.tail.push(slot); }
         }
         for i in 0..TAIL {
-            run_block_with_cap(p, m, 11+i, &mut self.tail[i], self.capacity,
+            run_block_with_cap(p, m, 11+i, &mut self.tail[i], None, self.capacity,
                                0, 1, 0, n, &mut self.scratch, self.isa, caps);
             self.charge(n, true);
         }
@@ -146,14 +146,14 @@ impl SharedPrompt {
         self.scratch.x[..d].copy_from_slice(&m.embed_f32[t*d..(t+1)*d]);
         for v in 0..self.core.len() {
             let physical = if v == 0 { 0 } else { 1+(v-1)%CORE };
-            run_block_with_cap(p, m, physical, &mut self.core[v], self.capacity,
+            run_block_with_cap(p, m, physical, &mut self.core[v], None, self.capacity,
                                0, 1, pos, 1, &mut self.scratch, self.isa, caps);
             self.charge(1, false);
         }
         // Save the pre-tail state so this history can later be committed.
         self.frontier[pos*d..(pos+1)*d].copy_from_slice(&self.scratch.x[..d]);
         for i in 0..TAIL {
-            run_block_with_cap(p, m, 11+i, &mut self.tail[i], self.capacity,
+            run_block_with_cap(p, m, 11+i, &mut self.tail[i], None, self.capacity,
                                0, 1, pos, 1, &mut self.scratch, self.isa, caps);
             self.charge(1, false);
         }

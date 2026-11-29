@@ -339,11 +339,17 @@ class AlephCPU(nn.Module):
         answer: int = 1,
         cache_limit_bytes: int = 2 << 30,
         *,
+        schedule_mode: str = "cyclic",
         block_major: bool = False,
+        adaptive_kv_mode: str = "fixed",
         adaptive_tau: float = 0.0,
         min_visits: int = 0,
         tail_visits: int = 0,
     ):
+        if block_major:
+            schedule_mode = "block_major"
+        if schedule_mode not in ("cyclic", "block_major"):
+            raise ValueError(f"unknown schedule_mode: {schedule_mode}")
         return Session(
             self,
             batch,
@@ -351,7 +357,8 @@ class AlephCPU(nn.Module):
             reasoning,
             answer,
             cache_limit_bytes,
-            block_major=block_major,
+            schedule_mode=schedule_mode,
+            adaptive_kv_mode=adaptive_kv_mode,
             adaptive_tau=adaptive_tau,
             min_visits=min_visits,
             tail_visits=tail_visits,
@@ -370,15 +377,37 @@ class Session:
         answer: int,
         cache_limit_bytes: int,
         *,
+        schedule_mode: str = "cyclic",
         block_major: bool = False,
+        adaptive_kv_mode: str = "fixed",
         adaptive_tau: float = 0.0,
         min_visits: int = 0,
         tail_visits: int = 0,
     ):
+        if block_major:
+            schedule_mode = "block_major"
         if not 1 <= batch <= 128 or not 1 <= capacity <= model.cfg.context:
             raise ValueError("invalid batch or context capacity")
         self.model, self.batch, self.capacity = model, batch, capacity
-        self.word = model.make_schedule(reasoning, answer, block_major=block_major)
+        self.schedule_mode = schedule_mode
+        self.adaptive_kv_mode = adaptive_kv_mode
+        # Explicit architectural identity: block_major ([A^R,B^R,C^R]) computes a DIFFERENT
+        # function than cyclic ([A,B,C]^R) and is never labeled as an exact schedule transform!
+        self.architecture_identity = (
+            "distinct_non_equivalent_block_major" if schedule_mode == "block_major" else "native_cyclic"
+        )
+        if model.backend == "native" and model._native_shared_kv:
+            self.execution_semantics = "approximate_architectural_shared_kv"
+        elif adaptive_kv_mode == "masked":
+            self.execution_semantics = "approximate_masked_kv"
+        elif adaptive_kv_mode == "monotonic":
+            self.execution_semantics = "exact_monotonic_depth"
+        elif adaptive_kv_mode == "replay":
+            self.execution_semantics = "exact_replay_backfill"
+        else:
+            self.execution_semantics = "exact_fixed_depth"
+
+        self.word = model.make_schedule(reasoning, answer, block_major=(schedule_mode == "block_major"))
         self.length, self.failed = 0, False
         self._native: _nb.NativeSessionHandle | None = None
         cfg = model.cfg
@@ -390,6 +419,12 @@ class Session:
             if est_bytes > cache_limit_bytes:
                 raise MemoryError(f"KV reservation {est_bytes} exceeds cap {cache_limit_bytes}")
             split_b0 = max(1, min(batch - 1, int(round(batch * model._native_ccx_ratio)))) if batch >= 2 else 1
+            eff_mode = adaptive_kv_mode
+            if adaptive_tau > 0.0 and eff_mode == "fixed":
+                # Repair CPU-LOOP-01 default: never silently drop KV without explicit policy!
+                eff_mode = "masked"
+                self.adaptive_kv_mode = eff_mode
+                self.execution_semantics = "approximate_masked_kv"
             self._native = _nb.NativeSessionHandle(
                 model._native_model,
                 batch,
@@ -397,6 +432,7 @@ class Session:
                 self.word,
                 kv_dtype=model._native_kv_dtype,
                 shared_kv_by_block=model._native_shared_kv,
+                adaptive_kv_mode=eff_mode,
                 pool=model._native_pool,
                 pool_ccx1=model._native_pool_ccx1,
                 ccx_split_b0=split_b0,
@@ -427,8 +463,14 @@ class Session:
             return self._native.last_executed_visits
         return len(self.word)
 
+    @property
+    def replay_count(self) -> int:
+        if self._native is not None:
+            return self._native.replay_count
+        return 0
+
     @torch.inference_mode()
-    def advance(self, ids: torch.Tensor) -> torch.Tensor:
+    def advance(self, ids: torch.Tensor, *, forced_core_visits: int = 0) -> torch.Tensor:
         self.model.check_ids(ids)
         if self.failed or ids.shape[0] != self.batch or self.length + ids.shape[1] > self.capacity:
             raise ValueError("failed session, wrong batch or capacity exceeded")
@@ -436,7 +478,7 @@ class Session:
             raise ValueError("after prefill, submit one token per row")
         try:
             if self._native is not None:
-                logits = self._native.advance(ids)
+                logits = self._native.advance(ids, forced_core_visits=forced_core_visits)
                 self.length = self._native.length
                 return logits
             x = self.model.embed(ids).float()

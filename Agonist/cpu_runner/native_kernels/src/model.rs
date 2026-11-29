@@ -1,14 +1,19 @@
-#![allow(dead_code)]
-//! Native CPU Looped Transformer Model & Session Runtime.
+//! Native CPU Looped Transformer Model & Session Runtime (CPU-LOOP-02).
 //!
 //! Features:
 //! - Shared physical weight arena across arbitrary logical recurrence schedules
 //! - Fused QKV and fused Gate+Up prepacked matrices (cuts barriers per block 7 -> 4)
 //! - Dense OR BPD/SVD low-rank factored linear layers (`W ≈ U @ V^T`)
-//! - FP32, BF16, and Q8 KV-cache storage with contiguous token-major or head-major locality
-//! - Adaptive recurrence depth (relative residual delta early halting per batch row)
+//! - FP32, BF16, and Q8 KV-cache storage with explicit per-visit validity masks
+//! - Sound adaptive recurrence KV semantics:
+//!     0 = Fixed (exact fixed depth per sequence)
+//!     1 = Monotonic (exact monotonically nonincreasing per-token depth; zero stale KV)
+//!     2 = Masked (explicit validity mask excludes skipped historical KV positions)
+//!     3 = Replay (exact backfill of missing historical KV states when depth increases)
 //! - CCX-partitioned execution (independent CCX0 Zen 5 + CCX1 Zen 5c pools)
-//! - Parallel heterogeneous recurrent branch execution.
+//! - Explicit per-step forced-visit override for adversarial shallow/deep tests.
+
+#![allow(dead_code)]
 
 use crate::kernels::{
     axpy_f32, dot_f32, matmul_linear, rmsnorm_batch, rope_apply_interleaved, silu_mul_fused,
@@ -35,9 +40,28 @@ impl KvDType {
     }
 }
 
+#[repr(i32)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AdaptiveKvMode {
+    Fixed = 0,
+    Monotonic = 1,
+    Masked = 2,
+    Replay = 3,
+}
+
+impl AdaptiveKvMode {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            1 => Self::Monotonic,
+            2 => Self::Masked,
+            3 => Self::Replay,
+            _ => Self::Fixed,
+        }
+    }
+}
+
 pub enum LinearOp {
     Dense(PackedMatrix),
-    /// BPD/SVD low-rank factored linear: `y = U @ (V @ x)`, where `V: [rank, in]` and `U: [out, rank]`.
     Factored {
         v: PackedMatrix,
         u: PackedMatrix,
@@ -50,13 +74,6 @@ impl LinearOp {
         match self {
             LinearOp::Dense(m) => m.byte_size(),
             LinearOp::Factored { v, u, .. } => v.byte_size() + u.byte_size(),
-        }
-    }
-
-    pub fn out_features(&self) -> usize {
-        match self {
-            LinearOp::Dense(m) => m.out_features,
-            LinearOp::Factored { u, .. } => u.out_features,
         }
     }
 
@@ -86,10 +103,10 @@ pub struct NativeBlock {
     pub ff_dim: usize,
     pub n1: Vec<f32>,
     pub n2: Vec<f32>,
-    pub qkv: LinearOp,     // [width + 2 * kv_heads * head_dim, width]
-    pub o: LinearOp,       // [width, width]
-    pub gate_up: LinearOp, // [2 * ff_dim, width]
-    pub down: LinearOp,    // [width, ff_dim]
+    pub qkv: LinearOp,
+    pub o: LinearOp,
+    pub gate_up: LinearOp,
+    pub down: LinearOp,
 }
 
 impl NativeBlock {
@@ -112,12 +129,12 @@ pub struct NativeModel {
     pub eps: f32,
     pub dtype: DType,
     pub pack_mode: PackMode,
-    pub embed_f32: Vec<f32>,   // [vocab, width] for fast embedding lookup
-    pub lm_head: PackedMatrix, // [vocab, width] tied weights in chosen precision
+    pub embed_f32: Vec<f32>,
+    pub lm_head: PackedMatrix,
     pub final_norm: Vec<f32>,
     pub blocks: Vec<NativeBlock>,
-    pub rope_cos: Vec<f32>, // [context, head_dim / 2]
-    pub rope_sin: Vec<f32>, // [context, head_dim / 2]
+    pub rope_cos: Vec<f32>,
+    pub rope_sin: Vec<f32>,
 }
 
 impl NativeModel {
@@ -152,7 +169,7 @@ impl NativeModel {
             kv_heads,
             head_dim,
             context,
-            eps: f32::EPSILON, // 1.1920929e-7 matching Aleph & PyTorch torch.finfo(float32).eps
+            eps: f32::EPSILON,
             dtype,
             pack_mode,
             embed_f32: embed.to_vec(),
@@ -263,9 +280,6 @@ impl NativeModel {
     }
 }
 
-/// Per-visit KV cache supporting FP32, BF16, and symmetric per-head-token Q8 storage.
-/// Stored as `[batch, kv_heads, capacity, head_dim]` for sequential cache-line streaming
-/// during attention score & weighted-sum sweeps!
 pub enum KvStorage {
     Fp32 {
         k: Vec<f32>,
@@ -359,8 +373,10 @@ impl KvStorage {
         }
     }
 
-    /// Compute GQA attention output for one query head `q_vec` over `0..seq_len` cached KV entries.
+    /// Compute GQA attention for one query head over `0..seq_len`, skipping any position `t`
+    /// where `valid_mask` (if `Some`) has `valid_mask[t] == 0`.
     #[inline]
+    #[allow(clippy::too_many_arguments)]
     pub fn attend_head(
         &self,
         b: usize,
@@ -371,6 +387,7 @@ impl KvStorage {
         head_dim: usize,
         q_vec: &[f32],
         inv_sqrt_d: f32,
+        valid_mask: Option<&[u8]>,
         scores: &mut [f32],
         out: &mut [f32],
         tmp_f32: &mut [f32],
@@ -382,6 +399,12 @@ impl KvStorage {
         match self {
             Self::Fp32 { k, v } => {
                 for t in 0..seq_len {
+                    if let Some(m) = valid_mask {
+                        if m[t] == 0 {
+                            scores[t] = f32::NEG_INFINITY;
+                            continue;
+                        }
+                    }
                     let off = (base_vec + t) * head_dim;
                     let s = dot_f32(q_vec, &k[off..off + head_dim], caps, isa) * inv_sqrt_d;
                     scores[t] = s;
@@ -391,22 +414,35 @@ impl KvStorage {
                 }
                 let mut sum_exp = 0.0f32;
                 for t in 0..seq_len {
-                    let e = (scores[t] - max_s).exp();
-                    scores[t] = e;
-                    sum_exp += e;
+                    if scores[t] == f32::NEG_INFINITY {
+                        scores[t] = 0.0;
+                    } else {
+                        let e = (scores[t] - max_s).exp();
+                        scores[t] = e;
+                        sum_exp += e;
+                    }
                 }
-                let inv_sum = 1.0f32 / sum_exp;
+                let inv_sum = if sum_exp > 0.0 { 1.0f32 / sum_exp } else { 0.0 };
                 for j in 0..head_dim {
                     out[j] = 0.0;
                 }
                 for t in 0..seq_len {
                     let p = scores[t] * inv_sum;
+                    if p == 0.0 {
+                        continue;
+                    }
                     let off = (base_vec + t) * head_dim;
                     axpy_f32(out, &v[off..off + head_dim], p, caps, isa);
                 }
             }
             Self::Bf16 { k, v } => {
                 for t in 0..seq_len {
+                    if let Some(m) = valid_mask {
+                        if m[t] == 0 {
+                            scores[t] = f32::NEG_INFINITY;
+                            continue;
+                        }
+                    }
                     let off = (base_vec + t) * head_dim;
                     for j in 0..head_dim {
                         tmp_f32[j] = bf16_to_f32(k[off + j]);
@@ -419,16 +455,23 @@ impl KvStorage {
                 }
                 let mut sum_exp = 0.0f32;
                 for t in 0..seq_len {
-                    let e = (scores[t] - max_s).exp();
-                    scores[t] = e;
-                    sum_exp += e;
+                    if scores[t] == f32::NEG_INFINITY {
+                        scores[t] = 0.0;
+                    } else {
+                        let e = (scores[t] - max_s).exp();
+                        scores[t] = e;
+                        sum_exp += e;
+                    }
                 }
-                let inv_sum = 1.0f32 / sum_exp;
+                let inv_sum = if sum_exp > 0.0 { 1.0f32 / sum_exp } else { 0.0 };
                 for j in 0..head_dim {
                     out[j] = 0.0;
                 }
                 for t in 0..seq_len {
                     let p = scores[t] * inv_sum;
+                    if p == 0.0 {
+                        continue;
+                    }
                     let off = (base_vec + t) * head_dim;
                     for j in 0..head_dim {
                         tmp_f32[j] = bf16_to_f32(v[off + j]);
@@ -438,6 +481,12 @@ impl KvStorage {
             }
             Self::Q8 { k_q, k_s, v_q, v_s } => {
                 for t in 0..seq_len {
+                    if let Some(m) = valid_mask {
+                        if m[t] == 0 {
+                            scores[t] = f32::NEG_INFINITY;
+                            continue;
+                        }
+                    }
                     let vidx = base_vec + t;
                     let off = vidx * head_dim;
                     let sk = k_s[vidx];
@@ -453,18 +502,26 @@ impl KvStorage {
                 }
                 let mut sum_exp = 0.0f32;
                 for t in 0..seq_len {
-                    let e = (scores[t] - max_s).exp();
-                    scores[t] = e;
-                    sum_exp += e;
+                    if scores[t] == f32::NEG_INFINITY {
+                        scores[t] = 0.0;
+                    } else {
+                        let e = (scores[t] - max_s).exp();
+                        scores[t] = e;
+                        sum_exp += e;
+                    }
                 }
-                let inv_sum = 1.0f32 / sum_exp;
+                let inv_sum = if sum_exp > 0.0 { 1.0f32 / sum_exp } else { 0.0 };
                 for j in 0..head_dim {
                     out[j] = 0.0;
                 }
                 for t in 0..seq_len {
+                    let w = scores[t] * inv_sum;
+                    if w == 0.0 {
+                        continue;
+                    }
                     let vidx = base_vec + t;
                     let off = vidx * head_dim;
-                    let p = scores[t] * inv_sum * v_s[vidx];
+                    let p = w * v_s[vidx];
                     for j in 0..head_dim {
                         out[j] += p * (v_q[off + j] as f32);
                     }
@@ -474,7 +531,6 @@ impl KvStorage {
     }
 }
 
-/// Reusable arena buffers for a single execution lane (so CCX0 and CCX1 can run concurrently).
 pub struct LaneScratch {
     pub x: Vec<f32>,
     pub prev_x: Vec<f32>,
@@ -491,7 +547,14 @@ pub struct LaneScratch {
 }
 
 impl LaneScratch {
-    pub fn new(max_rows: usize, width: usize, kv_dim: usize, max_ff: usize, capacity: usize, head_dim: usize) -> Self {
+    pub fn new(
+        max_rows: usize,
+        width: usize,
+        kv_dim: usize,
+        max_ff: usize,
+        capacity: usize,
+        head_dim: usize,
+    ) -> Self {
         Self {
             x: vec![0.0; max_rows * width],
             prev_x: vec![0.0; max_rows * width],
@@ -516,7 +579,14 @@ pub struct NativeSession {
     pub schedule: Vec<usize>,
     pub kv_dtype: KvDType,
     pub shared_kv_by_block: bool,
+    pub adaptive_mode: AdaptiveKvMode,
+    pub active_core_limit: usize,
     pub caches: Vec<KvStorage>,
+    /// Explicit per-cache, per-position validity flags (`[n_caches][capacity]`).
+    pub kv_valid: Vec<Vec<u8>>,
+    /// Token history (`[batch][length]`) retained for exact Replay backfill when depth increases.
+    pub token_history: Vec<Vec<i64>>,
+    pub replay_count: usize,
     pub scratch: LaneScratch,
     pub scratch_ccx1: Option<LaneScratch>,
     pub last_executed_visits: usize,
@@ -530,6 +600,7 @@ impl NativeSession {
         schedule: &[usize],
         kv_dtype: KvDType,
         shared_kv_by_block: bool,
+        adaptive_mode: AdaptiveKvMode,
     ) -> Self {
         let n_caches = if shared_kv_by_block {
             model.blocks.len()
@@ -539,6 +610,8 @@ impl NativeSession {
         let caches = (0..n_caches)
             .map(|_| KvStorage::new(batch, model.kv_heads, capacity, model.head_dim, kv_dtype))
             .collect();
+        let kv_valid = (0..n_caches).map(|_| vec![0u8; capacity]).collect();
+        let token_history = (0..batch).map(|_| Vec::with_capacity(capacity)).collect();
         let max_ff = model.blocks.iter().map(|b| b.ff_dim).max().unwrap_or(model.width * 4);
         let kv_dim = model.kv_heads * model.head_dim;
         let scratch = LaneScratch::new(batch, model.width, kv_dim, max_ff, capacity, model.head_dim);
@@ -549,7 +622,12 @@ impl NativeSession {
             schedule: schedule.to_vec(),
             kv_dtype,
             shared_kv_by_block,
+            adaptive_mode,
+            active_core_limit: schedule.len(),
             caches,
+            kv_valid,
+            token_history,
+            replay_count: 0,
             scratch,
             scratch_ccx1: None,
             last_executed_visits: schedule.len(),
@@ -562,94 +640,25 @@ impl NativeSession {
 
     pub fn reset(&mut self) {
         self.length = 0;
+        self.active_core_limit = self.schedule.len();
         self.last_executed_visits = self.schedule.len();
-    }
-}
-
-/// Run one transformer block on `rows = batch * seq_t` activations stored in `sc.x`.
-#[allow(clippy::too_many_arguments)]
-fn run_block(
-    pool: &WorkerPool,
-    model: &NativeModel,
-    block_idx: usize,
-    cache: &mut KvStorage,
-    batch_offset: usize,
-    sub_batch: usize,
-    start_pos: usize,
-    seq_t: usize,
-    sc: &mut LaneScratch,
-    isa: IsaMode,
-    caps: CpuCaps,
-) {
-    let blk = &model.blocks[block_idx];
-    let d = model.width;
-    let h = model.heads;
-    let kvh = model.kv_heads;
-    let hd = model.head_dim;
-    let kv_dim = kvh * hd;
-    let qkv_stride = d + 2 * kv_dim;
-    let rows = sub_batch * seq_t;
-    let half = hd / 2;
-    let group_size = h / kvh;
-    let inv_sqrt_d = 1.0f32 / (hd as f32).sqrt();
-
-    if sc.norm.len() < rows * d {
-        sc.norm.resize(rows * d, 0.0);
-        sc.qkv.resize(rows * qkv_stride, 0.0);
-        sc.attn_out.resize(rows * d, 0.0);
-        sc.proj.resize(rows * d, 0.0);
-        sc.gu.resize(rows * 2 * blk.ff_dim, 0.0);
-        sc.silu.resize(rows * blk.ff_dim, 0.0);
-    }
-
-    // 1. Pre-RMSNorm
-    rmsnorm_batch(&sc.x[..rows * d], &blk.n1, &mut sc.norm[..rows * d], rows, d, model.eps);
-
-    // 2. Fused QKV projection
-    blk.qkv.forward(
-        pool,
-        &sc.norm[..rows * d],
-        rows,
-        &mut sc.qkv[..rows * qkv_stride],
-        &mut sc.mid,
-        &mut sc.lin,
-        isa,
-        caps,
-    );
-
-    // 3. RoPE + KV cache append + GQA attention
-    let cap = model.context.min(match cache {
-        KvStorage::Fp32 { k, .. } => k.len() / (kvh * hd) / (batch_offset + sub_batch).max(1),
-        KvStorage::Bf16 { k, .. } => k.len() / (kvh * hd) / (batch_offset + sub_batch).max(1),
-        KvStorage::Q8 { k_s, .. } => k_s.len() / kvh / (batch_offset + sub_batch).max(1),
-    });
-    // Better: compute exact session capacity directly from total KV vectors / (session_batch * kv_heads)
-    // Wait: we pass exact session_capacity explicitly below!
-    let _ = cap;
-
-    for b in 0..sub_batch {
-        for t in 0..seq_t {
-            let pos = start_pos + t;
-            let row_idx = b * seq_t + t;
-            let qkv_row = &mut sc.qkv[row_idx * qkv_stride..(row_idx + 1) * qkv_stride];
-            let cos_row = &model.rope_cos[pos * half..(pos + 1) * half];
-            let sin_row = &model.rope_sin[pos * half..(pos + 1) * half];
-            rope_apply_interleaved(&mut qkv_row[0..d], h, hd, cos_row, sin_row);
-            rope_apply_interleaved(&mut qkv_row[d..d + kv_dim], kvh, hd, cos_row, sin_row);
+        self.replay_count = 0;
+        for m in &mut self.kv_valid {
+            m.fill(0);
+        }
+        for h in &mut self.token_history {
+            h.clear();
         }
     }
-
-    // Store KV & compute attention (note: session_cap passed via separate helper)
-    let _ = (group_size, inv_sqrt_d, batch_offset);
 }
 
-/// Full block forward with explicit `session_cap` for KV indexing.
 #[allow(clippy::too_many_arguments)]
 pub fn run_block_with_cap(
     pool: &WorkerPool,
     model: &NativeModel,
     block_idx: usize,
     cache: &mut KvStorage,
+    valid_mask: Option<&[u8]>,
     session_cap: usize,
     batch_offset: usize,
     sub_batch: usize,
@@ -682,10 +691,7 @@ pub fn run_block_with_cap(
         sc.silu.resize(rows * blk.ff_dim, 0.0);
     }
 
-    // 1. Pre-RMSNorm
     rmsnorm_batch(&sc.x[..rows * d], &blk.n1, &mut sc.norm[..rows * d], rows, d, model.eps);
-
-    // 2. Fused QKV GEMM
     blk.qkv.forward(
         pool,
         &sc.norm[..rows * d],
@@ -697,7 +703,6 @@ pub fn run_block_with_cap(
         caps,
     );
 
-    // 3. Interleaved RoPE + KV Cache Store
     for b in 0..sub_batch {
         let global_b = batch_offset + b;
         for t in 0..seq_t {
@@ -717,16 +722,22 @@ pub fn run_block_with_cap(
         }
     }
 
-    // 4. Causal / Cached GQA Attention (parallelized over batch * heads when large enough!)
     let total_heads = sub_batch * h;
     if total_heads >= 8 && pool.num_threads() > 1 && (start_pos + seq_t) >= 32 {
         let qkv_ptr = sc.qkv.as_ptr() as usize;
         let attn_ptr = sc.attn_out.as_mut_ptr() as usize;
         let cache_ptr = (cache as *const KvStorage) as usize;
+        let vm_ptr = valid_mask.map(|m| m.as_ptr() as usize).unwrap_or(0);
+        let vm_len = valid_mask.map(|m| m.len()).unwrap_or(0);
         pool.parallel_for(total_heads, 2, |bh_start, bh_end| unsafe {
             let qkv_p = qkv_ptr as *const f32;
             let attn_p = attn_ptr as *mut f32;
             let cache_r = &*(cache_ptr as *const KvStorage);
+            let vm_opt = if vm_ptr != 0 {
+                Some(std::slice::from_raw_parts(vm_ptr as *const u8, vm_len))
+            } else {
+                None
+            };
             let mut local_scores = vec![0.0f32; start_pos + seq_t];
             let mut local_tmp = vec![0.0f32; hd];
             for bh in bh_start..bh_end {
@@ -747,6 +758,7 @@ pub fn run_block_with_cap(
                         hd,
                         q_slice,
                         inv_sqrt_d,
+                        vm_opt,
                         &mut local_scores,
                         out_slice,
                         &mut local_tmp,
@@ -777,6 +789,7 @@ pub fn run_block_with_cap(
                         hd,
                         &q_row[head * hd..(head + 1) * hd],
                         inv_sqrt_d,
+                        valid_mask,
                         &mut sc.scores,
                         &mut out_row[head * hd..(head + 1) * hd],
                         &mut sc.tmp_hd,
@@ -788,7 +801,6 @@ pub fn run_block_with_cap(
         }
     }
 
-    // 5. O projection + Residual
     blk.o.forward(
         pool,
         &sc.attn_out[..rows * d],
@@ -803,10 +815,7 @@ pub fn run_block_with_cap(
         sc.x[i] += sc.proj[i];
     }
 
-    // 6. Post-attention RMSNorm
     rmsnorm_batch(&sc.x[..rows * d], &blk.n2, &mut sc.norm[..rows * d], rows, d, model.eps);
-
-    // 7. Fused Gate+Up -> SiLU*Up -> Down + Residual
     blk.gate_up.forward(
         pool,
         &sc.norm[..rows * d],
@@ -833,8 +842,72 @@ pub fn run_block_with_cap(
     }
 }
 
-/// Advance session by `seq_t` tokens per batch row, writing final-position logits `[batch, vocab]`.
-/// Supports optional adaptive early exit (`adaptive_tau > 0.0` with `min_visits` and `tail_visits`).
+/// Exact Replay backfill: recomputes all historical positions `[0..start_pos)` through visits
+/// `0..=target_visit` so every KV slot up to `target_visit` is bit-identical to full fixed execution.
+#[allow(clippy::too_many_arguments)]
+fn replay_backfill_prefix(
+    pool: &WorkerPool,
+    model: &NativeModel,
+    session: &mut NativeSession,
+    up_to_visit: usize,
+    isa: IsaMode,
+    caps: CpuCaps,
+) {
+    let hist_len = session.length;
+    if hist_len == 0 {
+        return;
+    }
+    let b = session.batch;
+    let d = model.width;
+    let rows = b * hist_len;
+    let mut replay_sc = LaneScratch::new(
+        rows,
+        d,
+        model.kv_heads * model.head_dim,
+        model.blocks.iter().map(|blk| blk.ff_dim).max().unwrap_or(d * 4),
+        session.capacity,
+        model.head_dim,
+    );
+    for row_b in 0..b {
+        for t in 0..hist_len {
+            let tid = session.token_history[row_b][t] as usize;
+            let r = row_b * hist_len + t;
+            replay_sc.x[r * d..(r + 1) * d]
+                .copy_from_slice(&model.embed_f32[tid * d..(tid + 1) * d]);
+        }
+    }
+    for visit in 0..=up_to_visit {
+        let phys = session.schedule[visit];
+        let cache_idx = if session.shared_kv_by_block { phys } else { visit };
+        // Mark all prefix positions valid for this visit BEFORE attention (causal over 0..hist_len).
+        for t in 0..hist_len {
+            session.kv_valid[cache_idx][t] = 1;
+        }
+        run_block_with_cap(
+            pool,
+            model,
+            phys,
+            &mut session.caches[cache_idx],
+            None,
+            session.capacity,
+            0,
+            b,
+            0,
+            hist_len,
+            &mut replay_sc,
+            isa,
+            caps,
+        );
+    }
+    session.replay_count += 1;
+}
+
+/// Advance session by `seq_t` tokens per batch row, returning `[batch, vocab]` final logits.
+///
+/// `forced_core_visits`:
+///   - `<= 0`: use normal schedule (or adaptive `adaptive_tau` halting)
+///   - `> 0`: explicitly cap executed core visits (before `tail_visits`) to `forced_core_visits`
+///     for deterministic shallow/deep adversarial testing!
 #[allow(clippy::too_many_arguments)]
 pub fn session_advance(
     pool: &WorkerPool,
@@ -848,6 +921,7 @@ pub fn session_advance(
     adaptive_tau: f32,
     min_visits: usize,
     tail_visits: usize,
+    forced_core_visits: i32,
 ) {
     let b = session.batch;
     let d = model.width;
@@ -855,40 +929,106 @@ pub fn session_advance(
     let start_pos = session.length;
     assert!(start_pos + seq_t <= session.capacity);
 
+    // Record token history for Replay backfill support.
+    for row_b in 0..b {
+        for t in 0..seq_t {
+            session.token_history[row_b].push(token_ids[row_b * seq_t + t]);
+        }
+    }
+
+    let total_visits = session.schedule.len();
+    let core_end = total_visits.saturating_sub(tail_visits);
+
+    // Determine effective max core visit for this step based on AdaptiveKvMode + forced_core_visits.
+    let mut step_core_limit = if forced_core_visits > 0 {
+        (forced_core_visits as usize).min(core_end)
+    } else {
+        core_end
+    };
+
+    if session.adaptive_mode == AdaptiveKvMode::Fixed {
+        step_core_limit = core_end;
+    } else if session.adaptive_mode == AdaptiveKvMode::Monotonic {
+        // Monotonically nonincreasing depth across tokens guarantees 100% contiguous valid KV.
+        step_core_limit = step_core_limit.min(session.active_core_limit);
+        session.active_core_limit = step_core_limit;
+    }
+
+    // In Replay mode, if any visit we are about to execute (up to step_core_limit) has missing
+    // historical KV entries, backfill the prefix cleanly BEFORE executing this token!
+    if session.adaptive_mode == AdaptiveKvMode::Replay && start_pos > 0 && !session.shared_kv_by_block {
+        let mut need_replay_up_to: Option<usize> = None;
+        for visit in 0..total_visits {
+            if visit >= step_core_limit && visit < core_end {
+                continue;
+            }
+            let missing = session.kv_valid[visit][..start_pos].iter().any(|&v| v == 0);
+            if missing {
+                need_replay_up_to = Some(visit);
+            }
+        }
+        if let Some(target_v) = need_replay_up_to {
+            // Backfill prefix through the deepest missing visit (clamped to core_end - 1 if core, or total_visits - 1).
+            replay_backfill_prefix(pool, model, session, target_v, isa, caps);
+        }
+    }
+
     if session.scratch.x.len() < rows * d {
         session.scratch.x.resize(rows * d, 0.0);
         session.scratch.prev_x.resize(rows * d, 0.0);
     }
-
-    // Embedding lookup
     for r in 0..rows {
         let tid = token_ids[r] as usize;
         session.scratch.x[r * d..(r + 1) * d]
             .copy_from_slice(&model.embed_f32[tid * d..(tid + 1) * d]);
     }
 
-    let total_visits = session.schedule.len();
-    let core_end = total_visits.saturating_sub(tail_visits);
     let mut executed = 0usize;
     let mut halted_early = false;
+    let use_mask = session.adaptive_mode == AdaptiveKvMode::Masked && !session.shared_kv_by_block;
 
     for visit in 0..total_visits {
-        if halted_early && visit < core_end {
+        if visit < core_end && (halted_early || visit >= step_core_limit) {
             continue;
         }
         let phys = session.schedule[visit];
         let cache_idx = if session.shared_kv_by_block { phys } else { visit };
 
-        let check_halt = adaptive_tau > 0.0 && seq_t == 1 && visit >= min_visits && visit < core_end;
+        // In Replay mode, dynamic non-halting might still cross a previously skipped visit
+        // (only possible if adaptive_tau was used without forced_core_visits). Guard cleanly!
+        if session.adaptive_mode == AdaptiveKvMode::Replay && start_pos > 0 && !session.shared_kv_by_block {
+            if session.kv_valid[cache_idx][..start_pos].iter().any(|&v| v == 0) {
+                replay_backfill_prefix(pool, model, session, visit, isa, caps);
+            }
+        }
+
+        // Mark current positions valid for this cache BEFORE attending (current token attends to itself).
+        for t in 0..seq_t {
+            session.kv_valid[cache_idx][start_pos + t] = 1;
+        }
+
+        let check_halt = session.adaptive_mode != AdaptiveKvMode::Fixed
+            && forced_core_visits <= 0
+            && adaptive_tau > 0.0
+            && seq_t == 1
+            && visit >= min_visits
+            && visit < step_core_limit;
         if check_halt {
             session.scratch.prev_x[..rows * d].copy_from_slice(&session.scratch.x[..rows * d]);
         }
+
+        let vmask = if use_mask {
+            Some(session.kv_valid[cache_idx].as_slice())
+        } else {
+            None
+        };
 
         run_block_with_cap(
             pool,
             model,
             phys,
             &mut session.caches[cache_idx],
+            vmask,
             session.capacity,
             0,
             b,
@@ -919,13 +1059,15 @@ pub fn session_advance(
             }
             if max_rel_delta < adaptive_tau {
                 halted_early = true;
+                if session.adaptive_mode == AdaptiveKvMode::Monotonic {
+                    session.active_core_limit = (visit + 1).min(session.active_core_limit);
+                }
             }
         }
     }
 
     session.last_executed_visits = executed;
 
-    // Extract last token per batch row, apply final RMSNorm, compute tied LM head logits.
     if session.scratch.norm.len() < b * d {
         session.scratch.norm.resize(b * d, 0.0);
     }
@@ -955,9 +1097,75 @@ pub fn session_advance(
     session.length += seq_t;
 }
 
-/// CCX-partitioned lock-free batch execution: splits `batch` across two independent
-/// CCX-pinned worker pools (e.g., CCX0 = 4 Zen 5 P-cores w/ 16 MB L3, CCX1 = 6 Zen 5c
-/// E-cores w/ 8 MB L3) running concurrently with ZERO cross-CCX synchronization barriers!
+/// Evaluate exact teacher-forced full-sequence logits `[batch, seq_t, vocab]` in one call
+/// (used for held-out language modeling NLL / perplexity evaluation on 10M vs 100M checkpoints!).
+#[allow(clippy::too_many_arguments)]
+pub fn session_eval_all_logits(
+    pool: &WorkerPool,
+    model: &NativeModel,
+    schedule: &[usize],
+    token_ids: &[i64],
+    batch: usize,
+    seq_t: usize,
+    logits_all_out: &mut [f32],
+    isa: IsaMode,
+    caps: CpuCaps,
+) {
+    let d = model.width;
+    let rows = batch * seq_t;
+    let mut sess = NativeSession::new(
+        model,
+        batch,
+        seq_t,
+        schedule,
+        KvDType::Fp32,
+        false,
+        AdaptiveKvMode::Fixed,
+    );
+    sess.scratch.x.resize(rows * d, 0.0);
+    for r in 0..rows {
+        let tid = token_ids[r] as usize;
+        sess.scratch.x[r * d..(r + 1) * d]
+            .copy_from_slice(&model.embed_f32[tid * d..(tid + 1) * d]);
+    }
+    for (visit, &phys) in schedule.iter().enumerate() {
+        run_block_with_cap(
+            pool,
+            model,
+            phys,
+            &mut sess.caches[visit],
+            None,
+            seq_t,
+            0,
+            batch,
+            0,
+            seq_t,
+            &mut sess.scratch,
+            isa,
+            caps,
+        );
+    }
+    sess.scratch.norm.resize(rows * d, 0.0);
+    rmsnorm_batch(
+        &sess.scratch.x[..rows * d],
+        &model.final_norm,
+        &mut sess.scratch.norm[..rows * d],
+        rows,
+        d,
+        model.eps,
+    );
+    matmul_linear(
+        pool,
+        &model.lm_head,
+        &sess.scratch.norm[..rows * d],
+        rows,
+        logits_all_out,
+        &mut sess.scratch.lin,
+        isa,
+        caps,
+    );
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn session_advance_ccx_split(
     pool0: &WorkerPool,
@@ -974,7 +1182,7 @@ pub fn session_advance_ccx_split(
     let b = session.batch;
     let b0 = split_b0.clamp(1, b.saturating_sub(1).max(1));
     if b <= 1 || b0 >= b {
-        session_advance(pool0, model, session, token_ids, seq_t, logits_out, isa, caps, 0.0, 0, 0);
+        session_advance(pool0, model, session, token_ids, seq_t, logits_out, isa, caps, 0.0, 0, 0, 0);
         return;
     }
     let b1 = b - b0;
@@ -999,7 +1207,6 @@ pub fn session_advance_ccx_split(
     let schedule = session.schedule.clone();
     let vocab = model.vocab;
 
-    // Split scratch & output slices cleanly so two OS threads execute disjoint batch rows concurrently!
     let sc0 = &mut session.scratch;
     let sc1 = session.scratch_ccx1.as_mut().unwrap();
     if sc0.x.len() < b0 * seq_t * d {
@@ -1012,7 +1219,6 @@ pub fn session_advance_ccx_split(
     let (logits0, logits1) = logits_out.split_at_mut(b0 * vocab);
     let (ids0, ids1) = token_ids.split_at(b0 * seq_t);
 
-    // SAFETY: Each lane writes strictly to disjoint batch indices `[0..b0)` vs `[b0..b)` in `caches`.
     let caches_ptr = session.caches.as_mut_ptr() as usize;
     let caches_len = session.caches.len();
 
@@ -1027,18 +1233,7 @@ pub fn session_advance_ccx_split(
             for (visit, &phys) in schedule.iter().enumerate() {
                 let cidx = if shared_kv { phys } else { visit };
                 run_block_with_cap(
-                    pool1,
-                    model,
-                    phys,
-                    &mut caches_slice[cidx],
-                    cap,
-                    b0,
-                    b1,
-                    start_pos,
-                    seq_t,
-                    sc1,
-                    isa,
-                    caps,
+                    pool1, model, phys, &mut caches_slice[cidx], None, cap, b0, b1, start_pos, seq_t, sc1, isa, caps,
                 );
             }
             if sc1.norm.len() < b1 * d {
@@ -1068,18 +1263,7 @@ pub fn session_advance_ccx_split(
             for (visit, &phys) in schedule.iter().enumerate() {
                 let cidx = if shared_kv { phys } else { visit };
                 run_block_with_cap(
-                    pool0,
-                    model,
-                    phys,
-                    &mut caches_slice[cidx],
-                    cap,
-                    0,
-                    b0,
-                    start_pos,
-                    seq_t,
-                    sc0,
-                    isa,
-                    caps,
+                    pool0, model, phys, &mut caches_slice[cidx], None, cap, 0, b0, start_pos, seq_t, sc0, isa, caps,
                 );
             }
             if sc0.norm.len() < b0 * d {

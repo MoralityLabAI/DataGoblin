@@ -1,8 +1,9 @@
-# Aleph / Baby Goblin Threaded CPU Inference Engine (CPU-LOOP-01)
+# Aleph / Baby Goblin Threaded CPU Inference Engine (CPU-LOOP-01 & CPU-LOOP-02)
 
-A reusable, inference-only CPU-native runtime for weight-tied looped Transformers — specifically optimized and qualified for the **3-layer deeply-looped Baby Goblin** architecture (`P = 3` physical blocks looped `R` times) and the **14-block Aleph direct-A** native checkpoint (`999,352,320` parameters, 24 logical visits).
+A reusable, inference-only CPU-native runtime for weight-tied looped Transformers — optimized and qualified for the **3-layer deeply-looped Baby Goblin** architecture (`P = 3` physical blocks looped `R` times) and the **14-block Aleph direct-A 1B** native checkpoints (`999,352,320` parameters, `10M` and `100M` training tokens).
 
-See **[`CPU_LOOP_01_REPORT.md`](CPU_LOOP_01_REPORT.md)** for the full qualification results, empirical L1/L2/L3/DRAM roof curves, matched-FLOPs vs conventional comparisons, real checkpoint parity, and CPU architecture performance maps.
+- **[`CPU_LOOP_01_REPORT.md`](CPU_LOOP_01_REPORT.md)** — Baby Goblin 3-layer CPU architecture performance map, L1/L2/L3/DRAM roof curves, matched-FLOPs vs conventional comparisons, and SIMD/threading design.
+- **[`CPU_LOOP_02_REPORT.md`](CPU_LOOP_02_REPORT.md)** — Real 100M vs 10M checkpoint qualification (`256` prompts + `64×8`-tok decode across FP32/BF16/Q8/Q4), Stage B adaptive-KV & cyclic-vs-block-major semantic repairs, OS hardware telemetry audit, trained recurrent depth map (`R=1..4`), and SVD vs core-pruning compression retention.
 
 ## Native Rust SIMD Backend
 
@@ -11,7 +12,7 @@ See **[`CPU_LOOP_01_REPORT.md`](CPU_LOOP_01_REPORT.md)** for the full qualificat
 - **ISA tiers:** `AVX-512F + AVX-512 VNNI (vpdpbusd) + AVX-512 BF16 (vdpbf16ps)`, `AVX2 + FMA`, and portable `Scalar` fallback.
 - **Weight formats:** `fp32`, `bf16` (2.0 B/wt), `q8` (group-64 symmetric INT8, 1.125 B/wt), `q4` (group-64 symmetric 4-bit, 0.5625 B/wt), with `prepacked4` (`NR=4` cache-line tiles) and `row_major` layouts.
 - **Threading & hybrid-CPU scheduling:** Lock-free work-stealing persistent spin-pool with yield-aware preemption resilience, Windows/Linux thread affinity pinning (`physical_p_first`, `p_cores_only`, `e_cores_only`, `compact_smt`, `os_default`), and lock-free **`ccx_split`** dual-pool execution for hybrid Zen 5 / Zen 5c CPUs.
-- **Looped Transformer features:** Fused QKV & Gate+Up GEMMs, precomputed RoPE tables, zero-allocation arena scratch buffers, fused N-step C-ABI decode loop, FP32/BF16/Q8 per-visit or shared-block KV caches, BPD/SVD low-rank factored blocks, adaptive residual-delta early halting, and zero-mmap block-streaming `safetensors` loading (`from_safetensors_streaming`).
+- **Looped Transformer features:** Fused QKV & Gate+Up GEMMs, precomputed RoPE tables, zero-allocation arena scratch buffers, fused N-step C-ABI decode loop, teacher-forced `eval_all_logits`, FP32/BF16/Q8 per-visit or shared-block KV caches, explicit adaptive-KV semantics (`fixed`, `monotonic`, `masked`, `replay`), separate `cyclic` vs `block_major` architecture identities, BPD/SVD low-rank factored blocks, OS/hardware telemetry (`telemetry.py`), and zero-mmap block-streaming `safetensors` loading (`from_safetensors_streaming`).
 
 ## Build & Run
 

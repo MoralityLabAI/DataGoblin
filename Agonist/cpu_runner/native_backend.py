@@ -23,6 +23,7 @@ DTYPE_MAP = {"fp32": 0, "bf16": 1, "q8": 2, "q8_0": 2, "q4": 3, "q4_0": 3}
 PACK_MAP = {"row_major": 0, "prepacked4": 1}
 ISA_MAP = {"auto": 0, "scalar": 1, "avx2": 2, "avx512": 3}
 KV_DTYPE_MAP = {"fp32": 0, "bf16": 1, "q8": 2}
+ADAPTIVE_KV_MODE_MAP = {"fixed": 0, "monotonic": 1, "masked": 2, "replay": 3}
 AFFINITY_MAP = {
     "os_default": 0,
     "physical_p_first": 1,
@@ -133,7 +134,7 @@ def load_lib() -> ctypes.CDLL:
     lib.aleph_model_destroy.argtypes = [c_vp]
     lib.aleph_model_destroy.restype = None
 
-    lib.aleph_session_create.argtypes = [c_vp, c_i32, c_i32, c_i32p, c_i32, c_i32, c_i32]
+    lib.aleph_session_create.argtypes = [c_vp, c_i32, c_i32, c_i32p, c_i32, c_i32, c_i32, c_i32]
     lib.aleph_session_create.restype = c_vp
     lib.aleph_session_cache_bytes.argtypes = [c_vp]
     lib.aleph_session_cache_bytes.restype = c_u64
@@ -141,11 +142,16 @@ def load_lib() -> ctypes.CDLL:
     lib.aleph_session_reset.restype = None
     lib.aleph_session_last_visits.argtypes = [c_vp]
     lib.aleph_session_last_visits.restype = c_i32
+    lib.aleph_session_replay_count.argtypes = [c_vp]
+    lib.aleph_session_replay_count.restype = c_i32
     lib.aleph_session_destroy.argtypes = [c_vp]
     lib.aleph_session_destroy.restype = None
 
-    lib.aleph_session_advance.argtypes = [c_vp, c_vp, c_vp, c_i64p, c_i32, c_fp, c_i32, c_f32, c_i32, c_i32]
+    lib.aleph_session_advance.argtypes = [c_vp, c_vp, c_vp, c_i64p, c_i32, c_fp, c_i32, c_f32, c_i32, c_i32, c_i32]
     lib.aleph_session_advance.restype = None
+
+    lib.aleph_eval_all_logits.argtypes = [c_vp, c_vp, c_i32p, c_i32, c_i64p, c_i32, c_i32, c_fp, c_i32]
+    lib.aleph_eval_all_logits.restype = None
 
     lib.aleph_session_advance_ccx_split.argtypes = [c_vp, c_vp, c_i32, c_vp, c_vp, c_i64p, c_i32, c_fp, c_i32]
     lib.aleph_session_advance_ccx_split.restype = None
@@ -442,6 +448,25 @@ class NativeModelHandle:
     def total_bytes(self) -> int:
         return int(self.lib.aleph_model_total_bytes(self._ptr))
 
+    def eval_all_logits(self, pool: NativePool, word: Sequence[int], ids: torch.Tensor, *, isa: str = "auto") -> torch.Tensor:
+        """Evaluate exact teacher-forced full-sequence logits [batch, seq_t, vocab] in one call."""
+        b, t = int(ids.shape[0]), int(ids.shape[1])
+        sched = np.ascontiguousarray([int(v) for v in word], dtype=np.int32)
+        arr = np.ascontiguousarray(ids.detach().cpu().numpy(), dtype=np.int64)
+        out = np.empty((b, t, self.cfg.vocab), dtype=np.float32)
+        self.lib.aleph_eval_all_logits(
+            pool.ptr,
+            self._ptr,
+            sched.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            len(sched),
+            arr.ctypes.data_as(ctypes.POINTER(ctypes.c_int64)),
+            b,
+            t,
+            out.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+            ISA_MAP[isa],
+        )
+        return torch.from_numpy(out)
+
     def close(self):
         if getattr(self, "_ptr", None):
             self.lib.aleph_model_destroy(self._ptr)
@@ -461,6 +486,7 @@ class NativeSessionHandle:
         *,
         kv_dtype: str = "fp32",
         shared_kv_by_block: bool = False,
+        adaptive_kv_mode: str = "fixed",
         pool: NativePool | None = None,
         pool_ccx1: NativePool | None = None,
         ccx_split_b0: int | None = None,
@@ -476,6 +502,7 @@ class NativeSessionHandle:
         self.word = tuple(int(v) for v in word)
         self.length = 0
         self.isa = ISA_MAP[isa]
+        self.adaptive_kv_mode = adaptive_kv_mode
         self.adaptive_tau = float(adaptive_tau)
         self.min_visits = int(min_visits)
         self.tail_visits = int(tail_visits)
@@ -492,6 +519,7 @@ class NativeSessionHandle:
             len(self.word),
             KV_DTYPE_MAP[kv_dtype],
             1 if shared_kv_by_block else 0,
+            ADAPTIVE_KV_MODE_MAP[adaptive_kv_mode],
         )
         if not self._ptr:
             raise RuntimeError("aleph_session_create failed")
@@ -502,11 +530,15 @@ class NativeSessionHandle:
     def last_executed_visits(self) -> int:
         return int(self.lib.aleph_session_last_visits(self._ptr))
 
+    @property
+    def replay_count(self) -> int:
+        return int(self.lib.aleph_session_replay_count(self._ptr))
+
     def reset(self):
         self.lib.aleph_session_reset(self._ptr)
         self.length = 0
 
-    def advance(self, ids: torch.Tensor) -> torch.Tensor:
+    def advance(self, ids: torch.Tensor, *, forced_core_visits: int = 0) -> torch.Tensor:
         if ids.ndim != 2 or ids.shape[0] != self.batch:
             raise ValueError("expected [batch, seq_t] int64 CPU tensor")
         seq_t = int(ids.shape[1])
@@ -541,6 +573,7 @@ class NativeSessionHandle:
                 self.adaptive_tau,
                 self.min_visits,
                 self.tail_visits,
+                int(forced_core_visits),
             )
         self.length += seq_t
         return torch.from_numpy(self._logits_buf.copy())
