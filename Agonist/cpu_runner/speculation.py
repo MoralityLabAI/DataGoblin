@@ -124,6 +124,30 @@ class TemporalSession:
         self.inner.length += committed
         return committed, next_token
 
+    def verify_greedy_fused(self, ids):
+        """Q4 P16 only: reduce output tiles to greedy IDs inside Rust."""
+        ids = self._ids(ids)
+        if len(ids) > MAX_SUFFIX:
+            raise ValueError("suffix too long")
+        vp, i32 = ctypes.c_void_p, ctypes.c_int32
+        ip = ctypes.POINTER(ctypes.c_int64)
+        fn = self.lib.aleph_session_verify_greedy_fused
+        fn.argtypes = [vp, vp, vp, ip, i32, ip, i32]
+        fn.restype = i32
+        arr = np.ascontiguousarray(ids, dtype=np.int64)
+        result = (ctypes.c_int64*2)()
+        rc = fn(self.pool_ptr, self.model_ptr, self.inner._ptr, arr.ctypes.data_as(ip),
+                len(ids), result, self.inner.isa)
+        if rc == -5:
+            raise FloatingPointError("nonfinite fused logits; transaction rolled back")
+        if rc:
+            raise ValueError(f"native fused greedy transaction rejected ({rc})")
+        committed, next_token = int(result[0]), int(result[1])
+        if not 1 <= committed <= len(ids) or not 0 <= next_token < self.vocab:
+            raise RuntimeError("invalid fused verifier receipt")
+        self.inner.length += committed
+        return committed, next_token
+
     def rewind(self, length):
         """Retain exactly the committed prefix; discard validity of later slots."""
         self._check()
@@ -198,7 +222,7 @@ def greedy_id(z):
     return int(z.argmax(-1).item())
 
 
-def greedy_speculate(session, prompt, new_tokens, *, block_size=8, draft=lookup_draft, shadow=False, compact=False):
+def greedy_speculate(session, prompt, new_tokens, *, block_size=8, draft=lookup_draft, shadow=False, compact=False, fused=False):
     """Emit greedy tokens, accepting only a contiguous target-verified prefix.
 
     A known next token is always fed first. After a mismatch, the target's
@@ -208,8 +232,8 @@ def greedy_speculate(session, prompt, new_tokens, *, block_size=8, draft=lookup_
     In shadow mode, each multi-position call is rewound and replayed one token
     at a time before commitment. That mode is an audit, not a speedup.
     """
-    if compact and shadow:
-        raise ValueError("compact and shadow modes are separate")
+    if compact and shadow or fused and not compact:
+        raise ValueError("fused requires compact; shadow is separate")
     prompt = list(prompt)
     if session.length or not 1 <= new_tokens <= session.capacity - len(prompt):
         raise ValueError("fresh session and bounded generation required")
@@ -238,7 +262,8 @@ def greedy_speculate(session, prompt, new_tokens, *, block_size=8, draft=lookup_
         # Keep ordinary one-token arithmetic; compact only actual suffixes.
         transaction = compact and bool(guesses)
         if transaction:
-            accepted, next_id = session.verify_greedy(block)
+            verify = session.verify_greedy_fused if fused else session.verify_greedy
+            accepted, next_id = verify(block)
         else:
             z = session.suffix_logits(block) if guesses else session.advance(block)
         stats.target_seconds += time.perf_counter() - t

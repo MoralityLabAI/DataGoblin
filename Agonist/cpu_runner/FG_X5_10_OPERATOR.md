@@ -55,3 +55,7 @@ Do not commit weights, packed caches, private paths, or other host files.
 The report may contain local paths; remove them before publishing if needed.
 No deployment switch is automatic. A new host or changed checkpoint needs
 its own qualification.
+
+### Experimental Q4 fused readout
+
+The tile-local vocabulary path uses the same packed Q4 projection microkernels and activation quantization, writes only thread-local strips, and reduces finite maxima with first-index tie breaking. A new native suffix transaction consumes those winners without materializing the full vocabulary matrix. A full target parity and rollback test and separate 49152 × 2048 synthetic projection timing qualify the path. The worker compares fused adaptive, lookup and compiled local against their existing compact counterparts; ordinary and existing service paths stay unchanged. A real-model result is still required.

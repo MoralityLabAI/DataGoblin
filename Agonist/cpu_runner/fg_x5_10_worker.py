@@ -252,6 +252,7 @@ def calibrate_artifacts(model, pool, word, panel, refs, artifact, steps, isa, co
 def arm_names(preset, steps):
     arms = ["ordinary", "compact_lookup", "lookup_full", "compact_adaptive", "adaptive_full",
             "token_table", "token_only", "compiled_local", "compiled_online", "host_gate", "neural_known",
+            "fused_adaptive", "fused_lookup", "fused_compiled_local",
             "neural_full", "neural_blind", "neural_pca", "neural_logit", "neural_bpd",
             "neural_shuffled_gate", "neural_rlt"]
     # Lookup/diagnostic oracle sweep uses blocks including the known token.
@@ -262,6 +263,11 @@ def arm_names(preset, steps):
 def run_arm(model, pool, word, prompt, steps, isa, arm, artifact, cal, reference=None, route=None):
     if arm == "host_gate":
         arm = select_route(route, len(prompt))
+    selected = arm
+    fused = arm.startswith("fused_")
+    if fused:
+        arm = {"fused_adaptive": "compact_adaptive", "fused_lookup": "compact_lookup",
+               "fused_compiled_local": "compiled_local"}[arm]
     if arm == "ordinary":
         out, stats = ordinary_greedy(model, pool, word, prompt, steps, isa=isa)
         return out, stats, arm
@@ -311,11 +317,12 @@ def run_arm(model, pool, word, prompt, steps, isa, arm, artifact, cal, reference
     else:
         raise ValueError(arm)
     with TemporalSession(model, pool, len(prompt)+steps, word, isa=isa) as s:
-        out, stats = greedy_speculate(s, prompt, steps, block_size=block, draft=draft, compact=compact)
+        out, stats = greedy_speculate(s, prompt, steps, block_size=block, draft=draft,
+                                       compact=compact, fused=fused)
     if policy is not None and policy.online:
         policy.observe([*prompt, *out])
         stats["online_feedback"] = policy.feedback
-    return out, stats, arm
+    return out, stats, selected
 
 
 def measured(model, pool, word, row, steps, isa, arm, artifact, cal, ref, repeat, route=None):

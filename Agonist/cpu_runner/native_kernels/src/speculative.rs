@@ -4,7 +4,8 @@
 
 use std::ffi::c_void;
 
-use crate::kernels::{matmul_linear, rmsnorm_batch, CpuCaps, IsaMode};
+use crate::kernels::{matmul_linear, matmul_q4_p16_argmax, rmsnorm_batch, CpuCaps, IsaMode};
+use crate::quant::{DType, PackMode};
 use crate::model::{run_block_with_cap, AdaptiveKvMode, NativeModel, NativeSession};
 use crate::pool::WorkerPool;
 
@@ -29,19 +30,18 @@ fn fixed_session(s: &NativeSession) -> bool {
 // after EACH position. The existing attention kernel only reads positions
 // <= the query's absolute index, including when later KV rows are written
 // before the attention pass. Every recurrent visit has a separate cache.
-fn suffix(
+fn suffix_hidden(
     p: &WorkerPool,
     m: &NativeModel,
     s: &mut NativeSession,
     ids: &[i64],
-    out: &mut [f32],
     isa: IsaMode,
+    caps: CpuCaps,
     mut frontier: Option<&mut [f32]>,
 ) {
     let start = s.length;
     let n = ids.len();
     let d = m.width;
-    let caps = CpuCaps::detect();
     s.scratch.x.resize(n * d, 0.0);
     for (i, &token) in ids.iter().enumerate() {
         let t = token as usize;
@@ -72,13 +72,26 @@ fn suffix(
         &s.scratch.x[..n * d], &m.final_norm, &mut s.scratch.norm[..n * d],
         n, d, m.eps,
     );
+}
+
+fn commit_suffix(s: &mut NativeSession, ids: &[i64]) {
+    s.token_history[0].extend_from_slice(ids);
+    s.length += ids.len();
+    s.last_executed_visits = s.schedule.len();
+}
+
+fn suffix(
+    p: &WorkerPool, m: &NativeModel, s: &mut NativeSession, ids: &[i64],
+    out: &mut [f32], isa: IsaMode, frontier: Option<&mut [f32]>,
+) {
+    let caps = CpuCaps::detect();
+    suffix_hidden(p, m, s, ids, isa, caps, frontier);
+    let n = ids.len();
     matmul_linear(
-        p, &m.lm_head, &s.scratch.norm[..n * d], n, out,
+        p, &m.lm_head, &s.scratch.norm[..n * m.width], n, out,
         &mut s.scratch.lin, isa, caps,
     );
-    s.token_history[0].extend_from_slice(ids);
-    s.length += n;
-    s.last_executed_visits = s.schedule.len();
+    commit_suffix(s, ids);
 }
 
 #[no_mangle]
@@ -263,5 +276,55 @@ pub extern "C" fn aleph_session_verify_greedy(
     let out = unsafe { std::slice::from_raw_parts_mut(result, 2) };
     out[0] = committed as i64;
     out[1] = next;
+    0
+}
+
+
+/// Q4 P16-only experimental tile-reduced vocabulary transaction.
+#[no_mangle]
+pub extern "C" fn aleph_session_verify_greedy_fused(
+    pool: *const c_void, model: *const c_void, session: *mut c_void,
+    tokens: *const i64, n: i32, result: *mut i64, isa: i32,
+) -> i32 {
+    if pool.is_null() || model.is_null() || session.is_null()
+        || tokens.is_null() || result.is_null()
+        || !(1..=MAX_SUFFIX as i32).contains(&n) || !(0..=3).contains(&isa)
+    { return -1; }
+    let p = unsafe { &*(pool as *const WorkerPool) };
+    let m = unsafe { &*(model as *const NativeModel) };
+    let s = unsafe { &mut *(session as *mut NativeSession) };
+    let n = n as usize;
+    if !fixed_session(s) || s.capacity > m.context || n > s.capacity - s.length
+        || s.schedule.iter().any(|&i| i >= m.blocks.len()) || m.vocab == 0
+    { return -2; }
+    if m.lm_head.dtype != DType::Q4 || m.lm_head.pack_mode != PackMode::Prepacked16 {
+        return -6;
+    }
+    let ids = unsafe { std::slice::from_raw_parts(tokens, n) };
+    if ids.iter().any(|&i| i < 0 || i as usize >= m.vocab) { return -3; }
+    let mode = match isa {
+        1 => IsaMode::Scalar, 2 => IsaMode::Avx2, 3 => IsaMode::Avx512, _ => IsaMode::Auto,
+    };
+    let start = s.length;
+    let mut winners = [0i64; MAX_SUFFIX];
+    let caps = CpuCaps::detect();
+    let finite = p.with_pinned_caller(|| {
+        suffix_hidden(p, m, s, ids, mode, caps, None);
+        matmul_q4_p16_argmax(p, &m.lm_head, &s.scratch.norm[..n*m.width],
+                            n, &mut winners[..n], &mut s.scratch.lin, mode, caps)
+    });
+    commit_suffix(s, ids);
+    if !finite {
+        truncate_fixed(s, start);
+        return -5;
+    }
+    let mut committed = 1;
+    while committed < n && winners[committed-1] == ids[committed] {
+        committed += 1;
+    }
+    if committed < n { truncate_fixed(s, start+committed); }
+    let out = unsafe { std::slice::from_raw_parts_mut(result, 2) };
+    out[0] = committed as i64;
+    out[1] = winners[committed-1];
     0
 }
