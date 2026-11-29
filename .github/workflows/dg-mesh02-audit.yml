@@ -23,7 +23,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install numpy pytest ruff
       - run: ruff check post-training/dg-decision-01/mesh02.py post-training/dg-decision-01/mesh02_quotient.py post-training/dg-decision-01/mesh02_rankproof.py tests/test_dg_mesh02.py
-      - run: python -m pytest -c /dev/null --confcutdir tests tests/test_dg_mesh02.py -q
+      - run: python -m pytest -c /dev/null --noconftest tests/test_dg_mesh02.py -q
       - name: Reproduce procedural receipts
         working-directory: post-training/dg-decision-01
         run: |
