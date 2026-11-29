@@ -5,8 +5,10 @@ exists. This is not a thread-safe or batched API. A depth change invalidates
 the previous answer tail; promote commits the *fed* token history.
 """
 from __future__ import annotations
+
 import ctypes
 import threading
+
 import numpy as np
 import torch
 
@@ -22,7 +24,13 @@ class NativeSharedPrompt:
         self.model_ptr, self.pool_ptr = model.ptr, pool.ptr
         if not self.model_ptr or not self.pool_ptr:
             raise ValueError('closed model or pool')
-        if not isinstance(ids, torch.Tensor) or ids.device.type != 'cpu' or ids.dtype != torch.long or ids.ndim != 2 or ids.shape[0] != 1:
+        if (
+            not isinstance(ids, torch.Tensor)
+            or ids.device.type != 'cpu'
+            or ids.dtype != torch.long
+            or ids.ndim != 2
+            or ids.shape[0] != 1
+        ):
             raise ValueError('expected CPU int64 tensor [1, prompt_tokens]')
         if type(capacity) is not int or not 1 <= ids.shape[1] <= capacity <= model.cfg.context:
             raise ValueError('invalid capacity')
@@ -56,7 +64,12 @@ class NativeSharedPrompt:
             raise ValueError('native shared prompt rejected configuration or persistent budget')
 
     def _check(self):
-        if self._thread != threading.get_ident() or not self._ptr or self.model.ptr != self.model_ptr or self.pool.ptr != self.pool_ptr:
+        if (
+            self._thread != threading.get_ident()
+            or not self._ptr
+            or self.model.ptr != self.model_ptr
+            or self.pool.ptr != self.pool_ptr
+        ):
             raise RuntimeError('wrong owner or closed session/model/pool')
 
     def _open(self,depth,promote):
@@ -66,7 +79,8 @@ class NativeSharedPrompt:
         rc=self.lib.aleph_shared_prompt_open(
             self.pool_ptr,self.model_ptr,self._ptr,depth,int(promote),
             self._out.ctypes.data_as(ctypes.POINTER(ctypes.c_float)))
-        if rc:raise ValueError('native depth transition rejected')
+        if rc:
+            raise ValueError('native depth transition rejected')
         return torch.from_numpy(self._out.copy())
 
     def open(self,depth):
@@ -79,14 +93,21 @@ class NativeSharedPrompt:
 
     def advance(self,ids):
         self._check()
-        if not isinstance(ids,torch.Tensor) or ids.device.type!='cpu' or ids.dtype!=torch.long or tuple(ids.shape)!=(1,1):
+        if (
+            not isinstance(ids, torch.Tensor)
+            or ids.device.type != 'cpu'
+            or ids.dtype != torch.long
+            or tuple(ids.shape) != (1, 1)
+        ):
             raise ValueError('expected CPU int64 tensor [1,1]')
         token=int(ids.item())
-        if not 0<=token<self.model.cfg.vocab:raise ValueError('invalid token')
+        if not 0 <= token < self.model.cfg.vocab:
+            raise ValueError('invalid token')
         rc=self.lib.aleph_shared_prompt_advance(
             self.pool_ptr,self.model_ptr,self._ptr,token,
             self._out.ctypes.data_as(ctypes.POINTER(ctypes.c_float)))
-        if rc:raise ValueError('native token advance rejected')
+        if rc:
+            raise ValueError('native token advance rejected')
         return torch.from_numpy(self._out.copy())
 
     @property
@@ -95,7 +116,9 @@ class NativeSharedPrompt:
         arr=(ctypes.c_uint64*7)()
         if self.lib.aleph_shared_prompt_stats(self._ptr,arr):
             raise RuntimeError('native stats error')
-        return dict(zip(('visits','prefill_visits','decode_visits','persistent_bytes','prefix_tokens','fed_tokens','depth'),map(int,arr)))
+        names = ('visits', 'prefill_visits', 'decode_visits', 'persistent_bytes',
+                 'prefix_tokens', 'fed_tokens', 'depth')
+        return dict(zip(names, map(int, arr), strict=True))
 
     def close(self):
         if getattr(self,'_ptr',None):
@@ -104,5 +127,8 @@ class NativeSharedPrompt:
             self.lib.aleph_shared_prompt_destroy(self._ptr)
             self._ptr=None
 
-    def __enter__(self):return self
-    def __exit__(self,*_):self.close()
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
