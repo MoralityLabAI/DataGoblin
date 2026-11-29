@@ -64,3 +64,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-14](STRATEGY.md): verified branching resource games, five strategic-decision curricula, closed-loop reward and receding-horizon controls.
 
 - [SYNVAL-15](MISTAKES.md): actual student-error collection, matched-format replay, regret, counterfactual pairs and concentration diagnostics.
+
+- [SYNVAL-16](DIVERSITY.md): error-replay dose, exact selected-presentation controls, verified novel errors and retention.
