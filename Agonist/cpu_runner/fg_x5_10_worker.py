@@ -509,13 +509,25 @@ def model_worker(config):
                             failures += int(cell["status"] in ("mismatch", "error"))
                             emit(out/"held.jsonl", cell)
                 summary = summarize_rows(cells, expected)
+                indexed = {(r["root"], r["repeat"], r["arm"]): r for r in cells}
+                accounting = {}
+                for original, fused in (("compact_adaptive", "fused_adaptive"),
+                                        ("compact_lookup", "fused_lookup"),
+                                        ("compiled_local", "fused_compiled_local")):
+                    pairs = [(r, indexed[r["root"], r["repeat"], fused])
+                             for r in cells if r["arm"] == original]
+                    keys = ("rounds", "proposed_guesses", "accepted_guesses", "target_rows", "committed_rows")
+                    accounting[fused] = all(
+                        a["parity"] and b["parity"] and all(a["stats"].get(k) == b["stats"].get(k) for k in keys)
+                        for a, b in pairs)
+                    failures += int(not accounting[fused])
                 by_family = {}
                 for family in sorted({r["family"] for r in held}):
                     group = [r for r in cells if r["family"] == family]
                     count = sum(r["family"] == family for r in held)*preset["repeats"]
                     by_family[family] = summarize_rows(group, dict.fromkeys(arms, count))
                 write_json(out/f"summary-{steps}.json", {"summary": summary, "pareto": pareto(summary),
-                                                         "by_family": by_family})
+                                                         "by_family": by_family, "fused_accounting_parity": accounting})
     finally:
         model.close()
     if failures:

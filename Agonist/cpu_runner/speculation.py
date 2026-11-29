@@ -232,7 +232,7 @@ def greedy_speculate(session, prompt, new_tokens, *, block_size=8, draft=lookup_
     In shadow mode, each multi-position call is rewound and replayed one token
     at a time before commitment. That mode is an audit, not a speedup.
     """
-    if compact and shadow or fused and not compact:
+    if (compact and shadow) or (fused and not compact):
         raise ValueError("fused requires compact; shadow is separate")
     prompt = list(prompt)
     if session.length or not 1 <= new_tokens <= session.capacity - len(prompt):

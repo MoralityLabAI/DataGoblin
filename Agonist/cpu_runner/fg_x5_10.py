@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import time
+from contextlib import suppress
 from pathlib import Path
 
 import psutil
@@ -87,10 +88,8 @@ def terminate_tree(proc):
     except (psutil.NoSuchProcess, psutil.AccessDenied):
         children = []
     for p in reversed(children):
-        try:
+        with suppress(psutil.NoSuchProcess, psutil.AccessDenied):
             p.terminate()
-        except (psutil.NoSuchProcess, psutil.AccessDenied):
-            pass
     if proc.poll() is None:
         proc.terminate()
     try:
@@ -100,10 +99,8 @@ def terminate_tree(proc):
         proc.wait()
     _, alive = psutil.wait_procs(children, timeout=2)
     for p in alive:
-        try:
+        with suppress(psutil.NoSuchProcess, psutil.AccessDenied):
             p.kill()
-        except (psutil.NoSuchProcess, psutil.AccessDenied):
-            pass
 
 
 def supervised(command, log, env, deadline, min_free_mib, max_rss_gib):
@@ -169,16 +166,16 @@ def report(out, manifest):
              f"Preset: {manifest['preset']}; native threads: {manifest['threads']}.",
              f"Source commit: {manifest.get('source_commit', 'unknown')}.",
              "CPU-only; fixed 24-visit K=2 target; Q4 P16. Same-ISA greedy parity required.",
-             "Fixture results, perfect-draft diagnostics and kernel microbenchmarks are separate from real model speed.",
+             "Fixture, oracle and kernel microbenchmarks are separate from real model speed.",
              "", "## Operations", "", "| Stage | Status | Reason / log |", "|---|---|---|"]
     for job in manifest["jobs"]:
         lines.append(f"| {job['label']} | {job['status']} | {job.get('reason') or job.get('log', '')} |")
     lines.extend(["", "## Kernel projections", "",
                   "Synthetic weights. Throughput does not establish full-model acceleration.", "",
-                  "| N × K | Batch | ISA | μs/call | Effective weight GB/s |", "|---|---:|---|---:|---:|"])
+                  "| N x K | Batch | ISA | us/call | Effective weight GB/s |", "|---|---:|---|---:|---:|"])
     for r in read_rows(out/"kernel"/"kernels.jsonl"):
         n, k = r["shape"]
-        lines.append(f"| {n} × {k} | {r['batch']} | {r['isa']} | {r['us_per_call']:.2f} | {r['eff_gb_s']:.2f} |")
+        lines.append(f"| {n} x {k} | {r['batch']} | {r['isa']} | {r['us_per_call']:.2f} | {r['eff_gb_s']:.2f} |")
     ks = read_json(out/"kernel"/"kernel_summary.json")
     if ks:
         lines.extend(["", "Synthetic memory-read bandwidth: "+", ".join(
@@ -234,11 +231,12 @@ def report(out, manifest):
             lines.extend(["", "| Arm | Parity / planned | Request TPS | Speedup | Lower 95% | Acceptance |",
                           "|---|---:|---:|---:|---:|---:|"])
             def fmt(v):
-                return "—" if v is None else f"{v:.3f}"
+                return "-" if v is None else f"{v:.3f}"
             for arm, r in data["summary"].items():
                 lines.append(f"| {arm} | {r['parity_runs']}/{r['planned']} | {fmt(r['request_tps'])} | "
                              f"{fmt(r['speedup'])} | {fmt(r['lower_95_speedup'])} | {fmt(r['acceptance'])} |")
             lines.append("Pareto candidates (diagnostic, held set): "+", ".join(data["pareto"])+".")
+            lines.append(f"Fused verifier accounting parity: {data.get('fused_accounting_parity', {})}.")
             gate = data["summary"].get("host_gate", {})
             base = data["summary"].get("ordinary", {})
             if gate.get("eligible") and gate.get("lower_95_speedup", 0) >= 1.03:
@@ -250,8 +248,8 @@ def report(out, manifest):
                 lines.append("No valid baseline; no performance conclusion.")
             if data["summary"].get("neural_bpd", {}).get("eligible"):
                 b = data["summary"]["neural_bpd"]
-                l = data["summary"]["neural_logit"]
-                lines.append(f"Geometry proxy vs logit-only: speedup {fmt(b['speedup'])} vs {fmt(l['speedup'])}. "
+                logit = data["summary"]["neural_logit"]
+                lines.append(f"Geometry proxy vs logit-only: speedup {fmt(b['speedup'])} vs {fmt(logit['speedup'])}. "
                              "This is not a causal BPD intervention.")
     lines.extend(["", "## Scope", "",
                   "Real checkpoint identity was loaded in at least one worker." if any_real else
@@ -266,11 +264,10 @@ def report(out, manifest):
 
 def execute(args):
     models = validate_models(args.model)
-    if args.fixture and models or not args.fixture and not models:
+    if (args.fixture and models) or (not args.fixture and not models):
         raise ValueError("choose fixture or one or more real models")
-    if not args.fixture:
-        if args.tokenizer is None or sha256(args.tokenizer) != TOKENIZER_SHA:
-            raise ValueError("missing or incorrect pinned tokenizer")
+    if not args.fixture and (args.tokenizer is None or sha256(args.tokenizer) != TOKENIZER_SHA):
+        raise ValueError("missing or incorrect pinned tokenizer")
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     env = os.environ.copy()
@@ -359,7 +356,8 @@ def main():
         config = json.loads(a.worker.read_text(encoding="utf-8"))
         (kernel_worker if config["kind"] == "kernel" else model_worker)(config)
         return
-    if a.out is None or not 1 <= a.threads <= 16 or a.min_free_mib < 512 or a.max_rss_gib < 1 or a.max_wall_seconds < 30:
+    if (a.out is None or not 1 <= a.threads <= 16 or a.min_free_mib < 512
+            or a.max_rss_gib < 1 or a.max_wall_seconds < 30):
         p.error("invalid resource limits or missing --out")
     raise SystemExit(execute(a))
 
