@@ -602,7 +602,44 @@
         "status": "candidate_only",
         "rights": "unreviewed"
       }
-    ]
+    ],
+    "lane_estimates": {
+      "mechinterp": {
+        "core": 11409131,
+        "diversity_capped_estimate": 8573755,
+        "repo_count": 11,
+        "unconstrained_estimated_shortfall": 0,
+        "diversity_capped_estimated_shortfall": 2426245
+      },
+      "agent_harness": {
+        "core": 142441206,
+        "diversity_capped_estimate": 42019591,
+        "repo_count": 14,
+        "unconstrained_estimated_shortfall": 0,
+        "diversity_capped_estimated_shortfall": 0
+      },
+      "ml_training": {
+        "core": 97685603,
+        "diversity_capped_estimate": 33102507,
+        "repo_count": 14,
+        "unconstrained_estimated_shortfall": 0,
+        "diversity_capped_estimated_shortfall": 0
+      },
+      "inference": {
+        "core": 104694128,
+        "diversity_capped_estimate": 28207120,
+        "repo_count": 6,
+        "unconstrained_estimated_shortfall": 0,
+        "diversity_capped_estimated_shortfall": 0
+      },
+      "evaluation": {
+        "core": 4691346,
+        "diversity_capped_estimate": 2493435,
+        "repo_count": 3,
+        "unconstrained_estimated_shortfall": 308654,
+        "diversity_capped_estimated_shortfall": 2506565
+      }
+    }
   },
   "supplementary_sources": {
     "metta": {
@@ -633,8 +670,9 @@
     "private_payload_only"
   ],
   "decision": {
-    "max_repository_fraction_of_lane": 0.25,
+    "preferred_repository_fraction_of_lane": 0.25,
     "cap_is_proposed": true,
-    "shortfalls": "report; any reallocation requires new plan revision; no repeats or unverified filler"
+    "cap_mode": "soft diversity target; report exceptions; does not authorize admission or quota changes",
+    "shortfalls": "report; add pinned rights-reviewed candidates or revise quotas explicitly; no repeats or unverified filler"
   }
 }
