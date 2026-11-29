@@ -27,13 +27,13 @@ from statistics import median
 import torch
 
 try:
-    from .engine import AlephCPU, Config, benchmark, configure_threads, selftest
     from . import native_backend as nb
+    from .engine import AlephCPU, Config, benchmark, configure_threads, selftest
 except ImportError:
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from engine import AlephCPU, Config, benchmark, configure_threads, selftest
     import native_backend as nb
+    from engine import AlephCPU, Config, benchmark, configure_threads, selftest
 
 
 def _block_flops_per_token(cfg: Config) -> int:
@@ -105,7 +105,11 @@ def run_suite(out_path: Path, quick: bool = False) -> dict:
     # ------------------------------------------------------------------
     print("[1/11] Measuring L1/L2/L3/DRAM empirical bandwidth curve...", flush=True)
     mem_curve = {}
-    for pname, nt, aff in [("4T_P_CCX0", 4, "p_cores_only"), ("6T_E_CCX1", 6, "e_cores_only"), ("10T_Phys", 10, "physical_p_first")]:
+    for pname, nt, aff in [
+        ("4T_P_CCX0", 4, "p_cores_only"),
+        ("6T_E_CCX1", 6, "e_cores_only"),
+        ("10T_Phys", 10, "physical_p_first"),
+    ]:
         p = nb.NativePool(nt, aff)
         pts = []
         for kb in [64, 512, 2048, 4096, 8192, 12288, 16384, 24576, 49152, 131072]:
@@ -153,7 +157,11 @@ def run_suite(out_path: Path, quick: bool = False) -> dict:
             "b8_row_tps": round(r8["per_row_decode_tps"], 2),
             "b8_prefill_tps": round(r8["prefill_tps"], 2),
         })
-        print(f"  {label:14s}: B=1 {r1['aggregate_decode_tps']:6.1f} tok/s | B=8 {r8['aggregate_decode_tps']:7.1f} agg tok/s", flush=True)
+        print(
+            f"  {label:14s}: B=1 {r1['aggregate_decode_tps']:6.1f} tok/s | B=8 {r8['aggregate_decode_tps']:7.1f} agg "
+            "tok/s",
+            flush=True,
+        )
     # Also test lock-free CCX-split (4P + 6E independent pools) on B=8!
     m512.prepare("q4", backend="native", exec_mode="ccx_split", ccx_split_ratio=0.625)
     r8_ccx = timed_decode(m512, batch=8, prompt=32, steps=steps, r=8, repeats=reps)
@@ -187,7 +195,11 @@ def run_suite(out_path: Path, quick: bool = False) -> dict:
                 "b1_tps": round(r1["aggregate_decode_tps"], 2),
                 "b8_agg_tps": round(r8["aggregate_decode_tps"], 2),
             })
-            print(f"  native {dt:4s} {isa:6s} pre4: B=1 {r1['aggregate_decode_tps']:6.1f} | B=8 {r8['aggregate_decode_tps']:7.1f} agg tok/s (blk={m512._native_model.block_bytes/1e6:.2f}MB)", flush=True)
+            print(
+                f"  native {dt:4s} {isa:6s} pre4: B=1 {r1['aggregate_decode_tps']:6.1f} | B=8 "
+                f"{r8['aggregate_decode_tps']:7.1f} agg tok/s (blk={m512._native_model.block_bytes/1e6:.2f}MB)",
+                flush=True,
+            )
         # Row-major packing comparison at AVX-512
         m512.prepare(dt, backend="native", threads=4, affinity="p_cores_only", isa="avx512", pack_mode="row_major")
         r1 = timed_decode(m512, batch=1, prompt=16, steps=steps, r=8, repeats=reps)
@@ -199,7 +211,11 @@ def run_suite(out_path: Path, quick: bool = False) -> dict:
             "b1_tps": round(r1["aggregate_decode_tps"], 2),
             "b8_agg_tps": round(r8["aggregate_decode_tps"], 2),
         })
-        print(f"  native {dt:4s} avx512 rm  : B=1 {r1['aggregate_decode_tps']:6.1f} | B=8 {r8['aggregate_decode_tps']:7.1f} agg tok/s", flush=True)
+        print(
+            f"  native {dt:4s} avx512 rm  : B=1 {r1['aggregate_decode_tps']:6.1f} | B=8 "
+            f"{r8['aggregate_decode_tps']:7.1f} agg tok/s",
+            flush=True,
+        )
     m512._release_native()
 
     # PyTorch baseline on the exact same BabyGoblin-3L-512 (R=8, 4T & 10T)
@@ -216,7 +232,11 @@ def run_suite(out_path: Path, quick: bool = False) -> dict:
             "b1_tps": round(r1["aggregate_decode_tps"], 2),
             "b8_agg_tps": round(r8["aggregate_decode_tps"], 2),
         })
-        print(f"  torch  {dt:4s} 4T       : B=1 {r1['aggregate_decode_tps']:6.1f} | B=8 {r8['aggregate_decode_tps']:7.1f} agg tok/s", flush=True)
+        print(
+            f"  torch  {dt:4s} 4T       : B=1 {r1['aggregate_decode_tps']:6.1f} | B=8 "
+            f"{r8['aggregate_decode_tps']:7.1f} agg tok/s",
+            flush=True,
+        )
     results["isa_precision_packing_sweep"] = isa_prec
 
     # ------------------------------------------------------------------
@@ -241,7 +261,11 @@ def run_suite(out_path: Path, quick: bool = False) -> dict:
                     "row_tps": round(r["per_row_decode_tps"], 2),
                     "prefill_tps": round(r["prefill_tps"], 2),
                 })
-                print(f"  {dt:4s} {mode_name:13s} B={b:2d}: {r['aggregate_decode_tps']:7.1f} agg tok/s ({r['per_row_decode_tps']:5.1f}/row)", flush=True)
+                print(
+                    f"  {dt:4s} {mode_name:13s} B={b:2d}: {r['aggregate_decode_tps']:7.1f} agg tok/s "
+                    f"({r['per_row_decode_tps']:5.1f}/row)",
+                    flush=True,
+                )
     m512._release_native()
     results["batch_scaling_sweep"] = batch_sweep
 
@@ -265,7 +289,8 @@ def run_suite(out_path: Path, quick: bool = False) -> dict:
                     eff_bw = (logical_bytes_per_tok * tps) / 1e9
                     dram_ratio = eff_bw / dram_bw_gb_s
                     # Estimated DRAM traffic reduction if cache-resident across R loops:
-                    # Without residency: R * blk_bytes from DRAM; with residency: 1 * blk_bytes (or 0 if stays across tokens!)
+                    # Without residency: R * blk_bytes from DRAM; with residency: 1 * blk_bytes
+                    # (or 0 if it stays across tokens!)
                     depth_sweep.append({
                         "model": m_label, "dtype": dt, "loops_R": r_loops,
                         "logical_visits": 3 * r_loops, "block_major": bmaj,
@@ -277,14 +302,21 @@ def run_suite(out_path: Path, quick: bool = False) -> dict:
                         "cache_resident_proof": eff_bw > dram_bw_gb_s * 1.15,
                     })
                     tag = "blk_maj" if bmaj else "cyclic "
-                    print(f"  {m_label:7s} {dt:4s} R={r_loops:2d} ({3*r_loops:2d}L) {tag}: {tps:6.1f} tok/s | eff_BW={eff_bw:6.1f} GB/s ({dram_ratio:.2f}x DRAM) blk={blk_bytes/1e6:5.1f}MB", flush=True)
+                    print(
+                        f"  {m_label:7s} {dt:4s} R={r_loops:2d} ({3*r_loops:2d}L) {tag}: {tps:6.1f} tok/s | "
+                        f"eff_BW={eff_bw:6.1f} GB/s ({dram_ratio:.2f}x DRAM) blk={blk_bytes/1e6:5.1f}MB",
+                        flush=True,
+                    )
         mod._release_native()
     results["recurrence_depth_and_cache_residency"] = depth_sweep
 
     # ------------------------------------------------------------------
     # 6. Conventional Non-Looped Comparison: Matched Unique Params & Matched Executed FLOPs!
     # ------------------------------------------------------------------
-    print("[6/11] Comparing Looped BabyGoblin-3L vs Conventional Non-Looped (Matched FLOPs & Matched Params)...", flush=True)
+    print(
+        "[6/11] Comparing Looped BabyGoblin-3L vs Conventional Non-Looped (Matched FLOPs & Matched Params)...",
+        flush=True,
+    )
     conv_cmp = []
     for (w, h, kv, ff, r_loops, label) in [
         (512, 8, 2, 1536, 8, "512w_24L_equiv(3Lx8 vs 24Lx1)"),
@@ -322,7 +354,12 @@ def run_suite(out_path: Path, quick: bool = False) -> dict:
                 "matched_params_r1_b1_tps": round(rl_r1["aggregate_decode_tps"], 2),
             }
             conv_cmp.append(row)
-            print(f"  {label} {dt:4s}: Looped={row['looped_b1_tps']:6.1f} vs Unrolled={row['unrolled_b1_tps']:6.1f} tok/s ({row['matched_flops_b1_speedup']:.2f}x at B=1, {row['matched_flops_b8_speedup']:.2f}x at B=8) | blk {row['looped_block_mb']}MB vs {row['unrolled_block_mb']}MB", flush=True)
+            print(
+                f"  {label} {dt:4s}: Looped={row['looped_b1_tps']:6.1f} vs Unrolled={row['unrolled_b1_tps']:6.1f} "
+                f"tok/s ({row['matched_flops_b1_speedup']:.2f}x at B=1, {row['matched_flops_b8_speedup']:.2f}x at "
+                f"B=8) | blk {row['looped_block_mb']}MB vs {row['unrolled_block_mb']}MB",
+                flush=True,
+            )
         ml._release_native()
         mu._release_native()
         del ml, mu
@@ -346,14 +383,22 @@ def run_suite(out_path: Path, quick: bool = False) -> dict:
                 "par_ccx_us": round(t_par / it * 1e6, 1),
                 "speedup": round(t_seq / t_par, 3),
             })
-            print(f"  hetero {dt:4s} B={b:2d}: seq_10T={t_seq/it*1e6:7.1f}us vs par_CCX={t_par/it*1e6:7.1f}us ({t_seq/t_par:.2f}x)", flush=True)
-        nm_wide.close(); nm_fast.close()
+            print(
+                f"  hetero {dt:4s} B={b:2d}: seq_10T={t_seq/it*1e6:7.1f}us vs par_CCX={t_par/it*1e6:7.1f}us "
+                f"({t_seq/t_par:.2f}x)",
+                flush=True,
+            )
+        nm_wide.close()
+        nm_fast.close()
     results["parallel_heterogeneous_modules"] = hetero_rows
 
     # ------------------------------------------------------------------
     # 8. KV-Cache Bandwidth, Precision (FP32/BF16/Q8), Context (128..2048), & Shared-Block KV
     # ------------------------------------------------------------------
-    print("[8/11] Sweeping KV-cache precision, context length (128..2048), and per-visit vs shared-block KV...", flush=True)
+    print(
+        "[8/11] Sweeping KV-cache precision, context length (128..2048), and per-visit vs shared-block KV...",
+        flush=True,
+    )
     kv_rows = []
     for kv_dt in ["fp32", "bf16", "q8"]:
         for shared in ([False, True] if kv_dt == "fp32" else [False]):
@@ -367,7 +412,11 @@ def run_suite(out_path: Path, quick: bool = False) -> dict:
                     "agg_decode_tps": round(r["aggregate_decode_tps"], 2),
                     "prefill_tps": round(r["prefill_tps"], 2),
                 })
-                print(f"  KV {kv_dt:4s} shared={str(shared):5s} ctx={ctx_len:4d} B=4: {r['aggregate_decode_tps']:6.1f} agg tok/s (KV={r['cache_bytes']/1e6:5.1f}MB)", flush=True)
+                print(
+                    f"  KV {kv_dt:4s} shared={shared!s:5s} ctx={ctx_len:4d} B=4: {r['aggregate_decode_tps']:6.1f} agg "
+                    f"tok/s (KV={r['cache_bytes']/1e6:5.1f}MB)",
+                    flush=True,
+                )
     m512._release_native()
     results["kv_cache_sweep"] = kv_rows
 
@@ -379,7 +428,14 @@ def run_suite(out_path: Path, quick: bool = False) -> dict:
     ids_eval = torch.randint(0, 49152, (2, 12))
     ref_logits = m1024.reference(ids_eval, reasoning=8, answer=0)[:, -1]
     for ratio in [None, 0.5, 0.25, 0.125]:
-        m1024.prepare("q4", backend="native", threads=4, affinity="p_cores_only", svd_rank_ratio=ratio, svd_core_only=False)
+        m1024.prepare(
+            "q4",
+            backend="native",
+            threads=4,
+            affinity="p_cores_only",
+            svd_rank_ratio=ratio,
+            svd_core_only=False,
+        )
         r1 = timed_decode(m1024, batch=1, prompt=16, steps=steps, r=8, repeats=reps)
         r8 = timed_decode(m1024, batch=8, prompt=16, steps=steps, r=8, repeats=reps)
         # Fidelity check on single-pass & 8-loop logits
@@ -393,7 +449,11 @@ def run_suite(out_path: Path, quick: bool = False) -> dict:
             "b8_agg_tps": round(r8["aggregate_decode_tps"], 2),
             "random_wt_8loop_cos": round(cos, 5),
         })
-        print(f"  SVD ratio={str(ratio or 1.0):5s}: blk={m1024._native_model.block_bytes/1e6:5.2f}MB | B=1 {r1['aggregate_decode_tps']:6.1f} | B=8 {r8['aggregate_decode_tps']:7.1f} tok/s", flush=True)
+        print(
+            f"  SVD ratio={ratio or 1.0!s:5s}: blk={m1024._native_model.block_bytes/1e6:5.2f}MB | B=1 "
+            f"{r1['aggregate_decode_tps']:6.1f} | B=8 {r8['aggregate_decode_tps']:7.1f} tok/s",
+            flush=True,
+        )
     m1024._release_native()
     results["bpd_svd_compression_sweep"] = svd_rows
 
@@ -411,7 +471,11 @@ def run_suite(out_path: Path, quick: bool = False) -> dict:
             "mean_executed_visits": round(r["mean_executed_visits"], 2),
             "b1_tps": round(r["aggregate_decode_tps"], 2),
         })
-        print(f"  adaptive tau={tau:4.2f}: mean_visits={r['mean_executed_visits']:5.1f}/48 | B=1 {r['aggregate_decode_tps']:6.1f} tok/s", flush=True)
+        print(
+            f"  adaptive tau={tau:4.2f}: mean_visits={r['mean_executed_visits']:5.1f}/48 | B=1 "
+            f"{r['aggregate_decode_tps']:6.1f} tok/s",
+            flush=True,
+        )
     m512._release_native()
     results["adaptive_recurrence_sweep"] = adapt_rows
 
@@ -439,7 +503,12 @@ def run_suite(out_path: Path, quick: bool = False) -> dict:
                     "row_decode_tps": round(r["per_row_decode_tps"], 2),
                     "prefill_tps": round(r["prefill_tps"], 2),
                 })
-                print(f"  3L-2048 {dt:4s} {mode_name:13s} B={b:2d} (blk={blk_mb:5.1f}MB): decode={r['aggregate_decode_tps']:6.1f} agg ({r['per_row_decode_tps']:5.1f}/row) | prefill={r['prefill_tps']:6.1f}", flush=True)
+                print(
+                    f"  3L-2048 {dt:4s} {mode_name:13s} B={b:2d} (blk={blk_mb:5.1f}MB): "
+                    f"decode={r['aggregate_decode_tps']:6.1f} agg ({r['per_row_decode_tps']:5.1f}/row) | "
+                    f"prefill={r['prefill_tps']:6.1f}",
+                    flush=True,
+                )
     m2048._release_native()
     del m2048
     results["baby_goblin_3l_2048"] = full2048_rows
