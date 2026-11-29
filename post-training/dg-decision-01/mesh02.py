@@ -78,8 +78,11 @@ def paths(T, t, tau, selector):
 
 def feature(T, t, arm, stages):
     """Use only readouts already paid for by the arm, never verifier outcomes."""
-    dg = lambda k=0, r=2, prop=None: T.call("dg", t, k, r, prop, "crit" if prop is not None else "")
-    liq = lambda k=0, prop=None: T.call("liquid", t, k, None, prop, "crit" if prop is not None else "")
+    def dg(k=0, r=2, prop=None):
+        return T.call("dg", t, k, r, prop, "crit" if prop is not None else "")
+
+    def liq(k=0, prop=None):
+        return T.call("liquid", t, k, None, prop, "crit" if prop is not None else "")
     s = stages[-1]
     if arm == "A":
         rows = [dg()]
@@ -212,6 +215,14 @@ def score(T, tasks, fitted):
                   for f in M.FAMILIES}
     sensitivity = {str(p): {k: metrics(tasks, v, p)["regret"] for k, v in runs.items()}
                    for p in (0.25, 0.5, 0.75, 1.0)}
+    budgets = {}
+    for axis, limits in (("cpu", (2.5, 4.5, 6.5, 9.0)), ("tokens", (120, 220)), ("calls", (1, 2, 3))):
+        budgets[axis] = {}
+        for limit in limits:
+            truncated = {k: {t.root: [A.at_budget(v[t.root], limit, axis)
+                                     or A.Stage(-1, 0., 0, 0, "budget_decline")]
+                             for t in tasks} for k, v in runs.items()}
+            budgets[axis][str(limit)] = {k: metrics(tasks, v) for k, v in truncated.items()}
     pairs = {k: {"delta": summary["J"]["regret"] - summary[k]["regret"],
                  "ci95": paired_interval(tasks, runs["J"], v)}
              for k, v in runs.items() if k != "J"}
@@ -221,6 +232,7 @@ def score(T, tasks, fitted):
                                for k, v in runs.items()} for t in tasks}
     return {"summary": summary, "per_family": per_family, "sensitivity_fixed_policy": sensitivity,
             "paired_router_intervals": pairs, "root_rows": root_rows,
+            "offline_truncated_budget_metrics": budgets,
             "expanded_oracle_regret": float(np.mean([oracle(T, t, raw[t.root]) for t in tasks]))}
 
 
@@ -230,10 +242,13 @@ def digest(path):
 
 def allowed_table(path, tasks):
     """Discard all unrelated rows, and refuse missing root coverage."""
+    roots = {t.root: t for t in tasks}
     T = Table(path)
-    roots = {t.root for t in tasks}
     T.rows = {k: v for k, v in T.rows.items() if v["root"] in roots}
-    if {v["root"] for v in T.rows.values()} != roots:
+    if any(v["split"] != roots[v["root"]].split or v["family"] != roots[v["root"]].family
+           for v in T.rows.values()):
+        raise ValueError("logged split or family mismatch")
+    if {v["root"] for v in T.rows.values()} != set(roots):
         raise ValueError("missing required roots")
     return T
 
@@ -295,6 +310,9 @@ def main():
     fitted = fit(T, train, dev)
     manifest = {"schema": "dg-mesh02.freeze.v1", "fit_calls_sha256": digest(a.fit_calls),
                 "analysis_sha256": digest(Path(__file__)),
+                "dependency_sha256": {p: digest(Path(__file__).with_name(p))
+                                      for p in ("arms.py", "controller.py", "calls.py", "menu_envs.py")},
+                "numpy_version": np.__version__,
                 "fit_roots": [t.root for t in train + dev],
                 "fresh_roots": [t.root for t in confirm], "policy": fitted[0]}
     if a.phase == "fit":
