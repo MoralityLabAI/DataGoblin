@@ -43,7 +43,7 @@ jobs:
       - name: Full finite qualification and prospective request wave
         run: |
           python -m datagoblin.fable_frontier qualify --all-interventions --out runs/fm03_ci/qualification.json
-          python -m datagoblin.fable_frontier prepare --limit 24 --out runs/fm03_ci/wave
+          python -m datagoblin.fable_frontier prepare --limit 12 --out runs/fm03_ci/wave
           python -m datagoblin.fable_frontier export --out runs/fm03_ci/corpus
       - name: Archive verification evidence
         if: always()
