@@ -1,0 +1,61 @@
+name: LSA quality-pruned candidate
+on:
+  pull_request:
+    paths:
+      - 'src/datagoblin/training_gym/lsa_candidate_prune.py'
+      - 'tests/test_lsa_candidate_prune.py'
+      - '.github/workflows/lsa-candidate-prune.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TOKENIZERS_PARALLELISM: 'false'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev]' tokenizers
+      - run: python -m pytest tests/test_lsa_candidate_prune.py -q
+      - uses: actions/download-artifact@v4
+        with:
+          name: lsa-20m-candidate-pending-review
+          run-id: 46274513255
+          github-token: ${{ github.token }}
+          path: runs/lsa_candidate
+      - name: Retrieve pinned Aleph tokenizer
+        run: |
+          python - <<'PY'
+          import hashlib
+          import urllib.request
+          from pathlib import Path
+          from datagoblin.training_gym.lsa_research_corpus import TOKENIZER_SHA256
+          url = "https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B/resolve/main/tokenizer.json"
+          with urllib.request.urlopen(url, timeout=30) as response:
+              data = response.read(16*1024*1024+1)
+          assert len(data) <= 16*1024*1024
+          assert hashlib.sha256(data).hexdigest() == TOKENIZER_SHA256
+          Path("runs/aleph-tokenizer.json").write_bytes(data)
+          PY
+      - name: Build and verify train-only quality-pruned candidate
+        run: |
+          python -m datagoblin.training_gym.lsa_candidate_prune --source runs/lsa_candidate --out runs/lsa_pruned --tokenizer-path runs/aleph-tokenizer.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r = json.loads(Path("runs/lsa_pruned/manifest.json").read_text())
+          print("PRUNED_MEASURED", r["train_tokens"], "records", r["train_records"])
+          for f, s in r["train_families"].items():
+              print(f, r["before_records"][f], s["records"], s["tokens"], s["full_answer_mode_accuracy"])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lsa-quality-pruned-candidate-v1
+          path: runs/lsa_pruned/
+          if-no-files-found: error
