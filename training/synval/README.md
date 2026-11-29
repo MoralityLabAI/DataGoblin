@@ -72,3 +72,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-18](SEQUENTIAL.md): budgeted two-policy probes, development-based acceptance, rollback, charged scoring and no-update/cost-matched controls.
 
 - [SYNVAL-19](CROSS_DOMAIN.md): shared four-domain learner, fixed and adaptive token allocation, dedicated competence controls and utility/cost ledger.
+
+- [SYNVAL-20](COMPETENCE_PRICE.md): conditional reallocation prices, prerequisite competence gates and matched-capacity atomic inverse-operation encoding control.

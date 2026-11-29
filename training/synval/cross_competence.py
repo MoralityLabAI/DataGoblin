@@ -4,7 +4,7 @@ import json
 import time
 
 import torch
-from cross_domain import BATCH, UNIT, LM, classification
+from cross_domain import BATCH, LM, UNIT, classification
 from cross_world import VOCAB, data
 from strategy_world import solve, transition
 from torch import nn

@@ -78,3 +78,6 @@ jobs:
       - run: |
           python training/synval/cross_domain.py --seed 90 --pilot 4 --steps 32 --probe 2 --roots 2 --smoke > "${RUNNER_TEMP}/cross-domain.json"
           python training/synval/cross_competence.py --seed 90 --pilot 4 --steps 2 > "${RUNNER_TEMP}/cross-competence.json"
+      - run: |
+          python training/synval/competence_price.py --seed 90 --marks 2 --doses 2 > "${RUNNER_TEMP}/competence-price.json"
+          python training/synval/math_encoding.py --seed 90 --marks 2 > "${RUNNER_TEMP}/math-encoding.json"
