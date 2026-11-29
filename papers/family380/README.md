@@ -56,3 +56,8 @@ EvalMath #122 `node gyms/Family380/frontier_gated_horizon.mjs --jsonl` emits 934
 ## EXTREMAL-19 compact representation result
 
 EvalMath #122 provides a self-contained canonical binary frontier encoding and exact incremental size accounting. In public finite development fixtures, 98 distinct receipts compress 73424 -> 3749 bytes; all 25344 selected policy classifications verify. This changes resource constraints substantially: binary transport fits the entire tested 128-byte retained cap, so the prior JSON-size prediction labels are encoding-specific and must not be treated as byte labels for the compact format. No new generated training packets in this pass. Future resource-action exports should name encoding/version and charge codec/lookup work separately. Preserve exact witness checks and the prior negative learned admission results. Native timing harness added; no measured performance claim.
+
+
+## EXTREMAL-20 executable packed memory reference
+
+EvalMath #122 now includes direct sparse witness lookup using the existing F3/v1 binary encoding, with exact prefix validation, suffix witness checks, and safe-integer Number/BigInt dispatch. 3527 exact reference lookup cases and 25344 matched policy classifications pass; transport avoids expanded record decodes, repair still expands prior solver state. No new training packets in this pass. Prior native codec microbenchmark is completed but does not establish robust speedup (binary median wall lower and process CPU higher than pointwise; unrestricted JSON transport faster). The new packed timing harness remains pending. Future labels for resource allocation should distinguish retained payload bytes, transient workspace, actual lookup cost and repair expansion.
