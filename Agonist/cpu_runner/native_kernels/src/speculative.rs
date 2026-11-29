@@ -185,3 +185,109 @@ pub extern "C" fn aleph_session_suffix_frontier(
     p.with_pinned_caller(|| suffix(p, m, s, ids, out, mode, Some(frontier)));
     0
 }
+
+
+// Same logit rows and frontier arithmetic as the existing verifier. Only
+// greedy IDs and the requested low-rank coordinates cross the controller API.
+fn first_finite_argmax(row: &[f32]) -> Option<i64> {
+    let first = *row.first()?;
+    if !first.is_finite() { return None; }
+    let mut best = first;
+    let mut index = 0usize;
+    for (i, &v) in row.iter().enumerate().skip(1) {
+        if !v.is_finite() { return None; }
+        if v > best {
+            index = i;
+            best = v;
+        }
+    }
+    Some(index as i64)
+}
+
+/// Caller supplies nonoverlapping, valid buffers: logit_workspace n*vocab
+/// f32, frontier_workspace n*2*width f32, greedy_out n i64,
+/// basis rank*width f64 (row-major), projected_out n*rank f64.
+/// Rank zero still uses the tapped target path, for a matched serial control.
+/// On a nonfinite result after suffix execution, rewind to the initial length.
+/// No change to target computation, LM head, or KV layout.
+#[no_mangle]
+pub extern "C" fn aleph_session_suffix_compact(
+    pool: *const c_void,
+    model: *const c_void,
+    session: *mut c_void,
+    tokens: *const i64,
+    n: i32,
+    logit_workspace: *mut f32,
+    frontier_workspace: *mut f32,
+    basis: *const f64,
+    rank: i32,
+    greedy_out: *mut i64,
+    projected_out: *mut f64,
+    isa: i32,
+) -> i32 {
+    if pool.is_null() || model.is_null() || session.is_null()
+        || tokens.is_null() || logit_workspace.is_null() || frontier_workspace.is_null()
+        || greedy_out.is_null() || basis.is_null() || projected_out.is_null()
+        || !(1..=MAX_SUFFIX as i32).contains(&n) || !(0..=64).contains(&rank)
+        || !(0..=3).contains(&isa)
+    { return -1; }
+    let m = unsafe { &*(model as *const NativeModel) };
+    let start = unsafe { &*(session as *const NativeSession) }.length;
+    let rows = n as usize;
+    let r = rank as usize;
+    let d = m.width;
+    if d == 0 || m.vocab == 0 || r > d { return -4; }
+    let Some(logit_size) = rows.checked_mul(m.vocab) else { return -4; };
+    let Some(frontier_size) = rows.checked_mul(d).and_then(|v| v.checked_mul(2))
+        else { return -4; };
+    let Some(basis_size) = r.checked_mul(d) else { return -4; };
+    let Some(projection_size) = rows.checked_mul(r) else { return -4; };
+    let rc = aleph_session_suffix_frontier(
+        pool, model, session, tokens, n, logit_workspace, frontier_workspace, isa,
+    );
+    if rc != 0 { return rc; }
+
+    let logits = unsafe { std::slice::from_raw_parts(logit_workspace, logit_size) };
+    let frontier = unsafe { std::slice::from_raw_parts(frontier_workspace, frontier_size) };
+    let weights = unsafe { std::slice::from_raw_parts(basis, basis_size) };
+    let greedy = unsafe { std::slice::from_raw_parts_mut(greedy_out, rows) };
+    let projection = unsafe { std::slice::from_raw_parts_mut(projected_out, projection_size) };
+    let reduce = || -> Option<()> {
+        for i in 0..rows {
+            greedy[i] = first_finite_argmax(&logits[i*m.vocab..(i+1)*m.vocab])?;
+            let f = &frontier[i*2*d..(i+1)*2*d];
+            if !f.iter().all(|v| v.is_finite()) { return None; }
+            let delta = &f[d..];
+            for k in 0..r {
+                let b = &weights[k*d..(k+1)*d];
+                let mut acc = 0.0f64;
+                for j in 0..d {
+                    acc += (delta[j] as f64) * b[j];
+                }
+                if !acc.is_finite() { return None; }
+                projection[i*r+k] = acc;
+            }
+        }
+        Some(())
+    };
+    // The workspace never aliases the actual native session or model.
+    let mut reduce = reduce;
+    if reduce().is_none() {
+        if aleph_session_rewind(session, start as i32) != 0 { return -6; }
+        return -5;
+    }
+    0
+}
+
+#[cfg(test)]
+mod compact_tests {
+    use super::first_finite_argmax;
+    #[test]
+    fn compact_argmax_ties_and_nonfinite() {
+        assert_eq!(first_finite_argmax(&[-4.0, -2.0, -2.0, -5.0]), Some(1));
+        assert_eq!(first_finite_argmax(&[0.0, -0.0]), Some(0));
+        assert_eq!(first_finite_argmax(&[]), None);
+        assert_eq!(first_finite_argmax(&[0.0, f32::NAN]), None);
+        assert_eq!(first_finite_argmax(&[f32::INFINITY, 0.0]), None);
+    }
+}
