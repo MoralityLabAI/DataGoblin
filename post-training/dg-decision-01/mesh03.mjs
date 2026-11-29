@@ -2,7 +2,7 @@
 // Node 18+; no packages or paid calls.
 import { writeFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
-export function mesh03(seed=20261129, sizes=[16,32,64,128,256], counts=[12,6,10], targets=12, keepData=false) {
+export function mesh03(seed=20261129, sizes=[16,32,64,128,256], counts=[12,6,10], targets=12, keepData=false, includeInternals=false) {
   const fams=["scheduling","finite_proof_repair","storyworld_resource"];
   const rng=(seed)=>{let s=seed>>>0;return (n)=>{s^=s<<13;s^=s>>>17;s^=s<<5;return (s>>>0)%n;}};
   const range=n=>Array.from({length:n},(_,i)=>i);
@@ -185,7 +185,7 @@ export function mesh03(seed=20261129, sizes=[16,32,64,128,256], counts=[12,6,10]
   const byCell={};for(const f of fams)for(const n of sizes)byCell[`${f}:${n}`]=aggregate(roots.confirm.filter(m=>m.f===f&&m.n===n),threshold);
   const byFamily={};for(const f of fams)byFamily[f]=aggregate(roots.confirm.filter(m=>m.f===f),threshold);
   const report={schema:"dg-mesh03.scaled.v1",seed,sizes,counts,targetsPerRoot:targets,evidence:"exact procedural CPU operation accounting; no model weights or wall-clock claims",splitRoots:Object.fromEntries(Object.entries(roots).map(([k,v])=>[k,v.map(x=>x.root)])),frozen:{threshold,learned},dev:aggregate(roots.dev,threshold),confirm:aggregate(roots.confirm,threshold),byFamily,byCell,verificationErrors:0};
-  return {report,trainData};
+  return {report,trainData,...(includeInternals?{roots}:{})};
 }
 
 if (process.argv[1] && import.meta.url === new URL('file:' + process.argv[1]).href) {
