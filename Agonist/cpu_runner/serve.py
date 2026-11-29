@@ -11,6 +11,7 @@ import os
 import struct
 import time
 import uuid
+from contextlib import suppress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import BoundedSemaphore, Lock
@@ -421,10 +422,8 @@ def main():
             )
             with Server(a.port, runtime) as server:
                 print(json.dumps({"url": f"http://127.0.0.1:{a.port}", **runtime.health()}), flush=True)
-                try:
+                with suppress(KeyboardInterrupt):
                     server.serve_forever()
-                except KeyboardInterrupt:
-                    pass
     finally:
         nm.close()
 
