@@ -139,6 +139,8 @@ class Runtime:
             "status": "ok", "model": self.model_id, "device": "cpu", "precision": self.dtype,
             "threads": self.threads, "pack_mode": self.packing, "context": self.cfg.context,
             "logical_visits": len(self.word), "max_batch": self.max_batch, "kv_cache_dtype": "fp32",
+            "pid": os.getpid(), "vocab": self.cfg.vocab, "max_tokens": self.max_tokens,
+            "prefill_positions": self.prefill_positions, "kv_cache_bytes_limit": self.kv_cap,
         }
 
     def _prompt_ids(self, p):
