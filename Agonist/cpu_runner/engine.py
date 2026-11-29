@@ -64,7 +64,7 @@ class Config:
         return self.shell_ff if self.shell_ff is not None else 4 * self.width
 
     @classmethod
-    def aleph_1b(cls) -> "Config":
+    def aleph_1b(cls) -> Config:
         """Exact Aleph direct-A / Baby Goblin 1B native geometry (14 physical blocks, 999,352,320 params)."""
         return cls()
 
@@ -78,7 +78,7 @@ class Config:
         core_ff: int = 8960,
         vocab: int = 49152,
         context: int = 2048,
-    ) -> "Config":
+    ) -> Config:
         """3-physical-layer deeply-looped Baby Goblin geometry (all 3 blocks looped R times)."""
         return cls(
             width=width,
@@ -425,7 +425,7 @@ class Session:
             est_bytes = 2 * n_caches * batch * cfg.kv * capacity * (cfg.width // cfg.heads) * kv_elem
             if est_bytes > cache_limit_bytes:
                 raise MemoryError(f"KV reservation {est_bytes} exceeds cap {cache_limit_bytes}")
-            split_b0 = max(1, min(batch - 1, int(round(batch * model._native_ccx_ratio)))) if batch >= 2 else 1
+            split_b0 = max(1, min(batch - 1, round(batch * model._native_ccx_ratio))) if batch >= 2 else 1
             eff_mode = adaptive_kv_mode
             if adaptive_tau > 0.0 and eff_mode == "fixed":
                 # Repair CPU-LOOP-01 default: never silently drop KV without explicit policy!
@@ -455,7 +455,8 @@ class Session:
         dtype = model.embed.weight.dtype
         shape = (batch, cfg.kv, capacity, cfg.width // cfg.heads)
         self.cache_bytes = (
-            2 * len(self.word) * batch * cfg.kv * capacity * (cfg.width // cfg.heads) * model.embed.weight.element_size()
+            2 * len(self.word) * batch * cfg.kv * capacity * (cfg.width // cfg.heads)
+            * model.embed.weight.element_size()
         )
         if self.cache_bytes > cache_limit_bytes:
             raise MemoryError(f"KV reservation {self.cache_bytes} exceeds cap {cache_limit_bytes}")
@@ -517,7 +518,14 @@ class Session:
 
 
 @torch.inference_mode()
-def generate_ids(model: AlephCPU, ids: torch.Tensor, new_tokens: int, reasoning: int = 2, answer: int = 1, cache_limit_bytes: int = 2 << 30):
+def generate_ids(
+    model: AlephCPU,
+    ids: torch.Tensor,
+    new_tokens: int,
+    reasoning: int = 2,
+    answer: int = 1,
+    cache_limit_bytes: int = 2 << 30,
+):
     model.check_ids(ids)
     if not 1 <= new_tokens <= model.cfg.context - ids.shape[1]:
         raise ValueError("generation exceeds context")
@@ -541,7 +549,15 @@ def generate_ids(model: AlephCPU, ids: torch.Tensor, new_tokens: int, reasoning:
 class ThreadedRunner:
     """Bounded request queue; one batching worker owns the shared CPU model."""
 
-    def __init__(self, model: AlephCPU, *, max_batch: int = 8, queue_size: int = 64, wait_ms: int = 3, cache_limit_bytes: int = 2 << 30):
+    def __init__(
+        self,
+        model: AlephCPU,
+        *,
+        max_batch: int = 8,
+        queue_size: int = 64,
+        wait_ms: int = 3,
+        cache_limit_bytes: int = 2 << 30,
+    ):
         if not 1 <= max_batch <= 64 or queue_size < 1 or not 0 <= wait_ms <= 100 or cache_limit_bytes < 1:
             raise ValueError("invalid runner limits")
         self.model, self.max_batch, self.wait = model, max_batch, wait_ms / 1000
@@ -559,7 +575,8 @@ class ThreadedRunner:
             raise ValueError("generation exceeds context")
         word = self.model.make_schedule(reasoning, answer)
         bytes_per = (
-            2 * len(word) * cfg.kv * (len(tokens) + new_tokens - 1) * (cfg.width // cfg.heads) * self.model.embed.weight.element_size()
+            2 * len(word) * cfg.kv * (len(tokens) + new_tokens - 1) * (cfg.width // cfg.heads)
+            * self.model.embed.weight.element_size()
         )
         if bytes_per > self.cache_limit_bytes:
             raise MemoryError("one request exceeds KV budget")
@@ -598,7 +615,7 @@ class ThreadedRunner:
                     try:
                         ids = torch.tensor([x[0] for x in jobs], dtype=torch.long, device="cpu")
                         out = generate_ids(self.model, ids, n, r, s, self.cache_limit_bytes).tolist()
-                        for job, row in zip(jobs, out):
+                        for job, row in zip(jobs, out, strict=True):
                             job[-1].set_result(row)
                     except Exception as exc:
                         for job in jobs:
@@ -854,7 +871,15 @@ def main():
         word = schedule(a.reasoning, a.answer)
         gen = torch.Generator(device="cpu").manual_seed(137)
         ids = torch.randint(0, cfg.vocab, (a.batch, a.prompt), generator=gen)
-        sess = _nb.NativeSessionHandle(nm, a.batch, a.prompt + a.steps + 4, word, pool=pool, kv_dtype=a.kv_dtype, isa=a.isa)
+        sess = _nb.NativeSessionHandle(
+            nm,
+            a.batch,
+            a.prompt + a.steps + 4,
+            word,
+            pool=pool,
+            kv_dtype=a.kv_dtype,
+            isa=a.isa,
+        )
         z = sess.advance(ids)
         sess.decode_loop(z.argmax(-1), 2)
         pfs, decs = [], []
@@ -867,7 +892,9 @@ def main():
             t2 = time.perf_counter()
             pfs.append(a.batch * a.prompt / (t1 - t0))
             decs.append(a.batch * a.steps / (t2 - t1))
-        sess.close(); nm.close(); pool.close()
+        sess.close()
+        nm.close()
+        pool.close()
         print(json.dumps({
             "packed_cache": str(a.packed_cache), "dtype": a.dtype, "pack_mode": eff_pack,
             "threads": eff_t, "affinity": eff_aff, "batch": a.batch, "prompt": a.prompt, "steps": a.steps,
