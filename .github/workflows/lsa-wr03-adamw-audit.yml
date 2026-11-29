@@ -1,0 +1,40 @@
+name: LSA-WR-03 AdamW counterfactual audit
+on:
+  pull_request:
+    paths:
+      - 'src/datagoblin/training_gym/lsa_wr03_adamw_audit.py'
+      - 'tests/test_lsa_wr03_adamw_audit.py'
+      - '.github/workflows/lsa-wr03-adamw-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [belief, horn]
+    env:
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pytest tests/test_lsa_wr03_adamw_audit.py -q
+      - name: Audit matched AdamW states
+        run: |
+          python -m datagoblin.training_gym.lsa_wr03_adamw_audit --family "${{ matrix.family }}" --out "runs/lsa_wr03/audit/${{ matrix.family }}"
+          cat "runs/lsa_wr03/audit/${{ matrix.family }}/report.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lsa-wr03-adamw-audit-${{ matrix.family }}
+          path: runs/lsa_wr03/audit/*/*.json
+          if-no-files-found: warn
