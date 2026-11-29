@@ -208,6 +208,18 @@ def report(out, manifest):
                           "| Phase | Share of decode |", "|---|---:|"])
             lines.extend(f"| {k} | {v:.2f}% |" for k, v in major)
             lines.append("Quantization and barrier waits are overlapping subsets, not additional phases.")
+        suffix = read_json(directory/"suffix_profiles.json", [])
+        if suffix:
+            lines.extend(["", "### Instrumented verifier phases", "",
+                          "| Block | Rejected | Fused | KV scan ms | Core ms | Readout ms | Argmax ms | Rollback ms |",
+                          "|---:|---|---|---:|---:|---:|---:|---:|"])
+            for r in suffix:
+                ns = r["phase_ns"]
+                values = [ns[k]/1e6 for k in ("validity_scan", "recurrent_and_norm", "readout",
+                                              "separate_argmax", "commit_rollback")]
+                lines.append(f"| {r['block']} | {r['forced_reject']} | {r['fused']} | "
+                             +" | ".join(f"{v:.3f}" for v in values)+" |")
+            lines.append("Instrumented control includes scratch allocation; these are diagnostic phase times.")
         audit = read_json(directory/"isa_audit.json", [])
         if audit:
             lines.extend(["", "### Same-ISA qualification", "",
@@ -290,7 +302,8 @@ def execute(args):
         source_commit = "unknown"
     manifest = {"schema": "fg-x5.10.operation.v1", "fixture": args.fixture, "preset": args.preset,
                 "threads": args.threads, "min_free_mib": args.min_free_mib, "max_rss_gib": args.max_rss_gib,
-                "max_wall_seconds": args.max_wall_seconds, "source_commit": source_commit, "frontier_study": args.frontier_study, "jobs": []}
+                "max_wall_seconds": args.max_wall_seconds, "source_commit": source_commit,
+                "frontier_study": getattr(args, "frontier_study", False), "jobs": []}
     dump(out/"operation.json", manifest)
     def record(label, result):
         manifest["jobs"].append({"label": label, **result})
@@ -325,7 +338,7 @@ def execute(args):
                       "fixture": args.fixture, "preset": args.preset, "threads": args.threads,
                       "isa": args.isa, "tokenizer": str(args.tokenizer.resolve()) if args.tokenizer else None,
                       "model": model, "min_free_mib": args.min_free_mib, "max_rss_gib": args.max_rss_gib,
-                      "frontier_study": args.frontier_study}
+                      "frontier_study": getattr(args, "frontier_study", False)}
             request = directory/"request.json"
             dump(request, config)
             result = supervise([sys.executable, "-m", MODULE, "--worker", str(request)], directory/"worker.log")
