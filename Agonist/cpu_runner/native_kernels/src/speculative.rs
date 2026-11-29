@@ -390,3 +390,132 @@ pub extern "C" fn aleph_session_prefill_last_compact(
         }
     }
 }
+
+
+/// First token is already known from the committed target readout.
+/// Execute the entire causal backbone once, then verify head rows in groups.
+/// Stop at the first rejected guess and retain only its predecessor frontier.
+/// All KV slots at rejected positions are invalidated before success.
+/// Workspace: min(group,n)*vocab f32, n*2*width f32, rank*width f64
+/// basis, rank f64 output. The first-argmax and finite checks match the
+/// compact ABI on inspected rows. Omitted logits are deliberately uncomputed.
+#[no_mangle]
+pub extern "C" fn aleph_session_verify_grouped(
+    pool: *const c_void,
+    model: *const c_void,
+    session: *mut c_void,
+    tokens: *const i64,
+    n: i32,
+    group: i32,
+    logit_workspace: *mut f32,
+    frontier_workspace: *mut f32,
+    basis: *const f64,
+    rank: i32,
+    accepted_out: *mut i32,
+    head_rows_out: *mut i32,
+    next_out: *mut i64,
+    projected_out: *mut f64,
+    isa: i32,
+) -> i32 {
+    if pool.is_null() || model.is_null() || session.is_null()
+        || tokens.is_null() || logit_workspace.is_null() || frontier_workspace.is_null()
+        || basis.is_null() || accepted_out.is_null() || head_rows_out.is_null()
+        || next_out.is_null() || projected_out.is_null()
+        || !(1..=MAX_SUFFIX as i32).contains(&n)
+        || !(1..=MAX_SUFFIX as i32).contains(&group)
+        || !(0..=64).contains(&rank) || !(0..=3).contains(&isa)
+    { return -1; }
+    let p = unsafe { &*(pool as *const WorkerPool) };
+    let m = unsafe { &*(model as *const NativeModel) };
+    let s = unsafe { &mut *(session as *mut NativeSession) };
+    let n = n as usize;
+    let g = (group as usize).min(n);
+    let r = rank as usize;
+    let d = m.width;
+    let start = s.length;
+    let expected: Vec<usize> = std::iter::once(0)
+        .chain(1..11).chain(1..11).chain(11..14).collect();
+    if !fixed_session(s) || start == 0 || s.capacity > m.context || n > s.capacity-start
+        || s.schedule.as_slice() != expected.as_slice()
+        || s.schedule.iter().any(|&i| i >= m.blocks.len())
+    { return -2; }
+    if d == 0 || m.vocab == 0 || r > d { return -4; }
+    let Some(logit_size) = g.checked_mul(m.vocab) else { return -4; };
+    let Some(frontier_size) = n.checked_mul(d).and_then(|v| v.checked_mul(2))
+        else { return -4; };
+    let Some(basis_size) = r.checked_mul(d) else { return -4; };
+    let ids = unsafe { std::slice::from_raw_parts(tokens, n) };
+    if ids.iter().any(|&i| i < 0 || i as usize >= m.vocab) { return -3; }
+    let weights = unsafe { std::slice::from_raw_parts(basis, basis_size) };
+    if !weights.iter().all(|v| v.is_finite()) { return -4; }
+    let out = unsafe { std::slice::from_raw_parts_mut(logit_workspace, logit_size) };
+    let frontier = unsafe { std::slice::from_raw_parts_mut(frontier_workspace, frontier_size) };
+    let proj = unsafe { std::slice::from_raw_parts_mut(projected_out, r) };
+    let mode = match isa {
+        1 => IsaMode::Scalar, 2 => IsaMode::Avx2, 3 => IsaMode::Avx512, _ => IsaMode::Auto,
+    };
+    let result = p.with_pinned_caller(|| -> Option<(usize, usize, i64)> {
+        suffix(p, m, s, ids, &mut [], mode, Some(frontier), Readout::Skip);
+        // Keep finite residual/frontier checks even on rejected backbone rows.
+        if !s.scratch.x[..n*d].iter().all(|v| v.is_finite())
+            || !frontier.iter().all(|v| v.is_finite())
+        { return None; }
+        let caps = CpuCaps::detect();
+        let mut head_rows = 0usize;
+        let mut verified = None;
+        'verify: for begin in (0..n).step_by(g) {
+            let end = (begin+g).min(n);
+            let rows = end-begin;
+            s.scratch.norm.resize(rows*d, 0.0);
+            rmsnorm_batch(
+                &s.scratch.x[begin*d..end*d], &m.final_norm,
+                &mut s.scratch.norm[..rows*d], rows, d, m.eps,
+            );
+            let logits = &mut out[..rows*m.vocab];
+            matmul_linear(
+                p, &m.lm_head, &s.scratch.norm[..rows*d], rows, logits,
+                &mut s.scratch.lin, mode, caps,
+            );
+            head_rows += rows;
+            // Inspect the entire computed group for nonfinite values.
+            if !logits.iter().all(|v| v.is_finite()) { return None; }
+            for j in 0..rows {
+                let i = begin+j;
+                let greedy = first_finite_argmax(&logits[j*m.vocab..(j+1)*m.vocab])?;
+                if i+1 == n || greedy != ids[i+1] {
+                    verified = Some((i+1, greedy));
+                    break 'verify;
+                }
+            }
+        }
+        let (accepted, next) = verified?;
+        let delta = &frontier[(accepted-1)*2*d+d..accepted*2*d];
+        for k in 0..r {
+            let mut acc = 0.0f64;
+            for j in 0..d {
+                acc += delta[j] as f64 * weights[k*d+j];
+            }
+            if !acc.is_finite() { return None; }
+            proj[k] = acc;
+        }
+        Some((accepted, head_rows, next))
+    });
+    // The mutable Rust session borrow is no longer used after the closure.
+    match result {
+        Some((accepted, head_rows, next)) => {
+            if accepted < n && aleph_session_rewind(session, (start+accepted) as i32) != 0 {
+                return -6;
+            }
+            unsafe {
+                *accepted_out = accepted as i32;
+                *head_rows_out = head_rows as i32;
+                *next_out = next;
+            }
+            0
+        }
+        None => {
+            if aleph_session_rewind(session, start as i32) != 0 { return -6; }
+            -5
+        }
+    }
+}
