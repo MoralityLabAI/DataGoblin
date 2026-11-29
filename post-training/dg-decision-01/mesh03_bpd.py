@@ -7,6 +7,7 @@ Reference BF16/FP32 evidence is kept separate from native Q4 evidence.
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import math
 import os
@@ -166,10 +167,10 @@ def feature(task, reads, mode, basis=None):
     fam = [float(f == task.family) for f in M.FAMILIES]
     feat = [*fam, *A.conf(current["lp"]), current["mass"], math.log1p(current["tokens"]), len(reads)]
     if mode != "confidence":
-        js = [A.js(x["lp"], y["lp"]) for x, y in zip(reads[:-1], reads[1:], strict=True)]
+        js = [A.js(x["lp"], y["lp"]) for x, y in itertools.pairwise(reads)]
         feat.extend([float(np.mean(js)) if js else 0.0, js[-1] if js else 0.0,
                      float(sum(A.argmax(x["lp"]) != A.argmax(y["lp"])
-                               for x, y in zip(reads[:-1], reads[1:], strict=True)))])
+                               for x, y in itertools.pairwise(reads)))])
     if mode in ("exact_basis", "shuffled_basis"):
         values = current["exact_basis"] if basis is None else basis
         if len(values) != FEATURE_DIM or not np.isfinite(values).all():
