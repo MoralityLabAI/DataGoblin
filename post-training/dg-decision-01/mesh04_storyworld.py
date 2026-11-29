@@ -79,8 +79,16 @@ def make_root(generate, seed, size):
         plans.append(tuple(digits))
     # Fixed opponent plans; no hidden information or policy adaptation.
     opponents = []
-    for _ in range(HORIZON):
-        opponents.append({a: rng.choice(action_menu(a, ids)) for a in ids[1:]})
+    for turn in range(HORIZON):
+        policy = {}
+        for a in ids[1:]:
+            legal = action_menu(a, ids)
+            # Preserve multistep states: opponent betrayals are allowed only on
+            # the final turn, while player plans may terminate earlier.
+            if turn < HORIZON - 1:
+                legal = [x for x in legal if x["type"] != "betray"]
+            policy[a] = rng.choice(legal)
+        opponents.append(policy)
     base = [rng.randrange(1, 9) for _ in FEATURES]
     lo = [max(1, x - 1) for x in base]
     hi = [x + 1 for x in base]
@@ -125,8 +133,9 @@ def score(v, weights):
 
 
 def solve(vectors, weights):
-    best = max(range(len(vectors)), key=lambda i: score(vectors[i], weights))
-    return best, score(vectors[best], weights)
+    values = [score(v, weights) for v in vectors]
+    best = max(range(len(values)), key=values.__getitem__)
+    return best, values[best]
 
 
 def compile_certificate(vectors, source, lo, hi):
