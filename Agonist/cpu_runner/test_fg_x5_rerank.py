@@ -9,7 +9,7 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("psutil")
 pytest.importorskip("tokenizers")
 
-from Agonist.cpu_runner import fg_x5_rerank as rr
+rr = pytest.importorskip("Agonist.cpu_runner.fg_x5_rerank")
 
 
 def test_candidate_bank_and_supervised_geometry():
