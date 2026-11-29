@@ -13,6 +13,8 @@ FAMILIES = ("accounting", "trace_geometry", "optimizer_guard", "calibration", "s
 SPLITS = ("train", "dev", "ood")
 SEEDS = {"train": 300101, "dev": 300102, "ood": 300103}
 CUSTODY = {"teacher_data_included": False, "training_admission": "pending_independent_review"}
+TOKENIZER_SHA256 = "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+TOKENIZER_VOCAB = 49152
 
 
 def canonical(x):
@@ -196,6 +198,27 @@ def make(family, split, payload):
         "id": key, "answer": answer, "explanation": reasoning, **CUSTODY}
 
 
+def load_tokenizer(path):
+    """Accept only the frozen Aleph tokenizer.json bytes."""
+    from tokenizers import Tokenizer
+
+    file = Path(path)
+    if file.is_dir():
+        file = file / "tokenizer.json"
+    if hashlib.sha256(file.read_bytes()).hexdigest() != TOKENIZER_SHA256:
+        raise ValueError("tokenizer does not match frozen Aleph SHA-256")
+    tokenizer = Tokenizer.from_file(str(file))
+    if tokenizer.get_vocab_size(with_added_tokens=True) != TOKENIZER_VOCAB:
+        raise ValueError("tokenizer vocabulary mismatch")
+    tokenizer.no_padding()
+    tokenizer.no_truncation()
+    return tokenizer
+
+
+def record_text(row, label):
+    return row["prompt"]+"\n"+label["explanation"]+"\n"+canonical(label["answer"])
+
+
 def generate(out, *, train=1024, dev=128, ood=128, tokenizer_path=None):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
@@ -203,9 +226,7 @@ def generate(out, *, train=1024, dev=128, ood=128, tokenizer_path=None):
     prompts = set()
     tokenizer = None
     if tokenizer_path:
-        from transformers import AutoTokenizer
-
-        tokenizer = AutoTokenizer.from_pretrained(tokenizer_path, local_files_only=True, trust_remote_code=False)
+        tokenizer = load_tokenizer(tokenizer_path)
     manifests = []
     for split, size in (("ood", ood), ("dev", dev), ("train", train)):
         if not 1 <= size <= 100000:
@@ -231,8 +252,7 @@ def generate(out, *, train=1024, dev=128, ood=128, tokenizer_path=None):
                     pub.write(canonical(row)+"\n")
                     gold.write(canonical(label)+"\n")
                     if tokenizer is not None:
-                        text = row["prompt"]+"\n"+label["explanation"]+"\n"+canonical(label["answer"])
-                        token_count += len(tokenizer.encode(text, add_special_tokens=False))
+                        token_count += len(tokenizer.encode(record_text(row, label), add_special_tokens=False).ids)
                     count += 1
                     if count == size:
                         break
@@ -248,6 +268,7 @@ def generate(out, *, train=1024, dev=128, ood=128, tokenizer_path=None):
                     "bytes": byte_counts, "token_count": token_count if tokenizer is not None else None,
                     "token_count_scope": "prompt + explanation + canonical answer, no special tokens",
                     "tokenizer_local_supplied": tokenizer is not None,
+                    "tokenizer_sha256": TOKENIZER_SHA256 if tokenizer is not None else None,
                     **CUSTODY}
         (directory/"manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True)+"\n", encoding="utf-8")
         manifests.append(manifest)
@@ -255,6 +276,38 @@ def generate(out, *, train=1024, dev=128, ood=128, tokenizer_path=None):
               "unique_roots": len(seen), "unique_prompts": len(prompts), **CUSTODY}
     (out/"manifest.json").write_text(json.dumps(result, indent=2, sort_keys=True)+"\n", encoding="utf-8")
     return result
+
+
+def measure(out, tokenizer_path, report_path):
+    """Replay-verify the corpus, then measure each split/family using frozen bytes."""
+    out = Path(out)
+    manifest = verify(out)
+    tokenizer = load_tokenizer(tokenizer_path)
+    report = {"schema": "dg.lsa_research_work.tokens.v1", "tokenizer_sha256": TOKENIZER_SHA256,
+              "vocab": TOKENIZER_VOCAB, "bundle_sha256": sha(manifest),
+              "scope": "prompt + explanation + canonical answer; no special tokens or packing",
+              "splits": {}, **CUSTODY}
+    for m in manifest["splits"]:
+        split = m["split"]
+        by_family = {family: {"records": 0, "tokens": 0, "max_record_tokens": 0} for family in FAMILIES}
+        with (out/split/"public.jsonl").open(encoding="utf-8") as pub, (
+                out/split/"gold.jsonl").open(encoding="utf-8") as gold:
+            for a, b in zip(pub, gold):
+                row, label = json.loads(a), json.loads(b)
+                count = len(tokenizer.encode(record_text(row, label), add_special_tokens=False).ids)
+                stats = by_family[row["family"]]
+                stats["records"] += 1
+                stats["tokens"] += count
+                stats["max_record_tokens"] = max(stats["max_record_tokens"], count)
+        total = sum(x["tokens"] for x in by_family.values())
+        if m["token_count"] is not None and total != m["token_count"]:
+            raise ValueError("stored tokenizer count mismatch")
+        report["splits"][split] = {"tokens": total, "by_family": by_family}
+    report["train_tokens"] = report["splits"]["train"]["tokens"]
+    report["remaining_to_20m"] = max(0, 20_000_000-report["train_tokens"])
+    with Path(report_path).open("x", encoding="utf-8") as dst:
+        dst.write(json.dumps(report, indent=2, sort_keys=True)+"\n")
+    return report
 
 
 def verify(out):
@@ -292,10 +345,16 @@ def main():
     p.add_argument("--ood", type=int, default=128)
     p.add_argument("--tokenizer-path")
     p.add_argument("--verify-only", action="store_true")
+    p.add_argument("--measure-report")
     a = p.parse_args()
-    if not a.verify_only:
-        generate(a.out, train=a.train, dev=a.dev, ood=a.ood, tokenizer_path=a.tokenizer_path)
-    print(json.dumps(verify(a.out), indent=2, sort_keys=True))
+    if a.measure_report:
+        if not a.tokenizer_path:
+            p.error("--measure-report requires --tokenizer-path")
+        print(json.dumps(measure(a.out, a.tokenizer_path, a.measure_report), indent=2, sort_keys=True))
+    else:
+        if not a.verify_only:
+            generate(a.out, train=a.train, dev=a.dev, ood=a.ood, tokenizer_path=a.tokenizer_path)
+        print(json.dumps(verify(a.out), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
