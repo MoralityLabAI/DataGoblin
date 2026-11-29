@@ -75,3 +75,34 @@ def test_mesh02_fit_score_and_quarantine(tmp_path, monkeypatch):
     source.write_text("\n".join(json.dumps(row(t)) for t in [train[0], train[0], dev[0], fresh[0]]))
     assert E.quarantine(source, target, train) == {"written": 1, "excluded": 2, "duplicate": 1}
     assert json.loads(target.read_text())["prompt"] == train[0].render(M.perm_for(train[0], 0))
+
+
+
+def test_rank_box_bounds_and_transport(monkeypatch):
+    import itertools
+
+    mesh_path(monkeypatch)
+    import mesh02_rankproof as P
+
+    cases = 0
+    for domain in range(1, 10):
+        for distinct in range(1, domain + 1):
+            embeddings = list(itertools.combinations(range(1, domain + 1), distinct))
+            for i in range(distinct):
+                for j in range(distinct):
+                    values = [e[i] - e[j] for e in embeddings]
+                    assert P.diff_interval(i, j, distinct, domain) == (min(values), max(values))
+                    cases += 1
+    assert cases == 825
+    source = ((9, 5, 1), (8, 4, 2), (7, 6, 3), (6, 7, 4))
+    target = ((9, 6, 1), (8, 4, 2), (7, 7, 3), (6, 8, 4))
+    proof = P.make_proof("gb_budget", source, 0)
+    assert P.check_proof(proof, source)[0]
+    assert P.check_proof(proof, source[::-1])[0]
+    assert not P.check_proof(proof, target)[0]
+    assert not P.check_proof(proof, ((10, 5, 1), *source[1:]))[0]
+    for entry in P.campaign(1000)["families"].values():
+        counts = entry["counts"]
+        assert counts["false_accept"] == counts["false_reject"] == 0
+        assert counts["zero_query_invalid"] == 0
+        assert counts["residual_obligations"] <= counts["full_obligations"]
