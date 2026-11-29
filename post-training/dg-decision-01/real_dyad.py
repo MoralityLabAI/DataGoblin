@@ -12,7 +12,6 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 LIQUID_SHA = "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4"
@@ -56,7 +55,8 @@ def cases() -> list[Case]:
                         break
                 menu = "\n".join(f"{label}: {row[0]}, {row[1]}, {row[2]}"
                                  for label, row in zip(LABELS, values, strict=True))
-                prompt = f"Research action selection. {rule}\nColumns: {names}\n{menu}\nAnswer with one letter.\nAnswer:"
+                prompt = (f"Research action selection. {rule}\nColumns: {names}\n{menu}\n"
+                          "Answer with one letter.\nAnswer:")
                 out.append(Case(root, family, split, prompt, utility))
     return out
 
@@ -105,7 +105,7 @@ def liquid(args: argparse.Namespace, data: list[Case]) -> dict[int, str]:
                     try:
                         if request(port, "health").get("status") == "ok":
                             break
-                    except (OSError, URLError):
+                    except OSError:
                         pass
                     time.sleep(1)
                 else:
