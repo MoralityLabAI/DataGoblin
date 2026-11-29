@@ -26,3 +26,4 @@ jobs:
       - run: python training/synval/repair.py --steps 8 --seeds 1 --replication-seeds 0 --warmups 8 > "${RUNNER_TEMP}/synval-repair.json"
       - run: python training/synval/entrenchment.py --seeds 1 --max-repair 8 --order-steps 8 > "${RUNNER_TEMP}/synval-entrenchment.json"
       - run: python training/synval/localization.py --seeds 1 --warmup 8 --repair 8 > "${RUNNER_TEMP}/synval-localization.json"
+      - run: python training/synval/family_screen.py --seeds 1 --warmup 8 --repair 8 > "${RUNNER_TEMP}/synval-family-screen.json"

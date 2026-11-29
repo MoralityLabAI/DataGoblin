@@ -38,3 +38,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-02c](ENTRENCHMENT.md): repair scaling, recurrent-cell/head/full reset controls, loss-normalization control and censored recovery debt.
 
 - [SYNVAL-02d](LOCALIZATION.md): count-matched GRU gate interventions and a second, nonlinear task family; explicit counterexample to universal endpoint-training debt.
+
+- [SYNVAL-03](FAMILY_SCREEN.md): 16 procedural families, matched-budget trace allocation, calibration/assessment splits, uniform and oracle controls.
