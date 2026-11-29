@@ -1,0 +1,102 @@
+name: DG-LEAN-01 public source intake transport
+on:
+  push:
+    branches: ['data/dg-lean-01-master-corpus']
+    paths: ['.github/workflows/dg-lean-01-public-intake.yml']
+permissions:
+  contents: read
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Gather only pinned public source candidates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import os, json, hashlib, pathlib, re, urllib.request, urllib.parse, time, concurrent.futures
+          ROOT=pathlib.Path("intake")
+          ROOT.mkdir(exist_ok=True)
+          PINS=[["patrickdugan/MathCan","9d24071dbaefe78b1ab40634c06b210393e041b2","daff4818471f8087f57172ca7dcd98c33b369bc2"],["MoralityLabAI/LoopedTransformers","f86175f6a31c4d64f86f773df8e5cd78b70e5684","600b06162531be6950cae7e18b99ab0bb476b805"],["MoralityLabAI/EvalMath","3c9afc089d4e3ef57b876d19952a270fe44944dc","795aa277a8771a19225eb98de3bed8505168db95"],["MoralityLabAI/BPD","d7457b8459ea1a32d6abddbf92ff73304a873fba","4d17f31d3bb938391becdcd7cdb355c1df0b8c01"],["MoralityLabAI/HybridTRMLDT","8446ca17adfd9f7e4a600c6f398c7cb40962933e","3f6f2907af4983013fc25e2d14556889d3eb99ff"],["patrickdugan/tensor-lab","3ad92e517333905fa4cca3e9a8a6bdcf1767921d","5cf87ddc567301577aca97943cb4aa727c8cc3fc"],["MoralityLabAI/Compactification-Theory","d10e638bb0a50ed6b1202bcfe89e14c758e429b2","f84240e369c154194e651209c42e5bedf99c23f3"],["patrickdugan/OntologicalProofs","520006b4611f549ad9f0501dfee250f4052ce7e4","85e833049a7d9b6f171157ba97ff4956227d66e2"],["patrickdugan/leanp2p","0ab5e9a4d7bd5d30fabc43742938acb075d8dbe7","8dc189f9163ad4fb648dd6710724bc8085f8b7d5"],["patrickdugan/btc-verified","2fdeb40ca2b3f289896ed14a3340ad231cd16538","935889de54df1b4379604cd07dcf52e6882fc784"],["patrickdugan/neoplatonic-lean","0f6d3e470ca0f132729a32895ce7a5b04418b008","471cd15fa13ad7c86ed509421efb5ad180fa1df1"],["patrickdugan/TradeLayer-Rust","7f283e1a95747930f14dbd1ee62c74b944d6acd6","685e1bd8833f123da45c1aaa9edcf481700e284c"],["patrickdugan/bitcoin-rs","dd6c2040606cc5069923211e5371decfd43cdb9d","77958a4cda27aaa692db0408000498129abe86d4"],["patrickdugan/beyond-bayes","abc89f73d223f00305eb0416a34fe5aee602494d","45b100b2707593c4d77e01c640e502273b8ae740"],["patrickdugan/bitcoin-liquidity-formal","e06d5f92fa8e6f73f7745b6cb7a0bf74091002ec","1463b07ab75e6b3cbf569fc873ace1e66b914e0b"],["patrickdugan/UTXO-Ref","f848cbfb61fb8cec5988227887594054669ec292","5d4a1b260686bfd27a4f38cf60aac120789aa82b"],["patrickdugan/BitAgent","91a3d2d6ee0507edffef4b32871a91c71182eb3a","3f598e3ea504ae705e841264c37fc7eb3e3d9653"],["patrickdugan/SystemicRiskBench","8df4276265c348e24e98f9968848074d1d82fdfe","1b9b15027f3e65c130bc530410e125b4dee086a9"],["patrickdugan/cryptanalytic-discovery-lab","92d58f86743a9423271ffc1d68e47db2edb7cdea","5a4ff6a6e29f4c3802212a131a02846e28dfebfc"]]
+          def get(url, api=False):
+              for attempt in range(3):
+                  try:
+                      headers={"User-Agent":"DG-LEAN-01"}
+                      if api:
+                          headers["Accept"]="application/vnd.github+json"
+                          if attempt==0 and os.getenv("GH_TOKEN"): headers["Authorization"]="Bearer "+os.environ["GH_TOKEN"]
+                      with urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=35) as f: return f.read()
+                  except Exception:
+                      if attempt==2: raise
+                      time.sleep(1+attempt)
+          def eligible(repo,row):
+              p=row["path"]; q=p.lower()
+              if row["mode"] not in ("100644","100755") or row["size"]>500000: return False
+              if q.endswith(".lean"):
+                  if any(re.search(r"(^|[_-])(test|tests|dev|val|validation|heldout|holdout|sealed|confirmation|confirm|eval)([_\-.]|$)",x) for x in q.split("/")): return False
+                  if repo.endswith("/LoopedTransformers") and ("/certificates/" in q or "/results/" in q or "/review/" in q): return False
+                  if repo.endswith("/EvalMath") and q.startswith(("fixtures/","output/","gyms/")): return False
+                  if "/external/" in "/"+q: return False
+                  return True
+              return pathlib.PurePosixPath(p).name.lower() in {"lean-toolchain","lakefile.toml","lakefile.lean","lake-manifest.json","license","license.md","copying","lean_status.md"} or (p=="README.md" and row["size"]<50000)
+          def retrieve(repo,commit,row):
+              p=row["path"]
+              data=get("https://raw.githubusercontent.com/"+repo+"/"+commit+"/"+urllib.parse.quote(p,safe="/"))
+              assert len(data)==row["size"],"size mismatch"
+              assert hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()==row["sha"],"blob mismatch"
+              dest=ROOT/"sources"/repo/p
+              dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(data)
+              return len(data)
+          summary=[]
+          with (ROOT/"inventory.jsonl").open("w") as inv,(ROOT/"failures.jsonl").open("w") as err:
+            for repo,commit,tree in PINS:
+              try:
+                raw=json.loads(get(f"https://api.github.com/repos/{repo}/git/trees/{tree}?recursive=1",True))
+                assert not raw.get("truncated") and raw["sha"]==tree
+                rows=[r for r in raw["tree"] if r["type"]=="blob"]
+              except Exception as ex:
+                err.write(json.dumps({"repository":repo,"stage":"tree","error":type(ex).__name__})+"\n");continue
+              lean=[r for r in rows if r["path"].endswith(".lean")]
+              selected=[r for r in rows if eligible(repo,r)]
+              for r in lean:
+                inv.write(json.dumps({"repository":repo,"commit":commit,"tree":tree,**r,"selected":eligible(repo,r)},ensure_ascii=False)+"\n")
+              count=0;size=0;lean_count=0
+              with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+                futures={pool.submit(retrieve,repo,commit,r):r for r in selected}
+                for f in concurrent.futures.as_completed(futures):
+                  r=futures[f]
+                  try: size+=f.result();count+=1;lean_count+=int(r["path"].endswith(".lean"))
+                  except Exception as ex: err.write(json.dumps({"repository":repo,"path":r["path"],"error":type(ex).__name__})+"\n")
+              summary.append(dict(repository=repo,commit=commit,tree=tree,lean_files=len(lean),lean_bytes=sum(r["size"] for r in lean),materialized_files=count,materialized_lean=lean_count,materialized_bytes=size,selected=len(selected)))
+          (ROOT/"receipt.json").write_text(json.dumps(summary,indent=2)+"\n")
+          print("Repositories inventoried:",len(summary),"Lean source files transferred:",sum(r["materialized_lean"] for r in summary))
+          
+          PY
+      - name: Encrypt the transport archive for local review
+        run: |
+          umask 077
+          cat > recipient.pem <<'PEM'
+          -----BEGIN PUBLIC KEY-----
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmavc74VPKTk+j5qQTqf3
+          rMpXDEnkaFCV4asUAYzZcE00cEvG2/Oeuo4wRpnar4S8yqqzf4UqvLV5Fz7Z595n
+          bM7EvVtfNurrNA2PbTO/H9JLQWKUv0yX9232/xCwkL/jmJi5piYoR1ImCBnWvE1U
+          Yx2ggBlXI/9iQKpU240LDiNir5UT/NTO4UWXUxSk2e2Sz1AthEGJLbd6M8klH/nY
+          WtCcXesDbkJeRGtjmedeo5Ycm16wjuzUue4IJ/3hhAaY9VjL6Msiosk42t/ybF/s
+          yqzZ7/ejWgl8wPReQbf+YPfy+nmTqUisQL8E/BOUw4FXJGX+PQZyuo8+K4EtyNbF
+          3QIDAQAB
+          -----END PUBLIC KEY-----
+          PEM
+          mkdir transfer
+          openssl rand -hex 32 > key
+          tar -czf intake.tar.gz intake
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass file:key -in intake.tar.gz -out transfer/intake.enc
+          openssl pkeyutl -encrypt -pubin -inkey recipient.pem -in key -out transfer/key.enc -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
+          rm -f key intake.tar.gz recipient.pem
+          rm -rf intake
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dg-lean-01-public-source-transport
+          path: transfer/
+          retention-days: 1
+          if-no-files-found: error
