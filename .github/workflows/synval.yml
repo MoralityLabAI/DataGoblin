@@ -63,3 +63,6 @@ jobs:
           python training/synval/strategy.py --family consume --seed 90 --caps 2048 > "${RUNNER_TEMP}/strategy-consume.json"
           python training/synval/strategy.py --family recharge --seed 90 --caps 2048 > "${RUNNER_TEMP}/strategy-recharge.json"
           python training/synval/strategy_baselines.py > "${RUNNER_TEMP}/strategy-baselines.json"
+      - run: |
+          python training/synval/mistakes.py --family consume --seed 90 --pilot-cap 2048 --caps 2048 > "${RUNNER_TEMP}/mistakes-consume.json"
+          python training/synval/mistakes.py --family recharge --seed 90 --pilot-cap 2048 --caps 2048 > "${RUNNER_TEMP}/mistakes-recharge.json"

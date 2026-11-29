@@ -62,3 +62,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-13](MACHINES.md): primitive-enriched curriculum, four non-group machines, fixed-budget decomposition and class-imbalance diagnostics.
 
 - [SYNVAL-14](STRATEGY.md): verified branching resource games, five strategic-decision curricula, closed-loop reward and receding-horizon controls.
+
+- [SYNVAL-15](MISTAKES.md): actual student-error collection, matched-format replay, regret, counterfactual pairs and concentration diagnostics.
