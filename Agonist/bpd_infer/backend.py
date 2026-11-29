@@ -594,7 +594,7 @@ class AgonistBPDInferenceBackend:
         else:
             fg_v = torch.zeros_like(fg_u)
         fg_rand_u = rand_basis[:, :fg_rank].contiguous()
-        fg_rand_v = torch.randn_like(fg_v, generator=gen)
+        fg_rand_v = torch.randn(fg_v.shape, dtype=fg_v.dtype, device=fg_v.device, generator=gen)
         if float(fg_v.norm().item()) > 0:
             fg_rand_v = fg_rand_v * (fg_v.norm() / fg_rand_v.norm().clamp_min(1e-8))
 
