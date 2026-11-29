@@ -1,27 +1,52 @@
 # Aleph next 1.15B: Taiwan campaign
 
-**Status: plan + source registry, no new corpus payload admitted.** The branch contains metadata only. It does not change live training or authorize paid teacher calls.
+Status: implementation and metadata; no new corpus payload admitted. No live training change, paid teacher calls, or public corpus upload.
 
-## Inputs
+## First three shards
 
-- `campaign.json`: target source mix, exclusions, exact full-group shard schedule, checkpoint and release gates.
-- `code-repos-20261129.json`: 49 source tree census entries, 48 syntactically valid tree pins; recurrentgemma pin quarantined. Estimates are bytes / 3.5, not actual frozen-tokenizer counts. Git trees must be resolved and their hashes verified; repository licenses are insufficient for vendored content.
-- `metta-pinned-sources.json`: 13 recovered pinned sources of the earlier 28-repository discovery census. Reserved OOD source stays out of train. Remaining registry discovery is an open dependency.
-- Existing release collector/admission/packer implementation is pinned at `e8d395f3051eabd4a340ad1d54d39e08856310bd` under `training/aleph_next/next450m/`. Its paths, lane list, source limits and number of shards are hard-coded for that campaign; reuse its validated primitives after porting to a separate work directory. Do not edit the existing 450M release or run its old builder against the new campaign as-is.
+The first 150,208,512 scheduled positions are split into three identical 50,069,504-position shards, each 191 full update groups. Per-shard targets: 15M code, 20,069,504 general anchors, 6M frontier reasoning, 0.5M MeTTa, 4M research taste, 3M formal math, 1M games/synthetic, 0.5M native research. Remaining shards retain the campaign totals. These are admission targets, not measured source yields.
 
-## Preparation and first release
+All 49 specialized repository tree pins are now present (RecurrentGemma resolved from the current HEAD tree); all 28 MeTTa discovery commit pins are present, with a separate OOD reservation. MeTTa's 693 MB deduplicated discovery inventory includes 649 MB bulk/generated material; the 14.24 MB small, permissively licensed metadata subset still needs file-level review. The 110M target is conditional; no bulk or unknown-license rows may silently fill it.
 
-1. On the host with private HF access, recover exact stage100M and stage400M dataset revisions matching the receipt index SHA256s. Download the prior pilot, both historical train/dev releases, and all nine 450M shards at the pinned HF revision. Verify member bytes and indexes; use the actual previous tokenized document rows (including stored unused rows), not just the 450M receipt summary. Add local sealed test/dev/OOD panels. Do not upload restricted data.
-2. Rebuild custody exact keys, root lineage, and sampled 64-token windows from these verified bytes. The prior 450M index excluded only the previous 400M plus pilot; reusing it unchanged would miss the whole 450M. Fail closed on missing prior shards, inconsistent hashes, or missing evaluation custody. Track full SHA256 in addition to the existing sampled-index heuristic.
-3. Stream the named general sources first (fresh documents, pinned revisions, source/license/attribution and screened text), and retrieve the 49 pinned code trees and MeTTa registries in parallel on CPU with bounded RAM. Generate candidate JSONL in the existing admit.py schema (doc_id, root, family, lane, parent_lane, objective, view, verification, text, source_uri, source_revision, source_path, source_sha256, rights, custody). The code/symbolic/research lanes require file-level rights and provenance, explicit eval/benchmark path and lineage exclusion, and output-free notebook extraction. Do not execute arbitrary downloaded source. Keep test code that defines behavior separate from benchmark examples/answers.
-4. Pull only the train and cleared-open rows of the pinned research-taste staging. For Fable select full split, exclude overlapping lite/mirrors, scrub secrets and private paths, preserve evidence-bearing segments and original root lineage. Use the old 300M receipts and all nine next450M shards as exclusion references; match paraphrased question/task families where possible. For mathematical solutions and games retain actual verification status; never promote attributed model output to oracle-verified.
-5. Freeze admitted positions by source and root; record scan/admit/rejection, rights, provenance, split, actual frozen-tokenizer positions, supervised labels, and source revision. Quotas in campaign.json are aspirational. Enforce code repo cap, root view cap, no wraparound, no test leakage. Measure deficits and approve an explicit replacement quota receipt within campaign fallback limits; never silently pad with duplicated roots or unverified traces.
-6. Build shards 1–3 first, each 191 full update groups. Reuse pinned packer/stream with 2048 context and 49,152 vocab; test whole-root assignment, group positions, no leakage, hashes and mid-shard replay parity. For each release publish private HF data with immutable revision and signed/checksummed manifest and verify remote members before issuing GO. Metadata receipts only in public Git. Queue next shards independently when admitted and verified.
-7. Bind first stage to actual terminal checkpoint manifest and cursor, preserving optimizer/master state, RNG and absolute LR clock. Nominal starts are bookkeeping; do not advance from a stale step-1179 record or reset AdamW/LR. First three shards lead to nominal 1,000,834,048 positions. Subsequent 19 full shards and final 185-group shard lead to nominal 2,000,651,264. Final exact counts derive from the actual cursor, not nominal start.
-8. Keep a durable checkpoint and evaluation receipt at every shard boundary. Compare baseline and per-lane heldouts (general, math, code, Lean, games, agent decisions, mechinterp). Stop on nonfinite loss/state, missing verified data, replay mismatch, regression outside a predeclared tolerance, exhausted approved budget or disk threshold. Resume only from verified durable checkpoints. No paid teacher calls and no live-job mutation.
+## Code and receipts
 
-## Limits / handoff
+- campaign.json: exact 23-shard targets and schedule; no release-ready flag.
+- custody-pins.json: historical 100M/400M train and dev digests, all nine 450M member/index/admission/replay digests, pilot hash.
+- code-repos-20261129.json and metta-pinned-sources.json: source discovery registries, not admitted data.
+- verify_custody.py: authenticate on the corpus host, find historical HF revisions matching pinned digests, download and verify all row shards, and bind sealed eval panels.
+- build_custody_index.py: rebuild full SHA-256, root, exact-key and sampled-window indices from actual verified train/eval bytes.
+- collect_candidates.py: deterministic, checksum-sealed Git and HF candidate parts from explicit source review manifests. No downloaded code execution. Task-specific adapters for Fable, Lean, MeTTa graph data, games and verified synthetic data must preserve source roots and verification receipts.
+- intake.py: disk-backed SQLite admission, cross-lane/root/duplicate checks, per-repository code cap, deterministic whole-root selection, exact quota packing through the pinned primitives, local full replay and atomic shard promotion. Fail closed on shortfall.
+- publish_shard.py: optional private-only immutable HF publishing and readback verification; does not start training.
+- run_first3.py: resumable local orchestration for verified custody, admission and first three shard builds.
+- tests/unit/test_next1150m_intake.py: synthetic control-plane tests; real-data replay requires host access.
 
-The data sources have not been downloaded or tokenized here; no new admitted positions or GO release are claimed. Private HF tokens, exact historical revisions, actual terminal checkpoint and host access are prerequisites for a real run. The first three shards should be built before more training is enqueued. Existing source scripts are Windows-specific and must be parameterized for the active host. An exact full MeTTa registry and rights-reviewed replacement for the malformed RecurrentGemma tree pin remain outstanding.
+## Run on authenticated corpus host
 
-At the historical planning rate of 5.5 hours / 100M positions and 13 compute units / 100M, the nominal 1.150026B campaign would consume about 63.3 active training hours and 149.5 units (excludes fetch, qualification, interruptions, and already scheduled work). Recalculate from current receipts before launching. This is not a spend authorization.
+Use Python 3.10+ with numpy, tokenizers==0.22.2, pyarrow, huggingface_hub and datasets. Use the existing HF cached authentication or environment token. Do not copy credentials into Git.
+
+Use a separate work directory. Obtain the historical full runner checkout at commit 63e79f3b877ec9368db0b312f17ea38a92cfe34e: its packing.py and stream.py SHA-256 digests were independently checked against the 450M freeze. The release-only branch does not contain the full runner. Keep the exact SmolLM2 tokenizer.json (digest in campaign.json).
+
+The work directory expects reviewed candidate parts at candidates/<lane>/<slug>/part-NNNN.jsonl plus a .jsonl.done receipt containing sha256. Candidate records must identify doc_id, canonical root, family, lane, parent_lane, verification, source_uri, source_revision, source_path, source_sha256, rights, rights_status=cleared, review_receipt_sha256, custody=train, text. Rights review and semantic lineage/benchmark screening must be performed before creating these records. The generic collector supports only approved path/blob pairs for Git, or reviewed source-wide train text streams for general/research lanes; it cannot automatically verify legal rights or proofs. Keep source review receipts local. Do not reuse historical 450M collectors unchanged (their paths and lane lists are hard-coded).
+
+Use a sealed-eval manifest with schema aleph.next1150m.sealed-eval.v1 and nonempty panels array. Each panel includes panel_id, split (dev/test/ood), relative path to local tokenized JSONL, and SHA-256. Rows must contain token_ids and preserve root/lineage. The full historical dev panels are already separately included by the verifier. Keep sealed panels private.
+
+Run (replace local paths):
+```sh
+python run_first3.py --work /data/aleph-next1150m \
+  --pilot /data/Aleph-10M-replacement-v2.zip \
+  --sealed-eval-manifest /data/sealed-panels/manifest.json \
+  --primitives /data/dg-pinned-runner --tokenizer /data/tokenizer.json
+```
+
+Run collect_candidates.py --help for explicit review-manifest input. For custom adapters, write reviewed candidate parts using the PartWriter class. The orchestrator runs admission against ready parts and stops with a lane-specific HOLD if any shard lacks admitted positions. Additional completed parts can be added and the same command rerun. The admission DB is bound to the exact campaign and prior index, preventing silent quota changes. For more than three shards, explicitly set --through.
+
+Once a local shard has a successful full replay, publish explicitly:
+```sh
+python publish_shard.py --work /data/aleph-next1150m --repo AlephFunk/aleph-next-1150m-v1 --shard 1
+```
+A successful readback yields a data-ready receipt. It still requires an actual terminal checkpoint manifest and cursor (model weights, FP32 master weights, AdamW state, RNG, absolute LR, stream counters); do not resume from stale step 1179, reset AdamW/LR, or modify the live job. Nominal stage starts are bookkeeping. Re-index only through qualified procedure if the actual terminal cursor differs. Keep durable checkpoints and evaluation receipts at each shard boundary.
+
+## Qualification boundary
+
+The registry recovery, source-pinned primitives, schedule arithmetic and implementation are committed. The private HF corpus and local pilot/eval/tokenizer bytes were unavailable in the authoring environment, so the collector, index, admission, full replay and publisher have not been executed on real data. Full Python/CI qualification and throughput measurement remain required. No new admitted positions or GO receipt is claimed. The campaign has a conditional 110M MeTTa target; any replacement quota requires a new explicit frozen receipt. No paid teacher calls. Estimated historical training time for the full campaign is 63.3 active hours, excluding acquisition and interruptions.
