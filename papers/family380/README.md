@@ -1,0 +1,17 @@
+# Family 380 certificate-oriented reasoning data
+
+Canonical executable suite: [EvalMath family 380 branch](https://github.com/MoralityLabAI/EvalMath/tree/research/family380-certificate-first-20261129/gyms/Family380). Use its exact verifier as environment-owned truth. No protected roots or model rollouts have been used.
+
+## Sources and scope
+
+- [Kalai, 2026-11-28](https://gilkalai.wordpress.com/2026/11/28/the-polynomial-hirsch-conjecture-is-false-and-other-big-news-on-linear-programming/)
+- [OpenAI LP manuscript and source](https://github.com/openai/math/tree/main/preprints/Strongly-polynomial-linear-programming-November-24-2026)
+- [Extremal prices theorem and proof overview](https://github.com/openai/math/blob/main/preprints/Strongly-polynomial-linear-programming-November-24-2026/build/overview.tex)
+- [OpenAI Hirsch manuscript and source](https://github.com/openai/math/tree/main/preprints/Superpolynomial-graph-diameter-of-simple-polytopes-November-24-2026)
+- [Lean formalization scope/comparators](https://github.com/openai/math/blob/main/lean/docs/380.md)
+
+The upstream rational RAM formalization covers feasibility and optimization certificates, polynomial instruction count and polynomial intermediate bit lengths. The paper also claims real-coefficient LP and convex QP, deterministic mean-payoff games in strongly polynomial time, and rational stochastic games in polynomial bit time. The latter extensions are not listed as formalized in the scope document. Hirsch is formalized for bounded simple rational polytopes, including low-dimensional face moves and objective-gap-separated vertices. A long path under one pivot rule does not establish a large graph diameter. A strongly polynomial algorithm need not be a practically fast solver. We reviewed statements/scope and selected proof primitives, not the entire upstream proof or a Lean replay.
+
+Curriculum (no model-generated data committed): HIRSCH-01 path versus global certificate and counterexamples; COMP-LP-01 positive row scaling, primal/dual transport, arithmetic non-preservation; EXTREMAL-01 query/answer traces with adversarial legal labels; FIXPOINT-01 exact bracket and residual certificate; STOCH-GAME-01 rational Bellman policy certificates, including forged negative examples. Train public fixtures only; retain immutable world lineage, solver version, exact answer and verifier status. Split by underlying generator/world family before augmentation; never use evaluation roots for distillation. Use separate proposer reasoning and environment-verifier receipt; accept only verified answers. For research rollouts, require choice rationale, failed hypotheses, exact verification and explicit uncertainty; reward certificate-valid completion and debit calls/tokens/bit cost.
+
+Post-training arms: direct answer, teacher verified trace, compressed certificate trace, and adversarial repair under matched tokens. Report verifier acceptance, transfer to new world families, calibration and cost. Register root-level preflight before any causal claim. No generated corpus, paid calls, weights or hidden seeds in this PR. Local source-only Node reference exists upstream; adapt into the existing GDK recipe rather than a parallel hillclimb driver. Repository-wide pytest/ruff not run from this connector environment.
