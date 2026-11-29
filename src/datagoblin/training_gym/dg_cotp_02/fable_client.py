@@ -12,6 +12,8 @@ Strict compliance:
 
 from __future__ import annotations
 
+import gzip
+import hashlib
 import json
 import re
 import time
@@ -271,6 +273,43 @@ def submit_fable_batch(
     }
 
 
+def extract_response_content(msg: dict[str, Any]) -> dict[str, Any]:
+    """Extract visible text and any provider-returned thinking blocks without discarding raw blocks."""
+    raw_blocks = list(msg.get("content") or [])
+    visible_parts: list[str] = []
+    thinking_blocks: list[dict[str, Any]] = []
+    thinking_parts: list[str] = []
+    has_redacted_thinking = False
+    for blk in raw_blocks:
+        if not isinstance(blk, dict):
+            continue
+        btype = blk.get("type")
+        if btype == "text":
+            visible_parts.append(str(blk.get("text", "")))
+        elif btype == "thinking":
+            thinking_blocks.append(dict(blk))
+            t_text = str(blk.get("thinking") or "")
+            if t_text:
+                thinking_parts.append(t_text)
+        elif btype == "redacted_thinking":
+            thinking_blocks.append(dict(blk))
+            has_redacted_thinking = True
+    visible_text = "\n".join(visible_parts).strip()
+    returned_thinking_text = "\n".join(thinking_parts).strip()
+    stop_reason = msg.get("stop_reason")
+    return {
+        "visible_text": visible_text,
+        "visible_chars": len(visible_text),
+        "thinking_blocks": thinking_blocks,
+        "returned_thinking_text": returned_thinking_text,
+        "returned_thinking_chars": len(returned_thinking_text),
+        "has_redacted_thinking": has_redacted_thinking,
+        "raw_content_blocks": raw_blocks,
+        "truncated": stop_reason == "max_tokens",
+        "refused": stop_reason == "refusal",
+    }
+
+
 def poll_and_collect_fable_batch(
     *,
     ledger: BudgetLedger,
@@ -280,7 +319,7 @@ def poll_and_collect_fable_batch(
     max_wait_seconds: float = 1800.0,
     key_file: Path | None = None,
 ) -> dict[str, Any]:
-    """Poll Anthropic Message Batch until ended, collect visible outputs, and reconcile ledger."""
+    """Poll Anthropic Message Batch until ended, preserve complete raw responses before parsing, and reconcile ledger."""
     out_dir.mkdir(parents=True, exist_ok=True)
     api_key = load_anthropic_api_key(key_file)
     headers = _anthropic_headers(api_key)
@@ -308,6 +347,16 @@ def poll_and_collect_fable_batch(
         if res_resp.status_code != 200:
             raise RuntimeError(f"Batch results error ({res_resp.status_code}): {res_resp.text[:400]}")
 
+    # Preserve complete raw provider payloads BEFORE any parsing.
+    raw_bytes = res_resp.content
+    raw_sha256 = hashlib.sha256(raw_bytes).hexdigest()
+    raw_status_path = out_dir / f"status_{batch_id}.json"
+    raw_status_path.write_text(json.dumps(status_obj, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    raw_gz_path = out_dir / f"raw_{batch_id}.jsonl.gz"
+    with gzip.open(raw_gz_path, "wb", compresslevel=6) as gz_handle:
+        gz_handle.write(raw_bytes)
+    raw_gz_sha256 = hashlib.sha256(raw_gz_path.read_bytes()).hexdigest()
+
     collected: dict[str, Any] = {}
     for line in res_resp.text.splitlines():
         if not line.strip():
@@ -319,8 +368,7 @@ def poll_and_collect_fable_batch(
         if rtype == "succeeded":
             msg = result["message"]
             usage = dict(msg.get("usage", {}))
-            visible_parts = [blk.get("text", "") for blk in msg.get("content", []) if blk.get("type") == "text"]
-            visible_text = "\n".join(visible_parts).strip()
+            extracted = extract_response_content(msg)
             cost_micro = ledger.reconcile_request(
                 custom_id=cid,
                 status="succeeded",
@@ -329,12 +377,27 @@ def poll_and_collect_fable_batch(
             )
             collected[cid] = {
                 "custom_id": cid,
+                "batch_id": batch_id,
                 "status": "succeeded",
                 "message_id": msg.get("id"),
+                "model": msg.get("model"),
                 "stop_reason": msg.get("stop_reason"),
+                "stop_sequence": msg.get("stop_sequence"),
+                "stop_details": msg.get("stop_details"),
                 "usage": usage,
                 "reconciled_micro_usd": cost_micro,
-                "visible_text": visible_text,
+                "visible_text": extracted["visible_text"],
+                "visible_chars": extracted["visible_chars"],
+                "thinking_blocks": extracted["thinking_blocks"],
+                "returned_thinking_text": extracted["returned_thinking_text"],
+                "returned_thinking_chars": extracted["returned_thinking_chars"],
+                "has_redacted_thinking": extracted["has_redacted_thinking"],
+                "truncated": extracted["truncated"],
+                "refused": extracted["refused"],
+                "raw_content_blocks": extracted["raw_content_blocks"],
+                "raw_response": row,
+                "raw_jsonl_sha256": raw_sha256,
+                "raw_jsonl_gz_sha256": raw_gz_sha256,
                 "teacher_provenance": FABLE_PROVENANCE.to_dict(),
             }
         else:
@@ -346,10 +409,22 @@ def poll_and_collect_fable_batch(
             )
             collected[cid] = {
                 "custom_id": cid,
+                "batch_id": batch_id,
                 "status": str(rtype or "failed"),
                 "error": result.get("error"),
                 "reconciled_micro_usd": cost_micro,
                 "visible_text": "",
+                "visible_chars": 0,
+                "thinking_blocks": [],
+                "returned_thinking_text": "",
+                "returned_thinking_chars": 0,
+                "has_redacted_thinking": False,
+                "truncated": False,
+                "refused": False,
+                "raw_content_blocks": [],
+                "raw_response": row,
+                "raw_jsonl_sha256": raw_sha256,
+                "raw_jsonl_gz_sha256": raw_gz_sha256,
                 "teacher_provenance": FABLE_PROVENANCE.to_dict(),
             }
 
@@ -360,7 +435,12 @@ def poll_and_collect_fable_batch(
         "processing_status": "ended",
         "collected_count": len(collected),
         "succeeded_count": sum(1 for v in collected.values() if v["status"] == "succeeded"),
+        "truncated_count": sum(1 for v in collected.values() if v.get("truncated")),
+        "refused_count": sum(1 for v in collected.values() if v.get("refused")),
         "results_path": out_path.as_posix(),
+        "raw_results_gz_path": raw_gz_path.as_posix(),
+        "raw_jsonl_sha256": raw_sha256,
+        "raw_jsonl_gz_sha256": raw_gz_sha256,
         "ledger_summary": ledger.summary(),
     }
 

@@ -1,0 +1,195 @@
+name: DG-LEAN-02 public admission audit
+on:
+  push:
+    branches: ['research/dg-lean-foundry-01']
+    paths: ['.github/workflows/dg-lean-02-public-admission.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  public-token-rights:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dg-lean-01-frozen-tokenizer
+          run-id: 46267968367
+          github-token: ${{ github.token }}
+          path: tokenizer
+      - name: Verify frozen tokenizer and runtime wheel
+        run: |
+          echo '9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c  tokenizer/tokenizer.json' | sha256sum -c -
+          echo '51b7eabb104f46c1c50b486520555715457ae833d5aee9ff6ae853d1130506ff  tokenizer/tokenizers-0.21.4-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl' | sha256sum -c -
+          python -m pip install --no-index --no-deps tokenizer/*.whl
+      - name: Gather only pinned public source candidates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import os, json, hashlib, pathlib, re, urllib.request, urllib.parse, time, concurrent.futures
+          ROOT=pathlib.Path("intake")
+          ROOT.mkdir(exist_ok=True)
+          PINS=[["patrickdugan/MathCan","9d24071dbaefe78b1ab40634c06b210393e041b2","daff4818471f8087f57172ca7dcd98c33b369bc2"],["MoralityLabAI/LoopedTransformers","f86175f6a31c4d64f86f773df8e5cd78b70e5684","600b06162531be6950cae7e18b99ab0bb476b805"],["MoralityLabAI/EvalMath","3c9afc089d4e3ef57b876d19952a270fe44944dc","795aa277a8771a19225eb98de3bed8505168db95"],["MoralityLabAI/BPD","d7457b8459ea1a32d6abddbf92ff73304a873fba","4d17f31d3bb938391becdcd7cdb355c1df0b8c01"],["MoralityLabAI/HybridTRMLDT","8446ca17adfd9f7e4a600c6f398c7cb40962933e","3f6f2907af4983013fc25e2d14556889d3eb99ff"],["patrickdugan/tensor-lab","3ad92e517333905fa4cca3e9a8a6bdcf1767921d","5cf87ddc567301577aca97943cb4aa727c8cc3fc"],["MoralityLabAI/Compactification-Theory","d10e638bb0a50ed6b1202bcfe89e14c758e429b2","f84240e369c154194e651209c42e5bedf99c23f3"],["patrickdugan/OntologicalProofs","520006b4611f549ad9f0501dfee250f4052ce7e4","85e833049a7d9b6f171157ba97ff4956227d66e2"],["patrickdugan/leanp2p","0ab5e9a4d7bd5d30fabc43742938acb075d8dbe7","8dc189f9163ad4fb648dd6710724bc8085f8b7d5"],["patrickdugan/btc-verified","2fdeb40ca2b3f289896ed14a3340ad231cd16538","935889de54df1b4379604cd07dcf52e6882fc784"],["patrickdugan/neoplatonic-lean","0f6d3e470ca0f132729a32895ce7a5b04418b008","471cd15fa13ad7c86ed509421efb5ad180fa1df1"],["patrickdugan/TradeLayer-Rust","7f283e1a95747930f14dbd1ee62c74b944d6acd6","685e1bd8833f123da45c1aaa9edcf481700e284c"],["patrickdugan/bitcoin-rs","dd6c2040606cc5069923211e5371decfd43cdb9d","77958a4cda27aaa692db0408000498129abe86d4"],["patrickdugan/beyond-bayes","abc89f73d223f00305eb0416a34fe5aee602494d","45b100b2707593c4d77e01c640e502273b8ae740"],["patrickdugan/bitcoin-liquidity-formal","e06d5f92fa8e6f73f7745b6cb7a0bf74091002ec","1463b07ab75e6b3cbf569fc873ace1e66b914e0b"],["patrickdugan/UTXO-Ref","f848cbfb61fb8cec5988227887594054669ec292","5d4a1b260686bfd27a4f38cf60aac120789aa82b"],["patrickdugan/BitAgent","91a3d2d6ee0507edffef4b32871a91c71182eb3a","3f598e3ea504ae705e841264c37fc7eb3e3d9653"],["patrickdugan/SystemicRiskBench","8df4276265c348e24e98f9968848074d1d82fdfe","1b9b15027f3e65c130bc530410e125b4dee086a9"],["patrickdugan/cryptanalytic-discovery-lab","92d58f86743a9423271ffc1d68e47db2edb7cdea","5a4ff6a6e29f4c3802212a131a02846e28dfebfc"]]
+          def get(url, api=False):
+              for attempt in range(3):
+                  try:
+                      headers={"User-Agent":"DG-LEAN-01"}
+                      if api:
+                          headers["Accept"]="application/vnd.github+json"
+                          if attempt==0 and os.getenv("GH_TOKEN"): headers["Authorization"]="Bearer "+os.environ["GH_TOKEN"]
+                      with urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=35) as f: return f.read()
+                  except Exception:
+                      if attempt==2: raise
+                      time.sleep(1+attempt)
+          def eligible(repo,row):
+              p=row["path"]; q=p.lower()
+              if row["mode"] not in ("100644","100755") or row["size"]>500000: return False
+              if q.endswith(".lean"):
+                  if any(re.search(r"(^|[_-])(test|tests|dev|val|validation|heldout|holdout|sealed|confirmation|confirm|eval)([_\-.]|$)",x) for x in q.split("/")): return False
+                  if repo.endswith("/LoopedTransformers") and ("/certificates/" in q or "/results/" in q or "/review/" in q): return False
+                  if repo.endswith("/EvalMath") and q.startswith(("fixtures/","output/","gyms/")): return False
+                  if "/external/" in "/"+q: return False
+                  return True
+              return pathlib.PurePosixPath(p).name.lower() in {"lean-toolchain","lakefile.toml","lakefile.lean","lake-manifest.json","license","license.md","copying","lean_status.md"} or (p=="README.md" and row["size"]<50000)
+          def retrieve(repo,commit,row):
+              p=row["path"]
+              data=get("https://raw.githubusercontent.com/"+repo+"/"+commit+"/"+urllib.parse.quote(p,safe="/"))
+              assert len(data)==row["size"],"size mismatch"
+              assert hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()==row["sha"],"blob mismatch"
+              dest=ROOT/"sources"/repo/p
+              dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(data)
+              return len(data)
+          summary=[]
+          with (ROOT/"inventory.jsonl").open("w") as inv,(ROOT/"failures.jsonl").open("w") as err:
+            for repo,commit,tree in PINS:
+              try:
+                raw=json.loads(get(f"https://api.github.com/repos/{repo}/git/trees/{tree}?recursive=1",True))
+                assert not raw.get("truncated") and raw["sha"]==tree
+                rows=[r for r in raw["tree"] if r["type"]=="blob"]
+              except Exception as ex:
+                err.write(json.dumps({"repository":repo,"stage":"tree","error":type(ex).__name__})+"\n");continue
+              lean=[r for r in rows if r["path"].endswith(".lean")]
+              selected=[r for r in rows if eligible(repo,r)]
+              for r in lean:
+                inv.write(json.dumps({"repository":repo,"commit":commit,"tree":tree,**r,"selected":eligible(repo,r)},ensure_ascii=False)+"\n")
+              count=0;size=0;lean_count=0
+              with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+                futures={pool.submit(retrieve,repo,commit,r):r for r in selected}
+                for f in concurrent.futures.as_completed(futures):
+                  r=futures[f]
+                  try: size+=f.result();count+=1;lean_count+=int(r["path"].endswith(".lean"))
+                  except Exception as ex: err.write(json.dumps({"repository":repo,"path":r["path"],"error":type(ex).__name__})+"\n")
+              summary.append(dict(repository=repo,commit=commit,tree=tree,lean_files=len(lean),lean_bytes=sum(r["size"] for r in lean),materialized_files=count,materialized_lean=lean_count,materialized_bytes=size,selected=len(selected)))
+          (ROOT/"receipt.json").write_text(json.dumps(summary,indent=2)+"\n")
+          print("Repositories inventoried:",len(summary),"Lean source files transferred:",sum(r["materialized_lean"] for r in summary))
+          
+          PY
+      - name: Count unique raw-source tokens and inventory license evidence
+        run: |
+          python - <<'PY'
+          import collections, hashlib, json, pathlib, re
+          from tokenizers import Tokenizer
+          root=pathlib.Path("intake")
+          tok=Tokenizer.from_file("tokenizer/tokenizer.json")
+          assert tok.get_vocab_size()==49152
+          inv=[json.loads(line) for line in (root/"inventory.jsonl").read_text().splitlines()]
+          failures=(root/"failures.jsonl").read_text().strip()
+          rows=[]; seen=set(); totals=collections.Counter(); repos={}
+          for repo in sorted({r["repository"] for r in inv}):
+              repo_root=root/"sources"/repo
+              licenses=[]
+              for p in sorted(repo_root.rglob("*")):
+                  if p.is_file() and p.name.lower() in {"license","license.md","copying"}:
+                      b=p.read_bytes(); s=b.decode("utf-8",errors="replace")
+                      spdx=("Apache-2.0" if "Apache License" in s and "Version 2.0" in s else
+                            "MIT" if "Permission is hereby granted, free of charge" in s else
+                            "review")
+                      licenses.append({"path":str(p.relative_to(repo_root)),"sha256":hashlib.sha256(b).hexdigest(),"license_candidate":spdx})
+              repos[repo]={"licenses":licenses,"files":0,"tokens_before_global_dedup":0,"rights_status":"candidate_evidence_only" if licenses else "unresolved"}
+          for r in sorted(inv,key=lambda r:(r["repository"],r["path"])):
+              if not r["selected"]: continue
+              p=root/"sources"/r["repository"]/r["path"]
+              if not p.is_file(): continue
+              b=p.read_bytes()
+              assert hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()==r["sha"]
+              t=b.decode("utf-8")
+              sha=hashlib.sha256(b).hexdigest()
+              n=len(tok.encode(t,add_special_tokens=False).ids)
+              duplicate=sha in seen; seen.add(sha)
+              totals["files"]+=1; totals["tokens_before_global_dedup"]+=n
+              if not duplicate: totals["unique_raw_source_tokens"]+=n
+              if duplicate: totals["duplicate_files"]+=1
+              repos[r["repository"]]["files"]+=1
+              repos[r["repository"]]["tokens_before_global_dedup"]+=n
+              rows.append({"repository":r["repository"],"commit":r["commit"],"path":r["path"],"sha256":sha,"git_blob":r["sha"],"tokens":n,"duplicate_blob":duplicate,"admitted":False})
+          out=pathlib.Path("audit");out.mkdir()
+          (out/"file_receipts.jsonl").write_text("".join(json.dumps(r,sort_keys=True)+"\n" for r in rows))
+          (out/"receipt.json").write_text(json.dumps({"schema":"dg.lean02.public.audit.v1","totals":dict(totals),"repos":repos,"transport_complete":not bool(failures),"selected_expected":sum(bool(r["selected"]) for r in inv),"selected_observed":len(rows),"tokenizer_sha256":"9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c","fresh_kernel_verification":False,"semantic_dedup_complete":False,"prior_batch_overlap_complete":False,"rights_review_complete":False,"training_ready":False},indent=2)+"\n")
+          assert not failures, "public source transport incomplete"
+          assert len(rows)==sum(bool(r["selected"]) for r in inv), "missing selected source"
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dg-lean-02-public-admission-receipts
+          path: audit/
+          if-no-files-found: warn
+          retention-days: 7
+  kernel-pilot:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repository: patrickdugan/MathCan
+            commit: 9d24071dbaefe78b1ab40634c06b210393e041b2
+            label: mathcan
+          - repository: patrickdugan/OntologicalProofs
+            commit: 520006b4611f549ad9f0501dfee250f4052ce7e4
+            label: ontology
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.commit }}
+          path: source
+          persist-credentials: false
+      - name: Install pinned Lean toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          cd source
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+      - name: Build pinned default Lake targets
+        shell: bash
+        run: |
+          mkdir -p audit
+          cd source
+          lean --version | tee ../audit/lean-version.txt
+          git rev-parse HEAD > ../audit/commit.txt
+          cat lean-toolchain > ../audit/lean-toolchain.txt
+          if grep -qi mathlib lakefile.* 2>/dev/null; then
+            timeout 300 lake exe cache get > ../audit/cache.log 2>&1 || true
+          fi
+          set +e
+          timeout 900 lake build > ../audit/build.log 2>&1
+          rc=$?
+          set -e
+          printf '{"build_returncode":%s,"scope":"default Lake targets only","declaration_axiom_audit":false,"training_ready":false}\n' "$rc" > ../audit/receipt.json
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dg-lean-02-kernel-${{ matrix.label }}
+          path: audit/
+          if-no-files-found: warn
+          retention-days: 7

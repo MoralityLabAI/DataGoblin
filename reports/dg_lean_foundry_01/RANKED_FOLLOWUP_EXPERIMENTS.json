@@ -1,0 +1,395 @@
+{
+  "continuation_sha256": "3de69670dfdab9a035c340e201acf9aed5da58b6fb000e422035f37a1c18a936",
+  "custody": "research_only",
+  "decision_proxy_round2": "Stop scaling recurrence. Ship symbolic Horn search behind the Lean kernel gate; add a neural ranker only where symbolic search fails. Promote a neural component only if it lowers kernel-certified failed tactics per closed root versus lexical and bag controls, on at least 2,000 paired states, three seeds, with the bag control at chance on mirror splits.",
+  "prediction_audit": [
+    {
+      "diagnosis": "K=1 and K=2 fall outside the intervals and the predicted shape is absent. Loops do not change the answer; the model is at its ceiling after one pass.",
+      "observed": "72.92/72.66/72.66/72.92/72.92/73.17/73.44 (3-seed top1_all); flat within 0.8 points",
+      "prediction": "coprime test_mirror_deep K-curve 30/50/62/64/62/60/56 (rise to K=4 then decay), K=1 in [15,50], K=2 in [30,70]",
+      "verdict": "falsified"
+    },
+    {
+      "diagnosis": "Inside a 37-point interval, so weak credit; the point was 9 low. The metric is top1_all, whereas the forecast was on covered states.",
+      "observed": "72.92 (sd about 6.0)",
+      "prediction": "coprime test_mirror_deep at K=4: 64 [45,82]",
+      "verdict": "confirmed"
+    },
+    {
+      "diagnosis": "K=1 and K=2 are outside the intervals, and accuracy rises slightly to K=8 instead of decaying. No over-iteration drift exists in this regime.",
+      "observed": "72.66/72.66/72.92/73.70/73.18/73.70/73.96",
+      "prediction": "reread test_mirror_deep K-curve 25/42/55/65/58/54/48 with decay after K=4",
+      "verdict": "falsified"
+    },
+    {
+      "diagnosis": "All inside the 80% intervals, but the sign is wrong at four of five K and no difference exceeds 2 examples per seed.",
+      "observed": "-0.26, -0.78, -0.26, -0.53, -0.52",
+      "prediction": "coprime minus reread on mirror_deep: K3 +7, K4 -1, K5 +4, K6 +6, K8 +8",
+      "verdict": "partially_confirmed"
+    },
+    {
+      "diagnosis": "Registered falsifier triggered: mixed depth shows no benefit in this pilot. The K=4 clause (trailing by more than 5) did not fire.",
+      "observed": "-0.44 points",
+      "prediction": "P(mean coprime minus reread over K in {5,6,8} is positive) = 0.60; falsifier fires if at or below 0",
+      "verdict": "falsified"
+    },
+    {
+      "diagnosis": "The majority-probability outcome (no detectable difference) occurred.",
+      "observed": "Largest absolute difference 0.78 against sd about 6",
+      "prediction": "P(coprime-reread difference exceeds across-seed sd) = 0.25",
+      "verdict": "confirmed"
+    },
+    {
+      "diagnosis": "Inside the interval and no +3 comb, but the negative point forecast that expressed H-B drift did not appear.",
+      "observed": "+0.52 (3-seed mean)",
+      "prediction": "reread comb = acc(K8) - mean(acc(K5), acc(K6)): -8 [-22,3]; P(comb >= +3) = 0.12",
+      "verdict": "partially_confirmed"
+    },
+    {
+      "diagnosis": "My rejection of H-A is consistent with the mean, but the per-seed criterion cannot be checked from the packet.",
+      "observed": "Mean comb +0.52; coprime comb +0.39; per-seed combs not supplied",
+      "prediction": "H-A (alias identification) would be falsified by reread comb below +3 in all three seeds",
+      "verdict": "partially_confirmed"
+    },
+    {
+      "diagnosis": "About 4 of 384 states. The absorbing-set dynamics I assumed are not present.",
+      "observed": "1.04",
+      "prediction": "reread c2w(4 to 8) on mirror_deep: 18 [6,35]",
+      "verdict": "falsified"
+    },
+    {
+      "diagnosis": "Below the interval for the same reason: the recurrent state barely changes after the first loop.",
+      "observed": "1.04",
+      "prediction": "coprime c2w(4 to 8): 9 [3,20]",
+      "verdict": "falsified"
+    },
+    {
+      "diagnosis": "Low and symmetric with c2w, consistent with label-noise-level flipping.",
+      "observed": "coprime 1.56, reread 1.30",
+      "prediction": "w2c(4 to 8): 2 [0.5,7] for both coprime and reread",
+      "verdict": "confirmed"
+    },
+    {
+      "diagnosis": "H-B falsifier triggered on the mean-reduction clause.",
+      "observed": "Mean reduction 0.00 (1.04 vs 1.04); per-seed pairing not supplied",
+      "prediction": "P(coprime c2w lower than reread) = 0.68; H-B falsified if the mean reduction is under 2 points",
+      "verdict": "falsified"
+    },
+    {
+      "diagnosis": "I assumed local cues nearly solve the split. A common ceiling of about 76-79% binds all arms.",
+      "observed": "76.30 (3-seed); 76.56 (2-seed)",
+      "prediction": "coprime test_depth at K=4: 93 [80,99]",
+      "verdict": "falsified"
+    },
+    {
+      "diagnosis": "No loop sensitivity, as forecast.",
+      "observed": "+0.52",
+      "prediction": "coprime test_depth change K4 to K8: -1 [-6,3]",
+      "verdict": "confirmed"
+    },
+    {
+      "diagnosis": "The split does not discriminate arms, as noted in the forecast.",
+      "observed": "+0.78",
+      "prediction": "coprime minus reread on test_depth K=4: 0 [-3,3]",
+      "verdict": "confirmed"
+    },
+    {
+      "diagnosis": "Marginally below the interval. No arm tracks radius. The registered conjunction (RTI < 0.10 and accuracy > 90%) did not fire because accuracy is 76%, but algorithmic depth use is unsupported.",
+      "observed": "-0.0566; all ten 3-seed arms negative (-0.013 to -0.094)",
+      "prediction": "radius-tracking index for coprime: 0.15 [-0.05,0.45]",
+      "verdict": "falsified"
+    },
+    {
+      "diagnosis": "Inside the interval; all arms are within 83.2-85.6.",
+      "observed": "84.38",
+      "prediction": "coprime test_dep at K=4: 88 [72,96]",
+      "verdict": "confirmed"
+    },
+    {
+      "diagnosis": "Family transfer is much harder than assumed, and uniformly so across arms including mlp_bag.",
+      "observed": "71.36 (3-seed); 70.70 (2-seed)",
+      "prediction": "coprime test_family at K=4: 92 [78,99]",
+      "verdict": "falsified"
+    },
+    {
+      "diagnosis": "A real distribution-shift gap that I missed. Not architectural.",
+      "observed": "9.77 for coprime (2-seed); 7.4 for mlp_bag",
+      "prediction": "test_id minus test_family gap: 1.5 [-1,6]",
+      "verdict": "falsified"
+    },
+    {
+      "diagnosis": "Instrumentation gap.",
+      "observed": "Not reported",
+      "prediction": "gradient coherence kappa at T=4: 1.6 [0.8,2.8]",
+      "verdict": "inconclusive"
+    },
+    {
+      "diagnosis": "The stated condition was not met. The mirror_id analogue is far above my point forecast, and the difference of -0.5 root is one root in one seed.",
+      "observed": "Not run on mirror_deep. Nearest receipt is test_mirror_id, budget 48: coprime 11.0/12, reread 11.5/12",
+      "prediction": "live kernel-verified closure on a mirror_deep subsample: coprime 30 [8,60]; coprime minus reread 0 [-15,15]",
+      "verdict": "inconclusive"
+    },
+    {
+      "diagnosis": "Inside the interval at the low end. The 18-point figure was an overestimate. The sd > 20 uninformative clause did not fire.",
+      "observed": "coprime 5.5-6.7; range across arms 2.1-7.1",
+      "prediction": "across-seed sd on mirror_deep: 12 [5,20]; decision proxy assumed 18-point seed noise",
+      "verdict": "confirmed"
+    },
+    {
+      "diagnosis": "Inside the interval.",
+      "observed": "77.08",
+      "prediction": "coprime test_mirror_id at K=4: 72 [55,88]",
+      "verdict": "confirmed"
+    },
+    {
+      "diagnosis": "Off by 44 points. The mirror split does not require iteration.",
+      "observed": "72.40",
+      "prediction": "flat (trained at K=1) on mirror_deep: 28 [12,48]",
+      "verdict": "falsified"
+    },
+    {
+      "diagnosis": "Literal scoring is impossible. The intent (a bag model cannot solve mirror) is contradicted: mlp_bag is within 0.5 points of coprime.",
+      "observed": "mlp_bag 72.40 absolute; random baseline not supplied",
+      "prediction": "mlp_bag on mirror_deep: 4 [0,12] points above the measured random baseline",
+      "verdict": "inconclusive"
+    },
+    {
+      "diagnosis": "The cue-solvability claim survives and is stronger than forecast: mlp_bag matches every arm on every OOD split.",
+      "observed": "77.34 and 71.88 (3-seed)",
+      "prediction": "mlp_bag test_depth: 65 [35,92]; cue-solvable claim falsified if mlp_bag is below 40% on test_depth and test_family",
+      "verdict": "confirmed"
+    },
+    {
+      "diagnosis": "Weight tying is irrelevant here.",
+      "observed": "-0.26 (per seed -0.79/+1.57/-1.56)",
+      "prediction": "untied minus coprime on mirror_deep K=4: 0 [-12,12]",
+      "verdict": "confirmed"
+    },
+    {
+      "diagnosis": "Registered falsifier triggered. Recurrence contributed nothing measurable.",
+      "observed": "coprime minus flat = +0.52",
+      "prediction": "Recurrence as active ingredient is falsified if flat is within 5 points of coprime on mirror_deep",
+      "verdict": "falsified"
+    },
+    {
+      "diagnosis": "Inside the interval with the wrong sign. cont_sufficient also has the highest c2w (2.08) and declines 3.4 points from K=1 to K=8, within noise.",
+      "observed": "-1.56",
+      "prediction": "cont_sufficient minus coprime on mirror_deep K=4: +3 [-8,15]",
+      "verdict": "partially_confirmed"
+    },
+    {
+      "diagnosis": "Inside the interval; the shuffled auxiliary neither hurts nor helps.",
+      "observed": "0.00",
+      "prediction": "shuffled_aux minus coprime on mirror_deep K=4: -3 [-12,4]",
+      "verdict": "partially_confirmed"
+    },
+    {
+      "diagnosis": "A null effect, as forecast.",
+      "observed": "+0.52",
+      "prediction": "typed_workspace minus coprime on mirror_deep K=4: +1 [-9,11]",
+      "verdict": "confirmed"
+    },
+    {
+      "diagnosis": "Inside the interval, but the aux-content falsifier fires on the mean reading. One seed sits 0.35 points outside the band in the wrong direction. There is no evidence that auxiliary content matters.",
+      "observed": "Mean +0.26; per seed +1.57/-2.35/+1.56",
+      "prediction": "value_aux minus shuffled_aux on mirror_deep K=4: +4 [-5,14]; aux content falsified if within +/-2 across seeds",
+      "verdict": "partially_confirmed"
+    },
+    {
+      "diagnosis": "If this is the lcgrt coverage, the void clause is triggered and the forecast is formally void. Coverage also caps top1_all at 93.16.",
+      "observed": "dev_d4_pool_coverage 93.16 for all arms",
+      "prediction": "lcgrt pool coverage 99 [95,100]; forecast void if below 95%",
+      "verdict": "falsified"
+    },
+    {
+      "diagnosis": "Coverage was not measured separately from accuracy.",
+      "observed": "Not reported; test_file top1_all is 23.0-25.8",
+      "prediction": "Mathlib full v4.19 pool coverage: 60 [35,85]",
+      "verdict": "inconclusive"
+    },
+    {
+      "diagnosis": "The assumption was wrong but the void clause does not fire on this ground. I should have read the code.",
+      "observed": "The set is {3,4,5}, pairwise coprime, mean 4.0",
+      "prediction": "Assumption that the gym's mixed depth set is {3,4}; void if no coprime pair",
+      "verdict": "falsified"
+    },
+    {
+      "diagnosis": "Instrumentation gap; about 225 lexical positions per training state on average (derived) does not settle the tail.",
+      "observed": "Truncation rate not reported",
+      "prediction": "Pilot uninformative if more than 15% of lcgrt_mirror rows are truncated at 512 positions",
+      "verdict": "inconclusive"
+    }
+  ],
+  "ranked_followup_experiments": [
+    {
+      "estimated_cost": "Rough: about 50x pilot data on 12-20 cells, roughly 4-8 CPU-hours extrapolated from 27 s per recurrent cell at 960 states.",
+      "falsifier": "If the best recurrent arm minus mlp_bag is under 2 points on every split at n >= 2,000 paired states, recurrence is rejected at this parameter scale and the architecture line closes.",
+      "hypothesis": "With at least 50k training states and at least 2,000 paired evaluation states per split, at least one recurrent arm (reread or coprime) separates from mlp_bag and flat; the pilot's null was caused by data starvation and low power.",
+      "name": "Powered re-run with fixed instrumentation",
+      "primary_metric": "Paired top-1 on covered states for mirror_deep and test_depth; c2w and w2c per seed.",
+      "rank": 1,
+      "target_scale": "About 650k parameters (unchanged); arms mlp_bag, flat, reread, coprime; 3-5 seeds; log peak RSS, inference latency, kappa, truncation rate, per-split pool coverage, per-seed combs and a random baseline."
+    },
+    {
+      "estimated_cost": "Dominated by Lean calls: about 300 roots x 6 arms x 3 seeds x up to 200 actions; roughly 1-3 CPU-days depending on unmeasured Lean per-call latency.",
+      "falsifier": "If the neural stage does not beat lexical by at least 5 points of certified closure with a 95% paired CI excluding 0, there is no neural Lean module to integrate into Aleph or Pocket Goblin.",
+      "hypothesis": "On roots where symbolic_horn_bfs fails within its node budget, a Stage-1 ranker closes more kernel-certified proofs per Lean call than lexical ranking.",
+      "name": "Beyond-Horn kernel benchmark for the cascade",
+      "primary_metric": "Lean 4.19.0 kernel-certified closures at fixed budget, and failed tactics per closed root, against lexical, mlp_bag and symbolic-only.",
+      "rank": 2,
+      "target_scale": "At least 300 non-Horn roots (quantifiers, rewriting, Mathlib lemmas); HORN-GATE at about 650k and 5M parameters; budgets 48 and 200."
+    },
+    {
+      "estimated_cost": "Generator engineering plus under 1 CPU-hour of validation training (mlp_bag trained in 2.94 s in the pilot).",
+      "falsifier": "If mlp_bag stays more than 5 points above random after two generator revisions, the mirror methodology cannot isolate reasoning and all mirror-based claims are withdrawn.",
+      "hypothesis": "A mirror split built from token-bag-matched pairs with different correct tactics drives mlp_bag to chance while leaving the symbolic oracle at 100%.",
+      "name": "Bag-proof mirror split construction and validation",
+      "primary_metric": "mlp_bag top-1 minus random baseline (target <= 5 points); symbolic_horn_bfs closure (target 100%).",
+      "rank": 3,
+      "target_scale": "At least 2,000 mirror pairs at depths 2-12; validated with mlp_bag, lexical and random baselines before any architecture comparison."
+    },
+    {
+      "estimated_cost": "About 5 loss variants x 2 scales x 3 seeds; training is minutes per cell at 650k; Lean evaluation is about half a CPU-day.",
+      "falsifier": "If the failed-tactic reduction against CE is under 15% or does not exceed the shuffled-target control, the revised objectives are rejected.",
+      "hypothesis": "L_set + L_neg + L_adv reduces kernel-certified failed tactics per closed root relative to single-label CE at matched parameters, because CE ignores multi-valid tactics (conditional regret 0.45-0.49) and logged failures.",
+      "name": "Objective ablation: set-valued, failure-negative and advantage losses vs cross-entropy",
+      "primary_metric": "Failed tactics per closed root and certified closures at budget 48 on development, test_depth and the bag-proof mirror split.",
+      "rank": 4,
+      "target_scale": "About 650k and 5M parameters; single-pass set ranker; 3 seeds; at least 200 roots per split; each loss term has a shuffled-target control."
+    },
+    {
+      "estimated_cost": "Under 1 CPU-hour (dual_clock_hrm trained in 77.9 s per cell); mostly analysis time.",
+      "falsifier": "If dual_clock_hrm stays at or above 95% across 5 new seeds on a verified non-degenerate split of at least 500 items while flat stays at or below 80%, the anomaly is a real effect and dual-clock designs move to rank 2.",
+      "hypothesis": "The spread from 0.32 to 0.99, with four arms at exactly 0.5000, reflects a degenerate or two-way split with constant predictions or an evaluation bug, not a real dual_clock_hrm advantage.",
+      "name": "Forensics on the unidentified 'test' column anomaly",
+      "primary_metric": "Per-seed accuracy with exact binomial CI; fraction of constant predictions per arm.",
+      "rank": 5,
+      "target_scale": "Existing checkpoints only; per-seed scores, label distribution, prediction histograms and at least 5 additional seeds for dual_clock_hrm, cont_sufficient, mlp_bag and flat."
+    },
+    {
+      "estimated_cost": "Coverage measurement is under 1 CPU-hour; the retrieval index build and evaluation is roughly 1 CPU-day.",
+      "falsifier": "If test_file coverage is already at or above 90% while top1_given_pos stays under 35%, the bottleneck is ranking capacity, not retrieval, and the retrieval stage is dropped.",
+      "hypothesis": "Raising pool coverage from 93.16% to at least 99% lifts top1_all proportionally, and the 23-26% test_file ceiling is a retrieval and coverage limit rather than a ranking limit.",
+      "name": "Candidate-pool coverage and Mathlib retrieval",
+      "primary_metric": "Pool coverage per split; top1_all and top1_given_pos on test_file; certified closure on a Mathlib root sample.",
+      "rank": 6,
+      "target_scale": "Measure coverage per split, including Mathlib v4.19; add a premise-retrieval stage over the Mathlib index; ranker at 5M parameters."
+    },
+    {
+      "estimated_cost": "Largest item: roughly 10-40x pilot per-example cost at 5M-25M parameters over at least 50k states; several CPU-days or about 1 GPU-day.",
+      "falsifier": "If the radius-tracking index stays below 0.10 or the FLOP-matched single-pass model is within 2 points at both scales, looped refinement is dropped from the successor permanently.",
+      "hypothesis": "On a validated bag-proof split with required reasoning radius above 1, a tied refinement cell yields acc(K) - acc(1) >= 3 paired SE and a positive radius-tracking index at 5M-25M parameters, even though it did not at 650k.",
+      "name": "Recurrence-must-pay scaling study",
+      "primary_metric": "acc(K) - acc(1) on the bag-proof mirror split; radius-tracking index; failed tactics per closed root at matched FLOPs.",
+      "rank": 7,
+      "target_scale": "5M and 25M parameters; K in {1,2,4,8,16}; compared against a FLOP-matched wider single-pass model; 3 seeds. Run only if experiment 3 succeeds."
+    }
+  ],
+  "revised_beliefs": [
+    {
+      "evidence": "coprime minus reread is -0.44 points over K in {5,6,8}; c2w is identical at 1.04%; dev d4 is 71.29 vs 71.09.",
+      "hypothesis": "Mixed coprime loop depth improves robustness to over-iteration relative to fixed-depth reread",
+      "posterior_status": "Unsupported at this scale; registered falsifier triggered",
+      "prior_status": "Weakly favoured (P about 0.6 of a positive mean difference)"
+    },
+    {
+      "evidence": "reread c2w(4 to 8) is 1.04% against a forecast of 18%; reread accuracy rises from 73.70 to 73.96 between K=4 and K=8.",
+      "hypothesis": "H-B: fixed-depth training creates absorbing wrong states, giving high correct-to-wrong rates beyond the training depth",
+      "posterior_status": "Falsified in this regime",
+      "prior_status": "Favoured mechanism"
+    },
+    {
+      "evidence": "reread comb is +0.52 and coprime comb is +0.39; per-seed combs were not supplied.",
+      "hypothesis": "H-A: loop-count aliasing produces a comb in accuracy over K",
+      "posterior_status": "Still unsupported, though only because nothing depends on K",
+      "prior_status": "Disfavoured (P about 0.12)"
+    },
+    {
+      "evidence": "flat and mlp_bag both score 72.40 on mirror_deep against coprime 72.92; mlp_bag dev d4 is 71.48 with about 574x fewer estimated FLOPs; learned_halt step flip rates are 0.02% / 0.00%.",
+      "hypothesis": "Recurrence or re-reading is the active ingredient for ranking accuracy",
+      "posterior_status": "Falsified for this pilot",
+      "prior_status": "Assumed, with flat expected at about 28% on mirror_deep"
+    },
+    {
+      "evidence": "mlp_bag scores 77.34 on test_depth and 71.88 on test_family; coprime scores 76.30 and 71.36.",
+      "hypothesis": "The original holdouts (test_depth, test_family) are cue-solvable",
+      "posterior_status": "Confirmed in the sense that a bag model matches every arm; the 90% level was wrong",
+      "prior_status": "Believed, with expected accuracy above 90%"
+    },
+    {
+      "evidence": "mlp_bag scores 76.56 on mirror_id and 72.40 on mirror_deep, within 1 point of all recurrent arms.",
+      "hypothesis": "The mirror (misleading-premise) splits remove cue shortcuts and isolate reasoning",
+      "posterior_status": "Rejected; mirror splits are bag-solvable as built",
+      "prior_status": "Believed; they were the primary judging splits"
+    },
+    {
+      "evidence": "value_aux minus shuffled_aux is +0.26 on mirror_deep; dev d4 is 71.29 vs 71.09; kernel closure is identical on all three splits.",
+      "hypothesis": "Auxiliary target content (value, BPD) improves the policy beyond a shuffled auxiliary",
+      "posterior_status": "Unsupported",
+      "prior_status": "Mildly favoured (+4 points)"
+    },
+    {
+      "evidence": "The radius-tracking index is negative for all ten 3-seed arms; d8 minus d4 lies within +/-0.6 points for all 18 arms.",
+      "hypothesis": "Models use loops to track proof radius or depth",
+      "posterior_status": "Unsupported",
+      "prior_status": "Uncertain (RTI point forecast 0.15)"
+    },
+    {
+      "evidence": "Lexical closes 12/12 with 55 failed tactics on development against 11/12 and 80-109 for neural arms. Arm ordering on closure does not follow top-1.",
+      "hypothesis": "Offline top-1 ranking predicts kernel-verified proof-search performance",
+      "posterior_status": "Strengthened scepticism; the two are decoupled",
+      "prior_status": "Flagged as not derivable"
+    },
+    {
+      "evidence": "symbolic_horn_bfs closes 12/12 with zero failed tactics on development, test_mirror_id and test_depth; the best neural arm closes 9.5/12 on test_depth.",
+      "hypothesis": "A small neural ranker adds value over symbolic search on this Lean fragment",
+      "posterior_status": "Rejected inside the receipted fragment; open outside it",
+      "prior_status": "Implicitly assumed"
+    },
+    {
+      "evidence": "On test_depth neural arms close 8.5-9.5 against lexical 8.0 (12 roots, 2 seeds); a gap of 0.5-1.5 roots is not significant.",
+      "hypothesis": "Neural rankers beat lexical ranking under depth shift",
+      "posterior_status": "Weak, unconfirmed hint",
+      "prior_status": "Not registered"
+    },
+    {
+      "evidence": "dual_clock_hrm dev d4 is 71.78 at 2.88e11 FLOPs and 77.9 s, with test_depth closure 8.5/12. It scores 0.9922 on the unidentified 'test' split where four arms sit at exactly 0.5, which needs forensics before any claim.",
+      "hypothesis": "Hierarchical or dual-clock designs (dual_clock_hrm, hier_trm_ldt) justify their cost",
+      "posterior_status": "Unsupported on dev and kernel metrics; one unexplained anomaly",
+      "prior_status": "Untested novel arms"
+    },
+    {
+      "evidence": "About 960 training states (inferred); about 128 evaluation states per seed (inferred); unpaired minimum detectable effect about 9 points (derived); the largest observed contrast is 1.56 points.",
+      "hypothesis": "The pilot scale (data, evaluation n) is sufficient to rank architectures",
+      "posterior_status": "Rejected",
+      "prior_status": "Assumed adequate with 3 paired seeds"
+    },
+    {
+      "evidence": "dev_d4_pool_coverage is 93.16% for all arms, with top1_all = top1_given_pos x 0.9316.",
+      "hypothesis": "Candidate pool coverage is near-complete on lcgrt sources",
+      "posterior_status": "Rejected if the dev figure is the lcgrt figure",
+      "prior_status": "Expected 99%"
+    }
+  ],
+  "schema": "dg.lean_foundry01.ranked_followups.v1",
+  "successor_architecture": {
+    "aleph_or_pocket_goblin_integration": "Not ready for promotion: training_eligible is false, custody is research_only, and no pilot arm beat symbolic Horn BFS on any receipted split. Assumed roles (the packet does not define them): Aleph is a larger host that calls HORN-GATE as a verified tool returning only kernel-checked tactics; Pocket Goblin is an on-device host that ships Stage 0 plus the kernel gate first and adds the Stage-1 ranker only if it shows kernel-certified gains on roots outside the Horn fragment. Accounting: 653,506 parameters is 2.61 MB fp32 or 0.65 MB int8. The only verified RAM figure is process RSS 198.72 MB (arm and phase unspecified, presumably runtime-dominated); per-arm peak RSS was not measured (reported 0.0). No inference latency was measured. Derived upper bounds from training wall time per visit are <= 7.2 ms per loop for coprime (<= 29 ms at K=4), <= 3.1 ms for mlp_bag and <= 20.3 ms for dual_clock_hrm. End-to-end latency is dominated by Lean calls (about 13-32 actions per root for neural arms against 5.3-14.7 for symbolic BFS); Lean per-call time is not in the packet.",
+    "matched_controls": [
+      "mlp_bag at equal parameters",
+      "lexical ranker",
+      "symbolic_horn_bfs alone",
+      "shortest_oracle upper bound",
+      "HORN-GATE without Stage 0 (neural only)",
+      "HORN-GATE with shuffled A+ targets",
+      "HORN-GATE with shuffled d* targets",
+      "reread and flat retrained on identical data and seeds",
+      "single-pass model widened to match Stage-2 FLOPs",
+      "random ranking baseline measured on every mirror split"
+    ],
+    "mechanism": "Stage 0: Horn / forward-chaining BFS over the local context; emit the proof if it closes (receipts show 12/12 with zero failures on three splits). Stage 1, only when Stage 0 fails or exhausts its node budget: a single-pass permutation-invariant set encoder over premises and goal with explicit premise-goal cross features and the lexical score as an input, followed by a bilinear scorer over the candidate pool. Stage 2: an optional tied refinement cell, disabled unless it meets the recurrence-must-pay criterion on a bag-proof mirror split. Stage 3: a Lean 4.19.0 kernel gate on every emitted tactic; rejected tactics are logged as training negatives. No looped depth schedule by default, because recurrence, mixed depth, halting, typed workspace and auxiliary heads showed no measurable effect.",
+    "name": "HORN-GATE: symbolic-first, kernel-gated set ranker",
+    "objective_formula": "L = L_set + a1*L_neg + a2*L_adv + a3*L_mir (+ a4*L_d). L_set = -log sum_{a in A+(s)} p(a|s). L_neg = mean_{a- in F(s)} softplus(m + f(s,a-) - max_{a+ in A+(s)} f(s,a+)). L_adv = sum over pairs with Adv(s,a) > Adv(s,b) of softplus(f(s,b) - f(s,a)), where Adv(s,a) = d*(s) - 1 - d*(s'). L_mir = softplus(m - [f(s,a) - f(s,a~)]) + softplus(m - [f(s~,a~) - f(s~,a)]) on bag-matched mirror pairs. L_d = (dhat(s) - d*(s))^2. Search-level target: minimise J = E_root[N_failed_tactics + lambda*1{not closed within budget}]. Keep recurrence only if acc(K) - acc(1) >= 3*SE_paired and failed tactics per closed root fall at matched FLOPs. Pre-registration gate: n >= (z_{alpha/2} + z_beta)^2 * q / delta^2.",
+    "parameter_budget": "Design targets, not measured: embeddings about 262k; set encoder plus cross features about 180k; bilinear scorer about 70k; distance head about 20k; optional refinement cell about 120k. Total about 652k, matched to the 653,506 of coprime, or about 532k with Stage 2 off. Weights are about 2.6 MB fp32 and about 0.65 MB int8 (derived). Scale-up variants at 5M and 25M parameters only after experiments 1-3 pass."
+  },
+  "training_eligible": false
+}
