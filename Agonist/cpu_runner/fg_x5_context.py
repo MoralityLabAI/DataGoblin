@@ -16,11 +16,15 @@ from torch.nn import functional as F
 
 from Agonist.bpd_infer.fg_x5 import accepted, prompt_panel
 
+from . import fg_x5_rerank as rr
 from . import native_backend as nb
 from .engine import AlephCPU, Config, rms, rotary_table, schedule
-from .serve import load_model
+from .fg_x5_native import FrontierSession
 from .fg_x5_policy import SurvivalPolicy, offline_survival
-from .fg_x5_prefix import PrefixPolicy, calibrate as calibrate_prefix, fit_tables as fit_prefix_tables
+from .fg_x5_prefix import PrefixPolicy
+from .fg_x5_prefix import calibrate as calibrate_prefix
+from .fg_x5_prefix import fit_tables as fit_prefix_tables
+from .serve import load_model
 from .speculation import TemporalSession, greedy_speculate, lookup_draft, ordinary_greedy
 
 H = 8
@@ -275,6 +279,39 @@ def run(a):
             }
             modes = ("ordinary", "repeat", "token_only", "context_fixed", "lookup", "adaptive",
                      "local_survival", "online_survival", "modal_prefix", "optimal_prefix")
+            rerank_receipt = None
+            if a.frontier_rerank:
+                def session_factory(capacity):
+                    return FrontierSession(model, pool, capacity, word)
+
+                tapped = {"fit": [], "cal": []}
+                for split in tapped:
+                    for prompt, ref in records[split]:
+                        guard()
+                        with session_factory(len(prompt)+a.steps) as ss:
+                            tr = rr.collect_frontier(ss, prompt, a.steps)
+                        if tr[1] != ref:
+                            raise RuntimeError(f"tapped teacher parity failed on {split} root")
+                        tapped[split].append(tr)
+                bank, rankers, rank, examples = rr.fit_rankers(tapped["fit"])
+                tapped_costs = rr.profile_tapped(session_factory, tapped["cal"])
+                thresholds, grids = {}, {}
+                for mode, ranker in rankers.items():
+                    thresholds[mode], grids[mode] = rr.select_threshold(
+                        bank, ranker, tapped["cal"], tapped_costs,
+                    )
+                # Untapped context model uses the same learned candidate score.
+                thresholds["untapped_context"], grids["untapped_context"] = rr.select_threshold(
+                    bank, rankers["context"], tapped["cal"], costs,
+                )
+                modes += ("tapped_serial", "rerank_untapped_context", *(
+                    f"rerank_{mode}" for mode in rankers
+                ))
+                rerank_receipt = {
+                    "rank": rank, "fit_examples": examples, "bank_entries": len(bank),
+                    "tapped_tariff": tapped_costs, "calibration_grids": grids,
+                    "thresholds": {k: (v if v != float("inf") else None) for k, v in thresholds.items()},
+                }
             rng = random.Random(1401)
             for r in panel:
                 if r["split"] != "test":
@@ -295,6 +332,24 @@ def run(a):
                         feedback = {}
                         if mode == "ordinary":
                             out, stat = ordinary_greedy(model, pool, word, prompt, a.steps)
+                        elif mode == "rerank_untapped_context":
+                            def draft(history, limit, counts=sources):
+                                seq, source = rr.choose(
+                                    bank, rankers["context"], history, limit, None, costs,
+                                    thresholds["untapped_context"],
+                                )
+                                counts[source] += 1
+                                return seq
+
+                            with TemporalSession(model, pool, len(prompt)+a.steps, word) as ss:
+                                out, stat = greedy_speculate(ss, prompt, a.steps, block_size=H+1, draft=draft)
+                        elif mode == "tapped_serial" or mode.startswith("rerank_"):
+                            name = "context" if mode == "tapped_serial" else mode.removeprefix("rerank_")
+                            threshold = float("inf") if mode == "tapped_serial" else thresholds[name]
+                            with session_factory(len(prompt)+a.steps) as ss:
+                                out, stat, sources = rr.decode(
+                                    ss, prompt, a.steps, bank, rankers[name], tapped_costs, threshold,
+                                )
                         elif mode in ("modal_prefix", "optimal_prefix"):
                             name = mode.removesuffix("_prefix")
                             policy = PrefixPolicy(prefix_tables[name], prefix_cal[name], costs, lookup_draft)
@@ -330,7 +385,7 @@ def run(a):
     summary = summarize(rows)
     by_family = {f: summarize(rows, f) for f in sorted({r["family"] for r in rows})}
     accuracy = {k: statistics.mean(v) for k, v in competence.items()}
-    receipt = {"schema": "fg-x5.context.v3", "fixture": not external, "training": training,
+    receipt = {"schema": "fg-x5.context.v4", "fixture": not external, "training": training,
                "source_sha256": a.sha256, "dtype": a.dtype, "competence": accuracy,
                "competence_gate": None if external else all(v >= .8 for v in accuracy.values()),
                "panel_sha256": hashlib.sha256(json.dumps(panel, sort_keys=True).encode()).hexdigest(),
@@ -345,6 +400,7 @@ def run(a):
                    for name, scores in prefix_cal.items()
                },
                "costs": costs, "calibrated_scores": {f"{s}:{k}": v for (s,k),v in scores.items()},
+               "frontier_rerank": rerank_receipt,
                "summary": summary, "by_family": by_family, "rows": rows}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with a.out.open("x") as f:
@@ -364,6 +420,7 @@ def main():
     p.add_argument("--threads", type=int, default=2)
     p.add_argument("--repeats", type=int, default=2)
     p.add_argument("--min-free-mib", type=int, default=1024)
+    p.add_argument("--frontier-rerank", action="store_true")
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
     if not 12 <= a.steps <= 128 or not 1 <= a.threads <= 16 or not 1 <= a.repeats <= 5:
