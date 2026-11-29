@@ -36,6 +36,7 @@ fn suffix(
     ids: &[i64],
     out: &mut [f32],
     isa: IsaMode,
+    mut frontier: Option<&mut [f32]>,
 ) {
     let start = s.length;
     let n = ids.len();
@@ -53,6 +54,18 @@ fn suffix(
             0, 1, start, n, &mut s.scratch, isa, caps,
         );
         s.kv_valid[visit][start..start + n].fill(1);
+        if let Some(f) = frontier.as_deref_mut() {
+            if visit == 10 || visit == 20 {
+                for row in 0..n {
+                    for j in 0..d {
+                        let x = s.scratch.x[row*d+j];
+                        let offset = row*2*d+j;
+                        if visit == 10 { f[offset] = x; }
+                        else { f[offset+d] = x - f[offset]; }
+                    }
+                }
+            }
+        }
     }
     s.scratch.norm.resize(n * d, 0.0);
     rmsnorm_batch(
@@ -105,7 +118,7 @@ pub extern "C" fn aleph_session_suffix_logits(
         3 => IsaMode::Avx512,
         _ => IsaMode::Auto,
     };
-    p.with_pinned_caller(|| suffix(p, m, s, ids, out, mode));
+    p.with_pinned_caller(|| suffix(p, m, s, ids, out, mode, None));
     0
 }
 
@@ -127,5 +140,48 @@ pub extern "C" fn aleph_session_rewind(session: *mut c_void, length: i32) -> i32
     }
     s.token_history[0].truncate(length);
     s.length = length;
+    0
+}
+
+/* FG-X5: same fixed target, plus [shallow core, deep-shallow delta] per
+ * verified row. The caller discards frontiers at rejected suffix positions.
+ * Limited to the exact 24-visit Direct-A schedule; never changes target KV.
+ */
+#[no_mangle]
+pub extern "C" fn aleph_session_suffix_frontier(
+    pool: *const c_void,
+    model: *const c_void,
+    session: *mut c_void,
+    tokens: *const i64,
+    n: i32,
+    logits_out: *mut f32,
+    frontier_out: *mut f32,
+    isa: i32,
+) -> i32 {
+    if pool.is_null() || model.is_null() || session.is_null()
+        || tokens.is_null() || logits_out.is_null() || frontier_out.is_null()
+        || !(1..=MAX_SUFFIX as i32).contains(&n) || !(0..=3).contains(&isa)
+    { return -1; }
+    let p = unsafe { &*(pool as *const WorkerPool) };
+    let m = unsafe { &*(model as *const NativeModel) };
+    let s = unsafe { &mut *(session as *mut NativeSession) };
+    let n = n as usize;
+    let expected: Vec<usize> = std::iter::once(0)
+        .chain(1..11).chain(1..11).chain(11..14).collect();
+    if !fixed_session(s) || s.schedule.as_slice() != expected.as_slice()
+        || s.capacity > m.context || n > s.capacity - s.length
+        || s.schedule.iter().any(|&i| i >= m.blocks.len())
+    { return -2; }
+    let ids = unsafe { std::slice::from_raw_parts(tokens, n) };
+    if ids.iter().any(|&i| i < 0 || i as usize >= m.vocab) { return -3; }
+    let Some(logit_size) = n.checked_mul(m.vocab) else { return -4; };
+    let Some(frontier_size) = n.checked_mul(m.width).and_then(|x| x.checked_mul(2))
+        else { return -4; };
+    let out = unsafe { std::slice::from_raw_parts_mut(logits_out, logit_size) };
+    let frontier = unsafe { std::slice::from_raw_parts_mut(frontier_out, frontier_size) };
+    let mode = match isa {
+        1 => IsaMode::Scalar, 2 => IsaMode::Avx2, 3 => IsaMode::Avx512, _ => IsaMode::Auto,
+    };
+    p.with_pinned_caller(|| suffix(p, m, s, ids, out, mode, Some(frontier)));
     0
 }
