@@ -47,3 +47,31 @@ No claim of real checkpoint or production speedup.
 Use the same CLI with the existing source-bound checkpoint and predeclared
 tokenized panel on the local CPU host. No GPU, no paid calls, no service
 change. Native access in earlier hosted workflows was blocked.
+
+## FG-X5.8: explicit delayed-cue target fixture
+
+The first FG-X5.7 hosted attempt stopped at a Ruff import-order error; this
+revision applies the exact suggested import order and guards optional Torch
+tests. It also adds a separate trained carry fixture. The prompt contains
+one of two visible cue IDs, followed by eleven shared tokens. The known
+next token completes a twelve-token common suffix, and the subsequent
+eight-token answer differs by cue. The answer law then repeats after the
+common sequence. Before the first branch, context order <=8 cannot recover
+the mode from the suffix or from a prior answer in the request. Full history
+still contains the cue, so a cue-aware cheap control is included; this is
+not an information-theoretic advantage over every text-only method.
+
+300 AdamW updates train the actual width-64 24-visit target. The first
+branch is upweighted; both modes are balanced in each minibatch. The held
+panel has 24 fit, 16 calibration and 24 test prompts, disjoint token histories
+and independent nuisance draws. The first-branch competence gate is 80%,
+with a separate >=80% whole-continuation accuracy requirement. Keep results
+if the gate fails, but avoid interpreting speed as competence. Report the
+first decision independently of later repetitive outputs: identical full-
+length candidate sets, accepted counts, and candidate oracle ceiling. This
+isolates predictive geometry from calibration threshold and verifier speed.
+The cue-aware control fits actual target continuations on fit roots only
+and looks up the visible cue at runtime. All full runtime arms retain greedy
+parity checks, and no external checkpoint is required for this fixture.
+
+    python -m Agonist.cpu_runner.fg_x5_context --frontier-rerank --fixture-kind carry --dtype q4 --steps 24 --repeats 2 --out runs/fg-x5/carry.json

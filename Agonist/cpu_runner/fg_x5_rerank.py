@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .fg_x5_prefix import H, LENGTHS, ORDERS, accepted, prefix_counts
+from .fg_x5_prefix import LENGTHS, ORDERS, H, accepted, prefix_counts
 from .speculation import lookup_draft
 
 HASH_DIM = 12

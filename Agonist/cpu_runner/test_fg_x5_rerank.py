@@ -3,7 +3,11 @@
 from collections import Counter
 
 import numpy as np
-import torch
+import pytest
+
+torch = pytest.importorskip("torch")
+pytest.importorskip("psutil")
+pytest.importorskip("tokenizers")
 
 from Agonist.cpu_runner import fg_x5_rerank as rr
 
