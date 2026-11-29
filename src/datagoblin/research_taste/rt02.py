@@ -42,7 +42,7 @@ def bound_receipt(row: Mapping[str, Any]) -> str:
     return sha256(canonical({k: row[k] for k in (
         "episode_id", "canonical_root", "component_id", "assigned_split",
         "source_name", "source_revision", "source_uri", "family", "parent_lane",
-        "content_sha256", "identity_json", "authority_json", "text",
+        "content_sha256", "identity_json", "authority_json", "labels_json", "action_json", "context_json", "objectives_json", "text",
     )}))
 
 
