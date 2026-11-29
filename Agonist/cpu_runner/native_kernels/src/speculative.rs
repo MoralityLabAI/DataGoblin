@@ -10,6 +10,9 @@ use crate::pool::WorkerPool;
 
 const MAX_SUFFIX: usize = 32;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Readout { All, Last, Skip }
+
 fn fixed_session(s: &NativeSession) -> bool {
     s.batch == 1
         && !s.shared_kv_by_block
@@ -37,10 +40,12 @@ fn suffix(
     out: &mut [f32],
     isa: IsaMode,
     mut frontier: Option<&mut [f32]>,
+    readout: Readout,
 ) {
     let start = s.length;
     let n = ids.len();
     let d = m.width;
+    let first_row = if readout == Readout::Last { n - 1 } else { 0 };
     let caps = CpuCaps::detect();
     s.scratch.x.resize(n * d, 0.0);
     for (i, &token) in ids.iter().enumerate() {
@@ -56,10 +61,10 @@ fn suffix(
         s.kv_valid[visit][start..start + n].fill(1);
         if let Some(f) = frontier.as_deref_mut() {
             if visit == 10 || visit == 20 {
-                for row in 0..n {
+                for row in first_row..n {
                     for j in 0..d {
                         let x = s.scratch.x[row*d+j];
-                        let offset = row*2*d+j;
+                        let offset = (row-first_row)*2*d+j;
                         if visit == 10 { f[offset] = x; }
                         else { f[offset+d] = x - f[offset]; }
                     }
@@ -67,15 +72,18 @@ fn suffix(
             }
         }
     }
-    s.scratch.norm.resize(n * d, 0.0);
-    rmsnorm_batch(
-        &s.scratch.x[..n * d], &m.final_norm, &mut s.scratch.norm[..n * d],
-        n, d, m.eps,
-    );
-    matmul_linear(
-        p, &m.lm_head, &s.scratch.norm[..n * d], n, out,
-        &mut s.scratch.lin, isa, caps,
-    );
+    if readout != Readout::Skip {
+        let rows = n - first_row;
+        s.scratch.norm.resize(rows * d, 0.0);
+        rmsnorm_batch(
+            &s.scratch.x[first_row*d..n*d], &m.final_norm,
+            &mut s.scratch.norm[..rows*d], rows, d, m.eps,
+        );
+        matmul_linear(
+            p, &m.lm_head, &s.scratch.norm[..rows*d], rows, out,
+            &mut s.scratch.lin, isa, caps,
+        );
+    }
     s.token_history[0].extend_from_slice(ids);
     s.length += n;
     s.last_executed_visits = s.schedule.len();
@@ -118,7 +126,7 @@ pub extern "C" fn aleph_session_suffix_logits(
         3 => IsaMode::Avx512,
         _ => IsaMode::Auto,
     };
-    p.with_pinned_caller(|| suffix(p, m, s, ids, out, mode, None));
+    p.with_pinned_caller(|| suffix(p, m, s, ids, out, mode, None, Readout::All));
     0
 }
 
@@ -182,7 +190,7 @@ pub extern "C" fn aleph_session_suffix_frontier(
     let mode = match isa {
         1 => IsaMode::Scalar, 2 => IsaMode::Avx2, 3 => IsaMode::Avx512, _ => IsaMode::Auto,
     };
-    p.with_pinned_caller(|| suffix(p, m, s, ids, out, mode, Some(frontier)));
+    p.with_pinned_caller(|| suffix(p, m, s, ids, out, mode, Some(frontier), Readout::All));
     0
 }
 
@@ -289,5 +297,96 @@ mod compact_tests {
         assert_eq!(first_finite_argmax(&[]), None);
         assert_eq!(first_finite_argmax(&[0.0, f32::NAN]), None);
         assert_eq!(first_finite_argmax(&[f32::INFINITY, 0.0]), None);
+    }
+}
+
+
+/// Fresh-request prefill with the same <=32-row causal chunks as the old
+/// compact prefill. Execute every recurrent block and KV write, omit unused
+/// readouts, and materialize only the last prompt row's greedy ID and delta
+/// projection. Intermediate discarded logits are not computed or inspected.
+/// Workspaces: vocab f32, 2*width f32, rank*width f64 basis, rank f64 output.
+/// On a detected nonfinite residual/readout, rewind the whole fresh request.
+#[no_mangle]
+pub extern "C" fn aleph_session_prefill_last_compact(
+    pool: *const c_void,
+    model: *const c_void,
+    session: *mut c_void,
+    tokens: *const i64,
+    n: i32,
+    logit_workspace: *mut f32,
+    frontier_workspace: *mut f32,
+    basis: *const f64,
+    rank: i32,
+    greedy_out: *mut i64,
+    projected_out: *mut f64,
+    isa: i32,
+) -> i32 {
+    if pool.is_null() || model.is_null() || session.is_null()
+        || tokens.is_null() || logit_workspace.is_null() || frontier_workspace.is_null()
+        || basis.is_null() || greedy_out.is_null() || projected_out.is_null()
+        || n < 1 || !(0..=64).contains(&rank) || !(0..=3).contains(&isa)
+    { return -1; }
+    let p = unsafe { &*(pool as *const WorkerPool) };
+    let m = unsafe { &*(model as *const NativeModel) };
+    let s = unsafe { &mut *(session as *mut NativeSession) };
+    let n = n as usize;
+    let r = rank as usize;
+    let d = m.width;
+    let expected: Vec<usize> = std::iter::once(0)
+        .chain(1..11).chain(1..11).chain(11..14).collect();
+    if !fixed_session(s) || s.length != 0 || s.capacity > m.context || n > s.capacity
+        || s.schedule.as_slice() != expected.as_slice()
+        || s.schedule.iter().any(|&i| i >= m.blocks.len())
+    { return -2; }
+    if d == 0 || m.vocab == 0 || r > d { return -4; }
+    let Some(frontier_size) = d.checked_mul(2) else { return -4; };
+    let Some(basis_size) = r.checked_mul(d) else { return -4; };
+    let ids = unsafe { std::slice::from_raw_parts(tokens, n) };
+    if ids.iter().any(|&i| i < 0 || i as usize >= m.vocab) { return -3; }
+    let weights = unsafe { std::slice::from_raw_parts(basis, basis_size) };
+    if !weights.iter().all(|v| v.is_finite()) { return -4; }
+    let out = unsafe { std::slice::from_raw_parts_mut(logit_workspace, m.vocab) };
+    let frontier = unsafe { std::slice::from_raw_parts_mut(frontier_workspace, frontier_size) };
+    let proj = unsafe { std::slice::from_raw_parts_mut(projected_out, r) };
+    let mode = match isa {
+        1 => IsaMode::Scalar, 2 => IsaMode::Avx2, 3 => IsaMode::Avx512, _ => IsaMode::Auto,
+    };
+    let result = p.with_pinned_caller(|| -> Option<i64> {
+        let mut consumed = 0;
+        for chunk in ids.chunks(MAX_SUFFIX) {
+            consumed += chunk.len();
+            if consumed == n {
+                suffix(p, m, s, chunk, out, mode, Some(frontier), Readout::Last);
+            } else {
+                suffix(p, m, s, chunk, &mut [], mode, None, Readout::Skip);
+            }
+            // Every chunk's final hidden rows must remain finite, even
+            // when its LM head is intentionally skipped.
+            if !s.scratch.x[..chunk.len()*d].iter().all(|v| v.is_finite()) {
+                return None;
+            }
+        }
+        let greedy = first_finite_argmax(out)?;
+        if !frontier.iter().all(|v| v.is_finite()) { return None; }
+        for k in 0..r {
+            let mut acc = 0.0f64;
+            for j in 0..d {
+                acc += (frontier[d+j] as f64) * weights[k*d+j];
+            }
+            if !acc.is_finite() { return None; }
+            proj[k] = acc;
+        }
+        Some(greedy)
+    });
+    match result {
+        Some(token) => {
+            unsafe { *greedy_out = token; }
+            0
+        }
+        None => {
+            if aleph_session_rewind(session, 0) != 0 { return -6; }
+            -5
+        }
     }
 }
