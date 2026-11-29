@@ -179,19 +179,25 @@ def fit_rankers(records, rank=4, seed=1401):
     return fit_bank(records), rankers, rank, len(labels)
 
 
-def choose(bank, ranker, history, limit, state, costs, threshold):
+def choose_scored(bank, ranker, history, limit, state, costs, threshold):
+    """Return the frozen proposal and its predicted accepted-guess count."""
     if limit < 1 or math.isinf(threshold):
-        return (), "serial"
+        return (), "serial", 0.0
     cs = candidates(bank, history, limit)
     if not cs:
-        return (), "serial"
+        return (), "serial", 0.0
     preds = ranker.predict(cs, history[-1], state)
     ratios = [(1+p)/costs[len(c.path)] for p, c in zip(preds, cs, strict=True)]
     best = max(range(len(cs)), key=ratios.__getitem__)
     if ratios[best] <= threshold/costs[0]:
-        return (), "serial"
+        return (), "serial", 0.0
     c = cs[best]
-    return c.path, f"ctx{c.order}:{len(c.path)}"
+    return c.path, f"ctx{c.order}:{len(c.path)}", float(preds[best])
+
+
+def choose(bank, ranker, history, limit, state, costs, threshold):
+    path, source, _ = choose_scored(bank, ranker, history, limit, state, costs, threshold)
+    return path, source
 
 
 def select_threshold(bank, ranker, records, costs):
