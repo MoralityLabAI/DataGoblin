@@ -34,7 +34,8 @@ jobs:
           python -m pytest tests/test_lab_syn.py tests/test_fable_master.py -ra -o addopts='' --junitxml=runs/lab_syn_ci/tests.xml 2>&1 | tee runs/lab_syn_ci/tests.log
       - name: Verify 72 independent finite cases and prepare unsubmitted research wave
         run: |
-          python -m datagoblin.lab_syn qualify --count 12 --out runs/lab_syn_ci/qualification.json
+          python -m datagoblin.lab_syn qualify --count 12 --out runs/lab_syn_ci/qualification.json > runs/lab_syn_ci/qualification-summary.json
+          cat runs/lab_syn_ci/qualification-summary.json
           python -m datagoblin.lab_syn prepare --out runs/lab_syn_ci/wave1 --effort medium --max-tokens 24576
           python -m datagoblin.fable_frontier prepare --limit 12 --out runs/lab_syn_ci/frontier-wave1
       - name: Archive qualification receipts
@@ -42,6 +43,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lab-syn-01-offline
-          path: runs/lab_syn_ci/
+          path: |
+            runs/lab_syn_ci/tests.xml
+            runs/lab_syn_ci/tests.log
+            runs/lab_syn_ci/qualification-summary.json
+            runs/lab_syn_ci/frontier-wave1/manifest.json
           if-no-files-found: warn
           retention-days: 30
