@@ -1,0 +1,72 @@
+name: DG MESH 04 native verifier audit
+on:
+  pull_request:
+    paths:
+      - 'post-training/dg-decision-01/mesh04_*.py'
+      - 'tests/test_dg_mesh04.py'
+      - '.github/workflows/dg-mesh04-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mesh04-native-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: patrickdugan/MathCan
+          ref: 8892c0a190e446638fa87f0a913a3557b1de2b85
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: dg
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: false
+      - name: Verify native Lean proof menus
+        run: |
+          python dg/post-training/dg-decision-01/mesh04_lean.py --mathcan "$PWD" --out "$RUNNER_TEMP/mesh04-lean"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mesh04-lean-receipts
+          path: ${{ runner.temp }}/mesh04-lean
+  storyworld:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: MoralityLabAI/GPTStoryworld
+          ref: e98dc60a611c7d4b335a82bb9155e6f25746cbbd
+          path: upstream-storyworld
+          sparse-checkout: storyworld
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Replay upstream engine and check certificates
+        run: |
+          python post-training/dg-decision-01/mesh04_storyworld.py --storyworld "$PWD/upstream-storyworld" --out "$RUNNER_TEMP/mesh04-storyworld" --roots-per-size 8 --targets 12
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mesh04-storyworld-receipts
+          path: ${{ runner.temp }}/mesh04-storyworld
