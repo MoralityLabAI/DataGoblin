@@ -7,9 +7,8 @@ import time
 from itertools import product
 
 import torch
-from torch import nn
-
 from proxy import MOD, Model, split, tensors
+from torch import nn
 
 ARMS = ("endpoint", "early", "middle", "late", "random", "hardest", "easiest", "full", "sham_middle")
 STAGES = (("cold", 0, "full"), ("warm120", 120, "full"), ("warm480", 480, "full"),

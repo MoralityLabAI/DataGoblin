@@ -18,10 +18,7 @@ ARMS = {"endpoint": (3,), "compact": (1, 3), "full": (0, 1, 2, 3),
 def states(x, ops):
     out = []
     for op in ops:
-        if op < 2:
-            x = (x + op + 1) % MOD
-        else:
-            x = (x * op) % MOD
+        x = (x + op + 1) % MOD if op < 2 else x * op % MOD
         out.append(x)
     return out
 
