@@ -68,3 +68,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-16](DIVERSITY.md): error-replay dose, exact selected-presentation controls, verified novel errors and retention.
 
 - [SYNVAL-17](RETENTION.md): learning rate, carried/fresh AdamW, replay dose, no-update comparator, development-selected retention and full search costs.
+
+- [SYNVAL-18](SEQUENTIAL.md): budgeted two-policy probes, development-based acceptance, rollback, charged scoring and no-update/cost-matched controls.

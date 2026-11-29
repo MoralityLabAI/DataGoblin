@@ -72,3 +72,6 @@ jobs:
       - run: |
           python training/synval/retention.py --family consume --seed 90 --pilot-cap 2048 --marks 2 4 > "${RUNNER_TEMP}/retention-consume.json"
           python training/synval/retention.py --family recharge --seed 90 --pilot-cap 2048 --marks 2 4 > "${RUNNER_TEMP}/retention-recharge.json"
+      - run: |
+          python training/synval/sequential.py --family consume --seed 90 --pilot-cap 2048 --budget 8192 --dev-roots 2 --collect-roots 2 --probe 2 --block 2 > "${RUNNER_TEMP}/sequential-consume.json"
+          python training/synval/sequential.py --family recharge --seed 90 --pilot-cap 2048 --budget 8192 --dev-roots 2 --collect-roots 2 --probe 2 --block 2 > "${RUNNER_TEMP}/sequential-recharge.json"
