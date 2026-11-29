@@ -63,6 +63,8 @@ def test_prepare_freeze_revise(tmp_path):
     assert len(plan["jobs"])==6
     files=sorted((tmp_path/"wave"/"public").glob("*.json"))
     packet,row=load_packet(files[0],20261129)
+    assert packet["prompt_revision"] == 2
+    assert "end at L-1" in packet["architecture_contract"]["sigma"]
     proposal=mock_proposal(packet,row)
     assert validate_response(proposal,packet)==architecture(EXAMPLE_ARCH)
     text="===DECISION_JSON===\n"+mp.canonical(proposal)+"\n===SCIENTIFIC_PRINT===\n"+"public derivation "*310
@@ -80,6 +82,17 @@ def test_prepare_freeze_revise(tmp_path):
     assert obs["intervention"] not in {a["id"] for a in rev["interventions"]}
     assert rev["prior_observation"]["observed_delta"]==obs["observed_delta"]
     mp.verify_plan(mp.read(tmp_path/"revision"/"plan.json"))
+
+
+def test_legacy_prompt_archive_still_replays(tmp_path):
+    row = design.rank_candidates(design.roster()[0])[0]
+    packet = packet_for(row, prompt_revision=1)
+    path = tmp_path / "legacy.json"
+    mp.write(path, packet)
+
+    assert "prompt_revision" not in packet
+    assert load_packet(path, 20261129) == (packet, row)
+    assert packet["packet_sha256"] != packet_for(row)["packet_sha256"]
 
 
 def test_bad_architecture_and_forecast():

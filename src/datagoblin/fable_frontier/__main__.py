@@ -57,7 +57,7 @@ CONTRACT = {
 }
 
 
-def packet_for(config, round_index=1, previous=None):
+def packet_for(config, round_index=1, previous=None, *, prompt_revision=2):
     packet = public_packet(config, round_index=round_index, previous=previous)
     packet.pop("packet_sha256")
     context = mp.read(ROOT / "configs" / "fable_frontier" / "source_context.json")
@@ -98,6 +98,30 @@ def packet_for(config, round_index=1, previous=None):
             "heldout observations never returned to actor"
         ),
     }
+    if prompt_revision == 2:
+        packet["prompt_revision"] = prompt_revision
+        packet["architecture_contract"].update(
+            {
+                "sigma": (
+                    "Use absolute zero-based indices into the entire w list. Let L = len(w) and k = g.last_k. "
+                    "sigma must be sorted, have no duplicates, satisfy min(sigma) >= L-k, and end at L-1. "
+                    "For L=6 and k=4, [2, 5] is valid. [0, 3] and [1, 3] are invalid. "
+                    "If aux_weight is nonzero, include at least one valid nonfinal index."
+                ),
+                "recipe": (
+                    "Family weights are integer permille summing to 1000. The order is mixed or low_factor_first. "
+                    'Choose aux_weight from the exact strings "0", "1/4", "1/2", or "1". '
+                    "Choose target_tokens from 1000000, 10000000, 20000000, or 100000000 and repeat_cap from 1 to 4."
+                ),
+                "response_self_check": (
+                    "Before returning the JSON, count the actual entries in w and verify the last entry of sigma "
+                    "equals len(w)-1. Check the first entry against len(w)-g.last_k and confirm the final visit "
+                    "writes to the named readout register. Apply the checks to your own schedule."
+                ),
+            }
+        )
+    elif prompt_revision != 1:
+        raise ValueError("unregistered prompt revision")
     packet["response_contract"] = CONTRACT
     packet["format"] = EXPLANATION
     packet["packet_sha256"] = mp.digest(packet)
@@ -151,7 +175,7 @@ def load_packet(path, seed):
     row = next((r for r in rows if r["id"] == p["root_id"]), None)
     if row is None or row["split"] != "discovery":
         raise ValueError("unregistered discovery root")
-    if packet_for(row, p["round"], p["prior_observation"]) != p:
+    if packet_for(row, p["round"], p["prior_observation"], prompt_revision=p.get("prompt_revision", 1)) != p:
         raise ValueError("packet regeneration mismatch")
     return p, row
 
@@ -265,7 +289,9 @@ def checked_frozen(path):
     p = record["packet"]
     rows, _ = roster(record["roster_seed"])
     config = next((r for r in rows if r["id"] == p["root_id"]), None)
-    if config is None or packet_for(config, p["round"], p["prior_observation"]) != p:
+    if config is None or packet_for(
+        config, p["round"], p["prior_observation"], prompt_revision=p.get("prompt_revision", 1)
+    ) != p:
         raise ValueError("frozen packet mismatch")
     validate_response(record["decision"], p)
     return record, config
