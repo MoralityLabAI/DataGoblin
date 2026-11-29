@@ -20,6 +20,7 @@ from . import native_backend as nb
 from .engine import AlephCPU, Config, rms, rotary_table, schedule
 from .serve import load_model
 from .fg_x5_policy import SurvivalPolicy, offline_survival
+from .fg_x5_prefix import PrefixPolicy, calibrate as calibrate_prefix, fit_tables as fit_prefix_tables
 from .speculation import TemporalSession, greedy_speculate, lookup_draft, ordinary_greedy
 
 H = 8
@@ -267,8 +268,13 @@ def run(a):
             costs = profile(model, pool, word, records["cal"])
             scores = calibrate(table, records["cal"], costs)
             global_cells, local_cells = offline_survival(table, records["cal"], lookup_draft)
+            prefix_tables = fit_prefix_tables(records["fit"])
+            prefix_cal = {
+                name: calibrate_prefix(tab, records["cal"], costs, lookup_draft)
+                for name, tab in prefix_tables.items()
+            }
             modes = ("ordinary", "repeat", "token_only", "context_fixed", "lookup", "adaptive",
-                     "local_survival", "online_survival")
+                     "local_survival", "online_survival", "modal_prefix", "optimal_prefix")
             rng = random.Random(1401)
             for r in panel:
                 if r["split"] != "test":
@@ -289,6 +295,12 @@ def run(a):
                         feedback = {}
                         if mode == "ordinary":
                             out, stat = ordinary_greedy(model, pool, word, prompt, a.steps)
+                        elif mode in ("modal_prefix", "optimal_prefix"):
+                            name = mode.removesuffix("_prefix")
+                            policy = PrefixPolicy(prefix_tables[name], prefix_cal[name], costs, lookup_draft)
+                            with TemporalSession(model, pool, len(prompt)+a.steps, word) as ss:
+                                out, stat = greedy_speculate(ss, prompt, a.steps, block_size=H+1, draft=policy)
+                            sources = policy.sources
                         elif mode in ("local_survival", "online_survival"):
                             policy = SurvivalPolicy(table, global_cells, local_cells, costs, lookup_draft,
                                                     online=mode == "online_survival")
@@ -318,7 +330,7 @@ def run(a):
     summary = summarize(rows)
     by_family = {f: summarize(rows, f) for f in sorted({r["family"] for r in rows})}
     accuracy = {k: statistics.mean(v) for k, v in competence.items()}
-    receipt = {"schema": "fg-x5.context.v2", "fixture": not external, "training": training,
+    receipt = {"schema": "fg-x5.context.v3", "fixture": not external, "training": training,
                "source_sha256": a.sha256, "dtype": a.dtype, "competence": accuracy,
                "competence_gate": None if external else all(v >= .8 for v in accuracy.values()),
                "panel_sha256": hashlib.sha256(json.dumps(panel, sort_keys=True).encode()).hexdigest(),
@@ -327,6 +339,11 @@ def run(a):
                "fit_roots": [r["root"] for r in panel if r["split"] == "fit"],
                "cal_roots": [r["root"] for r in panel if r["split"] == "cal"],
                "survival_calibration": {"global_sources": len(global_cells), "local_keys": len(local_cells)},
+               "prefix_table_sizes": {name: len(tab) for name, tab in prefix_tables.items()},
+               "prefix_calibrated_scores": {
+                   name: {f"{s}:{k}": v for (s, k), v in scores.items()}
+                   for name, scores in prefix_cal.items()
+               },
                "costs": costs, "calibrated_scores": {f"{s}:{k}": v for (s,k),v in scores.items()},
                "summary": summary, "by_family": by_family, "rows": rows}
     a.out.parent.mkdir(parents=True, exist_ok=True)
