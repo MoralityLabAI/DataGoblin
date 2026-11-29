@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """BPD-INFER-01 end-to-end campaign runner & evidence-derived report generator.
 
 Supports:
@@ -6,6 +7,7 @@ Supports:
                         Phase A-D execution with RAMWatchdog, GB-BF-02 JSON decode,
                         per-loop activation maps, Pareto curves, and ranked follow-up gyms.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -15,29 +17,24 @@ import statistics
 import subprocess
 import sys
 import time
+from collections.abc import Sequence
 from fractions import Fraction as F
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import torch
 
 from .algebra import (
-    BlockOperatorSpec,
-    ComponentSelectionSpec,
     LoopScheduleAlgebra,
     OptimizationClass,
-    ResidualGateSpec,
-    RoutingSpec,
-    SpeculativePolicySpec,
     StateSpaceSpec,
-    StoppingSpec,
 )
 from .backend import (
     AgonistBPDInferenceBackend,
     build_tiny_native_aleph,
     load_native_aleph_checkpoint,
 )
-from .benchmarks import ALL_CAPABILITY_FAMILIES, build_capability_panel
+from .benchmarks import build_capability_panel
 from .fuse_audit import audit_fuse_inference_applicability
 from .theory import run_phase_d_witnesses
 from .tournament import run_controlled_competent_tournament, run_native_tournament
@@ -47,7 +44,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from datagoblin.goblinbench_bf02.probe import grade_json, greedy, ids as tok_ids, json_contract
+from datagoblin.goblinbench_bf02.probe import grade_json, greedy, json_contract  # noqa: E402
+from datagoblin.goblinbench_bf02.probe import ids as tok_ids  # noqa: E402
 
 ALEPH_10M_SHA256 = "2e40e32da6a6d975fbd7dc7bd56cd440321531e2e755b9bcc215a289c64232a8"
 ALEPH_100M_SHA256 = "1f226c608302a12b3535a90575342f88a4c4fb7f7acc2caa3b50ce71e1e96991"
@@ -93,7 +91,7 @@ def qualify_native_model(
     # 2. Independent cold forward + cached-vs-cold incremental decode parity at every K
     depth_checks: list[dict[str, Any]] = []
     cold_total_ms = 0.0
-    for k, row in zip(depths, depth_table):
+    for k, row in zip(depths, depth_table, strict=False):
         logits_cold, caches_cold, st_cold = backend.forward_cold_k(prompt_ids, k, start_pos=0, caches=None)
         cold_total_ms += st_cold["wall_ms"]
 
@@ -287,9 +285,15 @@ def render_results_markdown(
     lines.append("# BPD-INFER-01 — Native Adaptive Looped Inference: Results & Receipts")
     lines.append("")
     lines.append(f"- **Branch HEAD:** `{head}`")
-    lines.append("- **Primary target:** Immutable `999,352,320`-parameter native Aleph Direct-A (`[0, (1..10)^K, 11, 12, 13]`), evaluated on local CPU under `RAMWatchdog` (zero GPU preemption, zero Aleph pretraining interruption, zero paid API calls).")
-    lines.append("- **Integrated baselines:** `GB-BF-02` (PR #143) and `HG-EPD-07` (PR #138), both verified via full unit tests.")
-    lines.append("- **Reusable backend:** `Agonist/bpd_infer/` implementing extended Loop Schedule Algebra $\\mathcal{A} = (S, \\Phi, w, \\rho, g, \\sigma, \\pi)$.")
+    lines.append(
+        "- **Primary target:** Immutable `999,352,320`-parameter native Aleph Direct-A (`[0, (1..10)^K, 11, 12, 13]`), evaluated on local CPU under `RAMWatchdog` (zero GPU preemption, zero Aleph pretraining interruption, zero paid API calls)."
+    )
+    lines.append(
+        "- **Integrated baselines:** `GB-BF-02` (PR #143) and `HG-EPD-07` (PR #138), both verified via full unit tests."
+    )
+    lines.append(
+        "- **Reusable backend:** `Agonist/bpd_infer/` implementing extended Loop Schedule Algebra $\\mathcal{A} = (S, \\Phi, w, \\rho, g, \\sigma, \\pi)$."
+    )
     lines.append("")
 
     # Phase A
@@ -300,7 +304,9 @@ def render_results_markdown(
     lines.append("| Mechanism | Applies to Inference? | Class | Speedup Accounting | Technical Rationale |")
     lines.append("|---|---|---|---|---|")
     for m in fuse_audit["mechanisms"]:
-        lines.append(f"| `{m['id']}` | **{'YES' if m['applies_to_inference'] else 'NO'}** | `{m['category']}` | `{m['inference_speedup_accounting']}` | {m['reason']} |")
+        lines.append(
+            f"| `{m['id']}` | **{'YES' if m['applies_to_inference'] else 'NO'}** | `{m['category']}` | `{m['inference_speedup_accounting']}` | {m['reason']} |"
+        )
     ew = fuse_audit["executable_witnesses"]
     lines.append("")
     lines.append(
@@ -314,7 +320,9 @@ def render_results_markdown(
     lines.append("### 2. Native Qualification (`K = 1, 2, 3, 4, 6, 8`)")
     lines.append("")
     for ckpt_name, qa in phase_a.items():
-        lines.append(f"#### `{ckpt_name}` (`{qa['physical_parameters']:,}` physical params, SHA-256 `{qa['checkpoint_sha256'][:16]}...`, `{qa['dtype']}`)")
+        lines.append(
+            f"#### `{ckpt_name}` (`{qa['physical_parameters']:,}` physical params, SHA-256 `{qa['checkpoint_sha256'][:16]}...`, `{qa['dtype']}`)"
+        )
         lines.append(
             f"- **Exact parity gates:** incremental-vs-cold exact greedy = **{qa['all_incremental_exact_greedy']}** "
             f"(0.0 error = **{qa['all_incremental_zero_error']}**); cached-decode-vs-cold exact greedy = **{qa['all_cached_decode_greedy_exact']}**; "
@@ -322,7 +330,9 @@ def render_results_markdown(
             f"(`{qa['cold_all_depths_prefill_ms']:.1f} -> {qa['shared_incremental_all_depths_ms']:.1f} ms`); peak RSS = `{qa['peak_rss_gib']} GiB`."
         )
         lines.append("")
-        lines.append("| K | Executed Blocks/Tok | Executed Params/Tok | Reuse Ratio | KV Bytes/Tok | KV @2048 (MiB) | Cold Prefill (ms) | Decode (ms/tok) | Inc vs Cold MaxAbs | Cached vs Cold MaxAbs | Greedy Match |")
+        lines.append(
+            "| K | Executed Blocks/Tok | Executed Params/Tok | Reuse Ratio | KV Bytes/Tok | KV @2048 (MiB) | Cold Prefill (ms) | Decode (ms/tok) | Inc vs Cold MaxAbs | Cached vs Cold MaxAbs | Greedy Match |"
+        )
         lines.append("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|")
         for r in qa["depth_rows"]:
             lines.append(
@@ -335,13 +345,19 @@ def render_results_markdown(
     # Phase B & C (Native Checkpoints)
     lines.append("## Phase B & C: Native Checkpoint Intervention Tournament & 8-Family Capability Suite")
     lines.append("")
-    lines.append("> **Scientific Provenance Note:** Aleph 10M (39 steps, 10M tokens) and 100M (383 steps, 100M tokens) are early pretraining checkpoints of a 10B schedule and remain near-unigram/early-syntax on multi-step semantic option menus. Real-checkpoint results below are reported honestly alongside a genuinely competent multi-loop controlled solver trained on disjoint roots.")
+    lines.append(
+        "> **Scientific Provenance Note:** Aleph 10M (39 steps, 10M tokens) and 100M (383 steps, 100M tokens) are early pretraining checkpoints of a 10B schedule and remain near-unigram/early-syntax on multi-step semantic option menus. Real-checkpoint results below are reported honestly alongside a genuinely competent multi-loop controlled solver trained on disjoint roots."
+    )
     lines.append("")
 
     for ckpt_name, tourn in native_tournaments.items():
-        lines.append(f"### Native Tournament: `{ckpt_name}` (Cal={tourn['calibration_roots']} roots, Eval={tourn['eval_roots']} untouched roots across 8 families)")
+        lines.append(
+            f"### Native Tournament: `{ckpt_name}` (Cal={tourn['calibration_roots']} roots, Eval={tourn['eval_roots']} untouched roots across 8 families)"
+        )
         lines.append("")
-        lines.append("| Arm | Class | Acc | Opt Mass | Margin | Regret | Brier | ECE | Mean K | Mean Block-Tok Visits | Net Util |")
+        lines.append(
+            "| Arm | Class | Acc | Opt Mass | Margin | Regret | Brier | ECE | Mean K | Mean Block-Tok Visits | Net Util |"
+        )
         lines.append("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
         for a in tourn["arms"]:
             lines.append(
@@ -355,7 +371,9 @@ def render_results_markdown(
         lines.append("| Transition | N | C->C | C->W | W->C | W->W | Net Gain |")
         lines.append("|---|---:|---:|---:|---:|---:|---:|")
         for tr in tourn["loop_transitions"]:
-            lines.append(f"| `K={tr['from_k']} -> K={tr['to_k']}` | {tr['n']} | {tr['C_to_C']} | {tr['C_to_W']} | {tr['W_to_C']} | {tr['W_to_W']} | {tr['net_gain']:+d} |")
+            lines.append(
+                f"| `K={tr['from_k']} -> K={tr['to_k']}` | {tr['n']} | {tr['C_to_C']} | {tr['C_to_W']} | {tr['W_to_C']} | {tr['W_to_W']} | {tr['net_gain']:+d} |"
+            )
         lines.append("")
 
         dv = tourn["delta_v_prospective"]
@@ -368,9 +386,13 @@ def render_results_markdown(
         lines.append("")
 
         if tourn["floodgates_speculative"]:
-            lines.append("**Exact Floodgates Speculative Decoding (`verify_K=2`, `draft_K=1`, 100% Exact Greedy Parity):**")
+            lines.append(
+                "**Exact Floodgates Speculative Decoding (`verify_K=2`, `draft_K=1`, 100% Exact Greedy Parity):**"
+            )
             lines.append("")
-            lines.append("| Policy | Exact Greedy Parity | Acceptance Rate | Tokens / Verifier Call | Total Block-Token Visits | Wall (ms) |")
+            lines.append(
+                "| Policy | Exact Greedy Parity | Acceptance Rate | Tokens / Verifier Call | Total Block-Token Visits | Wall (ms) |"
+            )
             lines.append("|---|---|---:|---:|---:|---:|")
             for fg in tourn["floodgates_speculative"]:
                 ar = f"{fg['mean_acceptance_rate']:.4f}" if fg["mean_acceptance_rate"] is not None else "n/a"
@@ -383,7 +405,9 @@ def render_results_markdown(
         if json_competence.get(ckpt_name):
             lines.append("**GB-BF-02 Constrained (Finite-Trie) vs Unconstrained (Free) JSON Competence:**")
             lines.append("")
-            lines.append("| K | Mode | Budget | N | Valid Legal JSON Rate | Accuracy | Mean Regret (Valid) | Mean Visits | Mean Wall (ms) |")
+            lines.append(
+                "| K | Mode | Budget | N | Valid Legal JSON Rate | Accuracy | Mean Regret (Valid) | Mean Visits | Mean Wall (ms) |"
+            )
             lines.append("|---:|---|---:|---:|---:|---:|---:|---:|---:|")
             for jr in json_competence[ckpt_name]:
                 reg_s = f"{jr['mean_regret_valid']:.4f}" if jr["mean_regret_valid"] is not None else "n/a"
@@ -420,7 +444,9 @@ def render_results_markdown(
     lines.append("| Transition | N | C->C | C->W | W->C | W->W | Net Gain |")
     lines.append("|---|---:|---:|---:|---:|---:|---:|")
     for tr in controlled_competent["loop_transitions"]:
-        lines.append(f"| `K={tr['from_k']} -> K={tr['to_k']}` | {tr['n']} | {tr['C_to_C']} | {tr['C_to_W']} | {tr['W_to_C']} | {tr['W_to_W']} | {tr['net_gain']:+d} |")
+        lines.append(
+            f"| `K={tr['from_k']} -> K={tr['to_k']}` | {tr['n']} | {tr['C_to_C']} | {tr['C_to_W']} | {tr['W_to_C']} | {tr['W_to_W']} | {tr['net_gain']:+d} |"
+        )
     lines.append("")
 
     # Phase D
@@ -430,7 +456,7 @@ def render_results_markdown(
     lines.append("|---:|---|---|---|---|")
     for idx, w in enumerate(phase_d["witnesses"], start=1):
         if w["theorem"] == "continuation_sufficiency_and_quotient_obstruction":
-            summary = f"Scalar collision `V_0=1/2==1/2`, diverges `V_1=1 vs 0`; BPD quotient exact across all depths"
+            summary = "Scalar collision `V_0=1/2==1/2`, diverges `V_1=1 vs 0`; BPD quotient exact across all depths"
         elif w["theorem"] == "state_dependent_residual_damping_epistemic_drift_suppression":
             summary = f"Loss: state-dependent `{w['state_dependent_gate_loss']}` < best constant `{w['best_constant_grid_loss']}` (`g={w['best_constant_grid_g']}`) < unconditional `{w['unconditional_loss']}`"
         elif w["theorem"] == "local_jacobian_geometry_and_dark_fiber_transport":
@@ -439,7 +465,9 @@ def render_results_markdown(
             summary = f"Shared-KV aliasing L2 error `{w['aliased_state_l2_error']}` (`max_abs={w['aliased_state_max_abs_error']}`)"
         else:
             summary = f"8-loop BPD chain norm `1.0000` vs random subspace `{w['random_subspace_norms'][-1]:.6f}` (`{w['final_preservation_ratio']}x`)"
-        lines.append(f"| {idx} | `{w['theorem']}` | `{w['exact_arithmetic']}` | **{'PASS' if w['verified'] else 'FAIL'}** | {summary} |")
+        lines.append(
+            f"| {idx} | `{w['theorem']}` | `{w['exact_arithmetic']}` | **{'PASS' if w['verified'] else 'FAIL'}** | {summary} |"
+        )
     lines.append("")
 
     # Ranked follow-up gyms
@@ -448,7 +476,9 @@ def render_results_markdown(
     lines.append("| Rank | Gym | Title | Class | Repos |")
     lines.append("|---:|---|---|---|---|")
     for g in ranked_gyms:
-        lines.append(f"| {g['rank']} | `{g['gym_id']}` | {g['title']} | `{g['optimization_class']}` | `{', '.join(g['target_repos'])}` |")
+        lines.append(
+            f"| {g['rank']} | `{g['gym_id']}` | {g['title']} | `{g['optimization_class']}` | `{', '.join(g['target_repos'])}` |"
+        )
     lines.append("")
 
     out_md.parent.mkdir(parents=True, exist_ok=True)
@@ -457,7 +487,9 @@ def render_results_markdown(
 
 def run_campaign(args: argparse.Namespace) -> dict[str, Any]:
     torch.set_num_threads(args.threads)
-    watchdog = RAMWatchdog(max_rss_gib=args.max_rss_gib, min_free_ram_gib=args.min_free_ram_gib, max_wall_seconds=args.max_wall_seconds)
+    watchdog = RAMWatchdog(
+        max_rss_gib=args.max_rss_gib, min_free_ram_gib=args.min_free_ram_gib, max_wall_seconds=args.max_wall_seconds
+    )
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -478,7 +510,12 @@ def run_campaign(args: argparse.Namespace) -> dict[str, Any]:
         model = build_tiny_native_aleph(width=64, vocab=256, dtype=torch.float32, seed=1401)
         backend = AgonistBPDInferenceBackend(model, spec, dtype=torch.float32, watchdog=watchdog)
         phase_a["tiny_native_aleph"] = qualify_native_model(
-            backend, label="tiny_native_aleph", checkpoint_sha256="fixture_deterministic_seed1401", depths=(1, 2, 3, 4, 6, 8), decode_steps=2, watchdog=watchdog
+            backend,
+            label="tiny_native_aleph",
+            checkpoint_sha256="fixture_deterministic_seed1401",
+            depths=(1, 2, 3, 4, 6, 8),
+            decode_steps=2,
+            watchdog=watchdog,
         )
         cal_items = build_capability_panel("dev", per_family=2, tokenizer=None)
         ev_items = build_capability_panel("ood", per_family=2, tokenizer=None)
@@ -503,7 +540,9 @@ def run_campaign(args: argparse.Namespace) -> dict[str, Any]:
 
         for label, wpath, expected_sha in ckpts:
             print(f"[bpd-infer-01] Loading immutable checkpoint {label} ...", flush=True)
-            model, actual_sha = load_native_aleph_checkpoint(wpath, expected_sha256=expected_sha, dtype=torch.bfloat16, watchdog=watchdog)
+            model, actual_sha = load_native_aleph_checkpoint(
+                wpath, expected_sha256=expected_sha, dtype=torch.bfloat16, watchdog=watchdog
+            )
             spec = StateSpaceSpec.aleph_1b()
             backend = AgonistBPDInferenceBackend(model, spec, dtype=torch.bfloat16, watchdog=watchdog)
 
@@ -518,7 +557,10 @@ def run_campaign(args: argparse.Namespace) -> dict[str, Any]:
                 watchdog=watchdog,
             )
 
-            print(f"[bpd-infer-01] Phase B & C tournament on {label} (cal={len(cal_items)}, eval={len(ev_items)}) ...", flush=True)
+            print(
+                f"[bpd-infer-01] Phase B & C tournament on {label} (cal={len(cal_items)}, eval={len(ev_items)}) ...",
+                flush=True,
+            )
             tourn = run_native_tournament(backend, cal_items, ev_items, depths=(1, 2, 3, 4), rank=8, seed=1401)
             native_tournaments[label] = tourn
             activation_maps_all[label] = tourn["activation_maps"]
@@ -541,7 +583,8 @@ def run_campaign(args: argparse.Namespace) -> dict[str, Any]:
         json.dumps({"phase_a": phase_a, "fuse_audit": fuse_audit}, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
     (out_dir / "phase_b_c_native_tournaments.json").write_text(
-        json.dumps({"tournaments": native_tournaments, "json_competence": json_competence}, indent=2, allow_nan=False) + "\n",
+        json.dumps({"tournaments": native_tournaments, "json_competence": json_competence}, indent=2, allow_nan=False)
+        + "\n",
         encoding="utf-8",
     )
     (out_dir / "phase_b_c_controlled_competent.json").write_text(

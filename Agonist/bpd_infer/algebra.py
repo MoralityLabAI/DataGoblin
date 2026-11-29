@@ -5,6 +5,7 @@ residual updates, adaptive stopping, and Floodgates speculative drafting while
 strictly separating exact execution optimizations from approximate model
 modifications.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -97,14 +98,14 @@ class StateSpaceSpec:
         return transient_elems * dtype_bytes
 
     @classmethod
-    def aleph_1b(cls) -> "StateSpaceSpec":
+    def aleph_1b(cls) -> StateSpaceSpec:
         spec = cls()
         if spec.physical_parameters() != 999_352_320:
             raise AssertionError(f"Aleph 1B param count mismatch: {spec.physical_parameters()}")
         return spec
 
     @classmethod
-    def tiny_aleph(cls, width: int = 64, vocab: int = 256) -> "StateSpaceSpec":
+    def tiny_aleph(cls, width: int = 64, vocab: int = 256) -> StateSpaceSpec:
         return cls(
             name=f"tiny_aleph_w{width}",
             width=width,
@@ -245,7 +246,9 @@ class LoopScheduleAlgebra:
                     "executed_parameters_per_token": exec_p,
                     "parameter_reuse_ratio": round(exec_p / phys, 4),
                     "kv_bytes_per_token": self.S.kv_bytes_per_token(k, dtype_bytes=dtype_bytes),
-                    "kv_mib_at_2048_ctx": round(self.S.kv_bytes_per_token(k, dtype_bytes=dtype_bytes) * 2048 / (1024.0 ** 2), 2),
+                    "kv_mib_at_2048_ctx": round(
+                        self.S.kv_bytes_per_token(k, dtype_bytes=dtype_bytes) * 2048 / (1024.0**2), 2
+                    ),
                     "activation_bytes_per_token": self.S.activation_bytes_per_token(k, dtype_bytes=dtype_bytes),
                 }
             )

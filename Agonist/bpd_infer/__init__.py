@@ -1,4 +1,5 @@
 """Agonist BPD-INFER-01: Reusable BPD-assisted adaptive looped inference backend."""
+
 from __future__ import annotations
 
 from .algebra import (
@@ -18,10 +19,10 @@ from .watchdog import RAMWatchdog, ResourceLimitExceeded
 SCHEMA = "bpd.infer.01.v1"
 
 __all__ = [
+    "FUSE_MECHANISM_REGISTRY",
     "SCHEMA",
     "BlockOperatorSpec",
     "ComponentSelectionSpec",
-    "FUSE_MECHANISM_REGISTRY",
     "LoopScheduleAlgebra",
     "OptimizationClass",
     "RAMWatchdog",

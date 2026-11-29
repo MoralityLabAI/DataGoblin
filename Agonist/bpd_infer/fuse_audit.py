@@ -1,8 +1,10 @@
+# ruff: noqa: E501
 """FUSE-01..14 inference applicability audit & dense-vs-factored arithmetic verifier.
 
 Explicitly separates backward-pass-only FUSE mechanisms (excluded from inference
 speedup accounting) from mechanisms that genuinely execute during @inference_mode.
 """
+
 from __future__ import annotations
 
 import time
@@ -10,7 +12,6 @@ from typing import Any
 
 import torch
 from torch.nn import functional as F
-
 
 FUSE_MECHANISM_REGISTRY: tuple[dict[str, Any], ...] = (
     {
@@ -81,9 +82,9 @@ def audit_fuse_inference_applicability(
 ) -> dict[str, Any]:
     """Executable witness proving exact dense-vs-factored cost & precast BF16 parity."""
     g = torch.Generator().manual_seed(seed)
-    w_fp32 = torch.randn(width, width, generator=g, dtype=torch.float32) * (width ** -0.5)
-    v = torch.randn(width, rank, generator=g, dtype=torch.float32) * (width ** -0.5)
-    u = torch.randn(rank, width, generator=g, dtype=torch.float32) * (rank ** -0.5)
+    w_fp32 = torch.randn(width, width, generator=g, dtype=torch.float32) * (width**-0.5)
+    v = torch.randn(width, rank, generator=g, dtype=torch.float32) * (width**-0.5)
+    u = torch.randn(rank, width, generator=g, dtype=torch.float32) * (rank**-0.5)
     d_mat = w_fp32 - (v @ u).T
     x_fp32 = torch.randn(1, seq_len, width, generator=g, dtype=torch.float32)
 

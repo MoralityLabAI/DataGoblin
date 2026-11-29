@@ -11,31 +11,29 @@ Strict provenance rules:
   - Exact execution optimizations are explicitly separated from approximate modifications.
   - Retrospective oracle depth is labeled non-deployable diagnostic ceiling.
 """
+
 from __future__ import annotations
 
 import math
 import random
 import statistics
 import time
+from collections.abc import Sequence
 from fractions import Fraction as F
-from typing import Any, Sequence
+from typing import Any
 
 import torch
 from torch import Tensor, nn
 from torch.nn import functional as Fnn
 
 from .algebra import (
-    BlockOperatorSpec,
     ComponentSelectionSpec,
     LoopScheduleAlgebra,
     OptimizationClass,
     ResidualGateSpec,
-    RoutingSpec,
-    SpeculativePolicySpec,
-    StateSpaceSpec,
     StoppingSpec,
 )
-from .backend import AgonistBPDInferenceBackend, BPDCalibrationArtifact, _ridge_fit
+from .backend import AgonistBPDInferenceBackend, _ridge_fit
 
 
 def score_semantic_logits(
@@ -91,17 +89,19 @@ def compute_ece(confs: Sequence[float], corrects: Sequence[bool], n_bins: int = 
     return round(ece, 6)
 
 
-def compute_loop_transitions(per_root_correct_by_k: dict[int, list[bool]], depths: Sequence[int]) -> list[dict[str, Any]]:
+def compute_loop_transitions(
+    per_root_correct_by_k: dict[int, list[bool]], depths: Sequence[int]
+) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for i in range(len(depths) - 1):
         k0, k1 = depths[i], depths[i + 1]
         c0 = per_root_correct_by_k[k0]
         c1 = per_root_correct_by_k[k1]
         n = len(c0)
-        cc = sum(a and b for a, b in zip(c0, c1))
-        cw = sum(a and (not b) for a, b in zip(c0, c1))
-        wc = sum((not a) and b for a, b in zip(c0, c1))
-        ww = sum((not a) and (not b) for a, b in zip(c0, c1))
+        cc = sum(a and b for a, b in zip(c0, c1, strict=False))
+        cw = sum(a and (not b) for a, b in zip(c0, c1, strict=False))
+        wc = sum((not a) and b for a, b in zip(c0, c1, strict=False))
+        ww = sum((not a) and (not b) for a, b in zip(c0, c1, strict=False))
         rows.append(
             {
                 "from_k": k0,
@@ -133,7 +133,7 @@ def run_native_tournament(
     cal = backend.fit_bpd_calibration(calibration_items, depths=depths, rank=rank, loop_cost=loop_cost, seed=seed)
     spec = backend.spec
     max_k = max(depths)
-    min_k = min(depths)
+    min(depths)
 
     # 1. Ordinary native baseline trajectories on untouched eval_items (exact incremental execution)
     native_runs: list[dict[str, Any]] = []
@@ -145,7 +145,9 @@ def run_native_tournament(
         out = backend.forward_incremental_depths(item["token_ids"], depths=depths, calibration=cal)
         scored_by_k: dict[int, dict[str, Any]] = {}
         for k in depths:
-            sc = score_semantic_logits(out["logits"][k], item["option_tokens"], item["q_values"], item["optimal_indices"])
+            sc = score_semantic_logits(
+                out["logits"][k], item["option_tokens"], item["q_values"], item["optimal_indices"]
+            )
             scored_by_k[k] = sc
             per_k_scores[k].append(sc)
             per_k_correct[k].append(sc["correct"])
@@ -177,11 +179,11 @@ def run_native_tournament(
     def _eval_dv_predictor(preds: Sequence[float], trues: Sequence[float]) -> dict[str, Any]:
         if not trues:
             return {"n": 0, "mse": None, "r2": None, "sign_acc": None}
-        mse = sum((p - y) ** 2 for p, y in zip(preds, trues)) / len(trues)
+        mse = sum((p - y) ** 2 for p, y in zip(preds, trues, strict=False)) / len(trues)
         y_bar = sum(trues) / len(trues)
         var = sum((y - y_bar) ** 2 for y in trues) / len(trues)
         r2 = (1.0 - mse / var) if var > 1e-12 else 0.0
-        sign_acc = sum((p > 0.0) == (y > 0.0) for p, y in zip(preds, trues)) / len(trues)
+        sign_acc = sum((p > 0.0) == (y > 0.0) for p, y in zip(preds, trues, strict=False)) / len(trues)
         return {"n": len(trues), "mse": round(mse, 6), "r2": round(r2, 4), "sign_acc": round(sign_acc, 4)}
 
     rng_shuf = random.Random(seed + 77)
@@ -211,7 +213,9 @@ def run_native_tournament(
         brier = sum(s["brier"] for s in chosen_scores) / max(n, 1)
         ece = compute_ece([s["confidence"] for s in chosen_scores], [s["correct"] for s in chosen_scores])
         mean_k = sum(chosen_ks) / max(n, 1)
-        mean_visits = sum(nt * len(spec.schedule_for_k(k)) for nt, k in zip(token_counts, chosen_ks)) / max(n, 1)
+        mean_visits = sum(
+            nt * len(spec.schedule_for_k(k)) for nt, k in zip(token_counts, chosen_ks, strict=False)
+        ) / max(n, 1)
         net_util = opt_m - loop_cost * mean_k
         return {
             "arm": name,
@@ -255,7 +259,11 @@ def run_native_tournament(
                 break
         conf_scores.append(r["scored"][chosen_k])
         conf_ks.append(chosen_k)
-    arms_summary.append(_summarize_arm("confidence_adaptive_stop", OptimizationClass.APPROXIMATE_MODIFICATION, conf_scores, conf_ks, tok_lens))
+    arms_summary.append(
+        _summarize_arm(
+            "confidence_adaptive_stop", OptimizationClass.APPROXIMATE_MODIFICATION, conf_scores, conf_ks, tok_lens
+        )
+    )
 
     # (b) BPD-informed adaptive stopping (prospective Delta V_k <= 0)
     bpd_stop_scores, bpd_stop_ks = [], []
@@ -267,13 +275,25 @@ def run_native_tournament(
                 break
         bpd_stop_scores.append(r["scored"][chosen_k])
         bpd_stop_ks.append(chosen_k)
-    arms_summary.append(_summarize_arm("bpd_delta_v_adaptive_stop", OptimizationClass.APPROXIMATE_MODIFICATION, bpd_stop_scores, bpd_stop_ks, tok_lens))
+    arms_summary.append(
+        _summarize_arm(
+            "bpd_delta_v_adaptive_stop",
+            OptimizationClass.APPROXIMATE_MODIFICATION,
+            bpd_stop_scores,
+            bpd_stop_ks,
+            tok_lens,
+        )
+    )
 
     # (c) Matched shuffled-depth control (exact same visit histogram as bpd_delta_v_adaptive_stop!)
     shuf_ks = bpd_stop_ks[:]
     random.Random(seed + 91).shuffle(shuf_ks)
-    shuf_scores = [r["scored"][k] for r, k in zip(native_runs, shuf_ks)]
-    arms_summary.append(_summarize_arm("control_shuffled_depth", OptimizationClass.APPROXIMATE_MODIFICATION, shuf_scores, shuf_ks, tok_lens))
+    shuf_scores = [r["scored"][k] for r, k in zip(native_runs, shuf_ks, strict=False)]
+    arms_summary.append(
+        _summarize_arm(
+            "control_shuffled_depth", OptimizationClass.APPROXIMATE_MODIFICATION, shuf_scores, shuf_ks, tok_lens
+        )
+    )
 
     # (d) Retrospective oracle depth ceiling (non-deployable diagnostic)
     ora_scores, ora_ks = [], []
@@ -281,7 +301,9 @@ def run_native_tournament(
         best_k = max(depths, key=lambda k: r["scored"][k]["optimal_mass"] - loop_cost * k)
         ora_scores.append(r["scored"][best_k])
         ora_ks.append(best_k)
-    arms_summary.append(_summarize_arm("oracle_depth_ceiling", OptimizationClass.DIAGNOSTIC_CEILING, ora_scores, ora_ks, tok_lens))
+    arms_summary.append(
+        _summarize_arm("oracle_depth_ceiling", OptimizationClass.DIAGNOSTIC_CEILING, ora_scores, ora_ks, tok_lens)
+    )
 
     # 3. Mechanistic state-modifying interventions at matched depth K_eval = min(2, max_k) or max_k
     k_int = 2 if 2 in depths else max_k
@@ -351,9 +373,20 @@ def run_native_tournament(
             out = backend.forward_incremental_depths(item["token_ids"], depths=(k_int,), calibration=cal, algebra=alg)
             if arm_name == "epistemic_gated_updates":
                 recorded_epistemic_gates.append([t["effective_gate"] for t in out["telemetry"]])
-            arm_scores.append(score_semantic_logits(out["logits"][k_int], item["option_tokens"], item["q_values"], item["optimal_indices"]))
+            arm_scores.append(
+                score_semantic_logits(
+                    out["logits"][k_int], item["option_tokens"], item["q_values"], item["optimal_indices"]
+                )
+            )
         arms_summary.append(
-            _summarize_arm(arm_name, alg.optimization_class(), arm_scores, [k_int] * len(native_runs), tok_lens, wall_ms_total=(time.perf_counter() - t0) * 1000.0)
+            _summarize_arm(
+                arm_name,
+                alg.optimization_class(),
+                arm_scores,
+                [k_int] * len(native_runs),
+                tok_lens,
+                wall_ms_total=(time.perf_counter() - t0) * 1000.0,
+            )
         )
 
     # Shuffled-gate control using genuinely recorded epistemic gates permuted across eval roots!
@@ -367,12 +400,25 @@ def run_native_tournament(
         )
         t0 = time.perf_counter()
         sg_scores = []
-        for r, dg in zip(native_runs, perm_gates):
+        for r, dg in zip(native_runs, perm_gates, strict=False):
             item = r["item"]
-            out = backend.forward_incremental_depths(item["token_ids"], depths=(k_int,), calibration=cal, algebra=alg_shuf, donor_gates=dg)
-            sg_scores.append(score_semantic_logits(out["logits"][k_int], item["option_tokens"], item["q_values"], item["optimal_indices"]))
+            out = backend.forward_incremental_depths(
+                item["token_ids"], depths=(k_int,), calibration=cal, algebra=alg_shuf, donor_gates=dg
+            )
+            sg_scores.append(
+                score_semantic_logits(
+                    out["logits"][k_int], item["option_tokens"], item["q_values"], item["optimal_indices"]
+                )
+            )
         arms_summary.append(
-            _summarize_arm("control_shuffled_gate", OptimizationClass.APPROXIMATE_MODIFICATION, sg_scores, [k_int] * len(native_runs), tok_lens, wall_ms_total=(time.perf_counter() - t0) * 1000.0)
+            _summarize_arm(
+                "control_shuffled_gate",
+                OptimizationClass.APPROXIMATE_MODIFICATION,
+                sg_scores,
+                [k_int] * len(native_runs),
+                tok_lens,
+                wall_ms_total=(time.perf_counter() - t0) * 1000.0,
+            )
         )
 
     # 4. Floodgates exact speculative decoding tournament (exact greedy parity!)
@@ -398,10 +444,10 @@ def run_native_tournament(
                 )
                 for p in fg_prompts
             ]
-            exact_ok = all(a["generated_ids"] == b["generated_ids"] for a, b in zip(runs_fg, serial_refs))
+            exact_ok = all(a["generated_ids"] == b["generated_ids"] for a, b in zip(runs_fg, serial_refs, strict=False))
             tok_matches = sum(
-                sum(x == y for x, y in zip(a["generated_ids"], b["generated_ids"]))
-                for a, b in zip(runs_fg, serial_refs)
+                sum(x == y for x, y in zip(a["generated_ids"], b["generated_ids"], strict=False))
+                for a, b in zip(runs_fg, serial_refs, strict=False)
             )
             tok_total = sum(len(b["generated_ids"]) for b in serial_refs)
             if backend.dtype == torch.float32 and not exact_ok:
@@ -413,7 +459,9 @@ def run_native_tournament(
                     "exact_greedy_parity": exact_ok,
                     "greedy_token_match_rate": round(tok_matches / max(tok_total, 1), 4),
                     "mean_acceptance_rate": round(sum(r["acceptance_rate"] for r in runs_fg) / len(runs_fg), 4),
-                    "mean_tokens_per_verifier_call": round(sum(r["tokens_per_verifier_call"] for r in runs_fg) / len(runs_fg), 4),
+                    "mean_tokens_per_verifier_call": round(
+                        sum(r["tokens_per_verifier_call"] for r in runs_fg) / len(runs_fg), 4
+                    ),
                     "total_block_token_visits": sum(r["actual_block_token_visits"] for r in runs_fg),
                     "total_wall_ms": round(sum(r["wall_ms"] for r in runs_fg), 2),
                 }
@@ -529,8 +577,8 @@ def run_controlled_competent_tournament(
         return torch.stack(xs), torch.tensor(ys, dtype=torch.long), torch.tensor(req_k, dtype=torch.long)
 
     x_tr, y_tr, k_tr = make_split(n_train, seed + 101)
-    x_cal, y_cal, k_cal = make_split(n_cal, seed + 202)
-    x_ev, y_ev, k_ev = make_split(n_eval, seed + 303)
+    x_cal, y_cal, _k_cal = make_split(n_cal, seed + 202)
+    x_ev, y_ev, _k_ev = make_split(n_eval, seed + 303)
 
     model = _ControlledLoopedReasoner(in_dim=in_dim, width=width, n_classes=n_classes)
     opt = torch.optim.AdamW(model.parameters(), lr=6e-3, weight_decay=1e-4)
@@ -544,7 +592,7 @@ def run_controlled_competent_tournament(
         loss = torch.tensor(0.0)
         for k in range(1, max(depths) + 1):
             h = h + 0.65 * model.core_delta(h)
-            mask = (k_tr == k)
+            mask = k_tr == k
             if mask.any():
                 loss = loss + Fnn.cross_entropy(model.head(h[mask]), y_tr[mask])
         loss.backward()
@@ -583,7 +631,7 @@ def run_controlled_competent_tournament(
                 # Gate down updates when readout is already confident and delta drifts off BPD subspace
                 cur_logits = model.head(h)
                 top2 = torch.topk(cur_logits, k=2, dim=-1).values
-                margin = (top2[:, 0] - top2[:, 1])
+                margin = top2[:, 0] - top2[:, 1]
                 bpd_align = ((delta @ bpd_basis_for_feat).norm(dim=-1) / delta.norm(dim=-1).clamp_min(1e-8)) ** 2
                 # Suppress drift once confident (margin > 1.8) and off-subspace
                 g = torch.sigmoid(2.5 * (bpd_align - 0.35 * (margin - 1.5)))
@@ -617,15 +665,30 @@ def run_controlled_competent_tournament(
                     e_bpd = torch.zeros_like(hn)
                     a_bpd = torch.zeros_like(dn)
                 feats_k[k] = [
-                    [float(k), float(hn[i]), float(dn[i]), float(rel[i]), float(e_bpd[i]), float(a_bpd[i]), float(margin[i]), float(ent[i])]
+                    [
+                        float(k),
+                        float(hn[i]),
+                        float(dn[i]),
+                        float(rel[i]),
+                        float(e_bpd[i]),
+                        float(a_bpd[i]),
+                        float(margin[i]),
+                        float(ent[i]),
+                    ]
                     for i in range(X.shape[0])
                 ]
                 logit_feats_k[k] = [
-                    [float(k), float(margin[i]), float(ent[i]), float(p1[i])]
-                    for i in range(X.shape[0])
+                    [float(k), float(margin[i]), float(ent[i]), float(p1[i])] for i in range(X.shape[0])
                 ]
             h = h_next
-        return {"logits": logits_k, "h": h_k, "d": d_k, "gates": gates_k, "feats": feats_k, "logit_feats": logit_feats_k}
+        return {
+            "logits": logits_k,
+            "h": h_k,
+            "d": d_k,
+            "gates": gates_k,
+            "feats": feats_k,
+            "logit_feats": logit_feats_k,
+        }
 
     # --- Calibration strictly on x_cal, y_cal ---
     cal_raw = rollout_all(x_cal)
@@ -680,7 +743,10 @@ def run_controlled_competent_tournament(
     conf_thresh = float(statistics.median(stop_margins)) if stop_margins else 1.5
 
     def _pred(x_row: list[float], w: list[float], b: float, m: list[float], s: list[float]) -> float:
-        return float(b + sum(wi * ((xi - mi) / (si if si > 1e-8 else 1.0)) for wi, xi, mi, si in zip(w, x_row, m, s)))
+        return float(
+            b
+            + sum(wi * ((xi - mi) / (si if si > 1e-8 else 1.0)) for wi, xi, mi, si in zip(w, x_row, m, s, strict=False))
+        )
 
     # --- Untouched evaluation on x_ev, y_ev ---
     ev_base = rollout_all(x_ev, bpd_basis_for_feat=bpd_basis)
@@ -697,14 +763,14 @@ def run_controlled_competent_tournament(
             ev_dv_logit.append(_pred(ev_base["logit_feats"][k0][i], lw, lb, lm, ls))
 
     def _reg_metrics(ps: list[float], ys: list[float]) -> dict[str, Any]:
-        mse = sum((p - y) ** 2 for p, y in zip(ps, ys)) / len(ys)
+        mse = sum((p - y) ** 2 for p, y in zip(ps, ys, strict=False)) / len(ys)
         yb = sum(ys) / len(ys)
         var = sum((y - yb) ** 2 for y in ys) / len(ys)
         return {
             "n": len(ys),
             "mse": round(mse, 6),
             "r2": round(1.0 - mse / max(var, 1e-12), 4),
-            "sign_acc": round(sum((p > 0.0) == (y > 0.0) for p, y in zip(ps, ys)) / len(ys), 4),
+            "sign_acc": round(sum((p > 0.0) == (y > 0.0) for p, y in zip(ps, ys, strict=False)) / len(ys), 4),
         }
 
     shuf_dv = ev_dv_bpd[:]
@@ -745,7 +811,14 @@ def run_controlled_competent_tournament(
 
     arms: list[dict[str, Any]] = []
     for k in depths:
-        arms.append(_grade(f"fixed_K{k}", OptimizationClass.EXACT_EXECUTION, [ev_base["logits"][k][i] for i in range(n_eval)], [k] * n_eval))
+        arms.append(
+            _grade(
+                f"fixed_K{k}",
+                OptimizationClass.EXACT_EXECUTION,
+                [ev_base["logits"][k][i] for i in range(n_eval)],
+                [k] * n_eval,
+            )
+        )
 
     # Confidence adaptive stop
     c_lgs, c_ks = [], []
@@ -774,15 +847,36 @@ def run_controlled_competent_tournament(
     # Shuffled-depth control (exact same visit histogram as bpd_delta_v_adaptive_stop)
     sks = b_ks[:]
     random.Random(seed + 606).shuffle(sks)
-    arms.append(_grade("control_shuffled_depth", OptimizationClass.APPROXIMATE_MODIFICATION, [ev_base["logits"][k][i] for i, k in enumerate(sks)], sks))
+    arms.append(
+        _grade(
+            "control_shuffled_depth",
+            OptimizationClass.APPROXIMATE_MODIFICATION,
+            [ev_base["logits"][k][i] for i, k in enumerate(sks)],
+            sks,
+        )
+    )
 
     # Epistemic gating & matched shuffled-gate control at K=6 (over-looping regime!)
     ev_epi = rollout_all(x_ev, epistemic_gate=True, bpd_basis_for_feat=bpd_basis)
-    arms.append(_grade("epistemic_gated_K6", OptimizationClass.APPROXIMATE_MODIFICATION, [ev_epi["logits"][6][i] for i in range(n_eval)], [6] * n_eval))
+    arms.append(
+        _grade(
+            "epistemic_gated_K6",
+            OptimizationClass.APPROXIMATE_MODIFICATION,
+            [ev_epi["logits"][6][i] for i in range(n_eval)],
+            [6] * n_eval,
+        )
+    )
     gate_mat = torch.stack([ev_epi["gates"][k] for k in range(1, max(depths) + 1)], dim=1)
     perm_idx = torch.roll(torch.arange(n_eval), shifts=17)
     ev_shuf_g = rollout_all(x_ev, donor_gates=gate_mat[perm_idx], bpd_basis_for_feat=bpd_basis)
-    arms.append(_grade("control_shuffled_gate_K6", OptimizationClass.APPROXIMATE_MODIFICATION, [ev_shuf_g["logits"][6][i] for i in range(n_eval)], [6] * n_eval))
+    arms.append(
+        _grade(
+            "control_shuffled_gate_K6",
+            OptimizationClass.APPROXIMATE_MODIFICATION,
+            [ev_shuf_g["logits"][6][i] for i in range(n_eval)],
+            [6] * n_eval,
+        )
+    )
 
     # BPD component-selective & steering vs ordinary SVD & random controls at K=4
     for nm, kw in (
@@ -793,7 +887,14 @@ def run_controlled_competent_tournament(
         ("control_random_steering_K4", {"steer_dir": rand_steer, "steer_scale": 0.08}),
     ):
         ev_m = rollout_all(x_ev, bpd_basis_for_feat=bpd_basis, **kw)
-        arms.append(_grade(nm, OptimizationClass.APPROXIMATE_MODIFICATION, [ev_m["logits"][4][i] for i in range(n_eval)], [4] * n_eval))
+        arms.append(
+            _grade(
+                nm,
+                OptimizationClass.APPROXIMATE_MODIFICATION,
+                [ev_m["logits"][4][i] for i in range(n_eval)],
+                [4] * n_eval,
+            )
+        )
 
     # Retrospective oracle depth ceiling
     o_lgs, o_ks = [], []

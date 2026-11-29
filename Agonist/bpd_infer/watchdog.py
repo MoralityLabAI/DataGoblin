@@ -1,4 +1,5 @@
 """Process RAM & wall-time watchdog for local native Aleph checkpoint studies."""
+
 from __future__ import annotations
 
 import os
@@ -35,10 +36,10 @@ class RAMWatchdog:
         self.min_observed_free_bytes = min(self.min_observed_free_bytes, avail)
         self.checks += 1
         return {
-            "rss_gib": round(rss / (1024.0 ** 3), 4),
-            "peak_rss_gib": round(self.peak_rss_bytes / (1024.0 ** 3), 4),
-            "available_ram_gib": round(avail / (1024.0 ** 3), 4),
-            "total_ram_gib": round(vm.total / (1024.0 ** 3), 4),
+            "rss_gib": round(rss / (1024.0**3), 4),
+            "peak_rss_gib": round(self.peak_rss_bytes / (1024.0**3), 4),
+            "available_ram_gib": round(avail / (1024.0**3), 4),
+            "total_ram_gib": round(vm.total / (1024.0**3), 4),
             "elapsed_seconds": round(elapsed, 3),
             "checks": self.checks,
         }
@@ -51,7 +52,8 @@ class RAMWatchdog:
             )
         if snap["available_ram_gib"] < self.min_free_ram_gib:
             raise ResourceLimitExceeded(
-                f"RAM watchdog [{label}]: free RAM {snap['available_ram_gib']:.2f} GiB < {self.min_free_ram_gib:.2f} GiB"
+                f"RAM watchdog [{label}]: free RAM "
+                f"{snap['available_ram_gib']:.2f} GiB < {self.min_free_ram_gib:.2f} GiB"
             )
         if snap["elapsed_seconds"] > self.max_wall_seconds:
             raise ResourceLimitExceeded(

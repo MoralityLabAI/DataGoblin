@@ -8,17 +8,19 @@ float64 algebra without any heuristic approximations:
   4. Recurrent Aliasing & Per-Visit KV Distinctness Necessity.
   5. Cross-Loop Causal Transport & BPD Support Fidelity vs Random Subspace Controls.
 """
+
 from __future__ import annotations
 
-from fractions import Fraction as F
 import math
+from fractions import Fraction as F
 from typing import Any
 
 import torch
+from torch import Tensor
 
 
 def _vec_dot(a: tuple[F, ...], b: tuple[F, ...]) -> F:
-    return sum((x * y for x, y in zip(a, b)), F(0))
+    return sum((x * y for x, y in zip(a, b, strict=False)), F(0))
 
 
 def _mat_vec(M: tuple[tuple[F, ...], ...], v: tuple[F, ...]) -> tuple[F, ...]:
@@ -58,10 +60,10 @@ def witness_continuation_sufficiency() -> dict[str, Any]:
     z_c = (F(1, 2), F(1, 2), F(1, 4))
 
     ra, rb, rc = rollout(z_a, 4), rollout(z_b, 4), rollout(z_c, 4)
-    scalar_collision_at_k0 = (ra[0] == rb[0])
-    continuation_diverges = (ra[1] != rb[1])
-    bpd_pi_equal = (z_a[:2] == z_c[:2])
-    bpd_continuation_exact = (ra == rc)
+    scalar_collision_at_k0 = ra[0] == rb[0]
+    continuation_diverges = ra[1] != rb[1]
+    bpd_pi_equal = z_a[:2] == z_c[:2]
+    bpd_continuation_exact = ra == rc
     assert scalar_collision_at_k0 and continuation_diverges
     assert bpd_pi_equal and bpd_continuation_exact
 
@@ -96,6 +98,7 @@ def witness_state_dependent_damping() -> dict[str, Any]:
       - State-dependent epistemic gate g_k(h) = 1 if |1-u| > 0 else 0: reaches (1, 1/2) at k=1,
         then gates to 0 -> L_4 = 1/4, strictly dominating BOTH unconditional (4) and best constant gate!
     """
+
     def sim(policy: str, loops: int = 4) -> tuple[F, F, F]:
         u, e = F(0), F(0)
         for _ in range(loops):
@@ -112,12 +115,12 @@ def witness_state_dependent_damping() -> dict[str, Any]:
                 raise ValueError(policy)
             u = u + g * du
             e = e + g * de
-        loss = (F(1) - u) ** 2 + e ** 2
+        loss = (F(1) - u) ** 2 + e**2
         return u, e, loss
 
-    u_u, e_u, l_u = sim("unconditional", 4)
-    u_c, e_c, l_c = sim("constant_half", 4)
-    u_s, e_s, l_s = sim("state_dependent", 4)
+    _u_u, _e_u, l_u = sim("unconditional", 4)
+    _u_c, _e_c, l_c = sim("constant_half", 4)
+    _u_s, _e_s, l_s = sim("state_dependent", 4)
 
     # Also check global minimum over ALL constant gates g in (0, 1] on rational grid 1/32..32/32
     best_const_g = None
@@ -128,7 +131,7 @@ def witness_state_dependent_damping() -> dict[str, Any]:
         for _ in range(4):
             u = u + g * (F(1) - u)
             e = e + g * F(1, 2)
-        loss = (F(1) - u) ** 2 + e ** 2
+        loss = (F(1) - u) ** 2 + e**2
         if best_const_loss is None or loss < best_const_loss:
             best_const_loss = loss
             best_const_g = g

@@ -8,30 +8,26 @@ Every execution path explicitly tags whether it is an EXACT_EXECUTION optimizati
 (verified against ordinary native logits & greedy outputs) or an APPROXIMATE_MODIFICATION
 (evaluated separately with matched random, shuffled, and ordinary-SVD controls).
 """
+
 from __future__ import annotations
 
 import hashlib
 import math
 import sys
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Sequence
+from typing import Any
 
 import torch
 from torch import Tensor
 from torch.nn import functional as F
 
 from .algebra import (
-    BlockOperatorSpec,
-    ComponentSelectionSpec,
     LoopScheduleAlgebra,
     OptimizationClass,
-    ResidualGateSpec,
-    RoutingSpec,
-    SpeculativePolicySpec,
     StateSpaceSpec,
-    StoppingSpec,
 )
 from .watchdog import RAMWatchdog
 
@@ -111,14 +107,21 @@ class BPDCalibrationArtifact:
             means, stds, ws, b = self.delta_v_feat_mean, self.delta_v_feat_std, self.delta_v_weights, self.delta_v_bias
         elif self.logit_dv_weights:
             feats = self.extract_logit_features(loop_tel)
-            means, stds, ws, b = self.logit_dv_feat_mean, self.logit_dv_feat_std, self.logit_dv_weights, self.logit_dv_bias
+            means, stds, ws, b = (
+                self.logit_dv_feat_mean,
+                self.logit_dv_feat_std,
+                self.logit_dv_weights,
+                self.logit_dv_bias,
+            )
         else:
             return 0.0
-        z = [(x - m) / (s if s > 1e-8 else 1.0) for x, m, s in zip(feats, means, stds)]
-        return float(b + sum(w * v for w, v in zip(ws, z)))
+        z = [(x - m) / (s if s > 1e-8 else 1.0) for x, m, s in zip(feats, means, stds, strict=False)]
+        return float(b + sum(w * v for w, v in zip(ws, z, strict=False)))
 
 
-def _ridge_fit(xs: list[list[float]], ys: list[float], l2: float = 1.0) -> tuple[list[float], float, list[float], list[float]]:
+def _ridge_fit(
+    xs: list[list[float]], ys: list[float], l2: float = 1.0
+) -> tuple[list[float], float, list[float], list[float]]:
     if not xs:
         return [], 0.0, [], []
     X = torch.tensor(xs, dtype=torch.float64)
@@ -248,10 +251,7 @@ class AgonistBPDInferenceBackend:
 
     def _readout_logits(self, h_last: Tensor) -> Tensor:
         """Apply final RMSNorm + tied embed readout to [1, 1, d] or [1, d] hidden state."""
-        if h_last.ndim == 2:
-            h_in = h_last
-        else:
-            h_in = h_last[:, -1, :]
+        h_in = h_last if h_last.ndim == 2 else h_last[:, -1, :]
         return F.linear(self.model.norm(h_in), self.model.embed.weight)[0].float()
 
     def _run_exit_shell(
@@ -320,7 +320,9 @@ class AgonistBPDInferenceBackend:
             new_caches.append(c_new)
         logits = self._readout_logits(x)
         wall_ms = (time.perf_counter() - t0) * 1000.0
-        kv_bytes = sum(int(k_t.numel() * k_t.element_size() + v_t.numel() * v_t.element_size()) for k_t, v_t in new_caches)
+        kv_bytes = sum(
+            int(k_t.numel() * k_t.element_size() + v_t.numel() * v_t.element_size()) for k_t, v_t in new_caches
+        )
         stats = {
             "K": k,
             "optimization_class": OptimizationClass.EXACT_EXECUTION.value,
@@ -426,10 +428,7 @@ class AgonistBPDInferenceBackend:
                 delta = (delta.float() * eff_gate).to(delta.dtype)
                 modified = True
             elif g_mode == "shuffled_gate":
-                if donor_gates is not None and (k - 1) < len(donor_gates):
-                    eff_gate = float(donor_gates[k - 1])
-                else:
-                    eff_gate = 0.5
+                eff_gate = float(donor_gates[k - 1]) if donor_gates is not None and k - 1 < len(donor_gates) else 0.5
                 delta = (delta.float() * eff_gate).to(delta.dtype)
                 modified = True
             elif g_mode == "bpd_steering" and calibration is not None and g_steer != 0.0:
@@ -612,8 +611,12 @@ class AgonistBPDInferenceBackend:
                 h_last = h_map[k].float()
                 d_last = d_map[k].float()
                 tel_aug = dict(tels[idx])
-                tel_aug["bpd_energy_frac"] = float(((h_last @ bpd_basis).norm().item() / max(float(h_last.norm().item()), 1e-8)) ** 2)
-                tel_aug["bpd_delta_align"] = float(((d_last @ bpd_basis).norm().item() / max(float(d_last.norm().item()), 1e-8)) ** 2)
+                tel_aug["bpd_energy_frac"] = float(
+                    ((h_last @ bpd_basis).norm().item() / max(float(h_last.norm().item()), 1e-8)) ** 2
+                )
+                tel_aug["bpd_delta_align"] = float(
+                    ((d_last @ bpd_basis).norm().item() / max(float(d_last.norm().item()), 1e-8)) ** 2
+                )
                 dv_target = (vals[idx + 1] - vals[idx]) - loop_cost * (k_next - k)
                 bpd_xs.append(
                     [
@@ -852,7 +855,7 @@ class AgonistBPDInferenceBackend:
             # 2. Exact chunked target verification of [last_committed] + draft_seq[:-1] (or all)
             # We verify tokens starting at `pos` with [generated[-1], *draft_seq] so position i
             # yields target's exact prediction for draft_seq[i] AND bonus token after draft_seq[-1].
-            verify_input = [generated[-1]] + draft_seq
+            verify_input = [generated[-1], *draft_seq]
             # Run exact multi-token forward returning logits at every position in verify_input
             sched = self.spec.schedule_for_k(verify_k)
             x = self.model.embed(torch.tensor([verify_input], dtype=torch.long, device=self.device))

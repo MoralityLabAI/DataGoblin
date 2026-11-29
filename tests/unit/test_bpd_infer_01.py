@@ -1,4 +1,6 @@
+# ruff: noqa: E402
 """Comprehensive unit & regression tests for BPD-INFER-01 (Agonist adaptive looped inference)."""
+
 from __future__ import annotations
 
 import json
@@ -6,7 +8,11 @@ import sys
 from pathlib import Path
 
 import pytest
-import torch
+
+torch = pytest.importorskip("torch")
+pytest.importorskip("safetensors")
+pytest.importorskip("tokenizers")
+pytest.importorskip("psutil")
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 for p in (str(REPO_ROOT), str(REPO_ROOT / "src")):
@@ -17,7 +23,6 @@ from Agonist.bpd_infer.algebra import (
     ComponentSelectionSpec,
     LoopScheduleAlgebra,
     OptimizationClass,
-    ResidualGateSpec,
     StateSpaceSpec,
     StoppingSpec,
 )

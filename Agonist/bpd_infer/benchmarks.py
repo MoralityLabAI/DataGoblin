@@ -10,24 +10,26 @@ Integrates:
   7. Pointer chasing: multi-hop graph/permutation traversal (depth 1..6).
   8. Research experiment selection: closed-loop Bayesian acquisition regret.
 """
+
 from __future__ import annotations
 
 import hashlib
 import json
-import math
 import random
 import sys
 from fractions import Fraction as F
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from datagoblin.goblinbench_bf02.corpus import FAMILIES as BF02_FAMILIES, create as bf02_create
-from datagoblin.goblinbench_bf02.probe import permutation as bf02_permutation, semantic_contract as bf02_semantic_contract
-from datagoblin.training_gym.hg_epd_07 import dataset as epd_dataset
+from datagoblin.goblinbench_bf02.corpus import FAMILIES as BF02_FAMILIES  # noqa: E402
+from datagoblin.goblinbench_bf02.corpus import create as bf02_create  # noqa: E402
+from datagoblin.goblinbench_bf02.probe import permutation as bf02_permutation  # noqa: E402
+from datagoblin.goblinbench_bf02.probe import semantic_contract as bf02_semantic_contract  # noqa: E402
+from datagoblin.training_gym.hg_epd_07 import dataset as epd_dataset  # noqa: E402
 
 ALL_CAPABILITY_FAMILIES: tuple[str, ...] = (
     "gb_bf_02",
@@ -44,7 +46,7 @@ LETTERS = tuple("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 
 
 def _root_rng(family: str, split: str, idx: int, salt: int = 1401) -> random.Random:
-    seed_hex = hashlib.sha256(f"bpd-infer-01:{family}:{split}:{idx}:{salt}".encode("utf-8")).hexdigest()[:16]
+    seed_hex = hashlib.sha256(f"bpd-infer-01:{family}:{split}:{idx}:{salt}".encode()).hexdigest()[:16]
     return random.Random(int(seed_hex, 16))
 
 
@@ -72,7 +74,11 @@ def _gen_horn_gate_item(split: str, idx: int) -> dict[str, Any]:
         rules.append(((order[step],), order[step + 1]))
     # Distractor unsatisfied rules
     for _ in range(3):
-        a, b = rng.sample(order[depth + 1 :], min(2, len(order[depth + 1 :]))) if len(order[depth + 1 :]) >= 2 else (order[-1], order[-1])
+        a, _b = (
+            rng.sample(order[depth + 1 :], min(2, len(order[depth + 1 :])))
+            if len(order[depth + 1 :]) >= 2
+            else (order[-1], order[-1])
+        )
         head = rng.choice(order[depth + 1 :] if order[depth + 1 :] else [order[-1]])
         if a != head:
             rules.append(((a,), head))
@@ -120,7 +126,7 @@ def _gen_procedural_math_item(split: str, idx: int) -> dict[str, Any]:
         cand = rng.randint(0, p - 1)
         if cand != val and cand not in distractors:
             distractors.append(cand)
-    raw_opts = [val] + distractors
+    raw_opts = [val, *distractors]
     rng.shuffle(raw_opts)
     gold_idx = raw_opts.index(val)
     options = [str(x) for x in raw_opts]
@@ -153,7 +159,10 @@ def _gen_proof_ranking_item(split: str, idx: int) -> dict[str, Any]:
     options = [c[0] for c in cands]
     gold_idx = next(i for i, c in enumerate(cands) if c[1])
     q_vals = [F(1) if i == gold_idx else F(0) for i in range(4)]
-    axioms = f"Axiom: {lemmas[0]}. Allowed steps: ({lemmas[0]}=>{lemmas[1]}), ({lemmas[1]}=>{lemmas[2]}), ({lemmas[2]}=>{lemmas[3]})."
+    axioms = (
+        f"Axiom: {lemmas[0]}. Allowed steps: "
+        f"({lemmas[0]}=>{lemmas[1]}), ({lemmas[1]}=>{lemmas[2]}), ({lemmas[2]}=>{lemmas[3]})."
+    )
     body = f"{axioms}\nSelect the strictly valid proof chain reaching {lemmas[3]}."
     return {
         "id": f"proof_ranking:{split}:{idx}",
@@ -173,14 +182,16 @@ def _gen_delayed_memory_item(split: str, idx: int) -> dict[str, Any]:
     vals = [f"V{rng.randint(10, 99)}" for _ in range(6)]
     while len(set(vals)) < 6:
         vals = [f"V{rng.randint(10, 99)}" for _ in range(6)]
-    pairs = list(zip(keys, vals))
+    pairs = list(zip(keys, vals, strict=False))
     target_k, target_v = rng.choice(pairs[:2])  # early key -> long delay
     distractors_txt = "; ".join(f"noise_{j}={rng.randint(100, 999)}" for j in range(10))
-    cand_vals = [target_v] + [v for k, v in pairs if v != target_v][:3]
+    cand_vals = [target_v, *[v for k, v in pairs if v != target_v][:3]]
     rng.shuffle(cand_vals)
     gold_idx = cand_vals.index(target_v)
     q_vals = [F(1) if i == gold_idx else F(0) for i in range(4)]
-    body = f"Store: {', '.join(f'{k}={v}' for k, v in pairs)}.\nLog: {distractors_txt}.\nRecall value for key {target_k}."
+    body = (
+        f"Store: {', '.join(f'{k}={v}' for k, v in pairs)}.\nLog: {distractors_txt}.\nRecall value for key {target_k}."
+    )
     return {
         "id": f"delayed_memory:{split}:{idx}",
         "family": "delayed_memory",
@@ -207,7 +218,7 @@ def _gen_pointer_chasing_item(split: str, idx: int) -> dict[str, Any]:
     target = nodes[cur]
     distractors = [nodes[i] for i in range(n) if i != cur]
     rng.shuffle(distractors)
-    options = [target] + distractors[:3]
+    options = [target, *distractors[:3]]
     rng.shuffle(options)
     gold_idx = options.index(target)
     q_vals = [F(1) if i == gold_idx else F(0) for i in range(4)]
@@ -242,8 +253,8 @@ def _gen_research_experiment_item(split: str, idx: int) -> dict[str, Any]:
         v_y1 = max(prior * acc, (F(1) - prior) * (F(1) - acc))
         v_y0 = max(prior * (F(1) - acc), (F(1) - prior) * acc)
         ev = v_y1 + v_y0 - cost
-        exps.append((f"EXP_{j+1}(acc={acc},cost={cost})", ev))
-    all_opts = [(f"STOP(payoff={c_stop})", c_stop)] + exps
+        exps.append((f"EXP_{j + 1}(acc={acc},cost={cost})", ev))
+    all_opts = [(f"STOP(payoff={c_stop})", c_stop), *exps]
     rng.shuffle(all_opts)
     options = [o[0] for o in all_opts]
     q_vals = [o[1] for o in all_opts]
@@ -271,7 +282,7 @@ def _gen_hg_epd_07_items(split: str, count: int) -> list[dict[str, Any]]:
         step0 = pub["steps"][0]
         tgt0 = gold["targets"][0]
         q_map = tgt0["q_full"]
-        allowed = sorted(int(k) for k in q_map.keys())
+        allowed = sorted(int(k) for k in q_map)
         names = {0: "STOP", 1: "CONSULT_A", 2: "CONSULT_B", 3: "AUDIT_A", 4: "AUDIT_B"}
         options = [names[a] for a in allowed]
         q_vals = [F(q_map[str(a)]) for a in allowed]
@@ -301,11 +312,7 @@ def _gen_hg_epd_07_items(split: str, count: int) -> list[dict[str, Any]]:
 def _gen_gb_bf_02_items(split: str, per_subfamily: int) -> list[dict[str, Any]]:
     """Wrap exact GB-BF-02 corpus items (PR #143) with Fraction Q-values."""
     bf_split = split if split in ("train", "dev", "ood") else "dev"
-    rows = [
-        bf02_create(fam, bf_split, 20261209, i)
-        for i in range(per_subfamily)
-        for fam in BF02_FAMILIES
-    ]
+    rows = [bf02_create(fam, bf_split, 20261209, i) for i in range(per_subfamily) for fam in BF02_FAMILIES]
     items: list[dict[str, Any]] = []
     for pub, gold in rows:
         perm = bf02_permutation(pub, 0)
@@ -324,7 +331,11 @@ def _gen_gb_bf_02_items(split: str, per_subfamily: int) -> list[dict[str, Any]]:
                 "bf02_public": pub,
                 "bf02_gold": gold,
                 "bf02_perm": perm,
-                "prompt": _make_option_prompt(f"Task: GB-BF-02 {pub['family']}.", json.dumps(pub["input"], sort_keys=True, separators=(",", ":")), options),
+                "prompt": _make_option_prompt(
+                    f"Task: GB-BF-02 {pub['family']}.",
+                    json.dumps(pub["input"], sort_keys=True, separators=(",", ":")),
+                    options,
+                ),
                 "options": options,
                 "q_values": [str(v) for v in q_perm],
                 "optimal_indices": opt_idx,
@@ -345,7 +356,9 @@ def build_capability_panel(
     boundary-safe one-token option IDs and prompt token IDs.
     """
     items: list[dict[str, Any]] = []
-    items.extend(_gen_gb_bf_02_items(split, max(1, (per_family + len(BF02_FAMILIES) - 1) // len(BF02_FAMILIES)))[:per_family])
+    items.extend(
+        _gen_gb_bf_02_items(split, max(1, (per_family + len(BF02_FAMILIES) - 1) // len(BF02_FAMILIES)))[:per_family]
+    )
     for i in range(per_family):
         items.append(_gen_horn_gate_item(split, i))
     items.extend(_gen_hg_epd_07_items(split, per_family))

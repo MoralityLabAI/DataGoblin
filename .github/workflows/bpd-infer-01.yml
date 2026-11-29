@@ -34,10 +34,10 @@ jobs:
       - name: Install pinned CPU dependencies
         run: |
           python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install --disable-pip-version-check numpy==2.3.5 pytest==8.4.2 psutil==6.1.0
+          python -m pip install --disable-pip-version-check numpy==2.3.5 pytest==8.4.2 psutil==6.1.0 PyYAML==6.0.2 safetensors==0.5.3 tokenizers==0.21.1
       - name: Run GB-BF-02, HG-EPD-07, and BPD-INFER-01 unit & math witness tests
         run: |
-          python -m pytest -v tests/unit/test_gb_bf_02.py tests/test_hg_epd_07.py tests/unit/test_bpd_infer_01.py
+          python -m pytest -ra -o addopts='' tests/unit/test_gb_bf_02.py tests/test_hg_epd_07.py tests/unit/test_bpd_infer_01.py
       - name: Run self-contained BPD-INFER-01 CPU fixture campaign
         run: |
           python -m Agonist.bpd_infer --mode ci-fixture --threads 2 --out "$RUNNER_TEMP/bpd_infer_01" --report-md "$RUNNER_TEMP/BPD_INFER_01_RESULTS.md"
