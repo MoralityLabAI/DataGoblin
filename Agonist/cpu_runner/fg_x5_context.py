@@ -17,6 +17,7 @@ from torch.nn import functional as F
 from Agonist.bpd_infer.fg_x5 import accepted, prompt_panel
 
 from . import fg_x5_carry as carry
+from . import fg_x5_compact as compact
 from . import fg_x5_rerank as rr
 from . import native_backend as nb
 from .engine import AlephCPU, Config, rms, rotary_table, schedule
@@ -316,6 +317,8 @@ def run(a):
                 ))
                 if a.packed_rerank:
                     modes += ("rerank_packed_context", "rerank_packed_supervised")
+                if a.compact_rerank:
+                    modes += ("compact_serial", "compact_context", "compact_supervised")
                 rerank_receipt = {
                     "rank": rank, "fit_examples": examples, "bank_entries": len(bank),
                     "tapped_tariff": tapped_costs, "calibration_grids": grids,
@@ -372,6 +375,17 @@ def run(a):
 
                             with TemporalSession(model, pool, len(prompt)+a.steps, word) as ss:
                                 out, stat = greedy_speculate(ss, prompt, a.steps, block_size=H+1, draft=draft)
+                        elif mode in ("compact_serial", "compact_context", "compact_supervised"):
+                            name = "context" if mode == "compact_serial" else mode.removeprefix("compact_")
+                            threshold = float("inf") if mode == "compact_serial" else thresholds[name]
+                            packed_ranker = compact.ProjectedRanker(rankers[name])
+                            with compact.CompactSession(
+                                model, pool, len(prompt)+a.steps, word, basis=rankers[name].basis,
+                            ) as ss:
+                                out, stat, sources = compact.decode(
+                                    ss, prompt, a.steps, bank, packed_ranker, tapped_costs, threshold,
+                                )
+                            feedback = {"cache_hits": packed_ranker.hits, "cache_misses": packed_ranker.misses}
                         elif mode in ("rerank_packed_context", "rerank_packed_supervised"):
                             name = mode.removeprefix("rerank_packed_")
                             # Fresh bounded cache per request. Same fitted coefficients
@@ -479,9 +493,12 @@ def main():
     p.add_argument("--min-free-mib", type=int, default=1024)
     p.add_argument("--frontier-rerank", action="store_true")
     p.add_argument("--packed-rerank", action="store_true")
+    p.add_argument("--compact-rerank", action="store_true")
     p.add_argument("--fixture-kind", choices=("periodic", "carry"), default="periodic")
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
+    if a.compact_rerank and not a.packed_rerank:
+        p.error("--compact-rerank requires --packed-rerank")
     if a.packed_rerank and not a.frontier_rerank:
         p.error("--packed-rerank requires --frontier-rerank")
     if not 12 <= a.steps <= 128 or not 1 <= a.threads <= 16 or not 1 <= a.repeats <= 5:

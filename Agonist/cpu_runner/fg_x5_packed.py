@@ -64,6 +64,16 @@ class PackedRanker:
         )
 
     def predict(self, cs, known, state):
+        raw = None
+        if self.rank and cs:
+            if state is None:
+                raise ValueError("frontier required")
+            delta = np.asarray(state, dtype=np.float64)[len(state)//2:]
+            raw = delta @ self.ranker.basis
+        return self.predict_projected(cs, known, raw)
+
+    def predict_projected(self, cs, known, raw):
+        """Score from unnormalized rank coordinates, with the same fitted weights."""
         if not cs:
             return np.empty(0)
         key = tuple(cs)
@@ -82,9 +92,8 @@ class PackedRanker:
         known_offset = self.w[13 + HASH_DIM + (int(known) * 131) % HASH_DIM]
         scores = static + known_offset + self.w[12] * (first == known)
         if self.rank:
-            if state is None:
-                raise ValueError("frontier required")
-            delta = np.asarray(state, dtype=np.float64)[len(state)//2:]
-            z = (delta @ self.ranker.basis - self.ranker.center)/self.ranker.scale
+            if raw is None or np.shape(raw) != (self.rank,):
+                raise ValueError("invalid projected frontier")
+            z = (raw - self.ranker.center)/self.ranker.scale
             scores = scores + coeff @ z
         return np.clip(scores, 0, lengths)
