@@ -81,3 +81,4 @@ jobs:
       - run: |
           python training/synval/competence_price.py --seed 90 --marks 2 --doses 2 > "${RUNNER_TEMP}/competence-price.json"
           python training/synval/math_encoding.py --seed 90 --marks 2 > "${RUNNER_TEMP}/math-encoding.json"
+      - run: python training/synval/bridge.py --seed 90 --pilot 2 --marks 2 > "${RUNNER_TEMP}/bridge.json"

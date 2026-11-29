@@ -74,3 +74,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-19](CROSS_DOMAIN.md): shared four-domain learner, fixed and adaptive token allocation, dedicated competence controls and utility/cost ledger.
 
 - [SYNVAL-20](COMPETENCE_PRICE.md): conditional reallocation prices, prerequisite competence gates and matched-capacity atomic inverse-operation encoding control.
+
+- [SYNVAL-21](BRIDGE.md): raw-notation primitive bridges, long-word composition, exact affine quotient and expanded-operation coverage.
