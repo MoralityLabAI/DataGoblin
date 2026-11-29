@@ -4,6 +4,7 @@ mod kernels;
 mod model;
 mod pool;
 mod quant;
+mod shared_prefill;
 
 use std::ffi::c_void;
 use std::time::Instant;
