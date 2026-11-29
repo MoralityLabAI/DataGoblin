@@ -44,3 +44,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-04](JOINT.md): joint-family balanced supervision and gap routing, two causal architectures, fourfold GRU budget sensitivity.
 
 - [SYNVAL-05](TRANSFER.md): budget-neutral 16×16 directional transfer matrix, fresh-seed soft allocation, stability and calibration cost.
+
+- [SYNVAL-06](GRADIENT.md): gradient alignment vs finite directional transfer, calibration cost, fresh-seed soft routing and derivative check.

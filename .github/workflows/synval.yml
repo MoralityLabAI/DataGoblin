@@ -37,3 +37,7 @@ jobs:
           python training/synval/transfer.py fit --reports "${RUNNER_TEMP}/transfer-cal.json" > "${RUNNER_TEMP}/transfer-fit.json"
           python training/synval/transfer.py assessment --seed 91 --warmup 4 --repair 4 --fitted "${RUNNER_TEMP}/transfer-fit.json" > "${RUNNER_TEMP}/transfer-assess.json"
           python training/synval/transfer.py audit --reports "${RUNNER_TEMP}/transfer-cal.json" "${RUNNER_TEMP}/transfer-assess.json"
+      - run: |
+          python training/synval/gradient.py calibrate --seed 90 --warmup 4 --probe 15 --train-n 8 --screen-n 8 > "${RUNNER_TEMP}/gradient-cal.json"
+          python training/synval/gradient.py fit --reports "${RUNNER_TEMP}/gradient-cal.json" > "${RUNNER_TEMP}/gradient-fit.json"
+          python training/synval/gradient.py assess --seed 91 --warmup 4 --repair 4 --train-n 8 --screen-n 8 --fitted "${RUNNER_TEMP}/gradient-fit.json" > "${RUNNER_TEMP}/gradient-assess.json"
