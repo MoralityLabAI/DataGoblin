@@ -197,7 +197,7 @@ def greedy_speculate(session, prompt, new_tokens, *, block_size=8, draft=lookup_
             break
         limit = min(block_size, remaining - 1)
         t = time.perf_counter()
-        guesses = list(draft(history + [next_token], limit - 1)) if limit > 1 else []
+        guesses = list(draft([*history, next_token], limit - 1)) if limit > 1 else []
         stats.draft_seconds += time.perf_counter() - t
         if len(guesses) > limit - 1 or any(type(x) is not int or not 0 <= x < session.vocab for x in guesses):
             raise ValueError("draft exceeded token or length bound")

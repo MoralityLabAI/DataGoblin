@@ -86,7 +86,7 @@ def features(x, margins, bpd_basis, geometry):
 
 def accepted(guesses, gold):
     n = 0
-    for a, b in zip(guesses, gold):
+    for a, b in zip(guesses, gold, strict=False):
         if a != b:
             break
         n += 1
@@ -105,10 +105,10 @@ def fit_controller(traces, head, basis, costs, geometry=True, bellman=False, shu
             row = features(states[i], margins, basis, geometry)
             q, advances = [], []
             for length in LENGTHS:
-                l = min(length, n-i-1)
-                a = 1 + accepted(guesses[:l], tokens[i+1:i+1+l])
+                bounded = min(length, n-i-1)
+                a = 1 + accepted(guesses[:bounded], tokens[i+1:i+1+bounded])
                 advances.append(a)
-                q.append(costs[l] + value[i+a])
+                q.append(costs[bounded] + value[i+a])
             value[i] = min(q)
             if i + H < n:
                 xs.append(row)
@@ -127,7 +127,7 @@ def fit_controller(traces, head, basis, costs, geometry=True, bellman=False, shu
 def choose(controller, x, margins, basis, limit):
     f = features(x, margins, basis, controller["geometry"])
     pred = ((f-controller["mean"])/controller["scale"]) @ controller["w"] + controller["b"]
-    eligible = [i for i, l in enumerate(LENGTHS) if l <= limit]
+    eligible = [i for i, length in enumerate(LENGTHS) if length <= limit]
     if controller["bellman"]:
         idx = min(eligible, key=lambda i: float(pred[i]))
     else:
@@ -279,8 +279,8 @@ def prompt_panel(args, vocab):
 
 
 def run(args):
-    from .backend import AgonistBPDInferenceBackend, build_tiny_native_aleph, load_native_aleph_checkpoint
     from .algebra import StateSpaceSpec
+    from .backend import AgonistBPDInferenceBackend, build_tiny_native_aleph, load_native_aleph_checkpoint
     from .watchdog import RAMWatchdog
 
     torch.set_num_threads(args.threads)

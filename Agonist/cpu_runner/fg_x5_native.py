@@ -14,8 +14,16 @@ import psutil
 import torch
 
 from Agonist.bpd_infer.fg_x5 import (
-    H, accepted, choose, fit_controller, fit_geometry, fit_head, predict, prompt_panel,
+    H,
+    accepted,
+    choose,
+    fit_controller,
+    fit_geometry,
+    fit_head,
+    predict,
+    prompt_panel,
 )
+
 from . import native_backend as nb
 from .engine import AlephCPU, Config, schedule
 from .serve import load_model
