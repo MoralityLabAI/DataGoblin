@@ -75,3 +75,6 @@ jobs:
       - run: |
           python training/synval/sequential.py --family consume --seed 90 --pilot-cap 2048 --budget 8192 --dev-roots 2 --collect-roots 2 --probe 2 --block 2 > "${RUNNER_TEMP}/sequential-consume.json"
           python training/synval/sequential.py --family recharge --seed 90 --pilot-cap 2048 --budget 8192 --dev-roots 2 --collect-roots 2 --probe 2 --block 2 > "${RUNNER_TEMP}/sequential-recharge.json"
+      - run: |
+          python training/synval/cross_domain.py --seed 90 --pilot 4 --steps 32 --probe 2 --roots 2 --smoke > "${RUNNER_TEMP}/cross-domain.json"
+          python training/synval/cross_competence.py --seed 90 --pilot 4 --steps 2 > "${RUNNER_TEMP}/cross-competence.json"
