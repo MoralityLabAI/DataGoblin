@@ -254,10 +254,13 @@ def corpus(out,*,count=64,eval_count=32,seed=20261209,tokenizer_path=None,target
     for split in SPLITS:
         cap=count if split=="train" else eval_count
         pp=out/f"{split}.public.jsonl";gp=out/f"{split}.gold.jsonl";sp=out/f"{split}.supervision.jsonl"
-        stats={"roots":0,"input_tokens":0,"response_tokens":0,"by_family":dict.fromkeys(FAMILIES,0),
+        cp=out/f"{split}.compression.jsonl"
+        stats={"roots":0,"input_tokens":0,"response_tokens":0,"compression_input_tokens":0,
+               "compression_response_tokens":0,"by_family":dict.fromkeys(FAMILIES,0),
                "compression_bytes_original":0,"compression_bytes_wire":0}
         with pp.open("x",encoding="utf-8") as pf,gp.open("x",encoding="utf-8") as gf:
             supervised=sp.open("x",encoding="utf-8") if split=="train" else None
+            compression=cp.open("x",encoding="utf-8") if split=="train" else None
             try:
                 for i in range(cap):
                     for family in FAMILIES:
@@ -280,22 +283,42 @@ def corpus(out,*,count=64,eval_count=32,seed=20261209,tokenizer_path=None,target
                             if tok is not None:
                                 stats["input_tokens"]+=len(tok.encode(prompt,add_special_tokens=False).ids)
                                 stats["response_tokens"]+=len(tok.encode(answer,add_special_tokens=False).ids)
+                            if compression is not None and family in ("artifact","acquisition"):
+                                contract = COMPACT_RULES[family]
+                                if family=="artifact":
+                                    contract += ("Sort column names, use all present fields, preserve exact numbers, full hashes, "
+                                                 "artifact order and every extra field; version gb-bf02.skill.v1. ")
+                                else:
+                                    contract += ("Version gb-bf02.planner.v1. Filter inconsistent scenarios, subtract observed "
+                                                 "costs/fits/turns, erase observed columns, merge identical future vectors, "
+                                                 "divide all masses by their gcd and sort vectors by canonical JSON. ")
+                                request="Encode the public state in canonical compact JSON. "+contract+"\n"+codec.canon(public["input"])
+                                response=gold["compact_wire"]
+                                compression.write(codec.canon({"id":public["id"],"family":family,
+                                    "input":request,"response":response})+"\n")
+                                if tok is not None:
+                                    stats["compression_input_tokens"]+=len(tok.encode(request,add_special_tokens=False).ids)
+                                    stats["compression_response_tokens"]+=len(tok.encode(response,add_special_tokens=False).ids)
                     if split=="train" and target_train_tokens is not None and (
                             stats["input_tokens"]+stats["response_tokens"]>=target_train_tokens):
                         break
             finally:
                 if supervised is not None:
                     supervised.close()
+                if compression is not None:
+                    compression.close()
         stats["tokens_measured"]=tok is not None and split=="train"
         if not stats["tokens_measured"]:
             stats["input_tokens"]=None;stats["response_tokens"]=None
+            stats["compression_input_tokens"]=None;stats["compression_response_tokens"]=None
         stats["files"]={p.name:hashlib.sha256(p.read_bytes()).hexdigest()
-                        for p in (pp,gp,sp) if p.exists()}
+                        for p in (pp,gp,sp,cp) if p.exists()}
         manifest["splits"][split]=stats
     if target_train_tokens is not None:
         t=manifest["splits"]["train"]
         manifest["target_train_tokens"]=target_train_tokens
         manifest["target_met"]=t["input_tokens"]+t["response_tokens"]>=target_train_tokens
     manifest["scope"]="independent exact finite tasks; exact canonical split keys, not broad semantic-equivalence audit"
+    manifest["token_count_policy"]="separate raw input/response encodings, no packing or loss-mask claim; token target counts action input+response only"
     (out/"manifest.json").write_text(json.dumps(manifest,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     return manifest
