@@ -58,3 +58,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-11](PREFIX.md): format-neutral linked/independent prefix queries, new D5 task, seed replication and inference-time composition/primitive retention.
 
 - [SYNVAL-12](DECOMPOSITION.md): calibrated chunk segmentation, fixed and selective query budgets, new D7 instance and explicit routing/calibration overhead.
+
+- [SYNVAL-13](MACHINES.md): primitive-enriched curriculum, four non-group machines, fixed-budget decomposition and class-imbalance diagnostics.

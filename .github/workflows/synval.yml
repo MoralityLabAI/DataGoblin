@@ -56,3 +56,6 @@ jobs:
       - run: |
           python training/synval/decompose.py --family s3 --seed 90 --pilot-cap 2048 --smoke > "${RUNNER_TEMP}/decompose-s3.json"
           python training/synval/decompose.py --family d7 --seed 90 --pilot-cap 2048 --smoke > "${RUNNER_TEMP}/decompose-d7.json"
+      - run: |
+          python training/synval/machine_campaign.py --family register --seed 90 --caps 2048 > "${RUNNER_TEMP}/machine-register.json"
+          python training/synval/machine_campaign.py --family game --seed 90 --caps 2048 > "${RUNNER_TEMP}/machine-game.json"
