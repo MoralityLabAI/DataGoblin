@@ -59,3 +59,7 @@ jobs:
       - run: |
           python training/synval/machine_campaign.py --family register --seed 90 --caps 2048 > "${RUNNER_TEMP}/machine-register.json"
           python training/synval/machine_campaign.py --family game --seed 90 --caps 2048 > "${RUNNER_TEMP}/machine-game.json"
+      - run: |
+          python training/synval/strategy.py --family consume --seed 90 --caps 2048 > "${RUNNER_TEMP}/strategy-consume.json"
+          python training/synval/strategy.py --family recharge --seed 90 --caps 2048 > "${RUNNER_TEMP}/strategy-recharge.json"
+          python training/synval/strategy_baselines.py > "${RUNNER_TEMP}/strategy-baselines.json"

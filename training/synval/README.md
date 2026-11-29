@@ -60,3 +60,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-12](DECOMPOSITION.md): calibrated chunk segmentation, fixed and selective query budgets, new D7 instance and explicit routing/calibration overhead.
 
 - [SYNVAL-13](MACHINES.md): primitive-enriched curriculum, four non-group machines, fixed-budget decomposition and class-imbalance diagnostics.
+
+- [SYNVAL-14](STRATEGY.md): verified branching resource games, five strategic-decision curricula, closed-loop reward and receding-horizon controls.
