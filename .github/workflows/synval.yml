@@ -45,3 +45,7 @@ jobs:
           python training/synval/horizon.py --seed 90 --warmup 4 --marks 1 5 --train-n 8 --eval-n 8 > "${RUNNER_TEMP}/horizon.json"
           python training/synval/summarize_horizon.py "${RUNNER_TEMP}/horizon.json" > "${RUNNER_TEMP}/horizon-summary.json"
       - run: python training/synval/dynamic.py --seed 90 --warmup 4 --budget 16 > "${RUNNER_TEMP}/dynamic.json"
+      - run: |
+          python training/synval/autoregressive.py --seed 90 --steps 4 > "${RUNNER_TEMP}/autoregressive.json"
+          python training/synval/length_control.py --seed 90 --cap 4096 > "${RUNNER_TEMP}/length-control.json"
+          python training/synval/frequency.py > "${RUNNER_TEMP}/frequency.json"

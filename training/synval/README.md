@@ -50,3 +50,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-07](HORIZON.md): optimizer-aware one-step projection, predictive horizons, disjoint test samples and retrospective displacement diagnostics.
 
 - [SYNVAL-08](DYNAMIC.md): frozen versus refreshed selectors, matched training and scoring-symbol budgets, timing and ranking churn.
+
+- [SYNVAL-09/09b](AUTOREGRESSIVE.md): true next-token LM, free-running traces, matched token budgets, length control and frequency competence gate.
