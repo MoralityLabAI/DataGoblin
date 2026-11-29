@@ -1,0 +1,262 @@
+{
+  "schema": "bpd.infer.01.controlled_competent.v1",
+  "n_train": 240,
+  "n_cal": 120,
+  "n_eval": 240,
+  "depths": [
+    1,
+    2,
+    3,
+    4,
+    6
+  ],
+  "loop_cost": 0.012,
+  "arms": [
+    {
+      "arm": "fixed_K1",
+      "optimization_class": "exact_execution_optimization",
+      "accuracy": 0.7958,
+      "mean_optimal_mass": 0.78037,
+      "mean_regret": 0.2042,
+      "mean_brier": 0.32411,
+      "ece": 0.138257,
+      "mean_k": 1.0,
+      "net_utility": 0.76837
+    },
+    {
+      "arm": "fixed_K2",
+      "optimization_class": "exact_execution_optimization",
+      "accuracy": 0.9958,
+      "mean_optimal_mass": 0.99002,
+      "mean_regret": 0.0042,
+      "mean_brier": 0.00866,
+      "ece": 0.005014,
+      "mean_k": 2.0,
+      "net_utility": 0.96602
+    },
+    {
+      "arm": "fixed_K3",
+      "optimization_class": "exact_execution_optimization",
+      "accuracy": 0.9833,
+      "mean_optimal_mass": 0.98487,
+      "mean_regret": 0.0167,
+      "mean_brier": 0.02122,
+      "ece": 0.010926,
+      "mean_k": 3.0,
+      "net_utility": 0.94887
+    },
+    {
+      "arm": "fixed_K4",
+      "optimization_class": "exact_execution_optimization",
+      "accuracy": 0.9625,
+      "mean_optimal_mass": 0.95804,
+      "mean_regret": 0.0375,
+      "mean_brier": 0.07458,
+      "ece": 0.036981,
+      "mean_k": 4.0,
+      "net_utility": 0.91004
+    },
+    {
+      "arm": "fixed_K6",
+      "optimization_class": "exact_execution_optimization",
+      "accuracy": 0.9208,
+      "mean_optimal_mass": 0.92006,
+      "mean_regret": 0.0792,
+      "mean_brier": 0.15825,
+      "ece": 0.078202,
+      "mean_k": 6.0,
+      "net_utility": 0.84806
+    },
+    {
+      "arm": "confidence_adaptive_stop",
+      "optimization_class": "approximate_model_modification",
+      "accuracy": 0.9208,
+      "mean_optimal_mass": 0.92006,
+      "mean_regret": 0.0792,
+      "mean_brier": 0.15825,
+      "ece": 0.078203,
+      "mean_k": 3.471,
+      "net_utility": 0.87841
+    },
+    {
+      "arm": "bpd_delta_v_adaptive_stop",
+      "optimization_class": "approximate_model_modification",
+      "accuracy": 0.9958,
+      "mean_optimal_mass": 0.99528,
+      "mean_regret": 0.0042,
+      "mean_brier": 0.00831,
+      "ece": 0.003594,
+      "mean_k": 3.038,
+      "net_utility": 0.95883
+    },
+    {
+      "arm": "control_shuffled_depth",
+      "optimization_class": "approximate_model_modification",
+      "accuracy": 0.9625,
+      "mean_optimal_mass": 0.96143,
+      "mean_regret": 0.0375,
+      "mean_brier": 0.06433,
+      "ece": 0.029151,
+      "mean_k": 3.038,
+      "net_utility": 0.92498
+    },
+    {
+      "arm": "epistemic_gated_K6",
+      "optimization_class": "approximate_model_modification",
+      "accuracy": 0.9958,
+      "mean_optimal_mass": 0.99577,
+      "mean_regret": 0.0042,
+      "mean_brier": 0.0082,
+      "ece": 0.004036,
+      "mean_k": 6.0,
+      "net_utility": 0.92377
+    },
+    {
+      "arm": "control_shuffled_gate_K6",
+      "optimization_class": "approximate_model_modification",
+      "accuracy": 0.9417,
+      "mean_optimal_mass": 0.93155,
+      "mean_regret": 0.0583,
+      "mean_brier": 0.07408,
+      "ece": 0.032083,
+      "mean_k": 6.0,
+      "net_utility": 0.85955
+    },
+    {
+      "arm": "bpd_component_selective_K4",
+      "optimization_class": "approximate_model_modification",
+      "accuracy": 0.9625,
+      "mean_optimal_mass": 0.96211,
+      "mean_regret": 0.0375,
+      "mean_brier": 0.06907,
+      "ece": 0.03689,
+      "mean_k": 4.0,
+      "net_utility": 0.91411
+    },
+    {
+      "arm": "control_ordinary_svd_K4",
+      "optimization_class": "approximate_model_modification",
+      "accuracy": 0.9625,
+      "mean_optimal_mass": 0.95845,
+      "mean_regret": 0.0375,
+      "mean_brier": 0.07521,
+      "ece": 0.038064,
+      "mean_k": 4.0,
+      "net_utility": 0.91045
+    },
+    {
+      "arm": "control_random_subspace_K4",
+      "optimization_class": "approximate_model_modification",
+      "accuracy": 0.9583,
+      "mean_optimal_mass": 0.95795,
+      "mean_regret": 0.0417,
+      "mean_brier": 0.07764,
+      "ece": 0.038046,
+      "mean_k": 4.0,
+      "net_utility": 0.90995
+    },
+    {
+      "arm": "bpd_lowrank_steering_K4",
+      "optimization_class": "approximate_model_modification",
+      "accuracy": 0.9708,
+      "mean_optimal_mass": 0.97314,
+      "mean_regret": 0.0292,
+      "mean_brier": 0.04766,
+      "ece": 0.025349,
+      "mean_k": 4.0,
+      "net_utility": 0.92514
+    },
+    {
+      "arm": "control_random_steering_K4",
+      "optimization_class": "approximate_model_modification",
+      "accuracy": 0.9583,
+      "mean_optimal_mass": 0.9579,
+      "mean_regret": 0.0417,
+      "mean_brier": 0.07654,
+      "ece": 0.036458,
+      "mean_k": 4.0,
+      "net_utility": 0.9099
+    },
+    {
+      "arm": "oracle_depth_ceiling",
+      "optimization_class": "diagnostic_non_deployable_ceiling",
+      "accuracy": 1.0,
+      "mean_optimal_mass": 0.99847,
+      "mean_regret": 0.0,
+      "mean_brier": 4e-05,
+      "ece": 0.001534,
+      "mean_k": 1.571,
+      "net_utility": 0.97962
+    }
+  ],
+  "loop_transitions": [
+    {
+      "from_k": 1,
+      "to_k": 2,
+      "n": 240,
+      "C_to_C": 191,
+      "C_to_W": 0,
+      "W_to_C": 48,
+      "W_to_W": 1,
+      "net_gain": 48,
+      "C_to_W_rate": 0.0,
+      "W_to_C_rate": 0.2
+    },
+    {
+      "from_k": 2,
+      "to_k": 3,
+      "n": 240,
+      "C_to_C": 235,
+      "C_to_W": 4,
+      "W_to_C": 1,
+      "W_to_W": 0,
+      "net_gain": -3,
+      "C_to_W_rate": 0.0167,
+      "W_to_C_rate": 0.0042
+    },
+    {
+      "from_k": 3,
+      "to_k": 4,
+      "n": 240,
+      "C_to_C": 231,
+      "C_to_W": 5,
+      "W_to_C": 0,
+      "W_to_W": 4,
+      "net_gain": -5,
+      "C_to_W_rate": 0.0208,
+      "W_to_C_rate": 0.0
+    },
+    {
+      "from_k": 4,
+      "to_k": 6,
+      "n": 240,
+      "C_to_C": 221,
+      "C_to_W": 10,
+      "W_to_C": 0,
+      "W_to_W": 9,
+      "net_gain": -10,
+      "C_to_W_rate": 0.0417,
+      "W_to_C_rate": 0.0
+    }
+  ],
+  "delta_v_prospective": {
+    "bpd_predictor": {
+      "n": 960,
+      "mse": 0.03348,
+      "r2": 0.3944,
+      "sign_acc": 0.6365
+    },
+    "logit_only_predictor": {
+      "n": 960,
+      "mse": 0.037963,
+      "r2": 0.3133,
+      "sign_acc": 0.651
+    },
+    "shuffled_control": {
+      "n": 960,
+      "mse": 0.07805,
+      "r2": -0.4118,
+      "sign_acc": 0.4865
+    }
+  }
+}
