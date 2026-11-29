@@ -1,0 +1,59 @@
+name: GB-BF-02 semantic frontier qualification
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'src/datagoblin/goblinbench_bf02/**'
+      - 'tests/unit/test_gb_bf_02.py'
+      - '.github/workflows/gb-bf-02.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gb-bf-02-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PYTHONPATH: src
+  CUDA_VISIBLE_DEVICES: ''
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install pytest==8.3.5 numpy==1.26.4 PyYAML==6.0.2 safetensors==0.5.3 tokenizers==0.21.1 psutil==6.1.1
+          python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Verify frozen BF01 and actual codec, posterior, trie and cache contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p runs/gb-bf-02
+          python -m pytest tests/unit/test_gb_bf_01.py tests/unit/test_gb_bf_02.py -ra -o addopts='' --junitxml=runs/gb-bf-02/tests.xml 2>&1 | tee runs/gb-bf-02/tests.log
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("runs/gb-bf-02/tests.xml").getroot()
+          suites = [root] if root.tag == "testsuite" else list(root.findall("testsuite"))
+          assert sum(int(s.attrib.get("skipped", 0)) for s in suites) == 0
+          from datagoblin.goblinbench_bf01 import implementation_digest
+          assert implementation_digest() == "3f02cdd12fcfed18f74c09b5267374ee09680e63b337081906f905fabbc606f2"
+          PY
+      - name: Generate exact independent fixed panel and supervised corpus
+        run: |
+          python -m datagoblin.goblinbench_bf02 generate --out runs/gb-bf-02/pack --count 256 --eval-count 64 --seed 20261209
+      - name: Publish bounded qualification results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gb-bf-02-qualified-pack
+          path: runs/gb-bf-02/
+          if-no-files-found: warn
+          retention-days: 30
