@@ -19,6 +19,7 @@ from Agonist.bpd_infer.fg_x5 import accepted, prompt_panel
 from . import native_backend as nb
 from .engine import AlephCPU, Config, rms, rotary_table, schedule
 from .serve import load_model
+from .fg_x5_policy import SurvivalPolicy, offline_survival
 from .speculation import TemporalSession, greedy_speculate, lookup_draft, ordinary_greedy
 
 H = 8
@@ -265,7 +266,9 @@ def run(a):
             table = fit_table(records["fit"])
             costs = profile(model, pool, word, records["cal"])
             scores = calibrate(table, records["cal"], costs)
-            modes = ("ordinary", "repeat", "token_only", "context_fixed", "lookup", "adaptive")
+            global_cells, local_cells = offline_survival(table, records["cal"], lookup_draft)
+            modes = ("ordinary", "repeat", "token_only", "context_fixed", "lookup", "adaptive",
+                     "local_survival", "online_survival")
             rng = random.Random(1401)
             for r in panel:
                 if r["split"] != "test":
@@ -283,8 +286,20 @@ def run(a):
                     for mode in order:
                         guard()
                         sources = Counter()
+                        feedback = {}
                         if mode == "ordinary":
                             out, stat = ordinary_greedy(model, pool, word, prompt, a.steps)
+                        elif mode in ("local_survival", "online_survival"):
+                            policy = SurvivalPolicy(table, global_cells, local_cells, costs, lookup_draft,
+                                                    online=mode == "online_survival")
+                            with TemporalSession(model, pool, len(prompt)+a.steps, word) as ss:
+                                out, stat = greedy_speculate(ss, prompt, a.steps, block_size=H+1, draft=policy)
+                            if policy.online:
+                                policy.observe([*prompt, *out])
+                            sources = policy.sources
+                            feedback = {"observations": policy.feedback,
+                                        "accepted": policy.feedback_accepted,
+                                        "proposed": policy.feedback_proposed}
                         else:
                             def draft(history, limit, current=mode, counts=sources):
                                 seq, source = proposal(table, history, limit, current, scores, costs[0])
@@ -296,14 +311,14 @@ def run(a):
                         rows.append({"root": r["root"], "family": family, "prompt_len": len(prompt),
                                      "arm": mode, "repeat": rep, "tokens": len(out), "parity": out == ref,
                                      "total_s": stat["prefill_seconds"]+stat["decode_seconds"],
-                                     "stats": stat, "sources": dict(sources),
+                                     "stats": stat, "sources": dict(sources), "feedback": feedback,
                                      "output_sha256": hashlib.sha256(json.dumps(out).encode()).hexdigest()})
     finally:
         model.close()
     summary = summarize(rows)
     by_family = {f: summarize(rows, f) for f in sorted({r["family"] for r in rows})}
     accuracy = {k: statistics.mean(v) for k, v in competence.items()}
-    receipt = {"schema": "fg-x5.context.v1", "fixture": not external, "training": training,
+    receipt = {"schema": "fg-x5.context.v2", "fixture": not external, "training": training,
                "source_sha256": a.sha256, "dtype": a.dtype, "competence": accuracy,
                "competence_gate": None if external else all(v >= .8 for v in accuracy.values()),
                "panel_sha256": hashlib.sha256(json.dumps(panel, sort_keys=True).encode()).hexdigest(),
@@ -311,6 +326,7 @@ def run(a):
                    json.dumps(sorted(table.items())).encode()).hexdigest(),
                "fit_roots": [r["root"] for r in panel if r["split"] == "fit"],
                "cal_roots": [r["root"] for r in panel if r["split"] == "cal"],
+               "survival_calibration": {"global_sources": len(global_cells), "local_keys": len(local_cells)},
                "costs": costs, "calibrated_scores": {f"{s}:{k}": v for (s,k),v in scores.items()},
                "summary": summary, "by_family": by_family, "rows": rows}
     a.out.parent.mkdir(parents=True, exist_ok=True)

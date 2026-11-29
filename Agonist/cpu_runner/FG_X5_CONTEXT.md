@@ -44,3 +44,32 @@ Real host (same panel, immutable digest, CPU only):
 
 The host must have the checkpoint and enough RAM. Keep this separate
 from any active training. No real checkpoint result is claimed.
+
+
+## FG-X5.4 result and FG-X5.5 extension
+
+Pinned first result: ab6c9bf590ecd97f419484633e32067734bc8b63,
+[CI 46270144876](https://github.com/MoralityLabAI/DataGoblin/actions/runs/46270144876).
+27 held roots, 2 repeats, 6 arms, 324/324 parity. Target accuracy
+100%, 85.65%, 83.33% (cycle, ambiguous2, ambiguous3).
+Adaptive: 1,032/1,126 accepted (91.65%), 1.2063x end-to-end
+vs ordinary, paired bootstrap 95% [1.1119,1.3359].
+Lookup 1.0977x, fixed context .9153x, token-only .9855x.
+Ambiguous3 adaptive 324/358 vs fixed 286/908, 1.1453x vs .5986x.
+Tiny fixture only.
+
+FG-X5.5 adds source- and key-local prefix survival estimates for all
+four context orders, and a separately reset per-request online policy.
+Expected committed rows = 1 + sum of prefix survival probabilities;
+divide by measured verification time and compare with serial.
+A fixed conservative Beta prior and fixed shrinkage weights were chosen
+before running this extension. They have not been optimized.
+Online evidence is obtained only from the committed history plus the
+known target next token at the next callback. A mismatch rules out
+all longer prefixes. Unobserved partial proposals wait for evidence.
+The original adaptive policy is retained as matched control.
+The policy receives no baseline reference, and state resets every
+request and repeat. Final feedback is recorded from the arm's own output.
+Tests cover rejection censoring, no future feedback, reset, and all orders.
+All proposal time is charged. Local and online policies may lose on
+Python overhead; no improvement claim before the new run completes.
