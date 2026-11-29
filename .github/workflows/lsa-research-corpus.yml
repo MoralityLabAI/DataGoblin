@@ -8,6 +8,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: lsa-research-corpus-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   generate:
     runs-on: ubuntu-latest
@@ -42,4 +45,54 @@ jobs:
         with:
           name: lsa-independent-research-corpus-v1
           path: runs/lsa_research_corpus/
+          if-no-files-found: error
+
+  measure:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e . tokenizers
+      - uses: actions/download-artifact@v4
+        with:
+          name: lsa-independent-research-corpus-v1
+          path: runs/lsa_research_corpus
+      - name: Resolve public tokenizer candidate and require exact frozen bytes
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+          import urllib.request
+          from datagoblin.training_gym.lsa_research_corpus import TOKENIZER_SHA256
+          urls = [
+              "https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B/resolve/main/tokenizer.json",
+              "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/resolve/main/tokenizer.json",
+          ]
+          for url in urls:
+              try:
+                  with urllib.request.urlopen(url, timeout=30) as response:
+                      data = response.read(16*1024*1024+1)
+                  if len(data) > 16*1024*1024:
+                      raise ValueError("tokenizer exceeds byte limit")
+                  sha = hashlib.sha256(data).hexdigest()
+                  print("candidate", url, sha)
+                  if sha == TOKENIZER_SHA256:
+                      Path("runs/aleph-tokenizer.json").write_bytes(data)
+                      break
+              except Exception as exc:
+                  print("candidate unavailable:", type(exc).__name__)
+          else:
+              raise SystemExit("No public candidate matched the frozen Aleph tokenizer. Supply local qualified bytes.")
+          PY
+      - name: Measure verified corpus against exact Aleph tokenizer
+        run: |
+          python -m datagoblin.training_gym.lsa_research_corpus --out runs/lsa_research_corpus --tokenizer-path runs/aleph-tokenizer.json --measure-report runs/lsa_research_corpus_tokens.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lsa-research-corpus-token-accounting
+          path: runs/lsa_research_corpus_tokens.json
           if-no-files-found: error
