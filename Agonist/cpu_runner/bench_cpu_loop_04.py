@@ -127,6 +127,14 @@ def summarize(rows):
     return result
 
 
+def perfect_draft(reference, prompt_length):
+    def draft(history, limit):
+        j = len(history) - prompt_length
+        return reference[j:j + limit]
+
+    return draft
+
+
 def run(args):
     if digest(args.tokenizer) != args.tokenizer_sha256:
         raise ValueError("tokenizer digest mismatch")
@@ -164,6 +172,7 @@ def run(args):
                 session.suffix_logits([warm[-1]] * 4)
             for pid, family, prompt in prompts:
                 reference, _ = ordinary_greedy(model, pool, word, prompt, args.steps)
+                oracle = perfect_draft(reference, len(prompt))
                 for repeat in range(args.repeats):
                     ordered = list(arms)
                     rng.shuffle(ordered)
@@ -174,10 +183,6 @@ def run(args):
                         if mode == "baseline":
                             out, stats = ordinary_greedy(model, pool, word, prompt, args.steps)
                         else:
-                            def oracle(history, limit):
-                                j = len(history) - len(prompt)
-                                return reference[j:j + limit]
-
                             with TemporalSession(model, pool, len(prompt) + args.steps, word) as session:
                                 out, stats = greedy_speculate(
                                     session, prompt, args.steps, block_size=block,
