@@ -1,17 +1,20 @@
 //! C-ABI entry points for the CPU-LOOP-01 native Rust SIMD inference library.
 
 mod kernels;
+mod kernels_p16;
 mod model;
+mod persist;
 mod pool;
 mod quant;
 
-use std::ffi::c_void;
+use std::ffi::{c_char, c_void, CStr};
+use std::path::Path;
 use std::time::Instant;
 
 use kernels::{matmul_linear, CpuCaps, IsaMode, LinearScratch};
 use model::{
     run_block_with_cap, session_advance, session_advance_ccx_split, session_eval_all_logits,
-    AdaptiveKvMode, KvDType, NativeModel, NativeSession,
+    session_profile_decode, AdaptiveKvMode, DecodeProfileC, KvDType, NativeModel, NativeSession,
 };
 use pool::{WorkerPool, AFFINITY_E_CORES_ONLY, AFFINITY_P_CORES_ONLY};
 use quant::{DType, PackMode, PackedMatrix};
@@ -210,6 +213,68 @@ pub extern "C" fn aleph_model_destroy(model: *mut c_void) {
         unsafe {
             let _ = Box::from_raw(model as *mut NativeModel);
         }
+    }
+}
+
+/// Save packed `NativeModel` to `.alephp` file bound to `source_sha256_hex` (64 hex chars).
+/// Returns 0 on success, negative error code on failure.
+#[no_mangle]
+pub extern "C" fn aleph_model_save_packed(
+    model: *const c_void,
+    path_utf8: *const c_char,
+    source_sha256_hex: *const c_char,
+) -> i32 {
+    if model.is_null() || path_utf8.is_null() || source_sha256_hex.is_null() {
+        return -1;
+    }
+    let m = unsafe { &*(model as *const NativeModel) };
+    let path_str = match unsafe { CStr::from_ptr(path_utf8) }.to_str() {
+        Ok(s) => s,
+        Err(_) => return -2,
+    };
+    let sha_str = match unsafe { CStr::from_ptr(source_sha256_hex) }.to_str() {
+        Ok(s) => s,
+        Err(_) => return -3,
+    };
+    let sha = match persist::parse_hex_sha256(sha_str) {
+        Some(b) => b,
+        None => return -4,
+    };
+    match persist::save_packed_model(m, Path::new(path_str), sha) {
+        Ok(()) => 0,
+        Err(_) => -5,
+    }
+}
+
+/// Load and cryptographically verify a `.alephp` packed checkpoint.
+/// If `expected_source_sha256_hex` is null/empty, skips source-hash comparison (payload SHA-256 is always verified).
+#[no_mangle]
+pub extern "C" fn aleph_model_load_packed(
+    path_utf8: *const c_char,
+    expected_source_sha256_hex: *const c_char,
+    strict_isa: i32,
+) -> *mut c_void {
+    if path_utf8.is_null() {
+        return std::ptr::null_mut();
+    }
+    let path_str = match unsafe { CStr::from_ptr(path_utf8) }.to_str() {
+        Ok(s) => s,
+        Err(_) => return std::ptr::null_mut(),
+    };
+    let expected_sha = if expected_source_sha256_hex.is_null() {
+        None
+    } else {
+        match unsafe { CStr::from_ptr(expected_source_sha256_hex) }.to_str() {
+            Ok(s) if !s.trim().is_empty() => match persist::parse_hex_sha256(s) {
+                Some(b) => Some(b),
+                None => return std::ptr::null_mut(),
+            },
+            _ => None,
+        }
+    };
+    match persist::load_packed_model(Path::new(path_str), expected_sha, strict_isa != 0) {
+        Ok(m) => Box::into_raw(Box::new(m)) as *mut c_void,
+        Err(_) => std::ptr::null_mut(),
     }
 }
 
@@ -502,6 +567,30 @@ pub extern "C" fn aleph_session_decode_loop_ccx(
         }
     }
     (n_steps * s.schedule.len()) as i64
+}
+
+#[no_mangle]
+pub extern "C" fn aleph_session_profile_decode(
+    pool: *const c_void,
+    model: *const c_void,
+    session: *mut c_void,
+    first_tokens: *const i64,
+    steps: i32,
+    isa: i32,
+    out_profile: *mut DecodeProfileC,
+) {
+    let p = unsafe { &*(pool as *const WorkerPool) };
+    let m = unsafe { &*(model as *const NativeModel) };
+    let s = unsafe { &mut *(session as *mut NativeSession) };
+    let first = unsafe { std::slice::from_raw_parts(first_tokens, s.batch) };
+    let caps = CpuCaps::detect();
+    let isa_m = parse_isa(isa);
+    let prof = p.with_pinned_caller(|| session_profile_decode(p, m, s, first, steps as usize, isa_m, caps));
+    if !out_profile.is_null() {
+        unsafe {
+            *out_profile = prof;
+        }
+    }
 }
 
 /// Parallel heterogeneous recurrent module execution benchmark:

@@ -241,10 +241,10 @@ class AlephCPU(nn.Module):
         dtype: str,
         *,
         backend: str = "torch",
-        pack_mode: str = "prepacked4",
+        pack_mode: str = "auto",
         isa: str = "auto",
         threads: int | None = None,
-        affinity: str = "physical_p_first",
+        affinity: str = "auto",
         kv_dtype: str = "fp32",
         shared_kv_by_block: bool = False,
         svd_rank_ratio: float | None = None,
@@ -266,19 +266,26 @@ class AlephCPU(nn.Module):
                 dtype = "q8"
             if dtype not in ("fp32", "bf16", "q8", "q4"):
                 raise ValueError(f"unsupported native precision: {dtype}")
+            auto = _nb.auto_cpu_config(
+                width=self.cfg.width,
+                num_physical_blocks=self.cfg.num_physical_blocks,
+                dtype=dtype,
+            )
+            eff_pack = str(auto["pack_mode"]) if pack_mode == "auto" else pack_mode
+            eff_aff = str(auto["affinity"]) if affinity == "auto" else affinity
             self._native_model = _nb.NativeModelHandle(
                 self,
                 dtype=dtype,
-                pack_mode=pack_mode,
+                pack_mode=eff_pack,
                 svd_rank_ratio=svd_rank_ratio,
                 svd_core_only=svd_core_only,
             )
-            nt = threads if threads is not None else torch.get_num_threads()
+            nt = threads if threads is not None else int(auto["threads"])
             if exec_mode == "ccx_split":
-                self._native_pool = _nb.NativePool(4, "p_cores_only")
+                self._native_pool = _nb.NativePool(4, "ccx0_group")
                 self._native_pool_ccx1 = _nb.NativePool(6, "e_cores_only")
             else:
-                self._native_pool = _nb.NativePool(nt, affinity)
+                self._native_pool = _nb.NativePool(nt, eff_aff)
                 self._native_pool_ccx1 = None
             self._native_isa = isa
             self._native_kv_dtype = kv_dtype
@@ -776,41 +783,43 @@ def benchmark(
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--threads", type=int, default=0, help="0 = auto-select from detected CPU topology")
     p.add_argument("--selftest", action="store_true")
     p.add_argument("--checkpoint", type=Path)
+    p.add_argument("--packed-cache", type=Path, default=None, help="Persistent .alephp packed checkpoint cache path")
     p.add_argument("--sha256")
-    p.add_argument("--dtype", choices=("fp32", "bf16", "int8", "q8", "q4"), default="fp32")
+    p.add_argument("--dtype", choices=("fp32", "bf16", "int8", "q8", "q4"), default="q4")
     p.add_argument("--backend", choices=("auto", "native", "torch"), default="auto")
     p.add_argument("--isa", choices=("auto", "scalar", "avx2", "avx512"), default="auto")
-    p.add_argument("--affinity", choices=tuple(_nb.AFFINITY_MAP.keys()), default="physical_p_first")
+    p.add_argument("--affinity", choices=("auto", *_nb.AFFINITY_MAP.keys()), default="auto")
     p.add_argument("--exec-mode", choices=("standard", "ccx_split"), default="standard")
     p.add_argument("--kv-dtype", choices=("fp32", "bf16", "q8"), default="fp32")
-    p.add_argument("--pack-mode", choices=("prepacked4", "row_major"), default="prepacked4")
+    p.add_argument("--pack-mode", choices=("auto", "prepacked16", "prepacked4", "row_major"), default="auto")
     p.add_argument("--fixture", action="store_true")
     p.add_argument("--baby-goblin-3l", action="store_true", help="3-layer deeply-looped Baby Goblin geometry")
     p.add_argument("--width", type=int, default=256)
-    p.add_argument("--batch", type=int, default=4)
-    p.add_argument("--prompt", type=int, default=16)
+    p.add_argument("--batch", type=int, default=1)
+    p.add_argument("--prompt", type=int, default=128)
     p.add_argument("--steps", type=int, default=16)
     p.add_argument("--repeats", type=int, default=3)
     p.add_argument("--cache-limit-mib", type=int, default=2048)
     p.add_argument("--reasoning", type=int, default=2)
     p.add_argument("--answer", type=int, default=1)
     a = p.parse_args()
-    configure_threads(a.threads)
+    if a.threads > 0:
+        configure_threads(a.threads)
     if a.selftest:
         print(json.dumps(selftest(), indent=2))
         return
     if min(a.prompt, a.steps, a.repeats, a.cache_limit_mib) < 1:
         p.error("positive token counts required")
-    if sum([bool(a.checkpoint), a.fixture, a.baby_goblin_3l]) != 1:
-        p.error("choose exactly one of --checkpoint, --fixture, or --baby-goblin-3l")
+    if sum([bool(a.checkpoint), bool(a.packed_cache and not a.checkpoint), a.fixture, a.baby_goblin_3l]) != 1:
+        p.error("choose one of --checkpoint, --packed-cache, --fixture, or --baby-goblin-3l")
     prep = dict(
         backend=a.backend,
         pack_mode=a.pack_mode,
         isa=a.isa,
-        threads=a.threads,
+        threads=a.threads if a.threads > 0 else None,
         affinity=a.affinity,
         kv_dtype=a.kv_dtype,
         exec_mode=a.exec_mode,
@@ -825,6 +834,47 @@ def main():
     elif a.fixture:
         torch.manual_seed(137)
         model = AlephCPU(Config(width=256, vocab=1024, heads=8, kv=2, core_ff=1120)).prepare(a.dtype, **prep)
+    elif a.packed_cache is not None and (a.backend in ("auto", "native")):
+        cfg = Config.aleph_1b()
+        auto = _nb.auto_cpu_config(width=cfg.width, num_physical_blocks=14, dtype=a.dtype, batch=a.batch)
+        eff_pack = str(auto["pack_mode"]) if a.pack_mode == "auto" else a.pack_mode
+        eff_aff = str(auto["affinity"]) if a.affinity == "auto" else a.affinity
+        eff_t = a.threads if a.threads > 0 else int(auto["threads"])
+        if a.checkpoint:
+            if not a.sha256:
+                p.error("checkpoint digest (--sha256) required with --checkpoint")
+            nm, _ = _nb.NativeModelHandle.load_or_pack_safetensors(
+                a.checkpoint, cfg, source_sha256=a.sha256, cache_path=a.packed_cache, dtype=a.dtype, pack_mode=eff_pack,
+            )
+        else:
+            nm = _nb.NativeModelHandle.load_packed(
+                a.packed_cache, cfg, expected_source_sha256=a.sha256 or "", dtype=a.dtype, pack_mode=eff_pack,
+            )
+        pool = _nb.NativePool(eff_t, eff_aff)
+        word = schedule(a.reasoning, a.answer)
+        gen = torch.Generator(device="cpu").manual_seed(137)
+        ids = torch.randint(0, cfg.vocab, (a.batch, a.prompt), generator=gen)
+        sess = _nb.NativeSessionHandle(nm, a.batch, a.prompt + a.steps + 4, word, pool=pool, kv_dtype=a.kv_dtype, isa=a.isa)
+        z = sess.advance(ids)
+        sess.decode_loop(z.argmax(-1), 2)
+        pfs, decs = [], []
+        for _ in range(a.repeats):
+            sess.reset()
+            t0 = time.perf_counter()
+            z = sess.advance(ids)
+            t1 = time.perf_counter()
+            sess.decode_loop(z.argmax(-1), a.steps)
+            t2 = time.perf_counter()
+            pfs.append(a.batch * a.prompt / (t1 - t0))
+            decs.append(a.batch * a.steps / (t2 - t1))
+        sess.close(); nm.close(); pool.close()
+        print(json.dumps({
+            "packed_cache": str(a.packed_cache), "dtype": a.dtype, "pack_mode": eff_pack,
+            "threads": eff_t, "affinity": eff_aff, "batch": a.batch, "prompt": a.prompt, "steps": a.steps,
+            "prefill_tps": round(median(pfs), 2), "aggregate_decode_tps": round(median(decs), 2),
+            "per_row_decode_tps": round(median(decs) / a.batch, 2), "decode_tps_trials": [round(x, 2) for x in decs],
+        }, indent=2))
+        return
     else:
         if not a.sha256:
             p.error("checkpoint digest required")

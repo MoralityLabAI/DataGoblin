@@ -5,7 +5,7 @@ import pytest
 import torch
 
 from Agonist.cpu_runner import native_backend as nb
-from Agonist.cpu_runner.engine import AlephCPU, Config, generate_ids, selftest
+from Agonist.cpu_runner.engine import AlephCPU, Config, generate_ids, schedule, selftest
 
 
 def test_pr129_selftest_and_3l_parity():
@@ -180,3 +180,137 @@ def test_hardware_telemetry_and_analytical_separation():
     assert snap["measurement_kind"] == "direct_hardware_and_os_telemetry"
     assert ana["measurement_kind"] == "analytical_estimate_not_pmc"
     assert ana["estimated_dram_traffic_reduction_pct"] > 50.0
+
+
+def test_prepacked16_parity_batch_independence_and_thread_invariance():
+    """CPU-LOOP-03 Gate: Prepacked16 parity vs FP32 & Prepacked4, batch independence, and 1T==8T."""
+    from Agonist.cpu_runner import native_backend as nb
+
+    if not nb.is_available():
+        pytest.skip("native library not compiled")
+
+    cfg = Config(width=128, heads=8, kv=2, core_ff=256, shell_ff=192, vocab=512, context=64)
+    torch.manual_seed(103)
+    model = AlephCPU(cfg).eval()
+    word = schedule(2, 1)
+    p1 = nb.NativePool(1, "os_default")
+    p8 = nb.NativePool(8, "os_default")
+
+    ids_full = torch.randint(0, cfg.vocab, (9, 10), generator=torch.Generator().manual_seed(303))
+    ref_fp32 = model.reference(ids_full, 2, 1)[:, -1, :]
+
+    for dt in ("fp32", "bf16", "q8", "q4"):
+        nm4 = nb.NativeModelHandle(model, dtype=dt, pack_mode="prepacked4")
+        nm16 = nb.NativeModelHandle(model, dtype=dt, pack_mode="prepacked16")
+
+        s4 = nb.NativeSessionHandle(nm4, 9, 16, word, pool=p8, isa="auto")
+        s16_8t = nb.NativeSessionHandle(nm16, 9, 16, word, pool=p8, isa="auto")
+        s16_1t = nb.NativeSessionHandle(nm16, 9, 16, word, pool=p1, isa="auto")
+
+        z4 = s4.advance(ids_full)
+        z16 = s16_8t.advance(ids_full)
+        z1t = s16_1t.advance(ids_full)
+
+        # Multi-token cached decode step
+        nxt = z16.argmax(-1)[:, None]
+        z4_d = s4.advance(nxt)
+        z16_d = s16_8t.advance(nxt)
+        z1t_d = s16_1t.advance(nxt)
+
+        cos_p4_p16 = float(torch.nn.functional.cosine_similarity(z4_d, z16_d, dim=-1).mean())
+        assert cos_p4_p16 > 0.9995, f"{dt} Prepacked16 diverged from Prepacked4: {cos_p4_p16}"
+        assert torch.allclose(z16_d, z1t_d, atol=1e-4, rtol=1e-4), f"{dt} 8T vs 1T mismatch"
+
+        if dt == "fp32":
+            assert torch.allclose(z16, ref_fp32, atol=1e-4, rtol=1e-4)
+
+        # Batch independence: row 5 decoded alone must match row 5 inside B=9 batch!
+        s_single = nb.NativeSessionHandle(nm16, 1, 16, word, pool=p8, isa="auto")
+        zs = s_single.advance(ids_full[5:6])
+        zs_d = s_single.advance(nxt[5:6])
+        assert torch.allclose(zs_d[0], z16_d[5], atol=1e-4, rtol=1e-4), f"{dt} batch independence failed"
+
+        s4.close()
+        s16_8t.close()
+        s16_1t.close()
+        s_single.close()
+        nm4.close()
+        nm16.close()
+
+    p1.close()
+    p8.close()
+
+
+def test_persistent_alephp_save_load_and_integrity_rejection(tmp_path):
+    """CPU-LOOP-03 Gate: .alephp round-trip bit-exactness, source-SHA binding, and tamper rejection."""
+    from Agonist.cpu_runner import native_backend as nb
+
+    if not nb.is_available():
+        pytest.skip("native library not compiled")
+
+    cfg = Config(width=128, heads=8, kv=2, core_ff=256, shell_ff=192, vocab=512, context=64)
+    torch.manual_seed(202)
+    model = AlephCPU(cfg).eval()
+    word = schedule(2, 1)
+    src_sha = "a" * 64
+    wrong_sha = "b" * 64
+
+    nm = nb.NativeModelHandle(model, dtype="q4", pack_mode="prepacked16")
+    packed_path = tmp_path / "test_model_q4.alephp"
+    nm.save_packed(packed_path, src_sha)
+    assert packed_path.exists() and packed_path.stat().st_size > 256
+
+    # Reload with matching SHA-256 -> bit-exact logits!
+    nm2 = nb.NativeModelHandle.load_packed(packed_path, cfg, expected_source_sha256=src_sha, dtype="q4", pack_mode="prepacked16")
+    pool = nb.NativePool(4, "os_default")
+    ids = torch.randint(0, cfg.vocab, (2, 8), generator=torch.Generator().manual_seed(55))
+    s1 = nb.NativeSessionHandle(nm, 2, 16, word, pool=pool)
+    s2 = nb.NativeSessionHandle(nm2, 2, 16, word, pool=pool)
+    z1 = s1.advance(ids)
+    z2 = s2.advance(ids)
+    assert torch.equal(z1, z2), "Reloaded .alephp must produce bit-identical logits!"
+    s1.close()
+    s2.close()
+    nm.close()
+    nm2.close()
+    pool.close()
+
+    # Wrong source SHA-256 must be rejected
+    with pytest.raises(RuntimeError):
+        nb.NativeModelHandle.load_packed(packed_path, cfg, expected_source_sha256=wrong_sha)
+
+    # Corrupting 1 byte in payload must fail SHA-256 integrity verification!
+    raw = bytearray(packed_path.read_bytes())
+    raw[-17] ^= 0xFF
+    bad_path = tmp_path / "corrupted.alephp"
+    bad_path.write_bytes(raw)
+    with pytest.raises(RuntimeError):
+        nb.NativeModelHandle.load_packed(bad_path, cfg, expected_source_sha256=src_sha)
+
+
+def test_auto_cpu_config_and_profile_decode():
+    """CPU-LOOP-03 Gate: topology-aware auto_cpu_config & phase profiler sanity."""
+    from Agonist.cpu_runner import native_backend as nb
+
+    if not nb.is_available():
+        pytest.skip("native library not compiled")
+
+    ac_1b = nb.auto_cpu_config(width=2048, num_physical_blocks=14, dtype="q4", batch=1)
+    assert ac_1b["threads"] >= 1
+    assert ac_1b["affinity"] in nb.AFFINITY_MAP
+    assert ac_1b["pack_mode"] in nb.PACK_MAP
+
+    cfg = Config(width=128, heads=8, kv=2, core_ff=256, shell_ff=192, vocab=512, context=64)
+    model = AlephCPU(cfg).eval()
+    nm = nb.NativeModelHandle(model, dtype="q4", pack_mode=str(ac_1b["pack_mode"]))
+    pool = nb.NativePool(4, "os_default")
+    sess = nb.NativeSessionHandle(nm, 2, 24, schedule(2, 1), pool=pool)
+    ids = torch.randint(0, cfg.vocab, (2, 8))
+    z = sess.advance(ids)
+    prof = sess.profile_decode(z.argmax(-1), 4)
+    assert prof["steps"] == 4 and prof["batch"] == 2
+    assert prof["agg_tps"] > 0.0
+    assert prof["ms_per_step"]["total"] > 0.0
+    sess.close()
+    nm.close()
+    pool.close()

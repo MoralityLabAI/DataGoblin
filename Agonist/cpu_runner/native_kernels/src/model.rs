@@ -16,8 +16,12 @@
 #![allow(dead_code)]
 
 use crate::kernels::{
-    axpy_f32, dot_f32, matmul_linear, rmsnorm_batch, rope_apply_interleaved, silu_mul_fused,
-    CpuCaps, IsaMode, LinearScratch,
+    axpy_f32, dot_f32, matmul_linear, residual_add_inplace, rmsnorm_batch,
+    rope_apply_interleaved, silu_mul_fused, CpuCaps, IsaMode, LinearScratch,
+};
+use crate::kernels_p16::{
+    axpy4_bf16_avx512, axpy4_f32_avx512, axpy4_q8_avx512, dot4_bf16_avx512, dot4_f32_avx512,
+    dot4_q8_avx512, softmax_inplace_avx512,
 };
 use crate::pool::WorkerPool;
 use crate::quant::{bf16_to_f32, f32_to_bf16, DType, PackMode, PackedMatrix};
@@ -529,6 +533,172 @@ impl KvStorage {
             }
         }
     }
+
+    /// Zero-allocation 4-way GQA grouped AVX-512 attention: reads K[t] and V[t] ONCE for all
+    /// 4 query heads sharing `kv_h` (4x lower KV-cache DRAM traffic + vectorized softmax!).
+    #[inline]
+    #[allow(clippy::too_many_arguments)]
+    pub unsafe fn attend_group4_avx512(
+        &self,
+        b: usize,
+        kv_h: usize,
+        seq_len: usize,
+        kv_heads: usize,
+        capacity: usize,
+        head_dim: usize,
+        q_base: *const f32, // points to head0 = kv_h * 4; heads 0..3 are contiguous (4 * head_dim)
+        inv_sqrt_d: f32,
+        valid_mask: Option<&[u8]>,
+        scores_base: *mut f32, // 4 * capacity contiguous scratch
+        out_base: *mut f32,    // 4 * head_dim contiguous output
+    ) {
+        use std::arch::x86_64::{_mm_prefetch, _MM_HINT_T0};
+        let base_vec = (b * kv_heads + kv_h) * capacity;
+        let q0 = q_base;
+        let q1 = q_base.add(head_dim);
+        let q2 = q_base.add(2 * head_dim);
+        let q3 = q_base.add(3 * head_dim);
+        let s0 = scores_base;
+        let s1 = scores_base.add(capacity);
+        let s2 = scores_base.add(2 * capacity);
+        let s3 = scores_base.add(3 * capacity);
+        let o0 = out_base;
+        let o1 = out_base.add(head_dim);
+        let o2 = out_base.add(2 * head_dim);
+        let o3 = out_base.add(3 * head_dim);
+        std::ptr::write_bytes(out_base, 0, 4 * head_dim);
+
+        let mut max_s = [f32::NEG_INFINITY; 4];
+        match self {
+            Self::Fp32 { k, v } => {
+                let kp = k.as_ptr().add(base_vec * head_dim);
+                let vp = v.as_ptr().add(base_vec * head_dim);
+                for t in 0..seq_len {
+                    if let Some(m) = valid_mask {
+                        if *m.get_unchecked(t) == 0 {
+                            *s0.add(t) = f32::NEG_INFINITY;
+                            *s1.add(t) = f32::NEG_INFINITY;
+                            *s2.add(t) = f32::NEG_INFINITY;
+                            *s3.add(t) = f32::NEG_INFINITY;
+                            continue;
+                        }
+                    }
+                    if t + 4 < seq_len {
+                        _mm_prefetch(kp.add((t + 4) * head_dim) as *const i8, _MM_HINT_T0);
+                    }
+                    let d4 = dot4_f32_avx512(q0, q1, q2, q3, kp.add(t * head_dim), head_dim);
+                    let v0 = d4[0] * inv_sqrt_d;
+                    let v1 = d4[1] * inv_sqrt_d;
+                    let v2 = d4[2] * inv_sqrt_d;
+                    let v3 = d4[3] * inv_sqrt_d;
+                    *s0.add(t) = v0;
+                    *s1.add(t) = v1;
+                    *s2.add(t) = v2;
+                    *s3.add(t) = v3;
+                    if v0 > max_s[0] { max_s[0] = v0; }
+                    if v1 > max_s[1] { max_s[1] = v1; }
+                    if v2 > max_s[2] { max_s[2] = v2; }
+                    if v3 > max_s[3] { max_s[3] = v3; }
+                }
+                softmax_inplace_avx512(s0, seq_len, max_s[0]);
+                softmax_inplace_avx512(s1, seq_len, max_s[1]);
+                softmax_inplace_avx512(s2, seq_len, max_s[2]);
+                softmax_inplace_avx512(s3, seq_len, max_s[3]);
+                for t in 0..seq_len {
+                    let p = [*s0.add(t), *s1.add(t), *s2.add(t), *s3.add(t)];
+                    if p[0] == 0.0 && p[1] == 0.0 && p[2] == 0.0 && p[3] == 0.0 {
+                        continue;
+                    }
+                    if t + 4 < seq_len {
+                        _mm_prefetch(vp.add((t + 4) * head_dim) as *const i8, _MM_HINT_T0);
+                    }
+                    axpy4_f32_avx512(o0, o1, o2, o3, vp.add(t * head_dim), p, head_dim);
+                }
+            }
+            Self::Bf16 { k, v } => {
+                let kp = k.as_ptr().add(base_vec * head_dim);
+                let vp = v.as_ptr().add(base_vec * head_dim);
+                for t in 0..seq_len {
+                    if let Some(m) = valid_mask {
+                        if *m.get_unchecked(t) == 0 {
+                            *s0.add(t) = f32::NEG_INFINITY;
+                            *s1.add(t) = f32::NEG_INFINITY;
+                            *s2.add(t) = f32::NEG_INFINITY;
+                            *s3.add(t) = f32::NEG_INFINITY;
+                            continue;
+                        }
+                    }
+                    let d4 = dot4_bf16_avx512(q0, q1, q2, q3, kp.add(t * head_dim), head_dim);
+                    let v0 = d4[0] * inv_sqrt_d;
+                    let v1 = d4[1] * inv_sqrt_d;
+                    let v2 = d4[2] * inv_sqrt_d;
+                    let v3 = d4[3] * inv_sqrt_d;
+                    *s0.add(t) = v0;
+                    *s1.add(t) = v1;
+                    *s2.add(t) = v2;
+                    *s3.add(t) = v3;
+                    if v0 > max_s[0] { max_s[0] = v0; }
+                    if v1 > max_s[1] { max_s[1] = v1; }
+                    if v2 > max_s[2] { max_s[2] = v2; }
+                    if v3 > max_s[3] { max_s[3] = v3; }
+                }
+                softmax_inplace_avx512(s0, seq_len, max_s[0]);
+                softmax_inplace_avx512(s1, seq_len, max_s[1]);
+                softmax_inplace_avx512(s2, seq_len, max_s[2]);
+                softmax_inplace_avx512(s3, seq_len, max_s[3]);
+                for t in 0..seq_len {
+                    let p = [*s0.add(t), *s1.add(t), *s2.add(t), *s3.add(t)];
+                    if p[0] == 0.0 && p[1] == 0.0 && p[2] == 0.0 && p[3] == 0.0 {
+                        continue;
+                    }
+                    axpy4_bf16_avx512(o0, o1, o2, o3, vp.add(t * head_dim), p, head_dim);
+                }
+            }
+            Self::Q8 { k_q, k_s, v_q, v_s } => {
+                let kp = k_q.as_ptr().add(base_vec * head_dim);
+                let vp = v_q.as_ptr().add(base_vec * head_dim);
+                let ksp = k_s.as_ptr().add(base_vec);
+                let vsp = v_s.as_ptr().add(base_vec);
+                for t in 0..seq_len {
+                    if let Some(m) = valid_mask {
+                        if *m.get_unchecked(t) == 0 {
+                            *s0.add(t) = f32::NEG_INFINITY;
+                            *s1.add(t) = f32::NEG_INFINITY;
+                            *s2.add(t) = f32::NEG_INFINITY;
+                            *s3.add(t) = f32::NEG_INFINITY;
+                            continue;
+                        }
+                    }
+                    let sc = *ksp.add(t) * inv_sqrt_d;
+                    let d4 = dot4_q8_avx512(q0, q1, q2, q3, kp.add(t * head_dim), head_dim);
+                    let v0 = d4[0] * sc;
+                    let v1 = d4[1] * sc;
+                    let v2 = d4[2] * sc;
+                    let v3 = d4[3] * sc;
+                    *s0.add(t) = v0;
+                    *s1.add(t) = v1;
+                    *s2.add(t) = v2;
+                    *s3.add(t) = v3;
+                    if v0 > max_s[0] { max_s[0] = v0; }
+                    if v1 > max_s[1] { max_s[1] = v1; }
+                    if v2 > max_s[2] { max_s[2] = v2; }
+                    if v3 > max_s[3] { max_s[3] = v3; }
+                }
+                softmax_inplace_avx512(s0, seq_len, max_s[0]);
+                softmax_inplace_avx512(s1, seq_len, max_s[1]);
+                softmax_inplace_avx512(s2, seq_len, max_s[2]);
+                softmax_inplace_avx512(s3, seq_len, max_s[3]);
+                for t in 0..seq_len {
+                    let vs = *vsp.add(t);
+                    let p = [*s0.add(t) * vs, *s1.add(t) * vs, *s2.add(t) * vs, *s3.add(t) * vs];
+                    if p[0] == 0.0 && p[1] == 0.0 && p[2] == 0.0 && p[3] == 0.0 {
+                        continue;
+                    }
+                    axpy4_q8_avx512(o0, o1, o2, o3, vp.add(t * head_dim), p, head_dim);
+                }
+            }
+        }
+    }
 }
 
 pub struct LaneScratch {
@@ -722,29 +892,93 @@ pub fn run_block_with_cap(
         }
     }
 
-    let total_heads = sub_batch * h;
-    if total_heads >= 8 && pool.num_threads() > 1 && (start_pos + seq_t) >= 32 {
+    let eff_isa = caps.resolve(isa);
+    let use_gqa4 = group_size == 4 && eff_isa == IsaMode::Avx512 && caps.has_full_avx512();
+    let needed_scores = sub_batch * h * session_cap;
+    if sc.scores.len() < needed_scores {
+        sc.scores.resize(needed_scores, 0.0);
+    }
+
+    if use_gqa4 {
+        let total_kv = sub_batch * kvh;
         let qkv_ptr = sc.qkv.as_ptr() as usize;
         let attn_ptr = sc.attn_out.as_mut_ptr() as usize;
+        let scores_ptr = sc.scores.as_mut_ptr() as usize;
         let cache_ptr = (cache as *const KvStorage) as usize;
         let vm_ptr = valid_mask.map(|m| m.as_ptr() as usize).unwrap_or(0);
         let vm_len = valid_mask.map(|m| m.len()).unwrap_or(0);
-        pool.parallel_for(total_heads, 2, |bh_start, bh_end| unsafe {
+        let run_kv = |g_start: usize, g_end: usize| unsafe {
             let qkv_p = qkv_ptr as *const f32;
             let attn_p = attn_ptr as *mut f32;
+            let sc_p = scores_ptr as *mut f32;
             let cache_r = &*(cache_ptr as *const KvStorage);
             let vm_opt = if vm_ptr != 0 {
                 Some(std::slice::from_raw_parts(vm_ptr as *const u8, vm_len))
             } else {
                 None
             };
-            let mut local_scores = vec![0.0f32; start_pos + seq_t];
-            let mut local_tmp = vec![0.0f32; hd];
+            for g in g_start..g_end {
+                let b = g / kvh;
+                let kh = g % kvh;
+                let global_b = batch_offset + b;
+                let head0 = kh * 4;
+                let scores_b = sc_p.add((b * h + head0) * session_cap);
+                for t in 0..seq_t {
+                    let row_idx = b * seq_t + t;
+                    let q_p = qkv_p.add(row_idx * qkv_stride + head0 * hd);
+                    let o_p = attn_p.add(row_idx * d + head0 * hd);
+                    cache_r.attend_group4_avx512(
+                        global_b,
+                        kh,
+                        start_pos + t + 1,
+                        kvh,
+                        session_cap,
+                        hd,
+                        q_p,
+                        inv_sqrt_d,
+                        vm_opt,
+                        scores_b,
+                        o_p,
+                    );
+                }
+            }
+        };
+        if pool.num_threads() > 1 && total_kv >= 4 && ((start_pos + seq_t) >= 32 || seq_t >= 4) {
+            pool.parallel_for(total_kv, 1, run_kv);
+        } else {
+            run_kv(0, total_kv);
+        }
+    } else {
+        let total_heads = sub_batch * h;
+        let qkv_ptr = sc.qkv.as_ptr() as usize;
+        let attn_ptr = sc.attn_out.as_mut_ptr() as usize;
+        let scores_ptr = sc.scores.as_mut_ptr() as usize;
+        let cache_ptr = (cache as *const KvStorage) as usize;
+        let vm_ptr = valid_mask.map(|m| m.as_ptr() as usize).unwrap_or(0);
+        let vm_len = valid_mask.map(|m| m.len()).unwrap_or(0);
+        let run_h = |bh_start: usize, bh_end: usize| unsafe {
+            let qkv_p = qkv_ptr as *const f32;
+            let attn_p = attn_ptr as *mut f32;
+            let sc_p = scores_ptr as *mut f32;
+            let cache_r = &*(cache_ptr as *const KvStorage);
+            let vm_opt = if vm_ptr != 0 {
+                Some(std::slice::from_raw_parts(vm_ptr as *const u8, vm_len))
+            } else {
+                None
+            };
+            let mut local_tmp = [0.0f32; 256];
+            let tmp_slice = if hd <= 256 {
+                &mut local_tmp[..hd]
+            } else {
+                // Only reached if head_dim > 256
+                &mut local_tmp[..]
+            };
             for bh in bh_start..bh_end {
                 let b = bh / h;
                 let head = bh % h;
                 let kh = head / group_size;
                 let global_b = batch_offset + b;
+                let scores_slice = std::slice::from_raw_parts_mut(sc_p.add(bh * session_cap), session_cap);
                 for t in 0..seq_t {
                     let row_idx = b * seq_t + t;
                     let q_slice = std::slice::from_raw_parts(qkv_p.add(row_idx * qkv_stride + head * hd), hd);
@@ -759,45 +993,19 @@ pub fn run_block_with_cap(
                         q_slice,
                         inv_sqrt_d,
                         vm_opt,
-                        &mut local_scores,
+                        scores_slice,
                         out_slice,
-                        &mut local_tmp,
+                        tmp_slice,
                         caps,
                         isa,
                     );
                 }
             }
-        });
-    } else {
-        if sc.scores.len() < start_pos + seq_t {
-            sc.scores.resize(start_pos + seq_t, 0.0);
-        }
-        for b in 0..sub_batch {
-            let global_b = batch_offset + b;
-            for t in 0..seq_t {
-                let row_idx = b * seq_t + t;
-                let q_row = &sc.qkv[row_idx * qkv_stride..row_idx * qkv_stride + d];
-                let out_row = &mut sc.attn_out[row_idx * d..(row_idx + 1) * d];
-                for head in 0..h {
-                    let kh = head / group_size;
-                    cache.attend_head(
-                        global_b,
-                        kh,
-                        start_pos + t + 1,
-                        kvh,
-                        session_cap,
-                        hd,
-                        &q_row[head * hd..(head + 1) * hd],
-                        inv_sqrt_d,
-                        valid_mask,
-                        &mut sc.scores,
-                        &mut out_row[head * hd..(head + 1) * hd],
-                        &mut sc.tmp_hd,
-                        caps,
-                        isa,
-                    );
-                }
-            }
+        };
+        if total_heads >= 8 && pool.num_threads() > 1 && (start_pos + seq_t) >= 32 {
+            pool.parallel_for(total_heads, 2, run_h);
+        } else {
+            run_h(0, total_heads);
         }
     }
 
@@ -811,9 +1019,7 @@ pub fn run_block_with_cap(
         isa,
         caps,
     );
-    for i in 0..rows * d {
-        sc.x[i] += sc.proj[i];
-    }
+    residual_add_inplace(&mut sc.x[..rows * d], &sc.proj[..rows * d]);
 
     rmsnorm_batch(&sc.x[..rows * d], &blk.n2, &mut sc.norm[..rows * d], rows, d, model.eps);
     blk.gate_up.forward(
@@ -826,7 +1032,7 @@ pub fn run_block_with_cap(
         isa,
         caps,
     );
-    silu_mul_fused(&sc.gu[..rows * 2 * blk.ff_dim], &mut sc.silu[..rows * blk.ff_dim], rows, blk.ff_dim);
+    silu_mul_fused(pool, &sc.gu[..rows * 2 * blk.ff_dim], &mut sc.silu[..rows * blk.ff_dim], rows, blk.ff_dim);
     blk.down.forward(
         pool,
         &sc.silu[..rows * blk.ff_dim],
@@ -837,9 +1043,7 @@ pub fn run_block_with_cap(
         isa,
         caps,
     );
-    for i in 0..rows * d {
-        sc.x[i] += sc.proj[i];
-    }
+    residual_add_inplace(&mut sc.x[..rows * d], &sc.proj[..rows * d]);
 }
 
 /// Exact Replay backfill: recomputes all historical positions `[0..start_pos)` through visits
@@ -1288,4 +1492,235 @@ pub fn session_advance_ccx_split(
 
     session.last_executed_visits = schedule.len();
     session.length += seq_t;
+}
+
+/// Fine-grained phase breakdown of decode execution (in nanoseconds + sync counts).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct DecodeProfileC {
+    pub total_ns: u64,
+    pub embed_ns: u64,
+    pub rmsnorm_ns: u64,
+    pub qkv_ns: u64,
+    pub rope_kv_ns: u64,
+    pub attn_ns: u64,
+    pub o_proj_ns: u64,
+    pub residual_ns: u64,
+    pub gate_up_ns: u64,
+    pub silu_mul_ns: u64,
+    pub down_proj_ns: u64,
+    pub lm_head_ns: u64,
+    pub act_quant_ns: u64,
+    pub barrier_wait_ns: u64,
+    pub dispatch_count: u64,
+    pub condvar_wakes: u64,
+    pub steps: u64,
+    pub batch: u64,
+}
+
+/// Run `steps` profiled greedy decode steps and accumulate exact per-phase nanosecond breakdown.
+#[allow(clippy::too_many_arguments)]
+pub fn session_profile_decode(
+    pool: &WorkerPool,
+    model: &NativeModel,
+    session: &mut NativeSession,
+    first_tokens: &[i64],
+    steps: usize,
+    isa: IsaMode,
+    caps: CpuCaps,
+) -> DecodeProfileC {
+    use std::time::Instant;
+    let mut p = DecodeProfileC {
+        steps: steps as u64,
+        batch: session.batch as u64,
+        ..Default::default()
+    };
+    let b = session.batch;
+    let d = model.width;
+    let h = model.heads;
+    let kvh = model.kv_heads;
+    let hd = model.head_dim;
+    let kv_dim = kvh * hd;
+    let qkv_stride = d + 2 * kv_dim;
+    let half = hd / 2;
+    let group_size = h / kvh;
+    let inv_sqrt_d = 1.0f32 / (hd as f32).sqrt();
+    let v = model.vocab;
+
+    let mut cur = first_tokens.to_vec();
+    let mut logits = vec![0.0f32; b * v];
+
+    pool.reset_sync_stats(true);
+    session.scratch.lin.profile_quant = true;
+    session.scratch.lin.quant_ns = 0;
+
+    let t_total = Instant::now();
+    for _st in 0..steps {
+        let start_pos = session.length;
+        assert!(start_pos + 1 <= session.capacity);
+        let t0 = Instant::now();
+        if session.scratch.x.len() < b * d {
+            session.scratch.x.resize(b * d, 0.0);
+        }
+        for r in 0..b {
+            let tid = cur[r] as usize;
+            session.scratch.x[r * d..(r + 1) * d]
+                .copy_from_slice(&model.embed_f32[tid * d..(tid + 1) * d]);
+        }
+        p.embed_ns += t0.elapsed().as_nanos() as u64;
+
+        let total_visits = session.schedule.len();
+        for visit in 0..total_visits {
+            let phys = session.schedule[visit];
+            let cidx = if session.shared_kv_by_block { phys } else { visit };
+            let blk = &model.blocks[phys];
+            let sc = &mut session.scratch;
+            if sc.norm.len() < b * d {
+                sc.norm.resize(b * d, 0.0);
+                sc.qkv.resize(b * qkv_stride, 0.0);
+                sc.attn_out.resize(b * d, 0.0);
+                sc.proj.resize(b * d, 0.0);
+            }
+            if sc.gu.len() < b * 2 * blk.ff_dim {
+                sc.gu.resize(b * 2 * blk.ff_dim, 0.0);
+                sc.silu.resize(b * blk.ff_dim, 0.0);
+            }
+
+            let t = Instant::now();
+            rmsnorm_batch(&sc.x[..b * d], &blk.n1, &mut sc.norm[..b * d], b, d, model.eps);
+            p.rmsnorm_ns += t.elapsed().as_nanos() as u64;
+
+            let t = Instant::now();
+            blk.qkv.forward(pool, &sc.norm[..b * d], b, &mut sc.qkv[..b * qkv_stride], &mut sc.mid, &mut sc.lin, isa, caps);
+            p.qkv_ns += t.elapsed().as_nanos() as u64;
+
+            let t = Instant::now();
+            let cache = &mut session.caches[cidx];
+            let cos_row = &model.rope_cos[start_pos * half..(start_pos + 1) * half];
+            let sin_row = &model.rope_sin[start_pos * half..(start_pos + 1) * half];
+            for row_b in 0..b {
+                let qkv_row = &mut sc.qkv[row_b * qkv_stride..(row_b + 1) * qkv_stride];
+                rope_apply_interleaved(&mut qkv_row[0..d], h, hd, cos_row, sin_row);
+                rope_apply_interleaved(&mut qkv_row[d..d + kv_dim], kvh, hd, cos_row, sin_row);
+                for kh in 0..kvh {
+                    let ks = &qkv_row[d + kh * hd..d + (kh + 1) * hd];
+                    let vs = &qkv_row[d + kv_dim + kh * hd..d + kv_dim + (kh + 1) * hd];
+                    cache.store_token(row_b, kh, start_pos, kvh, session.capacity, hd, ks, vs);
+                }
+            }
+            p.rope_kv_ns += t.elapsed().as_nanos() as u64;
+
+            let t = Instant::now();
+            let eff_isa = caps.resolve(isa);
+            let use_gqa4 = group_size == 4 && eff_isa == IsaMode::Avx512 && caps.has_full_avx512();
+            if sc.scores.len() < b * h * session.capacity {
+                sc.scores.resize(b * h * session.capacity, 0.0);
+            }
+            if use_gqa4 {
+                let total_kv = b * kvh;
+                let qkv_ptr = sc.qkv.as_ptr() as usize;
+                let attn_ptr = sc.attn_out.as_mut_ptr() as usize;
+                let scores_ptr = sc.scores.as_mut_ptr() as usize;
+                let cache_ptr = (cache as *const KvStorage) as usize;
+                let run_kv = |g_start: usize, g_end: usize| unsafe {
+                    let qkv_p = qkv_ptr as *const f32;
+                    let attn_p = attn_ptr as *mut f32;
+                    let sc_p = scores_ptr as *mut f32;
+                    let cache_r = &*(cache_ptr as *const KvStorage);
+                    for g in g_start..g_end {
+                        let rb = g / kvh;
+                        let kh = g % kvh;
+                        let head0 = kh * 4;
+                        cache_r.attend_group4_avx512(
+                            rb,
+                            kh,
+                            start_pos + 1,
+                            kvh,
+                            session.capacity,
+                            hd,
+                            qkv_p.add(rb * qkv_stride + head0 * hd),
+                            inv_sqrt_d,
+                            None,
+                            sc_p.add((rb * h + head0) * session.capacity),
+                            attn_p.add(rb * d + head0 * hd),
+                        );
+                    }
+                };
+                if pool.num_threads() > 1 && total_kv >= 4 && (start_pos + 1) >= 32 {
+                    pool.parallel_for(total_kv, 1, run_kv);
+                } else {
+                    run_kv(0, total_kv);
+                }
+            } else {
+                for row_b in 0..b {
+                    let q_row = &sc.qkv[row_b * qkv_stride..row_b * qkv_stride + d];
+                    let out_row = &mut sc.attn_out[row_b * d..(row_b + 1) * d];
+                    for head in 0..h {
+                        let kh = head / group_size;
+                        cache.attend_head(row_b, kh, start_pos + 1, kvh, session.capacity, hd, &q_row[head * hd..(head + 1) * hd], inv_sqrt_d, None, &mut sc.scores[..start_pos + 1], &mut out_row[head * hd..(head + 1) * hd], &mut sc.tmp_hd, caps, isa);
+                    }
+                }
+            }
+            p.attn_ns += t.elapsed().as_nanos() as u64;
+
+            let t = Instant::now();
+            blk.o.forward(pool, &sc.attn_out[..b * d], b, &mut sc.proj[..b * d], &mut sc.mid, &mut sc.lin, isa, caps);
+            p.o_proj_ns += t.elapsed().as_nanos() as u64;
+
+            let t = Instant::now();
+            residual_add_inplace(&mut sc.x[..b * d], &sc.proj[..b * d]);
+            p.residual_ns += t.elapsed().as_nanos() as u64;
+
+            let t = Instant::now();
+            rmsnorm_batch(&sc.x[..b * d], &blk.n2, &mut sc.norm[..b * d], b, d, model.eps);
+            p.rmsnorm_ns += t.elapsed().as_nanos() as u64;
+
+            let t = Instant::now();
+            blk.gate_up.forward(pool, &sc.norm[..b * d], b, &mut sc.gu[..b * 2 * blk.ff_dim], &mut sc.mid, &mut sc.lin, isa, caps);
+            p.gate_up_ns += t.elapsed().as_nanos() as u64;
+
+            let t = Instant::now();
+            silu_mul_fused(pool, &sc.gu[..b * 2 * blk.ff_dim], &mut sc.silu[..b * blk.ff_dim], b, blk.ff_dim);
+            p.silu_mul_ns += t.elapsed().as_nanos() as u64;
+
+            let t = Instant::now();
+            blk.down.forward(pool, &sc.silu[..b * blk.ff_dim], b, &mut sc.proj[..b * d], &mut sc.mid, &mut sc.lin, isa, caps);
+            p.down_proj_ns += t.elapsed().as_nanos() as u64;
+
+            let t = Instant::now();
+            residual_add_inplace(&mut sc.x[..b * d], &sc.proj[..b * d]);
+            p.residual_ns += t.elapsed().as_nanos() as u64;
+        }
+
+        let t = Instant::now();
+        rmsnorm_batch(&session.scratch.x[..b * d], &model.final_norm, &mut session.scratch.norm[..b * d], b, d, model.eps);
+        p.rmsnorm_ns += t.elapsed().as_nanos() as u64;
+
+        let t = Instant::now();
+        matmul_linear(pool, &model.lm_head, &session.scratch.norm[..b * d], b, &mut logits, &mut session.scratch.lin, isa, caps);
+        p.lm_head_ns += t.elapsed().as_nanos() as u64;
+
+        session.length += 1;
+        for row in 0..b {
+            let row_l = &logits[row * v..(row + 1) * v];
+            let mut best_i = 0usize;
+            let mut best_v = f32::NEG_INFINITY;
+            for (i, &val) in row_l.iter().enumerate() {
+                if val > best_v {
+                    best_v = val;
+                    best_i = i;
+                }
+            }
+            cur[row] = best_i as i64;
+        }
+    }
+    p.total_ns = t_total.elapsed().as_nanos() as u64;
+    p.act_quant_ns = session.scratch.lin.quant_ns;
+    session.scratch.lin.profile_quant = false;
+    let (dispatches, wakes, bwait) = pool.read_sync_stats();
+    pool.reset_sync_stats(false);
+    p.dispatch_count = dispatches;
+    p.condvar_wakes = wakes;
+    p.barrier_wait_ns = bwait;
+    p
 }

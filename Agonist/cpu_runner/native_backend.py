@@ -20,7 +20,7 @@ import numpy as np
 import torch
 
 DTYPE_MAP = {"fp32": 0, "bf16": 1, "q8": 2, "q8_0": 2, "q4": 3, "q4_0": 3}
-PACK_MAP = {"row_major": 0, "prepacked4": 1}
+PACK_MAP = {"row_major": 0, "prepacked4": 1, "prepacked16": 2}
 ISA_MAP = {"auto": 0, "scalar": 1, "avx2": 2, "avx512": 3}
 KV_DTYPE_MAP = {"fp32": 0, "bf16": 1, "q8": 2}
 ADAPTIVE_KV_MODE_MAP = {"fixed": 0, "monotonic": 1, "masked": 2, "replay": 3}
@@ -30,6 +30,8 @@ AFFINITY_MAP = {
     "p_cores_only": 2,
     "e_cores_only": 3,
     "compact_smt": 4,
+    "ccx0_group": 5,
+    "physical_group": 6,
 }
 
 
@@ -44,6 +46,29 @@ class CpuCapsC(ctypes.Structure):
         ("avx512vnni", ctypes.c_int32),
         ("avx512bf16", ctypes.c_int32),
         ("logical_cpus", ctypes.c_int32),
+    ]
+
+
+class DecodeProfileC(ctypes.Structure):
+    _fields_ = [
+        ("total_ns", ctypes.c_uint64),
+        ("embed_ns", ctypes.c_uint64),
+        ("rmsnorm_ns", ctypes.c_uint64),
+        ("qkv_ns", ctypes.c_uint64),
+        ("rope_kv_ns", ctypes.c_uint64),
+        ("attn_ns", ctypes.c_uint64),
+        ("o_proj_ns", ctypes.c_uint64),
+        ("residual_ns", ctypes.c_uint64),
+        ("gate_up_ns", ctypes.c_uint64),
+        ("silu_mul_ns", ctypes.c_uint64),
+        ("down_proj_ns", ctypes.c_uint64),
+        ("lm_head_ns", ctypes.c_uint64),
+        ("act_quant_ns", ctypes.c_uint64),
+        ("barrier_wait_ns", ctypes.c_uint64),
+        ("dispatch_count", ctypes.c_uint64),
+        ("condvar_wakes", ctypes.c_uint64),
+        ("steps", ctypes.c_uint64),
+        ("batch", ctypes.c_uint64),
     ]
 
 
@@ -134,6 +159,11 @@ def load_lib() -> ctypes.CDLL:
     lib.aleph_model_destroy.argtypes = [c_vp]
     lib.aleph_model_destroy.restype = None
 
+    lib.aleph_model_save_packed.argtypes = [c_vp, ctypes.c_char_p, ctypes.c_char_p]
+    lib.aleph_model_save_packed.restype = c_i32
+    lib.aleph_model_load_packed.argtypes = [ctypes.c_char_p, ctypes.c_char_p, c_i32]
+    lib.aleph_model_load_packed.restype = c_vp
+
     lib.aleph_session_create.argtypes = [c_vp, c_i32, c_i32, c_i32p, c_i32, c_i32, c_i32, c_i32]
     lib.aleph_session_create.restype = c_vp
     lib.aleph_session_cache_bytes.argtypes = [c_vp]
@@ -165,6 +195,11 @@ def load_lib() -> ctypes.CDLL:
         c_vp, c_vp, c_i32, c_vp, c_vp, c_i64p, c_i32, c_i64p, c_i32,
     ]
     lib.aleph_session_decode_loop_ccx.restype = c_i64
+
+    lib.aleph_session_profile_decode.argtypes = [
+        c_vp, c_vp, c_vp, c_i64p, c_i32, c_i32, ctypes.POINTER(DecodeProfileC),
+    ]
+    lib.aleph_session_profile_decode.restype = None
 
     lib.aleph_bench_parallel_hetero.argtypes = [c_vp, c_vp, c_i32, c_i32, c_i32, c_i32]
     lib.aleph_bench_parallel_hetero.restype = c_f64
@@ -201,6 +236,51 @@ def cpu_caps() -> dict[str, int | bool]:
         "avx512vnni": bool(c.avx512vnni),
         "avx512bf16": bool(c.avx512bf16),
         "logical_cpus": int(c.logical_cpus),
+    }
+
+
+def auto_cpu_config(
+    *,
+    width: int = 2048,
+    num_physical_blocks: int = 14,
+    dtype: str = "q4",
+    batch: int = 1,
+) -> dict[str, str | int]:
+    """Select optimal (threads, affinity, pack_mode, isa) from detected CPU topology & model geometry.
+
+    Empirically tuned for Zen 5 / Zen 5c hybrid CPUs (CPU-LOOP-03):
+    - `Prepacked16` (64B-aligned 16-row K4-interleaved) whenever AVX-512F is present.
+    - `os_default` affinity avoids 1-bit pinning barrier convoys under Windows host contention;
+      on compact L3-resident models (`width <= 768` & `<= 4` blocks), `ccx0_group` keeps threads
+      inside the 16 MB Zen 5 L3 without 1-bit core lock-in.
+    - Thread count scales to physical core count (10T on 20-logical hybrid Strix Point) for 1B
+      DRAM-streaming decode and batched GEMM, avoiding SMT oversubscription.
+    """
+    caps = cpu_caps()
+    n_log = int(caps["logical_cpus"])
+    n_phys = max(1, n_log // 2)
+    has_avx512 = bool(caps["avx512f"] and caps["avx512bw"] and caps["avx512dq"] and caps["avx512vl"])
+
+    pack_mode = "prepacked16" if has_avx512 else "prepacked4"
+    isa = "avx512" if has_avx512 else ("avx2" if caps["avx2"] else "scalar")
+
+    is_compact_l3 = width <= 768 and num_physical_blocks <= 4 and dtype in ("q4", "q8")
+    if is_compact_l3:
+        p_cores = 4 if n_log == 20 else max(1, n_phys // 2)
+        threads = p_cores if batch <= 4 else n_phys
+        affinity = "ccx0_group" if batch <= 4 else "os_default"
+    else:
+        # 1B-class DRAM-streaming model: all physical cores with guided stealing & OS-free scheduling
+        threads = n_phys if n_phys >= 4 else n_log
+        affinity = "os_default"
+
+    return {
+        "threads": threads,
+        "affinity": affinity,
+        "pack_mode": pack_mode,
+        "isa": isa,
+        "logical_cpus": n_log,
+        "physical_cores_est": n_phys,
     }
 
 
@@ -436,6 +516,80 @@ class NativeModelHandle:
                 del n1_a, n2_a
         return self
 
+    def save_packed(self, path: str | Path, source_sha256: str) -> Path:
+        """Serialize already-quantized/packed weights to a validated `.alephp` file."""
+        p = Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        rc = int(
+            self.lib.aleph_model_save_packed(
+                self._ptr,
+                str(p).encode("utf-8"),
+                source_sha256.strip().encode("ascii"),
+            )
+        )
+        if rc != 0:
+            raise RuntimeError(f"aleph_model_save_packed failed with code {rc} for {p}")
+        return p
+
+    @classmethod
+    def load_packed(
+        cls,
+        path: str | Path,
+        cfg,
+        *,
+        expected_source_sha256: str = "",
+        dtype: str = "q4",
+        pack_mode: str = "prepacked16",
+        strict_isa: bool = False,
+    ) -> "NativeModelHandle":
+        """Load and cryptographically verify a persistent `.alephp` packed checkpoint."""
+        self = cls.__new__(cls)
+        self.lib = load_lib()
+        self.cfg = cfg
+        self.dtype = dtype
+        self.pack_mode = pack_mode
+        sha_bytes = expected_source_sha256.strip().encode("ascii") if expected_source_sha256 else b""
+        self._ptr = self.lib.aleph_model_load_packed(
+            str(Path(path)).encode("utf-8"),
+            sha_bytes if sha_bytes else None,
+            1 if strict_isa else 0,
+        )
+        if not self._ptr:
+            raise RuntimeError(
+                f"Failed to load or verify packed checkpoint {path} "
+                f"(magic/version/source-SHA256/payload-SHA256/ISA check failed)"
+            )
+        return self
+
+    @classmethod
+    def load_or_pack_safetensors(
+        cls,
+        safetensors_path: str | Path,
+        cfg,
+        *,
+        source_sha256: str,
+        cache_path: str | Path,
+        dtype: str = "q4",
+        pack_mode: str = "prepacked16",
+    ) -> tuple["NativeModelHandle", bool]:
+        """Load from verified `.alephp` cache if valid; otherwise stream-pack and persist it."""
+        cp = Path(cache_path)
+        if cp.exists():
+            try:
+                nm = cls.load_packed(
+                    cp,
+                    cfg,
+                    expected_source_sha256=source_sha256,
+                    dtype=dtype,
+                    pack_mode=pack_mode,
+                )
+                return nm, True
+            except RuntimeError:
+                pass
+        nm = cls.from_safetensors_streaming(safetensors_path, cfg, dtype=dtype, pack_mode=pack_mode)
+        nm.save_packed(cp, source_sha256)
+        return nm, False
+
     @property
     def ptr(self):
         return self._ptr
@@ -615,6 +769,75 @@ class NativeSessionHandle:
             )
         self.length += steps
         return torch.from_numpy(out), total_visits
+
+    def profile_decode(self, first_tokens: torch.Tensor, steps: int) -> dict:
+        """Run `steps` profiled decode steps returning exact per-phase ms, % share, and sync stats."""
+        if self.length + steps > self.capacity:
+            raise ValueError("capacity exceeded")
+        cur = np.ascontiguousarray(first_tokens.detach().cpu().numpy(), dtype=np.int64).reshape(self.batch)
+        prof = DecodeProfileC()
+        self.lib.aleph_session_profile_decode(
+            self.pool.ptr,
+            self.native_model.ptr,
+            self._ptr,
+            cur.ctypes.data_as(ctypes.POINTER(ctypes.c_int64)),
+            int(steps),
+            self.isa,
+            ctypes.byref(prof),
+        )
+        self.length += steps
+        tot = max(1, int(prof.total_ns))
+        ms = lambda ns: round(ns / 1e6 / max(1, steps), 3)
+        pct = lambda ns: round(100.0 * ns / tot, 2)
+        phases_sum = (
+            prof.embed_ns + prof.rmsnorm_ns + prof.qkv_ns + prof.rope_kv_ns + prof.attn_ns
+            + prof.o_proj_ns + prof.residual_ns + prof.gate_up_ns + prof.silu_mul_ns
+            + prof.down_proj_ns + prof.lm_head_ns
+        )
+        sched_ns = max(0, tot - phases_sum)
+        return {
+            "steps": int(prof.steps),
+            "batch": int(prof.batch),
+            "agg_tps": round(prof.batch * prof.steps / (tot / 1e9), 2),
+            "ms_per_step": {
+                "total": ms(tot),
+                "qkv": ms(prof.qkv_ns),
+                "attn": ms(prof.attn_ns),
+                "o_proj": ms(prof.o_proj_ns),
+                "gate_up": ms(prof.gate_up_ns),
+                "silu_mul": ms(prof.silu_mul_ns),
+                "down_proj": ms(prof.down_proj_ns),
+                "lm_head": ms(prof.lm_head_ns),
+                "rmsnorm": ms(prof.rmsnorm_ns),
+                "rope_kv": ms(prof.rope_kv_ns),
+                "residual": ms(prof.residual_ns),
+                "embed": ms(prof.embed_ns),
+                "sched_other": ms(sched_ns),
+                "act_quant_subset": ms(prof.act_quant_ns),
+                "barrier_wait_subset": ms(prof.barrier_wait_ns),
+            },
+            "pct_of_total": {
+                "qkv": pct(prof.qkv_ns),
+                "attn": pct(prof.attn_ns),
+                "o_proj": pct(prof.o_proj_ns),
+                "gate_up": pct(prof.gate_up_ns),
+                "silu_mul": pct(prof.silu_mul_ns),
+                "down_proj": pct(prof.down_proj_ns),
+                "lm_head": pct(prof.lm_head_ns),
+                "rmsnorm": pct(prof.rmsnorm_ns),
+                "rope_kv": pct(prof.rope_kv_ns),
+                "residual": pct(prof.residual_ns),
+                "embed": pct(prof.embed_ns),
+                "sched_other": pct(sched_ns),
+                "act_quant_subset": pct(prof.act_quant_ns),
+                "barrier_wait_subset": pct(prof.barrier_wait_ns),
+            },
+            "sync": {
+                "dispatches_per_step": round(prof.dispatch_count / max(1, steps), 1),
+                "condvar_wakes_per_step": round(prof.condvar_wakes / max(1, steps), 2),
+                "total_condvar_wakes": int(prof.condvar_wakes),
+            },
+        }
 
     def close(self):
         if getattr(self, "_ptr", None):

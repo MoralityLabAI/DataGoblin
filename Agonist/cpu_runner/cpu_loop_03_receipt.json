@@ -1,0 +1,1907 @@
+{
+  "schema": "cpu-loop-03.100m-optimization-receipt.v1",
+  "timestamp": "2026-11-29T06:31:45Z",
+  "checkpoint": {
+    "repo": "AlephFunk/aleph-direct-a-100m-v1",
+    "sha256": "1f226c608302a12b3535a90575342f88a4c4fb7f7acc2caa3b50ce71e1e96991",
+    "unique_parameters": 999352320,
+    "physical_blocks": 14,
+    "logical_visits": 24,
+    "schedule": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  "cpu_caps": {
+    "avx2": true,
+    "fma": true,
+    "avx512f": true,
+    "avx512bw": true,
+    "avx512dq": true,
+    "avx512vl": true,
+    "avx512vnni": true,
+    "avx512bf16": true,
+    "logical_cpus": 20
+  },
+  "auto_cpu_config_1b_q4": {
+    "threads": 10,
+    "affinity": "os_default",
+    "pack_mode": "prepacked16",
+    "isa": "avx512",
+    "logical_cpus": 20,
+    "physical_cores_est": 10
+  },
+  "telemetry_start": {
+    "label": "cpu_loop_03_start",
+    "timestamp": "2026-11-29T06:31:46Z",
+    "measurement_kind": "direct_hardware_and_os_telemetry",
+    "host_cpu_total_pct": 36.9,
+    "ccx0_zen5_util_pct": 35.9,
+    "ccx1_zen5c_util_pct": 37.5,
+    "ram_available_gb": 16.02,
+    "ram_used_pct": 68.3,
+    "swap_used_pct": 7.8,
+    "process_rss_mb": 212.67,
+    "process_peak_wset_mb": 212.67,
+    "win_perf": {
+      "available": true,
+      "ccx0_zen5_mean_mhz": 4685.0,
+      "ccx0_zen5_max_mhz": 4720,
+      "ccx1_zen5c_mean_mhz": 2983.3,
+      "ccx1_zen5c_max_mhz": 3100,
+      "os_memory_counters": {
+        "CacheFaultsPersec": 0,
+        "PageFaultsPersec": 20058,
+        "PageReadsPersec": 0,
+        "PagesInputPersec": 0,
+        "AvailableMBytes": 15243,
+        "CommittedBytes": 69608853504
+      },
+      "acpi_thermals": [
+        {}
+      ]
+    }
+  },
+  "host_dram_bw_10t_gb_s": 36.17,
+  "persistent_packed_artifact": {
+    "format": "ALEPHP03 v1 (Prepacked16 Q4_0 + f16 scales + SHA-256 payload & source binding)",
+    "file_mb": 933.77,
+    "block_weight_mb": 477.63,
+    "total_weight_mb": 933.77,
+    "process_rss_mb": 1151.29,
+    "stream_quant_pack_seconds": 8.01,
+    "save_packed_seconds": 4.43,
+    "verified_cold_load_seconds": 3.8,
+    "startup_speedup_x": 2.11
+  },
+  "optimized_phase_profiles": [
+    {
+      "dtype": "q4",
+      "threads": 10,
+      "affinity": "os_default",
+      "batch": 1,
+      "ctx": 128,
+      "profile": {
+        "steps": 16,
+        "batch": 1,
+        "agg_tps": 38.09,
+        "ms_per_step": {
+          "total": 26.252,
+          "qkv": 3.153,
+          "attn": 1.28,
+          "o_proj": 1.765,
+          "gate_up": 11.391,
+          "silu_mul": 0.217,
+          "down_proj": 6.832,
+          "lm_head": 1.292,
+          "rmsnorm": 0.063,
+          "rope_kv": 0.116,
+          "residual": 0.045,
+          "embed": 0.002,
+          "sched_other": 0.097,
+          "act_quant_subset": 0.163,
+          "barrier_wait_subset": 6.878
+        },
+        "pct_of_total": {
+          "qkv": 12.01,
+          "attn": 4.88,
+          "o_proj": 6.72,
+          "gate_up": 43.39,
+          "silu_mul": 0.83,
+          "down_proj": 26.02,
+          "lm_head": 4.92,
+          "rmsnorm": 0.24,
+          "rope_kv": 0.44,
+          "residual": 0.17,
+          "embed": 0.01,
+          "sched_other": 0.37,
+          "act_quant_subset": 0.62,
+          "barrier_wait_subset": 26.2
+        },
+        "sync": {
+          "dispatches_per_step": 121.0,
+          "condvar_wakes_per_step": 0.69,
+          "total_condvar_wakes": 11
+        }
+      }
+    },
+    {
+      "dtype": "q4",
+      "threads": 10,
+      "affinity": "os_default",
+      "batch": 4,
+      "ctx": 128,
+      "profile": {
+        "steps": 16,
+        "batch": 4,
+        "agg_tps": 136.0,
+        "ms_per_step": {
+          "total": 29.413,
+          "qkv": 2.898,
+          "attn": 2.141,
+          "o_proj": 2.058,
+          "gate_up": 12.056,
+          "silu_mul": 0.83,
+          "down_proj": 7.06,
+          "lm_head": 1.26,
+          "rmsnorm": 0.185,
+          "rope_kv": 0.6,
+          "residual": 0.123,
+          "embed": 0.005,
+          "sched_other": 0.196,
+          "act_quant_subset": 0.577,
+          "barrier_wait_subset": 5.399
+        },
+        "pct_of_total": {
+          "qkv": 9.85,
+          "attn": 7.28,
+          "o_proj": 7.0,
+          "gate_up": 40.99,
+          "silu_mul": 2.82,
+          "down_proj": 24.0,
+          "lm_head": 4.28,
+          "rmsnorm": 0.63,
+          "rope_kv": 2.04,
+          "residual": 0.42,
+          "embed": 0.02,
+          "sched_other": 0.67,
+          "act_quant_subset": 1.96,
+          "barrier_wait_subset": 18.36
+        },
+        "sync": {
+          "dispatches_per_step": 121.0,
+          "condvar_wakes_per_step": 0.44,
+          "total_condvar_wakes": 7
+        }
+      }
+    },
+    {
+      "dtype": "q4",
+      "threads": 10,
+      "affinity": "os_default",
+      "batch": 8,
+      "ctx": 128,
+      "profile": {
+        "steps": 10,
+        "batch": 8,
+        "agg_tps": 184.98,
+        "ms_per_step": {
+          "total": 43.248,
+          "qkv": 5.008,
+          "attn": 4.85,
+          "o_proj": 2.669,
+          "gate_up": 15.521,
+          "silu_mul": 1.515,
+          "down_proj": 9.837,
+          "lm_head": 1.665,
+          "rmsnorm": 0.231,
+          "rope_kv": 1.309,
+          "residual": 0.224,
+          "embed": 0.004,
+          "sched_other": 0.414,
+          "act_quant_subset": 1.045,
+          "barrier_wait_subset": 12.446
+        },
+        "pct_of_total": {
+          "qkv": 11.58,
+          "attn": 11.21,
+          "o_proj": 6.17,
+          "gate_up": 35.89,
+          "silu_mul": 3.5,
+          "down_proj": 22.75,
+          "lm_head": 3.85,
+          "rmsnorm": 0.54,
+          "rope_kv": 3.03,
+          "residual": 0.52,
+          "embed": 0.01,
+          "sched_other": 0.96,
+          "act_quant_subset": 2.42,
+          "barrier_wait_subset": 28.78
+        },
+        "sync": {
+          "dispatches_per_step": 121.0,
+          "condvar_wakes_per_step": 1.9,
+          "total_condvar_wakes": 19
+        }
+      }
+    },
+    {
+      "dtype": "q4",
+      "threads": 10,
+      "affinity": "os_default",
+      "batch": 16,
+      "ctx": 128,
+      "profile": {
+        "steps": 10,
+        "batch": 16,
+        "agg_tps": 255.17,
+        "ms_per_step": {
+          "total": 62.703,
+          "qkv": 5.85,
+          "attn": 7.139,
+          "o_proj": 3.947,
+          "gate_up": 22.196,
+          "silu_mul": 3.773,
+          "down_proj": 13.528,
+          "lm_head": 2.358,
+          "rmsnorm": 0.513,
+          "rope_kv": 2.216,
+          "residual": 0.398,
+          "embed": 0.009,
+          "sched_other": 0.775,
+          "act_quant_subset": 2.015,
+          "barrier_wait_subset": 10.879
+        },
+        "pct_of_total": {
+          "qkv": 9.33,
+          "attn": 11.39,
+          "o_proj": 6.29,
+          "gate_up": 35.4,
+          "silu_mul": 6.02,
+          "down_proj": 21.57,
+          "lm_head": 3.76,
+          "rmsnorm": 0.82,
+          "rope_kv": 3.53,
+          "residual": 0.63,
+          "embed": 0.02,
+          "sched_other": 1.24,
+          "act_quant_subset": 3.21,
+          "barrier_wait_subset": 17.35
+        },
+        "sync": {
+          "dispatches_per_step": 121.0,
+          "condvar_wakes_per_step": 1.3,
+          "total_condvar_wakes": 13
+        }
+      }
+    },
+    {
+      "dtype": "q4",
+      "threads": 10,
+      "affinity": "os_default",
+      "batch": 1,
+      "ctx": 1024,
+      "profile": {
+        "steps": 16,
+        "batch": 1,
+        "agg_tps": 29.58,
+        "ms_per_step": {
+          "total": 33.806,
+          "qkv": 3.064,
+          "attn": 4.651,
+          "o_proj": 2.724,
+          "gate_up": 13.541,
+          "silu_mul": 0.284,
+          "down_proj": 7.585,
+          "lm_head": 1.44,
+          "rmsnorm": 0.076,
+          "rope_kv": 0.186,
+          "residual": 0.118,
+          "embed": 0.002,
+          "sched_other": 0.135,
+          "act_quant_subset": 0.189,
+          "barrier_wait_subset": 10.542
+        },
+        "pct_of_total": {
+          "qkv": 9.06,
+          "attn": 13.76,
+          "o_proj": 8.06,
+          "gate_up": 40.06,
+          "silu_mul": 0.84,
+          "down_proj": 22.44,
+          "lm_head": 4.26,
+          "rmsnorm": 0.22,
+          "rope_kv": 0.55,
+          "residual": 0.35,
+          "embed": 0.01,
+          "sched_other": 0.4,
+          "act_quant_subset": 0.56,
+          "barrier_wait_subset": 31.18
+        },
+        "sync": {
+          "dispatches_per_step": 121.0,
+          "condvar_wakes_per_step": 1.31,
+          "total_condvar_wakes": 21
+        }
+      }
+    }
+  ],
+  "q4_thread_and_topology_sweep": [
+    {
+      "label": "1T_os_default",
+      "threads": 1,
+      "affinity": "os_default",
+      "batch": 1,
+      "ctx": 128,
+      "steps": 16,
+      "reps": 3,
+      "median_agg_decode_tps": 14.04,
+      "stddev_agg_decode_tps": 0.9,
+      "median_row_decode_tps": 14.04,
+      "median_prefill_tps": 97.15,
+      "samples_agg_decode_tps": [
+        14.2,
+        12.57,
+        14.04
+      ]
+    },
+    {
+      "label": "2T_os_default",
+      "threads": 2,
+      "affinity": "os_default",
+      "batch": 1,
+      "ctx": 128,
+      "steps": 16,
+      "reps": 3,
+      "median_agg_decode_tps": 21.44,
+      "stddev_agg_decode_tps": 0.39,
+      "median_row_decode_tps": 21.44,
+      "median_prefill_tps": 160.21,
+      "samples_agg_decode_tps": [
+        21.44,
+        21.35,
+        22.07
+      ]
+    },
+    {
+      "label": "4T_os_default",
+      "threads": 4,
+      "affinity": "os_default",
+      "batch": 1,
+      "ctx": 128,
+      "steps": 16,
+      "reps": 3,
+      "median_agg_decode_tps": 28.08,
+      "stddev_agg_decode_tps": 0.86,
+      "median_row_decode_tps": 28.08,
+      "median_prefill_tps": 265.2,
+      "samples_agg_decode_tps": [
+        28.08,
+        28.06,
+        29.56
+      ]
+    },
+    {
+      "label": "4T_ccx0_group_zen5",
+      "threads": 4,
+      "affinity": "ccx0_group",
+      "batch": 1,
+      "ctx": 128,
+      "steps": 16,
+      "reps": 3,
+      "median_agg_decode_tps": 33.01,
+      "stddev_agg_decode_tps": 1.58,
+      "median_row_decode_tps": 33.01,
+      "median_prefill_tps": 320.11,
+      "samples_agg_decode_tps": [
+        34.72,
+        31.57,
+        33.01
+      ]
+    },
+    {
+      "label": "4T_p_1bit_pinned",
+      "threads": 4,
+      "affinity": "p_cores_only",
+      "batch": 1,
+      "ctx": 128,
+      "steps": 16,
+      "reps": 3,
+      "median_agg_decode_tps": 6.31,
+      "stddev_agg_decode_tps": 0.14,
+      "median_row_decode_tps": 6.31,
+      "median_prefill_tps": 152.91,
+      "samples_agg_decode_tps": [
+        6.31,
+        6.1,
+        6.36
+      ]
+    },
+    {
+      "label": "6T_os_default",
+      "threads": 6,
+      "affinity": "os_default",
+      "batch": 1,
+      "ctx": 128,
+      "steps": 16,
+      "reps": 3,
+      "median_agg_decode_tps": 37.74,
+      "stddev_agg_decode_tps": 2.92,
+      "median_row_decode_tps": 37.74,
+      "median_prefill_tps": 360.37,
+      "samples_agg_decode_tps": [
+        34.55,
+        37.74,
+        40.37
+      ]
+    },
+    {
+      "label": "6T_e_1bit_pinned",
+      "threads": 6,
+      "affinity": "e_cores_only",
+      "batch": 1,
+      "ctx": 128,
+      "steps": 16,
+      "reps": 3,
+      "median_agg_decode_tps": 31.23,
+      "stddev_agg_decode_tps": 1.29,
+      "median_row_decode_tps": 31.23,
+      "median_prefill_tps": 396.56,
+      "samples_agg_decode_tps": [
+        31.49,
+        31.23,
+        29.14
+      ]
+    },
+    {
+      "label": "8T_os_default",
+      "threads": 8,
+      "affinity": "os_default",
+      "batch": 1,
+      "ctx": 128,
+      "steps": 16,
+      "reps": 3,
+      "median_agg_decode_tps": 41.91,
+      "stddev_agg_decode_tps": 2.72,
+      "median_row_decode_tps": 41.91,
+      "median_prefill_tps": 433.39,
+      "samples_agg_decode_tps": [
+        45.54,
+        41.91,
+        40.2
+      ]
+    },
+    {
+      "label": "8T_ccx0_smt_group",
+      "threads": 8,
+      "affinity": "ccx0_group",
+      "batch": 1,
+      "ctx": 128,
+      "steps": 16,
+      "reps": 3,
+      "median_agg_decode_tps": 28.49,
+      "stddev_agg_decode_tps": 5.86,
+      "median_row_decode_tps": 28.49,
+      "median_prefill_tps": 373.23,
+      "samples_agg_decode_tps": [
+        18.53,
+        28.49,
+        28.88
+      ]
+    },
+    {
+      "label": "10T_os_default_phys",
+      "threads": 10,
+      "affinity": "os_default",
+      "batch": 1,
+      "ctx": 128,
+      "steps": 16,
+      "reps": 3,
+      "median_agg_decode_tps": 43.1,
+      "stddev_agg_decode_tps": 2.95,
+      "median_row_decode_tps": 43.1,
+      "median_prefill_tps": 523.27,
+      "samples_agg_decode_tps": [
+        46.0,
+        43.1,
+        40.09
+      ]
+    },
+    {
+      "label": "10T_physical_group",
+      "threads": 10,
+      "affinity": "physical_group",
+      "batch": 1,
+      "ctx": 128,
+      "steps": 16,
+      "reps": 3,
+      "median_agg_decode_tps": 8.73,
+      "stddev_agg_decode_tps": 1.05,
+      "median_row_decode_tps": 8.73,
+      "median_prefill_tps": 271.44,
+      "samples_agg_decode_tps": [
+        8.73,
+        9.9,
+        7.8
+      ]
+    },
+    {
+      "label": "10T_1bit_pinned",
+      "threads": 10,
+      "affinity": "physical_p_first",
+      "batch": 1,
+      "ctx": 128,
+      "steps": 16,
+      "reps": 3,
+      "median_agg_decode_tps": 8.69,
+      "stddev_agg_decode_tps": 0.39,
+      "median_row_decode_tps": 8.69,
+      "median_prefill_tps": 208.16,
+      "samples_agg_decode_tps": [
+        8.03,
+        8.69,
+        8.72
+      ]
+    },
+    {
+      "label": "16T_os_default_smt",
+      "threads": 16,
+      "affinity": "os_default",
+      "batch": 1,
+      "ctx": 128,
+      "steps": 16,
+      "reps": 3,
+      "median_agg_decode_tps": 21.54,
+      "stddev_agg_decode_tps": 4.54,
+      "median_row_decode_tps": 21.54,
+      "median_prefill_tps": 394.86,
+      "samples_agg_decode_tps": [
+        15.11,
+        23.87,
+        21.54
+      ]
+    },
+    {
+      "label": "20T_os_default_all_smt",
+      "threads": 20,
+      "affinity": "os_default",
+      "batch": 1,
+      "ctx": 128,
+      "steps": 16,
+      "reps": 3,
+      "median_agg_decode_tps": 4.45,
+      "stddev_agg_decode_tps": 0.38,
+      "median_row_decode_tps": 4.45,
+      "median_prefill_tps": 224.38,
+      "samples_agg_decode_tps": [
+        4.56,
+        4.45,
+        3.85
+      ]
+    }
+  ],
+  "q4_context_sweep": [
+    {
+      "target_ctx": 128,
+      "batch": 1,
+      "ctx": 128,
+      "steps": 16,
+      "reps": 3,
+      "median_agg_decode_tps": 39.43,
+      "stddev_agg_decode_tps": 2.62,
+      "median_row_decode_tps": 39.43,
+      "median_prefill_tps": 469.86,
+      "samples_agg_decode_tps": [
+        41.07,
+        39.43,
+        35.93
+      ]
+    },
+    {
+      "target_ctx": 512,
+      "batch": 1,
+      "ctx": 512,
+      "steps": 16,
+      "reps": 3,
+      "median_agg_decode_tps": 38.02,
+      "stddev_agg_decode_tps": 1.6,
+      "median_row_decode_tps": 38.02,
+      "median_prefill_tps": 463.46,
+      "samples_agg_decode_tps": [
+        38.02,
+        37.53,
+        40.51
+      ]
+    },
+    {
+      "target_ctx": 1024,
+      "batch": 1,
+      "ctx": 1024,
+      "steps": 16,
+      "reps": 3,
+      "median_agg_decode_tps": 32.24,
+      "stddev_agg_decode_tps": 1.25,
+      "median_row_decode_tps": 32.24,
+      "median_prefill_tps": 376.23,
+      "samples_agg_decode_tps": [
+        31.39,
+        33.84,
+        32.24
+      ]
+    },
+    {
+      "target_ctx": 2048,
+      "batch": 1,
+      "ctx": 2036,
+      "steps": 12,
+      "reps": 3,
+      "median_agg_decode_tps": 28.52,
+      "stddev_agg_decode_tps": 1.28,
+      "median_row_decode_tps": 28.52,
+      "median_prefill_tps": 263.3,
+      "samples_agg_decode_tps": [
+        28.52,
+        28.23,
+        30.57
+      ]
+    }
+  ],
+  "precision_x_batch_sweep": {
+    "q4": [
+      {
+        "dtype": "q4",
+        "mode": "10T_os_default",
+        "batch": 1,
+        "ctx": 128,
+        "steps": 16,
+        "reps": 3,
+        "median_agg_decode_tps": 36.8,
+        "stddev_agg_decode_tps": 1.17,
+        "median_row_decode_tps": 36.8,
+        "median_prefill_tps": 429.79,
+        "samples_agg_decode_tps": [
+          38.35,
+          36.8,
+          36.05
+        ]
+      },
+      {
+        "dtype": "q4",
+        "mode": "10T_os_default",
+        "batch": 2,
+        "ctx": 128,
+        "steps": 16,
+        "reps": 3,
+        "median_agg_decode_tps": 71.26,
+        "stddev_agg_decode_tps": 4.35,
+        "median_row_decode_tps": 35.63,
+        "median_prefill_tps": 435.1,
+        "samples_agg_decode_tps": [
+          70.28,
+          78.25,
+          71.26
+        ]
+      },
+      {
+        "dtype": "q4",
+        "mode": "10T_os_default",
+        "batch": 4,
+        "ctx": 128,
+        "steps": 16,
+        "reps": 3,
+        "median_agg_decode_tps": 130.35,
+        "stddev_agg_decode_tps": 10.72,
+        "median_row_decode_tps": 32.59,
+        "median_prefill_tps": 438.08,
+        "samples_agg_decode_tps": [
+          122.22,
+          143.47,
+          130.35
+        ]
+      },
+      {
+        "dtype": "q4",
+        "mode": "10T_os_default",
+        "batch": 8,
+        "ctx": 128,
+        "steps": 16,
+        "reps": 3,
+        "median_agg_decode_tps": 205.62,
+        "stddev_agg_decode_tps": 10.25,
+        "median_row_decode_tps": 25.7,
+        "median_prefill_tps": 443.78,
+        "samples_agg_decode_tps": [
+          192.31,
+          212.48,
+          205.62
+        ]
+      },
+      {
+        "dtype": "q4",
+        "mode": "10T_os_default",
+        "batch": 16,
+        "ctx": 128,
+        "steps": 12,
+        "reps": 3,
+        "median_agg_decode_tps": 251.09,
+        "stddev_agg_decode_tps": 9.31,
+        "median_row_decode_tps": 15.69,
+        "median_prefill_tps": 422.63,
+        "samples_agg_decode_tps": [
+          235.21,
+          251.57,
+          251.09
+        ]
+      },
+      {
+        "dtype": "q4",
+        "mode": "10T_ccx_split",
+        "batch": 8,
+        "ctx": 128,
+        "steps": 12,
+        "reps": 3,
+        "median_agg_decode_tps": 143.21,
+        "stddev_agg_decode_tps": 7.45,
+        "median_row_decode_tps": 17.9,
+        "median_prefill_tps": 343.13,
+        "samples_agg_decode_tps": [
+          133.22,
+          147.78,
+          143.21
+        ]
+      },
+      {
+        "dtype": "q4",
+        "mode": "10T_ccx_split",
+        "batch": 16,
+        "ctx": 128,
+        "steps": 12,
+        "reps": 3,
+        "median_agg_decode_tps": 191.03,
+        "stddev_agg_decode_tps": 16.41,
+        "median_row_decode_tps": 11.94,
+        "median_prefill_tps": 347.46,
+        "samples_agg_decode_tps": [
+          218.75,
+          189.66,
+          191.03
+        ]
+      }
+    ],
+    "fp32": [
+      {
+        "dtype": "fp32",
+        "mode": "10T_os_default",
+        "pack_s": 6.44,
+        "rss_mb": 4642.18,
+        "batch": 1,
+        "ctx": 128,
+        "steps": 8,
+        "reps": 3,
+        "median_agg_decode_tps": 5.56,
+        "stddev_agg_decode_tps": 0.21,
+        "median_row_decode_tps": 5.56,
+        "median_prefill_tps": 119.26,
+        "samples_agg_decode_tps": [
+          5.56,
+          5.56,
+          5.92
+        ]
+      },
+      {
+        "dtype": "fp32",
+        "mode": "10T_os_default",
+        "pack_s": 6.44,
+        "rss_mb": 4642.18,
+        "batch": 2,
+        "ctx": 128,
+        "steps": 8,
+        "reps": 3,
+        "median_agg_decode_tps": 12.08,
+        "stddev_agg_decode_tps": 0.3,
+        "median_row_decode_tps": 6.04,
+        "median_prefill_tps": 126.16,
+        "samples_agg_decode_tps": [
+          12.52,
+          11.94,
+          12.08
+        ]
+      },
+      {
+        "dtype": "fp32",
+        "mode": "10T_os_default",
+        "pack_s": 6.44,
+        "rss_mb": 4642.18,
+        "batch": 4,
+        "ctx": 128,
+        "steps": 8,
+        "reps": 3,
+        "median_agg_decode_tps": 21.75,
+        "stddev_agg_decode_tps": 1.31,
+        "median_row_decode_tps": 5.44,
+        "median_prefill_tps": 122.94,
+        "samples_agg_decode_tps": [
+          23.69,
+          21.2,
+          21.75
+        ]
+      }
+    ],
+    "bf16": [
+      {
+        "dtype": "bf16",
+        "mode": "10T_os_default",
+        "pack_s": 4.7,
+        "rss_mb": 2699.99,
+        "batch": 1,
+        "ctx": 128,
+        "steps": 14,
+        "reps": 3,
+        "median_agg_decode_tps": 12.5,
+        "stddev_agg_decode_tps": 0.48,
+        "median_row_decode_tps": 12.5,
+        "median_prefill_tps": 206.06,
+        "samples_agg_decode_tps": [
+          12.33,
+          12.5,
+          13.23
+        ]
+      },
+      {
+        "dtype": "bf16",
+        "mode": "10T_os_default",
+        "pack_s": 4.7,
+        "rss_mb": 2699.99,
+        "batch": 2,
+        "ctx": 128,
+        "steps": 14,
+        "reps": 3,
+        "median_agg_decode_tps": 27.17,
+        "stddev_agg_decode_tps": 3.32,
+        "median_row_decode_tps": 13.58,
+        "median_prefill_tps": 220.16,
+        "samples_agg_decode_tps": [
+          29.93,
+          27.17,
+          23.32
+        ]
+      },
+      {
+        "dtype": "bf16",
+        "mode": "10T_os_default",
+        "pack_s": 4.7,
+        "rss_mb": 2699.99,
+        "batch": 4,
+        "ctx": 128,
+        "steps": 14,
+        "reps": 3,
+        "median_agg_decode_tps": 6.22,
+        "stddev_agg_decode_tps": 1.19,
+        "median_row_decode_tps": 1.56,
+        "median_prefill_tps": 69.05,
+        "samples_agg_decode_tps": [
+          4.38,
+          6.22,
+          6.6
+        ]
+      },
+      {
+        "dtype": "bf16",
+        "mode": "10T_os_default",
+        "pack_s": 4.7,
+        "rss_mb": 2699.99,
+        "batch": 8,
+        "ctx": 128,
+        "steps": 10,
+        "reps": 3,
+        "median_agg_decode_tps": 11.72,
+        "stddev_agg_decode_tps": 3.69,
+        "median_row_decode_tps": 1.47,
+        "median_prefill_tps": 49.29,
+        "samples_agg_decode_tps": [
+          11.72,
+          9.63,
+          16.81
+        ]
+      },
+      {
+        "dtype": "bf16",
+        "mode": "10T_os_default",
+        "pack_s": 4.7,
+        "rss_mb": 2699.99,
+        "batch": 16,
+        "ctx": 128,
+        "steps": 10,
+        "reps": 3,
+        "median_agg_decode_tps": 39.69,
+        "stddev_agg_decode_tps": 5.2,
+        "median_row_decode_tps": 2.48,
+        "median_prefill_tps": 93.01,
+        "samples_agg_decode_tps": [
+          34.39,
+          44.78,
+          39.69
+        ]
+      }
+    ],
+    "q8": [
+      {
+        "dtype": "q8",
+        "mode": "10T_os_default",
+        "pack_s": 18.6,
+        "rss_mb": 1785.32,
+        "batch": 1,
+        "ctx": 128,
+        "steps": 14,
+        "reps": 3,
+        "median_agg_decode_tps": 24.23,
+        "stddev_agg_decode_tps": 0.54,
+        "median_row_decode_tps": 24.23,
+        "median_prefill_tps": 476.95,
+        "samples_agg_decode_tps": [
+          23.65,
+          24.72,
+          24.23
+        ]
+      },
+      {
+        "dtype": "q8",
+        "mode": "10T_os_default",
+        "pack_s": 18.6,
+        "rss_mb": 1785.32,
+        "batch": 2,
+        "ctx": 128,
+        "steps": 14,
+        "reps": 3,
+        "median_agg_decode_tps": 49.44,
+        "stddev_agg_decode_tps": 0.55,
+        "median_row_decode_tps": 24.72,
+        "median_prefill_tps": 533.89,
+        "samples_agg_decode_tps": [
+          48.49,
+          49.45,
+          49.44
+        ]
+      },
+      {
+        "dtype": "q8",
+        "mode": "10T_os_default",
+        "pack_s": 18.6,
+        "rss_mb": 1785.32,
+        "batch": 4,
+        "ctx": 128,
+        "steps": 14,
+        "reps": 3,
+        "median_agg_decode_tps": 87.15,
+        "stddev_agg_decode_tps": 3.64,
+        "median_row_decode_tps": 21.79,
+        "median_prefill_tps": 538.19,
+        "samples_agg_decode_tps": [
+          92.04,
+          87.15,
+          84.91
+        ]
+      },
+      {
+        "dtype": "q8",
+        "mode": "10T_os_default",
+        "pack_s": 18.6,
+        "rss_mb": 1785.32,
+        "batch": 8,
+        "ctx": 128,
+        "steps": 10,
+        "reps": 3,
+        "median_agg_decode_tps": 147.21,
+        "stddev_agg_decode_tps": 9.44,
+        "median_row_decode_tps": 18.4,
+        "median_prefill_tps": 534.42,
+        "samples_agg_decode_tps": [
+          150.12,
+          147.21,
+          132.51
+        ]
+      },
+      {
+        "dtype": "q8",
+        "mode": "10T_os_default",
+        "pack_s": 18.6,
+        "rss_mb": 1785.32,
+        "batch": 16,
+        "ctx": 128,
+        "steps": 10,
+        "reps": 3,
+        "median_agg_decode_tps": 202.77,
+        "stddev_agg_decode_tps": 6.68,
+        "median_row_decode_tps": 12.67,
+        "median_prefill_tps": 505.99,
+        "samples_agg_decode_tps": [
+          199.77,
+          212.53,
+          202.77
+        ]
+      }
+    ]
+  },
+  "quality_parity_gate_100m_p16": {
+    "fp32": {
+      "nll": {
+        "prompts": 64,
+        "evaluated_target_tokens": 826,
+        "eval_seconds": 9.26,
+        "eval_prefill_tps": 96.16,
+        "overall_nll_nats": 4.4964,
+        "overall_ppl": 89.69,
+        "per_family_nll": {
+          "code_tests": {
+            "nll_nats": 4.38434,
+            "ppl": 80.19,
+            "tokens": 240
+          },
+          "verified_reasoning": {
+            "nll_nats": 3.74982,
+            "ppl": 42.51,
+            "tokens": 353
+          },
+          "scientific_edu": {
+            "nll_nats": 6.62129,
+            "ppl": 750.91,
+            "tokens": 120
+          },
+          "structured": {
+            "nll_nats": 4.81014,
+            "ppl": 122.75,
+            "tokens": 113
+          }
+        }
+      },
+      "parity_vs_fp32": {
+        "note": "exact_reference"
+      },
+      "rss_mb": 4642.18,
+      "pack_s": 6.44
+    },
+    "q4": {
+      "nll": {
+        "prompts": 64,
+        "evaluated_target_tokens": 826,
+        "eval_seconds": 2.76,
+        "eval_prefill_tps": 322.68,
+        "overall_nll_nats": 4.51215,
+        "overall_ppl": 91.12,
+        "per_family_nll": {
+          "code_tests": {
+            "nll_nats": 4.39218,
+            "ppl": 80.82,
+            "tokens": 240
+          },
+          "verified_reasoning": {
+            "nll_nats": 3.77278,
+            "ppl": 43.5,
+            "tokens": 353
+          },
+          "scientific_edu": {
+            "nll_nats": 6.61775,
+            "ppl": 748.26,
+            "tokens": 120
+          },
+          "structured": {
+            "nll_nats": 4.84061,
+            "ppl": 126.55,
+            "tokens": 113
+          }
+        }
+      },
+      "parity_vs_fp32": {
+        "mean_cosine": 0.999219,
+        "min_cosine": 0.997658,
+        "mean_kl_nats": 0.009206,
+        "p95_kl_nats": 0.025279,
+        "top1_agreement": 0.8906,
+        "top10_overlap": 0.9203,
+        "mean_abs_err": 0.121983,
+        "max_abs_err": 0.931473
+      },
+      "rss_mb": 1151.29,
+      "pack_s": 8.01
+    },
+    "bf16": {
+      "nll": {
+        "prompts": 64,
+        "evaluated_target_tokens": 826,
+        "eval_seconds": 5.32,
+        "eval_prefill_tps": 167.23,
+        "overall_nll_nats": 4.49656,
+        "overall_ppl": 89.71,
+        "per_family_nll": {
+          "code_tests": {
+            "nll_nats": 4.38457,
+            "ppl": 80.2,
+            "tokens": 240
+          },
+          "verified_reasoning": {
+            "nll_nats": 3.75035,
+            "ppl": 42.54,
+            "tokens": 353
+          },
+          "scientific_edu": {
+            "nll_nats": 6.62077,
+            "ppl": 750.52,
+            "tokens": 120
+          },
+          "structured": {
+            "nll_nats": 4.8097,
+            "ppl": 122.69,
+            "tokens": 113
+          }
+        }
+      },
+      "parity_vs_fp32": {
+        "mean_cosine": 1.0,
+        "min_cosine": 0.999998,
+        "mean_kl_nats": 7e-06,
+        "p95_kl_nats": 2.3e-05,
+        "top1_agreement": 0.9844,
+        "top10_overlap": 1.0,
+        "mean_abs_err": 0.003208,
+        "max_abs_err": 0.026515
+      },
+      "rss_mb": 2699.99,
+      "pack_s": 4.7
+    },
+    "q8": {
+      "nll": {
+        "prompts": 64,
+        "evaluated_target_tokens": 826,
+        "eval_seconds": 6.0,
+        "eval_prefill_tps": 148.27,
+        "overall_nll_nats": 4.49262,
+        "overall_ppl": 89.36,
+        "per_family_nll": {
+          "code_tests": {
+            "nll_nats": 4.38333,
+            "ppl": 80.1,
+            "tokens": 240
+          },
+          "verified_reasoning": {
+            "nll_nats": 3.74154,
+            "ppl": 42.16,
+            "tokens": 353
+          },
+          "scientific_edu": {
+            "nll_nats": 6.62295,
+            "ppl": 752.16,
+            "tokens": 120
+          },
+          "structured": {
+            "nll_nats": 4.80872,
+            "ppl": 122.57,
+            "tokens": 113
+          }
+        }
+      },
+      "parity_vs_fp32": {
+        "mean_cosine": 0.999995,
+        "min_cosine": 0.999984,
+        "mean_kl_nats": 6.9e-05,
+        "p95_kl_nats": 0.000171,
+        "top1_agreement": 0.9844,
+        "top10_overlap": 0.9938,
+        "mean_abs_err": 0.010174,
+        "max_abs_err": 0.074906
+      },
+      "rss_mb": 1785.32,
+      "pack_s": 18.6
+    }
+  },
+  "matched_load_llamacpp_100m": {
+    "q4_0": [
+      {
+        "build_commit": "03ec60072",
+        "build_number": 12178,
+        "cpu_info": "AMD Ryzen AI 9 365 w/ Radeon 880M              ",
+        "gpu_info": "",
+        "backends": "CPU",
+        "model_filename": "aleph-100m-q4_0.gguf",
+        "model_type": "llama ?B Q4_0",
+        "model_size": 967712768,
+        "model_n_params": 1673627648,
+        "n_batch": 2048,
+        "n_ubatch": 512,
+        "n_threads": 4,
+        "cpu_mask": "0x0",
+        "cpu_strict": false,
+        "poll": 50,
+        "type_k": "f16",
+        "type_v": "f16",
+        "n_gpu_layers": 0,
+        "n_cpu_moe": 0,
+        "split_mode": "layer",
+        "main_gpu": 0,
+        "no_kv_offload": false,
+        "flash_attn": -1,
+        "devices": "auto",
+        "tensor_split": "0.00",
+        "tensor_buft_overrides": "none",
+        "load_mode": "auto",
+        "lazy_mode": "auto",
+        "embeddings": false,
+        "no_op_offload": 0,
+        "no_host": false,
+        "repack": true,
+        "fit_target": 0,
+        "fit_min_ctx": 0,
+        "n_prompt": 0,
+        "n_gen": 24,
+        "n_depth": 128,
+        "test_time": "2026-11-29T06:43:04Z",
+        "avg_ns": 695490466,
+        "stddev_ns": 11213899,
+        "avg_ts": 34.513981,
+        "stddev_ts": 0.554478,
+        "samples_ns": [
+          685272200,
+          693711900,
+          707487300
+        ],
+        "samples_ts": [
+          35.0226,
+          34.5965,
+          33.9229
+        ]
+      },
+      {
+        "build_commit": "03ec60072",
+        "build_number": 12178,
+        "cpu_info": "AMD Ryzen AI 9 365 w/ Radeon 880M              ",
+        "gpu_info": "",
+        "backends": "CPU",
+        "model_filename": "aleph-100m-q4_0.gguf",
+        "model_type": "llama ?B Q4_0",
+        "model_size": 967712768,
+        "model_n_params": 1673627648,
+        "n_batch": 2048,
+        "n_ubatch": 512,
+        "n_threads": 8,
+        "cpu_mask": "0x0",
+        "cpu_strict": false,
+        "poll": 50,
+        "type_k": "f16",
+        "type_v": "f16",
+        "n_gpu_layers": 0,
+        "n_cpu_moe": 0,
+        "split_mode": "layer",
+        "main_gpu": 0,
+        "no_kv_offload": false,
+        "flash_attn": -1,
+        "devices": "auto",
+        "tensor_split": "0.00",
+        "tensor_buft_overrides": "none",
+        "load_mode": "auto",
+        "lazy_mode": "auto",
+        "embeddings": false,
+        "no_op_offload": 0,
+        "no_host": false,
+        "repack": true,
+        "fit_target": 0,
+        "fit_min_ctx": 0,
+        "n_prompt": 0,
+        "n_gen": 24,
+        "n_depth": 128,
+        "test_time": "2026-11-29T06:43:07Z",
+        "avg_ns": 671244200,
+        "stddev_ns": 52580239,
+        "avg_ts": 35.90402,
+        "stddev_ts": 2.865678,
+        "samples_ns": [
+          719804000,
+          678526000,
+          615402600
+        ],
+        "samples_ts": [
+          33.3424,
+          35.3708,
+          38.9989
+        ]
+      },
+      {
+        "build_commit": "03ec60072",
+        "build_number": 12178,
+        "cpu_info": "AMD Ryzen AI 9 365 w/ Radeon 880M              ",
+        "gpu_info": "",
+        "backends": "CPU",
+        "model_filename": "aleph-100m-q4_0.gguf",
+        "model_type": "llama ?B Q4_0",
+        "model_size": 967712768,
+        "model_n_params": 1673627648,
+        "n_batch": 2048,
+        "n_ubatch": 512,
+        "n_threads": 10,
+        "cpu_mask": "0x0",
+        "cpu_strict": false,
+        "poll": 50,
+        "type_k": "f16",
+        "type_v": "f16",
+        "n_gpu_layers": 0,
+        "n_cpu_moe": 0,
+        "split_mode": "layer",
+        "main_gpu": 0,
+        "no_kv_offload": false,
+        "flash_attn": -1,
+        "devices": "auto",
+        "tensor_split": "0.00",
+        "tensor_buft_overrides": "none",
+        "load_mode": "auto",
+        "lazy_mode": "auto",
+        "embeddings": false,
+        "no_op_offload": 0,
+        "no_host": false,
+        "repack": true,
+        "fit_target": 0,
+        "fit_min_ctx": 0,
+        "n_prompt": 0,
+        "n_gen": 24,
+        "n_depth": 128,
+        "test_time": "2026-11-29T06:43:09Z",
+        "avg_ns": 654125933,
+        "stddev_ns": 1815221,
+        "avg_ts": 36.690371,
+        "stddev_ts": 0.101957,
+        "samples_ns": [
+          654914400,
+          655413400,
+          652050000
+        ],
+        "samples_ts": [
+          36.646,
+          36.6181,
+          36.807
+        ]
+      }
+    ],
+    "q4_k_m": [
+      {
+        "build_commit": "03ec60072",
+        "build_number": 12178,
+        "cpu_info": "AMD Ryzen AI 9 365 w/ Radeon 880M              ",
+        "gpu_info": "",
+        "backends": "CPU",
+        "model_filename": "aleph-100m-q4_k_m.gguf",
+        "model_type": "llama ?B Q4_K - Medium",
+        "model_size": 1027727360,
+        "model_n_params": 1673627648,
+        "n_batch": 2048,
+        "n_ubatch": 512,
+        "n_threads": 4,
+        "cpu_mask": "0x0",
+        "cpu_strict": false,
+        "poll": 50,
+        "type_k": "f16",
+        "type_v": "f16",
+        "n_gpu_layers": 0,
+        "n_cpu_moe": 0,
+        "split_mode": "layer",
+        "main_gpu": 0,
+        "no_kv_offload": false,
+        "flash_attn": -1,
+        "devices": "auto",
+        "tensor_split": "0.00",
+        "tensor_buft_overrides": "none",
+        "load_mode": "auto",
+        "lazy_mode": "auto",
+        "embeddings": false,
+        "no_op_offload": 0,
+        "no_host": false,
+        "repack": true,
+        "fit_target": 0,
+        "fit_min_ctx": 0,
+        "n_prompt": 0,
+        "n_gen": 24,
+        "n_depth": 128,
+        "test_time": "2026-11-29T06:43:13Z",
+        "avg_ns": 726408400,
+        "stddev_ns": 10334970,
+        "avg_ts": 33.043738,
+        "stddev_ts": 0.471545,
+        "samples_ns": [
+          727847500,
+          715429300,
+          735948400
+        ],
+        "samples_ts": [
+          32.9739,
+          33.5463,
+          32.611
+        ]
+      },
+      {
+        "build_commit": "03ec60072",
+        "build_number": 12178,
+        "cpu_info": "AMD Ryzen AI 9 365 w/ Radeon 880M              ",
+        "gpu_info": "",
+        "backends": "CPU",
+        "model_filename": "aleph-100m-q4_k_m.gguf",
+        "model_type": "llama ?B Q4_K - Medium",
+        "model_size": 1027727360,
+        "model_n_params": 1673627648,
+        "n_batch": 2048,
+        "n_ubatch": 512,
+        "n_threads": 8,
+        "cpu_mask": "0x0",
+        "cpu_strict": false,
+        "poll": 50,
+        "type_k": "f16",
+        "type_v": "f16",
+        "n_gpu_layers": 0,
+        "n_cpu_moe": 0,
+        "split_mode": "layer",
+        "main_gpu": 0,
+        "no_kv_offload": false,
+        "flash_attn": -1,
+        "devices": "auto",
+        "tensor_split": "0.00",
+        "tensor_buft_overrides": "none",
+        "load_mode": "auto",
+        "lazy_mode": "auto",
+        "embeddings": false,
+        "no_op_offload": 0,
+        "no_host": false,
+        "repack": true,
+        "fit_target": 0,
+        "fit_min_ctx": 0,
+        "n_prompt": 0,
+        "n_gen": 24,
+        "n_depth": 128,
+        "test_time": "2026-11-29T06:43:16Z",
+        "avg_ns": 716289666,
+        "stddev_ns": 59538448,
+        "avg_ts": 33.668879,
+        "stddev_ts": 2.939372,
+        "samples_ns": [
+          647557200,
+          749347700,
+          751964100
+        ],
+        "samples_ts": [
+          37.0624,
+          32.0279,
+          31.9164
+        ]
+      },
+      {
+        "build_commit": "03ec60072",
+        "build_number": 12178,
+        "cpu_info": "AMD Ryzen AI 9 365 w/ Radeon 880M              ",
+        "gpu_info": "",
+        "backends": "CPU",
+        "model_filename": "aleph-100m-q4_k_m.gguf",
+        "model_type": "llama ?B Q4_K - Medium",
+        "model_size": 1027727360,
+        "model_n_params": 1673627648,
+        "n_batch": 2048,
+        "n_ubatch": 512,
+        "n_threads": 10,
+        "cpu_mask": "0x0",
+        "cpu_strict": false,
+        "poll": 50,
+        "type_k": "f16",
+        "type_v": "f16",
+        "n_gpu_layers": 0,
+        "n_cpu_moe": 0,
+        "split_mode": "layer",
+        "main_gpu": 0,
+        "no_kv_offload": false,
+        "flash_attn": -1,
+        "devices": "auto",
+        "tensor_split": "0.00",
+        "tensor_buft_overrides": "none",
+        "load_mode": "auto",
+        "lazy_mode": "auto",
+        "embeddings": false,
+        "no_op_offload": 0,
+        "no_host": false,
+        "repack": true,
+        "fit_target": 0,
+        "fit_min_ctx": 0,
+        "n_prompt": 0,
+        "n_gen": 24,
+        "n_depth": 128,
+        "test_time": "2026-11-29T06:43:18Z",
+        "avg_ns": 889080400,
+        "stddev_ns": 79479660,
+        "avg_ts": 27.135126,
+        "stddev_ts": 2.3673,
+        "samples_ns": [
+          819614900,
+          975754700,
+          871871600
+        ],
+        "samples_ts": [
+          29.282,
+          24.5963,
+          27.527
+        ]
+      }
+    ],
+    "q8_0": [
+      {
+        "build_commit": "03ec60072",
+        "build_number": 12178,
+        "cpu_info": "AMD Ryzen AI 9 365 w/ Radeon 880M              ",
+        "gpu_info": "",
+        "backends": "CPU",
+        "model_filename": "aleph-100m-q8_0.gguf",
+        "model_type": "llama ?B Q8_0",
+        "model_size": 1778524160,
+        "model_n_params": 1673627648,
+        "n_batch": 2048,
+        "n_ubatch": 512,
+        "n_threads": 4,
+        "cpu_mask": "0x0",
+        "cpu_strict": false,
+        "poll": 50,
+        "type_k": "f16",
+        "type_v": "f16",
+        "n_gpu_layers": 0,
+        "n_cpu_moe": 0,
+        "split_mode": "layer",
+        "main_gpu": 0,
+        "no_kv_offload": false,
+        "flash_attn": -1,
+        "devices": "auto",
+        "tensor_split": "0.00",
+        "tensor_buft_overrides": "none",
+        "load_mode": "auto",
+        "lazy_mode": "auto",
+        "embeddings": false,
+        "no_op_offload": 0,
+        "no_host": false,
+        "repack": true,
+        "fit_target": 0,
+        "fit_min_ctx": 0,
+        "n_prompt": 0,
+        "n_gen": 24,
+        "n_depth": 128,
+        "test_time": "2026-11-29T06:43:21Z",
+        "avg_ns": 1880897300,
+        "stddev_ns": 183498033,
+        "avg_ts": 12.842344,
+        "stddev_ts": 1.270038,
+        "samples_ns": [
+          1692029100,
+          1892156100,
+          2058506700
+        ],
+        "samples_ts": [
+          14.1842,
+          12.6839,
+          11.6589
+        ]
+      },
+      {
+        "build_commit": "03ec60072",
+        "build_number": 12178,
+        "cpu_info": "AMD Ryzen AI 9 365 w/ Radeon 880M              ",
+        "gpu_info": "",
+        "backends": "CPU",
+        "model_filename": "aleph-100m-q8_0.gguf",
+        "model_type": "llama ?B Q8_0",
+        "model_size": 1778524160,
+        "model_n_params": 1673627648,
+        "n_batch": 2048,
+        "n_ubatch": 512,
+        "n_threads": 8,
+        "cpu_mask": "0x0",
+        "cpu_strict": false,
+        "poll": 50,
+        "type_k": "f16",
+        "type_v": "f16",
+        "n_gpu_layers": 0,
+        "n_cpu_moe": 0,
+        "split_mode": "layer",
+        "main_gpu": 0,
+        "no_kv_offload": false,
+        "flash_attn": -1,
+        "devices": "auto",
+        "tensor_split": "0.00",
+        "tensor_buft_overrides": "none",
+        "load_mode": "auto",
+        "lazy_mode": "auto",
+        "embeddings": false,
+        "no_op_offload": 0,
+        "no_host": false,
+        "repack": true,
+        "fit_target": 0,
+        "fit_min_ctx": 0,
+        "n_prompt": 0,
+        "n_gen": 24,
+        "n_depth": 128,
+        "test_time": "2026-11-29T06:43:29Z",
+        "avg_ns": 2215723533,
+        "stddev_ns": 224141449,
+        "avg_ts": 10.902359,
+        "stddev_ts": 1.048442,
+        "samples_ns": [
+          2120199700,
+          2055168900,
+          2471802000
+        ],
+        "samples_ts": [
+          11.3197,
+          11.6779,
+          9.70952
+        ]
+      },
+      {
+        "build_commit": "03ec60072",
+        "build_number": 12178,
+        "cpu_info": "AMD Ryzen AI 9 365 w/ Radeon 880M              ",
+        "gpu_info": "",
+        "backends": "CPU",
+        "model_filename": "aleph-100m-q8_0.gguf",
+        "model_type": "llama ?B Q8_0",
+        "model_size": 1778524160,
+        "model_n_params": 1673627648,
+        "n_batch": 2048,
+        "n_ubatch": 512,
+        "n_threads": 10,
+        "cpu_mask": "0x0",
+        "cpu_strict": false,
+        "poll": 50,
+        "type_k": "f16",
+        "type_v": "f16",
+        "n_gpu_layers": 0,
+        "n_cpu_moe": 0,
+        "split_mode": "layer",
+        "main_gpu": 0,
+        "no_kv_offload": false,
+        "flash_attn": -1,
+        "devices": "auto",
+        "tensor_split": "0.00",
+        "tensor_buft_overrides": "none",
+        "load_mode": "auto",
+        "lazy_mode": "auto",
+        "embeddings": false,
+        "no_op_offload": 0,
+        "no_host": false,
+        "repack": true,
+        "fit_target": 0,
+        "fit_min_ctx": 0,
+        "n_prompt": 0,
+        "n_gen": 24,
+        "n_depth": 128,
+        "test_time": "2026-11-29T06:43:35Z",
+        "avg_ns": 2671910766,
+        "stddev_ns": 59640579,
+        "avg_ts": 8.985359,
+        "stddev_ts": 0.203141,
+        "samples_ns": [
+          2702650200,
+          2709910600,
+          2603171500
+        ],
+        "samples_ts": [
+          8.88017,
+          8.85638,
+          9.21952
+        ]
+      }
+    ],
+    "bf16": [
+      {
+        "build_commit": "03ec60072",
+        "build_number": 12178,
+        "cpu_info": "AMD Ryzen AI 9 365 w/ Radeon 880M              ",
+        "gpu_info": "",
+        "backends": "CPU",
+        "model_filename": "aleph-100m-bf16.gguf",
+        "model_type": "llama ?B BF16",
+        "model_size": 3347456000,
+        "model_n_params": 1673627648,
+        "n_batch": 2048,
+        "n_ubatch": 512,
+        "n_threads": 4,
+        "cpu_mask": "0x0",
+        "cpu_strict": false,
+        "poll": 50,
+        "type_k": "f16",
+        "type_v": "f16",
+        "n_gpu_layers": 0,
+        "n_cpu_moe": 0,
+        "split_mode": "layer",
+        "main_gpu": 0,
+        "no_kv_offload": false,
+        "flash_attn": -1,
+        "devices": "auto",
+        "tensor_split": "0.00",
+        "tensor_buft_overrides": "none",
+        "load_mode": "auto",
+        "lazy_mode": "auto",
+        "embeddings": false,
+        "no_op_offload": 0,
+        "no_host": false,
+        "repack": true,
+        "fit_target": 0,
+        "fit_min_ctx": 0,
+        "n_prompt": 0,
+        "n_gen": 24,
+        "n_depth": 128,
+        "test_time": "2026-11-29T06:43:44Z",
+        "avg_ns": 5101352566,
+        "stddev_ns": 479757910,
+        "avg_ts": 4.731143,
+        "stddev_ts": 0.422851,
+        "samples_ns": [
+          4784721600,
+          5653338300,
+          4865997800
+        ],
+        "samples_ts": [
+          5.01597,
+          4.24528,
+          4.93218
+        ]
+      },
+      {
+        "build_commit": "03ec60072",
+        "build_number": 12178,
+        "cpu_info": "AMD Ryzen AI 9 365 w/ Radeon 880M              ",
+        "gpu_info": "",
+        "backends": "CPU",
+        "model_filename": "aleph-100m-bf16.gguf",
+        "model_type": "llama ?B BF16",
+        "model_size": 3347456000,
+        "model_n_params": 1673627648,
+        "n_batch": 2048,
+        "n_ubatch": 512,
+        "n_threads": 8,
+        "cpu_mask": "0x0",
+        "cpu_strict": false,
+        "poll": 50,
+        "type_k": "f16",
+        "type_v": "f16",
+        "n_gpu_layers": 0,
+        "n_cpu_moe": 0,
+        "split_mode": "layer",
+        "main_gpu": 0,
+        "no_kv_offload": false,
+        "flash_attn": -1,
+        "devices": "auto",
+        "tensor_split": "0.00",
+        "tensor_buft_overrides": "none",
+        "load_mode": "auto",
+        "lazy_mode": "auto",
+        "embeddings": false,
+        "no_op_offload": 0,
+        "no_host": false,
+        "repack": true,
+        "fit_target": 0,
+        "fit_min_ctx": 0,
+        "n_prompt": 0,
+        "n_gen": 24,
+        "n_depth": 128,
+        "test_time": "2026-11-29T06:44:03Z",
+        "avg_ns": 4431680433,
+        "stddev_ns": 35574174,
+        "avg_ts": 5.415786,
+        "stddev_ts": 0.043486,
+        "samples_ns": [
+          4466892600,
+          4395755100,
+          4432393600
+        ],
+        "samples_ts": [
+          5.37286,
+          5.45981,
+          5.41468
+        ]
+      },
+      {
+        "build_commit": "03ec60072",
+        "build_number": 12178,
+        "cpu_info": "AMD Ryzen AI 9 365 w/ Radeon 880M              ",
+        "gpu_info": "",
+        "backends": "CPU",
+        "model_filename": "aleph-100m-bf16.gguf",
+        "model_type": "llama ?B BF16",
+        "model_size": 3347456000,
+        "model_n_params": 1673627648,
+        "n_batch": 2048,
+        "n_ubatch": 512,
+        "n_threads": 10,
+        "cpu_mask": "0x0",
+        "cpu_strict": false,
+        "poll": 50,
+        "type_k": "f16",
+        "type_v": "f16",
+        "n_gpu_layers": 0,
+        "n_cpu_moe": 0,
+        "split_mode": "layer",
+        "main_gpu": 0,
+        "no_kv_offload": false,
+        "flash_attn": -1,
+        "devices": "auto",
+        "tensor_split": "0.00",
+        "tensor_buft_overrides": "none",
+        "load_mode": "auto",
+        "lazy_mode": "auto",
+        "embeddings": false,
+        "no_op_offload": 0,
+        "no_host": false,
+        "repack": true,
+        "fit_target": 0,
+        "fit_min_ctx": 0,
+        "n_prompt": 0,
+        "n_gen": 24,
+        "n_depth": 128,
+        "test_time": "2026-11-29T06:44:17Z",
+        "avg_ns": 4969015933,
+        "stddev_ns": 296547618,
+        "avg_ts": 4.841178,
+        "stddev_ts": 0.28281,
+        "samples_ns": [
+          4721455600,
+          4887915900,
+          5297676300
+        ],
+        "samples_ts": [
+          5.08318,
+          4.91007,
+          4.53029
+        ]
+      }
+    ]
+  },
+  "telemetry_end": {
+    "label": "cpu_loop_03_end",
+    "timestamp": "2026-11-29T06:44:35Z",
+    "measurement_kind": "direct_hardware_and_os_telemetry",
+    "host_cpu_total_pct": 55.1,
+    "ccx0_zen5_util_pct": 59.5,
+    "ccx1_zen5c_util_pct": 52.2,
+    "ram_available_gb": 16.5,
+    "ram_used_pct": 67.4,
+    "swap_used_pct": 7.8,
+    "process_rss_mb": 260.38,
+    "process_peak_wset_mb": 5447.66,
+    "win_perf": {
+      "available": true,
+      "ccx0_zen5_mean_mhz": 4727.5,
+      "ccx0_zen5_max_mhz": 4740,
+      "ccx1_zen5c_mean_mhz": 3083.3,
+      "ccx1_zen5c_max_mhz": 3120,
+      "os_memory_counters": {
+        "CacheFaultsPersec": 215,
+        "PageFaultsPersec": 30887,
+        "PageReadsPersec": 3,
+        "PagesInputPersec": 11,
+        "AvailableMBytes": 15678,
+        "CommittedBytes": 73949487104
+      },
+      "acpi_thermals": [
+        {}
+      ]
+    }
+  }
+}

@@ -8,10 +8,15 @@
 
 use std::arch::x86_64::*;
 
+use crate::kernels_p16::{
+    f32_to_bf16_row_avx512, gemm_bf16_p16_avx512, gemm_bf16_p16_scalar, gemm_fp32_p16_avx512,
+    gemm_fp32_p16_scalar, gemm_q4_p16_avx512_vnni, gemm_q4_p16_scalar, gemm_q8_p16_avx512_vnni,
+    gemm_q8_p16_scalar, residual_add_avx512, rmsnorm_row_avx512, silu_mul_row_avx512,
+};
 use crate::pool::WorkerPool;
 use crate::quant::{
-    bf16_to_f32, f32_to_bf16, pad_up, ActQ4, ActQ8, BlockQ4x64, BlockQ8x64, DType, PackMode,
-    PackedData, PackedMatrix,
+    bf16_to_f32, f32_to_bf16, pad_up, quantize_q4_row_raw, quantize_q8_row_raw, ActQ4, ActQ8,
+    BlockQ4x64, BlockQ8x64, DType, PackMode, PackedData, PackedMatrix,
 };
 
 #[repr(i32)]
@@ -91,6 +96,8 @@ pub struct LinearScratch {
     pub x_pad_bf16: Vec<u16>,
     pub act_q8: ActQ8,
     pub act_q4: ActQ4,
+    pub profile_quant: bool,
+    pub quant_ns: u64,
 }
 
 impl LinearScratch {
@@ -100,6 +107,8 @@ impl LinearScratch {
             x_pad_bf16: Vec::new(),
             act_q8: ActQ8::new(),
             act_q4: ActQ4::new(),
+            profile_quant: false,
+            quant_ns: 0,
         }
     }
 }
@@ -132,18 +141,23 @@ unsafe fn hsum_m512(v: __m512) -> f32 {
 }
 
 /// Prepare padded/quantized activations once before parallelizing across output rows.
+/// Uses AVX-512 SIMD quantization and parallelizes across batch rows when `batch >= 2`!
 pub fn prepare_activations(
+    pool: &WorkerPool,
     x: &[f32],
     batch: usize,
     k: usize,
     dtype: DType,
     scratch: &mut LinearScratch,
+    eff_isa: IsaMode,
+    caps: CpuCaps,
 ) {
     let k_pad = pad_up(k, 64);
+    let k_blocks = k_pad / 64;
+    let use_avx512 = eff_isa == IsaMode::Avx512 && caps.has_full_avx512();
     match dtype {
         DType::Fp32 => {
             if k == k_pad {
-                // Zero-copy fast path handled by caller when k == k_pad.
                 return;
             }
             scratch.x_pad_f32.resize(batch * k_pad, 0.0);
@@ -157,22 +171,92 @@ pub fn prepare_activations(
         }
         DType::Bf16 => {
             scratch.x_pad_bf16.resize(batch * k_pad, 0);
-            for b in 0..batch {
-                let src = &x[b * k..(b + 1) * k];
-                let dst = &mut scratch.x_pad_bf16[b * k_pad..(b + 1) * k_pad];
-                for j in 0..k {
-                    dst[j] = f32_to_bf16(src[j]);
+            let x_ptr = x.as_ptr() as usize;
+            let dst_ptr = scratch.x_pad_bf16.as_mut_ptr() as usize;
+            let use_bf16 = use_avx512 && caps.avx512bf16;
+            let do_rows = |b0: usize, b1: usize| unsafe {
+                let xp = x_ptr as *const f32;
+                let dp = dst_ptr as *mut u16;
+                for b in b0..b1 {
+                    let src = xp.add(b * k);
+                    let dst = dp.add(b * k_pad);
+                    if use_bf16 {
+                        f32_to_bf16_row_avx512(src, dst, k);
+                    } else {
+                        for j in 0..k {
+                            *dst.add(j) = f32_to_bf16(*src.add(j));
+                        }
+                    }
+                    for j in k..k_pad {
+                        *dst.add(j) = 0;
+                    }
                 }
-                for j in k..k_pad {
-                    dst[j] = 0;
-                }
+            };
+            if batch * k >= 262_144 && batch >= 4 && pool.num_threads() > 1 {
+                pool.parallel_for(batch, 1, do_rows);
+            } else {
+                do_rows(0, batch);
             }
         }
         DType::Q8 => {
-            scratch.act_q8.quantize(x, batch, k);
+            scratch.act_q8.k_pad = k_pad;
+            scratch.act_q8.ux.resize(batch * k_pad, 128);
+            scratch.act_q8.sx.resize(batch * k_blocks, 0.0);
+            let x_ptr = x.as_ptr() as usize;
+            let ux_ptr = scratch.act_q8.ux.as_mut_ptr() as usize;
+            let sx_ptr = scratch.act_q8.sx.as_mut_ptr() as usize;
+            let do_rows = |b0: usize, b1: usize| unsafe {
+                let xp = x_ptr as *const f32;
+                let up = ux_ptr as *mut u8;
+                let sp = sx_ptr as *mut f32;
+                for b in b0..b1 {
+                    quantize_q8_row_raw(
+                        xp.add(b * k),
+                        k,
+                        k_pad,
+                        up.add(b * k_pad),
+                        sp.add(b * k_blocks),
+                        use_avx512,
+                    );
+                }
+            };
+            if batch * k >= 262_144 && batch >= 4 && pool.num_threads() > 1 {
+                pool.parallel_for(batch, 1, do_rows);
+            } else {
+                do_rows(0, batch);
+            }
         }
         DType::Q4 => {
-            scratch.act_q4.quantize(x, batch, k);
+            scratch.act_q4.k_pad = k_pad;
+            scratch.act_q4.qx.resize(batch * k_pad, 0);
+            scratch.act_q4.sx.resize(batch * k_blocks, 0.0);
+            scratch.act_q4.bias_x.resize(batch * k_blocks, 0.0);
+            let x_ptr = x.as_ptr() as usize;
+            let qx_ptr = scratch.act_q4.qx.as_mut_ptr() as usize;
+            let sx_ptr = scratch.act_q4.sx.as_mut_ptr() as usize;
+            let bx_ptr = scratch.act_q4.bias_x.as_mut_ptr() as usize;
+            let do_rows = |b0: usize, b1: usize| unsafe {
+                let xp = x_ptr as *const f32;
+                let qp = qx_ptr as *mut i8;
+                let sp = sx_ptr as *mut f32;
+                let bp = bx_ptr as *mut f32;
+                for b in b0..b1 {
+                    quantize_q4_row_raw(
+                        xp.add(b * k),
+                        k,
+                        k_pad,
+                        qp.add(b * k_pad),
+                        sp.add(b * k_blocks),
+                        bp.add(b * k_blocks),
+                        use_avx512,
+                    );
+                }
+            };
+            if batch * k >= 262_144 && batch >= 4 && pool.num_threads() > 1 {
+                pool.parallel_for(batch, 1, do_rows);
+            } else {
+                do_rows(0, batch);
+            }
         }
     }
 }
@@ -192,10 +276,17 @@ pub fn matmul_linear(
     let n = w.out_features;
     let k = w.in_features;
     let k_pad = w.k_pad;
-    let n_blocks = w.n_pad / 4;
     let eff_isa = caps.resolve(isa);
 
-    prepare_activations(x, batch, k, w.dtype, scratch);
+    let t_q = if scratch.profile_quant {
+        Some(std::time::Instant::now())
+    } else {
+        None
+    };
+    prepare_activations(pool, x, batch, k, w.dtype, scratch, eff_isa, caps);
+    if let Some(tq) = t_q {
+        scratch.quant_ns += tq.elapsed().as_nanos() as u64;
+    }
 
     let out_ptr = out.as_mut_ptr() as usize;
     let x_f32_slice: &[f32] = if w.dtype == DType::Fp32 && k == k_pad {
@@ -211,7 +302,55 @@ pub fn matmul_linear(
     let q4_sx_ptr = scratch.act_q4.sx.as_ptr() as usize;
     let q4_bx_ptr = scratch.act_q4.bias_x.as_ptr() as usize;
 
-    // Minimum grain of 4 output-blocks (= 16 output rows) avoids thread-pool overhead on tiny matrices.
+    // Prepacked16 fast path: work units are 16-row tiles!
+    if w.pack_mode == PackMode::Prepacked16 {
+        let n_tiles = w.n_pad / 16;
+        let min_grain = 2usize;
+        pool.parallel_for(n_tiles, min_grain, |rt_start, rt_end| unsafe {
+            let out_p = out_ptr as *mut f32;
+            match &w.data {
+                PackedData::Q4P16 { qs, d_f16 } => {
+                    let qx_p = q4_qx_ptr as *const i8;
+                    let sx_p = q4_sx_ptr as *const f32;
+                    let bx_p = q4_bx_ptr as *const f32;
+                    if eff_isa == IsaMode::Avx512 && caps.avx512vnni {
+                        gemm_q4_p16_avx512_vnni(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
+                    } else {
+                        gemm_q4_p16_scalar(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
+                    }
+                }
+                PackedData::Q8P16 { qs, d, bias_w } => {
+                    let ux_p = q8_ux_ptr as *const u8;
+                    let sx_p = q8_sx_ptr as *const f32;
+                    if eff_isa == IsaMode::Avx512 && caps.avx512vnni {
+                        gemm_q8_p16_avx512_vnni(qs, d, bias_w, ux_p, sx_p, out_p, batch, n, k_pad, rt_start, rt_end);
+                    } else {
+                        gemm_q8_p16_scalar(qs, d, bias_w, ux_p, sx_p, out_p, batch, n, k_pad, rt_start, rt_end);
+                    }
+                }
+                PackedData::Bf16P16(w_buf) => {
+                    let x_p = x_bf16_ptr as *const u16;
+                    if eff_isa == IsaMode::Avx512 && caps.avx512bf16 {
+                        gemm_bf16_p16_avx512(w_buf, x_p, out_p, batch, n, k_pad, rt_start, rt_end);
+                    } else {
+                        gemm_bf16_p16_scalar(w_buf, x_p, out_p, batch, n, k_pad, rt_start, rt_end);
+                    }
+                }
+                PackedData::Fp32P16(w_buf) => {
+                    let x_p = x_f32_ptr as *const f32;
+                    if eff_isa == IsaMode::Avx512 {
+                        gemm_fp32_p16_avx512(w_buf, x_p, out_p, batch, n, k_pad, rt_start, rt_end);
+                    } else {
+                        gemm_fp32_p16_scalar(w_buf, x_p, out_p, batch, n, k_pad, rt_start, rt_end);
+                    }
+                }
+                _ => unreachable!(),
+            }
+        });
+        return;
+    }
+
+    let n_blocks = w.n_pad / 4;
     let min_grain = 4usize;
 
     pool.parallel_for(n_blocks, min_grain, |rb_start, rb_end| unsafe {
@@ -295,6 +434,7 @@ pub fn matmul_linear(
                     _ => unreachable!(),
                 }
             }
+            _ => unreachable!(),
         }
     });
 }
@@ -582,7 +722,7 @@ unsafe fn gemm_fp32_scalar(
                             sum += *wr.add(k) * *xb.add(k);
                         }
                     }
-                    PackMode::Prepacked4 => {
+                    PackMode::Prepacked4 | PackMode::Prepacked16 => {
                         for kb in 0..k_blocks {
                             let tp = w.as_ptr().add((rb * k_blocks + kb) * 256 + rr * 64);
                             let k0 = kb * 64;
@@ -830,7 +970,7 @@ unsafe fn gemm_bf16_avx2(
             let mut a3 = _mm256_setzero_ps();
             let xb = x.add(b * k_pad);
             match pack_mode {
-                PackMode::Prepacked4 => {
+                PackMode::Prepacked4 | PackMode::Prepacked16 => {
                     let tile_base = wp.add(rb * k_blocks * 256);
                     for kb in 0..k_blocks {
                         let k0 = kb * 64;
@@ -900,7 +1040,7 @@ unsafe fn gemm_bf16_scalar(
                             sum += bf16_to_f32(*wr.add(k)) * bf16_to_f32(*xb.add(k));
                         }
                     }
-                    PackMode::Prepacked4 => {
+                    PackMode::Prepacked4 | PackMode::Prepacked16 => {
                         for kb in 0..k_blocks {
                             let tp = w.as_ptr().add((rb * k_blocks + kb) * 256 + rr * 64);
                             let k0 = kb * 64;
@@ -1091,7 +1231,7 @@ unsafe fn gemm_q8_avx2(
                 let sxv = *sxb.add(kb);
                 for rr in 0..4 {
                     let blk = match pack_mode {
-                        PackMode::Prepacked4 => &*wp.add((rb * k_blocks + kb) * 4 + rr),
+                        PackMode::Prepacked4 | PackMode::Prepacked16 => &*wp.add((rb * k_blocks + kb) * 4 + rr),
                         PackMode::RowMajor => &*wp.add((r0 + rr) * k_blocks + kb),
                     };
                     let qw0 = _mm256_loadu_si256(blk.qs.as_ptr() as *const __m256i);
@@ -1138,7 +1278,7 @@ unsafe fn gemm_q8_scalar(
                 let mut sum = 0.0f32;
                 for kb in 0..k_blocks {
                     let blk = match pack_mode {
-                        PackMode::Prepacked4 => &*wp.add((rb * k_blocks + kb) * 4 + rr),
+                        PackMode::Prepacked4 | PackMode::Prepacked16 => &*wp.add((rb * k_blocks + kb) * 4 + rr),
                         PackMode::RowMajor => &*wp.add(r * k_blocks + kb),
                     };
                     let k0 = kb * 64;
@@ -1353,7 +1493,7 @@ unsafe fn gemm_q4_avx2(
                 let bxv = *bxb.add(kb);
                 for rr in 0..4 {
                     let blk = match pack_mode {
-                        PackMode::Prepacked4 => &*wp.add((rb * k_blocks + kb) * 4 + rr),
+                        PackMode::Prepacked4 | PackMode::Prepacked16 => &*wp.add((rb * k_blocks + kb) * 4 + rr),
                         PackMode::RowMajor => &*wp.add((r0 + rr) * k_blocks + kb),
                     };
                     let packed = _mm256_loadu_si256(blk.qs.as_ptr() as *const __m256i);
@@ -1404,7 +1544,7 @@ unsafe fn gemm_q4_scalar(
                 let mut sum = 0.0f32;
                 for kb in 0..k_blocks {
                     let blk = match pack_mode {
-                        PackMode::Prepacked4 => &*wp.add((rb * k_blocks + kb) * 4 + rr),
+                        PackMode::Prepacked4 | PackMode::Prepacked16 => &*wp.add((rb * k_blocks + kb) * 4 + rr),
                         PackMode::RowMajor => &*wp.add(r * k_blocks + kb),
                     };
                     let k0 = kb * 64;
@@ -1429,6 +1569,21 @@ unsafe fn gemm_q4_scalar(
 
 #[inline]
 pub fn rmsnorm_batch(x: &[f32], weight: &[f32], out: &mut [f32], rows: usize, dim: usize, eps: f32) {
+    let use_avx512 = std::arch::is_x86_feature_detected!("avx512f") && dim >= 32;
+    if use_avx512 {
+        unsafe {
+            for r in 0..rows {
+                rmsnorm_row_avx512(
+                    x.as_ptr().add(r * dim),
+                    weight.as_ptr(),
+                    out.as_mut_ptr().add(r * dim),
+                    dim,
+                    eps,
+                );
+            }
+        }
+        return;
+    }
     for r in 0..rows {
         let xr = &x[r * dim..(r + 1) * dim];
         let or = &mut out[r * dim..(r + 1) * dim];
@@ -1439,6 +1594,20 @@ pub fn rmsnorm_batch(x: &[f32], weight: &[f32], out: &mut [f32], rows: usize, di
         let inv = 1.0f32 / (ss / (dim as f32) + eps).sqrt();
         for j in 0..dim {
             or[j] = xr[j] * inv * weight[j];
+        }
+    }
+}
+
+#[inline]
+pub fn residual_add_inplace(dst: &mut [f32], src: &[f32]) {
+    let n = dst.len().min(src.len());
+    if std::arch::is_x86_feature_detected!("avx512f") && n >= 16 {
+        unsafe {
+            residual_add_avx512(dst.as_mut_ptr(), src.as_ptr(), n);
+        }
+    } else {
+        for i in 0..n {
+            dst[i] += src[i];
         }
     }
 }
@@ -1466,19 +1635,37 @@ pub fn rope_apply_interleaved(
     }
 }
 
-/// Fused SiLU(gate) * up where `gu` stores `[gate (ff), up (ff)]` concatenated per row.
+/// Fused AVX-512 (and multi-threaded when batched) SiLU(gate) * up.
 #[inline]
-pub fn silu_mul_fused(gu: &[f32], out: &mut [f32], rows: usize, ff: usize) {
+pub fn silu_mul_fused(pool: &WorkerPool, gu: &[f32], out: &mut [f32], rows: usize, ff: usize) {
     let stride = 2 * ff;
-    for r in 0..rows {
-        let g = &gu[r * stride..r * stride + ff];
-        let u = &gu[r * stride + ff..r * stride + stride];
-        let dst = &mut out[r * ff..(r + 1) * ff];
-        for j in 0..ff {
-            let v = g[j];
-            let sig = 1.0f32 / (1.0f32 + (-v).exp());
-            dst[j] = (v * sig) * u[j];
+    let use_avx512 = std::arch::is_x86_feature_detected!("avx512f") && ff >= 16;
+    let gu_ptr = gu.as_ptr() as usize;
+    let out_ptr = out.as_mut_ptr() as usize;
+
+    let do_rows = |r0: usize, r1: usize| unsafe {
+        let gp = gu_ptr as *const f32;
+        let op = out_ptr as *mut f32;
+        for r in r0..r1 {
+            let g = gp.add(r * stride);
+            let u = gp.add(r * stride + ff);
+            let dst = op.add(r * ff);
+            if use_avx512 {
+                silu_mul_row_avx512(g, u, dst, ff);
+            } else {
+                for j in 0..ff {
+                    let v = *g.add(j);
+                    let sig = 1.0f32 / (1.0f32 + (-v).exp());
+                    *dst.add(j) = (v * sig) * *u.add(j);
+                }
+            }
         }
+    };
+
+    if rows * ff >= 262_144 && rows >= 4 && pool.num_threads() > 1 {
+        pool.parallel_for(rows, 1, do_rows);
+    } else {
+        do_rows(0, rows);
     }
 }
 

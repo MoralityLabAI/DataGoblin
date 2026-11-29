@@ -319,11 +319,140 @@ def generate_cpu_loop_02(receipt_path: Path, out_dir: Path) -> list[Path]:
     return [p_out]
 
 
+def generate_cpu_loop_03(receipt_path: Path, baseline_path: Path, out_dir: Path) -> list[Path]:
+    """Generate CPU-LOOP-03 100M Optimization, Scaling & Head-to-Head llama.cpp Map."""
+    d = json.loads(receipt_path.read_text(encoding="utf-8"))
+    base = json.loads(baseline_path.read_text(encoding="utf-8")) if baseline_path.exists() else None
+    out_dir.mkdir(parents=True, exist_ok=True)
+    plt.rcParams.update({
+        "figure.facecolor": "white",
+        "axes.grid": True,
+        "grid.alpha": 0.25,
+        "font.size": 9,
+        "axes.titlesize": 10,
+        "axes.titleweight": "bold",
+    })
+
+    fig, axes = plt.subplots(2, 2, figsize=(13.8, 9.4), dpi=150)
+
+    # (A) Before vs After Phase Latency Breakdown (ms/step, 100M Q4 10T B=1 & B=8)
+    ax = axes[0, 0]
+    b_profs = { (r["dtype"], r["threads"], r["batch"], r["ctx"]): r["profile"] for r in (base["profiles"] if base else []) }
+    o_profs = { (r["dtype"], r["threads"], r["batch"], r["ctx"]): r["profile"] for r in d["optimized_phase_profiles"] }
+    bars_cfg = [
+        ("Before\n10T B=1", b_profs.get(("q4", 10, 1, 128))),
+        ("After\n10T B=1", o_profs.get(("q4", 10, 1, 128))),
+        ("Before\n10T B=8", b_profs.get(("q4", 10, 8, 128))),
+        ("After\n10T B=8", o_profs.get(("q4", 10, 8, 128))),
+    ]
+    bars_cfg = [(lbl, pr) for lbl, pr in bars_cfg if pr is not None]
+    x = np.arange(len(bars_cfg))
+    cats = [
+        ("FFN (Gate+Up+Down)", lambda m: m["gate_up"] + m["down_proj"], "#1f77b4"),
+        ("QKV + O Proj", lambda m: m["qkv"] + m["o_proj"], "#2ca02c"),
+        ("Attention (GQA)", lambda m: m["attn"], "#ff7f0e"),
+        ("SiLU*Up", lambda m: m["silu_mul"], "#d62728"),
+        ("LM Head + Norm/Other", lambda m: m["lm_head"] + m["rmsnorm"] + m["rope_kv"] + m["residual"] + m["embed"] + m["sched_other"], "#9467bd"),
+    ]
+    bottoms = np.zeros(len(bars_cfg))
+    for cname, fn, col in cats:
+        vals = np.array([fn(pr["ms_per_step"]) for _, pr in bars_cfg])
+        ax.bar(x, vals, 0.52, bottom=bottoms, label=cname, color=col)
+        bottoms += vals
+    for i, (_, pr) in enumerate(bars_cfg):
+        tot = pr["ms_per_step"]["total"]
+        ax.annotate(f"{tot:.1f} ms\n({pr['agg_tps']:.1f} tok/s)", (i, bottoms[i]),
+                    ha="center", va="bottom", fontsize=7.5, fontweight="bold", xytext=(0, 3), textcoords="offset points")
+    ax.set_ylim(0, max(bottoms) * 1.18)
+    ax.set_xticks(x)
+    ax.set_xticklabels([lbl for lbl, _ in bars_cfg])
+    ax.set_ylabel("Latency per Decode Step (ms, lower = faster)")
+    ax.set_title("A. Before vs After Decode Phase Breakdown (Real 1B 100M Q4)")
+    ax.legend(loc="upper right", fontsize=7.5)
+
+    # (B) Thread Scaling & Affinity vs Head-to-Head llama.cpp (100M Q4_0, B=1, ctx=128)
+    ax = axes[0, 1]
+    ts = d["q4_thread_and_topology_sweep"]
+    os_pts = [r for r in ts if r["affinity"] == "os_default"]
+    ax.errorbar([r["threads"] for r in os_pts], [r["median_agg_decode_tps"] for r in os_pts],
+                yerr=[r["stddev_agg_decode_tps"] for r in os_pts],
+                marker="o", linewidth=2.2, capsize=3, color="#1f77b4", label="DataGoblin Native Q4 (Prepacked16, os_default)")
+    pin_pts = [r for r in ts if r["affinity"] in ("p_cores_only", "physical_p_first")]
+    if pin_pts:
+        ax.plot([r["threads"] for r in pin_pts], [r["median_agg_decode_tps"] for r in pin_pts],
+                marker="x", linestyle=":", linewidth=1.8, color="#d62728", label="DataGoblin Native Q4 (1-bit pinned)")
+    grp_pts = [r for r in ts if r["affinity"] in ("ccx0_group", "physical_group")]
+    if grp_pts:
+        ax.scatter([r["threads"] for r in grp_pts], [r["median_agg_decode_tps"] for r in grp_pts],
+                   marker="D", s=55, color="#9467bd", zorder=4, label="Group Mask (CCX0 / Physical Group)")
+    lcpp = d.get("matched_load_llamacpp_100m", {}).get("q4_0")
+    if lcpp:
+        ax.errorbar([r["n_threads"] for r in lcpp], [r["avg_ts"] for r in lcpp],
+                    yerr=[r["stddev_ts"] for r in lcpp],
+                    marker="s", linestyle="--", linewidth=2, capsize=3, color="#2ca02c", label="llama.cpp Q4_0 (matched load)")
+    ax.axhline(30.0, color="#555555", linestyle="-.", linewidth=1.0, alpha=0.7, label="30 TPS Single-Stream Target")
+    ax.set_xlabel("Thread Count")
+    ax.set_ylabel("Single-Stream Decode TPS (B=1, ctx=128)")
+    ax.set_title("B. Thread Scaling, Affinity & Head-to-Head vs llama.cpp (100M Q4)")
+    ax.legend(loc="lower right", fontsize=7.2)
+
+    # (C) Layer-Major Batched Decode Scaling (B=1..16 across FP32, BF16, Q8, Q4)
+    ax = axes[1, 0]
+    pb = d["precision_x_batch_sweep"]
+    for dt_k, lbl, col, mk in [
+        ("q4", "Q4_0 Prepacked16 (10T)", "#1f77b4", "o"),
+        ("q8", "Q8_0 Prepacked16 (10T)", "#2ca02c", "s"),
+        ("bf16", "BF16 Prepacked16 (10T)", "#ff7f0e", "^"),
+        ("fp32", "FP32 Prepacked16 (10T)", "#7f7f7f", "v"),
+    ]:
+        pts = [r for r in pb.get(dt_k, []) if r["mode"] == "10T_os_default"]
+        if pts:
+            ax.plot([p["batch"] for p in pts], [p["median_agg_decode_tps"] for p in pts],
+                    marker=mk, linewidth=2.2, color=col, label=lbl)
+            for p in pts:
+                if p["batch"] in (1, 16) or (dt_k == "q4" and p["batch"] == 8):
+                    ax.annotate(f"{p['median_agg_decode_tps']:.1f}", (p["batch"], p["median_agg_decode_tps"]),
+                                textcoords="offset points", xytext=(0, 5), ha="center", fontsize=7.2)
+    ax.set_xscale("log", base=2)
+    ax.set_xticks([1, 2, 4, 8, 16])
+    ax.get_xaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
+    ax.set_xlabel("Batch Size (concurrent streams)")
+    ax.set_ylabel("Aggregate Decode Throughput (tok/s)")
+    ax.set_title("C. Layer-Major 8x16 Batched GEMM Scaling (Real 1B 100M)")
+    ax.legend(loc="upper left", fontsize=7.5)
+
+    # (D) Context-Length Scaling (ctx=128..2048) & Head-to-Head Precision Bar
+    ax = axes[1, 1]
+    cs = d["q4_context_sweep"]
+    ax.errorbar([r["target_ctx"] for r in cs], [r["median_agg_decode_tps"] for r in cs],
+                yerr=[r["stddev_agg_decode_tps"] for r in cs],
+                marker="o", linewidth=2.2, capsize=3, color="#1f77b4", label="DataGoblin Q4 Decode (10T, GQA-4)")
+    for r in cs:
+        ax.annotate(f"{r['median_agg_decode_tps']:.1f} tok/s", (r["target_ctx"], r["median_agg_decode_tps"]),
+                    textcoords="offset points", xytext=(0, 7), ha="center", fontsize=7.8)
+    ax.set_xticks([128, 512, 1024, 2048])
+    ax.set_xlabel("Context Length (tokens, B=1)")
+    ax.set_ylabel("Single-Stream Decode TPS (tok/s)")
+    ax.set_ylim(0, max(r["median_agg_decode_tps"] for r in cs) * 1.25)
+    ax.set_title("D. Zero-Alloc GQA-4 Attention Context Scaling (128 to 2048)")
+    ax.legend(loc="lower left", fontsize=8)
+
+    fig.suptitle("CPU-LOOP-03: Native DataGoblin 1B (100M Checkpoint) CPU Optimization Map (AMD Ryzen AI 9 365)", fontsize=12, fontweight="bold")
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    p_out = out_dir / "cpu_loop_03_optimization_map.png"
+    fig.savefig(p_out)
+    plt.close(fig)
+    return [p_out]
+
+
 if __name__ == "__main__":
     base = Path("Agonist/cpu_runner")
     paths = generate(base / "baby_goblin_3l_receipt.json", base / "figures")
     r2 = base / "cpu_loop_02_100m_receipt.json"
     if r2.exists():
         paths.extend(generate_cpu_loop_02(r2, base / "figures"))
+    r3 = base / "cpu_loop_03_receipt.json"
+    if r3.exists():
+        paths.extend(generate_cpu_loop_03(r3, base / "cpu_loop_03_baseline_profile.json", base / "figures"))
     for p in paths:
         print("Generated:", p)
