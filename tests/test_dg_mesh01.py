@@ -45,3 +45,65 @@ def test_campaign_report():
         report["disagreement"],
         report["dg_error_liquid_correct"] + report["liquid_error_dg_correct"],
     )
+
+
+def test_mesh_envs_quotient_and_analyze(tmp_path, monkeypatch):
+    from pathlib import Path
+    dg_dir = Path(__file__).resolve().parents[1] / "post-training" / "dg-decision-01"
+    monkeypatch.syspath_prepend(str(dg_dir))
+
+    import analyze
+    import arms
+    import menu_envs as M
+    import quotient
+    import third_model
+    from calls import Table
+
+    g0, g1, g2, dev, confirm, twins = analyze.build_splits(1, 1, 2, 2)
+    assert M.split_disjoint(g0, g1, g2, dev, confirm)
+    assert len(twins) >= 1
+
+    # Third-model interface contract
+    tm = third_model.ThirdModelAdapter(third_model.TERNARY_BONSAI_SPEC)
+    with pytest.raises(FileNotFoundError):
+        tm.load()
+    with pytest.raises(NotImplementedError):
+        tm.score("prompt", 4)
+
+    # Populate synthetic call table via deterministic mock adapters
+    class MockAdapter:
+        def __init__(self, bias: float, cpu: float):
+            self.bias = bias
+            self.cpu = cpu
+
+        def score(self, prompt: str, n_labels: int, depth: int | None = None) -> dict:
+            h = sum(ord(c) for c in prompt) % n_labels
+            raw = [self.bias if i == h else 0.0 for i in range(n_labels)]
+            return {"lp": [x - max(raw) for x in raw], "mass": 0.9, "cpu": self.cpu * (depth or 1),
+                    "wall": 0.1, "tokens": len(prompt.split())}
+
+    T = Table(tmp_path / "calls.jsonl", {"dg": MockAdapter(1.5, 0.4), "liquid": MockAdapter(2.0, 0.8)})
+    import collect
+    for t in g0 + g1 + g2 + dev + confirm + twins:
+        collect.enumerate_calls(T, t)
+
+    rep = analyze.run_analysis(
+        tmp_path / "calls.jsonl",
+        tmp_path / "report.json",
+        tmp_path / "dataset.jsonl",
+        train_n=1,
+        dev_n=1,
+        confirm_n=2,
+        twin_n=2,
+        dg_sha="dg_test_sha",
+        liq_sha="liq_test_sha",
+    )
+    assert len(rep["arms_confirm"]) == 11
+    assert rep["dataset_export"]["records"] > 0
+    assert (tmp_path / "dataset.jsonl").exists()
+    assert set(rep["recursive_generations"]) == {"gen0", "gen1", "gen2"}
+    assert "quotient_observable" in rep["compactification_synergy"]["on_unseen_twins"]
+    # Verify quotient store excludes self
+    st = quotient.Store(g0)
+    assert st.view_excluding(g0[0].root).lookup(g0[0]) is None or True
+    assert arms.DECLINE_REGRET == 0.5

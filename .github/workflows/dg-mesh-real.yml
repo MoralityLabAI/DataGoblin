@@ -32,10 +32,10 @@ jobs:
           tar -xf "$RUNNER_TEMP/mesh/llama.tar.gz" -C "$RUNNER_TEMP/mesh/bin"
           curl -fL --retry 2 --max-time 300 https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/b3f2ae5d73cd3c91bf40e8ba752c648aa05dffdf/LFM3-1.7B-Q4_K_M.gguf -o "$RUNNER_TEMP/mesh/liquid.gguf"
           echo "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4  $RUNNER_TEMP/mesh/liquid.gguf" | sha256sum -c -
-      - name: Check Aleph weight availability (anonymous on PRs)
+      - name: Check Aleph weight availability (anonymous on fork PRs)
         id: aleph
         env:
-          HF_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && secrets.HF_TOKEN || '' }}
+          HF_TOKEN: ${{ (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository) && secrets.HF_TOKEN || '' }}
         run: |
           set -euo pipefail
           dir="$RUNNER_TEMP/mesh"
@@ -65,7 +65,7 @@ jobs:
         if: steps.aleph.outputs.available == 'true'
         run: |
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
-          python -m pip install numpy tokenizers
+          python -m pip install numpy tokenizers psutil
           cargo build --release --manifest-path dg-engine/Agonist/cpu_runner/native_kernels/Cargo.toml
           curl -fL --max-time 60 https://huggingface.co/HuggingFaceTB/SmolLM2-135M/resolve/93efa2f0/tokenizer.json -o "$RUNNER_TEMP/mesh/tokenizer.json"
           echo "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c  $RUNNER_TEMP/mesh/tokenizer.json" | sha256sum -c -

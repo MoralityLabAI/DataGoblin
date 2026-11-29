@@ -96,35 +96,37 @@ def liquid(args: argparse.Namespace, data: list[Case]) -> dict[int, str]:
     port = 18081
     cmd = [str(args.server), "-m", str(args.liquid), "--host", "127.0.0.1",
            "--port", str(port), "-c", "512", "-t", "2", "-ngl", "0", "--parallel", "1"]
-    with args.out.with_suffix(".llama.log").open("w") as log:
-        with subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT) as proc:
-            try:
-                for _ in range(120):
-                    if proc.poll() is not None:
-                        raise RuntimeError("llama-server exited before health check")
-                    try:
-                        if request(port, "health").get("status") == "ok":
-                            break
-                    except OSError:
-                        pass
-                    time.sleep(1)
-                else:
-                    raise TimeoutError("llama-server health timeout")
-                result = {}
-                for case in data:
-                    answer = request(port, "completion", {
-                        "prompt": case.prompt, "n_predict": 4, "temperature": 0.0,
-                        "cache_prompt": False, "grammar": 'root ::= " A" | " B" | " C" | " D"',
-                    })
-                    result[case.root] = answer["content"].strip()
-                return result
-            finally:
-                proc.terminate()
+    with (
+        args.out.with_suffix(".llama.log").open("w") as log,
+        subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT) as proc,
+    ):
+        try:
+            for _ in range(120):
+                if proc.poll() is not None:
+                    raise RuntimeError("llama-server exited before health check")
                 try:
-                    proc.wait(timeout=10)
-                except subprocess.TimeoutExpired:
-                    proc.kill()
-                    proc.wait()
+                    if request(port, "health").get("status") == "ok":
+                        break
+                except OSError:
+                    pass
+                time.sleep(1)
+            else:
+                raise TimeoutError("llama-server health timeout")
+            result = {}
+            for case in data:
+                answer = request(port, "completion", {
+                    "prompt": case.prompt, "n_predict": 4, "temperature": 0.0,
+                    "cache_prompt": False, "grammar": 'root ::= " A" | " B" | " C" | " D"',
+                })
+                result[case.root] = answer["content"].strip()
+            return result
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
 
 
 def goblin(args: argparse.Namespace, data: list[Case]) -> dict[int, str]:

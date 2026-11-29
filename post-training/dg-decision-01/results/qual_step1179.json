@@ -1,0 +1,120 @@
+{
+  "threads_each": 2,
+  "gpu": {
+    "CUDA_VISIBLE_DEVICES": "",
+    "llama_ngl": 0
+  },
+  "liquid_load": {
+    "cold_load_wall_s": 4.60659674499766,
+    "cold_load_cpu_s": 4.12,
+    "rss_after_load": 1902940160
+  },
+  "rss_after_liquid": 1929719808,
+  "dg_load": {
+    "cold_load_wall_s": 18.68175195402,
+    "cold_load_cpu_s": 19.264540956,
+    "sessions": [
+      1,
+      2,
+      4
+    ],
+    "capacity": 512
+  },
+  "rss_after_both": 3233742848,
+  "dg_sha256": "a4b9e997b934c2fbc6e929830dcf61aed01163cd35076c9127e6653c57de4afb",
+  "liquid_sha256": "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4",
+  "determinism": {
+    "dg": true,
+    "liquid": true,
+    "dg_max_abs": 0.0,
+    "liquid_max_abs": 0.0
+  },
+  "tokenizers": {
+    "dg_tokens": 84,
+    "liquid_tokens": 81,
+    "dg_vocab": 49152,
+    "liquid_letter_tokens": {
+      "A": [
+        334
+      ],
+      "B": [
+        378
+      ],
+      "C": [
+        340
+      ],
+      "D": [
+        388
+      ],
+      "E": [
+        407
+      ]
+    },
+    "dg_letter_ids": {
+      "A": 330,
+      "B": 389,
+      "C": 340,
+      "D": 422,
+      "E": 414
+    }
+  },
+  "prefill": {
+    "dg": {
+      "r1": {
+        "cpu_s": 1.7174519966666668,
+        "wall_s": 0.853235227332334,
+        "tokens": 101.5,
+        "tok_per_s": 118.95898897346613
+      },
+      "r2": {
+        "cpu_s": 3.0162931294999993,
+        "wall_s": 1.4927992361723834,
+        "tokens": 101.5,
+        "tok_per_s": 67.99306801646777
+      },
+      "r4": {
+        "cpu_s": 5.970840813000005,
+        "wall_s": 2.952664923160531,
+        "tokens": 101.5,
+        "tok_per_s": 34.375725875238984
+      }
+    },
+    "liquid": {
+      "cpu_s": 2.3333333333333335,
+      "wall_s": 1.1687471416662447,
+      "tokens": 96.66666666666667,
+      "tok_per_s": 82.70964969279167
+    }
+  },
+  "decode": {
+    "dg_r2_tok_per_s": 13.78725421464248,
+    "dg_cpu_s_per_tok": 0.14727867773437509,
+    "liquid_tok_per_s": 7.28835294319486,
+    "liquid_cpu_s_per_tok": 0.27437500000000004
+  },
+  "sequential_dyad": {
+    "wall_s": 37.360320410021814,
+    "per_task_s": 3.1133600341684846,
+    "cpu_s": 76.06537359000001
+  },
+  "concurrent_dyad": {
+    "wall_s": 24.735826512012864,
+    "per_task_s": 2.061318876001072,
+    "speedup_vs_sequential": 1.5103728347980574,
+    "cpu_s": 89.28459851999999
+  },
+  "handoff": {
+    "blocked_wall_s": 41.23936838697409,
+    "alternating_wall_s": 47.10547822099761,
+    "overhead_s_per_switch": 0.25504825365319644
+  },
+  "liquid_prefix_cache": {
+    "tokens_cached_second_call": 82,
+    "wall_s": 1.191401248011971
+  },
+  "peak_combined_rss_bytes": 4080779264,
+  "peak_combined_rss_gib": 3.8005218505859375,
+  "rss_cap_violated": false,
+  "liquid_gpu_mentions": [],
+  "cpu_threads_total": 4
+}
