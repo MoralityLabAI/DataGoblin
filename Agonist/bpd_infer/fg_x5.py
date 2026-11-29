@@ -71,8 +71,17 @@ def fit_head(traces, rank, basis_kind="supervised", seed=1401, conditioning="non
         # Unit-scale token indicator, with a separate unknown bucket.
         z = codes if conditioning == "token_only" else torch.cat((z, codes), dim=1)
     w, b = ridge(z, y)
-    return {"basis": basis, "w": w.contiguous(), "b": b, "vocab": vocab,
+    head = {"basis": basis, "w": w.contiguous(), "b": b, "vocab": vocab,
             "condition": conditioning, "token_map": token_map}
+    if conditioning != "none":
+        count = len(token_map)+1
+        # Fold the bias into the categorical lookup; no runtime one-hot tensor.
+        head["token_bias"] = (w[-count:] + b).contiguous()
+        head["state_w"] = w[:-count].contiguous()
+        if conditioning == "token_only":
+            ids = head["token_bias"].reshape(count, H, len(vocab)).argmax(-1).tolist()
+            head["token_predictions"] = [[vocab[i] for i in row] for row in ids]
+    return head
 
 
 def predict(head, x, fused=True, known_token=None):
@@ -81,16 +90,22 @@ def predict(head, x, fused=True, known_token=None):
         if known_token is None:
             raise ValueError("known token required")
         return [known_token]*H, torch.zeros(H)
-    z = x if head["basis"] is None else x @ head["basis"]
     mode = head.get("condition", "none")
+    vocab = head["vocab"]
     if mode != "none":
         if known_token is None:
             raise ValueError("known token required")
         mapping = head["token_map"]
-        code = torch.zeros(len(mapping)+1, dtype=z.dtype)
-        code[mapping.get(known_token, len(mapping))] = 1.
-        z = code if mode == "token_only" else torch.cat((z, code))
-    w, b, vocab = head["w"], head["b"], head["vocab"]
+        b = head["token_bias"][mapping.get(known_token, len(mapping))]
+        if mode == "token_only":
+            scores = b.reshape(H, len(vocab))
+            ids = head["token_predictions"][mapping.get(known_token, len(mapping))]
+            top = scores.topk(min(2, len(vocab)), dim=-1).values
+            return list(ids), top[:, 0]-top[:, -1]
+        w = head["state_w"]
+    else:
+        w, b = head["w"], head["b"]
+    z = x if head["basis"] is None else x @ head["basis"]
     if fused:
         scores = (z @ w + b).reshape(H, len(vocab))
     else:
@@ -100,6 +115,19 @@ def predict(head, x, fused=True, known_token=None):
     top = scores.topk(min(2, len(vocab)), dim=-1).values
     margins = top[:, 0] - top[:, -1]
     return ids, margins
+
+
+def token_draft(head, history, limit):
+    """CPU-only categorical continuation: zero extra target passes or tensor ops."""
+    if not history or limit <= 0:
+        return []
+    token = history[-1]
+    if head.get("condition") == "repeat":
+        return [token] * min(H, limit)
+    if head.get("condition") != "token_only":
+        raise ValueError("requires a token-only head")
+    mapping = head["token_map"]
+    return head["token_predictions"][mapping.get(token, len(mapping))][:limit]
 
 
 def features(x, margins, bpd_basis, geometry):

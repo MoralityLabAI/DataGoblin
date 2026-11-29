@@ -23,6 +23,7 @@ from Agonist.bpd_infer.fg_x5 import (
     fit_head,
     predict,
     prompt_panel,
+    token_draft,
 )
 
 from . import native_backend as nb
@@ -237,7 +238,9 @@ def run(a):
                     ("compact_unfused", h, None, False)]
             arms += [(k, v, None, True) for k, v in heads.items()]
             arms += [(k, h, v, True) for k, v in controls.items()]
-            arms += [("known_repeat", {"condition": "repeat"}, None, True),
+            arms += [("known_repeat_native", {"condition": "repeat"}, None, True),
+                     ("known_only_native", token_only, None, True),
+                     ("known_repeat", {"condition": "repeat"}, None, True),
                      ("known_only", token_only, None, True),
                      ("known_shuffled", shuffled_token, None, True),
                      ("known_compact", known, None, True)]
@@ -268,6 +271,13 @@ def run(a):
                         elif name == "lookup":
                             with TemporalSession(model, pool, len(prompt)+a.steps, word) as s:
                                 out, stat = greedy_speculate(s, prompt, a.steps, block_size=H+1)
+                        elif name in ("known_repeat_native", "known_only_native"):
+                            # The cheap path does not tap frontiers or invoke Torch heads.
+                            def draft(history, limit, fitted=head):
+                                return token_draft(fitted, history, limit)
+
+                            with TemporalSession(model, pool, len(prompt)+a.steps, word) as s:
+                                out, stat = greedy_speculate(s, prompt, a.steps, block_size=H+1, draft=draft)
                         else:
                             with session(prompt) as s:
                                 out, stat = decode(s, prompt, a.steps, head, b, ctl, fused)

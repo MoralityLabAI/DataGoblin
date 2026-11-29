@@ -33,3 +33,25 @@ Tokenized panel format is documented in the prior spec. Use the panel generator
 from the native branch, predeclare split assignments and retain the panel digest.
 The bounded two-thread run avoids contending with active pretraining. If the
 host is saturated, defer the run. Real results are not present in this checkout.
+
+## Cheap CPU path and real-weight availability
+
+The categorical term is precomputed as an indexed bias row; state
+projection remains a packed multi-offset readout. The token-only head
+also precomputes its argmax table. The native benchmark includes a
+pure Python lookup callback into the original Rust temporal verifier;
+this path avoids frontier copies, Torch tensor-head work and any extra
+target pass. Keep tapped token-only and tapped repetition arms to
+measure overhead independently. The native Q4 ordinary fused decoder
+remains the speed baseline. There is no new change to deployed defaults.
+
+Generate the shared real prompt panel with:
+
+    python -m Agonist.cpu_runner.fg_x5_panel --tokenizer /path/tokenizer.json --out panel.jsonl
+
+The 26-root panel is a fixed engineering smoke, not a sealed
+language-capability test. A dedicated optional hosted job attempts
+the already registered read-only 100M export with the repository's
+existing HF credential when available; reports an explicit blocked
+receipt on access denial. No download or model export enters Git.
+For full host comparisons use three repeats and both immutable checkpoints.

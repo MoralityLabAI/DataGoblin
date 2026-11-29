@@ -1,0 +1,66 @@
+name: FG-X5 actual Aleph 100M checkpoint (optional CPU smoke)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/fg-x5-real.yml'
+permissions:
+  contents: read
+jobs:
+  real:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      PYTHONPATH: 'src:.'
+    steps:
+      - uses: actions/checkout@v4
+      - id: weight
+        name: Read-only checkpoint availability and digest gate
+        shell: bash
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/fg-x5-real"
+          mkdir -p "$dir"
+          auth=()
+          if [[ -n "${HF_TOKEN:-}" ]]; then auth=(-H "Authorization: Bearer $HF_TOKEN"); fi
+          url=https://huggingface.co/AlephFunk/aleph-direct-a-100m-v1/resolve/main/native/model.safetensors
+          status=$(curl -sSLI --max-time 30 "${auth[@]}" -w '%{http_code}' -o /dev/null "$url") || status=000
+          if [[ "$status" != 200 ]]; then
+            printf '{"status":"blocked","reason":"weight_unavailable","http":"%s"}\n' "$status" > "$dir/access.json"
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          curl -fL --retry 1 --max-time 300 "${auth[@]}" "$url" -o "$dir/model.safetensors"
+          echo "1f226c608302a12b3535a90575342f88a4c4fb7f7acc2caa3b50ce71e1e96991  $dir/model.safetensors" | sha256sum -c -
+          curl -fL --max-time 60 https://huggingface.co/HuggingFaceTB/SmolLM2-135M/resolve/93efa2f0/tokenizer.json -o "$dir/tokenizer.json"
+          echo "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c  $dir/tokenizer.json" | sha256sum -c -
+          echo "available=true" >> "$GITHUB_OUTPUT"
+          printf '{"status":"downloaded_and_hash_verified"}\n' > "$dir/access.json"
+      - uses: actions/setup-python@v5
+        if: steps.weight.outputs.available == 'true'
+        with:
+          python-version: '3.12'
+      - if: steps.weight.outputs.available == 'true'
+        run: |
+          python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==1.26.4 psutil==6.1.1 safetensors==0.5.3 tokenizers==0.21.1
+          cargo build --release --manifest-path Agonist/cpu_runner/native_kernels/Cargo.toml
+      - if: steps.weight.outputs.available == 'true'
+        run: |
+          dir="$RUNNER_TEMP/fg-x5-real"
+          python -m Agonist.cpu_runner.fg_x5_panel --tokenizer "$dir/tokenizer.json" --out "$dir/panel.jsonl"
+          timeout 600 python -m Agonist.cpu_runner.fg_x5_native --checkpoint "$dir/model.safetensors" --packed-cache "$dir/model.alephp" --sha256 1f226c608302a12b3535a90575342f88a4c4fb7f7acc2caa3b50ce71e1e96991 --prompts "$dir/panel.jsonl" --dtype q4 --threads 2 --steps 12 --repeats 1 --out "$dir/real.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fg-x5-real-100m-evidence
+          path: |
+            ${{ runner.temp }}/fg-x5-real/access.json
+            ${{ runner.temp }}/fg-x5-real/panel.jsonl
+            ${{ runner.temp }}/fg-x5-real/real.json
