@@ -10,8 +10,8 @@ def mesh_path(monkeypatch):
 
 def test_quotient_soundness(monkeypatch):
     mesh_path(monkeypatch)
-    import mesh02_quotient as Q
     import menu_envs as M
+    import mesh02_quotient as Q
 
     a = ((9, 5, 1), (8, 4, 2), (7, 6, 3), (6, 7, 4))
     b = ((9, 6, 1), (8, 4, 2), (7, 7, 3), (6, 8, 4))
@@ -32,8 +32,8 @@ def test_quotient_soundness(monkeypatch):
 
 def test_mesh02_fit_score_and_quarantine(tmp_path, monkeypatch):
     mesh_path(monkeypatch)
-    import mesh02 as E
     import menu_envs as M
+    import mesh02 as E
 
     train, dev, fresh = E.splits()
     assert (len(train), len(dev), len(fresh)) == (66, 22, 352)
