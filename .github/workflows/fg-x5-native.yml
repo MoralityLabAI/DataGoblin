@@ -30,8 +30,11 @@ jobs:
       - run: cargo build --release --manifest-path Agonist/cpu_runner/native_kernels/Cargo.toml
       - run: python -m pytest -q -o addopts='' Agonist/cpu_runner/test_fg_x5_native.py
       - run: python -m Agonist.cpu_runner.fg_x5_native --dtype q4 --steps 12 --repeats 1 --out /tmp/fg-x5-q4.json
+      - run: python -m Agonist.cpu_runner.fg_x5_native --trained-fixture --dtype q4 --steps 16 --repeats 2 --out /tmp/fg-x5-trained-q4.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: fg-x5-native-q4-fixture
-          path: /tmp/fg-x5-q4.json
+          path: |
+            /tmp/fg-x5-q4.json
+            /tmp/fg-x5-trained-q4.json

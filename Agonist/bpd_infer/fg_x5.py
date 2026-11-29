@@ -29,13 +29,13 @@ def ridge(x, y, lam=1.0):
     return w, ym - xm @ w
 
 
-def fit_head(traces, rank, basis_kind="supervised", seed=1401):
+def fit_head(traces, rank, basis_kind="supervised", seed=1401, conditioning="none"):
     """Fit on root-disjoint teacher trajectories; shortlist comes only from train."""
-    rows = [(x[i], ids[i + 1:i + H + 1])
+    rows = [(x[i], ids[i + 1:i + H + 1], ids[i])
             for x, ids in traces for i in range(len(ids) - H)]
     x = torch.stack([r[0] for r in rows])
-    vocab = sorted(t for t, _ in Counter(t for _, ids in rows for t in ids).most_common(128))
-    y = torch.tensor([[vocab.index(t) if t in vocab else len(vocab) for t in ids] for _, ids in rows])
+    vocab = sorted(t for t, _ in Counter(t for _, ids, _ in rows for t in ids).most_common(128))
+    y = torch.tensor([[vocab.index(t) if t in vocab else len(vocab) for t in ids] for _, ids, _ in rows])
     # Out-of-shortlist teacher IDs are an extra discarded class, not dropped examples.
     y = F.one_hot(y, len(vocab) + 1)[..., :-1].float().flatten(1)
     xc = x - x.mean(0)
@@ -55,12 +55,41 @@ def fit_head(traces, rank, basis_kind="supervised", seed=1401):
         basis = torch.linalg.svd(cross, full_matrices=False).U[:, :rank].contiguous()
     else:
         raise ValueError(basis_kind)
-    w, b = ridge(x if basis is None else x @ basis, y)
-    return {"basis": basis, "w": w.contiguous(), "b": b, "vocab": vocab}
+    if conditioning not in ("none", "known", "token_only", "shuffled"):
+        raise ValueError(conditioning)
+    token_map = {}
+    z = x if basis is None else x @ basis
+    if conditioning != "none":
+        keys = [r[2] for r in rows]
+        frequent = [t for t, _ in Counter(keys).most_common(128)]
+        token_map = {t: i for i, t in enumerate(frequent)}
+        if conditioning == "shuffled":
+            g = torch.Generator().manual_seed(seed+1)
+            keys = [keys[i] for i in torch.randperm(len(keys), generator=g).tolist()]
+        codes = F.one_hot(torch.tensor([token_map.get(t, len(token_map)) for t in keys]),
+                          len(token_map)+1).float()
+        # Unit-scale token indicator, with a separate unknown bucket.
+        z = codes if conditioning == "token_only" else torch.cat((z, codes), dim=1)
+    w, b = ridge(z, y)
+    return {"basis": basis, "w": w.contiguous(), "b": b, "vocab": vocab,
+            "condition": conditioning, "token_map": token_map}
 
 
-def predict(head, x, fused=True):
+def predict(head, x, fused=True, known_token=None):
+    """Only the target's current argmax may condition future guesses."""
+    if head.get("condition") == "repeat":
+        if known_token is None:
+            raise ValueError("known token required")
+        return [known_token]*H, torch.zeros(H)
     z = x if head["basis"] is None else x @ head["basis"]
+    mode = head.get("condition", "none")
+    if mode != "none":
+        if known_token is None:
+            raise ValueError("known token required")
+        mapping = head["token_map"]
+        code = torch.zeros(len(mapping)+1, dtype=z.dtype)
+        code[mapping.get(known_token, len(mapping))] = 1.
+        z = code if mode == "token_only" else torch.cat((z, code))
     w, b, vocab = head["w"], head["b"], head["vocab"]
     if fused:
         scores = (z @ w + b).reshape(H, len(vocab))
@@ -101,7 +130,7 @@ def fit_controller(traces, head, basis, costs, geometry=True, bellman=False, shu
         # Calibration labels may inspect futures; deployed policy receives only x and margins.
         value = [0.0] * (n + 1)
         for i in range(n - 1, -1, -1):
-            guesses, margins = predict(head, states[i])
+            guesses, margins = predict(head, states[i], known_token=tokens[i])
             row = features(states[i], margins, basis, geometry)
             q, advances = [], []
             for length in LENGTHS:
@@ -192,7 +221,7 @@ def fit_geometry(traces, rank):
 def profile_costs(backend, prompt, head, repeats=3):
     z, cache, x = chunk(backend, prompt, last_only=True)
     token = int(z[-1].argmax())
-    guess, _ = predict(head, x[-1])
+    guess, _ = predict(head, x[-1], known_token=token)
     costs = {}
     for length in range(H+1):
         block = [token, *guess[:length]]
@@ -200,7 +229,7 @@ def profile_costs(backend, prompt, head, repeats=3):
         for _ in range(repeats):
             start = time.perf_counter()
             if length:
-                predict(head, x[-1])
+                predict(head, x[-1], known_token=token)
             chunk(backend, block, cache, len(prompt))
             timings.append(time.perf_counter()-start)
         costs[length] = statistics.median(timings)
@@ -225,7 +254,7 @@ def decode(backend, prompt, steps, head=None, basis=None, controller=None, fused
         t = time.perf_counter()
         guesses = []
         if head is not None and limit:
-            guesses, margins = predict(head, x[-1], fused=fused)
+            guesses, margins = predict(head, x[-1], fused=fused, known_token=token)
             n = limit if controller is None else choose(controller, x[-1], margins, basis, limit)
             guesses = guesses[:n]
         proposal_s += time.perf_counter()-t
@@ -310,6 +339,9 @@ def run(args):
              ("full", "supervised", "pca", "random", "shuffled")}
     geometry = fit_geometry(tr, args.rank)
     h = heads["supervised"]
+    known = fit_head(tr, args.rank, conditioning="known")
+    token_only = fit_head(tr, args.rank, conditioning="token_only")
+    shuffled_token = fit_head(tr, args.rank, conditioning="shuffled")
     cost_rows = [profile_costs(backend, r["ids"], h) for r in panel if r["split"] == "cal"]
     costs = {i: statistics.median([row[i] for row in cost_rows]) for i in range(H+1)}
     controllers = {
@@ -326,6 +358,16 @@ def run(args):
             ("compact_supervised_unfused", h, None, False),
             ("compact_supervised_fused", h, None, True)]
     arms += [(name, h, ctrl, True) for name, ctrl in controllers.items()]
+    arms += [("known_repeat", {"condition": "repeat"}, None, True),
+             ("known_only", token_only, None, True),
+             ("known_shuffled", shuffled_token, None, True),
+             ("known_compact", known, None, True)]
+    known_cost_rows = [profile_costs(backend, r["ids"], known)
+                       for r in panel if r["split"] == "cal"]
+    known_costs = {i: statistics.median([row[i] for row in known_cost_rows]) for i in range(H+1)}
+    arms += [("known_logit_gate", known, fit_controller(cal, known, geometry, known_costs, geometry=False), True),
+             ("known_bpd_gate", known, fit_controller(cal, known, geometry, known_costs), True),
+             ("known_rlt", known, fit_controller(cal, known, geometry, known_costs, bellman=True), True)]
     rows = []
     rng = random.Random(1401)
     for r in panel:
@@ -359,12 +401,12 @@ def run(args):
     baseline = summary["serial_tapped"]["end_to_end_tps"]
     for s in summary.values():
         s["speedup_vs_tapped"] = s["end_to_end_tps"]/baseline if s["parity"] else None
-    receipt = {"schema": "fg-x5.v1", "checkpoint": sha, "fixture": not bool(args.checkpoint),
+    receipt = {"schema": "fg-x5.v2", "checkpoint": sha, "fixture": not bool(args.checkpoint),
                "dtype": str(dtype), "rank": args.rank, "steps": args.steps,
                "fit_roots": [r["root"] for r in panel if r["split"] == "fit"],
                "cal_roots": [r["root"] for r in panel if r["split"] == "cal"],
                "panel_sha256": hashlib.sha256(json.dumps(panel, sort_keys=True).encode()).hexdigest(),
-               "cost_s": costs, "summary": summary, "rows": rows,
+               "cost_s": costs, "known_cost_s": known_costs, "summary": summary, "rows": rows,
                "scope": "greedy only; fixture not competent; BPD delta proxy; RLT fitted Bellman proxy"}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("x") as f:

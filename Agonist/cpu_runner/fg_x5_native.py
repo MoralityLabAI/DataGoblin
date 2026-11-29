@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import hashlib
 import json
 import random
 import statistics
@@ -25,7 +26,7 @@ from Agonist.bpd_infer.fg_x5 import (
 )
 
 from . import native_backend as nb
-from .engine import AlephCPU, Config, schedule
+from .engine import AlephCPU, Config, rms, rotary_table, schedule
 from .serve import load_model
 from .speculation import TemporalSession, greedy_speculate, ordinary_greedy
 
@@ -79,7 +80,7 @@ def profile(session, prompt, head):
         samples = []
         for _ in range(3):
             start = time.perf_counter()
-            guesses, _ = predict(head, x)
+            guesses, _ = predict(head, x, known_token=int(z.argmax()))
             session.frontier([int(z.argmax()), *guesses[:n]])
             session.rewind(len(prompt))
             samples.append(time.perf_counter()-start)
@@ -103,7 +104,7 @@ def decode(session, prompt, steps, head=None, basis=None, controller=None, fused
         t = time.perf_counter()
         guesses = []
         if head is not None and limit:
-            guesses, margins = predict(head, x, fused=fused)
+            guesses, margins = predict(head, x, fused=fused, known_token=tok)
             n = limit if controller is None else choose(controller, x, margins, basis, limit)
             guesses = guesses[:n]
         draft_s += time.perf_counter()-t
@@ -130,9 +131,57 @@ def decode(session, prompt, steps, head=None, basis=None, controller=None, fused
                  "accepted_guesses": acc, "rounds": rounds, "target_rows": rows}
 
 
+def cycle_ids(start, count):
+    base = start // 8 * 8
+    return [base+(start-base+i) % 8 for i in range(count)]
+
+
+def cycle_panel():
+    """New nuisance contexts for each split; shared known cycle transition law."""
+    rows = []
+    for split, seed, count in (("fit", 713, 16), ("cal", 811, 8), ("test", 919, 8)):
+        rng = random.Random(seed)
+        for i in range(count):
+            rows.append({"root": f"cycle-{split}-{i}", "split": split,
+                         "ids": [rng.randrange(32, 128) for _ in range(4)]+cycle_ids(i % 32, 8)})
+    return rows
+
+
+def train_cycle_fixture(cfg):
+    """Real, bounded native-topology teacher training on fresh synthetic sequences."""
+    torch.manual_seed(20261129)
+    net = AlephCPU(cfg)
+    opt = torch.optim.AdamW(net.parameters(), lr=0.002)
+    rng = random.Random(613)
+    word = schedule(2, 1)
+    losses = []
+    for _ in range(120):
+        seq = [[rng.randrange(32, 128) for _ in range(4)]+cycle_ids(rng.randrange(32), 13)
+               for _ in range(8)]
+        ids = torch.tensor(seq, dtype=torch.long)
+        inp = ids[:, :-1]
+        x = net.embed(inp).float()
+        table = rotary_table(cfg.width // cfg.heads, 0, inp.shape[1])
+        for physical in word:
+            x = net.blocks[physical](x, 0, table)
+        z = torch.nn.functional.linear(rms(x, net.norm), net.embed.weight)
+        loss = torch.nn.functional.cross_entropy(z[:, 4:].reshape(-1, cfg.vocab),
+                                                  ids[:, 5:].reshape(-1))
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(net.parameters(), 1.)
+        opt.step()
+        losses.append(float(loss.detach()))
+    return net.eval().requires_grad_(False), {"updates": len(losses), "first_loss": losses[0],
+                                               "final_loss": losses[-1]}
+
+
 def run(a):
     torch.set_num_threads(1)
+    training = None
     if a.checkpoint or a.packed_cache:
+        if a.trained_fixture:
+            raise ValueError("trained fixture cannot use external checkpoints")
         if not (a.sha256 and a.prompts and a.packed_cache):
             raise ValueError("native mode requires checkpoint digest, prompt panel and packed path")
         cfg = Config.aleph_1b()
@@ -140,13 +189,18 @@ def run(a):
     else:
         torch.manual_seed(2911)
         cfg = Config(width=64, vocab=128, heads=4, kv=2, core_ff=128, context=128)
-        model = nb.NativeModelHandle(AlephCPU(cfg).eval().requires_grad_(False),
-                                     dtype=a.dtype, pack_mode="prepacked16")
+        if a.trained_fixture:
+            net, training = train_cycle_fixture(cfg)
+        else:
+            net = AlephCPU(cfg).eval().requires_grad_(False)
+        model = nb.NativeModelHandle(net, dtype=a.dtype, pack_mode="prepacked16")
+        del net
     word = schedule(2, 1)
-    panel = prompt_panel(a, cfg.vocab)
+    panel = cycle_panel() if a.trained_fixture else prompt_panel(a, cfg.vocab)
     if any(len(r["ids"])+a.steps > cfg.context for r in panel):
         raise ValueError("context bound")
     rows = []
+    competence = []
     try:
         with nb.NativePool(a.threads, "os_default") as pool:
             def session(prompt):
@@ -165,6 +219,9 @@ def run(a):
                      for kind in ("full", "supervised", "pca", "random", "shuffled")}
             b = fit_geometry(tr, a.rank)
             h = heads["supervised"]
+            known = fit_head(tr, a.rank, conditioning="known")
+            token_only = fit_head(tr, a.rank, conditioning="token_only")
+            shuffled_token = fit_head(tr, a.rank, conditioning="shuffled")
             profiles = []
             for r in panel:
                 if r["split"] == "cal":
@@ -180,12 +237,28 @@ def run(a):
                     ("compact_unfused", h, None, False)]
             arms += [(k, v, None, True) for k, v in heads.items()]
             arms += [(k, h, v, True) for k, v in controls.items()]
+            arms += [("known_repeat", {"condition": "repeat"}, None, True),
+                     ("known_only", token_only, None, True),
+                     ("known_shuffled", shuffled_token, None, True),
+                     ("known_compact", known, None, True)]
+            known_profiles = []
+            for r in panel:
+                if r["split"] == "cal":
+                    with session(r["ids"]) as ss:
+                        known_profiles.append(profile(ss, r["ids"], known))
+            known_costs = {i: statistics.median([p[i] for p in known_profiles]) for i in range(H+1)}
+            arms += [("known_logit_gate", known, fit_controller(cal, known, b, known_costs, geometry=False), True),
+                     ("known_bpd_gate", known, fit_controller(cal, known, b, known_costs), True),
+                     ("known_rlt", known, fit_controller(cal, known, b, known_costs, bellman=True), True)]
             rng = random.Random(1401)
             for r in panel:
                 if r["split"] != "test":
                     continue
                 prompt = r["ids"]
                 ref, _ = ordinary_greedy(model, pool, word, prompt, a.steps)
+                if a.trained_fixture:
+                    expected = cycle_ids(prompt[-1], a.steps+1)[1:]
+                    competence.append(sum(x == y for x, y in zip(ref, expected, strict=True))/a.steps)
                 for rep in range(a.repeats):
                     order = list(arms)
                     rng.shuffle(order)
@@ -216,18 +289,22 @@ def run(a):
         s["speedup"] = s["tps"]/summary["ordinary"]["tps"] if s["parity"] else None
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with a.out.open("x") as f:
-        json.dump({"schema": "fg-x5.native.v1", "dtype": a.dtype, "sha256": a.sha256,
+        json.dump({"schema": "fg-x5.native.v2", "dtype": a.dtype, "sha256": a.sha256,
                    "fixture": not bool(a.checkpoint or a.packed_cache),
+                   "training": training, "cycle_accuracy": statistics.mean(competence) if competence else None,
+                   "panel_sha256": hashlib.sha256(json.dumps(panel, sort_keys=True).encode()).hexdigest(),
                    "fit_roots": [r["root"] for r in panel if r["split"] == "fit"],
                    "cal_roots": [r["root"] for r in panel if r["split"] == "cal"],
                    "summary": summary, "rows": rows}, f, indent=2, allow_nan=False)
-    print(json.dumps(summary, indent=2))
+    print(json.dumps({"training": training, "cycle_accuracy": statistics.mean(competence) if competence else None,
+                      "summary": summary}, indent=2))
     return 0 if all(s["parity"] for s in summary.values()) else 2
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--checkpoint", type=Path)
+    p.add_argument("--trained-fixture", action="store_true")
     p.add_argument("--packed-cache", type=Path)
     p.add_argument("--sha256")
     p.add_argument("--prompts", type=Path)
