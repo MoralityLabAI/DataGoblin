@@ -85,3 +85,21 @@ roundtrip, not equivalence of unknown simulator internals. The Bayesian
 planner has at most three fits and eight scenarios. The synthetic task
 oracle is not the historical full-menu calibration score. Use broader
 task families and real model rollouts before policy promotion.
+
+
+### Interpreting decode and semantic metrics
+
+Keep `correct_all` as the operational success rate at the configured budget.
+For a free-versus-trie comparison, use `matched_feasible_correct` on the
+common subset where the prompt plus budget fits the context and **every**
+legal JSON path including EOS fits the budget. No action is pruned to make
+a menu fit. Report `matched_feasible_count` alongside the rate (null if the
+subset is empty), and distinguish legal JSON from explicit EOS termination.
+Free decode can yield an exact legal action at the cap even without EOS.
+
+For semantic scoring, `raw_optimal_token_mass` is raw legal-token mass
+times conditional optimal mass on each row. The summary averages these
+per-row products over scored cases, not the product of two group means.
+For milestone comparisons, independently match the checkpoint label and
+position count to the training/export receipt for the verified weight digest;
+the command-line labels are not themselves proof of training provenance.

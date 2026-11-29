@@ -43,7 +43,10 @@ def semantic_contract(tok,public,mode,perm):
             continuations=[suffix(tok,prompt,space+LETTERS[i]) for i in range(len(perm))]
             if all(v is not None and len(v)==1 for v in continuations):
                 tokens=[v[0] for v in continuations]
-                if len(set(tokens))==len(tokens) and all(tok.decode([t],skip_special_tokens=False).strip()==LETTERS[i] for i,t in enumerate(tokens)):
+                if len(set(tokens)) == len(tokens) and all(
+                    tok.decode([t], skip_special_tokens=False).strip() == LETTERS[i]
+                    for i, t in enumerate(tokens)
+                ):
                     return prompt,tokens
     raise ValueError("no boundary-safe one-token codebook for this tokenizer")
 
@@ -75,11 +78,16 @@ def semantic_metrics(logits,tokens,perm,values):
     bad=[i for i,j in enumerate(perm) if q[j]!=best]
     pick=max(range(len(tokens)),key=lambda i:(selected[i],-i))
     chosen=perm[pick]
+    log_legal = logz - logsumexp(logits)
+    log_optimal_given_legal = logsumexp([selected[i] for i in good]) - logz
     return {"chosen_index":chosen,"correct":q[chosen]==best,
             "regret":str(best-q[chosen]),
-            "conditional_optimal_mass":math.exp(logsumexp([selected[i] for i in good])-logz),
-            "raw_legal_token_mass":math.exp(logz-logsumexp(logits)),
-            "best_good_minus_best_bad_logit":max(selected[i] for i in good)-max(selected[i] for i in bad) if bad else None,
+            "conditional_optimal_mass": math.exp(log_optimal_given_legal),
+            "raw_legal_token_mass": math.exp(log_legal),
+            "raw_optimal_token_mass": math.exp(log_legal + log_optimal_given_legal),
+            "best_good_minus_best_bad_logit": (
+                max(selected[i] for i in good) - max(selected[i] for i in bad) if bad else None
+            ),
             "option_log_probs":[selected[i]-logz for i in range(len(perm))],
             "permutation":perm}
 
@@ -92,11 +100,15 @@ def json_contract(tok,public,mode,perm,eos):
         for space in (""," "):
             paths=[suffix(tok,prompt,space+canon(public["actions"][j])) for j in perm]
             if all(p and eos not in p for p in paths):
-                table={tuple(p+[eos]):j for p,j in zip(paths,perm,strict=True)}
+                table={(*p, eos):j for p,j in zip(paths,perm,strict=True)}
                 if len(table)!=len(perm):
                     continue
                 try:
-                    exact=all(canon(parse(tok.decode(list(seq[:-1]),skip_special_tokens=False).strip()))==canon(public["actions"][j]) for seq,j in table.items())
+                    exact = all(
+                        canon(parse(tok.decode(list(seq[:-1]), skip_special_tokens=False).strip()))
+                        == canon(public["actions"][j])
+                        for seq, j in table.items()
+                    )
                 except (ValueError,TypeError):
                     exact=False
                 if exact:
@@ -151,8 +163,35 @@ def grade_json(tok,result,public,gold,eos,*,paths=None):
         raise AssertionError("decoded trie path changed action")
     q=[F(v) for v in gold["q"]]
     return {**result,"raw_text":text,"decoded_index":index,"valid_action":index is not None,
+            "eos_terminated": bool(generated and generated[-1] == eos),
             "correct":index is not None and q[index]==max(q),
             "regret":str(max(q)-q[index]) if index is not None else None}
+
+
+def decode_budget(paths, prompt_tokens, output_budget, context):
+    """Eligibility is shared across arms and independent of logits and gold."""
+    minimum = max(map(len, paths))  # Paths include EOS.
+    return {
+        "menu_required_output_tokens": minimum,
+        "matched_feasible": minimum <= output_budget and prompt_tokens + output_budget <= context,
+    }
+
+
+def decode_metrics(rows):
+    """Keep operational scores separate from the common feasible subset."""
+    feasible = [row for row in rows if row["matched_feasible"]]
+
+    def rate(panel, field):
+        return sum(bool(row.get(field)) for row in panel) / len(panel) if panel else None
+
+    return {
+        "matched_feasible_count": len(feasible),
+        "matched_feasible_correct": rate(feasible, "correct"),
+        "valid_action_all": rate(rows, "valid_action"),
+        "eos_terminated_all": rate(rows, "eos_terminated"),
+        "valid_action_matched_feasible": rate(feasible, "valid_action"),
+        "eos_terminated_matched_feasible": rate(feasible, "eos_terminated"),
+    }
 
 
 def probe(scorer,tok,public,gold,mode,perm_index,*,context=2048,max_new=128,eos=0,decode=False):
@@ -176,6 +215,7 @@ def probe(scorer,tok,public,gold,mode,perm_index,*,context=2048,max_new=128,eos=
         jp,paths=json_contract(tok,public,mode,perm,eos)
         ji=ids(tok,jp)
         result["json_prompt_tokens"]=len(ji)
+        result.update(decode_budget(paths, len(ji), max_new, context))
         if len(ji)+max_new>context:
             result["json_status"]="context_overflow"
             return result

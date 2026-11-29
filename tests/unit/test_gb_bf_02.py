@@ -15,7 +15,14 @@ from datagoblin.goblinbench_bf01.serialization import (
 from datagoblin.goblinbench_bf02 import codec, planner
 from datagoblin.goblinbench_bf02.corpus import FAMILIES, corpus, create
 from datagoblin.goblinbench_bf02.probe import (
-    greedy, grade_json, ids, json_contract, semantic_contract, semantic_metrics,
+    decode_budget,
+    decode_metrics,
+    grade_json,
+    greedy,
+    ids,
+    json_contract,
+    semantic_contract,
+    semantic_metrics,
 )
 
 
@@ -161,12 +168,16 @@ def test_semantic_margin_and_json_trie_without_gold_override():
     p={"id":"x","family":"resource","input":{"context":20,"compute":10,"profiles":[]},
        "actions":[{"abstain":True},{"profile":1}]}
     g={"id":"x","q":["1","0"]}
-    prompt,tokens=semantic_contract(tok,p,"original",[1,0])
+    _,tokens=semantic_contract(tok,p,"original",[1,0])
     logits=[0.0]*257
-    logits[tokens[0]]=3.0;logits[tokens[1]]=1.0
+    logits[tokens[0]]=3.0
+    logits[tokens[1]]=1.0
     scores=semantic_metrics(logits,tokens,[1,0],g["q"])
     assert scores["chosen_index"]==1 and not scores["correct"]
     assert scores["best_good_minus_best_bad_logit"]==-2
+    assert scores["raw_optimal_token_mass"] == pytest.approx(
+        scores["raw_legal_token_mass"] * scores["conditional_optimal_mass"]
+    )
     jp,paths=json_contract(tok,p,"original",[0,1],0)
     wrong=next(seq for seq,j in paths.items() if j==1)
     scorer=FixedScorer(wrong)
@@ -179,12 +190,60 @@ def test_semantic_margin_and_json_trie_without_gold_override():
     assert greedy(scorer,prefix,1,0,paths=paths)["status"]=="menu_exceeds_output_budget"
 
 
+@pytest.mark.parametrize("extra", [0, 1])
+def test_decode_cap_keeps_operational_and_matched_feasible_scores_distinct(extra):
+    tok = ByteTokenizer()
+    public = {
+        "family": "resource",
+        "input": {"context": 20, "compute": 10, "profiles": []},
+        "actions": [{"profile": 1}, {"profile": 123456}],
+    }
+    gold = {"q": ["1", "0"]}
+    prompt, paths = json_contract(tok, public, "original", [0, 1], 0)
+    prefix = ids(tok, prompt)
+    correct = next(path for path, index in paths.items() if index == 0)
+
+    class ShortCorrectScorer(FixedScorer):
+        def make(self, k):
+            return k, [10.0 if token == self.path[k] else 0.0 for token in range(257)]
+
+    scorer = ShortCorrectScorer(correct)
+    short_cap = len(correct) - 1 + extra
+    full_cap = max(map(len, paths))
+    assert short_cap < full_cap
+    panels = {}
+    for arm, restriction in (("free", None), ("trie", paths)):
+        panels[arm] = []
+        for cap in (short_cap, full_cap):
+            row = grade_json(
+                tok, greedy(scorer, prefix, cap, 0, paths=restriction),
+                public, gold, 0, paths=restriction,
+            )
+            row.update(decode_budget(paths, len(prefix), cap, len(prefix) + cap))
+            panels[arm].append(row)
+
+    free, trie = panels["free"][0], panels["trie"][0]
+    assert free["valid_action"] and free["correct"]
+    assert free["eos_terminated"] is bool(extra)
+    assert trie["status"] == "menu_exceeds_output_budget" and not trie["correct"]
+    assert not free["matched_feasible"] and not trie["matched_feasible"]
+    assert decode_metrics([trie])["matched_feasible_correct"] is None
+    assert not decode_budget(paths, len(prefix), full_cap, len(prefix) + full_cap - 1)["matched_feasible"]
+    for arm in panels.values():
+        summary = decode_metrics(arm)
+        assert summary["matched_feasible_count"] == 1
+        assert summary["matched_feasible_correct"] == 1
+        assert summary["eos_terminated_matched_feasible"] == 1
+    assert decode_metrics(panels["free"])["valid_action_all"] == 1
+    assert decode_metrics(panels["trie"])["valid_action_all"] == 0.5
+
+
 def test_native_cache_parity():
     torch=pytest.importorskip("torch")
     pytest.importorskip("safetensors")
     pytest.importorskip("tokenizers")
     pytest.importorskip("psutil")
-    from datagoblin.goblinbench_bf02.native import AlephNativeModel,NativeScorer
+    from datagoblin.goblinbench_bf02.native import AlephNativeModel, NativeScorer
 
     torch.set_num_threads(1)
     torch.manual_seed(137)
