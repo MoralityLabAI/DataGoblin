@@ -1,0 +1,45 @@
+name: LSA independent research-work corpus
+on:
+  pull_request:
+    paths:
+      - 'src/datagoblin/training_gym/lsa_research_corpus.py'
+      - 'tests/test_lsa_research_corpus.py'
+      - '.github/workflows/lsa-research-corpus.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pytest tests/test_lsa_research_corpus.py -q
+      - name: Generate and replay-verify independent curriculum
+        run: |
+          python -m datagoblin.training_gym.lsa_research_corpus --out runs/lsa_research_corpus --train 1024 --dev 128 --ood 128
+          python -m datagoblin.training_gym.lsa_research_corpus --out runs/lsa_research_corpus --verify-only
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from collections import Counter
+          p = Path("runs/lsa_research_corpus")
+          m = json.loads((p/"manifest.json").read_text())
+          assert m["unique_roots"] == m["unique_prompts"] == 7680
+          for split in ("train", "dev", "ood"):
+              pub = [json.loads(s) for s in (p/split/"public.jsonl").read_text().splitlines()]
+              gold = [json.loads(s) for s in (p/split/"gold.jsonl").read_text().splitlines()]
+              labels = Counter(y["answer"]["replicated"] for x,y in zip(pub,gold) if x["family"]=="decision")
+              assert labels[True] and labels[False]
+              print(split, "replication labels", dict(labels))
+          print("VERIFIED", m["unique_roots"], "unique research work records")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lsa-independent-research-corpus-v1
+          path: runs/lsa_research_corpus/
+          if-no-files-found: error
