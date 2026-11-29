@@ -15,14 +15,13 @@ from pathlib import Path
 import sqlite3
 import sys
 import tempfile
-from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from datagoblin.research_taste.gates import scan_and_redact_text, matches_eval_benchmark
 from datagoblin.research_taste.rt02 import (
     admission_error, bound_receipt, canonical, decision_error, decision_windows,
-    passage_keys, raw_windows, sha256,
+    passage_keys, raw_windows,
 )
 from datagoblin.research_taste.schema import EXPECTED_TOKENIZER_SHA256, EXPECTED_TOKENIZER_VOCAB
 
@@ -166,10 +165,14 @@ def main():
             path = Path(entry["path"])
             if not path.is_absolute():
                 path = args.references.parent / path
+            if entry["kind"] == "stage_test" and entry["sha256"] != manifest["jsonl_exports"]["restricted_test.jsonl"]["sha256"]:
+                raise ValueError("stage test digest differs from original custody receipt")
             for r in rows(verified(path, entry["sha256"])):
                 if not isinstance(r.get("text"), str) or not r["text"].strip():
                     raise ValueError("missing reference text")
-                root, comp = r.get("canonical_root"), r.get("component_id")
+                identity = r.get("identity") or {}
+                root = r.get("canonical_root") or identity.get("canonical_root")
+                comp = r.get("component_id") or identity.get("component_id")
                 if root:
                     reference_roots.add(root)
                 if comp:
@@ -177,6 +180,9 @@ def main():
                 if entry["kind"] == "stage_test":
                     if not root or root not in expected_test:
                         raise ValueError("invalid test reference root")
+                    c = custody[r["episode_id"]]
+                    if c["canonical_root"] != root or c["component_id"] != comp or c["content_sha256"] != (r.get("content_sha256") or identity.get("content_sha256")):
+                        raise ValueError("test reference custody mismatch")
                     seen_test.add(root)
                 index.add(passage_keys(r["text"]), "reference")
                 counts["reference_rows"] += 1
@@ -281,6 +287,8 @@ def main():
                         emit(row, f"compact_{cap}_full", 0, part, 1)
                         emit(row, f"decision_{cap}_masked", 0, part, first)
                     index.add(keys | dkeys, "accepted")
+            if train_roots_seen != {r["canonical_root"] for r in custody.values() if r["assigned_split"] == "train"}:
+                raise ValueError("incomplete train shard coverage")
         finally:
             for f in handles.values():
                 f.close()
