@@ -43,7 +43,7 @@ def semantic_contract(tok,public,mode,perm):
             continuations=[suffix(tok,prompt,space+LETTERS[i]) for i in range(len(perm))]
             if all(v is not None and len(v)==1 for v in continuations):
                 tokens=[v[0] for v in continuations]
-                if len(set(tokens))==len(tokens):
+                if len(set(tokens))==len(tokens) and all(tok.decode([t],skip_special_tokens=False).strip()==LETTERS[i] for i,t in enumerate(tokens)):
                     return prompt,tokens
     raise ValueError("no boundary-safe one-token codebook for this tokenizer")
 
@@ -92,7 +92,15 @@ def json_contract(tok,public,mode,perm,eos):
         for space in (""," "):
             paths=[suffix(tok,prompt,space+canon(public["actions"][j])) for j in perm]
             if all(p and eos not in p for p in paths):
-                return prompt,{tuple(p+[eos]):j for p,j in zip(paths,perm,strict=True)}
+                table={tuple(p+[eos]):j for p,j in zip(paths,perm,strict=True)}
+                if len(table)!=len(perm):
+                    continue
+                try:
+                    exact=all(canon(parse(tok.decode(list(seq[:-1]),skip_special_tokens=False).strip()))==canon(public["actions"][j]) for seq,j in table.items())
+                except (ValueError,TypeError):
+                    exact=False
+                if exact:
+                    return prompt,table
     raise ValueError("no boundary-safe action JSON paths")
 
 
