@@ -18,8 +18,8 @@ from Agonist.bpd_infer.fg_x5 import accepted, prompt_panel
 
 from . import native_backend as nb
 from .engine import AlephCPU, Config, rms, rotary_table, schedule
+from .fg_x5_policy import CompiledScores, CompiledSurvivalPolicy, SurvivalPolicy, offline_survival
 from .serve import load_model
-from .fg_x5_policy import SurvivalPolicy, offline_survival
 from .speculation import TemporalSession, greedy_speculate, lookup_draft, ordinary_greedy
 
 H = 8
@@ -267,8 +267,11 @@ def run(a):
             costs = profile(model, pool, word, records["cal"])
             scores = calibrate(table, records["cal"], costs)
             global_cells, local_cells = offline_survival(table, records["cal"], lookup_draft)
+            start = time.perf_counter()
+            compiled = CompiledScores(global_cells, local_cells, costs)
+            compile_s = time.perf_counter()-start
             modes = ("ordinary", "repeat", "token_only", "context_fixed", "lookup", "adaptive",
-                     "local_survival", "online_survival")
+                     "local_survival", "online_survival", "compiled_local", "compiled_online")
             rng = random.Random(1401)
             for r in panel:
                 if r["split"] != "test":
@@ -289,9 +292,14 @@ def run(a):
                         feedback = {}
                         if mode == "ordinary":
                             out, stat = ordinary_greedy(model, pool, word, prompt, a.steps)
-                        elif mode in ("local_survival", "online_survival"):
-                            policy = SurvivalPolicy(table, global_cells, local_cells, costs, lookup_draft,
-                                                    online=mode == "online_survival")
+                        elif mode in ("local_survival", "online_survival", "compiled_local", "compiled_online"):
+                            online = mode in ("online_survival", "compiled_online")
+                            if mode.startswith("compiled"):
+                                policy = CompiledSurvivalPolicy(table, global_cells, local_cells, costs,
+                                                                lookup_draft, online=online, compiled=compiled)
+                            else:
+                                policy = SurvivalPolicy(table, global_cells, local_cells, costs,
+                                                        lookup_draft, online=online)
                             with TemporalSession(model, pool, len(prompt)+a.steps, word) as ss:
                                 out, stat = greedy_speculate(ss, prompt, a.steps, block_size=H+1, draft=policy)
                             if policy.online:
@@ -300,6 +308,8 @@ def run(a):
                             feedback = {"observations": policy.feedback,
                                         "accepted": policy.feedback_accepted,
                                         "proposed": policy.feedback_proposed}
+                            if isinstance(policy, CompiledSurvivalPolicy):
+                                feedback.update(cache_hits=policy.cache_hits, cache_misses=policy.cache_misses)
                         else:
                             def draft(history, limit, current=mode, counts=sources):
                                 seq, source = proposal(table, history, limit, current, scores, costs[0])
@@ -315,10 +325,20 @@ def run(a):
                                      "output_sha256": hashlib.sha256(json.dumps(out).encode()).hexdigest()})
     finally:
         model.close()
+    # Compiled variants must preserve proposal decisions and accounting, not
+    # just final greedy IDs. Compare matched root/repeat cells.
+    indexed = {(r["root"], r["repeat"], r["arm"]): r for r in rows}
+    decision_parity = {}
+    for slow, fast in (("local_survival", "compiled_local"), ("online_survival", "compiled_online")):
+        fields = ("proposed_guesses", "accepted_guesses", "rounds", "target_rows", "committed_rows")
+        pairs = [(r, indexed[r["root"], r["repeat"], fast]) for r in rows if r["arm"] == slow]
+        decision_parity[fast] = all(a["sources"] == b["sources"] and
+                                    all(a["stats"][f] == b["stats"][f] for f in fields)
+                                    for a, b in pairs)
     summary = summarize(rows)
     by_family = {f: summarize(rows, f) for f in sorted({r["family"] for r in rows})}
     accuracy = {k: statistics.mean(v) for k, v in competence.items()}
-    receipt = {"schema": "fg-x5.context.v2", "fixture": not external, "training": training,
+    receipt = {"schema": "fg-x5.context.v3", "fixture": not external, "training": training,
                "source_sha256": a.sha256, "dtype": a.dtype, "competence": accuracy,
                "competence_gate": None if external else all(v >= .8 for v in accuracy.values()),
                "panel_sha256": hashlib.sha256(json.dumps(panel, sort_keys=True).encode()).hexdigest(),
@@ -327,13 +347,15 @@ def run(a):
                "fit_roots": [r["root"] for r in panel if r["split"] == "fit"],
                "cal_roots": [r["root"] for r in panel if r["split"] == "cal"],
                "survival_calibration": {"global_sources": len(global_cells), "local_keys": len(local_cells)},
+               "compile_seconds": compile_s, "compiled_accounting_parity": decision_parity,
+               "compiled_local_keys": len(compiled.local_curves),
                "costs": costs, "calibrated_scores": {f"{s}:{k}": v for (s,k),v in scores.items()},
                "summary": summary, "by_family": by_family, "rows": rows}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with a.out.open("x") as f:
         json.dump(receipt, f, indent=2, allow_nan=False)
     print(json.dumps({k: v for k,v in receipt.items() if k != "rows"}, indent=2))
-    return 0 if all(v["parity"] for v in summary.values()) else 2
+    return 0 if all(v["parity"] for v in summary.values()) and all(decision_parity.values()) else 2
 
 
 def main():

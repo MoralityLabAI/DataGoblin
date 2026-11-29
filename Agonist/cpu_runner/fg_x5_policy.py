@@ -98,6 +98,11 @@ class SurvivalPolicy:
         self.feedback_proposed += len(guesses)
         self.pending = None
 
+    def score(self, source, key, length):
+        return estimate(self.global_cells, self.local_cells,
+                        self.online_global, self.online_local,
+                        source, key, length)/self.costs[length]
+
     def __call__(self, history, limit):
         if self.online:
             self.observe(history)
@@ -106,10 +111,7 @@ class SurvivalPolicy:
             for length in LENGTHS:
                 if length > len(guesses):
                     continue
-                expected = estimate(self.global_cells, self.local_cells,
-                                    self.online_global, self.online_local,
-                                    source, key, length)
-                score = expected/self.costs[length]
+                score = self.score(source, key, length)
                 if score > best[0]:
                     best = (score, source, key, guesses[:length])
         _, source, key, guesses = best
@@ -119,3 +121,76 @@ class SurvivalPolicy:
                 raise RuntimeError("previous proposal feedback unresolved")
             self.pending = (len(history), source, key, guesses)
         return list(guesses)
+
+
+def score_curve(global_cells, local_cells, online_global, online_local, source, key, costs):
+    """Same arithmetic and summation order as estimate; calculate each prefix once."""
+    g = global_cells.get(source)
+    loc = local_cells.get((source, key))
+    og = online_global.get(source)
+    ol = online_local.get((source, key))
+    total = 1.0
+    scores = [0.0]*(H+1)
+    for j in range(H):
+        gs, gn = g[j] if g else (0, 0)
+        prior = (gs+1)/(gn+5)
+        os, on = og[j] if og else (0, 0)
+        prior = (4*prior+os)/(4+on)
+        ls, ln = loc[j] if loc else (0, 0)
+        xs, xn = ol[j] if ol else (0, 0)
+        total += (4*prior+ls+3*xs)/(4+ln+3*xn)
+        if j+1 in costs:
+            scores[j+1] = total/costs[j+1]
+    return tuple(scores)
+
+
+class CompiledScores:
+    """Immutable per-checkpoint curves. Unseen contexts use source-only fallback."""
+    def __init__(self, global_cells, local_cells, costs):
+        self.global_curves = {
+            source: score_curve(global_cells, {}, {}, {}, source, (), costs)
+            for source in ("ctx1", "ctx2", "ctx3", "ctx4", "lookup")
+        }
+        self.local_curves = {
+            (source, key): score_curve(global_cells, local_cells, {}, {}, source, key, costs)
+            for source, key in local_cells
+        }
+
+    def curve(self, source, key):
+        return self.local_curves.get((source, key), self.global_curves[source])
+
+
+class CompiledSurvivalPolicy(SurvivalPolicy):
+    """Exact policy-equivalent cached curves; online cache invalidates by source."""
+    def __init__(self, table, global_cells, local_cells, costs, lookup, *, online, compiled):
+        super().__init__(table, global_cells, local_cells, costs, lookup, online=online)
+        self.compiled = compiled
+        self.versions = defaultdict(int)
+        self.request_curves = {}
+        self.cache_hits = 0
+        self.cache_misses = 0
+
+    def observe(self, history):
+        source = self.pending[1] if self.pending is not None else None
+        before = self.feedback
+        super().observe(history)
+        if self.feedback != before:
+            self.versions[source] += 1
+
+    def score(self, source, key, length):
+        version = self.versions.get(source, 0)
+        if version == 0:
+            self.cache_hits += 1
+            return self.compiled.curve(source, key)[length]
+        cell = (source, key)
+        cached = self.request_curves.get(cell)
+        if cached is None or cached[0] != version:
+            curve = score_curve(self.global_cells, self.local_cells,
+                                self.online_global, self.online_local,
+                                source, key, self.costs)
+            self.request_curves[cell] = (version, curve)
+            self.cache_misses += 1
+        else:
+            curve = cached[1]
+            self.cache_hits += 1
+        return curve[length]

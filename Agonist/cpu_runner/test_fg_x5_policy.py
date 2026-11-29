@@ -1,5 +1,7 @@
 """Independent causal update and prefix-survival accounting."""
 from Agonist.cpu_runner.fg_x5_policy import (
+    CompiledScores,
+    CompiledSurvivalPolicy,
     SurvivalPolicy,
     estimate,
     offline_survival,
@@ -51,3 +53,45 @@ def test_calibration_all_context_orders():
     assert set(g) == {"ctx1", "ctx2"}
     assert g["ctx1"] == g["ctx2"]
     assert loc[("ctx2", (2, 1))][7][0] > 0
+
+
+def test_compiled_policy_exact_score_and_causal_replay():
+    import random
+
+    rng = random.Random(177)
+    table = {}
+    global_cells, local_cells = {}, {}
+    for tok in range(5):
+        path = tuple(rng.randrange(5) for _ in range(8))
+        key = (tok,)
+        table[key] = (path, 10, (1.,)*8)
+        for _ in range(24):
+            n = rng.randrange(9)
+            update(global_cells, "ctx1", path, n)
+            update(local_cells, ("ctx1", key), path, n)
+    # Ensure speculation is selected so updates and invalidation are exercised.
+    costs = {0: 1., 1: 1.01, 2: 1.02, 4: 1.03, 8: 1.04}
+    compiled = CompiledScores(global_cells, local_cells, costs)
+    for online in (False, True):
+        a = SurvivalPolicy(table, global_cells, local_cells, costs, no_lookup, online=online)
+        b = CompiledSurvivalPolicy(table, global_cells, local_cells, costs, no_lookup,
+                                   online=online, compiled=compiled)
+        history = [0]
+        for _ in range(40):
+            # Direct exact comparison of every score, including an unseen key.
+            for key in [(t,) for t in range(6)]:
+                for length in (1, 2, 4, 8):
+                    assert a.score("ctx1", key, length) == b.score("ctx1", key, length)
+            ga, gb = a(history, 8), b(history, 8)
+            assert ga == gb
+            # Commit a prefix and a known mismatch, or all guesses plus next token.
+            n = rng.randrange(len(ga)+1)
+            next_token = (ga[n]+1) % 5 if n < len(ga) else rng.randrange(5)
+            history.extend([*ga[:n], next_token])
+        a.observe(history)
+        b.observe(history)
+        assert a.sources == b.sources and a.feedback == b.feedback
+        assert a.online_local == b.online_local
+        assert b.cache_hits > 0
+        if online:
+            assert b.cache_misses > 0

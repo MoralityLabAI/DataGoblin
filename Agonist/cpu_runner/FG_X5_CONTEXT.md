@@ -73,3 +73,30 @@ request and repeat. Final feedback is recorded from the arm's own output.
 Tests cover rejection censoring, no future feedback, reset, and all orders.
 All proposal time is charged. Local and online policies may lose on
 Python overhead; no improvement claim before the new run completes.
+
+
+## FG-X5.5 result and FG-X5.6 compiled policy
+
+[CI 46270734258](https://github.com/MoralityLabAI/DataGoblin/actions/runs/46270734258)
+at b8e91fcea74f2a56dfa04ac28b438ff0a050e20a: 5 unit tests,
+432/432 output parity. Native trained Q4 fixture, 27 held roots.
+Adaptive 1020/1084 accepts (94.10%), 1.2471x vs serial; local and
+online 1022/1084 (94.28%), 1.2218x and 1.2216x respectively.
+Total draft times 3.664, 8.310 and 9.442 ms. Local calibration
+and feedback did not beat the cheaper adaptive policy. Target
+competence 100%, 85.65%, 87.96%; the same seeded training on
+another hosted CPU yielded different floating-point trajectories.
+Within-run comparisons use identical weights.
+
+FG-X5.6 precomputes all static score curves and source-only
+fallbacks once per calibration artifact. The exact online score
+curve is computed with the same arithmetic and accumulation order
+as before, at most once per source/key version in each request.
+Every verified update invalidates that source's cached versions.
+Static tables are shared read-only; per-request caches are isolated.
+Compile time and cache hits/misses are recorded separately; compile
+time is excluded from per-request TPS as one-time fit/calibration
+work. The new policy must reproduce source and length accounting of
+the uncompiled arms, with independent exact score/decision replay
+tests. All online proposal compute remains charged. No quality or
+speed claim until the campaign returns; production remains untouched.
