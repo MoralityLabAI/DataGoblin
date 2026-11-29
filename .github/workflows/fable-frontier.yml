@@ -42,13 +42,19 @@ jobs:
           PY
       - name: Full finite qualification and prospective request wave
         run: |
-          python -m datagoblin.fable_frontier qualify --all-interventions --out runs/fm03_ci/qualification.json
+          python -m datagoblin.fable_frontier qualify --all-interventions --out runs/fm03_ci/qualification.json \
+            > runs/fm03_ci/qualification-summary.json
+          cat runs/fm03_ci/qualification-summary.json
           python -m datagoblin.fable_frontier prepare --limit 24 --out runs/fm03_ci/wave
           python -m datagoblin.fable_frontier export --out runs/fm03_ci/corpus
-      - name: Archive verification evidence
+      - name: Archive aggregate verification evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: fm03-offline-qualification
-          path: runs/fm03_ci/
+          path: |
+            runs/fm03_ci/tests.xml
+            runs/fm03_ci/tests.log
+            runs/fm03_ci/qualification-summary.json
+            runs/fm03_ci/wave/manifest.json
           if-no-files-found: warn
