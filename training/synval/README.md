@@ -42,3 +42,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-03](FAMILY_SCREEN.md): 16 procedural families, matched-budget trace allocation, calibration/assessment splits, uniform and oracle controls.
 
 - [SYNVAL-04](JOINT.md): joint-family balanced supervision and gap routing, two causal architectures, fourfold GRU budget sensitivity.
+
+- [SYNVAL-05](TRANSFER.md): budget-neutral 16×16 directional transfer matrix, fresh-seed soft allocation, stability and calibration cost.

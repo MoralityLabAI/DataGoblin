@@ -32,3 +32,8 @@ jobs:
           python training/synval/joint.py --kind gru --warmup 4 --repair 4 --per-family 4 > "${RUNNER_TEMP}/joint-gru.json"
           python training/synval/joint.py --kind conv --warmup 4 --repair 4 --per-family 4 > "${RUNNER_TEMP}/joint-conv.json"
           python training/synval/audit_joint.py "${RUNNER_TEMP}/joint-gru.json" "${RUNNER_TEMP}/joint-conv.json" --warmup 4 --repair 4 --per-family 4
+      - run: |
+          python training/synval/transfer.py calibration --seed 90 --warmup 4 --probe 15 > "${RUNNER_TEMP}/transfer-cal.json"
+          python training/synval/transfer.py fit --reports "${RUNNER_TEMP}/transfer-cal.json" > "${RUNNER_TEMP}/transfer-fit.json"
+          python training/synval/transfer.py assessment --seed 91 --warmup 4 --repair 4 --fitted "${RUNNER_TEMP}/transfer-fit.json" > "${RUNNER_TEMP}/transfer-assess.json"
+          python training/synval/transfer.py audit --reports "${RUNNER_TEMP}/transfer-cal.json" "${RUNNER_TEMP}/transfer-assess.json"
