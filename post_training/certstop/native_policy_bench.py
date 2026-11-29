@@ -57,7 +57,6 @@ def route(task, result):
         "check": check,
         "checker_s": checker_s,
         "checker_calls": int(check is not None),
-        "offline_score": score(task, x),
     }
 
 
@@ -69,6 +68,8 @@ def run_policy(adapter, task, ids, depths, *, shared=False, preflight=True, fixe
             "visits": 0, "model_s": 0.0, "checker_s": 0.0, "checker_calls": 0,
             "wall_s": 0.0, "persistent_bytes": 0,
         }
+    require(bool(depths) and tuple(sorted(set(depths))) == tuple(depths), "invalid depth sequence")
+    require(all(type(d) is int and 1 <= d <= 10 for d in depths), "depth bounds")
     start_all = time.perf_counter()
     previous = 0
     p = ids.shape[1]
@@ -76,6 +77,7 @@ def run_policy(adapter, task, ids, depths, *, shared=False, preflight=True, fixe
     attempts = []
     peak_persistent = 0
     status, correct, certified = "unresolved", False, False
+    pending_offline = None
     try:
         for depth in depths:
             start = time.perf_counter()
@@ -97,6 +99,7 @@ def run_policy(adapter, task, ids, depths, *, shared=False, preflight=True, fixe
             else:
                 cold = adapter.cold(ids, depth)
                 try:
+                    require(cold.cache_bytes <= adapter.persistent_cap, "cold cache cap exceeded")
                     z = cold.advance(ids)
                     require(cold.last_executed_visits == 10 * depth + 4, "cold prefill depth drift")
 
@@ -119,22 +122,27 @@ def run_policy(adapter, task, ids, depths, *, shared=False, preflight=True, fixe
                 break
             if fixed:
                 x = checked["response"]
-                if x and x["action"] == "halt":
-                    status, correct = "answer", checked["offline_score"]["correct"]
-                elif x and x["action"] == "clarify":
-                    status, correct = "clarify", checked["offline_score"]["correct"]
+                if x and x["action"] in ("halt", "clarify"):
+                    status = "answer" if x["action"] == "halt" else "clarify"
+                    pending_offline = x
                 break
             previous = depth
     finally:
         if sh is not None:
             sh.close()
+    wall_s = time.perf_counter() - start_all
+    # Offline oracle scoring is deliberately excluded from online policy wall time.
+    offline_start = time.perf_counter()
+    if pending_offline is not None:
+        correct = bool(score(task, pending_offline)["correct"])
+    offline_s = time.perf_counter() - offline_start
     return {
         "status": status, "correct": correct, "certified": certified, "attempts": attempts,
         "visits": sum(a["visits"] for a in attempts),
         "model_s": sum(a["model_s"] for a in attempts),
         "checker_s": sum(a["checker_s"] for a in attempts),
         "checker_calls": sum(a["checker_calls"] for a in attempts),
-        "wall_s": time.perf_counter() - start_all,
+        "wall_s": wall_s, "offline_s": offline_s,
         "persistent_bytes": peak_persistent,
     }
 
@@ -245,6 +253,7 @@ def aggregate(results):
         "checker_s": sum(r["checker_s"] for r in results),
         "checker_calls": sum(r["checker_calls"] for r in results),
         "wall_s": sum(r["wall_s"] for r in results),
+        "offline_s": sum(r.get("offline_s", 0.0) for r in results),
         "peak_persistent_cache_bytes": max((r["persistent_bytes"] for r in results), default=0),
     }
 
