@@ -1,4 +1,4 @@
-"""Immutable portfolio allocation, enforced inside the existing SQLite reservation.
+"""Protected portfolio allocation, enforced inside the existing SQLite reservation.
 
 The operator supplies a verified remaining promotional balance and billing
 attestation. No balance estimate, ledger reset, or provider call is made.
@@ -6,6 +6,7 @@ All amounts are integer micro-USD. Existing ledger safety reserve is retained.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from collections import Counter
@@ -41,7 +42,7 @@ def policy(ledger):
     return result
 
 
-def activation(ledger, remaining, evidence, confirmed):
+def activation(ledger, remaining, evidence, confirmed, *, supersede_unused=None):
     require(confirmed, "explicit --confirm-allocation required")
     require(type(remaining) is int and remaining > 0, "positive verified remaining promotional balance")
     raw = Path(evidence).read_bytes()
@@ -53,22 +54,34 @@ def activation(ledger, remaining, evidence, confirmed):
             and isinstance(doc.get("reviewer"), str) and bool(doc["reviewer"].strip())
             and isinstance(doc.get("verified_at"), str) and bool(doc["verified_at"].strip()),
             "operator-reviewed reconciliation and balance attestation required")
-    import hashlib
-
     with ledger.transaction():
-        require(policy(ledger) is None, "allocation already frozen")
+        previous = policy(ledger)
+        if supersede_unused is None:
+            require(previous is None, "allocation already frozen")
+        else:
+            require(previous is not None and previous["policy_sha256"] == supersede_unused,
+                    "active allocation does not match the superseded digest")
+            require(doc.get("supersedes_policy_sha256") == supersede_unused,
+                    "replacement evidence must identify the superseded allocation")
         status = ledger.status()
         require(not status["over_cap"] and status["held_micro_usd"] == 0,
                 "settle all outstanding master reservations before allocation")
         committed = status["committed_micro_usd"]
-        gross = min(remaining, ledger.meta["cap"] - committed)
-        billing = max(ledger.meta["reserve"], (gross + 19)//20)
+        cutoff = ledger.db.execute("SELECT COALESCE(MAX(rowid),0) FROM requests").fetchone()[0]
+        gross = min(remaining, status["cap_micro_usd"] - committed)
+        minimum_reserve = status["reserve_micro_usd"]
+        if previous is not None:
+            require(cutoff == previous["ledger_cutoff_rowid"]
+                    and committed == previous["committed_at_activation_micro_usd"],
+                    "only an unused allocation can be superseded")
+            gross = remaining
+            minimum_reserve = max(minimum_reserve, previous["billing_reserve_micro_usd"])
+        billing = max(minimum_reserve, (gross + 19)//20)
         math = (gross + 1)//2
         require(gross >= billing + math, "remaining balance cannot protect half plus existing reserve")
         other = gross - billing - math
         frontier = min(gross//4, other*5//9)
         dependent = other-frontier
-        cutoff = ledger.db.execute("SELECT COALESCE(MAX(rowid),0) FROM requests").fetchone()[0]
         result = {"schema":"dg.fable_master01.lab_syn_allocation.v1",
                   "verified_remaining_micro_usd":remaining,
                   "allocated_base_micro_usd":gross,
@@ -79,8 +92,22 @@ def activation(ledger, remaining, evidence, confirmed):
                   "new_global_limit_micro_usd":committed+gross-billing,
                   "evidence_sha256":hashlib.sha256(raw).hexdigest(),
                   "training_eligible":False}
+        if previous is not None:
+            config = ledger.configuration()
+            result["supersedes_policy_sha256"] = supersede_unused
+            ledger.db.execute(
+                "INSERT INTO metadata VALUES(?,?)",
+                (f"{KEY}:superseded:{supersede_unused}", canonical({"allocation": previous, "config": config})),
+            )
+            ledger.db.execute(
+                "UPDATE metadata SET value=? WHERE key='config'",
+                (canonical({**config, "cap": committed + gross}),),
+            )
         result["policy_sha256"]=digest(result)
-        ledger.db.execute("INSERT INTO metadata VALUES(?,?)",(KEY,canonical(result)))
+        ledger.db.execute(
+            "INSERT INTO metadata VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+            (KEY, canonical(result)),
+        )
     return report(ledger)
 
 

@@ -1,6 +1,7 @@
 """Hosted offline regression: protected budget and actual finite mathematics."""
 from __future__ import annotations
 
+import json
 from collections import Counter
 from fractions import Fraction
 
@@ -89,6 +90,53 @@ def test_partition_and_no_borrow(tmp_path):
         ledger.close()
 
 
+def test_supersede_unused_allocation_updates_shared_cap_and_archives_policy(tmp_path):
+    ledger = ledger_at(tmp_path)
+    observer = Ledger(ledger.path)
+    try:
+        old = activate(ledger, tmp_path)
+        old_sha = old["policy_sha256"]
+        evidence = tmp_path / "replacement.json"
+        mp.write(evidence, {
+            **mp.read(tmp_path / "balance.json"),
+            "remaining_promo_micro_usd": 4_000_000,
+            "supersedes_policy_sha256": old_sha,
+        })
+        with pytest.raises(ValueError, match="does not match"):
+            a.activation(ledger, 4_000_000, evidence, True, supersede_unused="0" * 64)
+        assert observer.status()["cap_micro_usd"] == 3_000_000
+        replacement = a.activation(ledger, 4_000_000, evidence, True, supersede_unused=old_sha)
+        assert replacement["caps_micro_usd"] == {"mathematics": 2_000_000, "frontier": 1_000_000, "dependent": 800_000}
+        assert replacement["supersedes_policy_sha256"] == old_sha
+        assert observer.status()["cap_micro_usd"] == 4_100_000
+        assert observer.status()["committed_micro_usd"] == 100_000
+        archived = observer.db.execute("SELECT value FROM metadata WHERE key=?",
+                                       (f"{a.KEY}:superseded:{old_sha}",)).fetchone()[0]
+        assert json.loads(archived)["allocation"]["policy_sha256"] == old_sha
+        assert json.loads(archived)["config"]["cap"] == 3_000_000
+    finally:
+        observer.close()
+        ledger.close()
+
+
+def test_supersede_rejects_a_previously_used_bucket_even_when_its_charge_is_zero(tmp_path):
+    ledger = ledger_at(tmp_path)
+    try:
+        old = activate(ledger, tmp_path)
+        old_sha = old["policy_sha256"]
+        reserve(ledger, job("used", a.LAB), 5)
+        ledger.settle("used", [{"id": "used", "status": "succeeded", "cost_micro_usd": 0,
+                                "message_id": "fixture-zero"}])
+        evidence = tmp_path / "replacement.json"
+        mp.write(evidence, {**mp.read(tmp_path / "balance.json"), "supersedes_policy_sha256": old_sha})
+        with pytest.raises(ValueError, match="only an unused allocation"):
+            a.activation(ledger, 2_000_000, evidence, True, supersede_unused=old_sha)
+        assert ledger.status()["protected_allocation"]["policy_sha256"] == old_sha
+        assert ledger.status()["cap_micro_usd"] == 3_000_000
+    finally:
+        ledger.close()
+
+
 def test_keep_larger_existing_reserve_and_attestation(tmp_path):
     ledger=ledger_at(tmp_path)
     try:
@@ -157,7 +205,7 @@ def test_prepare_and_dependent_revision(tmp_path):
 
 
 def test_fm03_initial_wave_balanced():
-    from datagoblin.fable_frontier.design import rank_candidates,roster
+    from datagoblin.fable_frontier.design import rank_candidates, roster
     chosen=rank_candidates(roster()[0])[:12]
     assert set(Counter(r["family"] for r in chosen).values())=={2}
     assert all(r["split"]=="discovery" for r in chosen)

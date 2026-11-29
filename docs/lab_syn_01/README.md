@@ -27,7 +27,7 @@ or invent a verified balance. Run from this checkout:
     python -m datagoblin.fable_master protect-math --ledger runs/master.sqlite --verified-remaining-usd VERIFIED_USD --balance-evidence reviewed-balance.json --confirm-allocation
     python -m datagoblin.fable_master status --ledger runs/master.sqlite
 
-The immutable allocation is calculated from the smaller of the verified
+Initial activation calculates the allocation from the smaller of the verified
 remaining promotional balance and the original ledger's gross unspent cap.
 Outstanding master reservations must be resolved before activation. Half
 (round up to the next micro-dollar) is dedicated to LAB-SYN. A billing reserve
@@ -52,6 +52,13 @@ status. FM03 and LAB-SYN paid submission require activation, even if the
 legacy master ledger exists. This guard applies only to the upgraded master
 transport on that shared ledger, not other direct provider clients. A local
 reservation estimate is not a guarantee against external provider charges.
+
+An operator can correct an unused allocation with an explicitly authorized
+fresh envelope. Bind the new balance receipt to the current allocation by
+adding its digest as `supersedes_policy_sha256`. Run the same activation
+command with `--supersede-unused POLICY_SHA256` and the fresh amount. The
+transaction archives the prior allocation and cap. It preserves all usage
+and refuses to supersede a policy with any subsequent requests.
 
 ## 2. FM03: smaller first wave
 
