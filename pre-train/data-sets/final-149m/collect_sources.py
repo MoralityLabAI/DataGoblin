@@ -136,6 +136,7 @@ def collect(sources, checkout_root, output, approved, inventory_only=False):
         counts = Counter()
         stats[name] = counts
         writer = None
+        inventory = []
         for path, blob, size in tree_rows(repo, tree):
             if not eligible(path, size):
                 counts["path_or_size_excluded"] += 1
@@ -143,6 +144,9 @@ def collect(sources, checkout_root, output, approved, inventory_only=False):
             counts["eligible_metadata_files"] += 1
             counts["eligible_metadata_bytes"] += size
             if inventory_only:
+                inventory.append({"repository": name, "tree_sha": tree, "lane": lane,
+                                  "path": path, "blob_sha": blob, "bytes": size,
+                                  "decision": "unreviewed"})
                 continue
             review = approved.get((name, tree, path, blob))
             if review is None:
@@ -182,6 +186,13 @@ def collect(sources, checkout_root, output, approved, inventory_only=False):
             })
             counts["candidate_files"] += 1
             counts["candidate_bytes"] += size
+        if inventory_only:
+            inventory_dir = output / "inventory"
+            inventory_dir.mkdir(exist_ok=True)
+            path = inventory_dir / (name.replace("/", "--") + ".jsonl")
+            with path.open("x", encoding="utf-8") as f:
+                for row in inventory:
+                    f.write(json.dumps(row, ensure_ascii=False) + "\n")
         if writer:
             writer.close_part()
             counts["parts"] = len(writer.parts)
