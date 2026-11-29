@@ -1,0 +1,678 @@
+{
+  "schema": "aleph.final149m.candidate-plan.v1",
+  "status": "candidate_only",
+  "admitted_positions": 0,
+  "prior_nominal_positions": 850625536,
+  "target_new_positions": 149374464,
+  "target_total_positions": 1000000000,
+  "context": 2048,
+  "update_group_positions": 262144,
+  "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+  "reference_custody": {
+    "pilot": {
+      "sha256": "a0579b316349cb11ede4e3833cdfcb9ec852755f0442ff68dfffef579e4ccdfe",
+      "positions": 10000000
+    },
+    "stage100m": {
+      "commit": "63e79f3b877ec9368db0b312f17ea38a92cfe34e",
+      "path": "training/aleph_next/continuation10b/receipts/stage_100m_release_receipt.json",
+      "new_positions": 90000000,
+      "lanes": {
+        "code_tests": 20000000,
+        "educational_reference": 40000000,
+        "informal_math": 20000000,
+        "scientific_papers": 10000000
+      },
+      "train_shards": 20,
+      "eval_shards": 4
+    },
+    "stage400m": {
+      "commit": "63e79f3b877ec9368db0b312f17ea38a92cfe34e",
+      "path": "training/aleph_next/continuation10b/receipts/stage_400m_gold_release_receipt.json",
+      "new_positions": 300000000,
+      "lanes": {
+        "open_swe_resolved": 119000000,
+        "research_taste_gold": 100000000,
+        "teichai_frontier_gold": 66000000,
+        "openthoughts3_gold": 15000000
+      },
+      "train_shards": 57,
+      "eval_shards": 4
+    },
+    "next450m": {
+      "commit": "e8d395f3051eabd4a340ad1d54d39e08856310bd",
+      "path": "training/data/aleph_next_450m_release_receipt.json",
+      "hf_dataset": "AlephFunk/aleph-next-450m-v1",
+      "revision": "a3c60045148375be9bc386f1a61e5a823bef5f1b",
+      "new_positions": 450625536,
+      "shards": 9,
+      "include_stored_tail_in_exclusion": true
+    }
+  },
+  "targets": {
+    "mechinterp": 11000000,
+    "agent_harness": 35000000,
+    "ml_training": 30000000,
+    "inference": 25000000,
+    "metta": 20000000,
+    "scientific_method": 15000000,
+    "native_lean": 8374464,
+    "evaluation": 5000000
+  },
+  "source_census": {
+    "date": "2026-11-29",
+    "method": "Git tree metadata; core proxy at 3.5 bytes/token, no payload or license certification",
+    "repositories": [
+      {
+        "repository": "TransformerLensOrg/TransformerLens",
+        "tree_sha": "402647fd4d12cf6e3cc94c785e59f427f7491225",
+        "lane": "mechinterp",
+        "text_like_bytes": 41004430,
+        "core_proxy_bytes": 10589304,
+        "text_like_files": 1196,
+        "core_estimate": 3025515,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "ndif-team/nnsight",
+        "tree_sha": "362198085a8d51db4dec4766b0f76ceae3499170",
+        "lane": "mechinterp",
+        "text_like_bytes": 2671591,
+        "core_proxy_bytes": 2637956,
+        "text_like_files": 244,
+        "core_estimate": 753702,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "decoderesearch/SAELens",
+        "tree_sha": "77bc9dfa57abd7fa547e5af356c4eb29c06ee614",
+        "lane": "mechinterp",
+        "text_like_bytes": 5534550,
+        "core_proxy_bytes": 3550397,
+        "text_like_files": 248,
+        "core_estimate": 1014399,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "stanfordnlp/pyvene",
+        "tree_sha": "9e333904dcf9e597ca76170010d17f4d4580de8d",
+        "lane": "mechinterp",
+        "text_like_bytes": 9762605,
+        "core_proxy_bytes": 638654,
+        "text_like_files": 133,
+        "core_estimate": 182473,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "ArthurConmy/Automatic-Circuit-Discovery",
+        "tree_sha": "bc99ace817974b5584b7ee203d596a8e2bbcd399",
+        "lane": "mechinterp",
+        "text_like_bytes": 13145964,
+        "core_proxy_bytes": 856406,
+        "text_like_files": 140,
+        "core_estimate": 244687,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "saprmarks/feature-circuits",
+        "tree_sha": "7fbd82b895ae16294f4e6fc7bfc675d1d680d659",
+        "lane": "mechinterp",
+        "text_like_bytes": 27320110,
+        "core_proxy_bytes": 115228,
+        "text_like_files": 27,
+        "core_estimate": 32922,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "EleutherAI/sparsify",
+        "tree_sha": "42c064525b1cdd2b97f4a4807e247e89025d552c",
+        "lane": "mechinterp",
+        "text_like_bytes": 111510,
+        "core_proxy_bytes": 111510,
+        "text_like_files": 24,
+        "core_estimate": 31860,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "openai/transformer-debugger",
+        "tree_sha": "c22efe8d5b3e514ac8ff5e15d2441fa1dcaff1d7",
+        "lane": "mechinterp",
+        "text_like_bytes": 2532263,
+        "core_proxy_bytes": 1587935,
+        "text_like_files": 250,
+        "core_estimate": 453696,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "decoderesearch/circuit-tracer",
+        "tree_sha": "61bb62fea3e1af47cb1a723a12057199ab1e7063",
+        "lane": "mechinterp",
+        "text_like_bytes": 1587800,
+        "core_proxy_bytes": 750694,
+        "text_like_files": 112,
+        "core_estimate": 214484,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "EleutherAI/delphi",
+        "tree_sha": "7e902fc15ba0b94e138e4242b4581706cbd17601",
+        "lane": "mechinterp",
+        "text_like_bytes": 509870,
+        "core_proxy_bytes": 509363,
+        "text_like_files": 93,
+        "core_estimate": 145532,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "ARENA-education/ARENA_materials",
+        "tree_sha": "376c6c8228c2acdcb0c52838d9f4c27177dd4693",
+        "lane": "mechinterp",
+        "text_like_bytes": 42785574,
+        "core_proxy_bytes": 18584515,
+        "text_like_files": 527,
+        "core_estimate": 5309861,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "aaif-goose/goose",
+        "tree_sha": "c546eaa1cd02696e4cd628e203df51429e158175",
+        "lane": "agent_harness",
+        "text_like_bytes": 37841830,
+        "core_proxy_bytes": 19006554,
+        "text_like_files": 2130,
+        "core_estimate": 5430444,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "NousResearch/hermes-agent",
+        "tree_sha": "4b8866474cc77db7ae114af514ef0f7bf4fac236",
+        "lane": "agent_harness",
+        "text_like_bytes": 235763267,
+        "core_proxy_bytes": 225728875,
+        "text_like_files": 23912,
+        "core_estimate": 64493964,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "huggingface/smolagents",
+        "tree_sha": "474bb3314bb6b6e18d8a743f5f6582c06dd3b6e2",
+        "lane": "agent_harness",
+        "text_like_bytes": 1574423,
+        "core_proxy_bytes": 1525930,
+        "text_like_files": 130,
+        "core_estimate": 435980,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "langchain-ai/langgraph",
+        "tree_sha": "3e3dbd42c5329dd404669ccd923c005c814bee3a",
+        "lane": "agent_harness",
+        "text_like_bytes": 14026440,
+        "core_proxy_bytes": 7664837,
+        "text_like_files": 671,
+        "core_estimate": 2189953,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "pydantic/pydantic-ai",
+        "tree_sha": "51ab4e437011ffb5f3da682aa8ceffc32520f58c",
+        "lane": "agent_harness",
+        "text_like_bytes": 393065413,
+        "core_proxy_bytes": 186996780,
+        "text_like_files": 6672,
+        "core_estimate": 53427651,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "microsoft/autogen",
+        "tree_sha": "8390985108cb1e3881f5f7297765758d8ad2540c",
+        "lane": "agent_harness",
+        "text_like_bytes": 11003463,
+        "core_proxy_bytes": 6193523,
+        "text_like_files": 1107,
+        "core_estimate": 1769578,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "OpenHands/OpenHands",
+        "tree_sha": "89a4d5b16a3ad58b44207601be92ac2c5c56cf39",
+        "lane": "agent_harness",
+        "text_like_bytes": 24153205,
+        "core_proxy_bytes": 19189088,
+        "text_like_files": 2749,
+        "core_estimate": 5482597,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "SWE-agent/SWE-agent",
+        "tree_sha": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+        "lane": "agent_harness",
+        "text_like_bytes": 1293831,
+        "core_proxy_bytes": 1070004,
+        "text_like_files": 289,
+        "core_estimate": 305715,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "anthropics/claude-agent-sdk-python",
+        "tree_sha": "6c1b03f920981a5e93efae884a31fadbfabb9418",
+        "lane": "agent_harness",
+        "text_like_bytes": 2115254,
+        "core_proxy_bytes": 2114452,
+        "text_like_files": 155,
+        "core_estimate": 604129,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "modelcontextprotocol/servers",
+        "tree_sha": "b502fd9fc711de7285977396db3b8a732d1c9f64",
+        "lane": "agent_harness",
+        "text_like_bytes": 4883723,
+        "core_proxy_bytes": 3645566,
+        "text_like_files": 370,
+        "core_estimate": 1041590,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "openai/openai-agents-python",
+        "tree_sha": "cecd9eb2152c5b1d617bacb7cedbec726cf7ab45",
+        "lane": "agent_harness",
+        "text_like_bytes": 24099900,
+        "core_proxy_bytes": 21755873,
+        "text_like_files": 1685,
+        "core_estimate": 6215964,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "anthropics/skills",
+        "tree_sha": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+        "lane": "agent_harness",
+        "text_like_bytes": 3551821,
+        "core_proxy_bytes": 3530701,
+        "text_like_files": 272,
+        "core_estimate": 1008772,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "NousResearch/Hermes-Function-Calling",
+        "tree_sha": "ea3c4723e4cefdac760d483ccac6c8a428c95ab8",
+        "lane": "agent_harness",
+        "text_like_bytes": 450139,
+        "core_proxy_bytes": 65149,
+        "text_like_files": 27,
+        "core_estimate": 18614,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "karpathy/autoresearch",
+        "tree_sha": "228791fb499afffb54b46200aca536f79142f117",
+        "lane": "agent_harness",
+        "text_like_bytes": 508261,
+        "core_proxy_bytes": 56894,
+        "text_like_files": 7,
+        "core_estimate": 16255,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "pytorch/pytorch",
+        "tree_sha": "2165062aa9792e443ed93ec49de3652d144f1305",
+        "lane": "ml_training",
+        "text_like_bytes": 196433932,
+        "core_proxy_bytes": 181199059,
+        "text_like_files": 12049,
+        "core_estimate": 51771160,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "huggingface/transformers",
+        "tree_sha": "539b6c4e16c3dc36a4cb26509269a22a96163029",
+        "lane": "ml_training",
+        "text_like_bytes": 98048512,
+        "core_proxy_bytes": 97341776,
+        "text_like_files": 6882,
+        "core_estimate": 27811936,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "karpathy/nanoGPT",
+        "tree_sha": "3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+        "lane": "ml_training",
+        "text_like_bytes": 350549,
+        "core_proxy_bytes": 59949,
+        "text_like_files": 22,
+        "core_estimate": 17128,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "karpathy/llm.c",
+        "tree_sha": "f1e2ace651495b74ae22d45d1723443fd00ecd3a",
+        "lane": "ml_training",
+        "text_like_bytes": 1238369,
+        "core_proxy_bytes": 1194277,
+        "text_like_files": 99,
+        "core_estimate": 341222,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "Lightning-AI/litgpt",
+        "tree_sha": "5341568a65e918a85cb284fac038de2157eebf3f",
+        "lane": "ml_training",
+        "text_like_bytes": 1898142,
+        "core_proxy_bytes": 1709828,
+        "text_like_files": 230,
+        "core_estimate": 488522,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "meta-pytorch/torchtune",
+        "tree_sha": "adf8db3311f433ad0cf1cd4cf2792e9aa284ea52",
+        "lane": "ml_training",
+        "text_like_bytes": 7489922,
+        "core_proxy_bytes": 4696377,
+        "text_like_files": 797,
+        "core_estimate": 1341822,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "huggingface/nanotron",
+        "tree_sha": "a1d47c7ef0f2442a25871e9d5aa4105313d1c37a",
+        "lane": "ml_training",
+        "text_like_bytes": 2072748,
+        "core_proxy_bytes": 1870651,
+        "text_like_files": 256,
+        "core_estimate": 534472,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "verl-project/verl",
+        "tree_sha": "22a8903ae6e661adc19ea9f8af2b9397eb5773c9",
+        "lane": "ml_training",
+        "text_like_bytes": 15372845,
+        "core_proxy_bytes": 11845519,
+        "text_like_files": 1274,
+        "core_estimate": 3384434,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "axolotl-ai-cloud/axolotl",
+        "tree_sha": "de8549a4406327ab5311f7187a8afaa232645487",
+        "lane": "ml_training",
+        "text_like_bytes": 17948820,
+        "core_proxy_bytes": 16176340,
+        "text_like_files": 2283,
+        "core_estimate": 4621811,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "OpenRLHF/OpenRLHF",
+        "tree_sha": "83b31eca3a5cf17afb46263cb33d518f519cffb9",
+        "lane": "ml_training",
+        "text_like_bytes": 824815,
+        "core_proxy_bytes": 801140,
+        "text_like_files": 115,
+        "core_estimate": 228897,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "huggingface/trl",
+        "tree_sha": "7d3c60afefbf3f4599e96031ccdf6888457bf1f2",
+        "lane": "ml_training",
+        "text_like_bytes": 9858599,
+        "core_proxy_bytes": 7753496,
+        "text_like_files": 516,
+        "core_estimate": 2215285,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "state-spaces/mamba",
+        "tree_sha": "e9594ce1c732d97440f0332fdc43170a2294dbfa",
+        "lane": "ml_training",
+        "text_like_bytes": 1450201,
+        "core_proxy_bytes": 1450201,
+        "text_like_files": 100,
+        "core_estimate": 414343,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "google-deepmind/recurrentgemma",
+        "tree_sha": "2efa84dac0e68e63547a18fa943c98f1c312e",
+        "lane": "ml_training",
+        "text_like_bytes": 393591,
+        "core_proxy_bytes": 324559,
+        "text_like_files": 43,
+        "core_estimate": 92731,
+        "status": "hold_invalid_tree_sha",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "lucidrains/x-transformers",
+        "tree_sha": "1160847c082d8db53854acfae2ffcdf444a1b718",
+        "lane": "ml_training",
+        "text_like_bytes": 813830,
+        "core_proxy_bytes": 813730,
+        "text_like_files": 49,
+        "core_estimate": 232494,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "huggingface/lerobot",
+        "tree_sha": "712d75a8ae62b1ddb9219992ad10c118241eb13a",
+        "lane": "ml_training",
+        "text_like_bytes": 17810933,
+        "core_proxy_bytes": 14987270,
+        "text_like_files": 1396,
+        "core_estimate": 4282077,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "ggml-org/llama.cpp",
+        "tree_sha": "b80ec40d090c71399d9eb42eed17f4575ddef97c",
+        "lane": "inference",
+        "text_like_bytes": 107603940,
+        "core_proxy_bytes": 49353980,
+        "text_like_files": 3895,
+        "core_estimate": 14101137,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "ggml-org/ggml",
+        "tree_sha": "bb877c0c51f38c52ee2d5e41d58e3d0c20f3fed4",
+        "lane": "inference",
+        "text_like_bytes": 25703923,
+        "core_proxy_bytes": 23654071,
+        "text_like_files": 1195,
+        "core_estimate": 6758306,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "vllm-project/vllm",
+        "tree_sha": "6d779a4ff1f8d1e5dd4c7990bb8c314f40b9cba5",
+        "lane": "inference",
+        "text_like_bytes": 135675966,
+        "core_proxy_bytes": 120888513,
+        "text_like_files": 9721,
+        "core_estimate": 34539575,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "sgl-project/sglang",
+        "tree_sha": "7716b0dece680e29eb0470ae6794b7203f495a3b",
+        "lane": "inference",
+        "text_like_bytes": 172353961,
+        "core_proxy_bytes": 161307964,
+        "text_like_files": 12921,
+        "core_estimate": 46087990,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "Dao-AILab/flash-attention",
+        "tree_sha": "6de69f35f73de320fb4340a408755a6a14fb1f06",
+        "lane": "inference",
+        "text_like_bytes": 8150017,
+        "core_proxy_bytes": 8146926,
+        "text_like_files": 1098,
+        "core_estimate": 2327693,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "ml-explore/mlx-lm",
+        "tree_sha": "6fe0ce48c90cec11f2c305830ceba461051c33b2",
+        "lane": "inference",
+        "text_like_bytes": 3098768,
+        "core_proxy_bytes": 3077993,
+        "text_like_files": 764,
+        "core_estimate": 879427,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "EleutherAI/lm-evaluation-harness",
+        "tree_sha": "d6de81643928d653435c431bae19945d41d32520",
+        "lane": "evaluation",
+        "text_like_bytes": 12433587,
+        "core_proxy_bytes": 12067689,
+        "text_like_files": 15469,
+        "core_estimate": 3447911,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "openai/evals",
+        "tree_sha": "8eac7a7de5215c907fbddc30efdaf316913eccdd",
+        "lane": "evaluation",
+        "text_like_bytes": 2846935,
+        "core_proxy_bytes": 2282999,
+        "text_like_files": 1700,
+        "core_estimate": 652285,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      },
+      {
+        "repository": "SWE-bench/SWE-bench",
+        "tree_sha": "02e7a74ffd0b707aab73d203fe87bdc7c76afc8e",
+        "lane": "evaluation",
+        "text_like_bytes": 4169557,
+        "core_proxy_bytes": 2069025,
+        "text_like_files": 670,
+        "core_estimate": 591150,
+        "status": "candidate_only",
+        "rights": "unreviewed"
+      }
+    ],
+    "lane_estimates": {
+      "mechinterp": {
+        "core": 11409131,
+        "diversity_capped_estimate": 8573755,
+        "repo_count": 11,
+        "unconstrained_estimated_shortfall": 0,
+        "diversity_capped_estimated_shortfall": 2426245
+      },
+      "agent_harness": {
+        "core": 142441206,
+        "diversity_capped_estimate": 42019591,
+        "repo_count": 14,
+        "unconstrained_estimated_shortfall": 0,
+        "diversity_capped_estimated_shortfall": 0
+      },
+      "ml_training": {
+        "core": 97685603,
+        "diversity_capped_estimate": 33102507,
+        "repo_count": 14,
+        "unconstrained_estimated_shortfall": 0,
+        "diversity_capped_estimated_shortfall": 0
+      },
+      "inference": {
+        "core": 104694128,
+        "diversity_capped_estimate": 28207120,
+        "repo_count": 6,
+        "unconstrained_estimated_shortfall": 0,
+        "diversity_capped_estimated_shortfall": 0
+      },
+      "evaluation": {
+        "core": 4691346,
+        "diversity_capped_estimate": 2493435,
+        "repo_count": 3,
+        "unconstrained_estimated_shortfall": 308654,
+        "diversity_capped_estimated_shortfall": 2506565
+      }
+    }
+  },
+  "supplementary_sources": {
+    "metta": {
+      "catalog": "MeTTa/source_catalog.json",
+      "status": "candidate_only; recover expanded 28-repo census separately; preserve OOD roots"
+    },
+    "scientific_method": {
+      "status": "source registry pending; rights-cleared papers and experimental protocols; exclude prior papers and traces"
+    },
+    "native_lean": {
+      "ledger": "../manifests/aleph_master_corpus_ledger_20261129.json",
+      "status": "hold until kernel, semantic roots, rights and lineage review"
+    },
+    "fallback": {
+      "unused_pool_positions": 14548507,
+      "status": "candidate only; re-admit against all releases and enforce domain quotas"
+    }
+  },
+  "gates": [
+    "reference_all_members_verified",
+    "rights_file_review",
+    "exact_and_passage_dedup",
+    "holdout_and_lineage_exclusion",
+    "secret_and_pii_screen",
+    "exact_tokenization",
+    "pack_replay_parity",
+    "no_wraparound",
+    "private_payload_only"
+  ],
+  "decision": {
+    "preferred_repository_fraction_of_lane": 0.25,
+    "cap_is_proposed": true,
+    "cap_mode": "soft diversity target; report exceptions; does not authorize admission or quota changes",
+    "shortfalls": "report; add pinned rights-reviewed candidates or revise quotas explicitly; no repeats or unverified filler"
+  }
+}
