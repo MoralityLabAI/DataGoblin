@@ -56,3 +56,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-10](COMPETENCE.md): competence gate, capacity and token-budget sweep, endpoint-qualified continuations, fresh-seed reversal and shortcut control.
 
 - [SYNVAL-11](PREFIX.md): format-neutral linked/independent prefix queries, new D5 task, seed replication and inference-time composition/primitive retention.
+
+- [SYNVAL-12](DECOMPOSITION.md): calibrated chunk segmentation, fixed and selective query budgets, new D7 instance and explicit routing/calibration overhead.

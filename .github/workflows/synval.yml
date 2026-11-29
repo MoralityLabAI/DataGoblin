@@ -53,3 +53,6 @@ jobs:
       - run: |
           python training/synval/prefix.py --seed 90 --pilot-cap 2048 --cap 2048 --smoke > "${RUNNER_TEMP}/prefix-s3.json"
           python training/synval/prefix.py --family d5 --seed 90 --pilot-cap 2048 --cap 2048 --smoke > "${RUNNER_TEMP}/prefix-d5.json"
+      - run: |
+          python training/synval/decompose.py --family s3 --seed 90 --pilot-cap 2048 --smoke > "${RUNNER_TEMP}/decompose-s3.json"
+          python training/synval/decompose.py --family d7 --seed 90 --pilot-cap 2048 --smoke > "${RUNNER_TEMP}/decompose-d7.json"
