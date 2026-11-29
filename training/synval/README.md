@@ -76,3 +76,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-20](COMPETENCE_PRICE.md): conditional reallocation prices, prerequisite competence gates and matched-capacity atomic inverse-operation encoding control.
 
 - [SYNVAL-21](BRIDGE.md): raw-notation primitive bridges, long-word composition, exact affine quotient and expanded-operation coverage.
+
+- [SYNVAL-22](CANONICAL.md): learned whole-word maps, binary composition primitives, all-state verification and amortized inference costs.
