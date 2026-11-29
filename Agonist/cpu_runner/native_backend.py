@@ -10,11 +10,10 @@ Exposes:
 from __future__ import annotations
 
 import ctypes
-import os
 import subprocess
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 import numpy as np
 import torch
@@ -296,7 +295,7 @@ def _svd_factor(weight: torch.Tensor, rank_ratio: float) -> tuple[np.ndarray, np
     """Low-rank truncated SVD factorization: W [out, in] ≈ U [out, r] @ V [r, in]."""
     w = weight.detach().to(device="cpu", dtype=torch.float32)
     m, n = w.shape
-    r = max(16, min(m, n, int(round(min(m, n) * rank_ratio))))
+    r = max(16, min(m, n, round(min(m, n) * rank_ratio)))
     # Align rank to 16 for SIMD efficiency
     r = max(16, min(m, n, (r // 16) * 16 or 16))
     u, s, vh = torch.linalg.svd(w, full_matrices=False)
@@ -424,7 +423,7 @@ class NativeModelHandle:
         pack_mode: str = "prepacked4",
         block_indices: Sequence[int] | None = None,
         svd_rank_ratio: float | None = None,
-    ) -> "NativeModelHandle":
+    ) -> NativeModelHandle:
         """Stream tensors block-by-block from safetensors via raw seek/read (zero mmap commit charge!).
         Avoids Windows os error 1455 and cuts load-time peak RAM from 8 GB to <700 MB for 1B Q4."""
         import json as _json
@@ -541,7 +540,7 @@ class NativeModelHandle:
         dtype: str = "q4",
         pack_mode: str = "prepacked16",
         strict_isa: bool = False,
-    ) -> "NativeModelHandle":
+    ) -> NativeModelHandle:
         """Load and cryptographically verify a persistent `.alephp` packed checkpoint."""
         self = cls.__new__(cls)
         self.lib = load_lib()
@@ -571,7 +570,7 @@ class NativeModelHandle:
         cache_path: str | Path,
         dtype: str = "q4",
         pack_mode: str = "prepacked16",
-    ) -> tuple["NativeModelHandle", bool]:
+    ) -> tuple[NativeModelHandle, bool]:
         """Load from verified `.alephp` cache if valid; otherwise stream-pack and persist it."""
         cp = Path(cache_path)
         if cp.exists():
@@ -602,7 +601,14 @@ class NativeModelHandle:
     def total_bytes(self) -> int:
         return int(self.lib.aleph_model_total_bytes(self._ptr))
 
-    def eval_all_logits(self, pool: NativePool, word: Sequence[int], ids: torch.Tensor, *, isa: str = "auto") -> torch.Tensor:
+    def eval_all_logits(
+        self,
+        pool: NativePool,
+        word: Sequence[int],
+        ids: torch.Tensor,
+        *,
+        isa: str = "auto",
+    ) -> torch.Tensor:
         """Evaluate exact teacher-forced full-sequence logits [batch, seq_t, vocab] in one call."""
         b, t = int(ids.shape[0]), int(ids.shape[1])
         sched = np.ascontiguousarray([int(v) for v in word], dtype=np.int32)
@@ -787,8 +793,12 @@ class NativeSessionHandle:
         )
         self.length += steps
         tot = max(1, int(prof.total_ns))
-        ms = lambda ns: round(ns / 1e6 / max(1, steps), 3)
-        pct = lambda ns: round(100.0 * ns / tot, 2)
+        def ms(ns):
+            return round(ns / 1e6 / max(1, steps), 3)
+
+        def pct(ns):
+            return round(100.0 * ns / tot, 2)
+
         phases_sum = (
             prof.embed_ns + prof.rmsnorm_ns + prof.qkv_ns + prof.rope_kv_ns + prof.attn_ns
             + prof.o_proj_ns + prof.residual_ns + prof.gate_up_ns + prof.silu_mul_ns
