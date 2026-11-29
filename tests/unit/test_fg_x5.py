@@ -14,6 +14,7 @@ from Agonist.bpd_infer.fg_x5 import (  # noqa: E402
     fit_geometry,
     fit_head,
     predict,
+    token_draft,
 )
 
 
@@ -61,3 +62,12 @@ def test_known_token_conditioning_beats_uninformative_frontier():
     assert blind_count < count/2
     with pytest.raises(ValueError, match="known token"):
         predict(known, traces[0][0][0])
+
+
+def test_token_lookup_matches_tensor_predictions():
+    traces = [(torch.zeros(20, 16), [(i+j) % 8 for i in range(20)]) for j in range(8)]
+    h = fit_head(traces, 4, conditioning="token_only")
+    for token in range(10):
+        want, _ = predict(h, traces[0][0][0], known_token=token)
+        assert token_draft(h, [token], H) == want
+    assert token_draft({"condition": "repeat"}, [17], 2) == [17, 17]
