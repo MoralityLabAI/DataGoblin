@@ -127,3 +127,44 @@ Test both FP32 and Q4, rejection positions, workspace reuse and suffix
 replay. Three matched compact policy arms require identical accounting
 and greedy IDs. All native verification time is charged. Production
 defaults and existing suffix/frontier ABI are unchanged.
+
+
+## FG-X5.7 results and FG-X5.8 host qualification
+
+[CI 46317759471](https://github.com/MoralityLabAI/DataGoblin/actions/runs/46317759471)
+at 5b8e8cb29ff1e27e1af8ca1ff10334eeb58b2c97: 8 tests,
+702/702 parity; all five accounting gates true. Original adaptive
+1.0239x, compact adaptive 1.0320x, compiled local 1.0152x,
+compact compiled local 1.0331x. All speedup intervals include unity.
+The compact Rust ABI removes Python-side logit scanning but does
+not reduce the target model's arithmetic. No deployment claim.
+
+FG-X5.8 uses the original native fused greedy baseline, compact
+adaptive and compact lookup. It times entire calls including session
+construction/destruction and request dispatch. Fit and calibration
+are separate; calibration-only paired root bootstrap chooses a route
+per prompt-length bucket if at least four complete paired roots
+support a conservative lower 95% bound of 1.03x or higher. All other
+requests use the ordinary fused engine. The margin and minimum
+support are design defaults, not optimized. The synthetic cal lengths
+are explicitly matched to test buckets before evaluation. A held
+diagnostic perfect-draft curve at block sizes 2,3,5,9,17,32 uses future
+reference tokens and is excluded from all deployable selection.
+It measures a finite-workload attainable envelope, not a rigorous
+upper bound or general language speedup. Preserve all parity failures
+and host load telemetry. This stage is a host qualification harness,
+not another target model modification.
+
+Run fixture:
+
+    python -m Agonist.cpu_runner.fg_x5_host --dtype q4 --steps 32 --repeats 2 --out runs/fg-x5/host-fixture.json
+
+Run once on the real step1179 export and once on 100M, with fresh
+output paths, known hashes and the same tokenized panel:
+
+    python -m Agonist.cpu_runner.fg_x5_host --checkpoint /path/step1179.safetensors --packed-cache /path/step1179-q4.alephp --sha256 a4b9e997b934c2fbc6e929830dcf61aed01163cd35076c9127e6653c57de4afb --prompts panel.jsonl --dtype q4 --threads 2 --steps 64 --repeats 3 --out runs/fg-x5/host-step1179.json
+
+The existing 26-root text panel may have too few roots in some
+buckets; those buckets deliberately fall back to serial. Add a larger
+predeclared root panel for deployment qualification. No paid inference,
+GPU, server changes or checkpoint access claim.
