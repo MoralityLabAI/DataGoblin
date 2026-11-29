@@ -20,6 +20,7 @@ from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 
 from .packets import MODEL, SCHEMA, canonical, digest, read, require, verify_plan, write
+from .allocation import enforce as enforce_allocation, report as allocation_report
 
 API = "https://api.anthropic.com"
 KINDS = ("batch", "standard")
@@ -149,7 +150,7 @@ class Ledger:
                 "requests": dict(self.db.execute("SELECT status,COUNT(*) FROM requests GROUP BY status")),
                 "submissions": [dict(r) for r in self.db.execute(
                     "SELECT id,mode,status,batch_id FROM submissions ORDER BY rowid")],
-                "training_eligible": False}
+                "training_eligible": False, "protected_allocation": allocation_report(self)}
 
     def reserve(self, submission, mode, jobs, costs, directory, local_cap):
         require(mode in KINDS and len(jobs) == len(costs), "reservation shape")
@@ -157,6 +158,7 @@ class Ledger:
         with self.transaction():
             s = self.status()
             require(not s["over_cap"] and sum(costs) <= s["available_micro_usd"], "master budget exhausted")
+            enforce_allocation(self, jobs, costs, s["committed_micro_usd"])
             self.db.execute("INSERT INTO submissions VALUES(?,?,?,?,?)",
                             (submission, mode, "reserved_uncertain", None, str(directory)))
             for job, cost in zip(jobs, costs, strict=True):
