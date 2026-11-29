@@ -90,7 +90,7 @@ Row summaries, mean across seeds, units as above.
 
 The 256 averaged cells include 123 positive, 128 negative and five exactly zero (unrounded); 109 positive off-diagonal cells. Pairwise flattened-matrix Pearson correlations between seeds 0/1, 0/2, 1/2: .019, .007, .182. Row-mean correlations: .276, .001, .149. Diagonal correlations: .497, .187, -.379. The matrix is extremely noisy across seeds. The top macro scores are close together. Do not interpret individual entries as reliable transfer coefficients. Own and off-diagonal averages distinguish e.g. affine_mixed (positive own, negative macro) and conjugate_add (negative own, positive macro); these are descriptive directional differences, not stable mechanisms.
 
-Transfer soft selects clamp, random_maps, reset_mix, mixed_maps, random_perm_b, conjugate_add, conjugate_affine, multiplicative. Self soft selects clamp, mixed_maps, random_maps, conditional, fold, affine_mixed, random_perm_a, conjugate_affine. Both selected lists were frozen before assessment. Three common families.
+Transfer soft selects clamp, random_maps, reset_mix, mixed_maps, random_perm_b, conjugate_add, conjugate_affine, multiplicative. Self soft selects clamp, mixed_maps, random_maps, conditional, fold, affine_mixed, random_perm_a, conjugate_affine. Both selected lists were frozen before assessment. Four common families: clamp, random_maps, mixed_maps and conjugate_affine.
 
 ## Assessment results
 
