@@ -61,7 +61,8 @@ def draw(family, split, rng):
                 "other_p": [exact(Q(rng.randrange(1, 129), 128)) for _ in range(tier+2)]}
     if family == "decision":
         n = (8, 12, 16)[tier]
-        return {"panel_effects": [[rng.randrange(-15, 21) for _ in range(n)] for _ in range(tier+2)],
+        shift = rng.choice((-10, 0, 5, 15, 25))
+        return {"panel_effects": [[rng.randrange(-15, 21)+shift for _ in range(n)] for _ in range(tier+2)],
                 "min_panel_mean": exact(Q(rng.randrange(1, 9), 2)),
                 "minimum_positive_blocks": rng.randrange(n//2+1, n+1),
                 "alpha": "1/20", "other_p": [exact(Q(rng.randrange(1, 129), 128)) for _ in range(2)]}
@@ -180,7 +181,7 @@ def solve(family, x):
 TASKS = {
     "accounting": "A bounded WR01 attention model has shared embeddings (128 and 160 positions), four workspace slots, a readout layer norm and 32-class head. Each physical block has standard biased multihead projections, a 2d hidden MLP, and two layer norms. The word lists physical module IDs in execution order; only the last last_k visits have gradients. Give exact parameter and visit counts, including gradient visits per module per example.",
     "trace_geometry": "For nonzero terminal and trace gradients g,h, r=||h||/||g|| and c=cos(g,h). Maximize nonnegative lambda under the supplied weight cap, lambda*r <= norm_cap and 1+lambda*r*c >= descent_floor. Give the exact feasible maximum, retained raw terminal descent and relative auxiliary norm. Assume Euclidean infinitesimal SGD.",
-    "optimizer_guard": "Each trial starts at the same parameters and optimizer state. Descent and loss decrease are in common integer units; larger is better. The guard selects the greatest tested weight whose descent and loss decrease both meet or exceed the zero-weight trial, provided the reference has positive descent and nonnegative loss decrease. Otherwise select zero. Give the selected fraction and eligible grid units, and whether the reference is usable.",
+    "optimizer_guard": "Each trial starts at the same parameters and optimizer state. Descent and loss decrease are in common integer units; larger is better. The guard selects the greatest tested weight whose descent and loss decrease both meet or exceed the zero-weight trial, provided the reference has positive descent and nonnegative loss decrease. Otherwise select zero. Give the selected fraction, all grid units satisfying the two numerical inequalities even if the reference is unusable, and whether the reference is usable.",
     "calibration": "Normalize the integer bin counts to a probability vector. Compute normalized ranked probability score (mean squared cumulative error across all but the final bin, zero-indexed observed bin) and binary Brier score for the supplied benefit event.",
     "sign_test": "Assume independent seed-block signs under the null, excluding exact ties. Compute the one-sided exact positive-sign binomial tail and the Holm-adjusted primary p-value including the supplied other p-values.",
     "decision": "Rows are fresh data panels and columns are paired common model seeds; effects are in percentage points in the registered favorable direction. Require every panel mean to meet the threshold, the specified number of positive seed blocks (mean across panels), and Holm-adjusted one-sided sign p <= alpha. Ties are removed only for the sign test. Return all numerical gates and the replication decision.",
