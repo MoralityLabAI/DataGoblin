@@ -6,7 +6,7 @@ import time
 
 import numpy as np
 import torch
-from gradient import F, PER, grad, quotas
+from gradient import PER, F, grad, quotas
 from joint import Model, datasets
 from torch import nn
 

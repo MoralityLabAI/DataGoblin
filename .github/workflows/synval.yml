@@ -44,3 +44,4 @@ jobs:
       - run: |
           python training/synval/horizon.py --seed 90 --warmup 4 --marks 1 5 --train-n 8 --eval-n 8 > "${RUNNER_TEMP}/horizon.json"
           python training/synval/summarize_horizon.py "${RUNNER_TEMP}/horizon.json" > "${RUNNER_TEMP}/horizon-summary.json"
+      - run: python training/synval/dynamic.py --seed 90 --warmup 4 --budget 16 > "${RUNNER_TEMP}/dynamic.json"

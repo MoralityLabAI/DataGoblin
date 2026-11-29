@@ -48,3 +48,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-06](GRADIENT.md): gradient alignment vs finite directional transfer, calibration cost, fresh-seed soft routing and derivative check.
 
 - [SYNVAL-07](HORIZON.md): optimizer-aware one-step projection, predictive horizons, disjoint test samples and retrospective displacement diagnostics.
+
+- [SYNVAL-08](DYNAMIC.md): frozen versus refreshed selectors, matched training and scoring-symbol budgets, timing and ranking churn.
