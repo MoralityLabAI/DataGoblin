@@ -35,7 +35,7 @@ generator interventions, not necessarily isolated causal parameter changes.
 
 From the DataGoblin repository root:
 
-    PYTHONPATH=src python -m datagoblin.fable_frontier prepare --limit 24 --out runs/fm03/wave1
+    PYTHONPATH=src python -m datagoblin.fable_frontier prepare --limit 12 --out runs/fm03/wave1
 
 Choose another disjoint discovery slice using --offset. The full discovery
 roster is 192, with no paid calls during preparation. The generated

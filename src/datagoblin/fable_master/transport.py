@@ -19,6 +19,8 @@ from contextlib import contextmanager
 from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 
+from .allocation import enforce as enforce_allocation
+from .allocation import report as allocation_report
 from .packets import MODEL, SCHEMA, canonical, digest, read, require, verify_plan, write
 
 API = "https://api.anthropic.com"
@@ -85,9 +87,12 @@ class Ledger:
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys=ON")
         self.db.execute("PRAGMA synchronous=FULL")
-        self.meta = json.loads(self.db.execute("SELECT value FROM metadata WHERE key='config'").fetchone()[0])
+        self.meta = self.configuration()
         require(self.meta["schema"] == SCHEMA, "ledger schema")
         validate_rates(self.meta["rates"])
+
+    def configuration(self):
+        return json.loads(self.db.execute("SELECT value FROM metadata WHERE key='config'").fetchone()[0])
 
     @classmethod
     def create(cls, path, *, cap, reserve, historical, evidence, rates):
@@ -136,20 +141,24 @@ class Ledger:
             self.db.execute("COMMIT")
 
     def status(self):
+        config = self.configuration()
+        cap = config["cap"]
+        reserve = config["reserve"]
+        historical = config["historical"]
         spent, held = self.db.execute(
             "SELECT COALESCE(SUM(actual),0),COALESCE(SUM(CASE WHEN actual IS NULL THEN reserved ELSE 0 END),0) "
             "FROM requests"
         ).fetchone()
-        total = self.meta["historical"] + spent + held
-        return {"historical_micro_usd": self.meta["historical"], "reconciled_new_micro_usd": spent,
-                "held_micro_usd": held, "committed_micro_usd": total, "cap_micro_usd": self.meta["cap"],
-                "reserve_micro_usd": self.meta["reserve"],
-                "available_micro_usd": max(0, self.meta["cap"] - self.meta["reserve"] - total),
-                "over_cap": total > self.meta["cap"] - self.meta["reserve"],
+        total = historical + spent + held
+        return {"historical_micro_usd": historical, "reconciled_new_micro_usd": spent,
+                "held_micro_usd": held, "committed_micro_usd": total, "cap_micro_usd": cap,
+                "reserve_micro_usd": reserve,
+                "available_micro_usd": max(0, cap - reserve - total),
+                "over_cap": total > cap - reserve,
                 "requests": dict(self.db.execute("SELECT status,COUNT(*) FROM requests GROUP BY status")),
                 "submissions": [dict(r) for r in self.db.execute(
                     "SELECT id,mode,status,batch_id FROM submissions ORDER BY rowid")],
-                "training_eligible": False}
+                "training_eligible": False, "protected_allocation": allocation_report(self)}
 
     def reserve(self, submission, mode, jobs, costs, directory, local_cap):
         require(mode in KINDS and len(jobs) == len(costs), "reservation shape")
@@ -157,6 +166,7 @@ class Ledger:
         with self.transaction():
             s = self.status()
             require(not s["over_cap"] and sum(costs) <= s["available_micro_usd"], "master budget exhausted")
+            enforce_allocation(self, jobs, costs, s["committed_micro_usd"])
             self.db.execute("INSERT INTO submissions VALUES(?,?,?,?,?)",
                             (submission, mode, "reserved_uncertain", None, str(directory)))
             for job, cost in zip(jobs, costs, strict=True):

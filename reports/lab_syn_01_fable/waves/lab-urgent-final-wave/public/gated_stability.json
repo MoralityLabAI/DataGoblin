@@ -1,0 +1,113 @@
+{
+  "answer_keys": [
+    "L_0",
+    "E_0",
+    "L_1",
+    "E_1",
+    "L_2",
+    "E_2",
+    "contractive_count",
+    "certified_count"
+  ],
+  "custody": "research_only",
+  "format": "===DECISION_JSON=== followed by a single JSON object, then ===SCIENTIFIC_PRINT=== followed by 1000–3000 words of mathematical derivations, limitations and testable propositions. Do not present a conjecture as a verified theorem.",
+  "packet_sha256": "f24a5628983f692248dc2149bd7db6d650fddebf9018229336d260cc19d2377e",
+  "previous_observation": null,
+  "research_question": "Develop a local-to-global error certificate for state-dependent gated recurrent updates. Derive the gate-derivative contribution and show why convex interpolation alone does not ensure contraction. Connect a valid uniform bound to decision margins and residual stopping certificates. Specify a signed-radius intervention, sham and prospective test.",
+  "response_contract": {
+    "claims": [
+      {
+        "falsifier": "Concrete scope failure or discriminating witness",
+        "hypotheses": [
+          "Explicit assumptions"
+        ],
+        "id": "C1",
+        "lean_target": "Formal statement or required definitions",
+        "statement": "Precise mathematical claim",
+        "status": "proof_candidate|counterexample_candidate|conjecture"
+      }
+    ],
+    "data_recipe": {
+      "admission": "No provider material; measure unique and loss-bearing tokens",
+      "generator": "Independent task generator",
+      "holdout": "Reserved structure groups",
+      "labels": "Independent exact or kernel-checked targets",
+      "supervision": "Intermediate/terminal and gradient visibility"
+    },
+    "exact_answers": "Object mapping every requested answer key to an exact rational string.",
+    "experiment": {
+      "control": "Matched no-op/random/sham or symbolic control",
+      "cost_accounting": "Actual work and memory, not just nominal depth",
+      "falsifier": "Preregistered rejection criterion",
+      "hypothesis": "Mechanism-level prediction",
+      "independent_unit": "Root/lineage",
+      "metric": "Declared utility or measurement"
+    },
+    "packet_sha256": "COPY_PACKET_SHA"
+  },
+  "reviewed_new_evidence": [],
+  "round": 1,
+  "schema": "dg.lab_syn01.v1",
+  "scope": "finite synthetic discovery fixture and prospective research; no sealed evaluation, no native performance claim",
+  "seed": 20261236,
+  "source_contracts": [
+    {
+      "blob": "476891f937e01ffd0ff736fd42cd2f5566efb088",
+      "commit": "6c1722799857f7abc0cf6f3d52c664a0cf627ec5",
+      "id": "EVALSA-04",
+      "note": "Finite graded Bellman quotient retains stop rewards, action legality, costs, and successor class masses. Sup-norm Bellman residuals telescope; the strict action margin must exceed twice the successor error (one error for exact STOP). Delayed gain invalidates one-step exit heuristics.",
+      "path": "research/evalsa04/README.md",
+      "repository": "MoralityLabAI/EvalMath"
+    },
+    {
+      "blob": "62335a9c2cf7be6dfa80d9c7d87accf898ce76b4",
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "id": "LSA-02",
+      "note": "Architecture A=(S,Phi,w,rho,g,sigma,pi): typed state, physical blocks, execution word, residual, gradient policy, supervision, carry. Sharing partitions form a lattice for compatible schemas; ordered words compose as a monoid. Sharing, execution count, and knowledge refinement are distinct.",
+      "path": "docs/lsa_typed_architecture_calculus_v0.md",
+      "repository": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "blob": "f874833f5803a9da7415b76e771348b44b36aa42",
+      "commit": "267d89bcf6bab38cba4fb5299c44246f1c1e09bf",
+      "id": "BPD",
+      "note": "Require physical intervention matching, independent roots, sham effects, clean repair versus corruption, scope and power preflight. Native causal effects need stronger evidence than observational readout capture.",
+      "path": "AGENTS.md",
+      "repository": "MoralityLabAI/BPD"
+    },
+    {
+      "blob": "4161bc7648d1719f0081b6609629825fd64adb49",
+      "commit": "5f1cc5ec43a56dd3461b6d4983fa27e593badfd8",
+      "id": "HG-EPD",
+      "note": "Convex learned per-slot update gates improved hidden Brier on a synthetic pilot, but gates are not a contraction proof. Opaque evidence can improve transition prediction while misspecified hidden belief revision degrades. Native causal and dynamic reliability extensions require controls.",
+      "path": "reports/hg_epd_01/HG_EPD_01_RESEARCH_REPORT.md",
+      "repository": "MoralityLabAI/DataGoblin"
+    }
+  ],
+  "track": "gated_stability",
+  "training_eligible": false,
+  "work_contract": "On x in [0,1], proposal U(x)=a*x+b and gate g(x)=c*x+d for each listed candidate. T(x)=x+g(x)*(U(x)-x). Every coefficient is a rational string. For each gate compute the exact Lipschitz constant L=max(|T'(0)|,|T'(1)|) (T is quadratic). For each declared update-error epsilon, after k visits with initial error zero, the bound E_k=epsilon*sum_{j=0}^{k-1} L^j. The strict decision certificate holds if E_k<margin. Report L_0,L_1,L_2,E_0,E_1,E_2,contractive_count,certified_count. These are analytic bounds under the stipulated interval-invariance and error hypotheses; check invariance separately in your derivation.",
+  "work_problem": {
+    "U": [
+      "1/2",
+      "1/4"
+    ],
+    "epsilon": "1/100",
+    "gates": [
+      [
+        "0",
+        "1/2"
+      ],
+      [
+        "1",
+        "0"
+      ],
+      [
+        "-1",
+        "1"
+      ]
+    ],
+    "k": 4,
+    "margin": "1/10"
+  }
+}

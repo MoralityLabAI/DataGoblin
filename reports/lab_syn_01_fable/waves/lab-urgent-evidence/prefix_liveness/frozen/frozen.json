@@ -1,0 +1,237 @@
+{
+  "custody": "research_only",
+  "decision": {
+    "claims": [
+      {
+        "falsifier": "A finite instance where exhaustive search over retention policies gives total cost below sum_i f_i, or a contract reading in which intermediate snapshots are created during an extension.",
+        "hypotheses": [
+          "Snapshots are created only by serving a request (no free intermediates)",
+          "The cost depends only on the largest retained depth e<=d of the same history",
+          "Start empty",
+          "P_h > 0"
+        ],
+        "id": "C1",
+        "lean_target": "theorem floor_le_cost (inst : Instance) (pol : Policy inst) (hfeas : pol.Feasible) : inst.floor <= pol.totalCost, with Instance := tokens : H -> Nat, reqs : List (H x Nat), cap : Nat, and Policy := per-step retained Finset (H x Nat) constrained to be a subset of old retained plus the newly served snapshot.",
+        "statement": "Per-request floor. Under the work contract, for any cap and any retention policy, request i=(h,d) costs at least f_i = P_h*(10*(d-e*_i)+3), where e*_i is the largest depth <= d among earlier requests on history h, and f_i = P_h*(10*d+4) if no such request exists. Hence total visits >= sum_i f_i.",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "An instance where brute-force minimal cap achieving the floor differs from M*; or a memory convention (allocation-before-release, prefix sharing) under which the cap is checked differently.",
+        "hypotheses": [
+          "Additive memory with no shared-prefix storage",
+          "The cap is checked only on the post-serve retained set",
+          "Any retained depth other than e*_i strictly raises request i's cost, which holds because P_h > 0"
+        ],
+        "id": "C2",
+        "lean_target": "theorem floor_achievable_iff (inst) : (exists pol, pol.Feasible /\\ pol.totalCost = inst.floor) <-> inst.liveWidth <= inst.cap; plus fixture lemma: example : optimalVisits fixture = 352 /\\ minCap fixture = 5 := by decide",
+        "statement": "Liveness characterisation of the floor-achieving cap. Let U be the set of pairs (i, s_i) with s_i=(h_i,e*_i) for every request i that has a reusable predecessor. Snapshot s is forced live at every post-serve boundary t with c(i,s) <= t < i, where c(i,s) is the last request before i that served exactly s. The floor sum_i f_i is achievable iff cap >= M* := max_t sum of (1+depth) over distinct snapshots forced live at t. On the public fixture M* = 5 and the floor is 352.",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "A model in which any core block reads a depth-conditioned signal (depth embedding, schedule-dependent norm), or in which tail KV entries leak into the snapshot; cold and resumed outputs then differ on some (h,e,d).",
+        "hypotheses": [
+          "Fixed history (same tokens, same positions)",
+          "The core cycle is depth-agnostic and deterministic",
+          "The tail writes to no retained KV slot",
+          "The stored state is the full causal frontier plus all KV slots read by later cycles",
+          "Exact arithmetic, or bitwise-reproducible kernels"
+        ],
+        "id": "C3",
+        "lean_target": "theorem resume_eq_cold (C : S -> S) (T : Nat -> S -> O) (I : H -> S) (e d : Nat) (hed : e <= d) : T d (C^[d-e] (C^[e] (I h))) = T d (C^[d] (I h)), by Function.iterate_add_apply; the modelling content is the hypothesis that the system factors this way.",
+        "statement": "Semantic preservation. If the served output is O(h,d) = T(d, C^d(I(h))) where I is the block-0 prefill state, C is one deterministic core cycle whose action on the stored state does not depend on the target depth or on tail computation, and T is a pure tail readout that does not mutate the stored state, then resuming from a stored state equal to C^e(I(h)) with e<=d yields exactly O(h,d). This is equality in exact arithmetic only.",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "An online deterministic rule matching the offline optimum on both continuations (b,1),(a,2),(b,3) and (a,3),(a,3),(a,3).",
+        "hypotheses": [
+          "Online policies see only the request prefix",
+          "Cap 5 and the contract memory weights"
+        ],
+        "id": "C4",
+        "lean_target": "Two decidable fixture computations: optimalVisits (pre ++ contA) and optimalVisits (pre ++ contB) are each attained only by policies whose retained set after step 3 differs; stated as a finite forall over retained sets, closed by decide.",
+        "statement": "The one-recent policy and any one-step (myopic) eviction rule are not exact. On the fixture one-recent yields 504, equal to cold and 152 above the optimum of 352. Moreover no deterministic online policy is exact at cap 5: after the prefix (a,1),(b,2),(a,3) the choice between retaining {a3} and {a1,b2} is each strictly suboptimal for some continuation.",
+        "status": "counterexample_candidate"
+      },
+      {
+        "falsifier": "Visit counts deviating from the contract formula on any request; or kernel time and peak allocation fitting a single affine model within preregistered tolerance across all holdout structure groups.",
+        "hypotheses": [
+          "Implementation follows the CERTSTOP schedule (0,(1..10)^d,11,12,13)",
+          "Counters are instrumented at block-token granularity"
+        ],
+        "id": "C5",
+        "lean_target": "None for the timing part (empirical). The counting part: theorem monotone_total (P D k) : coldFirst + extensions = P*(1+10*D+3*k) for nondecreasing depth lists.",
+        "statement": "For non-monotone multi-history request streams, measured block-token visits of a native resumable-prefill implementation will equal the contract cost exactly, while measured kernel time and peak allocated memory will not be affine functions of visits and live snapshot memory with instance-independent coefficients.",
+        "status": "conjecture"
+      }
+    ],
+    "data_recipe": {
+      "admission": "No provider material; every instance generated natively. Record unique token count and loss-bearing token count per instance, and deduplicate by canonical request-stream hash.",
+      "generator": "Independent seeded generator of request streams: number of histories 2-6, P_h in 1..64, depths 0..8, with structure groups {monotone single-history, alternating histories, nested-depth returns, adversarial eviction pairs, repeated identical requests}; cap swept from 0 to the sum of all snapshot weights.",
+      "holdout": "Reserve whole structure groups (nested-depth returns and adversarial eviction pairs) and all instances with more than 4 histories; none used for policy tuning.",
+      "labels": "Exact offline optimum by exhaustive DP over (request index, retained set); floor and liveness width from independent closed-form code; the two implementations cross-checked, with a kernel-checked decide proof for small instances.",
+      "supervision": "Terminal label is total visits and minimal cap; intermediate labels are per-request reuse depth and post-serve retained set. If used for a learned eviction policy, gradients see only terminal cost unless the intermediate-supervision arm is declared."
+    },
+    "exact_answers": {
+      "cold_visits": "504",
+      "min_required_memory": "5",
+      "one_recent_visits": "504",
+      "optimal_visits": "352"
+    },
+    "experiment": {
+      "control": "Sham-reuse arm: load the snapshot, discard it and compute cold (isolates bookkeeping overhead). Random-eviction arm at the same cap. Symbolic arm: the pure state machine with no tensors.",
+      "cost_accounting": "Count executed block-token visits from instrumented counters rather than nominal depth; log allocation high-water mark before release; log live snapshot bytes after release; time kernels with warm-up excluded; report snapshot serialisation and copy cost as a separate line.",
+      "falsifier": "Preregistered: any single request whose counted visits differ from the contract cost; any DP optimum below the C1 floor; any instance whose brute-force minimal cap differs from the C2 width; cold/resume argmax disagreement on a fixed-history pair under deterministic kernels. Each rejects the corresponding claim.",
+      "hypothesis": "Visits are fully determined by the retained-set state machine (C1, C2) and resumed outputs equal cold outputs under the C3 hypotheses, while allocated memory and kernel time require separate measurement and are not predicted by visit count alone.",
+      "independent_unit": "Request-stream root (one generated seed and structure group); requests within a stream are not independent.",
+      "metric": "(1) Exact block-token visit count per request against the contract formula. (2) Maximum absolute logit difference and argmax agreement between cold and resumed runs. (3) Live KV bytes at post-serve boundaries. (4) Peak allocated bytes including transients. (5) Wall-clock kernel time. All five reported separately."
+    },
+    "packet_sha256": "1536b33572f0a971f6754481f1e20b3ea1e459c640eadd5e78e9d5a64ad96d9f"
+  },
+  "frozen_sha256": "aa540fd498e9f129b88ac92e834e0392e4b7815e3f20928facd0e812b371c822",
+  "packet": {
+    "answer_keys": [
+      "cold_visits",
+      "optimal_visits",
+      "one_recent_visits",
+      "min_required_memory"
+    ],
+    "custody": "research_only",
+    "format": "===DECISION_JSON=== followed by a single JSON object, then ===SCIENTIFIC_PRINT=== followed by 1000–3000 words of mathematical derivations, limitations and testable propositions. Do not present a conjecture as a verified theorem.",
+    "packet_sha256": "1536b33572f0a971f6754481f1e20b3ea1e459c640eadd5e78e9d5a64ad96d9f",
+    "previous_observation": null,
+    "research_question": "Unify proof DAG liveness and fixed-history causal prefix reuse under a memory cap. Specify a state sufficient for an exact online or offline cache policy, a lower bound and its assumptions, and a condition for reuse to preserve semantics. Distinguish forward block visits, allocated memory, live KV memory and measured kernel time.",
+    "response_contract": {
+      "claims": [
+        {
+          "falsifier": "Concrete scope failure or discriminating witness",
+          "hypotheses": [
+            "Explicit assumptions"
+          ],
+          "id": "C1",
+          "lean_target": "Formal statement or required definitions",
+          "statement": "Precise mathematical claim",
+          "status": "proof_candidate|counterexample_candidate|conjecture"
+        }
+      ],
+      "data_recipe": {
+        "admission": "No provider material; measure unique and loss-bearing tokens",
+        "generator": "Independent task generator",
+        "holdout": "Reserved structure groups",
+        "labels": "Independent exact or kernel-checked targets",
+        "supervision": "Intermediate/terminal and gradient visibility"
+      },
+      "exact_answers": "Object mapping every requested answer key to an exact rational string.",
+      "experiment": {
+        "control": "Matched no-op/random/sham or symbolic control",
+        "cost_accounting": "Actual work and memory, not just nominal depth",
+        "falsifier": "Preregistered rejection criterion",
+        "hypothesis": "Mechanism-level prediction",
+        "independent_unit": "Root/lineage",
+        "metric": "Declared utility or measurement"
+      },
+      "packet_sha256": "COPY_PACKET_SHA"
+    },
+    "reviewed_new_evidence": [],
+    "round": 1,
+    "schema": "dg.lab_syn01.v1",
+    "scope": "finite synthetic discovery fixture and prospective research; no sealed evaluation, no native performance claim",
+    "seed": 20261204,
+    "source_contracts": [
+      {
+        "blob": "476891f937e01ffd0ff736fd42cd2f5566efb088",
+        "commit": "6c1722799857f7abc0cf6f3d52c664a0cf627ec5",
+        "id": "EVALSA-04",
+        "note": "Finite graded Bellman quotient retains stop rewards, action legality, costs, and successor class masses. Sup-norm Bellman residuals telescope; the strict action margin must exceed twice the successor error (one error for exact STOP). Delayed gain invalidates one-step exit heuristics.",
+        "path": "research/evalsa04/README.md",
+        "repository": "MoralityLabAI/EvalMath"
+      },
+      {
+        "blob": "a5ec632bf5ae3b4230929d2e70d3852bdb20671e",
+        "commit": "ebddd990f38c7e2cbce7a6f7a4c129c6208e48bd",
+        "id": "CERTSTOP",
+        "note": "At fixed history, native schedule is (0,(1..10)^d,11,12,13). Store causal core frontier and distinct logical-visit KV slots, append new core visits, regenerate tail. Cold P sum(10d+4); increasing-depth reuse P(1+10D+3k). Random-weight CPU reference 122310 vs 59478 block-token visits; conditional fixed-history parity, no trained checkpoint evaluation in this receipt.",
+        "path": "post_training/certstop/RESUMABLE_PREFILL.md",
+        "repository": "MoralityLabAI/DataGoblin"
+      },
+      {
+        "blob": "239d902538f167bfddbda08a1bfc5d3f3b2f7778",
+        "commit": "9fe2cab0ada8898c8a73eb57f4c577b09dc8cc4a",
+        "id": "RH-COMP",
+        "note": "Proof source size, exported closure, checker-specific RAM and verifier time differ. Allocation-before-release and convention-sensitive liveness require explicit metrics. Source comparison alone does not isolate causes.",
+        "path": "research/rh_proof_compactification/README.md",
+        "repository": "MoralityLabAI/Compactification-Theory"
+      },
+      {
+        "blob": "914a1f46455e22c77d12f1d4f2fd413456bb331e",
+        "commit": "a5f90c7c1588244241977ffdbe05fe40812110c8",
+        "id": "PCB",
+        "note": "Independent exact proof factoring, scheduling, retention, uniform witness and continuation families; synthetic costs are distinct from actual Lean kernel work. Native proof lane requires trusted receipts.",
+        "path": "gyms/ProofCompactBench/README.md",
+        "repository": "MoralityLabAI/EvalMath"
+      }
+    ],
+    "track": "prefix_liveness",
+    "training_eligible": false,
+    "work_contract": "Requests are a sequence [history_id,depth]. The number of fixed prompt tokens P for each history is supplied. A retained depth snapshot (history,d) has memory 1+d. Additive memory is stipulated; no other implicit shared-prefix storage. To answer (h,d) reuse the largest retained depth e<=d of that history, costing P*(10*(d-e)+3); if absent, cold cost P*(10*d+4). Every tail is regenerated. After serving, retain any subset of the old snapshots plus the newly computed (h,d), of total memory <= cap. No intermediate snapshot is created for free. Start empty. Report cold_visits, optimal_visits (known request sequence), one_recent_visits (keep only most recent served snapshot if it fits), and min_required_memory to achieve optimal_visits with smallest cap from 0 through the supplied cap.",
+    "work_problem": {
+      "cap": 5,
+      "requests": [
+        [
+          "a",
+          1
+        ],
+        [
+          "b",
+          2
+        ],
+        [
+          "a",
+          3
+        ],
+        [
+          "b",
+          1
+        ],
+        [
+          "a",
+          2
+        ],
+        [
+          "b",
+          3
+        ]
+      ],
+      "tokens": {
+        "a": 5,
+        "b": 2
+      }
+    }
+  },
+  "provenance": {
+    "kind": "reconciled_fable",
+    "message_id": "msg_011ChXACS2g2iXvJxVgSpgRW",
+    "raw_sha256": "40e2b0245d49023ec03993cfb21b8d74b16d120885d8a048a50020b869dd54ea",
+    "result_sha256": "ebfbae01ae3441879c2dc65d47680eb8ff83b7e15039780801a19e82c367d5fd",
+    "submission": "b74dc0967bf564984420cd7038fce7a53e354db9991799ff6fad1e4716d0dbf9",
+    "training_eligible": false,
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 2195,
+      "output_tokens": 9971,
+      "output_tokens_details": {
+        "thinking_tokens": 3043
+      },
+      "service_tier": "batch",
+      "speed": "standard"
+    }
+  },
+  "schema": "dg.lab_syn01.v1",
+  "scientific_print": "**Status of everything below.** The fixture numbers are hand-derived finite computations. The claims are proof candidates with sketched arguments, not machine-checked theorems. Nothing was executed, no Lean was compiled, and no novelty is claimed.\n\n**1. Setup and metrics**\n\nA request is (h,d). The CERTSTOP schedule (0,(1..10)^d,11,12,13) gives a cold cost of P(1 + 10d + 3) = P(10d+4) block-token visits: one block-0 visit, d core cycles of ten blocks, and three tail blocks. Resuming from a stored depth e ≤ d skips block 0 and e cycles, so it costs P(10(d−e)+3). The tail is always regenerated.\n\nConsistency check against CERTSTOP: for one history with nondecreasing depths d_1 ≤ … ≤ d_k and D = d_k, the total telescopes to P(10d_1+4) + Σ_{i≥2} P(10(d_i−d_{i−1})+3) = P(1+10D+3k). This matches the source formula. The work problem is non-monotone and multi-history, which is exactly where that formula stops applying.\n\nFour quantities must be kept apart (RH-COMP, PCB):\n\n- **Forward block visits:** the contract's cost and the only thing optimised here.\n- **Live KV memory:** the weight Σ(1+d) of the retained set at post-serve boundaries. The contract's cap constrains this.\n- **Allocated memory:** the high-water mark including transients. The contract does not constrain it.\n- **Measured kernel time:** not derivable from the above, and nothing here measures it.\n\n**2. Sufficient state and exact offline policy**\n\nThe pair (i, S), with i the request index and S the retained set of snapshots (h,d), is a sufficient state. The cost of request i depends only on S, and the feasible successors are the subsets of S ∪ {(h_i,d_i)} with weight ≤ cap. So the problem is a finite deterministic shortest-path problem with Bellman recursion\n\nV_i(S) = c_i(S) + min over S' ⊆ S ∪ {new}, w(S') ≤ cap, of V_{i+1}(S').\n\nThis is an EVALSA-04-style finite Bellman object. Its \"delayed gain\" warning applies directly, because retaining a snapshot yields nothing now and pays only at a later request.\n\nA coarser quotient state is also sufficient (proof candidate, via a routine exchange argument). Only snapshots with a future use need be kept. Within one history, a snapshot is dominated if every future request it could serve is better served by another retained snapshot.\n\nFor an online policy the exact state is not finitely sufficient without a model of the future (see C4). With a stochastic request model, the state is (S, belief), and the EVALSA-04 margin condition is the relevant tool: an approximate value function with sup-norm error ε selects the optimal retention action whenever the action margin exceeds 2ε. I import this from the source contract; I have not re-proved it.\n\n**3. Lower bound (C1) and liveness theorem (C2)**\n\n*C1 sketch.* Snapshots arise only from served requests. So at request i=(h,d), any retained depth for h is some earlier requested depth, and the usable ones are ≤ d. The best possible is e*_i, the largest earlier requested depth ≤ d on h. Cost decreases in e, so cost_i ≥ f_i, with the cold cost when no such request exists. Summing gives total ≥ Σ f_i for every cap. The bound uses \"no free intermediates\" essentially. If an extension from e to d could checkpoint intermediate depths, the floor would drop.\n\n*C2 sketch.* Achieving f_i exactly requires (h_i,e*_i) to be in the retained set when i is served, because P_h > 0 makes any smaller depth strictly worse. That snapshot can only have entered at a request serving exactly (h_i,e*_i), and must have been retained at every boundary since. Choosing the latest such creation minimises the forced interval. The forced-live family is therefore determined, and feasibility of the floor is equivalent to the maximum weighted overlap M* being ≤ cap.\n\n- *Necessity:* the forced snapshots are all in the retained set at the same boundary.\n- *Sufficiency:* retain exactly the forced-live snapshots at each boundary.\n\nThis is the proof-DAG register-liveness statement: a node is live from its definition to its last use, and the minimal register budget for a fixed schedule is the maximum live weight. Here the \"schedule\" is the request order, which is fixed, so there is no scheduling freedom, only retention freedom. That is why the answer is a width and not a pebbling optimum.\n\nLimitation: when cap < M* the optimum lies strictly above the floor, and the DP of section 2 is needed. I offer no closed form there. The general problem resembles weighted caching with non-uniform sizes, and I conjecture, but do not claim, that it is hard in general.\n\n**4. The public fixture**\n\nData: P_a=5, P_b=2, cap 5, requests a1, b2, a3, b1, a2, b3. Snapshot weights are a1:2, b2:3, a3:4, b1:2, a2:3, b3:4.\n\nCold costs P(10d+4) are 70, 48, 170, 28, 120, 68, so **cold_visits = 504**.\n\nThe floors per request are:\n\n| Request | Best earlier snapshot | Floor |\n|---|---|---|\n| a1 | none | 70 |\n| b2 | none | 48 |\n| a3 | a1 (e*=1) | 5·23 = 115 |\n| b1 | none (b2 is too deep) | 28 |\n| a2 | a1 (a3 is too deep) | 5·13 = 65 |\n| b3 | b2 (beats b1's 46) | 2·13 = 26 |\n\nThe floor sum is 352.\n\nForced liveness: a1 is live on boundaries 1–4 and b2 on boundaries 2–5. They overlap with weight 2+3 = 5 ≤ cap. The policy \"retain {a1,b2}, discard a3, b1, a2\" is feasible and attains the floor, so **optimal_visits = 352**.\n\nMinimal cap: a1 is created only at request 1 and b2 only at request 2, and both are needed later. Any floor-achieving policy therefore holds both at boundaries 2–4, which needs cap ≥ 5. So **min_required_memory = 5**, and caps 0–4 give strictly more than 352.\n\nOne-recent: the retained set after each request is the just-served snapshot (all weights ≤ 5). Each request is then preceded by a snapshot of the other history, so every request is cold and **one_recent_visits = 504**. On this fixture the policy gives no reuse at all.\n\nConvention sensitivity (derived, not a requested answer): if the cap were also applied to the transient while the new snapshot is being built and the old ones are still held (allocation before release), the floor policy would peak at a1+b2+a3 = 9 during request 3. If KV slots were shared by prefix, so that a3 physically contained a1, the same moment would cost 4+3 = 7. The contract excludes both readings. A native measurement will not, so \"5\" is a live-KV figure only.\n\n**5. Counterexample to myopic or online exactness (C4)**\n\nAfter a1, b2, a3 with cap 5, the feasible maximal retained sets are {a3} or {a1,b2}, since a3 with anything else exceeds the cap.\n\n- Continuation A = b1, a2, b3 (the fixture): {a1,b2} gives 28+65+26 = 119. {a3} gives 28+120+68 = 216, since a3 cannot serve a2.\n- Continuation B = a3, a3, a3: {a3} gives 3·15 = 45. {a1,b2} gives 115 for the first request and then, if it switches to a3, 15+15, for a total of 145.\n\nNo deterministic online choice is optimal on both, so exact online optimality is impossible here without lookahead. This is the EVALSA-04 \"delayed gain invalidates one-step exit heuristics\" phenomenon in cache form. I label it a counterexample candidate because the arithmetic is by hand and should be confirmed by `decide` or brute force.\n\n**6. Semantic preservation (C3)**\n\nThe reuse identity is function iteration: C^{d−e}(C^e(x)) = C^d(x). The mathematical content is trivial. The modelling content is whether the system factors that way. The conditions are:\n\n1. Fixed history: identical tokens and positions.\n2. The core cycle is depth-agnostic. A depth embedding, a schedule-dependent normalisation, or an early-exit signal read inside the core breaks this.\n3. The tail (blocks 11–13) reads the state but does not write retained KV slots. This is why tails are regenerated and never cached.\n4. The snapshot stores the whole causal frontier and every KV slot that later cycles read, keyed by logical visit.\n5. Determinism.\n\nCERTSTOP reports conditional fixed-history parity on a random-weight CPU reference with no trained-checkpoint evaluation. So C3 for trained models and GPU kernels is untested. Floating-point non-associativity means \"equality\" should be preregistered as bitwise under deterministic kernels, or as a tolerance otherwise.\n\n**7. Decisive native experiment**\n\nThe steps are:\n\n1. Implement the retained-set state machine twice: a symbolic version and a version on a random-weight recurrent-block model with visit counters.\n2. Generate streams from the independent generator in the recipe, with structure groups held out.\n3. For each stream and cap, compute the DP optimum, the floor, and the width M*, then run the optimal, one-recent, random-eviction and sham-reuse arms.\n4. Apply the preregistered rejections:\n   - a counted visit differing from the contract cost rejects the cost model;\n   - a DP value below the floor rejects C1;\n   - a brute-force minimal cap differing from M* rejects C2;\n   - cold/resume disagreement under deterministic kernels rejects C3 for that architecture.\n5. Report live bytes, peak allocated bytes and kernel time as separate columns. C5 predicts that no single affine map from (visits, live weight) explains time and peak allocation across groups. This is a conjecture; snapshot copy cost and allocator behaviour are the suspected confounders.\n\nThe unit of analysis is the stream root. No performance claim is made here.\n\n**8. Lean target**\n\nDefinitions: `Snap := H × ℕ`, `weight s := 1 + s.2`, `cost`, `step`, `Feasible`, `floor` and `liveWidth`.\n\nTargets, in order of difficulty:\n\n1. `monotone_total`, the CERTSTOP telescoping identity, by induction on the depth list.\n2. `resume_eq_cold`, via `Function.iterate_add_apply`.\n3. The fixture facts 504, 352, 504 and minimal cap 5, by `decide` over a `Finset` of retained sets (six snapshots, so at most 64 sets per step).\n4. `floor_le_cost` in general.\n5. `floor_achievable_iff`, which needs the invariant \"retained ⊆ previously served\".\n\nItems 1–3 should be routine. Items 4 and 5 are the real formalisation work and are where a flaw in my sketches would surface, most likely in tie-handling when the same (h,d) is served repeatedly.",
+  "training_eligible": false
+}

@@ -1,0 +1,277 @@
+{
+  "answer_keys": [
+    "min_cyclic_error",
+    "min_grouped_error",
+    "min_worst_error",
+    "cyclic_full_rank_modules",
+    "full_order_gap"
+  ],
+  "custody": "research_only",
+  "format": "===DECISION_JSON=== followed by a single JSON object, then ===SCIENTIFIC_PRINT=== followed by 1000–3000 words of mathematical derivations, limitations and testable propositions. Do not present a conjecture as a verified theorem.",
+  "packet_sha256": "f8949b513331026f465ac3e2307b851cda60024aaedc4d4686a0efde1518364e",
+  "previous_observation": {
+    "decision": {
+      "claims": [
+        {
+          "falsifier": "Any finite word and matrix assignment where the identity fails; it is a ring identity, so a failure would indicate a composition-order convention mismatch.",
+          "hypotheses": [
+            "Modules are elements of an associative ring (here 2x2 integer matrices)",
+            "One variant per physical module, shared across all visits",
+            "The word is a finite list"
+          ],
+          "id": "C1",
+          "lean_target": "theorem telescope {R} [Ring R] (A B : ι → R) (w : List ι) : (w.map B).reverse.prod - (w.map A).reverse.prod = sum over splits w = pre ++ [m] ++ suf of (suf.map B).reverse.prod * (B m - A m) * (pre.map A).reverse.prod; by induction on w.",
+          "statement": "Exact shared-parameter telescoping. For a word w=(w_1..w_L) executed left to right on column vectors, full modules A_m, selected modules B_m and E_m=B_m-A_m, the composed maps satisfy W_B-W_A = sum_{k=1}^{L} B_{w_L}...B_{w_{k+1}} E_{w_k} A_{w_{k-1}}...A_{w_1}. Grouping terms by physical module gives W_B-W_A = sum_m S_m with S_m the sum over visits k with w_k=m.",
+          "status": "proof_candidate"
+        },
+        {
+          "falsifier": "Independent exact enumeration of the 7 feasible allocations giving any different error table.",
+          "hypotheses": [
+            "Packet matrices, cap 10, costs 4 and 2",
+            "Rank-1 variant means zeroing the second row",
+            "Left-to-right execution on column vectors, squared Frobenius error",
+            "Hand-enumerated here; not machine-checked"
+          ],
+          "id": "C2",
+          "lean_target": "Define A0 A1 A2 : Matrix (Fin 2) (Fin 2) ℤ, trunc, the two word products and frobSq; prove the 14 error values and the minima by decide or norm_num over a Finset of allocations Fin 3 → Bool filtered by cost ≤ 10.",
+          "statement": "On the packet fixture, the allocation that keeps full the two modules with the largest local truncation error (modules 1 and 2; local errors 8 and 13 versus 1 for module 0) is the unique cyclic optimum (error 4640) but the unique worst feasible allocation for the grouped word (error 10400, versus 8320 for the other six). In the grouped word, the all-rank-1 allocation (cost 6) is strictly better than this cap-saturating allocation (cost 10). So locally optimal rank allocation is not schedule-independent, and error is not monotone in retained rank.",
+          "status": "counterexample_candidate"
+        },
+        {
+          "falsifier": "A family with orthogonal first-order images where the eps^2 coefficient of the error is not additive. Note the packet fixture is outside this regime (truncations are O(1)), so it does not test C3.",
+          "hypotheses": [
+            "Small perturbations (eps to 0 with fixed A and L)",
+            "Pairwise orthogonality of the sensitivity images for the candidate set",
+            "Finite word"
+          ],
+          "id": "C3",
+          "lean_target": "Polynomial version: for B_m = A_m + t•E_m, the t^1 coefficient of W_B - W_A equals sum_m J_m E_m; then the t^2 coefficient of frobSq equals the Gram sum. Requires a definition of J as a linear map and of frobSq as trace (Mᵀ M).",
+          "statement": "First-order separability. Let J_m^w(E) = sum_{k: w_k=m} A_{w_L}...A_{w_{k+1}} E A_{w_{k-1}}...A_{w_1} be the shared directional sensitivity of word w to module m. If ||E_m||_F <= eps for all m, then ||W_B-W_A||_F^2 = sum_{m,m'} <J_m E_m, J_{m'} E_{m'}> + O(eps^3). Hence if the images J_m E_m are pairwise Frobenius-orthogonal for all candidate perturbations, the objective is additive across modules to second order and per-module allocation with weights ||J_m^w E_m||^2 is optimal to that order. The weights depend on w.",
+          "status": "proof_candidate"
+        },
+        {
+          "falsifier": "None within the hypotheses (standard commutative-monoid fact); the fixture violates the hypothesis and shows the conclusion can fail without it.",
+          "hypotheses": [
+            "Pairwise commutation of {A_m, B_m} across all m",
+            "Equal visit multisets"
+          ],
+          "id": "C4",
+          "lean_target": "List.Perm.prod_eq' with pairwise Commute hypothesis on the mapped lists.",
+          "statement": "Schedule invariance under commutation. If all selected and full modules pairwise commute and two words have the same multiset of visits, both words give identical composed maps for every allocation, so the order gap is zero and the optimal allocations coincide.",
+          "status": "proof_candidate"
+        },
+        {
+          "falsifier": "Preregistered experiment below: no allocation-by-schedule interaction beyond the sham band, or the Gram allocation not better than local allocation across independent roots.",
+          "hypotheses": [
+            "Trained shared-block model with both schedules runnable",
+            "Compression perturbations small enough for the Gram objective to be informative",
+            "Calibration and evaluation data disjoint"
+          ],
+          "id": "C5",
+          "lean_target": "None for the empirical claim; only the finite model in C2 and the identities C1, C3, C4 are formal targets.",
+          "statement": "In trained looped models, a recurrence-aware allocation using the word-specific Gram objective of C3 on calibration inputs will beat local-spectrum allocation at equal memory, and the ranking of allocations will change between cyclic and block-major execution. Untested; no native evidence is claimed.",
+          "status": "conjecture"
+        }
+      ],
+      "data_recipe": {
+        "admission": "No provider material; measure unique and loss-bearing tokens; this output is research-only and not training-eligible.",
+        "generator": "Independent generator of small integer or rational module sets and words, with exact enumeration of allocations; separately, calibration text for native runs drawn without provider material.",
+        "holdout": "Reserve whole structure groups: word shapes (e.g. interleaved versus block-major versus mixed) and commuting versus non-commuting module families.",
+        "labels": "Exact integer Frobenius errors from enumeration, or kernel-checked values for the finite model; native labels are full-model outputs under the same schedule.",
+        "supervision": "Terminal output error only for the allocation objective; intermediate per-visit states recorded for telescoping diagnostics, with no gradient through them."
+      },
+      "exact_answers": {
+        "cyclic_full_rank_modules": "2",
+        "full_order_gap": "31360",
+        "min_cyclic_error": "4640",
+        "min_grouped_error": "8320",
+        "min_worst_error": "10400"
+      },
+      "experiment": {
+        "control": "(a) No-op sham: factorise each block and reconstitute at full rank, same code path. (b) Norm-matched random sham: perturbation of the same Frobenius norm and rank as the truncation residual but in a random direction. (c) Schedule-only arm: full weights under both words. (d) Clean repair: restoring one compressed module to full within a compressed model, versus corruption: compressing one module within a full model.",
+        "cost_accounting": "Physical memory counted once per shared module; executed work counted per visit (actual matrix-vector operations and wall time), reported separately for each word.",
+        "falsifier": "Reject the mechanism if the allocation-by-schedule interaction is within the sham band across roots, or if the first-order Gram prediction does not rank allocations better than local spectrum ranking at the preregistered power.",
+        "hypothesis": "Compression error and schedule change are distinct interventions with a non-zero interaction: the allocation that minimises output divergence under the cyclic word differs from the one under the block-major word, as predicted by word-specific sensitivities J_m^w.",
+        "independent_unit": "Independently trained root (seed or lineage); inputs and visits are nested within root and are not independent units.",
+        "metric": "Per-input output divergence from the full model under the same schedule (approximation error), reported separately from the full-versus-full divergence across schedules (order gap); plus NLL deltas within a single panel only."
+      },
+      "packet_sha256": "c225516f5d4e6cd7a561bab143628b73dcd0ef2eb172a9dcc99bceda85e2223c"
+    },
+    "finite_observation": {
+      "correct": 5,
+      "evidence_class": "independently_recomputed_finite_fixture_only",
+      "experiment_status": "native_experiment_not_executed",
+      "frozen_sha256": "b8763f3f648f4f43b1d6c503fab88cbeee926132d0b30e3c410c53635587770b",
+      "observation_sha256": "b3221bfcdabf306d406ecceccaa0d3a72e6171cbad814ed51297dcc8a7479317",
+      "round": 1,
+      "schema": "dg.lab_syn01.v1",
+      "scores": {
+        "cyclic_full_rank_modules": {
+          "correct": true,
+          "predicted": "2",
+          "verified": "2"
+        },
+        "full_order_gap": {
+          "correct": true,
+          "predicted": "31360",
+          "verified": "31360"
+        },
+        "min_cyclic_error": {
+          "correct": true,
+          "predicted": "4640",
+          "verified": "4640"
+        },
+        "min_grouped_error": {
+          "correct": true,
+          "predicted": "8320",
+          "verified": "8320"
+        },
+        "min_worst_error": {
+          "correct": true,
+          "predicted": "10400",
+          "verified": "10400"
+        }
+      },
+      "theorem_status": "independent_proof_review_pending",
+      "total": 5,
+      "track": "rank_allocation",
+      "training_eligible": false
+    },
+    "scope": "prior discovery result; claims and native experiment remain unverified"
+  },
+  "research_question": "Develop a recurrence-aware parameter-compression objective for shared physical operators. Relate the telescoping error of ordered compositions to directional sensitivities, parameter sharing and schedule ordering. Find a counterexample to locally optimal rank allocation, or state sufficient conditions for separability. Derive a sound BPD-guided experiment that distinguishes approximation error from schedule change.",
+  "response_contract": {
+    "claims": [
+      {
+        "falsifier": "Concrete scope failure or discriminating witness",
+        "hypotheses": [
+          "Explicit assumptions"
+        ],
+        "id": "C1",
+        "lean_target": "Formal statement or required definitions",
+        "statement": "Precise mathematical claim",
+        "status": "proof_candidate|counterexample_candidate|conjecture"
+      }
+    ],
+    "data_recipe": {
+      "admission": "No provider material; measure unique and loss-bearing tokens",
+      "generator": "Independent task generator",
+      "holdout": "Reserved structure groups",
+      "labels": "Independent exact or kernel-checked targets",
+      "supervision": "Intermediate/terminal and gradient visibility"
+    },
+    "exact_answers": "Object mapping every requested answer key to an exact rational string.",
+    "experiment": {
+      "control": "Matched no-op/random/sham or symbolic control",
+      "cost_accounting": "Actual work and memory, not just nominal depth",
+      "falsifier": "Preregistered rejection criterion",
+      "hypothesis": "Mechanism-level prediction",
+      "independent_unit": "Root/lineage",
+      "metric": "Declared utility or measurement"
+    },
+    "packet_sha256": "COPY_PACKET_SHA"
+  },
+  "reviewed_new_evidence": [],
+  "round": 2,
+  "schema": "dg.lab_syn01.v1",
+  "scope": "finite synthetic discovery fixture and prospective research; no sealed evaluation, no native performance claim",
+  "seed": 21261206,
+  "source_contracts": [
+    {
+      "blob": "62335a9c2cf7be6dfa80d9c7d87accf898ce76b4",
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "id": "LSA-02",
+      "note": "Architecture A=(S,Phi,w,rho,g,sigma,pi): typed state, physical blocks, execution word, residual, gradient policy, supervision, carry. Sharing partitions form a lattice for compatible schemas; ordered words compose as a monoid. Sharing, execution count, and knowledge refinement are distinct.",
+      "path": "docs/lsa_typed_architecture_calculus_v0.md",
+      "repository": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "blob": "46e7322c3aeb4241e7b8d57f4ad44ad72a478db2",
+      "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+      "id": "RMP-MG",
+      "note": "Condition on full prior state and all inputs: deterministic recurrence creates no additional conditional mutual information about a target. Usable information, readout null directions and intervention sensitivity can change. Constructed controls are distinct from trained-model claims.",
+      "path": "papers/rmp_looped_mechinterp/monitorability_gap/theory.md",
+      "repository": "MoralityLabAI/LoopedTransformers"
+    },
+    {
+      "blob": "f874833f5803a9da7415b76e771348b44b36aa42",
+      "commit": "267d89bcf6bab38cba4fb5299c44246f1c1e09bf",
+      "id": "BPD",
+      "note": "Require physical intervention matching, independent roots, sham effects, clean repair versus corruption, scope and power preflight. Native causal effects need stronger evidence than observational readout capture.",
+      "path": "AGENTS.md",
+      "repository": "MoralityLabAI/BPD"
+    },
+    {
+      "blob": "de129ebeb2581441371bb28bc7caf0a661ebf524",
+      "commit": "e2009419799e19d138b48903eac009e049ef71ce",
+      "id": "CPU-LOOP-02",
+      "note": "Reported native 100M checkpoint Q4_0 NLL 5.0002 versus FP32 4.9853, 91.8% top-1 agreement. Block pruning degrades quality; rank-ratio .5 SVD+Q4 retains NLL 4.6872 in its depth-map panel at 319 MB blocks. Cyclic and block-major execution differ. Different panels; no direct cross-panel NLL inference.",
+      "path": "Agonist/cpu_runner/CPU_LOOP_02_REPORT.md",
+      "repository": "MoralityLabAI/DataGoblin"
+    }
+  ],
+  "track": "rank_allocation",
+  "training_eligible": false,
+  "work_contract": "Each physical module has a full 2x2 integer matrix, and a rank-at-most-one variant obtained by zeroing its second row. Choose one variant per module, shared across all visits. Memory cost is sum of the selected module costs, not per-visit charges. Execute words left to right on column vectors. On the two basis vectors the squared output error sums to the squared Frobenius difference between approximate and full composed maps. Respect the memory cap; report min_cyclic_error, min_grouped_error, min_worst_error over both words, cyclic_full_rank_modules (fewest full modules among cyclic optima), and full_order_gap (squared Frobenius distance between full words).",
+  "work_problem": {
+    "cap": 10,
+    "cyclic": [
+      0,
+      1,
+      2,
+      0,
+      1,
+      2
+    ],
+    "full": [
+      [
+        [
+          0,
+          -1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      [
+        [
+          3,
+          -1
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      [
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          -1
+        ]
+      ]
+    ],
+    "full_cost": [
+      4,
+      4,
+      4
+    ],
+    "grouped": [
+      0,
+      0,
+      1,
+      1,
+      2,
+      2
+    ],
+    "rank1_cost": [
+      2,
+      2,
+      2
+    ]
+  }
+}

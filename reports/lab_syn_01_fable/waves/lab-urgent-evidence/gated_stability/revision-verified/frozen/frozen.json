@@ -1,0 +1,400 @@
+{
+  "custody": "research_only",
+  "decision": {
+    "claims": [
+      {
+        "falsifier": "A rational (a,b,c,d) for which the closed form disagrees with symbolic differentiation, or a point pair in [0,1] whose difference quotient exceeds the endpoint maximum.",
+        "hypotheses": [
+          "g,U differentiable on the interval K=[0,1]",
+          "Lipschitz constant taken on the convex set K, so the mean-value theorem applies"
+        ],
+        "id": "C1",
+        "lean_target": "theorem gated_affine_deriv (a b c d x : ℝ) : deriv (fun y => y + (c*y+d)*((a*y+b) - y)) x = 1 + c*b + d*(a-1) + 2*c*(a-1)*x",
+        "statement": "For T(x)=x+g(x)(U(x)-x) with g,U differentiable, T'(x)=(1-g(x))+g(x)U'(x)+g'(x)(U(x)-x). In the affine family U=ax+b, g=cx+d this is T'(x)=1+cb+d(a-1)+2c(a-1)x, affine in x, so Lip_[0,1](T)=max(|T'(0)|,|T'(1)|) with T'(0)=1+cb+d(a-1) and T'(1)=1+cb+(a-1)(2c+d).",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "A nonnegative C^1 gate vanishing somewhere on [0,1], with U mapping [0,1] to itself, for which T has Lipschitz constant below 1 on [0,1].",
+        "hypotheses": [
+          "g nonnegative and C^1 on K=[0,1]",
+          "U maps K into K",
+          "gate vanishes at some point of K"
+        ],
+        "id": "C2",
+        "lean_target": "theorem closed_gate_no_contraction (g U : ℝ → ℝ) (hg : ∀ x ∈ Set.Icc (0:ℝ) 1, 0 ≤ g x) (hU : Set.MapsTo U (Set.Icc 0 1) (Set.Icc 0 1)) (x0 : ℝ) (hx0 : x0 ∈ Set.Icc (0:ℝ) 1) (h0 : g x0 = 0) (L : ℝ) (hL : ∀ x ∈ Set.Icc (0:ℝ) 1, ∀ y ∈ Set.Icc (0:ℝ) 1, |(x + g x*(U x - x)) - (y + g y*(U y - y))| ≤ L*|x-y|) (hgd : DifferentiableOn ℝ g (Set.Icc 0 1)) (hUd : DifferentiableOn ℝ U (Set.Icc 0 1)) : 1 ≤ L",
+        "statement": "Closed-gate obstruction. Let K=[0,1], g in C^1 with g>=0 on K, U(K) subset K, and g(x0)=0 for some x0 in K. Then x0 is a fixed point of T and T'(x0)=1+g'(x0)(U(x0)-x0)>=1, so Lip_K(T)>=1 and T is not a strict contraction on K. If x0 is an endpoint with g'(x0)!=0 and U(x0)!=x0, then T'(x0)>1 and x0 is repelling. Hence g bounded away from 0 on K is necessary for uniform contraction.",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "A pair (g,U) satisfying the four bounds with G*D<gamma(1-q) and two points of K whose images are not closer than the points.",
+        "hypotheses": [
+          "K convex and T-invariant",
+          "uniform bounds gamma,q,G,D hold on all of K"
+        ],
+        "id": "C3",
+        "lean_target": "theorem gate_slack_contraction: from HasDerivAt hypotheses and the four bounds on a convex set K, derive LipschitzOnWith ⟨1 - γ*(1-q) + G*D, _⟩ T K via Convex.lipschitzOnWith_of_nnnorm_deriv_le",
+        "statement": "Sufficient gate-slack condition. If on convex invariant K: gamma<=g<=1 with gamma>0, |U'|<=q<1, |g'|<=G and |U(x)-x|<=D, then Lip_K(T)<=1-gamma(1-q)+G*D. So T is a contraction whenever G*D<gamma(1-q). For gate 0 of the work problem (G=0, gamma=1/2, q=1/2) the bound gives 3/4 and is tight.",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "A trajectory starting in K' with per-step error at most 1/100 that leaves K' or whose deviation reaches 1/15.",
+        "hypotheses": [
+          "x_0 in K'",
+          "per-visit error at most eps",
+          "robust invariance of K' checked exactly",
+          "1-Lipschitz readout with one-sided margin m; replace m by m/2 when two approximated values are compared"
+        ],
+        "id": "C4",
+        "lean_target": "theorem robust_local_err (T : ℝ → ℝ) (lo hi L ε : ℝ) (hL1 : L < 1) (hinv : ∀ x ∈ Set.Icc lo hi, T x ∈ Set.Icc (lo+ε) (hi-ε)) (hLip : LipschitzOnWith ⟨L, _⟩ T (Set.Icc lo hi)) : ∀ k, |x' k - x k| ≤ ε * (1 - L^k)/(1 - L); plus example by norm_num for lo=2/5, hi=3/4, T x = 5/4*x - x^2/2",
+        "statement": "Local-to-global certificate. If K' subset K satisfies T(K') subset K' shrunk by eps (robust invariance), Lip_K'(T)<=L'<1, and per-visit error is at most eps with x~_0=x_0 in K', then all exact and computed iterates stay in K' and |x~_k-x_k|<=eps(1-L'^k)/(1-L')<eps/(1-L') for all k. Work-problem instance: for gate (1,0), K'=[2/5,3/4] gives T(K')=[21/50,21/32], L'=17/20 and all-visit bound 1/15<1/10. On all of [0,1] with L=5/4 the bound certifies only k<=5 (E_5=2101/25600<1/10<E_6=11529/102400). Gate (-1,1) is the reflection conjugate, with K'=[1/4,3/5].",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "An arithmetic error in T(1/100)-1/100=49/20000, or a proof that the orbit of 1/100 does not enter (1/4,3/4].",
+        "hypotheses": [
+          "exact arithmetic",
+          "domain [0,1]",
+          "decision threshold placed between the repelling and attracting fixed points"
+        ],
+        "id": "C5",
+        "lean_target": "example : let T : ℚ → ℚ := fun x => 5/4*x - 1/2*x^2; T (1/100) - 1/100 = 49/20000 ∧ (49:ℚ)/20000 < 3/200 ∧ T (1/2) = 1/2 := by norm_num",
+        "statement": "Small one-step residual does not certify a decision when L>=1. For gate (1,0), T(x)=5x/4-x^2/2 at x=1/100 has residual 49/20000, below the contractive-style threshold 3/200, yet the orbit converges to the attracting fixed point 1/2, at distance 49/100. A readout thresholded at 1/4 is decided wrongly by a residual-based early exit. This is the recurrent analogue of delayed gain defeating one-step exit heuristics in EVALSA-04.",
+        "status": "counterexample_candidate"
+      },
+      {
+        "falsifier": "Two points in [0,1] whose images under T_0 after T_1 differ by more than 15/16 of their distance.",
+        "hypotheses": [
+          "all letters share the invariant set K",
+          "errors are additive per letter"
+        ],
+        "id": "C6",
+        "lean_target": "LipschitzOnWith.comp specialised to a List of maps on Set.Icc 0 1; induction on the word for the weighted error sum",
+        "statement": "Word-level contraction. For an execution word w=(i_1,...,i_k) over blocks T_i with a common invariant K, Lip_K(T_w)<=prod_j L_{i_j}, and with per-letter errors eps_j the accumulated error is at most sum_j eps_j*prod_{i>j}L_i. Contraction is a property of words, not letters: the two-letter word (gate 1 then gate 0) has exact Lipschitz constant (3/4)(5/4)=15/16<1 on [0,1] although gate 1 alone has L=5/4.",
+        "status": "proof_candidate"
+      },
+      {
+        "falsifier": "Live and gate-frozen amplification statistically indistinguishable across independent roots, or their difference uncorrelated with |Dg||U-x|.",
+        "hypotheses": [
+          "gate and proposal separately addressable in the native model",
+          "perturbation radii in the linear-plus-quadratic regime"
+        ],
+        "id": "C7",
+        "lean_target": "None; empirical. Supporting definition: DT=[(I-G)+G DU]+diag(U-x)Dg.",
+        "statement": "In trained gated recurrent models, the live-minus-gate-frozen local amplification equals the gate term Dg applied to the perturbation times (U-x) to first order. It is near zero at states where the proposal agrees with the state, and it is the dominant source of measured expansion near nearly closed gates.",
+        "status": "conjecture"
+      }
+    ],
+    "data_recipe": {
+      "admission": "No provider material is admitted to training; count unique and loss-bearing tokens per item.",
+      "generator": "Independent sampler of rational (a,b,c,d) and vector analogues, with gate range in [0,1] and invariance verified exactly; seeds disjoint from this packet; includes heterogeneous execution words.",
+      "holdout": "Reserve structure groups: sign of c(a-1); closed gate at an endpoint versus gate bounded away from zero; globally expansive but locally contractive cases; non-invariant cases; mixed words with product below 1 containing an expansive letter.",
+      "labels": "Exact rational L, E_k, certificate horizon k*, robust-invariant subinterval flags and closed-gate flags from symbolic evaluation, checked by CAS or Lean norm_num.",
+      "supervision": "Terminal certificate label plus per-visit error bound as intermediate targets; gradients visible only on the training split."
+    },
+    "exact_answers": {
+      "E_0": "37/1600",
+      "E_1": "61/1600",
+      "E_2": "61/1600",
+      "L_0": "3/4",
+      "L_1": "5/4",
+      "L_2": "5/4",
+      "certified_count": "3",
+      "contractive_count": "1"
+    },
+    "experiment": {
+      "control": "(i) Gate-freeze sham: same perturbation, gate held at its unperturbed value. (ii) Norm-matched perturbation in a direction with zero measured gate sensitivity. (iii) No-op re-run for the noise floor. (iv) Symbolic control on the affine fixture, where the predictions are exact (gate 1: live 5/4 and frozen 1 at x=0; live=frozen=3/4 at x=1/2). (v) Clean-repair versus corruption direction, as BPD requires.",
+      "cost_accounting": "Count actual forward visits: live, frozen and sham at each of six signed radii per site, plus no-op repeats. Report stored states, wall-clock, and the power preflight against nominal depth k.",
+      "falsifier": "Preregistered: reject if the live-minus-frozen odd part disagrees with g'(U-x) in sign or beyond the preregistered tolerance on more than the preregistered share of roots, if sham effects equal live effects, or if any decision flip occurs at a site with verified invariance and margin above the bound.",
+      "hypothesis": "For a signed state perturbation of radius r at site x, the odd part (T(x+r)-T(x-r))/(2r) estimates T'(x) and the even part (T(x+r)+T(x-r)-2T(x))/r^2 estimates T''(x). Under a gate-freeze sham the odd part drops by exactly g'(x)(U(x)-x). The predicted drop is zero where U(x)=x and largest in magnitude at nearly closed gates with a disagreeing proposal.",
+      "independent_unit": "Training root (seed lineage); perturbation sites and radii nested within root.",
+      "metric": "Signed amplification ratios at r in plus/minus {r1,r2,r3}; live-minus-frozen odd part compared with independently measured g'(U-x); fraction of readout decisions flipped as a function of margin divided by the bound E_k."
+    },
+    "packet_sha256": "bd73e6149c5406d35c3d2e176c1d5f84ecdf4bccf0b9070ca34d4a5aad3822bb"
+  },
+  "frozen_sha256": "cadbff427d066a02ce82351b8093bc4032b49fabb37a76a025029f828a222977",
+  "packet": {
+    "answer_keys": [
+      "L_0",
+      "E_0",
+      "L_1",
+      "E_1",
+      "L_2",
+      "E_2",
+      "contractive_count",
+      "certified_count"
+    ],
+    "custody": "research_only",
+    "format": "===DECISION_JSON=== followed by a single JSON object, then ===SCIENTIFIC_PRINT=== followed by 1000–3000 words of mathematical derivations, limitations and testable propositions. Do not present a conjecture as a verified theorem.",
+    "packet_sha256": "bd73e6149c5406d35c3d2e176c1d5f84ecdf4bccf0b9070ca34d4a5aad3822bb",
+    "previous_observation": {
+      "decision": {
+        "claims": [
+          {
+            "falsifier": "A C^1 pair (g,U) on an interval where the product-rule identity fails, or use on a non-convex K where the mean-value step breaks.",
+            "hypotheses": [
+              "K convex and T(K) subset K",
+              "g,U are C^1 on K",
+              "0<=g<=1 on K for the interpolation reading"
+            ],
+            "id": "C1",
+            "lean_target": "theorem gated_deriv (g U : ℝ → ℝ) (x : ℝ) (hg : DifferentiableAt ℝ g x) (hU : DifferentiableAt ℝ U x) : deriv (fun y => y + g y * (U y - y)) x = (1 - g x) + g x * deriv U x + deriv g x * (U x - x)",
+            "statement": "For differentiable g,U on a convex invariant set K with T(x)=x+g(x)(U(x)-x), T'(x)=(1-g(x))+g(x)U'(x)+g'(x)(U(x)-x). Hence Lip(T) <= sup_K[(1-g)+g|U'|] + sup_K|g'||U-x|, and for scalar C^1 maps on an interval Lip(T)=sup_K|T'|.",
+            "status": "proof_candidate"
+          },
+          {
+            "falsifier": "An arithmetic error in T(1)=1 or T'(1)=2; none found on hand check.",
+            "hypotheses": [
+              "Exact rational arithmetic",
+              "Domain [0,1]"
+            ],
+            "id": "C2",
+            "lean_target": "example : let T : ℚ → ℚ := fun x => 1/2 - x + 3/2*x^2; T 1 = 1 ∧ |T 1 - T (9/10)| > 1 * |1 - 9/10|",
+            "statement": "Convex gating with a contractive proposal does not imply contraction. On [0,1] with U(x)=1/2-x/2 (|U'|=1/2) and g(x)=1-x in [0,1], T(x)=1/2-x+3x^2/2 maps [0,1] into [1/3,1], has fixed point x=1 with T'(1)=2, so no Lipschitz constant below 2 exists and x=1 is repelling.",
+            "status": "counterexample_candidate"
+          },
+          {
+            "falsifier": "A trajectory satisfying all hypotheses whose error exceeds E_k; or a native system where perturbed iterates leave K, which voids the hypothesis rather than the theorem.",
+            "hypotheses": [
+              "Invariance of K for both exact and perturbed trajectories (or projection onto K, which is 1-Lipschitz)",
+              "Uniform per-visit error eps",
+              "Uniform L on K",
+              "Readout Lipschitz constant 1"
+            ],
+            "id": "C3",
+            "lean_target": "theorem err_accum (T : ℝ → ℝ) (L ε : ℝ) (hL : ∀ x ∈ K, ∀ y ∈ K, |T x - T y| ≤ L*|x-y|) (x x' : ℕ → ℝ) (hx : ∀ n, x (n+1) = T (x n)) (hx' : ∀ n, |x' (n+1) - T (x' n)| ≤ ε) (h0 : x' 0 = x 0) (hK : ∀ n, x n ∈ K ∧ x' n ∈ K) : ∀ k, |x' k - x k| ≤ ε * ∑ j in Finset.range k, L^j",
+            "statement": "If the computed iterates satisfy |x~_{j+1}-T(x~_j)|<=eps, all exact and computed iterates stay in K, Lip_K(T)<=L and x~_0=x_0, then |x~_k-x_k|<=eps*sum_{j<k}L^j. If a 1-Lipschitz readout has decision margin m>E_k (one-sided comparison against an exact threshold) or m>2E_k (comparison of two approximated values), the decision at visit k equals the exact one.",
+            "status": "proof_candidate"
+          },
+          {
+            "falsifier": "A map with L>=1 where small residual reliably implies small distance would only show the bound is not necessary; a map with L<1 violating the inequality would refute it.",
+            "hypotheses": [
+              "L<1 uniform on K",
+              "K closed and invariant"
+            ],
+            "id": "C4",
+            "lean_target": "Mathlib: ContractingWith.dist_fixedPoint_le style statement specialised to T restricted to Set.Icc 0 1",
+            "statement": "If L<1 on invariant complete K, the fixed point x* satisfies |x-x*|<=|T(x)-x|/(1-L). Stopping when the residual r obeys r/(1-L)<m (or <m/2 two-sided) certifies the decision. No such residual certificate follows when L>=1.",
+            "status": "proof_candidate"
+          },
+          {
+            "falsifier": "Gate-frozen and gate-live amplification ratios statistically indistinguishable across independent roots, or expansion uncorrelated with |Dg||U-x|.",
+            "hypotheses": [
+              "Gate and proposal are separately addressable in the native model",
+              "Perturbation radii stay within the linear-plus-quadratic regime"
+            ],
+            "id": "C5",
+            "lean_target": "None; empirical. The supporting definition is the split DT = [(I-G)+G DU] + diag(U-x) Dg.",
+            "statement": "In trained gated recurrent models, expansion along the recurrence is concentrated where |Dg|*|U-x| is large (gates switching while the proposal disagrees with the state), and freezing the gate at its unperturbed value removes most of the measured local expansion.",
+            "status": "conjecture"
+          }
+        ],
+        "data_recipe": {
+          "admission": "No provider material is admitted to training; count unique and loss-bearing tokens per item.",
+          "generator": "Independent sampler of rational (a,b,c,d) and vector analogues with gate range verified inside [0,1] on K; seeds disjoint from this packet.",
+          "holdout": "Reserve structure groups by sign of c*(a-1), by presence of a fixed point at a closed gate, and by non-invariant cases.",
+          "labels": "Exact rational L, E_k and invariance flags from symbolic endpoint or critical-point evaluation; Lean- or CAS-checked.",
+          "supervision": "Terminal certificate labels plus intermediate per-visit error; gradients visible only on the training split."
+        },
+        "exact_answers": {
+          "E_0": "17/1280",
+          "E_1": "13/160",
+          "E_2": "3/20",
+          "L_0": "1/4",
+          "L_1": "3/2",
+          "L_2": "2",
+          "certified_count": "3",
+          "contractive_count": "1"
+        },
+        "experiment": {
+          "control": "(i) Gate-freeze sham: same perturbation, gate held at the unperturbed value. (ii) Norm-matched perturbation in a direction with zero gate sensitivity. (iii) No-op re-run for noise floor.",
+          "cost_accounting": "Count actual forward visits (live, frozen, sham at each signed radius), stored states, and wall-clock; report against nominal depth k.",
+          "falsifier": "Preregistered: reject if the live-minus-frozen amplification does not match g'(U-x) within the preregistered tolerance in sign and magnitude on at least the preregistered share of roots, or if sham effects equal live effects.",
+          "hypothesis": "The local amplification of a signed state perturbation of radius r equals T'(x)r+T''(x)r^2/2, and the part attributable to the gate is g'(x)(U(x)-x)r, which vanishes under a gate-freeze sham.",
+          "independent_unit": "Training root (seed lineage); perturbation sites nested within root.",
+          "metric": "Signed amplification ratio (x~_{t+1}-x_{t+1})/r for r in ±{r1,r2,r3}; odd part estimates T', even part T''; fraction of decisions flipped versus margin/E_k."
+        },
+        "packet_sha256": "8d0ab78d26ff0ddfa6ff8b82a28ea572fc6417e48ccafd7396b5da33e7eed5db"
+      },
+      "finite_observation": {
+        "correct": 8,
+        "evidence_class": "independently_recomputed_finite_fixture_only",
+        "experiment_status": "native_experiment_not_executed",
+        "frozen_sha256": "164a679fbb4a12f6824124e849bc688dab0bc0fcaca845afdd75c1f40b6c9cc6",
+        "observation_sha256": "b0c2ba538e836c0b0511912a58a837db311f7e699a5f8b79745b5cbe7f0f2265",
+        "round": 1,
+        "schema": "dg.lab_syn01.v1",
+        "scores": {
+          "E_0": {
+            "correct": true,
+            "predicted": "17/1280",
+            "verified": "17/1280"
+          },
+          "E_1": {
+            "correct": true,
+            "predicted": "13/160",
+            "verified": "13/160"
+          },
+          "E_2": {
+            "correct": true,
+            "predicted": "3/20",
+            "verified": "3/20"
+          },
+          "L_0": {
+            "correct": true,
+            "predicted": "1/4",
+            "verified": "1/4"
+          },
+          "L_1": {
+            "correct": true,
+            "predicted": "3/2",
+            "verified": "3/2"
+          },
+          "L_2": {
+            "correct": true,
+            "predicted": "2",
+            "verified": "2"
+          },
+          "certified_count": {
+            "correct": true,
+            "predicted": "3",
+            "verified": "3"
+          },
+          "contractive_count": {
+            "correct": true,
+            "predicted": "1",
+            "verified": "1"
+          }
+        },
+        "theorem_status": "independent_proof_review_pending",
+        "total": 8,
+        "track": "gated_stability",
+        "training_eligible": false
+      },
+      "scope": "prior discovery result; claims and native experiment remain unverified"
+    },
+    "research_question": "Develop a local-to-global error certificate for state-dependent gated recurrent updates. Derive the gate-derivative contribution and show why convex interpolation alone does not ensure contraction. Connect a valid uniform bound to decision margins and residual stopping certificates. Specify a signed-radius intervention, sham and prospective test.",
+    "response_contract": {
+      "claims": [
+        {
+          "falsifier": "Concrete scope failure or discriminating witness",
+          "hypotheses": [
+            "Explicit assumptions"
+          ],
+          "id": "C1",
+          "lean_target": "Formal statement or required definitions",
+          "statement": "Precise mathematical claim",
+          "status": "proof_candidate|counterexample_candidate|conjecture"
+        }
+      ],
+      "data_recipe": {
+        "admission": "No provider material; measure unique and loss-bearing tokens",
+        "generator": "Independent task generator",
+        "holdout": "Reserved structure groups",
+        "labels": "Independent exact or kernel-checked targets",
+        "supervision": "Intermediate/terminal and gradient visibility"
+      },
+      "exact_answers": "Object mapping every requested answer key to an exact rational string.",
+      "experiment": {
+        "control": "Matched no-op/random/sham or symbolic control",
+        "cost_accounting": "Actual work and memory, not just nominal depth",
+        "falsifier": "Preregistered rejection criterion",
+        "hypothesis": "Mechanism-level prediction",
+        "independent_unit": "Root/lineage",
+        "metric": "Declared utility or measurement"
+      },
+      "packet_sha256": "COPY_PACKET_SHA"
+    },
+    "reviewed_new_evidence": [],
+    "round": 2,
+    "schema": "dg.lab_syn01.v1",
+    "scope": "finite synthetic discovery fixture and prospective research; no sealed evaluation, no native performance claim",
+    "seed": 21261209,
+    "source_contracts": [
+      {
+        "blob": "476891f937e01ffd0ff736fd42cd2f5566efb088",
+        "commit": "6c1722799857f7abc0cf6f3d52c664a0cf627ec5",
+        "id": "EVALSA-04",
+        "note": "Finite graded Bellman quotient retains stop rewards, action legality, costs, and successor class masses. Sup-norm Bellman residuals telescope; the strict action margin must exceed twice the successor error (one error for exact STOP). Delayed gain invalidates one-step exit heuristics.",
+        "path": "research/evalsa04/README.md",
+        "repository": "MoralityLabAI/EvalMath"
+      },
+      {
+        "blob": "62335a9c2cf7be6dfa80d9c7d87accf898ce76b4",
+        "commit": "f86175f6a31c4d64f86f773df8e5cd78b70e5684",
+        "id": "LSA-02",
+        "note": "Architecture A=(S,Phi,w,rho,g,sigma,pi): typed state, physical blocks, execution word, residual, gradient policy, supervision, carry. Sharing partitions form a lattice for compatible schemas; ordered words compose as a monoid. Sharing, execution count, and knowledge refinement are distinct.",
+        "path": "docs/lsa_typed_architecture_calculus_v0.md",
+        "repository": "MoralityLabAI/LoopedTransformers"
+      },
+      {
+        "blob": "f874833f5803a9da7415b76e771348b44b36aa42",
+        "commit": "267d89bcf6bab38cba4fb5299c44246f1c1e09bf",
+        "id": "BPD",
+        "note": "Require physical intervention matching, independent roots, sham effects, clean repair versus corruption, scope and power preflight. Native causal effects need stronger evidence than observational readout capture.",
+        "path": "AGENTS.md",
+        "repository": "MoralityLabAI/BPD"
+      },
+      {
+        "blob": "4161bc7648d1719f0081b6609629825fd64adb49",
+        "commit": "5f1cc5ec43a56dd3461b6d4983fa27e593badfd8",
+        "id": "HG-EPD",
+        "note": "Convex learned per-slot update gates improved hidden Brier on a synthetic pilot, but gates are not a contraction proof. Opaque evidence can improve transition prediction while misspecified hidden belief revision degrades. Native causal and dynamic reliability extensions require controls.",
+        "path": "reports/hg_epd_01/HG_EPD_01_RESEARCH_REPORT.md",
+        "repository": "MoralityLabAI/DataGoblin"
+      }
+    ],
+    "track": "gated_stability",
+    "training_eligible": false,
+    "work_contract": "On x in [0,1], proposal U(x)=a*x+b and gate g(x)=c*x+d for each listed candidate. T(x)=x+g(x)*(U(x)-x). Every coefficient is a rational string. For each gate compute the exact Lipschitz constant L=max(|T'(0)|,|T'(1)|) (T is quadratic). For each declared update-error epsilon, after k visits with initial error zero, the bound E_k=epsilon*sum_{j=0}^{k-1} L^j. The strict decision certificate holds if E_k<margin. Report L_0,L_1,L_2,E_0,E_1,E_2,contractive_count,certified_count. These are analytic bounds under the stipulated interval-invariance and error hypotheses; check invariance separately in your derivation.",
+    "work_problem": {
+      "U": [
+        "1/2",
+        "1/4"
+      ],
+      "epsilon": "1/100",
+      "gates": [
+        [
+          "0",
+          "1/2"
+        ],
+        [
+          "1",
+          "0"
+        ],
+        [
+          "-1",
+          "1"
+        ]
+      ],
+      "k": 3,
+      "margin": "1/10"
+    }
+  },
+  "provenance": {
+    "kind": "reconciled_fable",
+    "message_id": "msg_011ChXASYke4AyT51qGtkquZ",
+    "raw_sha256": "249abada5c1fa0fe80b4912127d9bfc333704ef9f857d5bd6e3a827f4907b6d5",
+    "result_sha256": "06ced83d2c398c71d29e20ebe3e4b89b9eac99a24a5e0e6dd3b4aeeaa762ddbe",
+    "submission": "63eb6c89111a5b354a117643fa7433e85d44338893fb386c7c34d57feedc1726",
+    "training_eligible": false,
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 5291,
+      "output_tokens": 13918,
+      "output_tokens_details": {
+        "thinking_tokens": 5219
+      },
+      "service_tier": "batch",
+      "speed": "standard"
+    }
+  },
+  "schema": "dg.lab_syn01.v1",
+  "scientific_print": "**Status.** Everything below is hand derivation on the public finite fixture plus proposed theory. No native experiment was run and no Lean proof was checked. \"Proof candidate\" means a pencil argument awaiting independent review.\n\n## 1. Work problem (exact)\n\nHere U(x) = x/2 + 1/4, so U(x) − x = 1/4 − x/2, and U maps [0,1] into [1/4, 3/4]. The general identity is\n\nT′(x) = (1 − g) + g·U′ + g′·(U − x).\n\nIn the affine family this becomes T′(x) = 1 + cb + d(a−1) + 2c(a−1)x. It is affine in x, so the endpoint maximum of |T′| is the exact Lipschitz constant on [0,1].\n\n**Gate 0, (c,d) = (0, 1/2).**\n- T(x) = 3x/4 + 1/8 and T′ ≡ 3/4, so L_0 = 3/4.\n- Invariance: T([0,1]) = [1/8, 7/8] ⊂ [0,1].\n- E_0 = (1/100)(1 + 3/4 + 9/16) = 37/1600.\n\n**Gate 1, (c,d) = (1, 0).**\n- T(x) = 5x/4 − x²/2 and T′(x) = 5/4 − x, so T′(0) = 5/4, T′(1) = 1/4 and L_1 = 5/4.\n- Invariance: T is increasing on [0,1] with range [0, 3/4].\n- E_1 = (1/100)(1 + 5/4 + 25/16) = 61/1600.\n\n**Gate 2, (c,d) = (−1, 1).**\n- T(x) = 1/4 + x/4 + x²/2 and T′(x) = 1/4 + x, so L_2 = 5/4.\n- Invariance: T is increasing with range [1/4, 1].\n- E_2 = 61/1600.\n\n**Counts.** Only gate 0 has L < 1, so contractive_count = 1. All three bounds are below 1/10 = 160/1600, so certified_count = 3.\n\n**Why L_1 = L_2.** U commutes with the reflection ρ(x) = 1 − x, since 1 − U(1−x) = U(x), and the gates satisfy g_2 = g_1∘ρ. Hence T_2 = ρ∘T_1∘ρ. I checked directly that 1 − T_2(1−y) = 5y/4 − y²/2. Reflection is an isometry, so all Lipschitz data coincide.\n\n**Gate range.** All three gates take values in [0,1] on [0,1], so every update is a genuine convex interpolation. Two of the three are nevertheless expansive.\n\n## 2. Why convex interpolation does not give contraction\n\nThe frozen-gate part (1−g) + g·U′ is a convex combination of 1 and U′, so it is at most 1 in modulus when |U′| ≤ 1. The term g′(U − x) is not controlled by convexity. It measures how much the mixing weight moves, times how far the proposal sits from the state.\n\n**Closed-gate obstruction (C2, proof candidate).** Suppose g ≥ 0 on K = [0,1], U(K) ⊂ K, and g(x₀) = 0. Then T(x₀) = x₀ and T′(x₀) = 1 + g′(x₀)(U(x₀) − x₀). There are three cases:\n\n- **x₀ interior.** x₀ is a minimum of g, so g′(x₀) = 0 and T′(x₀) = 1.\n- **x₀ = 0.** g′(0) ≥ 0 and U(0) − 0 ≥ 0, so T′(0) ≥ 1.\n- **x₀ = 1.** g′(1) ≤ 0 and U(1) − 1 ≤ 0, so the product is again ≥ 0 and T′(1) ≥ 1.\n\nIn every case Lip_K(T) ≥ 1. A gate that fully closes anywhere on the invariant domain rules out uniform contraction, whatever the proposal's own contraction factor.\n\nThe fixture shows the strict version:\n- Gate 1 closes at x = 0, where U(0) = 1/4 ≠ 0 and g′ = 1, so T′(0) = 5/4 and 0 is a repelling fixed point.\n- Gate 2 closes at x = 1 with T′(1) = 5/4.\n- Both have a second, attracting fixed point at 1/2, where T′ = 3/4.\n\nThis matches the HG-EPD caution that convex gates are not a contraction proof, and it sharpens it: closing the gate is itself the obstruction.\n\n**Sufficient gate-slack condition (C3, proof candidate).** If γ ≤ g ≤ 1, |U′| ≤ q < 1, |g′| ≤ G and |U − x| ≤ D on convex invariant K, then\n\nLip_K(T) ≤ 1 − γ(1−q) + G·D.\n\nContraction therefore follows from G·D < γ(1−q): gate sensitivity times proposal disagreement must be smaller than minimum gate openness times the proposal's contraction slack. For gate 0 this gives 1 − (1/2)(1/2) + 0 = 3/4, which is tight.\n\nC2 and C3 bracket the truth. Openness γ > 0 is necessary, and γ(1−q) > G·D is sufficient. The gap between them is an open question for vector-valued gates.\n\n## 3. Local-to-global certificates\n\n**Finite-horizon global bound.** With L = 5/4 on [0,1], E_k = (1/25)((5/4)^k − 1). This gives\n- E_5 = 2101/25600 ≈ 0.082 < 1/10,\n- E_6 = 11529/102400 ≈ 0.113 > 1/10.\n\nSo the global certificate for gates 1 and 2 expires at k* = 5. The work problem's k = 3 is inside that horizon. This is why certified_count = 3 despite contractive_count = 1: finite-horizon certification and contraction are different properties.\n\n**Robustly invariant subdomain (C4, proof candidate).** For gate 1 take K′ = [2/5, 3/4].\n- T is increasing, with T(2/5) = 21/50 ≥ 2/5 + 1/100 and T(3/4) = 21/32 ≤ 3/4 − 1/100.\n- So every ε-perturbed image of K′ stays in K′. This is an induction on the visit index and needs no separate hypothesis on the computed trajectory.\n- On K′, T′ ∈ [1/2, 17/20], so L′ = 17/20.\n- The error satisfies |x̃_k − x_k| < ε/(1−L′) = 1/15 < 1/10 for every k.\n\nFor gate 2 the reflected set [1/4, 3/5] works identically.\n\nThe local certificate therefore has three parts:\n1. An entry condition x₀ ∈ K′.\n2. An exact robust-invariance check.\n3. A local Lipschitz bound.\n\nIt replaces the stipulated invariance hypothesis of the global bound by a checkable one. If the initial state is outside K′ (for example near the repelling point 0), only the expiring global bound is available.\n\n**Residual stopping.** For L < 1 the fixed point satisfies |x − x*| ≤ |T(x) − x|/(1−L). With computed updates the observed residual r̃ differs from the true one by at most ε, so the sound rule is to stop when (r̃ + ε)/(1−L) < m.\n\n- Gate 0 (x* = 1/2, L = 3/4, m = 1/10): r̃ < 3/200.\n- Gate 1 on K′ (L′ = 17/20): r̃ < 1/200.\n\nFor a comparison between two approximated values, m is replaced by m/2. This is the same accounting as EVALSA-04, where the action margin must exceed twice the successor error and only one error is charged against an exact STOP value. The telescoped sup-norm Bellman residual bound is the same inequality with L in the role of the discount.\n\n**Residual stopping fails without contraction (C5, counterexample candidate).** For gate 1 at x = 1/100:\n- The residual is T(x) − x = x/4 − x²/2 = 49/20000 ≈ 0.0025, below the threshold 3/200.\n- The orbit increases monotonically to 1/2, because T(x) > x on (0, 1/2) and T is increasing.\n- A readout threshold at 1/4 is therefore eventually crossed.\n\nThe one-step residual is small because the state is near a repelling fixed point, not near its eventual destination. This is the recurrent counterpart of \"delayed gain invalidates one-step exit heuristics\".\n\n## 4. Words, sharing and execution count (LSA-02)\n\nIn the typed calculus an execution word w composes physical blocks. Lipschitz constants are submultiplicative under the word monoid. With heterogeneous letters the error bound is\n\nE_w = Σ_j ε_j Π_{i>j} L_i.\n\nThis reduces to ε·ΣL^j for a shared block.\n\nC6 uses the fixture to show that contraction belongs to words, not letters. T_0∘T_1 has derivative (3/4)(5/4 − x), so its exact constant is 15/16 < 1, although T_1 alone is expansive.\n\nThis separates three things that LSA-02 keeps distinct:\n- **Sharing** fixes which L_i repeat.\n- **Execution count** fixes the number of factors.\n- **Knowledge refinement** (whether error actually shrinks) depends on the product. It can hold for a mixed word and fail for a pure one.\n\n## 5. Decisive native experiment (not executed)\n\nThe signed-radius intervention is exact on the fixture, which gives a symbolic control. For quadratic T:\n- The odd part (T(x+r) − T(x−r))/(2r) equals T′(x).\n- The even part (T(x+r) + T(x−r) − 2T(x))/r² equals T″ = 2c(a−1), which is −1 for gate 1 and +1 for gate 2.\n\nThe gate-freeze sham applies the same perturbation while holding g at its unperturbed value. Its odd part is (1−g) + g·U′.\n\nFor gate 1 the predictions are:\n\n| Site | Live | Frozen | Difference g′(U−x) |\n|---|---|---|---|\n| x = 0 | 5/4 | 1 | 1/4 |\n| x = 1/2 | 3/4 | 3/4 | 0 (here U(1/2) = 1/2) |\n\nThe mechanism-level prediction for a native model is the same pattern: the live-minus-frozen difference tracks Dg·(U − x), vanishes where the proposal agrees with the state, and is largest at nearly closed gates.\n\nFollowing BPD, the design uses:\n- Independent training roots as the unit.\n- A norm-matched zero-gate-sensitivity direction and a no-op noise floor as controls.\n- Repair and corruption directions reported separately.\n- A power preflight before running.\n\nA readout correlation between gate activity and instability would not count as evidence. Only the physical freeze intervention separates the gate term from the frozen term.\n\n## 6. Limitations\n\n- **Scalar proofs only.** In the vector case sup|T′| becomes an operator-norm bound on the Jacobian, and the gate term is diag(U − x)·Dg. The interior case of C2 generalises less cleanly, because a coordinate gate can vanish while others do not. I conjecture, but have not proved, that the obstruction survives along the closed coordinate.\n- **C2 needs U(K) ⊂ K and g ≥ 0.** Signed or unbounded gates fall outside it.\n- **Bounds are worst-case.** E_k > m does not imply a wrong decision, so k* = 5 is where the certificate expires, not where failure begins.\n- **Robust invariance was checked for these specific rationals only.** Other parameters need their own exact check.\n- **C7 is a conjecture** about trained systems, with no supporting native data here.\n- **Lean targets are unelaborated sketches.** The norm_num examples should be routine. The closed-gate theorem needs one-sided derivative handling at endpoints, which is likely the main formalisation cost.\n\n## 7. Testable propositions\n\n1. On an independent sample of rational affine fixtures with a gate zero in [0,1], L ≥ 1 in every invariant case (C2).\n2. Whenever G·D < γ(1−q), the exact L is below 1 (C3). Violations of the inequality with L < 1 measure how loose the sufficient condition is.\n3. For expansive fixtures with an attracting interior fixed point, a robustly invariant K′ with ε/(1−L′) < m exists iff ε is below a computable threshold. The generator should label this.\n4. Residual-only early exit misclassifies seeded states near closed-gate fixed points at a rate that the (r̃ + ε)/(1−L′) rule with entry check eliminates.",
+  "training_eligible": false
+}
