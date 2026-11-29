@@ -11,10 +11,19 @@ from pathlib import Path
 
 import torch
 
-from . import SCHEMA,TOKENIZER_SHA256
-from .codec import canon,digest
-from .corpus import FAMILIES,evaluate_public
-from .probe import grade_json,greedy,ids,json_contract,permutation,probe
+from . import SCHEMA, TOKENIZER_SHA256
+from .codec import canon, digest
+from .corpus import FAMILIES, evaluate_public
+from .probe import (
+    decode_budget,
+    decode_metrics,
+    grade_json,
+    greedy,
+    ids,
+    json_contract,
+    permutation,
+    probe,
+)
 
 ROOT=Path(__file__).resolve().parents[3]
 # The native implementation is pinned by the checked-out repository commit.
@@ -154,18 +163,22 @@ def run(args):
                     for j in range(args.permutations):
                         result=probe(scorer,tok,p,g,mode,j,context=args.context)
                         result.update({"K":k,"executed_blocks_per_token":len(scorer.schedule),"kind":"semantic"})
-                        h.write(canon(result)+"\n");h.flush();receipts.append(result)
+                        h.write(canon(result)+"\n")
+                        h.flush()
+                        receipts.append(result)
                     if i%args.per_family>=args.decode_per_family:
                         continue
                     perm=permutation(p,0)
                     prompt,paths=json_contract(tok,p,mode,perm,eos)
                     prefix=ids(tok,prompt)
                     for budget in args.output_budgets:
+                        eligibility = decode_budget(paths, len(prefix), budget, args.context)
                         for label,restriction in (("free",None),("trie",paths)):
                             t0=time.perf_counter()
                             r={"id":p["id"],"family":p["family"],"mode":mode,"K":k,
                                "kind":label,"output_budget":budget,"prompt_tokens":len(prefix),
                                "executed_blocks_per_token":len(scorer.schedule)}
+                            r.update(eligibility)
                             if len(prefix)+budget>args.context:
                                 r["status"]="context_overflow"
                             else:
@@ -173,7 +186,9 @@ def run(args):
                                 r.update(grade_json(tok,d,p,g,eos,paths=restriction))
                                 r["actual_block_token_visits"]=r["work"]*len(scorer.schedule)
                             r["wall_seconds"]=time.perf_counter()-t0
-                            h.write(canon(r)+"\n");h.flush();receipts.append(r)
+                            h.write(canon(r)+"\n")
+                            h.flush()
+                            receipts.append(r)
     groups={}
     for r in receipts:
         key=canon([r["kind"],r["K"],r["mode"],r.get("output_budget")])
@@ -181,11 +196,20 @@ def run(args):
     summary={}
     for key,group in groups.items():
         complete=[r for r in group if r.get("correct") is not None]
-        summary[key]={"total":len(group),"graded":len(complete),
-                      "correct_all":sum(r.get("correct",False) for r in group)/len(group),
-                      "mean_regret_graded":float(sum(Fraction(r["regret"]) for r in complete if r.get("regret") is not None)
-                          /sum(r.get("regret") is not None for r in complete)) if any(r.get("regret") is not None for r in complete) else None,
-                      "statuses":{s:sum(r["status"]==s for r in group) for s in sorted({r["status"] for r in group})}}
+        regrets = [Fraction(r["regret"]) for r in complete if r.get("regret") is not None]
+        summary[key] = {
+            "total": len(group),
+            "graded": len(complete),
+            "correct_all": sum(r.get("correct", False) for r in group) / len(group),
+            "mean_regret_graded": float(sum(regrets) / len(regrets)) if regrets else None,
+            "statuses": {s: sum(r["status"] == s for r in group) for s in sorted({r["status"] for r in group})},
+        }
+        if group[0]["kind"] == "semantic":
+            for field in ("raw_legal_token_mass", "conditional_optimal_mass", "raw_optimal_token_mass"):
+                values = [r[field] for r in group if r["status"] == "scored"]
+                summary[key][f"mean_{field}"] = sum(values) / len(values) if values else None
+        else:
+            summary[key].update(decode_metrics(group))
     (args.out/"summary.json").write_text(json.dumps(summary,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     return summary
 
