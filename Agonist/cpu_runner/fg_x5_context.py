@@ -286,9 +286,9 @@ def run(a):
                         if mode == "ordinary":
                             out, stat = ordinary_greedy(model, pool, word, prompt, a.steps)
                         else:
-                            def draft(history, limit, current=mode):
+                            def draft(history, limit, current=mode, counts=sources):
                                 seq, source = proposal(table, history, limit, current, scores, costs[0])
-                                sources[source] += 1
+                                counts[source] += 1
                                 return seq
 
                             with TemporalSession(model, pool, len(prompt)+a.steps, word) as ss:

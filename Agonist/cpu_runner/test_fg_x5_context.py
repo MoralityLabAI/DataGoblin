@@ -5,7 +5,7 @@ pytest.importorskip("torch")
 pytest.importorskip("tokenizers")
 pytest.importorskip("psutil")
 
-from Agonist.cpu_runner.fg_x5_context import (  # noqa: E402
+from Agonist.cpu_runner.fg_x5_context import (
     H,
     accepted,
     calibrate,
