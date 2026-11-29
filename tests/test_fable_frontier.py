@@ -67,7 +67,9 @@ def test_prepare_freeze_revise(tmp_path):
     assert validate_response(proposal,packet)==architecture(EXAMPLE_ARCH)
     text="===DECISION_JSON===\n"+mp.canonical(proposal)+"\n===SCIENTIFIC_PRINT===\n"+"public derivation "*310
     assert parse_visible(text,packet)[0]==proposal
-    freeze(tmp_path/"frozen",packet,proposal,"offline fixture",{"kind":"offline_mock","training_eligible":False},20261129)
+    freeze(
+        tmp_path/"frozen",packet,proposal,"offline fixture",{"kind":"offline_mock","training_eligible":False},20261129
+    )
     obs=observe(tmp_path/"frozen"/"frozen.json",tmp_path/"observed")
     assert obs["baseline"]["correct"] and obs["experiment"]["correct"]
     assert obs["baseline"]["absolute_error"]==obs["experiment"]["absolute_error"]=="0"

@@ -134,7 +134,7 @@ def successors(s,i):
     total=sum(m for m,_ in s.worlds)
     history_ids={j for j,_ in s.history}|{i}
     return tuple((F(sum(m for m,_ in group),total),
-                  State(s.costs,normalize(group,history_ids),s.history+((i,obs),),
+                  State(s.costs,normalize(group,history_ids),(*s.history, (i, obs)),
                         s.fits-1,s.turns-1,s.work-s.costs[i]))
                  for obs,group in sorted(groups.items()))
 
@@ -258,7 +258,7 @@ def independent_q(public):
                 val=-F(costs[i],1000)
                 for obs in outcomes:
                     prob=sum(m for m,v in possible if v[i]==obs)/mass
-                    child=recurse(hist+((i,obs),),remaining_f-1,remaining_t-1,remaining_w-costs[i])
+                    child=recurse((*hist, (i, obs)),remaining_f-1,remaining_t-1,remaining_w-costs[i])
                     val+=prob*max(q for _,q in child)
                 output.append(({"run":i},val))
         if hist:

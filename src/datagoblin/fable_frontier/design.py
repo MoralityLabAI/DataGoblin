@@ -104,7 +104,10 @@ def public_packet(config,*,round_index=1,previous=None):
             "interventions":[{"id":a,"axis":config["axes"][INTERVENTIONS.index(a)],
                               "levels":variant(config,a),
                               "work_problem":fixture(config,a)} for a in remaining],
-            "interpretation":"Finite synthetic mechanism abstraction. Interventions share a generator seed; changing geometry may change dimension and multiple derived entries. No native model or theorem claim.",
+            "interpretation": (
+                "Finite synthetic mechanism abstraction. Interventions share a generator seed; changing geometry may "
+                "change dimension and multiple derived entries. No native model or theorem claim."
+            ),
             "prior_observation":previous,"custody":"research_only","training_eligible":False}
     packet["packet_sha256"]=digest(packet)
     return packet
