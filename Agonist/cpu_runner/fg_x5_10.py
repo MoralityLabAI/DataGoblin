@@ -223,6 +223,14 @@ def report(out, manifest):
             route = read_json(directory/f"route-{steps}.json", {})
             lines.extend(["", f"### {steps} output tokens", "",
                           f"Calibration-selected route: {route.get('route', 'unavailable')}."])
+            frontier = read_json(directory/f"frontier-route-{steps}.json")
+            if frontier:
+                lines.append(f"Frontier calibration status: {frontier['status']}.")
+                if frontier["status"] == "complete":
+                    lines.append(f"Confidence group routes: {frontier['groups']['confidence_routes']}.")
+                    lines.append(f"Length group routes: {frontier['groups']['length_routes']}.")
+                else:
+                    lines.append(f"Blocked: {frontier.get('reason', 'unavailable')}.")
             if not data:
                 observed = [r for r in read_rows(directory/"held.jsonl") if r["steps"] == steps]
                 lines.append(f"Partial: {len(observed)} / {sum(planned.get('expected', {}).values())} "
@@ -282,7 +290,7 @@ def execute(args):
         source_commit = "unknown"
     manifest = {"schema": "fg-x5.10.operation.v1", "fixture": args.fixture, "preset": args.preset,
                 "threads": args.threads, "min_free_mib": args.min_free_mib, "max_rss_gib": args.max_rss_gib,
-                "max_wall_seconds": args.max_wall_seconds, "source_commit": source_commit, "jobs": []}
+                "max_wall_seconds": args.max_wall_seconds, "source_commit": source_commit, "frontier_study": args.frontier_study, "jobs": []}
     dump(out/"operation.json", manifest)
     def record(label, result):
         manifest["jobs"].append({"label": label, **result})
@@ -316,7 +324,8 @@ def execute(args):
             config = {"directory": str(directory), "label": label, "kind": "kernel" if label == "kernel" else "model",
                       "fixture": args.fixture, "preset": args.preset, "threads": args.threads,
                       "isa": args.isa, "tokenizer": str(args.tokenizer.resolve()) if args.tokenizer else None,
-                      "model": model, "min_free_mib": args.min_free_mib, "max_rss_gib": args.max_rss_gib}
+                      "model": model, "min_free_mib": args.min_free_mib, "max_rss_gib": args.max_rss_gib,
+                      "frontier_study": args.frontier_study}
             request = directory/"request.json"
             dump(request, config)
             result = supervise([sys.executable, "-m", MODULE, "--worker", str(request)], directory/"worker.log")
@@ -348,6 +357,7 @@ def main():
     p.add_argument("--skip-kernels", action="store_true")
     p.add_argument("--skip-build", action="store_true")
     p.add_argument("--fixture", action="store_true")
+    p.add_argument("--frontier-study", action="store_true", help="include matched recurrent frontier arms")
     a = p.parse_args()
     if a.worker:
         # Environment is established by the parent before importing torch.
