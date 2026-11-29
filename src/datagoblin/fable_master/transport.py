@@ -16,7 +16,7 @@ import sqlite3
 import urllib.error
 import urllib.request
 from contextlib import contextmanager
-from decimal import Decimal, ROUND_CEILING
+from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 
 from .packets import MODEL, SCHEMA, canonical, digest, read, require, verify_plan, write

@@ -6,6 +6,7 @@ A session is single-use; an ambiguous generation stops it without retry.
 """
 from __future__ import annotations
 
+import contextlib
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -127,10 +128,7 @@ def serve(ledger, archive, grant, approved, port, execute):
                 self.respond(502, {"error": "master_session_stopped_check_ledger"})
 
     # HTTPServer is serial; no concurrent reservations inside one bridge session.
-    with HTTPServer(("127.0.0.1", port), Handler) as server:
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            pass
+    with HTTPServer(("127.0.0.1", port), Handler) as server, contextlib.suppress(KeyboardInterrupt):
+        server.serve_forever()
     return {"calls": calls, "committed_micro_usd": committed, "grant_sha256": approved,
             "stopped": stopped, "training_eligible": False}

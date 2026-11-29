@@ -13,7 +13,10 @@ ROOT = Path(__file__).resolve().parents[3]
 CATALOG = ROOT / "configs" / "fable_master_01" / "catalog.json"
 MODEL = "claude-fable-5-2"
 SCHEMA = "dg.fable_master01.v1"
-SYSTEM = "Complete the supplied public research task exactly as specified. Use checkable reasoning and the requested response format."
+SYSTEM = (
+    "Complete the supplied public research task exactly as specified. "
+    "Use checkable reasoning and the requested response format."
+)
 ACTIVE = {"distill", "cotp", "lsa", "pcb", "preview", "bundle", "program", "interactive"}
 
 
