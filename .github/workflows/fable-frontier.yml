@@ -1,0 +1,54 @@
+name: fable-master-03-offline
+on:
+  pull_request:
+    paths:
+      - 'src/datagoblin/fable_frontier/**'
+      - 'configs/fable_frontier/**'
+      - 'configs/fable_master_01/catalog.json'
+      - 'tests/test_fable_frontier.py'
+      - '.github/workflows/fable-frontier.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: src
+      CUDA_VISIBLE_DEVICES: ''
+      ANTHROPIC_API_KEY: ''
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest==8.3.5 numpy==1.26.4 PyYAML==6.0.2
+      - run: python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Regression and actual optimizer smoke tests
+        run: |
+          set -euo pipefail
+          mkdir -p runs/fm03_ci
+          python -m pytest tests/test_fable_frontier.py tests/test_fable_master.py -o addopts='' -ra --junitxml=runs/fm03_ci/tests.xml | tee runs/fm03_ci/tests.log
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          x=ET.parse("runs/fm03_ci/tests.xml").getroot()
+          suites=[x] if x.tag=="testsuite" else x.findall("testsuite")
+          assert sum(int(s.attrib.get("skipped",0)) for s in suites)==0
+          PY
+      - name: Full finite qualification and prospective request wave
+        run: |
+          python -m datagoblin.fable_frontier qualify --all-interventions --out runs/fm03_ci/qualification.json
+          python -m datagoblin.fable_frontier prepare --limit 24 --out runs/fm03_ci/wave
+          python -m datagoblin.fable_frontier export --out runs/fm03_ci/corpus
+      - name: Archive verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fm03-offline-qualification
+          path: runs/fm03_ci/
+          if-no-files-found: warn
