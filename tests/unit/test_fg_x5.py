@@ -1,8 +1,19 @@
 """FG-X5 independent policy and fitting checks."""
-import torch
+import pytest
 
-from Agonist.bpd_infer.fg_x5 import (
-    H, accepted, choose, fit_controller, fit_geometry, fit_head, predict,
+torch = pytest.importorskip("torch")
+pytest.importorskip("safetensors")
+pytest.importorskip("tokenizers")
+pytest.importorskip("psutil")
+
+from Agonist.bpd_infer.fg_x5 import (  # noqa: E402
+    H,
+    accepted,
+    choose,
+    fit_controller,
+    fit_geometry,
+    fit_head,
+    predict,
 )
 
 
