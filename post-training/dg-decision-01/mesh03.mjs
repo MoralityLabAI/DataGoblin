@@ -2,7 +2,7 @@
 // Node 18+; no packages or paid calls.
 import { writeFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
-export function mesh03(seed=20261129, sizes=[16,32,64,128,256], counts=[12,6,10], targets=12, keepData=false, includeInternals=false) {
+export function mesh03(seed=20261129, sizes=[16,32,64,128,256], counts=[12,6,10], targets=12, keepData=false, includeInternals=false, clock=null) {
   const fams=["scheduling","finite_proof_repair","storyworld_resource"];
   const rng=(seed)=>{let s=seed>>>0;return (n)=>{s^=s<<13;s^=s>>>17;s^=s<<5;return (s>>>0)%n;}};
   const range=n=>Array.from({length:n},(_,i)=>i);
@@ -69,7 +69,6 @@ export function mesh03(seed=20261129, sizes=[16,32,64,128,256], counts=[12,6,10]
       base=range(6).map(()=>domain(3,12));[lo,hi]=box(base);guard=5+r(6);altGuard=guard+3;dim=6;scoreUnits=12;
     }
     const weights=x=>f==="scheduling"?range(49).map(i=>x[Math.floor(i/7)]*x[7+i%7]):x;
-    const wlo=weights(lo),whi=weights(hi);
     const feas=(row,ctx)=>f==="scheduling"|| (f==="finite_proof_repair"?row.mask===ctx.guard:row.need<=ctx.guard);
     function value(row,ctx){
       if(f!=="scheduling")return dot(row.v,ctx.x);
@@ -90,6 +89,8 @@ export function mesh03(seed=20261129, sizes=[16,32,64,128,256], counts=[12,6,10]
       return {id:best,value:bestValue,work,calls};
     }
     const source=solve({x:base,guard}),p=rows[source.id],residual=[],lower=[];
+    const compileStarted=clock?clock():0;
+    const wlo=weights(lo),whi=weights(hi);
     let compileWork=0,feasibleCount=0;
     for(const row of rows){
       compileWork++;
@@ -103,6 +104,7 @@ export function mesh03(seed=20261129, sizes=[16,32,64,128,256], counts=[12,6,10]
     }
     const order=residual.map((id,i)=>[id,lower[i]]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]).map(x=>x[0]);
     const fraction=residual.length/Math.max(1,feasibleCount);
+    const compileMs=clock?clock()-compileStarted:0;
     function context(i){
       let x=base.map((_,k)=>lo[k]+r(hi[k]-lo[k]+1)),g=guard;
       // Keep all draws. Outside-domain and changed-feasibility controls are unfiltered.
@@ -126,7 +128,7 @@ export function mesh03(seed=20261129, sizes=[16,32,64,128,256], counts=[12,6,10]
       }
       return {id:p.id,value:v,work,calls,compatible,accepted:true,checked};
     }
-    return {rows,base,lo,hi,guard,source,compileWork,scoreUnits,residual,feasibleCount,fraction,context,solve,transport,value,feas};
+    return {rows,base,lo,hi,guard,source,compileWork,compileMs,scoreUnits,residual,feasibleCount,fraction,context,solve,transport,value,feas};
   }
   function feature(f,n,frac){return `${f}:${n<=64?"small":"large"}:${Math.min(3,Math.floor(frac*4))}`;}
   const roots={train:[],dev:[],confirm:[]},trainData=[];
@@ -137,19 +139,23 @@ export function mesh03(seed=20261129, sizes=[16,32,64,128,256], counts=[12,6,10]
       for(let k=0;k<counts[si];k++){
         const root=(seed+fi*10000000+ni*100000+offset+k+1)>>>0,f=fams[fi],n=sizes[ni],m=makeRoot(f,n,root),cases=[];
         for(let j=0;j<targets;j++){
-          const ctx=m.context(j),direct=m.solve(ctx),cache=m.transport(ctx,false),ordered=m.transport(ctx,true);
+          const ctx=m.context(j);let direct,ordered,directMs=0,orderedMs=0;
+          const getDirect=()=>{const t=clock?clock():0;direct=m.solve(ctx);if(clock)directMs=clock()-t;};
+          const getOrdered=()=>{const t=clock?clock():0;ordered=m.transport(ctx,true);if(clock)orderedMs=clock()-t;};
+          if((j+k)%2){getOrdered();getDirect();}else{getDirect();getOrdered();}
+          const cache=m.transport(ctx,false);
           for(const v of [cache,ordered]){
             if(!m.feas(m.rows[v.id],ctx)||m.value(m.rows[v.id],ctx)!==direct.value)throw Error(`unsound ${root}:${j}`);
           }
           const naiveCorrect=m.feas(m.rows[m.source.id],ctx)&&m.value(m.rows[m.source.id],ctx)===direct.value;
-          cases.push({direct,cache,ordered,naiveCorrect,ctx});
-          if(keepData&&split==="train"&&n<=32&&k<2&&j<4){
+          cases.push({direct,cache,ordered,naiveCorrect,ctx,...(clock?{directMs,orderedMs}:{})});
+          if(keepData&&split==="train"&&(keepData==="full"||(n<=32&&k<2&&j<4))){
             const candidates=m.rows.map(x=>({id:x.id,plan:x.plan,v:x.v,...(x.mask===undefined?{}:{mask:x.mask}),...(x.need===undefined?{}:{need:x.need})}));
             trainData.push({schema:"dg-mesh03.train.v1",evidence:"exact_procedural",split,root,family:f,context:ctx,source_context:{x:m.base,guard:m.guard},candidates,source_proposal:m.source.id,remaining_challengers:m.residual,
               target:{action_id:direct.id,min_score:direct.value,certificate_reused:ordered.accepted},cost:{direct:direct.work,verify:ordered.work},verified_correct:true});
           }
         }
-        roots[split].push({root,f,n,key:feature(f,n,m.fraction),fraction:m.fraction,compileWork:m.compileWork,cases});
+        roots[split].push({root,f,n,key:feature(f,n,m.fraction),fraction:m.fraction,compileWork:m.compileWork,...(clock?{compileMs:m.compileMs}:{}),cases});
       }
       offset+=counts[si];
     }
@@ -190,7 +196,7 @@ export function mesh03(seed=20261129, sizes=[16,32,64,128,256], counts=[12,6,10]
 
 if (process.argv[1] && import.meta.url === new URL('file:' + process.argv[1]).href) {
   const out=process.argv[2]; if(!out) throw Error('usage: node mesh03.mjs report.json [train.jsonl]');
-  const t=performance.now(); const {report,trainData}=mesh03(20261129,[16,32,64,128,256],[12,6,10],12,!!process.argv[3]);
+  const t=performance.now(); const {report,trainData}=mesh03(20261129,[16,32,64,128,256],[12,6,10],12,process.argv.includes('--full')?'full':!!process.argv[3]);
   writeFileSync(out,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
   if(process.argv[3])writeFileSync(process.argv[3],trainData.map(x=>JSON.stringify(x)).join('\n')+'\n',{flag:'wx'});
   console.log(JSON.stringify({elapsed_ms:performance.now()-t,summary:report.confirm}));
