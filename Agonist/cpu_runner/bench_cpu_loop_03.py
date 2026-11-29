@@ -16,14 +16,12 @@ from __future__ import annotations
 import argparse
 import gc
 import json
-import math
 import statistics
 import subprocess
 import time
 from pathlib import Path
 
 import torch
-import torch.nn.functional as F
 
 try:
     from . import native_backend as nb
@@ -94,10 +92,35 @@ def bench_decode_repeated(
     }
 
 
-def run_llama_bench_quick(bench_exe: Path, gguf: Path, threads: str, depth: str = "128", gen: str = "24", reps: str = "3"):
+def run_llama_bench_quick(
+    bench_exe: Path,
+    gguf: Path,
+    threads: str,
+    depth: str = "128",
+    gen: str = "24",
+    reps: str = "3",
+):
     if not bench_exe.exists() or not gguf.exists():
         return None
-    cmd = [str(bench_exe), "-m", str(gguf), "-ngl", "0", "-t", threads, "-d", depth, "-p", "0", "-n", gen, "-r", reps, "-o", "json"]
+    cmd = [
+        str(bench_exe),
+        "-m",
+        str(gguf),
+        "-ngl",
+        "0",
+        "-t",
+        threads,
+        "-d",
+        depth,
+        "-p",
+        "0",
+        "-n",
+        gen,
+        "-r",
+        reps,
+        "-o",
+        "json",
+    ]
     res = subprocess.run(cmd, capture_output=True, text=True, check=True)
     return json.loads(res.stdout)
 
@@ -175,7 +198,8 @@ def run_benchmark(
     }
     print(
         f"  .alephp Q4: size={alephp_bytes/1e6:.1f}MB RSS={snap_q4['process_rss_mb']:.0f}MB | "
-        f"stream+pack={stream_pack_s}s -> verified cold-load={cold_load_s}s ({receipt['persistent_packed_artifact']['startup_speedup_x']}x faster!)",
+        f"stream+pack={stream_pack_s}s -> verified cold-load={cold_load_s}s "
+        f"({receipt['persistent_packed_artifact']['startup_speedup_x']}x faster!)",
         flush=True,
     )
 
@@ -191,13 +215,17 @@ def run_benchmark(
         sess.decode_loop(first, 2)
         prof = sess.profile_decode(first, 16 if b <= 4 else 10)
         sess.close()
-        opt_profiles.append({"dtype": "q4", "threads": 10, "affinity": "os_default", "batch": b, "ctx": ctx, "profile": prof})
+        opt_profiles.append({
+            "dtype": "q4", "threads": 10, "affinity": "os_default",
+            "batch": b, "ctx": ctx, "profile": prof,
+        })
         pc, sy, ms = prof["pct_of_total"], prof["sync"], prof["ms_per_step"]
         print(
             f"  OPT2 q4 10T B={b:2d} ctx={ctx:4d} | TPS={prof['agg_tps']:6.2f} ({ms['total']:5.1f}ms) | "
             f"qkv={pc['qkv']:4.1f}% attn={pc['attn']:4.1f}% o={pc['o_proj']:4.1f}% gu={pc['gate_up']:4.1f}% "
             f"silu={pc['silu_mul']:4.1f}% down={pc['down_proj']:4.1f}% lm={pc['lm_head']:4.1f}% "
-            f"quant={pc['act_quant_subset']:4.1f}% | bwait={pc['barrier_wait_subset']:4.1f}% wakes={sy['condvar_wakes_per_step']:4.1f}",
+            f"quant={pc['act_quant_subset']:4.1f}% | bwait={pc['barrier_wait_subset']:4.1f}% "
+            f"wakes={sy['condvar_wakes_per_step']:4.1f}",
             flush=True,
         )
     p10.close()
@@ -227,7 +255,11 @@ def run_benchmark(
         pool.close()
         row = {"label": label, "threads": n_t, "affinity": aff, **res}
         thread_sweep.append(row)
-        print(f"  {label:24s}: median={res['median_agg_decode_tps']:6.2f} +- {res['stddev_agg_decode_tps']:4.2f} tok/s (prefill={res['median_prefill_tps']:6.1f})", flush=True)
+        print(
+            f"  {label:24s}: median={res['median_agg_decode_tps']:6.2f} +- {res['stddev_agg_decode_tps']:4.2f} tok/s "
+            f"(prefill={res['median_prefill_tps']:6.1f})",
+            flush=True,
+        )
     receipt["q4_thread_and_topology_sweep"] = thread_sweep
 
     # 4. Context-length sweep on 100M Q4 (ctx=128, 512, 1024, 2048 at 10T os_default)
@@ -241,7 +273,11 @@ def run_benchmark(
         res = bench_decode_repeated(nm_q4, word, p10, batch=1, ctx=prompt_len, steps=steps, reps=3)
         row = {"target_ctx": ctx, **res}
         ctx_sweep.append(row)
-        print(f"  Q4 10T ctx={ctx:4d} (prompt={prompt_len}): median={res['median_agg_decode_tps']:6.2f} +- {res['stddev_agg_decode_tps']:4.2f} tok/s | prefill={res['median_prefill_tps']:6.1f}", flush=True)
+        print(
+            f"  Q4 10T ctx={ctx:4d} (prompt={prompt_len}): median={res['median_agg_decode_tps']:6.2f} +- "
+            f"{res['stddev_agg_decode_tps']:4.2f} tok/s | prefill={res['median_prefill_tps']:6.1f}",
+            flush=True,
+        )
     p10.close()
     receipt["q4_context_sweep"] = ctx_sweep
 
@@ -254,15 +290,34 @@ def run_benchmark(
     for b in [1, 2, 4, 8, 16]:
         res = bench_decode_repeated(nm_q4, word, p10, batch=b, ctx=128, steps=16 if b <= 8 else 12, reps=3)
         q4_rows.append({"dtype": "q4", "mode": "10T_os_default", **res})
-        print(f"  Q4   10T B={b:2d}: agg={res['median_agg_decode_tps']:6.2f} +- {res['stddev_agg_decode_tps']:4.2f} tok/s (row={res['median_row_decode_tps']:5.2f}, prefill={res['median_prefill_tps']:6.1f})", flush=True)
+        print(
+            f"  Q4   10T B={b:2d}: agg={res['median_agg_decode_tps']:6.2f} +- {res['stddev_agg_decode_tps']:4.2f} "
+            f"tok/s (row={res['median_row_decode_tps']:5.2f}, prefill={res['median_prefill_tps']:6.1f})",
+            flush=True,
+        )
     # Also test CCX-split dual-pool at B=8 and B=16!
     p_ccx0 = nb.NativePool(4, "ccx0_group")
     p_ccx1 = nb.NativePool(6, "e_cores_only")
     for b in [8, 16]:
-        res = bench_decode_repeated(nm_q4, word, p_ccx0, pool_ccx1=p_ccx1, ccx_split_b0=(b * 5) // 8, batch=b, ctx=128, steps=12, reps=3)
+        res = bench_decode_repeated(
+            nm_q4,
+            word,
+            p_ccx0,
+            pool_ccx1=p_ccx1,
+            ccx_split_b0=(b * 5) // 8,
+            batch=b,
+            ctx=128,
+            steps=12,
+            reps=3,
+        )
         q4_rows.append({"dtype": "q4", "mode": "10T_ccx_split", **res})
-        print(f"  Q4   CCX B={b:2d}: agg={res['median_agg_decode_tps']:6.2f} +- {res['stddev_agg_decode_tps']:4.2f} tok/s", flush=True)
-    p_ccx0.close(); p_ccx1.close()
+        print(
+            f"  Q4   CCX B={b:2d}: agg={res['median_agg_decode_tps']:6.2f} +- {res['stddev_agg_decode_tps']:4.2f} "
+            "tok/s",
+            flush=True,
+        )
+    p_ccx0.close()
+    p_ccx1.close()
     prec_batch["q4"] = q4_rows
 
     # 6. Real 100M Prepacked16 Quality Parity Gate (64 stratified prompts vs CPU-LOOP-02 FP32/Q8!)
@@ -275,7 +330,9 @@ def run_benchmark(
         + [p for p in prompts_all if p["family"] == "structured"][:8]
     )
     q4_nll, q4_logits = q100.compute_nll_and_last_logits(nm_q4, p10, word, prompts_64, batch_size=16)
-    nm_q4.close(); del nm_q4; gc.collect()
+    nm_q4.close()
+    del nm_q4
+    gc.collect()
 
     # Load Q8, BF16, FP32 sequentially (zero-mmap streaming) for Precision x Batch + Quality Gate!
     ref_fp32_logits = None
@@ -288,27 +345,49 @@ def run_benchmark(
         nll_d, log_d = q100.compute_nll_and_last_logits(nm, p10, word, prompts_64, batch_size=16)
         if dt == "fp32":
             ref_fp32_logits = log_d
-            quality_gate["fp32"] = {"nll": nll_d, "parity_vs_fp32": {"note": "exact_reference"}, "rss_mb": snap["process_rss_mb"], "pack_s": pack_s}
+            quality_gate["fp32"] = {
+                "nll": nll_d, "parity_vs_fp32": {"note": "exact_reference"},
+                "rss_mb": snap["process_rss_mb"], "pack_s": pack_s,
+            }
             quality_gate["q4"] = {
                 "nll": q4_nll,
                 "parity_vs_fp32": q100.compare_logits(q4_logits, ref_fp32_logits),
                 "rss_mb": snap_q4["process_rss_mb"],
                 "pack_s": stream_pack_s,
             }
-            print(f"  Parity 100M Q4   Prepacked16 vs FP32: NLL={q4_nll['overall_nll_nats']:.4f} cos={quality_gate['q4']['parity_vs_fp32']['mean_cosine']:.5f} KL={quality_gate['q4']['parity_vs_fp32']['mean_kl_nats']:.5f} top1={quality_gate['q4']['parity_vs_fp32']['top1_agreement']:.3f}", flush=True)
+            q4_parity = quality_gate['q4']['parity_vs_fp32']
+            print(
+                f"  Parity 100M Q4   Prepacked16 vs FP32: NLL={q4_nll['overall_nll_nats']:.4f} "
+                f"cos={q4_parity['mean_cosine']:.5f} KL={q4_parity['mean_kl_nats']:.5f} "
+                f"top1={q4_parity['top1_agreement']:.3f}", flush=True,
+            )
         else:
             par = q100.compare_logits(log_d, ref_fp32_logits)
             quality_gate[dt] = {"nll": nll_d, "parity_vs_fp32": par, "rss_mb": snap["process_rss_mb"], "pack_s": pack_s}
-            print(f"  Parity 100M {dt.upper():4s} Prepacked16 vs FP32: NLL={nll_d['overall_nll_nats']:.4f} cos={par['mean_cosine']:.6f} KL={par['mean_kl_nats']:.6f} top1={par['top1_agreement']:.3f}", flush=True)
+            print(
+                f"  Parity 100M {dt.upper():4s} Prepacked16 vs FP32: NLL={nll_d['overall_nll_nats']:.4f} "
+                f"cos={par['mean_cosine']:.6f} KL={par['mean_kl_nats']:.6f} top1={par['top1_agreement']:.3f}",
+                flush=True,
+            )
 
         rows = []
         for b in batches:
             steps = 8 if dt == "fp32" else (14 if b <= 4 else 10)
             res = bench_decode_repeated(nm, word, p10, batch=b, ctx=128, steps=steps, reps=3)
-            rows.append({"dtype": dt, "mode": "10T_os_default", "pack_s": pack_s, "rss_mb": snap["process_rss_mb"], **res})
-            print(f"  {dt.upper():4s} 10T B={b:2d}: agg={res['median_agg_decode_tps']:6.2f} +- {res['stddev_agg_decode_tps']:4.2f} tok/s (row={res['median_row_decode_tps']:5.2f}, prefill={res['median_prefill_tps']:6.1f})", flush=True)
+            rows.append({
+                "dtype": dt, "mode": "10T_os_default", "pack_s": pack_s,
+                "rss_mb": snap["process_rss_mb"], **res,
+            })
+            print(
+                f"  {dt.upper():4s} 10T B={b:2d}: agg={res['median_agg_decode_tps']:6.2f} +- "
+                f"{res['stddev_agg_decode_tps']:4.2f} tok/s (row={res['median_row_decode_tps']:5.2f}, "
+                f"prefill={res['median_prefill_tps']:6.1f})",
+                flush=True,
+            )
         prec_batch[dt] = rows
-        nm.close(); del nm, log_d; gc.collect()
+        nm.close()
+        del nm, log_d
+        gc.collect()
 
     p10.close()
     receipt["precision_x_batch_sweep"] = prec_batch
@@ -318,12 +397,21 @@ def run_benchmark(
     if llama_bench_exe and gguf_dir and llama_bench_exe.exists():
         print("\n[7/7] Matched-load head-to-head CPU-only llama.cpp 100M check...", flush=True)
         h2h = {}
-        for lbl, fn in [("q4_0", "aleph-100m-q4_0.gguf"), ("q4_k_m", "aleph-100m-q4_k_m.gguf"), ("q8_0", "aleph-100m-q8_0.gguf"), ("bf16", "aleph-100m-bf16.gguf")]:
+        for lbl, fn in [
+            ("q4_0", "aleph-100m-q4_0.gguf"),
+            ("q4_k_m", "aleph-100m-q4_k_m.gguf"),
+            ("q8_0", "aleph-100m-q8_0.gguf"),
+            ("bf16", "aleph-100m-bf16.gguf"),
+        ]:
             rows = run_llama_bench_quick(llama_bench_exe, gguf_dir / fn, "4,8,10", depth="128", gen="24", reps="3")
             if rows:
                 h2h[lbl] = rows
                 for r in rows:
-                    print(f"  llama.cpp {lbl:6s} t={r['n_threads']:2d} d=128 tg24: avg={r['avg_ts']:6.2f} +- {r['stddev_ts']:4.2f} tok/s", flush=True)
+                    print(
+                        f"  llama.cpp {lbl:6s} t={r['n_threads']:2d} d=128 tg24: avg={r['avg_ts']:6.2f} +- "
+                        f"{r['stddev_ts']:4.2f} tok/s",
+                        flush=True,
+                    )
         receipt["matched_load_llamacpp_100m"] = h2h
 
     receipt["telemetry_end"] = telemetry.snapshot_host_telemetry("cpu_loop_03_end")
