@@ -46,3 +46,8 @@ EvalMath PR #122 `node gyms/Family380/frontier_horizon.mjs --jsonl` exports 931 
 ## EXTREMAL-17 advantage-centered public distillation
 
 EvalMath #122 `node gyms/Family380/frontier_advantage.mjs --jsonl` exports 936 unique training-only inputs, 24 new workload roots grouped across four caps and three epochs. Contains 3744 action-cost pairs, exact regret Q-min Q, denominator 1+min Q for relative regret, six signed pairwise gaps, ties and exact cap/classification checks. Do not export the 16 public development roots. The offline teacher sees the realized future, student does not; this is a realized trajectory label. Relative/signed-pair targets do not materially improve over raw Q regression in the matched public pilot, and common centered-log target is an algebraic null for shared ridge fitting. Saturated cap features provide a conditional invariance control. Preserve negative results and root grouping; source exporter added, native CI assertions pending for this pass.
+
+
+## EXTREMAL-18 gated horizon training export
+
+EvalMath #122 `node gyms/Family380/frontier_gated_horizon.mjs --jsonl` emits 934 unique training-only packets from 24 public roots across four caps; 3736 exact action-cost pairs, 1868 actual candidate byte labels, sound lower bounds, admitted/rejected outcomes and exact certificate/cap checks. Group all epochs/caps by world_id. Offline Q labels use realized future; actual size estimates are advisory. Retain the negative result: lazy gating lowers rejected constructions but the strongest fixed policy wins both raw aggregate and overhead-inclusive proxy. No public development roots exported, no generated corpus committed. Native CLI assertion workflow added; source replay verified.
