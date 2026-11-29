@@ -66,3 +66,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-15](MISTAKES.md): actual student-error collection, matched-format replay, regret, counterfactual pairs and concentration diagnostics.
 
 - [SYNVAL-16](DIVERSITY.md): error-replay dose, exact selected-presentation controls, verified novel errors and retention.
+
+- [SYNVAL-17](RETENTION.md): learning rate, carried/fresh AdamW, replay dose, no-update comparator, development-selected retention and full search costs.

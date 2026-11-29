@@ -69,3 +69,6 @@ jobs:
       - run: |
           python training/synval/diversity.py --family consume --seed 90 --pilot-cap 2048 --caps 2048 > "${RUNNER_TEMP}/diversity-consume.json"
           python training/synval/diversity.py --family recharge --seed 90 --pilot-cap 2048 --caps 2048 > "${RUNNER_TEMP}/diversity-recharge.json"
+      - run: |
+          python training/synval/retention.py --family consume --seed 90 --pilot-cap 2048 --marks 2 4 > "${RUNNER_TEMP}/retention-consume.json"
+          python training/synval/retention.py --family recharge --seed 90 --pilot-cap 2048 --marks 2 4 > "${RUNNER_TEMP}/retention-recharge.json"
