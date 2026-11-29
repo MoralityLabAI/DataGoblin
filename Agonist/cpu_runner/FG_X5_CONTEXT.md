@@ -168,3 +168,7 @@ The existing 26-root text panel may have too few roots in some
 buckets; those buckets deliberately fall back to serial. Add a larger
 predeclared root panel for deployment qualification. No paid inference,
 GPU, server changes or checkpoint access claim.
+
+## FG-X5.9: explicit AVX2 Q4 Prepacked16
+
+Existing P16 Q4 uses a VNNI kernel on AVX-512-capable CPUs and scalar otherwise. New explicit AVX2 path uses two eight-output vectors per tile and reuses unpacked weights for up to four input rows. Pairwise maddubs cannot saturate (maximum magnitude 3840); integer sums are bounded by 122880. Floating-point scale and accumulation use the scalar ordering. The dispatch change applies only to explicit AVX2 requests with resolved AVX2 capability; auto and scalar are unchanged. A release-mode Rust test compares bit patterns and paired kernel times at padded dimensions and representative 2048/8960 Aleph projection dimensions, with batches including partial strips. CPU feature absence is reported as blocked. Synthetic weights and isolated linear projections only, no real checkpoint or end-to-end speedup claim. Automatic dispatch requires separate full-model parity, host-specific measurements, and deployment review.

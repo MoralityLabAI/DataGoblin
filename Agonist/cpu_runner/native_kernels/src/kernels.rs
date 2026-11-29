@@ -10,7 +10,7 @@ use std::arch::x86_64::*;
 
 use crate::kernels_p16::{
     f32_to_bf16_row_avx512, gemm_bf16_p16_avx512, gemm_bf16_p16_scalar, gemm_fp32_p16_avx512,
-    gemm_fp32_p16_scalar, gemm_q4_p16_avx512_vnni, gemm_q4_p16_scalar, gemm_q8_p16_avx512_vnni,
+    gemm_fp32_p16_scalar, gemm_q4_p16_avx2, gemm_q4_p16_avx512_vnni, gemm_q4_p16_scalar, gemm_q8_p16_avx512_vnni,
     gemm_q8_p16_scalar, residual_add_avx512, rmsnorm_row_avx512, silu_mul_row_avx512,
 };
 use crate::pool::WorkerPool;
@@ -315,6 +315,8 @@ pub fn matmul_linear(
                     let bx_p = q4_bx_ptr as *const f32;
                     if eff_isa == IsaMode::Avx512 && caps.avx512vnni {
                         gemm_q4_p16_avx512_vnni(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
+                    } else if isa == IsaMode::Avx2 && eff_isa == IsaMode::Avx2 {
+                        gemm_q4_p16_avx2(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
                     } else {
                         gemm_q4_p16_scalar(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
                     }

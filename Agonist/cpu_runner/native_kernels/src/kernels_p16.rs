@@ -1237,3 +1237,144 @@ pub unsafe fn gemm_fp32_p16_scalar(
         }
     }
 }
+
+/// FG-X5.9: AVX2 Q4 P16 using scalar-path arithmetic. Each lane is an output
+/// row. Pair sums cannot saturate maddubs: 2*15*128 = 3840 < 32768.
+/// Separate floating-point multiply/add preserves the scalar accumulation.
+#[target_feature(enable = "avx2")]
+pub unsafe fn gemm_q4_p16_avx2(
+    qs: &[Aligned64], d_f16: &[u16], qx: *const i8, sx: *const f32,
+    bx: *const f32, out: *mut f32, batch: usize, n: usize, k_pad: usize,
+    rt_start: usize, rt_end: usize,
+) {
+    let blocks = k_pad / 64;
+    let zi = _mm256_setzero_si256();
+    let zf = _mm256_setzero_ps();
+    let mask = _mm256_set1_epi8(15);
+    let ones = _mm256_set1_epi16(1);
+    for rt in rt_start..rt_end {
+        let r0 = rt * 16;
+        let mut b = 0;
+        while b < batch {
+            let count = (batch - b).min(4);
+            let mut al = [zf; 4];
+            let mut ah = [zf; 4];
+            for kb in 0..blocks {
+                let tile = rt * blocks + kb;
+                let mut il = [zi; 4];
+                let mut ih = [zi; 4];
+                for c in 0..8 {
+                    let line = qs[tile * 8 + c].0.as_ptr();
+                    let p0 = _mm256_loadu_si256(line as *const __m256i);
+                    let p1 = _mm256_loadu_si256(line.add(32) as *const __m256i);
+                    let l0 = _mm256_and_si256(p0, mask);
+                    let h0 = _mm256_and_si256(_mm256_srli_epi16(p0, 4), mask);
+                    let l1 = _mm256_and_si256(p1, mask);
+                    let h1 = _mm256_and_si256(_mm256_srli_epi16(p1, 4), mask);
+                    for bb in 0..count {
+                        let offset = (b + bb) * k_pad + kb * 64 + c * 8;
+                        let x0 = _mm256_set1_epi32(std::ptr::read_unaligned(qx.add(offset) as *const i32));
+                        let x1 = _mm256_set1_epi32(std::ptr::read_unaligned(qx.add(offset + 4) as *const i32));
+                        let v0 = _mm256_madd_epi16(_mm256_maddubs_epi16(l0, x0), ones);
+                        let v1 = _mm256_madd_epi16(_mm256_maddubs_epi16(h0, x1), ones);
+                        let v2 = _mm256_madd_epi16(_mm256_maddubs_epi16(l1, x0), ones);
+                        let v3 = _mm256_madd_epi16(_mm256_maddubs_epi16(h1, x1), ones);
+                        il[bb] = _mm256_add_epi32(il[bb], _mm256_add_epi32(v0, v1));
+                        ih[bb] = _mm256_add_epi32(ih[bb], _mm256_add_epi32(v2, v3));
+                    }
+                }
+                let mut scales = [0.0f32; 16];
+                for rr in 0..16 {
+                    scales[rr] = f16_to_f32(d_f16[tile * 16 + rr]);
+                }
+                let d0 = _mm256_loadu_ps(scales.as_ptr());
+                let d1 = _mm256_loadu_ps(scales.as_ptr().add(8));
+                for bb in 0..count {
+                    let a = (b + bb) * blocks + kb;
+                    let sxv = _mm256_set1_ps(*sx.add(a));
+                    let bxv = _mm256_set1_ps(*bx.add(a));
+                    let t0 = _mm256_add_ps(_mm256_mul_ps(_mm256_cvtepi32_ps(il[bb]), sxv), bxv);
+                    let t1 = _mm256_add_ps(_mm256_mul_ps(_mm256_cvtepi32_ps(ih[bb]), sxv), bxv);
+                    al[bb] = _mm256_add_ps(al[bb], _mm256_mul_ps(d0, t0));
+                    ah[bb] = _mm256_add_ps(ah[bb], _mm256_mul_ps(d1, t1));
+                }
+            }
+            for bb in 0..count {
+                if r0 + 16 <= n {
+                    _mm256_storeu_ps(out.add((b + bb) * n + r0), al[bb]);
+                    _mm256_storeu_ps(out.add((b + bb) * n + r0 + 8), ah[bb]);
+                } else {
+                    let mut tail = [0.0f32; 16];
+                    _mm256_storeu_ps(tail.as_mut_ptr(), al[bb]);
+                    _mm256_storeu_ps(tail.as_mut_ptr().add(8), ah[bb]);
+                    for rr in 0..n.saturating_sub(r0).min(16) {
+                        *out.add((b + bb) * n + r0 + rr) = tail[rr];
+                    }
+                }
+            }
+            b += count;
+        }
+    }
+}
+
+#[cfg(test)]
+mod fg_x5_avx2_tests {
+    use crate::kernels::{matmul_linear, CpuCaps, IsaMode, LinearScratch};
+    use crate::pool::WorkerPool;
+    use crate::quant::{DType, PackMode, PackedMatrix};
+    use std::time::Instant;
+
+    fn compare(n: usize, k: usize, batches: &[usize], reps: usize) {
+        let caps = CpuCaps::detect();
+        let pool = WorkerPool::new(2, 0);
+        let w: Vec<f32> = (0..n*k).map(|i| {
+            (((i.wrapping_mul(2654435761) >> 16) & 255) as f32 - 128.0)*0.005
+        }).collect();
+        let w = PackedMatrix::from_f32(&w, n, k, DType::Q4, PackMode::Prepacked16);
+        for &batch in batches {
+            let x: Vec<f32> = (0..batch*k).map(|i| {
+                (((i.wrapping_mul(1103515245) >> 16) & 255) as f32 - 128.0)*0.01
+            }).collect();
+            let mut a = vec![0.0; batch*n];
+            let mut b = vec![0.0; batch*n];
+            let mut sa = LinearScratch::new();
+            let mut sb = LinearScratch::new();
+            matmul_linear(&pool, &w, &x, batch, &mut a, &mut sa, IsaMode::Scalar, caps);
+            matmul_linear(&pool, &w, &x, batch, &mut b, &mut sb, IsaMode::Avx2, caps);
+            for (i, (u, v)) in a.iter().zip(b.iter()).enumerate() {
+                assert_eq!(u.to_bits(), v.to_bits(), "n={n} k={k} batch={batch} at {i}");
+            }
+            let mut times = [0.0f64; 2];
+            for rep in 0..reps {
+                for j in [rep % 2, (rep + 1) % 2] {
+                    let t = Instant::now();
+                    if j == 0 {
+                        matmul_linear(&pool, &w, &x, batch, &mut a, &mut sa, IsaMode::Scalar, caps);
+                        std::hint::black_box(&a);
+                    } else {
+                        matmul_linear(&pool, &w, &x, batch, &mut b, &mut sb, IsaMode::Avx2, caps);
+                        std::hint::black_box(&b);
+                    }
+                    times[j] += t.elapsed().as_secs_f64();
+                }
+            }
+            println!("FGX59 n={n} k={k} batch={batch} threads=2 reps={reps} scalar_ms={:.6} avx2_ms={:.6} speedup={:.6} parity=bitwise",
+                     times[0]*1000.0/reps as f64, times[1]*1000.0/reps as f64, times[0]/times[1]);
+        }
+    }
+
+    #[test]
+    fn fg_x5_avx2_bitwise_and_throughput() {
+        let caps = CpuCaps::detect();
+        if !caps.avx2 || !caps.fma {
+            println!("FGX59 blocked: AVX2/FMA unavailable");
+            return;
+        }
+        for (n, k) in [(17, 65), (64, 64), (257, 193)] {
+            compare(n, k, &[1, 2, 3, 4, 5, 8, 9, 17], 5);
+        }
+        for (n, k) in [(2048, 2048), (2048, 8960), (8960, 2048)] {
+            compare(n, k, &[1, 2, 4, 8, 9], 3);
+        }
+    }
+}
