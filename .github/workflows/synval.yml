@@ -50,3 +50,6 @@ jobs:
           python training/synval/length_control.py --seed 90 --cap 4096 > "${RUNNER_TEMP}/length-control.json"
           python training/synval/frequency.py > "${RUNNER_TEMP}/frequency.json"
       - run: python training/synval/competence.py gate --seed 90 --width 16 --caps 4096 > "${RUNNER_TEMP}/competence.json"
+      - run: |
+          python training/synval/prefix.py --seed 90 --pilot-cap 2048 --cap 2048 --smoke > "${RUNNER_TEMP}/prefix-s3.json"
+          python training/synval/prefix.py --family d5 --seed 90 --pilot-cap 2048 --cap 2048 --smoke > "${RUNNER_TEMP}/prefix-d5.json"

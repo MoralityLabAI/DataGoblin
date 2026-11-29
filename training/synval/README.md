@@ -54,3 +54,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-09/09b](AUTOREGRESSIVE.md): true next-token LM, free-running traces, matched token budgets, length control and frequency competence gate.
 
 - [SYNVAL-10](COMPETENCE.md): competence gate, capacity and token-budget sweep, endpoint-qualified continuations, fresh-seed reversal and shortcut control.
+
+- [SYNVAL-11](PREFIX.md): format-neutral linked/independent prefix queries, new D5 task, seed replication and inference-time composition/primitive retention.
