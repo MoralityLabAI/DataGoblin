@@ -208,6 +208,18 @@ def report(out, manifest):
                           "| Phase | Share of decode |", "|---|---:|"])
             lines.extend(f"| {k} | {v:.2f}% |" for k, v in major)
             lines.append("Quantization and barrier waits are overlapping subsets, not additional phases.")
+        suffix = read_json(directory/"suffix_profiles.json", [])
+        if suffix:
+            lines.extend(["", "### Instrumented verifier phases", "",
+                          "| Block | Rejected | Fused | KV scan ms | Core ms | Readout ms | Argmax ms | Rollback ms |",
+                          "|---:|---|---|---:|---:|---:|---:|---:|"])
+            for r in suffix:
+                ns = r["phase_ns"]
+                values = [ns[k]/1e6 for k in ("validity_scan", "recurrent_and_norm", "readout",
+                                              "separate_argmax", "commit_rollback")]
+                lines.append(f"| {r['block']} | {r['forced_reject']} | {r['fused']} | "
+                             +" | ".join(f"{v:.3f}" for v in values)+" |")
+            lines.append("Instrumented control includes scratch allocation; these are diagnostic phase times.")
         audit = read_json(directory/"isa_audit.json", [])
         if audit:
             lines.extend(["", "### Same-ISA qualification", "",

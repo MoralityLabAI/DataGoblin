@@ -400,6 +400,32 @@ def profile_target(model, pool, word, row, isa):
         return s.inner.profile_decode(first, 8)
 
 
+def suffix_profiles(model, pool, word, row, isa, config):
+    """Profile identical accepted/rejected suffixes, including KV validity scan."""
+    prompt = row["ids"]
+    ref, _ = ordinary_greedy(model, pool, word, prompt, 32, isa=isa)
+    result = []
+    for block_size in (2, 5, 9, 17, 32):
+        for reject in (False, True):
+            ids = list(ref[:block_size])
+            if reject:
+                ids[1] = (ids[1]+1) % model.cfg.vocab
+            expected = None
+            for fused in (False, True):
+                cap_guard(config)
+                with TemporalSession(model, pool, len(prompt)+32, word, isa=isa) as s:
+                    s.advance(prompt)
+                    committed, nxt, ns = s.profile_verify_greedy(ids, fused=fused)
+                current = (committed, nxt)
+                if expected is None:
+                    expected = current
+                if current != expected:
+                    raise RuntimeError("profiled fused verifier mismatch")
+                result.append({"block": block_size, "forced_reject": reject, "fused": fused,
+                               "committed": committed, "next": nxt, "phase_ns": ns})
+    return result
+
+
 def isa_audit(model, pool, word, row, caps, config):
     """Same-ISA output parity; cross-ISA differences are diagnostic only."""
     rows = []
@@ -457,6 +483,7 @@ def model_worker(config):
                 cap_guard(config)
                 profiles.append({"root": row["root"], "profile": profile_target(model, pool, word, row, isa)})
             write_json(out/"target_profiles.json", profiles)
+            write_json(out/"suffix_profiles.json", suffix_profiles(model, pool, word, cal_roots[0], isa, config))
             # Train on fit roots and calibrate on cal roots, once on the largest budget.
             start = time.perf_counter()
             max_steps = max(preset["steps"])

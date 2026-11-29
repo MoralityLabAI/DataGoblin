@@ -26,6 +26,15 @@ def test_q4_tile_fusion_transaction():
             prompt = [1, 7, 12, 21]*4
             for isa in modes:
                 ref, _ = ordinary_greedy(model, pool, word, prompt, 24, isa=isa)
+                with (TemporalSession(model, pool, 128, word, isa=isa) as p,
+                      TemporalSession(model, pool, 128, word, isa=isa) as q):
+                    p.advance(prompt)
+                    q.advance(prompt)
+                    aa = p.profile_verify_greedy(ref[:8], fused=False)
+                    bb = q.profile_verify_greedy(ref[:8], fused=True)
+                    assert aa[:2] == bb[:2] and p.length == q.length
+                    assert bb[2]["separate_argmax"] == 0
+                    assert aa[2]["total"] >= aa[2]["readout"]
                 for wrong in (False, True):
                     def draft(history, limit, ref=ref, wrong=wrong):
                         i = len(history)-len(prompt)

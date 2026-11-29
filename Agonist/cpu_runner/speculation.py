@@ -148,6 +148,30 @@ class TemporalSession:
         self.inner.length += committed
         return committed, next_token
 
+    def profile_verify_greedy(self, ids, *, fused=False):
+        """Instrumented native suffix diagnostic, separate from timed benchmark arms."""
+        ids = self._ids(ids)
+        if len(ids) > MAX_SUFFIX:
+            raise ValueError("suffix too long")
+        vp, i32 = ctypes.c_void_p, ctypes.c_int32
+        ip, up = ctypes.POINTER(ctypes.c_int64), ctypes.POINTER(ctypes.c_uint64)
+        fn = self.lib.aleph_session_profile_verify_greedy
+        fn.argtypes = [vp, vp, vp, ip, i32, ip, up, i32, i32]
+        fn.restype = i32
+        arr = np.ascontiguousarray(ids, dtype=np.int64)
+        result = (ctypes.c_int64*2)()
+        times = (ctypes.c_uint64*6)()
+        rc = fn(self.pool_ptr, self.model_ptr, self.inner._ptr, arr.ctypes.data_as(ip),
+                len(ids), result, times, self.inner.isa, int(fused))
+        if rc:
+            raise RuntimeError(f"profiled native verifier rejected ({rc})")
+        committed, next_token = int(result[0]), int(result[1])
+        if not 1 <= committed <= len(ids) or not 0 <= next_token < self.vocab:
+            raise RuntimeError("invalid profiled verifier receipt")
+        self.inner.length += committed
+        keys = ("validity_scan", "recurrent_and_norm", "readout", "separate_argmax", "commit_rollback", "total")
+        return committed, next_token, dict(zip(keys, map(int, times), strict=True))
+
     def rewind(self, length):
         """Retain exactly the committed prefix; discard validity of later slots."""
         self._check()
@@ -222,7 +246,10 @@ def greedy_id(z):
     return int(z.argmax(-1).item())
 
 
-def greedy_speculate(session, prompt, new_tokens, *, block_size=8, draft=lookup_draft, shadow=False, compact=False, fused=False):
+def greedy_speculate(
+    session, prompt, new_tokens, *, block_size=8, draft=lookup_draft, shadow=False,
+    compact=False, fused=False,
+):
     """Emit greedy tokens, accepting only a contiguous target-verified prefix.
 
     A known next token is always fed first. After a mismatch, the target's
