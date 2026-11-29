@@ -6,7 +6,7 @@ import time
 from itertools import product
 
 import torch
-from autoregressive import MODES, PER, QUOTAS, VOCAB, F, LM, encode, evaluate, serialize
+from autoregressive import LM, MODES, PER, QUOTAS, VOCAB, F, encode, evaluate, serialize
 from torch import nn
 
 ARMS = ('endpoint', 'compact', 'full')

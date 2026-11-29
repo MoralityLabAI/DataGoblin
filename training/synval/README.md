@@ -52,3 +52,5 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-08](DYNAMIC.md): frozen versus refreshed selectors, matched training and scoring-symbol budgets, timing and ranking churn.
 
 - [SYNVAL-09/09b](AUTOREGRESSIVE.md): true next-token LM, free-running traces, matched token budgets, length control and frequency competence gate.
+
+- [SYNVAL-10](COMPETENCE.md): competence gate, capacity and token-budget sweep, endpoint-qualified continuations, fresh-seed reversal and shortcut control.

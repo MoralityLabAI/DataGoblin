@@ -49,3 +49,4 @@ jobs:
           python training/synval/autoregressive.py --seed 90 --steps 4 > "${RUNNER_TEMP}/autoregressive.json"
           python training/synval/length_control.py --seed 90 --cap 4096 > "${RUNNER_TEMP}/length-control.json"
           python training/synval/frequency.py > "${RUNNER_TEMP}/frequency.json"
+      - run: python training/synval/competence.py gate --seed 90 --width 16 --caps 4096 > "${RUNNER_TEMP}/competence.json"
