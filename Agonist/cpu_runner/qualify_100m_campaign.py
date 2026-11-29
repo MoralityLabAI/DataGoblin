@@ -11,13 +11,11 @@ import gc
 import hashlib
 import json
 import math
-import os
 import struct
 import time
 from pathlib import Path
 from statistics import median
 
-import numpy as np
 import torch
 import torch.nn.functional as F
 
@@ -85,7 +83,8 @@ def build_256_eval_suite(tokenizer_path: Path) -> tuple[list[dict], list[dict]]:
         "def factorial_{i}(n):\n    if n <= 1:\n        return 1\n    return n *",
         "def is_even_{i}(n):\n    return (n % 2) ==",
         "def sum_list_{i}(xs):\n    total = 0\n    for x in xs:\n        total +=",
-        "class Counter_{i}:\n    def __init__(self, start={v}):\n        self.value = start\n    def inc(self):\n        self.value +=",
+        "class Counter_{i}:\n    def __init__(self, start={v}):\n        self.value = start\n    def inc(self):\n    "
+        "    self.value +=",
         "def max_of_two_{i}(x, y):\n    if x > y:\n        return x\n    return",
         "def square_all_{i}(nums):\n    return [x * x for x in",
         "import math\ndef circle_area_{i}(r):\n    return math.pi * r *",
@@ -189,7 +188,6 @@ def compute_nll_and_last_logits(
     t0 = time.perf_counter()
     for i in range(0, n, batch_size):
         chunk = prompts[i : i + batch_size]
-        b = len(chunk)
         ids = torch.tensor([c["padded_ids"] for c in chunk], dtype=torch.long)
         logits_all = nm.eval_all_logits(pool, word, ids, isa="avx512")  # [b, T, V]
         for j, c in enumerate(chunk):
@@ -274,7 +272,6 @@ def run_autoregressive_and_verify(
     from tokenizers import Tokenizer
 
     tok = Tokenizer.from_file(str(tokenizer_path))
-    all_gen: list[list[int]] = []
     verified_total = 0
     verified_pass = 0
     t0 = time.perf_counter()
@@ -297,7 +294,7 @@ def run_autoregressive_and_verify(
             rest, _ = sess.decode_loop(first, gen_steps - 1)
             full_toks = torch.cat([first[:, None], rest], dim=1).tolist()
             sess.close()
-            for (orig_idx, p), row_toks in zip(sub, full_toks):
+            for (orig_idx, p), row_toks in zip(sub, full_toks, strict=True):
                 ordered_out[orig_idx] = row_toks
                 if "expected" in p:
                     verified_total += 1
@@ -325,12 +322,12 @@ def continuation_agreement(cand_toks: list[list[int]], ref_toks: list[list[int]]
     tok_matches = 0
     tok_total = 0
     first_match = 0
-    for c, r in zip(cand_toks, ref_toks):
+    for c, r in zip(cand_toks, ref_toks, strict=False):
         if c == r:
             exact_seq += 1
         if c and r and c[0] == r[0]:
             first_match += 1
-        for ct, rt in zip(c, r):
+        for ct, rt in zip(c, r, strict=False):
             tok_total += 1
             if ct == rt:
                 tok_matches += 1
@@ -342,7 +339,14 @@ def continuation_agreement(cand_toks: list[list[int]], ref_toks: list[list[int]]
     }
 
 
-def bench_throughput(nm: nb.NativeModelHandle, word: tuple[int, ...], pool: nb.NativePool, batches=(1, 4), prompt=32, steps=12) -> dict:
+def bench_throughput(
+    nm: nb.NativeModelHandle,
+    word: tuple[int, ...],
+    pool: nb.NativePool,
+    batches=(1, 4),
+    prompt=32,
+    steps=12,
+) -> dict:
     out = {}
     for b in batches:
         gen = torch.Generator(device="cpu").manual_seed(137)
@@ -417,9 +421,12 @@ def run_campaign(
         },
         "geometry": geom100,
     }
-    print(f"  Verified 10M ({sha10[:12]}...), 100M ({sha100[:12]}...), tokenizer ({shatok[:12]}...), 999,352,320 params!", flush=True)
+    print(
+        f"  Verified 10M ({sha10[:12]}...), 100M ({sha100[:12]}...), tokenizer ({shatok[:12]}...), 999,352,320 params!",
+        flush=True,
+    )
 
-    prompts_all, verifiable_64 = build_256_eval_suite(tokenizer_path)
+    prompts_all, _verifiable_64 = build_256_eval_suite(tokenizer_path)
     prompts = prompts_all[:num_prompts]
     # Stratified 64-prompt autoregressive subset: 16 code + 32 verifiable reasoning + 8 sci + 8 struct
     ar_subset = (
@@ -438,7 +445,11 @@ def run_campaign(
     # ------------------------------------------------------------------
     stage_a = {}
     for ckpt_label, ckpt_path in [("100m", ckpt_100m), ("10m", ckpt_10m)]:
-        print(f"\n[Stage A] Qualifying {ckpt_label.upper()} checkpoint across FP32 / BF16 / Q8 / Q4 ({len(prompts)} prompts)...", flush=True)
+        print(
+            f"\n[Stage A] Qualifying {ckpt_label.upper()} checkpoint across FP32 / BF16 / Q8 / Q4 ({len(prompts)} "
+            "prompts)...",
+            flush=True,
+        )
         ckpt_rows = {}
         ref_logits_fp32 = None
         ref_gen_fp32 = None
@@ -457,7 +468,14 @@ def run_campaign(
             # Full 256-prompt NLL & final logits
             nll_metrics, last_logits = compute_nll_and_last_logits(nm, pool, word_r2, prompts, batch_size=16)
             # 64-prompt x 8-token multi-token autoregressive decode + reasoning verification
-            gen_toks, ar_stats = run_autoregressive_and_verify(nm, pool, word_r2, ar_subset, tokenizer_path, gen_steps=8)
+            gen_toks, ar_stats = run_autoregressive_and_verify(
+                nm,
+                pool,
+                word_r2,
+                ar_subset,
+                tokenizer_path,
+                gen_steps=8,
+            )
             # Throughput benchmark (B=1, B=4)
             tps = bench_throughput(nm, word_r2, pool, batches=(1, 4) if dt != "fp32" else (1,), prompt=32, steps=8)
 
@@ -495,10 +513,14 @@ def run_campaign(
             }
             ckpt_rows[dt] = row
             print(
-                f"  {ckpt_label.upper()} {dt:4s}: NLL={nll_metrics['overall_nll_nats']:.4f} (PPL {nll_metrics['overall_ppl']:7.2f}) | "
-                f"cos={parity.get('mean_cosine', 1.0):.5f} KL={parity.get('mean_kl_nats', 0.0):.5f} top1={parity.get('top1_agreement', 1.0):.3f} "
-                f"8tok={cont_agree['per_token_match']:.3f} reason={ar_stats['verified_exact_pass']}/{ar_stats['verified_tasks']} | "
-                f"B=1={tps['b1_agg_decode_tps']:5.1f} B=4={tps.get('b4_agg_decode_tps')} tok/s RSS={snap_loaded['process_rss_mb']:.0f}MB",
+                f"  {ckpt_label.upper()} {dt:4s}: NLL={nll_metrics['overall_nll_nats']:.4f} (PPL "
+                f"{nll_metrics['overall_ppl']:7.2f}) | "
+                f"cos={parity.get('mean_cosine', 1.0):.5f} KL={parity.get('mean_kl_nats', 0.0):.5f} "
+                f"top1={parity.get('top1_agreement', 1.0):.3f} "
+                f"8tok={cont_agree['per_token_match']:.3f} "
+                f"reason={ar_stats['verified_exact_pass']}/{ar_stats['verified_tasks']} | "
+                f"B=1={tps['b1_agg_decode_tps']:5.1f} B=4={tps.get('b4_agg_decode_tps')} tok/s "
+                f"RSS={snap_loaded['process_rss_mb']:.0f}MB",
                 flush=True,
             )
             nm.close()
@@ -510,7 +532,11 @@ def run_campaign(
     # ------------------------------------------------------------------
     # Stage B (Live 100M Semantic Audit) + Stage C (Trained Depth Map & Compression)
     # ------------------------------------------------------------------
-    print("\n[Stage B & C] Loading 100M Q8_0 & Q4_0 for depth map, block-major vs cyclic, adaptive KV modes, & compression...", flush=True)
+    print(
+        "\n[Stage B & C] Loading 100M Q8_0 & Q4_0 for depth map, block-major vs cyclic, adaptive KV modes, & "
+        "compression...",
+        flush=True,
+    )
     nm100_q8 = nb.NativeModelHandle.from_safetensors_streaming(ckpt_100m, cfg14, dtype="q8")
     nm100_q4 = nb.NativeModelHandle.from_safetensors_streaming(ckpt_100m, cfg14, dtype="q4")
 
@@ -528,7 +554,8 @@ def run_campaign(
     cyc_nll, _ = compute_nll_and_last_logits(nm100_q8, pool, word_r2, prompts_64, batch_size=16)
     cyc_tps = bench_throughput(nm100_q8, word_r2, pool, batches=(1, 4), prompt=32, steps=8)
     receipt["stage_b_cyclic_vs_block_major_100m"] = {
-        "architecture_note": "Block-major [A^R,B^R,...] computes a distinct function from cyclic [A,B,...]^R and is NOT an exact schedule transform.",
+        "architecture_note": ("Block-major [A^R,B^R,...] computes a distinct function from cyclic "
+                              "[A,B,...]^R and is NOT an exact schedule transform."),
         "cyclic_native": {"schedule": list(word_r2), "nll": cyc_nll, "throughput": cyc_tps},
         "block_major_distinct": {
             "schedule": list(word_bm),
@@ -539,22 +566,35 @@ def run_campaign(
             "throughput": bm_tps,
         },
     }
+    bm_parity = receipt['stage_b_cyclic_vs_block_major_100m']['block_major_distinct']['vs_cyclic_logits']
     print(
         f"    Cyclic NLL={cyc_nll['overall_nll_nats']:.4f} vs Block-Major NLL={bm_nll['overall_nll_nats']:.4f} "
-        f"(cos={receipt['stage_b_cyclic_vs_block_major_100m']['block_major_distinct']['vs_cyclic_logits']['mean_cosine']:.4f}, "
-        f"KL={receipt['stage_b_cyclic_vs_block_major_100m']['block_major_distinct']['vs_cyclic_logits']['mean_kl_nats']:.4f})",
+        f"(cos={bm_parity['mean_cosine']:.4f}, "
+        f"KL={bm_parity['mean_kl_nats']:.4f})",
         flush=True,
     )
 
     # --- Stage B.2: Adaptive KV Modes on Real 100M Q4 (alternating shallow R=1 [11 visits] & deep R=2 [21 visits]) ---
-    print("  [Stage B.2] Comparing Fixed / Monotonic / Masked / Replay / Shared-KV on real 100M Q4 (alternating shallow/deep)...", flush=True)
+    print(
+        "  [Stage B.2] Comparing Fixed / Monotonic / Masked / Replay / Shared-KV on real 100M Q4 (alternating "
+        "shallow/deep)...",
+        flush=True,
+    )
     adaptive_cmp = {}
     sample_prompts = prompts_64[:8]
     # Compute exact fixed-R2 reference final logits for the 8 sample prompts after 4 decode steps
     ref_adapt_logits = []
     for p in sample_prompts:
         ids = torch.tensor([p["raw_ids"]], dtype=torch.long)
-        s = nb.NativeSessionHandle(nm100_q4, 1, p["raw_len"] + 6, word_r2, pool=pool, isa="avx512", adaptive_kv_mode="fixed")
+        s = nb.NativeSessionHandle(
+            nm100_q4,
+            1,
+            p["raw_len"] + 6,
+            word_r2,
+            pool=pool,
+            isa="avx512",
+            adaptive_kv_mode="fixed",
+        )
         z = s.advance(ids)
         tok_seq = []
         for _ in range(4):
@@ -574,7 +614,7 @@ def run_campaign(
         t0 = time.perf_counter()
         cos_l, kl_l, replays, visits_sum = [], [], 0, 0
         agrees = 0
-        for p, (z_ref, tok_seq) in zip(sample_prompts, ref_adapt_logits):
+        for p, (z_ref, tok_seq) in zip(sample_prompts, ref_adapt_logits, strict=True):
             ids = torch.tensor([p["raw_ids"]], dtype=torch.long)
             s = nb.NativeSessionHandle(
                 nm100_q4, 1, p["raw_len"] + 6, word_r2, pool=pool, isa="avx512",
@@ -604,11 +644,19 @@ def run_campaign(
             "mean_visits_per_step": round(visits_sum / (len(sample_prompts) * 5), 2),
             "wall_seconds": round(dt, 2),
         }
-        print(f"    {mode_name:32s}: cos={adaptive_cmp[mode_name]['mean_cosine_vs_fixed_r2']:.6f} KL={adaptive_cmp[mode_name]['mean_kl_vs_fixed_r2']:.6f} top1={adaptive_cmp[mode_name]['final_top1_agreement']} replays={replays} visits={adaptive_cmp[mode_name]['mean_visits_per_step']}", flush=True)
+        cmp = adaptive_cmp[mode_name]
+        print(
+            f"    {mode_name:32s}: cos={cmp['mean_cosine_vs_fixed_r2']:.6f} "
+            f"KL={cmp['mean_kl_vs_fixed_r2']:.6f} top1={cmp['final_top1_agreement']} "
+            f"replays={replays} visits={cmp['mean_visits_per_step']}", flush=True,
+        )
     receipt["stage_b_adaptive_kv_comparison_100m"] = adaptive_cmp
 
     # --- Stage C.1: Trained Recurrent Depth Map (R=1, 2, 3, 4 on real 100M Q8 & Q4) ---
-    print("\n[Stage C.1] Trained Recurrent Depth Map (R=1, 2, 3, 4 -> 14, 24, 34, 44 visits) on real 100M...", flush=True)
+    print(
+        "\n[Stage C.1] Trained Recurrent Depth Map (R=1, 2, 3, 4 -> 14, 24, 34, 44 visits) on real 100M...",
+        flush=True,
+    )
     depth_map = []
     for r_loops in [1, 2, 3, 4]:
         w_r = schedule(r_loops, 1)
@@ -628,9 +676,12 @@ def run_campaign(
         }
         depth_map.append(entry)
         print(
-            f"  R={r_loops} ({len(w_r):2d} visits): NLL={nll_q8['overall_nll_nats']:.4f} (PPL {nll_q8['overall_ppl']:6.2f}) | "
-            f"vs-R2 cos={entry['vs_native_r2_logits']['mean_cosine']:.5f} KL={entry['vs_native_r2_logits']['mean_kl_nats']:.5f} "
-            f"top1={entry['vs_native_r2_logits']['top1_agreement']:.3f} reason={ar_q8['verified_exact_pass']}/{ar_q8['verified_tasks']} | "
+            f"  R={r_loops} ({len(w_r):2d} visits): NLL={nll_q8['overall_nll_nats']:.4f} (PPL "
+            f"{nll_q8['overall_ppl']:6.2f}) | "
+            f"vs-R2 cos={entry['vs_native_r2_logits']['mean_cosine']:.5f} "
+            f"KL={entry['vs_native_r2_logits']['mean_kl_nats']:.5f} "
+            f"top1={entry['vs_native_r2_logits']['top1_agreement']:.3f} "
+            f"reason={ar_q8['verified_exact_pass']}/{ar_q8['verified_tasks']} | "
             f"Q4 B=1={tps_q4['b1_agg_decode_tps']:5.1f} B=4={tps_q4['b4_agg_decode_tps']:5.1f} tok/s",
             flush=True,
         )
@@ -639,7 +690,10 @@ def run_campaign(
     # --- Stage C.2: Recurrent Operator Compression on Real 100M Weights ---
     # Test: (a) Subset physical core blocks looped deeper to match 20 core visits (P_core=3, 5, 10)
     #       (b) SVD low-rank core compression (rank_ratio=0.75, 0.50, 0.25) on the real 100M checkpoint!
-    print("\n[Stage C.2] Recurrent Operator Compression (core block sub-selection & SVD low-rank on 100M)...", flush=True)
+    print(
+        "\n[Stage C.2] Recurrent Operator Compression (core block sub-selection & SVD low-rank on 100M)...",
+        flush=True,
+    )
     comp_rows = []
     # (a) Core-subset schedules reusing fewer physical blocks from the real 100M checkpoint!
     subset_schedules = [
