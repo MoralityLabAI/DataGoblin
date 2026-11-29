@@ -38,3 +38,26 @@ def test_parallel_head_and_policy():
         ctl = fit_controller(traces[4:6], head, basis, costs, bellman=bellman)
         assert choose(ctl, x, am, basis, 0) == 0
         assert 0 <= choose(ctl, x, am, basis, 2) <= 2
+
+
+def test_known_token_conditioning_beats_uninformative_frontier():
+    # Eight independent cyclic contexts; each phase occurs in every split.
+    # Teacher tokens are causal: current known token predicts the next offset.
+    traces = []
+    for i in range(8):
+        ids = [(j+i) % 8 for j in range(24)]
+        traces.append((torch.zeros(24, 16), ids))
+    known = fit_head(traces[:4], 4, conditioning="known")
+    blind = fit_head(traces[:4], 4)
+    count = 0
+    blind_count = 0
+    for x, ids in traces[4:]:
+        for i in range(len(ids)-H):
+            p, _ = predict(known, x[i], known_token=ids[i])
+            q, _ = predict(blind, x[i], known_token=ids[i])
+            count += accepted(p, ids[i+1:i+H+1])
+            blind_count += accepted(q, ids[i+1:i+H+1])
+    assert count == 4*20*H
+    assert blind_count < count/2
+    with pytest.raises(ValueError, match="known token"):
+        predict(known, traces[0][0][0])
