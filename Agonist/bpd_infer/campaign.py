@@ -215,52 +215,64 @@ def build_ranked_followup_gyms(receipts: dict[str, Any]) -> list[dict[str, Any]]
     return [
         {
             "rank": 1,
-            "gym_id": "BPD-INFER-02",
-            "title": "Competent-Checkpoint BPD Delta-V & Adaptive Stopping Transfer (1B / 10B Aleph Milestones)",
-            "justification": (
-                "Controlled competent multi-loop results show prospective BPD Delta V_k stopping achieves strong "
-                "compute-quality savings and suppresses over-looping C->W drift, whereas 10M/100M checkpoints are "
-                "still near-unigram noise; re-running the frozen AgonistBPDInferenceBackend on 1B/5B/10B immutable "
-                "checkpoints is the highest-value direct test."
-            ),
-            "target_repos": ["DataGoblin", "BPD"],
-            "optimization_class": OptimizationClass.APPROXIMATE_MODIFICATION.value,
-        },
-        {
-            "rank": 2,
             "gym_id": "BPD-INFER-03",
             "title": "Exact Shared-Entry Multi-Depth Serving + Rust AVX-512 Integration (CPU-LOOP-01 Bridge)",
             "justification": (
-                "Phase A verified 0.0 ULP exact parity for shared entry-block + incremental core continuation across "
-                "K=1,2,3,4,6,8 with substantial wall-time savings over cold multi-depth evaluation; lowering this "
-                "exact schedule into Agonist/cpu_runner's Rust SIMD kernels gives immediate lossless throughput."
+                "Port exact shared-entry multi-depth prefill and visit-specific cache semantics into the "
+                "existing Rust CPU runner. Benchmark matched output quality and end-to-end latency; "
+                "multi-depth prefill speedup alone is not serving throughput."
             ),
-            "target_repos": ["DataGoblin", "LoopedTransformers"],
-            "optimization_class": OptimizationClass.EXACT_EXECUTION.value,
+            "target_repos": ["DataGoblin","LoopedTransformers"],
+            "optimization_class": "exact_execution_optimization",
+        },
+        {
+            "rank": 2,
+            "gym_id": "BPD-INFER-02",
+            "title": "Competent-Checkpoint BPD Delta-V & Adaptive Stopping Transfer (1B / 10B Aleph Milestones)",
+            "justification": (
+                "Test immutable 500M/1B/5B/10B checkpoints on disjoint roots; compare calibration-selected "
+                "fixed-depth and logit-only stopping at matched wall time. Controlled adaptive BPD ties "
+                "fixed K=2 accuracy with more loops and lower utility; native transfer remains "
+                "unestablished."
+            ),
+            "target_repos": ["DataGoblin","BPD"],
+            "optimization_class": "approximate_model_modification",
         },
         {
             "rank": 3,
-            "gym_id": "BPD-INFER-04",
-            "title": "Trained BPD-Aligned Floodgates Drafters with Scaled Width-2048 Learning Rate",
+            "gym_id": "BPD-INFER-06",
+            "title": "Continuation-Sufficient Compactification of Recurrent State",
             "justification": (
-                "Exact Floodgates verification guarantees 100% greedy parity; AFG-03 showed lr=0.01 diverged at "
-                "width 2048, whereas initializing/constraining draft adapters to the BPD calibration subspace "
-                "stabilizes rank-4 K=1->K=2 alignment at low parameter count."
+                "Learn finite-horizon readout quotients and autonomous reduced recurrence; compare "
+                "rank-matched PCA, shuffled targets, random and oracle observability. Synthetic linear "
+                "pilot precedes frozen native checkpoint transfer."
             ),
-            "target_repos": ["DataGoblin", "HybridTRMLDT", "BPD"],
-            "optimization_class": OptimizationClass.EXACT_EXECUTION.value,
+            "target_repos": ["DataGoblin","BPD","LoopedTransformers","EvalMath","MathCan"],
+            "optimization_class": "approximate_model_modification",
         },
         {
             "rank": 4,
+            "gym_id": "BPD-INFER-04",
+            "title": "Trained BPD-Aligned Floodgates Drafters with Scaled Width-2048 Learning Rate",
+            "justification": (
+                "Neural Floodgates currently loses to serial K=2 wall time and BPD acceptance trails "
+                "untrained at 100M. Train and compare drafters, then require exact tested greedy parity and "
+                "measured end-to-end speedup before default enablement."
+            ),
+            "target_repos": ["DataGoblin","HybridTRMLDT","BPD"],
+            "optimization_class": "exact_execution_optimization",
+        },
+        {
+            "rank": 5,
             "gym_id": "BPD-INFER-05",
             "title": "Online Epistemically Gated Core Loop Training on Mixed Carry Depths (HG-EPD-07 -> Aleph)",
             "justification": (
-                "Theorem 2 and the controlled competent tournament establish that state-dependent residual damping "
-                "suppresses late-loop epistemic drift strictly better than constant damping or unconditional loops, "
-                "motivating native learned epistemic gates in future Aleph/Baby Goblin pretraining."
+                "The scoped drift fixture and controlled late-loop results motivate native gates. Compare "
+                "against calibration-selected fixed depth, constant damping and matched compute; avoid "
+                "universal dominance claims."
             ),
-            "target_repos": ["DataGoblin", "LoopedTransformers"],
-            "optimization_class": OptimizationClass.APPROXIMATE_MODIFICATION.value,
+            "target_repos": ["DataGoblin","LoopedTransformers"],
+            "optimization_class": "approximate_model_modification",
         },
     ]
 
@@ -433,6 +445,18 @@ def render_results_markdown(
             f"{a['mean_regret']:.4f} | {a['mean_brier']:.4f} | {a['ece']:.4f} | {a['mean_k']:.3f} | {a['net_utility']:.4f} |"
         )
     lines.append("")
+    fixed = max(
+        (a for a in controlled_competent["arms"] if a["arm"].startswith("fixed_K")),
+        key=lambda a: a["net_utility"],
+    )
+    adaptive = next(a for a in controlled_competent["arms"] if a["arm"] == "bpd_delta_v_adaptive_stop")
+    lines.append(
+        f"Evaluation-best fixed depth (diagnostic only): {fixed['arm']}, "
+        f"accuracy={fixed['accuracy']:.4f}, mean K={fixed['mean_k']:.3f}, utility={fixed['net_utility']:.4f}; "
+        f"BPD adaptive accuracy={adaptive['accuracy']:.4f}, mean K={adaptive['mean_k']:.3f}, "
+        f"utility={adaptive['net_utility']:.4f}. Select deployable policies on calibration roots."
+    )
+    lines.append("")
     cdv = controlled_competent["delta_v_prospective"]
     lines.append(
         f"- **Prospective $\\Delta V_k$ (Competent Regime):** "
@@ -452,7 +476,7 @@ def render_results_markdown(
     # Phase D
     lines.append("## Phase D: Mechanistic Mathematical Witnesses (`all_verified={}`)".format(phase_d["all_verified"]))
     lines.append("")
-    lines.append("| # | Theorem | Arithmetic | Verified | Key Exact Quantitative Witness |")
+    lines.append("| # | Scoped proposition | Arithmetic | Verified | Finite witness |")
     lines.append("|---:|---|---|---|---|")
     for idx, w in enumerate(phase_d["witnesses"], start=1):
         if w["theorem"] == "continuation_sufficiency_and_quotient_obstruction":

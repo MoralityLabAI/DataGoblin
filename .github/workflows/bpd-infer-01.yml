@@ -10,6 +10,9 @@ on:
       - 'src/datagoblin/goblinbench_bf02/**'
       - 'src/datagoblin/training_gym/hg_epd_07*.py'
       - 'tests/unit/test_bpd_infer_01.py'
+      - 'Agonist/continuation_quotient.py'
+      - 'tests/unit/test_bpd_infer_06.py'
+      - 'docs/bpd_infer_06/**'
       - 'tests/unit/test_gb_bf_02.py'
       - 'tests/test_hg_epd_07.py'
       - '.github/workflows/bpd-infer-01.yml'
@@ -39,7 +42,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          python -m pytest -ra -o addopts='' --tb=short tests/unit/test_gb_bf_02.py tests/test_hg_epd_07.py tests/unit/test_bpd_infer_01.py 2>&1 | tee "$RUNNER_TEMP/pytest.log"
+          python -m pytest -ra -o addopts='' --tb=short tests/unit/test_gb_bf_02.py tests/test_hg_epd_07.py tests/unit/test_bpd_infer_01.py tests/unit/test_bpd_infer_06.py 2>&1 | tee "$RUNNER_TEMP/pytest.log"
           rc=${PIPESTATUS[0]}
           if [ "$rc" -ne 0 ]; then
             grep -E "FAILED|ERROR|AssertionError|E   " "$RUNNER_TEMP/pytest.log" | tail -n 15 | while IFS= read -r line; do echo "::error::$line"; done
@@ -48,6 +51,9 @@ jobs:
       - name: Run self-contained BPD-INFER-01 CPU fixture campaign
         run: |
           python -m Agonist.bpd_infer --mode ci-fixture --threads 2 --out "$RUNNER_TEMP/bpd_infer_01" --report-md "$RUNNER_TEMP/BPD_INFER_01_RESULTS.md"
+      - name: Run BPD-INFER-06 synthetic continuation pilot
+        run: |
+          OPENBLAS_NUM_THREADS=2 python -m Agonist.continuation_quotient --out "$RUNNER_TEMP/bpd_infer_06/synthetic.json"
       - name: Upload CI fixture receipts
         if: always()
         uses: actions/upload-artifact@v4
@@ -55,5 +61,6 @@ jobs:
           name: bpd-infer-01-cpu-ci-receipts
           path: |
             ${{ runner.temp }}/bpd_infer_01/
+            ${{ runner.temp }}/bpd_infer_06/
             ${{ runner.temp }}/BPD_INFER_01_RESULTS.md
           retention-days: 90

@@ -1,66 +1,45 @@
-# BPD-INFER-01 Phase D: Mechanistic Mathematical Theory & Exact Finite Witnesses
+# BPD-INFER-01 Phase D: scoped mathematical propositions and witnesses
 
-All five theorems below have independently executable exact witnesses in `Agonist/bpd_infer/theory.py` and are verified in CI by `tests/unit/test_bpd_infer_01.py::test_phase_d_all_five_exact_mathematical_witnesses` and recorded in `reports/bpd_infer_01/phase_d_exact_witnesses.json`.
+The five executable fixtures in the original Phase D receipt remain unchanged as historical numerical evidence. Rational calculations are exact; float64 calculations are numerical witnesses. The following statements specify the hypotheses under which the general claims hold.
 
----
+## 1. Continuation sufficiency and the observable quotient
 
-## Theorem 1 — Continuation Sufficiency & Scalar-Value Quotient Obstruction
+Let T be a deterministic transition, R a readout, and H a nonnegative horizon. Define F_H(z) = (R(z), R(Tz), ..., R(T^H z)). An encoder E is continuation-sufficient on a domain if and only if F_H is constant on each fiber of E. Equivalently F_H factors through E on its image. This statement holds for nonlinear maps.
 
-**Statement.** Let $T: \mathbb{R}^d \to \mathbb{R}^d$ be a recurrent transition and $R: \mathbb{R}^d \to \mathbb{R}^m$ a readout. A linear projection $\Pi_V$ is *$K$-step continuation-sufficient* iff $\ker(\Pi_V)$ is $T$-invariant up to readout:
+For linear T=A, R=C and a linear encoder E, form the observability matrix O_H = [C; CA; ...; CA^H]. Sufficiency holds iff ker(E) is contained in ker(O_H), equivalently row(O_H) is contained in row(E). The minimal dimension of a linear sufficient encoder on the whole vector space is rank(O_H). Indeed any sufficient encoder has at least that rank, and a row-space basis of O_H attains it.
 
-$$\forall j \in \{0, \dots, K\},\qquad R \circ T^j \circ (I - \Pi_V) = 0.$$
+For a linear idempotent projection P, the equivalent test is O_H(I-P)=0. Applying a nonlinear map only to the discarded component is insufficient: T(x,y)=(x+xy,y), R(x,y)=x, P(x,y)=(x,0) gives R(T^j((I-P)z))=0 for all j, yet (1,1) and (1,0) share P and have different one-step readouts.
 
-By contrast, scalar value equality $V(z) = V(z')$ (where $V = \phi \circ R$) does **not** certify continuation sufficiency whenever $\ker(R)$ contains nonzero carry coordinates mapped into $\mathrm{im}(R^\top)$ by $T$.
+Finite-horizon sufficiency gives a decoder of future readouts; it need not give an autonomous compressed recurrence. The relation at horizon H maps under T to the relation at H-1. For linear E, an autonomous transition exists iff A ker(E) is contained in ker(E). For the minimal observable quotient, rank(O_H)=rank(O_{H+1}) is sufficient for invariance and all later rank stabilization. Proof: the row space is then closed under right multiplication by A.
 
-**Exact Finite Witness (`fractions.Fraction`).** On $\mathbb{Q}^3$ with $T(s_{\text{now}}, s_{\text{carry}}, s_{\text{nuis}}) = (s_{\text{now}} + s_{\text{carry}}, 0, \tfrac{1}{2} s_{\text{nuis}})$ and $R(z) = s_{\text{now}}$:
-- States $z_a = (\tfrac{1}{2}, +\tfrac{1}{2}, 0)$ and $z_b = (\tfrac{1}{2}, -\tfrac{1}{2}, 0)$ collide at depth $0$ ($V_0 = \tfrac{1}{2} = \tfrac{1}{2}$) yet diverge by $1$ at depth $1$ ($V_1 = 1$ vs $0$).
-- The BPD continuation projection $\Pi_V(z) = (s_{\text{now}}, s_{\text{carry}})$ preserves the exact rollout $R(T^j(z_a)) = R(T^j(z_c))$ for all $j \ge 0$ when $z_c = (\tfrac{1}{2}, +\tfrac{1}{2}, \tfrac{1}{4})$.
+Original witness: T(s,c,n)=(s+c,0,n/2), R(s,c,n)=s. The two states (1/2,+1/2,0) and (1/2,-1/2,0) collide at depth zero and separate to 1 and 0. Keeping (s,c) is an invariant sufficient quotient; ignoring n is exact for all depths. Equality of a scalar value alone cannot certify this property.
 
----
+## 2. State-dependent damping in a specified drift model
 
-## Theorem 2 — State-Dependent Residual Damping & Epistemic Drift Suppression
+Assume u*=1, initial state (u,e)=(0,0), and update (du,de)=(1-u,1/2), with a common scalar gate g in [0,1]. At four steps a constant gate yields loss f(g)=(1-g)^8+4g^2. Unconditional recurrence yields 4. The state-dependent policy g=1 while u differs from 1 and g=0 thereafter yields 1/4.
 
-**Statement.** Decompose the recurrent update $\Delta(h) = (\Delta_{\mathcal{U}}(h), \Delta_{\perp}(h))$ into useful signal $\mathcal{U}$ and orthogonal epistemic drift $\mathcal{U}^\perp$. Suppose $\Delta_{\mathcal{U}}(h^*) = 0$ at convergence while $\|\Delta_{\perp}(h^*)\| = \delta > 0$. Under quadratic loss $L(u, e) = \|u^* - u\|^2 + \|e\|^2$:
-1. Unconditional recurrence ($g \equiv 1$) diverges linearly in drift: $L_K = (K\delta)^2$.
-2. Any constant damping $g \in (0, 1]$ suffers an irreducible bias-drift tradeoff between convergence rate $(1-g)^K$ and accumulated drift $(Kg\delta)^2$.
-3. A state-dependent epistemic gate $g_k(h) = \mathbb{I}[\|\Delta_{\mathcal{U}}(h)\| > 0]$ (or smooth contraction when $\|I + g_k J_{\perp,k}\|_2 < 1$) halts drift immediately upon signal saturation, strictly dominating both unconditional recurrence and every constant damping schedule.
+This example admits strict dominance over the entire continuous interval of constant gates, beyond the historical 1/32 grid check. f is convex and its tangent at a=1/5 is a global lower bound. Both endpoint values of that affine tangent on [0,1] exceed 1/4, so f(g)>1/4 throughout. The exact rational regression test checks the endpoint inequalities.
 
-**Exact Finite Witness (`fractions.Fraction`).** With $u_0 = e_0 = 0$, $u^* = 1$, $\Delta(u, e) = (1-u, \tfrac{1}{2})$, $K = 4$:
-- Unconditional ($g=1$): $L_4 = 4$.
-- Constant ($g=\tfrac{1}{2}$): $L_4 = \tfrac{257}{256} \approx 1.0039$.
-- Optimal constant gate on $\tfrac{1}{32}$-grid: strictly worse than state-dependent gating.
-- State-dependent epistemic gate: reaches $(1, \tfrac{1}{2})$ at $k=1$ and freezes, achieving $L_4 = \tfrac{1}{4}$ (exact strict dominance).
+For general dynamics, constant aligned nonzero drift produces quadratic loss after signal convergence if the drift is additive and persists in a fixed direction. Orthogonal, canceling, state-varying or contracting drift can behave differently. The witness supplies no unconditional dominance theorem for arbitrary T, and a useful update may be temporarily invisible in the readout. Learned epistemic gating therefore needs prospective calibration.
 
----
+## 3. Dark-fiber transport and signed marginal value
 
-## Theorem 3 — Local Jacobian Geometry & Marginal Loop-Value Bound
+For differentiable scalar V, Cauchy-Schwarz bounds the first-order perturbation by |DV(z)[delta]| <= ||DV(z)|| ||delta||. If DV(z)[delta]=0, the next readout perturbation can nevertheless have nonzero first-order derivative D(V composed with T)(z)[delta] = DV(Tz) DT(z)[delta]. Its sign depends on the direction; the actual finite difference also has a nonlinear remainder. For a linear readout and linear transition, this identity is exact for finite perturbations.
 
-**Statement.** For differentiable value $V(z)$ with local readout Jacobian $J_R(z_k) = \nabla_z V(z_k)$ and loop step $\Delta_k = F(z_k) - z_k$:
+Original witness: C=(1,0), A=[[1,1],[0,1]], delta=(0,3/4). Current gain is zero and the transported gain is 3/4. Reversing delta gives -3/4. Hidden-state features may expose delayed progress or delayed harm; improved prediction over logits remains empirical.
 
-$$|\Delta V_k^{\text{1st}}| = |J_R(z_k) \Delta_k| \le \|J_R(z_k)\|_2 \|\Delta_k\|_2.$$
+## 4. Per-visit KV semantics
 
-However, $\Delta_k \in \ker(J_R(z_k))$ does **not** imply zero continuation value: if $J_R(F(z_k)) J_F(z_k) \Delta_k \neq 0$, then the marginal two-loop value is strictly positive while single-loop logit/readout monitors observe zero change. This formalizes why BPD latent-subspace features predict $\Delta V_k$ where logit-only confidence monitors are blind to dark-fiber carry progress.
+Tied attention weights can yield different keys and values at different visits. The supplied two-token float64 fixture demonstrates a positive error (L2 about 1.327) when the wrong visit's KV is substituted. Different hidden states alone do not imply different KV: a state difference in the joint null space of the key and value projections leaves both unchanged. Distinct KV can also occasionally produce identical attention outputs.
 
-**Exact Finite Witness (`fractions.Fraction`).** With $J_R = (1, 0)$, $J_F = \begin{pmatrix}1 & 1 \\ 0 & 1\end{pmatrix}$, and dark-fiber step $\Delta_{\text{dark}} = (0, \tfrac{3}{4}) \in \ker(J_R)$:
-- 1-loop readout gain: $J_R \Delta_{\text{dark}} = 0$.
-- 2-loop transported gain: $J_R J_F \Delta_{\text{dark}} = \tfrac{3}{4} > 0$.
+Exact execution must provide the correct visit-specific attention semantics, including causal positions and masks. A logical cache per visit is the conservative implementation. Physical duplication is not mathematically necessary when exact equality, lossless compression, recomputation, or another equivalence is proved. The native parity test concerns shared-entry prefill; cached decode and speculative decoding report tested greedy parity, not universal bitwise equality.
 
----
+## 5. Cross-loop transport and random projections
 
-## Theorem 4 — Recurrent Aliasing & Per-Visit KV Distinctness Necessity
+Let A cyclically permute an r-dimensional support S and vanish on its orthogonal complement. For v in S, the true support projection P_S satisfies ||(P_S A)^K v||=||v|| for every K. For a single independent Haar rank-r projector P in dimension d and fixed vector x, E||Px||^2=(r/d)||x||^2, by rotational invariance. With fresh independent projectors at each step and ||A||<=1, conditional expectation gives E||v_K||^2 <= (r/d)^K ||v_0||^2. Equality needs preservation of the pre-projection norms.
 
-**Statement.** In a weight-tied looped attention block $\Phi$ executed at visits $k=1, \dots, K$, the hidden state evolves across loops ($h^{(k)} \neq h^{(k-1)}$), shifting both keys $K^{(k)} = h^{(k)} W_K^\top$ and values $V^{(k)} = h^{(k)} W_V^\top$. Sharing or overwriting KV caches across distinct loop visits introduces an irreducible aliasing error:
+For a fixed reused random projector, repeated applications are dependent; the geometric expectation formula does not follow. For example A=I and P^K=P, so the expectation stays r/d for unit input. For a fixed projector report the actual powers of PA and their norms or a separately proved bound. The original d=32,r=4,K=8 seeded fixture is a numerical contrast, not a universal random-subspace law.
 
-$$\|h^{(2)}_{\text{exact}} - h^{(2)}_{\text{aliased}}\|_2 = \|\mathrm{Attn}(Q^{(2)}, K^{(2)}, V^{(2)}) - \mathrm{Attn}(Q^{(2)}, K^{(1)}, V^{(1)})\|_2 > 0.$$
+## Research consequence
 
-Consequently, Aleph Direct-A's `10K + 4` physically distinct per-visit KV caches are mathematically necessary for exactness.
-
-**Exact Finite Witness (`float64`).** Verified on a 2-token, 2-loop causal attention witness (`witness_recurrent_aliasing_kv_distinctness`), producing strictly positive KV drift and state aliasing L2 error $> 0.1$.
-
----
-
-## Theorem 5 — Cross-Loop Causal Transport & BPD Support Fidelity
-
-**Statement.** Let $M = \sum_{j=0}^{r-1} e_{(j+1)\bmod r} e_j^\top$ be an exact rank-$r$ cyclic cross-loop transport chain embedded in $\mathbb{R}^d$. Projecting inter-loop updates onto the true BPD read/write support $\Pi_{\text{BPD}}$ preserves exact unit transport norm across arbitrary depth $K$ ($\|\Pi_{\text{BPD}} M^K e_0\|_2 = 1$), whereas a rank-matched random orthogonal projection $\Pi_{\text{rand}}$ contracts geometrically as $\mathbb{E}[\|\Pi_{\text{rand}} M^K e_0\|_2^2] \approx (r/d)^K$.
-
-**Exact Finite Witness (`float64`).** Verified for $d=32, r=4, K=8$: BPD chain norm remains identically $1.00000000$ at every loop $k=1..8$, while the matched random orthogonal control decays to $< 10^{-3}$ (over $10^3\times$ preservation ratio).
+BPD-INFER-06 tests learned finite-horizon encoders and autonomous compressed dynamics separately. A supervised continuation subspace is a proxy for a BPD-derived encoder; the synthetic pilot cannot establish compression of native Aleph or its KV state. See [the preregistration](../bpd_infer_06/README.md).

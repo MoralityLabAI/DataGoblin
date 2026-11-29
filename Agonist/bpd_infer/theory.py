@@ -1,7 +1,7 @@
 """Phase D: Mechanistic mathematical research with exact finite witnesses & executable checks.
 
-Verifies five formal propositions using exact rational (`fractions.Fraction`) and
-float64 algebra without any heuristic approximations:
+Checks five scoped finite witnesses using exact rational (`fractions.Fraction`) and
+numerical float64 algebra. See docs/bpd_infer_01/MECHANISTIC_THEORY.md for hypotheses:
   1. Continuation Sufficiency & Scalar-Value Quotient Obstruction.
   2. State-Dependent Residual Damping & Epistemic Drift Suppression.
   3. Local Jacobian Geometry, Null-Readout Transport & Marginal Loop-Value Bound.
@@ -96,7 +96,7 @@ def witness_state_dependent_damping() -> dict[str, Any]:
       - Unconditional (g = 1): reaches u=1 at k=1, then drifts to e=2 -> L_4 = 4.
       - Constant damping (g = 1/2): slow signal convergence + accumulated drift -> L_4 = (1/16)^2 + 1^2 = 257/256.
       - State-dependent epistemic gate g_k(h) = 1 if |1-u| > 0 else 0: reaches (1, 1/2) at k=1,
-        then gates to 0 -> L_4 = 1/4, strictly dominating BOTH unconditional (4) and best constant gate!
+        then gates to 0 -> L_4 = 1/4, strictly dominating BOTH unconditional (4) and best constant gate on the tested grid!
     """
 
     def sim(policy: str, loops: int = 4) -> tuple[F, F, F]:
@@ -122,7 +122,7 @@ def witness_state_dependent_damping() -> dict[str, Any]:
     _u_c, _e_c, l_c = sim("constant_half", 4)
     _u_s, _e_s, l_s = sim("state_dependent", 4)
 
-    # Also check global minimum over ALL constant gates g in (0, 1] on rational grid 1/32..32/32
+    # Also check minimum over constant gates g in (0, 1] on rational grid 1/32..32/32
     best_const_g = None
     best_const_loss = None
     for num in range(1, 33):
@@ -156,7 +156,7 @@ def witness_local_jacobian_marginal_value() -> dict[str, Any]:
     Shows that for value V(z) = w_R^T z:
       - First-order single-loop value |Delta V_k| <= ||J_R(z_k)|| * ||Delta_k||
       - When Delta_k lies strictly in ker(J_R), first-order single-loop gain is 0,
-        yet if J_R * J_F * Delta_k != 0, a 2-loop continuation yields exact gain > 0!
+        yet J_R * J_F * Delta_k can be nonzero (signed; positive for this witness).
       - This formally explains why logit-only stopping (which only sees J_R) is blind
         to dark-fiber carry-slot progress that BPD subspace features detect.
     """
@@ -251,7 +251,7 @@ def witness_cross_loop_causal_transport() -> dict[str, Any]:
     Constructs a d=32, rank r=4 cyclic causal transport chain M = sum_{j=0}^{r-1} e_{(j+1)%r} e_j^T
     embedded in R^d. A signal initialized on BPD support e_0 maintains exact unit transport norm
     across K = 1..8 loops under BPD projection Pi_BPD (||Pi_BPD M^K e_0||_2 = 1), whereas projecting
-    through a matched rank-r random orthogonal subspace Pi_rand decays geometrically as ~ (r/d)^K!
+    through the particular fixed seeded rank-r random subspace contracts in this example.
     """
     d, r, K = 32, 4, 8
     M = torch.zeros((d, d), dtype=torch.float64)

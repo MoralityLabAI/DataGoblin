@@ -5,6 +5,16 @@
 - **Integrated baselines:** `GB-BF-02` (PR #143) and `HG-EPD-07` (PR #138), both verified via full unit tests.
 - **Reusable backend:** `Agonist/bpd_infer/` implementing extended Loop Schedule Algebra $\mathcal{A} = (S, \Phi, w, \rho, g, \sigma, \pi)$.
 
+
+## Independent review: scope of the claims (2026-11-29)
+
+The controlled fixture's observed fixed-K=2 arm matches adaptive BPD accuracy (239/240) at mean K=2 rather than 3.038 and higher net utility (0.9660 versus 0.9588). This is an evaluation-panel comparison, not a retrospectively selected deployable policy. A future transfer test must select the strongest fixed depth and logit-only adaptive thresholds on calibration roots, freeze them, and evaluate paired held-out utility and measured wall time. BPD improves regression R² in the competent fixture but its sign accuracy (0.6365) trails logit-only (0.6510). On native 100M, BPD R² (0.0026) trails logits (0.0312). Native results contain 16 eval roots and no fixed-depth accuracy changes; these do not establish useful native adaptive compute.
+
+At 100M, serial K=2 takes 9279.3 ms and BPD Floodgates takes 13459.9 ms (1.451x serial wall time); untrained and random drafters also accept more proposals than BPD. The demonstrated benefit is exact shared-entry multi-depth prefill and tested greedy parity, not a general generation speedup. Cached-vs-cold decode has nonzero logit error in BF16, and greedy parity is empirical. Exact factoring raises MAC count; wall-time comparisons require timing. Finite-trie syntax validity is separate from task accuracy (zero on the two tested native instances).
+
+The five Phase D witnesses are scoped in [MECHANISTIC_THEORY.md](MECHANISTIC_THEORY.md). Historical receipt values remain intact. Prioritize the Rust exact-serving bridge, freeze checkpoint-transfer gates, and test continuation compactification in BPD-INFER-06 before claiming native state compression. FUSE training-only optimizations remain excluded from inference speedup estimates.
+
+
 ## Phase A: Native Qualification & FUSE Inference Applicability
 
 ### 1. FUSE-01..14 Inference Applicability Audit
@@ -19,7 +29,7 @@
 | `INFER-FLOODGATES-EXACT` | **YES** | `exact_execution_optimization` | `ADMITTED_EXACT` | Draft proposals are verified in one chunked target pass with exact KV rollback; greedy output matches serial target 100% identically. |
 | `INFER-BPD-FACTORED-EXACT-VS-TRUNC` | **YES** | `approximate_model_modification` | `SEPARATE_APPROXIMATE_ONLY` | Evaluating exact (x V) U + x D costs STRICTLY MORE FLOPs than dense x W (2*r*(d_in+d_out) extra MACs). Only dropping/replacing D (approximate) reduces MACs. |
 
-- **Executable arithmetic witness (`w=512, r=32, L=4`):** Pre-cast BF16 vs autocast BF16 `max_abs=0.000e+00` (`bitwise=True`); exact factored `(x V) U + x D` requires **`1.125x`** the MACs of dense `x W` (`max_abs=3.159e-06`), proving exact factored inference is slower than dense and only truncated/selective modifications (`0.125x` MACs, `rel_l2=1.415077`) reduce FLOPs.
+- **Executable arithmetic witness (`w=512, r=32, L=4`):** Pre-cast BF16 vs autocast BF16 `max_abs=0.000e+00` (`bitwise=True`); exact factored `(x V) U + x D` requires **`1.125x`** the MACs of dense `x W` (`max_abs=3.159e-06`), showing exact factored inference has higher MAC count and only truncated/selective modifications (`0.125x` MACs, `rel_l2=1.415077`) reduce FLOPs.
 
 ### 2. Native Qualification (`K = 1, 2, 3, 4, 6, 8`)
 
@@ -199,8 +209,8 @@ Disjoint `train=240`, `cal=120`, `eval=240` multi-hop reasoning instances (`d* i
 
 | Rank | Gym | Title | Class | Repos |
 |---:|---|---|---|---|
-| 1 | `BPD-INFER-02` | Competent-Checkpoint BPD Delta-V & Adaptive Stopping Transfer (1B / 10B Aleph Milestones) | `approximate_model_modification` | `DataGoblin, BPD` |
-| 2 | `BPD-INFER-03` | Exact Shared-Entry Multi-Depth Serving + Rust AVX-512 Integration (CPU-LOOP-01 Bridge) | `exact_execution_optimization` | `DataGoblin, LoopedTransformers` |
-| 3 | `BPD-INFER-04` | Trained BPD-Aligned Floodgates Drafters with Scaled Width-2048 Learning Rate | `exact_execution_optimization` | `DataGoblin, HybridTRMLDT, BPD` |
-| 4 | `BPD-INFER-05` | Online Epistemically Gated Core Loop Training on Mixed Carry Depths (HG-EPD-07 -> Aleph) | `approximate_model_modification` | `DataGoblin, LoopedTransformers` |
-
+| 1 | `BPD-INFER-03` | Exact Shared-Entry Multi-Depth Serving + Rust AVX-512 Integration (CPU-LOOP-01 Bridge) | `exact_execution_optimization` | `DataGoblin, LoopedTransformers` |
+| 2 | `BPD-INFER-02` | Competent-Checkpoint BPD Delta-V & Adaptive Stopping Transfer (1B / 10B Aleph Milestones) | `approximate_model_modification` | `DataGoblin, BPD` |
+| 3 | `BPD-INFER-06` | Continuation-Sufficient Compactification of Recurrent State | `approximate_model_modification` | `DataGoblin, BPD, LoopedTransformers, EvalMath, MathCan` |
+| 4 | `BPD-INFER-04` | Trained BPD-Aligned Floodgates Drafters with Scaled Width-2048 Learning Rate | `exact_execution_optimization` | `DataGoblin, HybridTRMLDT, BPD` |
+| 5 | `BPD-INFER-05` | Online Epistemically Gated Core Loop Training on Mixed Carry Depths (HG-EPD-07 -> Aleph) | `approximate_model_modification` | `DataGoblin, LoopedTransformers` |
