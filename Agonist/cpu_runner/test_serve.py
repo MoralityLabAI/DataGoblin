@@ -14,9 +14,9 @@ from tokenizers import Tokenizer
 from tokenizers.models import WordLevel
 from tokenizers.pre_tokenizers import Whitespace
 
-from . import native_backend as nb
-from .engine import AlephCPU, Config
-from .serve import Runtime, Server, check_packed_header, load_model, verify_native
+from Agonist.cpu_runner import native_backend as nb
+from Agonist.cpu_runner.engine import AlephCPU, Config
+from Agonist.cpu_runner.serve import Runtime, Server, check_packed_header, load_model, verify_native
 
 pytestmark = pytest.mark.skipif(not nb.is_available(), reason="native engine not built")
 
