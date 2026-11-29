@@ -7,6 +7,7 @@ mod persist;
 mod pool;
 mod quant;
 mod shared_prefill;
+mod speculative;
 
 use std::ffi::{c_char, c_void, CStr};
 use std::path::Path;

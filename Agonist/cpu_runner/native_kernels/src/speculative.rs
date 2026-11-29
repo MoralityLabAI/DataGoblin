@@ -1,0 +1,131 @@
+//! CPU-LOOP-04: causal suffix verification with a live fixed-depth KV cache.
+//! One sequence, no shared/adaptive KV, one target model, bounded suffix.
+//! Rollback invalidates the rejected positions without copying old cache bytes.
+
+use std::ffi::c_void;
+
+use crate::kernels::{matmul_linear, rmsnorm_batch, CpuCaps, IsaMode};
+use crate::model::{run_block_with_cap, AdaptiveKvMode, NativeModel, NativeSession};
+use crate::pool::WorkerPool;
+
+const MAX_SUFFIX: usize = 32;
+
+fn fixed_session(s: &NativeSession) -> bool {
+    s.batch == 1
+        && !s.shared_kv_by_block
+        && s.adaptive_mode == AdaptiveKvMode::Fixed
+        && s.length <= s.capacity
+        && !s.schedule.is_empty()
+        && s.schedule.len() == s.caches.len()
+        && s.schedule.len() == s.kv_valid.len()
+        && s.token_history.len() == 1
+        && s.token_history[0].len() == s.length
+        && s.kv_valid.iter().all(|v| {
+            v.len() == s.capacity && v[..s.length].iter().all(|&x| x == 1)
+        })
+}
+
+// Feed several known token IDs in one causal block, returning a logit row
+// after EACH position. The existing attention kernel only reads positions
+// <= the query's absolute index, including when later KV rows are written
+// before the attention pass. Every recurrent visit has a separate cache.
+fn suffix(
+    p: &WorkerPool,
+    m: &NativeModel,
+    s: &mut NativeSession,
+    ids: &[i64],
+    out: &mut [f32],
+    isa: IsaMode,
+) {
+    let start = s.length;
+    let n = ids.len();
+    let d = m.width;
+    let caps = CpuCaps::detect();
+    s.scratch.x.resize(n * d, 0.0);
+    for (i, &token) in ids.iter().enumerate() {
+        let t = token as usize;
+        s.scratch.x[i * d..(i + 1) * d]
+            .copy_from_slice(&m.embed_f32[t * d..(t + 1) * d]);
+    }
+    for (visit, &physical) in s.schedule.iter().enumerate() {
+        run_block_with_cap(
+            p, m, physical, &mut s.caches[visit], None, s.capacity,
+            0, 1, start, n, &mut s.scratch, isa, caps,
+        );
+        s.kv_valid[visit][start..start + n].fill(1);
+    }
+    s.scratch.norm.resize(n * d, 0.0);
+    rmsnorm_batch(
+        &s.scratch.x[..n * d], &m.final_norm, &mut s.scratch.norm[..n * d],
+        n, d, m.eps,
+    );
+    matmul_linear(
+        p, &m.lm_head, &s.scratch.norm[..n * d], n, out,
+        &mut s.scratch.lin, isa, caps,
+    );
+    s.token_history[0].extend_from_slice(ids);
+    s.length += n;
+    s.last_executed_visits = s.schedule.len();
+}
+
+#[no_mangle]
+pub extern "C" fn aleph_session_suffix_logits(
+    pool: *const c_void,
+    model: *const c_void,
+    session: *mut c_void,
+    tokens: *const i64,
+    n: i32,
+    logits_out: *mut f32,
+    isa: i32,
+) -> i32 {
+    if pool.is_null() || model.is_null() || session.is_null()
+        || tokens.is_null() || logits_out.is_null()
+        || !(1..=MAX_SUFFIX as i32).contains(&n) || !(0..=3).contains(&isa)
+    {
+        return -1;
+    }
+    let p = unsafe { &*(pool as *const WorkerPool) };
+    let m = unsafe { &*(model as *const NativeModel) };
+    let s = unsafe { &mut *(session as *mut NativeSession) };
+    let n = n as usize;
+    if !fixed_session(s) || s.capacity > m.context || n > s.capacity - s.length
+        || s.schedule.iter().any(|&i| i >= m.blocks.len())
+    {
+        return -2;
+    }
+    let ids = unsafe { std::slice::from_raw_parts(tokens, n) };
+    if ids.iter().any(|&i| i < 0 || i as usize >= m.vocab) {
+        return -3;
+    }
+    let Some(size) = n.checked_mul(m.vocab) else { return -4; };
+    let out = unsafe { std::slice::from_raw_parts_mut(logits_out, size) };
+    let mode = match isa {
+        1 => IsaMode::Scalar,
+        2 => IsaMode::Avx2,
+        3 => IsaMode::Avx512,
+        _ => IsaMode::Auto,
+    };
+    p.with_pinned_caller(|| suffix(p, m, s, ids, out, mode));
+    0
+}
+
+#[no_mangle]
+pub extern "C" fn aleph_session_rewind(session: *mut c_void, length: i32) -> i32 {
+    if session.is_null() || length < 0 {
+        return -1;
+    }
+    let s = unsafe { &mut *(session as *mut NativeSession) };
+    let length = length as usize;
+    if !fixed_session(s) || length > s.length {
+        return -2;
+    }
+    // Old physical bytes need not be zeroed. Every future causal read is
+    // bounded by its position; each reopened position is overwritten first.
+    // The explicit validity flags and history must still be truncated.
+    for mask in &mut s.kv_valid {
+        mask[length..s.length].fill(0);
+    }
+    s.token_history[0].truncate(length);
+    s.length = length;
+    0
+}
