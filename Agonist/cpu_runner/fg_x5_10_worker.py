@@ -18,6 +18,7 @@ import torch
 
 from Agonist.bpd_infer.fg_x5 import fit_controller, fit_geometry, fit_head, token_draft
 
+from . import fg_x5_integrated as frontier_study
 from . import native_backend as nb
 from .engine import Config, schedule
 from .fg_x5_10_panel import make_panel, panel_hash, validate_panel
@@ -183,6 +184,13 @@ def fit_artifacts(model, pool, word, panel, refs, steps, isa, config):
         }
         artifact["basis"] = fit_geometry(tr, 8)
         artifact["cal_traces"] = traces["cal"]
+    if config.get("frontier_study"):
+        artifact["frontier_blocked"] = blocked
+        if blocked is None:
+            try:
+                artifact["frontier"] = frontier_study.fit(panel, traces)
+            except ValueError as exc:
+                artifact["frontier_blocked"] = str(exc)
     return artifact
 
 
@@ -249,18 +257,27 @@ def calibrate_artifacts(model, pool, word, panel, refs, artifact, steps, isa, co
     return result
 
 
-def arm_names(preset, steps):
+def arm_names(preset, steps, include_frontier=False):
     arms = ["ordinary", "compact_lookup", "lookup_full", "compact_adaptive", "adaptive_full",
             "token_table", "token_only", "compiled_local", "compiled_online", "host_gate", "neural_known",
             "fused_adaptive", "fused_lookup", "fused_compiled_local",
             "neural_full", "neural_blind", "neural_pca", "neural_logit", "neural_bpd",
             "neural_shuffled_gate", "neural_rlt"]
+    if include_frontier:
+        arms.extend(frontier_study.ARMS)
     # Lookup/diagnostic oracle sweep uses blocks including the known token.
     blocks = [b for b in PRESETS[preset]["blocks"] if b <= steps]
     return [*arms, *(f"lookup_b{b}" for b in blocks if b != 9), *(f"oracle_b{b}" for b in blocks)]
 
 
 def run_arm(model, pool, word, prompt, steps, isa, arm, artifact, cal, reference=None, route=None):
+    if arm.startswith("rr_"):
+        if artifact.get("frontier_blocked") or "frontier" not in artifact:
+            raise RuntimeError(artifact.get("frontier_blocked") or "frontier fit unavailable")
+        if cal.get("frontier_blocked") or "frontier" not in cal:
+            raise RuntimeError(cal.get("frontier_blocked") or "frontier calibration unavailable")
+        return frontier_study.run_arm(model, pool, word, prompt, steps, isa, arm,
+                                      artifact["frontier"], cal["frontier"])
     if arm == "host_gate":
         arm = select_route(route, len(prompt))
     selected = arm
@@ -340,8 +357,11 @@ def measured(model, pool, word, row, steps, isa, arm, artifact, cal, ref, repeat
     except MemoryError:
         raise
     except (ValueError, RuntimeError, FloatingPointError) as exc:
-        return {"status": "blocked" if (arm.startswith("neural_") or arm == "token_only")
-                and artifact["neural_blocked"] else "error",
+        blocked = (
+            ((arm.startswith("neural_") or arm == "token_only") and artifact["neural_blocked"])
+            or (arm.startswith("rr_") and (artifact.get("frontier_blocked") or cal.get("frontier_blocked")))
+        )
+        return {"status": "blocked" if blocked else "error",
                 "parity": False, "tokens": 0, "total_s": time.perf_counter()-start,
                 "stats": {}, "error": f"{type(exc).__name__}: {exc}"}
 
@@ -380,6 +400,10 @@ def summarize_rows(rows, expected):
                        "draft_s": sum(r["stats"].get("draft_seconds", 0) for r in cells),
                        "target_s": sum(r["stats"].get("target_seconds", 0) for r in cells),
                        "rollback_s_reported": sum(r["stats"].get("rollback_seconds", 0) for r in cells),
+                       "target_rows": (sum(r["stats"]["target_rows"] for r in cells)
+                                       if cells and all("target_rows" in r["stats"] for r in cells) else None),
+                       "head_rows": (sum(r["stats"]["head_rows"] for r in cells)
+                                     if cells and all("head_rows" in r["stats"] for r in cells) else None),
                        "diagnostic_oracle": arm.startswith("oracle_")}
     return result
 
@@ -460,10 +484,11 @@ def model_worker(config):
     if isa not in supported_isas(caps):
         model.close()
         raise ValueError("requested ISA unsupported")
-    write_json(out/"identity.json", {**identity, "caps": caps, "primary_isa": isa, "packed_bytes": model.total_bytes,
-                                     "threads": config["threads"], "dtype": "q4", "schedule": list(schedule(2, 1))})
     failures = 0
     try:
+        write_json(out/"identity.json", {**identity, "caps": caps, "primary_isa": isa,
+                                         "packed_bytes": model.total_bytes, "threads": config["threads"],
+                                         "dtype": "q4", "schedule": list(schedule(2, 1))})
         preset = PRESETS[config["preset"]]
         panel = fixture_rows() if config["fixture"] else make_panel(Path(config["tokenizer"]), config["preset"])
         validate_panel(panel, cfg.vocab)
@@ -492,13 +517,27 @@ def model_worker(config):
             artifact = fit_artifacts(model, pool, word, panel, teacher, max_steps, isa, config)
             write_json(out/"fit.json", {"seconds": time.perf_counter()-start, "fit_roots": [
                 r["root"] for r in panel if r["split"] == "fit"], "neural_blocked": artifact["neural_blocked"],
-                "table_entries": len(artifact["table"]), "heads": list(artifact["heads"])})
+                "table_entries": len(artifact["table"]), "heads": list(artifact["heads"]),
+                "frontier_enabled": config.get("frontier_study", False),
+                "frontier_blocked": artifact.get("frontier_blocked"),
+                "frontier_rank": artifact.get("frontier", {}).get("rank"),
+                "frontier_examples": artifact.get("frontier", {}).get("examples")})
             for steps in preset["steps"]:
                 print(f"FG-X5.10 {config['label']} steps={steps}", flush=True)
                 cap_guard(config)
                 # Measure the fused baseline at the actual length used by this policy.
                 refs = references(model, pool, word, cal_roots, steps, isa, config)
                 cal = calibrate_artifacts(model, pool, word, panel, refs, artifact, steps, isa, config)
+                if config.get("frontier_study"):
+                    if artifact.get("frontier_blocked"):
+                        cal["frontier_blocked"] = artifact["frontier_blocked"]
+                    else:
+                        cal["frontier"] = frontier_study.calibrate(
+                            model, pool, word, steps, isa, artifact["frontier"], refs,
+                            lambda: cap_guard(config),
+                        )
+                    write_json(out/f"frontier-route-{steps}.json", cal["frontier"]["receipt"]
+                               if "frontier" in cal else {"status": "blocked", "reason": cal["frontier_blocked"]})
                 cal_rows = []
                 for row in cal_roots:
                     for repeat in range(preset["repeats"]):
@@ -517,7 +556,7 @@ def model_worker(config):
                 write_json(out/f"route-{steps}.json", {"route": route, "detail": detail,
                     "costs": cal["costs"], "cost_detail": cal["cost_detail"]})
                 held = [r for r in panel if r["split"] == "test"]
-                arms = arm_names(config["preset"], steps)
+                arms = arm_names(config["preset"], steps, config.get("frontier_study", False))
                 expected = {arm: len(held)*preset["repeats"] for arm in arms}
                 write_json(out/f"plan-{steps}.json", {"expected": expected, "test_roots": [r["root"] for r in held]})
                 cells = []

@@ -49,3 +49,35 @@ def test_panel_custody_and_denominator():
     assert summarize_rows(rows, {"ordinary": 2, "x": 2})["x"]["speedup"] is None
     rows[-1] = cell("b", "x", 1.)
     assert summarize_rows(rows, {"ordinary": 2, "x": 2})["x"]["speedup"] == 2.
+
+
+def test_worker_identity_uses_native_size_property(monkeypatch, tmp_path):
+    import json
+    from types import SimpleNamespace
+
+    pytest.importorskip("torch")
+    pytest.importorskip("tokenizers")
+    from Agonist.cpu_runner import fg_x5_10_worker as worker
+
+    class Model:
+        total_bytes = 42
+        closed = False
+
+        def close(self):
+            self.closed = True
+
+    model = Model()
+    monkeypatch.setattr(worker.nb, "cpu_caps", lambda: {})
+    monkeypatch.setattr(worker, "cap_guard", lambda config: None)
+    monkeypatch.setattr(worker, "supported_isas", lambda caps: ["scalar"])
+    monkeypatch.setattr(worker, "open_model", lambda config, caps: (model, SimpleNamespace(), {"fixture": True}))
+
+    def abort_panel():
+        raise RuntimeError("stop after identity")
+
+    monkeypatch.setattr(worker, "fixture_rows", abort_panel)
+    config = {"directory": str(tmp_path), "isa": "scalar", "fixture": True, "threads": 2, "preset": "smoke"}
+    with pytest.raises(RuntimeError, match="stop after identity"):
+        worker.model_worker(config)
+    assert json.loads((tmp_path/"identity.json").read_text())["packed_bytes"] == 42
+    assert model.closed

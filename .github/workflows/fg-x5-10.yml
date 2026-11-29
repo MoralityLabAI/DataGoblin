@@ -31,6 +31,12 @@ jobs:
       - run: ruff check Agonist/cpu_runner/fg_x5_10*.py Agonist/cpu_runner/test_fg_x5_10.py
       - run: python -m pytest -q -o addopts='' Agonist/cpu_runner/test_fg_x5_10.py
       - run: python -m Agonist.cpu_runner.fg_x5_10 --fixture --preset smoke --threads 2 --min-free-mib 512 --max-wall-seconds 600 --out /tmp/fg-x5-10-fixture
+      - name: Print fixture worker failure
+        if: failure()
+        run: |
+          if [ -f /tmp/fg-x5-10-fixture/fixture/worker.log ]; then
+            tail -n 80 /tmp/fg-x5-10-fixture/fixture/worker.log
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
