@@ -1,0 +1,37 @@
+name: DG-LEAN-01 frozen tokenizer transport
+on:
+  push:
+    branches: ['data/dg-lean-01-master-corpus']
+    paths: ['.github/workflows/dg-lean-01-tokenizer.yml']
+permissions:
+  contents: read
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Fetch only hash-matched public tokenizer
+        run: |
+          mkdir tokenizer
+          expected=9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c
+          for model in SmolLM2-1.7B SmolLM2-1.7B-Instruct SmolLM2-360M SmolLM2-135M; do
+            curl -fsSL --max-time 30 "https://huggingface.co/HuggingFaceTB/$model/resolve/main/tokenizer.json" -o candidate.json || continue
+            actual=$(sha256sum candidate.json | cut -d' ' -f1)
+            if [ "$actual" = "$expected" ]; then
+              mv candidate.json tokenizer/tokenizer.json
+              printf '%s\n' "HuggingFaceTB/$model" > tokenizer/source.txt
+              break
+            fi
+          done
+          test -f tokenizer/tokenizer.json
+          python -m pip download --only-binary=:all: --no-deps --dest tokenizer tokenizers==0.21.4 || true
+          sha256sum tokenizer/* > tokenizer/checksums.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dg-lean-01-frozen-tokenizer
+          path: tokenizer/
+          retention-days: 1
+          if-no-files-found: error
