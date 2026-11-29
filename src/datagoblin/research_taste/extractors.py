@@ -237,6 +237,7 @@ def extract_review_rebuttal_records(
         score_deltas: list[float] = []
         confidences: list[float] = []
         matched_reviewers: set[str] = set()
+        score_revision_sections: list[str] = []
 
         text_sections: list[str] = [
             f"### Research Peer-Review & Revision Episode\nVenue: {conf or 'Unknown Venue'}\nPaper ID: {pid}"
@@ -293,7 +294,6 @@ def extract_review_rebuttal_records(
                     "actor": rev_id,
                     "pre_decision": True,
                     "initial_rating": init_r,
-                    "final_rating": fin_r,
                     "confidence": conf_v,
                 }
             )
@@ -318,7 +318,7 @@ def extract_review_rebuttal_records(
                         }
                     )
                 if init_r is not None and fin_r is not None and abs(fin_r - init_r) > 1e-6:
-                    text_sections.append(
+                    score_revision_sections.append(
                         f"[{rev_id} — Score Revision] Initial: {init_r:g}/10 -> Final: {fin_r:g}/10 (delta {fin_r - init_r:+g})"
                     )
 
@@ -355,7 +355,9 @@ def extract_review_rebuttal_records(
         # Phase 2 (post-decision): Metareview & Editorial Decision (stored & masked separately!)
         metareview = _safe_str((rrow or {}).get("metareview"))
         decision = _safe_str((rrow or {}).get("decision"))
-        post_sections: list[str] = []
+        # This legacy cutoff concerns editorial outcome only. Follow-up prose can
+        # disclose score changes; never use it to predict review score revisions.
+        post_sections: list[str] = list(score_revision_sections)
         if metareview:
             order_idx += 1
             post_sections.append(f"[Area Chair Metareview]\n{metareview}")
@@ -445,7 +447,7 @@ def extract_review_rebuttal_records(
                 "proposed_investigation": None,
                 "rationale": "chronological_peer_review_and_rebuttal",
                 "alternatives": [
-                    f"{e['actor']}: initial={e.get('initial_rating')}, final={e.get('final_rating')}"
+                    f"{e['actor']}: initial={e.get('initial_rating')}"
                     for e in chrono_events
                     if e["role"] == "reviewer_initial_review"
                 ],
@@ -477,10 +479,11 @@ def extract_review_rebuttal_records(
             },
             labels=labels,
             objectives={
-                "loss_mask_strategy": "ntp_full_or_post_pre_decision_mask",
+                "loss_mask_strategy": "ntp_full_only_until_rt02_source_event_join",
                 "pre_decision_char_end": pre_decision_char_end,
-                "pairwise_eligible": len(initial_scores) >= 2,
-                "revision_eligible": has_rebuttal or any_score_change,
+                "legacy_boundary_role": "editorial_outcome_only_not_review_revision",
+                "pairwise_eligible": False,
+                "revision_eligible": False,
                 "prospective_outcome_eligible": False,
             },
             text=cleaned_text,
@@ -626,7 +629,7 @@ def extract_stackmathqa_stream(
                 kept_answers = answers[:5]
                 q_section = (
                     f"### Research Question & Expert Alternatives ({host})\n"
-                    f"Source URL: {url} (Post ID: {post_id}, Score: {q_score_int}, Answers: {answer_count})\n\n"
+                    f"Source URL: {url} (Post ID: {post_id})\n\n"
                     f"[Question]\n{q_text}"
                 )
                 pre_decision_char_end = len(q_section)
@@ -726,9 +729,9 @@ def extract_stackmathqa_stream(
                     },
                     labels=labels,
                     objectives={
-                        "loss_mask_strategy": "ntp_full_or_answer_mask",
+                        "loss_mask_strategy": "ntp_full_only_until_rt02_source_event_join",
                         "pre_decision_char_end": pre_decision_char_end,
-                        "pairwise_eligible": len(kept_answers) >= 2,
+                        "pairwise_eligible": False,
                         "revision_eligible": False,
                         "prospective_outcome_eligible": False,
                     },
@@ -919,14 +922,13 @@ def build_elife_episodes_from_parsed(
         # Context: title + abstract of earliest available version
         ctx_parts = [
             f"### Scientific Evidence, Peer Review & Revision Episode (eLife)\n"
-            f"Article ID: eLife.{base_id} | DOI: {doi} | Versions: {len(versions)}"
+            f"Article ID: eLife.{base_id}"
         ]
         if first["title"]:
             ctx_parts.append(f"Title: {first['title']}")
         if first["abstract"]:
             ctx_parts.append(f"[Abstract]\n{first['abstract']}")
-        if latest["related_links"]:
-            ctx_parts.append(f"Related Links: {', '.join(latest['related_links'])}")
+        # Later related links are provenance only, not prospective input.
 
         pre_text = "\n\n".join(ctx_parts)
         pre_decision_char_end = len(pre_text)
@@ -1080,10 +1082,10 @@ def build_elife_episodes_from_parsed(
             },
             labels=labels,
             objectives={
-                "loss_mask_strategy": "ntp_full_or_assessment_mask",
+                "loss_mask_strategy": "ntp_full_only_until_rt02_source_event_join",
                 "pre_decision_char_end": pre_decision_char_end,
                 "pairwise_eligible": False,
-                "revision_eligible": has_reply or len(versions) > 1,
+                "revision_eligible": False,
                 "prospective_outcome_eligible": False,
             },
             text=cleaned_text,
@@ -1256,7 +1258,7 @@ def extract_ai_researcher_records(
         # Build chronological prose: Prospective Ideation Reviews FIRST, then Realized Post-Execution Reviews!
         sections: list[str] = [
             f"### Prospective Research Idea Judgment & Realized Execution Episode (Stanford AI-Researcher)\n"
-            f"Idea ID: {idea_id} | Topic: {topic} | Source Condition: {condition}"
+            f"Idea ID: {idea_id} | Topic: {topic}"
             + (f"\nProposal Title: {title}" if title else "")
         ]
         chrono_events: list[dict[str, Any]] = []
@@ -1429,11 +1431,11 @@ def extract_ai_researcher_records(
             },
             labels=labels,
             objectives={
-                "loss_mask_strategy": "ntp_full_or_post_execution_mask",
+                "loss_mask_strategy": "ntp_full_only_until_rt02_source_event_join",
                 "pre_decision_char_end": pre_decision_char_end,
-                "pairwise_eligible": True,
-                "revision_eligible": bool(exe_revs),
-                "prospective_outcome_eligible": bool(exe_revs),
+                "pairwise_eligible": False,
+                "revision_eligible": False,
+                "prospective_outcome_eligible": False,
             },
             text=cleaned_text,
             quality_score=quality_score,
