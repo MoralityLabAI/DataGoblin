@@ -23,12 +23,14 @@ jobs:
       - name: Install CPU fixture dependencies
         run: |
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install pytest numpy
+          python -m pip install pytest numpy psutil safetensors tokenizers
       - name: Verify native shared-prefill parity and guards
         run: |
           mkdir -p native-certstop-receipts
           set -o pipefail
           python -m pytest -s -v Agonist/cpu_runner/test_native_shared_prefill.py --junitxml=native-certstop-receipts/junit.xml | tee native-certstop-receipts/pytest.txt
+      - name: Verify completion deployment API and packed checkpoint loading
+        run: python -m pytest -v Agonist/cpu_runner/test_serve.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
