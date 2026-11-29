@@ -222,8 +222,8 @@ def build_ranked_followup_gyms(receipts: dict[str, Any]) -> list[dict[str, Any]]
                 "existing Rust CPU runner. Benchmark matched output quality and end-to-end latency; "
                 "multi-depth prefill speedup alone is not serving throughput."
             ),
-            "target_repos": ["DataGoblin","LoopedTransformers"],
-            "optimization_class": "exact_execution_optimization",
+            "target_repos": ["DataGoblin", "LoopedTransformers"],
+            "optimization_class": OptimizationClass.EXACT_EXECUTION.value,
         },
         {
             "rank": 2,
@@ -235,8 +235,8 @@ def build_ranked_followup_gyms(receipts: dict[str, Any]) -> list[dict[str, Any]]
                 "fixed K=2 accuracy with more loops and lower utility; native transfer remains "
                 "unestablished."
             ),
-            "target_repos": ["DataGoblin","BPD"],
-            "optimization_class": "approximate_model_modification",
+            "target_repos": ["DataGoblin", "BPD"],
+            "optimization_class": OptimizationClass.APPROXIMATE_MODIFICATION.value,
         },
         {
             "rank": 3,
@@ -247,8 +247,8 @@ def build_ranked_followup_gyms(receipts: dict[str, Any]) -> list[dict[str, Any]]
                 "rank-matched PCA, shuffled targets, random and oracle observability. Synthetic linear "
                 "pilot precedes frozen native checkpoint transfer."
             ),
-            "target_repos": ["DataGoblin","BPD","LoopedTransformers","EvalMath","MathCan"],
-            "optimization_class": "approximate_model_modification",
+            "target_repos": ["DataGoblin", "BPD", "LoopedTransformers", "EvalMath", "MathCan"],
+            "optimization_class": OptimizationClass.APPROXIMATE_MODIFICATION.value,
         },
         {
             "rank": 4,
@@ -259,8 +259,8 @@ def build_ranked_followup_gyms(receipts: dict[str, Any]) -> list[dict[str, Any]]
                 "untrained at 100M. Train and compare drafters, then require exact tested greedy parity and "
                 "measured end-to-end speedup before default enablement."
             ),
-            "target_repos": ["DataGoblin","HybridTRMLDT","BPD"],
-            "optimization_class": "exact_execution_optimization",
+            "target_repos": ["DataGoblin", "HybridTRMLDT", "BPD"],
+            "optimization_class": OptimizationClass.EXACT_EXECUTION.value,
         },
         {
             "rank": 5,
@@ -271,8 +271,8 @@ def build_ranked_followup_gyms(receipts: dict[str, Any]) -> list[dict[str, Any]]
                 "against calibration-selected fixed depth, constant damping and matched compute; avoid "
                 "universal dominance claims."
             ),
-            "target_repos": ["DataGoblin","LoopedTransformers"],
-            "optimization_class": "approximate_model_modification",
+            "target_repos": ["DataGoblin", "LoopedTransformers"],
+            "optimization_class": OptimizationClass.APPROXIMATE_MODIFICATION.value,
         },
     ]
 

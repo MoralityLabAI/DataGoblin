@@ -96,7 +96,7 @@ def witness_state_dependent_damping() -> dict[str, Any]:
       - Unconditional (g = 1): reaches u=1 at k=1, then drifts to e=2 -> L_4 = 4.
       - Constant damping (g = 1/2): slow signal convergence + accumulated drift -> L_4 = (1/16)^2 + 1^2 = 257/256.
       - State-dependent epistemic gate g_k(h) = 1 if |1-u| > 0 else 0: reaches (1, 1/2) at k=1,
-        then gates to 0 -> L_4 = 1/4, strictly dominating BOTH unconditional (4) and best constant gate on the tested grid!
+        then gates to 0 -> L_4 = 1/4, below unconditional loss (4) and the best constant gate on the tested grid.
     """
 
     def sim(policy: str, loops: int = 4) -> tuple[F, F, F]:
