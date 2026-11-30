@@ -39,10 +39,10 @@ def test_full_depth_and_guard():
         c = st.Contract.build(rules)
         exact = sg.RecurrentPlanner(c)
         for budget in (2, 4, 6):
-            result = sg.rollout(c, budget, lambda s, h: exact.choose(s, h, 6))
+            result = sg.rollout(c, budget, lambda s, h, exact=exact: exact.choose(s, h, 6))
             oracle = st.evaluate(c, budget, 'oracle')
             assert result == oracle
         bad_leaf = sg.RecurrentPlanner(c, lambda _: -1.0)
-        result = sg.rollout(c, 6, lambda s, h: bad_leaf.choose(s, h, 1))
+        result = sg.rollout(c, 6, lambda s, h, bad_leaf=bad_leaf: bad_leaf.choose(s, h, 1))
         assert result['recovered'] == result['possible']
         assert result['rejected'] == 0
