@@ -57,6 +57,13 @@ def planner_script(messages):
     return ci_smoke.call("ldt_learn_plan", {"limit": 16})
 
 
+def portfolio_script(messages):
+    result = planner_script(messages)
+    if isinstance(result, dict) and result["tool"] == "ldt_learn_plan":
+        return ci_smoke.call("ldt_portfolio_plan", {"strategy": "repair", "limit": 16})
+    return result
+
+
 def readonly_script(messages):
     if not ci_smoke.tool_results(messages):
         return ci_smoke.call("ldt_status", {})
@@ -100,6 +107,18 @@ def main() -> int:
             assert all(c["ok"] for c in planned["toolCalls"]), planned["toolCalls"]
             assert "ldt_learn_plan" in {t["function"]["name"] for t in ci_smoke.SEEN[0]["tools"]}
             ci_smoke.SEEN.clear()
+            config.write_text(json.dumps({"task_id": "gdk-public-repair", "version": "1", "split": "dev",
+                                          "teacher": TEACHER, "state_bound": 2, "alphabet": 2,
+                                          "proposal": {"T": [[1, 1], [1, 0]], "Y": [0, 1], "start": 0}}),
+                              encoding="utf-8")
+            ci_smoke.native_script = portfolio_script
+            repaired = ci_smoke.run(binary, python, server.server_address[1], Path(tmp) / "repair",
+                                    "--ldt-config", str(config), "--approve", "ledger", "--skill", "ldt-investigate")
+            assert repaired["ldtOutcome"]["state"] == "verified", repaired
+            assert repaired["ldtOutcome"]["metrics"]["portfolio_calls"] > 0
+            assert all(c["ok"] for c in repaired["toolCalls"]), repaired["toolCalls"]
+            assert "ldt_portfolio_plan" in {t["function"]["name"] for t in ci_smoke.SEEN[0]["tools"]}
+            ci_smoke.SEEN.clear()
             ci_smoke.native_script = readonly_script
             ro = ci_smoke.run(binary, python, server.server_address[1], state, "--ldt-config", str(config),
                               "--approve", "read-only", "--prompt", "Inspect status only.")
@@ -108,6 +127,7 @@ def main() -> int:
             assert ro["ldtOutcome"]["read_only"] and ro["ldtOutcome"]["queries"] == 0
             print(json.dumps({"ok": True, "verified": True, "queries": 5, "replay_queries": 5,
                               "planner_verified": True, "planner_queries": planned["ldtOutcome"]["queries"],
+                              "repair_verified": True, "repair_queries": repaired["ldtOutcome"]["queries"],
                               "read_only": True}))
     finally:
         server.shutdown()
