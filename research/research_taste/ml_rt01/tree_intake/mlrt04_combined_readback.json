@@ -58,5 +58,25 @@
   "all_review_only": true,
   "training_admitted": 0,
   "token_count": null,
-  "notes": "Connector readback of all eleven active shards. Updated token runner consumes explicit registry and rejects count/character mismatches. New mock registry tests added; execution not yet verified in this runtime. Family labels are provisional, not independently sampled research families."
+  "notes": "Connector readback of eleven active shards; exact committed runner independently reconstructed with matching Git blob SHA and local mock self-test passed. Actual frozen tokenizer/package unavailable. Family labels are provisional.",
+  "runner_fixture": {
+    "script_blob_sha": "68e4d42a653b3d6f0063320cd83dc32bf5293743",
+    "local_git_hash_object": "68e4d42a653b3d6f0063320cd83dc32bf5293743",
+    "python": "3.13.5",
+    "command": "python count_review_tokens.py --self-test",
+    "exit_code": 0,
+    "stdout": "self-test PASS (mock whitespace encoder, not tokenizer validation)",
+    "checks": [
+      "normalized exact duplicate accounting",
+      "reject approved and train-admitted rows",
+      "load explicit two-shard registry",
+      "reject record count mismatch",
+      "reject character count mismatch",
+      "reject duplicate shard path",
+      "reject path traversal"
+    ],
+    "tokenizers_package_installed": false,
+    "actual_tokenizer_count": null,
+    "training_admitted": 0
+  }
 }
