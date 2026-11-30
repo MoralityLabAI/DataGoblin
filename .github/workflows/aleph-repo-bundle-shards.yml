@@ -1,0 +1,85 @@
+name: Publish verified Aleph source bundle as Git shards
+
+on:
+  pull_request:
+    types: [opened, reopened]
+    paths:
+      - '.github/workflows/aleph-repo-bundle-shards.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'MoralityLabAI/DataGoblin' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'data/aleph-first-tranche-bundle-shards-20261130'
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: aleph-publish-repo-bundle-shards
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+      - name: Retrieve exact pinned verified archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --silent --show-error \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/MoralityLabAI/DataGoblin/actions/artifacts/15349204417/zip" \
+            -o "$RUNNER_TEMP/bundle.zip"
+          echo "134b8f739c67c56b47330aa408019d044292556660def2d15a62eecff5c4723c  $RUNNER_TEMP/bundle.zip" | sha256sum -c -
+      - name: Split archive into ordinary Git blobs
+        env:
+          BUNDLE_DIR: pre-train/data-sets/aleph-first-tranche-bundle-20261130
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib, zipfile
+          base = pathlib.Path(os.environ["BUNDLE_DIR"])
+          archive = pathlib.Path(os.environ["RUNNER_TEMP"]) / "bundle.zip"
+          pin = json.loads((base / "source-pin.json").read_text())
+          assert archive.stat().st_size == pin["archive_bytes"]
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None
+          parts = []
+          with archive.open("rb") as src:
+              for i in range((pin["archive_bytes"] + pin["max_shard_bytes"] - 1) // pin["max_shard_bytes"]):
+                  raw = src.read(pin["max_shard_bytes"])
+                  assert raw
+                  name = f"bundle.zip.part-{i:03d}"
+                  (base / name).write_bytes(raw)
+                  parts.append({"path": name, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+              assert not src.read(1)
+          assert len(parts) == 8 and sum(p["bytes"] for p in parts) == pin["archive_bytes"]
+          (base / "SHARDS.json").write_text(json.dumps({**pin, "parts": parts}, indent=2) + "\n")
+          print(json.dumps({"parts": parts, "archive_sha256": pin["archive_sha256"], "bytes": pin["archive_bytes"]}))
+          PY
+      - name: Verify reconstructed archive and commit
+        env:
+          BUNDLE_DIR: pre-train/data-sets/aleph-first-tranche-bundle-20261130
+          TARGET_BRANCH: data/aleph-first-tranche-bundle-shards-20261130
+        run: |
+          set -euo pipefail
+          python "$BUNDLE_DIR/restore_bundle.py" --out "$RUNNER_TEMP/reconstructed.zip"
+          cmp "$RUNNER_TEMP/bundle.zip" "$RUNNER_TEMP/reconstructed.zip"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$BUNDLE_DIR"/bundle.zip.part-* "$BUNDLE_DIR/SHARDS.json"
+          for p in "$BUNDLE_DIR"/bundle.zip.part-*; do
+            test "$(git cat-file -s ":$p")" = "$(wc -c < "$p" | tr -d ' ')"
+          done
+          git commit -m "Store verified 888.52M-candidate Aleph source bundle in eight regular Git shards"
+          git push origin "HEAD:refs/heads/$TARGET_BRANCH"
+          git rev-parse HEAD
