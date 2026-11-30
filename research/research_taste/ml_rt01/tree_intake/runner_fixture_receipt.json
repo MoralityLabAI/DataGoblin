@@ -1,6 +1,6 @@
 {
   "schema": "ml-rt02-runner-fixture-v1",
-  "runner_blob": "7a7fc2e2dde535703762d385328d522c3e19c5d3",
+  "runner_blob": "49d4a8f7ada67926c8d891fbafe8d6551778abc5",
   "verified_against_committed_blob": true,
   "fixture_rows": 16,
   "counts": {
@@ -32,8 +32,22 @@
     "upstream_provenance",
     "no_training_admission",
     "no_source_text_output",
-    "exclusive_output_creation"
+    "exclusive_output_creation",
+    "pinned_blob_mismatch",
+    "restricted_repo_skip_before_fetch",
+    "upstream_repo_skip_before_fetch"
   ],
   "status": "pass",
-  "real_corpus_run": "blocked: runtime cannot resolve github.com; no source clones mounted"
+  "real_corpus_run": "blocked: runtime cannot resolve github.com; no source clones mounted",
+  "previous_runner_blob": "7a7fc2e2dde535703762d385328d522c3e19c5d3",
+  "additional_policy_fixture": {
+    "rows": 3,
+    "counts": {
+      "pinned_blob_mismatch": 1,
+      "license_restriction_excluded": 1,
+      "upstream_provenance_review_only": 1
+    },
+    "status": "pass"
+  },
+  "fixture_rows_total": 19
 }
