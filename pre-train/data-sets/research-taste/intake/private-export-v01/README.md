@@ -1,4 +1,4 @@
-# Private export intake v0.4
+# Private export intake v0.5
 
 This is a conservative candidate extractor for an authorized ChatGPT export. Keep all payloads, output, SQLite indexes, source snapshots, and credentials off public GitHub. Every retained row is private_review_only; admitted_tokens remains zero until independent privacy, rights, quality and dedup review. The heuristic screening misses names, personal narratives, obfuscated secrets, unmarked proprietary material, inline code, unsafe content and hallucinated claims. No upload or source deletion is performed.
 
@@ -74,3 +74,33 @@ The guard checks normalized exact document and turn hashes, plus rightmost-minim
 This invokes v0.3 strict admission only after checking that both audit reference sets contain all supplied holdout files, validating the holdout queue and ID hashes, and rejecting approved training rows with lexical or semantic holdout matches. Only queue releases with `guarded_admission.json` in v0.4. Earlier admission scripts remain for compatibility, not for v0.4 production. These are local receipt checks; they cannot authenticate a malicious reviewer or prove completeness of supplied holdouts.
 
 Local tests: 38/38 synthetic tests, including real lexical encoder calls, sampled exact retrieval, neighbor-cap failure, changed results, holdout overlap, missing reference, and receipt tampering. Actual GPT export rows, tokenizer counts and sentence-transformer execution remain untested in this environment. Source admitted tokens remain zero.
+
+## Fifth pass: complete local inventory and resumable extraction (v0.5)
+
+Use the new planned intake for production. Download an authorized HF snapshot at its exact commit SHA into a dedicated private source directory (a Hugging Face cache snapshot directory is suitable). For example, in an already authenticated Python environment:
+
+```python
+from huggingface_hub import HfApi, snapshot_download
+repo = 'OWNER/PRIVATE_EXPORT'
+revision = HfApi().dataset_info(repo, revision='main').sha
+source = snapshot_download(repo, repo_type='dataset', revision=revision)
+# Keep these paths and the revision in the private operator ledger.
+```
+
+    python planned_intake.py plan PRIVATE_SOURCE PRIVATE_PLAN --revision PINNED_SHA
+
+Inspect `PRIVATE_PLAN/plan.json`. Explicitly set each entry's `decision` to `include` or `exclude` and write a nonempty `reason`. ZIP members and generic filenames are listed; exclude attachments and unrelated files after inspection. The operator must reconcile the downloaded snapshot with the remote repository tree. JSON arrays, JSONL and gzip variants, including ZIP members, use the original conversation adapters. Parquet has an optional `pyarrow` batch adapter; verify the schema before use (the optional dependency was unavailable in the test environment). Other formats need an adapter or an explicit exclusion. No automatic exclusion is considered review. The plan itself is private.
+
+    python planned_intake.py run PRIVATE_SOURCE PRIVATE_PLAN/plan.json PRIVATE_WORKSPACE --tokenizer-json /private/tokenizer.json
+
+The source plan and SHA-256 inventory are checked before and after extraction. Each batch of 64 rows commits candidate payload, dedup index, counts and cursor in one SQLite transaction. Re-running the same command resumes from the committed cursor, reparsing earlier records in the interrupted member; completed members are skipped. An abrupt process death leaves `RUN.lock`; remove it only after confirming the original process is dead. The private workspace stores candidate payloads twice (SQLite and review shards), so reserve disk space and restrict access. Avoid concurrent runs, changes to the source, or workspace tampering; Windows requires filesystem permissions independent of POSIX mode bits. A malformed member halts without publishing a review manifest. Schema errors make the completed review incomplete and ineligible for admission. Correct the input and start a new workspace if the plan changes. A completed `PRIVATE_WORKSPACE/review` is compatible with the lexical, semantic, and evaluation audits above. No raw rejected text is persisted by this runner. Candidate source pointers use private plan entry and row ordinals.
+
+    python planned_release.py verify PRIVATE_SOURCE PRIVATE_PLAN/plan.json PRIVATE_WORKSPACE/review
+
+After the existing review/audit stages, use the source-bound gate:
+
+    python planned_release.py admit PRIVATE_SOURCE PRIVATE_PLAN/plan.json PRIVATE_WORKSPACE/review PRIVATE_AUDIT PRIVATE_SEMANTIC PRIVATE_HOLDOUT decisions.jsonl /private/tokenizer.json PRIVATE_RELEASE
+
+Only queue v0.5 releases containing `planned_admission.json` and all underlying guarded receipts. The extra gate rehashes the source and plan, reconciles dispositions, counts and candidate source pointers. It does not independently rerun the extraction or authenticate reviewers; it is a local integrity check, not evidence against a coordinated forgery. Exclusion reasons require independent review. No source token counts, real encoder results, actual tokenizer verification, HF authorization or Parquet/ijson large-array performance have been established here. No source material is admitted automatically.
+
+Tests: 50/50 synthetic tests, including interruption/resume parity, source mutation, generic filenames, nested compressed ZIP members, unsupported dispositions, malformed input and tampered provenance. Default batch size is provisional; resume replays the interrupted member and the database adds write amplification.
