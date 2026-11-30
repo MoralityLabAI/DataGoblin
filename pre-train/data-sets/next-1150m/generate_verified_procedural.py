@@ -119,7 +119,7 @@ def dag_path(rng):
         if a == n - 1:
             all_paths.append((score, path))
         for b, w in children[a]:
-            enumerate_paths(b, score + w, path + (b,))
+            enumerate_paths(b, score + w, (*path, b))
 
     enumerate_paths(0, 0, (0,))
     best = min(all_paths, key=lambda item: (-item[0], item[1]))
