@@ -186,8 +186,8 @@ def papers(out):
     bind_receipt(sink, "papers")
 
 
-def hf_info(repo):
-    return HfApi().dataset_info(repo, files_metadata=True, token=False)
+def hf_info(repo, revision=None):
+    return HfApi().dataset_info(repo, revision=revision, files_metadata=True, token=False)
 
 
 def conversation(row, mode):
@@ -240,8 +240,10 @@ def iter_dataset(path):
 def dataset(number, out):
     spec = PLAN["datasets"][number]
     sink = bulk.Sink(out, spec["cap"])
-    info = hf_info(spec["repo"])
+    revision = "dae3e1d28cfbcf4b915c04ea1e072030529b4bda" if number == 1 else None
+    info = hf_info(spec["repo"], revision)
     bulk.need(bulk.HEX40.fullmatch(info.sha), "revision missing")
+    bulk.need(revision is None or revision == info.sha, "source revision mismatch")
     bulk.need("license:" + spec["license"] in info.tags, "dataset license hold")
     members = {s.rfilename: s for s in info.siblings}
     for name in spec["members"]:
@@ -318,7 +320,7 @@ def census(out):
                                    "admitted_positions": 0})
 
 
-def reconcile(workers, indexes, out):
+def reconcile(workers, indexes, out, supplemental=False):
     out.mkdir(parents=True, exist_ok=False)
     parent = out / "parent.jsonl.gz"
     receipt = restore_index(HERE / "ai-research-corpus-index", parent)
@@ -331,9 +333,20 @@ def reconcile(workers, indexes, out):
         db.executemany("INSERT OR IGNORE INTO seen VALUES (?)", [(k,) for k in keys(r)])
         near.add(r["sketch"])
     parent.unlink()
+    prior_nous = None
+    if supplemental:
+        previous = out / "prior-nous.jsonl.gz"
+        prior_nous = restore_index(HERE / "nous-intake-index", previous)
+        bulk.need(prior_nous["index_sha256"] == "cf35b2eabe4c2c127c02dd2f7c8683d6d9dd6d2ac567ebb7464a0927713416a2",
+                  "prior Nous index changed")
+        for row in rows(previous):
+            db.executemany("INSERT OR IGNORE INTO seen VALUES (?)", [(k,) for k in keys(row)])
+            near.add(row["sketch"])
+        previous.unlink()
+        db.commit()
     counts, lanes = Counter(), Counter()
     completed = []
-    expected = ("papers", "repos", "dataset-0", "dataset-1")
+    expected = ("dataset-1",) if supplemental else ("papers", "repos", "dataset-0", "dataset-1")
     selected = out / "selected-rows.jsonl.gz"
     with gzip.open(selected, "wt", encoding="utf-8", compresslevel=3) as f:
         for worker in expected:
@@ -374,6 +387,7 @@ def reconcile(workers, indexes, out):
         "positions_by_lane": dict(lanes), "completed_workers": completed,
         "missing_workers": sorted(set(expected) - {x["worker"] for x in completed}),
         "prior_index_sha256": receipt["index_sha256"], "prior_manifests": prior,
+        "prior_nous_index_sha256": prior_nous["index_sha256"] if prior_nous else None,
         "index_sha256": bulk.file_digest(selected), "plan_sha256": bulk.file_digest(PLAN_PATH),
         "tokenizer_sha256": PLAN["tokenizer_sha256"], "training_ready": False, "admitted_positions": 0,
         "boundary": "Exact and approximate new-index screening. Prior private data, sibling prompt banks, "
@@ -399,6 +413,7 @@ def main():
     p.add_argument("--workers", type=Path)
     p.add_argument("--indexes", type=Path)
     p.add_argument("--self-test", action="store_true")
+    p.add_argument("--supplemental", action="store_true")
     a = p.parse_args()
     if a.self_test:
         self_test()
@@ -412,7 +427,7 @@ def main():
         dataset(int(a.worker.split("-")[-1]), a.out)
     else:
         bulk.need(a.workers and a.indexes and a.out, "reconciliation paths missing")
-        reconcile(a.workers, a.indexes, a.out)
+        reconcile(a.workers, a.indexes, a.out, a.supplemental)
 
 
 if __name__ == "__main__":
