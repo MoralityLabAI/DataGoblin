@@ -2,39 +2,52 @@
 language:
 - en
 task_categories:
+- text-generation
 - text-retrieval
 tags:
 - game-design
 - interactive-storytelling
 - corpus-provenance
-- metadata-only
-pretty_name: Aleph Game Design Source Index
+- aleph-pretrain
+pretty_name: Aleph Game Design Corpus & Source Index v1
 configs:
-- config_name: default
+- config_name: corpus
+  data_files:
+  - split: train
+    path: data/gptstoryworld_admitted_*.jsonl
+- config_name: metadata
   data_files:
   - split: train
     path: source_index.jsonl
 ---
 
-# Aleph Game Design Source Index
+# Aleph Game Design Corpus & Source Index v1
 
-Metadata-only source discovery and editorial topic annotations for the DataGoblin / Aleph research corpus. This index contains 39 unique source records (30 external discovery or reference entries and nine pinned GPTStoryworld documents). The train split name is a Hub dataset-viewer convention; the index is not a pretraining payload. Every row is held from training and has zero admitted positions.
+Cleared game-design pretraining shards (`<=100 MB` each) plus recursive reference index for The Game Design Forum (TGDF) and Chris Crawford's Erasmatazz.
 
-## Provenance
+## Token & Document Accounting
 
-- The Game Design Forum: public reference links, no licensed full text supplied.
-- Erasmatazz: public reference links and selected collection indexes, no licensed full text supplied. One discovered URL returned HTTP 406 and is explicitly marked unverified.
-- MoralityLabAI/GPTStoryworld at e98dc60a611c7d4b335a82bb9155e6f25746cbbd: ten fetched Markdown documents, one exact duplicate removed by Git blob SHA and normalized full-content equality checks. The nine retained records contain 7,258 whitespace-delimited words; no Aleph token count was measured.
+- **Tokenizer**: Frozen Aleph SmolLM2 (`sha256: 9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c`)
+- **Custody Baseline**: Full 850.625M scheduled corpus (`prior/index`: 400.08M + all 9 `next-450m` shards: 465,174,043 pool positions; 44,613,264 train windows, 176,005 eval windows, 759,078 exact keys, 664,438 roots).
 
-The labels describe the intended research use of each source. They are editorial, not replay or theorem-verification results. Collection records may contain child references: they should never count as full-text training documents themselves.
+| Source | Crawled / Scanned | Raw Tokens | Unique Tokens | Newly Admitted Tokens | Rights |
+|---|---:|---:|---:|---:|---|
+| Patrick Holleman / TGDF | 104 URLs (96 HTTP 200) | 0 (ref only) | 0 | 0 | Copyrighted reference-only |
+| Chris Crawford / Erasmatazz | 1525 URLs (1512 HTTP 200) | 0 (ref only) | 0 | 0 | Copyrighted reference-only |
+| MoralityLabAI/GPTStoryworld (`e98dc60a611c`) | 8,010 docs | 185,196,512 | 185,051,673 | 46,246,966 | `owned:MoralityLabAI` |
 
-## Custody
+### GPTStoryworld Breakdown by Category
 
-Use the DataGoblin master corpus ledger and the pinned continuation release to exclude all previously allocated train and eval material. In particular, the current release already contains 9,443,197 positions in the combined local Storyworld/TheySing and HF Storyworld sources. This metadata release did not compare candidate text against the custody fingerprints and must not be treated as evidence of incremental tokens.
+| Category | Raw Docs | Raw Tokens | Unique Tokens | Admitted Docs | Admitted Tokens |
+|---|---:|---:|---:|---:|---:|
+| `design_doc` | 310 | 1,928,690 | 1,928,651 | 251 | 1,539,895 |
+| `research_doc` | 4 | 11,741 | 11,741 | 4 | 11,741 |
+| `structured_world` | 274 | 177,066,707 | 176,941,674 | 129 | 44,372,803 |
+| `symbolic_rules` | 25 | 182,437 | 182,369 | 21 | 181,253 |
+| `trajectory` | 7,397 | 6,006,937 | 5,987,238 | 70 | 141,274 |
 
-Source audit: https://github.com/MoralityLabAI/DataGoblin/blob/95103b5573c9c02143af72ace1148c4127d71257/pre-train/data-sets/game-design/manifests/source_index.jsonl
+## Shards (`<=100 MB`)
 
-## Rights
-
-Original metadata and editorial tags only. Underlying works retain their respective rights. Obtain source-specific clearance, audit third-party material, and deduplicate against prior train and held-out evaluation records before any text is admitted or published.
-
+- `data/gptstoryworld_admitted_0000.jsonl`: 294 docs, 16,217,571 tokens, 89,677,055 bytes, `sha256:74c46d93ce4e6ad29aee65eabb07316f857ff0d282b04b7f5a716a542530879e`
+- `data/gptstoryworld_admitted_0001.jsonl`: 99 docs, 17,114,038 tokens, 94,764,724 bytes, `sha256:8505f3df1dcea63fe474e99e537bb5e9d9df392d5f6572f55f6c84c8b24343d2`
+- `data/gptstoryworld_admitted_0002.jsonl`: 82 docs, 12,915,357 tokens, 74,826,374 bytes, `sha256:10514d2c5a876069466fd0903454320a7aedd90a080e8ee12f4127d2831c8f40`
