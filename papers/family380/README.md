@@ -71,3 +71,8 @@ EvalMath #122 adds exact same-scope packed incremental repair, preserving raw cl
 ## EXTREMAL-22 transient execution reference
 
 EvalMath #122 adds sparse typed execution indices and lazy exact suffix-validity memoization on immutable history views. 38016 matched policy decisions exact, repeated audit actual suffix checks 8176 -> 489, logical counts and retained bytes unchanged. At cap128 transport peak retained 42 bytes, peak typed index 120 bytes (other transient allocations excluded). Previous native repair-only benchmark favors expanded execution (89.34 vs 92.74ms median wall). New timing pending. No new generated curriculum; resource labels must distinguish serialized memory, transient index workspace, actual memoized work and logical reference costs.
+
+
+## EXTREMAL-23 prepared expanded execution control
+
+EvalMath #122 adds a prepared expanded exact view with optional suffix memo. 25344 matched policy classifications, unchanged retained bytes and logical work; audit suffix scans 8408 -> 515. Transport cap128 prepared/sparse memo each 188 checks vs 842 no memo. Native prior indexed result favors expanded execution despite fewer scans; new matched representation benchmark pending. No new corpus. Resource labels should distinguish preparation, actual suffix reuse, execution representation and transient workspace.
