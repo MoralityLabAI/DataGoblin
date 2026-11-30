@@ -1,0 +1,65 @@
+name: Aleph remaining lane replay qualification
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'pre-train/data-sets/next-1150m/replay_remaining_lanes.py'
+      - 'pre-train/data-sets/next-1150m/remaining-lane-replay.json'
+      - '.github/workflows/aleph-remaining-lane-replay.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: aleph-remaining-lane-replay
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.head.ref == 'data/aleph-first-tranche-missing-lanes-20261130') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/data/aleph-first-tranche-missing-lanes-20261130')
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        source: [fable_research, metta, native, ot3_science, procedural]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' pyarrow zstandard
+      - name: Fetch pinned source indexes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ matrix.source }}
+        run: |
+          python pre-train/data-sets/next-1150m/replay_remaining_lanes.py fetch-indexes \
+            --source "$SOURCE" --indexes "$RUNNER_TEMP/indexes"
+      - name: Replay real rows and independently verify token counts
+        env:
+          SOURCE: ${{ matrix.source }}
+        run: |
+          if [ "$SOURCE" = procedural ]; then
+            python pre-train/data-sets/next-1150m/replay_remaining_lanes.py replay \
+              --source "$SOURCE" --indexes "$RUNNER_TEMP/indexes" --work "$RUNNER_TEMP/replay"
+          else
+            python pre-train/data-sets/next-1150m/replay_remaining_lanes.py replay \
+              --source "$SOURCE" --indexes "$RUNNER_TEMP/indexes" --work "$RUNNER_TEMP/replay" --max-documents 16
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: remaining-lane-replay-${{ matrix.source }}
+          path: ${{ runner.temp }}/replay/**/COMPLETE.json
+          if-no-files-found: error
+          retention-days: 30

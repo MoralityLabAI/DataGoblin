@@ -79,10 +79,8 @@ def metta_quality(text):
     if repetitive(text):
         return False
     nonempty = [line for line in text.splitlines() if line.strip()]
-    if (len(nonempty) > 100 and len(BULK_FACTS.findall(text)) > len(nonempty) * 0.85
-            and not re.search(r"(?m)^\s*(?:!|\(=|\(:|;)", text)):
-        return False
-    return True
+    return not (len(nonempty) > 100 and len(BULK_FACTS.findall(text)) > len(nonempty) * 0.85
+                and not re.search(r"(?m)^\s*(?:!|\(=|\(:|;)", text))
 
 
 def inventory_checkout():
