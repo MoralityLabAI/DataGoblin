@@ -416,7 +416,7 @@
   "seed_annotated_text_characters": 25339,
   "seed_status": "review_required",
   "train_admitted_records": 0,
-  "tokenizer_count_status": "not_measured_actual_pretraining_tokenizer_unavailable",
+  "tokenizer_count_status": "measured_frozen_tokenizer_review_only",
   "notes": [
     "Search hits are ranked pointers, not read or accepted training documents.",
     "Deduplication at this stage is by repository and path; cross-repository exact, semantic and existing-corpus deduplication are required before admission.",
@@ -615,9 +615,12 @@
     "unique_source_blobs": 69,
     "family_labels": 54,
     "train_admitted_records": 0,
-    "tokenizer_count_status": "pending_exact_frozen_tokenizer",
+    "tokenizer_count_status": "exact_frozen_tokenizer_measured",
     "receipt": "content_screen_04/combined_readback.json",
-    "runner_fixture_status": "pass_exact_committed_script_mock_encoder"
+    "runner_fixture_status": "pass_exact_committed_script_mock_encoder",
+    "core_tokens": 11438,
+    "with_contrast_tokens": 12774,
+    "tokenizer_receipt": "content_screen_05/hosted_execution_receipt.json"
   },
   "mlrt04_content_and_rights": {
     "shards": [
@@ -661,8 +664,20 @@
     "runner": "content_screen_05/hosted_screen.py",
     "workflow": ".github/workflows/mlrt05-public-source-screen.yml",
     "scope": "public allowlisted pinned sources; conventional root/nested rights checks; metadata-only artifact; frozen tokenizer review counts; no training admission",
-    "status": "runner_committed_execution_unverified",
-    "training_admitted": 0
+    "status": "success_completed_hosted_cpu",
+    "training_admitted": 0,
+    "run_id": 46478079169,
+    "job_id": 142057582400,
+    "artifact_id": 15406688305,
+    "receipt": "content_screen_05/hosted_execution_receipt.json",
+    "source_verified": 825,
+    "raw_review_unique_tokens": 1709578,
+    "verified_review_required": 805,
+    "pii_pattern_hold": 10,
+    "rights_or_exclusion_hold": 5,
+    "secret_pattern_hold": 5,
+    "source_rights_hold": 3293,
+    "verified_source_bytes": 5887128
   },
   "mlrt05_pr_head_notice_continuity": {
     "receipt": "tree_intake/mlrt05_pr_head_notice_receipt.json",
