@@ -48,6 +48,31 @@
         "https://demoday.sparai.org/"
       ],
       "action": "Collect explicit fellow/mentee attribution separately from authors and mentors. Resolve accounts from linked sites; never infer from handle similarity. Record missing/failed pages."
+    },
+    {
+      "priority": 0,
+      "kind": "dataset_metadata",
+      "ids": [
+        "SaketR1/conflict-scope-cots",
+        "jettjaniak/stories-tokenized-v02-test2",
+        "jettjaniak/stories-tokenized-v02-test",
+        "lauritowal/claims",
+        "lauritowal/redefine_math"
+      ],
+      "action": "review card and rights; root-group split; decode verified source tokenizer if needed; no benchmark answers or personal data in general pretrain"
+    },
+    {
+      "priority": 1,
+      "kind": "github_text_screen",
+      "repos": [
+        "bilal-chughtai/rep-theory-mech-interp",
+        "saprmarks/feature-circuits",
+        "saprmarks/dictionary_learning",
+        "EleutherAI/elk",
+        "kxcloud/gradient-routing",
+        "EmilioBarkett/realization-effect-project"
+      ],
+      "action": "pin tree; screen licensed methodological prose and benign experiments; record shared team provenance; no code in general pretrain"
     }
   ],
   "dedup_rules": [
@@ -70,6 +95,16 @@
       "family": "benchmarks",
       "unit": "normalized item and semantic near duplicate",
       "rule": "exclude evaluation prompts, answers and paraphrases from generic corpus"
+    },
+    {
+      "family": "truthfulqa_variants",
+      "unit": "upstream question root",
+      "rule": "keep all four Laurito variants in holdout; compare question paraphrases, no additive unique-count claim"
+    },
+    {
+      "family": "jett_stories",
+      "unit": "normalized decoded story root",
+      "rule": "compare chunked, tokenized and test representations and upstream TinyStories; do not assume split or license from names"
     }
   ],
   "acceptance": [
