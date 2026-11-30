@@ -3,6 +3,7 @@ name: Aleph whole standard corpus audit
 on:
   workflow_dispatch:
   pull_request:
+    types: [opened, reopened]
     paths:
       - 'pre-train/data-sets/next-1150m/wholesale-source-pins.json'
       - 'pre-train/data-sets/next-1150m/audit_wholesale_sources.py'
