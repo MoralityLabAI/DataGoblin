@@ -124,7 +124,7 @@ class SlateRNN:
 
     def fit(self, x, y, mask, epochs=28):
         rng = np.random.default_rng(611)
-        w, r, c, b, v = self.params
+        _w, r, c, _b, v = self.params
         # Adam; train against all three exits, so the depth-one arm is a trained exit.
         means = [np.zeros_like(a) for a in self.params]
         variances = [np.zeros_like(a) for a in self.params]
