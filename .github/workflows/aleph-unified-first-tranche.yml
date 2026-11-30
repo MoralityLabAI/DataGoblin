@@ -1,0 +1,60 @@
+name: Aleph unified first-tranche bundle
+
+on:
+  pull_request:
+    paths:
+      - 'pre-train/data-sets/next-1150m/first-tranche-unified-bundle.json'
+      - 'pre-train/data-sets/next-1150m/stage_first_tranche.py'
+      - '.github/workflows/aleph-unified-first-tranche.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: aleph-unified-first-tranche
+  cancel-in-progress: true
+
+jobs:
+  bundle:
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.head.ref == 'data/aleph-first-tranche-missing-lanes-20261130') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/data/aleph-first-tranche-missing-lanes-20261130')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' pyarrow zstandard
+      - run: python pre-train/data-sets/next-1150m/stage_first_tranche.py self-test
+      - name: Fetch and checksum all twelve original source packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python pre-train/data-sets/next-1150m/stage_first_tranche.py fetch --indexes "$RUNNER_TEMP/bundle"
+          cp pre-train/data-sets/next-1150m/first-tranche-unified-bundle.json "$RUNNER_TEMP/bundle/"
+      - name: Real-byte mathematics replay
+        run: |
+          python pre-train/data-sets/next-1150m/replay_remaining_lanes.py replay --source ot3_math \
+            --indexes "$RUNNER_TEMP/bundle" --work "$RUNNER_TEMP/math" --max-documents 32
+          find "$RUNNER_TEMP/math" -name COMPLETE.json -exec cp {} "$RUNNER_TEMP/bundle/math-replay.json" \;
+      - name: Atomically stage the original synthetic payload in review-only mode
+        run: |
+          python pre-train/data-sets/next-1150m/stage_first_tranche.py stage --source procedural \
+            --indexes "$RUNNER_TEMP/bundle" --work "$RUNNER_TEMP/qualification"
+          test ! -d "$RUNNER_TEMP/qualification/candidates"
+          cp "$RUNNER_TEMP/qualification/FIRST_TRANCHE_STAGE.json" "$RUNNER_TEMP/bundle/stage-smoke.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aleph-first-tranche-unified-source-bundle
+          path: ${{ runner.temp }}/bundle/
+          if-no-files-found: error
+          retention-days: 30

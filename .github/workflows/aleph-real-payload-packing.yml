@@ -1,0 +1,64 @@
+name: Aleph isolated real-payload packing qualification
+
+on:
+  pull_request:
+    paths:
+      - 'pre-train/data-sets/next-1150m/qualify_real_payload_packing.py'
+      - '.github/workflows/aleph-real-payload-packing.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: aleph-real-payload-packing
+  cancel-in-progress: true
+
+jobs:
+  qualification:
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.head.ref == 'data/aleph-first-tranche-missing-lanes-20261130') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/data/aleph-first-tranche-missing-lanes-20261130')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 63e79f3b877ec9368db0b312f17ea38a92cfe34e
+          path: pinned-primitives
+          persist-credentials: false
+          sparse-checkout: |
+            training/aleph_rlt_placement
+            training/aleph_next/candidate01
+            train/aleph_continuation10b
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' numpy pyarrow zstandard
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 46359998732
+          github-token: ${{ github.token }}
+          name: aleph-first-tranche-unified-source-bundle
+          path: ${{ runner.temp }}/bundle
+      - name: Download pinned tokenizer
+        run: |
+          python -c "from huggingface_hub import hf_hub_download; print(hf_hub_download('HuggingFaceTB/SmolLM2-135M','tokenizer.json',revision='93efa2f097d58c2a74874c7e644dbc9b0cee75a2',token=False))" > "$RUNNER_TEMP/tokenizer-path"
+      - name: Exercise actual intake and packing on isolated fixture
+        run: |
+          python pre-train/data-sets/next-1150m/qualify_real_payload_packing.py \
+            --indexes "$RUNNER_TEMP/bundle" --primitives "$GITHUB_WORKSPACE/pinned-primitives" \
+            --tokenizer "$(cat "$RUNNER_TEMP/tokenizer-path")" --out "$RUNNER_TEMP/receipt/TEST_ONLY.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aleph-test-only-packing-receipt
+          path: ${{ runner.temp }}/receipt/
+          if-no-files-found: error
+          retention-days: 30
