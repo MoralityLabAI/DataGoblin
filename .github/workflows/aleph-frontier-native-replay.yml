@@ -1,0 +1,86 @@
+name: Aleph native expansion and frontier replay
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+    paths:
+      - '.github/workflows/aleph-frontier-native-replay.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  frontier:
+    if: >-
+      github.repository == 'MoralityLabAI/DataGoblin' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'data/aleph-frontier-native-replay-20261130'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        domain: [math, science]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' numpy pyarrow zstandard
+      - name: Verify original data using the repo-resident frontier index
+        env:
+          DOMAIN: ${{ matrix.domain }}
+        run: |
+          python pre-train/data-sets/next-1150m/replay_frontier_scale.py --work "$RUNNER_TEMP/work" --domain "$DOMAIN" --max-documents 12
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontier-replay-${{ matrix.domain }}
+          path: ${{ runner.temp }}/work/**/COMPLETE.json
+          if-no-files-found: error
+  native:
+    if: >-
+      github.repository == 'MoralityLabAI/DataGoblin' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'data/aleph-frontier-native-replay-20261130'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' numpy pyarrow zstandard
+      - name: Restore original bundle and audit remaining native reports
+        run: |
+          set -euo pipefail
+          python pre-train/data-sets/aleph-first-tranche-bundle-20261130/restore_bundle.py --out "$RUNNER_TEMP/bundle.zip" --extract "$RUNNER_TEMP/bundle"
+          python pre-train/data-sets/next-1150m/audit_metta_native.py --self-test
+          DEST="pre-train/data-sets/next-1150m/native-expansion-v2-index"
+          python pre-train/data-sets/next-1150m/audit_native_expansion.py --indexes "$RUNNER_TEMP/bundle" --out "$DEST"
+          test "$(wc -c < "$DEST/selected-files.jsonl")" -lt 20971520
+          python - "$DEST" <<'PY'
+          import json, sys
+          from pathlib import Path
+          dest = Path(sys.argv[1])
+          old = dest.parent / "native-expansion-index"
+          prior = (old / "selected-files.jsonl").read_bytes()
+          current = (dest / "selected-files.jsonl").read_bytes()
+          assert current.startswith(prior), "v1 index is not an exact prefix of v2"
+          r = json.loads((dest / "receipt.json").read_text())
+          statuses = {x["repo"]: x["status"] for x in r["repositories"]}
+          for repo in ("patrickdugan/MathCan", "patrickdugan/tensor-lab"):
+              assert statuses.get(repo) == "candidate_only", f"source audit did not complete: {repo}"
+          assert r["admitted_positions"] == 0 and r["training_ready"] is False
+          print("PASS: prior index preserved, both personal sources screened, admission remains closed")
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$DEST"
+          git commit -m "Persist nine-repository native expansion v2 candidate index"
+          git push origin "HEAD:refs/heads/data/aleph-frontier-native-replay-20261130"
