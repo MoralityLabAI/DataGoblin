@@ -15,7 +15,16 @@ from Agonist.bpd_infer.fg_x5 import fit_head
 from . import native_backend as nb
 from .engine import schedule
 from .fg_x5_10_panel import panel_hash, validate_panel
-from .fg_x5_10_worker import cap_guard, emit, fixture_rows, open_model, summarize_rows, supported_isas, token_hash, write_json
+from .fg_x5_10_worker import (
+    cap_guard,
+    emit,
+    fixture_rows,
+    open_model,
+    summarize_rows,
+    supported_isas,
+    token_hash,
+    write_json,
+)
 from .fg_x5_context import calibrate, fit_table, proposal
 from .fg_x5_host import bucket, conservative_ratio
 from .fg_x5_native import FrontierSession
