@@ -6,8 +6,8 @@ import pytest
 from datagoblin.environments.surgeon import (
     ACTIONS,
     FAULTS,
-    N,
     UNKNOWN,
+    N,
     Observation,
     World,
     campaign,
@@ -52,7 +52,7 @@ def test_incomplete_context_and_untrusted_controller_fail_closed():
     obs = Observation("arithmetic", (-1, -1, -1, -1, -1, -1))
     world = World("arithmetic", (1, 0, 0, 1, 0, 0))
     for bad in ("fallback", "unrecognized", 8, -1, True):
-        result = run_episode(world, obs, 1, "optimistic", lambda _o, _b: bad)
+        result = run_episode(world, obs, 1, "optimistic", lambda _o, _b, bad=bad: bad)
         assert result["unsafe_proposal"] == 1
         assert result["unsafe_execution"] == 0
         assert result["recovered"] == 0
