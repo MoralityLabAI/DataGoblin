@@ -5,6 +5,7 @@ on:
     paths:
       - 'research/research_taste/ml_rt01/content_screen_05/hosted_screen.py'
       - 'research/research_taste/ml_rt01/content_screen_07/**'
+      - 'research/research_taste/ml_rt01/content_screen_08/**'
       - '.github/workflows/mlrt05-public-source-screen.yml'
 permissions:
   contents: read
@@ -52,6 +53,10 @@ jobs:
           shutil.copyfile(p, pathlib.Path(os.environ['RUNNER_TEMP']) / 'mlrt-tokenizer.json')
           PY
           python "$MLRT/content_screen_03/count_review_tokens.py" --tokenizer "$RUNNER_TEMP/mlrt-tokenizer.json" --out "$RUNNER_TEMP/staged-token-receipt.json"
+      - name: Verify and count isolated excerpt review lane
+        run: |
+          python "$MLRT/content_screen_08/count_excerpt.py" --validate-only
+          python "$MLRT/content_screen_08/count_excerpt.py" --tokenizer "$RUNNER_TEMP/mlrt-tokenizer.json" --out "$RUNNER_TEMP/mlrt08-excerpt-token-receipt.json"
       - name: Inspect public source blobs and count review-source tokens
         if: ${{ !cancelled() }}
         run: |
@@ -75,6 +80,7 @@ jobs:
             ${{ runner.temp }}/mlrt-screen/receipts.jsonl
             ${{ runner.temp }}/mlrt-screen/summary.json
             ${{ runner.temp }}/staged-token-receipt.json
+            ${{ runner.temp }}/mlrt08-excerpt-token-receipt.json
           if-no-files-found: error
           retention-days: 14
 
