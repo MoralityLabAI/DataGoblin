@@ -196,7 +196,7 @@ def reconcile(audit, out, max_groups):
         "origin_groups": len(groups), "group_budget": max_groups,
         "groups_attempted": min(len(groups), max_groups), "reports": reports,
         "admitted_positions": 0, "training_ready": False,
-        "boundary": "Exact file identity and nearest license evidence only; per-file exceptions and rights need review.",
+        "boundary": "Exact file identity and nearest license evidence; per-file exceptions need review.",
     }
     (out / "receipt.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in result.items() if k != "reports"}), flush=True)
