@@ -58,6 +58,32 @@ jobs:
             echo "NPU_CACHE_HOME=$RUNNER_TEMP/xdna-cache"
           } >> "$GITHUB_ENV"
           echo "$aie_root/bin" >> "$GITHUB_PATH"
+      - name: Build and qualify XRT-free XCLBIN packager
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/xdna-receipts"
+          mkdir -p "$root" "$RUNNER_TEMP/xdna-bin"
+          pin=86ca39d361d3b24bebfd2f699131fabb8fa47fc4
+          src="$RUNNER_TEMP/xdna-mlir-aie-source"
+          build="$RUNNER_TEMP/xdna-packager-build"
+          git init --quiet "$src"
+          git -C "$src" remote add origin https://github.com/Xilinx/mlir-aie.git
+          git -C "$src" fetch --no-tags --depth=1 origin "$pin"
+          git -C "$src" checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$src" rev-parse HEAD)" = "$pin"
+          git -C "$src" rev-parse HEAD > "$root/packager-source-commit.txt"
+          git -C "$src" rev-parse HEAD:third_party/hrx-xclbinutil > "$root/packager-source-tree.txt"
+          clang++ --version > "$root/packager-compiler.txt"
+          cmake -G Ninja -B "$build" -S "$src/third_party/hrx-xclbinutil" \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+            2>&1 | tee "$root/packager-configure.log"
+          cmake --build "$build" --parallel 2 2>&1 | tee "$root/packager-build.log"
+          ctest --test-dir "$build" --output-on-failure 2>&1 | tee "$root/packager-tests.log"
+          install -m 0755 "$build/tools/hrx-xclbinutil" "$RUNNER_TEMP/xdna-bin/xclbinutil"
+          "$RUNNER_TEMP/xdna-bin/xclbinutil" --version | tee "$root/packager-version.txt"
+          sha256sum "$RUNNER_TEMP/xdna-bin/xclbinutil" > "$root/packager.sha256"
+          echo "$RUNNER_TEMP/xdna-bin" >> "$GITHUB_PATH"
       - name: Compile both graphs for both architectures (no device dispatch)
         shell: bash
         working-directory: Agonist/xdna_loop
@@ -66,7 +92,8 @@ jobs:
           root="$RUNNER_TEMP/xdna-receipts"
           python bringup.py inspect | tee "$root/host.json"
           python -c 'import aie.iron; print("IRON import passed")'
-          id='mlir-aie=1.4.5;llvm-aie=22.0.0.2026102001+4f5df13d'
+          command -v xclbinutil
+          id='mlir-aie=1.4.5;llvm-aie=22.0.0.2026102001+4f5df13d;hrx=86ca39d361d3b24bebfd2f699131fabb8fa47fc4'
           status=0
           for target in npu1 npu2; do
             for design in tile64 session256; do
@@ -74,7 +101,15 @@ jobs:
               if timeout --kill-after=10s 240s python -u bringup.py compile \
                 --target "$target" --design "$design" --toolchain-id "$id" --out "$root/$label" \
                 2>&1 | tee "$root/$label.log"; then
-                echo "$label: passed" | tee -a "$root/summary.txt"
+                if xclbinutil --info --input "$root/$label/design.xclbin" > "$root/$label/xclbin-info.txt" 2>&1 \
+                  && grep -q AIE_PARTITION "$root/$label/xclbin-info.txt" \
+                  && grep -q MEM_TOPOLOGY "$root/$label/xclbin-info.txt" \
+                  && grep -q EMBEDDED_METADATA "$root/$label/xclbin-info.txt"; then
+                  echo "$label: compiled and container inspected" | tee -a "$root/summary.txt"
+                else
+                  echo "$label: container inspection failed" | tee -a "$root/summary.txt"
+                  status=1
+                fi
               else
                 echo "$label: failed or timed out" | tee -a "$root/summary.txt"
                 status=1
