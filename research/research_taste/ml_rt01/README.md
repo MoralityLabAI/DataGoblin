@@ -65,3 +65,7 @@ Exact committed runner blob `49d4a8f7ada67926c8d891fbafe8d6551778abc5` passed lo
 4. Count actual nonpadding tokens with the Baby Goblin pretraining tokenizer. The byte and character counts above are not tokenizer counts.
 5. Emit final content-addressed shards only for explicitly approved records; keep review candidates out of training until all gates pass.
 
+
+## ML-RT-03 connector-native wave 01
+
+8 documents attempted; 8 exact Git blobs verified by independent SHA-1 recomputation and byte check; 6 new review-only prose records (5400 characters). See `tree_intake/connector_wave_01_receipt.json` and `shards/research_prose_001.jsonl`. The targeted pilot bypasses clone DNS through connector reads. Per-file rights, scientific review, contamination audit, full cross-corpus deduplication and exact token counts remain pending.
