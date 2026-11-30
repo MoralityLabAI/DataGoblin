@@ -99,7 +99,7 @@ class Graph:
         constant = 1 << (self.n - known.bit_count() - len(remaining))
         while remaining:
             scopes = {v: set().union(*(f.scope for f in factors if v in f.scope)) for v in remaining}
-            v = min(remaining, key=lambda i: (len(scopes[i]), i))
+            v = min(remaining, key=lambda i, scopes=scopes: (len(scopes[i]), i))
             scope = tuple(sorted(scopes[v]))
             remaining.remove(v)
             if not scope:
