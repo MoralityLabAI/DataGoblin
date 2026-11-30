@@ -57,6 +57,25 @@ jobs:
           rustc --edition=2021 -O "$scratch/src/main.rs" -L "native=$scratch" \
             -l static=dg_q4p16 -l dylib=stdc++ -l dylib=m -o "$scratch/parity"
           "$scratch/parity"
+      - name: Capture native repeated-block projections and replay with CPU stream
+        run: |
+          set -euo pipefail
+          pin=cbaf5ea83b5c0b156bcb5b1cd53b65763ff2c382
+          scratch="$RUNNER_TEMP/q4p16-parity"
+          git -C "$scratch/upstream" archive "$pin" Agonist/cpu_runner/native_kernels | tar -xf - -C "$scratch"
+          crate="$scratch/Agonist/cpu_runner/native_kernels"
+          python install_capture.py --disposable-crate "$crate" --allow-modify-scratch
+          CARGO_TARGET_DIR="$scratch/target" cargo build --offline --release --manifest-path "$crate/Cargo.toml"
+          c++ -std=c++17 -O2 -Wall -Wextra -Werror -pedantic -ffp-contract=off -shared -fPIC \
+            q4p16_dot.cc q4p16_host.cc stream_cpu.cc -o "$scratch/capture_host.so"
+          python -m unittest -v test_capture_format
+          for op in gate_up down; do
+            for isa in scalar avx512; do
+              python capture_smoke.py --native-lib "$scratch/target/release/libaleph_cpu_kernels.so" \
+                --host-lib "$scratch/capture_host.so" --op "$op" --isa "$isa" \
+                --out "$scratch/capture-$op-$isa"
+            done
+          done
   compile:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
