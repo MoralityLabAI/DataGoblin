@@ -517,3 +517,48 @@ The staging/finalization tools never execute native code, train, or alter the
 weights; they do hash the packed checkpoint and may take time on large files.
 If staging fails after creating the output directory, inspect it and use a
 fresh path rather than reusing a partial handoff. No real run was executed here.
+
+## Windows CPU host: resource-gated execution
+
+The parent runtime PR #129 is still open and has conflicts with master as
+observed after 724744c. Use the stacked research checkout, not a presumed
+master installation. All five workflows at 724744c passed; full CI
+46346251607 reported 717 passed / 14 skipped and Ruff clean. Native
+46346251595 replicated K02 at median 5.7379173 / minimum 5.7219952.
+K04 passed its standalone run at median 1.1297805, but the four-thread
+factorial cells remain variable in this third campaign. K05 passed both
+width-256 multithreaded cells. The default library is unchanged.
+
+On native Windows, `rsi_host_run run` wraps the reviewed real-weight
+campaign in vramorama's RAM admission and Job Object cap. It refuses to
+run if vramorama is missing or the plan is not CPU-only ramcap. Supply an
+explicit budget and cap, and check actual free memory first. Example
+4 GiB job-wide **committed memory** limit (not an RSS measurement).
+Set a smaller cap only if the workload fits; do not displace another job.
+
+    python -m Agonist.cpu_runner.rsi_host_run run \
+      --manifest /private/rsi-k04/dev.json --manifest-sha256 <digest> \
+      --out /private/rsi-k04-dev-run --limit-mib 4096 --wall-s 2700 --wait-s 0
+
+The outer deadline includes admission. The wrapper kills the ramcap
+parent on timeout, relying on vramorama's Windows kill-on-close Job
+Object for process-tree cleanup. A missing resource report, timeout,
+failed admission, cap hit, failed parity or speed gate cannot qualify.
+The console log, campaign.json, resource.json and host.json remain private.
+The host receipt pins the resource and campaign files. Use the
+campaign.json for the independent operator's existing finalize step.
+Run the confirm manifest under identical cap, priority and wall limit.
+
+    python -m Agonist.cpu_runner.rsi_host_run review \
+      --dev-host /private/rsi-k04-dev-run/host.json --dev-sha256 <digest> \
+      --confirm-host /private/rsi-k04-confirm-run/host.json --confirm-sha256 <digest> \
+      --out /private/rsi-k04-review.json
+
+The review rechecks pinned resource/campaign receipts, disjoint roots,
+contract and dev-receipt identity. It produces eligibility for independent
+review, never automatic promotion. Operator must still check actual CPU
+model/power/idle conditions and custody. This is native Windows only:
+vramorama's Linux/macOS RLIMIT_AS is per-process address space, not a
+tree-wide RAM cap. For WSL use an independently managed cgroup/tree cap
+and archive its resource evidence separately. No Windows host run was
+executed by this author.
