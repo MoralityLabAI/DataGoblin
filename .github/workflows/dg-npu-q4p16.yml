@@ -64,16 +64,18 @@ jobs:
           scratch="$RUNNER_TEMP/q4p16-parity"
           git -C "$scratch/upstream" archive "$pin" Agonist/cpu_runner/native_kernels | tar -xf - -C "$scratch"
           crate="$scratch/Agonist/cpu_runner/native_kernels"
-          python install_capture.py --disposable-crate "$crate" --allow-modify-scratch
+          python install_capture.py --disposable-crate "$crate" --allow-modify-scratch --with-shadow
           CARGO_TARGET_DIR="$scratch/target" cargo build --offline --release --manifest-path "$crate/Cargo.toml"
           c++ -std=c++17 -O2 -Wall -Wextra -Werror -pedantic -ffp-contract=off -shared -fPIC \
             q4p16_dot.cc q4p16_host.cc stream_cpu.cc -o "$scratch/capture_host.so"
-          python -m unittest -v test_capture_format
+          python -m unittest -v test_capture_format test_shadow_bridge
           for op in gate_up down; do
             for isa in scalar avx512; do
               python capture_smoke.py --native-lib "$scratch/target/release/libaleph_cpu_kernels.so" \
                 --host-lib "$scratch/capture_host.so" --op "$op" --isa "$isa" \
                 --out "$scratch/capture-$op-$isa"
+              python shadow_smoke.py --native-lib "$scratch/target/release/libaleph_cpu_kernels.so" \
+                --host-lib "$scratch/capture_host.so" --op "$op" --isa "$isa"
             done
           done
   compile:
