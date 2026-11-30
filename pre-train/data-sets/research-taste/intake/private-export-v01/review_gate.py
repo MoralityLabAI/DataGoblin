@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Local review queue, passage-overlap audit and fail-closed admission."""
-import argparse, collections, hashlib, json, os, pathlib, sqlite3, zipfile
+import argparse, collections, hashlib, json, os, pathlib, sqlite3, zipfile, unicodedata
 from prune import P, digest, normal, words, file_sha, RX, FENCE
 
 CHECKS = ('privacy', 'rights', 'quality', 'claim_status', 'semantic_dedup', 'eval_contamination', 'no_code', 'context_integrity')
@@ -132,7 +132,7 @@ def admit(review,audit_dir,decisions,out):
     for r in verified_candidates(review):
         if r['id'] not in queue: raise ValueError('candidate absent from audit')
         if approvals[r['id']]['decision']=='approve':
-            if type(r['tokens']) is not int or r['tokens']<=0 or any(p.search(r['text']) for p in RX.values()) or FENCE.search(r['text']): raise ValueError('candidate failed final screen')
+            if type(r['tokens']) is not int or r['tokens']<=0 or any(p.search(unicodedata.normalize('NFKC',r['text'])) for p in RX.values()) or FENCE.search(r['text']): raise ValueError('candidate failed final screen')
             total['approved_rows']+=1; total['approved_tokens']+=r['tokens']
     out=safe_dir(out); files={}; counts=collections.Counter()
     try:

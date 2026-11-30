@@ -13,13 +13,13 @@ RULES = {
 RX = {k: re.compile(v) for k,v in RULES.items()}
 TECH = re.compile(r'\b(?:research|hypothesis|experiment|benchmark|ablation|baseline|counterexample|theorem|proof|lemma|model|training|gradient|tokenizer|transformer|mechanistic|inference|dataset|evaluation|verifier|gym|simulation|algorithm|complexity|cryptograph\w*|quantum|statistical|calibration|replication|architecture|reward|policy|convergence|test(?:ing)?|game|design|solver|measurement|reproducib\w*)\b',re.I)
 TASTE = re.compile(r'\b(?:ablation|baseline|counterexample|confound\w*|falsif\w*|hypothesis|held.out|failure mode|negative result|control group|reproducib\w*|uncertainty|calibration|repair|trade.off|sanity check|verification)\b',re.I)
-FENCE = re.compile(r'\x60{3}[^\n]*\n[\s\S]*?(?:\x60{3}|\Z)|~~~[^\n]*\n[\s\S]*?(?:~~~|\Z)')
+FENCE = re.compile(r'```[^\n]*\n[\s\S]*?(?:```|\Z)|~~~[^\n]*\n[\s\S]*?(?:~~~|\Z)')
 
 def digest(s): return hashlib.sha256(s.encode('utf-8')).hexdigest()
 def file_sha(p):
     with p.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
-def normal(s): return ' '.join(unicodedata.normalize('NFKC',s).casefold().split())
-def words(s): return re.findall(r'\w+',normal(s))
+def normal(s): return unicodedata.normalize('NFC',s).replace('\r\n','\n').replace('\r','\n')
+def words(s): return re.findall(r'\w+',unicodedata.normalize('NFKC',s).casefold())
 
 def active_messages(c):
     if isinstance(c.get('mapping'),dict):
@@ -48,8 +48,9 @@ def candidate(c):
             content='\n'.join(parts)
         if not isinstance(content,str): skipped+=1; continue
         # Screen before deleting code so credentials in code also quarantine the conversation.
-        content=unicodedata.normalize('NFKC',content)
-        risks.update(k for k,p in RX.items() if p.search(content))
+        content=unicodedata.normalize('NFC',content)
+        screening=unicodedata.normalize('NFKC',content)
+        risks.update(k for k,p in RX.items() if p.search(screening))
         content,n=FENCE.subn('[code omitted]',content); code_removed+=n
         content=content.strip()
         if not content: continue
@@ -84,7 +85,8 @@ class Dedup:
         for i in range(4):
             k=(h>>(16*i))&65535
             for old,oh,on in self.db.execute('SELECT d.id,d.h,d.n FROM bands b JOIN docs d ON d.id=b.id WHERE b.b=? AND b.k=?',(i,k)):
-                if old not in hits and min(n,on)>=.9*max(n,on) and (h^int(oh,16)).bit_count()<=3: return 'near_duplicate'
+                if old not in hits and min(n,on)>=.9*max(n,on) and (h^int(oh,16)).bit_count()<=3:
+                    if 'near_duplicate_review' not in r['flags']: r['flags'].append('near_duplicate_review')
                 hits.add(old)
         self.db.execute('INSERT INTO docs VALUES(?,?,?)',(key,hex(h),n))
         self.db.executemany('INSERT INTO bands VALUES(?,?,?)',[(i,(h>>(16*i))&65535,key) for i in range(4)])
@@ -95,6 +97,7 @@ def records(f,name):
         for line in f:
             if line.strip(): yield json.loads(line)
     else:
+        # Native exports are JSON arrays. Stream with ijson when available.
         try: import ijson
         except ImportError:
             data=f.read(64*1024*1024+1)
