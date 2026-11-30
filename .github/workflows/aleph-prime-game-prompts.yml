@@ -1,0 +1,82 @@
+name: Aleph Prime and game prompt-bank census
+on:
+  pull_request:
+    types: [opened, reopened]
+    paths:
+      - '.github/workflows/aleph-prime-game-prompts.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: >-
+      github.repository == 'MoralityLabAI/DataGoblin' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'data/aleph-prime-game-prompt-bank-20261130'
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        source: [prime_general, synlogic, reasoning_gym, prime_i3_logic, prime_synthetic_rl, prime_i2_rl, org_census]
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' numpy pyarrow zstandard
+      - run: python pre-train/data-sets/next-1150m/audit_prime_game_prompts.py self-test
+      - name: Measure train-only prompt pointers
+        env:
+          SOURCE: ${{ matrix.source }}
+        run: |
+          set -euo pipefail
+          if [ "$SOURCE" = org_census ]; then
+            python pre-train/data-sets/next-1150m/audit_prime_game_prompts.py census --out "$RUNNER_TEMP/result"
+          else
+            python pre-train/data-sets/aleph-first-tranche-bundle-20261130/restore_bundle.py --out "$RUNNER_TEMP/bundle.zip" --extract "$RUNNER_TEMP/bundle"
+            python pre-train/data-sets/next-1150m/audit_prime_game_prompts.py audit --source "$SOURCE" --indexes "$RUNNER_TEMP/bundle" --out "$RUNNER_TEMP/result"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prompt-bank-${{ matrix.source }}
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
+  persist:
+    needs: audit
+    if: ${{ always() && !cancelled() && github.repository == 'MoralityLabAI/DataGoblin' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'data/aleph-prime-game-prompt-bank-20261130' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: prompt-bank-*
+          path: ${{ runner.temp }}/results
+      - name: Combine exact prompt identities and preserve receipts
+        run: |
+          set -euo pipefail
+          DEST="pre-train/data-sets/next-1150m/prime-game-prompt-indexes"
+          mkdir "$DEST"
+          python pre-train/data-sets/next-1150m/audit_prime_game_prompts.py reconcile --results "$RUNNER_TEMP/results" --out "$DEST/combined"
+          cp -r "$RUNNER_TEMP/results/"* "$DEST/"
+          while IFS= read -r -d '' p; do
+            split -b 16M -d -a 4 "$p" "$p.part-"
+            cat "$p".part-* | cmp - "$p"
+            rm "$p"
+          done < <(find "$DEST" -type f -name '*.gz' -size +16M -print0)
+          find "$DEST" -type f -size +20M -print | tee "$RUNNER_TEMP/oversized"
+          test ! -s "$RUNNER_TEMP/oversized"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$DEST"
+          git commit -m "Persist deduplicated Prime and game prompt pointers"
+          git push origin "HEAD:refs/heads/data/aleph-prime-game-prompt-bank-20261130"
