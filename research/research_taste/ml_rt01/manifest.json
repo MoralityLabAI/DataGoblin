@@ -38,14 +38,14 @@
     "duplicate_hits": 59,
     "query_failures": 0
   },
-  "unique_candidate_documents": 471,
-  "covered_repositories": 25,
+  "unique_candidate_documents": 501,
+  "covered_repositories": 31,
   "inventory": [
     {
       "repository": "MoralityLabAI/trm_observability_harness",
       "default_branch": "main",
       "priority": 1,
-      "metadata_candidates": 0,
+      "metadata_candidates": 1,
       "status": "pending_full_tree_scan"
     },
     {
@@ -94,7 +94,7 @@
       "repository": "MoralityLabAI/TheySing",
       "default_branch": "main",
       "priority": 1,
-      "metadata_candidates": 0,
+      "metadata_candidates": 22,
       "status": "pending_full_tree_scan"
     },
     {
@@ -108,7 +108,7 @@
       "repository": "MoralityLabAI/morality-lab-site",
       "default_branch": "main",
       "priority": 2,
-      "metadata_candidates": 0,
+      "metadata_candidates": 2,
       "status": "pending_full_tree_scan"
     },
     {
@@ -136,7 +136,7 @@
       "repository": "MoralityLabAI/VPD",
       "default_branch": "main",
       "priority": 0,
-      "metadata_candidates": 0,
+      "metadata_candidates": 1,
       "status": "pending_full_tree_scan"
     },
     {
@@ -178,7 +178,7 @@
       "repository": "MoralityLabAI/AI_Diplomacy",
       "default_branch": "main",
       "priority": 2,
-      "metadata_candidates": 0,
+      "metadata_candidates": 1,
       "status": "pending_full_tree_scan"
     },
     {
@@ -192,7 +192,7 @@
       "repository": "MoralityLabAI/TRMStoryworld",
       "default_branch": "main",
       "priority": 1,
-      "metadata_candidates": 0,
+      "metadata_candidates": 3,
       "status": "pending_full_tree_scan"
     },
     {
@@ -266,14 +266,12 @@
       "status": "pending_full_tree_scan"
     }
   ],
-  "candidate_queue": "candidates_000.jsonl",
-  "seed_shard": "shards/decision_cards_000.jsonl",
-  "seed_shard_count": 12,
-  "seed_source_docs": 12,
-  "seed_source_repositories": 11,
-  "seed_families": 11,
-  "seed_source_characters": 71978,
-  "seed_annotated_text_characters": 8175,
+  "seed_shard_count": 18,
+  "seed_source_docs": 18,
+  "seed_source_repositories": 17,
+  "seed_families": 17,
+  "seed_source_characters": 103690,
+  "seed_annotated_text_characters": 12160,
   "seed_status": "review_required",
   "train_admitted_records": 0,
   "tokenizer_count_status": "not_measured",
@@ -281,6 +279,40 @@
     "Search hits are ranked pointers, not read or accepted training documents.",
     "Deduplication at this stage is by repository and path; cross-repository exact, semantic and existing-corpus deduplication are required before admission.",
     "Every candidate needs a per-file provenance and license review; public visibility does not grant reuse rights.",
-    "All historical families used in decision cards are exposed development families; new sealed families required for evaluation."
-  ]
+    "All historical families used in decision cards are exposed development families; new sealed families required for evaluation.",
+    "Seed source files were retrieved; selected sections were inspected and editorial cards drafted. Full-document and independent annotation review remain outstanding.",
+    "The metadata runner is staged but has not been executed against local clones. All candidate and card records are held out of training until approval."
+  ],
+  "candidate_queues": [
+    "candidates_000.jsonl",
+    "candidates_001.jsonl",
+    "candidates_002.jsonl"
+  ],
+  "seed_shards": [
+    "shards/decision_cards_000.jsonl",
+    "shards/decision_cards_001.jsonl"
+  ],
+  "additional_search_accounting": {
+    "targeted_research_query": {
+      "hits": 68,
+      "rejected": 41,
+      "unique": 27
+    },
+    "pinned_readme_pointers": 3,
+    "repository_without_prose_pointer": "MoralityLabAI/sweepweave-ts",
+    "sweepweave_commit": "52e8b446592639eb3a63f7824fc6edc5af9be7f1"
+  },
+  "readback_validation": {
+    "candidate_rows": 501,
+    "unique_repository_paths": 501,
+    "decision_cards": 18,
+    "unique_card_ids": 18,
+    "unique_card_blobs": 18,
+    "unique_normalized_prompts": 18,
+    "all_source_refs_valid_shape": true,
+    "all_repositories_public_allowlist": true,
+    "all_training_admission_false": true,
+    "runner_execution": "not_run",
+    "independent_scientific_review": "pending"
+  }
 }
