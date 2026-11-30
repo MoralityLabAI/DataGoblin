@@ -2,18 +2,21 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 import hashlib
 import json
-from pathlib import Path
+import time
 import urllib.parse
 import urllib.request
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from taste_content import RECIPE, duplicate_candidates, normalized_key, scrub, sha
 
 HERE = Path(__file__).resolve().parent
 TOKENIZER_SHA = "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
 TOKENIZER_REV = "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+QUARANTINE_SEED = "7941d88b84a1d26265f587c782596683c67c5c36afe5b519ea332ef7aa954bfe"
 
 
 def rows(path):
@@ -23,8 +26,15 @@ def rows(path):
 def get_blob(rep, oid):
     url = ("https://raw.githubusercontent.com/" + rep["repo"] + "/" + rep["revision"]
            + "/" + urllib.parse.quote(rep["path"], safe="/"))
-    with urllib.request.urlopen(url, timeout=45) as response:
-        raw = response.read(500001)
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=45) as response:
+                raw = response.read(500001)
+            break
+        except OSError:
+            if attempt == 2:
+                raise
+            time.sleep(attempt + 1)
     if len(raw) != rep["bytes"] or len(raw) > 500000:
         raise ValueError("source byte length mismatch")
     git = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
@@ -43,12 +53,27 @@ def load_tokenizer():
     return tokenizers.Tokenizer.from_file(str(p))
 
 
-def run(out: Path, root_custody: Path | None):
+def provisional_quarantine(route):
+    roots = rows(route / "root-hints.jsonl")
+    receipt = json.loads((route / "RECEIPT.json").read_bytes())
+    selected = []
+    for stratum, plan in sorted(receipt["audit_plan"].items()):
+        pop = [r["root_hint"] for r in roots if r["stratum"] == stratum and not r["development_exposed"]]
+        if len(pop) != plan["unexposed_root_hints"]:
+            raise ValueError("provisional stratum drift")
+        order = sorted(pop, key=lambda x: (sha((QUARANTINE_SEED + ":" + x).encode()), x))
+        selected.extend(order[:plan["sample_roots"]])
+    return set(selected)
+
+
+def run(out: Path, root_custody: Path | None, bulk_public: bool = False):
     from evalmath_gate import load_custody, load_routing
     route = HERE / "evalmath-review" / "v2"
     _, binding = load_routing(route)
     samples = {(r["repo"], r["revision"], r["path"])
                for r in rows(HERE / "annotated" / "content-sample-01.jsonl")}
+    if root_custody is not None and bulk_public:
+        raise ValueError("choose private or public provisional mode")
     if root_custody is not None:
         held, canonical, custody_sha = load_custody(root_custody, binding)
         # Requires an explicit exhaustive map, not merely an exclusion list.
@@ -59,7 +84,7 @@ def run(out: Path, root_custody: Path | None):
             raise ValueError("private custody needs exhaustive canonical root map")
         held |= {h for h, c in root_map.items() if c in canonical}
     else:
-        held, custody_sha = set(), None
+        held, custody_sha = provisional_quarantine(route) if bulk_public else set(), None
     tok = load_tokenizer()
     ledger = []
     compare = []
@@ -70,6 +95,10 @@ def run(out: Path, root_custody: Path | None):
             continue
         for row in rows(path):
             if root_custody is not None:
+                if row["tier"] not in {"p0_general_method", "p1_method"} or set(row["root_hints"]) & held:
+                    continue
+                rep = row["representative"]
+            elif bulk_public:
                 if row["tier"] not in {"p0_general_method", "p1_method"} or set(row["root_hints"]) & held:
                     continue
                 rep = row["representative"]
@@ -86,8 +115,14 @@ def run(out: Path, root_custody: Path | None):
             selected.append((row, rep))
     if not selected:
         raise ValueError("empty scan population")
-    for row, rep in selected:
-        raw = get_blob(rep, row["git_blob_sha1"])
+    def fetch_one(pair):
+        row, rep = pair
+        return get_blob(rep, row["git_blob_sha1"])
+
+    # Stable input order; network-only fetch workers. No repository code runs.
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        raw_documents = list(pool.map(fetch_one, selected))
+    for (row, rep), raw in zip(selected, raw_documents, strict=True):
         counts["documents_fetched"] += 1
         counts["raw_utf8_bytes"] += len(raw)
         rec = {"source": rep, "git_blob_sha1": row["git_blob_sha1"],
@@ -133,8 +168,14 @@ def run(out: Path, root_custody: Path | None):
     out.mkdir(parents=True, exist_ok=False)
     (out / "content-index.jsonl").write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in ledger))
     (out / "duplicate-review.json").write_text(json.dumps(dup, indent=2, sort_keys=True) + "\n")
+    if bulk_public:
+        reservation = {"seed": QUARANTINE_SEED, "root_hints": sorted(held),
+                       "status": "public_provisional_quarantine_not_sealed"}
+        (out / "provisional-quarantine.json").write_text(json.dumps(reservation, indent=2) + "\n")
+    scope = ("private_nonheld_priority" if root_custody else
+             "public_provisional_nonheld_priority" if bulk_public else "public_development_exposed_only")
     summary = {"schema": "dg.taste01.content-census.v3", "recipe": RECIPE,
-               "scope": "private_nonheld_priority" if root_custody else "public_development_exposed_only",
+               "scope": scope,
                "routing_sha256": binding, "root_custody_sha256": custody_sha,
                "tokenizer_sha256": TOKENIZER_SHA, "tokenizer_revision": TOKENIZER_REV,
                "counts": dict(counts), "semantic_equivalence_certified": False,
@@ -148,5 +189,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--root-custody", type=Path)
+    p.add_argument("--bulk-public", action="store_true")
     args = p.parse_args()
-    run(args.out, args.root_custody)
+    run(args.out, args.root_custody, args.bulk_public)

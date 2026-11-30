@@ -2,20 +2,20 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 import hashlib
 import json
 import re
 import sqlite3
 import sys
 import tempfile
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from collect_candidates import PartWriter, collect_git, reviewed_manifest  # noqa: E402
-from evalmath_gate import authorize_spec, load_custody, load_routing  # noqa: E402
-from taste_content import RECIPE, normalized_key, scrub  # noqa: E402
-from content_authorization import authorize_content, load_private_content  # noqa: E402
+from collect_candidates import PartWriter, collect_git, reviewed_manifest
+from content_authorization import authorize_content, load_private_content
+from evalmath_gate import authorize_spec, load_custody, load_routing
+from taste_content import RECIPE, normalized_key, scrub
 
 TOKENIZER_SHA = "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
 CAP = 16 * 1024 * 1024
@@ -93,12 +93,16 @@ def run(a):
         raise ValueError("wrong lane/revision")
     eligible, routing_sha = load_routing(a.routing)
     held_hints, held_roots, custody_sha = load_custody(a.root_custody, routing_sha)
+    root_map = json.loads(a.root_custody.read_bytes()).get("canonical_root_by_hint", {})
+    if set(root_map) != set(eligible.values()) or not all(isinstance(x, str) and x for x in root_map.values()):
+        raise ValueError("missing exhaustive reconciled canonical root map")
+    held_hints |= {h for h, root in root_map.items() if root in held_roots}
     for spec, _ in specs:
         authorize_spec(spec, eligible, held_hints, held_roots)
     index, duplicates, summary_sha = load_private_content(a.content_census, routing_sha, custody_sha)
-    root_map = json.loads(a.root_custody.read_bytes()).get("canonical_root_by_hint", {})
-    if not root_map:
-        raise ValueError("missing reconciled canonical root map")
+    expected = {key[3] for key, hint in eligible.items() if hint not in held_hints}
+    if set(index) != expected:
+        raise ValueError("private census must cover every nonheld eligible blob")
     reviewed, semantic_sha = authorize_content(specs, index, duplicates, a.semantic_review, summary_sha, root_map)
     batch = digest("\n".join([routing_sha, custody_sha, summary_sha, semantic_sha,
                               *(d for _, d in specs)]).encode())[:24]

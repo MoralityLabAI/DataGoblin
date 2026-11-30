@@ -42,7 +42,24 @@ def load_private_content(directory: Path, routing_sha: str, custody_sha: str):
                 "invalid census member")
         index[h] = row
     require(len(index) == summary["counts"]["documents_fetched"], "incomplete content index")
-    return index, json.loads(members["duplicate-review.json"]), sha(raw)
+    dup = json.loads(members["duplicate-review.json"])
+    from collections import defaultdict
+
+    groups = defaultdict(list)
+    for h, row in index.items():
+        if row.get("scrubbed_sha256"):
+            groups[row["normalized_sha256"]].append(h)
+    expected = sorted(sorted(g) for g in groups.values() if len(g) > 1)
+    require(sorted(sorted(g) for g in dup["normalized_exact_groups"]) == expected,
+            "incomplete normalized duplicate census")
+    pairs = set()
+    for edge in dup["review_edges"]:
+        pair = tuple(sorted((edge["a"], edge["b"])))
+        require(pair[0] != pair[1] and pair not in pairs
+                and all(h in index and index[h].get("scrubbed_sha256") for h in pair),
+                "invalid duplicate-review edge")
+        pairs.add(pair)
+    return index, dup, sha(raw)
 
 
 def authorize_content(specs, index, dup, decision_path, summary_sha, root_map):
