@@ -10,10 +10,28 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 MAX_BYTES = 1_000_000
 SHA = re.compile(r"^[0-9a-f]{40}$")
-BLOCK_DIR = re.compile(r"(^|/)(raw|upstream|vendor|third_party|third-party|node_modules|checkpoints?|secrets?|credentials?|transcripts?|logs?|exports?|test_data|test-data|heldout|holdout|sealed|answers?|fixtures?|prompts?|training_data|datasets?)(/|$)", re.I)
-BLOCK_NAME = re.compile(r"(secret|credential|api[-_]?key|test[-_]?cases|answer[-_]?key|hidden[-_]?seed)|(^|/)(AGENTS|CLAUDE|GEMINI)\.md$", re.I)
-SENSITIVE = re.compile(r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|(?:sk-|ghp_|github_pat_|xox[baprs]-)[A-Za-z0-9_-]{16,}|(?:api[_-]?key|access[_-]?token|password|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]", re.I)
-SIGNALS = ("negative result", "claim boundary", "preregister", "ablation", "limitation", "matched control", "next experiment", "falsifier", "independent verifier", "noninferiority", "compute budget", "retrospective", "counterfactual")
+BLOCK_DIR = re.compile(
+    r"(^|/)(raw|upstream|vendor|third_party|third-party|node_modules|checkpoints?|secrets?|"
+    r"credentials?|transcripts?|logs?|exports?|test_data|test-data|heldout|holdout|sealed|"
+    r"answers?|fixtures?|prompts?|training_data|datasets?)(/|$)",
+    re.I,
+)
+BLOCK_NAME = re.compile(
+    r"(secret|credential|api[-_]?key|test[-_]?cases|answer[-_]?key|hidden[-_]?seed)|(^|/)(AGENTS|"
+    r"CLAUDE|GEMINI)\.md$",
+    re.I,
+)
+SENSITIVE = re.compile(
+    r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|(?:sk-|ghp_|github_pat_|"
+    r"xox[baprs]-)[A-Za-z0-9_-]{16,}|(?:api[_-]?key|access[_-]?token|password|"
+    r"secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]",
+    re.I,
+)
+SIGNALS = (
+    "negative result", "claim boundary", "preregister", "ablation", "limitation", "matched control",
+    "next experiment", "falsifier", "independent verifier", "noninferiority", "compute budget",
+    "retrospective", "counterfactual",
+)
 
 def rows(path):
     with path.open(encoding="utf-8") as f:
@@ -110,7 +128,9 @@ def main():
                 elif allowed[repo].get("source_disposition") == "exclude_ai_ml_dataset_restriction":
                     result = {"repository": repo, "status": "license_restriction_excluded", "training_admission": False}
                 elif allowed[repo].get("source_disposition") == "upstream_provenance_review_only":
-                    result = {"repository": repo, "status": "upstream_provenance_review_only", "training_admission": False}
+                    result = {
+                        "repository": repo, "status": "upstream_provenance_review_only", "training_admission": False,
+                    }
                 else:
                     result = inspect(row, args.root / repo.split("/")[-1], repo, seen)
                 status = result["status"]

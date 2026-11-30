@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Bounded public-source HTTP screening. Output metadata only; never admit training rows."""
 from __future__ import annotations
+
 import argparse
-import concurrent.futures as cf
 import collections
+import concurrent.futures as cf
 import json
 import re
 import sys
@@ -11,6 +12,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path, PurePosixPath
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "content_screen_04"))
 import bulk_screen as gate
 
@@ -175,8 +177,11 @@ def run(manifest, out, workers, encode=None):
                "status_counts":dict(counts),"raw_review_tokens_unique":raw_tokens if encode else None,
                "raw_tokens_by_status":dict(tokens_by_status) if encode else None,
                "training_approved_tokens":0,"training_admission":False,
-               "token_scope":"full raw UTF-8 source after metadata/content gates, no special tokens; distinct normalized source only; not pruned or approved training text",
-               "limitations":"public pinned source and conventional rights/PII/exclusion screen; protected scope terms require review; no semantic, per-file authorship or independent scientific admission"}
+               "token_scope": ("full raw UTF-8 source after metadata/content gates, no special tokens; "
+                               "distinct normalized source only; not pruned or approved training text"),
+               "limitations": ("public pinned source and conventional rights/PII/exclusion screen; "
+                               "protected scope terms require review; no semantic, per-file authorship "
+                               "or independent scientific admission")}
     (out/"summary.json").write_text(json.dumps(summary,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     print(json.dumps(summary,sort_keys=True))
     return summary
@@ -184,8 +189,9 @@ def run(manifest, out, workers, encode=None):
 def self_test():
     repo, commit = "MoralityLabAI/BPD", "a"*40
     lic, data = b"fixture MIT notice\n", b"A registered baseline was evaluated.\n"
-    l, oid = gate.blob(lic),gate.blob(data)
-    tree = {"truncated":False,"tree":[{"path":"LICENSE","mode":"100644","type":"blob","sha":l,"size":len(lic)},
+    license_oid, oid = gate.blob(lic), gate.blob(data)
+    tree = {"truncated": False, "tree": [
+            {"path": "LICENSE", "mode": "100644", "type": "blob", "sha": license_oid, "size": len(lic)},
             {"path":"study.md","mode":"100644","type":"blob","sha":oid,"size":len(data)}]}
     def read(url, cap):
         if "/git/trees/" in url:
@@ -195,8 +201,8 @@ def self_test():
         if url.endswith("/study.md"):
             return data
         raise AssertionError("unexpected fixture URL")
-    allow = {repo:("MIT",l)}
-    state, entries = make_tree_receipt((repo,commit),l,read)
+    allow = {repo:("MIT",license_oid)}
+    state, entries = make_tree_receipt((repo,commit),license_oid,read)
     assert state == "verified"
     trees = {(repo,commit):(state,entries)}
     row = {"repository":repo,"source_commit":commit,"path":"study.md","blob_sha":oid,"bytes":len(data)}
@@ -222,7 +228,8 @@ def main():
     p.add_argument("--self-test",action="store_true")
     a = p.parse_args()
     if a.self_test:
-        self_test(); return
+        self_test()
+        return
     if a.out is None or not 1 <= a.workers <= 8:
         p.error("--out and workers in [1,8] required")
     enc = None
@@ -230,11 +237,14 @@ def main():
         sys.path.insert(0,str(ROOT/"content_screen_03"))
         import count_review_tokens as frozen
         import tokenizers
-        if frozen.sha(a.tokenizer.read_bytes()) != frozen.TOKENIZER_SHA or tokenizers.__version__ != frozen.TOKENIZERS_VERSION:
+        if (frozen.sha(a.tokenizer.read_bytes()) != frozen.TOKENIZER_SHA
+                or tokenizers.__version__ != frozen.TOKENIZERS_VERSION):
             raise SystemExit("tokenizer identity mismatch")
         t = tokenizers.Tokenizer.from_file(str(a.tokenizer))
-        t.no_padding(); t.no_truncation()
-        enc = lambda s:t.encode(s,add_special_tokens=False).ids
+        t.no_padding()
+        t.no_truncation()
+        def enc(s):
+            return t.encode(s, add_special_tokens=False).ids
     run(a.manifest,a.out,a.workers,enc)
 
 if __name__ == "__main__":

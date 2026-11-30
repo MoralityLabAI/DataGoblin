@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Count review-only text at the frozen DataGoblin tokenizer, without training export."""
 from __future__ import annotations
+
 import argparse
 import hashlib
 import json
@@ -159,7 +160,8 @@ def main():
     receipt = count_rows(load_rows(), lambda s: tokenizer.encode(s, add_special_tokens=False).ids)
     receipt.update(schema="ml-rt03-tokenizer-receipt-v1", tokenizer_revision=PIN,
                    tokenizer_sha256=TOKENIZER_SHA, tokenizers_version=TOKENIZERS_VERSION,
-                   formatting="each row independently; two newline separators; no special tokens, padding, truncation or packing")
+                   formatting=("each row independently; two newline separators; "
+                               "no special tokens, padding, truncation or packing"))
     with args.out.open("x", encoding="utf-8") as f:
         json.dump(receipt, f, indent=2, ensure_ascii=False)
         f.write("\n")
