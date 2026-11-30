@@ -68,9 +68,9 @@ class BringupTests(unittest.TestCase):
 
     def test_no_device_stops_before_runtime_import(self):
         args = argparse.Namespace(out=Path('/unused'), design='tile64', target='npu2', toolchain_id='test')
-        with patch.object(bringup, 'verify_bundle', return_value={}):
-            with self.assertRaisesRegex(RuntimeError, 'exactly one'):
-                bringup.run_stage(args, {'host': {'xdna_devices': []}})
+        with (patch.object(bringup, 'verify_bundle', return_value={}),
+              self.assertRaisesRegex(RuntimeError, 'exactly one')):
+            bringup.run_stage(args, {'host': {'xdna_devices': []}})
 
 
 if __name__ == '__main__':

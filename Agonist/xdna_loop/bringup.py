@@ -118,7 +118,9 @@ def run_stage(args, receipt):
         return output.numpy().tolist()
 
     receipt['qualification'] = m.suite(run, 1) if args.design == 'tile64' else m.suite(run)
-    receipt['execution_evidence'] = 'NPUKernel returned with CPU-oracle parity; independent runtime trace still required'
+    receipt['execution_evidence'] = (
+        'NPUKernel returned with CPU-oracle parity; independent runtime trace still required'
+    )
 
 
 def main(argv=None):
