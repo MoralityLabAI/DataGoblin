@@ -4,7 +4,7 @@ import ctypes
 import json
 from pathlib import Path
 
-from q4p16 import DOTS, GROUP, HERE, K, ROWS, TARGETS, WEIGHT_BYTES, sha
+from q4p16 import DOTS, GROUP, HERE, ROWS, TARGETS, WEIGHT_BYTES, K, sha
 
 WORKERS = 4
 ROUNDS = (8, 32, 280)

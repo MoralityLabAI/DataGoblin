@@ -4,7 +4,7 @@ import os
 import random
 from pathlib import Path
 
-from q4p16 import DOTS, GROUP, K, ROWS, cpu_runner, dot_chunks
+from q4p16 import DOTS, GROUP, ROWS, K, cpu_runner, dot_chunks
 from stream_q4p16 import WORKERS, cpu_stream_runner, iter_batches, stream_dots
 
 
@@ -44,7 +44,7 @@ def main():
         bad = good.copy()
         bad[index] = value
         try:
-            stream_dots(lambda _w, _x: bad, w, x, 17, 8)
+            stream_dots(lambda _w, _x, bad=bad: bad, w, x, 17, 8)
         except ValueError:
             pass
         else:
