@@ -75,21 +75,27 @@ def count_rows(rows, encode):
             "with_contrast_tokens": sum(r["with_contrast_tokens"] for r in unique),
             "training_approved_tokens": 0, "record_receipts": records}
 
-def load_rows():
-    manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
-    shards = (manifest["seed_shards"] + manifest["prose_pilot"]["shards"]
-              + manifest.get("connector_prose_wave_01", {}).get("shards", [])
-              + manifest.get("connector_decision_cards_01", {}).get("shards", [])
-              + manifest.get("connector_content_screen_03", {}).get("shards", []))
+def load_rows(root=ROOT):
+    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    shards = manifest["active_review_shards"]
+    if not isinstance(shards, list) or not shards or any(not isinstance(x, str) or not x for x in shards):
+        raise ValueError("invalid active review shard registry")
     if len(shards) != len(set(shards)):
         raise ValueError("duplicate manifest shard")
+    rows = []
     for name in shards:
-        path = (ROOT / name).resolve()
-        if ROOT.resolve() not in path.parents:
-            raise ValueError("shard escapes root")
+        path = (root / name).resolve()
+        if root.resolve() not in path.parents or path.suffix != ".jsonl":
+            raise ValueError("invalid shard path")
         for line in path.read_text(encoding="utf-8").splitlines():
             if line.strip():
-                yield json.loads(line)
+                rows.append(json.loads(line))
+    if len(rows) != manifest["staged_text_records_total"]:
+        raise ValueError("manifest record total mismatch")
+    core_chars = sum(sum(map(len, fields(row)[0])) for row in rows)
+    if core_chars != manifest["staged_text_characters_total"]:
+        raise ValueError("manifest core character total mismatch")
+    return rows
 
 def self_test():
     row = {"id": "x", "family": "f", "source": {"blob_sha": "a"*40},
@@ -106,6 +112,29 @@ def self_test():
             pass
         else:
             raise AssertionError("unsafe state accepted")
+    from tempfile import TemporaryDirectory
+    with TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "one.jsonl").write_text(json.dumps(row) + "\n", encoding="utf-8")
+        (root / "two.jsonl").write_text(json.dumps(other) + "\n", encoding="utf-8")
+        manifest = {"active_review_shards": ["one.jsonl", "two.jsonl"],
+                    "staged_text_records_total": 2,
+                    "staged_text_characters_total": len(row["text"]) + len(other["text"])}
+        def write_manifest(value):
+            (root / "manifest.json").write_text(json.dumps(value), encoding="utf-8")
+        write_manifest(manifest)
+        assert [r["id"] for r in load_rows(root)] == ["x", "y"]
+        for bad in (dict(manifest, staged_text_records_total=1),
+                    dict(manifest, staged_text_characters_total=0),
+                    dict(manifest, active_review_shards=["one.jsonl", "one.jsonl"]),
+                    dict(manifest, active_review_shards=["../outside.jsonl"])):
+            write_manifest(bad)
+            try:
+                load_rows(root)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("invalid registry accepted")
     print("self-test PASS (mock whitespace encoder, not tokenizer validation)")
 
 def main():
