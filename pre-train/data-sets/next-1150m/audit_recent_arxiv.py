@@ -11,8 +11,6 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import pyarrow.parquet as pq
-from huggingface_hub import HfApi, hf_hub_download
-
 from audit_ai_research_corpus import (
     ARXIV,
     HEX40,
@@ -27,6 +25,7 @@ from audit_ai_research_corpus import (
     tokenizer,
     write_row,
 )
+from huggingface_hub import HfApi, hf_hub_download
 from prune_indexed_sources import normalize
 from reconcile_ai_research_corpus import Near, keys, load_prior, rows
 from replay_ai_research_corpus import restore_index
@@ -34,6 +33,17 @@ from replay_ai_research_corpus import restore_index
 HERE = Path(__file__).resolve().parent
 PLAN_PATH = HERE / "recent-arxiv-plan.json"
 PLAN = json.loads(PLAN_PATH.read_text())
+# Preserve original plan bytes: successful workers bind this exact plan digest.
+# The original declared digest omitted one character; the actual tokenizer was
+# checked by Sink through harvest_public_code.tokenizer on every worker.
+from harvest_public_code import TOKENIZER_SHA  # noqa: E402
+
+DECLARED_TOKENIZER_SHA = PLAN["tokenizer_sha256"]
+need(DECLARED_TOKENIZER_SHA in {
+    "9ca9acddb6525a194ec8ac7a87f24ba7232a9a15ffa1af0c1224fcd888e47c",
+    TOKENIZER_SHA,
+}, "unexpected tokenizer declaration")
+PLAN["tokenizer_sha256"] = TOKENIZER_SHA
 META_COLUMNS = [
     "paper_id", "title", "authors", "abstract", "categories", "primary_category",
     "license", "comments", "n_versions", "first_version_date",
@@ -68,9 +78,10 @@ def metadata_record(row):
         return None, "date_hold"
     if WITHDRAWN.search(title + " " + str(row.get("comments") or "")):
         return None, "withdrawal_hold"
-    if not categories & DIRECT:
-        if not categories & ADJACENT or not TOPIC.search(title + " " + str(abstract or "")):
-            return None, "topic_hold"
+    if not categories & DIRECT and (
+        not categories & ADJACENT or not TOPIC.search(title + " " + str(abstract or ""))
+    ):
+        return None, "topic_hold"
     n = version(row.get("n_versions"))
     if not n:
         return None, "version_hold"
@@ -272,7 +283,7 @@ def acquire(number, pin_dir, out):
     dump(out / "receipt.json", receipt)
 
 
-def reconcile(worker_dir, indexes, pin_dir, out):
+def reconcile(worker_dir, indexes, pin_dir, out, nous_index=None):
     out.mkdir(parents=True, exist_ok=False)
     data, _ = load_pins(pin_dir)
     prior_file = out / "parent.jsonl.gz"
@@ -291,6 +302,18 @@ def reconcile(worker_dir, indexes, pin_dir, out):
         near.add(row["sketch"])
     db.commit()
     prior_file.unlink()
+    extra_rows = 0
+    extra_digest = None
+    if nous_index is not None:
+        extra_digest = file_digest(nous_index)
+        need(extra_digest == "cf35b2eabe4c2c127c02dd2f7c8683d6d9dd6d2ac567ebb7464a0927713416a2",
+             "Nous index digest mismatch")
+        for row in rows(nous_index):
+            extra_rows += 1
+            db.executemany("INSERT OR IGNORE INTO seen VALUES (?)", [(k,) for k in keys(row)])
+            near.add(row["sketch"])
+        need(extra_rows == 22817, "Nous index row mismatch")
+        db.commit()
     counts = Counter()
     by_cat = Counter()
     by_kind = Counter()
@@ -339,6 +362,9 @@ def reconcile(worker_dir, indexes, pin_dir, out):
         "schema": "aleph.recent-arxiv.reconciled.v1", "counts": dict(counts),
         "positions_by_category": dict(by_cat), "positions_by_representation": dict(by_kind),
         "prior_index_sha256": PLAN["prior_index_sha256"], "prior_index_rows": previous_rows,
+        "nous_index_sha256": extra_digest, "nous_index_rows": extra_rows,
+        "original_declared_tokenizer_sha256": DECLARED_TOKENIZER_SHA,
+        "tokenizer_correction": "Actual worker digests match the verified frozen tokenizer.",
         "prior_manifests": checks, "completed_workers": sorted(completed),
         "missing_workers": sorted(expected - completed), "workers": receipts,
         "index_sha256": file_digest(selected), "pins_sha256": file_digest(pin_dir / "pins.json"),
@@ -435,6 +461,7 @@ def main():
     p.add_argument("--workers", type=Path)
     p.add_argument("--indexes", type=Path)
     p.add_argument("--replay", type=Path)
+    p.add_argument("--nous-index", type=Path)
     p.add_argument("--out", type=Path)
     p.add_argument("--self-test", action="store_true")
     a = p.parse_args()
@@ -450,7 +477,7 @@ def main():
         replay(a.replay, a.out)
     else:
         need(a.workers and a.indexes and a.pins and a.out, "reconcile paths required")
-        reconcile(a.workers, a.indexes, a.pins, a.out)
+        reconcile(a.workers, a.indexes, a.pins, a.out, a.nous_index)
 
 
 if __name__ == "__main__":
