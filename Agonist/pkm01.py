@@ -149,7 +149,8 @@ def run(arm, seed, width, keys, top, passes, steps, batch, protocol, aux):
                   'test_mid_accuracy': float((mid.argmax(-1) == test[:, 4]).float().mean()),
                   'parameters': sum(p.numel() for p in model.parameters()), 'cpu_seconds': cpu,
                   'wall_seconds': wall, 'train_rows_touched': len(coverage), 'test_examples': len(test),
-                  'train_loss_last_batch': float(loss), 'test_loss': float(nn.functional.cross_entropy(pred, test[:, 3])),
+                  'train_loss_last_batch': float(loss),
+                  'test_loss': float(nn.functional.cross_entropy(pred, test[:, 3])),
                   'test_accuracy': float((pred.argmax(-1) == test[:, 3]).float().mean())}
         if arm.startswith('pkm'):
             novel = [n.float().mean() for _, n in trace if n is not None]
