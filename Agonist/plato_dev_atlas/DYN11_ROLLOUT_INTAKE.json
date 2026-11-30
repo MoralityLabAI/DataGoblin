@@ -1,0 +1,40 @@
+{
+  "schema": "plato-dyn11-corpus-intake-v1",
+  "status": "generated_and_verified_not_ingested",
+  "source_commit": "0e2dedd4089ce7a8d37d0456772f0b0fb323faad",
+  "source": "https://github.com/MoralityLabAI/LoopedTransformers/tree/0e2dedd4089ce7a8d37d0456772f0b0fb323faad/experiments/plato_dyn_11",
+  "generation": "python export.py --out model_train.jsonl",
+  "artifact": {
+    "filename": "model_train.jsonl",
+    "sha256": "6d205b5d00ad461a3a00f749230aaae711ac94003455807658fac95bb0ce1342",
+    "bytes": 6263073,
+    "rows": 1024,
+    "verified_plans": 892,
+    "abstentions": 132,
+    "live_queries": 22948,
+    "token_count": null
+  },
+  "splits": {
+    "train": [
+      112000,
+      112031
+    ],
+    "validation": [
+      113000,
+      113015
+    ],
+    "test": [
+      114000,
+      114047
+    ]
+  },
+  "intake_rules": [
+    "Verify artifact SHA-256 and source commit; regenerate if missing.",
+    "Preserve root groups and original train-only split.",
+    "Use input and causal transcript; exclude metadata from prompts.",
+    "Environment observations are context only; mask them from agent-action loss.",
+    "Treat abstention as failure to find a verified plan within budget, not impossibility.",
+    "Deduplicate against existing corpus and count tokenizer positions before promotion.",
+    "No native Baby Goblin training or corpus inclusion claimed."
+  ]
+}
