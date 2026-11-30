@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 from collections import Counter
@@ -285,8 +286,21 @@ def harvest(out: Path, max_repos: int):
             budget = min(PER_REPO, GROUP_BUDGET[group] - totals[group])
             if budget < 32:
                 continue
+            # A failed source cannot leave unaccounted payload or inventory rows.
             try:
-                row = harvest_repo(entry, out, budget, tok, seen, inventory)
+                with tempfile.TemporaryDirectory(prefix="aleph-source-", dir=out) as td:
+                    scratch = Path(td)
+                    (scratch / "payload").mkdir()
+                    source_seen = set(seen)
+                    ip = scratch / "inventory.jsonl"
+                    with ip.open("w", encoding="utf-8") as source_inventory:
+                        row = harvest_repo(entry, scratch, budget, tok, source_seen, source_inventory)
+                    if row["status"] == "candidate_only":
+                        for p in sorted((scratch / "payload").iterdir()):
+                            os.replace(p, out / "payload" / p.name)
+                        with ip.open(encoding="utf-8") as src:
+                            shutil.copyfileobj(src, inventory)
+                        seen = source_seen
             except (ValueError, OSError, subprocess.SubprocessError) as exc:
                 # Never include source contents or secrets in logs.
                 row = {"repo": entry["repo"], "group": group, "status": "fetch_or_validation_hold",
@@ -310,12 +324,12 @@ def harvest(out: Path, max_repos: int):
 
 
 def publish(out: Path, batch: str):
-    from huggingface_hub import HfApi, get_token
+    from huggingface_hub import HfApi, get_token, hf_hub_download
 
     if not get_token():
         print("No HF credential configured; payload stays on the ephemeral runner.")
         return
-    if not re.fullmatch(r"[a-f0-9]{40}-[0-9]+", batch):
+    if not re.fullmatch(r"[a-f0-9]{40}-[0-9]+-[0-9]+", batch):
         raise ValueError("invalid immutable batch name")
     repo = "AlephFunk/aleph-next-1150m-candidates-v1"
     api = HfApi()
@@ -336,10 +350,16 @@ def publish(out: Path, batch: str):
     )
     if not api.dataset_info(repo, revision=result.oid).private:
         raise ValueError("private destination changed")
+    members = [out / "summary.json", out / "inventory.jsonl", *sorted((out / "payload").iterdir())]
+    for local in members:
+        rel = local.relative_to(out).as_posix()
+        remote = Path(hf_hub_download(repo, prefix + "/" + rel, repo_type="dataset", revision=result.oid))
+        if sha(remote.read_bytes()) != sha(local.read_bytes()):
+            raise ValueError("private staging readback mismatch")
     (out / "staging-receipt.json").write_text(json.dumps({
         "repo": repo, "revision": result.oid, "path": prefix,
         "candidate_positions": summary["candidate_positions"], "admitted_positions": 0,
-        "status": "private_staging_only",
+        "status": "private_staging_only", "remote_members_verified": True,
     }, indent=2) + "\n")
 
 
