@@ -1,0 +1,42 @@
+name: Aleph checked-v2 real-payload diversity audit
+
+on:
+  pull_request:
+    paths:
+      - 'pre-train/data-sets/next-1150m/audit_checked_v2_diversity.py'
+      - 'pre-train/data-sets/next-1150m/generate_checked_v2.py'
+      - '.github/workflows/aleph-checked-v2-diversity.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    if: >-
+      github.repository == 'MoralityLabAI/DataGoblin' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'data/aleph-checked-reasoning-games-v2-20261130'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' numpy pyarrow zstandard
+      - name: Reconstruct prior source bundle from regular Git shards
+        run: |
+          python pre-train/data-sets/aleph-first-tranche-bundle-20261130/restore_bundle.py \
+            --out "$RUNNER_TEMP/bundle.zip" --extract "$RUNNER_TEMP/bundle"
+      - name: Verify all original rows and measure diversity
+        run: |
+          python pre-train/data-sets/next-1150m/audit_checked_v2_diversity.py --indexes "$RUNNER_TEMP/bundle" \
+            --work "$RUNNER_TEMP/stage"
+          test ! -d "$RUNNER_TEMP/stage/candidates"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aleph-checked-v2-diversity-receipt
+          path: ${{ runner.temp }}/stage/CHECKED_V2_DIVERSITY.json
+          if-no-files-found: error
