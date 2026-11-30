@@ -98,13 +98,13 @@ def role(row):
         return "exclude_generated_path"
     if tier in CORE:
         return "core"
-    if tier in {"review_tests_eval", "review_data_pipeline"}:
-        if (METHOD.search(path) and not METHOD_BLOCK.search(path)
-                and PurePosixPath(path).suffix.lower() in {
-                    ".py", ".pyi", ".rs", ".lean", ".v", ".ml", ".jl", ".ts", ".js",
-                    ".c", ".cc", ".cpp", ".h", ".cu", ".cuh",
-                }):
-            return "method_review"
+    if (tier in {"review_tests_eval", "review_data_pipeline"}
+            and METHOD.search(path) and not METHOD_BLOCK.search(path)
+            and PurePosixPath(path).suffix.lower() in {
+                ".py", ".pyi", ".rs", ".lean", ".v", ".ml", ".jl", ".ts", ".js",
+                ".c", ".cc", ".cpp", ".h", ".cu", ".cuh",
+            }):
+        return "method_review"
     return "exclude_review_only"
 
 
@@ -297,7 +297,7 @@ def combine(input_dir, out):
     if len(files) != len(GROUP_CAPS):
         raise ValueError("missing group receipts")
     receipts = [read_json(p) for p in files]
-    if set(r["group"] for r in receipts) != set(GROUP_CAPS):
+    if {r["group"] for r in receipts} != set(GROUP_CAPS):
         raise ValueError("group receipt mismatch")
     if len({r["source_index_sha256"] for r in receipts}) != 1:
         raise ValueError("inconsistent source indexes")
@@ -333,7 +333,7 @@ def combine(input_dir, out):
         "selected_index_sha256": digest(out / "selected-files.jsonl"),
         "repo_count_attempted": sum(r["repo_count"] for r in receipts),
         "training_ready": False, "admitted_positions": 0,
-        "boundary": "Replayable candidate file manifest. No payload persistence, rights clearance, or final corpus admission.",
+        "boundary": "Replayable file manifest. No payload persistence, rights clearance, or corpus admission.",
     }
     put_json(out / "receipt.json", result)
     print(json.dumps(result), flush=True)
