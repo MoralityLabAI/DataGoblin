@@ -1,0 +1,59 @@
+name: DG-TASTE-01 block-level review
+
+on:
+  pull_request:
+    paths:
+      - 'pre-train/data-sets/next-1150m/research-taste-expansion/block_review.py'
+      - 'pre-train/data-sets/next-1150m/research-taste-expansion/test_block_review.py'
+      - '.github/workflows/dg-taste-block-review.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  review:
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.head.ref == 'research/dg-taste01-sharded-intake-20261201') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/research/dg-taste01-sharded-intake-20261201')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: pre-train/data-sets/next-1150m/research-taste-expansion
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install frozen tools
+        run: python -m pip install tokenizers==0.22.2 huggingface_hub==0.36.0
+      - name: Test review labels
+        run: python -m unittest -v test_block_review
+      - name: Download and verify original artifact ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/MoralityLabAI/DataGoblin/actions/artifacts/15403356999/zip > "$RUNNER_TEMP/taste-v4.zip"
+          echo "5027bb4d49de94cf96bea9931f66bb0b737cf319fdcf27c391126f1d7923438c  $RUNNER_TEMP/taste-v4.zip" | sha256sum -c -
+      - name: Rebuild duplicate review queues
+        run: |
+          python build_review_queues.py --artifact "$RUNNER_TEMP/taste-v4.zip" \
+            --artifact-sha256 5027bb4d49de94cf96bea9931f66bb0b737cf319fdcf27c391126f1d7923438c \
+            --out "$RUNNER_TEMP/taste-v4-review.zip"
+      - name: Re-fetch v4 representatives and annotate full scrubbed prose
+        run: python block_review.py --artifact "$RUNNER_TEMP/taste-v4.zip" --out "$RUNNER_TEMP/taste-block-review"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dg-taste01-block-review
+          path: |
+            ${{ runner.temp }}/taste-block-review/
+            ${{ runner.temp }}/taste-v4-review.zip
+          retention-days: 30
+          if-no-files-found: error
