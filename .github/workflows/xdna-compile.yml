@@ -13,7 +13,7 @@ concurrency:
 jobs:
   compile:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       AIE_KERNEL_COMPILE_JOBS: '2'
     steps:
@@ -26,7 +26,7 @@ jobs:
       - name: Install host compiler prerequisites only
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang lld llvm uuid-dev cmake ninja-build
+          sudo apt-get install -y --no-install-recommends clang lld llvm uuid-dev cmake ninja-build zstd
       - name: Fetch and verify released compiler wheels
         shell: bash
         run: |
@@ -132,5 +132,52 @@ jobs:
             ${{ runner.temp }}/xdna-receipts/
             ${{ runner.temp }}/xdna-cache/**/input_with_addresses.mlir
             ${{ runner.temp }}/xdna-cache/**/main_aie_partition.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Build standalone HRX host and compile unfolded transaction variants
+        shell: bash
+        working-directory: Agonist/xdna_loop
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/xdna-hrx-receipts"
+          mkdir -p "$root" "$RUNNER_TEMP/xdna-hrx"
+          asset=hrx-amdxdna-2026.09.02-amdxdna-hal-native-rel-6867cba-linux-x86_64.tar.zst
+          curl --fail --location --retry 2 --max-time 120 \
+            "https://github.com/jtuyls/hrx/releases/download/flm-hrx-amdxdna-v2026.09.02/$asset" \
+            --output "$RUNNER_TEMP/$asset"
+          printf '%s  %s\n' c273a92ab69c3280d6bdbf4f6e4c6317fde821d4dcc53b45e82a1dacb7d4a2de \
+            "$RUNNER_TEMP/$asset" | tee "$root/hrx-release.sha256" | sha256sum --check -
+          tar --zstd -xf "$RUNNER_TEMP/$asset" -C "$RUNNER_TEMP/xdna-hrx"
+          header="$(find "$RUNNER_TEMP/xdna-hrx" -type f -path '*/include/hrx/hrx_runtime.h' -print -quit)"
+          test -n "$header"
+          export HRX_DIR="$(dirname "$(dirname "$(dirname "$header")")")"
+          export LIBHRX_DIR="$HRX_DIR/lib"
+          test -f "$LIBHRX_DIR/libhrx.so"
+          export LD_LIBRARY_PATH="$LIBHRX_DIR:${LD_LIBRARY_PATH:-}"
+          export NPU_RUNTIME=hrx
+          python -c 'import aie.utils as u; assert u.has_hrx and not u.npu_runtime_folds_ddr_addr_offset()'
+          c++ -std=c++17 -O2 -Wall -Wextra -Werror -I"$HRX_DIR/include/hrx" hrx_native.cc \
+            -L"$LIBHRX_DIR" -lhrx -o "$root/hrx-native"
+          ldd "$root/hrx-native" | tee "$root/native-ldd.txt"
+          if grep -Ei 'libxrt|not found' "$root/native-ldd.txt"; then exit 1; fi
+          id='mlir-aie=1.4.5;llvm-aie=22.0.0.2026102001+4f5df13d;hrx=86ca39d361d3b24bebfd2f699131fabb8fa47fc4;libhrx=6867cba;unfolded'
+          for target in npu1 npu2 npu2_4col; do
+            for design in tile64 session256; do
+              label="$target-$design"
+              timeout --kill-after=10s 240s python -u bringup.py compile --target "$target" --design "$design" \
+                --toolchain-id "$id" --out "$root/$label" 2>&1 | tee "$root/$label.log"
+              xclbinutil --info --input "$root/$label/design.xclbin" > "$root/$label/xclbin-info.txt"
+              python hrx_qualify.py --bundle "$root/$label" --runner "$root/hrx-native" \
+                --target "$target" --design "$design" --toolchain-id "$id" \
+                --out "$root/check-$label" --offline-check > "$root/check-$label.log"
+            done
+          done
+          python audit_compile.py "$root" --targets npu1 npu2 npu2_4col | tee "$root/audit.json"
+      - name: Preserve HRX compile and offline qualification receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xdna-hrx-native-receipts
+          path: ${{ runner.temp }}/xdna-hrx-receipts/
           if-no-files-found: warn
           retention-days: 14

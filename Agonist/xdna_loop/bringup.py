@@ -72,10 +72,18 @@ def verify_bundle(folder, design, target, toolchain_id):
     return actual
 
 
+def verify_runtime_abi(folder, folded):
+    receipt = json.loads((folder / 'compile.json').read_text())
+    if receipt.get('ddr_addr_folded') is not folded:
+        raise ValueError('DDR address patch ABI mismatch or missing compiler evidence')
+
+
 def compile_stage(args, receipt):
     import aie.iron as iron
     from aie.iron import device
+    from aie.utils import npu_runtime_folds_ddr_addr_offset
 
+    receipt['ddr_addr_folded'] = npu_runtime_folds_ddr_addr_offset()
     target = getattr(device, TARGETS[args.target])()
     with iron.set_current_device(target):
         receipt['target_resources'] = {'name': target.name, 'cols': target.cols, 'rows': target.rows,
@@ -100,8 +108,9 @@ def run_stage(args, receipt):
         raise RuntimeError('expected exactly one Linux amdxdna device')
     import aie.iron as iron
     import numpy as np
-    from aie.utils import NPUKernel
+    from aie.utils import NPUKernel, npu_runtime_folds_ddr_addr_offset
 
+    verify_runtime_abi(args.out, npu_runtime_folds_ddr_addr_offset())
     actual = iron.get_current_device()
     if actual is None or actual.name != args.target:
         raise RuntimeError('detected target differs from compiled target')

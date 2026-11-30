@@ -51,6 +51,19 @@ class BringupTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 bringup.verify_bundle(root, 'tile64', 'npu2', 'test')
 
+    def test_runtime_patch_abi(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for value in (True, False):
+                (root / 'compile.json').write_text(json.dumps({'ddr_addr_folded': value}))
+                bringup.verify_runtime_abi(root, value)
+                with self.assertRaises(ValueError):
+                    bringup.verify_runtime_abi(root, not value)
+            for obj in ({}, {'ddr_addr_folded': 0}, {'ddr_addr_folded': 'false'}):
+                (root / 'compile.json').write_text(json.dumps(obj))
+                with self.assertRaises(ValueError):
+                    bringup.verify_runtime_abi(root, False)
+
     def test_failed_stage_receipt(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / 'receipt'
