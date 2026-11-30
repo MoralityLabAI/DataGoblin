@@ -84,7 +84,7 @@ jobs:
           "$RUNNER_TEMP/xdna-bin/xclbinutil" --version | tee "$root/packager-version.txt"
           sha256sum "$RUNNER_TEMP/xdna-bin/xclbinutil" > "$root/packager.sha256"
           echo "$RUNNER_TEMP/xdna-bin" >> "$GITHUB_PATH"
-      - name: Compile both graphs for both architectures (no device dispatch)
+      - name: Compile both graphs for three explicit targets (no device dispatch)
         shell: bash
         working-directory: Agonist/xdna_loop
         run: |
@@ -95,7 +95,7 @@ jobs:
           command -v xclbinutil
           id='mlir-aie=1.4.5;llvm-aie=22.0.0.2026102001+4f5df13d;hrx=86ca39d361d3b24bebfd2f699131fabb8fa47fc4'
           status=0
-          for target in npu1 npu2; do
+          for target in npu1 npu2 npu2_4col; do
             for design in tile64 session256; do
               label="$target-$design"
               if timeout --kill-after=10s 240s python -u bringup.py compile \
@@ -117,6 +117,12 @@ jobs:
             done
           done
           exit "$status"
+      - name: Audit emitted artifacts and physical placement
+        working-directory: Agonist/xdna_loop
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/xdna-receipts"
+          python audit_compile.py "$root" --targets npu1 npu2 npu2_4col | tee "$root/audit.json"
       - name: Preserve compiler receipts and artifacts even on failure
         if: always()
         uses: actions/upload-artifact@v4

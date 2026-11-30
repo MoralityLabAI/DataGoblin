@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-TARGETS = {'npu1': 'NPU1', 'npu2': 'NPU2'}
+TARGETS = {'npu1': 'NPU1', 'npu2': 'NPU2', 'npu2_4col': 'NPU2Col4'}
 DESIGNS = {
     'tile64': ('iron_tile64.py', 'tile64.cc'),
     'session256': ('iron_session256.py', 'row256.cc', 'session256.cc', 'session256.h'),

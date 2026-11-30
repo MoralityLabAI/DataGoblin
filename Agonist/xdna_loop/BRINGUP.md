@@ -6,7 +6,7 @@ The session256 graph now joins four 64-word dot vectors in a memory tile into on
 
 ## Operator sequence
 
-On a Linux Ryzen AI host with a compatible kernel/firmware, installed IRON 1.4.5 and XRT, use an ordinary user with device permissions. Check the actual device generation; npu1 is XDNA (Phoenix/Hawk Point), npu2 is XDNA2 (Strix/Krackan Point). The script supports full-array targets only. Keep all receipts and compiler logs outside the repository. Record installed revisions and actual firmware separately using the previous native probe. Use a fresh output directory for each build; the supplied toolchain ID is operator metadata, not cryptographic toolchain attestation.
+On a Linux Ryzen AI host with a compatible kernel/firmware, installed IRON 1.4.5 and XRT, use an ordinary user with device permissions. Check the actual device generation; npu1 is XDNA (Phoenix/Hawk Point), npu2 is XDNA2 (Strix/Krackan Point). The script also accepts the explicit four-column NPU2 target npu2_4col. The hardware run gate still requires an exact runtime target-name match. Keep all receipts and compiler logs outside the repository. Record installed revisions and actual firmware separately using the previous native probe. Use a fresh output directory for each build; the supplied toolchain ID is operator metadata, not cryptographic toolchain attestation.
 
 ```sh
 python bringup.py inspect
