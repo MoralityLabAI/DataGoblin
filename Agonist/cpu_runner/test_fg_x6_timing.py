@@ -6,8 +6,8 @@ import pytest
 pytest.importorskip("torch")
 pytest.importorskip("psutil")
 
-from Agonist.cpu_runner.fg_x6_timing import anchor_summary, bracket_group, groups, interpolate  # noqa: E402
-from Agonist.cpu_runner.fg_x6_worker import fit_route  # noqa: E402
+from Agonist.cpu_runner.fg_x6_timing import anchor_summary, bracket_group, groups, interpolate
+from Agonist.cpu_runner.fg_x6_worker import fit_route
 
 
 def row(root, rep, arm, t, seconds, *, parity=True):
