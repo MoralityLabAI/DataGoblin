@@ -1,0 +1,48 @@
+[
+  {
+    "root": "x510-research-cal-0",
+    "profile": {
+      "steps": 8,
+      "batch": 1,
+      "agg_tps": 34.37,
+      "ms_per_step": {
+        "total": 29.094,
+        "qkv": 2.777,
+        "attn": 0.286,
+        "o_proj": 1.863,
+        "gate_up": 14.849,
+        "silu_mul": 0.152,
+        "down_proj": 7.3,
+        "lm_head": 1.63,
+        "rmsnorm": 0.051,
+        "rope_kv": 0.083,
+        "residual": 0.031,
+        "embed": 0.001,
+        "sched_other": 0.071,
+        "act_quant_subset": 0.111,
+        "barrier_wait_subset": 0.714
+      },
+      "pct_of_total": {
+        "qkv": 9.54,
+        "attn": 0.98,
+        "o_proj": 6.4,
+        "gate_up": 51.04,
+        "silu_mul": 0.52,
+        "down_proj": 25.09,
+        "lm_head": 5.6,
+        "rmsnorm": 0.17,
+        "rope_kv": 0.29,
+        "residual": 0.11,
+        "embed": 0.0,
+        "sched_other": 0.24,
+        "act_quant_subset": 0.38,
+        "barrier_wait_subset": 2.46
+      },
+      "sync": {
+        "dispatches_per_step": 97.0,
+        "condvar_wakes_per_step": 0.0,
+        "total_condvar_wakes": 0
+      }
+    }
+  }
+]

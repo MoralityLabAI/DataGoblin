@@ -1,0 +1,94 @@
+[
+  {
+    "root": "x510-research-cal-0",
+    "profile": {
+      "steps": 8,
+      "batch": 1,
+      "agg_tps": 30.31,
+      "ms_per_step": {
+        "total": 32.992,
+        "qkv": 3.063,
+        "attn": 0.271,
+        "o_proj": 2.031,
+        "gate_up": 16.898,
+        "silu_mul": 0.145,
+        "down_proj": 8.072,
+        "lm_head": 2.287,
+        "rmsnorm": 0.048,
+        "rope_kv": 0.077,
+        "residual": 0.03,
+        "embed": 0.002,
+        "sched_other": 0.067,
+        "act_quant_subset": 0.105,
+        "barrier_wait_subset": 0.082
+      },
+      "pct_of_total": {
+        "qkv": 9.28,
+        "attn": 0.82,
+        "o_proj": 6.16,
+        "gate_up": 51.22,
+        "silu_mul": 0.44,
+        "down_proj": 24.47,
+        "lm_head": 6.93,
+        "rmsnorm": 0.15,
+        "rope_kv": 0.23,
+        "residual": 0.09,
+        "embed": 0.01,
+        "sched_other": 0.2,
+        "act_quant_subset": 0.32,
+        "barrier_wait_subset": 0.25
+      },
+      "sync": {
+        "dispatches_per_step": 97.0,
+        "condvar_wakes_per_step": 0.0,
+        "total_condvar_wakes": 0
+      }
+    }
+  },
+  {
+    "root": "x510-research-cal-1",
+    "profile": {
+      "steps": 8,
+      "batch": 1,
+      "agg_tps": 27.42,
+      "ms_per_step": {
+        "total": 36.469,
+        "qkv": 3.464,
+        "attn": 0.486,
+        "o_proj": 2.527,
+        "gate_up": 18.191,
+        "silu_mul": 0.159,
+        "down_proj": 9.171,
+        "lm_head": 2.232,
+        "rmsnorm": 0.049,
+        "rope_kv": 0.083,
+        "residual": 0.034,
+        "embed": 0.002,
+        "sched_other": 0.072,
+        "act_quant_subset": 0.116,
+        "barrier_wait_subset": 0.905
+      },
+      "pct_of_total": {
+        "qkv": 9.5,
+        "attn": 1.33,
+        "o_proj": 6.93,
+        "gate_up": 49.88,
+        "silu_mul": 0.44,
+        "down_proj": 25.15,
+        "lm_head": 6.12,
+        "rmsnorm": 0.13,
+        "rope_kv": 0.23,
+        "residual": 0.09,
+        "embed": 0.0,
+        "sched_other": 0.2,
+        "act_quant_subset": 0.32,
+        "barrier_wait_subset": 2.48
+      },
+      "sync": {
+        "dispatches_per_step": 103.0,
+        "condvar_wakes_per_step": 0.12,
+        "total_condvar_wakes": 1
+      }
+    }
+  }
+]
