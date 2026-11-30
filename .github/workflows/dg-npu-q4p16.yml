@@ -29,10 +29,11 @@ jobs:
           set -euo pipefail
           for flags in '-O2' '-O1 -g -fsanitize=undefined'; do
             c++ -std=c++17 $flags -Wall -Wextra -Werror -pedantic -ffp-contract=off \
-              -shared -fPIC q4p16_dot.cc q4p16_host.cc -o "$RUNNER_TEMP/q4p16.so"
+              -shared -fPIC q4p16_dot.cc q4p16_host.cc stream_cpu.cc -o "$RUNNER_TEMP/q4p16.so"
             export DG_Q4P16_LIB="$RUNNER_TEMP/q4p16.so" UBSAN_OPTIONS=halt_on_error=1
             python test_q4p16.py
             python test_accumulate.py
+            python test_stream.py
           done
       - name: Compare directly with pinned CPU runner Rust packing and GEMV
         run: |
@@ -145,6 +146,18 @@ jobs:
               status=1
             fi
           done
+          for target in npu1 npu2 npu2_4col; do
+            for rounds in 8 32 280; do
+              label="$target-stream-$rounds"
+              if timeout --kill-after=10s 120s python stream_q4p16.py --target "$target" --abi folded \
+                --rounds "$rounds" --out "$root/$label" 2>&1 | tee "$root/$label.log"; then
+                xclbinutil --info --input "$root/$label/design.xclbin" > "$root/$label/xclbin-info.txt"
+                grep -q AIE_PARTITION "$root/$label/xclbin-info.txt"
+              else
+                status=1
+              fi
+            done
+          done
           exit "$status"
       - name: Provision HRX and compile unfolded projection variants
         shell: bash
@@ -177,6 +190,18 @@ jobs:
             else
               status=1
             fi
+          done
+          for target in npu1 npu2 npu2_4col; do
+            for rounds in 8 32 280; do
+              label="$target-stream-$rounds"
+              if timeout --kill-after=10s 120s python stream_q4p16.py --target "$target" --abi unfolded \
+                --rounds "$rounds" --out "$root/$label" 2>&1 | tee "$root/$label.log"; then
+                xclbinutil --info --input "$root/$label/design.xclbin" > "$root/$label/xclbin-info.txt"
+                grep -q AIE_PARTITION "$root/$label/xclbin-info.txt"
+              else
+                status=1
+              fi
+            done
           done
           exit "$status"
       - name: Preserve compiler receipts

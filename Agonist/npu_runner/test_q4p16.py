@@ -30,10 +30,7 @@ def main():
                 weights = [[(-8, 0, 7)[mode]] * k for _ in range(ROWS)]
             else:
                 weights = [[rng.randrange(-8, 8) for _ in range(k)] for _ in range(ROWS)]
-            if mode in (0, 1, 2):
-                x = [(-128, 0, 127)[mode]] * k
-            else:
-                x = [rng.randrange(-128, 128) for _ in range(k)]
+            x = [(-128, 0, 127)[mode]] * k if mode in (0, 1, 2) else [rng.randrange(-128, 128) for _ in range(k)]
             got = dot_chunks(run, pack(weights, k), x)
             expected = [sum((row[j]+8)*x[j] for j in range(g, g+64))
                         for g in range(0, k, 64) for row in weights]
