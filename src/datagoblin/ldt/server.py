@@ -13,7 +13,7 @@ from .service import MAX_BATCH, MAX_SUFFIXES, Investigation, load_config
 PROTOCOL = "2025-06-18"
 INSTRUCTIONS = (
     "LDT semantic investigation. The operator selected one private deterministic task. Begin with ldt_status. "
-    "Use ldt_query in bounded batches; ldt_plan and ldt_cover_plan propose queries from public evidence only. "
+    "Use ldt_query in bounded batches; ldt_learn_plan, ldt_plan and ldt_cover_plan use public evidence only. "
     "Submit a checked cover or conformance proof. Partial contracts may issue unanimous outputs only. "
     "Reuse requires private replay against the same contract. If evidence is insufficient, abstain. "
     "Only a worker outcome with verified=true establishes conditional task equivalence. "
@@ -47,6 +47,8 @@ TOOLS = [
          "query", {"words": WORDS}, ("words",)),
     spec("ldt_plan", "Plan missing bounded conformance queries for a reachable minimal hypothesis.",
          "plan", {"hyp": HYP, "limit": {"type": "integer", "minimum": 1, "maximum": 32}}, ("hyp",)),
+    spec("ldt_learn_plan", "Propose the next cold observation-table learning step using only observed replies.",
+         "learn_plan", {"limit": {"type": "integer", "minimum": 1, "maximum": 32}}),
     spec("ldt_cover_plan", "Inspect access-word signatures and suggest discriminating transition queries.",
          "cover_plan", COVER, tuple(COVER)),
     spec("ldt_certify_partial", "Verify an exhaustive state cover; keep all compatible unknown successors.",
