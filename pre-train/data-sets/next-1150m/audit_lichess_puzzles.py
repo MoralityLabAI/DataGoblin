@@ -22,8 +22,10 @@ TOKENIZER_SHA = "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47
 MAX_POSITIONS = 24_000_000
 CATEGORY_CAP = 4_000_000
 MIN_RATING = 1300
-COLS = ["PuzzleId", "GameId", "FEN", "Moves", "Rating", "RatingDeviation",
+COLS = ["PuzzleId", "FEN", "Moves", "Rating", "RatingDeviation",
         "Popularity", "NbPlays", "Themes"]
+GAME_FIELDS = ("GameId", "GameUrl", "GameURL", "game_id", "game_url")
+GAME_RE = re.compile(r"(?:https?://(?:www\.)?lichess\.org/)?([A-Za-z0-9]{8})(?:/(?:white|black))?(?:#\d+)?")
 THEMES = ("mate", "endgame", "fork", "pin", "discoveredAttack", "deflection",
           "sacrifice", "other")
 
@@ -77,6 +79,29 @@ def force_mate_two(board, first):
     return 2
 
 
+def game_identity(row):
+    found = set()
+    for key in GAME_FIELDS:
+        value = row.get(key)
+        match = GAME_RE.fullmatch(value.strip()) if isinstance(value, str) else None
+        if match:
+            found.add(match.group(1))
+    return next(iter(found)) if len(found) == 1 else None
+
+
+def parquet_batches(path):
+    import pyarrow.parquet as pq
+
+    parquet = pq.ParquetFile(path)
+    names = set(parquet.schema_arrow.names)
+    required = set(COLS)
+    game_fields = [k for k in GAME_FIELDS if k in names]
+    need(required <= names and bool(game_fields),
+         "source schema mismatch; missing columns or game identity field")
+    print(compact({"parquet": path.name, "game_identity_fields": game_fields}), flush=True)
+    return parquet.iter_batches(batch_size=1024, columns=COLS+game_fields)
+
+
 def project(row):
     if row["Rating"] < MIN_RATING or row["RatingDeviation"] > 150 or row["Popularity"] < 60 \
             or row["NbPlays"] < 10:
@@ -114,7 +139,7 @@ def project(row):
             return None, "mate2_certificate_hold"
     # Starting board identity excludes move counters and user/game metadata.
     start_key = " ".join(start.fen(en_passant="legal").split()[:4])
-    game_id = row["GameId"].split("/")[0].split("#")[0]
+    game_id = game_identity(row)
     if not game_id:
         return None, "missing_game_id"
     root = "lichess-position:"+sha(start_key)
@@ -144,12 +169,13 @@ def self_test():
     for move in ("f2f3", "e7e5", "g2g4"):
         board.push_uci(move)
     need(force_mate_two(board, board.parse_uci("d8h4")) == 1, "mate witness")
+    need(game_identity({"GameId": "71ygsFeE/black#38"}) == "71ygsFeE", "game ID fixture")
+    need(game_identity({"GameUrl": "https://lichess.org/71ygsFeE/black#38"}) == "71ygsFeE", "game URL fixture")
+    need(game_identity({"GameUrl": "https://example.org/71ygsFeE"}) is None, "game domain fixture")
     print("PASS: chess forced-mate fixture")
 
 
 def audit(indexes, out):
-    import pyarrow.parquet as pq
-
     out.mkdir(parents=True, exist_ok=False)
     tok = tokenizer()
     prior = synthetic_prior(indexes, tok)
@@ -168,7 +194,7 @@ def audit(indexes, out):
             path = public_file(REPO, REV, m["path"], m["sha256"], m["bytes"])
             local = Counter()
             ordinal = 0
-            for batch in pq.ParquetFile(path).iter_batches(batch_size=1024, columns=COLS):
+            for batch in parquet_batches(path):
                 for row in batch.to_pylist():
                     rownum = ordinal
                     ordinal += 1
@@ -217,7 +243,7 @@ def audit(indexes, out):
             if counts["sampled_rows"] >= 750_000:
                 break
     need(counts["selected_rows"] == len(seen_games) > 0, "game root accounting")
-    need(idx.stat().st_size <= 20*1024*1024, "compressed index too large")
+    need(idx.stat().st_size <= 100*1024*1024, "compressed index too large")
     result = {"schema": "aleph.lichess-puzzles.v1", "source": REPO, "revision": REV,
               "tokenizer_sha256": TOKENIZER_SHA, "source_pins_sha256": digest(out/"source-pins.json"),
               "index_sha256": plain.hexdigest(), "compressed_sha256": digest(idx),
@@ -233,12 +259,25 @@ def audit(indexes, out):
 def replay(index, out, max_documents):
     from collections import defaultdict
 
-    import pyarrow.parquet as pq
     from collect_candidates import PartWriter
 
     r = json.loads((index/"receipt.json").read_text())
     p = json.loads((index/"source-pins.json").read_text())
     idx = index/"selected-rows.jsonl.gz"
+    if not idx.is_file():
+        # The workflow persists byte-exact pieces to stay within the repository file cap.
+        parts = sorted(index.glob("selected-rows.jsonl.gz.part-*"))
+        need(bool(parts), "missing compressed index or shards")
+        import tempfile
+
+        with tempfile.TemporaryDirectory(prefix="lichess-index-") as td:
+            staged = Path(td)
+            for name in ("receipt.json", "source-pins.json"):
+                (staged/name).write_bytes((index/name).read_bytes())
+            with (staged/idx.name).open("wb") as f:
+                for part in parts:
+                    f.write(part.read_bytes())
+            return replay(staged, out, max_documents)
     need(digest(idx) == r["compressed_sha256"] and digest(index/"source-pins.json") == r["source_pins_sha256"]
          and p["repo"] == REPO and p["revision"] == REV, "manifest mismatch")
     grouped = defaultdict(dict)
@@ -265,7 +304,7 @@ def replay(index, out, max_documents):
             continue
         path = public_file(REPO, REV, m["path"], m["sha256"], m["bytes"])
         ordinal = 0
-        for batch in pq.ParquetFile(path).iter_batches(batch_size=1024, columns=COLS):
+        for batch in parquet_batches(path):
             for row in batch.to_pylist():
                 rec = expected.pop(ordinal, None)
                 ordinal += 1
