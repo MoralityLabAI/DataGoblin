@@ -1,0 +1,85 @@
+{
+  "schema": "datagoblin.research_taste.sauersml.canonical_inventory.v1",
+  "status": "partial_shards_metadata_only",
+  "row_schema": [
+    "repo",
+    "source_ref",
+    "source_path",
+    "git_blob_sha1",
+    "source_bytes"
+  ],
+  "expected_unique_total_from_reconciliation": 39988,
+  "expected_source_bytes": 170637860,
+  "materialized_rows": 1531,
+  "materialized_source_bytes": 19419183,
+  "shards": [
+    {
+      "path": "prior.jsonl",
+      "rows": 1461
+    },
+    {
+      "path": "new-drafts-ledgers.jsonl",
+      "rows": 70
+    }
+  ],
+  "source_scope": "Four previous manifests and two new pinned trees; 38,457 expansion rows separately pending materialization",
+  "hold_subtrees": [
+    {
+      "path": "attic",
+      "blobs": 1969,
+      "prose_candidates_before_dedup": 538,
+      "source_bytes": 4727867
+    },
+    {
+      "path": "tools",
+      "blobs": 10355,
+      "prose_candidates_before_dedup": 1413,
+      "source_bytes": 6954851
+    },
+    {
+      "path": "scratchpad",
+      "blobs": 38,
+      "prose_candidates_before_dedup": 1,
+      "source_bytes": 12749
+    },
+    {
+      "path": "swarm-archive",
+      "blobs": 3,
+      "prose_candidates_before_dedup": 1,
+      "source_bytes": 884
+    },
+    {
+      "path": "output",
+      "blobs": 11,
+      "prose_candidates_before_dedup": 2,
+      "source_bytes": 12641
+    }
+  ],
+  "other_tree_screens": [
+    {
+      "path": "GroupApproximation",
+      "blobs": 11140,
+      "eligible": 0,
+      "reason": "2 prose files under ThirdParty excluded"
+    },
+    {
+      "path": "Palomar",
+      "blobs": 50,
+      "eligible": 0
+    },
+    {
+      "path": "scripts",
+      "blobs": 109,
+      "eligible": 0
+    }
+  ],
+  "training_positions_added": 0,
+  "exact_tokens": null,
+  "limits": [
+    "root tree source paths inventory only",
+    "tools/attic/scratchpad/swarm-archive/output held for privacy, duplication and rights review",
+    "third-party and vendor content excluded",
+    "No source prose released",
+    "full scan of candidate text not executed"
+  ]
+}
