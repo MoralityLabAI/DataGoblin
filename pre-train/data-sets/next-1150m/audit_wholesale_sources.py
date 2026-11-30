@@ -187,16 +187,44 @@ def provenance(row, meta):
 
 
 def coq_origin(meta, text):
-    # The original metadata's SHA semantics are not assumed. Measure whether it
-    # is the content blob SHA. A nonmatching SHA might be a commit or another ID.
-    repo, path, rev = meta.get("repo"), meta.get("path"), meta.get("sha")
-    if (not isinstance(repo, str) or not REPO_NAME.fullmatch(repo)
-            or not safe_source_path(path) or not isinstance(rev, str) or not GIT_SHA.fullmatch(rev)):
+    """Map upstream archive-local paths to a historical Git owner/repo/path.
+
+    Upstream process_github.py writes author, repo (basename), SHA, save_path,
+    and a path from the extracted <repo>-<commit> directory.
+    Never interpret arbitrary archived paths as local filesystem paths.
+    """
+    repo, owner, path, rev = (meta.get(k) for k in ("repo", "author", "path", "sha"))
+    if isinstance(repo, str) and "/" not in repo and isinstance(owner, str):
+        name = owner + "/" + repo
+    else:
+        name = repo
+    if (not isinstance(name, str) or not REPO_NAME.fullmatch(name)
+            or not isinstance(rev, str) or not GIT_SHA.fullmatch(rev) or not isinstance(path, str)):
+        return None
+    basename = name.split("/")[-1]
+    archive = basename + "-" + rev
+    # The save_path is metadata, not a local path to open. Strip the prefix
+    # only if the next component matches the exact Git archive directory.
+    prefix = meta.get("save_path")
+    if isinstance(prefix, str) and prefix:
+        prefix = prefix.rstrip("/") + "/"
+        if path.startswith(prefix):
+            remainder = path[len(prefix):]
+            if not remainder.startswith(archive + "/"):
+                return None
+            path = remainder[len(archive) + 1:]
+        elif path.startswith(archive + "/"):
+            path = path[len(archive) + 1:]
+        else:
+            return None
+    elif path.startswith(archive + "/"):
+        path = path[len(archive) + 1:]
+    if not safe_source_path(path):
         return None
     raw = text.encode("utf-8")
     blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw, usedforsecurity=False).hexdigest()
     return {
-        "repo": repo, "path": path, "source_sha1": rev.lower(), "computed_blob_sha1": blob,
+        "repo": name, "path": path, "source_sha1": rev.lower(), "computed_blob_sha1": blob,
         "sha_matches_blob": rev.lower() == blob,
     }
 
@@ -388,7 +416,18 @@ def self_test():
     stack["max_stars_repo_head_hexsha"] = ""
     assert license_bucket({}, stack) == "missing"
     assert coq_origin({"repo": "example/repo", "path": "A.v", "sha": "a" * 40}, "Proof.") is not None
-    print("PASS: 14 bulk corpus policy checks")
+    rev = "a" * 40
+    origin = coq_origin({
+        "author": "example", "repo": "CoqLib", "sha": rev,
+        "save_path": "./data/coq/example-CoqLib",
+        "path": f"./data/coq/example-CoqLib/CoqLib-{rev}/theories/A.v",
+    }, "Proof.")
+    assert origin and origin["repo"] == "example/CoqLib" and origin["path"] == "theories/A.v"
+    assert coq_origin({
+        "author": "example", "repo": "CoqLib", "sha": rev,
+        "save_path": "archive", "path": f"archive/CoqLib-{rev}/../A.v",
+    }, "Proof.") is None
+    print("PASS: 16 bulk corpus policy checks")
 
 
 if __name__ == "__main__":
