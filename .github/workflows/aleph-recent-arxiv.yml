@@ -1,0 +1,130 @@
+name: Aleph recent arXiv research corpus
+on:
+  pull_request:
+    types: [opened, reopened]
+    paths:
+      - '.github/workflows/aleph-recent-arxiv.yml'
+permissions:
+  contents: read
+jobs:
+  pin:
+    if: github.repository == 'MoralityLabAI/DataGoblin' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'data/aleph-research-recent-arxiv-20261130'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' numpy pyarrow zstandard beautifulsoup4
+      - run: |
+          python pre-train/data-sets/next-1150m/audit_recent_arxiv.py --self-test
+          python pre-train/data-sets/next-1150m/audit_recent_arxiv.py --pin "$RUNNER_TEMP/pins"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recent-arxiv-pins
+          path: ${{ runner.temp }}/pins/
+          if-no-files-found: error
+  acquire:
+    needs: pin
+    if: github.repository == 'MoralityLabAI/DataGoblin' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'data/aleph-research-recent-arxiv-20261130'
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        worker: [0, 1, 2, 3, 4, 5, 6, 7]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: recent-arxiv-pins
+          path: ${{ runner.temp }}/pins
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' numpy pyarrow zstandard beautifulsoup4
+      - name: Collect recent research
+        env:
+          WORKER: ${{ matrix.worker }}
+        run: |
+          python pre-train/data-sets/next-1150m/audit_recent_arxiv.py --worker "$WORKER" --pins "$RUNNER_TEMP/pins" --out "$RUNNER_TEMP/result"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recent-worker-${{ matrix.worker }}
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
+  reconcile:
+    needs: [pin, acquire]
+    if: ${{ always() && !cancelled() && needs.pin.result == 'success' && github.repository == 'MoralityLabAI/DataGoblin' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'data/aleph-research-recent-arxiv-20261130' }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: recent-arxiv-pins
+          path: ${{ runner.temp }}/pins
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: recent-worker-*
+          path: ${{ runner.temp }}/workers
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' numpy pyarrow zstandard beautifulsoup4
+      - name: Verify prior indexes and deduplicate
+        run: |
+          set -euo pipefail
+          python pre-train/data-sets/aleph-first-tranche-bundle-20261130/restore_bundle.py --out "$RUNNER_TEMP/bundle.zip" --extract "$RUNNER_TEMP/bundle"
+          python pre-train/data-sets/next-1150m/audit_recent_arxiv.py --workers "$RUNNER_TEMP/workers" --indexes "$RUNNER_TEMP/bundle" --pins "$RUNNER_TEMP/pins" --out "$RUNNER_TEMP/reconciled"
+          cat "$RUNNER_TEMP/reconciled/receipt.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recent-arxiv-reconciled
+          path: ${{ runner.temp }}/reconciled
+          if-no-files-found: error
+      - name: Commit source pointers
+        run: |
+          set -euo pipefail
+          DEST=pre-train/data-sets/next-1150m/recent-arxiv-index
+          mkdir -p "$DEST/workers"
+          cp "$RUNNER_TEMP/pins/pins.json" "$RUNNER_TEMP/pins/metadata-receipt.json" "$DEST/"
+          cp "$RUNNER_TEMP/reconciled/receipt.json" "$DEST/"
+          for d in "$RUNNER_TEMP/workers"/recent-worker-*; do
+            mkdir -p "$DEST/workers/$(basename "$d")"
+            cp "$d/receipt.json" "$DEST/workers/$(basename "$d")/"
+          done
+          python - "$RUNNER_TEMP/reconciled/selected-rows.jsonl.gz" "$DEST" <<'PY'
+          import hashlib
+          import json
+          import sys
+          from pathlib import Path
+          src = Path(sys.argv[1])
+          dst = Path(sys.argv[2])
+          parts = []
+          total = hashlib.sha256()
+          with src.open("rb") as f:
+              for i, raw in enumerate(iter(lambda: f.read(12 * 1024 * 1024), b"")):
+                  name = f"selected-rows.jsonl.gz.part-{i:04d}"
+                  (dst / name).write_bytes(raw)
+                  total.update(raw)
+                  parts.append({"path": name, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+          (dst / "SHARDS.json").write_text(json.dumps({"sha256": total.hexdigest(), "parts": parts}, indent=2) + "\n")
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$DEST"
+          git commit -m "Persist version-aware recent arXiv source pointers"
+          git push origin HEAD:refs/heads/data/aleph-research-recent-arxiv-20261130

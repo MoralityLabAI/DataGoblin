@@ -1,0 +1,105 @@
+name: Recover recent arXiv source indexes
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+    paths:
+      - '.github/workflows/aleph-recent-arxiv-recover.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover:
+    if: github.repository == 'MoralityLabAI/DataGoblin' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'data/aleph-research-recent-arxiv-20261130'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' numpy pyarrow zstandard beautifulsoup4
+      - name: Recover exact acquisition archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/workers" "$RUNNER_TEMP/pins"
+          while read -r name id sha; do
+            zip="$RUNNER_TEMP/$name.zip"
+            gh api "repos/MoralityLabAI/DataGoblin/actions/artifacts/$id/zip" > "$zip"
+            echo "$sha  $zip" | sha256sum -c -
+            if test "$name" = recent-arxiv-pins; then
+              dest="$RUNNER_TEMP/pins"
+            else
+              dest="$RUNNER_TEMP/workers/$name"
+            fi
+            mkdir -p "$dest"
+            unzip -q "$zip" -d "$dest"
+            rm "$zip"
+          done <<'PINS'
+          recent-arxiv-pins 15380494058 71b5189bf2cf9396be799cb3e92cd992430b2606bb2be48def822b02d6780a70
+          recent-worker-0 15383156303 1c44c4aebb7319957bfadd45a52ecf3c6215a5c612ed017d60419c8cd080c306
+          recent-worker-1 15383860241 743e945bb6f779f1a0b4e339d712de65d4c8de5f9252a9776fa8bb0af31f03a8
+          recent-worker-2 15382966433 90ebfbad11e71b990defde7a5765dd008e9a3d7dd9b83887bc752db36632193e
+          recent-worker-3 15384610239 9c0471794633c1b12b4fd5e57f864c8a229e5baeb755a683612dbac7445672e6
+          recent-worker-4 15382906350 97ae0cd1a0aa97cad84e91c2e73238667358cd9cba5cb825340db169c9b3631c
+          recent-worker-5 15380609636 746d4d8038c69fbe2423bb2de40ed8c761219d5e2d8e0b2a27bfbdaff9c89c5b
+          recent-worker-6 15382861837 41c372db415deba4ed1832ddfa216c93dd875302a62d335ce3c52e1ef8454ea7
+          recent-worker-7 15384280099 891ebc63b88d7b62859f1c426ebcbdee1ab9873c874903b96eb1014e8c7e743c
+          PINS
+      - name: Verify historical bundle and completed Nous index
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin 15d0b09507f7510ce3f16dbeb6e8a9070da5edc8
+          git show 15d0b09507f7510ce3f16dbeb6e8a9070da5edc8:pre-train/data-sets/next-1150m/nous-intake-index/selected-rows.jsonl.gz.part-0000 > "$RUNNER_TEMP/nous.jsonl.gz"
+          echo "cf35b2eabe4c2c127c02dd2f7c8683d6d9dd6d2ac567ebb7464a0927713416a2  $RUNNER_TEMP/nous.jsonl.gz" | sha256sum -c -
+          python pre-train/data-sets/aleph-first-tranche-bundle-20261130/restore_bundle.py --out "$RUNNER_TEMP/bundle.zip" --extract "$RUNNER_TEMP/bundle"
+          python pre-train/data-sets/next-1150m/audit_recent_arxiv.py --self-test
+      - name: Reconcile all recovered workers
+        run: |
+          set -euo pipefail
+          python pre-train/data-sets/next-1150m/audit_recent_arxiv.py --workers "$RUNNER_TEMP/workers" --indexes "$RUNNER_TEMP/bundle" --pins "$RUNNER_TEMP/pins" --nous-index "$RUNNER_TEMP/nous.jsonl.gz" --out "$RUNNER_TEMP/reconciled"
+          python -c 'import json,sys; r=json.load(open(sys.argv[1])); assert not r["missing_workers"] and r["nous_index_rows"]==22817; print(r["counts"])' "$RUNNER_TEMP/reconciled/receipt.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recent-arxiv-recovered
+          path: ${{ runner.temp }}/reconciled/
+          if-no-files-found: error
+      - name: Persist recovered source pointers
+        run: |
+          set -euo pipefail
+          DEST=pre-train/data-sets/next-1150m/recent-arxiv-index
+          mkdir -p "$DEST/workers"
+          cp "$RUNNER_TEMP/pins/pins.json" "$RUNNER_TEMP/pins/metadata-receipt.json" "$DEST/"
+          cp "$RUNNER_TEMP/reconciled/receipt.json" "$DEST/"
+          for d in "$RUNNER_TEMP/workers"/recent-worker-*; do
+            mkdir -p "$DEST/workers/$(basename "$d")"
+            cp "$d/receipt.json" "$DEST/workers/$(basename "$d")/"
+          done
+          python - "$RUNNER_TEMP/reconciled/selected-rows.jsonl.gz" "$DEST" <<'PY'
+          import hashlib
+          import json
+          import sys
+          from pathlib import Path
+          src = Path(sys.argv[1])
+          dst = Path(sys.argv[2])
+          parts = []
+          total = hashlib.sha256()
+          with src.open("rb") as f:
+              for i, raw in enumerate(iter(lambda: f.read(12 * 1024 * 1024), b"")):
+                  name = f"selected-rows.jsonl.gz.part-{i:04d}"
+                  (dst / name).write_bytes(raw)
+                  total.update(raw)
+                  parts.append({"path": name, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+          (dst / "SHARDS.json").write_text(json.dumps({"sha256": total.hexdigest(), "parts": parts}, indent=2) + "\n")
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$DEST"
+          git commit -m "Recover all recent arXiv workers with correct tokenizer and Nous dedup"
+          git push origin HEAD:refs/heads/data/aleph-research-recent-arxiv-20261130
