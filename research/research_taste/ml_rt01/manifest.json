@@ -517,8 +517,8 @@
     "current_characters": 2375,
     "editorial_receipt": "tree_intake/connector_wave_01_editorial_review.json"
   },
-  "staged_text_records_total": 72,
-  "staged_text_characters_total": 54274,
+  "staged_text_records_total": 79,
+  "staged_text_characters_total": 59169,
   "connector_decision_cards_01": {
     "shards": [
       "shards/decision_cards_mlrt03_ed.jsonl"
@@ -566,8 +566,8 @@
     "token_count_script": "content_screen_03/count_review_tokens.py",
     "tokenizer_status": "frozen revision and hash located; runtime lacks tokenizer package and file"
   },
-  "staged_contrast_characters_total": 4627,
-  "staged_text_count_scope": "all active review-only shards, core fields only; contrast separately reported",
+  "staged_contrast_characters_total": 6825,
+  "staged_text_count_scope": "active_review_shards only; core and contrast characters counted separately; no tokenizer estimate",
   "mlrt04_editorial_wave_01": {
     "shards": [
       "shards/decision_cards_mlrt04_001.jsonl"
@@ -603,18 +603,43 @@
     "content_screen_03/decision_cards_000.jsonl",
     "content_screen_03/prose_candidates_000.jsonl",
     "shards/decision_cards_mlrt04_001.jsonl",
-    "shards/decision_cards_mlrt04_002.jsonl"
+    "shards/decision_cards_mlrt04_002.jsonl",
+    "content_screen_04/prose_000.jsonl"
   ],
   "active_review_registry": {
-    "schema": "ml-rt04-active-review-registry-v1",
-    "records": 72,
-    "core_characters": 54274,
+    "schema": "ml-rt04-active-review-registry-v2",
+    "records": 79,
+    "core_characters": 59169,
     "contrast_characters": 6825,
-    "unique_normalized_core_records": 72,
-    "unique_source_blobs": 62,
-    "family_labels": 51,
+    "unique_normalized_core_records": 79,
+    "unique_source_blobs": 69,
+    "family_labels": 54,
     "train_admitted_records": 0,
     "tokenizer_count_status": "pending_exact_frozen_tokenizer",
-    "receipt": "tree_intake/mlrt04_combined_readback.json"
+    "receipt": "content_screen_04/combined_readback.json"
+  },
+  "mlrt04_content_and_rights": {
+    "shards": [
+      "content_screen_04/prose_000.jsonl"
+    ],
+    "receipt": "content_screen_04/receipt_000.json",
+    "editorial_receipt": "content_screen_04/editorial_trim_000.json",
+    "attempted": 12,
+    "verified": 11,
+    "verified_bytes": 86081,
+    "retained_records": 7,
+    "retained_core_characters": 4895,
+    "rights_queue_receipt": "content_screen_04/rights_queue_receipt.json",
+    "rights_queue_counts": {
+      "original_rightsholder_review": 3000,
+      "permissive_pinned_base_review": 777,
+      "permissive_pr_head_notice_review": 48,
+      "copyleft_review": 293
+    },
+    "local_runner": "content_screen_04/bulk_screen.py",
+    "local_runner_fixture": "content_screen_04/test_bulk_screen.py",
+    "local_runner_fixture_receipt": "content_screen_04/bulk_screen_fixture_receipt.json",
+    "local_runner_real_corpus_status": "not_executed_no_local_clones_or_dns",
+    "train_admitted_records": 0
   }
 }
