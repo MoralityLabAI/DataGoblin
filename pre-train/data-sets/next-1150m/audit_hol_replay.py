@@ -12,7 +12,6 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
-
 from dedup import window_keys
 from harvest_public_code import tokenizer
 from replay_games_prior import Screen, need, sha, synthetic_prior

@@ -11,7 +11,6 @@ from pathlib import Path
 
 import chess
 import numpy as np
-
 from audit_wholesale_sources import digest
 from harvest_public_code import tokenizer
 from replay_games_prior import Screen, need, sha, synthetic_prior
@@ -232,8 +231,9 @@ def audit(indexes, out):
 
 
 def replay(index, out, max_documents):
-    import pyarrow.parquet as pq
     from collections import defaultdict
+
+    import pyarrow.parquet as pq
     from collect_candidates import PartWriter
 
     r = json.loads((index/"receipt.json").read_text())
