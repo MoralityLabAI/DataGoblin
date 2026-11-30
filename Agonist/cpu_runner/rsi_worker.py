@@ -174,7 +174,8 @@ def worker(job_path, result_path):
     write_json(result_path, {
         "abi": ABI_VERSION, "library_sha256": job["library"]["sha256"], "oracle_sha256": oracle_sha,
         "cases_sha256": case_digest(cases), "load_s": load_s, "worker_wall_s": time.perf_counter() - started,
-        "worker_cpu_s": time.process_time() - cpu, "resident_weight_bytes": weight_bytes, "rows": rows, "cpu_caps": caps,
+        "worker_cpu_s": time.process_time() - cpu, "resident_weight_bytes": weight_bytes,
+        "rows": rows, "cpu_caps": caps,
         "complete": len(rows) == len(profiles) and all(r["restored"] and r["trial"]["parity"] for r in rows),
     })
 

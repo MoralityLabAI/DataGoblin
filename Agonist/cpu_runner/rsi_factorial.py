@@ -126,7 +126,8 @@ def campaign(spec, directory, *, call=invoke):
     reference = run("reference", "control", [])
     receipt = {"schema": "rsi-k05-factorial-v1", "fixture": spec["fixture"],
                "fixture_variant": common["fixture_variant"], "source_sha256": common["source_sha256"],
-               "cases_sha256": case_digest(spec["cases"]), "binary_sha256": {a: b["sha256"] for a, b in libraries.items()},
+               "cases_sha256": case_digest(spec["cases"]),
+               "binary_sha256": {a: b["sha256"] for a, b in libraries.items()},
                "profiles": [vars(p) for p in profiles], "requested_rounds": spec["rounds"],
                "reference": reference, "blocks": [], "budget_s": budget}
     if reference.get("complete"):
