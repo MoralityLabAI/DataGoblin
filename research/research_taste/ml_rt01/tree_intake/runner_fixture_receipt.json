@@ -1,0 +1,39 @@
+{
+  "schema": "ml-rt02-runner-fixture-v1",
+  "runner_blob": "7a7fc2e2dde535703762d385328d522c3e19c5d3",
+  "verified_against_committed_blob": true,
+  "fixture_rows": 16,
+  "counts": {
+    "metadata_screened_review_required": 1,
+    "normalized_exact_duplicate": 2,
+    "size_quarantine": 1,
+    "binary_or_size_quarantine": 1,
+    "missing_clone_ref_or_unreadable": 2,
+    "lfs_pointer_quarantine": 1,
+    "excluded_path_or_ref": 5,
+    "upstream_provenance_review_only": 1,
+    "nonpublic_or_unlisted_excluded": 1,
+    "sensitive_pattern_quarantine": 1
+  },
+  "tests": [
+    "compile",
+    "pinned_object_not_dirty_worktree",
+    "normalized_duplicate",
+    "prior_corpus_duplicate",
+    "size_cap",
+    "binary",
+    "invalid_utf8",
+    "lfs_pointer",
+    "excluded_path",
+    "secret_content",
+    "unlisted_repo",
+    "bad_ref",
+    "missing_path",
+    "upstream_provenance",
+    "no_training_admission",
+    "no_source_text_output",
+    "exclusive_output_creation"
+  ],
+  "status": "pass",
+  "real_corpus_run": "blocked: runtime cannot resolve github.com; no source clones mounted"
+}
