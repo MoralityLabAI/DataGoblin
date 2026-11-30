@@ -18,8 +18,8 @@ from typing import Any
 
 from training.rlt_gym.ldt35.gym import Machine, Session, suite, word
 
+from .dispatch import dispatch_plan
 from .planner import next_plan
-from .portfolio import portfolio_plan
 
 MAX_BATCH = 32
 MAX_SUFFIXES = 32
@@ -104,7 +104,7 @@ class Investigation:
         self.metrics = {"membership_ns": 0, "verification_ns": 0, "replay_ns": 0,
                         "execution_ns": 0, "replay_queries": 0, "issued": 0, "unresolved": 0,
                         "rejected_submissions": 0, "planner_ns": 0, "planner_calls": 0,
-                        "replay_symbols": 0, "portfolio_ns": 0, "portfolio_calls": 0}
+                        "replay_symbols": 0, "portfolio_ns": 0, "portfolio_calls": 0, "local_probe_recommendations": 0}
         self.binding = digest({"schema": SCHEMA, "task": self.task_id, "version": self.version,
                                "split": self.split, "bound": self.bound, "alphabet": self.alphabet,
                                "teacher": table(self.teacher)})
@@ -213,16 +213,20 @@ class Investigation:
 
     def portfolio_plan(self, strategy: str = "auto", limit: int = MAX_BATCH) -> dict:
         self._open()
-        if strategy not in {"auto", "cold", "proposal", "repair"}:
+        if strategy not in {"auto", "cold", "proposal", "repair", "local_edit", "adaptive"}:
             raise ValueError("invalid portfolio strategy")
         limit = integer(limit, 1, MAX_BATCH)
         start = time.perf_counter_ns()
         self.metrics["portfolio_calls"] += 1
         try:
-            return portfolio_plan(self.ledger, self.proposal, strategy=strategy, query_price_us=self.query_price_us,
-                                  alphabet=self.alphabet, bound=self.bound, max_length=self.max_length,
-                                  remaining_queries=self._remaining()[0], remaining_symbols=self._remaining()[1],
-                                  initial_budget=self.budget, limit=limit)
+            plan = dispatch_plan(self.ledger, self.proposal, strategy=strategy, query_price_us=self.query_price_us,
+                                 alphabet=self.alphabet, bound=self.bound, max_length=self.max_length,
+                                 remaining_queries=self._remaining()[0], remaining_symbols=self._remaining()[1],
+                                 initial_budget=self.budget, limit=limit,
+                                 local_queries=self.metrics["local_probe_recommendations"])
+            if plan.get("phase") == "distinguish":
+                self.metrics["local_probe_recommendations"] += len(plan["words"])
+            return plan
         finally:
             self.metrics["portfolio_ns"] += time.perf_counter_ns() - start
 
