@@ -107,7 +107,7 @@ def reveal(obs: Observation, index: int, value: int) -> Observation:
     validate(obs)
     if not 0 <= index < N or obs.bits[index] != UNKNOWN or value not in (0, 1):
         raise ValueError("invalid query")
-    return Observation(obs.fault, obs.bits[:index] + (value,) + obs.bits[index + 1:])
+    return Observation(obs.fault, (*obs.bits[:index], value, *obs.bits[index + 1:]))
 
 
 class Plan(NamedTuple):
