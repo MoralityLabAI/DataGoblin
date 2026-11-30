@@ -69,3 +69,7 @@ Exact committed runner blob `49d4a8f7ada67926c8d891fbafe8d6551778abc5` passed lo
 ## ML-RT-03 connector-native wave 01
 
 8 documents attempted; 8 exact Git blobs verified by independent SHA-1 recomputation and byte check; 6 new review-only prose records (5400 characters). See `tree_intake/connector_wave_01_receipt.json` and `shards/research_prose_001.jsonl`. The targeted pilot bypasses clone DNS through connector reads. Per-file rights, scientific review, contamination audit, full cross-corpus deduplication and exact token counts remain pending.
+
+### Wave 01 editorial review
+
+All six source reports read in full; 5 prose candidates trimmed and retained, 5 new source-grounded research cards staged, one evaluator excerpt quarantined and its generalized card held by exposed family. Baseline plus this wave: 56 active records, 42060 characters. Concurrent content_screen_03 candidates are excluded from these counts pending overlap reconciliation. Same-assistant editorial review only, all admission remains false.
