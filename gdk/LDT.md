@@ -192,3 +192,49 @@ or economic superiority claim. The repair arm's completion advantage and smaller
 this panel do not justify universal use. The auto threshold itself is not independently tuned or
 evaluated in this benchmark. Generated raw rows remain operator-local. The earlier synthetic
 campaign's confirmation partitions remain sealed; no new native-model causal intervention.
+
+
+## Optional one-edit hypothesis search
+
+`ldt_portfolio_plan(strategy="local_edit", limit=16)` first attempts affordable proof planning
+for a consistent minimized proposal. After observed contradictions, it searches transition,
+output-label, and start-state one-edit neighbors of the original proposal. It deduplicates
+behaviorally equivalent candidates by canonical minimization, and chooses an affordable
+distinguishing membership word. The candidate family is only a search hint: even a singleton
+must pass independent cover or conformance submission. Failed/over-budget repair routes
+to cold learning. Per-call filtering is capped at 1,000,000 word-symbol work units;
+proof enumeration at 8192 distinct words. The session records a monotone
+`local_probe_recommendations` counter capped at 32, even for ignored recommendations.
+Membership, replay, symbol, tool-call and word-length budgets remain unchanged.
+
+Opt-in `strategy="adaptive"` uses cold below 10 modeled microseconds/query, the existing
+cover repair from 10 to 999, and local edit from 1000. The old `auto` default is unchanged.
+The thresholds are engineering choices based on exposed development, not guaranteed optimal.
+
+Reproduce the matched comparison using the offline non-promoting `ldt_dispatch_bench` recipe or:
+
+    python -m datagoblin.ldt.joint_bench --panel final --count 96 --out /tmp/ldt-dispatch-dev
+
+The final 96-root panel uses seeds 43601–43696, three budgets, eleven arms, randomized arm order,
+and 3168 investigations. The environment verifies every submitted proof, including 2676
+successful independently equivalence-audited completions. These are exposed generated tasks
+with potentially equivalent behaviors, not a sealed or native-model assessment. Three earlier
+panels influenced the redesign. The benchmark measures local planning, direct membership
+and proof checking in the Session interface; it excludes SQLite persistence, actual model
+inference and remote oracle latency. The live MCP adapter has separate focused tests.
+
+| Query limit | Cold | Cover repair | Local edit |
+|---:|---:|---:|---:|
+| 64 | 56/96 | 69/96 | 72/96 |
+| 256 | 84/96 | 87/96 | 87/96 |
+| 512 | 91/96 | 91/96 | 91/96 |
+
+At 256 queries, mean query counts were 79.70 / 60.91 / 57.83 and mean local elapsed
+milliseconds 1.218 / 1.157 / 1.622. All runs, including unresolved, contribute to means.
+The local-edit versus cover-repair modeled break-even on this panel is about 151 us
+of additional cost per query. On the unrelated-proposal family local edit uses more calls.
+Short-cover and shared-probe scheduling are offline research controls; they incur more
+planning overhead without a material improvement, and are not exposed as live strategies.
+Raw generated receipts stay operator-local. Full checkout and GDK smoke CI qualify
+the integration; prior CI's unrelated research/agent_authority lint failures are not
+changes to this app. No new scientific confirmation or training claim.
