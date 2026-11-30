@@ -36,3 +36,8 @@ jobs:
       - run: |
           c++ -std=c++17 -O2 -shared -fPIC row256.cc session256.cc session256_cpu.cc -o "$RUNNER_TEMP/dg_session256.so"
           python iron_session256.py --cpu-lib "$RUNNER_TEMP/dg_session256.so"
+      - run: make -f dynamic.mk test-dynamic
+      - run: make -f dynamic.mk clean-dynamic
+      - run: |
+          make -f dynamic.mk test-dynamic CXX=clang++ \
+            CXXFLAGS='-O1 -g -std=c++17 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer'
