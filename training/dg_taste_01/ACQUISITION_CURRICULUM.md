@@ -77,3 +77,46 @@ generator; actual scientific transfer and open-ended research novelty are
 unmeasured. The exact acquisition formula is model-relative and can fail
 under grammar misspecification. The extra certificate is lengthy; use
 lossless fractions and measure exact tokenizer lengths before packing.
+
+## Public paired diagnostic, 2026-12-01
+
+A public diagnostic root (public-dg-taste-06-diagnostic-20261201; never use
+as a sealed evaluation root) produced 72 worlds, 2 per context and level.
+All 360 arm-world transcripts verified. The four paid arms each achieved
+exact per-world budget exhaustion on all 72 worlds. The zero-query arm is
+a separate control. A four-process local run took 67.89 seconds.
+
+| Arm | Brier | Expected regret | Model risk reduction | Spend | Queries |
+|---|---:|---:|---:|---:|---:|
+| Target | .208593 | .101313 | .038399 | 6 | 5.722 |
+| Disagreement | .203634 | .096268 | .032305 | 6 | 5.972 |
+| Information | .202052 | .094673 | .032786 | 6 | 5.889 |
+| Random | .215321 | .099936 | .018799 | 6 | 4.194 |
+| No query | .231814 | .119761 | 0 | 0 | 0 |
+
+Target minus random paired Brier contrast: -.006729, 4000-resample
+episode-level percentile interval [-.021023,.006601]; target won 41/72.
+Target minus information: +.006540, interval [-.002232,.016199].
+Target minus disagreement: +.004958, interval [-.003672,.013818].
+These descriptive intervals are not confirmation on independent roots.
+
+Target Brier by class: core .128098 (28), compound .198054 (25), outside
+grammar .341083 (19). Information: .128408/.199117/.314442.
+Random: .145567/.222057/.309253. Target improves modeled risk more, but
+outside-grammar error dominates the aggregate comparison. No claim of
+statistically established superiority is supported.
+
+Mean serialized target transcript size: 85,465 bytes, not a token count.
+11 focused tests passed locally, including exact conditional branch
+comparisons; a 12-world/60-rollout runner smoke verified all receipts and
+matched all paid budgets. The label CLI produced 12 rows in its smoke.
+
+Reproduce the paired benchmark with the public diagnostic root above:
+
+    python -m datagoblin.training_gym.taste_acquisition_bench --count 2 --workers 4 --output runs/taste06-paired.json
+
+Keep output under evaluator custody and use a fresh private root for later
+confirmation. No neural inference, activation-based selection, or BPD
+training was executed. The natural follow-up is a robust acquisition
+selector that models posterior misspecification explicitly and is tested
+on outside-grammar families excluded from training.
