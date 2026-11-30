@@ -22,12 +22,13 @@ from urllib.request import Request, urlopen
 HERE = Path(__file__).resolve().parent
 REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 HEX = re.compile(r"^[0-9a-f]{40}$")
-CODE = set((
-    ".py .pyi .rs .c .cc .cpp .cxx .h .hh .hpp .cu .cuh .go .ts .tsx .js "
-    ".jsx .java .kt .swift .lean .v .ml .mli .hs .jl .lua .sh .f .f90 .r .m "
-    ".triton .metal .cl .s .asm .wgsl .zig"
-).split())
-DOCS = set(".md .rst .tex .org .adoc".split())
+CODE = {
+    ".py", ".pyi", ".rs", ".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", 
+    ".cu", ".cuh", ".go", ".ts", ".tsx", ".js", ".jsx", ".java", ".kt", ".swift", 
+    ".lean", ".v", ".ml", ".mli", ".hs", ".jl", ".lua", ".sh", ".f", ".f90", 
+    ".r", ".m", ".triton", ".metal", ".cl", ".s", ".asm", ".wgsl", ".zig",
+}
+DOCS = {".md", ".rst", ".tex", ".org", ".adoc"}
 TEXTLIKE = CODE | DOCS | {".ipynb", ".txt", ".json", ".jsonl", ".csv", ".tsv", ".yaml", ".yml", ".toml"}
 PERMISSIVE = {
     "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC",
@@ -86,9 +87,9 @@ def api(repo: str, suffix: str = ""):
             with urlopen(Request(url, headers=headers), timeout=45) as response:
                 return json.load(response)
         except HTTPError as exc:
-            if exc.code not in (429, 500, 502, 503, 504):
-                if exc.code != 403 or exc.headers.get("Retry-After") is None:
-                    raise
+            if (exc.code not in (429, 500, 502, 503, 504)
+                    and (exc.code != 403 or exc.headers.get("Retry-After") is None)):
+                raise
             if attempt == 2:
                 raise
             wait = min(30, max(2, int(exc.headers.get("Retry-After", "2"))))
