@@ -5,7 +5,7 @@ function nearTriage(rows,buckets,union){
  for(let i=0;i<rows.length;i++){
   const counts=new Map();
   for(const h of rows[i].signature){const indices=buckets.get(h)||[];if(indices.length>96)continue;for(const j of indices){if(j<=i||rows[i].normalized_sha256===rows[j].normalized_sha256)continue;counts.set(j,(counts.get(j)||0)+1)}}
-  for(const [j,count] of counts){if(count<4)continue;const denom=Math.min(rows[i].signature.length,rows[j].signature.length);if(denom&&count/denom>=0.5){rows[i].flags.push("near_duplicate_candidate");rows[j].flags.push("near_duplicate_candidate");union(i,j);nearPairs++;if(near.length<10000)near.push({a:rows[i].path,b:rows[j].path,shared_bottom_shingles:count,signature_overlap:count/denom});}}
+  for(const [j,count] of counts){if(count<4)continue;const denom=Math.min(rows[i].signature.length,rows[j].signature.length);if(denom&&count/denom>=0.5){if(!rows[i].flags.includes("near_duplicate_candidate"))rows[i].flags.push("near_duplicate_candidate");if(!rows[j].flags.includes("near_duplicate_candidate"))rows[j].flags.push("near_duplicate_candidate");union(i,j);nearPairs++;if(near.length<10000)near.push({a:rows[i].path,b:rows[j].path,shared_bottom_shingles:count,signature_overlap:count/denom});}}
  }
  for(const i of overfull)rows[i].flags.push("saturated_similarity_bucket_review");
  return {saturated,nearPairs,overfull,near};
