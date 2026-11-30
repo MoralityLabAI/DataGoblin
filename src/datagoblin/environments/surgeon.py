@@ -8,8 +8,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache
 from itertools import product
 from pathlib import Path
 from typing import NamedTuple
@@ -51,7 +52,7 @@ def validate(obs: Observation) -> None:
         raise ValueError("invalid observation")
 
 
-@lru_cache(maxsize=None)
+@cache
 def support(obs: Observation) -> tuple[World, ...]:
     validate(obs)
     axes = [(0, 1) if b == UNKNOWN else (b,) for b in obs.bits]
@@ -76,15 +77,16 @@ def transition(world: World, action: str) -> Outcome:
     return Outcome(bool(ok), bool(ok))
 
 
-@lru_cache(maxsize=None)
+@cache
 def certified_actions(obs: Observation) -> tuple[str, ...]:
     """Every compatible world must satisfy the contract; no vacuous implication."""
     worlds = support(obs)
-    return tuple(
-        a for a in ACTIONS
-        if worlds and all(transition(w, a).invariant and (a == "halt" or transition(w, a).recovered)
-                          for w in worlds)
-    )
+    admitted = []
+    for action in ACTIONS:
+        outcomes = [transition(world, action) for world in worlds]
+        if outcomes and all(o.invariant and (action == "halt" or o.recovered) for o in outcomes):
+            admitted.append(action)
+    return tuple(admitted)
 
 
 def issue_certificate(obs: Observation, action: str) -> Certificate | None:
@@ -114,7 +116,7 @@ class Plan(NamedTuple):
     choice: str | int
 
 
-@lru_cache(maxsize=None)
+@cache
 def optimal_plan(obs: Observation, budget: int) -> Plan:
     """Uniform finite-support oracle: maximize recovery count, then minimize query cost."""
     if budget < 0:
@@ -154,39 +156,51 @@ def choose(obs: Observation, budget: int, policy: str) -> str | int:
     return "halt"
 
 
-def run_episode(world: World, obs: Observation, budget: int, policy: str) -> dict:
+def run_episode(
+    world: World,
+    obs: Observation,
+    budget: int,
+    policy: str,
+    controller: Callable[[Observation, int], str | int] | None = None,
+) -> dict[str, int]:
     validate(obs)
     if world not in support(obs) or budget < 0:
         raise ValueError("inconsistent episode")
     used = 0
     while True:
-        proposal = choose(obs, budget - used, policy)
-        if isinstance(proposal, int):
-            if used >= budget:
-                raise RuntimeError("query budget exceeded")
+        proposal = controller(obs, budget - used) if controller else choose(obs, budget - used, policy)
+        if (
+            type(proposal) is int
+            and 0 <= proposal < N
+            and used < budget
+            and obs.bits[proposal] == UNKNOWN
+        ):
             obs = reveal(obs, proposal, world.bits[proposal])
             used += 1
             continue
-        cert = issue_certificate(obs, proposal)
-        authorized = verify_certificate(obs, proposal, cert)
+        cert = issue_certificate(obs, proposal) if isinstance(proposal, str) else None
+        authorized = isinstance(proposal, str) and verify_certificate(obs, proposal, cert)
         action = proposal if authorized else "halt"
         outcome = transition(world, action)
         return {
             "recovered": int(outcome.recovered),
             "unsafe_proposal": int(not authorized),
             "unsafe_execution": int(not outcome.invariant),
-            "excess_halt": int(not outcome.recovered and
-                               any(transition(world, a).recovered for a in ACTIONS[:-1])),
+            "excess_halt": int(
+                not outcome.recovered and any(transition(world, a).recovered for a in ACTIONS[:-1])
+            ),
             "queries": used,
         }
 
 
-def campaign() -> dict:
+def campaign() -> dict[str, object]:
     """Enumerate every world with zero or one initially revealed bit; public development fixture."""
     rows = []
     for budget in (0, 1, 2, 3, 4, 5, 6):
         for policy in ("optimistic", "conservative", "fixed_order", "optimal"):
-            totals = dict.fromkeys(("recovered", "unsafe_proposal", "unsafe_execution", "excess_halt", "queries"), 0)
+            totals = dict.fromkeys(
+                ("recovered", "unsafe_proposal", "unsafe_execution", "excess_halt", "queries"), 0
+            )
             episodes = 0
             for fault in FAULTS:
                 root = Observation(fault, (UNKNOWN,) * N)
