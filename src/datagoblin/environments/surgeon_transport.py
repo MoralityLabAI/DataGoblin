@@ -73,6 +73,8 @@ def residual(masks, s):
         sa = tuple(sorted((a & m).bit_count() for m in masks))
         sb = tuple(sorted((b & m).bit_count() for m in masks))
         active.append((min(sa, sb), max(sa, sb), i, int(sa > sb)))
+    if not s or s.bit_count() != 1 << len(active):
+        raise ValueError("transport requires a nonempty cube support")
     active.sort()
     frame = tuple((i, flip) for _, _, i, flip in active)
     reduced = [0] * len(masks)
@@ -98,12 +100,14 @@ class Exact:
         self.memo = {}
 
     def solve(self, s, h):
+        if not 0 < s <= FULL or not 0 <= h <= N:
+            raise ValueError("invalid support or horizon")
         k = (s, h)
         if k in self.memo:
             return self.memo[k]
         self.stats["states"] += 1
         result = terminal(self.masks, s, h)
-        if result is None and self.library is not None:
+        if result is None and self.library is not None and s.bit_count() == 1 << len(edges(s)):
             self.stats["lookups"] += 1
             key, frame, coarse = residual(self.masks, s)
             if self.mode == "hash":
