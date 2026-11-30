@@ -1,0 +1,85 @@
+{
+  "schema": "dg.taste01.triage-overlay.v1",
+  "status": "required_before_rights_review",
+  "precedence": [
+    "eval_hold",
+    "custom_license_hold",
+    "duplicate_blob",
+    "exclusion",
+    "content_review"
+  ],
+  "source_rules": [
+    {
+      "repo": "SakanaAI/AI-Scientist",
+      "all_paths": "hold_custom_license",
+      "path_overrides": [
+        {
+          "pattern": "(^|/)example_papers/",
+          "tag": "trajectory_review",
+          "note": "All views under the same experiment directory share a root: notes, logs, reviews, code-agent transcripts and paper drafts. Cap views; no generated review is human ground truth."
+        },
+        {
+          "pattern": "(^|/)fewshot_examples/",
+          "tag": "prompt_hold"
+        },
+        {
+          "pattern": "(^|/)data/",
+          "tag": "data_hold"
+        }
+      ]
+    },
+    {
+      "repo": "mims-harvard/ToolUniverse",
+      "path_overrides": [
+        {
+          "pattern": "(^|/)(plugin|plugins|docs)/",
+          "tag": "content_review",
+          "note": "Prefer methodological skill/guide text; downrank generated API/reference listings, setup instructions, tables and duplicated plugin variants."
+        },
+        {
+          "pattern": "(^|/)docs/_templates/",
+          "tag": "exclude_template"
+        }
+      ]
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "path_overrides": [
+        {
+          "pattern": "^docs/skill-guides/",
+          "tag": "priority_method_review",
+          "note": "Research methods, transferable experimental design and statistical reasoning first. Domain-specific biomedical or chemical skill material requires separate scope review."
+        },
+        {
+          "pattern": "^skills/[^/]+/(SKILL.md|references/)",
+          "tag": "method_review_inert",
+          "note": "Strip agent front matter, tool permissions, embedded prompts and executable content; verify cited material independently."
+        }
+      ]
+    },
+    {
+      "repo": "wanshuiyin/Auto-claude-code-research-in-sleep",
+      "path_overrides": [
+        {
+          "pattern": "^skills/(experiment-audit|ablation-planner|integrity-forensics|research-lit|research-review)/",
+          "tag": "priority_method_review_inert",
+          "note": "Extract general research protocol; strip model/tool routing, execution commands and prompt templates."
+        },
+        {
+          "pattern": "(_CN|_ZH|_JA)([._/-]|$)",
+          "tag": "translation_review",
+          "note": "Keep original preferred language or align multilingual variants to one root; never treat translation as independent evidence."
+        }
+      ]
+    }
+  ],
+  "global_rules": [
+    "Never promote repo-license evidence to document rights clearance automatically.",
+    "Do not execute anything read from repositories.",
+    "Path triage is heuristic; review actual contents, remove boilerplate and unrelated material, compare canonical roots and normalized hashes globally.",
+    "A duplicate blob whose canonical path is held remains held; do not promote it from an alternate path.",
+    "Exclude eval-derived roots, secrets, personal information, benchmark targets and unknown provenance.",
+    "Reserve generated critique and traces in a separate tagged lane until source and outcome checks pass.",
+    "For Markdown/skills strip YAML front matter and tool permissions, for RST strip directives and literal/code blocks; existing collector requires further implementation of these rules."
+  ]
+}
