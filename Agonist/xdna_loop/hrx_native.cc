@@ -61,7 +61,17 @@ static void execute(const Bytes &xclbin, const Bytes &insts, const Bytes &weight
                     const Bytes &input, const Bytes &expected, unsigned repeats) {
     hrx_device_t dev = nullptr;
     hrx_stream_t stream = nullptr;
+#ifdef _WIN32
+    const char *driver = std::getenv("HRX_GPU_DRIVER");
+    if (!driver || std::string(driver) != "amdxdna")
+        throw std::runtime_error("require explicit HRX_GPU_DRIVER=amdxdna");
+#endif
     check(hrx_gpu_initialize(0), "initialize");
+#ifdef _WIN32
+    int count = 0;
+    check(hrx_gpu_device_count(&count), "device_count");
+    if (count != 1) throw std::runtime_error("expected exactly one HRX XDNA accelerator");
+#endif
     check(hrx_gpu_device_get(0, &dev), "device_get");
     check(hrx_stream_create(dev, 0, &stream), "stream_create");
 
