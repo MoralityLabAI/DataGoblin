@@ -1,0 +1,72 @@
+name: Aleph MeTTa source and native symbolic expansion
+on:
+  pull_request:
+    types: [opened, reopened]
+    paths:
+      - '.github/workflows/aleph-metta-native-expansion.yml'
+permissions:
+  contents: read
+jobs:
+  collect:
+    if: >-
+      github.repository == 'MoralityLabAI/DataGoblin' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'data/aleph-metta-native-expansion-20261130'
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [registry, finite]
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' numpy pyarrow zstandard 'hyperon==0.2.10'
+      - name: Execute bounded source or native program audit
+        env:
+          SOURCE: ${{ matrix.source }}
+        run: |
+          set -euo pipefail
+          python pre-train/data-sets/aleph-first-tranche-bundle-20261130/restore_bundle.py --out "$RUNNER_TEMP/bundle.zip" --extract "$RUNNER_TEMP/bundle"
+          if [ "$SOURCE" = registry ]; then
+            python pre-train/data-sets/next-1150m/audit_metta_registry_extension.py --indexes "$RUNNER_TEMP/bundle" --out "$RUNNER_TEMP/result"
+          else
+            python pre-train/data-sets/next-1150m/generate_metta_finite_native.py --self-test
+            python pre-train/data-sets/next-1150m/generate_metta_finite_native.py --indexes "$RUNNER_TEMP/bundle" --out "$RUNNER_TEMP/result" --positions 2000000 --max-attempts 20000
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: metta-expand-${{ matrix.source }}
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
+  persist:
+    if: ${{ always() && !cancelled() && github.repository == 'MoralityLabAI/DataGoblin' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'data/aleph-metta-native-expansion-20261130' }}
+    needs: collect
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: metta-expand-*
+          path: ${{ runner.temp }}/results
+      - name: Commit completed candidate-only outputs
+        run: |
+          set -euo pipefail
+          DEST="pre-train/data-sets/next-1150m/metta-native-expansion"
+          mkdir "$DEST"
+          cp -r "$RUNNER_TEMP/results/"* "$DEST/"
+          find "$DEST" -type f -size +20M -print | tee "$RUNNER_TEMP/oversized"
+          test ! -s "$RUNNER_TEMP/oversized"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$DEST"
+          git commit -m "Persist screened MeTTa source and native checked candidates"
+          git push origin "HEAD:refs/heads/data/aleph-metta-native-expansion-20261130"

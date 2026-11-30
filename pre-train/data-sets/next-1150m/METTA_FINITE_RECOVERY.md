@@ -1,0 +1,3 @@
+# Native finite recovery
+
+The registry scan persisted 2,653,658 candidate positions. The original finite worker passed smoke checks for all six families but was terminated by runner shutdown before publication. This recovery partitions the same deterministic family seed ranges, with 500k positions and 3,000 attempts per worker and full native replay. Each family screens against v1-v4 independently; cross-family and private historical/evaluation screening remain required. The new recovery ceiling is 3M across six families, rather than the original 12M attempt. The existing registry receipt remains unchanged. No candidates from the failed finite worker are counted.
