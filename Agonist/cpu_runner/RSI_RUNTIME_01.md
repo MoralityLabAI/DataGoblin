@@ -340,3 +340,48 @@ barrier-wait share and trigger another baseline parity check. The
 overall process metric includes the added probe cost. A fixture gain
 requires the same three-round minimum ratio of 1.03 and subsequent
 real-weight confirmation on the intended CPU, including high contention.
+
+## Candidate dispositions at 9889197 (2026-11-30)
+
+Native CI run 46333369949 / artifact 15338932308 completed all four
+candidate benchmarks; all five workflows passed and run 46333369947
+recorded 708 passed, 14 skipped, Ruff clean.
+
+| Candidate | Median binary decode speedup | Minimum | Gate |
+|---|---:|---:|---|
+| K01 | 1.0274595263373711 | 1.0229134767865684 | reject |
+| K02 | 5.85255127217888 | 5.7561465764629975 | eligible |
+| K03 | 1.1075179450251074 | 1.0683638576061638 | eligible this campaign only |
+| K04 | 1.1685563452115095 | 0.9793358269709614 | reject |
+
+K02 has replicated its large AVX2-fallback fixture gain three times.
+K03 has mixed gate outcomes; K04's separate profiled barrier share
+was 4.53% baseline and 4.975% candidate. The data do not establish a
+reproducible reduction in barrier cost. No change to default features.
+
+## RSI-K05: balanced K03 x K04 factorial
+
+Build four separate reviewed binaries with neither feature, split-dot only,
+pair-schedule only, and both. Each of the four rounds uses the same packed
+model and common baseline oracle, with a Williams-design order that balances
+position and adjacent arm transitions. Run single-stream Q4 at width 256 and
+512 with separate thread-count strata. Aggregate timing within each fixed
+workload only; compare each stratum against the same-round original.
+Record the multiplicative interaction: combined speedup divided by the
+product of the individual speedups. Every stratum must independently clear
+all four paired 3% gates to be eligible in that stratum. Missing or invalid
+rounds cannot produce eligibility. Fixture eligibility never promotes code.
+
+CI archives both factorial receipts. The same controller can run a real
+checkpoint with an operator-owned manifest: fixture=false, libraries keyed
+control/split/pair/both (each path and SHA256), packed (path and SHA256),
+source_sha256, cases, profiles (AVX512, 1..16 threads, affinity),
+thread_cap, rounds (4 or 8), timeout_s and budget_s. Use:
+
+    python -m Agonist.cpu_runner.rsi_factorial --manifest /private/k05-real.json --out /private/k05-real-receipt.json
+
+Use independent dev and confirmation cases under operator custody, external
+hard RSS and wall caps, real CPU feature and power-state records, and no
+concurrent native jobs. Never commit checkpoint paths or private cases.
+K05 measures the joint effect of reviewed existing features; it does not
+introduce a new default kernel.

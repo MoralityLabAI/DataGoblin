@@ -82,6 +82,8 @@ def worker(job_path, result_path):
             cfg = Config.baby_goblin_3l(width=64, heads=4, kv=2, core_ff=128, vocab=128, context=64)
         elif variant == "q4-medium":
             cfg = Config.baby_goblin_3l(width=256, heads=8, kv=2, core_ff=512, vocab=512, context=128)
+        elif variant == "q4-wide":
+            cfg = Config.baby_goblin_3l(width=512, heads=8, kv=2, core_ff=1024, vocab=512, context=128)
         else:
             raise ValueError("unknown fixture geometry")
     else:
@@ -105,6 +107,8 @@ def worker(job_path, result_path):
     if version() != ABI_VERSION:
         raise RuntimeError("native ABI mismatch")
     caps = nb.cpu_caps()
+    if not all(caps.get(key, False) for key in job.get("required_caps", [])):
+        raise RuntimeError("required hardware capabilities unavailable")
     for profile in [baseline, *profiles]:
         if profile.isa in ("avx2", "avx512") and not caps.get(
             "avx512f" if profile.isa == "avx512" else "avx2", False
@@ -170,7 +174,7 @@ def worker(job_path, result_path):
     write_json(result_path, {
         "abi": ABI_VERSION, "library_sha256": job["library"]["sha256"], "oracle_sha256": oracle_sha,
         "cases_sha256": case_digest(cases), "load_s": load_s, "worker_wall_s": time.perf_counter() - started,
-        "worker_cpu_s": time.process_time() - cpu, "resident_weight_bytes": weight_bytes, "rows": rows,
+        "worker_cpu_s": time.process_time() - cpu, "resident_weight_bytes": weight_bytes, "rows": rows, "cpu_caps": caps,
         "complete": len(rows) == len(profiles) and all(r["restored"] and r["trial"]["parity"] for r in rows),
     })
 
