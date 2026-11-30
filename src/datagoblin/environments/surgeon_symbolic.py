@@ -23,7 +23,7 @@ def node(i, lo, hi):
 def union(a, b):
     if a == TRUE or b == TRUE:
         return TRUE
-    if a == FALSE or a == b:
+    if a in (FALSE, b):
         return b
     if b == FALSE:
         return a
