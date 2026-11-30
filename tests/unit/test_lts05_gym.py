@@ -34,9 +34,8 @@ class LTS05Tests(unittest.TestCase):
                 gym.pinned_bytes(path, gym.blob(data))
 
     def test_stage_cannot_overwrite(self):
-        with tempfile.TemporaryDirectory() as folder:
-            with self.assertRaisesRegex(ValueError, "fresh"):
-                gym.stage(Path(folder), Path(folder))
+        with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(ValueError, "fresh"):
+            gym.stage(Path(folder), Path(folder))
 
     def test_manifest_rehash_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
