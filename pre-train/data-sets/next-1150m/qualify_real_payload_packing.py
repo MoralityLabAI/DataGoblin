@@ -17,9 +17,8 @@ from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
-import numpy as np
-
 import intake
+import numpy as np
 from audit_wholesale_sources import digest
 from dedup import exact_key, window_keys
 from replay_remaining_lanes import SPEC
