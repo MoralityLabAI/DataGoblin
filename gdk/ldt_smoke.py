@@ -1,0 +1,90 @@
+"""Scripted local provider test of the actual Goose LDT profile; no model weights."""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import threading
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+import ci_smoke
+
+COVER = {"representatives": [[], [1]], "suffixes": [[]]}
+TEACHER = {"T": [[0, 1], [1, 0]], "Y": [0, 1], "start": 0}
+
+
+def scripted(messages):
+    done = len(ci_smoke.tool_results(messages))
+    steps = [
+        ("ldt_status", {}),
+        ("ldt_query", {"words": [[], [1]]}),
+        ("ldt_certify_partial", COVER),
+        ("ldt_execute", {"words": [[0], [1]]}),
+        ("ldt_query", {"words": [[0], [1, 0], [1, 1]]}),
+        ("ldt_submit_cover", COVER),
+        ("ldt_execute", {"words": [[1, 1], [0, 1, 0]]}),
+    ]
+    if done < len(steps):
+        return ci_smoke.call(*steps[done])
+    return "The worker accepted the cover; the two outputs were certified."
+
+
+def replay_script(messages):
+    done = len(ci_smoke.tool_results(messages))
+    if done == 0:
+        return ci_smoke.call("ldt_reuse", {})
+    if done == 1:
+        return ci_smoke.call("ldt_execute", {"words": [[1, 1, 1]]})
+    return "Verified replay completed."
+
+
+def readonly_script(messages):
+    if not ci_smoke.tool_results(messages):
+        return ci_smoke.call("ldt_status", {})
+    return "Read-only status inspected."
+
+
+def main() -> int:
+    binary = sys.argv[1]
+    python = sys.argv[sys.argv.index("--python") + 1] if "--python" in sys.argv else sys.executable
+    server = ThreadingHTTPServer(("127.0.0.1", 0), ci_smoke.Endpoint)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp) / "state"
+            config = Path(tmp) / "private.json"
+            config.write_text(json.dumps({"task_id": "gdk-public-fixture", "version": "1", "split": "dev",
+                                          "teacher": TEACHER, "state_bound": 2, "alphabet": 2}), encoding="utf-8")
+            ci_smoke.native_script = scripted
+            receipt = ci_smoke.run(binary, python, server.server_address[1], state, "--ldt-config", str(config),
+                                   "--approve", "ledger", "--skill", "ldt-investigate")
+            assert receipt["profile"] == "ldt" and receipt["ldtOutcome"]["state"] == "verified", receipt
+            assert receipt["ldtOutcome"]["queries"] == 5
+            assert receipt["ldtOutcome"]["metrics"]["unresolved"] == 1
+            assert all(c["ok"] for c in receipt["toolCalls"]), receipt["toolCalls"]
+            offered = {t["function"]["name"] for t in ci_smoke.SEEN[0]["tools"]}
+            assert {"ldt_query", "ldt_submit_cover", "ldt_reuse", "load_skill"} <= offered
+            assert not ({"propose_move", "run_recipe", "agonist_send", "curate"} & offered)
+            first = json.dumps(ci_smoke.SEEN[0]["messages"])
+            assert str(config) not in first and '"teacher"' not in first
+            ci_smoke.native_script = replay_script
+            replay = ci_smoke.run(binary, python, server.server_address[1], state, "--ldt-config", str(config),
+                                  "--approve", "ledger", "--skill", "ldt-investigate")
+            assert replay["ldtOutcome"]["outcome"]["reused"] and replay["ldtOutcome"]["queries"] == 0
+            assert replay["ldtOutcome"]["metrics"]["replay_queries"] == 5
+            ci_smoke.SEEN.clear()
+            ci_smoke.native_script = readonly_script
+            ro = ci_smoke.run(binary, python, server.server_address[1], state, "--ldt-config", str(config),
+                              "--approve", "read-only", "--prompt", "Inspect status only.")
+            offered = {t["function"]["name"] for t in ci_smoke.SEEN[0]["tools"]}
+            assert offered == {"ldt_status", "ldt_evidence", "load_skill"}
+            assert ro["ldtOutcome"]["read_only"] and ro["ldtOutcome"]["queries"] == 0
+            print(json.dumps({"ok": True, "verified": True, "queries": 5, "replay_queries": 5, "read_only": True}))
+    finally:
+        server.shutdown()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
