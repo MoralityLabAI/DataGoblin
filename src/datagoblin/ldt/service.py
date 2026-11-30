@@ -174,9 +174,7 @@ class Investigation:
         limit = integer(limit, 1, MAX_BATCH)
         m = Machine.parse(hyp, self.alphabet, self.bound)
         missing = []
-        checked = 0
-        for w in suite(m, self.bound, self.alphabet):
-            checked += 1
+        for checked, w in enumerate(suite(m, self.bound, self.alphabet), start=1):
             if len(w) > self.max_length:
                 return {"status": "word_limit", "words": []}
             if w in self.ledger and self.ledger[w] != m.reply(w):
