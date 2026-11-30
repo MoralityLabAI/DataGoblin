@@ -10,9 +10,10 @@ import tempfile
 import urllib.parse
 from collections import defaultdict
 from pathlib import Path
+from functools import lru_cache
 
 from audit_ai_research_corpus import (
-    PLAN, digest, doc_text, fetch, file_digest, need, tokenizer, write_row,
+    PLAN, digest, doc_text, fetch, file_digest, need, tokenizer, write_row, solmaz_documents,
 )
 from reconcile_ai_research_corpus import rows
 from prune_indexed_sources import normalize
@@ -57,7 +58,23 @@ def paper_texts(group):
     need(not wanted, "missing selected paper rows")
 
 
+@lru_cache(maxsize=2)
+def solmaz_archive(url, sha, policy_url, policy_sha):
+    policy = fetch(policy_url, 4_000_000, {"solmaz.io"})
+    need(digest(policy) == policy_sha, "site policy changed")
+    archive = fetch(url, 24_000_000, {"solmaz.io"})
+    need(digest(archive) == sha, "site archive changed")
+    return {i: (u, t, h) for i, u, t, h in solmaz_documents(archive)}
+
+
 def other_text(rec):
+    if rec.get("projection") == "solmaz_markdown_v1":
+        docs = solmaz_archive(rec["archive_url"], rec["archive_sha256"],
+                              rec["license_evidence_url"], rec["license_evidence_sha256"])
+        url, text, sha = docs[rec["row"]]
+        need(url == rec["source_url"] and sha == rec["source_sha256"], "site document changed")
+        return text
+
     if rec["kind"] == "repo_doc":
         path = urllib.parse.quote(rec["path"], safe="/")
         base = f"https://raw.githubusercontent.com/{rec['repo']}/{rec['commit']}/"
