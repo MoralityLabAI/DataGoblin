@@ -6,7 +6,6 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import product
-from random import Random
 from time import perf_counter
 
 from datagoblin.environments import surgeon_adaptive as ad
@@ -70,11 +69,11 @@ class Domain:
         cost = self.a * self.p.mass(s)
         lower, upper, choice = 0, 0, -1
         for i, lo, hi in edges:
-            l = records[lo].lower + records[hi].lower - cost
-            u = records[lo].upper + records[hi].upper - cost
-            if l > lower:
-                lower, choice = l, i
-            upper = max(upper, u)
+            low = records[lo].lower + records[hi].lower - cost
+            high = records[lo].upper + records[hi].upper - cost
+            if low > lower:
+                lower, choice = low, i
+            upper = max(upper, high)
         return Record(lower, min(base.upper, upper), True, choice)
 
 
