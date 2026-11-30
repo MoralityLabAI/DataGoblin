@@ -1,0 +1,192 @@
+name: DataGoblin Q4P16 NPU projection
+on:
+  pull_request:
+    paths:
+      - 'Agonist/npu_runner/**'
+      - '.github/workflows/dg-npu-q4p16.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dg-npu-q4p16-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  cpu-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Agonist/npu_runner
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Integer and scale parity (optimized and UBSan)
+        run: |
+          set -euo pipefail
+          for flags in '-O2' '-O1 -g -fsanitize=undefined'; do
+            c++ -std=c++17 $flags -Wall -Wextra -Werror -pedantic -ffp-contract=off \
+              -shared -fPIC q4p16_dot.cc q4p16_host.cc -o "$RUNNER_TEMP/q4p16.so"
+            export DG_Q4P16_LIB="$RUNNER_TEMP/q4p16.so" UBSAN_OPTIONS=halt_on_error=1
+            python test_q4p16.py
+            python test_accumulate.py
+          done
+      - name: Compare directly with pinned CPU runner Rust packing and GEMV
+        run: |
+          set -euo pipefail
+          pin=cbaf5ea83b5c0b156bcb5b1cd53b65763ff2c382
+          scratch="$RUNNER_TEMP/q4p16-parity"
+          mkdir -p "$scratch/src"
+          git init --quiet "$scratch/upstream"
+          git -C "$scratch/upstream" remote add origin https://github.com/MoralityLabAI/DataGoblin.git
+          git -C "$scratch/upstream" fetch --no-tags --depth=1 origin "$pin"
+          test "$(git -C "$scratch/upstream" rev-parse FETCH_HEAD)" = "$pin"
+          for file in quant.rs kernels_p16.rs; do
+            git -C "$scratch/upstream" show "$pin:Agonist/cpu_runner/native_kernels/src/$file" > "$scratch/src/$file"
+          done
+          cp cpu_runner_parity.rs "$scratch/src/main.rs"
+          c++ -std=c++17 -O2 -ffp-contract=off -c q4p16_dot.cc -o "$scratch/dot.o"
+          c++ -std=c++17 -O2 -ffp-contract=off -c q4p16_host.cc -o "$scratch/host.o"
+          ar rcs "$scratch/libdg_q4p16.a" "$scratch/dot.o" "$scratch/host.o"
+          rustc --version
+          rustc --edition=2021 -O "$scratch/src/main.rs" -L "native=$scratch" \
+            -l static=dg_q4p16 -l dylib=stdc++ -l dylib=m -o "$scratch/parity"
+          "$scratch/parity"
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      AIE_KERNEL_COMPILE_JOBS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install host compiler prerequisites only
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang lld llvm uuid-dev cmake ninja-build zstd
+      - name: Fetch and verify released compiler wheels
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/xdna-wheels" "$RUNNER_TEMP/xdna-receipts"
+          cd "$RUNNER_TEMP/xdna-wheels"
+          aie=mlir_aie-1.4.5-cp312-cp312-manylinux_2_35_x86_64.whl
+          peano=llvm_aie-22.0.0.2026102001+4f5df13d-py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+          curl --fail --location --retry 2 --max-time 240 --output "$aie" \
+            "https://github.com/Xilinx/mlir-aie/releases/download/v1.4.5/$aie"
+          curl --fail --location --retry 2 --max-time 240 --output "$peano" \
+            'https://github.com/Xilinx/llvm-aie/releases/download/nightly/llvm_aie-22.0.0.2026102001%2B4f5df13d-py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl'
+          printf '%s  %s\n' \
+            db95882eac71a3990d51bae15fa11e07eb8bf8548ed3438ec30975f4c1a2392b "$aie" \
+            63c988f06bd7359737f881443b5166ade847efd1e5d27d57d8481ee406e62d41 "$peano" \
+            | tee "$RUNNER_TEMP/xdna-receipts/wheels.sha256" | sha256sum --check -
+          python -m pip install --only-binary=:all: "./$aie" "./$peano" \
+            2>&1 | tee "$RUNNER_TEMP/xdna-receipts/install.log"
+          python -m pip freeze > "$RUNNER_TEMP/xdna-receipts/pip-freeze.txt"
+          aie_root="$(python -c 'from importlib.metadata import distribution; print(distribution("mlir-aie").locate_file("mlir_aie"))')"
+          peano_root="$(python -c 'from importlib.metadata import distribution; print(distribution("llvm-aie").locate_file("llvm-aie"))')"
+          test -d "$aie_root/python"
+          test -x "$peano_root/bin/clang++"
+          {
+            echo "MLIR_AIE_INSTALL_DIR=$aie_root"
+            echo "PEANO_INSTALL_DIR=$peano_root"
+            echo "PYTHONPATH=$aie_root/python"
+            echo "LD_LIBRARY_PATH=$aie_root/lib:${LD_LIBRARY_PATH:-}"
+            echo "NPU_CACHE_HOME=$RUNNER_TEMP/xdna-cache"
+          } >> "$GITHUB_ENV"
+          echo "$aie_root/bin" >> "$GITHUB_PATH"
+      - name: Build and qualify XRT-free XCLBIN packager
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/xdna-receipts"
+          mkdir -p "$root" "$RUNNER_TEMP/xdna-bin"
+          pin=86ca39d361d3b24bebfd2f699131fabb8fa47fc4
+          src="$RUNNER_TEMP/xdna-mlir-aie-source"
+          build="$RUNNER_TEMP/xdna-packager-build"
+          git init --quiet "$src"
+          git -C "$src" remote add origin https://github.com/Xilinx/mlir-aie.git
+          git -C "$src" fetch --no-tags --depth=1 origin "$pin"
+          git -C "$src" checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$src" rev-parse HEAD)" = "$pin"
+          git -C "$src" rev-parse HEAD > "$root/packager-source-commit.txt"
+          git -C "$src" rev-parse HEAD:third_party/hrx-xclbinutil > "$root/packager-source-tree.txt"
+          clang++ --version > "$root/packager-compiler.txt"
+          cmake -G Ninja -B "$build" -S "$src/third_party/hrx-xclbinutil" \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+            2>&1 | tee "$root/packager-configure.log"
+          cmake --build "$build" --parallel 2 2>&1 | tee "$root/packager-build.log"
+          ctest --test-dir "$build" --output-on-failure 2>&1 | tee "$root/packager-tests.log"
+          install -m 0755 "$build/tools/hrx-xclbinutil" "$RUNNER_TEMP/xdna-bin/xclbinutil"
+          "$RUNNER_TEMP/xdna-bin/xclbinutil" --version | tee "$root/packager-version.txt"
+          sha256sum "$RUNNER_TEMP/xdna-bin/xclbinutil" > "$root/packager.sha256"
+          echo "$RUNNER_TEMP/xdna-bin" >> "$GITHUB_PATH"
+      - name: Compile Q4P16 folded projection variants
+        working-directory: Agonist/npu_runner
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/dg-q4p16-folded"
+          mkdir -p "$root"
+          unset NPU_RUNTIME
+          status=0
+          for target in npu1 npu2 npu2_4col; do
+            if timeout --kill-after=10s 240s python q4p16.py --target "$target" --abi folded \
+              --out "$root/$target" 2>&1 | tee "$root/$target.log"; then
+              xclbinutil --info --input "$root/$target/design.xclbin" > "$root/$target/xclbin-info.txt"
+              grep -q AIE_PARTITION "$root/$target/xclbin-info.txt"
+            else
+              status=1
+            fi
+          done
+          exit "$status"
+      - name: Provision HRX and compile unfolded projection variants
+        shell: bash
+        working-directory: Agonist/npu_runner
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/dg-q4p16-hrx"
+          mkdir -p "$root" "$RUNNER_TEMP/xdna-hrx"
+          asset=hrx-amdxdna-2026.09.02-amdxdna-hal-native-rel-6867cba-linux-x86_64.tar.zst
+          curl --fail --location --retry 2 --max-time 120 \
+            "https://github.com/jtuyls/hrx/releases/download/flm-hrx-amdxdna-v2026.09.02/$asset" \
+            --output "$RUNNER_TEMP/$asset"
+          printf '%s  %s\n' c273a92ab69c3280d6bdbf4f6e4c6317fde821d4dcc53b45e82a1dacb7d4a2de \
+            "$RUNNER_TEMP/$asset" | tee "$root/hrx-release.sha256" | sha256sum --check -
+          tar --zstd -xf "$RUNNER_TEMP/$asset" -C "$RUNNER_TEMP/xdna-hrx"
+          header="$(find "$RUNNER_TEMP/xdna-hrx" -type f -path '*/include/hrx/hrx_runtime.h' -print -quit)"
+          test -n "$header"
+          export HRX_DIR="$(dirname "$(dirname "$(dirname "$header")")")"
+          export LIBHRX_DIR="$HRX_DIR/lib"
+          test -f "$LIBHRX_DIR/libhrx.so"
+          export LD_LIBRARY_PATH="$LIBHRX_DIR:${LD_LIBRARY_PATH:-}"
+          export NPU_RUNTIME=hrx
+          python -c 'import aie.utils as u; assert u.has_hrx and not u.npu_runtime_folds_ddr_addr_offset()'
+          status=0
+          for target in npu1 npu2 npu2_4col; do
+            if timeout --kill-after=10s 240s python q4p16.py --target "$target" --abi unfolded \
+              --out "$root/$target" 2>&1 | tee "$root/$target.log"; then
+              xclbinutil --info --input "$root/$target/design.xclbin" > "$root/$target/xclbin-info.txt"
+              grep -q AIE_PARTITION "$root/$target/xclbin-info.txt"
+            else
+              status=1
+            fi
+          done
+          exit "$status"
+      - name: Preserve compiler receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dg-q4p16-compiler-receipts
+          path: |
+            ${{ runner.temp }}/dg-q4p16-folded/
+            ${{ runner.temp }}/dg-q4p16-hrx/
+            ${{ runner.temp }}/xdna-receipts/
+          if-no-files-found: warn
+          retention-days: 14
