@@ -59,12 +59,12 @@ def profiles(records):
         result[arm] = {"accuracy_by_cell": vector,
                        "mean_generated_tokens": sum(r["output_tokens"] for r in data) / len(data)}
     for arm, a in result.items():
-        x = list(a["accuracy_by_cell"].values()) + [-a["mean_generated_tokens"]]
+        x = [*a["accuracy_by_cell"].values(), -a["mean_generated_tokens"]]
         dominated_by = []
         for other, b in result.items():
             if other == arm:
                 continue
-            y = list(b["accuracy_by_cell"].values()) + [-b["mean_generated_tokens"]]
+            y = [*b["accuracy_by_cell"].values(), -b["mean_generated_tokens"]]
             if all(v >= u for u, v in zip(x, y, strict=True)) and any(
                 v > u for u, v in zip(x, y, strict=True)
             ):
