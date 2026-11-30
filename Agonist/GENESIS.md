@@ -112,3 +112,21 @@ operator journals without including raw responses or evaluation roots.
 All output remains training_ready=false until independent corpus
 admission checks are complete. No unattended training, deployment,
 population reproduction, or corpus mutation is enabled by this index.
+
+## Paired result analysis
+
+After a run completes, use the offline analysis module. It checks observation
+pairing, averages repeated presentations within each latent root, and reports
+fixed candidate-minus-control contrasts and deterministic root-bootstrap
+intervals. Missing pairs are reported without an estimate. Intervals require
+at least four roots and are descriptive, not confirmation or a measure of
+training-seed variability. The report contains the source receipt SHA-256.
+
+```powershell
+python -m pytest tests/test_genesis_analysis.py
+python -m Agonist.genesis_analysis --study 01 --result runs/genesis01-reason/result.json --out runs/genesis01-reason/analysis.json
+```
+
+Use the matching study ID (01..08) and corresponding result directory.
+Keep raw journals, credentials and checkpoint paths on the operator host.
+Do not promote a model based on a development interval.
