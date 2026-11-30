@@ -91,3 +91,30 @@ def test_cross_root_window_count(modules):
         assert intake.new_overlap(con, keys, 2) == len(keys)
     finally:
         con.close()
+
+
+def test_rebalanced_schedule(modules):
+    custody, *_ = modules
+    p = custody.PLAN
+    receipt = json.loads((MODULE_DIR / "curriculum-rebalance-receipt.json").read_text())
+    assert p["schedule_revision"] == "metta20_reallocate90_v3"
+    assert p["quota_positions"] == receipt["new_quota_positions"]
+    assert p["quota_positions"]["metta_symbolic"] == 20_000_000
+    assert p["quota_positions"]["frontier_reasoning"] == 240_000_000
+    assert p["quota_positions"]["games_verified_synthetic"] == 100_000_000
+    assert p["quota_positions"]["research_taste"] == 120_000_000
+    expected = {
+        "code": 15_000_000, "general_anchor": 20_069_504, "frontier_reasoning": 6_000_000,
+        "metta_symbolic": 500_000, "research_taste": 4_000_000, "formal_math": 3_000_000,
+        "games_verified_synthetic": 1_000_000, "native_research": 500_000,
+    }
+    assert all(shard["lane_targets"] == expected for shard in p["shards"][:3])
+    assert sum(receipt["delta_positions"].values()) == 0
+    assert len(receipt["tail_shard_deltas"]) == 20
+    for lane, delta in receipt["delta_positions"].items():
+        assert sum(x["delta_positions"][lane] for x in receipt["tail_shard_deltas"]) == delta
+    assert all(sum(x["delta_positions"].values()) == 0 for x in receipt["tail_shard_deltas"])
+    assert p["baseline"]["nominal_positions"] == 850_625_536
+    assert p["geometry"]["nominal_stop"] == 2_000_651_264
+    assert receipt["historical_custody"]["actual_current_run_metta_positions"] is None
+    assert not receipt["training_ready"] and receipt["admitted_positions"] == 0

@@ -1,7 +1,7 @@
 {
   "schema": "aleph.next1150m.campaign-plan.v1",
   "date": "2026-11-30",
-  "status": "candidate_plan_only",
+  "status": "planned_candidate_only_rebalanced",
   "admitted_positions": 0,
   "release_ready": false,
   "baseline": {
@@ -63,11 +63,11 @@
   "quota_positions": {
     "code": 280000000,
     "general_anchor": 280025728,
-    "frontier_reasoning": 200000000,
-    "metta_symbolic": 110000000,
-    "research_taste": 100000000,
+    "frontier_reasoning": 240000000,
+    "metta_symbolic": 20000000,
+    "research_taste": 120000000,
     "formal_math": 90000000,
-    "games_verified_synthetic": 70000000,
+    "games_verified_synthetic": 100000000,
     "native_research": 20000000
   },
   "code_groups": {
@@ -115,25 +115,18 @@
     ],
     "frontier_reasoning": [
       {
-        "repo": "MoreThought/Fable-5.1-Max-Reasoning-Filtered-10000x",
-        "target_positions": 120000000,
-        "selection": "Full split only, lite overlaps; research, experiments, diagnosis and evidence; filter generic SWE repetition, unsafe content, secrets and private information; verify provenance and outcomes",
-        "revision": null,
-        "status": "candidate_only"
-      },
-      {
         "repo": "open-thoughts/OpenThoughts3-1.2M",
-        "target_positions": 40000000,
-        "selection": "Train roots outside existing gold, rights review",
-        "revision": null,
+        "target_positions": 200000000,
+        "selection": "Distinct math/science training roots, pinned complete traces, exclude earlier gold and first-tranche roots; source rights and answer/correctness status retained. Unverified traces stay explicitly unverified.",
+        "revision": "4a2bcf37d10ee14b39ce78bbe6ddc21922af2b81",
         "status": "candidate_only"
       },
       {
-        "repo": "nvidia/OpenMathReasoning",
+        "repo": "MoralityLabAI/DataGoblin",
         "target_positions": 40000000,
-        "selection": "Distinct train problem roots, exclude competition/heldout questions, answer-check where possible; dedup against earlier fallback",
+        "selection": "Added reasoning allocation: independently checked formal, mathematical or procedural reasoning with original roots and explicit verification receipts; evaluate correctness and novelty before admission. No unverified trace can be counted as checked evidence.",
         "revision": null,
-        "status": "candidate_only"
+        "status": "conditional_source_gap"
       }
     ],
     "metta_symbolic": {
@@ -141,9 +134,10 @@
       "prior_census_estimate": 200000000,
       "prior_census_count": 28,
       "pins_recovered": 28,
-      "selection": "Runtime code, docs, PLN/graph querying and executable examples; generated records require independent oracle and fresh roots; exclude reserved OOD; complete registry, target contingent on yield 110M is a conditional target; keep bulk and unlicensed sources quarantined. 28 pins restored.",
+      "selection": "Runtime code, docs, PLN/graph queries and executable examples. Conditional 20M target; generated records need independent oracle, fresh roots and explicit runtime status. Exclude reserved OOD and bulk/generated dumps without review. Prior measured 2,999,994 candidate positions; historical 20M plan not treated as consumed. Do not duplicate the current corpus.",
       "small_candidate_bytes": 14238108,
-      "bulk_or_generated_bytes": 648906792
+      "bulk_or_generated_bytes": 648906792,
+      "target_positions": 20000000
     },
     "research_taste": [
       {
@@ -162,6 +156,13 @@
         "selection": "arxiv subset: individually rights-cleared research in ML, interpretability, optimization, proof complexity, algorithms; also cleared open papers with ablations and negative results",
         "revision": null,
         "status": "candidate_only"
+      },
+      {
+        "repo": "common-pile/arxiv_abstracts_filtered",
+        "target_positions": 20000000,
+        "selection": "Added learning theory, optimization, mathematical foundations, model architectures and experimental methodology subset. Use reviewed subject classification and preserve canonical arXiv IDs. Avoid substituting broad unrelated abstracts.",
+        "revision": "55af6e9738382dbe6950d3a9a59df1e392dfd7cc",
+        "status": "conditional_topic_review"
       }
     ],
     "formal_math": [
@@ -181,10 +182,10 @@
       }
     ],
     "games_verified_synthetic": {
-      "target_positions": 70000000,
+      "target_positions": 100000000,
       "components": [
         {
-          "target_positions": 35000000,
+          "target_positions": 55000000,
           "sources": [
             "EvalMath/Storyworld",
             "TheySing",
@@ -194,7 +195,7 @@
           "selection": "Fresh train roots; legal replay, independently checked actions, stratified families and horizons"
         },
         {
-          "target_positions": 35000000,
+          "target_positions": 45000000,
           "sources": [
             "SYNVAL",
             "LoopedTransformers CPU gyms",
@@ -313,11 +314,11 @@
       "nominal_stop": 1050903552,
       "lane_targets": {
         "code": 11768484,
-        "frontier_reasoning": 9114315,
-        "metta_symbolic": 5433534,
-        "research_taste": 4406921,
+        "frontier_reasoning": 11117461,
+        "metta_symbolic": 926455,
+        "research_taste": 5408494,
         "formal_math": 4056371,
-        "games_verified_synthetic": 3355270,
+        "games_verified_synthetic": 4857630,
         "native_research": 926455,
         "general_anchor": 11008154
       },
@@ -331,11 +332,11 @@
       "nominal_stop": 1100973056,
       "lane_targets": {
         "code": 11768485,
-        "frontier_reasoning": 9114316,
-        "metta_symbolic": 5433534,
-        "research_taste": 4406922,
+        "frontier_reasoning": 11117462,
+        "metta_symbolic": 926455,
+        "research_taste": 5408495,
         "formal_math": 4056371,
-        "games_verified_synthetic": 3355270,
+        "games_verified_synthetic": 4857630,
         "native_research": 926455,
         "general_anchor": 11008151
       },
@@ -349,11 +350,11 @@
       "nominal_stop": 1151042560,
       "lane_targets": {
         "code": 11768484,
-        "frontier_reasoning": 9114316,
-        "metta_symbolic": 5433535,
-        "research_taste": 4406922,
+        "frontier_reasoning": 11117463,
+        "metta_symbolic": 926455,
+        "research_taste": 5408495,
         "formal_math": 4056371,
-        "games_verified_synthetic": 3355270,
+        "games_verified_synthetic": 4857630,
         "native_research": 926455,
         "general_anchor": 11008151
       },
@@ -367,11 +368,11 @@
       "nominal_stop": 1201112064,
       "lane_targets": {
         "code": 11768485,
-        "frontier_reasoning": 9114315,
-        "metta_symbolic": 5433534,
-        "research_taste": 4406922,
+        "frontier_reasoning": 11117461,
+        "metta_symbolic": 926455,
+        "research_taste": 5408495,
         "formal_math": 4056372,
-        "games_verified_synthetic": 3355270,
+        "games_verified_synthetic": 4857630,
         "native_research": 926455,
         "general_anchor": 11008151
       },
@@ -385,11 +386,11 @@
       "nominal_stop": 1251181568,
       "lane_targets": {
         "code": 11768484,
-        "frontier_reasoning": 9114316,
-        "metta_symbolic": 5433534,
-        "research_taste": 4406922,
+        "frontier_reasoning": 11117462,
+        "metta_symbolic": 926455,
+        "research_taste": 5408495,
         "formal_math": 4056371,
-        "games_verified_synthetic": 3355270,
+        "games_verified_synthetic": 4857630,
         "native_research": 926455,
         "general_anchor": 11008152
       },
@@ -403,11 +404,11 @@
       "nominal_stop": 1301251072,
       "lane_targets": {
         "code": 11768485,
-        "frontier_reasoning": 9114316,
-        "metta_symbolic": 5433535,
-        "research_taste": 4406922,
+        "frontier_reasoning": 11117463,
+        "metta_symbolic": 926455,
+        "research_taste": 5408496,
         "formal_math": 4056371,
-        "games_verified_synthetic": 3355270,
+        "games_verified_synthetic": 4857629,
         "native_research": 926455,
         "general_anchor": 11008150
       },
@@ -421,11 +422,11 @@
       "nominal_stop": 1351320576,
       "lane_targets": {
         "code": 11768484,
-        "frontier_reasoning": 9114315,
-        "metta_symbolic": 5433534,
-        "research_taste": 4406922,
+        "frontier_reasoning": 11117461,
+        "metta_symbolic": 926456,
+        "research_taste": 5408495,
         "formal_math": 4056371,
-        "games_verified_synthetic": 3355270,
+        "games_verified_synthetic": 4857629,
         "native_research": 926456,
         "general_anchor": 11008152
       },
@@ -439,11 +440,11 @@
       "nominal_stop": 1401390080,
       "lane_targets": {
         "code": 11768485,
-        "frontier_reasoning": 9114316,
-        "metta_symbolic": 5433534,
-        "research_taste": 4406921,
+        "frontier_reasoning": 11117462,
+        "metta_symbolic": 926455,
+        "research_taste": 5408494,
         "formal_math": 4056372,
-        "games_verified_synthetic": 3355270,
+        "games_verified_synthetic": 4857630,
         "native_research": 926455,
         "general_anchor": 11008151
       },
@@ -457,11 +458,11 @@
       "nominal_stop": 1451459584,
       "lane_targets": {
         "code": 11768484,
-        "frontier_reasoning": 9114316,
-        "metta_symbolic": 5433535,
-        "research_taste": 4406922,
+        "frontier_reasoning": 11117462,
+        "metta_symbolic": 926455,
+        "research_taste": 5408495,
         "formal_math": 4056371,
-        "games_verified_synthetic": 3355270,
+        "games_verified_synthetic": 4857631,
         "native_research": 926455,
         "general_anchor": 11008151
       },
@@ -475,11 +476,11 @@
       "nominal_stop": 1501529088,
       "lane_targets": {
         "code": 11768485,
-        "frontier_reasoning": 9114315,
-        "metta_symbolic": 5433534,
-        "research_taste": 4406922,
+        "frontier_reasoning": 11117462,
+        "metta_symbolic": 926455,
+        "research_taste": 5408495,
         "formal_math": 4056371,
-        "games_verified_synthetic": 3355270,
+        "games_verified_synthetic": 4857629,
         "native_research": 926455,
         "general_anchor": 11008152
       },
@@ -493,11 +494,11 @@
       "nominal_stop": 1551598592,
       "lane_targets": {
         "code": 11768484,
-        "frontier_reasoning": 9114316,
-        "metta_symbolic": 5433534,
-        "research_taste": 4406922,
+        "frontier_reasoning": 11117462,
+        "metta_symbolic": 926455,
+        "research_taste": 5408495,
         "formal_math": 4056371,
-        "games_verified_synthetic": 3355270,
+        "games_verified_synthetic": 4857630,
         "native_research": 926455,
         "general_anchor": 11008152
       },
@@ -511,11 +512,11 @@
       "nominal_stop": 1601668096,
       "lane_targets": {
         "code": 11768485,
-        "frontier_reasoning": 9114316,
-        "metta_symbolic": 5433535,
-        "research_taste": 4406922,
+        "frontier_reasoning": 11117463,
+        "metta_symbolic": 926455,
+        "research_taste": 5408496,
         "formal_math": 4056372,
-        "games_verified_synthetic": 3355270,
+        "games_verified_synthetic": 4857629,
         "native_research": 926455,
         "general_anchor": 11008149
       },
@@ -529,11 +530,11 @@
       "nominal_stop": 1651737600,
       "lane_targets": {
         "code": 11768484,
-        "frontier_reasoning": 9114315,
-        "metta_symbolic": 5433534,
-        "research_taste": 4406922,
+        "frontier_reasoning": 11117460,
+        "metta_symbolic": 926456,
+        "research_taste": 5408494,
         "formal_math": 4056371,
-        "games_verified_synthetic": 3355270,
+        "games_verified_synthetic": 4857631,
         "native_research": 926456,
         "general_anchor": 11008152
       },
@@ -547,11 +548,11 @@
       "nominal_stop": 1701807104,
       "lane_targets": {
         "code": 11768485,
-        "frontier_reasoning": 9114316,
-        "metta_symbolic": 5433534,
-        "research_taste": 4406922,
+        "frontier_reasoning": 11117463,
+        "metta_symbolic": 926455,
+        "research_taste": 5408496,
         "formal_math": 4056371,
-        "games_verified_synthetic": 3355270,
+        "games_verified_synthetic": 4857628,
         "native_research": 926455,
         "general_anchor": 11008151
       },
@@ -565,11 +566,11 @@
       "nominal_stop": 1751876608,
       "lane_targets": {
         "code": 11768484,
-        "frontier_reasoning": 9114316,
-        "metta_symbolic": 5433535,
-        "research_taste": 4406922,
+        "frontier_reasoning": 11117462,
+        "metta_symbolic": 926455,
+        "research_taste": 5408495,
         "formal_math": 4056371,
-        "games_verified_synthetic": 3355270,
+        "games_verified_synthetic": 4857631,
         "native_research": 926455,
         "general_anchor": 11008151
       },
@@ -583,11 +584,11 @@
       "nominal_stop": 1801946112,
       "lane_targets": {
         "code": 11768485,
-        "frontier_reasoning": 9114315,
-        "metta_symbolic": 5433534,
-        "research_taste": 4406921,
+        "frontier_reasoning": 11117461,
+        "metta_symbolic": 926455,
+        "research_taste": 5408494,
         "formal_math": 4056372,
-        "games_verified_synthetic": 3355270,
+        "games_verified_synthetic": 4857630,
         "native_research": 926455,
         "general_anchor": 11008152
       },
@@ -601,11 +602,11 @@
       "nominal_stop": 1852015616,
       "lane_targets": {
         "code": 11768485,
-        "frontier_reasoning": 9114316,
-        "metta_symbolic": 5433534,
-        "research_taste": 4406922,
+        "frontier_reasoning": 11117463,
+        "metta_symbolic": 926455,
+        "research_taste": 5408495,
         "formal_math": 4056371,
-        "games_verified_synthetic": 3355270,
+        "games_verified_synthetic": 4857629,
         "native_research": 926455,
         "general_anchor": 11008151
       },
@@ -619,11 +620,11 @@
       "nominal_stop": 1902085120,
       "lane_targets": {
         "code": 11768484,
-        "frontier_reasoning": 9114316,
-        "metta_symbolic": 5433535,
-        "research_taste": 4406922,
+        "frontier_reasoning": 11117462,
+        "metta_symbolic": 926455,
+        "research_taste": 5408495,
         "formal_math": 4056371,
-        "games_verified_synthetic": 3355271,
+        "games_verified_synthetic": 4857632,
         "native_research": 926455,
         "general_anchor": 11008150
       },
@@ -637,11 +638,11 @@
       "nominal_stop": 1952154624,
       "lane_targets": {
         "code": 11768485,
-        "frontier_reasoning": 9114315,
-        "metta_symbolic": 5433534,
-        "research_taste": 4406922,
+        "frontier_reasoning": 11117461,
+        "metta_symbolic": 926456,
+        "research_taste": 5408495,
         "formal_math": 4056372,
-        "games_verified_synthetic": 3355270,
+        "games_verified_synthetic": 4857629,
         "native_research": 926456,
         "general_anchor": 11008150
       },
@@ -655,11 +656,11 @@
       "nominal_stop": 2000651264,
       "lane_targets": {
         "code": 11398794,
-        "frontier_reasoning": 8828003,
-        "metta_symbolic": 5262848,
-        "research_taste": 4268485,
+        "frontier_reasoning": 10768224,
+        "metta_symbolic": 897352,
+        "research_taste": 5238596,
         "formal_math": 3928946,
-        "games_verified_synthetic": 3249869,
+        "games_verified_synthetic": 4705033,
         "native_research": 897352,
         "general_anchor": 10662343
       },
@@ -677,7 +678,8 @@
     "eval_every_shard": "Frozen general, math, code, heldout Lean/games/mechinterp/agent panels; compare against baseline; no train leakage",
     "publication": "Private HF immutable revisions; verify downloaded member bytes, index, replay and assigned root/cursor ledger. Public GitHub metadata only."
   },
-  "schedule_revision": "first3_source_readiness_v2",
-  "schedule_note": "First three shards bias toward immediately available technical code and general anchors; remaining shards carry the remainder of the original lane budgets, conditional on measured rights-cleared yield.",
-  "custody_pins_file": "custody-pins.json"
+  "schedule_revision": "metta20_reallocate90_v3",
+  "schedule_note": "Preserve first three shards exactly. Reduce conditional MeTTa quota from 110M to 20M and redistribute 90M across the remaining twenty shards: 40M frontier reasoning, 30M verified games/procedural reasoning, 20M research taste. Geometry, nominal historical baseline, custody gates and checkpoint requirements unchanged. Source yield and correctness constraints remain.",
+  "custody_pins_file": "custody-pins.json",
+  "reallocation_receipt_file": "curriculum-rebalance-receipt.json"
 }
