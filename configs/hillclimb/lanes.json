@@ -120,7 +120,8 @@
         "etiquette_demo",
         "ldt_fixture",
         "ldt_planner_bench",
-        "ldt_portfolio_bench"
+        "ldt_portfolio_bench",
+        "ldt_dispatch_bench"
       ]
     }
   },
@@ -1124,6 +1125,33 @@
         "{python}",
         "-m",
         "datagoblin.ldt.portfolio_bench",
+        "--count",
+        "{count}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "count": {
+          "type": "int",
+          "min": 1,
+          "max": 96,
+          "default": 96
+        }
+      }
+    },
+    "ldt_dispatch_bench": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "description": "Exposed matched LDT proposal-repair, bounded one-edit and shared-probe controls; no model calls or promotion.",
+      "argv": [
+        "{python}",
+        "-m",
+        "datagoblin.ldt.joint_bench",
+        "--panel",
+        "final",
         "--count",
         "{count}",
         "--out",
