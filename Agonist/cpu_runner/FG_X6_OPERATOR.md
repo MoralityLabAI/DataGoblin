@@ -1,0 +1,43 @@
+# FG-X6 operator
+
+All engineering is in PR #159. The X5.10 real-checkpoint receipts at
+535dae9 establish 1.472x and 1.720x fused adaptive end-to-end gains on the
+400M checkpoint (32/64 tokens); the MLP projections consume 75.69% of
+serial decode. The oracle is not deployable.
+
+FG-X6.1: opt-in VNNI split integer accumulation for gate/up and down.
+Hosted Rust test: 36/36 bitwise cells plus native session parity.
+The down 2048x8960 kernel reaches 1.145x at batch 3; gate/up batch 1
+regresses to .952x. No general dispatch change.
+
+FG-X6.2: incremental causal suffix index, literal and overlapping periodic
+copy candidates, fit-only variable-length context table; 31 guesses max.
+The calibrated policy uses prefix acceptance, separate fit and calibration
+roots, measured verification cost and per-source/quality backoff with at
+least two cal roots. A conservative margin allows zero proposals.
+The adapter is a real 80/160/240-update AdamW cross-entropy fit with eight
+parallel continuation offsets, train-only shortlist and abstention on
+unknown predictions. The context-only and low-rank frontier-conditioned
+variants are fitted separately. Frozen target weights are never updated.
+Frontier parity failure blocks only the frontier adapter. No test labels
+enter training or routing. This is an engineering confirmation panel,
+not evidence of absence from pretraining or a reasoning capability test.
+
+FG-X6.3: X5.10 launcher with explicit --experiment x6. Held confirmation
+roots are newly authored; old fit/cal roots are reused. Smoke/standard/full
+evaluate 7/14/21 new real held roots, 32/64/128 emitted tokens, 1/2/3 repeats,
+with 64/96/128 teacher tokens. Per-pool tariffs and routing are recalibrated
+against the fused ordinary path. Primary pool runs all causal and oracle
+arms; extra thread counts run the reduced causal panel. Every result is
+checked against same-ISA ordinary greedy. Real target full-size native
+checkpoint and tokenizer are pinned by hashes. No GPU, paid APIs or server
+changes. Unavailable VNNI blocks MLP arms. Thread sweep is sequential and
+explicit; use additional threads only when the host is idle.
+
+    python -m Agonist.cpu_runner.fg_x5_10 --experiment x6 --preset smoke --threads 2 --skip-kernels --tokenizer TOKENIZER --out runs/fg-x6-smoke --model latest SHA SOURCE PACKED
+
+For a separate idle-host standard confirmation with scaling, use
+--preset standard --threads 2 --thread-sweep 2 4 6 10, a fresh output path,
+and the same source/cache. The launcher retains its RAM/RSS/wall guards.
+Return FG_X6_RESULTS.md, operation.json and x6-*.json/jsonl receipts.
+Never commit model weights, packed caches or private host paths.

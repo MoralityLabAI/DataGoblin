@@ -274,6 +274,50 @@ def report(out, manifest):
     (out/"FG_X5_10_RESULTS.md").write_text("\n".join(lines)+"\n", encoding="utf-8")
 
 
+def report_x6(out, manifest):
+    """Separate X6 report; existing X5 report and deployment remain unchanged."""
+    lines = ["# FG-X6 confirmation and CPU scaling", "",
+             f"Preset: {manifest['preset']}; source commit: {manifest.get('source_commit', 'unknown')}.",
+             "Frozen Q4 P16 target; per-thread calibration and held-root comparisons.",
+             "Oracle is diagnostic only. Thread counts are sequential, not concurrent.", "",
+             "| Operation | Status |", "|---|---|"]
+    lines.extend(f"| {j['label']} | {j['status']} |" for j in manifest["jobs"])
+    for job in manifest["jobs"]:
+        directory = out/job["label"]
+        identity = read_json(directory/"identity.json")
+        if not identity:
+            continue
+        lines.extend(["", f"## {job['label']}", "",
+                      f"Checkpoint: {identity.get('source_sha256', 'fixture')}; ISA: {identity['primary_isa']}.",
+                      f"Fixture: {identity['fixture']}."])
+        fit = read_json(directory/"x6-fit.json")
+        if fit:
+            lines.append(f"Fit: {fit['seconds']:.2f} s; context keys: {fit['context_keys']}.")
+            lines.append(f"Token adapter: {fit['token']}; frontier adapter: {fit['frontier']}.")
+        for plan in sorted(directory.glob("x6-plan-t*.json")):
+            threads = int(plan.stem.rsplit("t", 1)[1])
+            data = read_json(directory/f"x6-summary-t{threads}.json")
+            lines.extend(["", f"### {threads} native threads", ""])
+            if not data:
+                planned = read_json(plan, {}) or {}
+                observed = [r for r in read_rows(directory/"x6-held.jsonl") if r["threads"] == threads]
+                lines.append(f"Partial: {len(observed)}/{sum(planned.get('expected', {}).values())}; no speed claim.")
+                continue
+            lines.extend([f"Route: {data['route']}; held parity: {data['held_parity']}.", "",
+                          "| Arm | Parity/planned | Request TPS | Speedup | Lower 95% | Acceptance |",
+                          "|---|---:|---:|---:|---:|---:|"])
+
+            def fmt(value):
+                return "-" if value is None else f"{value:.3f}"
+
+            for arm, r in data["summary"].items():
+                lines.append(f"| {arm} | {r['parity_runs']}/{r['planned']} | {fmt(r['request_tps'])} | "
+                             f"{fmt(r['speedup'])} | {fmt(r['lower_95_speedup'])} | {fmt(r['acceptance'])} |")
+            lines.append(f"Blocked: {data['blocked']}.")
+    lines.extend(["", "Promotion remains independent-panel and host-specific. No production settings changed."])
+    (out/"FG_X6_RESULTS.md").write_text("\n".join(lines)+"\n", encoding="utf-8")
+
+
 def execute(args):
     models = validate_models(args.model)
     if (args.fixture and models) or (not args.fixture and not models):
@@ -293,6 +337,7 @@ def execute(args):
     except (OSError, subprocess.CalledProcessError):
         source_commit = "unknown"
     manifest = {"schema": "fg-x5.10.operation.v1", "fixture": args.fixture, "preset": args.preset,
+                "experiment": args.experiment, "thread_sweep": args.thread_sweep,
                 "threads": args.threads, "min_free_mib": args.min_free_mib, "max_rss_gib": args.max_rss_gib,
                 "max_wall_seconds": args.max_wall_seconds, "source_commit": source_commit, "jobs": []}
     dump(out/"operation.json", manifest)
@@ -300,6 +345,8 @@ def execute(args):
         manifest["jobs"].append({"label": label, **result})
         dump(out/"operation.json", manifest)
         report(out, manifest)
+        if args.experiment == "x6":
+            report_x6(out, manifest)
         print(f"{label}: {result['status']} {result.get('reason') or ''}", flush=True)
     def supervise(cmd, log):
         return supervised(cmd, log, env, deadline, args.min_free_mib, args.max_rss_gib)
@@ -327,7 +374,7 @@ def execute(args):
             directory.mkdir()
             config = {"directory": str(directory), "label": label, "kind": "kernel" if label == "kernel" else "model",
                       "fixture": args.fixture, "preset": args.preset, "threads": args.threads,
-                      "isa": args.isa, "tokenizer": str(args.tokenizer.resolve()) if args.tokenizer else None,
+                      "experiment": args.experiment, "thread_sweep": args.thread_sweep, "isa": args.isa, "tokenizer": str(args.tokenizer.resolve()) if args.tokenizer else None,
                       "model": model, "min_free_mib": args.min_free_mib, "max_rss_gib": args.max_rss_gib}
             request = directory/"request.json"
             dump(request, config)
@@ -342,6 +389,8 @@ def execute(args):
         record("operation", {"status": "error", "reason": str(exc)})
     finally:
         report(out, manifest)
+        if args.experiment == "x6":
+            report_x6(out, manifest)
     return 0 if all(j["status"] == "complete" for j in manifest["jobs"]) else 2
 
 
@@ -352,6 +401,8 @@ def main():
     p.add_argument("--tokenizer", type=Path)
     p.add_argument("--out", type=Path)
     p.add_argument("--preset", choices=("smoke", "standard", "full"), default="smoke")
+    p.add_argument("--experiment", choices=("x5.10", "x6"), default="x5.10")
+    p.add_argument("--thread-sweep", type=int, nargs="*", default=[])
     p.add_argument("--threads", type=int, default=2)
     p.add_argument("--min-free-mib", type=int, default=2048)
     p.add_argument("--max-rss-gib", type=float, default=8.)
@@ -366,11 +417,24 @@ def main():
         from .fg_x5_10_worker import kernel_worker, model_worker
 
         config = json.loads(a.worker.read_text(encoding="utf-8"))
-        (kernel_worker if config["kind"] == "kernel" else model_worker)(config)
+        if config["kind"] == "kernel":
+            kernel_worker(config)
+        elif config.get("experiment") == "x6":
+            from .fg_x6_worker import model_worker as x6_worker
+
+            x6_worker(config)
+        else:
+            model_worker(config)
         return
     if (a.out is None or not 1 <= a.threads <= 16 or a.min_free_mib < 512
             or a.max_rss_gib < 1 or a.max_wall_seconds < 30):
         p.error("invalid resource limits or missing --out")
+    if any(not 1 <= n <= 16 for n in a.thread_sweep):
+        p.error("invalid thread sweep")
+    if a.experiment != "x6" and a.thread_sweep:
+        p.error("thread sweep requires x6")
+    if a.experiment == "x6" and a.fixture and a.preset != "smoke":
+        p.error("X6 fixture supports smoke only")
     raise SystemExit(execute(a))
 
 
