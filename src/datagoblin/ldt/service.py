@@ -18,6 +18,8 @@ from typing import Any
 
 from training.rlt_gym.ldt35.gym import Machine, Session, suite, word
 
+from .planner import next_plan
+
 MAX_BATCH = 32
 MAX_SUFFIXES = 32
 MAX_MEMORY = 64
@@ -98,7 +100,7 @@ class Investigation:
         self.outcome: dict | None = None
         self.metrics = {"membership_ns": 0, "verification_ns": 0, "replay_ns": 0,
                         "execution_ns": 0, "replay_queries": 0, "issued": 0, "unresolved": 0,
-                        "rejected_submissions": 0}
+                        "rejected_submissions": 0, "planner_ns": 0, "planner_calls": 0}
         self.binding = digest({"schema": SCHEMA, "task": self.task_id, "version": self.version,
                                "split": self.split, "bound": self.bound, "alphabet": self.alphabet,
                                "teacher": table(self.teacher)})
@@ -186,6 +188,19 @@ class Investigation:
             if checked > self.budget + MAX_BATCH:
                 raise ValueError("conformance scan limit")
         return {"status": "needs_evidence" if missing else "ready", "words": missing, "complete": True}
+
+    def learn_plan(self, limit: int = MAX_BATCH) -> dict:
+        """Propose a bounded cold-learning step from already observed evidence."""
+        self._open()
+        limit = integer(limit, 1, MAX_BATCH)
+        started = time.perf_counter_ns()
+        self.metrics["planner_calls"] += 1
+        try:
+            return next_plan(self.ledger, alphabet=self.alphabet, bound=self.bound,
+                             max_length=self.max_length, remaining_queries=self.budget - len(self.ledger),
+                             remaining_symbols=self.symbol_budget - self.symbols, limit=limit)
+        finally:
+            self.metrics["planner_ns"] += time.perf_counter_ns() - started
 
     def _cover_shape(self, representatives: list, suffixes: list):
         p = self._words(representatives, self.bound)
