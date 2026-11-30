@@ -1,0 +1,103 @@
+{
+  "schema": "aleph.full-campaign.bulk-expansion.v1",
+  "base_bundle_commit": "42f6fa1ad3815fe48fbd443e3913bed8b81e5812",
+  "base_candidate_positions": 888518277,
+  "base_core_candidate_positions": 877550683,
+  "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+  "sources": [
+    {
+      "id": "julia",
+      "lane": "code",
+      "repo": "EleutherAI/proof-pile-2",
+      "revision": "39e54c656f5105a6267b9befc6fc8e2176109fd5",
+      "directory": "algebraic-stack/train",
+      "file_pattern": "^julia[0-9]+\\.jsonl\\.zst$",
+      "format": "jsonl_zstd",
+      "source_kind": "stack",
+      "published_tokens": 531000000,
+      "selection": "all_matching_train_objects"
+    },
+    {
+      "id": "agda",
+      "lane": "formal_math",
+      "repo": "EleutherAI/proof-pile-2",
+      "revision": "39e54c656f5105a6267b9befc6fc8e2176109fd5",
+      "directory": "algebraic-stack/train",
+      "file_pattern": "^agda[0-9]+\\.jsonl\\.zst$",
+      "format": "jsonl_zstd",
+      "source_kind": "stack",
+      "published_tokens": 35200000,
+      "selection": "all_matching_train_objects"
+    },
+    {
+      "id": "idris",
+      "lane": "formal_math",
+      "repo": "EleutherAI/proof-pile-2",
+      "revision": "39e54c656f5105a6267b9befc6fc8e2176109fd5",
+      "directory": "algebraic-stack/train",
+      "file_pattern": "^idris[0-9]+\\.jsonl\\.zst$",
+      "format": "jsonl_zstd",
+      "source_kind": "stack",
+      "published_tokens": 10900000,
+      "selection": "all_matching_train_objects"
+    },
+    {
+      "id": "gap",
+      "lane": "formal_math",
+      "repo": "EleutherAI/proof-pile-2",
+      "revision": "39e54c656f5105a6267b9befc6fc8e2176109fd5",
+      "directory": "algebraic-stack/train",
+      "file_pattern": "^gap[0-9]+\\.jsonl\\.zst$",
+      "format": "jsonl_zstd",
+      "source_kind": "stack",
+      "published_tokens": 3600000,
+      "selection": "all_matching_train_objects"
+    },
+    {
+      "id": "oercommons",
+      "lane": "general_anchor",
+      "repo": "common-pile/oercommons_filtered",
+      "revision": null,
+      "directory": "",
+      "file_pattern": "^oercommons-\\d+\\.json\\.gz$",
+      "format": "jsonl_gzip",
+      "source_kind": "common_pile",
+      "published_documents": 5249,
+      "selection": "all_matching_train_objects"
+    },
+    {
+      "id": "public_domain_review",
+      "lane": "general_anchor",
+      "repo": "common-pile/public_domain_review_filtered",
+      "revision": null,
+      "directory": "",
+      "file_pattern": "^.*\\.json\\.gz$",
+      "format": "jsonl_gzip",
+      "source_kind": "common_pile",
+      "selection": "all_matching_train_objects"
+    },
+    {
+      "id": "doab",
+      "lane": "general_anchor",
+      "repo": "common-pile/doab_filtered",
+      "revision": null,
+      "directory": "",
+      "file_pattern": "^.*\\.json\\.gz$",
+      "format": "jsonl_gzip",
+      "source_kind": "common_pile",
+      "selection": "whole_members_within_byte_budget",
+      "max_compressed_bytes": 2000000000,
+      "max_members": 4
+    }
+  ],
+  "policy": {
+    "metadata_only": true,
+    "external_payload_republication": false,
+    "source_snapshot_resolution": "Use existing fixed revision where specified; otherwise resolve public HEAD once and freeze immutable file list before reading data.",
+    "source_dedup": "Exact source content hashes and logical source roots; prior private corpus still required",
+    "rights": "Explicit upstream per-row license and originating provenance required. Preserve per-row source identity. Review remains required.",
+    "no_quota_changes": true
+  },
+  "admitted_positions": 0,
+  "training_ready": false
+}
