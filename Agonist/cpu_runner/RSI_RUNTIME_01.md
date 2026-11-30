@@ -385,3 +385,91 @@ hard RSS and wall caps, real CPU feature and power-state records, and no
 concurrent native jobs. Never commit checkpoint paths or private cases.
 K05 measures the joint effect of reviewed existing features; it does not
 introduce a new default kernel.
+
+## K05 replicated factorial dispositions (2026-11-30)
+
+Both runs 46338064292 (artifact 15340704874) and 46341322409
+(artifact 15341518932) completed the width-256 and width-512 fixtures.
+Latest head 555dfd0e: all five workflows passed; full CI 46341322404
+recorded 712 passed, 14 skipped, Ruff clean; native Python 61 passed.
+
+| Width / threads | K04 median range (two runs) | K04 both gates | K05 median range | K05 both gates |
+|---|---:|---|---:|---|
+| 256 / 1 | 1.001–1.046 | no | 1.021–1.042 | no |
+| 256 / 2 | 1.100–1.199 | no | 1.123–1.208 | yes |
+| 256 / 4 | 1.161–1.302 | yes | 1.155–1.226 | yes |
+| 512 / 1 | 0.995–1.029 | no | 1.022–1.039 | no |
+| 512 / 2 | 1.005–1.028 | no | 1.047–1.076 | no |
+| 512 / 4 | 1.044–1.099 | yes | 1.052–1.095 | no |
+
+K04 at four threads is the most reproducible VNNI candidate across the
+two model widths. K05 has replicated gates at width 256 and remains
+experimental at width 512. No universal speedup or positive interaction
+claim. K02's last two median gains were 5.7268865 and 6.0031945 against
+the forced AVX2 scalar fallback. Fixture medians do not qualify Aleph.
+
+## RSI-K06: prospective real-weight qualification
+
+Freeze one candidate and one exact runtime profile per campaign. Use K02
+with AVX2, K04 with AVX512 and four threads, and K05 with AVX512 and four
+threads as the initial experimental catalog. Each candidate runs on the
+real Q4 P16 packed 1B checkpoint under externally capped CPU-only workers.
+A separate control process builds the oracle using the same ISA and
+thread profile. Four, six or eight alternating pairs compare the same
+workload; startup is outside the primary decode metric. Each candidate
+must match all teacher-forced logits, top-1 and greedy tokens and restore
+parity. Every paired decode speedup must be at least 1.03.
+
+A dev campaign can only become eligible_confirmation. A confirm campaign
+requires a SHA256-pinned real dev receipt with the same contract and
+recomputed passing gate. The shape sequence, profile, source commit,
+host/condition tag, packed/source/binary digests, custody digest and
+budget are fixed. Both phases use disjoint operator-owned prompt roots,
+hashed separately per prompt regardless of batch grouping. This checks
+literal-root overlap, not semantic lineage. CPU capability records must
+match. A confirmation pass is only eligible_independent_review; no
+automatic installation, policy change or promotion. The operator must
+still record hardware model, power state, CPU load, external cap evidence
+and lineage custody, and review absolute throughput and failure records.
+Use stable pinned paths; do not modify artifacts while workers use them.
+
+Manifest outline (replace all private paths and digests; not committed
+operator inputs):
+
+```json
+{
+  "phase": "dev",
+  "candidate": "k04",
+  "source_commit": "<40 hex reviewed source commit>",
+  "host_tag": "ryzen365-idle-cpu",
+  "profile": {"isa": "avx512", "threads": 4, "affinity": "os_default"},
+  "source_sha256": "<64 hex source safetensors>",
+  "packed": {"path": "/private/aleph.alephp", "sha256": "<64 hex>"},
+  "libraries": {
+    "control": {"path": "/private/lib-control.so", "sha256": "<64 hex>"},
+    "candidate": {"path": "/private/lib-k04.so", "sha256": "<64 hex>"}
+  },
+  "cases": {"path": "/private/dev-cases.json", "sha256": "<64 hex>"},
+  "custody": {"path": "/private/custody.json", "sha256": "<64 hex>"},
+  "rounds": 4,
+  "timeout_s": 300,
+  "budget_s": 2400
+}
+```
+
+Cases retain the earlier prompt/continuation token-array format; choose
+two or more short single-stream cases initially (VNNI candidates require
+B=1). K02 permits batched cases; use distinct campaigns per batch bucket
+rather than averaging unrelated workloads. Custody JSON has exactly
+train/dev/confirm arrays of prompt-root SHA256s, generated via
+`roots_and_shape(cases)`. The real oracle and KV caps are 128 MiB each;
+reduce cases if necessary. Run with a hard external RSS and wall limit:
+
+    python -m Agonist.cpu_runner.rsi_confirm --manifest /private/k04-dev.json --out /private/k04-dev-receipt.json
+
+For confirm change phase and cases to the sealed holdout with the same
+shape sequence, and add dev_receipt {path, sha256}. Leave all other
+contract fields unchanged. Use a new receipt file. Repeat separately for
+K02 (forced avx2) and K05 (combined VNNI). A failed candidate or timed-out
+pair remains in the receipt. Do not infer actual real-weight speedup from
+the controller tests.
