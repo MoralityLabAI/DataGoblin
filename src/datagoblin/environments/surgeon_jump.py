@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-from itertools import product
+from itertools import pairwise, product
 from time import perf_counter
 
 from datagoblin.environments import surgeon_teacher as t
@@ -12,7 +12,7 @@ def direct_menu(prefix):
     """Convert cumulative prefix costs to single independently checked transaction costs."""
     t.validate(prefix)
     return tuple((row[0], *(t.Level(v.cost - prev.cost, v.lower, v.upper)
-                            for prev, v in zip(row[:-1], row[1:], strict=True))) for row in prefix)
+                            for prev, v in pairwise(row))) for row in prefix)
 
 
 def validate(menu):
