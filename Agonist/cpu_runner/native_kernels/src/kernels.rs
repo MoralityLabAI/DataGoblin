@@ -1622,6 +1622,7 @@ pub fn rope_apply_interleaved(
     sin_row: &[f32],
 ) {
     let half = head_dim / 2;
+    #[cfg(not(feature = "rsi-rope-chunks"))]
     for h in 0..n_heads {
         let hv = &mut vec[h * head_dim..(h + 1) * head_dim];
         for p in 0..half {
@@ -1631,6 +1632,24 @@ pub fn rope_apply_interleaved(
             let s = sin_row[p];
             hv[2 * p] = a * c - b * s;
             hv[2 * p + 1] = a * s + b * c;
+        }
+    }
+    // RSI-K01: hoist bounds checks and expose independent pair operations to
+    // the optimizer, with exactly the original arithmetic and odd-tail behavior.
+    #[cfg(feature = "rsi-rope-chunks")]
+    {
+        if n_heads == 0 || head_dim == 0 {
+            return;
+        }
+        let cos = &cos_row[..half];
+        let sin = &sin_row[..half];
+        for hv in vec[..n_heads * head_dim].chunks_exact_mut(head_dim) {
+            for (pair, (&c, &s)) in hv.chunks_exact_mut(2).zip(cos.iter().zip(sin.iter())) {
+                let a = pair[0];
+                let b = pair[1];
+                pair[0] = a * c - b * s;
+                pair[1] = a * s + b * c;
+            }
         }
     }
 }
@@ -1767,5 +1786,37 @@ unsafe fn axpy_f32_avx2(dst: *mut f32, src: *const f32, alpha: f32, n: usize) {
     while i < n {
         *dst.add(i) += alpha * *src.add(i);
         i += 1;
+    }
+}
+
+
+#[cfg(test)]
+mod rsi_rope_tests {
+    use super::rope_apply_interleaved;
+
+    #[test]
+    fn rsi_k01_matches_indexed_reference() {
+        for heads in [1, 3, 8] {
+            for dim in [1, 2, 15, 16, 32, 64, 128] {
+                let cos: Vec<f32> = (0..dim / 2).map(|p| (p as f32 * 0.17).cos()).collect();
+                let sin: Vec<f32> = (0..dim / 2).map(|p| (p as f32 * 0.17).sin()).collect();
+                let input: Vec<f32> = (0..heads * dim + 3)
+                    .map(|i| (i as f32 * 0.31).sin()).collect();
+                let mut reference = input.clone();
+                for h in 0..heads {
+                    for p in 0..dim / 2 {
+                        let idx = h * dim + 2 * p;
+                        let a = reference[idx];
+                        let b = reference[idx + 1];
+                        reference[idx] = a * cos[p] - b * sin[p];
+                        reference[idx + 1] = a * sin[p] + b * cos[p];
+                    }
+                }
+                let mut actual = input;
+                rope_apply_interleaved(&mut actual, heads, dim, &cos, &sin);
+                assert_eq!(actual.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
+                           reference.iter().map(|x| x.to_bits()).collect::<Vec<_>>());
+            }
+        }
     }
 }

@@ -37,6 +37,18 @@ jobs:
           python -m pytest -s -v Agonist/cpu_runner/test_native_shared_prefill.py --junitxml=native-certstop-receipts/junit.xml | tee native-certstop-receipts/pytest.txt
       - name: Verify completion deployment API and packed checkpoint loading
         run: python -m pytest -v Agonist/cpu_runner/test_serve.py
+      - name: Build reviewed RSI-K01 candidate and verify exact RoPE parity
+        working-directory: Agonist/cpu_runner/native_kernels
+        run: |
+          cargo test --release rsi_k01_matches_indexed_reference
+          cargo test --release --features rsi-rope-chunks --target-dir "${RUNNER_TEMP}/rsi-k01" rsi_k01_matches_indexed_reference
+          cargo build --release --features rsi-rope-chunks --target-dir "${RUNNER_TEMP}/rsi-k01"
+      - name: Run paired baseline and candidate binaries and retain fixture receipt
+        run: |
+          python -m Agonist.cpu_runner.rsi_fixture_benchmark \
+            --baseline-library Agonist/cpu_runner/native_kernels/target/release/libaleph_cpu_kernels.so \
+            --candidate-library "${RUNNER_TEMP}/rsi-k01/release/libaleph_cpu_kernels.so" \
+            --out native-certstop-receipts/rsi-k01.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

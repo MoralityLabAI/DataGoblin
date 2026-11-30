@@ -236,3 +236,17 @@ A statistical power analysis and independent replication remain required.
 
 GDK exposes only the bounded offline `rsi_runtime_fixture` recipe in
 research_loop. Real runs and binary admission remain operator-owned.
+
+## RSI-K01: first reviewed two-binary fixture candidate
+
+The optional Rust feature `rsi-rope-chunks` rewrites the interleaved RoPE
+inner loop using bounded disjoint two-element slices, with a hypothesis of
+fewer bounds checks and better optimization. The original code stays the
+default. Rust tests compare bitwise outputs for multiple head dimensions,
+including odd tails, and verify untouched trailing data. CI compiles and
+qualifies distinct binaries in separate workers against the same packed
+public random-weight model. The fixture records matched process and
+decode ratios in `rsi-k01.json` even if the candidate fails qualification.
+A passing correctness test establishes finite-case agreement, and a fixture
+timing establishes only engineering evidence, not a real-weight gain or
+promotion. No feature-enabled library replaces the default build.
