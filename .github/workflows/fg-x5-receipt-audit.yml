@@ -1,0 +1,24 @@
+name: FG-X5.10 raw receipt audit
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'Agonist/cpu_runner/fg_x5_10_receipt_audit.py'
+      - 'Agonist/cpu_runner/receipts/fg-x5-10-20261130/**'
+      - '.github/workflows/fg-x5-receipt-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python Agonist/cpu_runner/fg_x5_10_receipt_audit.py --out /tmp/fg-x5-receipt-audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fg-x5-receipt-audit
+          path: /tmp/fg-x5-receipt-audit.json
