@@ -9,6 +9,7 @@ from torch import nn
 from Agonist.pkm01 import world
 
 ARMS = ('direct', 'cold', 'factorized', 'route_aux', 'shuffled_aux')
+TOPOLOGY = ('separable_aux', 'factor_aux', 'mlp_shuffled_aux')
 
 
 class Hop(nn.Module):
@@ -18,20 +19,26 @@ class Hop(nn.Module):
         self.entities = nn.Embedding(64, width)
         self.relations = nn.Embedding(8, width)
         self.query = nn.Linear(2 * width, 2 * width)
+        if arm == 'mlp_shuffled_aux':
+            self.query = nn.Sequential(nn.Linear(2 * width, 4 * width), nn.GELU(), nn.Linear(4 * width, 2 * width))
         self.left = nn.Parameter(torch.randn(64, width) / width**0.5)
         self.right = nn.Parameter(torch.randn(8, width) / width**0.5)
         self.values = nn.Embedding(512, 64)
         permutation = torch.randperm(512, generator=torch.Generator().manual_seed(seed + 831))
+        if arm == 'separable_aux':
+            gen = torch.Generator().manual_seed(seed + 831)
+            permutation = (torch.randperm(64, generator=gen)[:, None] * 8
+                           + torch.randperm(8, generator=gen)[None, :]).flatten()
         self.register_buffer('permutation', permutation)
 
     def forward(self, x, r):
         target = x * 8 + r
-        if self.arm == 'shuffled_aux':
+        if self.arm in ('shuffled_aux', 'separable_aux', 'mlp_shuffled_aux'):
             target = self.permutation[target]
         if self.arm == 'direct':
             return self.values(target), None, target[:, None], target
         e, rel = self.entities(x), self.relations(r)
-        if self.arm == 'factorized':
+        if self.arm in ('factorized', 'factor_aux'):
             # Explicit product structure, trainable embeddings and key tables.
             q, s = e, rel
         else:
@@ -90,6 +97,7 @@ def run(arm, seed, steps, batch, value_init):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--arms', nargs='+', choices=ARMS + TOPOLOGY, default=list(ARMS))
     p.add_argument('--steps', type=int, default=300)
     p.add_argument('--batch', type=int, default=64)
     p.add_argument('--seeds', nargs='+', type=int, default=[11, 22, 33])
@@ -99,7 +107,7 @@ def main():
     if min(a.steps, a.batch) < 1 or a.out.exists():
         p.error('invalid budget or existing output')
     torch.set_num_threads(1)
-    rows = [run(arm, seed, a.steps, a.batch, a.value_init) for seed in a.seeds for arm in ARMS]
+    rows = [run(arm, seed, a.steps, a.batch, a.value_init) for seed in a.seeds for arm in a.arms]
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with a.out.open('x', encoding='utf-8') as f:
         json.dump({'scope': 'one-hop fact training; development composition', 'rows': rows}, f, indent=2)
