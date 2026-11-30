@@ -42,6 +42,7 @@ def test_oracle_memory_estimate():
 
 
 def test_native_fixture_if_built(tmp_path, monkeypatch):
+    import json
     import sys
 
     pytest.importorskip("torch")
@@ -57,8 +58,6 @@ def test_native_fixture_if_built(tmp_path, monkeypatch):
         "--thread-cap", "1", "--out", str(out),
     ])
     main()
-    import json
-
     receipt = json.loads(out.read_text())
     assert receipt["fixture"] is True
     row = receipt["rows"][0]

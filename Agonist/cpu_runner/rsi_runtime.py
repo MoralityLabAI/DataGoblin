@@ -217,9 +217,12 @@ class Evaluator:
         """Fresh private sessions, warmup/verification outside the timing window."""
         elapsed, prefill, tokens = 0.0, 0.0, 0
         with self.pool(profile) as (pool, setup):
+            verification_start = time.perf_counter()
             parity, error = self.check(pool, profile, oracle)
+            verification_s = time.perf_counter() - verification_start
             if not parity:
-                return {"parity": False, "max_abs_error": error, "setup_s": setup}
+                return {"parity": False, "max_abs_error": error, "setup_s": setup,
+                        "verification_s": verification_s}
             oracle_index = 0
             for prompt, follow in self.cases:
                 oracle_index += follow.shape[1] + 1
@@ -234,12 +237,14 @@ class Evaluator:
                     if visits != follow.shape[1] * len(self.word):
                         raise RuntimeError("unexpected timed visit count")
                     if not self.torch.equal(self.torch.cat([first[:, None], rest], dim=1), expected_greedy):
-                        return {"parity": False, "max_abs_error": error, "setup_s": setup}
+                        return {"parity": False, "max_abs_error": error, "setup_s": setup,
+                        "verification_s": verification_s}
                     prefill += middle - start
                     elapsed += end - middle
                     tokens += follow.numel()
         return {"parity": True, "max_abs_error": error, "setup_s": setup,
-                "decode_s": elapsed, "prefill_s": prefill, "decode_tokens": tokens}
+                "decode_s": elapsed, "prefill_s": prefill, "decode_tokens": tokens,
+                "verification_s": verification_s}
 
 
 def evaluate(evaluator, baseline, candidates, *, repeats, budget_s, min_gain):
@@ -313,10 +318,11 @@ def main():
     parser.add_argument("--cache-mib", type=int, default=128)
     parser.add_argument("--oracle-mib", type=int, default=128)
     parser.add_argument("--split", choices=("dev", "confirm"), default="dev")
+    parser.add_argument("--deployment-study", action="store_true", help="matched cold-model vs resident episodes")
     args = parser.parse_args()
     baseline = parse_profile(args.baseline)
     candidates = [parse_profile(x) for x in args.candidate]
-    if not 1 <= len(candidates) <= MAX_PROFILES or len(set(candidates + [baseline])) != len(candidates) + 1:
+    if not 1 <= len(candidates) <= MAX_PROFILES or len(set([*candidates, baseline])) != len(candidates) + 1:
         parser.error("profiles must be unique and bounded")
     if not 1 <= args.thread_cap <= min(16, os.cpu_count() or 1):
         parser.error("invalid thread cap")
@@ -357,34 +363,53 @@ def main():
         parser.error("reference-logit estimate exceeds oracle cap; reduce cases or batch/decode length")
     caps = nb.cpu_caps()
     for profile in [baseline, *candidates]:
-        if profile.isa != "auto" and profile.isa != "scalar":
-            if not caps.get("avx512f" if profile.isa == "avx512" else "avx2", False):
-                parser.error(f"unsupported hardware ISA: {profile.isa}")
+        if profile.isa not in ("auto", "scalar") and not caps.get(
+            "avx512f" if profile.isa == "avx512" else "avx2", False
+        ):
+            parser.error(f"unsupported hardware ISA: {profile.isa}")
     word = schedule(2, 0 if args.fixture else 1, num_physical_blocks=cfg.num_physical_blocks,
                     core_start=cfg.core_start, core_end=cfg.core_end)
-    started = time.perf_counter()
-    model = (nb.NativeModelHandle(AlephCPU(cfg).eval(), dtype=args.dtype, pack_mode="prepacked16")
-             if args.fixture else nb.NativeModelHandle.from_safetensors_streaming(
-                 args.checkpoint, cfg, dtype=args.dtype, pack_mode="prepacked16"))
-    load_s = time.perf_counter() - started
-    try:
-        evaluator = Evaluator(model, cases, word, atol=args.atol, rtol=args.rtol, cache_limit=args.cache_mib << 20)
-        rows, elapsed = evaluate(evaluator, baseline, candidates, repeats=args.repeats,
-                                 budget_s=args.budget_s, min_gain=args.min_gain)
-        receipt = {"schema": "rsi-runtime-01-v1", "fixture": args.fixture, "split": args.split,
-                   "checkpoint_sha256": args.sha256.lower() if args.sha256 else None,
-                   "cases_sha256": case_digest(cases), "dtype": args.dtype, "pack_mode": "prepacked16",
-                   "config": asdict(cfg), "word": word, "kv_dtype": "fp32",
-                   "baseline": asdict(baseline), "requested_profiles": [asdict(x) for x in candidates],
-                   "repeats": args.repeats, "atol": args.atol, "rtol": args.rtol, "min_gain": args.min_gain,
-                   "thread_cap": args.thread_cap, "cache_limit_mib": args.cache_mib,
-                   "oracle_limit_mib": args.oracle_mib, "oracle_estimated_bytes": reference_bytes,
-                   "cpu_caps": caps, "platform": platform.platform(), "torch_version": torch.__version__,
-                   "model_load_s": load_s, "resident_weight_bytes": model.total_bytes,
-                   "soft_budget_s": args.budget_s, "evaluation_s": elapsed,
-                   "completed_profiles": len(rows), "rows": rows}
-    finally:
-        model.close()
+    def make_model():
+        if args.fixture:
+            # Each reconstructed fixture must have bit-identical weights.
+            with torch.random.fork_rng(devices=[]):
+                torch.manual_seed(137)
+                return nb.NativeModelHandle(AlephCPU(cfg).eval(), dtype=args.dtype, pack_mode="prepacked16")
+        return nb.NativeModelHandle.from_safetensors_streaming(
+            args.checkpoint, cfg, dtype=args.dtype, pack_mode="prepacked16")
+
+    def make_evaluator(model):
+        return Evaluator(model, cases, word, atol=args.atol, rtol=args.rtol, cache_limit=args.cache_mib << 20)
+
+    receipt = {"schema": "rsi-runtime-02-v1" if args.deployment_study else "rsi-runtime-01-v1",
+               "fixture": args.fixture, "split": args.split,
+               "checkpoint_sha256": args.sha256.lower() if args.sha256 else None,
+               "cases_sha256": case_digest(cases), "dtype": args.dtype, "pack_mode": "prepacked16",
+               "config": asdict(cfg), "word": word, "kv_dtype": "fp32",
+               "baseline": asdict(baseline), "requested_profiles": [asdict(x) for x in candidates],
+               "repeats": args.repeats, "atol": args.atol, "rtol": args.rtol, "min_gain": args.min_gain,
+               "thread_cap": args.thread_cap, "cache_limit_mib": args.cache_mib,
+               "oracle_limit_mib": args.oracle_mib, "oracle_estimated_bytes": reference_bytes,
+               "cpu_caps": caps, "platform": platform.platform(), "torch_version": torch.__version__,
+               "native_library_sha256": file_sha256(nb._find_library()), "soft_budget_s": args.budget_s}
+    if args.deployment_study:
+        from .rsi_deployment import run_deployment
+
+        receipt["deployment"] = run_deployment(
+            make_model, make_evaluator, baseline, candidates, repeats=args.repeats, budget_s=args.budget_s,
+        )
+    else:
+        started = time.perf_counter()
+        model = make_model()
+        load_s = time.perf_counter() - started
+        try:
+            evaluator = make_evaluator(model)
+            rows, elapsed = evaluate(evaluator, baseline, candidates, repeats=args.repeats,
+                                     budget_s=args.budget_s, min_gain=args.min_gain)
+            receipt.update({"model_load_s": load_s, "resident_weight_bytes": model.total_bytes,
+                            "evaluation_s": elapsed, "completed_profiles": len(rows), "rows": rows})
+        finally:
+            model.close()
     # Exclusive creation preserves evaluated receipts. No raw prompts or logits.
     with args.out.open("x", encoding="utf-8") as f:
         json.dump(receipt, f, indent=2, allow_nan=False)

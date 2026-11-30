@@ -81,3 +81,39 @@ For a deployment horizon H, report the observed saved CPU-seconds
 H*(baseline seconds/request - candidate seconds/request) divided by total
 discovery, build, verification and deployment CPU-seconds. Do not infer
 self-improvement from a microbenchmark or a fixture. 
+
+## RSI-RUNTIME-02: matched deployment cost
+
+Run the same fixture or real checkpoint command with `--deployment-study`.
+This uses the source streaming path for the real checkpoint. It constructs a
+common frozen baseline oracle once, closes its model, and alternates paired
+episodes. The resident episode loads once and tests every profile; the cold
+episode reconstructs and closes the model for every profile. Both evaluate
+identical profiles in identical order on the same cases, with a rotated
+candidate order and alternating arm order across rounds. After each candidate,
+the baseline is checked again. Incomplete or failed rounds are retained and
+excluded from matched speedup ratios. No simultaneous model handles.
+
+Report model load/close, pool setup, prefill, decode, verification, restore,
+total wall time and process CPU time independently. The common oracle cost is
+reported separately and included in the soft overall budget. The budget is
+checked between matched rounds, not during a round. Each matched round has
+equal candidate work; this is not yet equal-budget adaptive search.
+
+Cold here means actual native model reconstruction in the same process; it
+does not mean process restart or cold filesystem cache. Source safetensors
+streaming may be slower than a verified packed cache load. Do not extrapolate
+the result to SGLang or a production server. No fixture ratio qualifies a
+model optimization. Use an external process wall/RSS cap for real runs.
+
+    python -m Agonist.cpu_runner.rsi_runtime --fixture --dtype fp32 \
+      --baseline auto:1:os_default --candidate scalar:1:os_default \
+      --candidate auto:2:os_default --thread-cap 2 --deployment-study \
+      --out /tmp/rsi_deployment_fixture.json
+
+    python -m pytest tests/unit/test_rsi_deployment.py
+
+The next rung is a persistent worker vs fresh process benchmark with the
+fastest verified packed-weight load, followed by versioned kernel ABI
+selection and a separate quality-gated policy search. No native code
+candidate is loaded by this implementation.
