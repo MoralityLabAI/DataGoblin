@@ -1,12 +1,12 @@
 """Output-only semantic contract gym. Environment-owned teacher and query log.
 Run the CLI in a separate trusted worker; never expose teacher files to agents.
 """
-from collections import deque
-from dataclasses import asdict, dataclass
-from itertools import combinations, product
 import argparse
 import json
 import sys
+from collections import deque
+from dataclasses import asdict, dataclass
+from itertools import combinations, product
 from pathlib import Path
 
 
@@ -53,8 +53,8 @@ def distinct_suffix(machine, i, j):
         seen.add((a, b))
         if machine.outputs[a] != machine.outputs[b]:
             return w
-        for k, (x, y) in enumerate(zip(machine.transitions[a], machine.transitions[b])):
-            queue.append((x, y, w + (k,)))
+        for k, (x, y) in enumerate(zip(machine.transitions[a], machine.transitions[b], strict=True)):
+            queue.append((x, y, (*w, k)))
     return None
 
 
@@ -115,7 +115,10 @@ class Session:
         self._terminal = None
 
     def public(self):
-        return {'state_bound': self.bound, 'alphabet': list(range(self.alphabet)), 'query_budget': self.budget, 'max_word_length': self.max_length}
+        return {
+            'state_bound': self.bound, 'alphabet': list(range(self.alphabet)),
+            'query_budget': self.budget, 'max_word_length': self.max_length,
+        }
 
     def query(self, value):
         if self._terminal is not None:
@@ -131,7 +134,8 @@ class Session:
         p = [word(w, self.alphabet, self.max_length) for w in proof['representatives']]
         w = [word(x, self.alphabet, self.max_length) for x in proof['suffixes']]
         n = self.bound
-        if len(p) != n or len(set(p)) != n or () not in p or () not in w or len(set(w)) != len(w) or len(w) > self.budget:
+        if (len(p) != n or len(set(p)) != n or () not in p or () not in w
+                or len(set(w)) != len(w) or len(w) > self.budget):
             raise ValueError('cover shape')
         sig = [tuple(self._ledger[a + b] for b in w) for a in p]
         if len(set(sig)) != n:
@@ -140,12 +144,19 @@ class Session:
         for a in p:
             row = []
             for symbol in range(self.alphabet):
-                consistent = [j for j in range(n) if all(a + (symbol,) + suffix not in self._ledger or self._ledger[a + (symbol,) + suffix] == sig[j][k] for k, suffix in enumerate(w))]
+                consistent = [
+                    j for j in range(n)
+                    if all((*a, symbol, *suffix) not in self._ledger
+                           or self._ledger[(*a, symbol, *suffix)] == sig[j][k]
+                           for k, suffix in enumerate(w))
+                ]
                 if len(consistent) != 1:
                     raise ValueError('successor not certified')
                 row.append(consistent[0])
             trans.append(row)
-        return Machine.parse({'T': trans, 'Y': [s[w.index(())] for s in sig], 'start': p.index(())}, self.alphabet, n)
+        return Machine.parse(
+            {'T': trans, 'Y': [s[w.index(())] for s in sig], 'start': p.index(())}, self.alphabet, n,
+        )
 
     def submit(self, proof):
         """Promotion is terminal; rejected submissions leave no verified result."""
@@ -163,7 +174,9 @@ class Session:
                 raise ValueError('unknown proof type')
         except (ValueError, KeyError, TypeError, IndexError):
             return Outcome(False, 'certificate rejected', len(self._ledger), sum(map(len, self._ledger)))
-        self._terminal = Outcome(True, 'conditional exact task equivalence', len(self._ledger), sum(map(len, self._ledger)), hyp)
+        self._terminal = Outcome(
+            True, 'conditional exact task equivalence', len(self._ledger), sum(map(len, self._ledger)), hyp,
+        )
         return self._terminal
 
     def abstain(self):
