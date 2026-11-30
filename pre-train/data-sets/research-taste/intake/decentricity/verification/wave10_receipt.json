@@ -1,0 +1,125 @@
+{
+  "schema": "decentricity_verifier_pilot_v1",
+  "seed": 20261201,
+  "python_version": "3.13.5",
+  "candidate_records": 192,
+  "unique_root_hashes": 288,
+  "learner_text_characters": 227930,
+  "learner_text_utf8_bytes": 227930,
+  "candidate_jsonl_sha256": "9126c222db431785d6773ff4fec93ef45dc8b5da62a6081a44d23e70166d84da",
+  "results": {
+    "certificate_dag": {
+      "public_dev": {
+        "baseline_exact": {
+          "direct_gate": 2,
+          "score_only": 0
+        },
+        "baseline_item_correct": {
+          "direct_gate": 221,
+          "score_only": 109
+        },
+        "item_agreement": 332,
+        "items": 332,
+        "reference_agreement": 32,
+        "roots": 32
+      },
+      "train_candidate": {
+        "baseline_exact": {
+          "direct_gate": 15,
+          "score_only": 1
+        },
+        "baseline_item_correct": {
+          "direct_gate": 312,
+          "score_only": 150
+        },
+        "item_agreement": 429,
+        "items": 429,
+        "reference_agreement": 64,
+        "roots": 64
+      }
+    },
+    "memory_revision": {
+      "public_dev": {
+        "baseline_exact": {
+          "arrival_order": 0
+        },
+        "baseline_item_correct": {
+          "arrival_order": 64
+        },
+        "item_agreement": 288,
+        "items": 288,
+        "reference_agreement": 32,
+        "roots": 32
+      },
+      "train_candidate": {
+        "baseline_exact": {
+          "arrival_order": 1
+        },
+        "baseline_item_correct": {
+          "arrival_order": 77
+        },
+        "item_agreement": 256,
+        "items": 256,
+        "reference_agreement": 64,
+        "roots": 64
+      }
+    },
+    "rule_revision": {
+      "public_dev": {
+        "baseline_exact": {
+          "stale_old_rules": 0
+        },
+        "baseline_item_correct": {
+          "stale_old_rules": 267
+        },
+        "item_agreement": 384,
+        "items": 384,
+        "reference_agreement": 32,
+        "roots": 32
+      },
+      "train_candidate": {
+        "baseline_exact": {
+          "stale_old_rules": 0
+        },
+        "baseline_item_correct": {
+          "stale_old_rules": 365
+        },
+        "item_agreement": 512,
+        "items": 512,
+        "reference_agreement": 64,
+        "roots": 64
+      }
+    }
+  },
+  "source_files": [
+    {
+      "path": "dec_verifier.py",
+      "git_blob": "067e6be2966e521aa85196420d5bad818d4b8759",
+      "sha256": "23092cc5d0999f287da2336970bf765800178a7c30a7dc3cd2be83177c31d459"
+    },
+    {
+      "path": "test_dec_verifier.py",
+      "git_blob": "2049924ff2255836e8a306ced95619e6848535fd",
+      "sha256": "6276ec8d40d13610f2c9500e067c3b8b8e118e6efd2a0b459a7d7fcfde721693"
+    }
+  ],
+  "local_tests": {
+    "passed": 8,
+    "failed": 0
+  },
+  "candidate_archive": {
+    "file": "decentricity_wave10_verifier_pilot.zip",
+    "bytes": 59639,
+    "sha256": "86e27927783ae3f4548b1b41612d12ac178956023dea593306f0fb6994537603",
+    "crc_and_member_hashes": "pass",
+    "note": "User-delivered archive; synthetic candidate output is locally generated, not committed as a payload."
+  },
+  "admitted_training_tokens": 0,
+  "production_tokens": null,
+  "limitations": [
+    "Finite synthetic fixtures, not model training or upstream replication.",
+    "Two algorithms from the same author; independent reviewer pending.",
+    "Dev seeds are public and excluded from candidate output; not an independent held-out benchmark.",
+    "No production tokenizer, cross-corpus semantic deduplication, or full repository test suite executed."
+  ]
+}
