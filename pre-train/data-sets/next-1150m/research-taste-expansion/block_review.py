@@ -89,6 +89,28 @@ def route(blocks):
     return tag, dict(sorted(facets.items())), evidence, ops, domain
 
 
+def write_shards(out, name, entries, identity_key, limit=100):
+    require(limit > 0, "invalid shard limit")
+    identities = [json.dumps(r[identity_key], sort_keys=True) for r in entries]
+    require(len(set(identities)) == len(identities), "duplicate row identities")
+    paths = []
+    for i in range(0, len(entries), limit):
+        path = out / f"{name}-{i//limit:03}.jsonl"
+        payload = "".join(json.dumps(r, sort_keys=True) + "\n" for r in entries[i:i+limit])
+        with path.open("x", encoding="utf-8") as f:
+            f.write(payload)
+        paths.append(path)
+    recovered = []
+    for path in paths:
+        chunk = [json.loads(line) for line in path.read_bytes().splitlines()]
+        require(0 < len(chunk) <= limit, "shard row limit violated")
+        recovered.extend(chunk)
+    require(recovered == entries, "shard readback conservation failure")
+    require(len({sha(path.read_bytes()) for path in paths}) == len(paths), "repeated shard payload")
+    return {"rows": len(entries), "shards": len(paths), "max_rows_per_shard": limit,
+            "identity_key": identity_key}
+
+
 def run(artifact: Path, out: Path):
     require(sha(artifact.read_bytes()) == ARTIFACT_SHA, "artifact hash mismatch")
     with ZipFile(artifact) as z:
@@ -181,12 +203,17 @@ def run(artifact: Path, out: Path):
     require(sum(x["tokens"] for x in totals.values()) == summary["counts"]["normalized_unique_tokens"],
             "route token conservation")
     out.mkdir(parents=True, exist_ok=False)
-    for name, entries in (("content-annotations", result), ("repeated-blocks", repeated), ("root-queue", root_queue)):
-        for i in range(0, len(entries), 100):
-            path = out / f"{name}-{i//100:03}.jsonl"
-            path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in entries), encoding="utf-8")
+    # Convert root hint tuples to lists before exact JSON readback comparison.
+    for row in root_queue:
+        row["root_hints"] = list(row["root_hints"])
+    partitions = {
+        "content-annotations": write_shards(out, "content-annotations", result, "git_blob_sha1"),
+        "repeated-blocks": write_shards(out, "repeated-blocks", repeated, "block_sha256"),
+        "root-queue": write_shards(out, "root-queue", root_queue, "root_hints"),
+    }
     receipt = {
-        "schema": "dg.taste01.block-review.v1", "source_artifact_sha256": ARTIFACT_SHA,
+        "schema": "dg.taste01.block-review.v2", "source_artifact_sha256": ARTIFACT_SHA,
+        "shard_partitions": partitions,
         "census_summary_sha256": sha(summary_raw), "recipe": RECIPE,
         "documents_reverified": len(result), "root_hint_groups": len(root_queue),
         "counts_by_review_route": {k: dict(v) for k, v in sorted(totals.items())},

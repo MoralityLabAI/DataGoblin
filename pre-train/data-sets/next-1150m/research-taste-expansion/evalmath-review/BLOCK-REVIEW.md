@@ -9,3 +9,7 @@ Six complete documents from the experimental-design, hypothesis-generation and c
 Remaining credential-like rejections stay held: targeted inspection found placeholder assignments and local paths, but at least one token-shaped pattern in a governance document. No credential value is recorded or published. Do not globally weaken the credential detector.
 
 The workflow is development-only. No raw/clean corpus text, confirmation custody, legal clearance, or training admission is produced.
+
+## Shard writer repair
+
+The first block-review workflow completed full-byte replay and metadata analysis, but its shard loop wrote the entire family to every numbered file. Artifact 15404726099 is superseded for consumption. Independent local reconciliation verified the source census membership, route totals, repeated-block memberships, root ranks and corrected 100-row partitions. See block-shard-repair.json. The v2 writer now performs exact readback, checks distinct identities and rejects repeated payloads; a regression covers the 100/100/5 boundary. The locally repaired archive is metadata-only and does not establish semantic equivalence or admission rights.
