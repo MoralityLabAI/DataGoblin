@@ -22,7 +22,7 @@ MAX_SUFFIX = 32
 class TemporalSession:
     """Single owner, one row, fixed schedule, one cache per logical visit."""
 
-    def __init__(self, model, pool, capacity, word, *, kv_dtype="fp32", isa="auto"):
+    def __init__(self, model, pool, capacity, word, *, kv_dtype="fp32", isa="auto", mlp_v2=False):
         if not 1 <= capacity <= model.cfg.context:
             raise ValueError("invalid capacity")
         if not word or any(type(x) is not int or not 0 <= x < model.cfg.num_physical_blocks for x in word):
@@ -42,6 +42,8 @@ class TemporalSession:
             model, 1, capacity, word, pool=pool, kv_dtype=kv_dtype, isa=isa,
             shared_kv_by_block=False, adaptive_kv_mode="fixed",
         )
+        if mlp_v2:
+            self.inner.enable_mlp_v2()
 
     @property
     def length(self):
@@ -329,7 +331,7 @@ def greedy_speculate(
     return output, stats.receipt(len(output))
 
 
-def ordinary_greedy(model, pool, word, prompt, n, *, kv_dtype="fp32", isa="auto"):
+def ordinary_greedy(model, pool, word, prompt, n, *, kv_dtype="fp32", isa="auto", mlp_v2=False):
     """Fused existing runner baseline; identical prompt, schedule and budget."""
     if not prompt or not 1 <= n <= model.cfg.context - len(prompt):
         raise ValueError("invalid baseline context")
@@ -338,6 +340,8 @@ def ordinary_greedy(model, pool, word, prompt, n, *, kv_dtype="fp32", isa="auto"
         shared_kv_by_block=False, adaptive_kv_mode="fixed",
     )
     try:
+        if mlp_v2:
+            session.enable_mlp_v2()
         t0 = time.perf_counter()
         first = session.advance(torch.tensor([prompt], dtype=torch.long)).argmax(-1)
         t1 = time.perf_counter()

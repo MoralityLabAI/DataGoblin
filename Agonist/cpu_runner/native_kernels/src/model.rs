@@ -1022,6 +1022,8 @@ pub fn run_block_with_cap(
     residual_add_inplace(&mut sc.x[..rows * d], &sc.proj[..rows * d]);
 
     rmsnorm_batch(&sc.x[..rows * d], &blk.n2, &mut sc.norm[..rows * d], rows, d, model.eps);
+    // Only the MLP projections use the experimental exact kernel.
+    sc.lin.q4_split_active = sc.lin.mlp_v2;
     blk.gate_up.forward(
         pool,
         &sc.norm[..rows * d],
@@ -1043,6 +1045,7 @@ pub fn run_block_with_cap(
         isa,
         caps,
     );
+    sc.lin.q4_split_active = false;
     residual_add_inplace(&mut sc.x[..rows * d], &sc.proj[..rows * d]);
 }
 

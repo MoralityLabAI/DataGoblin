@@ -693,6 +693,19 @@ class NativeSessionHandle:
         self.cache_bytes = int(self.lib.aleph_session_cache_bytes(self._ptr))
         self._logits_buf = np.empty((self.batch, native_model.cfg.vocab), dtype=np.float32)
 
+    def enable_mlp_v2(self):
+        """Fresh-session opt-in for the experimental exact Q4 P16 MLP path."""
+        fn = self.lib.aleph_session_set_mlp_v2
+        fn.argtypes = [ctypes.c_void_p, ctypes.c_int32]
+        fn.restype = ctypes.c_int32
+        if self.native_model.dtype != "q4" or self.native_model.pack_mode != "prepacked16":
+            raise ValueError("MLP v2 requires Q4 P16")
+        if self.isa not in (ISA_MAP["auto"], ISA_MAP["avx512"]):
+            raise ValueError("MLP v2 requires AVX512 VNNI")
+        rc = fn(self._ptr, 1)
+        if rc:
+            raise ValueError(f"MLP v2 rejected ({rc})")
+
     @property
     def last_executed_visits(self) -> int:
         return int(self.lib.aleph_session_last_visits(self._ptr))

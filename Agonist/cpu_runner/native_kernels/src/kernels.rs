@@ -10,7 +10,7 @@ use std::arch::x86_64::*;
 
 use crate::kernels_p16::{
     f32_to_bf16_row_avx512, gemm_bf16_p16_avx512, gemm_bf16_p16_scalar, gemm_fp32_p16_avx512,
-    gemm_fp32_p16_scalar, gemm_q4_p16_avx2, gemm_q4_p16_avx512_vnni, gemm_q4_p16_scalar, gemm_q8_p16_avx512_vnni,
+    gemm_fp32_p16_scalar, gemm_q4_p16_avx2, gemm_q4_p16_avx512_vnni, gemm_q4_p16_avx512_split, gemm_q4_p16_scalar, gemm_q8_p16_avx512_vnni,
     gemm_q8_p16_scalar, residual_add_avx512, rmsnorm_row_avx512, silu_mul_row_avx512,
 };
 use crate::pool::WorkerPool;
@@ -116,6 +116,8 @@ pub struct LinearScratch {
     pub act_q4: ActQ4,
     pub profile_quant: bool,
     pub quant_ns: u64,
+    pub mlp_v2: bool,
+    pub q4_split_active: bool,
     greedy_partials: Vec<GreedyPartial>,
 }
 
@@ -128,6 +130,8 @@ impl LinearScratch {
             act_q4: ActQ4::new(),
             profile_quant: false,
             quant_ns: 0,
+            mlp_v2: false,
+            q4_split_active: false,
             greedy_partials: Vec::new(),
         }
     }
@@ -322,6 +326,7 @@ pub fn matmul_linear(
     let q4_sx_ptr = scratch.act_q4.sx.as_ptr() as usize;
     let q4_bx_ptr = scratch.act_q4.bias_x.as_ptr() as usize;
 
+    let split_active = scratch.q4_split_active;
     // Prepacked16 fast path: work units are 16-row tiles!
     if w.pack_mode == PackMode::Prepacked16 {
         let n_tiles = w.n_pad / 16;
@@ -334,7 +339,11 @@ pub fn matmul_linear(
                     let sx_p = q4_sx_ptr as *const f32;
                     let bx_p = q4_bx_ptr as *const f32;
                     if eff_isa == IsaMode::Avx512 && caps.avx512vnni {
-                        gemm_q4_p16_avx512_vnni(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
+                        if split_active {
+                            gemm_q4_p16_avx512_split(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
+                        } else {
+                            gemm_q4_p16_avx512_vnni(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
+                        }
                     } else if isa == IsaMode::Avx2 && eff_isa == IsaMode::Avx2 {
                         gemm_q4_p16_avx2(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
                     } else {
@@ -1957,5 +1966,58 @@ mod fg_x5_fused_readout_tests {
         let mut sc = LinearScratch::new();
         let mut ids = [-1i64; 1];
         assert!(!matmul_q4_p16_argmax(&pool, &w, &[1.; 64], 1, &mut ids, &mut sc, IsaMode::Scalar, caps));
+    }
+}
+
+#[cfg(test)]
+mod fg_x6_mlp_tests {
+    use super::*;
+    use std::time::Instant;
+
+    #[test]
+    fn fg_x6_mlp_split_bitwise_and_timing() {
+        let caps = CpuCaps::detect();
+        if !caps.has_full_avx512() || !caps.avx512vnni {
+            println!("FGX6 MLP split blocked: VNNI unavailable");
+            return;
+        }
+        let pool = WorkerPool::new(2, 0);
+        for (n,k) in [(17usize,65usize),(257,193),(17920,2048),(2048,8960)] {
+            let w: Vec<f32> = (0..n*k).map(|i| {
+                (((i.wrapping_mul(2654435761) >> 16) & 255) as f32 - 128.0)*0.005
+            }).collect();
+            let w = PackedMatrix::from_f32(&w, n, k, DType::Q4, PackMode::Prepacked16);
+            for batch in [1usize,2,3,4,5,8,9,17,32] {
+                let x: Vec<f32> = (0..batch*k).map(|i| {
+                    (((i.wrapping_mul(1103515245) >> 16) & 255) as f32 - 128.0)*0.01
+                }).collect();
+                let mut a = vec![0.0;batch*n];
+                let mut b = vec![0.0;batch*n];
+                let mut sa = LinearScratch::new();
+                let mut sb = LinearScratch::new();
+                sb.q4_split_active = true;
+                matmul_linear(&pool,&w,&x,batch,&mut a,&mut sa,IsaMode::Avx512,caps);
+                matmul_linear(&pool,&w,&x,batch,&mut b,&mut sb,IsaMode::Avx512,caps);
+                for (i,(u,v)) in a.iter().zip(b.iter()).enumerate() {
+                    assert_eq!(u.to_bits(),v.to_bits(),"n={n} k={k} batch={batch} at {i}");
+                }
+                let mut times = [0.0;2];
+                for i in 0..4 {
+                    for arm in [i%2,(i+1)%2] {
+                        let t = Instant::now();
+                        if arm == 0 {
+                            matmul_linear(&pool,&w,&x,batch,&mut a,&mut sa,IsaMode::Avx512,caps);
+                            std::hint::black_box(&a);
+                        } else {
+                            matmul_linear(&pool,&w,&x,batch,&mut b,&mut sb,IsaMode::Avx512,caps);
+                            std::hint::black_box(&b);
+                        }
+                        times[arm] += t.elapsed().as_secs_f64();
+                    }
+                }
+                println!("FGX6_MLP n={n} k={k} batch={batch} reference_ms={:.6} split_ms={:.6} speedup={:.6} bitwise=true",
+                         times[0]*250.,times[1]*250.,times[0]/times[1]);
+            }
+        }
     }
 }

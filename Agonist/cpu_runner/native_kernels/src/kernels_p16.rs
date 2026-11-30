@@ -1378,3 +1378,277 @@ mod fg_x5_avx2_tests {
         }
     }
 }
+
+
+/// FG-X6: two exact, independent nibble accumulation chains per input row.
+/// Integer bounds fit i32; float FMA/scale order matches the baseline.
+#[target_feature(enable = "avx512f,avx512bw,avx512dq,avx512vl,avx512vnni")]
+pub unsafe fn gemm_q4_p16_avx512_split(
+    qs: &[Aligned64],
+    d_f16: &[u16],
+    qx: *const i8,
+    sx: *const f32,
+    bx: *const f32,
+    out: *mut f32,
+    batch: usize,
+    n: usize,
+    k_pad: usize,
+    rt_start: usize,
+    rt_end: usize,
+) {
+    let k_blocks = k_pad / 64;
+    let qsp = qs.as_ptr();
+    let dp = d_f16.as_ptr();
+    let zero = _mm512_setzero_si512();
+    let mask0f = _mm512_set1_epi8(0x0F);
+
+    // Fast path for single-token decode (B=1): process 2x16 = 32 output rows simultaneously
+    // to double ILP and overlap DRAM loads with VNNI pipelines!
+    if batch == 1 {
+        let qx_i32 = qx as *const i32;
+        let mut rt = rt_start;
+        while rt + 2 <= rt_end {
+            let r0 = rt * 16;
+            let r1 = (rt + 1) * 16;
+            let qs_base0 = qsp.add(rt * k_blocks * 8);
+            let qs_base1 = qsp.add((rt + 1) * k_blocks * 8);
+            let d_base0 = dp.add(rt * k_blocks * 16);
+            let d_base1 = dp.add((rt + 1) * k_blocks * 16);
+
+            let mut acc0 = _mm512_setzero_ps();
+            let mut acc1 = _mm512_setzero_ps();
+
+            for kb in 0..k_blocks {
+                let qp0 = qs_base0.add(kb * 8);
+                let qp1 = qs_base1.add(kb * 8);
+                if kb + 2 < k_blocks {
+                    _mm_prefetch(qs_base0.add((kb + 2) * 8) as *const i8, _MM_HINT_T0);
+                    _mm_prefetch(qs_base0.add((kb + 2) * 8 + 4) as *const i8, _MM_HINT_T0);
+                    _mm_prefetch(qs_base1.add((kb + 2) * 8) as *const i8, _MM_HINT_T0);
+                    _mm_prefetch(qs_base1.add((kb + 2) * 8 + 4) as *const i8, _MM_HINT_T0);
+                }
+                let mut isum0 = zero;
+                let mut isum0_hi = zero;
+                let mut isum1 = zero;
+                let mut isum1_hi = zero;
+                let x_kb = qx_i32.add(kb * 16);
+
+                for c in 0..8 {
+                    let x_lo = _mm512_set1_epi32(*x_kb.add(c * 2));
+                    let x_hi = _mm512_set1_epi32(*x_kb.add(c * 2 + 1));
+
+                    let p0 = _mm512_load_si512(qp0.add(c) as *const __m512i);
+                    let lo0 = _mm512_and_si512(p0, mask0f);
+                    let hi0 = _mm512_and_si512(_mm512_srli_epi16(p0, 4), mask0f);
+                    isum0 = _mm512_dpbusd_epi32(isum0, lo0, x_lo);
+                    isum0_hi = _mm512_dpbusd_epi32(isum0_hi, hi0, x_hi);
+
+                    let p1 = _mm512_load_si512(qp1.add(c) as *const __m512i);
+                    let lo1 = _mm512_and_si512(p1, mask0f);
+                    let hi1 = _mm512_and_si512(_mm512_srli_epi16(p1, 4), mask0f);
+                    isum1 = _mm512_dpbusd_epi32(isum1, lo1, x_lo);
+                    isum1_hi = _mm512_dpbusd_epi32(isum1_hi, hi1, x_hi);
+                }
+
+                let sxv = _mm512_set1_ps(*sx.add(kb));
+                let bxv = _mm512_set1_ps(*bx.add(kb));
+                let d0 = _mm512_cvtph_ps(_mm256_loadu_si256(d_base0.add(kb * 16) as *const __m256i));
+                let d1 = _mm512_cvtph_ps(_mm256_loadu_si256(d_base1.add(kb * 16) as *const __m256i));
+                let t0 = _mm512_fmadd_ps(_mm512_cvtepi32_ps(_mm512_add_epi32(isum0, isum0_hi)), sxv, bxv);
+                let t1 = _mm512_fmadd_ps(_mm512_cvtepi32_ps(_mm512_add_epi32(isum1, isum1_hi)), sxv, bxv);
+                acc0 = _mm512_fmadd_ps(d0, t0, acc0);
+                acc1 = _mm512_fmadd_ps(d1, t1, acc1);
+            }
+
+            store_row16(out, 0, n, r0, acc0);
+            store_row16(out, 0, n, r1, acc1);
+            rt += 2;
+        }
+        while rt < rt_end {
+            let r0 = rt * 16;
+            let qs_base = qsp.add(rt * k_blocks * 8);
+            let d_base = dp.add(rt * k_blocks * 16);
+            let mut acc = _mm512_setzero_ps();
+            for kb in 0..k_blocks {
+                let qp = qs_base.add(kb * 8);
+                let mut isum = zero;
+                let mut isum_hi = zero;
+                let x_kb = qx_i32.add(kb * 16);
+                for c in 0..8 {
+                    let x_lo = _mm512_set1_epi32(*x_kb.add(c * 2));
+                    let x_hi = _mm512_set1_epi32(*x_kb.add(c * 2 + 1));
+                    let p = _mm512_load_si512(qp.add(c) as *const __m512i);
+                    let lo = _mm512_and_si512(p, mask0f);
+                    let hi = _mm512_and_si512(_mm512_srli_epi16(p, 4), mask0f);
+                    isum = _mm512_dpbusd_epi32(isum, lo, x_lo);
+                    isum_hi = _mm512_dpbusd_epi32(isum_hi, hi, x_hi);
+                }
+                let sxv = _mm512_set1_ps(*sx.add(kb));
+                let bxv = _mm512_set1_ps(*bx.add(kb));
+                let d0 = _mm512_cvtph_ps(_mm256_loadu_si256(d_base.add(kb * 16) as *const __m256i));
+                acc = _mm512_fmadd_ps(d0, _mm512_fmadd_ps(_mm512_cvtepi32_ps(_mm512_add_epi32(isum, isum_hi)), sxv, bxv), acc);
+            }
+            store_row16(out, 0, n, r0, acc);
+            rt += 1;
+        }
+        return;
+    }
+
+    // Batched GEMM (B >= 2): L2-resident output tile loop (`rt`) x `8x16` / `4x16` / `2x16`
+    // register-blocked inner microkernels! Unpacks weight nibbles ONCE across up to 8 batch rows!
+    // Each `rt` tile (16 rows x K=2048) is only 17.4 KB (100% L1D resident across batch strips!).
+    for rt in rt_start..rt_end {
+        let r0 = rt * 16;
+        let qs_base = qsp.add(rt * k_blocks * 8);
+        let d_base = dp.add(rt * k_blocks * 16);
+
+        let mut b = 0usize;
+        while b + 8 <= batch {
+            let mut acc = [_mm512_setzero_ps(); 8];
+            let qx_p = [
+                qx.add(b * k_pad) as *const i32,
+                qx.add((b + 1) * k_pad) as *const i32,
+                qx.add((b + 2) * k_pad) as *const i32,
+                qx.add((b + 3) * k_pad) as *const i32,
+                qx.add((b + 4) * k_pad) as *const i32,
+                qx.add((b + 5) * k_pad) as *const i32,
+                qx.add((b + 6) * k_pad) as *const i32,
+                qx.add((b + 7) * k_pad) as *const i32,
+            ];
+            for kb in 0..k_blocks {
+                let qp = qs_base.add(kb * 8);
+                if kb + 2 < k_blocks {
+                    _mm_prefetch(qs_base.add((kb + 2) * 8) as *const i8, _MM_HINT_T0);
+                    _mm_prefetch(qs_base.add((kb + 2) * 8 + 4) as *const i8, _MM_HINT_T0);
+                }
+                let mut isum = [zero; 8];
+                let mut isum_hi = [zero; 8];
+                let off_i32 = kb * 16;
+                for c in 0..8 {
+                    let p = _mm512_load_si512(qp.add(c) as *const __m512i);
+                    let w_lo = _mm512_and_si512(p, mask0f);
+                    let w_hi = _mm512_and_si512(_mm512_srli_epi16(p, 4), mask0f);
+                    let co = off_i32 + c * 2;
+                    for bb in 0..8 {
+                        let x_lo = _mm512_set1_epi32(*qx_p[bb].add(co));
+                        let x_hi = _mm512_set1_epi32(*qx_p[bb].add(co + 1));
+                        isum[bb] = _mm512_dpbusd_epi32(isum[bb], w_lo, x_lo);
+                        isum_hi[bb] = _mm512_dpbusd_epi32(isum_hi[bb], w_hi, x_hi);
+                    }
+                }
+                let d0 = _mm512_cvtph_ps(_mm256_loadu_si256(d_base.add(kb * 16) as *const __m256i));
+                for bb in 0..8 {
+                    let sxv = _mm512_set1_ps(*sx.add((b + bb) * k_blocks + kb));
+                    let bxv = _mm512_set1_ps(*bx.add((b + bb) * k_blocks + kb));
+                    let term = _mm512_fmadd_ps(_mm512_cvtepi32_ps(_mm512_add_epi32(isum[bb], isum_hi[bb])), sxv, bxv);
+                    acc[bb] = _mm512_fmadd_ps(d0, term, acc[bb]);
+                }
+            }
+            for bb in 0..8 {
+                store_row16(out, b + bb, n, r0, acc[bb]);
+            }
+            b += 8;
+        }
+        while b + 4 <= batch {
+            let mut acc = [_mm512_setzero_ps(); 4];
+            let qx_p = [
+                qx.add(b * k_pad) as *const i32,
+                qx.add((b + 1) * k_pad) as *const i32,
+                qx.add((b + 2) * k_pad) as *const i32,
+                qx.add((b + 3) * k_pad) as *const i32,
+            ];
+            for kb in 0..k_blocks {
+                let qp = qs_base.add(kb * 8);
+                if kb + 2 < k_blocks {
+                    _mm_prefetch(qs_base.add((kb + 2) * 8) as *const i8, _MM_HINT_T0);
+                    _mm_prefetch(qs_base.add((kb + 2) * 8 + 4) as *const i8, _MM_HINT_T0);
+                }
+                let mut isum = [zero; 4];
+                let mut isum_hi = [zero; 4];
+                let off_i32 = kb * 16;
+                for c in 0..8 {
+                    let p = _mm512_load_si512(qp.add(c) as *const __m512i);
+                    let w_lo = _mm512_and_si512(p, mask0f);
+                    let w_hi = _mm512_and_si512(_mm512_srli_epi16(p, 4), mask0f);
+                    let co = off_i32 + c * 2;
+                    for bb in 0..4 {
+                        let x_lo = _mm512_set1_epi32(*qx_p[bb].add(co));
+                        let x_hi = _mm512_set1_epi32(*qx_p[bb].add(co + 1));
+                        isum[bb] = _mm512_dpbusd_epi32(isum[bb], w_lo, x_lo);
+                        isum_hi[bb] = _mm512_dpbusd_epi32(isum_hi[bb], w_hi, x_hi);
+                    }
+                }
+                let d0 = _mm512_cvtph_ps(_mm256_loadu_si256(d_base.add(kb * 16) as *const __m256i));
+                for bb in 0..4 {
+                    let sxv = _mm512_set1_ps(*sx.add((b + bb) * k_blocks + kb));
+                    let bxv = _mm512_set1_ps(*bx.add((b + bb) * k_blocks + kb));
+                    let term = _mm512_fmadd_ps(_mm512_cvtepi32_ps(_mm512_add_epi32(isum[bb], isum_hi[bb])), sxv, bxv);
+                    acc[bb] = _mm512_fmadd_ps(d0, term, acc[bb]);
+                }
+            }
+            for bb in 0..4 {
+                store_row16(out, b + bb, n, r0, acc[bb]);
+            }
+            b += 4;
+        }
+        while b + 2 <= batch {
+            let mut acc = [_mm512_setzero_ps(); 2];
+            let qx_p = [
+                qx.add(b * k_pad) as *const i32,
+                qx.add((b + 1) * k_pad) as *const i32,
+            ];
+            for kb in 0..k_blocks {
+                let qp = qs_base.add(kb * 8);
+                let mut isum = [zero; 2];
+                let mut isum_hi = [zero; 2];
+                let off_i32 = kb * 16;
+                for c in 0..8 {
+                    let p = _mm512_load_si512(qp.add(c) as *const __m512i);
+                    let w_lo = _mm512_and_si512(p, mask0f);
+                    let w_hi = _mm512_and_si512(_mm512_srli_epi16(p, 4), mask0f);
+                    let co = off_i32 + c * 2;
+                    for bb in 0..2 {
+                        let x_lo = _mm512_set1_epi32(*qx_p[bb].add(co));
+                        let x_hi = _mm512_set1_epi32(*qx_p[bb].add(co + 1));
+                        isum[bb] = _mm512_dpbusd_epi32(isum[bb], w_lo, x_lo);
+                        isum_hi[bb] = _mm512_dpbusd_epi32(isum_hi[bb], w_hi, x_hi);
+                    }
+                }
+                let d0 = _mm512_cvtph_ps(_mm256_loadu_si256(d_base.add(kb * 16) as *const __m256i));
+                for bb in 0..2 {
+                    let sxv = _mm512_set1_ps(*sx.add((b + bb) * k_blocks + kb));
+                    let bxv = _mm512_set1_ps(*bx.add((b + bb) * k_blocks + kb));
+                    acc[bb] = _mm512_fmadd_ps(d0, _mm512_fmadd_ps(_mm512_cvtepi32_ps(_mm512_add_epi32(isum[bb], isum_hi[bb])), sxv, bxv), acc[bb]);
+                }
+            }
+            store_row16(out, b, n, r0, acc[0]);
+            store_row16(out, b + 1, n, r0, acc[1]);
+            b += 2;
+        }
+        while b < batch {
+            let mut acc = _mm512_setzero_ps();
+            let qx_p = qx.add(b * k_pad) as *const i32;
+            for kb in 0..k_blocks {
+                let qp = qs_base.add(kb * 8);
+                let mut isum = zero;
+                let mut isum_hi = zero;
+                let off_i32 = kb * 16;
+                for c in 0..8 {
+                    let p = _mm512_load_si512(qp.add(c) as *const __m512i);
+                    let w_lo = _mm512_and_si512(p, mask0f);
+                    let w_hi = _mm512_and_si512(_mm512_srli_epi16(p, 4), mask0f);
+                    let x_lo = _mm512_set1_epi32(*qx_p.add(off_i32 + c * 2));
+                    let x_hi = _mm512_set1_epi32(*qx_p.add(off_i32 + c * 2 + 1));
+                    isum = _mm512_dpbusd_epi32(isum, w_lo, x_lo);
+                    isum_hi = _mm512_dpbusd_epi32(isum_hi, w_hi, x_hi);
+                }
+                let d0 = _mm512_cvtph_ps(_mm256_loadu_si256(d_base.add(kb * 16) as *const __m256i));
+                let sxv = _mm512_set1_ps(*sx.add(b * k_blocks + kb));
+                let bxv = _mm512_set1_ps(*bx.add(b * k_blocks + kb));
+                acc = _mm512_fmadd_ps(d0, _mm512_fmadd_ps(_mm512_cvtepi32_ps(_mm512_add_epi32(isum, isum_hi)), sxv, bxv), acc);
+            }
+            store_row16(out, b, n, r0, acc);
+            b += 1;
+        }
+    }
+}
