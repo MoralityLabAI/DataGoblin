@@ -1,0 +1,72 @@
+name: Aleph additional bulk source audit
+
+on:
+  pull_request:
+    types: [opened, reopened]
+    paths:
+      - '.github/workflows/aleph-bulk-expansion.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  audit:
+    if: >-
+      github.repository == 'MoralityLabAI/DataGoblin' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'data/aleph-bulk-expansion-20261130'
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        source: [julia, agda, idris, gap, oercommons, public_domain_review, doab]
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'huggingface_hub==0.36.0' 'tokenizers==0.22.2' zstandard
+      - run: python pre-train/data-sets/next-1150m/audit_bulk_expansion.py --self-test
+      - name: Resolve pinned source files and count actual surviving tokens
+        env:
+          SOURCE: ${{ matrix.source }}
+        run: python pre-train/data-sets/next-1150m/audit_bulk_expansion.py --source "$SOURCE" --out "$RUNNER_TEMP/bulk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aleph-bulk-${{ matrix.source }}
+          path: ${{ runner.temp }}/bulk/
+          if-no-files-found: error
+          retention-days: 30
+  persist:
+    if: >-
+      always() &&
+      github.repository == 'MoralityLabAI/DataGoblin' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'data/aleph-bulk-expansion-20261130'
+    needs: audit
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: aleph-bulk-*
+          path: ${{ runner.temp }}/bulk-indexes
+      - name: Verify and store every completed source index in ordinary Git
+        run: |
+          python pre-train/data-sets/next-1150m/persist_bulk_expansion.py --input "$RUNNER_TEMP/bulk-indexes" --output "pre-train/data-sets/next-1150m/bulk-expansion-indexes"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "pre-train/data-sets/next-1150m/bulk-expansion-indexes"
+          git commit -m "Persist measured additional public corpus indexes and immutable source pins"
+          git push origin "HEAD:refs/heads/data/aleph-bulk-expansion-20261130"
