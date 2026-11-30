@@ -6,15 +6,15 @@ from collections import Counter
 import hashlib
 import json
 import re
-import shutil
 import sqlite3
 import sys
 import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from collect_candidates import PartWriter, collect_git, collect_hf, reviewed_manifest  # noqa: E402
+from collect_candidates import PartWriter, collect_git, reviewed_manifest  # noqa: E402
 from intake import SECRET, PERSONAL_PATH  # noqa: E402
+from evalmath_gate import authorize_spec, load_custody, load_routing, strip_structure  # noqa: E402
 
 TOKENIZER_SHA = "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
 CAP = 16 * 1024 * 1024
@@ -22,7 +22,6 @@ PROSE = {".md", ".rst", ".txt"}
 BLOCK = re.compile(r"(?i)(?:^|/)(?:tests?|evals?|benchmarks?|heldout|sealed|fixtures?|answers?|solutions?|prompts?|datasets?|vendor|generated)(?:[._/-]|$)")
 EMAIL = re.compile(r"(?i)\b[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}\b")
 CREDENTIAL = re.compile(r"(?i)\b(?:api[_ -]?key|access[_ -]?token|password|secret)\s*[:=]\s*['\"]?[^\s'\"]{8,}")
-FENCE = re.compile(r"(?ms)^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[ \t]*$")
 CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 
@@ -31,14 +30,14 @@ def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def clean(text):
+def clean(text, suffix):
     if not isinstance(text, str) or CONTROL.search(text):
         return None, "invalid_text"
     if SECRET.search(text) or PERSONAL_PATH.search(text) or CREDENTIAL.search(text):
         return None, "sensitive"
-    text = FENCE.sub("", text)
-    if re.search(r"(?m)^ {0,3}(?:`{3,}|~{3,})", text):
-        return None, "unclosed_or_nested_code"
+    text, reason = strip_structure(text, suffix)
+    if reason:
+        return None, reason
     text = EMAIL.sub("[redacted-email]", text)
     text = "\n".join(line.rstrip() for line in text.splitlines()).strip()
     if len(text) < 128:
@@ -61,7 +60,7 @@ class ScrubWriter:
                                    or BLOCK.search(row["source_path"])):
             self.stats["nonprose_or_eval_path"] += 1
             return
-        text, reason = clean(row["text"])
+        text, reason = clean(row["text"], Path(row["source_path"]).suffix)
         if reason:
             self.stats[reason] += 1
             return
@@ -70,7 +69,7 @@ class ScrubWriter:
         if n < 32:
             self.stats["too_few_tokens"] += 1
             return
-        row = dict(row, text=text, scrubbed_sha256=key, scrub_recipe="dg-taste01-v1")
+        row = dict(row, text=text, scrubbed_sha256=key, scrub_recipe="dg-taste01-evalmath-v2")
         line = (json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n").encode()
         if len(line) > CAP:
             self.stats["oversize_row"] += 1
@@ -99,7 +98,11 @@ def run(a):
         raise ValueError("duplicate reviewed slug")
     if any(s["lane"] != "research_taste" or not HEX40.fullmatch(s["revision"]) for s, _ in specs):
         raise ValueError("wrong lane/revision")
-    batch = digest("\n".join(d for _, d in specs).encode())[:24]
+    eligible, routing_sha = load_routing(a.routing)
+    held_hints, held_roots, custody_sha = load_custody(a.root_custody, routing_sha)
+    for spec, _ in specs:
+        authorize_spec(spec, eligible, held_hints, held_roots)
+    batch = digest("\n".join([routing_sha, custody_sha, *(d for _, d in specs)]).encode())[:24]
     a.work.mkdir(parents=True, exist_ok=True)
     dest = a.work / "candidates" / "research_taste" / ("taste01-" + batch)
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -120,8 +123,6 @@ def run(a):
                 w = ScrubWriter(tmp / ("source-" + slug), tok, seen, kind)
                 if kind == "git":
                     collect_git(spec, receipt, a.checkouts / slug, w)
-                elif kind == "hf":
-                    collect_hf(spec, receipt, w)
                 else:
                     raise ValueError("unsupported source kind; use reviewed custom adapter")
                 w.inner.close()
@@ -138,6 +139,7 @@ def run(a):
                               "review_sha256": receipt, "counts": dict(w.stats), "parts": source_parts})
             result = {"schema": "dg.taste01.candidate-census.v1", "batch": batch,
                       "tokenizer_sha256": TOKENIZER_SHA, "sources": stats,
+                      "routing_sha256": routing_sha, "root_custody_sha256": custody_sha,
                       "candidate_tokens": sum(s["counts"].get("candidate_tokens", 0) for s in stats),
                       "admitted_positions": 0, "cross_corpus_overlap_checked": False}
             (payload / "CENSUS.json").write_text(json.dumps(result, indent=2) + "\n")
@@ -152,4 +154,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("reviews", "checkouts", "work", "tokenizer"):
         p.add_argument("--" + name, type=Path, required=True)
+    p.add_argument("--routing", type=Path, default=Path(__file__).parent / "evalmath-review" / "v2")
+    p.add_argument("--root-custody", type=Path, required=True)
     run(p.parse_args())
