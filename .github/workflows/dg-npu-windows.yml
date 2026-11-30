@@ -1,0 +1,114 @@
+name: DataGoblin Windows NPU projection
+on:
+  pull_request:
+    paths:
+      - 'Agonist/npu_runner/windows_stream*.py'
+      - 'Agonist/npu_runner/capture_packed.py'
+      - 'Agonist/npu_runner/win_stream.cc'
+      - 'Agonist/npu_runner/windows_host/**'
+      - '.github/workflows/dg-npu-windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows-host:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - name: Preserve source byte identity on Windows
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dg-q4p16-compiler-receipts
+          run-id: 46369354708
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/dg-compiled
+      - uses: actions/download-artifact@v4
+        with:
+          name: xdna-windows-operator
+          run-id: 46372521114
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/dg-runtime
+      - name: Build native host and exact host reduction DLL
+        shell: pwsh
+        working-directory: Agonist/npu_runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = Join-Path $env:RUNNER_TEMP 'dg-runtime/hrx-release.zip'
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '39a42eb606a0a3e00bf6762261e7bd5d2eac986ab48b7e49581cf1b40a4f164f') {
+            throw 'Windows HRX release hash mismatch'
+          }
+          $extract = Join-Path $env:RUNNER_TEMP 'dg-hrx'
+          Expand-Archive -LiteralPath $zip -DestinationPath $extract
+          $headers = @(Get-ChildItem $extract -Recurse -File -Filter hrx_runtime.h)
+          if ($headers.Count -ne 1) { throw 'missing or ambiguous HRX headers' }
+          $prefix = $headers[0].Directory.Parent.Parent.FullName
+          $build = Join-Path $env:RUNNER_TEMP 'dg-stream-build'
+          $install = Join-Path $env:RUNNER_TEMP 'dg-stream-install'
+          cmake -S windows_host -B $build -A x64 "-DCMAKE_PREFIX_PATH=$prefix"
+          if ($LASTEXITCODE -ne 0) { throw 'configure failed' }
+          cmake --build $build --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { throw 'build failed' }
+          cmake --install $build --config Release --prefix $install
+          if ($LASTEXITCODE -ne 0) { throw 'install failed' }
+          $env:DG_Q4P16_LIB = Join-Path $install 'dg-q4-host.dll'
+          python test_q4p16.py
+          if ($LASTEXITCODE -ne 0) { throw 'integer parity failed' }
+          python test_accumulate.py
+          if ($LASTEXITCODE -ne 0) { throw 'float parity failed' }
+          python -m unittest -v test_bridge test_capture_format
+          if ($LASTEXITCODE -ne 0) { throw 'bridge parity failed' }
+      - name: Build and qualify pinned native capture runner
+        shell: pwsh
+        working-directory: Agonist/npu_runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pin = 'cbaf5ea83b5c0b156bcb5b1cd53b65763ff2c382'
+          $scratch = Join-Path $env:RUNNER_TEMP 'dg-pinned-cpu'
+          git init --quiet $scratch
+          if ($LASTEXITCODE -ne 0) { throw 'scratch init failed' }
+          git -C $scratch config core.autocrlf false
+          git -C $scratch remote add origin https://github.com/MoralityLabAI/DataGoblin.git
+          git -C $scratch fetch --no-tags --depth=1 origin $pin
+          if ($LASTEXITCODE -ne 0) { throw 'source fetch failed' }
+          if ((git -C $scratch rev-parse FETCH_HEAD) -ne $pin) { throw 'source pin mismatch' }
+          git -C $scratch checkout FETCH_HEAD -- Agonist/cpu_runner/native_kernels
+          if ($LASTEXITCODE -ne 0) { throw 'source checkout failed' }
+          $crate = Join-Path $scratch 'Agonist/cpu_runner/native_kernels'
+          python install_capture.py --disposable-crate $crate --allow-modify-scratch
+          if ($LASTEXITCODE -ne 0) { throw 'overlay failed' }
+          $env:CARGO_TARGET_DIR = Join-Path $env:RUNNER_TEMP 'dg-cpu-target'
+          cargo build --offline --release --manifest-path (Join-Path $crate 'Cargo.toml')
+          if ($LASTEXITCODE -ne 0) { throw 'native capture build failed' }
+          $dll = Join-Path $env:CARGO_TARGET_DIR 'release/aleph_cpu_kernels.dll'
+          $host = Join-Path $env:RUNNER_TEMP 'dg-stream-install/dg-q4-host.dll'
+          $cap = Join-Path $env:RUNNER_TEMP 'dg-synthetic-capture'
+          python capture_smoke.py --native-lib $dll --host-lib $host --op gate_up --isa scalar --out $cap
+          if ($LASTEXITCODE -ne 0) { throw 'Windows native capture failed' }
+      - name: Assemble and qualify operator package without device dispatch
+        shell: pwsh
+        working-directory: Agonist/npu_runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Join-Path $env:RUNNER_TEMP 'dg-win-q4-operator'
+          python windows_stream_package.py --compiled (Join-Path $env:RUNNER_TEMP 'dg-compiled') --runtime (Join-Path $env:RUNNER_TEMP 'dg-runtime/hrx-release.zip') --host (Join-Path $env:RUNNER_TEMP 'dg-stream-install') --cpu-runner (Join-Path $env:RUNNER_TEMP 'dg-cpu-target/release/aleph_cpu_kernels.dll') --out $package
+          if ($LASTEXITCODE -ne 0) { throw 'package assembly failed' }
+          foreach ($rounds in @(8,32,280)) {
+            python (Join-Path $package 'windows_stream.py') --rounds $rounds --out (Join-Path $package "offline-$rounds.json") --offline-check
+            if ($LASTEXITCODE -ne 0) { throw 'offline packet qualification failed' }
+          }
+          python (Join-Path $package 'windows_stream.py') --capture (Join-Path $env:RUNNER_TEMP 'dg-synthetic-capture/projection.bin') --out (Join-Path $package 'offline-capture.json') --offline-check
+          if ($LASTEXITCODE -ne 0) { throw 'offline capture replay failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dg-windows-q4-operator
+          path: ${{ runner.temp }}/dg-win-q4-operator/
+          if-no-files-found: error
+          retention-days: 14
