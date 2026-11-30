@@ -517,8 +517,8 @@
     "current_characters": 2375,
     "editorial_receipt": "tree_intake/connector_wave_01_editorial_review.json"
   },
-  "staged_text_records_total": 79,
-  "staged_text_characters_total": 59169,
+  "staged_text_records_total": 85,
+  "staged_text_characters_total": 64184,
   "connector_decision_cards_01": {
     "shards": [
       "shards/decision_cards_mlrt03_ed.jsonl"
@@ -604,23 +604,25 @@
     "content_screen_03/prose_candidates_000.jsonl",
     "shards/decision_cards_mlrt04_001.jsonl",
     "shards/decision_cards_mlrt04_002.jsonl",
-    "content_screen_04/prose_000.jsonl"
+    "content_screen_04/prose_000.jsonl",
+    "shards/decision_cards_mlrt05_pr_001.jsonl"
   ],
   "active_review_registry": {
     "schema": "ml-rt04-active-review-registry-v2",
-    "records": 79,
-    "core_characters": 59169,
-    "contrast_characters": 6825,
-    "unique_normalized_core_records": 79,
-    "unique_source_blobs": 69,
+    "records": 85,
+    "core_characters": 64184,
+    "contrast_characters": 8025,
+    "unique_normalized_core_records": null,
+    "unique_source_blobs": 75,
     "family_labels": 54,
     "train_admitted_records": 0,
     "tokenizer_count_status": "exact_frozen_tokenizer_measured",
-    "receipt": "content_screen_04/combined_readback.json",
+    "receipt": "tree_intake/mlrt05_pr_editorial_wave_01_receipt.json",
     "runner_fixture_status": "pass_exact_committed_script_mock_encoder",
     "core_tokens": 11438,
     "with_contrast_tokens": 12774,
-    "tokenizer_receipt": "content_screen_05/hosted_execution_receipt.json"
+    "tokenizer_receipt": "content_screen_05/hosted_execution_receipt.json",
+    "full_readback": "pending"
   },
   "mlrt04_content_and_rights": {
     "shards": [
@@ -647,18 +649,19 @@
     "train_admitted_records": 0
   },
   "mlrt05_family_audit": {
-    "map": "content_screen_05/family_rights_map.jsonl",
+    "map": "content_screen_05/family_rights_map_v2.jsonl",
     "receipt": "content_screen_05/overlap_receipt.json",
     "input_head": "3291c5f997a9d88ed853997e9fd6fbb1fe4fdbb1",
-    "records": 79,
-    "source_blobs": 69,
+    "records": 85,
+    "source_blobs": 75,
     "canonical_families": 51,
     "conservative_leakage_blocks": 47,
-    "exact_duplicate_pairs": 0,
-    "lexical_document_overlap_candidates": 0,
-    "lexical_paragraph_overlap_candidates": 0,
+    "exact_duplicate_pairs": null,
+    "lexical_document_overlap_candidates": null,
+    "lexical_paragraph_overlap_candidates": null,
     "all_exposed_development": true,
-    "training_admitted": 0
+    "training_admitted": 0,
+    "prior_audit_scope": "79-record baseline; new cards inherit existing leakage blocks; complete lexical readback pending"
   },
   "mlrt05_hosted_screen": {
     "runner": "content_screen_05/hosted_screen.py",
@@ -701,6 +704,19 @@
       "verified_without_active_derivative": 10
     },
     "unique_verified_source_receipts": 45,
-    "train_admitted_records": 0
+    "train_admitted_records": 0,
+    "status": "snapshot_before_pr_editorial_wave_01; refresh required",
+    "new_screen_receipt": "tree_intake/mlrt05_pr_editorial_wave_01_receipt.json"
+  },
+  "mlrt05_pr_editorial_wave_01": {
+    "shards": [
+      "shards/decision_cards_mlrt05_pr_001.jsonl"
+    ],
+    "receipt": "tree_intake/mlrt05_pr_editorial_wave_01_receipt.json",
+    "records": 6,
+    "core_characters": 5015,
+    "contrast_characters": 1200,
+    "training_admitted_records": 0,
+    "review_status": "same_assistant_review_only"
   }
 }
