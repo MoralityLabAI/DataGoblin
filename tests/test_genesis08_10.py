@@ -98,7 +98,7 @@ def make_reason_journal(path):
         t = g1.reasoning(split, index)
         reply = {"object": {"answer": t["answer"], "certificate": t["certificate"] if good else []},
                  "effort": g1.HIGH, "output_tokens": 10, "clean": True}
-        j.call("teacher:" + t["root"], "tinker-free", [t["root"]], 0, 0, lambda: reply)
+        j.call("teacher:" + t["root"], "tinker-free", [t["root"]], 0, 0, lambda reply=reply: reply)
     j.db.close()
 
 
