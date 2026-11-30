@@ -1,0 +1,683 @@
+{
+  "schema": "aleph.next1150m.campaign-plan.v1",
+  "date": "2026-11-30",
+  "status": "candidate_plan_only",
+  "admitted_positions": 0,
+  "release_ready": false,
+  "baseline": {
+    "nominal_positions": 850625536,
+    "ledger_commit": "a7c8c3e9cb90f034c03838865fdef9f216fa96d2",
+    "release_receipt_commit": "e8d395f3051eabd4a340ad1d54d39e08856310bd",
+    "historical_receipt_commit": "63e79f3b877ec9368db0b312f17ea38a92cfe34e",
+    "historical_receipt_paths": [
+      "training/aleph_next/continuation10b/receipts/stage_100m_release_receipt.json",
+      "training/aleph_next/continuation10b/receipts/stage_400m_gold_release_receipt.json"
+    ],
+    "stage_400m_lane_positions": {
+      "open_swe_resolved": 119000000,
+      "research_taste_gold": 100000000,
+      "teichai_frontier_gold": 66000000,
+      "openthoughts3_gold": 15000000
+    },
+    "prior_releases": [
+      {
+        "repo": "AlephFunk/aleph-10b-stage-100m-v1",
+        "train": "stage_100m",
+        "eval": "dev_panel",
+        "index_sha256": "194a8b0febce37de7497c34b9d20c8f1e10879a1065fe297a8da5d4c607ae232",
+        "revision": null
+      },
+      {
+        "repo": "AlephFunk/aleph-10b-stage-400m-gold-v1",
+        "train": "stage_400m_gold",
+        "eval": "dev_panel_gold",
+        "index_sha256": "8aeeb3ca7145ce07acf8ffdf54fc13cc79787fba8fd7c4fe93e27fc4aa233868",
+        "revision": null
+      },
+      {
+        "repo": "AlephFunk/aleph-next-450m-v1",
+        "revision": "a3c60045148375be9bc386f1a61e5a823bef5f1b",
+        "train_shards": 9,
+        "include_all_stored_rows": true
+      },
+      {
+        "archive": "Aleph-10M-replacement-v2.zip",
+        "sha256": "a0579b316349cb11ede4e3833cdfcb9ec852755f0442ff68dfffef579e4ccdfe"
+      }
+    ]
+  },
+  "geometry": {
+    "requested_new_positions": 1150000000,
+    "scheduled_new_positions": 1150025728,
+    "rounding_positions": 25728,
+    "nominal_stop": 2000651264,
+    "context": 2048,
+    "vocab_size": 49152,
+    "update_group_positions": 262144,
+    "groups": 4387,
+    "shards": 23,
+    "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "packer_sha256": "6fae20996642ce1bf94a455ad366b7b1db3893761bdb803ed356d5d64795c465",
+    "stream_sha256": "366730d1163980265217d7fa0b89081e97e8b1a44a9c069804c9d7cc769632b5"
+  },
+  "quota_positions": {
+    "code": 280000000,
+    "general_anchor": 280025728,
+    "frontier_reasoning": 200000000,
+    "metta_symbolic": 110000000,
+    "research_taste": 100000000,
+    "formal_math": 90000000,
+    "games_verified_synthetic": 70000000,
+    "native_research": 20000000
+  },
+  "code_groups": {
+    "Mechinterp and research education": 10000000,
+    "Agent harnesses": 95000000,
+    "ML training and architecture": 90000000,
+    "Inference and kernels": 81000000,
+    "Evaluators": 4000000
+  },
+  "code_max_repo_positions": 35000000,
+  "sources": {
+    "code": {
+      "registry": "code-repos-20261129.json",
+      "selection": "Core code, docs, source-linked tests, selected notebook code/markdown without outputs. Exclude eval tasks/answers, vendor, fixtures with eval examples, generated files, logs, lockfiles and blobs. Verify pinned trees and file-level rights. Expand registry for shortfalls; cap per repo."
+    },
+    "general_anchor": [
+      {
+        "repo": "HuggingFaceFW/fineweb-edu",
+        "target_positions": 120000000,
+        "selection": "English educational, new documents and domains",
+        "revision": null,
+        "status": "candidate_only"
+      },
+      {
+        "repo": "HuggingFaceFW/finepdfs-edu",
+        "target_positions": 80000000,
+        "selection": "English educational PDF, rights and extraction-quality screening",
+        "revision": null,
+        "status": "candidate_only"
+      },
+      {
+        "repo": "HuggingFaceFW/finewiki",
+        "target_positions": 40000000,
+        "selection": "English train, topic diversity, article revision and attribution",
+        "revision": null,
+        "status": "candidate_only"
+      },
+      {
+        "repo": "allenai/peS2o",
+        "target_positions": 40025728,
+        "selection": "Fresh v2 records, DOI/arXiv/title dedup and underlying rights",
+        "revision": null,
+        "status": "candidate_only"
+      }
+    ],
+    "frontier_reasoning": [
+      {
+        "repo": "MoreThought/Fable-5.1-Max-Reasoning-Filtered-10000x",
+        "target_positions": 120000000,
+        "selection": "Full split only, lite overlaps; research, experiments, diagnosis and evidence; filter generic SWE repetition, unsafe content, secrets and private information; verify provenance and outcomes",
+        "revision": null,
+        "status": "candidate_only"
+      },
+      {
+        "repo": "open-thoughts/OpenThoughts3-1.2M",
+        "target_positions": 40000000,
+        "selection": "Train roots outside existing gold, rights review",
+        "revision": null,
+        "status": "candidate_only"
+      },
+      {
+        "repo": "nvidia/OpenMathReasoning",
+        "target_positions": 40000000,
+        "selection": "Distinct train problem roots, exclude competition/heldout questions, answer-check where possible; dedup against earlier fallback",
+        "revision": null,
+        "status": "candidate_only"
+      }
+    ],
+    "metta_symbolic": {
+      "registry": "metta-pinned-sources.json",
+      "prior_census_estimate": 200000000,
+      "prior_census_count": 28,
+      "pins_recovered": 28,
+      "selection": "Runtime code, docs, PLN/graph querying and executable examples; generated records require independent oracle and fresh roots; exclude reserved OOD; complete registry, target contingent on yield 110M is a conditional target; keep bulk and unlicensed sources quarantined. 28 pins restored.",
+      "small_candidate_bytes": 14238108,
+      "bulk_or_generated_bytes": 648906792
+    },
+    "research_taste": [
+      {
+        "repo": "AlephFunk/dg-research-taste-100m-staging",
+        "target_positions": 35000000,
+        "selection": "Only cleared_open_license and assigned_split=train stage_100m; dedup prior roots and DOI",
+        "revision": "a9bf3dc3fe50053fa72a0edab2b73221ca0d713d",
+        "status": "candidate_only",
+        "glob": "stage_100m/shards/train-*.parquet",
+        "staged_train_unique_tokens": 65181379,
+        "prior_next450m_positions": 15166011
+      },
+      {
+        "repo": "EleutherAI/proof-pile-2",
+        "target_positions": 65000000,
+        "selection": "arxiv subset: individually rights-cleared research in ML, interpretability, optimization, proof complexity, algorithms; also cleared open papers with ablations and negative results",
+        "revision": null,
+        "status": "candidate_only"
+      }
+    ],
+    "formal_math": [
+      {
+        "repo": "AlephFunk/dg-lean01-verified-corpus",
+        "target_positions": 35000000,
+        "selection": "Train only, lineage join, fresh kernel checks for raw proofs; exclude prior 86.223M formal lane and sealed panels",
+        "revision": null,
+        "status": "candidate_only"
+      },
+      {
+        "repo": "EleutherAI/proof-pile-2",
+        "target_positions": 55000000,
+        "selection": "open-web-math and algebraic-stack, rights-cleared, dedup problem/theorem roots; raw code not kernel-verified",
+        "revision": null,
+        "status": "candidate_only"
+      }
+    ],
+    "games_verified_synthetic": {
+      "target_positions": 70000000,
+      "components": [
+        {
+          "target_positions": 35000000,
+          "sources": [
+            "EvalMath/Storyworld",
+            "TheySing",
+            "GoblinBench",
+            "SelfModels"
+          ],
+          "selection": "Fresh train roots; legal replay, independently checked actions, stratified families and horizons"
+        },
+        {
+          "target_positions": 35000000,
+          "sources": [
+            "SYNVAL",
+            "LoopedTransformers CPU gyms",
+            "BPD",
+            "MathCan"
+          ],
+          "selection": "New roots and exact checked procedural decisions; CPU-only, no paid generation; cap trivial repetitions"
+        }
+      ]
+    },
+    "native_research": {
+      "target_positions": 20000000,
+      "sources": [
+        "DataGoblin",
+        "LoopedTransformers",
+        "BPD",
+        "MathCan",
+        "EvalMath",
+        "SelfModels"
+      ],
+      "selection": "Owned train-cleared reports, actual experiments, counterexamples, reproducible debugging; approved scrubbed history optional, no private content upload without review"
+    }
+  },
+  "fallback": {
+    "use_only_after_measured_shortfall": true,
+    "order": [
+      "rights-cleared technical docs and open research",
+      "distinct verified math roots",
+      "fresh educational anchors"
+    ],
+    "max_extra_general_anchor_positions": 150000000,
+    "max_extra_frontier_positions": 0,
+    "requires_new_frozen_quota_receipt": true,
+    "fail_closed_if_shortfall_persists": true,
+    "unused_prior_pool_positions": 14548507,
+    "unused_prior_pool_policy": "Re-admit unscheduled whole roots with fresh custody; do not automatically use old stored tails"
+  },
+  "admission": {
+    "max_views_per_root": 4,
+    "window_tokens": 64,
+    "window_keep_mask": 15,
+    "prior_train_reject_fraction": 0.2,
+    "new_cross_root_reject_fraction": 0.5,
+    "eval_any_sampled_hit_reject": true,
+    "full_document_and_blob_sha256": true,
+    "exact_token_keys": true,
+    "semantic_and_benchmark_root_check": true,
+    "prior_450m_all_nine_shards_required": true,
+    "include_all_prior_and_new_dev_test_ood_panels": true,
+    "split_before_sampling": true,
+    "no_wraparound": true,
+    "require_per_document_rights_and_provenance": true,
+    "quarantine_unresolved": true,
+    "private_hf_payloads_only": true
+  },
+  "shards": [
+    {
+      "shard": 1,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 850625536,
+      "nominal_stop": 900695040,
+      "lane_targets": {
+        "code": 15000000,
+        "general_anchor": 20069504,
+        "frontier_reasoning": 6000000,
+        "metta_symbolic": 500000,
+        "research_taste": 4000000,
+        "formal_math": 3000000,
+        "games_verified_synthetic": 1000000,
+        "native_research": 500000
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 2,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 900695040,
+      "nominal_stop": 950764544,
+      "lane_targets": {
+        "code": 15000000,
+        "general_anchor": 20069504,
+        "frontier_reasoning": 6000000,
+        "metta_symbolic": 500000,
+        "research_taste": 4000000,
+        "formal_math": 3000000,
+        "games_verified_synthetic": 1000000,
+        "native_research": 500000
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 3,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 950764544,
+      "nominal_stop": 1000834048,
+      "lane_targets": {
+        "code": 15000000,
+        "general_anchor": 20069504,
+        "frontier_reasoning": 6000000,
+        "metta_symbolic": 500000,
+        "research_taste": 4000000,
+        "formal_math": 3000000,
+        "games_verified_synthetic": 1000000,
+        "native_research": 500000
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 4,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1000834048,
+      "nominal_stop": 1050903552,
+      "lane_targets": {
+        "code": 11768484,
+        "frontier_reasoning": 9114315,
+        "metta_symbolic": 5433534,
+        "research_taste": 4406921,
+        "formal_math": 4056371,
+        "games_verified_synthetic": 3355270,
+        "native_research": 926455,
+        "general_anchor": 11008154
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 5,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1050903552,
+      "nominal_stop": 1100973056,
+      "lane_targets": {
+        "code": 11768485,
+        "frontier_reasoning": 9114316,
+        "metta_symbolic": 5433534,
+        "research_taste": 4406922,
+        "formal_math": 4056371,
+        "games_verified_synthetic": 3355270,
+        "native_research": 926455,
+        "general_anchor": 11008151
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 6,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1100973056,
+      "nominal_stop": 1151042560,
+      "lane_targets": {
+        "code": 11768484,
+        "frontier_reasoning": 9114316,
+        "metta_symbolic": 5433535,
+        "research_taste": 4406922,
+        "formal_math": 4056371,
+        "games_verified_synthetic": 3355270,
+        "native_research": 926455,
+        "general_anchor": 11008151
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 7,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1151042560,
+      "nominal_stop": 1201112064,
+      "lane_targets": {
+        "code": 11768485,
+        "frontier_reasoning": 9114315,
+        "metta_symbolic": 5433534,
+        "research_taste": 4406922,
+        "formal_math": 4056372,
+        "games_verified_synthetic": 3355270,
+        "native_research": 926455,
+        "general_anchor": 11008151
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 8,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1201112064,
+      "nominal_stop": 1251181568,
+      "lane_targets": {
+        "code": 11768484,
+        "frontier_reasoning": 9114316,
+        "metta_symbolic": 5433534,
+        "research_taste": 4406922,
+        "formal_math": 4056371,
+        "games_verified_synthetic": 3355270,
+        "native_research": 926455,
+        "general_anchor": 11008152
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 9,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1251181568,
+      "nominal_stop": 1301251072,
+      "lane_targets": {
+        "code": 11768485,
+        "frontier_reasoning": 9114316,
+        "metta_symbolic": 5433535,
+        "research_taste": 4406922,
+        "formal_math": 4056371,
+        "games_verified_synthetic": 3355270,
+        "native_research": 926455,
+        "general_anchor": 11008150
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 10,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1301251072,
+      "nominal_stop": 1351320576,
+      "lane_targets": {
+        "code": 11768484,
+        "frontier_reasoning": 9114315,
+        "metta_symbolic": 5433534,
+        "research_taste": 4406922,
+        "formal_math": 4056371,
+        "games_verified_synthetic": 3355270,
+        "native_research": 926456,
+        "general_anchor": 11008152
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 11,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1351320576,
+      "nominal_stop": 1401390080,
+      "lane_targets": {
+        "code": 11768485,
+        "frontier_reasoning": 9114316,
+        "metta_symbolic": 5433534,
+        "research_taste": 4406921,
+        "formal_math": 4056372,
+        "games_verified_synthetic": 3355270,
+        "native_research": 926455,
+        "general_anchor": 11008151
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 12,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1401390080,
+      "nominal_stop": 1451459584,
+      "lane_targets": {
+        "code": 11768484,
+        "frontier_reasoning": 9114316,
+        "metta_symbolic": 5433535,
+        "research_taste": 4406922,
+        "formal_math": 4056371,
+        "games_verified_synthetic": 3355270,
+        "native_research": 926455,
+        "general_anchor": 11008151
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 13,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1451459584,
+      "nominal_stop": 1501529088,
+      "lane_targets": {
+        "code": 11768485,
+        "frontier_reasoning": 9114315,
+        "metta_symbolic": 5433534,
+        "research_taste": 4406922,
+        "formal_math": 4056371,
+        "games_verified_synthetic": 3355270,
+        "native_research": 926455,
+        "general_anchor": 11008152
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 14,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1501529088,
+      "nominal_stop": 1551598592,
+      "lane_targets": {
+        "code": 11768484,
+        "frontier_reasoning": 9114316,
+        "metta_symbolic": 5433534,
+        "research_taste": 4406922,
+        "formal_math": 4056371,
+        "games_verified_synthetic": 3355270,
+        "native_research": 926455,
+        "general_anchor": 11008152
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 15,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1551598592,
+      "nominal_stop": 1601668096,
+      "lane_targets": {
+        "code": 11768485,
+        "frontier_reasoning": 9114316,
+        "metta_symbolic": 5433535,
+        "research_taste": 4406922,
+        "formal_math": 4056372,
+        "games_verified_synthetic": 3355270,
+        "native_research": 926455,
+        "general_anchor": 11008149
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 16,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1601668096,
+      "nominal_stop": 1651737600,
+      "lane_targets": {
+        "code": 11768484,
+        "frontier_reasoning": 9114315,
+        "metta_symbolic": 5433534,
+        "research_taste": 4406922,
+        "formal_math": 4056371,
+        "games_verified_synthetic": 3355270,
+        "native_research": 926456,
+        "general_anchor": 11008152
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 17,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1651737600,
+      "nominal_stop": 1701807104,
+      "lane_targets": {
+        "code": 11768485,
+        "frontier_reasoning": 9114316,
+        "metta_symbolic": 5433534,
+        "research_taste": 4406922,
+        "formal_math": 4056371,
+        "games_verified_synthetic": 3355270,
+        "native_research": 926455,
+        "general_anchor": 11008151
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 18,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1701807104,
+      "nominal_stop": 1751876608,
+      "lane_targets": {
+        "code": 11768484,
+        "frontier_reasoning": 9114316,
+        "metta_symbolic": 5433535,
+        "research_taste": 4406922,
+        "formal_math": 4056371,
+        "games_verified_synthetic": 3355270,
+        "native_research": 926455,
+        "general_anchor": 11008151
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 19,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1751876608,
+      "nominal_stop": 1801946112,
+      "lane_targets": {
+        "code": 11768485,
+        "frontier_reasoning": 9114315,
+        "metta_symbolic": 5433534,
+        "research_taste": 4406921,
+        "formal_math": 4056372,
+        "games_verified_synthetic": 3355270,
+        "native_research": 926455,
+        "general_anchor": 11008152
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 20,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1801946112,
+      "nominal_stop": 1852015616,
+      "lane_targets": {
+        "code": 11768485,
+        "frontier_reasoning": 9114316,
+        "metta_symbolic": 5433534,
+        "research_taste": 4406922,
+        "formal_math": 4056371,
+        "games_verified_synthetic": 3355270,
+        "native_research": 926455,
+        "general_anchor": 11008151
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 21,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1852015616,
+      "nominal_stop": 1902085120,
+      "lane_targets": {
+        "code": 11768484,
+        "frontier_reasoning": 9114316,
+        "metta_symbolic": 5433535,
+        "research_taste": 4406922,
+        "formal_math": 4056371,
+        "games_verified_synthetic": 3355271,
+        "native_research": 926455,
+        "general_anchor": 11008150
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 22,
+      "update_groups": 191,
+      "positions": 50069504,
+      "nominal_start": 1902085120,
+      "nominal_stop": 1952154624,
+      "lane_targets": {
+        "code": 11768485,
+        "frontier_reasoning": 9114315,
+        "metta_symbolic": 5433534,
+        "research_taste": 4406922,
+        "formal_math": 4056372,
+        "games_verified_synthetic": 3355270,
+        "native_research": 926456,
+        "general_anchor": 11008150
+      },
+      "status": "planned"
+    },
+    {
+      "shard": 23,
+      "update_groups": 185,
+      "positions": 48496640,
+      "nominal_start": 1952154624,
+      "nominal_stop": 2000651264,
+      "lane_targets": {
+        "code": 11398794,
+        "frontier_reasoning": 8828003,
+        "metta_symbolic": 5262848,
+        "research_taste": 4268485,
+        "formal_math": 3928946,
+        "games_verified_synthetic": 3249869,
+        "native_research": 897352,
+        "general_anchor": 10662343
+      },
+      "status": "planned"
+    }
+  ],
+  "runtime": {
+    "first_release": "shards 1–3; individually after CPU replay",
+    "checkpoint_gate": "Bind actual terminal checkpoint: model and FP32 master weights, AdamW moments, RNG, absolute LR, data cursor and counters; qualify re-index if terminal start differs.",
+    "no_live_job_mutation": true,
+    "no_paid_teacher_calls": true,
+    "stop_on_nonfinite": true,
+    "checkpoint_after_each_shard": true,
+    "resume_from_verified_checkpoint_only": true,
+    "eval_every_shard": "Frozen general, math, code, heldout Lean/games/mechinterp/agent panels; compare against baseline; no train leakage",
+    "publication": "Private HF immutable revisions; verify downloaded member bytes, index, replay and assigned root/cursor ledger. Public GitHub metadata only."
+  },
+  "schedule_revision": "first3_source_readiness_v2",
+  "schedule_note": "First three shards bias toward immediately available technical code and general anchors; remaining shards carry the remainder of the original lane budgets, conditional on measured rights-cleared yield.",
+  "custody_pins_file": "custody-pins.json"
+}
