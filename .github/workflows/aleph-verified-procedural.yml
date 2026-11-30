@@ -1,0 +1,46 @@
+name: Aleph verified procedural tranche
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'pre-train/data-sets/next-1150m/generate_verified_procedural.py'
+      - '.github/workflows/aleph-verified-procedural.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aleph-verified-procedural-tranche
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.head.ref == 'data/aleph-verified-procedural-tranche-20261130') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/data/aleph-verified-procedural-tranche-20261130')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0'
+      - name: Test independent exact verifiers
+        run: python pre-train/data-sets/next-1150m/generate_verified_procedural.py --self-test
+      - name: Generate five million original verified candidate tokens
+        run: |
+          python pre-train/data-sets/next-1150m/generate_verified_procedural.py \
+            --positions 5000000 --out "$RUNNER_TEMP/procedural"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aleph-verified-procedural-candidate-parts
+          path: ${{ runner.temp }}/procedural/
+          if-no-files-found: error
+          retention-days: 30
