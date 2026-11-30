@@ -1,0 +1,69 @@
+name: Recover Nous function-calling corpus
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+    paths:
+      - '.github/workflows/aleph-nous-recover.yml'
+permissions:
+  contents: read
+jobs:
+  recover:
+    if: github.repository == 'MoralityLabAI/DataGoblin' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'data/aleph-nous-corpus-20261130'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' numpy pyarrow zstandard beautifulsoup4
+      - name: Recover pinned function-calling source
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/workers"
+          python pre-train/data-sets/next-1150m/audit_nous_intake.py --self-test
+          python pre-train/data-sets/next-1150m/audit_nous_intake.py --worker dataset-1 --out "$RUNNER_TEMP/workers/nous-worker-dataset-1"
+      - name: Reconcile historical and completed Nous indexes
+        run: |
+          set -euo pipefail
+          python pre-train/data-sets/aleph-first-tranche-bundle-20261130/restore_bundle.py --out "$RUNNER_TEMP/bundle.zip" --extract "$RUNNER_TEMP/bundle"
+          python pre-train/data-sets/next-1150m/audit_nous_intake.py --workers "$RUNNER_TEMP/workers" --indexes "$RUNNER_TEMP/bundle" --out "$RUNNER_TEMP/reconciled" --supplemental
+          cat "$RUNNER_TEMP/reconciled/receipt.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nous-function-recovered
+          path: ${{ runner.temp }}/reconciled/
+          if-no-files-found: error
+      - name: Persist supplemental index
+        run: |
+          set -euo pipefail
+          DEST=pre-train/data-sets/next-1150m/nous-function-recovery-index
+          mkdir -p "$DEST/workers"
+          cp "$RUNNER_TEMP/reconciled/receipt.json" "$DEST/"
+          cp "$RUNNER_TEMP/workers/nous-worker-dataset-1/receipt.json" "$DEST/workers/"
+          python - "$RUNNER_TEMP/reconciled/selected-rows.jsonl.gz" "$DEST" <<'PY'
+          import hashlib
+          import json
+          import sys
+          from pathlib import Path
+          src = Path(sys.argv[1])
+          dst = Path(sys.argv[2])
+          parts = []
+          total = hashlib.sha256()
+          with src.open("rb") as f:
+              for i, raw in enumerate(iter(lambda: f.read(12 * 1024 * 1024), b"")):
+                  name = f"selected-rows.jsonl.gz.part-{i:04d}"
+                  (dst / name).write_bytes(raw)
+                  total.update(raw)
+                  parts.append({"path": name, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+          (dst / "SHARDS.json").write_text(json.dumps({"sha256": total.hexdigest(), "parts": parts}, indent=2) + "\n")
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$DEST"
+          git commit -m "Persist deduplicated supplemental Nous function-calling pointers"
+          git push origin HEAD:refs/heads/data/aleph-nous-corpus-20261130
