@@ -106,9 +106,9 @@ def approval_for(path, source, package):
             or not approved.get("reviewer") or not approved.get("review_date")
             or not approved.get("approved_rights")):
         raise ValueError("source review receipt does not bind this manifest")
-    if package.get("evidence"):
-        if approved.get("evidence_sha256") != package["evidence"]["manifest_sha256"]:
-            raise ValueError("Coq review receipt must bind historical rights evidence")
+    if (package.get("evidence")
+            and approved.get("evidence_sha256") != package["evidence"]["manifest_sha256"]):
+        raise ValueError("Coq review receipt must bind historical rights evidence")
     return approved, digest(path)
 
 
