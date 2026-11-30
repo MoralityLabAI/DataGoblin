@@ -31,7 +31,7 @@ def test_warm_oracle_against_unmerged_trace_enumeration():
         best, trace, _ = a.warm_exact(p, 2, budget, 4)
         plans = []
 
-        def visit(history, ds):
+        def visit(history, ds, budget=budget, plans=plans):
             try:
                 plan = a.replay_trace(p, 2, 4, history, budget)
             except a.Exhausted:
