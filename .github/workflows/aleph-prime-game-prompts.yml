@@ -1,0 +1,77 @@
+name: Aleph game prompts and Prime organization census
+on:
+  pull_request:
+    types: [opened, reopened]
+    paths:
+      - '.github/workflows/aleph-prime-game-prompts.yml'
+permissions:
+  contents: read
+jobs:
+  scan:
+    if: >-
+      github.repository == 'MoralityLabAI/DataGoblin' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'data/aleph-prime-game-prompts-20261130'
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        source: [reasoning_core, nemotron_gym, prime_synthetic2, prime_intellect2, prime_intellect3_logic, dolci, org]
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' numpy pyarrow zstandard
+      - run: python pre-train/data-sets/next-1150m/audit_prime_game_prompts.py --self-test
+      - name: Measure source candidates under a fixed archive budget
+        env:
+          SOURCE: ${{ matrix.source }}
+        run: |
+          set -euo pipefail
+          if [ "$SOURCE" != org ]; then
+            python pre-train/data-sets/aleph-first-tranche-bundle-20261130/restore_bundle.py --out "$RUNNER_TEMP/bundle.zip" --extract "$RUNNER_TEMP/bundle"
+          fi
+          python pre-train/data-sets/next-1150m/audit_prime_game_prompts.py --source "$SOURCE" --indexes "$RUNNER_TEMP/bundle" --out "$RUNNER_TEMP/result"
+          cd "$RUNNER_TEMP/result"
+          if [ -f selected-rows.jsonl.gz ] && [ "$(stat -c %s selected-rows.jsonl.gz)" -gt 16777216 ]; then
+            split -b 16M -d -a 4 selected-rows.jsonl.gz selected-rows.jsonl.gz.part-
+            cat selected-rows.jsonl.gz.part-* | cmp - selected-rows.jsonl.gz
+            rm selected-rows.jsonl.gz
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prompt-intake-${{ matrix.source }}
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
+  persist:
+    needs: scan
+    if: ${{ always() && !cancelled() && github.repository == 'MoralityLabAI/DataGoblin' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'data/aleph-prime-game-prompts-20261130' }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: prompt-intake-*
+          path: ${{ runner.temp }}/results
+      - name: Persist completed source indexes independently
+        run: |
+          set -euo pipefail
+          DEST="pre-train/data-sets/next-1150m/prime-game-prompt-indexes"
+          mkdir "$DEST"
+          cp -r "$RUNNER_TEMP/results/"* "$DEST/"
+          find "$DEST" -type f -size +20M -print | tee "$RUNNER_TEMP/oversized"
+          test ! -s "$RUNNER_TEMP/oversized"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$DEST"
+          git commit -m "Persist Prime and game prompt candidate indexes"
+          git push origin "HEAD:refs/heads/data/aleph-prime-game-prompts-20261130"
