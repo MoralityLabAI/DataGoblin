@@ -1,4 +1,4 @@
-//! The DataGoblin hill-climb MCP server (`python -m datagoblin.hillclimb.server`) as a goose-agent
+//! The DataGoblin hill-climb and LDT MCP servers as a goose-agent
 //! tool provider. The client speaks newline-delimited JSON-RPC 2.0 over the server's stdio, like the
 //! goblin GDK apps in HybridTRMLDT `MCP/goose_gdk_app` and BitAgent `desktop/`.
 
@@ -103,20 +103,43 @@ pub struct HillclimbTools {
 
 impl HillclimbTools {
     pub async fn connect(spec: &ServerSpec) -> Result<Arc<Self>> {
+        Self::connect_profile(spec, None).await
+    }
+
+    /// The LDT profile exposes a single private worker, not the recipe server.
+    pub async fn connect_ldt(spec: &ServerSpec, config: &Path) -> Result<Arc<Self>> {
+        Self::connect_profile(spec, Some(config)).await
+    }
+
+    pub fn is_ldt(&self) -> bool {
+        self.names().contains("ldt_status")
+    }
+
+    async fn connect_profile(spec: &ServerSpec, ldt_config: Option<&Path>) -> Result<Arc<Self>> {
         if !spec.root.join("src").join("datagoblin").join("hillclimb").is_dir() {
             bail!("mcp_start_error: {} is not a DataGoblin checkout with src/datagoblin/hillclimb", spec.root.display());
         }
-        let mut args = vec![
-            "-m".to_string(),
-            "datagoblin.hillclimb.server".to_string(),
-            "--root".to_string(),
-            spec.root.display().to_string(),
-            "--max-tier".to_string(),
-            spec.max_tier.clone(),
-        ];
-        if let Some(dir) = &spec.state_dir {
-            args.extend(["--state-dir".to_string(), dir.display().to_string()]);
-        }
+        let mut args = if let Some(config) = ldt_config {
+            if !spec.root.join("src").join("datagoblin").join("ldt").is_dir() {
+                bail!("LDT worker is missing from the checkout");
+            }
+            let state = spec.state_dir.as_ref().ok_or_else(|| anyhow!("LDT state directory required"))?;
+            vec![
+                "-m".to_string(), "datagoblin.ldt.server".to_string(),
+                "--config".to_string(), config.display().to_string(),
+                "--state-dir".to_string(), state.display().to_string(),
+            ]
+        } else {
+            let mut args = vec![
+                "-m".to_string(), "datagoblin.hillclimb.server".to_string(),
+                "--root".to_string(), spec.root.display().to_string(),
+                "--max-tier".to_string(), spec.max_tier.clone(),
+            ];
+            if let Some(dir) = &spec.state_dir {
+                args.extend(["--state-dir".to_string(), dir.display().to_string()]);
+            }
+            args
+        };
         if spec.read_only {
             args.push("--read-only".to_string());
         }
@@ -141,19 +164,22 @@ impl HillclimbTools {
             .filter_map(|tool| tool["name"].as_str().map(str::to_string))
             .collect();
         let tools: Vec<Tool> = serde_json::from_value(Value::Array(raw)).context("mcp_start_error: tool list")?;
-        let recipes = client
-            .request("tools/call", json!({"name": "list_recipes", "arguments": {}}))
-            .await
-            .context("mcp_start_error: list_recipes")?;
-        let recipe_tiers = recipes["structuredContent"]["recipes"]
-            .as_array()
-            .map(|items| {
-                items
-                    .iter()
-                    .filter_map(|r| Some((r["name"].as_str()?.to_string(), r["tier"].as_str()?.to_string())))
-                    .collect()
-            })
-            .unwrap_or_default();
+        let recipe_tiers = if ldt_config.is_some() {
+            HashMap::new()
+        } else {
+            let recipes = client
+                .request("tools/call", json!({"name": "list_recipes", "arguments": {}}))
+                .await
+                .context("mcp_start_error: list_recipes")?;
+            recipes["structuredContent"]["recipes"]
+                .as_array()
+                .map(|items| {
+                    items.iter().filter_map(|r| {
+                        Some((r["name"].as_str()?.to_string(), r["tier"].as_str()?.to_string()))
+                    }).collect()
+                })
+                .unwrap_or_default()
+        };
         let instructions = client.instructions.clone();
         Ok(Arc::new(Self { client: Mutex::new(client), tools, read_only, instructions, recipe_tiers }))
     }
