@@ -49,6 +49,8 @@ def load_routing(directory: Path):
     seen = set()
     eligible = {}
     root_blobs = {}
+    root_tiers = {}
+    exposed_roots = set()
     members = []
     for path in sorted(directory.glob("*.jsonl")):
         if path.name == "root-hints.jsonl":
@@ -78,6 +80,9 @@ def load_routing(directory: Path):
             require(len({a["repo"] for a in aliases}) == 1, "priority cross-source alias")
             root = row["root_hints"][0]
             root_blobs.setdefault(root, set()).add(h)
+            root_tiers.setdefault(root, set()).add(tier)
+            if row['development_exposed']:
+                exposed_roots.add(root)
             key = (rep["repo"], rep["revision"], rep["path"], h)
             eligible[key] = root
     require({k: dict(v) for k, v in counts.items()} == receipt["counts"], "tier accounting mismatch")
@@ -89,6 +94,10 @@ def load_routing(directory: Path):
     roots = [json.loads(line) for line in root_raw.splitlines()]
     require(len(roots) == len(root_blobs) and len({r["root_hint"] for r in roots}) == len(roots), "root count")
     require(all(root_blobs.get(r["root_hint"]) == set(r["blobs"]) and r["independence_verified"] is False for r in roots), "root partition")
+    for r in roots:
+        root = r['root_hint']
+        require(r['stratum'] == ('P0' if 'p0_general_method' in root_tiers[root] else 'P1'), 'root stratum mismatch')
+        require(r['development_exposed'] == (root in exposed_roots), 'root exposure mismatch')
     for tier, p in receipt["audit_plan"].items():
         N = sum(r["stratum"] == tier and not r["development_exposed"] for r in roots)
         K = (N+19)//20
