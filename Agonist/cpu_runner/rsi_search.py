@@ -171,6 +171,8 @@ def search(evaluator, baseline, catalog, *, repeats, budget_s, min_gain, max_pro
         results.append({"arm": arm, "trials": trials, "wall_s": elapsed,
                         "cpu_s": time.process_time() - cpu, "profile_s": profile_s,
                         "proposal_s": proposal_s, "budget_s": budget_s,
+                        "baseline_decode_phases": phases,
+                        "verified_train_memory": retrieved if arm in ("retrieval", "student") else [],
                         "eligible_count": sum(t.get("eligible", False) for t in trials),
                         "best_observed_speedup": best, "fixture": fixture,
                         "proposals_attempted": len(trials), "baseline_integrity_failure": broken})
@@ -204,7 +206,8 @@ def summarize_confirm(receipts, teacher_arm, student_arm):
         seen_roots.update(roots)
         current = (receipt["agent_model"], receipt["student_model"], receipt["checkpoint_sha256"],
                    receipt["requested_profiles"], receipt["repeats"], receipt["memory_sha256"],
-                   receipt["search"]["context"], receipt["search"]["max_proposals"])
+                   receipt["search"]["context"], receipt["search"]["max_proposals"], receipt["min_gain"],
+                   receipt["native_library_sha256"], receipt["custody_sha256"])
         if not all(current[:3]) or (contract is not None and current != contract):
             raise ValueError("student comparison contract mismatch")
         contract = current
@@ -214,7 +217,10 @@ def summarize_confirm(receipts, teacher_arm, student_arm):
         a, b = arms[teacher_arm], arms[student_arm]
         if a["budget_s"] != b["budget_s"] or a["baseline_integrity_failure"] or b["baseline_integrity_failure"]:
             raise ValueError("incomparable arms")
-        if not receipt["search"]["fully_run"] or not a["trials"] or not b["trials"]:
+        if not receipt["search"]["fully_run"] or not all(
+            any(len(t.get("evidence", {}).get("paired_speedups", [])) == receipt["repeats"] for t in arm["trials"])
+            for arm in (a, b)
+        ):
             raise ValueError("incomplete comparison")
         gains.append(b["best_observed_speedup"] - a["best_observed_speedup"])
     return {"paired_deltas": gains, "median_delta": median(gains) if gains else None,

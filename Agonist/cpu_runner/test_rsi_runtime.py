@@ -88,6 +88,7 @@ def test_native_fixture_if_built(tmp_path, monkeypatch, deployment):
 
 def test_isolated_packed_worker_if_built(tmp_path):
     import hashlib
+    import os
 
     pytest.importorskip("torch")
     from Agonist.cpu_runner import native_backend as nb
@@ -103,6 +104,9 @@ def test_isolated_packed_worker_if_built(tmp_path):
             "cases": [{"prompt": [[1, 2]], "continuation": [[3, 4]]},
                       {"prompt": [[5, 6]], "continuation": [[7, 8]]}],
             "thread_cap": 1, "rounds": 3, "timeout_s": 90, "budget_s": 600}
+    if (os.cpu_count() or 1) >= 2:
+        spec["profiles"].append({"isa": "auto", "threads": 2, "affinity": "os_default"})
+        spec["thread_cap"] = 2
     receipt = study(spec, tmp_path)
     assert receipt["fully_matched"], receipt
     assert receipt["completed_rounds"] == 3

@@ -199,7 +199,8 @@ def matched_ratio(resident, cold):
 
 
 def study(spec, directory, *, call=invoke):
-    if not 3 <= spec["rounds"] <= 10 or not 1 <= len(spec["profiles"]) <= 16:
+    start = time.perf_counter()
+    if type(spec["fixture"]) is not bool or not 3 <= spec["rounds"] <= 10 or not 1 <= len(spec["profiles"]) <= 16:
         raise ValueError("invalid rounds or profiles")
     timeout = spec["timeout_s"]
     budget = spec["budget_s"]
@@ -217,15 +218,12 @@ def study(spec, directory, *, call=invoke):
     library["path"] = str(checked_file(library))
     candidate = dict(spec.get("candidate_library", library))
     candidate["path"] = str(checked_file(candidate))
-    if spec["fixture"]:
-        packed = directory / "fixture.alephp"
-    else:
-        packed = checked_file(spec["packed"])
+    packed = directory / "fixture.alephp" if spec["fixture"] else checked_file(spec["packed"])
     common = {"fixture": spec["fixture"], "dtype": spec["dtype"], "cases": spec["cases"],
               "baseline": vars(baseline), "source_sha256": digest(spec["source_sha256"]),
               "thread_cap": spec["thread_cap"], "packed": str(packed),
               "oracle": str(directory / "oracle.npz")}
-    start, index = time.perf_counter(), 0
+    preflight_s, index = time.perf_counter() - start, 0
 
     def run(kind, binary, batch):
         nonlocal index
@@ -240,8 +238,10 @@ def study(spec, directory, *, call=invoke):
     receipt = {"schema": "rsi-runtime-03-v1", "fixture": spec["fixture"], "reference": reference,
                "baseline_binary": library["sha256"], "candidate_binary": candidate["sha256"],
                "source_sha256": common["source_sha256"], "cases_sha256": case_digest(spec["cases"]),
-               "requested_rounds": spec["rounds"], "rounds": []}
+               "requested_rounds": spec["rounds"], "rounds": [], "preflight_s": preflight_s,
+               "fully_matched": False, "completed_rounds": 0}
     if not reference.get("complete"):
+        receipt["wall_s"] = time.perf_counter() - start
         return receipt
     common["oracle_sha256"] = digest(reference["oracle_sha256"])
     receipt["packed_sha256"] = file_sha256(packed)
@@ -273,7 +273,11 @@ def study(spec, directory, *, call=invoke):
         if distinct and original and original.get("complete") and hot and hot.get("complete"):
             before = sum(r["trial"]["decode_s"] for r in original["rows"])
             after = sum(r["trial"]["decode_s"] for r in hot["rows"])
-            if before > 0 and after > 0:
+            before_tokens = sum(r["trial"]["decode_tokens"] for r in original["rows"])
+            after_tokens = sum(r["trial"]["decode_tokens"] for r in hot["rows"])
+            if (math.isfinite(before) and math.isfinite(after) and before > 0 and after > 0
+                    and before_tokens == after_tokens and before_tokens > 0
+                    and [r["profile"] for r in original["rows"]] == [r["profile"] for r in hot["rows"]]):
                 binary_ratio = before / after
         receipt["rounds"].append({"index": i, "resident": hot, "cold": cold, "ratio": ratio,
                                   "baseline_binary_worker": original, "binary_decode_ratio": binary_ratio})

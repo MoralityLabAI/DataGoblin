@@ -48,6 +48,18 @@ def export_receipt(receipt, approval, train_roots, heldout_roots):
             # Train the actual selector response schema; measured evidence stays in metadata.
             prior = [t for t in arm["trials"] if t["attempt"] < trial["attempt"] and "profile" in t]
             used = {t["candidate_id"] for t in prior}
+            task = {
+                "objective": "minimize decode time while preserving all outputs",
+                "candidate_catalog": [{"id": i, **p} for i, p in enumerate(catalog) if i not in used],
+                "prior_trials": [{k: t[k] for k in ("candidate_id", "profile", "verdict", "median_speedup")}
+                                 for t in prior],
+            }
+            if arm["arm"] in ("profiler", "mechanistic", "retrieval", "student"):
+                task["baseline_decode_phases"] = arm["baseline_decode_phases"]
+            if arm["arm"] in ("mechanistic", "retrieval", "student"):
+                task["mechanistic_context"] = search["context"]
+            if arm["arm"] in ("retrieval", "student"):
+                task["verified_train_memory"] = arm["verified_train_memory"]
             rows.append({
                 "schema": "rsi-verified-trajectory-v1", "split": "train", "fixture": False,
                 "source_receipt_sha256": approval["receipt_sha256"], "reviewer": approval["reviewer"],
@@ -56,15 +68,12 @@ def export_receipt(receipt, approval, train_roots, heldout_roots):
                 "profile": trial["profile"], "median_speedup": evidence["median_speedup"],
                 "paired_speedups": evidence["paired_speedups"], "verdict": evidence["verdict"],
                 "verified": True, "messages": [
-                    {"role": "user", "content": json.dumps({
-                        "objective": "minimize decode time while preserving all outputs",
-                        "mechanistic_context": search["context"],
-                        "candidate_catalog": [{"id": i, **p} for i, p in enumerate(catalog) if i not in used],
-                        "prior_trials": [{k: t[k] for k in ("candidate_id", "profile", "verdict", "median_speedup")}
-                                         for t in prior],
-                    }, sort_keys=True)},
+                    {"role": "system", "content": "Select exactly one remaining profile. Return JSON only: "
+                     '{"id": integer, "reason": "short falsifiable explanation"}. Do not write or execute code.'},
+                    {"role": "user", "content": json.dumps(task, sort_keys=True)},
                     {"role": "assistant", "content": json.dumps({
-                        "id": chosen, "reason": "Prefer the observed faster profile under the fixed numerical parity gate.",
+                        "id": chosen,
+                        "reason": "Test the candidate for lower decode time under the fixed numerical parity gate.",
                     }, sort_keys=True)},
                 ],
             })

@@ -82,7 +82,7 @@ def test_export_requires_independent_real_train_approval():
                 "trials": [{"arm": "agent", "attempt": 0}]}
     rows = export_receipt(receipt, approval, {"a"}, {"b"})
     assert len(rows) == 1 and rows[0]["verified"]
-    assert '"id": 0' in rows[0]["messages"][1]["content"]
+    assert '"id": 0' in rows[0]["messages"][2]["content"]
     for changed in ({"fixture": True}, {"split": "dev"}, {"split": "confirm"}, {"root_hashes": ["b"]}):
         with pytest.raises(ValueError):
             export_receipt({**receipt, **changed}, approval, {"a"}, {"b"})
