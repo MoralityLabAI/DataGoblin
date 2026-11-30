@@ -224,6 +224,7 @@ def verified_text(row, read, gate, url):
 
 
 def run(manifest_path, receipt_path, out, tokenizer_path, workers, emit_text=False):
+    sys.path.insert(0, str(ROOT / "content_screen_04"))
     sys.path.insert(0, str(ROOT / "content_screen_05"))
     import bulk_screen as gate
     import hosted_screen as hosted
