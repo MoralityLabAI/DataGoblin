@@ -1,0 +1,90 @@
+{
+  "schema_version": "dg-spar-mats-queue-v1",
+  "state": "metadata_only_ready_for_operator",
+  "profile_inputs": "huggingface-inventory.json",
+  "tasks": [
+    {
+      "priority": 0,
+      "kind": "hf_author_listing",
+      "owners": [
+        "chanind",
+        "psidharth567"
+      ],
+      "action": "GET public Hub dataset list by exact author, page to exhaustion; compare existing IDs, record revision and metadata; never execute dataset code."
+    },
+    {
+      "priority": 0,
+      "kind": "dataset_metadata",
+      "ids": [
+        "uzaymacar/math-rollouts",
+        "uzaymacar/openr1_math_backtracking_dataset",
+        "adamkarvonen/chess_sae_text",
+        "adamkarvonen/othello_45MB_games"
+      ],
+      "action": "Pin dataset revision; verify original rights, parquet schema and split; screen small sample; compute source-family and normalized record hashes before any full download."
+    },
+    {
+      "priority": 1,
+      "kind": "github_text_screen",
+      "repos": [
+        "HoagyC/sparse_coding",
+        "UlisseMini/procgen-tools",
+        "bepierre/world-modeling",
+        "HarryMayne/faithfulness",
+        "submarat/removing-layer-norm"
+      ],
+      "action": "Pin commit, enumerate docs, experiment notes and text outputs; preserve failures; check file licenses. Code excluded from pretrain."
+    },
+    {
+      "priority": 1,
+      "kind": "cohort_discovery",
+      "urls": [
+        "https://www.matsprogram.org/program/summer-2023",
+        "https://www.matsprogram.org/program/winter-2024",
+        "https://www.matsprogram.org/program/summer-2024",
+        "https://www.sparai.org/projects/su24/",
+        "https://sparai.org/projects/sp24/",
+        "https://sparai.org/projects/f23/",
+        "https://demoday.sparai.org/"
+      ],
+      "action": "Collect explicit fellow/mentee attribution separately from authors and mentors. Resolve accounts from linked sites; never infer from handle similarity. Record missing/failed pages."
+    }
+  ],
+  "dedup_rules": [
+    {
+      "family": "chess_sae",
+      "unit": "normalized move sequence or verified game root",
+      "rule": "one canonical representation across text, token IDs and filtered game subsets; root split"
+    },
+    {
+      "family": "math_rollouts",
+      "unit": "normalized problem plus trajectory and intervention ID",
+      "rule": "remove alternate encodings; preserve causal variants within root; hold out problem family before training"
+    },
+    {
+      "family": "pile_openwebtext",
+      "unit": "canonical source document",
+      "rule": "all tokenizer variants share source family; no additive count"
+    },
+    {
+      "family": "benchmarks",
+      "unit": "normalized item and semantic near duplicate",
+      "rule": "exclude evaluation prompts, answers and paraphrases from generic corpus"
+    }
+  ],
+  "acceptance": [
+    "explicit upstream and file rights",
+    "immutable revisions",
+    "field and privacy scrub",
+    "content safety screening",
+    "dedup against existing corpus",
+    "root-level holdout audit",
+    "exact DG tokenizer count"
+  ],
+  "accepted_tokens": 0,
+  "blockers": [
+    "older Airtable archives not retrieved",
+    "Hub API direct listing not available in current web tool",
+    "full license audit and file streaming not performed"
+  ]
+}
