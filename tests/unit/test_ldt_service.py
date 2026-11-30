@@ -144,3 +144,70 @@ def test_stdio_worker(tmp_path):
     assert len(replies) == 5
     assert replies[3]["result"]["structuredContent"]["verified"]
     assert replies[4]["result"]["structuredContent"]["rows"][0]["output"] == 0
+
+
+def run_planner(inv):
+    """Drive only the public planner and ledger interface, never the teacher."""
+    service = Service(inv)
+    for _ in range(128):
+        before = (len(inv.ledger), inv.symbols)
+        plan = service.call("ldt_learn_plan", {"limit": 16})
+        assert (len(inv.ledger), inv.symbols) == before
+        if plan["status"] == "needs_evidence":
+            assert plan["words"] and len(plan["words"]) <= 16
+            service.call("ldt_query", {"words": plan["words"]})
+        elif plan["status"] == "ready":
+            if plan["proof_type"] == "cover":
+                return service.call("ldt_submit_cover", {
+                    "representatives": plan["representatives"], "suffixes": plan["suffixes"],
+                })
+            return service.call("ldt_submit_conformance", {"hyp": plan["hypothesis"]})
+        else:
+            return service.call("ldt_abstain", {})
+    raise AssertionError("planner exceeded test loop limit")
+
+
+def test_planner_learns_without_proposal(tmp_path):
+    inv = Investigation(config(), tmp_path)
+    assert run_planner(inv)["verified"]
+    assert inv.metrics["planner_calls"] > 0 and inv.metrics["planner_ns"] > 0
+    assert inv.execute([[1, 0, 1], [1]])["rows"] == [
+        {"word": [1, 0, 1], "certified": True, "output": 0},
+        {"word": [1], "certified": True, "output": 1},
+    ]
+
+
+def test_planner_refines_and_handles_loose_bound(tmp_path):
+    # Three-state cyclic teacher; adjacent states initially have identical
+    # labels. With a bound of four, a full cover is impossible.
+    teacher = {"T": [[1, 0], [2, 1], [0, 2]], "Y": [0, 0, 1], "start": 0}
+    inv = Investigation(config(teacher=teacher, state_bound=4), tmp_path)
+    result = run_planner(inv)
+    assert result["verified"] and result["proof_type"] == "conformance"
+    assert len(result["compiled"]["Y"]) == 3
+
+
+def test_planner_budget_and_public_evidence_only(tmp_path):
+    inv = Investigation(config(query_budget=1, symbol_budget=1), tmp_path / "a")
+    other = {"T": [[1, 0], [0, 1]], "Y": [0, 1], "start": 0}
+    other_inv = Investigation(config(teacher=other, query_budget=1, symbol_budget=1), tmp_path / "b")
+    assert inv.learn_plan() == other_inv.learn_plan()
+    inv.query([[]])
+    other_inv.query([[]])
+    assert inv.learn_plan() == other_inv.learn_plan()
+    assert inv.learn_plan()["status"] == "budget_exhausted"
+    assert not run_planner(inv)["verified"]
+
+
+def test_planner_deterministic_generated_controls(tmp_path):
+    import random
+
+    for seed in range(32):
+        rng = random.Random(seed)
+        n = 2 + seed % 3
+        alphabet = 2 + seed % 2
+        teacher = {"T": [[rng.randrange(n) for _ in range(alphabet)] for _ in range(n)],
+                   "Y": [rng.randrange(2) for _ in range(n)], "start": rng.randrange(n)}
+        inv = Investigation(config(teacher=teacher, state_bound=n, alphabet=alphabet,
+                                   query_budget=1024), tmp_path / str(seed))
+        assert run_planner(inv)["verified"], seed
