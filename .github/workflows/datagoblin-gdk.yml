@@ -5,6 +5,9 @@ on:
     paths:
       - "gdk/**"
       - "src/datagoblin/hillclimb/**"
+      - "src/datagoblin/ldt/**"
+      - "training/rlt_gym/ldt35/**"
+      - "tests/unit/test_ldt_service.py"
       - "configs/hillclimb/**"
       - "tests/unit/test_hillclimb.py"
       - "tests/unit/test_hillclimb_resources.py"
@@ -14,6 +17,9 @@ on:
     paths:
       - "gdk/**"
       - "src/datagoblin/hillclimb/**"
+      - "src/datagoblin/ldt/**"
+      - "training/rlt_gym/ldt35/**"
+      - "tests/unit/test_ldt_service.py"
       - "configs/hillclimb/**"
       - "tests/unit/test_hillclimb.py"
       - "tests/unit/test_hillclimb_resources.py"
@@ -39,6 +45,10 @@ jobs:
         run: python -m pip install -e ".[dev,rlt-pilot]"
       - name: Lint the hill-climb server and tests
         run: ruff check src/datagoblin/hillclimb tests/unit/test_hillclimb.py tests/unit/test_hillclimb_resources.py gdk/ci_smoke.py
+      - name: LDT worker and semantic verifier tests
+        run: |
+          ruff check src/datagoblin/ldt training/rlt_gym/ldt35 tests/unit/test_ldt_service.py gdk/ldt_smoke.py
+          python -m pytest tests/unit/test_ldt_service.py training/rlt_gym/ldt35/test_gym.py
       - name: Hill-climb server tests without the vramorama client (recipes run uncapped)
         run: python -m pytest tests/unit/test_hillclimb.py tests/unit/test_hillclimb_resources.py
       - name: Install the vramorama Python client (pinned; standard library only)
@@ -57,3 +67,6 @@ jobs:
         run: cargo test --release --locked || cargo test --release
       - name: GDK app against a scripted OpenAI-compatible endpoint (one real looped-modules move)
         run: python gdk/ci_smoke.py gdk/target/release/data-goblin --python python
+
+      - name: LDT GDK profile against scripted local provider
+        run: python gdk/ldt_smoke.py gdk/target/release/data-goblin --python python
