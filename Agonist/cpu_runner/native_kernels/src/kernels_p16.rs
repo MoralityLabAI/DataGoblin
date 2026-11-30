@@ -1069,6 +1069,78 @@ pub unsafe fn gemm_fp32_p16_avx512(
 // PORTABLE / AVX2 FALLBACKS FOR PREPACKED16 (ensures Scalar & AVX2 parity!)
 // ============================================================================
 
+/// RSI-K02: AVX2 fallback for P16 Q4. Each dword lane represents one
+/// output row. Pairwise u4 * i8 products fit i16 (absolute bound 3840),
+/// so maddubs saturation is unreachable. Integer accumulation and the
+/// scalar per-block floating-point scaling match the original fallback.
+#[cfg(feature = "rsi-q4-p16-avx2")]
+#[target_feature(enable = "avx2")]
+#[allow(clippy::too_many_arguments)]
+pub unsafe fn gemm_q4_p16_avx2(
+    qs: &[Aligned64],
+    d_f16: &[u16],
+    qx: *const i8,
+    sx: *const f32,
+    bx: *const f32,
+    out: *mut f32,
+    batch: usize,
+    n: usize,
+    k_pad: usize,
+    rt_start: usize,
+    rt_end: usize,
+) {
+    let k_blocks = k_pad / 64;
+    let nibble_mask = _mm256_set1_epi8(15);
+    let ones = _mm256_set1_epi16(1);
+    for rt in rt_start..rt_end {
+        let r0 = rt * 16;
+        for b in 0..batch {
+            let mut acc = [0.0f32; 16];
+            let qxb = qx.add(b * k_pad);
+            for kb in 0..k_blocks {
+                let tile_idx = rt * k_blocks + kb;
+                let base_line = tile_idx * 8;
+                let base_s = tile_idx * 16;
+                let mut sums = [_mm256_setzero_si256(); 2];
+                for c in 0..8 {
+                    let line = qs[base_line + c].0.as_ptr();
+                    let x = qxb.add(kb * 64 + c * 8);
+                    let x_lo = _mm256_set1_epi32(std::ptr::read_unaligned(x as *const i32));
+                    let x_hi = _mm256_set1_epi32(std::ptr::read_unaligned(x.add(4) as *const i32));
+                    for lane in 0..2 {
+                        let p = _mm256_load_si256(line.add(lane * 32) as *const __m256i);
+                        let lo = _mm256_and_si256(p, nibble_mask);
+                        let hi = _mm256_and_si256(_mm256_srli_epi16(p, 4), nibble_mask);
+                        let low_pairs = _mm256_maddubs_epi16(lo, x_lo);
+                        let high_pairs = _mm256_maddubs_epi16(hi, x_hi);
+                        sums[lane] = _mm256_add_epi32(
+                            sums[lane],
+                            _mm256_add_epi32(
+                                _mm256_madd_epi16(low_pairs, ones),
+                                _mm256_madd_epi16(high_pairs, ones),
+                            ),
+                        );
+                    }
+                }
+                let mut isum = [0i32; 16];
+                _mm256_storeu_si256(isum.as_mut_ptr() as *mut __m256i, sums[0]);
+                _mm256_storeu_si256(isum.as_mut_ptr().add(8) as *mut __m256i, sums[1]);
+                let sxv = *sx.add(b * k_blocks + kb);
+                let bxv = *bx.add(b * k_blocks + kb);
+                for rr in 0..16 {
+                    let d = f16_to_f32(d_f16[base_s + rr]);
+                    acc[rr] += d * ((isum[rr] as f32) * sxv + bxv);
+                }
+            }
+            for rr in 0..16 {
+                if r0 + rr < n {
+                    *out.add(b * n + r0 + rr) = acc[rr];
+                }
+            }
+        }
+    }
+}
+
 pub unsafe fn gemm_q4_p16_scalar(
     qs: &[Aligned64],
     d_f16: &[u16],
@@ -1232,6 +1304,60 @@ pub unsafe fn gemm_fp32_p16_scalar(
             for rr in 0..16 {
                 if r0 + rr < n {
                     *out.add(b * n + r0 + rr) = acc[rr];
+                }
+            }
+        }
+    }
+}
+
+
+#[cfg(all(test, feature = "rsi-q4-p16-avx2"))]
+mod rsi_k02_tests {
+    use super::{gemm_q4_p16_avx2, gemm_q4_p16_scalar, Aligned64};
+
+    #[test]
+    fn rsi_k02_matches_scalar_p16() {
+        if !std::arch::is_x86_feature_detected!("avx2") {
+            return;
+        }
+        for n in [1usize, 16, 29, 32, 47] {
+            let tiles = (n + 15) / 16;
+            for k_pad in [64usize, 128, 256] {
+                let blocks = k_pad / 64;
+                let mut qs = vec![Aligned64::zeroed(); tiles * blocks * 8];
+                for (i, line) in qs.iter_mut().enumerate() {
+                    for (j, byte) in line.0.iter_mut().enumerate() {
+                        *byte = ((i * 47 + j * 29 + 255) % 256) as u8;
+                    }
+                }
+                let d: Vec<u16> = (0..tiles * blocks * 16)
+                    .map(|i| [0x3c00, 0x3800, 0x3555, 0x0000, 0xbc00][i % 5])
+                    .collect();
+                for batch in [1usize, 2, 3, 9] {
+                    let qx: Vec<i8> = (0..batch * k_pad)
+                        .map(|i| ((i * 73 + 128) % 256) as u8 as i8)
+                        .collect();
+                    let sx: Vec<f32> = (0..batch * blocks).map(|i| (i + 1) as f32 * 0.003).collect();
+                    let bx: Vec<f32> = (0..batch * blocks).map(|i| (i as f32 - 3.0) * 0.23).collect();
+                    for start in [0, tiles - 1] {
+                        let mut expected = vec![12345.0f32; batch * n + 5];
+                        let mut actual = expected.clone();
+                        unsafe {
+                            gemm_q4_p16_scalar(
+                                &qs, &d, qx.as_ptr(), sx.as_ptr(), bx.as_ptr(),
+                                expected.as_mut_ptr(), batch, n, k_pad, start, tiles,
+                            );
+                            gemm_q4_p16_avx2(
+                                &qs, &d, qx.as_ptr(), sx.as_ptr(), bx.as_ptr(),
+                                actual.as_mut_ptr(), batch, n, k_pad, start, tiles,
+                            );
+                        }
+                        assert_eq!(
+                            actual.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
+                            expected.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
+                            "n={n}, k={k_pad}, batch={batch}, start={start}",
+                        );
+                    }
                 }
             }
         }

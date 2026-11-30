@@ -13,6 +13,8 @@ use crate::kernels_p16::{
     gemm_fp32_p16_scalar, gemm_q4_p16_avx512_vnni, gemm_q4_p16_scalar, gemm_q8_p16_avx512_vnni,
     gemm_q8_p16_scalar, residual_add_avx512, rmsnorm_row_avx512, silu_mul_row_avx512,
 };
+#[cfg(feature = "rsi-q4-p16-avx2")]
+use crate::kernels_p16::gemm_q4_p16_avx2;
 use crate::pool::WorkerPool;
 use crate::quant::{
     bf16_to_f32, f32_to_bf16, pad_up, quantize_q4_row_raw, quantize_q8_row_raw, ActQ4, ActQ8,
@@ -316,6 +318,11 @@ pub fn matmul_linear(
                     if eff_isa == IsaMode::Avx512 && caps.avx512vnni {
                         gemm_q4_p16_avx512_vnni(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
                     } else {
+                        #[cfg(feature = "rsi-q4-p16-avx2")]
+                        if eff_isa != IsaMode::Scalar && caps.avx2 {
+                            gemm_q4_p16_avx2(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
+                            return;
+                        }
                         gemm_q4_p16_scalar(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
                     }
                 }

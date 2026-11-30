@@ -76,8 +76,16 @@ def worker(job_path, result_path):
     from .engine import AlephCPU, Config, schedule
 
     torch.set_num_threads(1)
-    cfg = (Config.baby_goblin_3l(width=64, heads=4, kv=2, core_ff=128, vocab=128, context=64)
-           if job["fixture"] else Config.aleph_1b())
+    variant = job.get("fixture_variant", "tiny")
+    if job["fixture"]:
+        if variant == "tiny":
+            cfg = Config.baby_goblin_3l(width=64, heads=4, kv=2, core_ff=128, vocab=128, context=64)
+        elif variant == "q4-medium":
+            cfg = Config.baby_goblin_3l(width=256, heads=8, kv=2, core_ff=512, vocab=512, context=128)
+        else:
+            raise ValueError("unknown fixture geometry")
+    else:
+        cfg = Config.aleph_1b()
     cases = validate_cases(job["cases"], cfg)
     if oracle_bytes(cases, cfg.vocab) > MAX_LOGITS:
         raise MemoryError("oracle cap")
@@ -222,6 +230,7 @@ def study(spec, directory, *, call=invoke):
     common = {"fixture": spec["fixture"], "dtype": spec["dtype"], "cases": spec["cases"],
               "baseline": vars(baseline), "source_sha256": digest(spec["source_sha256"]),
               "thread_cap": spec["thread_cap"], "packed": str(packed),
+              "fixture_variant": spec.get("fixture_variant", "tiny"),
               "oracle": str(directory / "oracle.npz")}
     preflight_s, index = time.perf_counter() - start, 0
 
@@ -239,6 +248,7 @@ def study(spec, directory, *, call=invoke):
                "baseline_binary": library["sha256"], "candidate_binary": candidate["sha256"],
                "source_sha256": common["source_sha256"], "cases_sha256": case_digest(spec["cases"]),
                "requested_rounds": spec["rounds"], "rounds": [], "preflight_s": preflight_s,
+               "fixture_variant": common["fixture_variant"], "dtype": spec["dtype"],
                "fully_matched": False, "completed_rounds": 0}
     if not reference.get("complete"):
         receipt["wall_s"] = time.perf_counter() - start

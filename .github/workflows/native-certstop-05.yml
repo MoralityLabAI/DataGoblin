@@ -49,6 +49,18 @@ jobs:
             --baseline-library Agonist/cpu_runner/native_kernels/target/release/libaleph_cpu_kernels.so \
             --candidate-library "${RUNNER_TEMP}/rsi-k01/release/libaleph_cpu_kernels.so" \
             --out native-certstop-receipts/rsi-k01.json
+      - name: Build RSI-K02 AVX2 fallback and test bitwise scalar parity
+        working-directory: Agonist/cpu_runner/native_kernels
+        run: |
+          cargo test --release --features rsi-q4-p16-avx2 --target-dir "${RUNNER_TEMP}/rsi-k02" rsi_k02_matches_scalar_p16
+          cargo build --release --features rsi-q4-p16-avx2 --target-dir "${RUNNER_TEMP}/rsi-k02"
+      - name: Qualify RSI-K02 on Q4 medium fixture and retain matched receipt
+        run: |
+          python -m Agonist.cpu_runner.rsi_fixture_benchmark \
+            --candidate k02 \
+            --baseline-library Agonist/cpu_runner/native_kernels/target/release/libaleph_cpu_kernels.so \
+            --candidate-library "${RUNNER_TEMP}/rsi-k02/release/libaleph_cpu_kernels.so" \
+            --out native-certstop-receipts/rsi-k02.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -250,3 +250,32 @@ decode ratios in `rsi-k01.json` even if the candidate fails qualification.
 A passing correctness test establishes finite-case agreement, and a fixture
 timing establishes only engineering evidence, not a real-weight gain or
 promotion. No feature-enabled library replaces the default build.
+
+## RSI-K01 disposition (2026-11-30)
+
+At commit `7499497`, all five workflows passed. Full repository:
+708 tests passed / 14 skipped; native Python: 57 passed; both Rust RoPE
+tests passed. CI run 46330599536 reported three matched public-fixture
+rounds, median cold/resident process ratio 1.9315388488851672 and median
+baseline/candidate decode ratio 0.9944198015119746. The candidate is
+rejected for speed and remains disabled. Artifact 15338370453 preserves
+the paired receipts. These are fixture-only results.
+
+## RSI-K02: AVX2 P16 Q4 integer-dot fallback
+
+CPU-LOOP-03's real-weight after-profile reports gate/up and down projection
+shares summing to 69.4% at B=1 and 58.7% at B=8. The current P16 Q4
+dispatcher falls back to scalar without VNNI, even when AVX2 is available.
+The optional `rsi-q4-p16-avx2` feature evaluates eight output rows per
+AVX2 register with unsigned nibble times signed activation dot products.
+The pairwise absolute bound is 2*15*128 = 3840, below i16 saturation.
+The integer sums are exact and the per-block FP32 arithmetic is unchanged.
+The scalar and VNNI paths remain the default build. This candidate targets
+AVX2 hosts, not an improvement claim for the existing AVX-512 VNNI route.
+
+Direct Rust tests cover output tails, partial tile ranges, multiple K-blocks,
+signed activation extremes, batch tails and untouched sentinels. CI builds
+a distinct K02 binary and qualifies it against the original at forced AVX2
+dispatch on width-256 three-block random-weight Q4 fixtures. Record minimum
+and median paired decode ratios and require every completed round to meet
+the 3% gate for eligibility. Real-weight confirmation remains necessary.
