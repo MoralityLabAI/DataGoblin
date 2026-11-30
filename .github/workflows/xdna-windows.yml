@@ -1,0 +1,81 @@
+name: XDNA Windows native qualification
+on:
+  pull_request:
+    paths:
+      - 'Agonist/xdna_loop/windows_*.py'
+      - 'Agonist/xdna_loop/windows_host/**'
+      - 'Agonist/xdna_loop/hrx_native.cc'
+      - '.github/workflows/xdna-windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows-host:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: xdna-hrx-native-receipts
+          run-id: 46348903972
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/dg-xdna-compiled
+      - name: Download pinned HRX Windows runtime and build the native host
+        shell: pwsh
+        working-directory: Agonist/xdna_loop
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $asset = 'hrx-amdxdna-2026.09.02-amdxdna-hal-native-rel-6867cba-windows-x86_64.zip'
+          $zip = Join-Path $env:RUNNER_TEMP 'hrx-win-release.zip'
+          Invoke-WebRequest -Uri "https://github.com/jtuyls/hrx/releases/download/flm-hrx-amdxdna-v2026.09.02/$asset" -OutFile $zip
+          $digest = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($digest -ne '39a42eb606a0a3e00bf6762261e7bd5d2eac986ab48b7e49581cf1b40a4f164f') {
+            throw 'HRX archive hash mismatch'
+          }
+          $extract = Join-Path $env:RUNNER_TEMP 'hrx-win'
+          Expand-Archive -LiteralPath $zip -DestinationPath $extract
+          $headers = @(Get-ChildItem $extract -Recurse -File -Filter hrx_runtime.h)
+          if ($headers.Count -ne 1) { throw 'missing or ambiguous HRX headers' }
+          $prefix = $headers[0].Directory.Parent.Parent.FullName
+          $build = Join-Path $env:RUNNER_TEMP 'dg-win-build'
+          $install = Join-Path $env:RUNNER_TEMP 'dg-win-install'
+          cmake -S windows_host -B $build -A x64 "-DCMAKE_PREFIX_PATH=$prefix"
+          if ($LASTEXITCODE -ne 0) { throw 'CMake configure failed' }
+          cmake --build $build --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { throw 'Windows host build failed' }
+          cmake --install $build --config Release --prefix $install
+          if ($LASTEXITCODE -ne 0) { throw 'Windows host install failed' }
+          python -m unittest -v test_windows_gate
+          if ($LASTEXITCODE -ne 0) { throw 'gate unit tests failed' }
+          $package = Join-Path $env:RUNNER_TEMP 'dg-windows-operator'
+          python windows_package.py --compiled (Join-Path $env:RUNNER_TEMP 'dg-xdna-compiled') --release $zip --runner (Join-Path $install 'hrx-native.exe') --out $package
+          if ($LASTEXITCODE -ne 0) { throw 'operator bundle assembly failed' }
+          Copy-Item WINDOWS_HRX.md $package
+      - name: Run offline Windows qualification using real compiled artifacts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Join-Path $env:RUNNER_TEMP 'dg-windows-operator'
+          $receipts = Join-Path $package 'offline-receipts'
+          New-Item -ItemType Directory $receipts | Out-Null
+          foreach ($target in @('npu2_4col','npu2')) {
+            foreach ($design in @('tile64','session256')) {
+              $out = Join-Path $receipts "$target-$design"
+              python (Join-Path $package 'windows_qualify.py') --target $target --design $design --out $out --offline-check --all-cases
+              if ($LASTEXITCODE -ne 0) { throw 'Windows offline qualification failed' }
+            }
+          }
+      - name: Publish small Windows operator package
+        uses: actions/upload-artifact@v4
+        with:
+          name: xdna-windows-operator
+          path: ${{ runner.temp }}/dg-windows-operator/
+          if-no-files-found: error
+          retention-days: 14
