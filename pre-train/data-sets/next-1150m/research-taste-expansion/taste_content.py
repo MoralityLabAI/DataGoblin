@@ -5,12 +5,12 @@ content-screening instrument, not an automated legal or scientific reviewer.
 """
 from __future__ import annotations
 
-from collections import Counter
 import hashlib
 import re
 import unicodedata
+from collections import Counter, defaultdict
 
-RECIPE = "dg-taste01-prose-v3"
+RECIPE = "dg-taste01-prose-v4"
 FENCE = re.compile(r"^ {0,3}(\x60{3,}|~{3,})(.*)$")
 MD_HEAD = re.compile(r"^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$")
 RST_UNDER = re.compile(r"^\s*([=\-~^\"'+*])\1{2,}\s*$")
@@ -34,7 +34,11 @@ SECRET = re.compile(
 PERSONAL_PATH = re.compile(r"(?:[A-Za-z]:[\\/]+Users[\\/]+[^\\/\s]+|/home/[^/\s]+|/Users/[^/\s]+)", re.I)
 EMAIL = re.compile(r"\b[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}\b", re.I)
 CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
-ACTIVE_HTML = re.compile(r"<\s*/?\s*(?:script|iframe|object|embed|style|form|svg)\b|on\w+\s*=", re.I)
+# Event attributes must occur inside a tag; ordinary assignments are not HTML.
+ACTIVE_HTML = re.compile(
+    r"<\s*/?\s*(?:script|iframe|object|embed|style|form|svg)\b"
+    r"|<[A-Za-z][^>]{0,4096}\s+on[a-z]+\s*=", re.I,
+)
 AGENT_OVERRIDE = re.compile(
     r"(?i)(?:ignore (?:all |any |the )?(?:previous|prior|system) instructions|"
     r"reveal (?:the |your )?(?:system prompt|hidden instructions)|"
@@ -179,7 +183,6 @@ def duplicate_candidates(records: list[tuple[str, str]]) -> dict:
     Thresholds are frozen development heuristics, not calibrated error rates.
     Do not automatically collapse semantic edges or infer shared lineage.
     """
-    from collections import defaultdict
     import numpy as np
     from sklearn.decomposition import TruncatedSVD
     from sklearn.feature_extraction.text import TfidfVectorizer

@@ -94,11 +94,7 @@ def run(out: Path, root_custody: Path | None, bulk_public: bool = False):
         if path.name == "root-hints.jsonl":
             continue
         for row in rows(path):
-            if root_custody is not None:
-                if row["tier"] not in {"p0_general_method", "p1_method"} or set(row["root_hints"]) & held:
-                    continue
-                rep = row["representative"]
-            elif bulk_public:
+            if root_custody is not None or bulk_public:
                 if row["tier"] not in {"p0_general_method", "p1_method"} or set(row["root_hints"]) & held:
                     continue
                 rep = row["representative"]

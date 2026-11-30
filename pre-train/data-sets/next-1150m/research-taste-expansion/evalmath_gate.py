@@ -1,20 +1,28 @@
 """EvalMath-inspired intake authorization boundary; metadata checks, not rights oracles."""
 from __future__ import annotations
 
-from collections import Counter
 import hashlib
 import json
+import re
+from collections import Counter
 from math import comb
 from pathlib import Path
-import re
 
 PRIORITY = {"p0_general_method", "p1_method"}
 HEX40 = re.compile(r"^[a-f0-9]{40}$")
 HEX64 = re.compile(r"^[a-f0-9]{64}$")
-EVAL = re.compile(r"(?:^|/)(?:tests?|evals?|benchmarks?|held.?out|sealed|fixtures?|answers?|solutions?|datasets?|testdata|golden|snapshots?)(?:[._/-]|$)", re.I)
-TRACE = re.compile(r"(?:^|/)(?:fewshot_examples|prompts?|templates?|agents?|commands?|rules|system_prompts?|data|results?|runs?|outputs?|experiments?|logs?|reports?|papers?|artifacts?|drafts?|reviews?)(?:[._/-]|$)", re.I)
+EVAL = re.compile(
+    r"(?:^|/)(?:tests?|evals?|benchmarks?|held.?out|sealed|fixtures?|answers?|"
+    r"solutions?|datasets?|testdata|golden|snapshots?)(?:[._/-]|$)", re.I,
+)
+TRACE = re.compile(
+    r"(?:^|/)(?:fewshot_examples|prompts?|templates?|agents?|commands?|rules|system_prompts?|"
+    r"data|results?|runs?|outputs?|experiments?|logs?|reports?|papers?|artifacts?|drafts?|reviews?)(?:[._/-]|$)", re.I,
+)
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
-DIRECTIVE = re.compile(r"(?i)^\s*(?:allowed-tools|argument-hint|system-prompt|tool-permissions|model-routing|mcp__\w+)\s*:")
+DIRECTIVE = re.compile(
+    r"(?i)^\s*(?:allowed-tools|argument-hint|system-prompt|tool-permissions|model-routing|mcp__\w+)\s*:"
+)
 RST_BLOCK = re.compile(r"(?m)^\s*\.\.\s+[\w-]+::|::\s*$|^ {4,}\S")
 
 
@@ -66,17 +74,24 @@ def load_routing(directory: Path):
             require(path.name.startswith(tier+"-"), "wrong shard tier")
             aliases = row["aliases"]
             rep = row["representative"]
-            require(rep in aliases and all(a["bytes"] == row["bytes"] and pins.get(a["repo"]) == a["revision"] for a in aliases), "bad alias binding")
+            require(
+                rep in aliases and all(
+                    a["bytes"] == row["bytes"] and pins.get(a["repo"]) == a["revision"] for a in aliases
+                ), "bad alias binding",
+            )
             require(len({(a["repo"], a["path"]) for a in aliases}) == len(aliases), "duplicate alias")
-            require(row["admitted"] is False and row["rights_status"] == "unreviewed", "metadata promoted without review")
-            p = [a for a in aliases if Path(a["path"]).suffix.lower() in {".md", ".rst", ".txt"} and a["bytes"] <= 500000]
+            require(row["admitted"] is False and row["rights_status"] == "unreviewed",
+                    "metadata promoted without review")
+            p = [a for a in aliases if Path(a["path"]).suffix.lower() in {".md", ".rst", ".txt"}
+                 and a["bytes"] <= 500000]
             require(rep in p and len(p) == row["prose_alias_count"], "prose count")
             c = counts.setdefault(tier, Counter())
             c.update(unique_blobs=1, prose_paths=len(p), unique_bytes=row["bytes"], raw_path_bytes=len(p)*row["bytes"])
             if tier not in PRIORITY:
                 continue
             require(row["bytes"] >= 128 and len(row["root_hints"]) == 1, "invalid priority root")
-            require(all(not EVAL.search(a["path"]) and not TRACE.search(a["path"]) and a["repo"] != "SakanaAI/AI-Scientist" for a in aliases), "priority alias crosses hold")
+            require(all(not EVAL.search(a["path"]) and not TRACE.search(a["path"])
+                        and a["repo"] != "SakanaAI/AI-Scientist" for a in aliases), "priority alias crosses hold")
             require(len({a["repo"] for a in aliases}) == 1, "priority cross-source alias")
             root = row["root_hints"][0]
             root_blobs.setdefault(root, set()).add(h)
@@ -93,7 +108,8 @@ def load_routing(directory: Path):
     members.append(("root-hints.jsonl", sha(root_raw)))
     roots = [json.loads(line) for line in root_raw.splitlines()]
     require(len(roots) == len(root_blobs) and len({r["root_hint"] for r in roots}) == len(roots), "root count")
-    require(all(root_blobs.get(r["root_hint"]) == set(r["blobs"]) and r["independence_verified"] is False for r in roots), "root partition")
+    require(all(root_blobs.get(r["root_hint"]) == set(r["blobs"])
+                and r["independence_verified"] is False for r in roots), "root partition")
     for r in roots:
         root = r['root_hint']
         require(r['stratum'] == ('P0' if 'p0_general_method' in root_tiers[root] else 'P1'), 'root stratum mismatch')
@@ -101,7 +117,7 @@ def load_routing(directory: Path):
     for tier, p in receipt["audit_plan"].items():
         N = sum(r["stratum"] == tier and not r["development_exposed"] for r in roots)
         K = (N+19)//20
-        require(N == p["unexposed_root_hints"] and K == p["defective_threshold_roots"], "audit population mismatch")
+        require(p["unexposed_root_hints"] == N and p["defective_threshold_roots"] == K, "audit population mismatch")
         require(minimum_sample(N, K) == p["sample_roots"], "audit sample mismatch")
     binding = sha(json.dumps([sha(receipt_raw), members], separators=(",", ":")).encode())
     return eligible, binding
@@ -113,11 +129,14 @@ def load_custody(path: Path, routing_binding: str):
     require(o.get("schema") == "dg.taste01.private-root-custody.v1", "missing private root custody")
     require(o.get("routing_sha256") == routing_binding, "custody belongs to another routing snapshot")
     require(o.get("status") == "frozen_after_lineage_reconciliation", "root custody not frozen")
-    require(bool(HEX64.fullmatch(str(o.get("reconciliation_receipt_sha256", "")))), "missing root reconciliation evidence")
+    require(bool(HEX64.fullmatch(str(o.get("reconciliation_receipt_sha256", "")))),
+            "missing root reconciliation evidence")
     hints = o.get("excluded_root_hints")
     canonical = o.get("excluded_canonical_roots")
-    require(isinstance(hints, list) and bool(hints) and all(isinstance(x, str) and x for x in hints), "missing excluded hints")
-    require(isinstance(canonical, list) and bool(canonical) and all(isinstance(x, str) and x for x in canonical), "missing excluded canonical roots")
+    require(isinstance(hints, list) and bool(hints) and all(isinstance(x, str) and x for x in hints),
+            "missing excluded hints")
+    require(isinstance(canonical, list) and bool(canonical)
+            and all(isinstance(x, str) and x for x in canonical), "missing excluded canonical roots")
     return set(hints), set(canonical), sha(raw)
 
 
@@ -130,7 +149,9 @@ def authorize_spec(spec, eligible, held_hints, held_roots):
         key = (spec["repo"], spec["revision"], x["path"], x["blob_sha1"])
         root_hint = eligible.get(key)
         require(root_hint is not None, "file outside canonical priority queue")
-        require(x.get("rights_cleared") is True and x.get("eval_related") is False and x.get("content_reviewed") is True and x.get("root_reviewed") is True, "missing independent file/root review attestations")
+        require(x.get("rights_cleared") is True and x.get("eval_related") is False
+                and x.get("content_reviewed") is True and x.get("root_reviewed") is True,
+                "missing independent file/root review attestations")
         require(bool(HEX64.fullmatch(str(x.get("sha256", "")))), "missing source digest")
         canonical = x.get("canonical_root")
         require(isinstance(canonical, str) and bool(canonical.strip()), "missing canonical root")

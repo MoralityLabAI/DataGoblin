@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import re
+from collections import defaultdict
+from pathlib import Path
 
 from taste_content import RECIPE, sha
 
@@ -43,8 +44,6 @@ def load_private_content(directory: Path, routing_sha: str, custody_sha: str):
         index[h] = row
     require(len(index) == summary["counts"]["documents_fetched"], "incomplete content index")
     dup = json.loads(members["duplicate-review.json"])
-    from collections import defaultdict
-
     groups = defaultdict(list)
     for h, row in index.items():
         if row.get("scrubbed_sha256"):
@@ -65,8 +64,11 @@ def load_private_content(directory: Path, routing_sha: str, custody_sha: str):
 def authorize_content(specs, index, dup, decision_path, summary_sha, root_map):
     raw = decision_path.read_bytes()
     review = json.loads(raw)
-    require(review.get("schema") == "dg.taste01.semantic-review.v1" and review.get("census_summary_sha256") == summary_sha,
-            "semantic review missing or bound to different census")
+    require(
+        review.get("schema") == "dg.taste01.semantic-review.v1"
+        and review.get("census_summary_sha256") == summary_sha,
+        "semantic review missing or bound to different census",
+    )
     require(review.get("reviewer") and review.get("review_date"), "missing reviewer identity/date")
     approved = {}
     by_source = {}

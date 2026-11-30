@@ -20,7 +20,10 @@ from taste_content import RECIPE, normalized_key, scrub
 TOKENIZER_SHA = "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
 CAP = 16 * 1024 * 1024
 PROSE = {".md", ".rst", ".txt"}
-BLOCK = re.compile(r"(?i)(?:^|/)(?:tests?|evals?|benchmarks?|heldout|sealed|fixtures?|answers?|solutions?|prompts?|datasets?|vendor|generated)(?:[._/-]|$)")
+BLOCK = re.compile(
+    r"(?i)(?:^|/)(?:tests?|evals?|benchmarks?|heldout|sealed|fixtures?|answers?|"
+    r"solutions?|prompts?|datasets?|vendor|generated)(?:[._/-]|$)"
+)
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 
 
