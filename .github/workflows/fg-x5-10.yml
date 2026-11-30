@@ -1,0 +1,38 @@
+name: FG-X5.10 operator runner qualification
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'Agonist/cpu_runner/fg_x5_10*.py'
+      - 'Agonist/cpu_runner/test_fg_x5_10.py'
+      - 'Agonist/cpu_runner/native_backend.py'
+      - 'Agonist/cpu_runner/native_kernels/src/**'
+      - 'Agonist/cpu_runner/speculation.py'
+      - '.github/workflows/fg-x5-10.yml'
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONPATH: 'src:.'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==1.26.4 pytest==8.3.5 psutil==6.1.1 safetensors==0.5.3 tokenizers==0.21.1 ruff
+      - run: ruff check Agonist/cpu_runner/fg_x5_10*.py Agonist/cpu_runner/test_fg_x5_10.py
+      - run: python -m pytest -q -o addopts='' Agonist/cpu_runner/test_fg_x5_10.py
+      - run: python -m Agonist.cpu_runner.fg_x5_10 --fixture --preset smoke --threads 2 --min-free-mib 512 --max-wall-seconds 600 --out /tmp/fg-x5-10-fixture
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fg-x5-10-fixture
+          path: /tmp/fg-x5-10-fixture/

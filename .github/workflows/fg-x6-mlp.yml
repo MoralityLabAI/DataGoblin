@@ -1,0 +1,32 @@
+name: FG-X6 MLP exact VNNI kernel
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'Agonist/cpu_runner/native_kernels/src/**'
+      - 'Agonist/cpu_runner/test_fg_x6_mlp.py'
+      - 'Agonist/cpu_runner/speculation.py'
+      - 'Agonist/cpu_runner/native_backend.py'
+      - '.github/workflows/fg-x6-mlp.yml'
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONPATH: 'src:.'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --release --manifest-path Agonist/cpu_runner/native_kernels/Cargo.toml fg_x6_mlp_split_bitwise_and_timing -- --nocapture
+      - run: cargo build --release --manifest-path Agonist/cpu_runner/native_kernels/Cargo.toml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==1.26.4 pytest==8.3.5 psutil==6.1.1 safetensors==0.5.3 tokenizers==0.21.1
+      - run: python -m pytest -q -o addopts='' Agonist/cpu_runner/test_fg_x6_mlp.py

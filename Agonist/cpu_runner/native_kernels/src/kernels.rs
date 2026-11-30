@@ -10,7 +10,7 @@ use std::arch::x86_64::*;
 
 use crate::kernels_p16::{
     f32_to_bf16_row_avx512, gemm_bf16_p16_avx512, gemm_bf16_p16_scalar, gemm_fp32_p16_avx512,
-    gemm_fp32_p16_scalar, gemm_q4_p16_avx512_vnni, gemm_q4_p16_scalar, gemm_q8_p16_avx512_vnni,
+    gemm_fp32_p16_scalar, gemm_q4_p16_avx2, gemm_q4_p16_avx512_vnni, gemm_q4_p16_avx512_split, gemm_q4_p16_scalar, gemm_q8_p16_avx512_vnni,
     gemm_q8_p16_scalar, residual_add_avx512, rmsnorm_row_avx512, silu_mul_row_avx512,
 };
 use crate::pool::WorkerPool;
@@ -90,6 +90,24 @@ impl CpuCaps {
     }
 }
 
+#[derive(Clone, Copy)]
+struct GreedyPartial {
+    value: f32,
+    index: usize,
+    finite: bool,
+}
+
+const EMPTY_GREEDY: GreedyPartial = GreedyPartial {
+    value: f32::NEG_INFINITY, index: usize::MAX, finite: true,
+};
+
+thread_local! {
+    // Each worker owns its short output strip, reused across calls.
+    static GREEDY_TILE_LOGITS: std::cell::RefCell<Vec<f32>> = const {
+        std::cell::RefCell::new(Vec::new())
+    };
+}
+
 /// Reusable scratch buffers for activation quantization / padding to avoid per-op heap mallocs.
 pub struct LinearScratch {
     pub x_pad_f32: Vec<f32>,
@@ -98,6 +116,9 @@ pub struct LinearScratch {
     pub act_q4: ActQ4,
     pub profile_quant: bool,
     pub quant_ns: u64,
+    pub mlp_v2: bool,
+    pub q4_split_active: bool,
+    greedy_partials: Vec<GreedyPartial>,
 }
 
 impl LinearScratch {
@@ -109,6 +130,9 @@ impl LinearScratch {
             act_q4: ActQ4::new(),
             profile_quant: false,
             quant_ns: 0,
+            mlp_v2: false,
+            q4_split_active: false,
+            greedy_partials: Vec::new(),
         }
     }
 }
@@ -302,6 +326,7 @@ pub fn matmul_linear(
     let q4_sx_ptr = scratch.act_q4.sx.as_ptr() as usize;
     let q4_bx_ptr = scratch.act_q4.bias_x.as_ptr() as usize;
 
+    let split_active = scratch.q4_split_active;
     // Prepacked16 fast path: work units are 16-row tiles!
     if w.pack_mode == PackMode::Prepacked16 {
         let n_tiles = w.n_pad / 16;
@@ -314,7 +339,13 @@ pub fn matmul_linear(
                     let sx_p = q4_sx_ptr as *const f32;
                     let bx_p = q4_bx_ptr as *const f32;
                     if eff_isa == IsaMode::Avx512 && caps.avx512vnni {
-                        gemm_q4_p16_avx512_vnni(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
+                        if split_active {
+                            gemm_q4_p16_avx512_split(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
+                        } else {
+                            gemm_q4_p16_avx512_vnni(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
+                        }
+                    } else if isa == IsaMode::Avx2 && eff_isa == IsaMode::Avx2 {
+                        gemm_q4_p16_avx2(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
                     } else {
                         gemm_q4_p16_scalar(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
                     }
@@ -1767,5 +1798,226 @@ unsafe fn axpy_f32_avx2(dst: *mut f32, src: *const f32, alpha: f32, n: usize) {
     while i < n {
         *dst.add(i) += alpha * *src.add(i);
         i += 1;
+    }
+}
+
+
+/// Experimental Q4 P16 vocabulary projection + tile-local finite argmax.
+/// Uses the same projection microkernels and activation quantization as
+/// matmul_linear. We slice complete packed tiles into local output strips,
+/// reduce before they leave each worker, then combine partial maxima with
+/// deterministic first-index tie breaking. No full batch*vocab output.
+pub fn matmul_q4_p16_argmax(
+    pool: &WorkerPool, w: &PackedMatrix, x: &[f32], batch: usize,
+    winners: &mut [i64], scratch: &mut LinearScratch, isa: IsaMode, caps: CpuCaps,
+) -> bool {
+    let PackedData::Q4P16 { qs, d_f16 } = &w.data else { return false; };
+    if w.dtype != DType::Q4 || w.pack_mode != PackMode::Prepacked16
+        || batch == 0 || winners.len() != batch || w.out_features == 0
+        || x.len() != batch * w.in_features
+    { return false; }
+    let n = w.out_features;
+    let k = w.in_features;
+    let kp = w.k_pad;
+    let blocks = kp / 64;
+    let tiles = w.n_pad / 16;
+    let eff = caps.resolve(isa);
+    prepare_activations(pool, x, batch, k, DType::Q4, scratch, eff, caps);
+    let qx = scratch.act_q4.qx.as_ptr() as usize;
+    let sx = scratch.act_q4.sx.as_ptr() as usize;
+    let bx = scratch.act_q4.bias_x.as_ptr() as usize;
+    scratch.greedy_partials.resize(tiles * batch, EMPTY_GREEDY);
+    scratch.greedy_partials.fill(EMPTY_GREEDY);
+    let partial = scratch.greedy_partials.as_mut_ptr() as usize;
+    pool.parallel_for(tiles, 2, |start, end| {
+        let first = start * 16;
+        let local_n = (end * 16).min(n) - first;
+        let local_tiles = end - start;
+        let weights = &qs[start * blocks * 8..end * blocks * 8];
+        let scales = &d_f16[start * blocks * 16..end * blocks * 16];
+        GREEDY_TILE_LOGITS.with(|cell| {
+            let mut z = cell.borrow_mut();
+            z.resize(batch * local_n, 0.0);
+            unsafe {
+                let q = qx as *const i8;
+                let a = sx as *const f32;
+                let b = bx as *const f32;
+                if eff == IsaMode::Avx512 && caps.avx512vnni {
+                    gemm_q4_p16_avx512_vnni(weights, scales, q, a, b, z.as_mut_ptr(),
+                                             batch, local_n, kp, 0, local_tiles);
+                } else if isa == IsaMode::Avx2 && eff == IsaMode::Avx2 {
+                    gemm_q4_p16_avx2(weights, scales, q, a, b, z.as_mut_ptr(),
+                                      batch, local_n, kp, 0, local_tiles);
+                } else {
+                    gemm_q4_p16_scalar(weights, scales, q, a, b, z.as_mut_ptr(),
+                                        batch, local_n, kp, 0, local_tiles);
+                }
+                for (row, values) in z.chunks_exact(local_n).enumerate() {
+                    let mut best = EMPTY_GREEDY;
+                    for (j, &v) in values.iter().enumerate() {
+                        if !v.is_finite() {
+                            best.finite = false;
+                        } else if v > best.value {
+                            best.value = v;
+                            best.index = first + j;
+                        }
+                    }
+                    // Each callback has a unique start tile. No other worker
+                    // writes this slot, and the final reduction follows the barrier.
+                    *((partial as *mut GreedyPartial).add(start * batch + row)) = best;
+                }
+            }
+        });
+    });
+    for row in 0..batch {
+        let mut best = EMPTY_GREEDY;
+        for tile in 0..tiles {
+            let v = scratch.greedy_partials[tile * batch + row];
+            if !v.finite { return false; }
+            if v.index != usize::MAX && (v.value > best.value
+                || (v.value == best.value && v.index < best.index)) {
+                best = v;
+            }
+        }
+        if best.index == usize::MAX { return false; }
+        winners[row] = best.index as i64;
+    }
+    true
+}
+
+#[cfg(test)]
+mod fg_x5_fused_readout_tests {
+    use super::*;
+    use std::time::Instant;
+
+    fn reference(z: &[f32], n: usize) -> Vec<i64> {
+        z.chunks_exact(n).map(|row| {
+            let mut idx = 0;
+            let mut best = f32::NEG_INFINITY;
+            for (i, &v) in row.iter().enumerate() {
+                assert!(v.is_finite());
+                if v > best { best = v; idx = i; }
+            }
+            idx as i64
+        }).collect()
+    }
+
+    fn compare(pool: &WorkerPool, n: usize, k: usize, batches: &[usize],
+               modes: &[IsaMode], zeros: bool) {
+        let caps = CpuCaps::detect();
+        let w: Vec<f32> = (0..n*k).map(|i| if zeros { 0. } else {
+            (((i.wrapping_mul(2654435761) >> 16) & 255) as f32 - 128.0)*0.005
+        }).collect();
+        let w = PackedMatrix::from_f32(&w, n, k, DType::Q4, PackMode::Prepacked16);
+        for &batch in batches {
+            let x: Vec<f32> = (0..batch*k).map(|i| {
+                (((i.wrapping_mul(1103515245) >> 16) & 255) as f32 - 128.0)*0.01
+            }).collect();
+            for &isa in modes {
+                let mut z = vec![0.0; batch*n];
+                let mut ids = vec![-1; batch];
+                let mut a = LinearScratch::new();
+                let mut b = LinearScratch::new();
+                matmul_linear(pool, &w, &x, batch, &mut z, &mut a, isa, caps);
+                assert!(matmul_q4_p16_argmax(pool, &w, &x, batch, &mut ids, &mut b, isa, caps));
+                assert_eq!(ids, reference(&z, n));
+                if zeros { assert!(ids.iter().all(|&id| id == 0)); }
+                let mut elapsed = [0.0; 2];
+                for i in 0..4 {
+                    for arm in [i%2, (i+1)%2] {
+                        let start = Instant::now();
+                        if arm == 0 {
+                            matmul_linear(pool, &w, &x, batch, &mut z, &mut a, isa, caps);
+                            std::hint::black_box(reference(&z, n));
+                        } else {
+                            assert!(matmul_q4_p16_argmax(pool, &w, &x, batch, &mut ids, &mut b, isa, caps));
+                            std::hint::black_box(&ids);
+                        }
+                        elapsed[arm] += start.elapsed().as_secs_f64();
+                    }
+                }
+                assert_eq!(ids, reference(&z, n));
+                println!("FGX510_FUSED n={n} k={k} batch={batch} isa={isa:?} full_ms={:.6} fused_ms={:.6} speedup={:.6} parity=true",
+                         elapsed[0]*250., elapsed[1]*250., elapsed[0]/elapsed[1]);
+            }
+        }
+    }
+
+    #[test]
+    fn fg_x5_fused_readout_parity_and_timing() {
+        let caps = CpuCaps::detect();
+        let pool = WorkerPool::new(2, 0);
+        let mut modes = vec![IsaMode::Scalar, IsaMode::Auto];
+        if caps.avx2 && caps.fma { modes.push(IsaMode::Avx2); }
+        if caps.has_full_avx512() && caps.avx512vnni { modes.push(IsaMode::Avx512); }
+        for (n,k) in [(17,65), (64,64), (257,193)] {
+            compare(&pool, n, k, &[1,2,3,4,5,8,9,17,32], &modes, false);
+        }
+        compare(&pool, 257, 193, &[1,5,9], &modes, true);
+        compare(&pool, 49152, 2048, &[1,4,8,17], &[IsaMode::Auto], false);
+    }
+
+    #[test]
+    fn fg_x5_fused_readout_nonfinite() {
+        let caps = CpuCaps::detect();
+        let pool = WorkerPool::new(2, 0);
+        let mut w = PackedMatrix::from_f32(&vec![1.; 17*64], 17, 64, DType::Q4, PackMode::Prepacked16);
+        if let PackedData::Q4P16 { d_f16, .. } = &mut w.data { d_f16[0] = 0x7c00; }
+        let mut sc = LinearScratch::new();
+        let mut ids = [-1i64; 1];
+        assert!(!matmul_q4_p16_argmax(&pool, &w, &[1.; 64], 1, &mut ids, &mut sc, IsaMode::Scalar, caps));
+    }
+}
+
+#[cfg(test)]
+mod fg_x6_mlp_tests {
+    use super::*;
+    use std::time::Instant;
+
+    #[test]
+    fn fg_x6_mlp_split_bitwise_and_timing() {
+        let caps = CpuCaps::detect();
+        if !caps.has_full_avx512() || !caps.avx512vnni {
+            println!("FGX6 MLP split blocked: VNNI unavailable");
+            return;
+        }
+        let pool = WorkerPool::new(2, 0);
+        for (n,k) in [(17usize,65usize),(257,193),(17920,2048),(2048,8960)] {
+            let w: Vec<f32> = (0..n*k).map(|i| {
+                (((i.wrapping_mul(2654435761) >> 16) & 255) as f32 - 128.0)*0.005
+            }).collect();
+            let w = PackedMatrix::from_f32(&w, n, k, DType::Q4, PackMode::Prepacked16);
+            for batch in [1usize,2,3,4,5,8,9,17,32] {
+                let x: Vec<f32> = (0..batch*k).map(|i| {
+                    (((i.wrapping_mul(1103515245) >> 16) & 255) as f32 - 128.0)*0.01
+                }).collect();
+                let mut a = vec![0.0;batch*n];
+                let mut b = vec![0.0;batch*n];
+                let mut sa = LinearScratch::new();
+                let mut sb = LinearScratch::new();
+                sb.q4_split_active = true;
+                matmul_linear(&pool,&w,&x,batch,&mut a,&mut sa,IsaMode::Avx512,caps);
+                matmul_linear(&pool,&w,&x,batch,&mut b,&mut sb,IsaMode::Avx512,caps);
+                for (i,(u,v)) in a.iter().zip(b.iter()).enumerate() {
+                    assert_eq!(u.to_bits(),v.to_bits(),"n={n} k={k} batch={batch} at {i}");
+                }
+                let mut times = [0.0;2];
+                for i in 0..4 {
+                    for arm in [i%2,(i+1)%2] {
+                        let t = Instant::now();
+                        if arm == 0 {
+                            matmul_linear(&pool,&w,&x,batch,&mut a,&mut sa,IsaMode::Avx512,caps);
+                            std::hint::black_box(&a);
+                        } else {
+                            matmul_linear(&pool,&w,&x,batch,&mut b,&mut sb,IsaMode::Avx512,caps);
+                            std::hint::black_box(&b);
+                        }
+                        times[arm] += t.elapsed().as_secs_f64();
+                    }
+                }
+                println!("FGX6_MLP n={n} k={k} batch={batch} reference_ms={:.6} split_ms={:.6} speedup={:.6} bitwise=true",
+                         times[0]*250.,times[1]*250.,times[0]/times[1]);
+            }
+        }
     }
 }

@@ -1,0 +1,392 @@
+"""FG-X5.4: context-dependent causal proposals without hidden-state taps."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import random
+import statistics
+import time
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import psutil
+import torch
+from torch.nn import functional as F
+
+from Agonist.bpd_infer.fg_x5 import accepted, prompt_panel
+
+from . import native_backend as nb
+from .engine import AlephCPU, Config, rms, rotary_table, schedule
+from .fg_x5_policy import CompiledScores, CompiledSurvivalPolicy, SurvivalPolicy, offline_survival
+from .serve import load_model
+from .speculation import TemporalSession, greedy_speculate, lookup_draft, ordinary_greedy
+
+H = 8
+LENGTHS = (0, 1, 2, 4, 8)
+ORDERS = (1, 2, 3, 4)
+
+
+def fit_table(records):
+    """Only full fit-root continuations; store a prefix-consistent modal path."""
+    counts = defaultdict(Counter)
+    for prompt, output in records:
+        seq = [*prompt, *output]
+        for i in range(len(prompt), len(seq)-H):
+            future = tuple(seq[i+1:i+1+H])
+            for k in ORDERS:
+                if i+1 >= k:
+                    counts[tuple(seq[i-k+1:i+1])][future] += 1
+    table = {}
+    for key, freq in counts.items():
+        prefix = ()
+        support = sum(freq.values())
+        survival = []
+        for j in range(H):
+            choices = Counter()
+            for continuation, weight in freq.items():
+                if continuation[:j] == prefix:
+                    choices[continuation[j]] += weight
+            token = min(choices, key=lambda t: (-choices[t], t))
+            prefix = (*prefix, token)
+            survival.append(choices[token]/support)
+        table[key] = (prefix, support, tuple(survival))
+    return table
+
+
+def candidate(table, history, limit, max_order=4, min_support=2):
+    for k in range(min(max_order, len(history)), 0, -1):
+        row = table.get(tuple(history[-k:]))
+        if row is not None and row[1] >= min_support:
+            return list(row[0][:limit]), f"ctx{k}"
+    return [], "none"
+
+
+def alternatives(table, history, limit):
+    seq, source = candidate(table, history, limit)
+    lookup = lookup_draft(history, limit, min_ngram=2, max_ngram=8)
+    out = {}
+    if seq:
+        out[source] = seq
+    if lookup:
+        out["lookup"] = lookup
+    return out
+
+
+def calibrate(table, records, costs):
+    """Use cal roots only. Estimate actual prefix survival for each source/length."""
+    cells = defaultdict(list)
+    for prompt, output in records:
+        seq = [*prompt, *output]
+        for i in range(len(prompt), len(seq)-H):
+            for source, guesses in alternatives(table, seq[:i+1], H).items():
+                for k in LENGTHS[1:]:
+                    if len(guesses) >= k:
+                        n = accepted(guesses[:k], seq[i+1:i+1+k])
+                        cells[source, k].append(n+1)
+    # A small shrinkage prior against low-count speculative arms.
+    return {(source, k): (sum(vals)+4)/(len(vals)+4)/costs[k]
+            for (source, k), vals in cells.items() if len(vals) >= 4}
+
+
+def proposal(table, history, limit, mode, scores=None, serial_cost=None):
+    if mode == "repeat":
+        return [history[-1]]*limit, "repeat"
+    if mode == "token_only":
+        return candidate(table, history, limit, max_order=1)
+    if mode == "context_fixed":
+        return candidate(table, history, limit)
+    if mode == "lookup":
+        return lookup_draft(history, limit), "lookup"
+    if mode != "adaptive":
+        raise ValueError(mode)
+    best, label = [], "serial"
+    value = 1/serial_cost
+    for source, seq in alternatives(table, history, limit).items():
+        for k in LENGTHS[1:]:
+            if k <= len(seq) and scores.get((source, k), 0) > value:
+                value = scores[source, k]
+                best, label = seq[:k], source
+    return best, label
+
+
+def periodic(family, phase, count):
+    if family == "cycle":
+        pattern = list(range(8))
+    elif family == "ambiguous2":
+        pattern = [v for t in range(10, 18) for v in (t, 8)]
+    elif family == "ambiguous3":
+        pattern = [v for t in range(20, 28) for v in (t, 9, 9)]
+    else:
+        raise ValueError(family)
+    return [pattern[(phase+i) % len(pattern)] for i in range(count)]
+
+
+FAMILIES = ("cycle", "ambiguous2", "ambiguous3")
+
+
+def fixture_panel():
+    rows = []
+    for split, seed, count in (("fit", 701, 12), ("cal", 809, 6), ("test", 937, 9)):
+        rng = random.Random(seed)
+        for family in FAMILIES:
+            for i in range(count):
+                length = (8, 24, 64)[i % 3] if split == "test" else (8, 16, 24)[i % 3]
+                phase = rng.randrange(24)
+                prefix = [rng.randrange(32, 128) for _ in range(4)]
+                rows.append({"root": f"ctx-{split}-{family}-{i}", "split": split,
+                             "family": family, "phase": phase, "length": length,
+                             "ids": [*prefix, *periodic(family, phase, length)]})
+    return rows
+
+
+def train_fixture(cfg):
+    """Train the actual 24-visit target; fresh nuisance prefixes and phase draws."""
+    torch.manual_seed(20261201)
+    net = AlephCPU(cfg)
+    optimizer = torch.optim.AdamW(net.parameters(), lr=.002)
+    rng = random.Random(612)
+    losses = []
+    for _ in range(180):
+        seq = [[*[rng.randrange(32, 128) for _ in range(4)],
+                *periodic(rng.choice(FAMILIES), rng.randrange(24), 25)] for _ in range(8)]
+        ids = torch.tensor(seq, dtype=torch.long)
+        inp = ids[:, :-1]
+        x = net.embed(inp).float()
+        table = rotary_table(cfg.width//cfg.heads, 0, inp.shape[1])
+        for block in schedule(2, 1):
+            x = net.blocks[block](x, 0, table)
+        z = F.linear(rms(x, net.norm), net.embed.weight)
+        loss = F.cross_entropy(z[:, 7:].reshape(-1, cfg.vocab), ids[:, 8:].reshape(-1))
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(net.parameters(), 1.)
+        optimizer.step()
+        losses.append(float(loss.detach()))
+    return net.eval().requires_grad_(False), {
+        "updates": len(losses), "first_loss": losses[0], "last_loss": losses[-1],
+    }
+
+
+def profile(model, pool, word, records):
+    """Verifier tariff on cal prefixes; no future labels used at deployment."""
+    times = defaultdict(list)
+    rng = random.Random(2911)
+    for prompt, continuation in records:
+        with TemporalSession(model, pool, len(prompt)+H+1, word) as session:
+            session.advance(prompt)
+            order = list(LENGTHS)*2
+            rng.shuffle(order)
+            for k in order:
+                block = continuation[:k+1]
+                start = time.perf_counter()
+                if k:
+                    session.suffix_logits(block)
+                else:
+                    session.advance(block)
+                session.rewind(len(prompt))
+                times[k].append(time.perf_counter()-start)
+    return {k: statistics.median(v) for k, v in times.items()}
+
+
+def paired_interval(rows, arm, field="total_s", draws=500):
+    grouped = defaultdict(lambda: defaultdict(float))
+    for r in rows:
+        grouped[r["root"]][r["arm"]] += r[field]
+    roots = sorted(grouped)
+    rng = random.Random(721)
+    ratios = []
+    for _ in range(draws):
+        sample = rng.choices(roots, k=len(roots))
+        ratios.append(sum(grouped[k]["ordinary"] for k in sample)
+                      /sum(grouped[k][arm] for k in sample))
+    ratios.sort()
+    return [ratios[int(.025*draws)], ratios[int(.975*draws)]]
+
+
+def summarize(rows, family=None):
+    selected = [r for r in rows if family is None or r["family"] == family]
+    result = {}
+    for arm in sorted({r["arm"] for r in selected}):
+        cells = [r for r in selected if r["arm"] == arm]
+        n = sum(r["tokens"] for r in cells)
+        proposed = sum(r["stats"].get("proposed_guesses", 0) for r in cells)
+        accepted_n = sum(r["stats"].get("accepted_guesses", 0) for r in cells)
+        result[arm] = {
+            "runs": len(cells), "parity": all(r["parity"] for r in cells),
+            "tps": n/sum(r["total_s"] for r in cells),
+            "decode_tps": n/sum(r["stats"]["decode_seconds"] for r in cells),
+            "proposed": proposed, "accepted": accepted_n,
+            "acceptance": accepted_n/max(1, proposed),
+            "draft_s": sum(r["stats"].get("draft_seconds", 0) for r in cells),
+            "bootstrap_95": paired_interval(selected, arm),
+        }
+    for r in result.values():
+        r["speedup"] = r["tps"]/result["ordinary"]["tps"] if r["parity"] else None
+    return result
+
+
+def run(a):
+    torch.set_num_threads(1)
+    training = None
+    external = bool(a.checkpoint or a.packed_cache)
+    if external:
+        if not (a.packed_cache and a.sha256 and a.prompts):
+            raise ValueError("native mode requires packed cache, SHA and prompt panel")
+        cfg = Config.aleph_1b()
+        panel = prompt_panel(a, cfg.vocab)
+    else:
+        cfg = Config(width=64, vocab=128, heads=4, kv=2, core_ff=128, context=128)
+        panel = fixture_panel()
+    if any(len(r["ids"])+a.steps > cfg.context for r in panel):
+        raise ValueError("context exceeds model bound")
+    if psutil.virtual_memory().available < a.min_free_mib*2**20:
+        raise MemoryError("host RAM floor")
+    if external:
+        model = load_model(a.checkpoint, a.sha256, a.packed_cache, cfg, a.dtype, "prepacked16")
+    else:
+        net, training = train_fixture(cfg)
+        model = nb.NativeModelHandle(net, dtype=a.dtype, pack_mode="prepacked16")
+        del net
+    word = schedule(2, 1)
+    rows, competence = [], defaultdict(list)
+    try:
+        with nb.NativePool(a.threads, "os_default") as pool:
+            def guard():
+                if psutil.virtual_memory().available < a.min_free_mib*2**20:
+                    raise MemoryError("host RAM floor")
+            records = {}
+            for split in ("fit", "cal"):
+                records[split] = []
+                for r in panel:
+                    if r["split"] == split:
+                        guard()
+                        out, _ = ordinary_greedy(model, pool, word, r["ids"], a.steps)
+                        records[split].append((r["ids"], out))
+            table = fit_table(records["fit"])
+            costs = profile(model, pool, word, records["cal"])
+            scores = calibrate(table, records["cal"], costs)
+            global_cells, local_cells = offline_survival(table, records["cal"], lookup_draft)
+            start = time.perf_counter()
+            compiled = CompiledScores(global_cells, local_cells, costs)
+            compile_s = time.perf_counter()-start
+            modes = ("ordinary", "repeat", "token_only", "context_fixed", "lookup", "adaptive",
+                     "local_survival", "online_survival", "compiled_local", "compiled_online",
+                     "compact_adaptive", "compact_lookup", "compact_compiled_local")
+            rng = random.Random(1401)
+            for r in panel:
+                if r["split"] != "test":
+                    continue
+                prompt = r["ids"]
+                family = r.get("family", "operator")
+                guard()
+                ref, _ = ordinary_greedy(model, pool, word, prompt, a.steps)
+                if not external:
+                    gold = periodic(family, r["phase"]+r["length"], a.steps)
+                    competence[family].append(sum(x == y for x, y in zip(ref, gold, strict=True))/a.steps)
+                for rep in range(a.repeats):
+                    order = list(modes)
+                    rng.shuffle(order)
+                    for mode in order:
+                        guard()
+                        sources = Counter()
+                        feedback = {}
+                        if mode == "ordinary":
+                            out, stat = ordinary_greedy(model, pool, word, prompt, a.steps)
+                        elif mode in ("local_survival", "online_survival", "compiled_local", "compiled_online",
+                                      "compact_compiled_local"):
+                            online = mode in ("online_survival", "compiled_online")
+                            if mode.startswith("compiled") or mode == "compact_compiled_local":
+                                policy = CompiledSurvivalPolicy(table, global_cells, local_cells, costs,
+                                                                lookup_draft, online=online, compiled=compiled)
+                            else:
+                                policy = SurvivalPolicy(table, global_cells, local_cells, costs,
+                                                        lookup_draft, online=online)
+                            with TemporalSession(model, pool, len(prompt)+a.steps, word) as ss:
+                                out, stat = greedy_speculate(
+                                    ss, prompt, a.steps, block_size=H+1, draft=policy,
+                                    compact=mode == "compact_compiled_local",
+                                )
+                            if policy.online:
+                                policy.observe([*prompt, *out])
+                            sources = policy.sources
+                            feedback = {"observations": policy.feedback,
+                                        "accepted": policy.feedback_accepted,
+                                        "proposed": policy.feedback_proposed}
+                            if isinstance(policy, CompiledSurvivalPolicy):
+                                feedback.update(cache_hits=policy.cache_hits, cache_misses=policy.cache_misses)
+                        else:
+                            compact = mode.startswith("compact_")
+                            current = mode.removeprefix("compact_") if compact else mode
+
+                            def draft(history, limit, current=current, counts=sources):
+                                seq, source = proposal(table, history, limit, current, scores, costs[0])
+                                counts[source] += 1
+                                return seq
+
+                            with TemporalSession(model, pool, len(prompt)+a.steps, word) as ss:
+                                out, stat = greedy_speculate(
+                                    ss, prompt, a.steps, block_size=H+1, draft=draft, compact=compact,
+                                )
+                        rows.append({"root": r["root"], "family": family, "prompt_len": len(prompt),
+                                     "arm": mode, "repeat": rep, "tokens": len(out), "parity": out == ref,
+                                     "total_s": stat["prefill_seconds"]+stat["decode_seconds"],
+                                     "stats": stat, "sources": dict(sources), "feedback": feedback,
+                                     "output_sha256": hashlib.sha256(json.dumps(out).encode()).hexdigest()})
+    finally:
+        model.close()
+    # Compiled variants must preserve proposal decisions and accounting, not
+    # just final greedy IDs. Compare matched root/repeat cells.
+    indexed = {(r["root"], r["repeat"], r["arm"]): r for r in rows}
+    decision_parity = {}
+    for slow, fast in (("local_survival", "compiled_local"), ("online_survival", "compiled_online"),
+                       ("adaptive", "compact_adaptive"), ("lookup", "compact_lookup"),
+                       ("compiled_local", "compact_compiled_local")):
+        fields = ("proposed_guesses", "accepted_guesses", "rounds", "target_rows", "committed_rows")
+        pairs = [(r, indexed[r["root"], r["repeat"], fast]) for r in rows if r["arm"] == slow]
+        decision_parity[fast] = all(a["sources"] == b["sources"] and
+                                    all(a["stats"][f] == b["stats"][f] for f in fields)
+                                    for a, b in pairs)
+    summary = summarize(rows)
+    by_family = {f: summarize(rows, f) for f in sorted({r["family"] for r in rows})}
+    accuracy = {k: statistics.mean(v) for k, v in competence.items()}
+    receipt = {"schema": "fg-x5.context.v4", "fixture": not external, "training": training,
+               "source_sha256": a.sha256, "dtype": a.dtype, "competence": accuracy,
+               "competence_gate": None if external else all(v >= .8 for v in accuracy.values()),
+               "panel_sha256": hashlib.sha256(json.dumps(panel, sort_keys=True).encode()).hexdigest(),
+               "table_entries": len(table), "table_sha256": hashlib.sha256(
+                   json.dumps(sorted(table.items())).encode()).hexdigest(),
+               "fit_roots": [r["root"] for r in panel if r["split"] == "fit"],
+               "cal_roots": [r["root"] for r in panel if r["split"] == "cal"],
+               "survival_calibration": {"global_sources": len(global_cells), "local_keys": len(local_cells)},
+               "compile_seconds": compile_s, "compiled_accounting_parity": decision_parity,
+               "compiled_local_keys": len(compiled.local_curves),
+               "costs": costs, "calibrated_scores": {f"{s}:{k}": v for (s,k),v in scores.items()},
+               "summary": summary, "by_family": by_family, "rows": rows}
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    with a.out.open("x") as f:
+        json.dump(receipt, f, indent=2, allow_nan=False)
+    print(json.dumps({k: v for k,v in receipt.items() if k != "rows"}, indent=2))
+    return 0 if all(v["parity"] for v in summary.values()) and all(decision_parity.values()) else 2
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--checkpoint", type=Path)
+    p.add_argument("--packed-cache", type=Path)
+    p.add_argument("--sha256")
+    p.add_argument("--prompts", type=Path)
+    p.add_argument("--dtype", choices=("fp32", "bf16", "q8", "q4"), default="q4")
+    p.add_argument("--steps", type=int, default=24)
+    p.add_argument("--threads", type=int, default=2)
+    p.add_argument("--repeats", type=int, default=2)
+    p.add_argument("--min-free-mib", type=int, default=1024)
+    p.add_argument("--out", type=Path, required=True)
+    a = p.parse_args()
+    if not 12 <= a.steps <= 128 or not 1 <= a.threads <= 16 or not 1 <= a.repeats <= 5:
+        p.error("invalid budget")
+    raise SystemExit(run(a))
+
+
+if __name__ == "__main__":
+    main()

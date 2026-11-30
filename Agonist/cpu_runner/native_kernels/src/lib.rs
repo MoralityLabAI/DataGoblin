@@ -306,6 +306,19 @@ pub extern "C" fn aleph_session_create(
     Box::into_raw(s) as *mut c_void
 }
 
+/// FG-X6 experimental per-session opt-in; require a fresh fixed single-row session.
+#[no_mangle]
+pub extern "C" fn aleph_session_set_mlp_v2(session: *mut c_void, enabled: i32) -> i32 {
+    if session.is_null() || !(0..=1).contains(&enabled) { return -1; }
+    let s = unsafe { &mut *(session as *mut NativeSession) };
+    if s.length != 0 || s.batch != 1 || s.shared_kv_by_block
+        || s.adaptive_mode != AdaptiveKvMode::Fixed { return -2; }
+    let caps = CpuCaps::detect();
+    if enabled == 1 && !(caps.has_full_avx512() && caps.avx512vnni) { return -3; }
+    s.scratch.lin.mlp_v2 = enabled == 1;
+    0
+}
+
 #[no_mangle]
 pub extern "C" fn aleph_session_replay_count(session: *const c_void) -> i32 {
     if session.is_null() {
