@@ -416,7 +416,7 @@
   "seed_annotated_text_characters": 25339,
   "seed_status": "review_required",
   "train_admitted_records": 0,
-  "tokenizer_count_status": "prior_registry_measured_current_registry_pending",
+  "tokenizer_count_status": "measured_frozen_tokenizer_review_only",
   "notes": [
     "Search hits are ranked pointers, not read or accepted training documents.",
     "Deduplication at this stage is by repository and path; cross-repository exact, semantic and existing-corpus deduplication are required before admission.",
@@ -612,17 +612,17 @@
     "records": 84,
     "core_characters": 63570,
     "contrast_characters": 8025,
-    "unique_normalized_core_records": null,
+    "unique_normalized_core_records": 84,
     "unique_source_blobs": 74,
     "family_labels": 53,
     "train_admitted_records": 0,
-    "tokenizer_count_status": "pending_recount_current_registry",
-    "receipt": "content_screen_06/artifact_reconciliation.json",
+    "tokenizer_count_status": "measured_frozen_tokenizer_review_only",
+    "receipt": "content_screen_07/tokenizer_recount.json",
     "runner_fixture_status": "pass_exact_committed_script_mock_encoder",
-    "core_tokens": null,
-    "with_contrast_tokens": null,
-    "tokenizer_receipt": null,
-    "full_readback": "pending",
+    "core_tokens": 12221,
+    "with_contrast_tokens": 13805,
+    "tokenizer_receipt": "content_screen_07/tokenizer_recount.json",
+    "full_readback": "84 active records, 84 unique normalized core records; hosted frozen tokenizer receipt locally verified",
     "prior_token_count": {
       "records": 79,
       "core_tokens": 11438,
@@ -736,5 +736,16 @@
     "protected_scope_documents": 575,
     "protected_scope_raw_tokens": 1304191,
     "training_admitted_records": 0
+  },
+  "mlrt07_prose_extraction": {
+    "runner": "content_screen_07/prune_review.py",
+    "fixture": "content_screen_07/test_prune_review.py",
+    "source_scope": "verified permissive-root, scope-unflagged, previously unstaged documents; strict source-path and document review holds",
+    "fixture_status": "local fixture passed; confirm committed blob identity separately",
+    "review_artifact": "mlrt07-prose-review-candidates",
+    "release_status": "automatic_review_only",
+    "status": "committed_execution_pending",
+    "training_admitted_records": 0,
+    "training_approved_tokens": 0
   }
 }

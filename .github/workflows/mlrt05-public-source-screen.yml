@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'research/research_taste/ml_rt01/content_screen_05/hosted_screen.py'
+      - 'research/research_taste/ml_rt01/content_screen_07/**'
       - '.github/workflows/mlrt05-public-source-screen.yml'
 permissions:
   contents: read
@@ -36,6 +37,7 @@ jobs:
         run: |
           python "$MLRT/content_screen_04/test_bulk_screen.py"
           python "$MLRT/content_screen_05/hosted_screen.py" --self-test
+          python "$MLRT/content_screen_07/test_prune_review.py"
           python "$MLRT/content_screen_03/count_review_tokens.py" --self-test
       - name: Install frozen tokenizer client
         run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0'
@@ -58,6 +60,12 @@ jobs:
           else
             python "$MLRT/content_screen_05/hosted_screen.py" --out "$RUNNER_TEMP/mlrt-screen" --workers 6
           fi
+      - name: Extract conservative research prose review candidates
+        run: |
+          python "$MLRT/content_screen_07/prune_review.py" \
+            --receipts "$RUNNER_TEMP/mlrt-screen/receipts.jsonl" \
+            --tokenizer "$RUNNER_TEMP/mlrt-tokenizer.json" \
+            --out "$RUNNER_TEMP/mlrt07-prose" --workers 6 --emit-text
       - name: Upload metadata-only receipts
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -69,3 +77,14 @@ jobs:
             ${{ runner.temp }}/staged-token-receipt.json
           if-no-files-found: error
           retention-days: 14
+
+      - name: Upload review-only prose candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlrt07-prose-review-candidates
+          path: |
+            ${{ runner.temp }}/mlrt07-prose/summary.json
+            ${{ runner.temp }}/mlrt07-prose/document_receipts.jsonl
+            ${{ runner.temp }}/mlrt07-prose/review_candidates.jsonl
+          if-no-files-found: error
+          retention-days: 7
