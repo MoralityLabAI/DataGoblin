@@ -374,7 +374,8 @@ def execute(args):
             directory.mkdir()
             config = {"directory": str(directory), "label": label, "kind": "kernel" if label == "kernel" else "model",
                       "fixture": args.fixture, "preset": args.preset, "threads": args.threads,
-                      "experiment": args.experiment, "thread_sweep": args.thread_sweep, "isa": args.isa, "tokenizer": str(args.tokenizer.resolve()) if args.tokenizer else None,
+                      "experiment": args.experiment, "thread_sweep": args.thread_sweep, "isa": args.isa,
+                      "tokenizer": str(args.tokenizer.resolve()) if args.tokenizer else None,
                       "model": model, "min_free_mib": args.min_free_mib, "max_rss_gib": args.max_rss_gib}
             request = directory/"request.json"
             dump(request, config)
