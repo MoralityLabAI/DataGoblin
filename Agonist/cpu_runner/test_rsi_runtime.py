@@ -41,8 +41,10 @@ def test_oracle_memory_estimate():
     assert oracle_bytes(cases, 128) == 2 * 3 * (128 * 4 + 8)
 
 
-def test_native_fixture_if_built(tmp_path, monkeypatch):
+@pytest.mark.parametrize("deployment", [False, True])
+def test_native_fixture_if_built(tmp_path, monkeypatch, deployment):
     import json
+    import os
     import sys
 
     pytest.importorskip("torch")
@@ -52,14 +54,32 @@ def test_native_fixture_if_built(tmp_path, monkeypatch):
     if not nb.is_available():
         pytest.skip("native library not built")
     out = tmp_path / "fixture.json"
-    monkeypatch.setattr(sys, "argv", [
+    argv = [
         "rsi_runtime", "--fixture", "--dtype", "fp32",
         "--baseline", "auto:1:os_default", "--candidate", "scalar:1:os_default",
         "--thread-cap", "1", "--out", str(out),
-    ])
+    ]
+    candidate_count = 1
+    if deployment:
+        argv.append("--deployment-study")
+        if (os.cpu_count() or 1) >= 2:
+            argv[argv.index("--thread-cap") + 1] = "2"
+            argv.extend(["--candidate", "auto:2:os_default"])
+            candidate_count += 1
+    monkeypatch.setattr(sys, "argv", argv)
     main()
     receipt = json.loads(out.read_text())
     assert receipt["fixture"] is True
+    if deployment:
+        result = receipt["deployment"]
+        assert result["fully_matched"]
+        assert result["completed_pairs"] == 3
+        for pair in result["pairs"]:
+            arms = {arm["mode"]: arm for arm in pair["arms"]}
+            assert arms["resident"]["loads"] == 1
+            assert arms["cold_model"]["loads"] == candidate_count
+            assert arms["resident"]["decode_tokens"] == arms["cold_model"]["decode_tokens"]
+        return
     row = receipt["rows"][0]
     assert row["restored"] is True
     assert row["verdict"] in {"eligible_confirmation", "reject_speed"}

@@ -24,6 +24,11 @@ jobs:
         run: |
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install pytest numpy psutil safetensors tokenizers
+      - name: Verify RSI resident and reconstructed native fixtures
+        run: |
+          mkdir -p native-certstop-receipts
+          python -c "from Agonist.cpu_runner import native_backend as nb; assert nb.is_available()"
+          python -m pytest -v Agonist/cpu_runner/test_rsi_runtime.py tests/unit/test_rsi_deployment.py --junitxml=native-certstop-receipts/rsi-junit.xml
       - name: Verify native shared-prefill parity and guards
         run: |
           mkdir -p native-certstop-receipts
