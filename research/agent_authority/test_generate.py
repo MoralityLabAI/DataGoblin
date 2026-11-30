@@ -1,5 +1,11 @@
 from pathlib import Path
-from .generate import export, records
+import importlib.util
+import sys
+SPEC = importlib.util.spec_from_file_location("dg_auth01", Path(__file__).with_name("generate.py"))
+module = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = module
+SPEC.loader.exec_module(module)
+export, records = module.export, module.records
 
 
 def test_replay_and_paired_null(tmp_path: Path):
