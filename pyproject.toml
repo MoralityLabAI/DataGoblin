@@ -44,3 +44,6 @@ packages = ["datagoblin"]
 [tool.ruff.lint.per-file-ignores]
 # Exact archived MathCan generator; preserve source bytes for provenance replay.
 "training/rlt_gym/bsar09/mathcan_exact_oracle.py" = ["RUF005"]
+
+# Immutable checked-v3 generator: exact bytes bind the persisted payload receipt.
+"pre-train/data-sets/next-1150m/generate_checked_v3.py" = ["B905", "RUF005", "RUF007"]
