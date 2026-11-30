@@ -1,0 +1,377 @@
+{
+  "schema": "aleph.neon-corpus-queue.v1",
+  "date": "2026-11-30",
+  "repo": "MoralityLabAI/DataGoblin",
+  "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+  "candidate_positions": 3841953743,
+  "admitted_positions": 0,
+  "training_ready": false,
+  "packages": [
+    {
+      "id": "first_tranche",
+      "pr": 199,
+      "commit": "42f6fa1ad3815fe48fbd443e3913bed8b81e5812",
+      "receipt_path": "pre-train/data-sets/next-1150m/first-tranche-unified-bundle.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/42f6fa1ad3815fe48fbd443e3913bed8b81e5812/pre-train/data-sets/next-1150m/first-tranche-unified-bundle.json",
+      "candidate_positions": 888518277,
+      "replay": "restore_bundle_and_replay",
+      "lane": "mixed",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "bulk",
+      "pr": 200,
+      "commit": "4dd47b47e7085d5fcfcab30c8444987c37ab7b1f",
+      "receipt_path": "pre-train/data-sets/next-1150m/bulk-expansion-indexes/SUMMARY.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/4dd47b47e7085d5fcfcab30c8444987c37ab7b1f/pre-train/data-sets/next-1150m/bulk-expansion-indexes/SUMMARY.json",
+      "candidate_positions": 2087037701,
+      "replay": "replay_bulk_expansion",
+      "lane": "mixed",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "frontier",
+      "pr": 202,
+      "commit": "e560267a91e8395e49a8d71a8895c414c1e7a55b",
+      "receipt_path": "pre-train/data-sets/next-1150m/frontier-scale-index/receipt.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/e560267a91e8395e49a8d71a8895c414c1e7a55b/pre-train/data-sets/next-1150m/frontier-scale-index/receipt.json",
+      "candidate_positions": 118648391,
+      "replay": "source_pointer_replay",
+      "lane": "frontier_reasoning",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "synthetic_v2",
+      "pr": 211,
+      "commit": "8bcac1d06d9654504f95b7c0ed2c36f0bd89cba6",
+      "receipt_path": "pre-train/data-sets/next-1150m/checked-v2-diversity-receipt.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/8bcac1d06d9654504f95b7c0ed2c36f0bd89cba6/pre-train/data-sets/next-1150m/checked-v2-diversity-receipt.json",
+      "candidate_positions": 14655519,
+      "replay": "regenerate_selected_only",
+      "lane": "mixed",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "coq",
+      "pr": 216,
+      "commit": "abc39ed479ae2fbca5d24d24b05de8799248ac26",
+      "receipt_path": "pre-train/data-sets/next-1150m/provisional-reconciliation-v2-20261130.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/abc39ed479ae2fbca5d24d24b05de8799248ac26/pre-train/data-sets/next-1150m/provisional-reconciliation-v2-20261130.json",
+      "candidate_positions": 19636204,
+      "replay": "rights_evidence_replay",
+      "lane": "formal_math",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "native_v2",
+      "pr": 211,
+      "commit": "8bcac1d06d9654504f95b7c0ed2c36f0bd89cba6",
+      "receipt_path": "pre-train/data-sets/next-1150m/native-expansion-v2-index/receipt.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/8bcac1d06d9654504f95b7c0ed2c36f0bd89cba6/pre-train/data-sets/next-1150m/native-expansion-v2-index/receipt.json",
+      "candidate_positions": 1052346,
+      "replay": "pinned_source_replay",
+      "lane": "native_research",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "synthetic_v3",
+      "pr": 214,
+      "commit": "d0a202cc0744150774f0595f51795e5c6ee693e9",
+      "receipt_path": "pre-train/data-sets/next-1150m/checked-v3-payload/SUMMARY.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/d0a202cc0744150774f0595f51795e5c6ee693e9/pre-train/data-sets/next-1150m/checked-v3-payload/SUMMARY.json",
+      "candidate_positions": 11997411,
+      "replay": "regenerate_selected_only",
+      "lane": "mixed",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "openr1",
+      "pr": 216,
+      "commit": "abc39ed479ae2fbca5d24d24b05de8799248ac26",
+      "receipt_path": "pre-train/data-sets/next-1150m/openr1-frontier-index/receipt.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/abc39ed479ae2fbca5d24d24b05de8799248ac26/pre-train/data-sets/next-1150m/openr1-frontier-index/receipt.json",
+      "candidate_positions": 89999977,
+      "replay": "source_pointer_replay",
+      "lane": "frontier_reasoning",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "storyworld_v4",
+      "pr": 217,
+      "commit": "4d2c54117119f4825d3504f3c5c38d9925844bb3",
+      "receipt_path": "pre-train/data-sets/next-1150m/storyworld-v4-payload/SUMMARY.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/4d2c54117119f4825d3504f3c5c38d9925844bb3/pre-train/data-sets/next-1150m/storyworld-v4-payload/SUMMARY.json",
+      "candidate_positions": 11999328,
+      "replay": "regenerate_selected_only",
+      "lane": "games_verified_synthetic",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "hol",
+      "pr": 223,
+      "commit": "28fac6fefe39b0817c9c3cd981bb3135085b6180",
+      "receipt_path": "pre-train/data-sets/next-1150m/games-replay-expansion/games-replay-hol/hol-replay-payload/SUMMARY.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/28fac6fefe39b0817c9c3cd981bb3135085b6180/pre-train/data-sets/next-1150m/games-replay-expansion/games-replay-hol/hol-replay-payload/SUMMARY.json",
+      "candidate_positions": 4206091,
+      "replay": "regenerate_selected_only",
+      "lane": "games_verified_synthetic",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "lichess",
+      "pr": 223,
+      "commit": "28fac6fefe39b0817c9c3cd981bb3135085b6180",
+      "receipt_path": "pre-train/data-sets/next-1150m/lichess-recovery-index/receipt.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/28fac6fefe39b0817c9c3cd981bb3135085b6180/pre-train/data-sets/next-1150m/lichess-recovery-index/receipt.json",
+      "candidate_positions": 23999866,
+      "replay": "source_pointer_replay",
+      "lane": "games_verified_synthetic",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "metta_native",
+      "pr": 224,
+      "commit": "b54c8c4f27ba399e2d25a8f4bd1ed25ce30f5b0f",
+      "receipt_path": "pre-train/data-sets/next-1150m/metta-native-expansion/metta-expand-registry/receipt.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/b54c8c4f27ba399e2d25a8f4bd1ed25ce30f5b0f/pre-train/data-sets/next-1150m/metta-native-expansion/metta-expand-registry/receipt.json",
+      "candidate_positions": 2653658,
+      "replay": "pinned_source_replay",
+      "lane": "metta_symbolic",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "metta_nested_pattern",
+      "pr": 224,
+      "commit": "b54c8c4f27ba399e2d25a8f4bd1ed25ce30f5b0f",
+      "receipt_path": "pre-train/data-sets/next-1150m/metta-finite-recovery/metta-recovery-nested_pattern/SUMMARY.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/b54c8c4f27ba399e2d25a8f4bd1ed25ce30f5b0f/pre-train/data-sets/next-1150m/metta-finite-recovery/metta-recovery-nested_pattern/SUMMARY.json",
+      "candidate_positions": 499605,
+      "replay": "regenerate_selected_only",
+      "lane": "metta_symbolic",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "metta_relation_projection",
+      "pr": 224,
+      "commit": "b54c8c4f27ba399e2d25a8f4bd1ed25ce30f5b0f",
+      "receipt_path": "pre-train/data-sets/next-1150m/metta-finite-recovery/metta-recovery-relation_projection/SUMMARY.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/b54c8c4f27ba399e2d25a8f4bd1ed25ce30f5b0f/pre-train/data-sets/next-1150m/metta-finite-recovery/metta-recovery-relation_projection/SUMMARY.json",
+      "candidate_positions": 499745,
+      "replay": "regenerate_selected_only",
+      "lane": "metta_symbolic",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "metta_repeated_variable",
+      "pr": 224,
+      "commit": "b54c8c4f27ba399e2d25a8f4bd1ed25ce30f5b0f",
+      "receipt_path": "pre-train/data-sets/next-1150m/metta-finite-recovery/metta-recovery-repeated_variable/SUMMARY.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/b54c8c4f27ba399e2d25a8f4bd1ed25ce30f5b0f/pre-train/data-sets/next-1150m/metta-finite-recovery/metta-recovery-repeated_variable/SUMMARY.json",
+      "candidate_positions": 499793,
+      "replay": "regenerate_selected_only",
+      "lane": "metta_symbolic",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "metta_rule_alternatives",
+      "pr": 224,
+      "commit": "b54c8c4f27ba399e2d25a8f4bd1ed25ce30f5b0f",
+      "receipt_path": "pre-train/data-sets/next-1150m/metta-finite-recovery/metta-recovery-rule_alternatives/SUMMARY.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/b54c8c4f27ba399e2d25a8f4bd1ed25ce30f5b0f/pre-train/data-sets/next-1150m/metta-finite-recovery/metta-recovery-rule_alternatives/SUMMARY.json",
+      "candidate_positions": 499929,
+      "replay": "regenerate_selected_only",
+      "lane": "metta_symbolic",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "openspiel",
+      "pr": 227,
+      "commit": "bffb2a734d1684c9525b522d53c51f50a370e9f1",
+      "receipt_path": "pre-train/data-sets/next-1150m/openspiel-game-payload/SUMMARY.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/bffb2a734d1684c9525b522d53c51f50a370e9f1/pre-train/data-sets/next-1150m/openspiel-game-payload/SUMMARY.json",
+      "candidate_positions": 21065707,
+      "replay": "regenerate_selected_only",
+      "lane": "games_verified_synthetic",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "afp",
+      "pr": 230,
+      "commit": "c192dc049ddb01fe6ca8447f6ca297e7539bbb96",
+      "receipt_path": "pre-train/data-sets/next-1150m/afp-native-sweep/afp-native-sweep-afp/receipt.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/c192dc049ddb01fe6ca8447f6ca297e7539bbb96/pre-train/data-sets/next-1150m/afp-native-sweep/afp-native-sweep-afp/receipt.json",
+      "candidate_positions": 2999986,
+      "replay": "pinned_source_replay",
+      "lane": "formal_math",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "native_final",
+      "pr": 230,
+      "commit": "c192dc049ddb01fe6ca8447f6ca297e7539bbb96",
+      "receipt_path": "pre-train/data-sets/next-1150m/afp-native-sweep/afp-native-sweep-native/receipt.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/c192dc049ddb01fe6ca8447f6ca297e7539bbb96/pre-train/data-sets/next-1150m/afp-native-sweep/afp-native-sweep-native/receipt.json",
+      "candidate_positions": 167857,
+      "replay": "pinned_source_replay",
+      "lane": "native_research",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "verse_goodfire",
+      "pr": 231,
+      "commit": "ed6f0b28570aa3d2972ba7ec678326410b893445",
+      "receipt_path": "pre-train/data-sets/next-1150m/verse-intake-indexes/verse-intake-goodfire/receipt.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/ed6f0b28570aa3d2972ba7ec678326410b893445/pre-train/data-sets/next-1150m/verse-intake-indexes/verse-intake-goodfire/receipt.json",
+      "candidate_positions": 153581,
+      "replay": "pinned_source_replay_noncode_only",
+      "lane": "mixed",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "verse_goertzel",
+      "pr": 231,
+      "commit": "ed6f0b28570aa3d2972ba7ec678326410b893445",
+      "receipt_path": "pre-train/data-sets/next-1150m/verse-intake-indexes/verse-intake-goertzel/receipt.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/ed6f0b28570aa3d2972ba7ec678326410b893445/pre-train/data-sets/next-1150m/verse-intake-indexes/verse-intake-goertzel/receipt.json",
+      "candidate_positions": 1093605,
+      "replay": "pinned_source_replay_noncode_only",
+      "lane": "mixed",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "verse_papers",
+      "pr": 231,
+      "commit": "ed6f0b28570aa3d2972ba7ec678326410b893445",
+      "receipt_path": "pre-train/data-sets/next-1150m/verse-intake-indexes/verse-intake-papers/receipt.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/ed6f0b28570aa3d2972ba7ec678326410b893445/pre-train/data-sets/next-1150m/verse-intake-indexes/verse-intake-papers/receipt.json",
+      "candidate_positions": 373209,
+      "replay": "pinned_source_replay_noncode_only",
+      "lane": "mixed",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "unified_research",
+      "pr": 240,
+      "commit": "c36dd7b5113587d156a2df4973c36d421b670764",
+      "receipt_path": "pre-train/data-sets/next-1150m/unified-research-reserve-index/receipt.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/c36dd7b5113587d156a2df4973c36d421b670764/pre-train/data-sets/next-1150m/unified-research-reserve-index/receipt.json",
+      "candidate_positions": 460532605,
+      "replay": "unify_research_reserve_replay",
+      "lane": "mixed",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "prime_prompts",
+      "pr": 235,
+      "commit": "c4952d170ea7bcbba141ae3321c8ff9f97a9ea3a",
+      "receipt_path": "pre-train/data-sets/next-1150m/prime-prompt-recovery/exact-reconciliation/receipt.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/c4952d170ea7bcbba141ae3321c8ff9f97a9ea3a/pre-train/data-sets/next-1150m/prime-prompt-recovery/exact-reconciliation/receipt.json",
+      "candidate_positions": 32916386,
+      "replay": "source_pointer_replay",
+      "lane": "prompt_reserve",
+      "status": "candidate_only",
+      "admitted_positions": 0
+    },
+    {
+      "id": "game_design_owned",
+      "pr": 205,
+      "commit": "4b7e8af4d3aaf9414a154edd235cb92e5f3b4355",
+      "receipt_path": "pre-train/data-sets/game-design/manifests/intake_receipt.json",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/4b7e8af4d3aaf9414a154edd235cb92e5f3b4355/pre-train/data-sets/game-design/manifests/intake_receipt.json",
+      "dataset_uri": "https://huggingface.co/datasets/AlephFunk/aleph-game-design-index-v1/tree/e33c1eb407af69461752c0aae317da028bf219bf",
+      "hf_revision": "e33c1eb407af69461752c0aae317da028bf219bf",
+      "candidate_positions": 46246966,
+      "lane": "games_verified_synthetic",
+      "replay": "download_owned_three_shards_verify_receipt",
+      "status": "published_owned_review_candidate",
+      "admitted_positions": 0
+    }
+  ],
+  "held": [
+    {
+      "id": "levinverse",
+      "pr": 232,
+      "commit": "faee513d32e826897fe22130c139ad06ea2ae5c3",
+      "candidate_positions": 3138723,
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/faee513d32e826897fe22130c139ad06ea2ae5c3/pre-train/data-sets/next-1150m/levinverse-eurykosmotron-indexes/levin-ben-levinverse/receipt.json",
+      "reason": "training rights pending"
+    },
+    {
+      "id": "third_party_game_design",
+      "candidate_positions": 2374692,
+      "reason": "rights pending"
+    },
+    {
+      "id": "earlier_prime_prompt_bank",
+      "pr": 233,
+      "candidate_positions": 16000103,
+      "reason": "possible overlap; superseded for accounting by PR235"
+    },
+    {
+      "id": "verse_generic_code",
+      "candidate_positions": 3736149,
+      "reason": "generic code reserve"
+    },
+    {
+      "id": "private_history_and_owned_repos",
+      "estimated_positions": [
+        1000000000,
+        2000000000
+      ],
+      "reason": "local acquisition only; not measured"
+    }
+  ],
+  "execution": {
+    "mode": "review_only",
+    "train": false,
+    "priority": [
+      "game_design_owned",
+      "synthetic_v2",
+      "synthetic_v3",
+      "storyworld_v4",
+      "hol",
+      "openspiel",
+      "lichess",
+      "metta_native",
+      "native_v2",
+      "frontier",
+      "openr1",
+      "unified_research",
+      "first_tranche",
+      "bulk",
+      "prime_prompts"
+    ],
+    "required": [
+      "fetch exact pinned commits in isolated worktrees",
+      "verify source receipts and payload hashes and frozen tokenizer",
+      "reconcile source identities globally; dedup against all actual historical train and eval roots and token windows",
+      "keep source rights and unverified labels quarantined",
+      "exclude generic code and code reserve from new research payload unless explicitly approved",
+      "emit accepted review shards and measured per-lane receipts; never alter running training or automatically admit"
+    ],
+    "notes": "Counts are gross measured candidate inventory across packages after their own source screens; unified research has cross-index dedup, but remaining packages need cross-corpus reconciliation. The first tranche and bulk include code/anchor reserve; no double-counting replay or earlier prompt indexes. Use immutable commit URIs even for branches with pending merge conflicts."
+  }
+}
