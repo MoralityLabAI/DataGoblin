@@ -1,0 +1,71 @@
+name: Aleph checked reasoning and games pilot v2
+
+on:
+  pull_request:
+    types: [opened, reopened]
+    paths:
+      - '.github/workflows/aleph-checked-v2.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    if: >-
+      github.repository == 'MoralityLabAI/DataGoblin' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'data/aleph-checked-reasoning-games-v2-20261130'
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        family: [dfa_equivalence, hidden_markov_exact, directed_flow_cut, generalized_crt,
+                 interval_duel, adversarial_dag, two_heap_game, sequential_budget_duel]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0'
+      - name: Generate original exact-checked family
+        env:
+          FAMILY: ${{ matrix.family }}
+        run: python pre-train/data-sets/next-1150m/generate_checked_v2.py generate --family "$FAMILY" --out "$RUNNER_TEMP/family"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checked-v2-${{ matrix.family }}
+          path: ${{ runner.temp }}/family/
+          if-no-files-found: error
+  verify:
+    needs: generate
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0'
+      - run: python pre-train/data-sets/next-1150m/generate_checked_v2.py self-test
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: checked-v2-*
+          path: ${{ runner.temp }}/families
+      - name: Regenerate every instance, check token counts, and persist payload
+        run: |
+          set -euo pipefail
+          DEST="pre-train/data-sets/next-1150m/checked-v2-payload"
+          python pre-train/data-sets/next-1150m/generate_checked_v2.py verify --input "$RUNNER_TEMP/families" --out "$DEST"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$DEST"
+          git commit -m "Persist fully regenerated original checked-reasoning and game candidate shards"
+          git push origin "HEAD:refs/heads/data/aleph-checked-reasoning-games-v2-20261130"

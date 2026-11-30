@@ -1,0 +1,45 @@
+name: Aleph repo-resident bulk source replay
+
+on:
+  pull_request:
+    types: [opened, reopened]
+    paths:
+      - '.github/workflows/aleph-bulk-replay.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    if: >-
+      github.repository == 'MoralityLabAI/DataGoblin' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'data/aleph-bulk-replay-20261130'
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        source: [julia, agda, idris, gap, oercommons, public_domain_review, doab]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'huggingface_hub==0.36.0' 'tokenizers==0.22.2' zstandard
+      - run: python pre-train/data-sets/next-1150m/replay_bulk_expansion.py self-test
+      - name: Replay source bytes from Git-sharded indexes
+        env:
+          SOURCE: ${{ matrix.source }}
+        run: |
+          python pre-train/data-sets/next-1150m/replay_bulk_expansion.py replay --source "$SOURCE" \
+            --work "$RUNNER_TEMP/replay" --max-documents 32
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bulk-replay-${{ matrix.source }}
+          path: ${{ runner.temp }}/replay/**/COMPLETE.json
+          if-no-files-found: error
+          retention-days: 30
