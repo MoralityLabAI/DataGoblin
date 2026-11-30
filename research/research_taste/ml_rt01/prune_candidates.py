@@ -61,6 +61,9 @@ def inspect(row, folder, expected_repo, seen):
         obj = commit + ":" + path
         if git(folder, "cat-file", "-t", obj).strip() != b"blob":
             return dict(result, status="not_blob")
+        blob_sha = git(folder, "rev-parse", obj).decode().strip()
+        if row.get("blob_sha") and row["blob_sha"] != blob_sha:
+            return dict(result, status="pinned_blob_mismatch")
         if int(git(folder, "cat-file", "-s", obj)) > MAX_BYTES:
             return dict(result, status="size_quarantine")
         raw = git(folder, "cat-file", "blob", obj)
@@ -74,7 +77,7 @@ def inspect(row, folder, expected_repo, seen):
     except (OSError, ValueError, subprocess.SubprocessError):
         return dict(result, status="missing_clone_ref_or_unreadable")
     fingerprint = digest(normalize(text).encode("utf-8"))
-    result.update(blob_sha=git(folder, "rev-parse", obj).decode().strip(),
+    result.update(blob_sha=blob_sha,
                   raw_sha256=digest(raw), normalized_sha256=fingerprint,
                   characters=len(text), bytes=len(raw),
                   matched_signals=[s for s in SIGNALS if s in text.casefold()])
@@ -104,6 +107,10 @@ def main():
                 repo = row["repository"]
                 if repo not in allowed:
                     result = {"status": "nonpublic_or_unlisted_excluded", "training_admission": False}
+                elif allowed[repo].get("source_disposition") == "exclude_ai_ml_dataset_restriction":
+                    result = {"repository": repo, "status": "license_restriction_excluded", "training_admission": False}
+                elif allowed[repo].get("source_disposition") == "upstream_provenance_review_only":
+                    result = {"repository": repo, "status": "upstream_provenance_review_only", "training_admission": False}
                 else:
                     result = inspect(row, args.root / repo.split("/")[-1], repo, seen)
                 status = result["status"]
