@@ -27,3 +27,12 @@ jobs:
       - run: |
           c++ -std=c++17 -O2 -shared -fPIC tile64.cc -o "$RUNNER_TEMP/dg_tile64.so"
           python iron_tile64.py --cpu-lib "$RUNNER_TEMP/dg_tile64.so" --repeats 1
+      - run: make -f session.mk test-session
+      - run: make -f session.mk clean-session
+      - run: |
+          make -f session.mk test-session CC=clang CXX=clang++ \
+            CFLAGS='-O1 -g -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer' \
+            CXXFLAGS='-O1 -g -std=c++17 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer'
+      - run: |
+          c++ -std=c++17 -O2 -shared -fPIC row256.cc session256.cc session256_cpu.cc -o "$RUNNER_TEMP/dg_session256.so"
+          python iron_session256.py --cpu-lib "$RUNNER_TEMP/dg_session256.so"
