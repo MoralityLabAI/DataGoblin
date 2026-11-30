@@ -79,9 +79,9 @@ def metta_quality(text):
     if repetitive(text):
         return False
     nonempty = [line for line in text.splitlines() if line.strip()]
-    if len(nonempty) > 100 and len(BULK_FACTS.findall(text)) > len(nonempty) * 0.85:
-        if not re.search(r"(?m)^\s*(?:!|\(=|\(:|;)", text):
-            return False
+    if (len(nonempty) > 100 and len(BULK_FACTS.findall(text)) > len(nonempty) * 0.85
+            and not re.search(r"(?m)^\s*(?:!|\(=|\(:|;)", text)):
+        return False
     return True
 
 
@@ -160,10 +160,9 @@ def source_rows(source, lane, budget, known, tok, inventory=None):
                     break
                 counts["scanned"] += 1
                 raw = blobs.read(oid, size)
-                if lane == "metta":
-                    if reason := content_gate(raw, rights):
-                        counts[reason] += 1
-                        continue
+                if lane == "metta" and (reason := content_gate(raw, rights)):
+                    counts[reason] += 1
+                    continue
                 try:
                     text = raw.decode("utf-8")
                 except UnicodeDecodeError:

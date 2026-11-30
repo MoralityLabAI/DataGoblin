@@ -1,0 +1,76 @@
+name: Aleph OpenThoughts3 math and science reserve
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'pre-train/data-sets/next-1150m/audit_openthoughts3_reserve.py'
+      - 'pre-train/data-sets/next-1150m/openthoughts3-reserve-pins.json'
+      - '.github/workflows/aleph-openthoughts3-reserve.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aleph-openthoughts3-reserve
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.head.ref == 'data/aleph-first-tranche-missing-lanes-20261130') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/data/aleph-first-tranche-missing-lanes-20261130')
+    strategy:
+      fail-fast: false
+      matrix:
+        domain: [math, science]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' pyarrow
+      - run: python pre-train/data-sets/next-1150m/audit_openthoughts3_reserve.py self-test
+      - name: Select one reasoning trace per problem root from pinned parquet objects
+        env:
+          DOMAIN: ${{ matrix.domain }}
+        run: |
+          python pre-train/data-sets/next-1150m/audit_openthoughts3_reserve.py audit --domain "$DOMAIN" --out "$RUNNER_TEMP/ot3"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openthoughts3-${{ matrix.domain }}
+          path: ${{ runner.temp }}/ot3/
+          if-no-files-found: error
+          retention-days: 30
+  reconcile:
+    needs: audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: openthoughts3-*
+          path: ${{ runner.temp }}/ot3-parts
+      - name: Reconcile question roots and exact selected positions
+        run: |
+          python pre-train/data-sets/next-1150m/audit_openthoughts3_reserve.py combine \
+            --input "$RUNNER_TEMP/ot3-parts" --out "$RUNNER_TEMP/combined"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aleph-openthoughts3-frontier-reserve
+          path: ${{ runner.temp }}/combined/
+          if-no-files-found: error
+          retention-days: 30
