@@ -31,7 +31,7 @@ def test_exact_counts_with_evidence_and_zero_factors():
                     if w & known != ones:
                         continue
                     weight = factors[0].table[w & 3] * factors[1].table[w >> 1]
-                    if action == 0 and (w & 3 == 3 or not w & 1 and w & 4):
+                    if action == 0 and (w & 3 == 3 or (not w & 1 and w & 4)):
                         continue
                     if action == 1 and not w & 2:
                         continue
