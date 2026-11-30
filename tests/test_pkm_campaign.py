@@ -4,7 +4,8 @@ import pytest
 np = pytest.importorskip('numpy')
 torch = pytest.importorskip('torch')
 
-from Agonist import pkm_campaign as c, pkm_route  # noqa: E402
+from Agonist import pkm_campaign as c  # noqa: E402
+from Agonist import pkm_route  # noqa: E402
 
 
 def test_route_parity_and_dense_gradient():
@@ -32,7 +33,8 @@ def test_world_and_curriculum_receipt(seed):
     rows = c.curriculum(seed)['rows']
     assert len({r['root'] for r in rows}) == len(rows)
     for row in rows:
-        v = row['spec']; a,b,d = v['a'],v['b'],v['c']
+        v = row['spec']
+        a,b,d = v['a'],v['b'],v['c']
         kind = row['kind']
         if kind == 0:
             answer = (a+b*d)%17

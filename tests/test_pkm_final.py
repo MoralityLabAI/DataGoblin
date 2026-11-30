@@ -47,7 +47,9 @@ def test_sequence_causal_and_rule():
     x=s.sequences(307,4)
     assert torch.equal(x[:,4],(x[:,0]+x[:,0]%4)%32)
     with torch.no_grad():
-        a=model(x[:,:-1]); altered=x[:,:-1].clone(); altered[:,8:]=(altered[:,8:]+1)%32
+        a=model(x[:,:-1])
+        altered=x[:,:-1].clone()
+        altered[:,8:]=(altered[:,8:]+1)%32
         b=model(altered)
     assert torch.allclose(a[:,:8],b[:,:8],atol=1e-6)
 

@@ -22,7 +22,8 @@ def test_path_split():
 
 
 def test_equal_adapter_parameters():
-    x=torch.randint(32,(2,8)); base=Sequence('dense',32,4,1)
+    x=torch.randint(32,(2,8))
+    base=Sequence('dense',32,4,1)
     for arm in ('dense','pkm'):
         m=p.MatchedAdapter(base,arm)
         assert sum(z.numel() for z in m.parameters() if z.requires_grad)==3361
