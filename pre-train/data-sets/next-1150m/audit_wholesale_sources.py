@@ -194,10 +194,7 @@ def coq_origin(meta, text):
     Never interpret arbitrary archived paths as local filesystem paths.
     """
     repo, owner, path, rev = (meta.get(k) for k in ("repo", "author", "path", "sha"))
-    if isinstance(repo, str) and "/" not in repo and isinstance(owner, str):
-        name = owner + "/" + repo
-    else:
-        name = repo
+    name = owner + "/" + repo if isinstance(repo, str) and "/" not in repo and isinstance(owner, str) else repo
     if (not isinstance(name, str) or not REPO_NAME.fullmatch(name)
             or not isinstance(rev, str) or not GIT_SHA.fullmatch(rev) or not isinstance(path, str)):
         return None
