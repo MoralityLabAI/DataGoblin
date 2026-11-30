@@ -1,0 +1,97 @@
+{
+  "schema": "aleph.first-tranche.missing-lane-receipts.v1",
+  "source_commit": "3f13d5b55d0d8a623e383c47064ebf4f67c8110e",
+  "receipts": [
+    {
+      "schema": "aleph.frontier-research-tranche.v1",
+      "source": "MoreThought/Fable-5.1-Max-Reasoning-Filtered-10000x",
+      "revision": "4904ca0c09044f447aff16e4f66b6f2f53c9f702",
+      "source_sha256": "3d9dd95aa7da4cbc0f1e439ecbf33a35f74900b4d14fbd0cc19bb5cddda69bac",
+      "counts": {
+        "rows": 10000,
+        "no_research_signal": 9964,
+        "screened_candidate_positions": 61602,
+        "screened_candidate_rows": 22,
+        "secret_or_local_path": 5,
+        "insufficient_evidence_language": 6,
+        "benchmark_or_sensitive_task": 3,
+        "selected_positions": 52782,
+        "selected_rows": 19
+      },
+      "by_family_positions": {
+        "algorithm_systems": 11392,
+        "formal_mathematics": 15278,
+        "science": 26112
+      },
+      "selected_index_sha256": "9ea2f8d9560c69595da9a6b41aa51673e00410d2694058afe7e3e13a9863852c",
+      "target_positions": 30000000,
+      "training_ready": false,
+      "admitted_positions": 0,
+      "boundary": "Research-text projection; heuristic relevance, no independent solution or rights verification."
+    },
+    {
+      "schema": "aleph.first-tranche.git-source-audit.v1",
+      "source_lane": "metta",
+      "counts": {
+        "positions": 2999994,
+        "files": 3110
+      },
+      "candidate_budget": 3000000,
+      "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "selected_index_sha256": "3bbe00d13aa45cde47bd5247ee5dca15cfe3d1a71c28cf12985bcaee424bb13e",
+      "admitted_positions": 0,
+      "training_ready": false,
+      "boundary": "Pinned bytes and exact token counts; rights review and corpus dedup pending."
+    },
+    {
+      "schema": "aleph.first-tranche.git-source-audit.v1",
+      "source_lane": "native",
+      "counts": {
+        "positions": 2024144,
+        "files": 859
+      },
+      "candidate_budget": 3000000,
+      "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "selected_index_sha256": "6b0fc8c146d642665a3b9424c48e752373efda644cfa9d5c396aa0a7e7284a27",
+      "admitted_positions": 0,
+      "training_ready": false,
+      "boundary": "Pinned bytes and exact token counts; rights review and corpus dedup pending."
+    }
+  ],
+  "packages": [
+    {
+      "id": "fable_research",
+      "lane": "frontier_reasoning",
+      "run": 46348881020,
+      "artifact": "aleph-frontier-research-selected-index",
+      "artifact_id": 15344709352,
+      "manifest": "selected-rows.jsonl",
+      "manifest_sha256": "9ea2f8d9560c69595da9a6b41aa51673e00410d2694058afe7e3e13a9863852c",
+      "candidate_positions": 52782
+    },
+    {
+      "id": "metta",
+      "lane": "metta_symbolic",
+      "run": 46348881025,
+      "artifact": "aleph-first-tranche-metta-index",
+      "artifact_id": 15345267774,
+      "manifest": "selected-files.jsonl",
+      "manifest_sha256": "3bbe00d13aa45cde47bd5247ee5dca15cfe3d1a71c28cf12985bcaee424bb13e",
+      "candidate_positions": 2999994
+    },
+    {
+      "id": "native",
+      "lane": "native_research",
+      "run": 46348881025,
+      "artifact": "aleph-first-tranche-native-index",
+      "artifact_id": 15345073501,
+      "manifest": "selected-files.jsonl",
+      "manifest_sha256": "6b0fc8c146d642665a3b9424c48e752373efda644cfa9d5c396aa0a7e7284a27",
+      "candidate_positions": 2024144
+    }
+  ],
+  "uncovered_frontier_positions": 17947218,
+  "training_ready": false,
+  "admitted_positions": 0,
+  "note": "Fable narrow research filter has inadequate measured yield. OpenThoughts3 fallback uses domain metadata and one trace per root. All new data remains subject to source rights and historical custody."
+}
