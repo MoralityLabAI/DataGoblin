@@ -1,0 +1,78 @@
+name: Aleph SynLogic and Prime organization recovery
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+    paths:
+      - '.github/workflows/aleph-prime-prompt-recovery.yml'
+permissions:
+  contents: read
+jobs:
+  scan:
+    if: >-
+      github.repository == 'MoralityLabAI/DataGoblin' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'data/aleph-prime-game-prompts-20261130'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [synlogic, hf-census]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' numpy pyarrow zstandard
+      - run: python pre-train/data-sets/next-1150m/audit_prime_game_prompts.py --self-test
+      - name: Scan missing source only
+        env:
+          SOURCE: ${{ matrix.source }}
+        run: |
+          set -euo pipefail
+          if [ "$SOURCE" = synlogic ]; then
+            python pre-train/data-sets/aleph-first-tranche-bundle-20261130/restore_bundle.py --out "$RUNNER_TEMP/bundle.zip" --extract "$RUNNER_TEMP/bundle"
+            python pre-train/data-sets/next-1150m/audit_prime_game_prompts.py --source synlogic --indexes "$RUNNER_TEMP/bundle" --out "$RUNNER_TEMP/result"
+          else
+            python pre-train/data-sets/next-1150m/reconcile_prime_prompt_bank.py hf-census --out "$RUNNER_TEMP/result"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prime-prompt-recovery-${{ matrix.source }}
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
+  persist:
+    if: ${{ always() && !cancelled() && github.repository == 'MoralityLabAI/DataGoblin' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'data/aleph-prime-game-prompts-20261130' }}
+    needs: scan
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: prime-prompt-recovery-*
+          path: ${{ runner.temp }}/results
+      - run: |
+          set -euo pipefail
+          python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' numpy pyarrow zstandard
+          DEST="pre-train/data-sets/next-1150m/prime-prompt-recovery"
+          mkdir "$DEST"
+          cp -r "$RUNNER_TEMP/results/"* "$DEST/"
+          if [ -f "$DEST/prime-prompt-recovery-synlogic/receipt.json" ]; then
+            python pre-train/data-sets/next-1150m/reconcile_prime_prompt_bank.py reconcile --synlogic "$DEST/prime-prompt-recovery-synlogic" --out "$DEST/exact-reconciliation"
+          fi
+          find "$DEST" -type f -size +20M -print | tee "$RUNNER_TEMP/oversized"
+          test ! -s "$RUNNER_TEMP/oversized"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$DEST"
+          git commit -m "Persist SynLogic candidates and cross-source exact prompt masks"
+          git push origin "HEAD:refs/heads/data/aleph-prime-game-prompts-20261130"

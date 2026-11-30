@@ -111,8 +111,10 @@ def select_members(spec):
         return {"repo": spec["repo"], "revision": revision, "license": lic,
                 "status": "license_hold", "train_members": [], "test_members": []}
     train, test = [], []
-    for f in api.list_repo_tree(spec["repo"], path_in_repo=spec["directory"],
-                                repo_type="dataset", revision=revision, token=False):
+    files = [f for directory in spec.get("directories", [spec["directory"]])
+             for f in api.list_repo_tree(spec["repo"], path_in_repo=directory,
+                                         repo_type="dataset", revision=revision, token=False)]
+    for f in files:
         name = Path(f.path).name
         split = "train" if re.fullmatch(spec["train_pattern"], name) else (
             "test" if spec.get("test_pattern") and re.fullmatch(spec["test_pattern"], name) else None)
@@ -124,6 +126,9 @@ def select_members(spec):
         row = {"path": f.path, "sha256": h, "bytes": f.size}
         (train if split == "train" else test).append(row)
     need(train, "no declared train files")
+    if spec.get("expected_train_members"):
+        need(len(train) == spec["expected_train_members"], "incomplete train split")
+        need(len(test) == spec["expected_test_members"], "incomplete validation split")
     if spec.get("test_pattern"):
         need(test and sum(x["bytes"] for x in test) <= spec["max_test_bytes"], "test coverage exceeds budget")
     selected, size = [], 0
@@ -154,10 +159,11 @@ def iter_rows(spec, pin, member, *, test=False):
     cols = {"procedural": ["task", "prompt", "answer", "level", "mode"],
             "prime": ["problem_id", "prompt", "task_type"],
             "i3": ["question", "info"],
+            "synlogic": ["prompt", "data_source"],
             "dolci": ["id", "messages", "source_dataset", "domain"]}[spec["kind"]]
     if spec["kind"] == "prime" and "task_type" not in names:
         cols = [x for x in cols if x != "task_type"]
-    if test:
+    if test and spec["kind"] != "synlogic":
         cols = ["task", "prompt"]
     need(set(cols) <= names, "unexpected parquet schema")
     i = 0
@@ -177,6 +183,19 @@ def meta_dict(value):
     return value if isinstance(value, dict) else {}
 
 
+def synlogic_prompt(row):
+    value = row.get("prompt")
+    if (isinstance(value, list) and len(value) == 1 and isinstance(value[0], dict)
+            and value[0].get("role") == "user" and isinstance(value[0].get("content"), str)):
+        return value[0]["content"]
+    return None
+
+
+def synlogic_family(row):
+    value = row.get("data_source")
+    return value.split("/")[-1].lower().replace("-", "_") if isinstance(value, str) else None
+
+
 def project(spec, row):
     kind = spec["kind"]
     answer = None
@@ -192,6 +211,11 @@ def project(spec, row):
             return None, "answer_hold"
         if SECRET.search(answer) or PRIVATE_PATH.search(answer) or CONTACT.search(answer) or "\x00" in answer:
             return None, "answer_hold"
+    elif kind == "synlogic":
+        family = synlogic_family(row)
+        if family not in spec["families"]:
+            return None, "family_hold"
+        prompt = synlogic_prompt(row)
     elif kind == "nemotron":
         if row.get("license") != "cc-by-4.0":
             return None, "row_license_hold"
@@ -276,10 +300,14 @@ def audit(source, indexes, out):
     for member in pin["test_members"]:
         for _, row in iter_rows(spec, pin, member, test=True):
             counts["test_rows_scanned"] += 1
-            if row.get("task") not in spec["families"] or not isinstance(row.get("prompt"), str):
+            if spec["kind"] == "synlogic":
+                prompt = synlogic_prompt(row)
+            else:
+                prompt = row.get("prompt") if row.get("task") in spec["families"] else None
+            if not isinstance(prompt, str):
                 continue
-            held.add(canonical(row["prompt"]))
-            ids = np.asarray(tok.encode(row["prompt"], add_special_tokens=False).ids, dtype=np.uint32)
+            held.add(canonical(prompt))
+            ids = np.asarray(tok.encode(prompt, add_special_tokens=False).ids, dtype=np.uint32)
             held_windows.update(int(x) for x in window_keys(ids))
     seen = set()
     h = hashlib.sha256()
@@ -310,7 +338,8 @@ def audit(source, indexes, out):
                 if not 32 <= len(pids) <= 8192 or not n <= 12288:
                     local["length_hold"] += 1
                     continue
-                if families[family]+n > spec["per_family"] or counts["selected_positions"]+local["selected_positions"]+n > spec["positions"]:
+                if (families[family]+n > spec["per_family"]
+                        or counts["selected_positions"]+local["selected_positions"]+n > spec["positions"]):
                     local["budget_hold"] += 1
                     continue
                 # Screen the question itself, since copying the answer must not hide overlap.
@@ -352,7 +381,8 @@ def audit(source, indexes, out):
                "Reference pairs use upstream targets; no native answer replay here. "
                "OpenSpiel, Lichess, newer source workers, private history/eval and semantic dedup pending."}
     write(out/"receipt.json", receipt)
-    print(compact({k:v for k,v in receipt.items() if k not in {"positions_by_family","prompt_positions_by_family","member_receipts"}}), flush=True)
+    omit = {"positions_by_family", "prompt_positions_by_family", "member_receipts"}
+    print(compact({k: v for k, v in receipt.items() if k not in omit}), flush=True)
 
 
 def env_census(out):
@@ -422,6 +452,12 @@ def self_test():
         {"role":"assistant","content":"secret target"}]})
     need(item and item["pair"] is None and "secret target" not in item["prompt"], "prompt-only fixture")
     need(project(d,{"source_dataset":"wildchat","messages":[]})[0] is None,"privacy source hold")
+    if any(s["kind"] == "synlogic" for s in PLAN["datasets"]):
+        syn = next(s for s in PLAN["datasets"] if s["kind"] == "synlogic")
+        item, reason = project(syn, {"data_source": "sudoku", "prompt": [
+            {"role": "user", "content": "Solve this fictional Sudoku instance."}]})
+        need(item and reason is None and item["pair"] is None, "SynLogic prompt fixture")
+        need(project(syn, {"data_source": "arc_agi", "prompt": []})[0] is None, "SynLogic ARC hold")
     print("PASS: prompt projection, provenance and split fixtures")
 
 
