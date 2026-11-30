@@ -56,7 +56,7 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "surgeon_packets", "surgeon_audit"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "surgeon_packets", "surgeon_audit", "surgeon_distill"]
     }
   },
   "recipes": {
@@ -354,6 +354,16 @@
       "description": "Validate a DataRecipe against the constitution (split custody, solver and verifier requirements, builder permissions).",
       "argv": ["{python}", "-m", "datagoblin", "validate", "--recipe", "{recipe}"],
       "params": {"recipe": {"type": "path", "kind": "file", "default": "examples/recipe.good.yaml"}}
+    },
+    "surgeon_distill": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {"ram": "1G"},
+      "description": "Export deterministic train-only SURGEON teacher allocations with exact transaction replay and manifest.",
+      "argv": ["{python}", "-m", "datagoblin.environments.surgeon_closeout", "--out", "{out}"],
+      "mkdir_out": true,
+      "env": {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"},
+      "params": {}
     },
     "surgeon_packets": {
       "tier": "offline",
