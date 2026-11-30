@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Inventory-bound, resumable PRIVATE candidate intake; never uploads or admits."""
-import argparse, collections, contextlib, gzip, io, json, os, shutil, sqlite3, tempfile, zipfile
-from prune import P, candidate, Dedup, file_sha, records
+import argparse, collections, contextlib, gzip, io, json, os, shutil, sqlite3, tempfile, zipfile, zlib
+from prune import P, candidate, Dedup, file_sha
+from stream_records import records, DEFAULT_MAX_CHARS
 from review_gate import safe_dir, dump, verified_candidates
 
 VERSION = 'planned-intake-v05'
@@ -63,13 +64,13 @@ def open_entry(source,e):
             f=stack.enter_context(gzip.GzipFile(fileobj=f)); name=name[:-3]
         yield f,name.lower()
 
-def read_entry(source,e):
+def read_entry(source,e,max_chars=DEFAULT_MAX_CHARS):
     with open_entry(source,e) as (f,name):
         if name.endswith('.parquet'):
             import pyarrow.parquet as pq
             # ParquetFile requires seekable file objects; ZIP may be slow, but remains local.
             for batch in pq.ParquetFile(f).iter_batches(batch_size=128): yield from batch.to_pylist()
-        else: yield from records(f,name)
+        else: yield from records(f,name,max_chars=max_chars)
 
 def connect(out,binding):
     db=sqlite3.connect(out/'state.sqlite'); db.execute('PRAGMA journal_mode=WAL'); db.execute('PRAGMA synchronous=FULL')
@@ -79,7 +80,7 @@ def connect(out,binding):
     if not old: db.execute("INSERT INTO meta VALUES('binding',?)",(b,)); db.commit()
     return db
 
-def materialize(db,out,p,plan_sha,token_sha,shard_bytes):
+def materialize(db,out,p,plan_sha,token_sha,shard_bytes,codec):
     target=out/'review'; tmp=P(tempfile.mkdtemp(prefix='.review-build-',dir=out)); handles={}; shards=[]; ix=collections.Counter(); lanes=collections.Counter(); total=collections.Counter(); ledger=[]
     try:
         for entry,reason,n in db.execute('SELECT entry,reason,n FROM counts ORDER BY entry,reason'): total[reason]+=n
@@ -91,7 +92,7 @@ def materialize(db,out,p,plan_sha,token_sha,shard_bytes):
         if total['conversations_seen']!=sum(sum(x['counts'].values()) for x in ledger): raise ValueError('unreconciled row counts')
         token_count=0
         for lane,tokens,nbytes,row in db.execute('SELECT lane,tokens,nbytes,row FROM payload ORDER BY seq'):
-            data=(row+'\n').encode('utf-8')
+            data=(zlib.decompress(row) if codec=='zlib' else row.encode('utf-8'))+b'\n'
             if lane not in handles or (handles[lane].tell() and handles[lane].tell()+len(data)>shard_bytes):
                 if lane in handles: handles[lane].close()
                 ix[lane]+=1; path=tmp/f'{lane}-{ix[lane]:05d}.jsonl'; handles[lane]=path.open('wb'); shards.append(path)
@@ -107,8 +108,8 @@ def materialize(db,out,p,plan_sha,token_sha,shard_bytes):
         for f in handles.values(): f.close()
         if tmp.exists(): shutil.rmtree(tmp)
 
-def run(source,plan_path,out,tokenizer=None,shard_bytes=64*1024*1024,batch_size=64,interrupt_after=None):
-    if batch_size<1 or shard_bytes<1024: raise ValueError('invalid batch or shard size')
+def run(source,plan_path,out,tokenizer=None,shard_bytes=64*1024*1024,batch_size=64,interrupt_after=None,codec='zlib',max_chars=DEFAULT_MAX_CHARS):
+    if batch_size<1 or shard_bytes<1024 or max_chars<1 or codec not in ('zlib','plain'): raise ValueError('invalid intake configuration')
     out=outside(source,out); p,sha=validate(source,plan_path); os.umask(0o077)
     if not out.exists(): out=safe_dir(out)
     if not out.is_dir(): raise ValueError('workspace must be a directory')
@@ -116,7 +117,7 @@ def run(source,plan_path,out,tokenizer=None,shard_bytes=64*1024*1024,batch_size=
     if tokenizer:
         from tokenizers import Tokenizer
         tok=Tokenizer.from_file(str(tokenizer))
-    binding={'version':VERSION,'plan_sha256':sha,'tokenizer_sha256':token_sha,'shard_bytes':shard_bytes}
+    binding={'version':VERSION,'plan_sha256':sha,'tokenizer_sha256':token_sha,'shard_bytes':shard_bytes,'codec':codec,'max_record_chars':max_chars,'reader':'bounded-v06'}
     # Crash leaves a lock; remove only after checking the original process is dead.
     fd=os.open(out/'RUN.lock',os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
     with os.fdopen(fd,'w') as f: f.write(str(os.getpid())+'\n')
@@ -133,7 +134,7 @@ def run(source,plan_path,out,tokenizer=None,shard_bytes=64*1024*1024,batch_size=
             prior=db.execute('SELECT n,done FROM progress WHERE entry=?',(i,)).fetchone(); offset=prior[0] if prior else 0
             if prior and prior[1]: continue
             n=0; pending=0
-            for n,c in enumerate(read_entry(source,e),1):
+            for n,c in enumerate(read_entry(source,e,max_chars),1):
                 if n<=offset: continue
                 try: r,reason=candidate(c)
                 except (ValueError,TypeError,AttributeError,KeyError): r,reason=None,'schema_error'
@@ -143,7 +144,9 @@ def run(source,plan_path,out,tokenizer=None,shard_bytes=64*1024*1024,batch_size=
                     else:
                         r['tokens']=len(tok.encode(r['text'],add_special_tokens=False).ids) if tok else None
                         r['source_entry']=i; r['source_ordinal']=n
-                        db.execute('INSERT INTO payload(id,entry,ordinal,lane,tokens,nbytes,row) VALUES(?,?,?,?,?,?,?)',(r['id'],i,n,r['lane'],r['tokens'],len(r['text'].encode()),json.dumps(r,ensure_ascii=False,separators=(',',':'))))
+                        encoded=json.dumps(r,ensure_ascii=False,separators=(',',':'))
+                        stored=zlib.compress(encoded.encode('utf-8'),level=3) if codec=='zlib' else encoded
+                        db.execute('INSERT INTO payload(id,entry,ordinal,lane,tokens,nbytes,row) VALUES(?,?,?,?,?,?,?)',(r['id'],i,n,r['lane'],r['tokens'],len(r['text'].encode()),stored))
                 db.execute('INSERT INTO counts VALUES(?,?,1) ON CONFLICT(entry,reason) DO UPDATE SET n=n+1',(i,reason))
                 pending+=1
                 if pending>=batch_size:
@@ -154,7 +157,7 @@ def run(source,plan_path,out,tokenizer=None,shard_bytes=64*1024*1024,batch_size=
         # Full content re-verification before publication of a review manifest.
         _,after=validate(source,plan_path)
         if sha!=after or (tokenizer and file_sha(tokenizer)!=token_sha): raise ValueError('source or tokenizer changed during intake')
-        return materialize(db,out,p,sha,token_sha,shard_bytes)
+        return materialize(db,out,p,sha,token_sha,shard_bytes,codec)
     finally:
         if db is not None: db.close()
         (out/'RUN.lock').unlink()
@@ -163,6 +166,7 @@ def main():
     a=argparse.ArgumentParser(description=__doc__); sub=a.add_subparsers(dest='cmd',required=True)
     p=sub.add_parser('plan'); p.add_argument('source',type=P); p.add_argument('out',type=P); p.add_argument('--revision')
     r=sub.add_parser('run'); r.add_argument('source',type=P); r.add_argument('plan_path',type=P); r.add_argument('out',type=P); r.add_argument('--tokenizer-json',dest='tokenizer',type=P); r.add_argument('--batch-size',type=int,default=64); r.add_argument('--shard-bytes',type=int,default=64*1024*1024)
+    r.add_argument('--codec',choices=('zlib','plain'),default='zlib'); r.add_argument('--max-chars',type=int,default=DEFAULT_MAX_CHARS)
     args=vars(a.parse_args()); cmd=args.pop('cmd'); result={'plan':plan,'run':run}[cmd](**args)
     print(json.dumps(result if cmd=='plan' else {k:result[k] for k in ('status','counts','candidate_tokens','admitted_tokens','complete')},indent=2)); return 0 if cmd=='plan' or result['complete'] else 2
 if __name__=='__main__': raise SystemExit(main())
