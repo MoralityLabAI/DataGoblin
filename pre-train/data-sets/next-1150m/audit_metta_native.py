@@ -60,6 +60,14 @@ def blocked(path):
     return bool(PATH_BLOCK.search(path) or NAME_BLOCK.search(path))
 
 
+PERSONAL_NATIVE_REPOS = frozenset({"patrickdugan/mathcan", "patrickdugan/tensor-lab"})
+
+
+def native_repo_allowed(name):
+    normalized = name.casefold()
+    return normalized.startswith("moralitylabai/") or normalized in PERSONAL_NATIVE_REPOS
+
+
 def eligible(path, size, lane):
     if blocked(path) or size < 64 or size > 128_000:
         return False
@@ -145,8 +153,13 @@ def source_rows(source, lane, budget, known, tok, inventory=None):
                         raise ValueError("MeTTa inventory blob mismatch")
                     choices.append((path, rec["git_blob_sha1"], rec["bytes"]))
             else:
-                if not name.casefold().startswith("moralitylabai/"):
+                if not native_repo_allowed(name):
                     raise ValueError("native research ownership scope mismatch")
+                if name.casefold() in PERSONAL_NATIVE_REPOS and (
+                    source.get("status") != "public_owned_review_pending"
+                    or not HEX40.fullmatch(source.get("tree_sha", ""))
+                ):
+                    raise ValueError("personal native source requires explicit review-pending tree pin")
                 rights = "owned_repository_review_pending"
                 notice_sha = notice_path = None
                 choices = [(path, oid, size) for path, (oid, size) in entries.items()
@@ -258,7 +271,13 @@ def self_test():
     assert eligible("research/RESULTS.md", 1000, "native")
     assert not eligible("session_logs/chat.md", 1000, "native")
     assert report_score("research/results.md", "baseline accuracy error experiment measurement") >= 7
-    print("PASS: 6 MeTTa/native source selection checks")
+    assert native_repo_allowed("patrickdugan/MathCan")
+    assert native_repo_allowed("patrickdugan/tensor-lab")
+    assert native_repo_allowed("MoralityLabAI/DataGoblin")
+    assert not native_repo_allowed("patrickdugan/unreviewed")
+    assert not native_repo_allowed("other/MathCan")
+    assert not native_repo_allowed("patrickdugan/MathCan-fork")
+    print("PASS: 12 MeTTa/native source selection checks")
 
 
 if __name__ == "__main__":

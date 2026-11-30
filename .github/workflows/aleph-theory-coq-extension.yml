@@ -1,0 +1,101 @@
+name: Aleph learning theory and Coq extension
+
+on:
+  pull_request:
+    types: [opened, reopened]
+    paths:
+      - '.github/workflows/aleph-theory-coq-extension.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  scan:
+    if: >-
+      github.repository == 'MoralityLabAI/DataGoblin' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'data/aleph-theory-coq-extension-20261130'
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - kind: theory
+            part: 0
+          - kind: theory
+            part: 1
+          - kind: coq-extension
+            part: 0
+          - kind: coq-extension
+            part: 1
+          - kind: coq-extension
+            part: 2
+          - kind: coq-extension
+            part: 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' zstandard
+      - run: python pre-train/data-sets/next-1150m/audit_theory_coq_extension.py self-test
+      - name: Restore pinned source bundle from Git
+        run: |
+          python pre-train/data-sets/aleph-first-tranche-bundle-20261130/restore_bundle.py \
+            --out "$RUNNER_TEMP/bundle.zip" --extract "$RUNNER_TEMP/bundle"
+      - name: Audit selected source partition
+        env:
+          KIND: ${{ matrix.kind }}
+          PART: ${{ matrix.part }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$KIND" = theory ]; then
+            python pre-train/data-sets/next-1150m/audit_theory_coq_extension.py arxiv-scan --member "$PART" \
+              --indexes "$RUNNER_TEMP/bundle" --out "$RUNNER_TEMP/audit"
+          else
+            python pre-train/data-sets/next-1150m/audit_theory_coq_extension.py coq-scan --partition "$PART" \
+              --indexes "$RUNNER_TEMP/bundle" --out "$RUNNER_TEMP/audit"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.kind }}-${{ matrix.part }}
+          path: ${{ runner.temp }}/audit/
+          if-no-files-found: error
+  persist:
+    needs: scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/results
+      - name: Reconcile and commit non-overlapping source manifests
+        run: |
+          set -euo pipefail
+          python pre-train/data-sets/aleph-first-tranche-bundle-20261130/restore_bundle.py \
+            --out "$RUNNER_TEMP/bundle.zip" --extract "$RUNNER_TEMP/bundle"
+          DEST="pre-train/data-sets/next-1150m/theory-coq-extension-indexes"
+          python pre-train/data-sets/next-1150m/audit_theory_coq_extension.py arxiv-combine \
+            --input "$RUNNER_TEMP/results" --out "$DEST/learning-theory"
+          python pre-train/data-sets/next-1150m/audit_theory_coq_extension.py coq-combine \
+            --input "$RUNNER_TEMP/results" --indexes "$RUNNER_TEMP/bundle" --out "$DEST/coq"
+          find "$DEST" -type f -size +20M -print | grep -q . && exit 1 || true
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$DEST"
+          git commit -m "Persist topical arXiv subset and additional historical Coq source evidence"
+          git push origin "HEAD:refs/heads/data/aleph-theory-coq-extension-20261130"
