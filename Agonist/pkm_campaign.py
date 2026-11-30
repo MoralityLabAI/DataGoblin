@@ -32,16 +32,16 @@ def facts(seed):
 
 def route(model, x, r, dense=False):
     q, s = model.query(torch.cat((model.entities(x), model.relations(r)), -1)).chunk(2, -1)
-    l, h = q @ model.left.T, s @ model.right.T
+    left_logits, right_logits = q @ model.left.T, s @ model.right.T
     if dense:
-        p = (l.softmax(-1)[:, :, None] * h.softmax(-1)[:, None, :]).flatten(1)
-        return p @ model.values.weight, l, h, p.topk(model.top).indices, p.topk(model.top).values
-    la, ia = l.topk(model.top)
-    lb, ib = h.topk(model.top)
+        p = (left_logits.softmax(-1)[:, :, None] * right_logits.softmax(-1)[:, None, :]).flatten(1)
+        return p @ model.values.weight, left_logits, right_logits, p.topk(model.top).indices, p.topk(model.top).values
+    la, ia = left_logits.topk(model.top)
+    lb, ib = right_logits.topk(model.top)
     v, j = (la[:, :, None] + lb[:, None, :]).flatten(1).topk(model.top)
     ids = (ia[:, :, None] * 8 + ib[:, None, :]).flatten(1).gather(1, j)
     w = v.softmax(-1)
-    return (model.values(ids) * w[..., None]).sum(1), l, h, ids, w
+    return (model.values(ids) * w[..., None]).sum(1), left_logits, right_logits, ids, w
 
 
 def train_router(seed, arm, steps=300):
@@ -56,28 +56,28 @@ def train_router(seed, arm, steps=300):
     start = time.process_time()
     for i in range(steps):
         x, r, y = data[torch.randint(len(data), (64,), generator=gen)].T
-        pred, l, h, ids, _ = route(model, x, r, arm == 'soft_warmup' and i < steps // 3)
+        pred, left_logits, right_logits, ids, _ = route(model, x, r, arm == 'soft_warmup' and i < steps // 3)
         loss = F.cross_entropy(pred, y)
         if arm in ('metadata', 'shuffled', 'anneal') and (arm != 'anneal' or i < steps // 2):
             a, b = x, r
             if arm == 'shuffled':
                 addr = shuffled[x * 8 + r]
                 a, b = addr // 8, addr % 8
-            for z, labels in ((l, a), (h, b)):
+            for z, labels in ((left_logits, a), (right_logits, b)):
                 z = F.normalize(z, dim=-1)
                 loss = loss + F.binary_cross_entropy_with_logits(5 * (z @ z.T), (labels[:, None] == labels).float())
         if arm == 'balance':
-            for z in (l, h):
+            for z in (left_logits, right_logits):
                 p = z.softmax(-1).mean(0)
                 loss = loss + .2 * (p * (p.clamp_min(1e-9).log() + np.log(len(p)))).sum()
         if arm == 'canonical':
-            loss = loss + F.cross_entropy(l, x) + F.cross_entropy(h, r)
+            loss = loss + F.cross_entropy(left_logits, x) + F.cross_entropy(right_logits, r)
         opt.zero_grad()
         loss.backward()
         opt.step()
         touched.update(ids.detach().flatten().tolist())
     with torch.no_grad():
-        x, a, b, y, mid = test.T
+        x, a, b, y, _ = test.T
         p, _, _, _, _ = route(model, x, a)
         second = route(model, p.argmax(-1), b)[0]
         fp, _, _, fi, _ = route(model, data[:, 0], data[:, 1])
@@ -151,7 +151,8 @@ def interference(seed, arm):
     fit(b, 1, arm == 'replay')
     return dict(seed=seed, arm=arm, before=before, old=score(a, 0), new=score(b, 1),
                 bank_bytes=bank.weight.numel()*4, examples=160*64*(3 if arm == 'replay' else 2),
-                optimizer_bytes=sum(v.numel()*v.element_size() for s in opt.state.values() for v in s.values() if torch.is_tensor(v)))
+                optimizer_bytes=sum(v.numel()*v.element_size() for s in opt.state.values()
+                                    for v in s.values() if torch.is_tensor(v)))
 
 
 def scaling():
@@ -214,7 +215,7 @@ def runtime(seed):
             path = Path(folder)/mode
             arr.tofile(path)
             bank = np.memmap(path, dtype=arr.dtype, mode='r', shape=arr.shape)
-            def gather():
+            def gather(bank=bank, mode=mode):
                 out = bank[ids].astype(np.float32)
                 if mode == 'int8':
                     out *= scale[ids]
@@ -303,7 +304,8 @@ def halt(model, seed):
     def evaluate(idx,stop):
         return dict(accuracy=acc(out[idx,stop[idx]],gold[idx]),passes=float((stop[idx]+1).float().mean()))
     dev, test = torch.arange(256), torch.arange(256,512)
-    threshold = max([.25,.5,.75,.9,.99],key=lambda t:evaluate(dev,policy(t))['accuracy']-.05*evaluate(dev,policy(t))['passes'])
+    threshold = max([.25,.5,.75,.9,.99],
+                    key=lambda t: evaluate(dev,policy(t))['accuracy'] - .05*evaluate(dev,policy(t))['passes'])
     random_stop = length[torch.randperm(n,generator=g)]-1
     return dict(seed=seed,threshold=threshold,adaptive=evaluate(test,policy(threshold)),
                 fixed={str(k):evaluate(test,torch.full((n,),k-1)) for k in (1,2,3,4)},
@@ -318,7 +320,8 @@ def quant(model, seed):
     clean,_,_,ids,_ = route(model,x,a)
     rows = []
     orig = {k:v.detach().clone() for k,v in model.named_parameters()}
-    for mode,names in [('keys',['left','right']),('values',['values.weight']),('joint',['left','right','values.weight'])]:
+    for mode,names in [('keys',['left','right']), ('values',['values.weight']),
+                       ('joint',['left','right','values.weight'])]:
         for k,v in model.named_parameters():
             v.copy_(orig[k])
             if k in names:
