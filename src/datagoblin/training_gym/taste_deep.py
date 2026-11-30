@@ -349,7 +349,7 @@ def evidence(p, a, stress=False):
         out = {"matched": sorted(map(list, matched)), "extra": sorted(map(list, extra))}
     elif t == 10:
         edges = {(i, j): (w, m) for i, j, w, m in p["edges"]}
-        pairs = list(zip(a[:-1], a[1:], strict=True))
+        pairs = list(it.pairwise(a))
         if any(x not in edges for x in pairs):
             return None
         time = sum(edges[x][0] for x in pairs)
