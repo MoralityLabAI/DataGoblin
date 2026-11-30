@@ -348,7 +348,8 @@ def execute(args):
         source_commit = "unknown"
     manifest = {"schema": "fg-x5.10.operation.v1", "fixture": args.fixture, "preset": args.preset,
                 "experiment": args.experiment, "thread_sweep": args.thread_sweep,
-                "timing_audit": args.timing_audit, "threads": args.threads, "min_free_mib": args.min_free_mib, "max_rss_gib": args.max_rss_gib,
+                "timing_audit": args.timing_audit, "threads": args.threads,
+                "min_free_mib": args.min_free_mib, "max_rss_gib": args.max_rss_gib,
                 "max_wall_seconds": args.max_wall_seconds, "source_commit": source_commit, "jobs": []}
     dump(out/"operation.json", manifest)
     def record(label, result):

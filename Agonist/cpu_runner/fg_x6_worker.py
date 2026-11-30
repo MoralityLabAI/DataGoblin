@@ -340,6 +340,7 @@ def campaign_group(
 
     def run(arm):
         cap_guard(config)
+
         def call():
             return measure(model, pool, word, row, steps, isa, arm, artifact, costs, frontier_cost, ref, rep, route)
 
@@ -405,6 +406,7 @@ def tournament(model, pool, word, panel, steps, repeats, isa, artifact, config, 
     host_gate = summary["host_gate"]
     anchored_gate = anchored.get("host_gate", {})
     promotion = (host_gate["eligible"] and host_gate["lower_95_speedup"] >= 1.03
+                 and all(r["parity"] for r in [*cal_cells, *cells])
                  and (not audit or (anchored_gate.get("eligible", False)
                                     and anchored_gate["lower_95_speedup"] >= 1.03)))
     result = {"threads": threads, "steps": steps, "repeats": repeats, "route": route, "summary": summary,
