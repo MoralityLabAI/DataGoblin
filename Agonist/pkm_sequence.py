@@ -78,7 +78,8 @@ def fit(seed, arm, width, keys, passes, steps=180):
         exact = (generated==test).all(1).float().mean()
     return model, dict(seed=seed, arm=arm, width=width, keys=keys, passes=passes, steps=steps,
                        tokens=steps*16*16, params=sum(p.numel() for p in model.parameters()), cpu=cpu,
-                       test_roots=len(test), ce=float(ce), accuracy=float(acc), rollout=float(rollout), exact=float(exact))
+                       test_roots=len(test), ce=float(ce), accuracy=float(acc),
+                       rollout=float(rollout), exact=float(exact))
 
 
 class Adapter(nn.Module):
@@ -118,7 +119,8 @@ def adapter_fit(seed, base, arm):
     with torch.no_grad():
         final = F.cross_entropy(model(x)[:, 3:].flatten(0, 1), test[:, 4:].flatten())
         acc = (model(x)[:, 3:].argmax(-1)==test[:, 4:]).float().mean()
-    return dict(seed=seed, arm=arm, baseline=initial, ce=float(final), accuracy=float(acc), gate=float(model.gate.detach()),
+    return dict(seed=seed, arm=arm, baseline=initial, ce=float(final), accuracy=float(acc),
+                gate=float(model.gate.detach()),
                 trainable=sum(p.numel() for p in model.parameters() if p.requires_grad), frozen=True)
 
 

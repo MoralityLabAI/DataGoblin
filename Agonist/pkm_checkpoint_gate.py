@@ -31,7 +31,7 @@ def inspect_header(path):
         if not 0 <= lo <= hi <= path.stat().st_size-8-size:
             raise ValueError('out-of-range tensor data')
         spans.append((lo, hi))
-    if not spans or any(a[1] > b[0] for a, b in zip(sorted(spans), sorted(spans)[1:])):
+    if not spans or any(a[1] > b[0] for a, b in zip(sorted(spans), sorted(spans)[1:], strict=False)):
         raise ValueError('empty or overlapping tensor data')
     return len(spans)
 

@@ -110,8 +110,8 @@ def compact(seed):
     for labels in (policy, full):
         for a in range(3):
             violations.append(sum(len(np.unique(labels[trans[labels == c, a]])) > 1 for c in np.unique(labels)))
-    return dict(seed=seed, states=len(states), policy_classes=int(len(np.unique(policy))),
-                full_classes=int(len(np.unique(full))), policy_violations=[int(v) for v in violations[:3]],
+    return dict(seed=seed, states=len(states), policy_classes=len(np.unique(policy)),
+                full_classes=len(np.unique(full)), policy_violations=[int(v) for v in violations[:3]],
                 full_violations=[int(v) for v in violations[3:]])
 
 

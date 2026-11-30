@@ -47,7 +47,7 @@ def alignment(seed, shared, count, shuffled):
     a, x = np.nonzero(np.broadcast_to(known, left[shared:].shape) & known[left[shared:]])
     ok = right[shared:][a, m[x]] == m[left[shared:][a, x]]
     return dict(row, coverage=float(known.mean()), correct=float((m == perm).mean()),
-                holdout_edge=float(ok.mean()) if len(ok) else None, checked_edges=int(len(ok)))
+                holdout_edge=float(ok.mean()) if len(ok) else None, checked_edges=len(ok))
 
 
 class Residual(nn.Module):
@@ -144,7 +144,8 @@ def residual(seed, arm):
                     for a, b in itertools.product(range(1, 8), repeat=2)]
             two.append(float(torch.stack(vals).mean()))
     return dict(seed=seed, arm=arm, one=one, two=two, examples=560 * 128,
-                conflicts=int(m.conflict.sum()), parameter_bytes=sum(p.numel()*p.element_size() for p in m.parameters()),
+                conflicts=int(m.conflict.sum()),
+                parameter_bytes=sum(p.numel()*p.element_size() for p in m.parameters()),
                 buffer_bytes=sum(b.numel()*b.element_size() for b in m.buffers()),
                 optimizer_bytes=sum(v.numel()*v.element_size() for s in opt.state.values()
                                     for v in s.values() if torch.is_tensor(v)))
@@ -178,10 +179,10 @@ def policy(terminal, score, low, high):
 def halting():
     dev = [episodes(s) for s in (191, 193, 197, 199)]
     test = [episodes(s) for s in SEEDS]
-    grid = [(l, h) for l in (.2, .4, .6, .8, 1.) for h in (.6, .8, .9, 1.01) if l <= h]
+    grid = [(low, high) for low in (.2, .4, .6, .8, 1.) for high in (.6, .8, .9, 1.01) if low <= high]
     rows = []
     for penalty in (.01, .03, .1):
-        def utility(pair):
+        def utility(pair, penalty=penalty):
             scores = [policy(*ep, *pair) for ep in dev]
             return np.mean([s['accuracy'] - penalty * s['cost'] for s in scores])
         low, high = max(grid, key=utility)

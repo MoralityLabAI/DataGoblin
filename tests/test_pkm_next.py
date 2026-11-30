@@ -1,9 +1,11 @@
 import numpy as np
 import pytest
 
-from Agonist import pkm_next as p
-from Agonist import pkm_simd as simd
-from Agonist.pkm_native import gather, packed
+torch = pytest.importorskip('torch')
+
+from Agonist import pkm_next as p  # noqa: E402
+from Agonist import pkm_simd as simd  # noqa: E402
+from Agonist.pkm_native import gather, packed  # noqa: E402
 
 
 def test_exact_alignment_with_all_anchors():

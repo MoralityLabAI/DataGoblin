@@ -71,12 +71,16 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--out',type=Path,required=True)
     a=p.parse_args()
-    if a.out.exists(): p.error('output exists')
+    if a.out.exists():
+        p.error('output exists')
     with tempfile.TemporaryDirectory() as folder:
         lib=build(folder)
         rows=[measure(lib,*q) for q in itertools.product((307,311,313),(64,67,256),(4,16),('uniform','clustered'))]
     a.out.parent.mkdir(parents=True,exist_ok=True)
-    with a.out.open('x') as f: json.dump(dict(scope='warm resident bank; buffer prevalidated; no cold cache claim',rows=rows),f,indent=2)
+    with a.out.open('x') as f:
+        json.dump(dict(scope='warm resident bank; buffer prevalidated; no cold cache claim',
+                       rows=rows),f,indent=2)
 
 
-if __name__=='__main__': main()
+if __name__=='__main__':
+    main()

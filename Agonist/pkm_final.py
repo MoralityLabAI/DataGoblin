@@ -58,10 +58,10 @@ def incremental(seed):
         inc,iw = refine(trans,old,actions)
         full,fw = refine(trans,outputs,actions)
         assert np.array_equal(inc[:,None]==inc,full[:,None]==full)
-        rows.append(dict(seed=seed,actions=actions,classes=int(len(np.unique(inc))),incremental=iw,scratch=fw))
+        rows.append(dict(seed=seed,actions=actions,classes=len(np.unique(inc)),incremental=iw,scratch=fw))
         old = inc
     rebuilt,dw = refine(trans,outputs,[0,1])
-    return dict(rows=rows,initial_work=base,deletion_classes=int(len(np.unique(rebuilt))),deletion_work=dw)
+    return dict(rows=rows,initial_work=base,deletion_classes=len(np.unique(rebuilt)),deletion_work=dw)
 
 
 def behavior(seed,arm):
@@ -123,7 +123,8 @@ def online(seed,arm):
             cache=new
         saved+=sum(int(costs[j]) for j in q if j in cache)
         total+=int(costs[q].sum())
-        if arm=='decay': counts*=.5
+        if arm=='decay':
+            counts*=.5
         counts+=np.bincount(q,minlength=128)
     return dict(seed=seed,arm=arm,saved=saved/total,net=(saved-4*changed)/total,loads=changed)
 
@@ -150,8 +151,10 @@ def hierarchy(seed,arm):
             victim=next(iter(hot)) if arm=='lru' else min(hot,key=lambda x:counts[x])
             hot.pop(victim)
             warm[victim]=None
-        if len(warm)>32: warm.popitem(last=False)
-        if arm=='decay' and sum(hits)%128==0: counts*=.5
+        if len(warm)>32:
+            warm.popitem(last=False)
+        if arm=='decay' and sum(hits)%128==0:
+            counts*=.5
         assert not (hot.keys() & warm.keys())
     return dict(seed=seed,arm=arm,hits=hits,cost=float(np.dot(hits,[1,4,40])/len(q)),
                 backing_bytes=128*68,hot_bytes=8*68,warm_bytes=32*68)
@@ -176,7 +179,8 @@ def gradients(seed,arm,budget=24000):
         k=min(8,n)
         mask=np.isin(ix,candidates)
         charge=ix.size+int(mask.sum())+k
-        if spent+charge>budget: break
+        if spent+charge>budget:
+            break
         residual=(state[ix]*w[...,None]).sum(1)-truth[b]
         grad=np.zeros_like(state)
         np.add.at(grad,ix[mask],(w[mask,None]*np.broadcast_to(residual[:,None,:],(*w.shape,8))[mask])/32)
@@ -224,7 +228,8 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--out',type=Path,required=True)
     args=p.parse_args()
-    if args.out.exists(): p.error('output exists')
+    if args.out.exists():
+        p.error('output exists')
     torch.set_num_threads(1)
     start=time.process_time()
     result=dict(abstention=abstention(),incremental=[incremental(s) for s in SEEDS],
@@ -235,7 +240,9 @@ def main():
                 distillation=[distillation(s,a) for s,a in itertools.product(SEEDS[:3],('samples','quantized'))])
     result['cpu_seconds']=time.process_time()-start
     args.out.parent.mkdir(parents=True,exist_ok=True)
-    with args.out.open('x') as f: json.dump(result,f,indent=2)
+    with args.out.open('x') as f:
+        json.dump(result,f,indent=2)
 
 
-if __name__=='__main__': main()
+if __name__=='__main__':
+    main()

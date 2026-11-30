@@ -23,7 +23,8 @@ def main():
     rows = [learner(*c) for c in config]
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with a.out.open('x') as f:
-        json.dump(dict(scope='two-token synthetic conditional language model; held-out context pairs', rows=rows), f, indent=2)
+        json.dump(dict(scope='two-token synthetic conditional language model; held-out context pairs', rows=rows),
+                  f, indent=2)
 
 
 if __name__ == '__main__':

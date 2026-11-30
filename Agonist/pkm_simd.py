@@ -14,7 +14,8 @@ from Agonist.pkm_native import gather, packed
 
 
 def supported():
-    return platform.machine() in ('x86_64', 'AMD64') and Path('/proc/cpuinfo').exists() and 'avx2' in Path('/proc/cpuinfo').read_text().split()
+    return (platform.machine() in ('x86_64', 'AMD64') and Path('/proc/cpuinfo').exists()
+            and 'avx2' in Path('/proc/cpuinfo').read_text().split())
 
 
 def compile_pair(folder):
@@ -62,7 +63,8 @@ def measure(seed, width, folder, libs):
             for j in rng.permutation(len(jobs)):
                 mode, fmt = jobs[j]
                 t = time.perf_counter_ns()
-                gather(libs[mode], f if fmt == 'fp32' else v, ids, w, outputs[(mode, fmt)], None if fmt == 'fp32' else s)
+                gather(libs[mode], f if fmt == 'fp32' else v, ids, w, outputs[(mode, fmt)],
+                       None if fmt == 'fp32' else s)
                 timings[(mode, fmt)].append((time.perf_counter_ns()-t)/1000)
         for mode, fmt in jobs:
             times = timings[(mode, fmt)]
