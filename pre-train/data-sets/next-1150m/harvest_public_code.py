@@ -78,9 +78,7 @@ def eligible_path(path: str, size: int, nested: list[str]) -> bool:
         return False
     if any(path.startswith(prefix) for prefix in nested):
         return False
-    if re.search(r"(?i)(?:^|/)(?:test_.*|.*_test|.*\.min|.*_pb2|.*\.generated)\.", path):
-        return False
-    return True
+    return not re.search(r"(?i)(?:^|/)(?:test_.*|.*_test|.*\.min|.*_pb2|.*\.generated)\.", path)
 
 
 def content_gate(data: bytes, license_id: str) -> str | None:
