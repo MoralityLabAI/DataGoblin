@@ -8,7 +8,6 @@ import json
 import os
 import re
 import sqlite3
-import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -16,11 +15,10 @@ import urllib.request
 from collections import Counter
 from pathlib import Path, PurePosixPath
 
-from bs4 import BeautifulSoup
-from huggingface_hub import HfApi, hf_hub_download
-
 import audit_ai_research_corpus as bulk
 import audit_verse_intake as verse
+from bs4 import BeautifulSoup
+from huggingface_hub import HfApi, hf_hub_download
 from harvest_public_code import LICENSE, PERMISSIVE, root_license
 from reconcile_ai_research_corpus import Near, keys, load_prior, rows
 from replay_ai_research_corpus import restore_index
@@ -248,12 +246,29 @@ def dataset(number, out):
     members = {s.rfilename: s for s in info.siblings}
     for name in spec["members"]:
         s = members[name]
-        bulk.need(s.lfs is not None and 0 < s.size <= 2_000_000_000, "member pin/size hold")
-        h = s.lfs.sha256 if hasattr(s.lfs, "sha256") else s.lfs["sha256"]
-        bulk.need(bulk.HEX64.fullmatch(h), "missing LFS hash")
+        bulk.need(isinstance(s.size, int) and 0 < s.size <= 2_000_000_000, "member size hold")
         path = Path(hf_hub_download(spec["repo"], name, repo_type="dataset", revision=info.sha, token=False))
-        bulk.need(path.stat().st_size == s.size and bulk.file_digest(path) == h, "member hash mismatch")
-        sink.sources.append({"repo": spec["repo"], "revision": info.sha, "member": name, "sha256": h})
+        bulk.need(path.stat().st_size == s.size, "member size mismatch")
+        h = bulk.file_digest(path)
+        blob = None
+        if s.lfs is not None:
+            expected = s.lfs.sha256 if hasattr(s.lfs, "sha256") else s.lfs["sha256"]
+            bulk.need(bulk.HEX64.fullmatch(expected) and expected == h, "member LFS hash mismatch")
+            identity = "lfs_sha256"
+        else:
+            expected = s.blob_id
+            bulk.need(isinstance(expected, str) and bulk.HEX40.fullmatch(expected), "missing Git blob ID")
+            hasher = hashlib.sha1(f"blob {s.size}\0".encode(), usedforsecurity=False)
+            with path.open("rb") as stream:
+                for block in iter(lambda: stream.read(1 << 20), b""):
+                    hasher.update(block)
+            blob = hasher.hexdigest()
+            bulk.need(blob == expected, "regular Git member hash mismatch")
+            identity = "git_blob_sha1"
+        sink.sources.append({
+            "repo": spec["repo"], "revision": info.sha, "member": name, "sha256": h,
+            "identity": identity, "git_blob_sha1": blob, "bytes": s.size,
+        })
         for ordinal, row in iter_dataset(path):
             if sink.counts["positions"] >= sink.cap - 96:
                 break
@@ -265,7 +280,8 @@ def dataset(number, out):
             sink.add(text, {
                 "root": f"hf:{spec['repo']}:{name}:{ordinal}", "kind": "conversation",
                 "source": spec["repo"], "revision": info.sha, "member": name,
-                "member_sha256": h, "row": ordinal, "license": spec["license"],
+                "member_sha256": h, "member_identity": identity, "member_git_blob_sha1": blob,
+                "row": ordinal, "license": spec["license"],
                 "lane": "research_conversation_reserve" if number == 0 else "tool_conversation_reserve",
                 "prompt_sha256": prompt_hash, "projection": spec["mode"],
                 "verification": "unverified_upstream_conversation",
