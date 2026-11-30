@@ -74,6 +74,7 @@ contract as a deterministic oracle. No noisy or approximate certification in thi
 | `ldt_evidence` | page through observed membership replies |
 | `ldt_query` | budgeted membership batch |
 | `ldt_plan` | missing conformance words or observed counterexample |
+| `ldt_learn_plan` | bounded observation-table proposal from observed evidence; no membership or promotion |
 | `ldt_cover_plan` | missing signatures or discriminating successor probes |
 | `ldt_certify_partial` | certify state identities and all compatible successors |
 | `ldt_submit_cover` | finish an exhaustive state-cover proof |
@@ -114,8 +115,33 @@ python -m datagoblin.ldt.fixture --out /tmp/ldt-fixture
 python gdk/ldt_smoke.py gdk/target/release/data-goblin --python python
 ```
 
-The scripted provider fixture exercises the Rust harness, partial certificate, completed proof,
+The scripted provider fixture exercises the Rust harness, cold observation-table planning, partial certificate, completed proof,
 separate-process skill replay and read-only discovery. It uses a scripted loopback endpoint, not real
 model inference. The standalone Python fixture is explicitly ineligible for promotion. Future
 curriculum generation, adaptive compiler selection, LDT29–30 native cache integration and actual
 model rollouts remain separate work. No existing sealed test or mechanistic confirmation is opened.
+
+## Cold observation-table planner
+
+`ldt_learn_plan(limit=16)` reconstructs a closed, consistent observation table from the public ledger. It does not
+read the teacher or make membership calls. It adds access prefixes and distinguishing suffixes when warranted
+by observed disagreements, constructs a minimal candidate and returns affordable query batches. With exactly
+the declared number of distinct rows, it proposes an exhaustive state-cover proof. With fewer rows, it checks
+the bounded conformance suite for missing words. A `ready` result is a proposal; only independent submission
+promotes it. The planner is stateless between calls (apart from recorded evidence), bounded by 512 access
+rows, 32 suffixes and 512 refinements per invocation, and respects word, query and symbol budgets. Planning
+counts as a tool call; measured `planner_ns` and `planner_calls` appear in status. No solver is promised to
+complete within arbitrary budgets.
+
+Run the exposed development benchmark with the existing non-promoting `ldt_planner_bench` research-loop
+recipe, or directly for operator-local testing:
+
+    python -m datagoblin.ldt.planner_bench --count 96 --out /tmp/ldt-planner-dev
+
+This compares active observation-table query selection with passive breadth-first membership, using the same
+planner for candidate construction and the same trusted submission gate in both arms. Query limits 64, 256,
+512; 2–5 states, alphabet 2/4/8, occasionally loose bounds. Seeds are public development fixtures; equivalent
+behaviors may occur, and the same roots are reused across conditions. The benchmark writes raw rows and
+summary outside the source tree by default only when the operator chooses an external output path. Do not
+commit generated results or train on these development cases. No native model, held-out confirmation, or
+claim of superiority over state-of-the-art automata learners.
