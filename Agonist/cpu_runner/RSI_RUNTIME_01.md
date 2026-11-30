@@ -49,11 +49,11 @@ The program labels evidence eligible_confirmation only, even on confirm.
 A human or independent verifier must check split custody, checkpoint/profile
 identity, code commit, process resource receipts and quality before promotion.
 Fixture results cannot promote anything. CLI budget is a cooperative limit
-between pairs, not a hard interrupt; the KV cap excludes model and scratch RAM.
+between pairs, not a hard interrupt; the KV cap excludes model and scratch RAM. Reference logits are independently bounded by --oracle-mib (default 128 MiB); the estimate excludes transient comparison buffers.
 Log native library digest, source commit, resource cap and machine/power state
 in the operator handoff. Run at least three paired rounds with alternating
 order. All observed ratios must meet the 3% floor; this minimum is not a
-confidence bound. No real run has been executed by the implementation author.
+confidence bound. No real run has been executed by the implementation author. Timed native greedy output is also checked outside the timing window.
 
 ## Follow-up experimental ladder
 

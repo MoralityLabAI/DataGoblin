@@ -107,6 +107,14 @@ def validate_cases(cases, cfg):
     return cases
 
 
+def oracle_bytes(cases, vocab):
+    """Reference logits are retained; bound their memory before loading a model."""
+    return sum(
+        len(c["prompt"]) * (len(c["continuation"][0]) + 1) * (vocab * 4 + 8)
+        for c in cases
+    )
+
+
 def case_digest(cases):
     return hashlib.sha256(json.dumps(cases, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
@@ -212,15 +220,21 @@ class Evaluator:
             parity, error = self.check(pool, profile, oracle)
             if not parity:
                 return {"parity": False, "max_abs_error": error, "setup_s": setup}
+            oracle_index = 0
             for prompt, follow in self.cases:
+                oracle_index += follow.shape[1] + 1
+                expected_greedy = oracle[oracle_index]
+                oracle_index += 1
                 with self.session(pool, profile, prompt, follow) as s:
                     start = time.perf_counter()
                     first = s.advance(prompt).argmax(-1)
                     middle = time.perf_counter()
-                    _, visits = s.decode_loop(first, follow.shape[1])
+                    rest, visits = s.decode_loop(first, follow.shape[1])
                     end = time.perf_counter()
                     if visits != follow.shape[1] * len(self.word):
                         raise RuntimeError("unexpected timed visit count")
+                    if not self.torch.equal(self.torch.cat([first[:, None], rest], dim=1), expected_greedy):
+                        return {"parity": False, "max_abs_error": error, "setup_s": setup}
                     prefill += middle - start
                     elapsed += end - middle
                     tokens += follow.numel()
@@ -297,6 +311,7 @@ def main():
     parser.add_argument("--atol", type=float, default=3e-5)
     parser.add_argument("--rtol", type=float, default=1e-5)
     parser.add_argument("--cache-mib", type=int, default=128)
+    parser.add_argument("--oracle-mib", type=int, default=128)
     parser.add_argument("--split", choices=("dev", "confirm"), default="dev")
     args = parser.parse_args()
     baseline = parse_profile(args.baseline)
@@ -307,7 +322,7 @@ def main():
         parser.error("invalid thread cap")
     if any(x.threads > args.thread_cap for x in [baseline, *candidates]):
         parser.error("profile exceeds thread cap")
-    if (not 3 <= args.repeats <= 10 or not 1 <= args.cache_mib <= 512
+    if (not 3 <= args.repeats <= 10 or not 1 <= args.cache_mib <= 512 or not 1 <= args.oracle_mib <= 256
             or not math.isfinite(args.budget_s) or args.budget_s <= 0
             or not 0.03 <= args.min_gain <= 1 or not 0 <= args.atol <= 3e-5 or not 0 <= args.rtol <= 1e-5):
         parser.error("invalid or weakened gate/resource bounds")
@@ -337,6 +352,9 @@ def main():
         cases = json.loads(args.cases.read_text(encoding="utf-8"))
         verify_checkpoint(args.checkpoint, args.sha256, cfg)
     validate_cases(cases, cfg)
+    reference_bytes = oracle_bytes(cases, cfg.vocab)
+    if reference_bytes > args.oracle_mib << 20:
+        parser.error("reference-logit estimate exceeds oracle cap; reduce cases or batch/decode length")
     caps = nb.cpu_caps()
     for profile in [baseline, *candidates]:
         if profile.isa != "auto" and profile.isa != "scalar":
@@ -360,6 +378,7 @@ def main():
                    "baseline": asdict(baseline), "requested_profiles": [asdict(x) for x in candidates],
                    "repeats": args.repeats, "atol": args.atol, "rtol": args.rtol, "min_gain": args.min_gain,
                    "thread_cap": args.thread_cap, "cache_limit_mib": args.cache_mib,
+                   "oracle_limit_mib": args.oracle_mib, "oracle_estimated_bytes": reference_bytes,
                    "cpu_caps": caps, "platform": platform.platform(), "torch_version": torch.__version__,
                    "model_load_s": load_s, "resident_weight_bytes": model.total_bytes,
                    "soft_budget_s": args.budget_s, "evaluation_s": elapsed,
