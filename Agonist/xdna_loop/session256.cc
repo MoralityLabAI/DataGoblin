@@ -57,3 +57,6 @@ extern "C" void dg_session_advance(const int32_t *input, int32_t *output, const 
     output[C] = round + 1;
 }
 extern "C" void dg_session_finish(int32_t *output) { output[C] = 0; }
+extern "C" void dg_session_advance_joined(const int32_t *input, int32_t *output, const int32_t *dots) {
+    dg_session_advance(input, output, dots, dots+DG_S_ROWS, dots+2*DG_S_ROWS, dots+3*DG_S_ROWS);
+}

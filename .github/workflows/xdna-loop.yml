@@ -46,3 +46,4 @@ jobs:
       - run: |
           make -f async.mk test-async CXX=clang++ \
             CXXFLAGS='-O1 -g -std=c++17 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer'
+      - run: python -m unittest -v test_bringup

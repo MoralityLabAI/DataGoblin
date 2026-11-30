@@ -59,14 +59,7 @@ def cpu_runner(path):
     return run
 
 
-def npu_runner():
-    # No device setup or model downloads on import, and no implicit CPU fallback.
-    devices = []
-    for node in Path('/sys/class/accel').glob('accel[0-9]*'):
-        if (node / 'device/driver').resolve().name == 'amdxdna':
-            devices.append(node)
-    if len(devices) != 1:
-        raise RuntimeError('expected exactly one Linux amdxdna accelerator')
+def design():
     import aie.iron as iron
     import numpy as np
     from aie.iron import ExternalFunction, In, ObjectFifo, Out, Program, Runtime, Worker
@@ -98,6 +91,21 @@ def npu_runner():
 
         rt = Runtime(sequence, [wt, pt, pt, fw.prod(), fx.prod(), fy.cons()])
         return Program(iron.get_current_device(), rt, workers=[worker]).resolve_program()
+    return graph
+
+
+def npu_runner():
+    # No device setup or model downloads on import, and no implicit CPU fallback.
+    devices = []
+    for node in Path('/sys/class/accel').glob('accel[0-9]*'):
+        if (node / 'device/driver').resolve().name == 'amdxdna':
+            devices.append(node)
+    if len(devices) != 1:
+        raise RuntimeError('expected exactly one Linux amdxdna accelerator')
+    import aie.iron as iron
+    import numpy as np
+
+    graph = design()
 
     def run(w, p):
         weights = iron.tensor(w, dtype=np.int8, device='npu')

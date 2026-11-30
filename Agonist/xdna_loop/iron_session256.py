@@ -57,11 +57,7 @@ def cpu_runner(path):
     return run
 
 
-def npu_runner():
-    devices = [p for p in Path('/sys/class/accel').glob('accel[0-9]*')
-               if (p / 'device/driver').resolve().name == 'amdxdna']
-    if len(devices) != 1:
-        raise RuntimeError('expected exactly one Linux amdxdna accelerator')
+def design():
     import aie.iron as iron
     import numpy as np
     from aie.iron import ExternalFunction, In, ObjectFifo, Out, Program, Runtime, Worker
@@ -80,13 +76,16 @@ def npu_runner():
         fi = ObjectFifo(bt, name='batch_in', depth=1)
         fo = ObjectFifo(bt, name='batch_out', depth=1)
         fs = ObjectFifo(st, name='state_broadcast', depth=2)
-        fd = [ObjectFifo(dt, name=f'dot{s}', depth=2) for s in range(SHARDS)]
+        jt = np.ndarray[(N,), np.dtype[np.int32]]
+        gathered = ObjectFifo(jt, name='joined_dots', depth=2)
+        fd = gathered.prod().join([s * ROWS for s in range(SHARDS)], obj_types=[dt] * SHARDS,
+                                  depths=[2] * SHARDS, names=[f'dot{s}' for s in range(SHARDS)])
         row = ExternalFunction('dg_row256', source_file=str(HERE / 'row256.cc'), arg_types=[sw, st, dt],
                                include_dirs=[str(HERE)])
         init = ExternalFunction('dg_session_init', source_file=str(HERE / 'session256.cc'), arg_types=[bt, bt],
                                 include_dirs=[str(HERE)])
         emit = init.object_file.bind('dg_session_emit', [bt, bt, st])
-        advance = init.object_file.bind('dg_session_advance', [bt, bt, dt, dt, dt, dt])
+        advance = init.object_file.bind('dg_session_advance_joined', [bt, bt, jt])
         finish = init.object_file.bind('dg_session_finish', [bt])
 
         def shard_core(wh, sh, dh, fn):
@@ -99,7 +98,7 @@ def npu_runner():
                 dh.release(1)
             wh.release(1)
 
-        def coordinator(ih, oh, sh, d0, d1, d2, d3, init_fn, emit_fn, advance_fn, finish_fn):
+        def coordinator(ih, oh, sh, dh, init_fn, emit_fn, advance_fn, finish_fn):
             inp = ih.acquire(1)
             out = oh.acquire(1)
             init_fn(inp, out)
@@ -107,22 +106,16 @@ def npu_runner():
                 state = sh.acquire(1)
                 emit_fn(inp, out, state)
                 sh.release(1)
-                a = d0.acquire(1)
-                b = d1.acquire(1)
-                c = d2.acquire(1)
-                d = d3.acquire(1)
-                advance_fn(inp, out, a, b, c, d)
-                d0.release(1)
-                d1.release(1)
-                d2.release(1)
-                d3.release(1)
+                dots = dh.acquire(1)
+                advance_fn(inp, out, dots)
+                dh.release(1)
             finish_fn(out)
             ih.release(1)
             oh.release(1)
 
         workers = [Worker(shard_core, [shards[s].cons(), fs.cons(), fd[s].prod(), row], name=f'shard{s}')
                    for s in range(SHARDS)]
-        workers.append(Worker(coordinator, [fi.cons(), fo.prod(), fs.prod(), *[f.cons() for f in fd],
+        workers.append(Worker(coordinator, [fi.cons(), fo.prod(), fs.prod(), gathered.cons(),
                                             init, emit, advance, finish], name='coordinator'))
 
         def sequence(w, i, o, wh, ih, oh):
@@ -132,6 +125,18 @@ def npu_runner():
 
         rt = Runtime(sequence, [wt, bt, bt, fw.prod(), fi.prod(), fo.cons()])
         return Program(iron.get_current_device(), rt, workers=workers).resolve_program()
+    return graph
+
+
+def npu_runner():
+    devices = [p for p in Path('/sys/class/accel').glob('accel[0-9]*')
+               if (p / 'device/driver').resolve().name == 'amdxdna']
+    if len(devices) != 1:
+        raise RuntimeError('expected exactly one Linux amdxdna accelerator')
+    import aie.iron as iron
+    import numpy as np
+
+    graph = design()
 
     def run(w, batch):
         weights = iron.tensor(w, dtype=np.int8, device='npu')

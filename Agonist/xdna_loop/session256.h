@@ -23,6 +23,7 @@ void dg_session_init(const int32_t *input, int32_t *output);
 void dg_session_emit(const int32_t *input, const int32_t *output, int32_t *state);
 void dg_session_advance(const int32_t *input, int32_t *output, const int32_t *d0,
                         const int32_t *d1, const int32_t *d2, const int32_t *d3);
+void dg_session_advance_joined(const int32_t *input, int32_t *output, const int32_t *dots);
 void dg_session_finish(int32_t *output);
 void dg_session256_cpu(const int8_t *packed, const int32_t *input, int32_t *output);
 #ifdef __cplusplus
