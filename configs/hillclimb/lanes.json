@@ -56,7 +56,7 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "ldt_fixture"]
     }
   },
   "recipes": {
@@ -346,6 +346,14 @@
       "description": "DataGoblin research loop demo: Scout, Alchemist, Rat, ResearchMembrane, builder tickets, verifier and ledger.",
       "argv": ["{python}", "-m", "datagoblin", "demo", "--seed", "{seed}", "--out", "{out}"],
       "params": {"seed": {"type": "int", "min": 0, "max": 1000000, "default": 7}}
+    },
+    "ldt_fixture": {
+      "tier": "offline",
+      "timeout_seconds": 60,
+      "resources": {"ram": "1G"},
+      "description": "Exercise LDT semantic-contract proof and reuse wiring on a public fixture; no promotion metric.",
+      "argv": ["{python}", "-m", "datagoblin.ldt.fixture", "--out", "{out}"],
+      "params": {}
     },
     "dg_validate": {
       "tier": "offline",
