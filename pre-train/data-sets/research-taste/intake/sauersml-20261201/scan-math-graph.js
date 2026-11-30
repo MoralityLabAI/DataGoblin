@@ -1,4 +1,15 @@
 'use strict';
+function nearTriage(rows,buckets,union){
+ let saturated=0,nearPairs=0;const overfull=new Set(),near=[];
+ for(const indices of buckets.values())if(indices.length>96){saturated++;for(const i of indices)overfull.add(i)}
+ for(let i=0;i<rows.length;i++){
+  const counts=new Map();
+  for(const h of rows[i].signature){const indices=buckets.get(h)||[];if(indices.length>96)continue;for(const j of indices){if(j<=i||rows[i].normalized_sha256===rows[j].normalized_sha256)continue;counts.set(j,(counts.get(j)||0)+1)}}
+  for(const [j,count] of counts){if(count<4)continue;const denom=Math.min(rows[i].signature.length,rows[j].signature.length);if(denom&&count/denom>=0.5){rows[i].flags.push("near_duplicate_candidate");rows[j].flags.push("near_duplicate_candidate");union(i,j);nearPairs++;if(near.length<10000)near.push({a:rows[i].path,b:rows[j].path,shared_bottom_shingles:count,signature_overlap:count/denom});}}
+ }
+ for(const i of overfull)rows[i].flags.push("saturated_similarity_bucket_review");
+ return {saturated,nearPairs,overfull,near};
+}
 function makeScanner(digest){
   const allowed=new Set(["md","tex","rst"]),excluded=new Set(["vendor","thirdparty","references",".git","private","secrets"]);
   const idPattern=/^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
@@ -59,12 +70,7 @@ function makeScanner(digest){
         else{familyEdges++;union(i,j);if(kind==="target")reverse[j].push(i);if(kind==="invalidates"){rows[j].flags.push("explicitly_invalidated_by_source");blocked.add(j)}}
       }
     }
-    let saturated=0,nearPairs=0;const overfull=new Set(),pairs=new Map();
-    for(const [h,indices] of buckets){if(indices.length>96){saturated++;indices.forEach(i=>overfull.add(i));continue}
-      for(let a=0;a<indices.length;a++)for(let b=a+1;b<indices.length;b++){const i=indices[a],j=indices[b];if(rows[i].normalized_sha256===rows[j].normalized_sha256)continue;const key=i+","+j;const count=(pairs.get(key)||0)+1;pairs.set(key,count);}
-    }
-    const near=[];for(const [key,count] of pairs){if(count<4)continue;const [i,j]=key.split(",").map(Number);const denom=Math.min(rows[i].signature.length,rows[j].signature.length);if(denom&&count/denom>=0.5){rows[i].flags.push("near_duplicate_candidate");rows[j].flags.push("near_duplicate_candidate");union(i,j);nearPairs++;if(near.length<10000)near.push({a:rows[i].path,b:rows[j].path,shared_bottom_shingles:count,signature_overlap:count/denom});}}
-    for(const i of overfull)rows[i].flags.push("saturated_similarity_bucket_review");
+    const {saturated,nearPairs,overfull,near}=nearTriage(rows,buckets,union);
     // A blocked premise or target propagates a review hold, never a mathematical truth verdict.
     const todo=[...blocked];for(let k=0;k<todo.length;k++)for(const j of reverse[todo[k]])if(!blocked.has(j)){blocked.add(j);todo.push(j)}
     for(let i=0;i<rows.length;i++){const r=rows[i];if(blocked.has(i))r.flags.push("dependency_review_hold");r.family_id=rows[find(i)].path;r.flags=[...new Set(r.flags)].sort();delete r.signature;}
