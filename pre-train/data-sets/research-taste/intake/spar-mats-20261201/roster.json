@@ -1,5 +1,5 @@
 {
-  "schema_version": "spar-mats-roster-v4",
+  "schema_version": "spar-mats-roster-v5",
   "as_of": "2026-12-01",
   "state": "partial_discovery_not_training_approved",
   "coverage": {
@@ -32,19 +32,28 @@
       "scope": "through cohort 9.0 with LinkedIn profile on file",
       "source": "https://matsresearch.substack.com/p/mats-update-on-alumni-career-outcomes",
       "note": "aggregate only; roster not public; not a coverage denominator for current fellows"
+    },
+    "research_directory_extension": {
+      "sources": [
+        "https://www.matsprogram.org/research/do-i-know-this-entity-knowledge-awareness-and-hallucinations-in-language-models",
+        "https://www.matsprogram.org/research?dbfde265_page=4",
+        "https://www.matsprogram.org/research?dbfde265_page=9"
+      ],
+      "method": "explicit fellow field; current cohort completion not presumed",
+      "spar_reports_reviewed": 10
     }
   },
   "counts": {
-    "mats_people": 100,
-    "spar_teams": 42,
-    "unique_spar_fellow_names": 140,
-    "distinct_named_people": 240,
-    "github_urls": 100,
-    "personal_github_mats": 33,
-    "spar_report_linked_projects": 16,
-    "hf_dataset_bearing_profiles": 12,
-    "hf_public_dataset_count_sum": 113,
-    "hf_named_dataset_ids": 103
+    "mats_people": 113,
+    "spar_teams": 52,
+    "unique_spar_fellow_names": 157,
+    "distinct_named_people": 270,
+    "github_urls": 121,
+    "personal_github_mats": 40,
+    "spar_report_linked_projects": 17,
+    "hf_dataset_bearing_profiles": 15,
+    "hf_public_dataset_count_sum": 168,
+    "hf_named_dataset_ids": 171
   },
   "mats_people": [
     {
@@ -499,18 +508,19 @@
     {
       "name": "Rupali Bhati",
       "program": "MATS",
-      "role": "alumnus_or_publicly_reported_fellow",
+      "role": "official_alumnus",
       "priority": "P0",
-      "topic": "multi-agent reinforcement learning",
-      "personal_github": null,
-      "identity_status": "personal_account_unresolved",
+      "topic": "cooperative multi-agent RL; incomplete value decomposition",
+      "personal_github": "https://github.com/RupaliBhati",
+      "identity_status": "public_profile_or_author_link",
       "affiliation_evidence": "https://www.matsprogram.org/alumni/rupali-bhati",
       "project_repositories": [],
       "hugging_face": {
         "profile": null,
         "public_dataset_count_observed": null,
         "status": "unresolved_or_not_yet_screened"
-      }
+      },
+      "github_identity_evidence": "https://www.rupalibhati.com/"
     },
     {
       "name": "Asa Cooper Stickland",
@@ -826,18 +836,24 @@
     {
       "name": "Joshua Engels",
       "program": "MATS",
-      "role": "officially_attributed_fellow; completion not separately verified",
+      "role": "explicit_fellow",
       "priority": "P0",
-      "topic": "negative results; sparse probing baselines",
-      "personal_github": null,
-      "identity_status": "personal_account_unresolved",
-      "affiliation_evidence": "https://www.matsprogram.org/research/are-sparse-autoencoders-useful-a-case-study-in-sparse-probing",
-      "project_repositories": [],
+      "topic": "SAE negative results, nonlinear features and baseline quality",
+      "personal_github": "https://github.com/JoshEngels",
+      "identity_status": "public_profile_or_author_link",
+      "affiliation_evidence": "https://www.matsprogram.org/research?dbfde265_page=9",
+      "project_repositories": [
+        "https://github.com/JoshEngels/MultiDimensionalFeatures",
+        "https://github.com/JoshEngels/SAE-Dark-Matter",
+        "https://github.com/JoshEngels/SAE-Probes",
+        "https://github.com/JoshEngels/TinySAE"
+      ],
       "hugging_face": {
         "profile": null,
         "public_dataset_count_observed": null,
         "status": "unresolved_or_not_yet_screened"
-      }
+      },
+      "github_identity_evidence": "https://github.com/JoshEngels"
     },
     {
       "name": "Alistair Letcher",
@@ -1800,6 +1816,244 @@
       "personal_github": null,
       "identity_status": "personal_account_unresolved",
       "affiliation_evidence": "https://parrotfish-gecko-h3dr.squarespace.com/alumni",
+      "github_identity_evidence": null,
+      "project_repositories": [],
+      "hugging_face": {
+        "profile": null,
+        "public_dataset_count_observed": null,
+        "status": "unresolved_or_not_yet_screened"
+      }
+    },
+    {
+      "name": "Oscar Balcells Obeso",
+      "program": "MATS",
+      "role": "explicit_fellow",
+      "priority": "P0",
+      "topic": "knowledge awareness; causal hallucination probes",
+      "personal_github": "https://github.com/obalcells",
+      "identity_status": "public_profile_or_author_link",
+      "affiliation_evidence": "https://www.matsprogram.org/research/do-i-know-this-entity-knowledge-awareness-and-hallucinations-in-language-models",
+      "github_identity_evidence": "https://github.com/obalcells/",
+      "project_repositories": [
+        "https://github.com/obalcells/hallucination_probes"
+      ],
+      "hugging_face": {
+        "profile": "https://huggingface.co/obalcells",
+        "public_dataset_count_observed": 29,
+        "status": "verified_profile_datasets_observed",
+        "manifest_path": "huggingface-inventory.json"
+      }
+    },
+    {
+      "name": "Javier Ferrando Monsonis",
+      "program": "MATS",
+      "role": "explicit_fellow",
+      "priority": "P0",
+      "topic": "entity knowledge, linguistic probes and activation analysis",
+      "personal_github": "https://github.com/javiferran",
+      "identity_status": "public_profile_or_author_link",
+      "affiliation_evidence": "https://www.matsprogram.org/research/do-i-know-this-entity-knowledge-awareness-and-hallucinations-in-language-models",
+      "github_identity_evidence": "https://huggingface.co/javifer",
+      "project_repositories": [
+        "https://github.com/javiferran/sae_entities",
+        "https://github.com/mt-upc/transformer-contributions",
+        "https://github.com/mt-upc/logit-explanations"
+      ],
+      "hugging_face": {
+        "profile": "https://huggingface.co/javifer",
+        "public_dataset_count_observed": 25,
+        "status": "verified_profile_datasets_observed",
+        "manifest_path": "huggingface-inventory.json"
+      }
+    },
+    {
+      "name": "Satvik Golechha",
+      "program": "MATS",
+      "role": "official_alumnus",
+      "priority": "P0",
+      "topic": "modular representations, grokking and game environments",
+      "personal_github": "https://github.com/7vik",
+      "identity_status": "public_profile_or_author_link",
+      "affiliation_evidence": "https://www.matsprogram.org/alumni/satvik-golechha",
+      "github_identity_evidence": "https://github.com/7vik",
+      "project_repositories": [
+        "https://github.com/7vik/mats_2024",
+        "https://github.com/7vik/AmongUs",
+        "https://github.com/microsoft/nice-icl"
+      ],
+      "hugging_face": {
+        "profile": "https://huggingface.co/7vik",
+        "public_dataset_count_observed": 1,
+        "status": "verified_profile_datasets_observed",
+        "manifest_path": "huggingface-inventory.json"
+      }
+    },
+    {
+      "name": "Sunishchal Dev",
+      "program": "MATS",
+      "role": "official_alumnus",
+      "priority": "P0",
+      "topic": "benchmark design and evaluation validity; benign methods only",
+      "personal_github": "https://github.com/Sunishchal",
+      "identity_status": "public_profile_or_author_link",
+      "affiliation_evidence": "https://www.matsprogram.org/alumni/sunishchal-dev",
+      "github_identity_evidence": "https://github.com/Sunishchal",
+      "project_repositories": [
+        "https://github.com/Sunishchal/model-written-evals"
+      ],
+      "hugging_face": {
+        "profile": null,
+        "public_dataset_count_observed": null,
+        "status": "unresolved_or_not_yet_screened"
+      }
+    },
+    {
+      "name": "Rauno Arike",
+      "program": "MATS",
+      "role": "official_alumnus",
+      "priority": "P0",
+      "topic": "goal-directedness evaluation; reasoning benchmarks",
+      "personal_github": null,
+      "identity_status": "personal_account_unresolved",
+      "affiliation_evidence": "https://www.matsprogram.org/alumni/rauno-arike",
+      "github_identity_evidence": null,
+      "project_repositories": [],
+      "hugging_face": {
+        "profile": null,
+        "public_dataset_count_observed": null,
+        "status": "unresolved_or_not_yet_screened"
+      }
+    },
+    {
+      "name": "Anish Mudide",
+      "program": "MATS",
+      "role": "official_alumnus",
+      "priority": "P0",
+      "topic": "compute-efficient sparse dictionaries and routing",
+      "personal_github": "https://github.com/amudide",
+      "identity_status": "public_profile_or_author_link",
+      "affiliation_evidence": "https://www.matsprogram.org/alumni/anish-mudide",
+      "github_identity_evidence": "https://github.com/amudide/switch_sae",
+      "project_repositories": [
+        "https://github.com/amudide/switch_sae"
+      ],
+      "hugging_face": {
+        "profile": null,
+        "public_dataset_count_observed": null,
+        "status": "unresolved_or_not_yet_screened"
+      }
+    },
+    {
+      "name": "Daria Ivanova",
+      "program": "MATS",
+      "role": "explicit_fellow",
+      "priority": "P0",
+      "topic": "calibration and reasoning termination evaluation",
+      "personal_github": null,
+      "identity_status": "personal_account_unresolved",
+      "affiliation_evidence": "https://www.matsprogram.org/research?dbfde265_page=4",
+      "github_identity_evidence": null,
+      "project_repositories": [],
+      "hugging_face": {
+        "profile": null,
+        "public_dataset_count_observed": null,
+        "status": "unresolved_or_not_yet_screened"
+      }
+    },
+    {
+      "name": "Riya Tyagi",
+      "program": "MATS",
+      "role": "explicit_fellow",
+      "priority": "P0",
+      "topic": "calibration and reasoning termination evaluation",
+      "personal_github": null,
+      "identity_status": "personal_account_unresolved",
+      "affiliation_evidence": "https://www.matsprogram.org/research?dbfde265_page=4",
+      "github_identity_evidence": null,
+      "project_repositories": [],
+      "hugging_face": {
+        "profile": null,
+        "public_dataset_count_observed": null,
+        "status": "unresolved_or_not_yet_screened"
+      }
+    },
+    {
+      "name": "Lily Sun",
+      "program": "MATS",
+      "role": "explicit_fellow",
+      "priority": "P0",
+      "topic": "post-training dynamics and representation changes",
+      "personal_github": null,
+      "identity_status": "personal_account_unresolved",
+      "affiliation_evidence": "https://www.matsprogram.org/research?dbfde265_page=4",
+      "github_identity_evidence": null,
+      "project_repositories": [],
+      "hugging_face": {
+        "profile": null,
+        "public_dataset_count_observed": null,
+        "status": "unresolved_or_not_yet_screened"
+      }
+    },
+    {
+      "name": "Atticus Wang",
+      "program": "MATS",
+      "role": "explicit_fellow",
+      "priority": "P0",
+      "topic": "reward model bias measurement and iterative research",
+      "personal_github": null,
+      "identity_status": "personal_account_unresolved",
+      "affiliation_evidence": "https://www.matsprogram.org/research?dbfde265_page=4",
+      "github_identity_evidence": null,
+      "project_repositories": [],
+      "hugging_face": {
+        "profile": null,
+        "public_dataset_count_observed": null,
+        "status": "unresolved_or_not_yet_screened"
+      }
+    },
+    {
+      "name": "Iván Arcuschin Moreno",
+      "program": "MATS",
+      "role": "explicit_fellow",
+      "priority": "P0",
+      "topic": "prompt optimization and measurement methodology; benign tasks only",
+      "personal_github": null,
+      "identity_status": "personal_account_unresolved",
+      "affiliation_evidence": "https://www.matsprogram.org/research?dbfde265_page=4",
+      "github_identity_evidence": null,
+      "project_repositories": [],
+      "hugging_face": {
+        "profile": null,
+        "public_dataset_count_observed": null,
+        "status": "unresolved_or_not_yet_screened"
+      }
+    },
+    {
+      "name": "Govind Pimpale",
+      "program": "MATS",
+      "role": "explicit_fellow",
+      "priority": "P0",
+      "topic": "forecasting and inference-compute measurement",
+      "personal_github": null,
+      "identity_status": "personal_account_unresolved",
+      "affiliation_evidence": "https://www.matsprogram.org/research?dbfde265_page=9",
+      "github_identity_evidence": null,
+      "project_repositories": [],
+      "hugging_face": {
+        "profile": null,
+        "public_dataset_count_observed": null,
+        "status": "unresolved_or_not_yet_screened"
+      }
+    },
+    {
+      "name": "Axel Højmark",
+      "program": "MATS",
+      "role": "explicit_fellow",
+      "priority": "P0",
+      "topic": "forecasting and inference-compute measurement",
+      "personal_github": null,
+      "identity_status": "personal_account_unresolved",
+      "affiliation_evidence": "https://www.matsprogram.org/research?dbfde265_page=9",
       "github_identity_evidence": null,
       "project_repositories": [],
       "hugging_face": {
@@ -3564,9 +3818,308 @@
           "status": "unresolved_or_not_yet_screened"
         }
       ]
+    },
+    {
+      "title": "Language models recognize dropout and Gaussian noise applied to their activations",
+      "program": "SPAR",
+      "role": "public_report_author",
+      "cohort": "Spring 2026",
+      "members": [
+        "Spencer Kitts"
+      ],
+      "mentor": "Damiano Fornasiere; Mirko Bronzi",
+      "topic": "activation perturbation localization and calibration",
+      "priority": "P0",
+      "source": "https://library.sparai.org/reports/language-models-recognize-dropout-and-gaussian-noise-applied-to-their-activations-btutu6/",
+      "project_github": null,
+      "personal_github_verified": {},
+      "identity_status": "personal_accounts_unresolved",
+      "hugging_face_members": [
+        {
+          "name": "Spencer Kitts",
+          "profile": null,
+          "public_dataset_count_observed": null,
+          "status": "unresolved_or_not_yet_screened"
+        }
+      ]
+    },
+    {
+      "title": "Human Behavioral Phenomena in Language Models: Investigating Code-Switching and Recency Bias Across Multilingual Settings",
+      "program": "SPAR",
+      "role": "public_report_author",
+      "cohort": "Spring 2026",
+      "members": [
+        "Raghav Pant",
+        "Dan Sachs"
+      ],
+      "mentor": "Emilio Barkett; Roshni Lulla",
+      "topic": "multilingual behavior and controlled syntax perturbations",
+      "priority": "P0",
+      "source": "https://library.sparai.org/reports/human-behavioral-phenomena-in-language-models-investigating-code-switching-and-recency-bias-across-multilingual-settings-ulfwp8/",
+      "project_github": null,
+      "personal_github_verified": {},
+      "identity_status": "personal_accounts_unresolved",
+      "hugging_face_members": [
+        {
+          "name": "Raghav Pant",
+          "profile": null,
+          "public_dataset_count_observed": null,
+          "status": "unresolved_or_not_yet_screened"
+        },
+        {
+          "name": "Dan Sachs",
+          "profile": null,
+          "public_dataset_count_observed": null,
+          "status": "unresolved_or_not_yet_screened"
+        }
+      ]
+    },
+    {
+      "title": "Towards understanding LLM behavior through fine-tuning",
+      "program": "SPAR",
+      "role": "public_report_author",
+      "cohort": "Spring 2026",
+      "members": [
+        "Harshul Basava",
+        "Shih Ee Whang"
+      ],
+      "mentor": "Emil Ryd; Keshav Shenoy",
+      "topic": "fine-tuning transfer and out-of-distribution controls; methodology only",
+      "priority": "P0",
+      "source": "https://library.sparai.org/reports/towards-understanding-llm-behavior-through-fine-tuning-nagypg/",
+      "project_github": null,
+      "personal_github_verified": {},
+      "identity_status": "personal_accounts_unresolved",
+      "hugging_face_members": [
+        {
+          "name": "Harshul Basava",
+          "profile": null,
+          "public_dataset_count_observed": null,
+          "status": "unresolved_or_not_yet_screened"
+        },
+        {
+          "name": "Shih Ee Whang",
+          "profile": null,
+          "public_dataset_count_observed": null,
+          "status": "unresolved_or_not_yet_screened"
+        }
+      ]
+    },
+    {
+      "title": "Latent, Localized, Retrieved On Demand: Tracing Implicit User Attributes Across Multi-Turn Conversation",
+      "program": "SPAR",
+      "role": "public_report_author",
+      "cohort": "Spring 2026",
+      "members": [
+        "Valeriya Zelenkova"
+      ],
+      "mentor": "Gabriele Sarti",
+      "topic": "synthetic conversational memory and retrieval, use fictional attributes only",
+      "priority": "P0",
+      "source": "https://library.sparai.org/reports/latent-localized-retrieved-on-demand-tracing-implicit-user-attributes-across-multi-turn-conversation-fibylq/",
+      "project_github": null,
+      "personal_github_verified": {},
+      "identity_status": "personal_accounts_unresolved",
+      "hugging_face_members": [
+        {
+          "name": "Valeriya Zelenkova",
+          "profile": null,
+          "public_dataset_count_observed": null,
+          "status": "unresolved_or_not_yet_screened"
+        }
+      ]
+    },
+    {
+      "title": "Mind the Gap: How Elicitation Protocols Shape the Stated-Revealed Preference Gap in Language Models",
+      "program": "SPAR",
+      "role": "public_report_author",
+      "cohort": "Fall 2025",
+      "members": [
+        "Ihor Kendiukhov",
+        "Syed Hussain",
+        "Pranav Mahajan"
+      ],
+      "mentor": "Lydia Nottingham",
+      "topic": "abstention, preference elicitation, protocol sensitivity",
+      "priority": "P0",
+      "source": "https://library.sparai.org/reports/mind-the-gap-how-elicitation-protocols-shape-the-stated-revealed-preference-gap-in-language-models-dwxbdy/",
+      "project_github": "https://github.com/SPAR-SvR/Mind-the-Gap",
+      "personal_github_verified": {},
+      "identity_status": "report_linked_project",
+      "hugging_face_members": [
+        {
+          "name": "Ihor Kendiukhov",
+          "profile": null,
+          "public_dataset_count_observed": null,
+          "status": "unresolved_or_not_yet_screened"
+        },
+        {
+          "name": "Syed Hussain",
+          "profile": null,
+          "public_dataset_count_observed": null,
+          "status": "unresolved_or_not_yet_screened"
+        },
+        {
+          "name": "Pranav Mahajan",
+          "profile": null,
+          "public_dataset_count_observed": null,
+          "status": "unresolved_or_not_yet_screened"
+        }
+      ]
+    },
+    {
+      "title": "Trust as a Core Primitive of Collective Intelligence",
+      "program": "SPAR",
+      "role": "public_report_author",
+      "cohort": "Fall 2025",
+      "members": [
+        "Cristian Curaba"
+      ],
+      "mentor": "Aaron Halpern; Jonas Hallgren",
+      "topic": "multi-agent cooperation and epistemic uncertainty",
+      "priority": "P0",
+      "source": "https://library.sparai.org/reports/trust-as-a-core-primitive-of-collective-intelligence-ooby4d/",
+      "project_github": null,
+      "personal_github_verified": {},
+      "identity_status": "personal_accounts_unresolved",
+      "hugging_face_members": [
+        {
+          "name": "Cristian Curaba",
+          "profile": null,
+          "public_dataset_count_observed": null,
+          "status": "unresolved_or_not_yet_screened"
+        }
+      ]
+    },
+    {
+      "title": "Automating Interpretability Research in Deep Learning Models",
+      "program": "SPAR",
+      "role": "public_report_author",
+      "cohort": "Spring 2025",
+      "members": [
+        "Matthew Shinkle",
+        "Yeonwoo Jang"
+      ],
+      "mentor": "Jacques Thibodeau",
+      "topic": "research pipeline, small SAE experiments, methodology",
+      "priority": "P0",
+      "source": "https://library.sparai.org/reports/automating-interpretability-research-in-deep-learning-models-r56buz/",
+      "project_github": null,
+      "personal_github_verified": {},
+      "identity_status": "personal_accounts_unresolved",
+      "hugging_face_members": [
+        {
+          "name": "Matthew Shinkle",
+          "profile": null,
+          "public_dataset_count_observed": null,
+          "status": "unresolved_or_not_yet_screened"
+        },
+        {
+          "name": "Yeonwoo Jang",
+          "profile": null,
+          "public_dataset_count_observed": null,
+          "status": "unresolved_or_not_yet_screened"
+        }
+      ]
+    },
+    {
+      "title": "Regularization Guided Crosscoder for cross-layer feature detections",
+      "program": "SPAR",
+      "role": "public_report_author",
+      "cohort": "Spring 2025",
+      "members": [
+        "Maxim Panteleev",
+        "Maxim Finenko"
+      ],
+      "mentor": "Yuxiao Li",
+      "topic": "cross-layer feature correspondence and regularization",
+      "priority": "P0",
+      "source": "https://library.sparai.org/reports/regularization-guided-crosscoder-for-cross-layer-feature-detections-skfb4x/",
+      "project_github": null,
+      "personal_github_verified": {},
+      "identity_status": "personal_accounts_unresolved",
+      "hugging_face_members": [
+        {
+          "name": "Maxim Panteleev",
+          "profile": null,
+          "public_dataset_count_observed": null,
+          "status": "unresolved_or_not_yet_screened"
+        },
+        {
+          "name": "Maxim Finenko",
+          "profile": null,
+          "public_dataset_count_observed": null,
+          "status": "unresolved_or_not_yet_screened"
+        }
+      ]
+    },
+    {
+      "title": "Learning Paradigms for Multi-Agent Architectures to Solve Real World Tasks",
+      "program": "SPAR",
+      "role": "public_report_author",
+      "cohort": "Spring 2025",
+      "members": [
+        "Maximilian Holschneider",
+        "Jonathan Michala",
+        "Luiza Corpaci"
+      ],
+      "mentor": "Jonas Hallgren; Aaron Halpern",
+      "topic": "simplicial complexes for multi-agent communication; Clue-inspired game",
+      "priority": "P0",
+      "source": "https://library.sparai.org/reports/learning-paradigms-for-multi-agent-architectures-to-solve-real-world-tasks-zprb71/",
+      "project_github": null,
+      "personal_github_verified": {},
+      "identity_status": "personal_accounts_unresolved",
+      "hugging_face_members": [
+        {
+          "name": "Maximilian Holschneider",
+          "profile": null,
+          "public_dataset_count_observed": null,
+          "status": "unresolved_or_not_yet_screened"
+        },
+        {
+          "name": "Jonathan Michala",
+          "profile": null,
+          "public_dataset_count_observed": null,
+          "status": "unresolved_or_not_yet_screened"
+        },
+        {
+          "name": "Luiza Corpaci",
+          "profile": null,
+          "public_dataset_count_observed": null,
+          "status": "unresolved_or_not_yet_screened"
+        }
+      ]
+    },
+    {
+      "title": "Eval Duel: A Scalable Peer-Challenge Framework For LLMs",
+      "program": "SPAR",
+      "role": "public_report_author",
+      "cohort": "Spring 2025",
+      "members": [
+        "Dewi Gould"
+      ],
+      "mentor": "Samuel Brown; Bruno Mlodozeniec",
+      "topic": "verifiable generated evaluations, question niches, ordering controls; no raw code pretraining",
+      "priority": "P0",
+      "source": "https://library.sparai.org/reports/eval-duel-a-scalable-peer-challenge-framework-for-llms-vdnlr4/",
+      "project_github": null,
+      "personal_github_verified": {},
+      "identity_status": "personal_accounts_unresolved",
+      "hugging_face_members": [
+        {
+          "name": "Dewi Gould",
+          "profile": null,
+          "public_dataset_count_observed": null,
+          "status": "unresolved_or_not_yet_screened"
+        }
+      ]
     }
   ],
   "github_seed_urls": [
+    "https://github.com/7vik",
+    "https://github.com/7vik/AmongUs",
+    "https://github.com/7vik/mats_2024",
     "https://github.com/ARENA-education/ARENA_materials",
     "https://github.com/Anwen0507",
     "https://github.com/Anwen0507/sparse_pretrain_release",
@@ -3579,12 +4132,21 @@
     "https://github.com/HarryMayne/faithfulness",
     "https://github.com/HoagyC",
     "https://github.com/HoagyC/sparse_coding",
+    "https://github.com/JoshEngels",
+    "https://github.com/JoshEngels/MultiDimensionalFeatures",
+    "https://github.com/JoshEngels/SAE-Dark-Matter",
+    "https://github.com/JoshEngels/SAE-Probes",
+    "https://github.com/JoshEngels/TinySAE",
     "https://github.com/OpenForecaster/futuresim",
     "https://github.com/OpenForecaster/scaling-forecasting-training",
+    "https://github.com/RupaliBhati",
     "https://github.com/SPAR-S26-IBRL-Stream/Project-Newcomb",
     "https://github.com/SPAR-Self-Forecasting/self-prediction-e2e-eval-pipeline-v1",
+    "https://github.com/SPAR-SvR/Mind-the-Gap",
     "https://github.com/SaketR3",
     "https://github.com/Stefan-Heimersheim",
+    "https://github.com/Sunishchal",
+    "https://github.com/Sunishchal/model-written-evals",
     "https://github.com/TransformerLensOrg/TransformerLens",
     "https://github.com/UlisseMini",
     "https://github.com/UlisseMini/procgen-tools",
@@ -3600,6 +4162,8 @@
     "https://github.com/aletcher/impossibility-global-convergence",
     "https://github.com/aletcher/inverting-bellman",
     "https://github.com/aletcher/stable-opponent-shaping",
+    "https://github.com/amudide",
+    "https://github.com/amudide/switch_sae",
     "https://github.com/andyrdt",
     "https://github.com/bartbussmann",
     "https://github.com/bartbussmann/BatchTopK",
@@ -3628,6 +4192,8 @@
     "https://github.com/implicit-personalization",
     "https://github.com/interp-reasoning/thought-anchors",
     "https://github.com/ivaxi0s/PersistBench",
+    "https://github.com/javiferran",
+    "https://github.com/javiferran/sae_entities",
     "https://github.com/jbloomAus",
     "https://github.com/jbloomAus/DecisionTransformerInterpretability",
     "https://github.com/jchang153/EigenBench",
@@ -3645,10 +4211,15 @@
     "https://github.com/mariushobbhahn",
     "https://github.com/mariushobbhahn/causality_LLMs",
     "https://github.com/meridianlabs-ai/inspect_petri",
+    "https://github.com/microsoft/nice-icl",
     "https://github.com/model-similarity/lm-similarity",
+    "https://github.com/mt-upc/logit-explanations",
+    "https://github.com/mt-upc/transformer-contributions",
     "https://github.com/nikebless",
     "https://github.com/nrimsky",
     "https://github.com/nrimsky/CAA",
+    "https://github.com/obalcells",
+    "https://github.com/obalcells/hallucination_probes",
     "https://github.com/pleask",
     "https://github.com/pleask/itda",
     "https://github.com/qfeuilla",
