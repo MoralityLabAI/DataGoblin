@@ -28,8 +28,17 @@ PERMISSIVE = {
     "mit", "apache-2.0", "bsd-2-clause", "bsd-3-clause", "isc", "zlib",
     "0bsd", "unlicense", "cc0-1.0", "psf-2.0",
 }
-OPEN_CC = re.compile(r"^cc[- ]by(?:[- ]sa)?(?:[- ](?:[1-4]\.0|2\.5))?$", re.I)
-CC_URL = re.compile(r"^https?://creativecommons\.org/licenses/(by|by-sa)/([1-4]\.0|2\.5)/?$", re.I)
+OPEN_CC = re.compile(r"^cc[- ]by(?:[- ]sa)?[- ](?:[1-4]\.0|2\.1|2\.5)$", re.I)
+CC_URL = re.compile(r"^https?://creativecommons\.org/licenses/(by|by-sa)/([1-4]\.0|2\.1|2\.5)/?$", re.I)
+COMMON_PILE_CC = re.compile(
+    r"^creative commons - attribution( share-alike)? - "
+    r"https?://creativecommons\.org/licenses/(by|by-sa)/([1-4]\.0|2\.1|2\.5)/?$",
+    re.I,
+)
+STACK_PREFIXES = ("max_stars_repo", "max_issues_repo", "max_forks_repo")
+REPO_NAME = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+GIT_SHA = re.compile(r"^[a-fA-F0-9]{40}$")
+
 
 
 def digest(path):
@@ -67,9 +76,9 @@ def lines(path, fmt):
     elif fmt == "jsonl_zstd":
         import zstandard
 
-        with path.open("rb") as raw, zstandard.ZstdDecompressor().stream_reader(raw) as reader:
-            with io.TextIOWrapper(reader, encoding="utf-8") as f:
-                yield f
+        with (path.open("rb") as raw, zstandard.ZstdDecompressor().stream_reader(raw) as reader,
+              io.TextIOWrapper(reader, encoding="utf-8") as f):
+            yield f
     else:
         raise ValueError("unsupported format")
 
@@ -96,45 +105,100 @@ def license_values(value):
     return []
 
 
+def normalize_license(val):
+    low = val.lower().strip().replace("_", "-")
+    if m := COMMON_PILE_CC.fullmatch(low):
+        if bool(m.group(1)) != (m.group(2) == "by-sa"):
+            return None
+        return "cc-" + m.group(2) + "-" + m.group(3)
+    if m := CC_URL.fullmatch(low):
+        return "cc-" + m.group(1) + "-" + m.group(2)
+    if OPEN_CC.fullmatch(low):
+        return low.replace(" ", "-")
+    if low in PERMISSIVE:
+        return low
+    if low in {"public domain", "public-domain", "pd",
+               "https://creativecommons.org/publicdomain/mark/1.0/",
+               "creative commons public domain mark - https://creativecommons.org/publicdomain/mark/1.0/"}:
+        return "public-domain"
+    if low in {"cc0", "cc0 1.0", "https://creativecommons.org/publicdomain/zero/1.0/",
+               "creative commons zero - public domain - https://creativecommons.org/publicdomain/zero/1.0/"}:
+        return "cc0-1.0"
+    return None
+
+
+def unique_license(values):
+    if not values:
+        return "missing"
+    labels = {normalize_license(v) for v in values}
+    if len(labels) != 1 or None in labels:
+        return "other_or_ambiguous"
+    return next(iter(labels))
+
+
+def safe_source_path(path):
+    return (isinstance(path, str) and bool(path) and not path.startswith(("/", "\\")) and "\\" not in path
+            and "\x00" not in path and all(p not in ("", ".", "..") for p in path.split("/")))
+
+
+def stack_evidence(meta):
+    """Only associate a license with its own repo/path/revision triple."""
+    evidence = []
+    for prefix in STACK_PREFIXES:
+        repo = meta.get(prefix + "_name")
+        path = meta.get(prefix + "_path")
+        rev = meta.get(prefix + "_head_hexsha")
+        values = license_values(meta.get(prefix + "_licenses"))
+        if not isinstance(repo, str) or not REPO_NAME.fullmatch(repo):
+            continue
+        if not safe_source_path(path) or not isinstance(rev, str) or not GIT_SHA.fullmatch(rev):
+            continue
+        if values:
+            evidence.append({"repo": repo, "path": path, "revision": rev, "license": unique_license(values)})
+    return evidence
+
+
 def license_bucket(row, meta):
-    # Do not infer a source license from a text comment or the dataset's license.
+    # Dataset license must never be substituted for the originating file's license.
     values = []
     for obj in (row, meta):
         for k, value in obj.items():
             if k.casefold() in {"license", "licenses", "license_spdx", "spdx_license"}:
                 values.extend(license_values(value))
-    if not values:
-        return "missing"
-    labels = set()
-    for val in values:
-        low = val.lower().strip().replace("_", "-")
-        m = CC_URL.fullmatch(low)
-        if m:
-            labels.add("cc-" + m.group(1) + "-" + m.group(2))
-        elif OPEN_CC.fullmatch(low):
-            labels.add(low.replace(" ", "-"))
-        elif low in PERMISSIVE:
-            labels.add(low)
-        elif low in {"public domain", "public-domain", "pd", "cc0", "cc0 1.0",
-                     "https://creativecommons.org/publicdomain/zero/1.0/"}:
-            labels.add("public-domain" if low in {"public domain", "public-domain", "pd"} else "cc0-1.0")
-        else:
-            return "other_or_ambiguous"
-    if len(labels) != 1:
+    if values:
+        return unique_license(values)
+    stack = stack_evidence(meta)
+    labels = {e["license"] for e in stack}
+    if len(labels) > 1 or "other_or_ambiguous" in labels or "missing" in labels:
         return "other_or_ambiguous"
-    return next(iter(labels))
+    if labels:
+        return next(iter(labels))
+    return "missing"
 
 
 def provenance(row, meta):
-    # Preserve the entire upstream row on the local host. Only publish hashes
-    # of provenance here, since arbitrary metadata may contain personal data.
     repo = next((meta.get(k) for k in ("repo_name", "repository", "repo", "repo_id")
                  if isinstance(meta.get(k), str) and meta[k]), None)
     path = next((meta.get(k) for k in ("path", "file_path", "filename")
                  if isinstance(meta.get(k), str) and meta[k]), None)
-    uri = next((obj.get(k) for obj in (row, meta) for k in ("url", "source_url", "uri", "id")
+    uri = next((obj.get(k) for obj in (row, meta) for k in ("url", "source_url", "uri")
                 if isinstance(obj.get(k), str) and obj[k]), None)
-    return bool((repo and path) or uri)
+    return bool((repo and path) or uri or stack_evidence(meta))
+
+
+def coq_origin(meta, text):
+    # The original metadata's SHA semantics are not assumed. Measure whether it
+    # is the content blob SHA. A nonmatching SHA might be a commit or another ID.
+    repo, path, rev = meta.get("repo"), meta.get("path"), meta.get("sha")
+    if (not isinstance(repo, str) or not REPO_NAME.fullmatch(repo)
+            or not safe_source_path(path) or not isinstance(rev, str) or not GIT_SHA.fullmatch(rev)):
+        return None
+    raw = text.encode("utf-8")
+    blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw, usedforsecurity=False).hexdigest()
+    return {
+        "repo": repo, "path": path, "source_sha1": rev.lower(), "computed_blob_sha1": blob,
+        "sha_matches_blob": rev.lower() == blob,
+    }
 
 
 def audit(source, out):
@@ -144,6 +208,8 @@ def audit(source, out):
     buckets = Counter()
     keys = Counter()
     files = []
+    coq_repos = Counter()
+    coq_sha_kinds = Counter()
     db = sqlite3.connect(out / ".seen.sqlite")
     db.execute("CREATE TABLE seen(sha TEXT PRIMARY KEY)")
     try:
@@ -189,6 +255,16 @@ def audit(source, out):
                             "provenance_present": prov, "decision": decision,
                             "training_ready": False,
                         }
+                        if source["id"] == "coq":
+                            origin = coq_origin(meta, text)
+                            if origin:
+                                rec["coq_origin"] = origin
+                                coq_repos[origin["repo"]] += n
+                                coq_sha_kinds["blob_match" if origin["sha_matches_blob"] else "other_sha"] += 1
+                            else:
+                                coq_sha_kinds["missing_or_unrecognized_origin"] += 1
+                        if source["id"] == "haskell":
+                            rec["stack_license_evidence"] = stack_evidence(meta)
                         index.write(json.dumps(rec, sort_keys=True) + "\n")
                     db.commit()
 
@@ -224,6 +300,8 @@ def audit(source, out):
         "schema": "aleph.wholesale.audit.v1", "source": source["id"], "repo": source["repo"],
         "revision": source["revision"], "counts": dict(counts), "rights_buckets": dict(buckets),
         "metadata_fields": dict(keys), "files": files, "row_index_sha256": digest(out / "rows.jsonl"),
+        "coq_sha_kinds": dict(coq_sha_kinds), "coq_repo_count": len(coq_repos),
+        "coq_top_repos": dict(coq_repos.most_common(20)),
         "tokenizer_sha256": PINS["tokenizer_sha256"], "pins_sha256": digest(HERE / "wholesale-source-pins.json"),
         "training_ready": False, "admitted_positions": 0,
         "boundary": "Whole train partition scanned. Metadata candidates still need source approval and custody dedup.",
@@ -248,6 +326,8 @@ def materialize(source, audited, approval, work):
     allowed = set(approved.get("approved_rights_buckets", []))
     if not allowed or allowed.intersection({"missing", "other_or_ambiguous"}):
         raise ValueError("no unlicensed or ambiguous rights bucket may be cleared in bulk")
+    if receipt["tokenizer_sha256"] != PINS["tokenizer_sha256"]:
+        raise ValueError("tokenizer mismatch")
     writer = PartWriter(work / "candidates" / source["lane"] / source["id"])
     with (audited / "rows.jsonl").open(encoding="utf-8") as f:
         selected = {}
@@ -255,6 +335,7 @@ def materialize(source, audited, approval, work):
             rec = json.loads(line)
             if rec["decision"] == "metadata_candidate" and rec["rights_bucket"] in allowed:
                 selected[(rec["file"], rec["row"])] = rec
+    approval_sha = digest(approval)
     for member in source["files"]:
         path = fetch(source, member)
         with lines(path, source["format"]) as stream:
@@ -277,7 +358,7 @@ def materialize(source, audited, approval, work):
                     "source_repo": source["repo"], "source_uri": f"https://huggingface.co/datasets/{source['repo']}",
                     "source_revision": source["revision"], "source_path": f"{member['path']}#row={i}",
                     "source_sha256": rec["text_sha256"], "rights": rec["rights_bucket"],
-                    "rights_status": "cleared", "review_receipt_sha256": digest(approval), "custody": "train",
+                    "rights_status": "cleared", "review_receipt_sha256": approval_sha, "custody": "train",
                 })
     writer.close()
     print(json.dumps({"source": source["id"], "candidate_rows": writer.total, "admitted_positions": 0}))
@@ -291,7 +372,23 @@ def self_test():
     assert license_bucket({}, {"licenses": ["MIT", "Apache-2.0"]}) == "other_or_ambiguous"
     assert provenance({}, {"repo_name": "example/repo", "path": "proof.v"})
     assert not provenance({}, {"license": "MIT"})
-    print("PASS: 7 bulk corpus policy checks")
+    assert normalize_license(
+        "Creative Commons - Attribution - https://creativecommons.org/licenses/by/4.0/"
+    ) == "cc-by-4.0"
+    assert normalize_license(
+        "Creative Commons - Attribution Share-Alike - https://creativecommons.org/licenses/by-sa/3.0/"
+    ) == "cc-by-sa-3.0"
+    assert normalize_license("Creative Commons - Attribution Non-Commercial") is None
+    assert normalize_license("Creative Commons - Attribution - https://creativecommons.org/licenses/by-sa/4.0/") is None
+    stack = {
+        "max_stars_repo_name": "example/repo", "max_stars_repo_path": "src/A.hs",
+        "max_stars_repo_head_hexsha": "a" * 40, "max_stars_repo_licenses": ["MIT"],
+    }
+    assert license_bucket({}, stack) == "mit" and provenance({}, stack)
+    stack["max_stars_repo_head_hexsha"] = ""
+    assert license_bucket({}, stack) == "missing"
+    assert coq_origin({"repo": "example/repo", "path": "A.v", "sha": "a" * 40}, "Proof.") is not None
+    print("PASS: 14 bulk corpus policy checks")
 
 
 if __name__ == "__main__":
