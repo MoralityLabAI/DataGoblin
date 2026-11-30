@@ -62,7 +62,7 @@ def export(catalog, release, output):
         target.mkdir(parents=True, exist_ok=False)
         parts, segments = [], []
         fp, path, length = None, None, 0
-        def close(parts=parts):
+        def close(parts):
             nonlocal fp, path, length
             if fp is None:
                 return
@@ -91,11 +91,11 @@ def export(catalog, release, output):
                         offset += len(b)
                         length += len(b)
                         if length == CAP:
-                            close()
+                            close(parts)
                 if offset == 0:
                     segments.append({"source": relative, "source_sha256": sha, "source_offset": 0,
                                      "part": None, "part_offset": 0, "bytes": 0})
-        close()
+        close(parts)
         receipt = {"schema": "datagoblin.archive.byteparts.v1", "repo": repo, "revision": rev,
                    "lane": lane, "scheduled_positions": meta["scheduled_positions"],
                    "max_part_bytes": CAP, "parts": parts, "segments": segments,
