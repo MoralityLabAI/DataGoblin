@@ -1,0 +1,62 @@
+name: Aleph public source handoff replay smoke
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'pre-train/data-sets/next-1150m/replay_public_handoff.py'
+      - 'pre-train/data-sets/next-1150m/public-source-handoff.json'
+      - '.github/workflows/aleph-public-handoff-smoke.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: aleph-public-handoff-smoke
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.head.ref == 'data/aleph-arxiv-abstracts-reserve-20261130') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/data/aleph-arxiv-abstracts-reserve-20261130')
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        source: [pressbooks, haskell, coq, arxiv, original_code, expansion_code]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'huggingface_hub==0.36.0' 'tokenizers==0.22.2' zstandard
+      - run: python pre-train/data-sets/next-1150m/replay_public_handoff.py self-test
+      - name: Fetch and verify pinned public index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ matrix.source }}
+        run: |
+          python pre-train/data-sets/next-1150m/replay_public_handoff.py fetch-indexes \
+            --indexes "$RUNNER_TEMP/indexes" --source "$SOURCE"
+      - name: Replay real source bytes and verify 32 document token counts
+        env:
+          SOURCE: ${{ matrix.source }}
+        run: |
+          python pre-train/data-sets/next-1150m/replay_public_handoff.py replay --source "$SOURCE" \
+            --indexes "$RUNNER_TEMP/indexes" --work "$RUNNER_TEMP/replay" \
+            --max-documents 32 --verify-tokens
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-handoff-smoke-${{ matrix.source }}
+          path: ${{ runner.temp }}/replay/**/COMPLETE.json
+          if-no-files-found: error
+          retention-days: 30
