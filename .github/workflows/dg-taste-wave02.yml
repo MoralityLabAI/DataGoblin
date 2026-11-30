@@ -1,0 +1,52 @@
+name: DG-TASTE-01 wave 02 content census
+
+on:
+  pull_request:
+    paths:
+      - 'pre-train/data-sets/next-1150m/research-taste-expansion/wave-02/**'
+      - 'pre-train/data-sets/next-1150m/research-taste-expansion/wave02_scan.py'
+      - '.github/workflows/dg-taste-wave02.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  scan:
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.head.ref == 'research/dg-taste01-sharded-intake-20261201') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/research/dg-taste01-sharded-intake-20261201')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: pre-train/data-sets/next-1150m/research-taste-expansion
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned tools
+        run: python -m pip install tokenizers==0.22.2 huggingface_hub==0.36.0 numpy==2.2.6 scipy==1.15.3 scikit-learn==1.6.1
+      - name: Verify scrubber and prior intake gates
+        run: python -m unittest -v test_evalmath_gate test_taste_content test_content_authorization
+      - name: Download immutable public v4 metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/MoralityLabAI/DataGoblin/actions/artifacts/15403356999/zip > "$RUNNER_TEMP/taste-v4.zip"
+          echo "5027bb4d49de94cf96bea9931f66bb0b737cf319fdcf27c391126f1d7923438c  $RUNNER_TEMP/taste-v4.zip" | sha256sum -c -
+      - name: Full-byte scan and comparison
+        run: python wave02_scan.py --prior "$RUNNER_TEMP/taste-v4.zip" --out "$RUNNER_TEMP/taste-wave02"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dg-taste01-wave02-content
+          path: ${{ runner.temp }}/taste-wave02/
+          retention-days: 30
+          if-no-files-found: error
