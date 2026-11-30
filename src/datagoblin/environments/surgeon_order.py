@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-from itertools import combinations
+from itertools import combinations, pairwise
 from random import Random
 from time import perf_counter
 
@@ -18,7 +18,7 @@ def generate(n, family, seed):
     if family == 'matching':
         edges = list(zip(p[::2], p[1::2], strict=True))
     elif family == 'chain':
-        edges = list(zip(p[:-1], p[1:], strict=True))
+        edges = list(pairwise(p))
     elif family == 'hub':
         edges = [(p[0], v) for v in p[1:]]
     elif family == 'cycle':
