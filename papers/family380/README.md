@@ -66,3 +66,8 @@ EvalMath #122 now includes direct sparse witness lookup using the existing F3/v1
 ## EXTREMAL-21 packed selective repair reference
 
 EvalMath #122 adds exact same-scope packed incremental repair, preserving raw clean witness rows and expanding only dirty surviving seeds. 771 byte/status parity tests, 576 matched epochs, 25344 exact classifications. No new training corpus in this pass. Prior native streaming lookup is slower than expanded execution on the public repeated-lookup workload (74.80 vs 31.91ms median); avoid treating a smaller retained encoding as a guarantee of lower compute cost. New repair timing harness pending. Future cost labels should include decoding/validation and scope-change costs, and keep serialized cap distinct from process memory.
+
+
+## EXTREMAL-22 transient execution reference
+
+EvalMath #122 adds sparse typed execution indices and lazy exact suffix-validity memoization on immutable history views. 38016 matched policy decisions exact, repeated audit actual suffix checks 8176 -> 489, logical counts and retained bytes unchanged. At cap128 transport peak retained 42 bytes, peak typed index 120 bytes (other transient allocations excluded). Previous native repair-only benchmark favors expanded execution (89.34 vs 92.74ms median wall). New timing pending. No new generated curriculum; resource labels must distinguish serialized memory, transient index workspace, actual memoized work and logical reference costs.
