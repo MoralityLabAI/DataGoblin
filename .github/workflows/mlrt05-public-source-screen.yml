@@ -1,0 +1,71 @@
+name: ML-RT-05 public source screening
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'research/research_taste/ml_rt01/content_screen_05/hosted_screen.py'
+      - '.github/workflows/mlrt05-public-source-screen.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mlrt05-public-source-screen
+  cancel-in-progress: true
+jobs:
+  screen:
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.head.ref == 'research/ml-rt01-pruning-20261201') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/research/ml-rt01-pruning-20261201')
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      MLRT: research/research_taste/ml_rt01
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run source-screen fixtures
+        run: |
+          python "$MLRT/content_screen_04/test_bulk_screen.py"
+          python "$MLRT/content_screen_05/hosted_screen.py" --self-test
+          python "$MLRT/content_screen_03/count_review_tokens.py" --self-test
+      - name: Install frozen tokenizer client
+        run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0'
+      - name: Verify frozen tokenizer and count staged review records
+        run: |
+          python - <<'PY'
+          import os, hashlib, pathlib, shutil
+          from huggingface_hub import hf_hub_download
+          p = pathlib.Path(hf_hub_download('HuggingFaceTB/SmolLM2-135M', 'tokenizer.json', revision='93efa2f097d58c2a74874c7e644dbc9b0cee75a2', token=False))
+          if hashlib.sha256(p.read_bytes()).hexdigest() != '9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c':
+              raise SystemExit('frozen tokenizer mismatch')
+          shutil.copyfile(p, pathlib.Path(os.environ['RUNNER_TEMP']) / 'mlrt-tokenizer.json')
+          PY
+          python "$MLRT/content_screen_03/count_review_tokens.py" --tokenizer "$RUNNER_TEMP/mlrt-tokenizer.json" --out "$RUNNER_TEMP/staged-token-receipt.json"
+      - name: Inspect public source blobs and count review-source tokens
+        if: ${{ !cancelled() }}
+        run: |
+          if test -f "$RUNNER_TEMP/mlrt-tokenizer.json"; then
+            python "$MLRT/content_screen_05/hosted_screen.py" --out "$RUNNER_TEMP/mlrt-screen" --tokenizer "$RUNNER_TEMP/mlrt-tokenizer.json" --workers 6
+          else
+            python "$MLRT/content_screen_05/hosted_screen.py" --out "$RUNNER_TEMP/mlrt-screen" --workers 6
+          fi
+      - name: Upload metadata-only receipts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlrt05-review-receipts
+          path: |
+            ${{ runner.temp }}/mlrt-screen/receipts.jsonl
+            ${{ runner.temp }}/mlrt-screen/summary.json
+            ${{ runner.temp }}/staged-token-receipt.json
+          if-no-files-found: error
+          retention-days: 14
