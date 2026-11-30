@@ -10,8 +10,8 @@
   ],
   "expected_unique_total_from_reconciliation": 39988,
   "expected_source_bytes": 170637860,
-  "materialized_rows": 1531,
-  "materialized_source_bytes": 19419183,
+  "materialized_rows": 21531,
+  "materialized_source_bytes": 112725238,
   "shards": [
     {
       "path": "prior.jsonl",
@@ -20,9 +20,109 @@
     {
       "path": "new-drafts-ledgers.jsonl",
       "rows": 70
+    },
+    {
+      "path": "expansion-000.jsonl",
+      "rows": 1000,
+      "source_bytes": 5826614
+    },
+    {
+      "path": "expansion-001.jsonl",
+      "rows": 1000,
+      "source_bytes": 7516024
+    },
+    {
+      "path": "expansion-002.jsonl",
+      "rows": 1000,
+      "source_bytes": 10372334
+    },
+    {
+      "path": "expansion-003.jsonl",
+      "rows": 1000,
+      "source_bytes": 11225559
+    },
+    {
+      "path": "expansion-004.jsonl",
+      "rows": 1000,
+      "source_bytes": 8235525
+    },
+    {
+      "path": "expansion-005.jsonl",
+      "rows": 1000,
+      "source_bytes": 4676858
+    },
+    {
+      "path": "expansion-006.jsonl",
+      "rows": 1000,
+      "source_bytes": 2963754
+    },
+    {
+      "path": "expansion-007.jsonl",
+      "rows": 1000,
+      "source_bytes": 3454308
+    },
+    {
+      "path": "expansion-008.jsonl",
+      "rows": 1000,
+      "source_bytes": 3337260
+    },
+    {
+      "path": "expansion-009.jsonl",
+      "rows": 1000,
+      "source_bytes": 3193082
+    },
+    {
+      "path": "expansion-010.jsonl",
+      "rows": 1000,
+      "source_bytes": 3656884
+    },
+    {
+      "path": "expansion-011.jsonl",
+      "rows": 1000,
+      "source_bytes": 3450897
+    },
+    {
+      "path": "expansion-012.jsonl",
+      "rows": 1000,
+      "source_bytes": 3180237
+    },
+    {
+      "path": "expansion-013.jsonl",
+      "rows": 1000,
+      "source_bytes": 2772671
+    },
+    {
+      "path": "expansion-014.jsonl",
+      "rows": 1000,
+      "source_bytes": 2605463
+    },
+    {
+      "path": "expansion-015.jsonl",
+      "rows": 1000,
+      "source_bytes": 3480794
+    },
+    {
+      "path": "expansion-016.jsonl",
+      "rows": 1000,
+      "source_bytes": 3335143
+    },
+    {
+      "path": "expansion-017.jsonl",
+      "rows": 1000,
+      "source_bytes": 3420997
+    },
+    {
+      "path": "expansion-018.jsonl",
+      "rows": 1000,
+      "source_bytes": 3516504
+    },
+    {
+      "path": "expansion-019.jsonl",
+      "rows": 1000,
+      "source_bytes": 3085147
     }
   ],
-  "source_scope": "Four previous manifests and two new pinned trees; 38,457 expansion rows separately pending materialization",
+  "source_scope": "Four prior manifests, two new draft/ledger trees, and first 20,000 rows from reconstructed expansion; remainder pending",
   "hold_subtrees": [
     {
       "path": "attic",
@@ -81,5 +181,13 @@
     "third-party and vendor content excluded",
     "No source prose released",
     "full scan of candidate text not executed"
-  ]
+  ],
+  "expansion_row_schema": [
+    "source_path",
+    "git_blob_sha1",
+    "source_bytes"
+  ],
+  "expansion_repo": "SauersML/group-approximation",
+  "expansion_source_ref": "b4cbab68177c23556f0db49f8a45a431729f6e23",
+  "expansion_materialized_rows": 20000
 }
