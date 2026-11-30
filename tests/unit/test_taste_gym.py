@@ -45,8 +45,10 @@ def test_truth_table_novelty():
         ep = generate(ROOT, "dev", 3, 0, d)
         p = ep.public()
         op, i, j, outer, k = ep.oracle()
+
         def gate(g, a, b):
             return (a & b, a | b, a ^ b)[g]
+
         for row, target in p["observations"]:
             assert gate(outer, gate(op, (row >> i) & 1, (row >> j) & 1), (row >> k) & 1) == target
 
@@ -58,8 +60,9 @@ def test_cli_roundtrip(tmp_path, monkeypatch):
     worlds = list(episodes(ROOT, "dev", 1, 1))
     assert len(data.read_text().splitlines()) == len(worlds) == 12
     preds = tmp_path / "preds.jsonl"
-    preds.write_text("".join(json.dumps({"id": e.public()["id"], "action": list(e.oracle())}) + "\\n"
-                             for e in worlds).replace("\\n", "\n"))
+    preds.write_text("".join(
+        json.dumps({"id": e.public()["id"], "action": list(e.oracle())}) + "\n" for e in worlds
+    ))
     out = tmp_path / "score.json"
     main(["score", "--count", "1", "--difficulty", "1", "--predictions", str(preds), "--output", str(out)])
     result = json.loads(out.read_text())

@@ -93,10 +93,11 @@ def _direction(r: random.Random, d: int):
     for i in range(n + 1):
         deps = sorted(r.sample(range(n), r.randint(1, min(3, n))))
         signal, impact, cost = r.randint(1, 9), r.randint(1, 9), r.randint(1, 5)
-        if i == 0:
-            deps = sorted(known)[:1]
+        if i < 2:
+            deps = [sorted(known)[i]]
         projects.append({"requires": deps, "signal": signal, "impact": impact, "cost": cost})
-        scores[(i,)] = signal * impact / cost if set(deps) <= known else -1.0
+        if set(deps) <= known:
+            scores[(i,)] = signal * impact / cost
     return {
         "known_results": sorted(known), "projects": projects,
         "instruction": "Choose [project] maximizing signal*impact/cost among feasible prerequisites.",
@@ -126,7 +127,7 @@ def _gate(op: int, x: int, y: int) -> int:
 
 
 def _mechanism(r: random.Random, d: int):
-    n = 3 if d == 1 else 4
+    n = d + 2
     rows = 1 << n
     inputs = [sum(((row >> i) & 1) << row for row in range(rows)) for i in range(n)]
     simple = set(inputs) | {_gate(op, x, y) for op in range(3) for x in inputs for y in inputs}
@@ -166,10 +167,12 @@ def _hypothesis_ranking(r: random.Random, d: int):
     prior = [r.randint(1, 8) for _ in range(n)]
     true = r.choices(range(n), weights=prior)[0]
     trials = [3 + d] * (d + 2)
-    hits = [sum(r.random() < p for _ in range(t)) for p, t in zip(probs[true], trials)]
+    hits = [sum(r.random() < p for _ in range(t)) for p, t in zip(probs[true], trials, strict=True)]
     scores = [
-        math.log(w) + sum(_log_likelihood(k, t, p) for k, t, p in zip(hits, trials, row))
-        for w, row in zip(prior, probs)
+        math.log(w) + sum(
+            _log_likelihood(k, t, p) for k, t, p in zip(hits, trials, row, strict=True)
+        )
+        for w, row in zip(prior, probs, strict=True)
     ]
     return {
         "prior_weights": prior, "predicted_rates": probs, "trials": trials, "hits": hits,
@@ -252,14 +255,14 @@ def _execution_forecast(r: random.Random, d: int):
 
 def _transport(r: random.Random, d: int):
     n = 3 + d
-    possible = [(i, j, l) for i in range(n) for j in range(n) if i != j for l in range(2)]
+    possible = [(i, j, label) for i in range(n) for j in range(n) if i != j for label in range(2)]
     source = set(r.sample(possible, 2 * n))
     mapping = list(range(n))
     r.shuffle(mapping)
-    target = {(mapping[i], mapping[j], l) for i, j, l in source}
+    target = {(mapping[i], mapping[j], label) for i, j, label in source}
     values = {}
     for a in itertools.permutations(range(n)):
-        aligned = sum((a[i], a[j], l) in target for i, j, l in source)
+        aligned = sum((a[i], a[j], label) in target for i, j, label in source)
         values[a] = aligned / len(source)
     return {
         "source_edges": sorted(source), "target_edges": sorted(target), "nodes": n,
@@ -274,6 +277,7 @@ def _subproblem(r: random.Random, d: int):
         if j > i + 1 and r.random() < 0.5:
             edges[i, j] = r.randint(1, 12)
     values: Utilities = {}
+
     def visit(path: Action, cost: int) -> None:
         if path[-1] == n - 1:
             values[path] = -float(cost)
@@ -281,6 +285,7 @@ def _subproblem(r: random.Random, d: int):
         for (i, j), w in edges.items():
             if i == path[-1]:
                 visit((*path, j), cost + w)
+
     visit((0,), 0)
     return {
         "start": 0, "goal": n - 1, "checked_reductions": [[i, j, w] for (i, j), w in sorted(edges.items())],
@@ -293,8 +298,10 @@ def _specialist(r: random.Random, d: int):
     weights = [w for w in itertools.product(range(1, 4), repeat=d + 1)]
     true = r.choice(weights)
     examples = []
+
     def utility(w, x):
-        return sum(a * b for a, b in zip(w, x))
+        return sum(a * b for a, b in zip(w, x, strict=True))
+
     for _ in range(4 + 3 * d):
         left = [r.randint(0, 5) for _ in true]
         right = [r.randint(0, 5) for _ in true]
@@ -321,11 +328,11 @@ def _priority_update(r: random.Random, d: int):
     true = r.choices(range(n), weights=prior)[0]
     likelihood = [r.randint(1, 9) / 10 for _ in range(n)]
     observation = int(r.random() < likelihood[true])
-    posterior = [w * (p if observation else 1 - p) for w, p in zip(prior, likelihood)]
+    posterior = [w * (p if observation else 1 - p) for w, p in zip(prior, likelihood, strict=True)]
     total = sum(posterior)
     gains = [[r.randint(-3, 12) for _ in range(n)] for _ in range(n + 1)]
     costs = [r.randint(1, 5) for _ in gains]
-    values = {(i,): sum(w * g for w, g in zip(posterior, row)) / total - costs[i]
+    values = {(i,): sum(w * g for w, g in zip(posterior, row, strict=True)) / total - costs[i]
               for i, row in enumerate(gains)}
     values[(len(gains),)] = 0.0
     return {
