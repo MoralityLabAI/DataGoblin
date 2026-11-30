@@ -9,14 +9,21 @@ import shutil
 import tempfile
 import urllib.parse
 from collections import defaultdict
-from pathlib import Path
 from functools import lru_cache
+from pathlib import Path
 
 from audit_ai_research_corpus import (
-    PLAN, digest, doc_text, fetch, file_digest, need, tokenizer, write_row, solmaz_documents,
+    digest,
+    doc_text,
+    fetch,
+    file_digest,
+    need,
+    solmaz_documents,
+    tokenizer,
+    write_row,
 )
-from reconcile_ai_research_corpus import rows
 from prune_indexed_sources import normalize
+from reconcile_ai_research_corpus import rows
 
 
 def restore_index(index_dir, out):
@@ -142,7 +149,7 @@ def main():
                         shards[-1]["positions"] = current
                     current = 0
                     path = dest / f"research-{len(shards):04d}.jsonl.gz"
-                    stream = gzip.open(path, "wt", encoding="utf-8", compresslevel=3)
+                    stream = gzip.open(path, "wt", encoding="utf-8", compresslevel=3)  # noqa: SIM115
                     shards.append({"path": path.name})
                 write_row(stream, {**rec, "text": text, "training_ready": False})
                 current += n
