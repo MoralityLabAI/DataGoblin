@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import hashlib
-import itertools as it
 import json
 import random
 from dataclasses import dataclass
@@ -293,7 +292,8 @@ class AdaptiveEpisode:
             tests += 1
             node = node["positive" if self.outcomes[i] else "negative"]
         realized = utility[self.latent][node["stop"]] - self.observation["cost_penalty"]*cost
-        return {"valid": True, "stress_valid": stress_cert is not None, "work_verified": checked, "notes_present": present,
+        return {"valid": True, "stress_valid": stress_cert is not None, "work_verified": checked,
+                "notes_present": present,
                 "regret": regret, "stress_regret": stress_regret, "value": cert["tree"]["value"],
                 "no_test_value": cert["no_test_value"], "net_voi": cert["net_value_of_information"],
                 "realized_utility": realized, "realized_tests": tests,
