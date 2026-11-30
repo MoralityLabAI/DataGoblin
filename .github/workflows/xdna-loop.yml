@@ -41,3 +41,8 @@ jobs:
       - run: |
           make -f dynamic.mk test-dynamic CXX=clang++ \
             CXXFLAGS='-O1 -g -std=c++17 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer'
+      - run: make -f async.mk test-async
+      - run: make -f async.mk clean-async
+      - run: |
+          make -f async.mk test-async CXX=clang++ \
+            CXXFLAGS='-O1 -g -std=c++17 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer'
