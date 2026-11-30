@@ -517,8 +517,8 @@
     "current_characters": 2375,
     "editorial_receipt": "tree_intake/connector_wave_01_editorial_review.json"
   },
-  "staged_text_records_total": 85,
-  "staged_text_characters_total": 64184,
+  "staged_text_records_total": 84,
+  "staged_text_characters_total": 63570,
   "connector_decision_cards_01": {
     "shards": [
       "shards/decision_cards_mlrt03_ed.jsonl"
@@ -609,15 +609,15 @@
   ],
   "active_review_registry": {
     "schema": "ml-rt04-active-review-registry-v2",
-    "records": 85,
-    "core_characters": 64184,
+    "records": 84,
+    "core_characters": 63570,
     "contrast_characters": 8025,
     "unique_normalized_core_records": null,
-    "unique_source_blobs": 75,
-    "family_labels": 54,
+    "unique_source_blobs": 74,
+    "family_labels": 53,
     "train_admitted_records": 0,
     "tokenizer_count_status": "pending_recount_current_registry",
-    "receipt": "tree_intake/mlrt05_pr_editorial_wave_01_receipt.json",
+    "receipt": "content_screen_06/artifact_reconciliation.json",
     "runner_fixture_status": "pass_exact_committed_script_mock_encoder",
     "core_tokens": null,
     "with_contrast_tokens": null,
@@ -655,19 +655,19 @@
     "train_admitted_records": 0
   },
   "mlrt05_family_audit": {
-    "map": "content_screen_05/family_rights_map_v2.jsonl",
+    "map": "content_screen_06/family_rights_map_v3.jsonl",
     "receipt": "content_screen_05/overlap_receipt.json",
     "input_head": "3291c5f997a9d88ed853997e9fd6fbb1fe4fdbb1",
-    "records": 85,
-    "source_blobs": 75,
-    "canonical_families": 51,
-    "conservative_leakage_blocks": 47,
+    "records": 84,
+    "source_blobs": 74,
+    "canonical_families": 50,
+    "conservative_leakage_blocks": 46,
     "exact_duplicate_pairs": null,
     "lexical_document_overlap_candidates": null,
     "lexical_paragraph_overlap_candidates": null,
     "all_exposed_development": true,
     "training_admitted": 0,
-    "prior_audit_scope": "79-record baseline; new cards inherit existing leakage blocks; complete lexical readback pending"
+    "prior_audit_scope": "historical 79-record lexical audit; current mapping updated for added cards and source quarantine"
   },
   "mlrt05_hosted_screen": {
     "runner": "content_screen_05/hosted_screen.py",
@@ -686,7 +686,8 @@
     "rights_or_exclusion_hold": 5,
     "secret_pattern_hold": 5,
     "source_rights_hold": 3293,
-    "verified_source_bytes": 5887128
+    "verified_source_bytes": 5887128,
+    "artifact_readback": "local ZIP SHA-256/CRC and 4118 per-record receipt reconciliation passed"
   },
   "mlrt05_pr_head_notice_continuity": {
     "receipt": "tree_intake/mlrt05_pr_head_notice_receipt.json",
@@ -724,5 +725,16 @@
     "contrast_characters": 1200,
     "training_admitted_records": 0,
     "review_status": "same_assistant_review_only"
+  },
+  "mlrt06_artifact_audit": {
+    "receipt": "content_screen_06/artifact_reconciliation.json",
+    "source_rows": 4118,
+    "verified_sources": 825,
+    "content_holds": 20,
+    "held_derivative_count": 1,
+    "raw_review_tokens": 1709578,
+    "protected_scope_documents": 575,
+    "protected_scope_raw_tokens": 1304191,
+    "training_admitted_records": 0
   }
 }
