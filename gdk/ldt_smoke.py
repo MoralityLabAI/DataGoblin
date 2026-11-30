@@ -64,6 +64,13 @@ def portfolio_script(messages):
     return result
 
 
+def local_edit_script(messages):
+    result = planner_script(messages)
+    if isinstance(result, dict) and result["tool"] == "ldt_learn_plan":
+        return ci_smoke.call("ldt_portfolio_plan", {"strategy": "local_edit", "limit": 16})
+    return result
+
+
 def readonly_script(messages):
     if not ci_smoke.tool_results(messages):
         return ci_smoke.call("ldt_status", {})
@@ -119,6 +126,13 @@ def main() -> int:
             assert all(c["ok"] for c in repaired["toolCalls"]), repaired["toolCalls"]
             assert "ldt_portfolio_plan" in {t["function"]["name"] for t in ci_smoke.SEEN[0]["tools"]}
             ci_smoke.SEEN.clear()
+            ci_smoke.native_script = local_edit_script
+            edited = ci_smoke.run(binary, python, server.server_address[1], Path(tmp) / "local-edit",
+                                  "--ldt-config", str(config), "--approve", "ledger", "--skill", "ldt-investigate")
+            assert edited["ldtOutcome"]["state"] == "verified", edited
+            assert edited["ldtOutcome"]["metrics"]["local_probe_recommendations"] <= 32
+            assert all(c["ok"] for c in edited["toolCalls"]), edited["toolCalls"]
+            ci_smoke.SEEN.clear()
             ci_smoke.native_script = readonly_script
             ro = ci_smoke.run(binary, python, server.server_address[1], state, "--ldt-config", str(config),
                               "--approve", "read-only", "--prompt", "Inspect status only.")
@@ -128,6 +142,7 @@ def main() -> int:
             print(json.dumps({"ok": True, "verified": True, "queries": 5, "replay_queries": 5,
                               "planner_verified": True, "planner_queries": planned["ldtOutcome"]["queries"],
                               "repair_verified": True, "repair_queries": repaired["ldtOutcome"]["queries"],
+                              "local_edit_verified": True, "local_edit_queries": edited["ldtOutcome"]["queries"],
                               "read_only": True}))
     finally:
         server.shutdown()
