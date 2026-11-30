@@ -2,8 +2,8 @@
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import subprocess
+from pathlib import Path
 
 COMMIT = "2c9db2df5874023bf12cbb8f3b0d51e4e4ccee78"
 BLOB = "8a4f0da8965f46cab0d4954c757a9d8fa094020f"
@@ -38,7 +38,14 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("xb") as f:
         f.write(raw)
-    print(json.dumps({"records": len(rows), "sha256": hashlib.sha256(raw).hexdigest(), "admitted_tokens": 0, "token_count": None, "status": "candidate_only"}, indent=2))
+    receipt = {
+        "records": len(rows),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "admitted_tokens": 0,
+        "token_count": None,
+        "status": "candidate_only",
+    }
+    print(json.dumps(receipt, indent=2))
 
 if __name__ == "__main__":
     main()
