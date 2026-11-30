@@ -33,6 +33,56 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def decode_accounting(row):
+    """Count fed positions, not emitted tokens; the final token is not fed."""
+    stat = row["stats"]
+    committed = row["tokens"] - 1
+    proposed = stat.get("proposed_guesses", 0)
+    accepted = stat.get("accepted_guesses", 0)
+    rounds = stat.get("rounds", committed)
+    target_rows = stat.get("target_rows", committed)
+    require(0 <= accepted <= proposed, "invalid accepted/proposed count")
+    require(rounds + accepted == committed, "committed row accounting mismatch")
+    require(rounds + proposed == target_rows, "target row accounting mismatch")
+    require(stat.get("committed_rows", committed) == committed, "explicit committed count mismatch")
+    require(stat.get("rejected_suffix_rows", proposed - accepted) == proposed - accepted,
+            "explicit rejected count mismatch")
+    require(rounds > 0 and committed > 0, "invalid decode denominator")
+    return rounds, target_rows, committed
+
+
+def economics(rows, groups, arm):
+    """Exact factorization of observed decode speedup into progress and round cost.
+
+    Counts are row-equivalents, not MAC counts or independent measures of
+    memory traffic. Timings retain the original host and workload variation.
+    """
+    rounds = target_rows = committed = 0
+    for row in rows:
+        r, t, c = decode_accounting(row)
+        rounds += r
+        target_rows += t
+        committed += c
+    base = [g["ordinary"] for g in groups.values()]
+    baseline_rows = sum(r["tokens"] - 1 for r in base)
+    base_s = sum(r["stats"]["decode_seconds"] for r in base)
+    arm_s = sum(r["stats"]["decode_seconds"] for r in rows)
+    require(baseline_rows == committed and base_s > 0 and arm_s > 0, "invalid paired decode denominator")
+    progress = committed / rounds
+    relative_cost = (arm_s / rounds) / (base_s / baseline_rows)
+    speedup = base_s / arm_s
+    require(math.isclose(speedup, progress / relative_cost, rel_tol=1e-12), "factorization mismatch")
+    draft_s = sum(r["stats"].get("draft_seconds", 0.) for r in rows)
+    return {
+        "rounds": rounds, "committed_rows": committed, "target_rows": target_rows,
+        "rejected_rows": target_rows - committed,
+        "committed_per_round": progress, "target_row_amplification": target_rows / committed,
+        "round_latency_ratio": relative_cost, "decode_speedup": speedup,
+        "draft_fraction_of_decode": draft_s / arm_s,
+        "diagnostic_oracle": arm.startswith("oracle_"),
+    }
+
+
 def metric(rows, groups, arm):
     pairs = []
     by_root = defaultdict(list)
@@ -68,6 +118,7 @@ def metric(rows, groups, arm):
         "accepted": sum(r["stats"].get("accepted_guesses", 0) for r in rows),
         "proposed": sum(r["stats"].get("proposed_guesses", 0) for r in rows),
         "diagnostic_oracle": arm.startswith("oracle_"),
+        "decode_economics": economics(rows, groups, arm),
     }
     return result
 
