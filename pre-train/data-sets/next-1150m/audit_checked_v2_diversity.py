@@ -193,7 +193,8 @@ def audit(indexes, work, approve):
             "counts": dict(totals), "selected_positions_by_lane": dict(by_lane),
             "cross_root_overlap_threshold": CROSS_THRESHOLD, "prior_candidate_overlap_threshold": PRIOR_THRESHOLD,
             "admitted_positions": 0, "training_ready": False,
-            "boundary": "Candidate-only novelty screen against one prior synthetic dataset; private history/eval pending.",
+            "boundary": "Candidate-only novelty screen against one prior synthetic dataset; "
+                        "private history/eval pending.",
         }
         # Install complete replay only after regeneration and quality checks.
         review = {
