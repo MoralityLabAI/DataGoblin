@@ -282,9 +282,9 @@ def campaign():
                 rows.append({'family': family, 'width': width, 'horizon': h, 'capacity': cap, 'mode': mode,
                              'stop': planner.reason, 'records': len(cert),
                              'gap': float(Fraction(got.upper - got.lower, scale)),
-                             'regret': float(Fraction(opt - got.lower, scale)), 'seconds': seconds, 'check_s': check_s,
-                             'count_calls': count_calls, 'exact_s': exact_s, 'exact_backups': exact_backups,
-                             **planner.stats})
+                             'regret': float(Fraction(opt - got.lower, scale)), 'seconds': seconds,
+                             'check_s': check_s, 'count_calls': count_calls, 'exact_s': exact_s,
+                             'exact_backups': exact_backups, **planner.stats})
     return rows
 
 
