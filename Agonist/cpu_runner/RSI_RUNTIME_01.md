@@ -279,3 +279,25 @@ a distinct K02 binary and qualifies it against the original at forced AVX2
 dispatch on width-256 three-block random-weight Q4 fixtures. Record minimum
 and median paired decode ratios and require every completed round to meet
 the 3% gate for eligibility. Real-weight confirmation remains necessary.
+
+## RSI-K03: split integer dot-product dependency chains in Q4 VNNI GEMV
+
+The feature `rsi-q4-vnni-split-dot` targets the single-stream AVX-512 VNNI
+kernel used by the Ryzen AI 9 365 path. Instead of accumulating 16 successive
+dot products into one integer register for each 64-element K-block, it
+accumulates low and high nibbles into independent registers and combines them
+once before the unchanged FP32 FMA scaling. The worst-case magnitude is
+64*15*128 = 122880, safely inside i32; grouping these integer additions
+preserves the result. The performance hypothesis is improved instruction
+level parallelism, at the cost of extra registers and one integer add.
+Batch >= 2 retains the original algorithm. The default build uses the original
+single-chain path.
+
+The direct Rust test compares both implementations bitwise across partial
+output tiles, single- and multi-tile ranges, K up to 2048, signed activation
+extremes, and batch sizes 1, 3, and 8. The end-to-end benchmark uses a
+separate feature-enabled binary and matched Q4 single-stream fixtures with
+different prefix lengths. If the CI host lacks VNNI, it archives an explicit
+unsupported-host receipt; that is not correctness or speed qualification.
+Three completed rounds with a minimum speedup of 1.03 are necessary for
+fixture eligibility; real-weight qualification is still required.

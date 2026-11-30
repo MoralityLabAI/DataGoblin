@@ -61,6 +61,18 @@ jobs:
             --baseline-library Agonist/cpu_runner/native_kernels/target/release/libaleph_cpu_kernels.so \
             --candidate-library "${RUNNER_TEMP}/rsi-k02/release/libaleph_cpu_kernels.so" \
             --out native-certstop-receipts/rsi-k02.json
+      - name: Build RSI-K03 VNNI split-dot and test original parity
+        working-directory: Agonist/cpu_runner/native_kernels
+        run: |
+          cargo test --release --features rsi-q4-vnni-split-dot --target-dir "${RUNNER_TEMP}/rsi-k03" rsi_k03_split_dot_matches_original -- --nocapture
+          cargo build --release --features rsi-q4-vnni-split-dot --target-dir "${RUNNER_TEMP}/rsi-k03"
+      - name: Qualify RSI-K03 on single-stream Q4 fixture when supported
+        run: |
+          python -m Agonist.cpu_runner.rsi_fixture_benchmark \
+            --candidate k03 \
+            --baseline-library Agonist/cpu_runner/native_kernels/target/release/libaleph_cpu_kernels.so \
+            --candidate-library "${RUNNER_TEMP}/rsi-k03/release/libaleph_cpu_kernels.so" \
+            --out native-certstop-receipts/rsi-k03.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

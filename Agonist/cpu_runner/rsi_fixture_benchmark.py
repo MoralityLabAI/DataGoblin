@@ -17,7 +17,7 @@ def main():
     parser.add_argument("--baseline-library", type=Path, required=True)
     parser.add_argument("--candidate-library", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--candidate", choices=("k01", "k02"), default="k01")
+    parser.add_argument("--candidate", choices=("k01", "k02", "k03"), default="k01")
     args = parser.parse_args()
     if args.out.exists():
         parser.error("fresh receipt path required")
@@ -35,19 +35,36 @@ def main():
         # Force AVX2 in both binaries; the control uses the existing scalar P16 fallback.
         profiles = [{"isa": "avx2", "threads": t, "affinity": "os_default"} for t in range(1, cap + 1)]
         dtype, variant, identity = "q4", "q4-medium", "RSI-K02-q4-p16-avx2"
+    elif args.candidate == "k03":
+        from . import native_backend as nb
+
+        caps = nb.cpu_caps()
+        required = ("avx512f", "avx512bw", "avx512dq", "avx512vl", "avx512vnni")
+        if not all(caps.get(key, False) for key in required):
+            write_json(args.out, {"candidate": "RSI-K03-q4-vnni-split-dot",
+                                  "scope": "public_random_weight_fixture_only",
+                                  "status": "unsupported_host", "cpu_caps": caps,
+                                  "fully_matched": False, "speed_gate": False})
+            print("RSI-K03 unsupported_host; no performance evidence")
+            return
+        profiles = [{"isa": "avx512", "threads": t, "affinity": "os_default"} for t in range(1, cap + 1)]
+        dtype, variant, identity = "q4", "q4-medium", "RSI-K03-q4-vnni-split-dot"
     else:
         profiles = [{"isa": "scalar", "threads": 1, "affinity": "os_default"},
                     {"isa": "auto", "threads": cap, "affinity": "os_default"}]
         dtype, variant, identity = "fp32", "tiny", "RSI-K01-rope-chunks"
     # Public synthetic tokens; no private checkpoint, roots, or external model calls.
+    geometry = ((1, 8, 24), (1, 16, 24), (1, 32, 24)) if args.candidate == "k03" else (
+        (1, 8, 16), (2, 16, 16), (4, 24, 16)
+    )
     cases = [{"prompt": [[(i * 13 + b * 7 + 1) % 128 for i in range(p)] for b in range(batch)],
               "continuation": [[(i * 11 + b * 3 + 5) % 128 for i in range(s)] for b in range(batch)]}
-             for batch, p, s in ((1, 8, 16), (2, 16, 16), (4, 24, 16))]
+             for batch, p, s in geometry]
     source = hashlib.sha256(("fixture-v1:" + variant).encode()).hexdigest()
     spec = {"fixture": True, "dtype": dtype, "fixture_variant": variant, "source_sha256": source,
             "baseline_library": {"path": str(baseline), "sha256": before},
             "candidate_library": {"path": str(candidate), "sha256": after},
-            "baseline": {"isa": "avx2" if args.candidate == "k02" else "auto",
+            "baseline": {"isa": profiles[0]["isa"] if args.candidate != "k01" else "auto",
                          "threads": 1, "affinity": "os_default"},
             "profiles": profiles, "cases": cases, "thread_cap": cap, "rounds": 3,
             "timeout_s": 120, "budget_s": 720}
@@ -65,7 +82,9 @@ def main():
     print(f"{identity} complete={receipt['fully_matched']}; "
           f"rounds={receipt['completed_rounds']}; "
           f"process ratio={receipt.get('median_process_speedup')}; "
-          f"binary decode ratio={receipt.get('median_binary_decode_speedup')}")
+          f"binary decode ratio={receipt.get('median_binary_decode_speedup')}; "
+          f"minimum ratio={receipt.get('minimum_binary_decode_speedup')}; "
+          f"speed gate={receipt.get('speed_gate')}")
     if not receipt["fully_matched"]:
         raise SystemExit("candidate did not pass matched qualification")
 

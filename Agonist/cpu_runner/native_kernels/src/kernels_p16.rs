@@ -450,6 +450,26 @@ pub unsafe fn gemm_q4_p16_avx512_vnni(
     rt_start: usize,
     rt_end: usize,
 ) {
+    gemm_q4_p16_vnni_impl::<{ cfg!(feature = "rsi-q4-vnni-split-dot") }>(
+        qs, d_f16, qx, sx, bx, out, batch, n, k_pad, rt_start, rt_end,
+    );
+}
+
+/// K03 changes integer dependency chains only for the batch-one GEMV path.
+#[target_feature(enable = "avx512f,avx512bw,avx512dq,avx512vl,avx512vnni,f16c")]
+unsafe fn gemm_q4_p16_vnni_impl<const SPLIT_DOT: bool>(
+    qs: &[Aligned64],
+    d_f16: &[u16],
+    qx: *const i8,
+    sx: *const f32,
+    bx: *const f32,
+    out: *mut f32,
+    batch: usize,
+    n: usize,
+    k_pad: usize,
+    rt_start: usize,
+    rt_end: usize,
+) {
     let k_blocks = k_pad / 64;
     let qsp = qs.as_ptr();
     let dp = d_f16.as_ptr();
@@ -483,6 +503,8 @@ pub unsafe fn gemm_q4_p16_avx512_vnni(
                 }
                 let mut isum0 = zero;
                 let mut isum1 = zero;
+                let mut hi_sum0 = zero;
+                let mut hi_sum1 = zero;
                 let x_kb = qx_i32.add(kb * 16);
 
                 for c in 0..8 {
@@ -493,19 +515,31 @@ pub unsafe fn gemm_q4_p16_avx512_vnni(
                     let lo0 = _mm512_and_si512(p0, mask0f);
                     let hi0 = _mm512_and_si512(_mm512_srli_epi16(p0, 4), mask0f);
                     isum0 = _mm512_dpbusd_epi32(isum0, lo0, x_lo);
-                    isum0 = _mm512_dpbusd_epi32(isum0, hi0, x_hi);
+                    if SPLIT_DOT {
+                        hi_sum0 = _mm512_dpbusd_epi32(hi_sum0, hi0, x_hi);
+                    } else {
+                        isum0 = _mm512_dpbusd_epi32(isum0, hi0, x_hi);
+                    }
 
                     let p1 = _mm512_load_si512(qp1.add(c) as *const __m512i);
                     let lo1 = _mm512_and_si512(p1, mask0f);
                     let hi1 = _mm512_and_si512(_mm512_srli_epi16(p1, 4), mask0f);
                     isum1 = _mm512_dpbusd_epi32(isum1, lo1, x_lo);
-                    isum1 = _mm512_dpbusd_epi32(isum1, hi1, x_hi);
+                    if SPLIT_DOT {
+                        hi_sum1 = _mm512_dpbusd_epi32(hi_sum1, hi1, x_hi);
+                    } else {
+                        isum1 = _mm512_dpbusd_epi32(isum1, hi1, x_hi);
+                    }
                 }
 
                 let sxv = _mm512_set1_ps(*sx.add(kb));
                 let bxv = _mm512_set1_ps(*bx.add(kb));
                 let d0 = _mm512_cvtph_ps(_mm256_loadu_si256(d_base0.add(kb * 16) as *const __m256i));
                 let d1 = _mm512_cvtph_ps(_mm256_loadu_si256(d_base1.add(kb * 16) as *const __m256i));
+                if SPLIT_DOT {
+                    isum0 = _mm512_add_epi32(isum0, hi_sum0);
+                    isum1 = _mm512_add_epi32(isum1, hi_sum1);
+                }
                 let t0 = _mm512_fmadd_ps(_mm512_cvtepi32_ps(isum0), sxv, bxv);
                 let t1 = _mm512_fmadd_ps(_mm512_cvtepi32_ps(isum1), sxv, bxv);
                 acc0 = _mm512_fmadd_ps(d0, t0, acc0);
@@ -524,6 +558,7 @@ pub unsafe fn gemm_q4_p16_avx512_vnni(
             for kb in 0..k_blocks {
                 let qp = qs_base.add(kb * 8);
                 let mut isum = zero;
+                let mut hi_sum = zero;
                 let x_kb = qx_i32.add(kb * 16);
                 for c in 0..8 {
                     let x_lo = _mm512_set1_epi32(*x_kb.add(c * 2));
@@ -532,11 +567,18 @@ pub unsafe fn gemm_q4_p16_avx512_vnni(
                     let lo = _mm512_and_si512(p, mask0f);
                     let hi = _mm512_and_si512(_mm512_srli_epi16(p, 4), mask0f);
                     isum = _mm512_dpbusd_epi32(isum, lo, x_lo);
-                    isum = _mm512_dpbusd_epi32(isum, hi, x_hi);
+                    if SPLIT_DOT {
+                        hi_sum = _mm512_dpbusd_epi32(hi_sum, hi, x_hi);
+                    } else {
+                        isum = _mm512_dpbusd_epi32(isum, hi, x_hi);
+                    }
                 }
                 let sxv = _mm512_set1_ps(*sx.add(kb));
                 let bxv = _mm512_set1_ps(*bx.add(kb));
                 let d0 = _mm512_cvtph_ps(_mm256_loadu_si256(d_base.add(kb * 16) as *const __m256i));
+                if SPLIT_DOT {
+                    isum = _mm512_add_epi32(isum, hi_sum);
+                }
                 acc = _mm512_fmadd_ps(d0, _mm512_fmadd_ps(_mm512_cvtepi32_ps(isum), sxv, bxv), acc);
             }
             store_row16(out, 0, n, r0, acc);
@@ -1361,5 +1403,69 @@ mod rsi_k02_tests {
                 }
             }
         }
+    }
+}
+
+
+#[cfg(test)]
+mod rsi_k03_tests {
+    use super::{gemm_q4_p16_vnni_impl, Aligned64};
+
+    #[test]
+    fn rsi_k03_split_dot_matches_original() {
+        if !(std::arch::is_x86_feature_detected!("avx512f")
+            && std::arch::is_x86_feature_detected!("avx512bw")
+            && std::arch::is_x86_feature_detected!("avx512dq")
+            && std::arch::is_x86_feature_detected!("avx512vl")
+            && std::arch::is_x86_feature_detected!("avx512vnni")
+            && std::arch::is_x86_feature_detected!("f16c"))
+        {
+            eprintln!("K03 VNNI execution unavailable on this host");
+            return;
+        }
+        // Tile pair, tail tile, partial output row and nonzero tile start.
+        for n in [1usize, 16, 29, 32, 47, 64, 79] {
+            let tiles = (n + 15) / 16;
+            for k in [64usize, 128, 256, 2048] {
+                let blocks = k / 64;
+                let mut qs = vec![Aligned64::zeroed(); tiles * blocks * 8];
+                for (i, line) in qs.iter_mut().enumerate() {
+                    for (j, byte) in line.0.iter_mut().enumerate() {
+                        *byte = ((i * 47 + j * 29 + 255) % 256) as u8;
+                    }
+                }
+                let d: Vec<u16> = (0..tiles * blocks * 16)
+                    .map(|i| [0x3c00, 0x3800, 0x3555, 0x0000, 0xbc00][i % 5])
+                    .collect();
+                for batch in [1usize, 3, 8] {
+                    // i32 backing storage meets the original kernel's alignment requirement.
+                    let qx: Vec<i32> = (0..batch * k / 4)
+                        .map(|i| i32::from_le_bytes(std::array::from_fn(|j| ((i * 4 + j) * 73 + 128) as u8)))
+                        .collect();
+                    let sx: Vec<f32> = (0..batch * blocks).map(|i| (i + 1) as f32 * 0.003).collect();
+                    let bx: Vec<f32> = (0..batch * blocks).map(|i| (i as f32 - 3.0) * 0.23).collect();
+                    for start in [0, tiles - 1] {
+                        let mut expected = vec![12345.0f32; batch * n + 5];
+                        let mut actual = expected.clone();
+                        unsafe {
+                            gemm_q4_p16_vnni_impl::<false>(
+                                &qs, &d, qx.as_ptr().cast(), sx.as_ptr(), bx.as_ptr(),
+                                expected.as_mut_ptr(), batch, n, k, start, tiles,
+                            );
+                            gemm_q4_p16_vnni_impl::<true>(
+                                &qs, &d, qx.as_ptr().cast(), sx.as_ptr(), bx.as_ptr(),
+                                actual.as_mut_ptr(), batch, n, k, start, tiles,
+                            );
+                        }
+                        assert_eq!(
+                            actual.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
+                            expected.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
+                            "n={n}, k={k}, batch={batch}, start={start}",
+                        );
+                    }
+                }
+            }
+        }
+        eprintln!("K03 VNNI split-dot execution checked");
     }
 }
