@@ -248,8 +248,15 @@ def study(spec, directory, *, call=invoke):
     for i in range(spec["rounds"]):
         shift = i % len(profiles)
         ordered = [vars(p) for p in [*profiles[shift:], *profiles[:shift]]]
-        hot, cold = None, []
-        for mode in (("resident", "cold") if i % 2 == 0 else ("cold", "resident")):
+        hot, cold, original = None, [], None
+        distinct = candidate["sha256"] != library["sha256"]
+        modes = ["baseline", "resident", "cold"] if distinct else ["resident", "cold"]
+        for mode in (modes if i % 2 == 0 else reversed(modes)):
+            if mode == "baseline":
+                original = run("evaluate", library, ordered)
+                if not original.get("complete"):
+                    break
+                continue
             if mode == "resident":
                 hot = run("evaluate", candidate, ordered)
                 if not hot.get("complete"):
@@ -262,10 +269,20 @@ def study(spec, directory, *, call=invoke):
                 if len(cold) != len(ordered) or not all(x.get("complete") for x in cold):
                     break
         ratio = matched_ratio(hot or {}, cold)
-        receipt["rounds"].append({"index": i, "resident": hot, "cold": cold, "ratio": ratio})
-        if ratio is None:
+        binary_ratio = None
+        if distinct and original and original.get("complete") and hot and hot.get("complete"):
+            before = sum(r["trial"]["decode_s"] for r in original["rows"])
+            after = sum(r["trial"]["decode_s"] for r in hot["rows"])
+            if before > 0 and after > 0:
+                binary_ratio = before / after
+        receipt["rounds"].append({"index": i, "resident": hot, "cold": cold, "ratio": ratio,
+                                  "baseline_binary_worker": original, "binary_decode_ratio": binary_ratio})
+        if ratio is None or (distinct and binary_ratio is None):
             break
-    receipt["completed_rounds"] = sum(r["ratio"] is not None for r in receipt["rounds"])
+    receipt["completed_rounds"] = sum(
+        r["ratio"] is not None and (candidate["sha256"] == library["sha256"] or r["binary_decode_ratio"] is not None)
+        for r in receipt["rounds"]
+    )
     receipt["fully_matched"] = receipt["completed_rounds"] == spec["rounds"]
     receipt["wall_s"] = time.perf_counter() - start
     return receipt

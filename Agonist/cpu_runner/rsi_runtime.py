@@ -247,9 +247,10 @@ class Evaluator:
                 "verification_s": verification_s}
 
 
-def evaluate(evaluator, baseline, candidates, *, repeats, budget_s, min_gain):
+def evaluate(evaluator, baseline, candidates, *, repeats, budget_s, min_gain, oracle=None):
     started = time.monotonic()
-    oracle = evaluator.oracle(baseline)
+    if oracle is None:
+        oracle = evaluator.oracle(baseline)
     rows = []
     for candidate in candidates:
         trials, ratios = [], []
@@ -317,9 +318,22 @@ def main():
     parser.add_argument("--rtol", type=float, default=1e-5)
     parser.add_argument("--cache-mib", type=int, default=128)
     parser.add_argument("--oracle-mib", type=int, default=128)
-    parser.add_argument("--split", choices=("dev", "confirm"), default="dev")
+    parser.add_argument("--split", choices=("train", "dev", "confirm"), default="dev")
     parser.add_argument("--deployment-study", action="store_true", help="matched cold-model vs resident episodes")
+    parser.add_argument("--search-study", action="store_true")
+    parser.add_argument("--search-arm", action="append")
+    parser.add_argument("--max-proposals", type=int, default=3)
+    parser.add_argument("--search-seed", type=int, default=137)
+    parser.add_argument("--agent-port", type=int, default=8080)
+    parser.add_argument("--agent-model")
+    parser.add_argument("--student-model")
+    parser.add_argument("--student-port", type=int, default=8080)
+    parser.add_argument("--memory", type=Path)
+    parser.add_argument("--memory-sha256")
+    parser.add_argument("--train-roots", type=Path)
     args = parser.parse_args()
+    if args.deployment_study and args.search_study:
+        parser.error("select a single experiment mode")
     baseline = parse_profile(args.baseline)
     candidates = [parse_profile(x) for x in args.candidate]
     if not 1 <= len(candidates) <= MAX_PROFILES or len(set([*candidates, baseline])) != len(candidates) + 1:
@@ -381,10 +395,13 @@ def main():
     def make_evaluator(model):
         return Evaluator(model, cases, word, atol=args.atol, rtol=args.rtol, cache_limit=args.cache_mib << 20)
 
-    receipt = {"schema": "rsi-runtime-02-v1" if args.deployment_study else "rsi-runtime-01-v1",
+    receipt = {"schema": ("rsi-runtime-search-v1" if args.search_study else
+                          "rsi-runtime-02-v1" if args.deployment_study else "rsi-runtime-01-v1"),
                "fixture": args.fixture, "split": args.split,
                "checkpoint_sha256": args.sha256.lower() if args.sha256 else None,
-               "cases_sha256": case_digest(cases), "dtype": args.dtype, "pack_mode": "prepacked16",
+               "cases_sha256": case_digest(cases),
+               "root_hashes": [case_digest([{"prompt": c["prompt"]}]) for c in cases],
+               "dtype": args.dtype, "pack_mode": "prepacked16",
                "config": asdict(cfg), "word": word, "kv_dtype": "fp32",
                "baseline": asdict(baseline), "requested_profiles": [asdict(x) for x in candidates],
                "repeats": args.repeats, "atol": args.atol, "rtol": args.rtol, "min_gain": args.min_gain,
@@ -398,6 +415,43 @@ def main():
         receipt["deployment"] = run_deployment(
             make_model, make_evaluator, baseline, candidates, repeats=args.repeats, budget_s=args.budget_s,
         )
+    elif args.search_study:
+        from .rsi_search import local_completion, search
+
+        arms = args.search_arm or ["autotune", "uniform"]
+        if "student" in arms and (not args.student_model or "retrieval" not in arms):
+            parser.error("student comparison requires a student model and retrieval teacher arm")
+        if any(a not in ("autotune", "uniform", "student") for a in arms) and not args.agent_model:
+            parser.error("agent arms require an operator-specified local model")
+        memory = []
+        roots = set()
+        if args.memory:
+            if not args.train_roots or file_sha256(args.memory) != args.memory_sha256:
+                parser.error("memory requires pinned file and operator train-root ledger")
+            memory = json.loads(args.memory.read_text())
+            roots = set(json.loads(args.train_roots.read_text())["train"])
+            if args.split != "train" and roots.intersection(receipt["root_hashes"]):
+                parser.error("evaluation roots overlap retrieval train roots")
+        context = {"config": asdict(cfg), "word": list(word), "dtype": args.dtype, "cpu_caps": caps,
+                   "mechanism": "cyclic fixed-depth recurrence; per-visit FP32 KV; resident packed weights"}
+
+        def complete(arm, messages, timeout_s):
+            student = arm == "student"
+            return local_completion(args.student_port if student else args.agent_port,
+                                    args.student_model if student else args.agent_model, messages, timeout_s)
+
+        model = make_model()
+        try:
+            receipt["agent_model"] = args.agent_model
+            receipt["student_model"] = args.student_model
+            receipt["memory_sha256"] = args.memory_sha256
+            receipt["search"] = search(
+                make_evaluator(model), baseline, candidates, repeats=args.repeats, budget_s=args.budget_s,
+                min_gain=args.min_gain, max_proposals=min(args.max_proposals, len(candidates)), seed=args.search_seed,
+                arms=arms, context=context, complete=complete, memory=memory, allowed_roots=roots, fixture=args.fixture,
+            )
+        finally:
+            model.close()
     else:
         started = time.perf_counter()
         model = make_model()
