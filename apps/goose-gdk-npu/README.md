@@ -38,3 +38,24 @@ Offline checks are packet checks; successful native runner receipts report exact
 ## Qualification
 
 Python classification tests and the native GDK Rust build/test plus loopback mock-provider tool round trip run on CI; the mock is a clearly labeled synthetic fixture. Physical hardware and package capture require the actual operator artifact and local receipts.
+
+## v0.2: actual checkpoint-derived Tile64 probe
+
+The CPU reference is [CPU-LOOP PR #129](https://github.com/MoralityLabAI/DataGoblin/tree/7017ba397f8f4ab04581fb4023a23094f35fcb09/Agonist/cpu_runner). Its 10M and 100M native F32 checkpoint identities are pinned. For another trusted local checkpoint use its independently supplied SHA-256. The probe streams the whole file for SHA-256 verification, reads only one 64x64 projection tile, and uses per-tile symmetric INT8 weights and scaled INT16 state. It does not instantiate the full checkpoint or download model weights.
+
+```powershell
+python checkpoint_probe.py prepare --checkpoint "C:\models\model.safetensors" --known 100m --tensor blocks.1.q.weight --row 0 --col 0 --out checkpoint64
+python checkpoint_probe.py attach --evidence evidence.json --fixture checkpoint64 --out checkpoint-evidence.json
+cargo run -- checkpoint-evidence.json runs "Review the checkpoint tile quantization and prepare a qualification plan."
+```
+
+The default activation is seeded synthetic; alternatively provide a JSON array of exactly 64 measured activation values using --activation-json (operator asserted, not independently captured). Projection keys and aligned tile offsets are explicit. The fixed-point kernel computes x + trunc(Wq*xq/256), with i16 saturation. Subtracting x and rescaling gives a partial matvec estimate, separating weight/activation quantization error from integer rounding/saturation. This is not an actual transformer block: attention, normalization, nonlinear FFN, cross-tile accumulation and full checkpoint logit parity remain open.
+
+Optional operator-only dispatch after the usual native Windows preflight, using the same trusted artifact and exactly one four-column tile64 invocation:
+
+```powershell
+python checkpoint_probe.py dispatch --package $pkg --fixture checkpoint64 --out checkpoint-offline --offline-check
+python checkpoint_probe.py dispatch --package $pkg --fixture checkpoint64 --out checkpoint-live --allow-device-execution --accept-unverified-partition
+```
+
+The second command requires explicit acceptance of unresolved partition width; stop on failure. Each result preserves dispatch wait and runner stdout, never automatically retries or substitutes a target. The attach command currently imports CPU preparation evidence only; preserve device results separately. CI constructs a small synthetic safetensors fixture and cross-checks the exact generated packet with the existing compiled C++ Tile64 CPU kernel. Real checkpoint and hardware qualification remain local.

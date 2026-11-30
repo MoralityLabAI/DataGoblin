@@ -16,7 +16,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: c++ -std=c++17 -O2 -shared -fPIC Agonist/xdna_loop/tile64.cc -o /tmp/dg_tile64.so
       - run: python -m unittest discover -s apps/goose-gdk-npu/tests -v
+        env:
+          DG_TILE64_CPU_LIB: /tmp/dg_tile64.so
   native:
     strategy:
       matrix:
