@@ -1,0 +1,83 @@
+# RSI-RUNTIME-01: Resident-weight CPU profile gym
+
+Status: implementation / unqualified. Inspired by [SGLang #53817](https://github.com/sgl-project/sglang/pull/53817).
+This first rung uses the existing CPU-LOOP-03 Rust FFI and retains one native
+packed-weight handle for the entire run. A candidate is a typed, precompiled
+ISA / thread-count / affinity profile. It is not executable agent-supplied
+code, a new kernel, a graph hot-reload API, or a live serving change.
+
+## Invariants
+
+Frozen checkpoint, packing, precision, cyclic schedule, fixed depth, per-visit
+FP32 KV, identical prompt and teacher-forced continuation tokens. Each trial
+constructs a private pool and new sessions. The pool is destroyed before the
+next profile. Compare all teacher-forced logits against the original profile
+and compare exact top-1 and greedy native decode sequences. Log absolute error,
+paired decode time, prefill time, pool setup time and resident weight bytes.
+After every pair, recreate the baseline and check its outputs again. Stop on
+failed restore or exception. A native process crash requires an isolated worker
+restart; pointer identity is not a proof of weight contents or process integrity.
+
+## Run
+
+From repository root, with the native crate built and PyTorch installed:
+
+    python -m pytest Agonist/cpu_runner/test_rsi_runtime.py
+    python -m Agonist.cpu_runner.rsi_runtime --fixture --dtype fp32 \
+      --baseline auto:2:os_default --candidate auto:1:os_default \
+      --candidate auto:4:os_default --out /tmp/rsi_fixture.json
+
+Real run: use an isolated operator-owned CPU process with an external hard
+wall-time and RSS cap. No GPU or model download. Supply the verified native
+FP32 safetensors checkpoint and a private dev cases file. The checkpoint is
+hashed and geometry-checked before streaming, with the assumption that the
+operator does not mutate the file during load. Never commit private inputs.
+Example case file format (real runs require 2..32 cases):
+
+    [{"prompt":[[11,12]],"continuation":[[13,14]]},
+     {"prompt":[[21,22]],"continuation":[[23,24]]}]
+
+    python -m Agonist.cpu_runner.rsi_runtime --checkpoint /path/model.safetensors \
+      --sha256 <64-character-source-digest> --cases /path/dev.json \
+      --dtype q4 --baseline auto:2:os_default \
+      --candidate auto:4:os_default --candidate avx2:2:os_default \
+      --thread-cap 4 --budget-s 600 --out /path/dev_receipt.json
+
+Select on dev; freeze one candidate and repeat the exact command on separate
+operator-custodied confirm cases with --split confirm and a fresh output path.
+The program labels evidence eligible_confirmation only, even on confirm.
+A human or independent verifier must check split custody, checkpoint/profile
+identity, code commit, process resource receipts and quality before promotion.
+Fixture results cannot promote anything. CLI budget is a cooperative limit
+between pairs, not a hard interrupt; the KV cap excludes model and scratch RAM.
+Log native library digest, source commit, resource cap and machine/power state
+in the operator handoff. Run at least three paired rounds with alternating
+order. All observed ratios must meet the 3% floor; this minimum is not a
+confidence bound. No real run has been executed by the implementation author.
+
+## Follow-up experimental ladder
+
+1. Native real-weight dispatch qualification (this PR). Confirm on separate
+   prompts, context/batch buckets and a restarted worker. Report failed trials.
+2. Compare a real cold reload against resident-profile selection with equal
+   wall-clock budgets and fixed candidate evaluation counts. Keep deployment,
+   decode and full task cost separate; no cold-speedup claim from this PR.
+3. Use phase profiling to nominate exactly one native kernel family. Introduce
+   versioned ABI and immutable candidate binary identities. Build, review, and
+   qualify candidates in isolated workers before linking them to resident
+   weights; a new shared library is not automatically safe or unloadable.
+4. Compare conventional autotuning, agent proposal, profiler-informed agent,
+   mechanistic-informed agent, and retrieval-informed agent under equal
+   budgets, with cold and resident deployment crossed where practical.
+   Include rejected candidates, crashes, setup costs and censoring.
+5. Keep exact-preservation and approximate semantic changes in separate tracks.
+   Adaptive depth, shared KV, altered quantization and block-major schedules
+   require independent task-quality gates. Export only train-split verified
+   trajectories; keep dev and confirm evidence out of training.
+6. Integrate a reviewed recipe into GDK hillclimb before autonomous promotion.
+   Do not expose arbitrary code execution to a serving engine.
+
+For a deployment horizon H, report the observed saved CPU-seconds
+H*(baseline seconds/request - candidate seconds/request) divided by total
+discovery, build, verification and deployment CPU-seconds. Do not infer
+self-improvement from a microbenchmark or a fixture. 
