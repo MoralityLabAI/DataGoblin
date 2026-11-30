@@ -1,0 +1,70 @@
+name: Aleph AFP and native research final source sweep
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+    paths:
+      - '.github/workflows/aleph-afp-native-sweep.yml'
+permissions:
+  contents: read
+jobs:
+  collect:
+    if: >-
+      github.repository == 'MoralityLabAI/DataGoblin' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'data/aleph-afp-native-final-sweep-20261130'
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [afp, native]
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' numpy pyarrow zstandard
+      - run: python pre-train/data-sets/next-1150m/audit_afp_native_sweep.py --self-test
+      - name: Measure source-only candidates
+        env:
+          SOURCE: ${{ matrix.source }}
+        run: |
+          set -euo pipefail
+          if [ "$SOURCE" = native ]; then
+            python pre-train/data-sets/aleph-first-tranche-bundle-20261130/restore_bundle.py --out "$RUNNER_TEMP/bundle.zip" --extract "$RUNNER_TEMP/bundle"
+          fi
+          python pre-train/data-sets/next-1150m/audit_afp_native_sweep.py --source "$SOURCE" --indexes "$RUNNER_TEMP/bundle" --out "$RUNNER_TEMP/$SOURCE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afp-native-sweep-${{ matrix.source }}
+          path: ${{ runner.temp }}/${{ matrix.source }}/
+          if-no-files-found: error
+  persist:
+    if: ${{ always() && !cancelled() && github.repository == 'MoralityLabAI/DataGoblin' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'data/aleph-afp-native-final-sweep-20261130' }}
+    needs: collect
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: afp-native-sweep-*
+          path: ${{ runner.temp }}/results
+      - name: Persist completed source pointer indexes
+        run: |
+          set -euo pipefail
+          DEST="pre-train/data-sets/next-1150m/afp-native-sweep"
+          mkdir -p "$DEST"
+          cp -r "$RUNNER_TEMP/results/"* "$DEST/"
+          find "$DEST" -type f -size +20M -print | tee "$RUNNER_TEMP/oversized"
+          test ! -s "$RUNNER_TEMP/oversized"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$DEST"
+          git commit -m "Persist pinned AFP and additional native report indexes"
+          git push origin "HEAD:refs/heads/data/aleph-afp-native-final-sweep-20261130"
