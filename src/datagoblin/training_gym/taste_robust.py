@@ -24,7 +24,7 @@ def extension_mask(code, n, arity):
     kind, threshold, flip, *ids = code
     if ids != sorted(set(ids)) or not arity < len(ids) <= n or any(not 0 <= i < n for i in ids):
         raise ValueError("invalid extension features")
-    if flip not in (0, 1) or not (kind == 0 and threshold == 0 or kind == 1 and 2 <= threshold < len(ids)):
+    if flip not in (0, 1) or not ((kind == 0 and threshold == 0) or (kind == 1 and 2 <= threshold < len(ids))):
         raise ValueError("invalid extension operator")
     out = 0
     for row in range(1 << n):

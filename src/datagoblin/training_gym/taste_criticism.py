@@ -332,7 +332,7 @@ def reference(p, arm, rng):
     base_arm = arm in ("base", "base_selective")
     count, queries = len(p["theories"]), len(p["queried"])
     can_register = p["remaining_budget"] and count < p["max_theories"]
-    due = count == 0 or queries == 2 and p["theories"][-1]["registered_after"] < len(p["history"])
+    due = count == 0 or (queries == 2 and p["theories"][-1]["registered_after"] < len(p["history"]))
     if not base_arm and can_register and due:
         code = propose(p)
         reg = model.registration(code)
