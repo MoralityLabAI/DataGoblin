@@ -8,6 +8,7 @@ on:
       - "src/datagoblin/ldt/**"
       - "training/rlt_gym/ldt35/**"
       - "tests/unit/test_ldt_service.py"
+      - "tests/unit/test_ldt_dispatch.py"
       - "configs/hillclimb/**"
       - "tests/unit/test_hillclimb.py"
       - "tests/unit/test_hillclimb_resources.py"
@@ -20,6 +21,7 @@ on:
       - "src/datagoblin/ldt/**"
       - "training/rlt_gym/ldt35/**"
       - "tests/unit/test_ldt_service.py"
+      - "tests/unit/test_ldt_dispatch.py"
       - "configs/hillclimb/**"
       - "tests/unit/test_hillclimb.py"
       - "tests/unit/test_hillclimb_resources.py"
@@ -47,8 +49,8 @@ jobs:
         run: ruff check src/datagoblin/hillclimb tests/unit/test_hillclimb.py tests/unit/test_hillclimb_resources.py gdk/ci_smoke.py
       - name: LDT worker and semantic verifier tests
         run: |
-          ruff check src/datagoblin/ldt training/rlt_gym/ldt35 tests/unit/test_ldt_service.py gdk/ldt_smoke.py
-          python -m pytest tests/unit/test_ldt_service.py training/rlt_gym/ldt35/test_gym.py
+          ruff check src/datagoblin/ldt training/rlt_gym/ldt35 tests/unit/test_ldt_service.py tests/unit/test_ldt_dispatch.py gdk/ldt_smoke.py
+          python -m pytest tests/unit/test_ldt_service.py tests/unit/test_ldt_dispatch.py training/rlt_gym/ldt35/test_gym.py
       - name: Hill-climb server tests without the vramorama client (recipes run uncapped)
         run: python -m pytest tests/unit/test_hillclimb.py tests/unit/test_hillclimb_resources.py
       - name: Install the vramorama Python client (pinned; standard library only)
