@@ -46,3 +46,24 @@ def test_shuffled_addresses_bijective():
     _, _, ids, target = model(x, r)
     assert ids.shape == (64, 4)
     assert torch.equal(target, model.permutation[x * 8 + r])
+
+
+def test_separable_address_shuffle():
+    model = pkm_route.Hop('separable_aux', seed=11)
+    table = model.permutation.reshape(64, 8)
+    assert sorted(table.flatten().tolist()) == list(range(512))
+    assert torch.equal(table // 8, (table[:, :1] // 8).expand_as(table))
+    assert torch.equal(table % 8, (table[:1, :] % 8).expand_as(table))
+
+
+@pytest.mark.parametrize('arm', pkm_route.TOPOLOGY)
+def test_topology_gradient(arm):
+    model = pkm_route.Hop(arm, seed=11)
+    x, r = torch.arange(16), torch.arange(16) % 8
+    logits, routing, ids, target = model(x, r)
+    (logits.square().mean() + routing).backward()
+    assert logits.shape == (16, 64)
+    assert ids.shape == (16, 4)
+    assert target.shape == (16,)
+    assert torch.isfinite(routing)
+    assert model.left.grad is not None
