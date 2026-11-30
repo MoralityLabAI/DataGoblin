@@ -1,0 +1,589 @@
+{
+  "schema": "aleph.prime-game-prompt-bank.plan.v1",
+  "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+  "source_priority": [
+    "prime_general",
+    "synlogic",
+    "reasoning_gym",
+    "prime_i3_logic",
+    "prime_synthetic_rl",
+    "prime_i2_rl"
+  ],
+  "sources": [
+    {
+      "id": "prime_general",
+      "repo": "PrimeIntellect/SYNTHETIC-2-Base-v2-General-Reasoning",
+      "projection": "prompt",
+      "filter": "reasoning_gym",
+      "max_positions": 4000000,
+      "max_bytes": 536870912
+    },
+    {
+      "id": "synlogic",
+      "repo": "MiniMaxAI/SynLogic",
+      "projection": "prompt",
+      "filter": "named_procedural",
+      "max_positions": 3000000,
+      "max_bytes": 536870912
+    },
+    {
+      "id": "reasoning_gym",
+      "repo": "reasoning-core/reasoning-gym",
+      "projection": "prompt",
+      "filter": "named_procedural",
+      "max_positions": 4000000,
+      "max_bytes": 1073741824
+    },
+    {
+      "id": "prime_i3_logic",
+      "repo": "PrimeIntellect/INTELLECT-3-RL",
+      "projection": "question",
+      "filter": "named_procedural",
+      "config": "logic",
+      "max_positions": 2000000,
+      "max_bytes": 536870912
+    },
+    {
+      "id": "prime_synthetic_rl",
+      "repo": "PrimeIntellect/SYNTHETIC-2-RL",
+      "projection": "prompt",
+      "filter": "general",
+      "max_positions": 3000000,
+      "max_bytes": 1073741824
+    },
+    {
+      "id": "prime_i2_rl",
+      "repo": "PrimeIntellect/INTELLECT-2-RL-Dataset",
+      "projection": "prompt",
+      "filter": "general",
+      "max_positions": 2000000,
+      "max_bytes": 1073741824
+    }
+  ],
+  "global_max_positions": 18000000,
+  "per_family_positions": 1000000,
+  "max_rows_per_source": 200000,
+  "prior_package_ids": [
+    "ot3_science",
+    "ot3_math",
+    "fable_research"
+  ],
+  "prior_exact_manifest": "first-tranche-unified-bundle.json",
+  "prime_org_census": {
+    "org": "PrimeIntellect-ai",
+    "repos": [
+      {
+        "repo": "PrimeIntellect-ai/AI-Scientist",
+        "branch": "main",
+        "reported_size_kb": 63047,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/apex",
+        "branch": "master",
+        "reported_size_kb": 15458,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/arc-agi-3-prime-agent",
+        "branch": "main",
+        "reported_size_kb": 17,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/automated-lit-review",
+        "branch": "main",
+        "reported_size_kb": 2818,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/cloud-lora",
+        "branch": "main",
+        "reported_size_kb": 8,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/community-environments",
+        "branch": "main",
+        "reported_size_kb": 87066,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/CPUOptimizer",
+        "branch": "main",
+        "reported_size_kb": 79,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/creative_writing",
+        "branch": "main",
+        "reported_size_kb": 362,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/datasetstream",
+        "branch": "main",
+        "reported_size_kb": 1426,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/deepscaler",
+        "branch": "main",
+        "reported_size_kb": 12019,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/DeepSpeed",
+        "branch": "master",
+        "reported_size_kb": 173491,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/diloco_simple",
+        "branch": "main",
+        "reported_size_kb": 9,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/dion",
+        "branch": "main",
+        "reported_size_kb": 5180,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/docs_example",
+        "branch": "main",
+        "reported_size_kb": 4,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/evalchemy",
+        "branch": "main",
+        "reported_size_kb": 51960,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/experiments-autonomous-speedrunning",
+        "branch": "main",
+        "reported_size_kb": 275561,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/frontier-automated-speedrun",
+        "branch": "main",
+        "reported_size_kb": 49766,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/genesys",
+        "branch": "main",
+        "reported_size_kb": 975,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/gpt-engineer",
+        "branch": "main",
+        "reported_size_kb": 722,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/gpu-challenge",
+        "branch": "main",
+        "reported_size_kb": 90,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/hivemind",
+        "branch": "master",
+        "reported_size_kb": 3445,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/INTELLECT-MATH",
+        "branch": "main",
+        "reported_size_kb": 15464,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/lab-cookbook",
+        "branch": "main",
+        "reported_size_kb": 31631,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/libtsp",
+        "branch": "main",
+        "reported_size_kb": 1045,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/llm_large_context",
+        "branch": "main",
+        "reported_size_kb": 106,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/mcp-demo",
+        "branch": "main",
+        "reported_size_kb": 1970,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/nano-rlm",
+        "branch": "main",
+        "reported_size_kb": 1909,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/opencode",
+        "branch": "dev",
+        "reported_size_kb": 197682,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/OpenDiloco",
+        "branch": "main",
+        "reported_size_kb": 1054,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/OpenRLHF",
+        "branch": "main",
+        "reported_size_kb": 1998,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/optimizers",
+        "branch": "main",
+        "reported_size_kb": 821,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/parsel",
+        "branch": "main",
+        "reported_size_kb": 56,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/pccl",
+        "branch": "main",
+        "reported_size_kb": 35085,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/pi-quant",
+        "branch": "main",
+        "reported_size_kb": 2067,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/prime",
+        "branch": "main",
+        "reported_size_kb": 14875,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/prime-agent",
+        "branch": "main",
+        "reported_size_kb": 129717,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/prime-agent-catalog",
+        "branch": "main",
+        "reported_size_kb": 282,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/prime-diloco",
+        "branch": "main",
+        "reported_size_kb": 4990,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/prime-envs",
+        "branch": "main",
+        "reported_size_kb": 195167,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/prime-flash-moe",
+        "branch": "main",
+        "reported_size_kb": 961,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/prime-iroh",
+        "branch": "main",
+        "reported_size_kb": 214,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/prime-kernels",
+        "branch": "main",
+        "reported_size_kb": 427,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/prime-pipeline",
+        "branch": "main",
+        "reported_size_kb": 807,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "branch": "main",
+        "reported_size_kb": 100506,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/prime-tasks",
+        "branch": "main",
+        "reported_size_kb": 566373,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/prime-vllm",
+        "branch": "master",
+        "reported_size_kb": 382,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/pydantic-config",
+        "branch": "main",
+        "reported_size_kb": 339,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/renderers",
+        "branch": "main",
+        "reported_size_kb": 1862,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/residency-environments",
+        "branch": "main",
+        "reported_size_kb": 8629,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/rfcs",
+        "branch": "master",
+        "reported_size_kb": 664,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/router",
+        "branch": "main",
+        "reported_size_kb": 1904,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/sglang",
+        "branch": "main",
+        "reported_size_kb": 9713,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/slurm-exporter",
+        "branch": "main",
+        "reported_size_kb": 34,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/snapshot",
+        "branch": "main",
+        "reported_size_kb": 8785,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/system-2-research",
+        "branch": "main",
+        "reported_size_kb": 27,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/threadpark",
+        "branch": "main",
+        "reported_size_kb": 64,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/threadpool",
+        "branch": "master",
+        "reported_size_kb": 45,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/THRML-HACK",
+        "branch": "main",
+        "reported_size_kb": 5,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/toploc",
+        "branch": "main",
+        "reported_size_kb": 208,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/toploc-experiments",
+        "branch": "main",
+        "reported_size_kb": 18,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/toploc-validator",
+        "branch": "main",
+        "reported_size_kb": 1562,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/torch-submit",
+        "branch": "main",
+        "reported_size_kb": 129,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/torchtune",
+        "branch": "main",
+        "reported_size_kb": 11163,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/torchtune-configs",
+        "branch": "main",
+        "reported_size_kb": 119,
+        "archived": false
+      },
+      {
+        "repo": "PrimeIntellect-ai/verifiers",
+        "branch": "main",
+        "reported_size_kb": 83903,
+        "archived": false
+      }
+    ],
+    "metadata_only": true,
+    "search_result_count": 65,
+    "exhaustive": false
+  },
+  "generator_pins": [
+    {
+      "repo": "PrimeIntellect-ai/community-environments",
+      "commit": "cf220ee86500e94b5415d8b226557ce5d950f1db",
+      "tree_sha": "421d586b41ce056185b3f64a78f5c28d3b7ed782",
+      "license_metadata": "Apache-2.0",
+      "priority_paths": [
+        "environments/mastermind",
+        "environments/hanabi",
+        "environments/gptworld",
+        "environments/synlogic",
+        "environments/text_quests",
+        "environments/fruit_box",
+        "environments/enigmata"
+      ],
+      "custody": "generator_review_only"
+    },
+    {
+      "repo": "PrimeIntellect-ai/prime-envs",
+      "commit": "f634c535fb8240f845283d17daf69c1d1a743b13",
+      "tree_sha": "5907b57cb918b5dc6cf901fd64868f88d63657fa",
+      "license_metadata": "Apache-2.0",
+      "priority_paths": [
+        "environments/reasoning/i3_logic",
+        "environments/reasoning/prolog",
+        "environments/reasoning/wikispeedia",
+        "environments/tool_use/general_agent"
+      ],
+      "custody": "generator_review_only"
+    },
+    {
+      "repo": "PrimeIntellect-ai/residency-environments",
+      "commit": "ad26e16be16bb87db9b974d8873c298c91aad13c",
+      "tree_sha": "5759108f122a1584e5e2e4ff7577ced4a779f21e",
+      "license_metadata": "Apache-2.0",
+      "priority_paths": [
+        "environments/eleusis",
+        "generators/eleusis",
+        "environments/agentboard-babyai",
+        "environments/pretrain_gym",
+        "generators/synthetic_workspace_gym",
+        "generators/physim"
+      ],
+      "custody": "generator_review_only"
+    },
+    {
+      "repo": "PrimeIntellect-ai/prime-tasks",
+      "commit": "b513b25376ca511c39ebc870e71d8cd80ee62d44",
+      "tree_sha": "e55b9cbb4ed876a42c04bc1889b68cb9eec2658d",
+      "license_metadata": "MIT",
+      "priority_paths": [],
+      "custody": "generator_review_only"
+    },
+    {
+      "repo": "PrimeIntellect-ai/verifiers",
+      "commit": "ad4d6626792179575a556d47f4c200c0bf23697e",
+      "tree_sha": "3e5dd077195ead73901ec36003c85c23e32084ca",
+      "license_metadata": "MIT",
+      "priority_paths": [],
+      "custody": "generator_review_only"
+    },
+    {
+      "repo": "open-thought/reasoning-gym",
+      "commit": "d0b2364a1889fc667df31205cff88395b4dd1e5e",
+      "tree_sha": "e64f8f68ff654425dff767e6566857b1fa9cd018",
+      "license_metadata": "Apache-2.0",
+      "priority_paths": [
+        "reasoning_gym/games",
+        "reasoning_gym/algorithmic/game_of_life.py",
+        "reasoning_gym/algorithmic/game_of_life_halting.py"
+      ],
+      "custody": "generator_review_only"
+    },
+    {
+      "repo": "TextArena/TextArena",
+      "commit": "1e3160dea659971f120bf42708fafa8ea3001b81",
+      "tree_sha": "0ddf9af557c7a5336f90df4647a00fb05e8a600f",
+      "license_metadata": "MIT",
+      "priority_paths": [
+        "textarena/envs"
+      ],
+      "custody": "generator_review_only"
+    },
+    {
+      "repo": "sileod/reasoning-core",
+      "commit": "d3562b5445507d719413b1514a3f2877af1e9d2f",
+      "tree_sha": "1326baa9173acde7365794b62f1887ffe4ee6ba3",
+      "license_metadata": "MIT",
+      "priority_paths": [
+        "reasoning_core/tasks",
+        "reasoning_core/generation"
+      ],
+      "custody": "generator_review_only"
+    }
+  ],
+  "held_sources": [
+    {
+      "repo": "nph4rd/eleusis-calibrated",
+      "revision": "f4d1aeef1617df8ac30454dd2884a67d3e7d0d93",
+      "train_rules": 2048,
+      "holdout_rules": 512,
+      "reason": "hidden rules are verifier-side inputs; fresh seeded observations required"
+    },
+    {
+      "repo": "talesuite/tale_suite_trajectories",
+      "reason": "trajectory and game-specific rights/eval review"
+    },
+    {
+      "repo": "PrimeIntellect/SYNTHETIC-2-Base-v2",
+      "reason": "overlap with chosen general-reasoning and RL views; no redundant download"
+    },
+    {
+      "repo": "PrimeIntellect-ai/residency-environments",
+      "path": "environments/agentboard-babyai",
+      "reason": "84 train and 28 held-out annotations; GPL-2.0 task annotation rights separate from Apache runtime"
+    }
+  ],
+  "admitted_positions": 0,
+  "training_ready": false
+}
