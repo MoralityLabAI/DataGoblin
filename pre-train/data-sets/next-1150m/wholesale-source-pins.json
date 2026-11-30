@@ -1,0 +1,73 @@
+{
+  "schema": "aleph.wholesale.standard-corpora.v1",
+  "date": "2026-11-30",
+  "scope": "Entire upstream train-only partitions; frozen public source revisions and compressed SHA-256 digests. No source sampling quota. Rights, contamination and novelty gates remain.",
+  "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+  "sources": [
+    {
+      "id": "pressbooks",
+      "repo": "common-pile/pressbooks_filtered",
+      "revision": "1a1d3b50d77f834370f8eb4c0d174668dd1676bb",
+      "lane": "general_anchor",
+      "parent_lane": "educational_reference",
+      "format": "jsonl_gzip",
+      "published_documents": 54455,
+      "published_utf8_gb": 0.6,
+      "rights_policy": "Per-row metadata.license; allow documented CC BY, CC BY-SA, CC0 and public-domain claims only. Keep attribution. Missing or ambiguous rights quarantined.",
+      "files": [
+        {
+          "path": "pressbooks-0000.json.gz",
+          "sha256": "dd251acfa9b535a0aadeb7f61743a61934a1783bd1bdac947d4d136781b22d22"
+        }
+      ]
+    },
+    {
+      "id": "coq",
+      "repo": "EleutherAI/proof-pile-2",
+      "revision": "39e54c656f5105a6267b9befc6fc8e2176109fd5",
+      "lane": "formal_math",
+      "parent_lane": "formal_coq",
+      "format": "jsonl_zstd",
+      "published_tokens": 281900000,
+      "rights_policy": "Underlying repository license unchanged; require explicit per-row license and provenance or separate reviewed receipt. Raw proof source, no claim of verified proof execution.",
+      "files": [
+        {
+          "path": "algebraic-stack/train/github-coq-train-0000.jsonl.zst",
+          "sha256": "bdd6af156f42b7ef4413a9e156021b6121bd852efa096ce2f342d2ef562027ab"
+        },
+        {
+          "path": "algebraic-stack/train/github-coq-train-0001.jsonl.zst",
+          "sha256": "f96deff1816083fdff8bc3e46c3fe6ca46a6bb49f4d5a00627616c13237a512c"
+        },
+        {
+          "path": "algebraic-stack/train/github-coq-train-0002.jsonl.zst",
+          "sha256": "f96deff1816083fdff8bc3e46c3fe6ca46a6bb49f4d5a00627616c13237a512c"
+        }
+      ]
+    },
+    {
+      "id": "haskell",
+      "repo": "EleutherAI/proof-pile-2",
+      "revision": "39e54c656f5105a6267b9befc6fc8e2176109fd5",
+      "lane": "code",
+      "parent_lane": "mathematical_code",
+      "format": "jsonl_zstd",
+      "published_tokens": 9100000,
+      "rights_policy": "Underlying repository license unchanged; require explicit per-row license and provenance or separate reviewed receipt.",
+      "files": [
+        {
+          "path": "algebraic-stack/train/haskell0000.jsonl.zst",
+          "sha256": "45270fa8c651a300ad1290e14af2864d92afc3708cbe180a98659e836bad4738"
+        }
+      ]
+    }
+  ],
+  "admitted_positions": 0,
+  "training_ready": false,
+  "previous_research_census": {
+    "run_id": 46329773310,
+    "core_positions": 86583267,
+    "method_review_positions": 10967594,
+    "candidate_positions": 97550861
+  }
+}
