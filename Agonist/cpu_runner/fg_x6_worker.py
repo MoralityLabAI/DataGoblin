@@ -8,17 +8,22 @@ from collections import defaultdict
 from pathlib import Path
 
 import torch
+from safetensors.torch import save_file
+
+from Agonist.bpd_infer.fg_x5 import fit_head
 
 from . import native_backend as nb
 from .engine import schedule
 from .fg_x5_10_panel import panel_hash, validate_panel
-from .fg_x5_10_worker import cap_guard, emit, fixture_rows, open_model, summarize_rows, token_hash, write_json
+from .fg_x5_10_worker import cap_guard, emit, fixture_rows, open_model, summarize_rows, supported_isas, token_hash, write_json
 from .fg_x5_context import calibrate, fit_table, proposal
 from .fg_x5_host import bucket, conservative_ratio
 from .fg_x5_native import FrontierSession
+from .fg_x5_native import decode as ridge_decode
 from .fg_x5_native import trace as neural_trace
 from .fg_x6_draft import (
     LENGTHS,
+    FixedAdapterPolicy,
     LongPolicy,
     SuffixIndex,
     accepted,
@@ -36,7 +41,8 @@ PRESETS = {
     "full": (128, 128, 3, 240),
 }
 PRIMARY = ("ordinary", "fused_adaptive", "long_adaptive", "adapter_only", "adapter_hybrid",
-           "frontier_adapter", "mlp_serial", "mlp_long", "host_gate", "oracle_32")
+           "frontier_adapter", "adapter_fixed", "frontier_fixed4", "ridge_known",
+           "mlp_serial", "mlp_long", "host_gate", "oracle_32")
 SCALE = ("ordinary", "fused_adaptive", "long_adaptive", "mlp_serial", "mlp_long", "host_gate")
 ROUTABLE = ("fused_adaptive", "long_adaptive", "adapter_hybrid", "mlp_serial", "mlp_long")
 
@@ -104,8 +110,9 @@ def fit_all(records, states, blocked, updates):
     table = fit_context(tr)
     token = fit_adapter(tr, updates=updates)
     frontier = None if blocked else fit_adapter(tr, states=states, updates=updates)
+    ridge = None if blocked else fit_head([(states[root], y) for root, _, y in tr], 8, conditioning="known")
     return {
-        "short_table": short_table, "table": table, "token": token, "frontier": frontier,
+        "short_table": short_table, "table": table, "token": token, "frontier": frontier, "ridge": ridge,
         "cal": cal, "blocked": blocked,
         "long_scores": calibrate_candidates(cal, table),
         "hybrid_scores": calibrate_candidates(cal, table, token),
@@ -220,10 +227,16 @@ def run_arm(model, pool, word, prompt, steps, isa, arm, artifact, tariffs, front
     t = tariffs[mlp]
     if arm in ("ordinary", "mlp_serial"):
         return ordinary_greedy(model, pool, word, prompt, steps, isa=isa, mlp_v2=mlp)
-    if arm == "frontier_adapter":
-        costs, overhead = frontier_cost
-        policy = LongPolicy({}, artifact["frontier_scores"], costs, adapter=artifact["frontier"],
-                            only_adapter=True, overhead=overhead)
+    if arm == "ridge_known":
+        with FrontierSession(model, pool, len(prompt)+steps, word, isa=isa) as s:
+            return ridge_decode(s, prompt, steps, artifact["ridge"])
+    if arm in ("frontier_adapter", "frontier_fixed4"):
+        if arm == "frontier_fixed4":
+            policy = FixedAdapterPolicy(artifact["frontier"], max_guesses=4)
+        else:
+            costs, overhead = frontier_cost
+            policy = LongPolicy({}, artifact["frontier_scores"], costs, adapter=artifact["frontier"],
+                                only_adapter=True, overhead=overhead)
         ids, stat = frontier_decode(model, pool, word, prompt, steps, isa, policy)
         stat.update(sources=dict(policy.sources), lengths=dict(policy.lengths))
         return ids, stat
@@ -244,6 +257,9 @@ def run_arm(model, pool, word, prompt, steps, isa, arm, artifact, tariffs, front
             return proposal(artifact["short_table"], history, limit, "adaptive", t["short_scores"],
                             t["short_costs"][0])[0]
 
+    elif arm == "adapter_fixed":
+        policy = FixedAdapterPolicy(artifact["token"])
+        draft = policy
     else:
         key = ("token" if arm == "adapter_only" else "hybrid" if arm == "adapter_hybrid" else "long")
         scores = artifact[f"{key}_scores"]
@@ -287,7 +303,8 @@ def tournament(model, pool, word, panel, steps, repeats, isa, artifact, config, 
     frontier_cost = (frontier_tariff(model, pool, word, artifact, steps, isa, config, costs[False]["costs"])
                      if primary else None)
     arms = [a for a in (PRIMARY if primary else SCALE)
-            if (mlp or not a.startswith("mlp_")) and (frontier_cost is not None or a != "frontier_adapter")]
+            if (mlp or not a.startswith("mlp_"))
+            and (frontier_cost is not None or a not in ("frontier_adapter", "frontier_fixed4", "ridge_known"))]
     # Only causal, measured arms are eligible for request routing.
     routable = [a for a in ROUTABLE if a in arms]
     cal_arms = ["ordinary", *routable]
@@ -345,6 +362,10 @@ def model_worker(config):
         isa = "auto" if has_vnni(caps) else "avx2" if caps["avx2"] and caps["fma"] else "scalar"
     mlp = has_vnni(caps) and isa in ("auto", "avx512")
     try:
+        if isa not in supported_isas(caps):
+            raise ValueError("requested ISA unsupported")
+        if max([config["threads"], *config.get("thread_sweep", [])]) > caps["logical_cpus"]:
+            raise ValueError("requested thread sweep exceeds detected logical CPUs")
         steps, teacher_steps, repeats, updates = PRESETS[config["preset"]]
         panel = fixture_rows() if config["fixture"] else make_confirmation(Path(config["tokenizer"]), config["preset"])
         validate_panel(panel, cfg.vocab)
@@ -364,6 +385,19 @@ def model_worker(config):
                                       "frontier_blocked": blocked,
                                       "fit_roots": [r[0] for r in records["fit"]],
                                       "cal_roots": [r[0] for r in records["cal"]]})
+        for name in ("token", "frontier"):
+            fitted = artifact[name]
+            if fitted is None:
+                continue
+            # These are local experimental adapter weights, never pushed with receipts.
+            save_file({k: v.detach().cpu().contiguous() for k, v in fitted.model.state_dict().items()},
+                      str(out/f"x6-adapter-{name}.safetensors"))
+            write_json(out/f"x6-adapter-{name}.json", {
+                "token_map": fitted.token_map, "output_ids": fitted.output_ids,
+                "receipt": fitted.receipt, "source_sha256": identity.get("source_sha256"),
+                "panel_sha256": panel_hash(panel), "fit_roots": [r[0] for r in records["fit"]],
+                "teacher_steps": teacher_steps,
+            })
         del records, states
         # Primary pool first, then explicit operator-authorized thread counts, sequentially.
         for threads in dict.fromkeys([config["threads"], *config.get("thread_sweep", [])]):

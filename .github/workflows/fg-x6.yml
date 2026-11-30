@@ -34,4 +34,7 @@ jobs:
         if: always()
         with:
           name: fg-x6-fixture
-          path: /tmp/fg-x6/
+          path: |
+            /tmp/fg-x6/
+            !/tmp/fg-x6/**/*.safetensors
+            !/tmp/fg-x6/**/*.alephp

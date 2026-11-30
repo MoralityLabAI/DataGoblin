@@ -49,10 +49,10 @@ def test_adapter_actual_ce_fit_and_unknown_abstention():
     records = [(str(i), [i+30, 2, 3], [2, 3]*20) for i in range(3)]
     head = fit_adapter(records, updates=60)
     assert head.receipt["last_loss"] < head.receipt["first_loss"]
-    p = head.candidate([30, 2, 3], 8)
+    p = head.candidate([2, 3]*4, 8)
     assert p is not None and p.ids[:2] == (2, 3)
     states = {root: torch.arange(len(tokens)*4).reshape(len(tokens), 4).float()
               for root, _, tokens in records}
     frontier = fit_adapter(records, states=states, updates=40)
     assert frontier.receipt["state_dim"] == 4
-    assert frontier.candidate([30, 2, 3], 4, states["0"][0]) is not None
+    assert frontier.candidate([30, 2, 3, 2], 4, states["0"][0]) is not None

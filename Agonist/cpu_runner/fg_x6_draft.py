@@ -302,3 +302,23 @@ class LongPolicy:
 
     def __call__(self, history, limit):
         return self.propose(history, limit)
+
+
+class FixedAdapterPolicy:
+    """Ungated control, charging the exact same adapter and target interface."""
+
+    def __init__(self, adapter, max_guesses=8):
+        self.adapter = adapter
+        self.max_guesses = max_guesses
+        self.sources = Counter()
+        self.lengths = Counter()
+
+    def propose(self, history, limit, state=None):
+        candidate = self.adapter.candidate(history, min(limit, self.max_guesses), state)
+        ids = [] if candidate is None else list(candidate.ids)
+        self.sources["serial" if candidate is None else candidate.source] += 1
+        self.lengths[len(ids)] += 1
+        return ids
+
+    def __call__(self, history, limit):
+        return self.propose(history, limit)

@@ -41,3 +41,5 @@ For a separate idle-host standard confirmation with scaling, use
 and the same source/cache. The launcher retains its RAM/RSS/wall guards.
 Return FG_X6_RESULTS.md, operation.json and x6-*.json/jsonl receipts.
 Never commit model weights, packed caches or private host paths.
+
+The primary panel also includes ungated token and four-guess frontier adapters, plus the original ridge known-token head on the same fit trajectories. This measures draft quality independently of the calibrated abstention policy. Learned adapter parameters are saved locally in x6-adapter-*.safetensors with mapping and source/fit custody JSON. Return only JSON and timing receipts, never these weight files. No promotion or server change follows automatically.
