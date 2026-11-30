@@ -1,0 +1,44 @@
+{
+  "schema": "mlrt05-resume-ledger-v1",
+  "input_head": "69532f8b8d1071df7347a653888aa81c98ea444b",
+  "queue_records": 825,
+  "queue_bytes": 5887128,
+  "receipt_paths": [
+    "tree_intake/connector_wave_01_receipt.json",
+    "content_screen_03/connector_receipt_000.json",
+    "content_screen_04/receipt_000.json",
+    "tree_intake/mlrt04_editorial_wave_01_receipt.json",
+    "tree_intake/mlrt04_editorial_wave_02_receipt.json",
+    "tree_intake/connector_wave_01_editorial_review.json",
+    "content_screen_04/editorial_trim_000.json",
+    "tree_intake/prose_pilot_receipt.json",
+    "content_screen_05/family_rights_map.jsonl"
+  ],
+  "active_family_map_records": 79,
+  "unique_queue_sources_with_active_derivatives": 42,
+  "unique_queue_sources_with_verified_receipt": 45,
+  "state_counts": {
+    "unread_candidate": 747,
+    "active_derivative_review_only": 42,
+    "prior_hold_review": 8,
+    "path_risk_hold": 18,
+    "verified_without_active_derivative": 10
+  },
+  "state_bytes": {
+    "unread_candidate": 5383988,
+    "active_derivative_review_only": 273082,
+    "prior_hold_review": 31466,
+    "path_risk_hold": 144618,
+    "verified_without_active_derivative": 53974
+  },
+  "source_receipt_count": 64,
+  "hold_with_active_derivative_count": 0,
+  "order": "retains prior repository-balanced ordering; consumer filters resume_state; no automatic release of held sources",
+  "limitations": [
+    "source receipts and family map are historical review evidence, not per-file training permission",
+    "prior source holds override active derivative state for triage; no active record removed by this metadata pass",
+    "pilot records without hashes matched only to unique repository/path; ambiguous references remain unresolved",
+    "lexical/path risk classification is a heuristic"
+  ],
+  "training_admission": false
+}
