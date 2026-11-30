@@ -2,7 +2,7 @@ name: Aleph native expansion and frontier replay
 
 on:
   pull_request:
-    types: [opened, reopened]
+    types: [opened, reopened, synchronize]
     paths:
       - '.github/workflows/aleph-frontier-native-replay.yml'
 
@@ -60,11 +60,27 @@ jobs:
         run: |
           set -euo pipefail
           python pre-train/data-sets/aleph-first-tranche-bundle-20261130/restore_bundle.py --out "$RUNNER_TEMP/bundle.zip" --extract "$RUNNER_TEMP/bundle"
-          DEST="pre-train/data-sets/next-1150m/native-expansion-index"
+          python pre-train/data-sets/next-1150m/audit_metta_native.py --self-test
+          DEST="pre-train/data-sets/next-1150m/native-expansion-v2-index"
           python pre-train/data-sets/next-1150m/audit_native_expansion.py --indexes "$RUNNER_TEMP/bundle" --out "$DEST"
           test "$(wc -c < "$DEST/selected-files.jsonl")" -lt 20971520
+          python - "$DEST" <<'PY'
+          import json, sys
+          from pathlib import Path
+          dest = Path(sys.argv[1])
+          old = dest.parent / "native-expansion-index"
+          prior = (old / "selected-files.jsonl").read_bytes()
+          current = (dest / "selected-files.jsonl").read_bytes()
+          assert current.startswith(prior), "v1 index is not an exact prefix of v2"
+          r = json.loads((dest / "receipt.json").read_text())
+          statuses = {x["repo"]: x["status"] for x in r["repositories"]}
+          for repo in ("patrickdugan/MathCan", "patrickdugan/tensor-lab"):
+              assert statuses.get(repo) == "candidate_only", f"source audit did not complete: {repo}"
+          assert r["admitted_positions"] == 0 and r["training_ready"] is False
+          print("PASS: prior index preserved, both personal sources screened, admission remains closed")
+          PY
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -f "$DEST"
-          git commit -m "Persist additional pinned native research report indexes"
+          git commit -m "Persist nine-repository native expansion v2 candidate index"
           git push origin "HEAD:refs/heads/data/aleph-frontier-native-replay-20261130"
