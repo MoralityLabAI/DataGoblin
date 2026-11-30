@@ -56,10 +56,35 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "ldt_fixture"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "ldt_fixture", "ldt_planner_bench"]
     }
   },
   "recipes": {
+    "ldt_planner_bench": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "description": "Exposed development comparison of active and passive LDT membership acquisition; no promotion or model calls.",
+      "argv": [
+        "{python}",
+        "-m",
+        "datagoblin.ldt.planner_bench",
+        "--count",
+        "{count}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "count": {
+          "type": "int",
+          "min": 1,
+          "max": 96,
+          "default": 96
+        }
+      }
+    },
     "bench_make": {
       "tier": "offline",
       "timeout_seconds": 120,
