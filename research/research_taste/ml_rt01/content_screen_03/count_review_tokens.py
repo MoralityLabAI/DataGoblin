@@ -33,6 +33,9 @@ def fields(row):
     else:
         core = [row[k] for k in CORE_FIELDS]
         extra = [row[k] for k in OPTIONAL_FIELDS if row.get(k)]
+        if not extra:
+            review = row.get("evalmath_review", {})
+            extra = [review[k] for k in ("tempting_wrong_decision", "why_reject") if review.get(k)]
     if any(not isinstance(s, str) or not s.strip() for s in core + extra):
         raise ValueError("empty or invalid text")
     return core, extra
@@ -76,6 +79,7 @@ def load_rows():
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     shards = (manifest["seed_shards"] + manifest["prose_pilot"]["shards"]
               + manifest.get("connector_prose_wave_01", {}).get("shards", [])
+              + manifest.get("connector_decision_cards_01", {}).get("shards", [])
               + manifest.get("connector_content_screen_03", {}).get("shards", []))
     if len(shards) != len(set(shards)):
         raise ValueError("duplicate manifest shard")
