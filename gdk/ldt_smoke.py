@@ -39,6 +39,24 @@ def replay_script(messages):
     return "Verified replay completed."
 
 
+def planner_script(messages):
+    results = ci_smoke.tool_results(messages)
+    if not results:
+        return ci_smoke.call("ldt_status", {})
+    last = results[-1]
+    if last.get("verified") is True:
+        return "The trusted worker verified the learned hypothesis."
+    if last.get("status") == "needs_evidence":
+        return ci_smoke.call("ldt_query", {"words": last["words"]})
+    if last.get("status") == "ready":
+        if last["proof_type"] == "cover":
+            return ci_smoke.call("ldt_submit_cover", {
+                "representatives": last["representatives"], "suffixes": last["suffixes"],
+            })
+        return ci_smoke.call("ldt_submit_conformance", {"hyp": last["hypothesis"]})
+    return ci_smoke.call("ldt_learn_plan", {"limit": 16})
+
+
 def readonly_script(messages):
     if not ci_smoke.tool_results(messages):
         return ci_smoke.call("ldt_status", {})
@@ -74,13 +92,23 @@ def main() -> int:
             assert replay["ldtOutcome"]["outcome"]["reused"] and replay["ldtOutcome"]["queries"] == 0
             assert replay["ldtOutcome"]["metrics"]["replay_queries"] == 5
             ci_smoke.SEEN.clear()
+            ci_smoke.native_script = planner_script
+            planned = ci_smoke.run(binary, python, server.server_address[1], Path(tmp) / "cold-planner",
+                                   "--ldt-config", str(config), "--approve", "ledger", "--skill", "ldt-investigate")
+            assert planned["ldtOutcome"]["state"] == "verified", planned
+            assert planned["ldtOutcome"]["metrics"]["planner_calls"] > 0
+            assert all(c["ok"] for c in planned["toolCalls"]), planned["toolCalls"]
+            assert "ldt_learn_plan" in {t["function"]["name"] for t in ci_smoke.SEEN[0]["tools"]}
+            ci_smoke.SEEN.clear()
             ci_smoke.native_script = readonly_script
             ro = ci_smoke.run(binary, python, server.server_address[1], state, "--ldt-config", str(config),
                               "--approve", "read-only", "--prompt", "Inspect status only.")
             offered = {t["function"]["name"] for t in ci_smoke.SEEN[0]["tools"]}
             assert offered == {"ldt_status", "ldt_evidence", "load_skill"}
             assert ro["ldtOutcome"]["read_only"] and ro["ldtOutcome"]["queries"] == 0
-            print(json.dumps({"ok": True, "verified": True, "queries": 5, "replay_queries": 5, "read_only": True}))
+            print(json.dumps({"ok": True, "verified": True, "queries": 5, "replay_queries": 5,
+                              "planner_verified": True, "planner_queries": planned["ldtOutcome"]["queries"],
+                              "read_only": True}))
     finally:
         server.shutdown()
     return 0
