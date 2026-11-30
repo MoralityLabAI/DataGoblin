@@ -331,6 +331,7 @@ def main():
     parser.add_argument("--memory", type=Path)
     parser.add_argument("--memory-sha256")
     parser.add_argument("--train-roots", type=Path)
+    parser.add_argument("--train-roots-sha256")
     args = parser.parse_args()
     if args.deployment_study and args.search_study:
         parser.error("select a single experiment mode")
@@ -426,10 +427,14 @@ def main():
         memory = []
         roots = set()
         if args.memory:
-            if not args.train_roots or file_sha256(args.memory) != args.memory_sha256:
+            if (not args.train_roots or file_sha256(args.memory) != args.memory_sha256
+                    or file_sha256(args.train_roots) != args.train_roots_sha256):
                 parser.error("memory requires pinned file and operator train-root ledger")
-            memory = json.loads(args.memory.read_text())
-            roots = set(json.loads(args.train_roots.read_text())["train"])
+            memory = [json.loads(line) for line in args.memory.read_text().splitlines() if line.strip()]
+            custody = json.loads(args.train_roots.read_text())
+            roots = set(custody["train"])
+            if roots.intersection(custody["heldout"]):
+                parser.error("overlapping custody ledger")
             if args.split != "train" and roots.intersection(receipt["root_hashes"]):
                 parser.error("evaluation roots overlap retrieval train roots")
         context = {"config": asdict(cfg), "word": list(word), "dtype": args.dtype, "cpu_caps": caps,
@@ -445,6 +450,7 @@ def main():
             receipt["agent_model"] = args.agent_model
             receipt["student_model"] = args.student_model
             receipt["memory_sha256"] = args.memory_sha256
+            receipt["custody_sha256"] = args.train_roots_sha256
             receipt["search"] = search(
                 make_evaluator(model), baseline, candidates, repeats=args.repeats, budget_s=args.budget_s,
                 min_gain=args.min_gain, max_proposals=min(args.max_proposals, len(candidates)), seed=args.search_seed,

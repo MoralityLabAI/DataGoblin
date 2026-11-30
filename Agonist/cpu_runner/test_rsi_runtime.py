@@ -84,3 +84,26 @@ def test_native_fixture_if_built(tmp_path, monkeypatch, deployment):
     assert row["restored"] is True
     assert row["verdict"] in {"eligible_confirmation", "reject_speed"}
     assert len(row["paired_speedups"]) == 3
+
+
+def test_isolated_packed_worker_if_built(tmp_path):
+    import hashlib
+
+    pytest.importorskip("torch")
+    from Agonist.cpu_runner import native_backend as nb
+    from Agonist.cpu_runner.rsi_worker import study
+
+    if not nb.is_available():
+        pytest.skip("native library not built")
+    binary = nb._find_library()
+    spec = {"fixture": True, "dtype": "fp32", "source_sha256": hashlib.sha256(b"fixture-v1").hexdigest(),
+            "baseline_library": {"path": str(binary), "sha256": hashlib.sha256(binary.read_bytes()).hexdigest()},
+            "baseline": {"isa": "auto", "threads": 1, "affinity": "os_default"},
+            "profiles": [{"isa": "scalar", "threads": 1, "affinity": "os_default"}],
+            "cases": [{"prompt": [[1, 2]], "continuation": [[3, 4]]},
+                      {"prompt": [[5, 6]], "continuation": [[7, 8]]}],
+            "thread_cap": 1, "rounds": 3, "timeout_s": 90, "budget_s": 600}
+    receipt = study(spec, tmp_path)
+    assert receipt["fully_matched"], receipt
+    assert receipt["completed_rounds"] == 3
+    assert all(r["ratio"] > 0 for r in receipt["rounds"])

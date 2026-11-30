@@ -193,16 +193,29 @@ def amortization(baseline_s, optimized_s, discovery_cpu_s, requests):
 
 def summarize_confirm(receipts, teacher_arm, student_arm):
     """Descriptive paired student comparison; no promotion from one run."""
-    gains = []
+    gains, seen_roots = [], set()
+    contract = None
     for receipt in receipts:
         if receipt.get("fixture") is not False or receipt.get("split") != "confirm":
             raise ValueError("confirmation requires real held-out evidence")
+        roots = set(receipt.get("root_hashes", []))
+        if not roots or roots & seen_roots:
+            raise ValueError("confirmation requires disjoint roots")
+        seen_roots.update(roots)
+        current = (receipt["agent_model"], receipt["student_model"], receipt["checkpoint_sha256"],
+                   receipt["requested_profiles"], receipt["repeats"], receipt["memory_sha256"],
+                   receipt["search"]["context"], receipt["search"]["max_proposals"])
+        if not all(current[:3]) or (contract is not None and current != contract):
+            raise ValueError("student comparison contract mismatch")
+        contract = current
         arms = {r["arm"]: r for r in receipt["search"]["arms"]}
         if teacher_arm not in arms or student_arm not in arms:
             raise ValueError("missing paired arms")
         a, b = arms[teacher_arm], arms[student_arm]
         if a["budget_s"] != b["budget_s"] or a["baseline_integrity_failure"] or b["baseline_integrity_failure"]:
             raise ValueError("incomparable arms")
+        if not receipt["search"]["fully_run"] or not a["trials"] or not b["trials"]:
+            raise ValueError("incomplete comparison")
         gains.append(b["best_observed_speedup"] - a["best_observed_speedup"])
     return {"paired_deltas": gains, "median_delta": median(gains) if gains else None,
             "n": len(gains), "descriptive_only": True}

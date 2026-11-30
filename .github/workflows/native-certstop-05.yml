@@ -29,7 +29,7 @@ jobs:
         run: |
           mkdir -p native-certstop-receipts
           python -c "from Agonist.cpu_runner import native_backend as nb; assert nb.is_available()"
-          python -m pytest -v Agonist/cpu_runner/test_rsi_runtime.py tests/unit/test_rsi_deployment.py --junitxml=native-certstop-receipts/rsi-junit.xml
+          python -m pytest -v Agonist/cpu_runner/test_rsi_runtime.py tests/unit/test_rsi_deployment.py tests/unit/test_rsi_ladder.py --junitxml=native-certstop-receipts/rsi-junit.xml
       - name: Verify native shared-prefill parity and guards
         run: |
           mkdir -p native-certstop-receipts

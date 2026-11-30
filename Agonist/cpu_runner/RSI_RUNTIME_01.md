@@ -117,3 +117,122 @@ The next rung is a persistent worker vs fresh process benchmark with the
 fastest verified packed-weight load, followed by versioned kernel ABI
 selection and a separate quality-gated policy search. No native code
 candidate is loaded by this implementation.
+
+## RSI-03: persistent process and reviewed binary qualification
+
+The independent baseline process creates a private numeric oracle. An operator
+manifest pins the baseline and optionally candidate binary by SHA-256, the
+source checkpoint digest, packed artifact digest and fixed cases. Candidate
+workers must export `aleph_runtime_abi_version() == 1`. A resident worker tests
+the entire batch of profiles in one process; the cold arm starts a new process
+per profile, using the same verified packed file. A distinct candidate binary
+also receives matched baseline-binary decode comparisons. Processes never
+exchange model pointers or load candidate code in the supervisor. An ABI
+number and digest do not prove native code safe: these are reviewed binaries,
+run under external resource and network restrictions. No live binary swapping.
+OS cache state is not purged; actual process startup is included.
+
+Manifest example (replace library digest and path; fixture only):
+
+```json
+{
+  "fixture": true,
+  "dtype": "fp32",
+  "baseline_library": {"path": "/absolute/path/libaleph_cpu_kernels.so", "sha256": "<64 hex>"},
+  "source_sha256": "<64 hex fixture identity>",
+  "baseline": {"isa": "auto", "threads": 1, "affinity": "os_default"},
+  "profiles": [{"isa": "scalar", "threads": 1, "affinity": "os_default"}],
+  "cases": [
+    {"prompt": [[1, 2]], "continuation": [[3, 4]]},
+    {"prompt": [[5, 6]], "continuation": [[7, 8]]}
+  ],
+  "thread_cap": 1, "rounds": 3, "timeout_s": 90, "budget_s": 600
+}
+```
+
+For real Aleph use `fixture:false`, the source safetensors digest,
+and `"packed":{"path":"/path/model.alephp","sha256":"<64 hex>"}` from the
+operator's verified pack receipt. Optional `candidate_library` has the same
+schema as baseline_library. Supply actual token cases, never commit them.
+Build with cargo first; the old library does not expose the ABI symbol.
+
+    python -m Agonist.cpu_runner.rsi_worker --manifest /private/job.json --out /private/process.json
+
+## RSI-04/05: profile-guided local research search
+
+Use `--search-study` in the RSI-01 command and repeat `--search-arm`.
+Default arms are autotune and uniform. The local-model arms are agent,
+profiler, mechanistic, retrieval and student. Each arm receives the same
+candidate catalog and maximum proposal count, and a separate wall budget.
+Phase profiling and local model response time consume that budget; the common
+reference is built once. Each candidate must still pass the paired evaluator
+against the frozen original. The search records the best qualified candidate,
+including rejected/invalid proposals; no autonomous production promotion.
+The CPU time in this process excludes CPU/GPU work in the proposer server.
+For full economics record its provider/host usage separately. A local server
+must already exist; the controller does not start or stop it.
+
+Example real dev search flags (alongside the checkpoint and case arguments):
+
+    --search-study --search-arm autotune --search-arm uniform \
+    --search-arm agent --search-arm profiler --search-arm mechanistic \
+    --agent-port 8080 --agent-model <local-model-id> --max-proposals 8 --budget-s 600
+
+Choose a sufficiently large distinct candidate catalog. All model requests
+use 127.0.0.1 only. Model responses must be JSON; malformed proposals are
+recorded as failed attempts. No paid calls. Retrieval additionally requires
+the digest-pinned verified training JSONL and custody ledger:
+
+    --search-arm retrieval --memory /private/verified.jsonl --memory-sha256 <digest> \
+    --train-roots /private/custody.json --train-roots-sha256 <digest>
+
+The target-local proposal generator can write a single-file Rust unified diff
+as an **untrusted artifact** from a real train/dev receipt:
+
+    python -m Agonist.cpu_runner.rsi_kernel_proposal \
+      --source Agonist/cpu_runner/native_kernels/src/kernels.rs \
+      --receipt /private/search.json --model <local-model-id> --port 8080 \
+      --out /private/proposal.json
+
+Review the patch independently, build in a restricted scratch checkout and
+pin the resulting candidate binary in the RSI-03 manifest. The controller
+does not apply or run proposed source. Repeat from the last accepted
+reviewed version only after separate held-out qualification.
+
+## RSI-06: student research competence
+
+Real train search runs use `--split train`. Independent approvals bind
+receipt digest, reviewer and exact arm/attempt IDs. Custody is a separate
+operator-owned JSON file with disjoint train and heldout prompt-root hashes;
+lineage-level split custody remains the operator's responsibility. Export
+only verified eligible train choices (four presentations per root maximum)
+with messages compatible with the selector response schema. No raw token
+prompts, hidden seeds, teacher rationale, dev or confirmation evidence.
+
+    python -m Agonist.cpu_runner.rsi_export --approval /private/approved.json \
+      --approval-sha256 <digest> --custody /private/custody.json \
+      --custody-sha256 <digest> --out /private/verified.jsonl
+
+Approval list shape:
+`[{"receipt":"/private/train.json","receipt_sha256":"<digest>","reviewer":"<independent reviewer>",
+"independently_verified":true,"trials":[{"arm":"mechanistic","attempt":0}]}]`.
+The export is a candidate SFT corpus. Pass it through the existing GDK curation
+recipe (`root_id`, `family`, `split` and `messages` are included); independent
+training admission and capped adapter/training launch are separate operator
+actions. No checkpoint is changed by the exporter.
+
+After fitting the student, compare retrieval and student arms with identical
+catalog, evidence, frozen checkpoint, train memory, budgets and disjoint
+confirm roots. Supply `--student-model`, `--student-port`, `--search-arm student`
+and `--search-arm retrieval` with `--split confirm`. Repeat on independent
+roots and pin each receipt in a JSON list of {path, sha256}. Use:
+
+    python -m Agonist.cpu_runner.rsi_compare --manifest /private/confirm.json \
+      --manifest-sha256 <digest> --custody /private/custody.json \
+      --custody-sha256 <digest> --out /private/student_comparison.json
+
+The comparison reports paired changes in best validated speedup, descriptively.
+A statistical power analysis and independent replication remain required.
+
+GDK exposes only the bounded offline `rsi_runtime_fixture` recipe in
+research_loop. Real runs and binary admission remain operator-owned.

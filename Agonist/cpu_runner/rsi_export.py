@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -19,6 +20,10 @@ def export_receipt(receipt, approval, train_roots, heldout_roots):
     if approval.get("independently_verified") is not True or not approval.get("reviewer"):
         raise ValueError("independent approval required")
     reviewed = {(r["arm"], r["attempt"]) for r in approval["trials"]}
+    if len(reviewed) != len(approval["trials"]):
+        raise ValueError("duplicate approval")
+    catalog = receipt["requested_profiles"]
+    root_id = hashlib.sha256(json.dumps(sorted(roots)).encode()).hexdigest()
     search = receipt["search"]
     repeats, min_gain = receipt["repeats"], receipt["min_gain"]
     if repeats < 3 or min_gain < 0.03:
@@ -37,20 +42,29 @@ def export_receipt(receipt, approval, train_roots, heldout_roots):
                 for pair in evidence["trials"]
             ):
                 raise ValueError("missing paired correctness evidence")
+            chosen = trial["candidate_id"]
+            if type(chosen) is not int or not 0 <= chosen < len(catalog) or catalog[chosen] != trial["profile"]:
+                raise ValueError("candidate catalog mismatch")
+            # Train the actual selector response schema; measured evidence stays in metadata.
+            prior = [t for t in arm["trials"] if t["attempt"] < trial["attempt"] and "profile" in t]
+            used = {t["candidate_id"] for t in prior}
             rows.append({
                 "schema": "rsi-verified-trajectory-v1", "split": "train", "fixture": False,
                 "source_receipt_sha256": approval["receipt_sha256"], "reviewer": approval["reviewer"],
-                "root_hashes": sorted(roots), "context": search["context"], "arm": arm["arm"],
+                "root_hashes": sorted(roots), "root_id": root_id, "family": "rsi_runtime_search",
+                "context": search["context"], "arm": arm["arm"],
                 "profile": trial["profile"], "median_speedup": evidence["median_speedup"],
                 "paired_speedups": evidence["paired_speedups"], "verdict": evidence["verdict"],
                 "verified": True, "messages": [
                     {"role": "user", "content": json.dumps({
-                        "objective": "select a correctness-preserving CPU dispatch profile",
-                        "context": search["context"], "catalog": receipt["requested_profiles"],
+                        "objective": "minimize decode time while preserving all outputs",
+                        "mechanistic_context": search["context"],
+                        "candidate_catalog": [{"id": i, **p} for i, p in enumerate(catalog) if i not in used],
+                        "prior_trials": [{k: t[k] for k in ("candidate_id", "profile", "verdict", "median_speedup")}
+                                         for t in prior],
                     }, sort_keys=True)},
                     {"role": "assistant", "content": json.dumps({
-                        "profile": trial["profile"], "verified_paired_speedups": evidence["paired_speedups"],
-                        "restored_baseline": True,
+                        "id": chosen, "reason": "Prefer the observed faster profile under the fixed numerical parity gate.",
                     }, sort_keys=True)},
                 ],
             })
@@ -80,13 +94,19 @@ def main():
     if train & heldout:
         p.error("overlapping root custody")
     rows, seen = [], set()
+    presentations = {}
     for approval in approvals:
         path = Path(approval["receipt"])
         sha = digest(approval["receipt_sha256"])
         if sha in seen or file_sha256(path) != sha:
             p.error("duplicate or mismatched receipt")
         seen.add(sha)
-        rows.extend(export_receipt(json.loads(path.read_text()), approval, train, heldout))
+        for row in export_receipt(json.loads(path.read_text()), approval, train, heldout):
+            if any(presentations.get(root, 0) >= 4 for root in row["root_hashes"]):
+                p.error("approved export exceeds per-root presentation cap")
+            for root in row["root_hashes"]:
+                presentations[root] = presentations.get(root, 0) + 1
+            rows.append(row)
     if not rows:
         p.error("no independently approved eligible train trajectories")
     with args.out.open("x", encoding="utf-8") as handle:
