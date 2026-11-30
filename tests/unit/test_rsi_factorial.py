@@ -1,5 +1,6 @@
 """Factorial evidence contracts, without model weights or native binaries."""
 from collections import Counter
+from itertools import pairwise
 
 from Agonist.cpu_runner.rsi_factorial import ARMS, ORDERS, block_ratios, summarize
 from Agonist.cpu_runner.rsi_runtime import Profile
@@ -15,7 +16,7 @@ def _results(profiles):
 
 def test_balanced_order():
     assert all(Counter(order[i] for order in ORDERS) == Counter(ARMS) for i in range(4))
-    adjacent = Counter((a, b) for order in ORDERS for a, b in zip(order, order[1:], strict=False))
+    adjacent = Counter((a, b) for order in ORDERS for a, b in pairwise(order))
     assert len(adjacent) == 12 and set(adjacent.values()) == {1}
 
 
