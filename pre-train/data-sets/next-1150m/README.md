@@ -4,9 +4,13 @@ Status: implementation and metadata; no new corpus payload admitted. No live tra
 
 ## First three shards
 
-The first 150,208,512 scheduled positions are split into three identical 50,069,504-position shards, each 191 full update groups. Per-shard targets: 15M code, 20,069,504 general anchors, 6M frontier reasoning, 0.5M MeTTa, 4M research taste, 3M formal math, 1M games/synthetic, 0.5M native research. Remaining shards retain the campaign totals. These are admission targets, not measured source yields.
+The first 150,208,512 scheduled positions are split into three identical 50,069,504-position shards, each 191 full update groups. Per-shard targets: 15M code, 20,069,504 general anchors, 6M frontier reasoning, 0.5M MeTTa, 4M research taste, 3M formal math, 1M games/synthetic, 0.5M native research. Remaining shards use the revised campaign totals, with the first three kept byte-for-byte identical in their schedule entries. These are admission targets, not measured source yields.
 
-All 49 specialized repository tree pins are now present (RecurrentGemma resolved from the current HEAD tree); all 28 MeTTa discovery commit pins are present, with a separate OOD reservation. MeTTa's 693 MB deduplicated discovery inventory includes 649 MB bulk/generated material; the 14.24 MB small, permissively licensed metadata subset still needs file-level review. The 110M target is conditional; no bulk or unknown-license rows may silently fill it.
+All 49 specialized repository tree pins are now present (RecurrentGemma resolved from the current HEAD tree); all 28 MeTTa discovery commit pins are present, with a separate OOD reservation. MeTTa's 693 MB deduplicated discovery inventory includes 649 MB bulk/generated material; the 14.24 MB small, permissively licensed metadata subset still needs file-level review. The revised 20M target is conditional; no bulk or unknown-license rows may silently fill it. Historical/current-run MeTTa exposure must be confirmed from actual terminal and stream receipts.
+
+## Rebalanced continuation
+
+The 90M reclaimed MeTTa positions are allocated to 40M additional frontier reasoning (checked-source target), 30M additional verified game/procedural traces and 20M learning-theory research material. These source-composition targets remain conditional until source review and verified yields are available. OpenThoughts3 traces are unverified unless independent correctness evidence exists. The first three shards, all update groups, and nominal terminal position remain unchanged. See `curriculum-rebalance-receipt.json` for per-shard changes and the prior-custody boundary.
 
 ## Code and receipts
 
@@ -49,4 +53,4 @@ A successful readback yields a data-ready receipt. It still requires an actual t
 
 ## Qualification boundary
 
-The registry recovery, source-pinned primitives, schedule arithmetic and implementation are committed. The private HF corpus and local pilot/eval/tokenizer bytes were unavailable in the authoring environment, so the collector, index, admission, full replay and publisher have not been executed on real data. Full Python/CI qualification and throughput measurement remain required. No new admitted positions or GO receipt is claimed. The campaign has a conditional 110M MeTTa target; any replacement quota requires a new explicit frozen receipt. No paid teacher calls. Estimated historical training time for the full campaign is 63.3 active hours, excluding acquisition and interruptions.
+The registry recovery, source-pinned primitives, schedule arithmetic and implementation are committed. The private HF corpus and local pilot/eval/tokenizer bytes were unavailable in the authoring environment, so the collector, index, admission, full replay and publisher have not been executed on real data. Full Python/CI qualification and throughput measurement remain required. No new admitted positions or GO receipt is claimed. The campaign has a conditional 20M MeTTa target under curriculum-rebalance-receipt.json. The revised campaign digest requires a fresh admission work directory; never modify an old DB binding or live checkpoint. No paid teacher calls. Estimated historical training time for the full campaign is 63.3 active hours, excluding acquisition and interruptions.
