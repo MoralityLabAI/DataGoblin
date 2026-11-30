@@ -1,0 +1,45 @@
+{
+  "schema": "ml-rt02-prune-policy-v2",
+  "input_unique_blobs": 4290,
+  "input_bytes": 33432367,
+  "screening_queue_paths": 4118,
+  "screening_queue_bytes": 30162497,
+  "quarantined": 172,
+  "quarantined_bytes": 3269870,
+  "reasons": {
+    "session_or_import_artifact": {
+      "count": 11,
+      "bytes": 786441
+    },
+    "upstream_provenance_hold": {
+      "count": 109,
+      "bytes": 2029517
+    },
+    "license_restriction": {
+      "count": 47,
+      "bytes": 220780
+    },
+    "version_history_hold": {
+      "count": 5,
+      "bytes": 233132
+    }
+  },
+  "canonical_shards": [
+    "tree_intake/canonical_000.jsonl",
+    "tree_intake/canonical_001.jsonl",
+    "tree_intake/canonical_002.jsonl",
+    "tree_intake/canonical_003.jsonl",
+    "tree_intake/canonical_004.jsonl",
+    "tree_intake/pr_heads_000.jsonl",
+    "tree_intake/pr_heads_001.jsonl"
+  ],
+  "screening_shards": [
+    "tree_intake/screen_queue_000.jsonl",
+    "tree_intake/screen_queue_001.jsonl",
+    "tree_intake/screen_queue_002.jsonl",
+    "tree_intake/screen_queue_003.jsonl",
+    "tree_intake/screen_queue_004.jsonl"
+  ],
+  "hold_shard": "tree_intake/policy_holds.jsonl",
+  "note": "Metadata quarantine only, no source text retrieved from restricted repositories for dataset extraction; prior inventory preserved. Additional content and rights checks still required; no training admission."
+}
