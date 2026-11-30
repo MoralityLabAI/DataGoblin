@@ -1,0 +1,20 @@
+name: XDNA loop CPU oracle
+on:
+  pull_request:
+    paths: ['Agonist/xdna_loop/**', '.github/workflows/xdna-loop.yml']
+  push:
+    paths: ['Agonist/xdna_loop/**', '.github/workflows/xdna-loop.yml']
+permissions:
+  contents: read
+jobs:
+  cpu-oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: Agonist/xdna_loop
+    steps:
+      - uses: actions/checkout@v4
+      - run: make test
+      - run: make clean
+      - run: make test CFLAGS='-O1 -g -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined,address -fno-omit-frame-pointer'
