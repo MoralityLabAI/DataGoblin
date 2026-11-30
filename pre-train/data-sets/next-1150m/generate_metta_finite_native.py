@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 import gzip
-import hashlib
 import itertools
 import json
 import random
@@ -12,7 +11,6 @@ from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
-
 from harvest_public_code import tokenizer
 from replay_games_prior import Screen, need, sha, synthetic_prior
 
@@ -163,7 +161,7 @@ def self_test():
         print(compact({"family": f, "smoke": dict(count)}), flush=True)
 
 
-def generate(indexes, out, budget, max_attempts):
+def generate(indexes, out, budget, max_attempts, only_family=None):
     need(version("hyperon") == VERSION, "Hyperon version mismatch")
     out.mkdir(parents=True, exist_ok=False)
     tok = tokenizer()
@@ -180,6 +178,8 @@ def generate(indexes, out, budget, max_attempts):
                           prior_metta.read_text(encoding="utf-8").splitlines()}
     total, reports = Counter(), []
     for j, family in enumerate(FAMILIES):
+        if only_family is not None and family != only_family:
+            continue
         counts, lengths = Counter(), Counter()
         dest = out/family
         dest.mkdir()
@@ -201,6 +201,8 @@ def generate(indexes, out, budget, max_attempts):
                 if counts["selected_positions"] >= budget-512:
                     break
                 counts["attempts"] += 1
+                if i % 500 == 0:
+                    print(compact({"family": family, "progress": dict(counts)}), flush=True)
                 seed = SEED+j*10_000_000+i
                 a = instance(family, seed)
                 if a is None:
@@ -279,10 +281,11 @@ if __name__ == "__main__":
     p.add_argument("--out", type=Path)
     p.add_argument("--positions", type=int, default=2_000_000)
     p.add_argument("--max-attempts", type=int, default=20000)
+    p.add_argument("--family", choices=FAMILIES)
     a = p.parse_args()
     if a.self_test:
         self_test()
     else:
         need(a.indexes is not None and a.out is not None and 10000 <= a.positions <= 2000000,
              "invalid workload")
-        generate(a.indexes, a.out, a.positions, a.max_attempts)
+        generate(a.indexes, a.out, a.positions, a.max_attempts, a.family)
