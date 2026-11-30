@@ -1,0 +1,5 @@
+# Marin task-branch census
+
+145 public branch refs were enumerated across pages of 100, 45 and 0 results and pinned to unique commit IDs. The branch listing is not an atomic server-side snapshot. The workflow resolves the exact commit root, verifies the known Marin Apache license blob, then traverses only `logbooks/`. It does not traverse inherited source trees per branch. It separately compares all blobs against the pinned Marin main tree and the previous measured public metadata inventories. Legacy `marin/` and issue comments remain outside scope.
+
+Root license identity is evidence, not document clearance. Scope mismatches, nested notices/licenses, evaluation paths, instructions, prior blobs and cross-task aliases remain held. The candidate pool is bounded to 1000 files / 40 MB with explicit deferred counts. Same-task byte duplicates may consolidate review queues; different versions and semantic edges remain review objects. All raw text stays transient; outputs contain only hashes, paths, review dispositions and measured token counts. No private confirmation, rights clearance, historical training comparison or admission.
