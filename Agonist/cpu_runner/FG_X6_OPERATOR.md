@@ -56,3 +56,31 @@ matched controls. Every thread count now compares against one frozen
 primary-pool held reference. Its hash ledger is in x6-frozen-reference.json.
 The selected prior, four-step burst and fixed margins are provisional.
 The operation command is unchanged.
+
+
+## FG-X6.5: optional timing sensitivity audit
+
+Add --timing-audit to an X6 operation in a fresh output directory.
+Each repeat randomizes root order. Within each root/repeat, the original
+randomized ordinary baseline and all trial arms are retained. An extra
+same-root ordinary request precedes and follows every four measured
+arms. Adjacent blocks share an anchor. These anchors are never draft
+teachers or model inputs. They must match the frozen output reference.
+
+The local estimate is geometric interpolation of the two anchor request
+durations at the trial's wall-clock midpoint. It assumes smoothly varying
+multiplicative timing conditions and is not a measured counterfactual.
+A ratio of 1.25 or more between bracketing durations flags variation;
+no trial is removed. The calibration-only router uses the smaller of
+the raw and bracket-based paired-root lower 95% speedup bounds.
+The held host-gate panel criterion requires both bounds to reach 1.03x
+and complete parity. No general deployment decision is automatic.
+
+Record per-trial host busy percentage, worker CPU time, and available
+memory before/after. Return x6-timing-anchors.jsonl and
+x6-timing-brackets.jsonl with the other receipts. The original raw
+timings remain in x6-calibration.jsonl and x6-held.jsonl. Partial trials
+remain visible even if an anchor cannot be completed. The 4-arm stride
+and 25% warning threshold are provisional; extra anchors add wall time
+and can trigger the existing resource limit. The flag is optional and
+existing X6 commands still work.

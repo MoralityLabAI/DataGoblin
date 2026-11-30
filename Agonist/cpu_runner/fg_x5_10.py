@@ -314,6 +314,16 @@ def report_x6(out, manifest):
                 lines.append(f"| {arm} | {r['parity_runs']}/{r['planned']} | {fmt(r['request_tps'])} | "
                              f"{fmt(r['speedup'])} | {fmt(r['lower_95_speedup'])} | {fmt(r['acceptance'])} |")
             lines.append(f"Blocked: {data['blocked']}.")
+            if data.get("timing_audit"):
+                lines.extend(["", "### Local ordinary-baseline sensitivity", "",
+                              "| Arm | Estimated gain | Lower 95% | Median bracket spread | Warnings |",
+                              "|---|---:|---:|---:|---:|"])
+                for arm, r in data["anchored_summary"].items():
+                    lines.append(f"| {arm} | {fmt(r.get('estimated_speedup'))} | "
+                                 f"{fmt(r.get('lower_95_speedup'))} | {fmt(r.get('median_anchor_spread'))} | "
+                                 f"{r.get('drift_warning_cells', '-')} |")
+                lines.append(f"Host-gate paired and bracketed criterion: {data['host_gate_panel_pass']}. "
+                             "Local interpolation is a sensitivity estimate; every trial remains included.")
     lines.extend(["", "Promotion remains independent-panel and host-specific. No production settings changed."])
     (out/"FG_X6_RESULTS.md").write_text("\n".join(lines)+"\n", encoding="utf-8")
 
@@ -338,7 +348,7 @@ def execute(args):
         source_commit = "unknown"
     manifest = {"schema": "fg-x5.10.operation.v1", "fixture": args.fixture, "preset": args.preset,
                 "experiment": args.experiment, "thread_sweep": args.thread_sweep,
-                "threads": args.threads, "min_free_mib": args.min_free_mib, "max_rss_gib": args.max_rss_gib,
+                "timing_audit": args.timing_audit, "threads": args.threads, "min_free_mib": args.min_free_mib, "max_rss_gib": args.max_rss_gib,
                 "max_wall_seconds": args.max_wall_seconds, "source_commit": source_commit, "jobs": []}
     dump(out/"operation.json", manifest)
     def record(label, result):
@@ -375,6 +385,7 @@ def execute(args):
             config = {"directory": str(directory), "label": label, "kind": "kernel" if label == "kernel" else "model",
                       "fixture": args.fixture, "preset": args.preset, "threads": args.threads,
                       "experiment": args.experiment, "thread_sweep": args.thread_sweep, "isa": args.isa,
+                      "timing_audit": args.timing_audit,
                       "tokenizer": str(args.tokenizer.resolve()) if args.tokenizer else None,
                       "model": model, "min_free_mib": args.min_free_mib, "max_rss_gib": args.max_rss_gib}
             request = directory/"request.json"
@@ -404,6 +415,7 @@ def main():
     p.add_argument("--preset", choices=("smoke", "standard", "full"), default="smoke")
     p.add_argument("--experiment", choices=("x5.10", "x6"), default="x5.10")
     p.add_argument("--thread-sweep", type=int, nargs="*", default=[])
+    p.add_argument("--timing-audit", action="store_true", help="X6 only: interleave same-root ordinary anchors")
     p.add_argument("--threads", type=int, default=2)
     p.add_argument("--min-free-mib", type=int, default=2048)
     p.add_argument("--max-rss-gib", type=float, default=8.)
@@ -432,8 +444,8 @@ def main():
         p.error("invalid resource limits or missing --out")
     if any(not 1 <= n <= 16 for n in a.thread_sweep):
         p.error("invalid thread sweep")
-    if a.experiment != "x6" and a.thread_sweep:
-        p.error("thread sweep requires x6")
+    if a.experiment != "x6" and (a.thread_sweep or a.timing_audit):
+        p.error("thread sweep and timing audit require x6")
     if a.experiment == "x6" and a.fixture and a.preset != "smoke":
         p.error("X6 fixture supports smoke only")
     raise SystemExit(execute(a))

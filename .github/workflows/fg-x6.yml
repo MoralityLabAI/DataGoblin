@@ -29,10 +29,10 @@ jobs:
           python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install numpy==1.26.4 pytest==8.3.5 psutil==6.1.1 safetensors==0.5.3 tokenizers==0.21.1 ruff
       - run: ruff check Agonist/cpu_runner/fg_x6*.py Agonist/cpu_runner/test_fg_x6*.py Agonist/cpu_runner/fg_x5_10.py
-      - run: python -m pytest -q -o addopts='' Agonist/cpu_runner/test_fg_x6_draft.py
+      - run: python -m pytest -q -o addopts='' Agonist/cpu_runner/test_fg_x6_draft.py Agonist/cpu_runner/test_fg_x6_timing.py
       - run: cargo build --release --manifest-path Agonist/cpu_runner/native_kernels/Cargo.toml
       - run: python -m pytest -q -o addopts='' Agonist/cpu_runner/test_fg_x6_burst.py
-      - run: python -m Agonist.cpu_runner.fg_x5_10 --experiment x6 --fixture --preset smoke --threads 2 --thread-sweep 1 2 --skip-build --skip-kernels --min-free-mib 512 --max-wall-seconds 600 --out /tmp/fg-x6
+      - run: python -m Agonist.cpu_runner.fg_x5_10 --experiment x6 --fixture --preset smoke --threads 2 --thread-sweep 1 2 --timing-audit --skip-build --skip-kernels --min-free-mib 512 --max-wall-seconds 600 --out /tmp/fg-x6
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -43,6 +43,7 @@ from .fg_x6_draft import (
     fit_context,
 )
 from .fg_x6_panel import make_confirmation
+from .fg_x6_timing import anchor_summary, bracket_group, groups, timed_call
 from .speculation import TemporalSession, greedy_speculate, ordinary_greedy
 
 PRESETS = {
@@ -61,7 +62,7 @@ def has_vnni(caps):
     return all(caps[k] for k in ("avx512f", "avx512bw", "avx512dq", "avx512vl", "avx512vnni"))
 
 
-def fit_route(rows, eligible, margin=1.03):
+def fit_route(rows, eligible, margin=1.03, *, anchored=False):
     """Cal-only request router, complete root/repeat pairing and conservative gain."""
     grouped = defaultdict(lambda: defaultdict(dict))
     for row in rows:
@@ -72,7 +73,7 @@ def fit_route(rows, eligible, margin=1.03):
         by_root = defaultdict(float)
         for r in base.values():
             by_root[r["root"]] += r["total_s"]
-        scores = {}
+        scores, raw_scores, anchored_scores = {}, {}, {}
         for arm in eligible:
             other = arms.get(arm, {})
             if set(other) != set(base) or len(by_root) < 4:
@@ -82,12 +83,25 @@ def fit_route(rows, eligible, margin=1.03):
             times = defaultdict(float)
             for r in other.values():
                 times[r["root"]] += r["total_s"]
-            scores[arm] = conservative_ratio([(by_root[k], times[k]) for k in sorted(by_root)])
+            raw = conservative_ratio([(by_root[k], times[k]) for k in sorted(by_root)])
+            raw_scores[arm] = raw
+            if anchored:
+                if any("bracket" not in r for r in [*base.values(), *other.values()]):
+                    continue
+                local_base = defaultdict(float)
+                for r in other.values():
+                    local_base[r["root"]] += r["bracket"]["baseline_s"]
+                local = conservative_ratio([(local_base[k], times[k]) for k in sorted(by_root)])
+                anchored_scores[arm] = local
+                scores[arm] = min(raw, local)
+            else:
+                scores[arm] = raw
         best = max(scores, key=scores.get) if scores else "ordinary"
         if best != "ordinary" and scores[best] < margin:
             best = "ordinary"
         route[label] = best
-        detail[label] = {"roots": len(by_root), "lower_95": scores, "selected": best}
+        detail[label] = {"roots": len(by_root), "lower_95": scores, "raw_lower_95": raw_scores,
+                         "anchored_lower_95": anchored_scores, "selected": best}
     return route, detail
 
 
@@ -315,6 +329,41 @@ def measure(model, pool, word, row, steps, isa, arm, artifact, tariffs, frontier
             "repeat": repeat, "steps": steps, "isa": isa}
 
 
+def campaign_group(
+    model, pool, word, row, steps, isa, artifact, costs, frontier_cost,
+    ref, rep, route, arms, rng, config, threads, split,
+):
+    out = Path(config["directory"])
+    order = list(arms)
+    rng.shuffle(order)
+    audit = config.get("timing_audit", False)
+
+    def run(arm):
+        cap_guard(config)
+        def call():
+            return measure(model, pool, word, row, steps, isa, arm, artifact, costs, frontier_cost, ref, rep, route)
+
+        cell = timed_call(call) if audit else call()
+        cell["threads"] = threads
+        return cell
+
+    def log(cell):
+        emit(out/f"x6-{split}.jsonl", cell)
+
+    if audit:
+        return bracket_group(
+            order, run, log,
+            lambda anchor: emit(out/"x6-timing-anchors.jsonl", {"split": split, **anchor}),
+            lambda bracket: emit(out/"x6-timing-brackets.jsonl", {"split": split, **bracket}),
+        )
+    cells = []
+    for arm in order:
+        cell = run(arm)
+        log(cell)
+        cells.append(cell)
+    return cells
+
+
 def tournament(model, pool, word, panel, steps, repeats, isa, artifact, config, threads, mlp, primary, held_refs):
     out = Path(config["directory"])
     rng = random.Random(2160+threads)
@@ -331,39 +380,35 @@ def tournament(model, pool, word, panel, steps, repeats, isa, artifact, config, 
     cal_arms = ["ordinary", *routable]
     cal_cells = []
     refs = {root: y[:steps] for root, _, y in artifact["cal"]}
-    for row in (r for r in panel if r["split"] == "cal"):
-        for rep in range(repeats):
-            order = list(cal_arms)
-            rng.shuffle(order)
-            for arm in order:
-                cap_guard(config)
-                cell = measure(model, pool, word, row, steps, isa, arm, artifact, costs,
-                               frontier_cost, refs[row["root"]], rep, {})
-                cell["threads"] = threads
-                cal_cells.append(cell)
-                emit(out/"x6-calibration.jsonl", cell)
-    route, detail = fit_route(cal_cells, routable)
+    audit = config.get("timing_audit", False)
+    cal_roots = [r for r in panel if r["split"] == "cal"]
+    for row, rep in groups(cal_roots, repeats, rng, balanced=audit):
+        cal_cells.extend(campaign_group(
+            model, pool, word, row, steps, isa, artifact, costs, frontier_cost,
+            refs[row["root"]], rep, {}, cal_arms, rng, config, threads, "calibration"))
+    route, detail = fit_route(cal_cells, routable, anchored=audit)
     write_json(out/f"x6-route-t{threads}.json", {"route": route, "detail": detail,
         "tariffs": {str(k): {"costs": v["costs"], "overhead": v["overhead"]} for k, v in costs.items()}})
     held = [r for r in panel if r["split"] == "test"]
     expected = dict.fromkeys(arms, len(held)*repeats)
-    write_json(out/f"x6-plan-t{threads}.json", {"expected": expected, "held": [r["root"] for r in held]})
+    write_json(out/f"x6-plan-t{threads}.json", {"expected": expected, "held": [r["root"] for r in held],
+                                              "timing_audit": audit})
     cells = []
-    for row in held:
-        cap_guard(config)
+    for row, rep in groups(held, repeats, rng, balanced=audit):
         # Compare every thread count to the same primary-pool reference.
         ref = held_refs[row["root"]]
-        for rep in range(repeats):
-            order = list(arms)
-            rng.shuffle(order)
-            for arm in order:
-                cap_guard(config)
-                cell = measure(model, pool, word, row, steps, isa, arm, artifact, costs, frontier_cost, ref, rep, route)
-                cell["threads"] = threads
-                cells.append(cell)
-                emit(out/"x6-held.jsonl", cell)
+        cells.extend(campaign_group(
+            model, pool, word, row, steps, isa, artifact, costs, frontier_cost,
+            ref, rep, route, arms, rng, config, threads, "held"))
     summary = summarize_rows(cells, expected)
+    anchored = anchor_summary(cells, expected) if audit else {}
+    host_gate = summary["host_gate"]
+    anchored_gate = anchored.get("host_gate", {})
+    promotion = (host_gate["eligible"] and host_gate["lower_95_speedup"] >= 1.03
+                 and (not audit or (anchored_gate.get("eligible", False)
+                                    and anchored_gate["lower_95_speedup"] >= 1.03)))
     result = {"threads": threads, "steps": steps, "repeats": repeats, "route": route, "summary": summary,
+              "timing_audit": audit, "anchored_summary": anchored, "host_gate_panel_pass": promotion,
               "calibration_parity": all(r["parity"] for r in cal_cells),
               "held_parity": all(r["parity"] for r in cells),
               "frozen_reference_hashes": {root: token_hash(ids) for root, ids in held_refs.items()},
@@ -372,6 +417,8 @@ def tournament(model, pool, word, panel, steps, repeats, isa, artifact, config, 
     write_json(out/f"x6-summary-t{threads}.json", result)
     if not result["held_parity"] or not result["calibration_parity"]:
         raise RuntimeError("FG-X6 parity gate failed; retained receipts")
+    if audit and not all(r["eligible"] for r in anchored.values()):
+        raise RuntimeError("incomplete timing brackets; retained receipts")
 
 
 def model_worker(config):
