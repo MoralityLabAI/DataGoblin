@@ -36,7 +36,7 @@ def test_custody_and_input_validation():
     with pytest.raises(ValueError):
         fit(dev, train)
     with pytest.raises(ValueError):
-        fit(train+[train[0]], dev)
+        fit([*train, train[0]], dev)
     bad = deepcopy(train)
     bad[0]["features"][0] = float("nan")
     with pytest.raises(ValueError):
@@ -78,7 +78,7 @@ def test_activation_join():
     with pytest.raises(ValueError):
         g.attach_activations(rows, bad)
     with pytest.raises(ValueError):
-        g.attach_activations(rows, records+[records[0]])
+        g.attach_activations(rows, [*records, records[0]])
 
 
 def test_train_only_labels(tmp_path, monkeypatch):
