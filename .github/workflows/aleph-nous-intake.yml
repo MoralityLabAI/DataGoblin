@@ -1,0 +1,101 @@
+name: Aleph Nous Research corpus intake
+on:
+  pull_request:
+    types: [opened, reopened]
+    paths:
+      - '.github/workflows/aleph-nous-intake.yml'
+permissions:
+  contents: read
+jobs:
+  acquire:
+    if: github.repository == 'MoralityLabAI/DataGoblin' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'data/aleph-nous-corpus-20261130'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: [repos, papers, dataset-0, dataset-1, census]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' numpy pyarrow zstandard beautifulsoup4
+      - run: python pre-train/data-sets/next-1150m/audit_nous_intake.py --self-test
+      - name: Collect source-bound corpus candidates
+        env:
+          WORKER: ${{ matrix.worker }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python pre-train/data-sets/next-1150m/audit_nous_intake.py --worker "$WORKER" --out "$RUNNER_TEMP/result"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nous-worker-${{ matrix.worker }}
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
+  reconcile:
+    needs: acquire
+    if: ${{ always() && !cancelled() && github.repository == 'MoralityLabAI/DataGoblin' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'data/aleph-nous-corpus-20261130' }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nous-worker-*
+          path: ${{ runner.temp }}/workers
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' numpy pyarrow zstandard beautifulsoup4
+      - name: Reconcile prior manifests and completed research index
+        run: |
+          set -euo pipefail
+          python pre-train/data-sets/aleph-first-tranche-bundle-20261130/restore_bundle.py --out "$RUNNER_TEMP/bundle.zip" --extract "$RUNNER_TEMP/bundle"
+          python pre-train/data-sets/next-1150m/audit_nous_intake.py --workers "$RUNNER_TEMP/workers" --indexes "$RUNNER_TEMP/bundle" --out "$RUNNER_TEMP/reconciled"
+          cat "$RUNNER_TEMP/reconciled/receipt.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nous-intake-reconciled
+          path: ${{ runner.temp }}/reconciled/
+          if-no-files-found: error
+      - name: Commit measured corpus pointers
+        run: |
+          set -euo pipefail
+          DEST=pre-train/data-sets/next-1150m/nous-intake-index
+          mkdir -p "$DEST/workers"
+          cp "$RUNNER_TEMP/reconciled/receipt.json" "$DEST/"
+          for d in "$RUNNER_TEMP/workers"/nous-worker-*; do
+            mkdir -p "$DEST/workers/$(basename "$d")"
+            if test -f "$d/receipt.json"; then cp "$d/receipt.json" "$DEST/workers/$(basename "$d")/"; fi
+            if test -f "$d/census.json"; then cp "$d/census.json" "$DEST/workers/$(basename "$d")/"; fi
+          done
+          python - "$RUNNER_TEMP/reconciled/selected-rows.jsonl.gz" "$DEST" <<'PY'
+          import hashlib
+          import json
+          import sys
+          from pathlib import Path
+          src = Path(sys.argv[1])
+          dst = Path(sys.argv[2])
+          parts = []
+          total = hashlib.sha256()
+          with src.open("rb") as f:
+              for i, raw in enumerate(iter(lambda: f.read(12 * 1024 * 1024), b"")):
+                  name = f"selected-rows.jsonl.gz.part-{i:04d}"
+                  (dst / name).write_bytes(raw)
+                  total.update(raw)
+                  parts.append({"path": name, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+          (dst / "SHARDS.json").write_text(json.dumps({"sha256": total.hexdigest(), "parts": parts}, indent=2) + "\n")
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$DEST"
+          git commit -m "Persist screened Nous Research source pointers"
+          git push origin HEAD:refs/heads/data/aleph-nous-corpus-20261130
