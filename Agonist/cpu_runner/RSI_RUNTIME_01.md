@@ -301,3 +301,42 @@ different prefix lengths. If the CI host lacks VNNI, it archives an explicit
 unsupported-host receipt; that is not correctness or speed qualification.
 Three completed rounds with a minimum speedup of 1.03 are necessary for
 fixture eligibility; real-weight qualification is still required.
+
+## Candidate dispositions at c2f08f71 (2026-11-30)
+
+Run 46331661953, artifact 15338560771, executed all three candidate
+benchmarks and the direct K03 VNNI parity test. All five workflows passed;
+the repository run 46331661992 recorded 708 passed, 14 skipped, Ruff clean.
+
+| Candidate | Matched rounds | Median binary decode speedup | Minimum | Gate |
+|---|---:|---:|---:|---|
+| K01 | 3 | 0.9931537088339598 | 0.7386796626432917 | reject |
+| K02 | 3 | 6.138628050693355 | 6.089759267512088 | eligible for confirmation |
+| K03 | 3 | 1.0300060126859876 | 0.9999595070724633 | reject |
+
+Independent earlier run 46331412510 measured median K02 gain
+6.112946073646115. K02 is a strong **fixture** result against the previous
+scalar P16 fallback at forced AVX2 dispatch. It does not improve the existing
+VNNI path. Do not enable it by default before real-weight confirmation.
+K03 passes correctness but misses the minimum-per-round speed floor.
+
+## RSI-K04: preserve two-tile VNNI GEMV work units
+
+The Q4 VNNI B=1 kernel has a two-tile fast path, yet guided scheduling
+can hand workers a single tile. The optional feature
+`rsi-q4-vnni-pair-schedule` changes only that path's work-unit geometry:
+one claimed unit is two 16-row tiles, with a final odd tile clipped.
+No tile is shared, dropped or repeated. Dynamic scheduling, worker
+synchronization, all other kernels, and default dispatch are unchanged.
+The hypothesis is fewer claims, less cache-line sharing, and more use of
+the two-tile instruction-level parallel path; a larger minimum unit can
+also worsen the tail barrier on heterogeneous cores.
+
+Test exact coverage using actual WorkerPool dispatch (1, 2 and 4 threads,
+multiple spans, repeated generations, odd tails). Compare distinct
+feature binaries on single-stream Q4 with at least two workers. The
+timed decode stays uninstrumented. Separate profile probes record
+barrier-wait share and trigger another baseline parity check. The
+overall process metric includes the added probe cost. A fixture gain
+requires the same three-round minimum ratio of 1.03 and subsequent
+real-weight confirmation on the intended CPU, including high contention.

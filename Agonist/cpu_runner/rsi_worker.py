@@ -148,10 +148,22 @@ def worker(job_path, result_path):
                 restore_start = time.perf_counter()
                 with evaluator.pool(baseline) as (pool, _):
                     restored, error = evaluator.check(pool, baseline, oracle)
-                rows.append({"profile": vars(profile), "trial": trial, "restored": restored,
-                             "restore_error": error, "restore_s": time.perf_counter() - restore_start})
+                row = {"profile": vars(profile), "trial": trial, "restored": restored,
+                       "restore_error": error, "restore_s": time.perf_counter() - restore_start}
+                rows.append(row)
                 if not trial["parity"] or not restored:
                     break
+                if job.get("phase_probe", False):
+                    from .rsi_search import phase_profile
+
+                    probe_start = time.perf_counter()
+                    row["phase_probe"] = phase_profile(evaluator, profile)
+                    row["phase_probe_s"] = time.perf_counter() - probe_start
+                    with evaluator.pool(baseline) as (pool, _):
+                        row["restored_after_probe"], _ = evaluator.check(pool, baseline, oracle)
+                    if not row["restored_after_probe"]:
+                        row["restored"] = False
+                        break
         weight_bytes = model.total_bytes
     finally:
         model.close()
@@ -231,6 +243,7 @@ def study(spec, directory, *, call=invoke):
               "baseline": vars(baseline), "source_sha256": digest(spec["source_sha256"]),
               "thread_cap": spec["thread_cap"], "packed": str(packed),
               "fixture_variant": spec.get("fixture_variant", "tiny"),
+              "phase_probe": bool(spec.get("phase_probe", False)),
               "oracle": str(directory / "oracle.npz")}
     preflight_s, index = time.perf_counter() - start, 0
 
@@ -249,6 +262,7 @@ def study(spec, directory, *, call=invoke):
                "source_sha256": common["source_sha256"], "cases_sha256": case_digest(spec["cases"]),
                "requested_rounds": spec["rounds"], "rounds": [], "preflight_s": preflight_s,
                "fixture_variant": common["fixture_variant"], "dtype": spec["dtype"],
+               "phase_probe": common["phase_probe"],
                "fully_matched": False, "completed_rounds": 0}
     if not reference.get("complete"):
         receipt["wall_s"] = time.perf_counter() - start

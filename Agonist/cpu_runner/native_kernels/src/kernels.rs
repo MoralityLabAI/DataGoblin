@@ -262,6 +262,18 @@ pub fn prepare_activations(
         }
     }
 }
+/// Number of complete or trailing work units for a P16 output tile span.
+#[inline(always)]
+fn tile_units(n_tiles: usize, stride: usize) -> usize {
+    n_tiles.div_ceil(stride)
+}
+
+/// Map a non-overlapping range of work units to its corresponding tile span.
+#[inline(always)]
+fn tile_range(n_tiles: usize, stride: usize, start: usize, end: usize) -> (usize, usize) {
+    (start * stride, (end * stride).min(n_tiles))
+}
+
 
 /// Parallel linear projection: `out[b, r] = sum_k x[b, k] * w[r, k]`.
 /// `out` has shape `[batch, w.out_features]`.
@@ -307,8 +319,18 @@ pub fn matmul_linear(
     // Prepacked16 fast path: work units are 16-row tiles!
     if w.pack_mode == PackMode::Prepacked16 {
         let n_tiles = w.n_pad / 16;
-        let min_grain = 2usize;
-        pool.parallel_for(n_tiles, min_grain, |rt_start, rt_end| unsafe {
+        // K04: keep two output tiles together for the B=1 VNNI Q4 microkernel.
+        // Other paths and the default build retain the original scheduling.
+        let paired = cfg!(feature = "rsi-q4-vnni-pair-schedule")
+            && batch == 1
+            && w.dtype == DType::Q4
+            && eff_isa == IsaMode::Avx512
+            && caps.avx512vnni;
+        let stride = if paired { 2 } else { 1 };
+        let units = tile_units(n_tiles, stride);
+        let min_grain = if paired { 1 } else { 2 };
+        pool.parallel_for(units, min_grain, |start, end| unsafe {
+            let (rt_start, rt_end) = tile_range(n_tiles, stride, start, end);
             let out_p = out_ptr as *mut f32;
             match &w.data {
                 PackedData::Q4P16 { qs, d_f16 } => {
@@ -1823,6 +1845,37 @@ mod rsi_rope_tests {
                 rope_apply_interleaved(&mut actual, heads, dim, &cos, &sin);
                 assert_eq!(actual.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
                            reference.iter().map(|x| x.to_bits()).collect::<Vec<_>>());
+            }
+        }
+    }
+}
+
+
+#[cfg(test)]
+mod rsi_k04_tests {
+    use super::{tile_range, tile_units, WorkerPool};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[test]
+    fn rsi_k04_pair_schedule_covers_tiles_exactly_once() {
+        for threads in [1usize, 2, 4] {
+            let pool = WorkerPool::new(threads, 0);
+            for n in [0usize, 1, 2, 3, 7, 8, 15, 16, 17, 63, 64, 65, 257] {
+                for stride in [1usize, 2] {
+                    for _ in 0..5 {
+                        let hits: Vec<AtomicUsize> = (0..n).map(|_| AtomicUsize::new(0)).collect();
+                        pool.parallel_for(tile_units(n, stride), if stride == 2 { 1 } else { 2 },
+                            |start, end| {
+                                let (a, b) = tile_range(n, stride, start, end);
+                                assert!(a <= b && b <= n && a % stride == 0);
+                                assert!(b == n || b % stride == 0);
+                                for hit in &hits[a..b] {
+                                    hit.fetch_add(1, Ordering::Relaxed);
+                                }
+                            });
+                        assert!(hits.iter().all(|x| x.load(Ordering::Relaxed) == 1));
+                    }
+                }
             }
         }
     }

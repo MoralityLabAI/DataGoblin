@@ -73,6 +73,18 @@ jobs:
             --baseline-library Agonist/cpu_runner/native_kernels/target/release/libaleph_cpu_kernels.so \
             --candidate-library "${RUNNER_TEMP}/rsi-k03/release/libaleph_cpu_kernels.so" \
             --out native-certstop-receipts/rsi-k03.json
+      - name: Build RSI-K04 pair scheduling and verify exact tile coverage
+        working-directory: Agonist/cpu_runner/native_kernels
+        run: |
+          cargo test --release --features rsi-q4-vnni-pair-schedule --target-dir "${RUNNER_TEMP}/rsi-k04" rsi_k04_pair_schedule_covers_tiles_exactly_once
+          cargo build --release --features rsi-q4-vnni-pair-schedule --target-dir "${RUNNER_TEMP}/rsi-k04"
+      - name: Qualify RSI-K04 on multi-threaded single-stream Q4 fixture
+        run: |
+          python -m Agonist.cpu_runner.rsi_fixture_benchmark \
+            --candidate k04 \
+            --baseline-library Agonist/cpu_runner/native_kernels/target/release/libaleph_cpu_kernels.so \
+            --candidate-library "${RUNNER_TEMP}/rsi-k04/release/libaleph_cpu_kernels.so" \
+            --out native-certstop-receipts/rsi-k04.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
