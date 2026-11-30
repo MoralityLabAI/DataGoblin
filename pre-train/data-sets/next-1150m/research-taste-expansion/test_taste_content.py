@@ -30,10 +30,12 @@ class ContentTests(unittest.TestCase):
             self.assertIsNone(scrub(raw, ".md")[0])
 
     def test_normalized_and_containment(self):
-        self.assertEqual(normalized_key("Experimental design: 12 roots"), normalized_key("experimental DESIGN, 12 roots!"))
+        self.assertEqual(normalized_key("Experimental design: 12 roots"), normalized_key("Experimental  design: 12 roots"))
+        self.assertNotEqual(normalized_key("x + 1"), normalized_key("x - 1"))
+        self.assertNotEqual(normalized_key("X"), normalized_key("x"))
         self.assertNotEqual(normalized_key("12 roots"), normalized_key("13 roots"))
         base = PROSE + " ".join("word"+str(i) for i in range(80))
-        result = duplicate_candidates([("a", base), ("b", base.upper()), ("c", base + " " + " ".join("extra"+str(i) for i in range(40)))])
+        result = duplicate_candidates([("a", base), ("b", base + "  "), ("c", base + " " + " ".join("extra"+str(i) for i in range(40)))])
         self.assertIn(["a", "b"], result["normalized_exact_groups"])
         self.assertTrue(any("shingle_containment" in e["reasons"] and e["b"] == "c" for e in result["review_edges"]))
         self.assertTrue(all(e["decision"] == "manual_lineage_review" for e in result["review_edges"]))

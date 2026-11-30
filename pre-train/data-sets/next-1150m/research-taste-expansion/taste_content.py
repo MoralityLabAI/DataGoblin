@@ -60,8 +60,9 @@ def terms(text: str) -> list[str]:
 
 
 def normalized_key(text: str) -> str:
-    # Preserve numbers; punctuation/case differences are only a comparison key.
-    return sha(" ".join(terms(text)).encode("utf-8"))
+    # NFC and whitespace only; preserve case, signs, punctuation and numbers.
+    # Even this key proposes duplicate review, not semantic equivalence.
+    return sha(" ".join(unicodedata.normalize("NFC", text).split()).encode("utf-8"))
 
 
 def scrub(text: str, suffix: str) -> tuple[str | None, str | None, dict]:

@@ -122,12 +122,14 @@ def run(out: Path, root_custody: Path | None):
     dup = duplicate_candidates(compare)
     # Exact-normalized token accounting uses one deterministic representative,
     # without promoting it. Semantic edges require adjudication.
-    by_id = {r["git_blob_sha1"]: r for r in ledger}
     drop = {x for g in dup["normalized_exact_groups"] for x in g[1:]}
     counts["normalized_duplicate_documents"] = len(drop)
     counts["normalized_unique_tokens"] = sum(r.get("scrubbed_tokens", 0) for r in ledger
                                              if r["git_blob_sha1"] not in drop)
     counts["semantic_review_edges"] = len(dup["review_edges"])
+    counts["scrubbed_priority_tokens"] = sum(r.get("scrubbed_tokens", 0) for r in ledger
+        if r["routing_tier"] in {"p0_general_method", "p1_method"})
+    counts["scrubbed_held_tokens"] = counts["scrubbed_tokens"] - counts["scrubbed_priority_tokens"]
     out.mkdir(parents=True, exist_ok=False)
     (out / "content-index.jsonl").write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in ledger))
     (out / "duplicate-review.json").write_text(json.dumps(dup, indent=2, sort_keys=True) + "\n")
