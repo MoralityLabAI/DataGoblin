@@ -1,0 +1,44 @@
+name: Aleph checked games and reasoning v3
+on:
+  pull_request:
+    types: [opened, reopened]
+    paths:
+      - '.github/workflows/aleph-checked-v3.yml'
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: >-
+      github.repository == 'MoralityLabAI/DataGoblin' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'data/aleph-checked-v3-20261130'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' numpy pyarrow zstandard
+      - name: Verify independent solver checks on deterministic fixtures
+        run: python pre-train/data-sets/next-1150m/generate_checked_v3.py --self-test
+      - name: Restore original procedural bundle and generate screened candidate rows
+        run: |
+          set -euo pipefail
+          python pre-train/data-sets/aleph-first-tranche-bundle-20261130/restore_bundle.py --out "$RUNNER_TEMP/bundle.zip" --extract "$RUNNER_TEMP/bundle"
+          DEST="pre-train/data-sets/next-1150m/checked-v3-payload"
+          python pre-train/data-sets/next-1150m/generate_checked_v3.py --indexes "$RUNNER_TEMP/bundle" --out "$DEST" --positions 2000000 --max-attempts 30000
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$DEST"
+          git commit -m "Persist screened original checked-v3 candidate rows"
+          git push origin "HEAD:refs/heads/data/aleph-checked-v3-20261130"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checked-v3-receipt
+          path: pre-train/data-sets/next-1150m/checked-v3-payload/**/receipt.json
+          if-no-files-found: error
