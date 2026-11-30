@@ -61,7 +61,7 @@ def world_oracle(p, worlds, h):
         return 20 * mass
     value = 0
     if h:
-        for i in range(4):
+        for i in range(p.n):
             lo = tuple(w for w in worlds if not w & (1 << i))
             hi = tuple(w for w in worlds if w & (1 << i))
             if lo and hi:
