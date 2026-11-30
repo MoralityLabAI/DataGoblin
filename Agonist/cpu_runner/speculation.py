@@ -150,6 +150,30 @@ class TemporalSession:
         self.inner.length += committed
         return committed, next_token
 
+    def serial_burst(self, known, count):
+        """Run finite-checked ordinary target steps; return successor IDs."""
+        self._ids([known])
+        if (type(count) is not int or not 1 <= count <= MAX_SUFFIX
+                or self.length == 0 or self.length+count > self.capacity):
+            raise ValueError("invalid serial burst")
+        vp, i32 = ctypes.c_void_p, ctypes.c_int32
+        ip = ctypes.POINTER(ctypes.c_int64)
+        fn = self.lib.aleph_session_serial_burst
+        fn.argtypes = [vp, vp, vp, ctypes.c_int64, i32, ip, i32]
+        fn.restype = i32
+        result = (ctypes.c_int64*count)()
+        rc = fn(self.pool_ptr, self.model_ptr, self.inner._ptr,
+                known, count, result, self.inner.isa)
+        if rc == -5:
+            raise FloatingPointError("nonfinite serial burst; transaction rolled back")
+        if rc:
+            raise ValueError(f"native serial burst rejected ({rc})")
+        ids = list(map(int, result))
+        if any(not 0 <= t < self.vocab for t in ids):
+            raise RuntimeError("invalid serial burst receipt")
+        self.inner.length += count
+        return ids
+
     def profile_verify_greedy(self, ids, *, fused=False):
         """Instrumented native suffix diagnostic, separate from timed benchmark arms."""
         ids = self._ids(ids)
@@ -221,6 +245,8 @@ class SpecStats:
     shadow_seconds: float = 0.0
     rounds: int = 0
     multi_rounds: int = 0
+    serial_burst_rounds: int = 0
+    serial_burst_rows: int = 0
     target_rows: int = 0
     committed_rows: int = 0
     proposed_guesses: int = 0
@@ -250,7 +276,7 @@ def greedy_id(z):
 
 def greedy_speculate(
     session, prompt, new_tokens, *, block_size=8, draft=lookup_draft, shadow=False,
-    compact=False, fused=False,
+    compact=False, fused=False, serial_burst=1,
 ):
     """Emit greedy tokens, accepting only a contiguous target-verified prefix.
 
@@ -268,6 +294,9 @@ def greedy_speculate(
         raise ValueError("fresh session and bounded generation required")
     if not 1 <= block_size <= MAX_SUFFIX:
         raise ValueError("invalid verification block size")
+    if (type(serial_burst) is not int or not 1 <= serial_burst <= MAX_SUFFIX
+            or (shadow and serial_burst != 1)):
+        raise ValueError("invalid serial burst size or shadow combination")
     stats = SpecStats()
     t0 = time.perf_counter()
     next_token = greedy_id(session.advance(prompt))
@@ -285,6 +314,23 @@ def greedy_speculate(
         stats.draft_seconds += time.perf_counter() - t
         if len(guesses) > limit - 1 or any(type(x) is not int or not 0 <= x < session.vocab for x in guesses):
             raise ValueError("draft exceeded token or length bound")
+        if not guesses and serial_burst > 1:
+            # Feed only n already-determined serial positions; retain the
+            # final successor as next_token (same accounting as ordinary).
+            n = min(serial_burst, remaining-1)
+            t = time.perf_counter()
+            tail = session.serial_burst(next_token, n)
+            stats.target_seconds += time.perf_counter()-t
+            emitted = [next_token, *tail[:-1]]
+            history.extend(emitted)
+            output.extend(emitted)
+            next_token = tail[-1]
+            stats.rounds += 1
+            stats.serial_burst_rounds += 1
+            stats.serial_burst_rows += n
+            stats.target_rows += n
+            stats.committed_rows += n
+            continue
         block = [next_token, *guesses]
         start = session.length
         t = time.perf_counter()

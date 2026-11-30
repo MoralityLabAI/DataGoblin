@@ -6,7 +6,7 @@ use std::ffi::c_void;
 
 use crate::kernels::{matmul_linear, matmul_q4_p16_argmax, rmsnorm_batch, CpuCaps, IsaMode};
 use crate::quant::{DType, PackMode};
-use crate::model::{run_block_with_cap, AdaptiveKvMode, NativeModel, NativeSession};
+use crate::model::{run_block_with_cap, session_advance, AdaptiveKvMode, NativeModel, NativeSession};
 use crate::pool::WorkerPool;
 
 const MAX_SUFFIX: usize = 32;
@@ -411,5 +411,58 @@ pub extern "C" fn aleph_session_profile_verify_greedy(
     let times = unsafe { std::slice::from_raw_parts_mut(timings, 6) };
     times.copy_from_slice(&[validation_ns, core_ns, readout_ns, scan_ns,
                             commit_ns, total.elapsed().as_nanos() as u64]);
+    0
+}
+
+
+/// FG-X6.4: strictly finite-checked ordinary greedy burst in one native
+/// transaction. Feed the known token and then exactly the native target's
+/// own argmax at every step. Result contains the n successive next IDs.
+/// On nonfinite readout, invalidate the entire burst before returning error.
+#[no_mangle]
+pub extern "C" fn aleph_session_serial_burst(
+    pool: *const c_void, model: *const c_void, session: *mut c_void,
+    known: i64, n: i32, result: *mut i64, isa: i32,
+) -> i32 {
+    if pool.is_null() || model.is_null() || session.is_null() || result.is_null()
+        || !(1..=MAX_SUFFIX as i32).contains(&n) || !(0..=3).contains(&isa)
+    { return -1; }
+    let p = unsafe { &*(pool as *const WorkerPool) };
+    let m = unsafe { &*(model as *const NativeModel) };
+    let s = unsafe { &mut *(session as *mut NativeSession) };
+    let n = n as usize;
+    if !fixed_session(s) || s.length == 0 || s.capacity > m.context
+        || n > s.capacity-s.length || s.schedule.iter().any(|&i| i >= m.blocks.len())
+        || m.vocab == 0
+    { return -2; }
+    if known < 0 || known as usize >= m.vocab { return -3; }
+    let mode = match isa {
+        1 => IsaMode::Scalar, 2 => IsaMode::Avx2, 3 => IsaMode::Avx512, _ => IsaMode::Auto,
+    };
+    let caps = CpuCaps::detect();
+    let start = s.length;
+    let mut winners = [0i64; MAX_SUFFIX];
+    let mut logits = vec![0.0f32; m.vocab];
+    let finite = p.with_pinned_caller(|| {
+        let mut cur = [known];
+        for winner in &mut winners[..n] {
+            session_advance(p, m, s, &cur, 1, &mut logits, mode, caps, 0., 0, 3, 0);
+            let mut idx = 0usize;
+            let mut best = f32::NEG_INFINITY;
+            for (i, &v) in logits.iter().enumerate() {
+                if !v.is_finite() { return false; }
+                if v > best { best = v; idx = i; }
+            }
+            cur[0] = idx as i64;
+            *winner = cur[0];
+        }
+        true
+    });
+    if !finite {
+        truncate_fixed(s, start);
+        return -5;
+    }
+    let out = unsafe { std::slice::from_raw_parts_mut(result, n) };
+    out.copy_from_slice(&winners[..n]);
     0
 }

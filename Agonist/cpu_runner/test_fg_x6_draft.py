@@ -7,6 +7,7 @@ from Agonist.cpu_runner.fg_x6_draft import (  # noqa: E402
     LENGTHS,
     Candidate,
     LongPolicy,
+    OnlineLongPolicy,
     SuffixIndex,
     calibrate_candidates,
     choose_candidate,
@@ -56,3 +57,24 @@ def test_adapter_actual_ce_fit_and_unknown_abstention():
     frontier = fit_adapter(records, states=states, updates=40)
     assert frontier.receipt["state_dim"] == 4
     assert frontier.candidate([30, 2, 3, 2], 4, states["0"][0]) is not None
+
+
+def test_online_updates_only_verified_prefixes():
+    records = [(str(i), [i+30, 2, 3], [2, 3]*40) for i in range(3)]
+    table = fit_context(records[:1])
+    cal = calibrate_candidates(records[1:], table)
+    costs = {0: 1., **{k: 1.+k*.05 for k in LENGTHS}}
+    policy = OnlineLongPolicy(table, cal, costs)
+    hist = [30, 2, 3, 2, 3]
+    proposed = policy(hist, 31)
+    assert proposed == ([2, 3]*16)[:31]
+    policy.observe(hist)
+    assert policy.observations == 0
+    policy.observe([*hist, proposed[0], 99])
+    assert policy.observations == 1 and policy.observed_accepted == 1
+    assert policy.observed_proposed == 31
+    assert all(n == 1 and v <= 2 for v, n in policy.feedback.values())
+    policy.observe([*hist, proposed[0], 99, 12])
+    assert policy.observations == 1
+    other = OnlineLongPolicy(table, cal, costs)
+    assert not other.feedback and other.observations == 0

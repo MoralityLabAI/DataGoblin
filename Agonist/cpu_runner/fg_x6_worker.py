@@ -34,6 +34,7 @@ from .fg_x6_draft import (
     LENGTHS,
     FixedAdapterPolicy,
     LongPolicy,
+    OnlineLongPolicy,
     SuffixIndex,
     accepted,
     calibrate_candidates,
@@ -51,9 +52,9 @@ PRESETS = {
 }
 PRIMARY = ("ordinary", "fused_adaptive", "long_adaptive", "adapter_only", "adapter_hybrid",
            "frontier_adapter", "adapter_fixed", "frontier_fixed4", "ridge_known",
-           "mlp_serial", "mlp_long", "host_gate", "oracle_32")
-SCALE = ("ordinary", "fused_adaptive", "long_adaptive", "mlp_serial", "mlp_long", "host_gate")
-ROUTABLE = ("fused_adaptive", "long_adaptive", "adapter_hybrid", "mlp_serial", "mlp_long")
+           "mlp_serial", "mlp_long", "long_online", "long_burst", "long_online_burst", "host_gate", "oracle_32")
+SCALE = ("ordinary", "fused_adaptive", "long_adaptive", "mlp_serial", "mlp_long", "long_online_burst", "host_gate")
+ROUTABLE = ("fused_adaptive", "long_adaptive", "adapter_hybrid", "mlp_serial", "mlp_long", "long_online_burst")
 
 
 def has_vnni(caps):
@@ -272,15 +273,26 @@ def run_arm(model, pool, word, prompt, steps, isa, arm, artifact, tariffs, front
     else:
         key = ("token" if arm == "adapter_only" else "hybrid" if arm == "adapter_hybrid" else "long")
         scores = artifact[f"{key}_scores"]
-        policy = LongPolicy(artifact["table"], scores, t["costs"],
+        cls = OnlineLongPolicy if arm in ("long_online", "long_online_burst") else LongPolicy
+        policy = cls(artifact["table"], scores, t["costs"],
                             adapter=artifact["token"] if key != "long" else None,
                             only_adapter=key == "token", overhead=t["overhead"][key])
         draft = policy
     with TemporalSession(model, pool, len(prompt)+steps, word, isa=isa, mlp_v2=mlp) as s:
+        burst = 4 if arm in ("long_burst", "long_online_burst") else 1
         ids, stat = greedy_speculate(s, prompt, steps, block_size=block_size,
-                                     draft=draft, compact=True, fused=True)
+                                     draft=draft, compact=True, fused=True, serial_burst=burst)
     if policy is not None:
         stat.update(sources=dict(policy.sources), lengths=dict(policy.lengths))
+    if isinstance(policy, OnlineLongPolicy):
+        policy.observe([*prompt, *ids])
+        if policy.pending is not None:
+            raise RuntimeError("final feedback unresolved")
+        stat.update(feedback_rounds=policy.observations, feedback_accepted=policy.observed_accepted,
+                    feedback_proposed=policy.observed_proposed)
+        if (stat["accepted_guesses"] != policy.observed_accepted
+                or stat["proposed_guesses"] != policy.observed_proposed):
+            raise RuntimeError("online verified-feedback accounting mismatch")
     return ids, stat
 
 
@@ -303,7 +315,7 @@ def measure(model, pool, word, row, steps, isa, arm, artifact, tariffs, frontier
             "repeat": repeat, "steps": steps, "isa": isa}
 
 
-def tournament(model, pool, word, panel, steps, repeats, isa, artifact, config, threads, mlp, primary):
+def tournament(model, pool, word, panel, steps, repeats, isa, artifact, config, threads, mlp, primary, held_refs):
     out = Path(config["directory"])
     rng = random.Random(2160+threads)
     costs = {False: tariff(model, pool, word, artifact, steps, isa, config)}
@@ -339,7 +351,8 @@ def tournament(model, pool, word, panel, steps, repeats, isa, artifact, config, 
     cells = []
     for row in held:
         cap_guard(config)
-        ref, _ = ordinary_greedy(model, pool, word, row["ids"], steps, isa=isa)
+        # Compare every thread count to the same primary-pool reference.
+        ref = held_refs[row["root"]]
         for rep in range(repeats):
             order = list(arms)
             rng.shuffle(order)
@@ -353,6 +366,7 @@ def tournament(model, pool, word, panel, steps, repeats, isa, artifact, config, 
     result = {"threads": threads, "steps": steps, "repeats": repeats, "route": route, "summary": summary,
               "calibration_parity": all(r["parity"] for r in cal_cells),
               "held_parity": all(r["parity"] for r in cells),
+              "frozen_reference_hashes": {root: token_hash(ids) for root, ids in held_refs.items()},
               "blocked": {"mlp": None if mlp else "VNNI unavailable or explicit non-VNNI ISA",
                           "frontier": artifact["blocked"] if primary else "not in scaling panel"}}
     write_json(out/f"x6-summary-t{threads}.json", result)
@@ -408,12 +422,24 @@ def model_worker(config):
                 "teacher_steps": teacher_steps,
             })
         del records, states
+        # Generate one immutable held reference per root using the primary pool.
+        # These are used only for parity and diagnostic oracle, never fitting or routing.
+        held_refs = {}
+        with nb.NativePool(config["threads"], "os_default") as pool:
+            for row in panel:
+                if row["split"] == "test":
+                    cap_guard(config)
+                    held_refs[row["root"]], _ = ordinary_greedy(model, pool, word, row["ids"], steps, isa=isa)
+        write_json(out/"x6-frozen-reference.json", {
+            "threads": config["threads"], "isa": isa, "steps": steps,
+            "hashes": {root: token_hash(ids) for root, ids in held_refs.items()},
+        })
         # Primary pool first, then explicit operator-authorized thread counts, sequentially.
         for threads in dict.fromkeys([config["threads"], *config.get("thread_sweep", [])]):
             cap_guard(config)
             print(f"FG-X6 threads={threads} steps={steps}", flush=True)
             with nb.NativePool(threads, "os_default") as pool:
                 tournament(model, pool, word, panel, steps, repeats, isa, artifact, config,
-                           threads, mlp, threads == config["threads"])
+                           threads, mlp, threads == config["threads"], held_refs)
     finally:
         model.close()

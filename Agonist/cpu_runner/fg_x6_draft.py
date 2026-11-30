@@ -322,3 +322,73 @@ class FixedAdapterPolicy:
 
     def __call__(self, history, limit):
         return self.propose(history, limit)
+
+
+class OnlineLongPolicy(LongPolicy):
+    """Within-request survival adjustment, based exclusively on verified history.
+
+    The frozen calibration prior has weight eight. Each selected proposal
+    supplies one observation for each attempted length; no unattempted suffix
+    or rejected token is ever recycled as if accepted.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.feedback = {}
+        self.pending = None
+        self.observations = 0
+        self.observed_accepted = 0
+        self.observed_proposed = 0
+
+    def observe(self, history):
+        if self.pending is None:
+            return
+        pos, item, guesses = self.pending
+        actual = history[pos:pos+len(guesses)]
+        n = accepted(guesses, actual)
+        # A visible mismatch determines the rejected tail; an incomplete
+        # matching prefix needs more evidence.
+        if n == len(actual) and len(actual) < len(guesses):
+            return
+        for k in LENGTHS:
+            if k > len(guesses):
+                break
+            key = (item.source, item.quality, k)
+            row = self.feedback.setdefault(key, [0, 0])
+            row[0] += 1+min(n, k)
+            row[1] += 1
+        self.observations += 1
+        self.observed_accepted += n
+        self.observed_proposed += len(guesses)
+        self.pending = None
+
+    def propose(self, history, limit, state=None):
+        self.observe(history)
+        if self.pending is not None:
+            raise RuntimeError("previous proposal feedback unresolved")
+        items = candidates(self.table, self.index, history, limit, self.adapter, state,
+                           only_adapter=self.only_adapter)
+        best = 1/self.costs[0]*1.02
+        chosen = None
+        guesses = ()
+        for item in items:
+            for k in LENGTHS:
+                if k > len(item.ids):
+                    break
+                row = self.calibration.get((item.source, item.quality, k))
+                if row is None or row[1] < 4 or row[2] < 2:
+                    row = self.calibration.get((item.source, -1, k))
+                if row is None or row[1] < 4 or row[2] < 2:
+                    continue
+                total, n, _ = row
+                prior = (total+4)/(n+4)
+                progress, count = self.feedback.get((item.source, item.quality, k), (0, 0))
+                mean = (8*prior+progress)/(8+count)
+                score = mean/(self.costs[k]+self.overhead)
+                if score > best:
+                    best, chosen, guesses = score, item, item.ids[:k]
+        self.sources["serial" if chosen is None else chosen.source] += 1
+        self.lengths[len(guesses)] += 1
+        if chosen is not None:
+            self.pending = (len(history), chosen, guesses)
+        return list(guesses)

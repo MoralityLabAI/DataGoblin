@@ -43,3 +43,16 @@ Return FG_X6_RESULTS.md, operation.json and x6-*.json/jsonl receipts.
 Never commit model weights, packed caches or private host paths.
 
 The primary panel also includes ungated token and four-guess frontier adapters, plus the original ridge known-token head on the same fit trajectories. This measures draft quality independently of the calibrated abstention policy. Learned adapter parameters are saved locally in x6-adapter-*.safetensors with mapping and source/fit custody JSON. Return only JSON and timing receipts, never these weight files. No promotion or server change follows automatically.
+
+## FG-X6.4: exact serial bursts and online survival
+The experimental long-burst arm advances four ordinary greedy steps in a
+single native call after the drafter abstains. It retains the last successor
+as the next known token and checks all logits for finiteness, rolling back
+the entire burst on error. Default speculative execution is unchanged.
+The long-online arm adjusts calibration-only expected prefix progress with
+verified within-request feedback (prior weight eight), reset on every
+request. Long-online-burst combines both; the primary panel contains both
+matched controls. Every thread count now compares against one frozen
+primary-pool held reference. Its hash ledger is in x6-frozen-reference.json.
+The selected prior, four-step burst and fixed margins are provisional.
+The operation command is unchanged.
