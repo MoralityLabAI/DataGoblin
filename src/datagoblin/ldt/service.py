@@ -19,6 +19,7 @@ from typing import Any
 from training.rlt_gym.ldt35.gym import Machine, Session, suite, word
 
 from .planner import next_plan
+from .portfolio import portfolio_plan
 
 MAX_BATCH = 32
 MAX_SUFFIXES = 32
@@ -86,6 +87,8 @@ class Investigation:
         self.symbol_budget = integer(config.get("symbol_budget", 32768), 1, 524288)
         self.max_calls = integer(config.get("tool_budget", 512), 1, 4096)
         self.read_only = read_only
+        self.query_price_us = integer(config.get("query_price_us", 10), 0, 1000000)
+        self.replay_attempted = False
         self.teacher = Machine.parse(config["teacher"], self.alphabet, self.bound)
         self.proposal = None
         if config.get("proposal") is not None:
@@ -100,7 +103,8 @@ class Investigation:
         self.outcome: dict | None = None
         self.metrics = {"membership_ns": 0, "verification_ns": 0, "replay_ns": 0,
                         "execution_ns": 0, "replay_queries": 0, "issued": 0, "unresolved": 0,
-                        "rejected_submissions": 0, "planner_ns": 0, "planner_calls": 0}
+                        "rejected_submissions": 0, "planner_ns": 0, "planner_calls": 0,
+                        "replay_symbols": 0, "portfolio_ns": 0, "portfolio_calls": 0}
         self.binding = digest({"schema": SCHEMA, "task": self.task_id, "version": self.version,
                                "split": self.split, "bound": self.bound, "alphabet": self.alphabet,
                                "teacher": table(self.teacher)})
@@ -126,14 +130,19 @@ class Investigation:
         if self.read_only or self.state != "open":
             raise ValueError("investigation is read-only or terminal")
 
+    def _remaining(self) -> tuple[int, int]:
+        return (self.budget - len(self.ledger) - self.metrics["replay_queries"],
+                self.symbol_budget - self.symbols - self.metrics["replay_symbols"])
+
     def status(self) -> dict:
         return {"schema": SCHEMA, "task_id": self.task_id, "version": self.version, "split": self.split,
                 "state": self.state, "read_only": self.read_only, "state_bound": self.bound,
                 "alphabet": list(range(self.alphabet)), "query_budget": self.budget,
                 "symbol_budget": self.symbol_budget, "max_word_length": self.max_length,
                 "queries": len(self.ledger), "symbols": self.symbols,
-                "remaining_queries": self.budget - len(self.ledger),
-                "remaining_symbols": self.symbol_budget - self.symbols,
+                "remaining_queries": self._remaining()[0],
+                "remaining_symbols": self._remaining()[1],
+                "query_price_us": self.query_price_us, "replay_attempted": self.replay_attempted,
                 "remaining_tool_calls": self.max_calls - self.calls,
                 "proposal": self.proposal, "partial_available": self.partial is not None,
                 "outcome": self.outcome, "metrics": dict(self.metrics),
@@ -158,7 +167,7 @@ class Investigation:
         self._open()
         ws = self._words(words)
         new = set(ws) - self.ledger.keys()
-        if len(self.ledger) + len(new) > self.budget or self.symbols + sum(map(len, new)) > self.symbol_budget:
+        if len(new) > self._remaining()[0] or sum(map(len, new)) > self._remaining()[1]:
             raise ValueError("membership budget exhausted; batch was not executed")
         start = time.perf_counter_ns()
         rows = []
@@ -197,10 +206,25 @@ class Investigation:
         self.metrics["planner_calls"] += 1
         try:
             return next_plan(self.ledger, alphabet=self.alphabet, bound=self.bound,
-                             max_length=self.max_length, remaining_queries=self.budget - len(self.ledger),
-                             remaining_symbols=self.symbol_budget - self.symbols, limit=limit)
+                             max_length=self.max_length, remaining_queries=self._remaining()[0],
+                             remaining_symbols=self._remaining()[1], limit=limit)
         finally:
             self.metrics["planner_ns"] += time.perf_counter_ns() - started
+
+    def portfolio_plan(self, strategy: str = "auto", limit: int = MAX_BATCH) -> dict:
+        self._open()
+        if strategy not in {"auto", "cold", "proposal", "repair"}:
+            raise ValueError("invalid portfolio strategy")
+        limit = integer(limit, 1, MAX_BATCH)
+        start = time.perf_counter_ns()
+        self.metrics["portfolio_calls"] += 1
+        try:
+            return portfolio_plan(self.ledger, self.proposal, strategy=strategy, query_price_us=self.query_price_us,
+                                  alphabet=self.alphabet, bound=self.bound, max_length=self.max_length,
+                                  remaining_queries=self._remaining()[0], remaining_symbols=self._remaining()[1],
+                                  initial_budget=self.budget, limit=limit)
+        finally:
+            self.metrics["portfolio_ns"] += time.perf_counter_ns() - start
 
     def _cover_shape(self, representatives: list, suffixes: list):
         p = self._words(representatives, self.bound)
@@ -324,42 +348,54 @@ class Investigation:
 
     def reuse(self) -> dict:
         self._open()
+        if self.replay_attempted:
+            raise ValueError("replay already attempted")
+        self.replay_attempted = True
         start = time.perf_counter_ns()
-        with closing(self._connect()) as db, db:
-            row = db.execute("SELECT binding, packet FROM skills WHERE task=? AND version=?",
-                             (self.task_id, self.version)).fetchone()
-        if not row or row[0] != self.binding:
-            return {"verified": False, "reason": "no_exact_contract"}
-        if len(row[1].encode()) > MAX_FILE:
-            raise ValueError("stored packet too large")
-        packet = json.loads(row[1])
-        if packet.get("schema") != SCHEMA or packet.get("binding") != self.binding:
-            raise ValueError("stored packet contract mismatch")
-        # Replay previous evidence privately, charging its work separately.
-        # Reuse is not a claim that a cheaper check than recompilation exists.
-        replay = self._session()
-        entries = packet["ledger"]
-        if len(entries) > self.budget:
-            raise ValueError("stored evidence exceeds current replay limit")
-        seen = set()
-        symbols = 0
-        for raw, reply in entries:
-            w = self._word(raw)
-            symbols += len(w)
-            if w in seen or symbols > self.symbol_budget or type(reply) is not int or replay.query(w) != reply:
-                raise ValueError("stored evidence failed replay")
-            seen.add(w)
-        result = replay.submit(packet["proof"])
-        if (not result.verified or result.compiled is None or table(result.compiled) != packet["compiled"]
-                or not equivalent(result.compiled, self.teacher)):
-            raise ValueError("stored proof failed independent replay")
-        self.metrics["replay_ns"] += time.perf_counter_ns() - start
-        self.metrics["replay_queries"] += len(entries)
-        self.compiled = result.compiled
-        self.state = "verified"
-        self.outcome = {"verified": True, "proof_type": packet["proof"]["type"], "compiled": table(self.compiled),
-                        "queries": len(self.ledger), "symbols": self.symbols, "reused": True}
-        return dict(self.outcome)
+        try:
+            with closing(self._connect()) as db, db:
+                row = db.execute("SELECT binding, packet FROM skills WHERE task=? AND version=?",
+                                 (self.task_id, self.version)).fetchone()
+            if not row or row[0] != self.binding:
+                return {"verified": False, "reason": "no_exact_contract"}
+            if len(row[1].encode()) > MAX_FILE:
+                raise ValueError("stored packet too large")
+            packet = json.loads(row[1])
+            if packet.get("schema") != SCHEMA or packet.get("binding") != self.binding:
+                raise ValueError("stored packet contract mismatch")
+            entries = packet["ledger"]
+            if not isinstance(entries, list) or len(entries) > self._remaining()[0]:
+                raise ValueError("stored evidence exceeds current replay limit")
+            # Validate all shape and budget claims before consulting the oracle.
+            checked = []
+            seen = set()
+            for raw, reply in entries:
+                w = self._word(raw)
+                if w in seen or type(reply) is not int or reply not in (0, 1):
+                    raise ValueError("stored evidence failed replay validation")
+                checked.append((w, reply))
+                seen.add(w)
+            if sum(len(w) for w, _ in checked) > self._remaining()[1]:
+                raise ValueError("stored evidence exceeds current replay symbol limit")
+            replay = self._session()
+            for w, reply in checked:
+                # Count each attempted private membership evaluation, even on
+                # failure. A fresh ledger query has a separate charge.
+                self.metrics["replay_queries"] += 1
+                self.metrics["replay_symbols"] += len(w)
+                if replay.query(w) != reply:
+                    raise ValueError("stored evidence failed replay")
+            result = replay.submit(packet["proof"])
+            if (not result.verified or result.compiled is None or table(result.compiled) != packet["compiled"]
+                    or not equivalent(result.compiled, self.teacher)):
+                raise ValueError("stored proof failed independent replay")
+            self.compiled = result.compiled
+            self.state = "verified"
+            self.outcome = {"verified": True, "proof_type": packet["proof"]["type"], "compiled": table(self.compiled),
+                            "queries": len(self.ledger), "symbols": self.symbols, "reused": True}
+            return dict(self.outcome)
+        finally:
+            self.metrics["replay_ns"] += time.perf_counter_ns() - start
 
     def execute(self, words: list) -> dict:
         if self.state in {"abstained", "fault"} or (self.compiled is None and self.partial is None):
