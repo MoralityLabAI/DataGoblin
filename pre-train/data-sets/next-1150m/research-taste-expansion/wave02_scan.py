@@ -28,7 +28,11 @@ def load_wave(directory):
     counts = defaultdict(Counter)
     seen, selected = set(), []
     members = {}
-    for path in sorted(directory.glob("*.jsonl")):
+    # Review annotations are separate from tree inventory shards.
+    paths = [p for tier in sorted(receipt["counts"])
+             for p in sorted(directory.glob(tier + "-[0-9][0-9][0-9].jsonl"))]
+    require(len(paths) == len(set(paths)), "duplicate inventory shard")
+    for path in paths:
         raw = path.read_bytes()
         members[path.name] = sha(raw)
         for line in raw.splitlines():
