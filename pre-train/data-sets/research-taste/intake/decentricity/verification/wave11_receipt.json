@@ -1,0 +1,128 @@
+{
+  "schema": "decentricity_wave11_bundle_v1",
+  "candidate_records": 576,
+  "unique_candidate_roots": 576,
+  "total_diagnostic_roots": 816,
+  "families": [
+    "certificate_dag",
+    "costly_observation",
+    "memory_revision",
+    "rule_revision",
+    "shard_leakage",
+    "typed_evidence"
+  ],
+  "learner_text_characters": 689661,
+  "admitted_training_tokens": 0,
+  "production_tokens": null,
+  "input_shards": [
+    {
+      "name": "dec_wave10",
+      "sha256": "9126c222db431785d6773ff4fec93ef45dc8b5da62a6081a44d23e70166d84da"
+    },
+    {
+      "name": "dec_wave11",
+      "sha256": "ccffadb3621745b3831b13850e1f5d6a0f6f096adab6d4bbacc5c3df588bd479"
+    }
+  ],
+  "combined_sha256": "3369d6512d4b40f5e0f293845245e499ad7a2a5af0b8286f53209bd531928c15",
+  "replay_receipt_sha256": "7d21b358891169d608058a3a77309970dd25e1feedb76adc16e080dc7bdb2a92",
+  "tests": {
+    "previous_and_current_passed": 23,
+    "new_passed": 9
+  },
+  "source_files": [
+    {
+      "path": "dec_verifier_ext.py",
+      "git_blob": "1cbdd227abab8ac7e52ce35eb3ed27157fc941bb",
+      "sha256": "1b4bfe740787c365ebe5a4fc80c96a1eac99f2dc9eca520c433f5802a15e0ae6"
+    },
+    {
+      "path": "test_dec_verifier_ext.py",
+      "git_blob": "8264399d04fe1a367d48f96b8a79179a35124a9b",
+      "sha256": "7073cc02ed2d9202d10bac4cc1bbc06e750f2eee094513a91912b24941fe15a4"
+    }
+  ],
+  "wave11": {
+    "seed": 40261201,
+    "roots": 528,
+    "candidate_records": 384,
+    "learner_text_characters": 461731,
+    "results": {
+      "typed_evidence": {
+        "public_dev": {
+          "roots": 48,
+          "reference_agreement": 48,
+          "baseline_exact": {
+            "claims_as_facts": 0,
+            "one_pass": 6
+          }
+        },
+        "train_candidate": {
+          "roots": 128,
+          "reference_agreement": 128,
+          "baseline_exact": {
+            "claims_as_facts": 0,
+            "one_pass": 13
+          }
+        }
+      },
+      "costly_observation": {
+        "public_dev": {
+          "roots": 48,
+          "reference_agreement": 48,
+          "baseline_exact": {
+            "guess_only": 0,
+            "one_probe": 1
+          },
+          "baseline_utility_regret_sum": {
+            "guess_only": "36862196342/215656441",
+            "one_probe": "2869816193383/48522699225"
+          }
+        },
+        "train_candidate": {
+          "roots": 128,
+          "reference_agreement": 128,
+          "baseline_exact": {
+            "guess_only": 1,
+            "one_probe": 23
+          },
+          "baseline_utility_regret_sum": {
+            "guess_only": "42725935327/97349616",
+            "one_probe": "3766297730749/26771144400"
+          }
+        }
+      },
+      "shard_leakage": {
+        "public_dev": {
+          "roots": 48,
+          "reference_agreement": 48,
+          "baseline_exact": {
+            "utility_only": 30
+          },
+          "privacy_cap_violations": 18
+        },
+        "train_candidate": {
+          "roots": 128,
+          "reference_agreement": 128,
+          "baseline_exact": {
+            "utility_only": 83
+          },
+          "privacy_cap_violations": 45
+        }
+      }
+    }
+  },
+  "archive": {
+    "name": "decentricity_wave11_candidate_bundle.zip",
+    "bytes": 164231,
+    "sha256": "858719944ff094ab316abcb30c1ef321dcedeb63b495ced30bfb887a39103646",
+    "manifest_sha256": "039789a9c6d843fd244d749c32e5d2c14f89f024bf1766d6521f0719e851b0e7",
+    "crc": "passed",
+    "location": "User-delivered candidate archive, generated rows not committed; replay with committed generators."
+  },
+  "limitations": [
+    "All candidates remain unadmitted; no independent holdout, model evaluation, production tokenizer or semantic cross-corpus deduplication.",
+    "Same-author reference algorithms share some output projection helpers.",
+    "Prior source excerpts and original research design packets are separate lanes and are not included in combined synthetic JSONL."
+  ]
+}
