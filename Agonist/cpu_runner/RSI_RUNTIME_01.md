@@ -473,3 +473,47 @@ contract fields unchanged. Use a new receipt file. Repeat separately for
 K02 (forced avx2) and K05 (combined VNNI). A failed candidate or timed-out
 pair remains in the receipt. Do not infer actual real-weight speedup from
 the controller tests.
+
+## Operator handoff: stage K06 without editing manifests
+
+Build the reviewed control and the candidate from the same pinned source
+checkout in distinct Cargo target directories. Use only the selected feature:
+K02 = rsi-q4-p16-avx2; K04 = rsi-q4-vnni-pair-schedule;
+K05 = rsi-q4-vnni-split-dot,rsi-q4-vnni-pair-schedule.
+Do not overwrite the default shared library.
+
+Supply existing Q4 P16 packed weights, their independently recorded original
+checkpoint SHA256, and private disjoint tokenized dev and confirmation case
+files with identical workload shapes. Staging checks the packed header,
+hashes all artifacts, writes root custody and freezes the contract. If using
+existing training roots, pass --train-roots with a JSON array of their
+individual prompt hashes. The operator remains responsible for lineage
+custody and the independence of the held-out prompts.
+
+    python -m Agonist.cpu_runner.rsi_handoff stage \
+      --packed /private/aleph.alephp --source-sha256 <source-digest> \
+      --source-commit <reviewed-git-sha> --host-tag ryzen365-idle-cpu \
+      --control-library /private/lib-control.so --candidate-library /private/lib-k04.so \
+      --dev-cases /private/dev-cases.json --confirm-cases /private/confirm-cases.json \
+      --candidate k04 --profile avx512:4:os_default --threads-cap 4 \
+      --out /private/rsi-k04
+
+The private output must be outside the current checkout. Keep the
+confirmation plan and case file with the independent operator and record
+the plan SHA256 before any dev measurements. Under an external hard
+CPU/RSS/wall cap, run:
+
+    python -m Agonist.cpu_runner.rsi_confirm --manifest /private/rsi-k04/dev.json \
+      --out /private/rsi-k04/dev-receipt.json
+
+Only after a passing development gate, the independent operator runs:
+
+    python -m Agonist.cpu_runner.rsi_handoff finalize \
+      --plan /private/rsi-k04/confirm-plan.json --plan-sha256 <frozen-plan-digest> \
+      --dev-receipt /private/rsi-k04/dev-receipt.json --out /private/rsi-k04/confirm.json
+
+Then use rsi_confirm with confirm.json and a fresh confirmation receipt.
+The staging/finalization tools never execute native code, train, or alter the
+weights; they do hash the packed checkpoint and may take time on large files.
+If staging fails after creating the output directory, inspect it and use a
+fresh path rather than reusing a partial handoff. No real run was executed here.

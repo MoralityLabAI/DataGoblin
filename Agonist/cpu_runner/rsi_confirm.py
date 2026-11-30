@@ -18,7 +18,7 @@ from statistics import median
 from types import SimpleNamespace
 
 from .rsi_factorial import FLOOR, REQUIRED_CAPS
-from .rsi_runtime import Profile, case_digest, file_sha256, oracle_bytes, validate_cases
+from .rsi_runtime import Profile, case_digest, oracle_bytes, validate_cases
 from .rsi_worker import checked_file, digest, invoke, write_json
 
 SCHEMA = "rsi-k06-real-confirmation-v1"
