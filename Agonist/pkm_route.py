@@ -46,7 +46,7 @@ class Hop(nn.Module):
         return logits, routing, ids, target
 
 
-def run(arm, seed, steps, batch):
+def run(arm, seed, steps, batch, value_init):
     torch.manual_seed(seed)
     train, test = world(seed)
     # Every one-hop fact is available; no composed pair enters training.
@@ -55,6 +55,8 @@ def run(arm, seed, steps, batch):
     facts = torch.cat([facts, torch.stack([identity, torch.zeros_like(identity), identity], dim=1)])
     sampler = torch.Generator().manual_seed(seed + 100000)
     model = Hop(arm, seed=seed)
+    if value_init == 'zero':
+        nn.init.zeros_(model.values.weight)
     opt = torch.optim.AdamW(model.parameters(), lr=0.01)
     touched = set()
     for _ in range(steps):
@@ -77,7 +79,8 @@ def run(arm, seed, steps, batch):
         fact, _, _, _ = model(facts[:, 0], facts[:, 1])
         def accuracy(pred, gold):
             return float((pred == gold).float().mean())
-        return {'arm': arm, 'seed': seed, 'steps': steps, 'examples': steps * batch,
+
+        return {'arm': arm, 'seed': seed, 'steps': steps, 'examples': steps * batch, 'value_init': value_init,
                 'parameters': sum(p.numel() for p in model.parameters()), 'rows_touched': len(touched),
                 'fact_accuracy': accuracy(fact.argmax(-1), facts[:, 2]),
                 'first_accuracy': accuracy(first, mid), 'composition': accuracy(second.argmax(-1), y),
@@ -90,12 +93,13 @@ def main():
     p.add_argument('--steps', type=int, default=300)
     p.add_argument('--batch', type=int, default=64)
     p.add_argument('--seeds', nargs='+', type=int, default=[11, 22, 33])
+    p.add_argument('--value-init', choices=['normal', 'zero'], default='normal')
     p.add_argument('--out', type=Path, required=True)
     a = p.parse_args()
     if min(a.steps, a.batch) < 1 or a.out.exists():
         p.error('invalid budget or existing output')
     torch.set_num_threads(1)
-    rows = [run(arm, seed, a.steps, a.batch) for seed in a.seeds for arm in ARMS]
+    rows = [run(arm, seed, a.steps, a.batch, a.value_init) for seed in a.seeds for arm in ARMS]
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with a.out.open('x', encoding='utf-8') as f:
         json.dump({'scope': 'one-hop fact training; development composition', 'rows': rows}, f, indent=2)
