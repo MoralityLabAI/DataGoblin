@@ -211,3 +211,76 @@ def test_planner_deterministic_generated_controls(tmp_path):
         inv = Investigation(config(teacher=teacher, state_bound=n, alphabet=alphabet,
                                    query_budget=1024), tmp_path / str(seed))
         assert run_planner(inv)["verified"], seed
+
+
+def run_portfolio(inv, strategy="repair"):
+    worker = Service(inv)
+    for _ in range(128):
+        before = (len(inv.ledger), inv.symbols)
+        plan = worker.call("ldt_portfolio_plan", {"strategy": strategy, "limit": 16})
+        assert (len(inv.ledger), inv.symbols) == before
+        if plan["status"] == "needs_evidence":
+            assert plan["words"]
+            worker.call("ldt_query", {"words": plan["words"]})
+        elif plan["status"] == "ready":
+            if plan["proof_type"] == "cover":
+                return worker.call("ldt_submit_cover", {"representatives": plan["representatives"],
+                                                        "suffixes": plan["suffixes"]})
+            return worker.call("ldt_submit_conformance", {"hyp": plan["hypothesis"]})
+        else:
+            return worker.call("ldt_abstain", {})
+    raise AssertionError("portfolio loop limit")
+
+
+def test_portfolio_repairs_proposal(tmp_path):
+    proposal = {"T": [[1, 1], [1, 0]], "Y": [0, 1], "start": 0}
+    inv = Investigation(config(proposal=proposal), tmp_path)
+    assert inv.portfolio_plan()["route"] == "repair"
+    assert run_portfolio(inv)["verified"]
+    assert inv.execute([[0], [1], [1, 1]])["rows"] == [
+        {"word": [0], "certified": True, "output": 0},
+        {"word": [1], "certified": True, "output": 1},
+        {"word": [1, 1], "certified": True, "output": 0},
+    ]
+
+
+def test_portfolio_evidence_isolation_and_fallback(tmp_path):
+    inv = Investigation(config(proposal=TEACHER), tmp_path / "a")
+    other = {"T": [[0, 1], [0, 0]], "Y": [0, 1], "start": 0}
+    b = Investigation(config(teacher=other, proposal=TEACHER), tmp_path / "b")
+    assert inv.portfolio_plan() == b.portfolio_plan()
+    assert run_portfolio(b)["verified"]
+    constant = {"T": [[0, 0]], "Y": [0], "start": 0}
+    c = Investigation(config(proposal=constant), tmp_path / "c")
+    assert run_portfolio(c)["verified"]
+
+
+def test_failed_replay_charges_shared_budget(tmp_path):
+    assert complete(Investigation(config(), tmp_path))["verified"]
+    with sqlite3.connect(tmp_path / "skills.sqlite3") as db:
+        packet = json.loads(db.execute("SELECT packet FROM skills").fetchone()[0])
+        packet["ledger"][-1][1] ^= 1
+        db.execute("UPDATE skills SET packet=?", (json.dumps(packet),))
+    fresh = Investigation(config(query_budget=6), tmp_path)
+    fresh.query([[1]])
+    with pytest.raises(ValueError, match="replay"):
+        fresh.reuse()
+    assert fresh.status()["remaining_queries"] == 0
+    assert fresh.metrics["replay_queries"] == 5
+    assert fresh.metrics["replay_symbols"] == 6
+    assert fresh.metrics["replay_ns"] > 0
+    with pytest.raises(ValueError, match="already attempted"):
+        fresh.reuse()
+    with pytest.raises(ValueError, match="budget"):
+        fresh.query([[0]])
+
+
+def test_replay_reservation_before_oracle(tmp_path):
+    assert complete(Investigation(config(), tmp_path))["verified"]
+    inv = Investigation(config(query_budget=5), tmp_path)
+    inv.query([[0]])
+    with pytest.raises(ValueError, match="limit"):
+        inv.reuse()
+    assert inv.metrics["replay_queries"] == 0
+    assert inv.status()["remaining_queries"] == 4
+    assert inv.metrics["replay_ns"] > 0
