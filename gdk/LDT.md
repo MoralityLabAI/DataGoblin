@@ -93,8 +93,8 @@ Verified full proofs are stored as immutable packets in SQLite, keyed by task id
 private semantic binding including split and teacher. There is a maximum of 64 stored packets and
 4 MiB per packet; no automatic eviction, overwrite or approximate transfer. On reuse, replay the stored
 membership evidence in a fresh trusted worker and recheck the proof and independent equivalence. This
-reuses the investigation, not necessarily the verification work. Replay queries and time are separate
-from new membership queries; query budgets on the current contract also bound replay. Changed version,
+reuses the investigation, not necessarily the verification work. Replay queries and time are reported separately from new membership queries. Both consume the same
+remaining query and symbol budgets, including attempts that fail. Replay is allowed at most once per session. Changed version,
 changed contents under the same version, split drift and corrupt packets cannot authorize reuse.
 The database is local trusted storage, not authenticated remote storage. Failed proofs remain in GDK
 receipts; successful proof packets retain their ledger for later audit. A verified outcome is terminal
@@ -104,7 +104,7 @@ GDK receipts carry `profile=ldt` and a final server-owned `ldtOutcome`, independ
 A writable invocation that exits with an open/fault session returns a nonzero status. Read-only runs
 can end open. No rollout is automatically admitted to pretraining. Train/dev custody remains the
 operator's responsibility. The existing GDK hill-climb skill and recipes are unchanged except for
-an offline `ldt_fixture` wiring recipe in `research_loop` (no promotion metric).
+offline `ldt_fixture`, `ldt_planner_bench` and `ldt_portfolio_bench` recipes in `research_loop` (no promotion metric).
 
 ## Tests and roadmap
 
@@ -145,3 +145,50 @@ behaviors may occur, and the same roots are reused across conditions. The benchm
 summary outside the source tree by default only when the operator chooses an external output path. Do not
 commit generated results or train on these development cases. No native model, held-out confirmation, or
 claim of superiority over state-of-the-art automata learners.
+
+## Proposal-repair portfolio
+
+`ldt_portfolio_plan(strategy="auto", limit=16)` proposes a next query batch or a proof from the
+public ledger and operator-supplied proposal. `cold` ignores proposals; `proposal` minimizes the
+candidate, checks all observed answers and checks whether its entire bounded conformance suite
+fits the warm-query allowance. `repair` uses a minimized proposal's access words and distinguishing
+suffixes when its state count equals the declared bound. If observed signatures exhaust that bound,
+choose discriminating successor probes, using only recorded replies; the final submitted cover may
+repair multiple transitions. Indistinct signatures, oversized cover, insufficient budget, or an
+ineligible smaller conjecture route to conformance or cold learning. The warm allowance is at most
+64 queries and one-third of the original budget before the exhaustive cover is established. This
+is a heuristic, not an optimal query scheduler. No candidate or plan bypasses the verifier.
+
+The operator can set `query_price_us` (integer 0–1,000,000, default 10) in the private config.
+`auto` selects proposal conformance below 10 and repair otherwise, subject to the same fallback
+rules; the threshold is an explicit engineering default, not a calibrated optimum. Memory replay
+remains a separate explicit tool action. Failed private replay calls are charged immediately;
+prevalidate all stored rows and aggregate costs before consulting the oracle. The replay attempt
+is consumed even on failure. `remaining_queries` and `remaining_symbols` now include replay cost.
+
+Run the exposed development portfolio through the non-promoting `ldt_portfolio_bench` recipe or:
+
+    python -m datagoblin.ldt.portfolio_bench --count 96 --out /tmp/ldt-portfolio-dev
+
+96 new generated roots, three proposal conditions (correct, one changed cell, unrelated), three
+budgets and three strategies; proposal condition varies separately from alphabet selection. The
+one-cell change need not change observable behavior. 864 matched development investigations.
+Each mode uses the same proof and budget interface; randomize arm order. This is a synthetic
+controller comparison, not a native model rollout or sealed evaluation. The generator knows the
+teacher to construct controlled proposals. Only the proposal and public evidence enter planning.
+
+| Budget | Cold verified | Proposal verified | Repair verified |
+|---:|---:|---:|---:|
+| 64 | 55/96 | 56/96 | 66/96 |
+| 256 | 84/96 | 84/96 | 87/96 |
+| 512 | 90/96 | 90/96 | 90/96 |
+
+At 256 queries mean new membership counts were 80.3229/76.3854/63.1979 and mean queried symbols
+255.25/240.5833/190.3646 (all runs, including unresolved). Mean local elapsed ms were
+2.8124/3.1459/2.7492 on the execution host, single timing per arm/root, excluding session
+construction, fixture generation and teardown. Timing includes planning, actual local membership,
+submission, independent audit and persistence on success. Descriptive only, no general latency
+or economic superiority claim. The repair arm's completion advantage and smaller query count in
+this panel do not justify universal use. The auto threshold itself is not independently tuned or
+evaluated in this benchmark. Generated raw rows remain operator-local. The earlier synthetic
+campaign's confirmation partitions remain sealed; no new native-model causal intervention.
