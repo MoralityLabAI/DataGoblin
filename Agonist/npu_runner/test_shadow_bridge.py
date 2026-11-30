@@ -33,6 +33,22 @@ class ShadowBridgeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             decode_request(self.req, 15)
 
+    def test_full_requires_explicit_abi_and_bounds(self):
+        self.req.abi_version = 1
+        with self.assertRaises(ValueError):
+            decode_request(self.req, 16)
+        self.assertEqual(len(decode_request(self.req, 16, full=True)[0]), 512)
+        for key, value in (('first_row', 16), ('full_rows', 32)):
+            old = getattr(self.req, key)
+            setattr(self.req, key, value)
+            with self.assertRaises(ValueError):
+                decode_request(self.req, 16, full=True)
+            setattr(self.req, key, old)
+        self.req.rows = self.req.full_rows = 32768
+        self.req.cols = self.req.k_pad = 16384
+        with self.assertRaisesRegex(ValueError, 'byte cap'):
+            decode_request(self.req, 32768, full=True)
+
     def test_callback_results(self):
         receipt = {}
         cb = make_callback(None, None, 8, receipt)

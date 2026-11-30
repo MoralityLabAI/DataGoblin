@@ -62,7 +62,8 @@ def install(crate, with_shadow=False):
                                   (2, 'down', 'proj[..rows * d]')):
             args = f'({op}, &blk.{field}, &sc.lin,\n        &sc.{target}, rows, isa, caps);\n'
             anchor = '    crate::capture_projection::capture' + args
-            model = once(model, anchor, anchor + '    crate::shadow_projection::observe' + args)
+            observe_args = args.replace('&sc.' + target, '&mut sc.' + target)
+            model = once(model, anchor, anchor + '    crate::shadow_projection::observe' + observe_args)
         lib = once(lib, 'mod capture_projection;\n', 'mod capture_projection;\nmod shadow_projection;\n')
         shadow = Path(__file__).with_name('shadow_projection.rs').read_bytes()
     # All checks above complete before any write. Use a scratch checkout only.
