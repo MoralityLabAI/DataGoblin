@@ -63,13 +63,9 @@ def decision_values(task):
             for j in remaining:
                 yes = tuple(i for i in support if i in tests[j]["positive"])
                 no = tuple(i for i in support if i not in tests[j]["positive"])
-                if not yes or not no:
-                    # Non-informative tests cannot improve positive-cost utility.
-                    out[str(j)] = stop - Fraction(tests[j]["cost_cents"], 100) * mass(support)
-                    continue
                 rest = tuple(k for k in remaining if k != j)
-                future = (max(values(yes, rest, depth - 1).values())
-                          + max(values(no, rest, depth - 1).values()))
+                future = sum((max(values(part, rest, depth - 1).values())
+                              for part in (yes, no) if part), Fraction(0))
                 out[str(j)] = future - Fraction(tests[j]["cost_cents"], 100) * mass(support)
         return out
 
