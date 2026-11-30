@@ -1,5 +1,5 @@
 {
-  "schema": "aleph.rebalanced-campaign.coverage.v1",
+  "schema": "aleph.rebalanced-campaign.coverage.v2",
   "schedule_commit": "186d95b8115338e3884a08e099e1e363c474483a",
   "frontier_index_commit": "e560267a91e8395e49a8d71a8895c414c1e7a55b",
   "frontier_receipt": {
@@ -32,8 +32,8 @@
     "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
     "training_ready": false
   },
-  "total_candidate_positions": 3094204369,
-  "core_candidate_positions": 3083236775,
+  "total_candidate_positions": 3110201645,
+  "core_candidate_positions": 3099234051,
   "lanes": [
     {
       "lane": "code",
@@ -50,8 +50,8 @@
     {
       "lane": "frontier_reasoning",
       "quota_positions": 240000000,
-      "candidate_positions": 148686053,
-      "provisional_deficit": 91313947
+      "candidate_positions": 156684507,
+      "provisional_deficit": 83315493
     },
     {
       "lane": "metta_symbolic",
@@ -74,8 +74,8 @@
     {
       "lane": "games_verified_synthetic",
       "quota_positions": 100000000,
-      "candidate_positions": 4997421,
-      "provisional_deficit": 95002579
+      "candidate_positions": 12996243,
+      "provisional_deficit": 87003757
     },
     {
       "lane": "native_research",
@@ -84,9 +84,82 @@
       "provisional_deficit": 17975856
     }
   ],
-  "quota_capped_candidate_positions": 907667777,
-  "deficit_positions": 242357951,
+  "quota_capped_candidate_positions": 923665053,
+  "deficit_positions": 226360675,
   "admitted_positions": 0,
   "training_ready": false,
-  "boundary": "Candidate volume before source approval, private historical and eval dedup. Checked reasoning, learning-theory and verified game targets require separate evidence."
+  "boundary": "Raw measured candidates, including full verified v2 yield before diversity screen. Source approval, private historical/eval dedup and added source-composition gates remain.",
+  "checked_v2_payload_commit": "fa5c0b3773eb3d391a5958c5725923cf9fa006e6",
+  "checked_v2_summary": {
+    "admitted_positions": 0,
+    "boundary": "Independent exact checks and legal replay; template diversity and private custody still need review.",
+    "candidate_positions": 15997276,
+    "families": [
+      {
+        "family": "dfa_equivalence",
+        "lane": "frontier_reasoning",
+        "parts": 1,
+        "positions": 1999543,
+        "rows": 11318
+      },
+      {
+        "family": "hidden_markov_exact",
+        "lane": "frontier_reasoning",
+        "parts": 1,
+        "positions": 1999651,
+        "rows": 4665
+      },
+      {
+        "family": "directed_flow_cut",
+        "lane": "frontier_reasoning",
+        "parts": 1,
+        "positions": 1999766,
+        "rows": 8023
+      },
+      {
+        "family": "generalized_crt",
+        "lane": "frontier_reasoning",
+        "parts": 1,
+        "positions": 1999494,
+        "rows": 13070
+      },
+      {
+        "family": "interval_duel",
+        "lane": "games_verified_synthetic",
+        "parts": 1,
+        "positions": 1999795,
+        "rows": 6363
+      },
+      {
+        "family": "adversarial_dag",
+        "lane": "games_verified_synthetic",
+        "parts": 1,
+        "positions": 1999579,
+        "rows": 5219
+      },
+      {
+        "family": "two_heap_game",
+        "lane": "games_verified_synthetic",
+        "parts": 1,
+        "positions": 1999677,
+        "rows": 8035
+      },
+      {
+        "family": "sequential_budget_duel",
+        "lane": "games_verified_synthetic",
+        "parts": 1,
+        "positions": 1999771,
+        "rows": 6405
+      }
+    ],
+    "full_regeneration_verified": true,
+    "namespace": "aleph-checked-reasoning-games-v2-20261130",
+    "positions_by_lane": {
+      "frontier_reasoning": 7998454,
+      "games_verified_synthetic": 7998822
+    },
+    "schema": "aleph.checked-v2.persisted.v1",
+    "training_ready": false,
+    "unique_roots": 63098
+  }
 }

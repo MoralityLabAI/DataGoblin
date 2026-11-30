@@ -85,8 +85,14 @@ def dfa(rng):
     assert oracle == witness
     inst = {"a": a, "b": b, "accept_a": fa, "accept_b": fb, "start": list(start), "alphabet": [0, 1]}
     result = {"equivalent": witness is None, "shortest_lexicographic_witness": witness}
-    task = "Determine whether these binary DFAs recognize the same language. Give the shortest lexicographically first distinguishing word, or null."
-    explain = f"Product-state BFS gives {witness!r}; exact-length reachability set sizes are {levels}. The independent bounded product search agrees."
+    task = (
+        "Determine whether these binary DFAs recognize the same language. Give the "
+        "shortest lexicographically first distinguishing word, or null."
+    )
+    explain = (
+        f"Product-state BFS gives {witness!r}; exact-length reachability set sizes are "
+        f"{levels}. The independent bounded product search agrees."
+    )
     return inst, result, task, explain
 
 
@@ -124,8 +130,15 @@ def bayes(rng):
     inst = {"initial_p1_tenths": int(initial * 10), "transition_p1_tenths": transitions,
             "emission_p1_tenths": emissions, "observed_bits": evidence}
     result = {"evidence_probability": ratio(sum(alpha)), "final_p1": ratio(post)}
-    task = "For a binary hidden Markov chain, compute P(observations) and P(final hidden state=1 | observations). Probabilities are tenths; give reduced [numerator,denominator] fractions."
-    explain = f"Unnormalized forward masses by time are {compact(history)}. Enumerating all {2 ** length} latent histories reproduces the terminal masses."
+    task = (
+        "For a binary hidden Markov chain, compute P(observations) and P(final hidden "
+        "state=1 | observations). Probabilities are tenths; give reduced "
+        "[numerator,denominator] fractions."
+    )
+    explain = (
+        f"Unnormalized forward masses by time are {compact(history)}. Enumerating all "
+        f"{2 ** length} latent histories reproduces the terminal masses."
+    )
     return inst, result, task, explain
 
 
@@ -156,7 +169,7 @@ def mincut(rng):
         while path[-1] != 0:
             path.append(parent[path[-1]])
         path.reverse()
-        edges = list(zip(path[:-1], path[1:], strict=True))
+        edges = list(itertools.pairwise(path))
         delta = min(residual[u][v] for u, v in edges)
         for u, v in edges:
             residual[u][v] -= delta
@@ -174,7 +187,11 @@ def mincut(rng):
     inst = {"capacity": cap, "source": 0, "sink": n - 1}
     result = {"max_flow": flow, "minimum_cut_source_side": reachable}
     task = "Compute maximum directed flow and give a minimum-cut source side. Matrix entries are directed capacities."
-    explain = f"Residual augmentations (path, increment): {compact(augment)}. Residual reachability is {reachable}; exhaustive enumeration of {len(cuts)} cuts confirms value {flow}."
+    explain = (
+        f"Residual augmentations (path, increment): {compact(augment)}. Residual "
+        f"reachability is {reachable}; exhaustive enumeration of {len(cuts)} cuts confirms "
+        f"value {flow}."
+    )
     return inst, result, task, explain
 
 
@@ -212,8 +229,14 @@ def crt(rng):
     inst = {"moduli": moduli, "residues": residues}
     result = {"consistent": possible, "least_nonnegative_solution": x if possible else None,
               "period": period if possible else None}
-    task = "Solve the simultaneous congruences, allowing noncoprime moduli. Return the least nonnegative solution and full solution period, or inconsistency."
-    explain = f"GCD compatibility and modular inverse merges produce {steps}. Enumerating all extensions at each combined period independently confirms the result."
+    task = (
+        "Solve the simultaneous congruences, allowing noncoprime moduli. Return the least "
+        "nonnegative solution and full solution period, or inconsistency."
+    )
+    explain = (
+        f"GCD compatibility and modular inverse merges produce {steps}. Enumerating all "
+        f"extensions at each combined period independently confirms the result."
+    )
     return inst, result, task, explain
 
 
@@ -224,34 +247,37 @@ def ends_duel(rng):
     for i, value in enumerate(values):
         dp[i][i] = value
     for length in range(2, n + 1):
-        for l in range(n - length + 1):
-            r = l + length - 1
-            dp[l][r] = max(values[l] - dp[l + 1][r], values[r] - dp[l][r - 1])
+        for lo in range(n - length + 1):
+            hi = lo + length - 1
+            dp[lo][hi] = max(values[lo] - dp[lo + 1][hi], values[hi] - dp[lo][hi - 1])
     @lru_cache(None)
-    def oracle(l, r, turn):
-        if l > r:
+    def oracle(lo, hi, turn):
+        if lo > hi:
             return 0
-        vals = [turn * values[l] + oracle(l + 1, r, -turn),
-                turn * values[r] + oracle(l, r - 1, -turn)]
+        vals = [turn * values[lo] + oracle(lo + 1, hi, -turn),
+                turn * values[hi] + oracle(lo, hi - 1, -turn)]
         return max(vals) if turn == 1 else min(vals)
     assert oracle(0, n - 1, 1) == dp[0][n - 1]
-    l, r, turn, score, trace = 0, n - 1, 1, 0, []
-    while l <= r:
-        left = values[l] - (dp[l + 1][r] if l < r else 0)
-        right = values[r] - (dp[l][r - 1] if l < r else 0)
-        assert oracle(l, r, turn) == turn * max(left, right)
-        action = l if left >= right else r
+    lo, hi, turn, score, trace = 0, n - 1, 1, 0, []
+    while lo <= hi:
+        left = values[lo] - (dp[lo + 1][hi] if lo < hi else 0)
+        right = values[hi] - (dp[lo][hi - 1] if lo < hi else 0)
+        assert oracle(lo, hi, turn) == turn * max(left, right)
+        action = lo if left >= right else hi
         trace.append([turn, action, values[action], left, right])
         score += turn * values[action]
-        if action == l:
-            l += 1
+        if action == lo:
+            lo += 1
         else:
-            r -= 1
+            hi -= 1
         turn = -turn
     assert score == dp[0][n - 1]
     return ({"values": values}, {"optimal_score_difference": score, "trajectory": trace},
-            "Players alternate taking an end value. Each maximizes own total minus the other player's total. Replay optimal play, preferring left on ties.",
-            "Interval negamax gives the value of both legal actions at every visited state. Signed minimax agrees at each step; the recorded score equals the initial optimum.")
+            "Players alternate taking an end value. Each maximizes own total minus the other "
+            "player's total. Replay optimal play, preferring left on ties.",
+            "Interval negamax gives the value of both legal actions at every visited state. "
+            "Signed minimax agrees at each step; the recorded score equals the initial "
+            "optimum.")
 
 
 def adversarial_dag(rng):
@@ -282,8 +308,10 @@ def adversarial_dag(rng):
     assert terminal[pos] == value[0]
     return ({"turns": turns, "edges": edges, "terminal_payoffs": terminal},
             {"value": value[0], "terminal": pos, "trajectory": trace},
-            "Solve this acyclic perfect-information zero-sum game. +1 maximizes, -1 minimizes. Choose the smallest successor on ties and replay from node zero.",
-            "Reverse topological values agree with recursive minimax at every node. Each trajectory successor is legal and preserves the minimax value.")
+            "Solve this acyclic perfect-information zero-sum game. +1 maximizes, -1 minimizes. "
+            "Choose the smallest successor on ties and replay from node zero.",
+            "Reverse topological values agree with recursive minimax at every node. Each "
+            "trajectory successor is legal and preserves the minimax value.")
 
 
 def two_heap(rng):
@@ -310,8 +338,12 @@ def two_heap(rng):
     assert (winner == 1) == win[a, b]
     return ({"heaps": [a, b], "moves": moves},
             {"first_wins": win[a, b], "winner": winner, "trajectory": trace},
-            "Two players alternate subtracting an allowed pair from two nonnegative heaps. No legal move loses. Choose the lexicographically smallest winning successor, or smallest legal successor if losing.",
-            "The two-dimensional winning-state table agrees with recursive play. Every recorded transition subtracts an allowed pair, and the terminal loser has no legal move.")
+            "Two players alternate subtracting an allowed pair from two nonnegative heaps. No "
+            "legal move loses. Choose the lexicographically smallest winning successor, or "
+            "smallest legal successor if losing.",
+            "The two-dimensional winning-state table agrees with recursive play. Every "
+            "recorded transition subtracts an allowed pair, and the terminal loser has no "
+            "legal move.")
 
 
 def budget_duel(rng):
@@ -339,7 +371,7 @@ def budget_duel(rng):
                 table[t, x, y] = max(responses)
     x, y, score, trace = a, b, 0, []
     for t, prize in enumerate(prizes):
-        def values(i):
+        def values(i, prize=prize, t=t, x=x, y=y):
             return [(prize if i > j else -prize) + dp(t + 1, x - i, y - j) for j in range(y + 1)]
         options = [min(values(i)) for i in range(x + 1)]
         i = options.index(max(options))
@@ -352,8 +384,12 @@ def budget_duel(rng):
     assert score == dp(0, a, b)
     return ({"budgets": [a, b], "prizes": prizes},
             {"value": score, "remaining_budgets": [x, y], "trajectory": trace},
-            "In each round A chooses an integer bid, B observes it and responds. Both spend their bids; A wins the prize only if its bid is strictly larger. Otherwise B wins. Compute A's optimal worst-case net score and replay, preferring smallest bids on ties.",
-            "Recursive max-min and a backward budget-state table agree. The trajectory records every first-bid worst-case value, legal bids, and signed prize.")
+            "In each round A chooses an integer bid, B observes it and responds. Both spend "
+            "their bids; A wins the prize only if its bid is strictly larger. Otherwise B "
+            "wins. Compute A's optimal worst-case net score and replay, preferring smallest "
+            "bids on ties.",
+            "Recursive max-min and a backward budget-state table agree. The trajectory records "
+            "every first-bid worst-case value, legal bids, and signed prize.")
 
 
 FAMILIES = {
@@ -478,7 +514,8 @@ def verify(root, out):
         "positions_by_lane": dict(totals), "candidate_positions": sum(totals.values()),
         "unique_roots": len(seen), "full_regeneration_verified": True, "admitted_positions": 0,
         "training_ready": False,
-        "boundary": "Independent exact checks and legal replay; template diversity and private custody still need review.",
+        "boundary": "Independent exact checks and legal replay; template diversity and private custody "
+        "still need review.",
     }
     (out / "SUMMARY.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(json.dumps(report), flush=True)
