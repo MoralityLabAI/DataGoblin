@@ -1,0 +1,39 @@
+{
+  "schema": "rsi-k06.agent-search-and-export.v1",
+  "stage_e_local_inkling_search": {
+    "arms_deferred": [
+      "autotune",
+      "uniform",
+      "agent",
+      "profiler",
+      "mechanistic",
+      "retrieval"
+    ],
+    "authorization_compliance": "Did not launch a new inference server or allocate GPU memory (GPU also power-capped at 15W/80W). No paid API calls executed.",
+    "executed": false,
+    "observations": {
+      "inkling_2_mini_processes": 0,
+      "llama_ollama_vllm_sglang_processes": 0,
+      "port_13305_lemonade_server": "running (LemonadeServer.exe --silent) but GET /v1/models returned empty list [] (0 models loaded)"
+    },
+    "probed_localhost_ports": [
+      8000,
+      8080,
+      8081,
+      8082,
+      8090,
+      9000,
+      11434,
+      1234,
+      13305
+    ],
+    "status": "blocked_no_prerun_inkling_endpoint",
+    "untrusted_rust_patches_archived": 0
+  },
+  "stage_f_distillation_corpus_export": {
+    "custody_compliance": "All Stage C development and confirmation receipts are strictly held out from training export and never passed to rsi_export.py. Student training was not launched.",
+    "eligible_train_trajectories": 0,
+    "executed": false,
+    "status": "not_eligible_no_verified_train_agent_trajectories"
+  }
+}
