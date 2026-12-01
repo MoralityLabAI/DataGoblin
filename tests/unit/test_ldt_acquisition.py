@@ -3,6 +3,7 @@ import json
 from itertools import combinations
 
 import pytest
+from test_ldt_rollout_audit import CONFIG, COVER, TEACHER, entry, receipt, write_manifest, write_receipts
 
 from datagoblin.ldt.acquisition import (
     Support,
@@ -17,7 +18,6 @@ from datagoblin.ldt.acquisition import (
 from datagoblin.ldt.rollout_audit import export, replay_receipt, sha
 from datagoblin.ldt.server import Service
 from datagoblin.ldt.service import Investigation
-from test_ldt_rollout_audit import CONFIG, COVER, TEACHER, entry, receipt, write_manifest, write_receipts
 
 
 def test_every_subset_matches_cover_checker():
