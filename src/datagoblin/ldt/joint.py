@@ -57,7 +57,7 @@ def joint_plan(ledger, proposal, *, strategy, query_price_us, alphabet, bound, m
         if not options:
             return fallback("proposal access words not distinct")
 
-        def priority(b):
+        def priority(b, pairs=pairs):
             # Exact observed replies where available, conjecture otherwise.
             # Missing-word cost is a ranking proxy, not a confidence claim.
             pred = [ledger.get(a + b, machine.reply(a + b)) for a in reps]
