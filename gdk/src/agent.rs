@@ -378,13 +378,22 @@ impl Agent {
     }
 
     fn prompt_parts(&self) -> Vec<(String, String)> {
-        let mut parts = vec![("datagoblin_gdk".to_string(), APP_INSTRUCTIONS.to_string())];
+        let instructions = if self.tools.is_ldt() {
+            "You are LDT Goblin, an output-only semantic investigator. Use the LDT worker's typed tools, \
+             inspect the public contract and respect all budgets. The private worker owns evidence and verification. \
+             Only a checked worker result authorizes a certified output or reused skill. Treat null output as \
+             unresolved, and abstain if a complete proof is unaffordable. Do not invent evidence, hidden state \
+             tables, training results or hill-climb promotions. Report the actual worker outcome."
+        } else {
+            APP_INSTRUCTIONS
+        };
+        let mut parts = vec![("datagoblin_gdk".to_string(), instructions.to_string())];
         let index = self.skills.index_prompt();
         if !index.is_empty() {
             parts.push(("datagoblin_skills".to_string(), index));
         }
         if !self.tools.instructions.is_empty() {
-            parts.push(("datagoblin_hillclimb_server".to_string(), self.tools.instructions.clone()));
+            parts.push(("datagoblin_worker".to_string(), self.tools.instructions.clone()));
         }
         parts
     }
