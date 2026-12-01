@@ -211,7 +211,8 @@ def export(source, dest, measure, cap, tokenizer_info, all_interactive=False):
                         ntokens += tokens
                         require(row["split"] == "train" and row["stage"] == stage and row["level"] == level
                                 and row["lane"] == "research_trace" and row["sha256"] == sha
-                                and row["text_tokens"] == tokens and row["disposition"] == shard["group"].split("-")[-1],
+                                and row["text_tokens"] == tokens
+                                and row["disposition"] == shard["group"].split("-")[-1],
                                 "source row mismatch")
                         require(sha not in seen, "duplicate source")
                         seen.add(sha)
@@ -228,12 +229,14 @@ def export(source, dest, measure, cap, tokenizer_info, all_interactive=False):
                                 if group == "oversized":
                                     complete = False
                                 if group not in handles:
-                                    filename = f"taste{stage:02d}-l{level}-{group}-{shard['group'].split('-')[-1]}.jsonl"
+                                    disposition = shard["group"].split("-")[-1]
+                                    filename = f"taste{stage:02d}-l{level}-{group}-{disposition}.jsonl"
                                     handles[group] = (package/filename).open("x", encoding="utf-8")
                                     counts[group] = Counter()
                                 record = {"schema": VERSION, "split": "train", "stage": stage, "level": level,
                                           "source_id": row["source_id"], "source_sha256": sha, "turn": turn,
-                                          "part": i, "parts": len(parts), "sha256": corpus.digest(part["text"].encode()),
+                                          "part": i, "parts": len(parts),
+                                          "sha256": corpus.digest(part["text"].encode()),
                                           **part}
                                 handles[group].write(corpus.canonical(record)+"\n")
                                 counts[group].update(documents=1, tokens=part["text_tokens"],
