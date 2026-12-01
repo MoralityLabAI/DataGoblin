@@ -1,0 +1,30 @@
+name: DG-TASTE-11 public delayed-utility diagnostic
+on:
+  pull_request:
+    paths:
+      - 'src/datagoblin/training_gym/taste_delayed.py'
+      - 'tests/unit/test_taste_delayed.py'
+      - '.github/workflows/dg-taste11.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DG_TASTE11_TRAIN_ROOT: public-delayed-train-v1
+      DG_TASTE11_DEV_ROOT: public-delayed-dev-v1
+      DG_TASTE11_TEST_ROOT: public-delayed-test-v1
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest tests/unit/test_taste_delayed.py
+      - run: ruff check src/datagoblin/training_gym/taste_delayed.py tests/unit/test_taste_delayed.py
+      - run: python -m datagoblin.training_gym.taste_delayed bench --count 1 --output /tmp/taste11.json
+      - run: cat /tmp/taste11.json

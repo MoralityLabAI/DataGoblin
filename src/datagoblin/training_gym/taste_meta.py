@@ -9,7 +9,7 @@ import os
 import random
 import statistics as stats
 import time
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -173,7 +173,7 @@ def choice(w, s, arm, gate=None, threshold=0.):
 
 
 def expected(w, arm, gate=None, threshold=0.):
-    @lru_cache(maxsize=None)
+    @cache
     def visit(s):
         a = choice(w, s, arm, gate, threshold)
         return w.stats(s)["stop"] if a == -1 else w.q(s, a, visit)
