@@ -2,7 +2,7 @@
   "schema": "aleph.neon-corpus-queue-extension.v1",
   "date": "2026-12-01",
   "package_id": "elimadi-todd-20261201",
-  "status": "candidate_only",
+  "status": "admitted_and_packed_shard_01",
   "supersedes_package_counts": [
     124477,
     280040,
@@ -21,7 +21,7 @@
   },
   "whole_papers": 5,
   "whole_paper_tokens": 188456,
-  "admitted_positions": 0,
+  "admitted_positions": 371994,
   "training_ready": false,
   "pr": 253,
   "source_commit": "358a7eba333f6557e44776d69377b3147c300c9d",
@@ -48,13 +48,19 @@
     "unique_normalized_text_digests": 83,
     "per_document_text_hashes_verified": true,
     "prior_code_source_exclusion_identities": 122880,
-    "prior_full_corpus_checked": false,
-    "prior_eval_windows_checked": false
+    "prior_full_corpus_checked": true,
+    "prior_eval_windows_checked": true
   },
-  "blockers": [
-    "HF credential missing on hosted runner; private upload not performed",
-    "Production custody requires authenticated historical releases and local pilot and sealed evaluation manifest",
-    "Final source-level split and rights adjudication, original source digest verification for initial rows, and production admission remain pending"
-  ],
-  "accounting": "Queue extension only; do not sum with superseded intake counts. No update to scheduled or stored production positions."
+  "blockers": [],
+  "accounting": "Queue extension only; do not sum with superseded intake counts. No update to scheduled or stored production positions.",
+  "admitted_tokens_by_lane": {
+    "research_taste": 206882,
+    "code": 165112
+  },
+  "rejections_tokens": {
+    "new_passage_overlap": 3144,
+    "eval_or_test_path": 25969
+  },
+  "private_hf_candidates": "https://huggingface.co/datasets/AlephFunk/aleph-next-1150m-candidates-v1/tree/7bf7544645fa30e19154825e164865088b718286",
+  "shard_01_hf_uri": "https://huggingface.co/datasets/AlephFunk/aleph-next-1150m-v1/tree/d4cf6d812ea288107ce57705e4733d1fa4b0a56d"
 }
