@@ -37,7 +37,7 @@ def features(state, regime, actions):
              options[0][0], frontier, b.terminal_value(state)/8, sum(values)/27,
              *rates, abs(rates[1]-rates[0]), (1-p)*rates[0]+p*rates[1],
              *[float(k == j) for j in (-1, 0, 1, 2)],
-             *[float(regime == r or r == 'delayed' and regime == 'shift') for r in b.REGIMES[:-1]]]
+             *[float(regime == r or (r == 'delayed' and regime == 'shift')) for r in b.REGIMES[:-1]]]
         rows.append(r)
     return np.array(rows)
 
