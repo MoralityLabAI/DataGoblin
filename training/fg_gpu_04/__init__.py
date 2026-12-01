@@ -1,0 +1,12 @@
+"""FG-GPU-04: Adaptive Floodgates GPU execution, CUDA optimizations, adapters, LDT & subspaces."""
+from __future__ import annotations
+
+SCHEMA = "aleph.fg_gpu_04.v1"
+CHECKPOINT_400M_SHA256 = "921210cf82c3f882ebfd39fde41e8c50287fb3d0780e274c44520cceed078e6a"
+CHECKPOINT_100M_SHA256 = "1f226c608302a12b3535a90575342f88a4c4fb7f7acc2caa3b50ce71e1e96991"
+CHECKPOINT_10M_SHA256 = "2e40e32da6a6d975fbd7dc7bd56cd440321531e2e755b9bcc215a289c64232a8"
+TOKENIZER_SHA256 = "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+CHECKPOINT_BYTES = 3997421432
+TARGET_WORD = (0, *range(1, 11), *range(1, 11), 11, 12, 13)
+PHYSICAL_BLOCKS = 14
+PARAMETERS = 999352320
