@@ -1,8 +1,12 @@
 """Matched controller branches and grouped policy qualification."""
+import pytest
+
 from datagoblin.ldt.controller_bench import (
     ACTIONS,
     benchmark,
+    choose,
     extra_words,
+    feature_keys,
     fit,
     prefix_events,
     run_arm,
@@ -48,3 +52,18 @@ def test_small_panel_is_grouped_and_oracle_bounds_policies():
     heldout = result["heldout"]
     assert heldout["oracle"]["regret"] == 0
     assert all(v["regret"] >= 0 for v in heldout.values())
+
+
+def test_prefix_mismatch_fails_closed(tmp_path):
+    cfg = {**task(46001), "query_budget": 64, "query_price_us": 100, "tool_budget": 128}
+    events, state = prefix_events(cfg, tmp_path / "prefix")[0]
+    with pytest.raises(RuntimeError, match="prefix mismatch"):
+        run_arm(cfg, events, {**state, "remaining_queries": 63}, "cold", tmp_path / "wrong")
+
+
+def test_controller_features_exclude_private_metadata(tmp_path):
+    cfg = {**task(46001), "query_budget": 64, "query_price_us": 100, "tool_budget": 128}
+    _, state = prefix_events(cfg, tmp_path / "prefix")[0]
+    poisoned = {**state, "teacher": cfg["teacher"], "family": "oracle", "future": {"utility": 999}}
+    assert feature_keys(state) == feature_keys(poisoned)
+    assert choose({}, state) == "abstain"

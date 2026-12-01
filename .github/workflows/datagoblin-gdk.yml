@@ -57,6 +57,8 @@ jobs:
         run: |
           ruff check src/datagoblin/ldt training/rlt_gym/ldt35 tests/unit/test_ldt_service.py tests/unit/test_ldt_dispatch.py tests/unit/test_ldt_rollout_audit.py tests/unit/test_ldt_acquisition.py tests/unit/test_ldt_controller.py gdk/ldt_smoke.py
           python -m pytest tests/unit/test_ldt_service.py tests/unit/test_ldt_dispatch.py tests/unit/test_ldt_rollout_audit.py tests/unit/test_ldt_acquisition.py tests/unit/test_ldt_controller.py training/rlt_gym/ldt35/test_gym.py
+      - name: Grouped controller development aggregate (non-promoting)
+        run: python -m datagoblin.ldt.controller_bench --count 12 --budgets 64 256 --prices 0 1000 --out "$RUNNER_TEMP/ldt-controller-dev"
       - name: Hill-climb server tests without the vramorama client (recipes run uncapped)
         run: python -m pytest tests/unit/test_hillclimb.py tests/unit/test_hillclimb_resources.py
       - name: Install the vramorama Python client (pinned; standard library only)

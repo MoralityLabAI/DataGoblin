@@ -4,6 +4,7 @@ Run on CPU, operator-local:
 
     python -m datagoblin.ldt.controller_bench --count 32 --out /tmp/ldt-controller-dev
 
+CI also runs a bounded 12-root, two-budget, two-price subset.
 The panel forks the same empty or one-batch cold prefix by replaying all charged
 calls into independent workers. Options: cold, proposal, repair, local edit,
 existing adaptive, one novel shortlex acquisition batch followed by adaptive,

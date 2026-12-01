@@ -194,7 +194,7 @@ def evaluate(rows, model):
         counts = defaultdict(int)
         for row in rows:
             arms = row["arms"]
-            best = max(ACTIONS, key=lambda a: arms[a]["utility"])
+            best = max(ACTIONS, key=lambda a, arms=arms: arms[a]["utility"])
             selected = (choose(model, row["state"]) if policy == "learned" else
                         best if policy == "oracle" else policy)
             arm = arms[selected]
@@ -257,8 +257,10 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--count", type=int, choices=range(2, 97), default=32)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--budgets", nargs="+", type=int, choices=BUDGETS, default=BUDGETS)
+    p.add_argument("--prices", nargs="+", type=int, choices=tuple(PRICES), default=tuple(PRICES))
     args = p.parse_args()
-    result = benchmark(args.count)
+    result = benchmark(args.count, tuple(dict.fromkeys(args.budgets)), tuple(dict.fromkeys(args.prices)))
     args.out.mkdir(parents=True, exist_ok=False)
     (args.out / "summary.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, sort_keys=True))
