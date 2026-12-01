@@ -56,10 +56,22 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "filtration_bench", "filtration_branch", "filtration_followup", "filtration_distill", "filtration_compact", "filtration_joint", "filtration_scale", "filtration_curation", "filtration_queue", "filtration_dynamic", "filtration_hazard", "filtration_meta"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "filtration_bench", "filtration_branch", "filtration_followup", "filtration_distill", "filtration_compact", "filtration_joint", "filtration_scale", "filtration_curation", "filtration_queue", "filtration_dynamic", "filtration_hazard", "filtration_meta", "filtration_certificate"]
     }
   },
   "recipes": {
+    "filtration_certificate": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {"ram": "1G"},
+      "description": "Exact finite-machine acquisition screening and verified train-only query candidates. Diagnostic, no promotion.",
+      "argv": ["{python}", "-m", "datagoblin.hillclimb.filtration_certificate", "--roots", "{roots}",
+               "--train-roots", "{train_roots}", "--out", "{out}"],
+      "params": {
+        "roots": {"type": "int", "min": 1, "max": 64, "default": 24},
+        "train_roots": {"type": "int", "min": 0, "max": 64, "default": 0}
+      }
+    },
     "filtration_meta": {
       "tier": "offline",
       "timeout_seconds": 180,
