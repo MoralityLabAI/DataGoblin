@@ -1,0 +1,132 @@
+{
+  "cpu_sync_ms": 1.548,
+  "memory_movement_ms": 34.646,
+  "representative_cell": {
+    "batch_size": 1,
+    "gen_len": 32,
+    "prompt_len": 128
+  },
+  "top_ops": [
+    {
+      "calls": 3042,
+      "cpu_ms": 446.658,
+      "device_ms": 124.658,
+      "op": "aten::mm"
+    },
+    {
+      "calls": 2737,
+      "cpu_ms": 0.0,
+      "device_ms": 104.981,
+      "op": "_ZN7cutlass7Kernel2I68cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8EEvNT_6ParamsE"
+    },
+    {
+      "calls": 5966,
+      "cpu_ms": 106.104,
+      "device_ms": 11.777,
+      "op": "aten::copy_"
+    },
+    {
+      "calls": 6084,
+      "cpu_ms": 143.351,
+      "device_ms": 10.445,
+      "op": "aten::mul"
+    },
+    {
+      "calls": 136,
+      "cpu_ms": 0.0,
+      "device_ms": 8.726,
+      "op": "_ZN7cutlass7Kernel2I68cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8EEvNT_6ParamsE"
+    },
+    {
+      "calls": 3648,
+      "cpu_ms": 0.0,
+      "device_ms": 8.271,
+      "op": "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_22gpu_kernel_impl_nocastIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorIteratorBaseEENKUlvE1_clEvENKUlvE10_clEvEUlN3c108BFloat16EE_EEvS4_RKT_EUliE_EEviT1_"
+    },
+    {
+      "calls": 3456,
+      "cpu_ms": 0.0,
+      "device_ms": 6.458,
+      "op": "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_22gpu_kernel_impl_nocastINS0_13BinaryFunctorIN3c108BFloat16ES5_S5_NS0_15binary_internal10MulFunctorIfEEEEEEvRNS_18TensorIteratorBaseERKT_EUliE_EEviT1_"
+    },
+    {
+      "calls": 1746,
+      "cpu_ms": 64.62,
+      "device_ms": 5.616,
+      "op": "aten::index_select"
+    },
+    {
+      "calls": 1649,
+      "cpu_ms": 0.0,
+      "device_ms": 5.616,
+      "op": "_ZN2at6native44_GLOBAL__N__516f300d_11_Indexing_cu_2a2c434e21indexSelectSmallIndexIN3c108BFloat16ExjLi2ELi2ELin2EEEvNS_4cuda6detail10TensorInfoIT_T1_EENS7_IKS8_S9_EENS7_IKT0_S9_EEiiS9_x"
+    },
+    {
+      "calls": 48,
+      "cpu_ms": 0.0,
+      "device_ms": 5.585,
+      "op": "_ZN7cutlass7Kernel2I68cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_128x128_32x6_tn_align8EEvNT_6ParamsE"
+    },
+    {
+      "calls": 1697,
+      "cpu_ms": 107.039,
+      "device_ms": 5.545,
+      "op": "aten::cat"
+    },
+    {
+      "calls": 2196,
+      "cpu_ms": 0.0,
+      "device_ms": 4.861,
+      "op": "_ZN2at6native27unrolled_elementwise_kernelIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorIteratorBaseEENKUlvE1_clEvENKUlvE5_clEvEUlfE_St5arrayIPcLy2EELi4E23TrivialOffsetCalculatorILi1EjESB_NS0_6memory12LoadWithCastILi1EEENSC_13StoreWithCastILi1EEEEEviT_T0_T2_T3_T4_T5_"
+    },
+    {
+      "calls": 864,
+      "cpu_ms": 134.03,
+      "device_ms": 3.84,
+      "op": "aten::bmm"
+    },
+    {
+      "calls": 2610,
+      "cpu_ms": 62.388,
+      "device_ms": 3.075,
+      "op": "aten::add"
+    },
+    {
+      "calls": 1764,
+      "cpu_ms": 0.0,
+      "device_ms": 2.979,
+      "op": "_ZN2at6native18elementwise_kernelILi128ELi2EZNS0_22gpu_kernel_impl_nocastINS0_13BinaryFunctorIfffNS0_15binary_internal10MulFunctorIfEEEEEEvRNS_18TensorIteratorBaseERKT_EUliE_EEviT1_"
+    },
+    {
+      "calls": 882,
+      "cpu_ms": 39.184,
+      "device_ms": 2.376,
+      "op": "aten::mean"
+    },
+    {
+      "calls": 882,
+      "cpu_ms": 0.0,
+      "device_ms": 2.376,
+      "op": "_ZN2at6native13reduce_kernelILi512ELi1ENS0_8ReduceOpIfNS0_7MeanOpsIffffEEjfLi4ELi4EEEEEvT1_"
+    },
+    {
+      "calls": 24,
+      "cpu_ms": 0.0,
+      "device_ms": 1.94,
+      "op": "_ZN7cutlass7Kernel2I57cutlass_80_tensorop_s16816gemm_bf16_256x64_32x4_tn_align8EEvNT_6ParamsE"
+    },
+    {
+      "calls": 1728,
+      "cpu_ms": 0.0,
+      "device_ms": 1.654,
+      "op": "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_15CUDAFunctor_addIN3c108BFloat16EEESt5arrayIPcLy3EEEEviT0_T1_"
+    },
+    {
+      "calls": 360,
+      "cpu_ms": 0.0,
+      "device_ms": 1.554,
+      "op": "_Z16gemmSN_NN_kernelIfLi128ELi2ELi4ELi8ELi5ELi4ELb0E30cublasGemvTensorStridedBatchedIKfES2_S0_IfEEv22cublasGemmSmallNParamsIT7_T8_T9_T_E"
+    }
+  ],
+  "total_device_kernel_ms": 350.319
+}
