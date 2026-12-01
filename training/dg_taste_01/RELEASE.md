@@ -56,3 +56,53 @@ For stages 5-8 generate parts/stage-N/segments with taste_segments
 
 Keep the original source artifacts for auditing. Do not mix those
 parent transcripts into the replacement corpus.
+
+## First full-difficulty release (measured)
+
+Run 46579311376 succeeded with source commit
+d33e8954a2137443a342156bc34d485e0426f665 (PR merge snapshot). Artifact
+15455156193 contains 864 source rows, 936 pre-segmentation documents,
+288 replaced interactive parents, 3490 fitting research documents
+(10936098 reference tokens), 144 fitting decision-supervision documents
+(483662 reference tokens), and 33 quarantined parents (389469 tokens).
+Total fitting 11419760 o200k_base text tokens. All stages completed.
+Stage 07 accounts for 5159854 fitting tokens, so naive token-proportional
+sampling heavily favors robust acquisition. No Aleph-tokenizer or packed
+position count is claimed.
+
+## Recovery and balancing
+
+taste_recover checks the original release shard hashes, every text count,
+and totals. It recovers stage 04 by verifying both normal and stress
+policy certificates with the public planner, then factoring the two
+requests through the existing exact reconstruction checker. It recovers
+stage 12 by replaying the indexed policy over the entire public stream
+and comparing every proof and work receipt, including premise-removal
+stress proofs. Each proof training example receives only the current
+problem and the previous verified certificate memory (capacity 4).
+Source labels from stage 12 decision_supervision are unchanged.
+No hidden regime, final outcomes, or future proof enters an input.
+If any recovery segment remains oversized, the whole source stays
+quarantined. The package is a replacement release, not an addition to
+the original.
+
+    python -m datagoblin.training_gym.taste_recover --input runs/taste-full-release --output runs/taste-recovered
+
+The sampling.json plan caps the *expected* contribution of any research
+stage at 20% of sampled research tokens, retaining small stages and
+downweighting larger ones without upsampling. For each parent group,
+select the entire group with the stated stage probability, preserving
+all fragments together. This is a sampling plan, not an executed
+balanced subset. Decision supervision stays in its own lane; no mixing
+ratio is assumed. Use --max-stage-share to change the bound. Exact
+sample counts and model-token weights need the actual data loader.
+
+A separate CI workflow recovers the existing count-2 artifact. The full
+release workflow now requests count 8, with a new public training root
+(public-taste-corpus-scale-train-v2), 3456 source rows and 288
+24-problem certificate streams (6912 problems). It runs recovery after
+assembly. Count 8 is a throughput choice, not a measured final corpus
+size. The earlier artifact and new release have different roots but
+cross-corpus semantic duplication remains untested. Prefer the larger
+complete release after its manifest is available; do not add token
+estimates from partial jobs. All outputs remain candidate-only.

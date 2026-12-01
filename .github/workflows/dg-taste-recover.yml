@@ -1,0 +1,40 @@
+name: DG-TASTE recover existing release
+on:
+  pull_request:
+    paths:
+      - 'src/datagoblin/training_gym/taste_recover.py'
+      - 'tests/unit/test_taste_recover.py'
+      - '.github/workflows/dg-taste-recover.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python -m pip install -e ".[dev]" tiktoken==0.12.0
+      - run: python -m pytest tests/unit/test_taste_recover.py
+      - run: ruff check src/datagoblin/training_gym/taste_recover.py tests/unit/test_taste_recover.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: dg-taste-full-release
+          run-id: 46579311376
+          github-token: ${{ github.token }}
+          path: /tmp/taste-release
+      - run: python -m datagoblin.training_gym.taste_recover --input /tmp/taste-release --output /tmp/taste-recovered
+      - run: cat /tmp/taste-recovered/manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dg-taste-recovered-release-v1
+          path: /tmp/taste-recovered/
+          retention-days: 14
+          if-no-files-found: error
