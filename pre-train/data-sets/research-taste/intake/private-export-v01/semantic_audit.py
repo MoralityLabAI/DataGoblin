@@ -46,13 +46,49 @@ class LocalEncoder:
                 raise ValueError('segment exceeds encoder context: reduce width')
         return self.model.encode(texts,show_progress_bar=False,convert_to_numpy=True,normalize_embeddings=True)
 
-def audit(review,out,references,encoder,threshold=.90,width=80,stride=60,max_segments=100000,max_pairs=50000000,batch=64,block=512):
+def fit_segments(text, width, stride, encoder):
+    tok = getattr(getattr(encoder, 'model', None), 'tokenizer', None)
+    max_len = getattr(getattr(encoder, 'model', None), 'max_seq_length', None)
+    for a, b, s in segments(text, width, stride):
+        if tok is None or max_len is None:
+            yield a, b, s
+            continue
+        ids = tok(s, add_special_tokens=True, truncation=False)['input_ids']
+        if len(ids) <= max_len:
+            yield a, b, s
+            continue
+        # Split dense math/URL/JSON segments by word/char so each sub-chunk fits <= max_len tokens.
+        ws = s.split()
+        cur = []
+        for w in ws:
+            cand = (' '.join(cur + [w])) if cur else w
+            if len(tok(cand, add_special_tokens=True, truncation=False)['input_ids']) <= max_len:
+                cur.append(w)
+            else:
+                if cur:
+                    yield a, b, ' '.join(cur)
+                    cur = []
+                if len(tok(w, add_special_tokens=True, truncation=False)['input_ids']) <= max_len:
+                    cur = [w]
+                else:
+                    # Single unspaced token > max_len: split by character slices.
+                    step = max(32, len(w) // ((len(tok(w, add_special_tokens=True, truncation=False)['input_ids']) // max_len) + 2))
+                    for k in range(0, len(w), step):
+                        sub = w[k:k+step]
+                        while len(tok(sub, add_special_tokens=True, truncation=False)['input_ids']) > max_len and len(sub) > 1:
+                            sub = sub[:len(sub)//2]
+                        if sub:
+                            yield a, b, sub
+        if cur:
+            yield a, b, ' '.join(cur)
+
+def audit(review,out,references,encoder,threshold=.90,width=80,stride=60,max_segments=100000,max_pairs=50000000,batch=128,block=512):
     if not references or not 0<threshold<=1 or not 0<stride<=width or min(max_segments,max_pairs,batch,block)<1:
         raise ValueError('invalid audit configuration')
     # Plan input before creating any receipt. Source text stays in private memory/files.
     meta=[]; chunks=[]; ref_receipts=[]
     def add(text,id,kind):
-        for a,b,s in segments(text,width,stride):
+        for a,b,s in fit_segments(text,width,stride,encoder):
             if len(chunks)>=max_segments: raise ValueError('segment budget exceeded; no complete audit')
             meta.append((id,kind,a,b,numbers(s))); chunks.append(s)
     for p in references:
@@ -109,7 +145,10 @@ def audit(review,out,references,encoder,threshold=.90,width=80,stride=60,max_seg
             counts['matched_candidates']+=bool(rows); counts['matched_documents']+=len(rows)
             counts['numeric_difference_pairs']+=sum(r['numeric_difference'] for r in rows)
             emit(f,{'id':id,'matches':rows,'decision':'pending'})
-    if vectors is not None: del vectors; (out/'vectors.f32').unlink()
+    if vectors is not None:
+        if getattr(vectors,'_mmap',None) is not None: vectors._mmap.close()
+        del vectors
+        (out/'vectors.f32').unlink()
     receipt={'status':'private_similarity_review','complete':True,'candidate_manifest_sha256':manifest_sha,'queue_sha256':file_sha(out/'semantic_queue.jsonl'),'references':ref_receipts,'encoder':encoder.identity,'config':{'threshold':threshold,'width':width,'stride':stride,'max_pairs':max_pairs,'max_segments':max_segments},'counts':{'candidates':len(ids),'reference_segments':ref_n,'candidate_segments':candidate_n,'pair_budget_used':pairs,**counts},'coverage':'caller_supplied_reference_files_only'}
     dump(out/'semantic_receipt.json',receipt)
     return receipt['counts']

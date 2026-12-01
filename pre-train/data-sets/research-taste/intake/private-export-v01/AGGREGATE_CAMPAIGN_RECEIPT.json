@@ -1,0 +1,300 @@
+{
+  "schema": "aleph.gptexport-pruning-campaign.v1",
+  "date": "2026-12-01",
+  "source": {
+    "hf_dataset": "AlephFunk/GPTExport",
+    "pinned_revision": "50977c4f21aa34051a9fad979c2dfe5dd5be03c1",
+    "inventory": [
+      {
+        "bytes": 2504,
+        "path": ".gitattributes",
+        "sha256": "9e75dd981de037ec3769f24f790e126bc5a160b6871f510214e68dc70649aeeb"
+      },
+      {
+        "bytes": 3654651486,
+        "path": "057f0bd4a93bda44fef0d979a65ce5ac09daa6f72e60ac28f8c983ad42fb7103-2026-11-28-14-31-35-eae64306ce19412fa8176d02b4954c6c.zip",
+        "sha256": "ea8a14731775feed8f4e1c8c345c9287196934c0fc05ec2aa07e9ff5426b5ee6"
+      }
+    ],
+    "total_entries": 5612,
+    "included_entries": 20,
+    "excluded_entries": 5592
+  },
+  "tokenizer": {
+    "model": "HuggingFaceTB/SmolLM2-135M",
+    "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "vocab_size": 49152
+  },
+  "token_accounting": {
+    "raw_conversations": 1966,
+    "raw_active_branch_tokens": 16722155,
+    "candidate_conversations": 907,
+    "candidate_tokens": 8018374,
+    "approved_conversations": 870,
+    "approved_tokens": 7487084,
+    "rejected_post_intake": 37
+  },
+  "intake_counts": {
+    "candidate": 907,
+    "candidate_utf8_bytes": 30075202,
+    "conversations_seen": 1966,
+    "incomplete": 99,
+    "low_research_signal": 430,
+    "privacy:contact": 127,
+    "privacy:contact,credential": 3,
+    "privacy:contact,credential,payment_or_id": 1,
+    "privacy:contact,credential,personal_or_confidential": 1,
+    "privacy:contact,credential,personal_path": 1,
+    "privacy:contact,payment_or_id": 13,
+    "privacy:contact,payment_or_id,personal_or_confidential": 5,
+    "privacy:contact,payment_or_id,personal_or_confidential,personal_path": 1,
+    "privacy:contact,payment_or_id,personal_path": 2,
+    "privacy:contact,personal_or_confidential": 15,
+    "privacy:contact,personal_or_confidential,personal_path": 1,
+    "privacy:contact,personal_path": 5,
+    "privacy:credential": 18,
+    "privacy:credential,payment_or_id": 3,
+    "privacy:credential,personal_or_confidential": 4,
+    "privacy:payment_or_id": 184,
+    "privacy:payment_or_id,personal_or_confidential": 7,
+    "privacy:payment_or_id,personal_or_confidential,personal_path": 2,
+    "privacy:payment_or_id,personal_path": 10,
+    "privacy:personal_or_confidential": 79,
+    "privacy:personal_or_confidential,personal_path": 7,
+    "privacy:personal_path": 41,
+    "source_members": 20
+  },
+  "post_intake_rejections": {
+    "lexical_overlap": 21,
+    "cross_corpus_semantic_match": 15,
+    "filler_heavy": 2,
+    "eval_holdout_blocked": 1,
+    "unique_rejected": 37
+  },
+  "approved_domain_distribution": {
+    "mathematical_reasoning": {
+      "docs": 193,
+      "tokens": 1873422
+    },
+    "model_architecture": {
+      "docs": 217,
+      "tokens": 1584342
+    },
+    "game_design_and_gym": {
+      "docs": 120,
+      "tokens": 1133714
+    },
+    "experimental_design_research_taste": {
+      "docs": 113,
+      "tokens": 1108111
+    },
+    "mechanistic_interpretability": {
+      "docs": 84,
+      "tokens": 718300
+    },
+    "formal_verification": {
+      "docs": 65,
+      "tokens": 651291
+    },
+    "cryptography": {
+      "docs": 33,
+      "tokens": 205693
+    },
+    "decision_theory": {
+      "docs": 23,
+      "tokens": 159950
+    },
+    "general_technical": {
+      "docs": 22,
+      "tokens": 52261
+    }
+  },
+  "audits": {
+    "lexical": {
+      "candidate_manifest_sha256": "88233d76462eb1d9db4ffbbffdefab2fb74e848f4a7b637b4e471d3ed1bac565",
+      "counts": {
+        "candidate_rows": 907,
+        "passage_overlap": 21,
+        "reference_rows": 1907
+      },
+      "queue_sha256": "b31248a2e3dee78620da56c6d60f60ee70c16f0225cfb3ff7c6ab35a20e7bdc1",
+      "reference_coverage": "caller_supplied_only",
+      "references": [
+        {
+          "rows": 1649,
+          "sha256": "d4c2f2f33ed48017c5e89be7855ebee1a15f1ea182f8a46e480d8ed1999fddbc"
+        },
+        {
+          "rows": 258,
+          "sha256": "4deaeb5a74bb662e1c228d84b9a087e6e1b507ed1bbe73fec6f44d622cd9e769"
+        }
+      ],
+      "semantic_dedup": "manual_or_external_required",
+      "status": "private_review_only"
+    },
+    "semantic": {
+      "status": "private_similarity_review",
+      "complete": true,
+      "encoder_kind": "local_sentence_transformer",
+      "max_seq_length": 512,
+      "config": {
+        "max_pairs": 30000000000,
+        "max_segments": 500000,
+        "stride": 90,
+        "threshold": 0.9,
+        "width": 120
+      },
+      "counts": {
+        "candidate_segments": 45315,
+        "candidates": 907,
+        "matched_candidates": 207,
+        "matched_documents": 501,
+        "numeric_difference_pairs": 485,
+        "pair_budget_used": 8478209925,
+        "reference_segments": 141780
+      },
+      "references": [
+        {
+          "rows": 1649,
+          "sha256": "d4c2f2f33ed48017c5e89be7855ebee1a15f1ea182f8a46e480d8ed1999fddbc"
+        },
+        {
+          "rows": 258,
+          "sha256": "4deaeb5a74bb662e1c228d84b9a087e6e1b507ed1bbe73fec6f44d622cd9e769"
+        }
+      ],
+      "candidate_manifest_sha256": "88233d76462eb1d9db4ffbbffdefab2fb74e848f4a7b637b4e471d3ed1bac565",
+      "queue_sha256": "6ee93a90d5ffc82796bf33b4ab888b651dc8f3c44dd59c9e2582ab47e37a52bf"
+    },
+    "eval_holdout": {
+      "candidate_manifest_sha256": "88233d76462eb1d9db4ffbbffdefab2fb74e848f4a7b637b4e471d3ed1bac565",
+      "complete": true,
+      "config": {
+        "guaranteed_normalized_run_words": 31,
+        "k": 16,
+        "w": 16
+      },
+      "counts": {
+        "blocked_rows": 1,
+        "candidate_rows": 907,
+        "holdout_rows": 258
+      },
+      "coverage": "caller supplied holdouts; lexical guard only; no paraphrase guarantee",
+      "holdout_ids_sha256": "a072fd3d93aae19ba5a43233e822164276ca99e0a85657b8c2d21c1f86425ee3",
+      "holdouts": [
+        {
+          "rows": 258,
+          "sha256": "4deaeb5a74bb662e1c228d84b9a087e6e1b507ed1bbe73fec6f44d622cd9e769"
+        }
+      ],
+      "queue_sha256": "17e79b9d56b5e3b643d33e57b0ab2d28d40a2f6699ce6d116d6ae7914afa6e7e",
+      "status": "private_holdout_guard"
+    },
+    "planned_admission": {
+      "admitted": {
+        "approved_rows": 870,
+        "approved_tokens": 7487084
+      },
+      "guarded_admission_sha256": "4054b9088a08c48aa1de3a9c60b104543b04599f09418e1f1473b15e2392e3bd",
+      "release_sha256": "5892106d0cdd308f518d19e3496d20f24cd8a282ee1e476bace260d1370052f3",
+      "source_coverage": {
+        "conversations_seen": 1966,
+        "coverage_sha256": "b687a3f857de555243c5b48b7cc9288d25b339bb19699e0ff04ba99b2c2dfb4b",
+        "excluded_entries": 5592,
+        "included_entries": 20,
+        "manifest_sha256": "88233d76462eb1d9db4ffbbffdefab2fb74e848f4a7b637b4e471d3ed1bac565",
+        "plan_sha256": "020cf16d83ee326202c9da14580ae944f2283ad73743779442442fc75b0c85f3"
+      },
+      "status": "private_human_approved"
+    }
+  },
+  "output_dataset": {
+    "hf_dataset": "AlephFunk/aleph-gptexport-pruned-v1",
+    "private": true,
+    "pinned_revision": "d4cd97c5f3f955d32486f5f20f257e42a0c39601",
+    "uri": "https://huggingface.co/datasets/AlephFunk/aleph-gptexport-pruned-v1/tree/d4cd97c5f3f955d32486f5f20f257e42a0c39601",
+    "index": {
+      "schema": "aleph.continuation-stage-index.v1",
+      "split": "train",
+      "context": 2048,
+      "vocab_size": 49152,
+      "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "total_positions": 7487084,
+      "lane_quotas": {
+        "research_taste": 6029995,
+        "native_research": 1457089
+      },
+      "lanes": {
+        "research_taste": {
+          "available_labels": 6029425,
+          "available_positions": 6029995,
+          "families": 9,
+          "manifest_path": "research_taste/manifest.json",
+          "manifest_sha256": "33c52017846e8dbe71368bb2efa9849c2c88d1912c7ff55bef611b38aedac8ab",
+          "records": 570
+        },
+        "native_research": {
+          "available_labels": 1456789,
+          "available_positions": 1457089,
+          "families": 9,
+          "manifest_path": "native_research/manifest.json",
+          "manifest_sha256": "412c11e9ef0991cc1b61a78cdcb8c645f631b83bfec91d2d768d59fc091d31f4",
+          "records": 300
+        }
+      },
+      "source_dataset": "AlephFunk/GPTExport",
+      "source_revision": "50977c4f21aa34051a9fad979c2dfe5dd5be03c1",
+      "planned_admission_sha256": "284eaf9b972bfa3cd24a300864271fae0c022ef61a85487448aa8139a0b22aee"
+    },
+    "members": {
+      "file_count": 9,
+      "files": [
+        {
+          "path": "index.json",
+          "bytes": 1166,
+          "sha256": "4fc950487029eb8a368db84b8ca9cbfe5c122d923125d1f48630363a9fd4561f"
+        },
+        {
+          "path": "native_research/manifest.json",
+          "bytes": 325,
+          "sha256": "412c11e9ef0991cc1b61a78cdcb8c645f631b83bfec91d2d768d59fc091d31f4"
+        },
+        {
+          "path": "native_research/shard_0000.jsonl",
+          "bytes": 13782761,
+          "sha256": "f2e7ab08919470e71c373fbd8c98145f8c5fcb9f05a6c2691a5ddfa4f3e08a81"
+        },
+        {
+          "path": "receipts/guarded_admission.json",
+          "bytes": 410,
+          "sha256": "4054b9088a08c48aa1de3a9c60b104543b04599f09418e1f1473b15e2392e3bd"
+        },
+        {
+          "path": "receipts/planned_admission.json",
+          "bytes": 708,
+          "sha256": "284eaf9b972bfa3cd24a300864271fae0c022ef61a85487448aa8139a0b22aee"
+        },
+        {
+          "path": "receipts/release.json",
+          "bytes": 1026,
+          "sha256": "5892106d0cdd308f518d19e3496d20f24cd8a282ee1e476bace260d1370052f3"
+        },
+        {
+          "path": "receipts/strict_admission.json",
+          "bytes": 446,
+          "sha256": "f23269243a9508e033cd43f6c0e9b8c5bf1c426f6966d5fbb07546970fb545a0"
+        },
+        {
+          "path": "research_taste/manifest.json",
+          "bytes": 324,
+          "sha256": "33c52017846e8dbe71368bb2efa9849c2c88d1912c7ff55bef611b38aedac8ab"
+        },
+        {
+          "path": "research_taste/shard_0000.jsonl",
+          "bytes": 56700577,
+          "sha256": "454a2cbdcebf470960bfeb6d32e1895ed4ada421775aca206ee05100f8ea01ac"
+        }
+      ]
+    }
+  }
+}

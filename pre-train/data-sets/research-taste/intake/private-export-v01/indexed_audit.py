@@ -67,6 +67,7 @@ class VectorIndex:
         return out
     def close(self):
         if not self.f.closed: self.f.close()
+        if self.v is not None and getattr(self.v,'_mmap',None) is not None: self.v._mmap.close()
         self.v=None; self.db.close()
 
 def audit(review,out,references,encoder,threshold=.90,width=80,stride=60,tables=12,bits=12,seed=20261201,probe=1,neighbor_cap=20000,sample=128,max_segments=2000000,batch=128,block=2048):
