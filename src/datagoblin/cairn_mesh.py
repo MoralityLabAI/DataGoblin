@@ -266,7 +266,10 @@ class Store:
         self.max_retries = max_retries
         self.retry_delay_s = retry_delay_s
         self.denial_counts = defaultdict(int)
-        self.db = sqlite3.connect(path)
+        self.db = sqlite3.connect(path, timeout=5.0)
+        if str(path) != ":memory:":
+            self.db.execute("PRAGMA journal_mode=WAL")
+            self.db.execute("PRAGMA busy_timeout=5000")
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS claims(id TEXT PRIMARY KEY, body TEXT, task TEXT);
             CREATE INDEX IF NOT EXISTS by_task ON claims(task);
@@ -471,10 +474,16 @@ def parse_cairn_envelope(response):
 class DurableCairnProjection:
     """Transactional SQLite projection mapping, outbox, and reconciliation over Store authority gate."""
 
-    def __init__(self, store, path=None):
+    def __init__(self, store, path=None, *, max_outbox=1000):
+        if type(max_outbox) is not int or max_outbox < 1:
+            raise ValueError("invalid max_outbox")
         self.store = store
+        self.max_outbox = max_outbox
         self._owns_db = path is not None
-        self.db = sqlite3.connect(path) if path is not None else store.db
+        self.db = sqlite3.connect(path, timeout=5.0) if path is not None else store.db
+        if self._owns_db and str(path) != ":memory:":
+            self.db.execute("PRAGMA journal_mode=WAL")
+            self.db.execute("PRAGMA busy_timeout=5000")
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS projection_refs(
                 claim_id TEXT PRIMARY KEY,
@@ -502,6 +511,16 @@ class DurableCairnProjection:
     def _content_for(self, item, body):
         return f"Verified mesh fixture {item}: {body['task']} = {body['answer']}; artifact {body['artifact']}"
 
+    def _check_outbox_quota(self, op_id):
+        exists = self.db.execute("SELECT 1 FROM projection_outbox WHERE op_id=?", (op_id,)).fetchone()
+        if exists:
+            return
+        pending = self.db.execute(
+            "SELECT COUNT(*) FROM projection_outbox WHERE status!='acked' AND action!='forget_memory'"
+        ).fetchone()[0]
+        if pending >= self.max_outbox:
+            raise RuntimeError("outbox_quota_exceeded")
+
     def plan_remember(self, item):
         body = self.store.read(item)
         if body is None:
@@ -516,6 +535,7 @@ class DurableCairnProjection:
             raise ValueError("exceeds Cairn 600-unit content bound")
         req = {"name": "remember_memory", "arguments": {"content": content, "kind": "fact"}}
         op_id = digest(["remember", item, content])
+        self._check_outbox_quota(op_id)
         with self.db:
             self.db.execute(
                 "INSERT OR IGNORE INTO projection_outbox(op_id, claim_id, action, payload, status) VALUES (?,?,?,?,?)",
@@ -539,6 +559,7 @@ class DurableCairnProjection:
             "arguments": {"memoryId": ref[0], "expectedRevision": ref[1], "content": new_content, "kind": "fact"},
         }
         op_id = digest(["correct", item, ref[0], ref[1], new_content])
+        self._check_outbox_quota(op_id)
         with self.db:
             self.db.execute(
                 "INSERT OR IGNORE INTO projection_outbox"
@@ -551,7 +572,8 @@ class DurableCairnProjection:
     def plan_forgets(self):
         planned = []
         rows = self.db.execute(
-            "SELECT claim_id, memory_id, revision FROM projection_refs WHERE status='active' ORDER BY claim_id"
+            "SELECT claim_id, memory_id, revision FROM projection_refs "
+            "WHERE status IN ('active', 'pending_forget') ORDER BY claim_id"
         ).fetchall()
         for claim_id, memory_id, revision in rows:
             if self.store.read(claim_id) is None:
@@ -575,7 +597,7 @@ class DurableCairnProjection:
                 (op_id,),
             )
 
-    def acknowledge(self, op_id, memory_id, revision):
+    def acknowledge(self, op_id, memory_id, revision, *, enqueue_forget_if_revoked=False):
         if not isinstance(memory_id, str) or not memory_id or type(revision) is not int or revision < 1:
             raise ValueError("invalid projection acknowledgement")
         row = self.db.execute(
@@ -588,7 +610,31 @@ class DurableCairnProjection:
         with self.db:
             if action in ("remember_memory", "correct_memory"):
                 if self.store.read(claim_id) is None:
-                    raise ValueError("cannot acknowledge active ref for inactive claim")
+                    if not enqueue_forget_if_revoked:
+                        raise ValueError("cannot acknowledge active ref for inactive claim")
+                    # Revocation arrived during acknowledgement: bind as pending_forget and enqueue CAS forget!
+                    self.db.execute(
+                        "INSERT OR REPLACE INTO projection_refs(claim_id, memory_id, revision, content, status) "
+                        "VALUES (?,?,?,?,?)",
+                        (claim_id, memory_id, revision, args["content"], "pending_forget"),
+                    )
+                    self.db.execute(
+                        "UPDATE projection_outbox SET status='acked', memory_id=?, revision=? WHERE op_id=?",
+                        (memory_id, revision, op_id),
+                    )
+                    forget_req = {
+                        "name": "forget_memory",
+                        "arguments": {"memoryId": memory_id, "expectedRevision": revision},
+                    }
+                    f_op_id = digest(["forget", claim_id, memory_id, revision])
+                    self.db.execute(
+                        "INSERT OR IGNORE INTO projection_outbox"
+                        "(op_id, claim_id, action, payload, status, memory_id, revision) "
+                        "VALUES (?,?,?,?,?,?,?)",
+                        (f_op_id, claim_id, "forget_memory", canonical(forget_req).decode(), "pending",
+                         memory_id, revision),
+                    )
+                    return f_op_id
                 self.db.execute(
                     "INSERT OR REPLACE INTO projection_refs(claim_id, memory_id, revision, content, status) "
                     "VALUES (?,?,?,?,?)",
@@ -603,26 +649,47 @@ class DurableCairnProjection:
                 "UPDATE projection_outbox SET status='acked', memory_id=?, revision=? WHERE op_id=?",
                 (memory_id, revision, op_id),
             )
+        return None
 
     def reconcile_in_flight(self, remote_active_memories):
-        """Idempotently reconcile ops crashed between remote commit and local acknowledgement."""
+        """Idempotently reconcile ops crashed between remote commit and local acknowledgement.
+
+        Uses exact content matching (never ambiguous substring matching) and handles
+        remember_memory, correct_memory, forget_memory, plus revocation-during-ack.
+        """
         reconciled = []
         rows = self.db.execute(
             "SELECT op_id, claim_id, action, payload FROM projection_outbox WHERE status='in_flight' ORDER BY op_id"
         ).fetchall()
-        for op_id, claim_id, action, payload in rows:
+        for op_id, _claim_id, action, payload in rows:
             args = json.loads(payload)["arguments"]
             if action == "remember_memory":
+                expected_content = args["content"]
                 match = next(
-                    (m for m in remote_active_memories if claim_id in str(m.get("content", ""))),
+                    (m for m in remote_active_memories if m.get("content") == expected_content),
                     None,
                 )
                 if match is not None:
                     mid = match.get("id") or match.get("memoryId")
                     rev = match.get("revision")
-                    if self.store.read(claim_id) is not None and isinstance(mid, str) and type(rev) is int:
-                        self.acknowledge(op_id, mid, rev)
+                    if isinstance(mid, str) and type(rev) is int:
+                        self.acknowledge(op_id, mid, rev, enqueue_forget_if_revoked=True)
                         reconciled.append(op_id)
+            elif action == "correct_memory":
+                match = next(
+                    (
+                        m
+                        for m in remote_active_memories
+                        if (m.get("id") or m.get("memoryId")) == args["memoryId"]
+                        and m.get("content") == args["content"]
+                        and type(m.get("revision")) is int
+                        and m["revision"] > args["expectedRevision"]
+                    ),
+                    None,
+                )
+                if match is not None:
+                    self.acknowledge(op_id, args["memoryId"], match["revision"], enqueue_forget_if_revoked=True)
+                    reconciled.append(op_id)
             elif action == "forget_memory":
                 still_active = any(
                     (m.get("id") or m.get("memoryId")) == args["memoryId"] for m in remote_active_memories
@@ -631,6 +698,40 @@ class DurableCairnProjection:
                     self.acknowledge(op_id, args["memoryId"], args["expectedRevision"] + 1)
                     reconciled.append(op_id)
         return reconciled
+
+    def reconcile_paginated(self, list_page_fn, detail_fn, *, page_limit=20, max_pages=100):
+        """Walk all pages until exhausted, fetch exact content via detail_fn, and reconcile."""
+        cursor = None
+        collected = []
+        pages = 0
+        while pages < max_pages:
+            pages += 1
+            page = list_page_fn(cursor=cursor, limit=page_limit)
+            val = page.get("value", page)
+            memories = val.get("memories", [])
+            for item in memories:
+                mid = item.get("id") or item.get("memoryId")
+                if not mid:
+                    continue
+                if "content" in item and isinstance(item["content"], str):
+                    collected.append(item)
+                else:
+                    detail = detail_fn(mid)
+                    dval = detail.get("value", detail)
+                    dmem = dval.get("memory", dval)
+                    collected.append(
+                        {
+                            "id": mid,
+                            "revision": dmem.get("revision", item.get("revision")),
+                            "content": dmem.get("content"),
+                        }
+                    )
+            cursor = val.get("nextCursor")
+            if val.get("exhausted") or not cursor:
+                break
+        else:
+            raise RuntimeError("pagination_not_exhausted")
+        return self.reconcile_in_flight(collected), len(collected), pages
 
     def read(self, item):
         """All trusted reads pass strictly through the Store authority gate."""
