@@ -1,8 +1,29 @@
+import importlib.util
+from pathlib import Path
+
 import pytest
 import torch
 
-from pilot import N, Policy, dataset, evaluate, teacher, train
-from response_kl import response_kl
+
+def _load_sibling(name: str, filename: str):
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().with_name(filename))
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_PILOT = _load_sibling("rsi02_pilot", "pilot.py")
+_KL = _load_sibling("rsi02_response_kl", "response_kl.py")
+N, Policy, dataset, evaluate, teacher, train = (
+    _PILOT.N,
+    _PILOT.Policy,
+    _PILOT.dataset,
+    _PILOT.evaluate,
+    _PILOT.teacher,
+    _PILOT.train,
+)
+response_kl = _KL.response_kl
 
 
 def test_split_custody_and_positive_headroom():

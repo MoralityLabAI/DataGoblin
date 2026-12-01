@@ -1,8 +1,16 @@
 import copy
+import importlib.util
+from pathlib import Path
 
 import pytest
 
-from prepare_requests import select_requests
+_SPEC = importlib.util.spec_from_file_location(
+    "rsi02_prepare_requests", Path(__file__).resolve().with_name("prepare_requests.py")
+)
+assert _SPEC and _SPEC.loader
+_PREP = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_PREP)
+select_requests = _PREP.select_requests
 
 
 def test_request_custody_and_student_context():

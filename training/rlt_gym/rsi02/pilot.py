@@ -170,7 +170,8 @@ def run(seeds, epochs):
             'parameters': sum(p.numel() for p in Policy().parameters()), 'epochs': epochs, 'runs': runs,
             'teacher_scores': teachers, 'splits': {k: {'boards': len(v[0]), 'sha256': hashlib.sha256(
                 v[0].numpy().tobytes() + v[1].numpy().tobytes()).hexdigest()} for k, v in splits.items()},
-            'torch_version': torch.__version__, 'source_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+            'torch_version': torch.__version__,
+            'source_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
 
 
 def main():

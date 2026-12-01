@@ -1,7 +1,23 @@
+import importlib.util
+from pathlib import Path
+
 import torch
 from torch.nn import functional as F
 
-from pilot import N, Policy, dataset, evaluate, fit, targets
+_PILOT_SPEC = importlib.util.spec_from_file_location(
+    "rsi01_pilot", Path(__file__).resolve().with_name("pilot.py")
+)
+_PILOT = importlib.util.module_from_spec(_PILOT_SPEC)
+assert _PILOT_SPEC and _PILOT_SPEC.loader
+_PILOT_SPEC.loader.exec_module(_PILOT)
+N, Policy, dataset, evaluate, fit, targets = (
+    _PILOT.N,
+    _PILOT.Policy,
+    _PILOT.dataset,
+    _PILOT.evaluate,
+    _PILOT.fit,
+    _PILOT.targets,
+)
 
 
 def test_split_custody():

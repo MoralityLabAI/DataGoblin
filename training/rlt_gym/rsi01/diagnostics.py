@@ -2,9 +2,8 @@
 import json
 
 import torch
-from torch.nn import functional as F
-
 from pilot import N, Policy, dataset, fit
+from torch.nn import functional as F
 
 
 def main():
