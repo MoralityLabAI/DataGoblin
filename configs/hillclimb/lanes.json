@@ -56,10 +56,34 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "filtration_bench", "filtration_branch", "filtration_followup", "filtration_distill", "filtration_compact", "filtration_joint"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "filtration_bench", "filtration_branch", "filtration_followup", "filtration_distill", "filtration_compact", "filtration_joint", "filtration_scale", "filtration_curation", "filtration_queue"]
     }
   },
   "recipes": {
+    "filtration_scale": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "1G"},
+      "description": "Exact conditional factorization and rejuvenated SMC under scale and reliability shifts. Diagnostic, no promotion.",
+      "argv": ["{python}", "-m", "datagoblin.hillclimb.filtration_scale", "--roots", "{roots}", "--out", "{out}"],
+      "params": {"roots": {"type": "int", "min": 1, "max": 32, "default": 16}}
+    },
+    "filtration_curation": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "1G"},
+      "description": "Matched-example downstream action-value curation; train-only fit. Diagnostic, no promotion.",
+      "argv": ["{python}", "-m", "datagoblin.hillclimb.filtration_curation", "--roots", "{roots}", "--out", "{out}"],
+      "params": {"roots": {"type": "int", "min": 1, "max": 32, "default": 16}}
+    },
+    "filtration_queue": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "1G"},
+      "description": "Bounded deadline queue, backpressure, integral admission and group debt. Diagnostic, no promotion.",
+      "argv": ["{python}", "-m", "datagoblin.hillclimb.filtration_queue", "--roots", "{roots}", "--out", "{out}"],
+      "params": {"roots": {"type": "int", "min": 1, "max": 32, "default": 32}}
+    },
     "filtration_joint": {
       "tier": "offline",
       "timeout_seconds": 180,
