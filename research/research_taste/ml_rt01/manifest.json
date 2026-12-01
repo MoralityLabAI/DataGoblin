@@ -938,5 +938,74 @@
     ],
     "training_approved_tokens": 0,
     "scope": "Exact sum of four distinct source-record review lanes, before complete cross-lane lexical and semantic deduplication; per-record tokenization, no packing or metadata."
+  },
+  "scope_trim_candidate_registry": {
+    "schema": "mlrt13-15-isolated-candidate-registry-v1",
+    "baseline": {
+      "manifest_lane": "extended_review_inventory",
+      "records": 149,
+      "with_contrast_tokens": 88865,
+      "core_tokens": 87281
+    },
+    "lanes": [
+      {
+        "id": "mlrt13-manual",
+        "shards": [
+          "content_screen_13/scope_trim_000.jsonl"
+        ],
+        "records": 9,
+        "core_tokens": 10594,
+        "run_id": 46576473941,
+        "artifact_id": 15453300588,
+        "storage": "committed"
+      },
+      {
+        "id": "mlrt14-auto",
+        "records": 65,
+        "core_tokens": 10996,
+        "run_id": 46583587984,
+        "artifact_id": 15455851731,
+        "artifact_sha256": "0cbdb25608ff400ba3cac2c99bbb38086e6a2269564613bde6120ef96f101e83",
+        "storage": "temporary_actions_artifact",
+        "status": "automatic_review_only"
+      },
+      {
+        "id": "mlrt14-manual",
+        "shards": [
+          "content_screen_14/manual_theory_000.jsonl"
+        ],
+        "records": 4,
+        "core_tokens": 21668,
+        "run_id": 46584074386,
+        "artifact_id": 15456577130,
+        "storage": "committed"
+      },
+      {
+        "id": "mlrt15-manual",
+        "shards": [
+          "content_screen_15/manual_theory_000.jsonl",
+          "content_screen_15/manual_theory_001.jsonl"
+        ],
+        "records": 12,
+        "core_tokens": 16462,
+        "lexically_screened_records": 9,
+        "lexically_screened_tokens": 11358,
+        "whole_record_overlap_hold_records": 3,
+        "whole_record_overlap_hold_tokens": 5104,
+        "run_id": 46585996331,
+        "artifact_id": 15456404524,
+        "receipt": "content_screen_15/disposition_receipt.json",
+        "storage": "committed"
+      }
+    ],
+    "gross_review_and_candidate_records": 239,
+    "gross_review_and_candidate_with_contrast_tokens": 148585,
+    "gross_committed_review_and_candidate_records": 174,
+    "gross_committed_review_and_candidate_with_contrast_tokens": 137589,
+    "review_and_candidate_with_contrast_tokens_excluding_mlrt15_overlap_holds": 143481,
+    "committed_review_and_candidate_with_contrast_tokens_excluding_mlrt15_overlap_holds": 132485,
+    "training_approved_tokens": 0,
+    "training_admitted_records": 0,
+    "scope": "Separate review and candidate accounting; aggregate includes automatic artifact and prior review material, and is not a final unique-token estimate. Excludes known MLRT15 whole-record overlap holds only in the named subtotals. Earlier registry counts remain unchanged. No release authority."
   }
 }
