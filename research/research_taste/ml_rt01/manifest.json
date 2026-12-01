@@ -940,7 +940,7 @@
     "scope": "Exact sum of four distinct source-record review lanes, before complete cross-lane lexical and semantic deduplication; per-record tokenization, no packing or metadata."
   },
   "scope_trim_candidate_registry": {
-    "schema": "mlrt13-15-isolated-candidate-registry-v1",
+    "schema": "mlrt13-16-isolated-candidate-registry-v1",
     "baseline": {
       "manifest_lane": "extended_review_inventory",
       "records": 149,
@@ -996,16 +996,33 @@
         "artifact_id": 15456404524,
         "receipt": "content_screen_15/disposition_receipt.json",
         "storage": "committed"
+      },
+      {
+        "id": "mlrt16-contextual",
+        "records": 237,
+        "core_tokens": 159389,
+        "review_priority_records": 207,
+        "review_priority_tokens": 138077,
+        "path_heading_hold_records": 30,
+        "path_heading_hold_tokens": 21312,
+        "run_id": 46591171444,
+        "artifact_id": 15459826180,
+        "artifact_sha256": "6974610b4012019f8e11d46fcb7e5ac754a7de7c6a14544d09726c090799f4da",
+        "receipt": "content_screen_16/integrity_triage_receipt.json",
+        "storage": "temporary_actions_artifact_and_downloadable_local_bundle",
+        "status": "automatic_review_only"
       }
     ],
-    "gross_review_and_candidate_records": 239,
-    "gross_review_and_candidate_with_contrast_tokens": 148585,
+    "gross_review_and_candidate_records": 476,
+    "gross_review_and_candidate_with_contrast_tokens": 307974,
     "gross_committed_review_and_candidate_records": 174,
     "gross_committed_review_and_candidate_with_contrast_tokens": 137589,
-    "review_and_candidate_with_contrast_tokens_excluding_mlrt15_overlap_holds": 143481,
+    "review_and_candidate_with_contrast_tokens_excluding_mlrt15_overlap_holds": 302870,
     "committed_review_and_candidate_with_contrast_tokens_excluding_mlrt15_overlap_holds": 132485,
     "training_approved_tokens": 0,
     "training_admitted_records": 0,
-    "scope": "Separate review and candidate accounting; aggregate includes automatic artifact and prior review material, and is not a final unique-token estimate. Excludes known MLRT15 whole-record overlap holds only in the named subtotals. Earlier registry counts remain unchanged. No release authority."
+    "scope": "Review-only candidate accounting, including temporary hosted artifacts. Totals include per-record tokens and baseline contrast; not a final unique-token estimate. MLRT15 whole-record overlap and MLRT16 path/heading holds excluded only from named subtotals. No release authority.",
+    "review_and_candidate_with_contrast_tokens_excluding_mlrt15_overlap_and_mlrt16_triage_holds": 281558,
+    "review_and_candidate_records_excluding_mlrt15_overlap_and_mlrt16_triage_holds": 443
   }
 }
