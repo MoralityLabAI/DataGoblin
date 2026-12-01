@@ -238,3 +238,102 @@ planning overhead without a material improvement, and are not exposed as live st
 Raw generated receipts stay operator-local. Full checkout and GDK smoke CI qualify
 the integration; prior CI's unrelated research/agent_authority lint failures are not
 changes to this app. No new scientific confirmation or training claim.
+
+
+## Verified rollout capture (operator-only)
+
+The LDT receipt auditor converts completed Goose investigations into **unadmitted SFT candidates**.
+It does not run as an agent tool. Prepare a private, frozen inventory covering all train, dev,
+calibration and test identities before collecting rollouts. The inventory's completeness is an
+operator attestation; the auditor cannot establish that omitted held-out tasks do not exist.
+
+Example manifest structure (replace digest placeholders with actual SHA-256 values):
+
+```json
+{
+  "schema": "ldt.rollout-custody.v1",
+  "split_inventory_complete": true,
+  "tasks": [
+    {
+      "task_id": "train-task",
+      "version": "1",
+      "split": "train",
+      "lineage_id": "generator-root-1",
+      "config": "train-task.json",
+      "config_sha256": "<SHA-256 of config bytes>",
+      "semantic_sha256": "<canonical behavioral digest>"
+    },
+    {
+      "task_id": "heldout-task",
+      "version": "1",
+      "split": "test",
+      "lineage_id": "heldout-root",
+      "semantic_sha256": "<previously frozen behavioral digest>"
+    }
+  ]
+}
+```
+
+For a train config, compute its digests offline at the custody boundary:
+
+```python
+import hashlib
+import json
+from pathlib import Path
+from datagoblin.ldt.rollout_audit import semantic_fingerprint
+
+raw = Path("train-task.json").read_bytes()
+print(hashlib.sha256(raw).hexdigest())
+print(semantic_fingerprint(json.loads(raw)))
+```
+
+The semantic fingerprint is the minimized reachable Moore machine with canonical BFS state numbering
+and fixed alphabet order. It ignores state relabeling, but does not automatically canonicalize
+alphabet permutations or prove relationships across generators. Use the same lineage ID for related
+variants, including relocated coordinates. Reuse the frozen complete inventory for all exports.
+Behavioral equality and shared lineage form connected components; a component spanning different
+splits is excluded. All train configs are hash- and semantic-checked before replay; evaluation
+configs are never opened by the exporter.
+
+From the checkout root, with private operator-local files:
+
+```sh
+python -m datagoblin.ldt.rollout_audit \
+  --custody /private/ldt-custody/custody.json \
+  --receipts /private/ldt-state/receipts.jsonl \
+  --out /private/ldt-candidates
+```
+
+Every eligible receipt is replayed in a fresh temporary worker against its trusted train config.
+Recorded tool arguments must have the expected public shapes; all public replies, proof decisions,
+budget counts and terminal status must agree. Only timing and storage-insertion status are ignored
+in equality comparisons. Rebuild messages from checked tool calls and independently replayed replies,
+with a fixed system prompt and synthesized terminal summary. Do not copy original assistant prose,
+prompts, transcripts, paths, provider strings or skill contents. Unresolved partial outputs remain
+null. A full verified outcome is mandatory. Failed calls, rejected proof submissions, truncated
+results, and successful memory-only reuse without the original evidence packet are excluded from
+this clean corpus. Repaired and abstention trajectories need a separately designed masking policy.
+
+The result is `sft.jsonl` and an aggregate `manifest.json` with rejection counts and content hashes.
+Rows have the existing curation-compatible root/split/messages fields and `training_ready: false`.
+The auditor never promotes a move or launches training. Review and curate under the existing GDK
+custody process before training; keep output and teacher configs out of Git. A valid replay
+establishes that the action sequence can be independently verified, not that a particular historical
+model produced it. The operator must establish receipt provenance and control access to the oracle.
+This is not a cryptographic receipt attestation or evidence of a native model mechanism.
+
+The source bounds input lines, call counts, argument bytes, exported rows and output bytes. The
+replay incurs fresh oracle work in an isolated temporary session. It checks the current receipt
+schema and verifier implementation, so older/incompatible receipt versions can be refused.
+Run focused tests:
+
+```sh
+python -m pytest tests/unit/test_ldt_rollout_audit.py
+```
+
+Development qualification: 48 public scripted investigations at a 256-query budget, 42 verified
+completions; 37 distinct candidate traces spanning 34 behavioral roots after five duplicate traces
+and six unresolved receipts were excluded. These were temporary synthetic fixtures, not actual
+local-model training data. Fourteen new audit tests and five prior dispatch tests passed locally
+against source-matched worker modules; new GDK CI includes an actual scripted Rust receipt export
+test. Generated rows and targets were deleted after the fixture run.
