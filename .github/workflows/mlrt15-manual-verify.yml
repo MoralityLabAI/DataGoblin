@@ -1,0 +1,122 @@
+name: ML-RT-15 manual theory verification
+on:
+  pull_request:
+    paths:
+      - 'research/research_taste/ml_rt01/content_screen_15/**'
+      - '.github/workflows/mlrt15-manual-verify.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.head.ref == 'research/ml-rt01-pruning-20261201') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/research/ml-rt01-pruning-20261201')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: mlrt14-priority-review
+          run-id: 46583587984
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/mlrt14-auto
+      - uses: actions/download-artifact@v4
+        with:
+          name: mlrt05-review-receipts
+          run-id: 46567822922
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/mlrt14-source
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0'
+      - name: Reconstruct source ranges and reconcile overlap
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib, sys, os, urllib.request, urllib.parse
+          import tokenizers
+          from huggingface_hub import hf_hub_download
+          root=pathlib.Path('research/research_taste/ml_rt01')
+          sys.path.insert(0,str(root/'content_screen_11'))
+          from bulk_harvest import OverlapIndex, norm, TOKENIZER_SHA, PIN
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          def rows(p): return [json.loads(s) for s in p.read_text(encoding='utf-8').splitlines() if s.strip()]
+          temp=pathlib.Path(os.environ['RUNNER_TEMP'])
+          ledger=temp/'mlrt14-source/mlrt-screen/receipts.jsonl'
+          assert sha(ledger.read_bytes())=='047242d803aaf0621b7b33c0cd11619285dcdd7be223666b2da0c6a5c7336a08'
+          flagged={r['blob_sha']:r for r in rows(ledger) if r.get('protected_scope_terms') is True and r.get('source_verified') is True and r.get('status')=='verified_review_required'}
+          auto_path=temp/'mlrt14-auto/candidates.jsonl'
+          assert sha(auto_path.read_bytes())=='808b9246e92ee590d1179061f2fa7481544415bede91a1a5451b568a482c95fc'
+          auto=rows(auto_path)
+          assert len(auto)==65 and sum(r['core_tokens'] for r in auto)==10996
+          tpath=pathlib.Path(hf_hub_download('HuggingFaceTB/SmolLM2-135M','tokenizer.json',revision=PIN,token=False))
+          assert sha(tpath.read_bytes())==TOKENIZER_SHA and tokenizers.__version__=='0.22.2'
+          tok=tokenizers.Tokenizer.from_file(str(tpath))
+          tok.no_padding()
+          tok.no_truncation()
+          def n(s): return len(tok.encode(s,add_special_tokens=False).ids)
+          m=json.loads((root/'manifest.json').read_text())
+          prior_paths=m['active_review_shards']+m['mlrt08_excerpt_review']['shards']+m['mlrt11_bulk_prose']['shards']+m['mlrt12_bulk_review']['shards']+['content_screen_13/scope_trim_000.jsonl','content_screen_14/manual_theory_000.jsonl']
+          prior=[r for p in prior_paths for r in rows(root/p)]
+          assert len(prior)==162
+          index=OverlapIndex()
+          prior_blobs={r['source']['blob_sha'] for r in prior}
+          for r in prior:
+              fields=[r['text']] if 'text' in r else [r[k] for k in ('prompt','response','research_lesson')]
+              for f in fields:
+                  for p in f.split('\n\n'): index.add(p)
+          auto_index=OverlapIndex()
+          for r in auto:
+              for p in r['text'].split('\n\n'): auto_index.add(p)
+          paths=sorted((root/'content_screen_15').glob('manual_theory_*.jsonl'))
+          assert len(paths)==2
+          manual=[r for path in paths for r in rows(path)]
+          assert len(manual)==12 and len({r['id'] for r in manual})==12
+          receipts=[]
+          for r in manual:
+              s=r['source']; f=flagged[s['blob_sha']]
+              assert r['training_admission'] is False and r['prior_hold_retained'] is True
+              assert s['repository']==f['repository'] and s['commit']==f['source_commit'] and s['path']==f['path']
+              assert s['repository'] in {'MoralityLabAI/BPD','MoralityLabAI/EvalMath'}
+              url='https://raw.githubusercontent.com/'+s['repository']+'/'+s['commit']+'/'+urllib.parse.quote(s['path'],safe='/')
+              with urllib.request.urlopen(url,timeout=30) as response: raw=response.read(1_000_001)
+              assert len(raw)==f['bytes'] and sha(raw)==f['raw_sha256']
+              assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==s['blob_sha']
+              lines=raw.decode('utf-8').replace('\r\n','\n').split('\n')
+              prev=0; parts=[]; spans=[]
+              for span in r['spans']:
+                  a,b=span['start_line'],span['end_line']
+                  assert prev<a<=b<=len(lines)
+                  prev=b
+                  part='\n'.join(lines[a-1:b])
+                  parts.append(part)
+                  spans.append(dict(span,text_sha256=sha(part.encode())))
+              text='\n\n'.join(parts)
+              assert text==r['text'] and len(text)==r['core_characters']
+              paragraphs=[p for p in text.split('\n\n') if p.strip()]
+              prior_overlap=[i for i,p in enumerate(paragraphs) if index.overlaps(p)]
+              auto_overlap=[i for i,p in enumerate(paragraphs) if auto_index.overlaps(p)]
+              receipts.append(dict(id=r['id'],source_blob=s['blob_sha'],source_path=s['path'],source_raw_sha256=f['raw_sha256'],text_sha256=sha(text.encode()),core_tokens=n(text),core_characters=len(text),spans=spans,prior_source_overlap=s['blob_sha'] in prior_blobs,prior_paragraph_overlap=prior_overlap,auto_paragraph_overlap=auto_overlap,paragraphs=len(paragraphs),training_admission=False))
+              for p in paragraphs: index.add(p)
+          summary=dict(schema='mlrt15-manual-review-receipt-v1',records=len(receipts),core_tokens=sum(r['core_tokens'] for r in receipts),core_characters=sum(r['core_characters'] for r in receipts),prior_source_overlaps=sum(r['prior_source_overlap'] for r in receipts),prior_lexical_overlap_records=sum(bool(r['prior_paragraph_overlap']) for r in receipts),auto_lexical_overlap_records=sum(bool(r['auto_paragraph_overlap']) for r in receipts),source_shard_sha256={str(path.relative_to(root)):sha(path.read_bytes()) for path in paths},tokenizer_sha256=TOKENIZER_SHA,tokenizer_revision=PIN,training_admission=False,training_approved_tokens=0,scope='Isolated manually selected mathematical passages; original holds retained, no independent clearance.',rows=receipts)
+          pathlib.Path('mlrt15-manual-receipt.json').write_text(json.dumps(summary,indent=2)+'\n')
+          print(json.dumps({k:v for k,v in summary.items() if k!='rows'},sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mlrt15-manual-receipt
+          path: mlrt15-manual-receipt.json
+          if-no-files-found: error
+          retention-days: 14

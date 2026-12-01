@@ -1,0 +1,64 @@
+name: ML-RT-14 priority scope harvest
+on:
+  pull_request:
+    paths:
+      - 'research/research_taste/ml_rt01/content_screen_14/**'
+      - '.github/workflows/mlrt14-priority-harvest.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mlrt14-priority-harvest
+  cancel-in-progress: true
+jobs:
+  harvest:
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.head.ref == 'research/ml-rt01-pruning-20261201') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/research/ml-rt01-pruning-20261201')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MLRT: research/research_taste/ml_rt01
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test section and passage gates
+        run: python "$MLRT/content_screen_14/scope_harvest.py" --self-test
+      - uses: actions/download-artifact@v4
+        with:
+          name: mlrt05-review-receipts
+          run-id: 46567822922
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/mlrt14-source
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0'
+      - name: Retrieve frozen tokenizer
+        run: |
+          python - <<'PY'
+          import os, pathlib, shutil
+          from huggingface_hub import hf_hub_download
+          p=hf_hub_download('HuggingFaceTB/SmolLM2-135M','tokenizer.json',revision='93efa2f097d58c2a74874c7e644dbc9b0cee75a2',token=False)
+          shutil.copyfile(p,pathlib.Path(os.environ['RUNNER_TEMP'])/'mlrt14-tokenizer.json')
+          PY
+      - name: Harvest priority source passages
+        run: |
+          python "$MLRT/content_screen_14/scope_harvest.py" \
+            --ledger "$RUNNER_TEMP/mlrt14-source/mlrt-screen/receipts.jsonl" \
+            --tokenizer "$RUNNER_TEMP/mlrt14-tokenizer.json" \
+            --out "$RUNNER_TEMP/mlrt14-review" --workers 8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mlrt14-priority-review
+          path: ${{ runner.temp }}/mlrt14-review/
+          if-no-files-found: error
+          retention-days: 14

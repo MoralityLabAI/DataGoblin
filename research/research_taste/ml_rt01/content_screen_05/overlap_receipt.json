@@ -1,0 +1,56 @@
+{
+  "schema": "mlrt05-family-rights-overlap-v1",
+  "input_head": "3291c5f997a9d88ed853997e9fd6fbb1fe4fdbb1",
+  "active_records": 79,
+  "source_blobs": 69,
+  "original_family_labels": 54,
+  "canonical_family_labels": 51,
+  "conservative_leakage_blocks": 47,
+  "family_aliases": {
+    "evalmath-active-quotient": "active-quotient",
+    "percolation-e03-replication": "percolation-e03",
+    "acd-online-dispatch": "auxiliary-construction"
+  },
+  "conservative_program_blocks": [
+    {
+      "id": "block-evalmath-quotient-metaprune",
+      "families": [
+        "active-quotient",
+        "evalmath-metaprune",
+        "qo-decision-aware-probe"
+      ],
+      "reason": "QI documents explicitly build on MP set-cover and QO capacity decisions; conservative block across linked proof/evidence programs."
+    },
+    {
+      "id": "block-pixie-observatory",
+      "families": [
+        "pixie-method-fidelity",
+        "pixie-reachability-information"
+      ],
+      "reason": "Method audit and portfolio information audit are from the same observatory experiment directory."
+    },
+    {
+      "id": "block-bpd-observable-mask",
+      "families": [
+        "bpd-delayed-observability",
+        "bpd-transported-mask-risk"
+      ],
+      "reason": "Conservative shared finite-horizon observable-mask program; separate family labels retained."
+    }
+  ],
+  "same_blob_multi_record_groups": 10,
+  "same_blob_block_conflicts": [],
+  "rights_record_counts": {
+    "original_rightsholder_authorization_and_per_file_provenance_review_required": 24,
+    "permissive_root_file_review_required": 53,
+    "copyleft_scope_review_required": 1,
+    "upstream_provenance_review_only": 1
+  },
+  "all_pairs": 3081,
+  "exact_normalized_core_duplicate_pairs": 0,
+  "document_overlap_candidates": [],
+  "paragraph_comparisons": 1088,
+  "paragraph_overlap_candidates": [],
+  "training_admitted": 0,
+  "notes": "All records exposed development; no test split or automatic admission. Aliases are source/program-based editorial choices, not statistically independent family claims. Jaccard review uses lexical shingles, not embedding or whole-corpus semantic dedup. Record counts by rights are not distinct-source counts; no-root and upstream holds apply to derivatives."
+}

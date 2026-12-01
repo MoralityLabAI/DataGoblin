@@ -1,0 +1,79 @@
+name: ML-RT-12 frozen source harvest
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'research/research_taste/ml_rt01/content_screen_11/**'
+      - 'research/research_taste/ml_rt01/content_screen_12/**'
+      - '.github/workflows/mlrt12-frozen-harvest.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mlrt12-frozen-harvest
+  cancel-in-progress: false
+jobs:
+  harvest:
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.head.ref == 'research/ml-rt01-pruning-20261201') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/research/ml-rt01-pruning-20261201')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MLRT: research/research_taste/ml_rt01
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate extraction fixture
+        run: python "$MLRT/content_screen_11/bulk_harvest.py" --self-test
+      - name: Install pinned tokenizer
+        run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0'
+      - name: Verify tokenizer bytes
+        run: |
+          python - <<'PY'
+          import os, hashlib, pathlib, shutil
+          from huggingface_hub import hf_hub_download
+          p = pathlib.Path(hf_hub_download('HuggingFaceTB/SmolLM2-135M', 'tokenizer.json', revision='93efa2f097d58c2a74874c7e644dbc9b0cee75a2', token=False))
+          if hashlib.sha256(p.read_bytes()).hexdigest() != '9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c':
+              raise SystemExit('frozen tokenizer mismatch')
+          shutil.copyfile(p, pathlib.Path(os.environ['RUNNER_TEMP']) / 'mlrt-tokenizer.json')
+          PY
+      - name: Count committed bulk prose offline
+        run: |
+          python "$MLRT/content_screen_11/bulk_harvest.py" \
+            --tokenizer "$RUNNER_TEMP/mlrt-tokenizer.json" \
+            --out "$RUNNER_TEMP/mlrt12-direct" --direct-only
+      - name: Upload committed-text token receipts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlrt12-direct-count
+          path: |
+            ${{ runner.temp }}/mlrt12-direct/summary.json
+            ${{ runner.temp }}/mlrt12-direct/direct_token_receipt.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Harvest remaining pinned raw sources
+        run: |
+          python "$MLRT/content_screen_11/bulk_harvest.py" \
+            --tokenizer "$RUNNER_TEMP/mlrt-tokenizer.json" \
+            --out "$RUNNER_TEMP/mlrt12-bulk" --workers 6
+      - name: Upload new research review corpus
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlrt11-bulk-prose
+          path: |
+            ${{ runner.temp }}/mlrt12-bulk/summary.json
+            ${{ runner.temp }}/mlrt12-bulk/direct_token_receipt.json
+            ${{ runner.temp }}/mlrt12-bulk/bulk_candidates.jsonl
+            ${{ runner.temp }}/mlrt12-bulk/bulk_receipts.jsonl
+          if-no-files-found: error
+          retention-days: 14

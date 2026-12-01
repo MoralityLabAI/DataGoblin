@@ -1,0 +1,177 @@
+{
+  "schema": "ml-rt03-rights-priority-v1",
+  "input_commit": "103117fb7870df2b236f61d222f2512a72d6b8cb",
+  "baseline_queue_documents": 4118,
+  "baseline_queue_bytes": 30162497,
+  "rights_buckets": {
+    "original_rightsholder_authorization_and_per_file_provenance_review_required": {
+      "documents": 3000,
+      "bytes": 20488230,
+      "repositories": {
+        "Adict": {
+          "documents": 17,
+          "bytes": 172386
+        },
+        "Compactification-Theory": {
+          "documents": 841,
+          "bytes": 5575487
+        },
+        "Control-Harness": {
+          "documents": 140,
+          "bytes": 872212
+        },
+        "GPTStoryworld": {
+          "documents": 210,
+          "bytes": 1603555
+        },
+        "Hermes-Skills": {
+          "documents": 270,
+          "bytes": 1526261
+        },
+        "LoopedTransformers": {
+          "documents": 763,
+          "bytes": 6032464
+        },
+        "SelfModels": {
+          "documents": 39,
+          "bytes": 204138
+        },
+        "DataGoblin": {
+          "documents": 148,
+          "bytes": 1066443
+        },
+        "FurlingExperiments": {
+          "documents": 78,
+          "bytes": 322570
+        },
+        "HybridTRMLDT": {
+          "documents": 268,
+          "bytes": 1069411
+        },
+        "jev-qwen": {
+          "documents": 36,
+          "bytes": 291145
+        },
+        "RSITopology": {
+          "documents": 88,
+          "bytes": 811203
+        },
+        "ThoughtLeader": {
+          "documents": 19,
+          "bytes": 196536
+        },
+        "loop-capacity": {
+          "documents": 8,
+          "bytes": 90102
+        },
+        "ALife": {
+          "documents": 22,
+          "bytes": 191633
+        },
+        "TheySing": {
+          "documents": 51,
+          "bytes": 437667
+        },
+        "morality-lab-site": {
+          "documents": 2,
+          "bytes": 25017
+        }
+      }
+    },
+    "permissive_root_file_review_required": {
+      "documents": 825,
+      "bytes": 5887128,
+      "repositories": {
+        "BPD": {
+          "documents": 446,
+          "bytes": 3062979
+        },
+        "EvalMath": {
+          "documents": 179,
+          "bytes": 1859992
+        },
+        "percolation-interp": {
+          "documents": 36,
+          "bytes": 270135
+        },
+        "Pixieology": {
+          "documents": 80,
+          "bytes": 266307
+        },
+        "metta-storyworld": {
+          "documents": 23,
+          "bytes": 113681
+        },
+        "AICourt": {
+          "documents": 3,
+          "bytes": 10256
+        },
+        "BlueBeam": {
+          "documents": 49,
+          "bytes": 286730
+        },
+        "trm_observability_harness": {
+          "documents": 6,
+          "bytes": 11954
+        },
+        "TRMStoryworld": {
+          "documents": 3,
+          "bytes": 5094
+        }
+      }
+    },
+    "copyleft_scope_review_required": {
+      "documents": 293,
+      "bytes": 3787139,
+      "repositories": {
+        "ConstitutionalAlignment": {
+          "documents": 281,
+          "bytes": 3684891
+        },
+        "CoupBench": {
+          "documents": 12,
+          "bytes": 102248
+        }
+      }
+    }
+  },
+  "permissive_priority_queue": {
+    "documents": 825,
+    "bytes": 5887128,
+    "status_counts": {
+      "unread_candidate": 781,
+      "previous_content_pilot_review": 26,
+      "path_risk_hold_before_extraction": 18
+    },
+    "path_class_counts": {
+      "general_prose_review": 120,
+      "result_or_analysis": 178,
+      "research_method_or_theory": 483,
+      "path_risk_review_first": 18,
+      "length_review": 26
+    },
+    "shards": [
+      "tree_intake/permissive_priority_000.jsonl",
+      "tree_intake/permissive_priority_001.jsonl"
+    ],
+    "order": "round-robin repositories; within repository unread first, evidence priority, smaller document size, stable path",
+    "policy": "path and root-license heuristics only; per-file provenance, nested notices, privacy, leakage and scientific context review required"
+  },
+  "connector_content_pilot": {
+    "wave_01_verified": 8,
+    "wave_000_verified": 12,
+    "union_verified_source_blobs": 17,
+    "overlapping_source_blobs": 3,
+    "concurrent_retained_prose_records": 2,
+    "concurrent_retained_characters": 1924,
+    "note": "The two workers' historical receipt totals overlap. Concurrent current shard was inspected for count only; active manifest totals exclude it pending corpus-wide dedup and rights reconciliation."
+  },
+  "training_admitted_records": 0,
+  "actual_tokenizer_count": null,
+  "limitations": [
+    "root license does not settle per-file rights",
+    "path ordering is a triage heuristic",
+    "other rights buckets remain on review hold; no inferred permission",
+    "no whole-corpus semantic dedup or real tokenizer count"
+  ]
+}
