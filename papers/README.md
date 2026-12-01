@@ -35,3 +35,7 @@ Use [OpenAlex](https://openalex.org/), [arXiv](https://arxiv.org/), [PMLR](https
 ## Source custody
 
 This directory contains only Markdown bibliographies and original reading notes. It does not contain copies of third-party PDFs, extracted text, model outputs, or code. A citation or open-access page alone is not evidence of redistribution or training permission. Check paper-level terms and retain bibliographic identity, source URL, version, and license before adding full text to any corpus. Use the canonical paper identifier across editions and cross-indexes to avoid duplicate training material. Preserve evaluation-only tasks and solutions outside training.
+
+## Researcher intake
+
+- [Adam Elimadi and Eric Todd](2026/elimadi-todd-intake/README.md): ten papers and pinned source inventories across 27 repositories; candidate materialization and review receipts are staged separately.
