@@ -122,7 +122,7 @@
         "ldt_planner_bench",
         "ldt_portfolio_bench",
         "ldt_dispatch_bench",
-        "ldt_repair_bench"
+        "ldt_repair_bench", "ldt_acquisition_bench"
       ]
     }
   },
@@ -1139,6 +1139,14 @@
           "default": 96
         }
       }
+    },
+    "ldt_acquisition_bench": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "1G"},
+      "description": "Disposable LDT fixed-proof evidence ablation and prospective query-teacher qualification; no model calls or promotion.",
+      "argv": ["{python}", "-m", "datagoblin.ldt.acquisition_bench", "--count", "{count}", "--out", "{out}"],
+      "params": {"count": {"type": "int", "min": 1, "max": 96, "default": 96}}
     },
     "ldt_repair_bench": {
       "tier": "offline",
