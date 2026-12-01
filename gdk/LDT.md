@@ -312,7 +312,7 @@ with a fixed system prompt and synthesized terminal summary. Do not copy origina
 prompts, transcripts, paths, provider strings or skill contents. Unresolved partial outputs remain
 null. A full verified outcome is mandatory. Failed calls, rejected proof submissions, truncated
 results, and successful memory-only reuse without the original evidence packet are excluded from
-this clean corpus. Repaired and abstention trajectories need a separately designed masking policy.
+this clean corpus. Abstention trajectories remain excluded. The opt-in repair-only export described below isolates corrective targets from failed actions.
 
 The result is `sft.jsonl` and an aggregate `manifest.json` with rejection counts and content hashes.
 Rows have the existing curation-compatible root/split/messages fields and `training_ready: false`.
@@ -337,3 +337,47 @@ and six unresolved receipts were excluded. These were temporary synthetic fixtur
 local-model training data. Fourteen new audit tests and five prior dispatch tests passed locally
 against source-matched worker modules; new GDK CI includes an actual scripted Rust receipt export
 test. Generated rows and targets were deleted after the fixture run.
+
+
+### Failure-aware distillation (opt-in)
+
+The clean exporter remains unchanged by default. Add `--include-repairs` to produce a separate
+`repair_candidates.jsonl` alongside `sft.jsonl`. A repair candidate must have at least one replayed
+semantic proof rejection (a successful tool transport with `verified=false`) before an independently
+accepted full cover or conformance proof. All calls, observations, resource charges and the final
+worker status must replay. Transport failures, truncation, unverified terminal sessions, corrupted
+observations, stale/split-conflicting contracts and successful memory-only reuse remain excluded.
+
+The repair row is a three-message example. The system defines a one-action task; the user message
+contains the initial public contract and the ordered, sanitized history strictly preceding the
+accepted proof call; the assistant message contains exactly the accepted tool name and arguments as
+JSON. No earlier assistant turns or rejected calls are supervised. No acceptance observation,
+post-proof execution or later status enters that repair input. `repair_kind` distinguishes an exact
+retry of the last rejected submission from a changed submission; it does not infer the cause of
+failure or claim query optimality. This format targets a single corrective proof submission, not
+the complete repair strategy or a preference ranking of actions. A trainer must supervise assistant
+completion tokens only; there is no trainer-specific mask field. Do not concatenate the user-side
+history into unmasked completion targets.
+
+Both files remain candidates with training_ready=false. They share export row/byte caps, the
+complete split inventory and canonical behavioral/lineage grouping. The manifest includes the
+repair file digest, counts and combined unique roots. Curate using the existing GDK curation lane
+and the same root presentation caps; review data rights and operator provenance before training.
+No historical model attestation, live model rollout, causal effect or student uplift is claimed.
+
+Disposable qualification:
+
+    python -m datagoblin.ldt.repair_bench --count 96 --out /tmp/ldt-repair-qualification
+
+The `ldt_repair_bench` offline recipe in research_loop runs the same fixture, with no promotion
+metric. Generated configs, tool receipts and candidate rows are confined to a temporary directory
+and deleted; only an operator-local aggregate is emitted. The fixture uses exposed generator
+seeds and a deliberately premature constant-output proof before acquisition in the repair arm.
+96 generated cases, paired clean and repair trajectories at a 256-query budget: 192 total
+investigations, 86 full verifications in each arm. Strict export retains 85 clean rows and rejects
+86 repaired verified receipts. Opt-in export retains the same 85 clean rows byte-for-byte, plus
+85 repair rows (60 changed submissions, 25 same-submission retries), 66 combined behavioral/lineage
+roots, 2 duplicate traces and 20 unresolved receipts excluded. Nine additional repair-specific
+tests pass; all 28 isolated rollout/dispatch tests pass. The Goose checkout smoke is extended to
+exercise the rejection and accepted correction through actual Rust/MCP receipts. No generated
+training rows, private tables, or weights are committed.
