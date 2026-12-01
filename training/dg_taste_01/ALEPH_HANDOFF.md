@@ -81,3 +81,34 @@ The hosted audit uses a public train fixture, not a sealed test root.
 It never receives a review, emits no candidate parts, and does not
 access private historical corpora. Actual admission can be measured
 only on the authenticated corpus host after all custody gates.
+
+## Compact 2048-token alternative
+
+The full receipt representation is retained. The taste_compact adapter
+replays the original verified interactive parents (stages 05-08), checks
+their stage manifests against the full-release manifest, and produces
+at most four independently usable views per canonical parent. A query
+view retains the actual selected action and exact objective values for
+the chosen query and its best alternative, with an evidence summary
+when it fits. The registered action is checked against the declared
+reference objective. At finish retain forecasts and model evidence
+where possible; a named partial forecast task is available for large
+outputs. If a view does not fit, try an explicitly smaller task or
+leave it out. No exact rational value is truncated. Query observations
+precede the decision; no subsequent label is used. All full public
+receipts are replayed before projection.
+
+The compact workflow reuses the successful count-8 stage artifacts
+instead of generating new roots. Its output is an alternative corpus
+for stages 05-08 only. Its reference and actual frozen-tokenizer
+counts are measured separately. It can be passed through the existing
+taste_candidates audit and review workflow. Do not add compact and
+original views of the same root as distinct training roots, and do not
+treat a partial projected view as a full mathematical certificate.
+The 2048-token cap counts serialized text before packing.
+
+The existing full-generation workflow now automatically runs its
+qualification job on PR changes, but only regenerates all 12 stage
+artifacts on explicit workflow_dispatch. This avoids repeatedly
+materializing the same count-8 public root on unrelated code changes.
+The successful earlier artifacts remain the baseline.

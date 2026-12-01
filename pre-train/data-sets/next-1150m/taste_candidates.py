@@ -204,6 +204,8 @@ def candidate(row, rec, meta, uri, review, review_sha):
         verification = "dg_taste_public_receipt_replay"
     elif row["origin"] == "quarantine_recovery":
         verification = "dg_taste_public_certificate_replay"
+    elif row["origin"] == "compact_projection":
+        verification = "dg_taste_verified_partial_request_projection"
     return {
         "doc_id": corpus.digest((rec["root"]+":"+rec["sha256"]).encode()),
         "root": rec["root"], "canonical_root": rec["root"], "lineage": rec["root"],

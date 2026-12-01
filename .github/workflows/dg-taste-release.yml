@@ -31,6 +31,8 @@ jobs:
       - run: python -m pytest tests/unit/test_taste_release.py tests/unit/test_taste_segments.py tests/unit/test_taste_corpus.py tests/unit/test_taste_recover.py
       - run: ruff check src/datagoblin/training_gym/taste_release.py src/datagoblin/training_gym/taste_recover.py tests/unit/test_taste_release.py tests/unit/test_taste_recover.py
   generate:
+    # The count-8 release is already materialized. Do not regenerate it on every PR push.
+    if: github.event_name == 'workflow_dispatch'
     needs: qualify
     strategy:
       fail-fast: false
