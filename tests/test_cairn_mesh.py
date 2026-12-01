@@ -15,9 +15,9 @@ from datagoblin.cairn_mesh import (
     nostr_auth,
     run,
     schedule,
+    sign,
     solve,
     verify,
-    sign,
 )
 
 
