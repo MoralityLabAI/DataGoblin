@@ -381,3 +381,84 @@ roots, 2 duplicate traces and 20 unresolved receipts excluded. Nine additional r
 tests pass; all 28 isolated rollout/dispatch tests pass. The Goose checkout smoke is extended to
 exercise the rejection and accepted correction through actual Rust/MCP receipts. No generated
 training rows, private tables, or weights are committed.
+
+
+### Acquisition-aware distillation (opt-in)
+
+Run the operator-side auditor with `--include-acquisition` (and optionally `--include-repairs`).
+The clean and repair export bytes remain unchanged. New files are
+`acquisition_audit.json` (per-trace fixed-proof ablation labels) and
+`acquisition_candidates.jsonl` (three-message, single-action query examples).
+The manifest records their digests, aggregate work and candidate counts.
+These outputs are candidates, not promotion evidence.
+
+For a fixed verified cover, every representative/suffix observation is mandatory. Holding
+those signatures fixed, each wrong successor for each transition cell must be excluded
+by at least one observed distinguishing word. The retained word set supports the fixed
+certificate iff it contains all mandatory observations and intersects every such witness
+set. For conformance, the verifier's complete suite is mandatory. The support predicate
+is monotone under adding observations from the original correct ledger. This is exact
+within the fixed accepted proof and recorded evidence, not a counterfactual claim about
+what a learner would discover if an earlier observation were absent.
+
+A whole membership-call deletion removes only words that occur in no other retained
+call. All singleton and batch deletions are labeled. Replaying all batches, sampled
+singletons by essential/nonessential class, and original/greedy/reduced sets in the
+independent worker checks the predicate; every accepted subset is also audited for
+machine equivalence. Greedy witness cover plus reverse deletion gives inclusion-minimal
+evidence; bounded enumeration certifies minimum cardinality with a queried-symbol
+tie-break only when the search completes. The exact optimizer is limited to 18 optional
+words and 4096 subset checks; otherwise minimum cardinality is unproved. Individually
+redundant observations may not be jointly removable.
+
+Query-action examples are a separate, prospective verification task: supply the final
+proof syntax explicitly as a new, unverified proposal and start an empty membership
+ledger. Ask signature queries, then select discriminating probes from the current
+observations and public proposal alone. Conformance requests its missing suite words.
+The rule ranks guaranteed competitor elimination, avoids probes covering only
+already-covered cells in a batch and respects query/symbol/word limits. It acquires
+fresh replies in a private worker and independently checks the eventual full proof.
+A budget failure yields no training rows. The example contains only the supplied
+proposal, public limits, prefix ledger and the next query call. A completed proposal
+may have been discovered using future evidence in the original trajectory; the new
+example explicitly conditions on that proposal and is not an original discovery
+decision or a proof of exploration-policy optimality. Assistant completion tokens
+alone should be supervised. No future query replies enter their own targets.
+
+The audit caps traces at 512 observed words and 128 batches; its additional total
+membership work is capped at one million calls and twenty million queried symbols,
+with conservative reservations before replay. The prospective teacher also has a
+512-query cap and at most 128 tool rounds (reserve the final proof call).
+It retains at most three prefix examples per trace (first, second and last when
+available). The separate candidate row cap is `--max-acquisition-rows` (default 256,
+max 1024); separate 64 MiB output/report bounds apply. All existing split, root,
+deduplication, and verification gates still apply. No model prose, hidden configs,
+unverified terminal claims or unbacked memory-only reuse become training inputs.
+
+    python -m datagoblin.ldt.rollout_audit --custody /private/custody.json \
+      --receipts /private/receipts.jsonl --out /private/ldt-candidates \
+      --include-repairs --include-acquisition
+
+    python -m datagoblin.ldt.acquisition_bench --count 96 --out /tmp/ldt-acquisition-check
+
+The non-promoting `ldt_acquisition_bench` recipe runs the disposable exposed development
+qualification: 96 generated cases, each with an ordinary, premature-proof and padded
+acquisition stream at 256 queries. All three verify 87 cases, yielding 261 audited
+traces (132 conformance, 129 cover); 27 unresolved traces are excluded. The padded arm
+adds public-alphabet random long words before normal planning, an intentional
+overacquisition control. Ordinary and premature arms each have 3701 observed queries,
+3062 reduced certificate words and 3280 prospective query-teacher words. Padded:
+5403/3034/3266. Across all traces, 3684 individual and 137 whole-batch deletions preserve
+the fixed proof; 259/261 minima proved, remaining two inclusion-minimal only. The new
+teacher completes all 261, uses more queries on eight and fewer on 127. The separate
+audit performed 3894 direct verifier checks, with 217280 replayed membership calls,
+plus 9826 prospective calls. Its total 227106 membership calls and 832405 queried
+symbols are **additional offline work**, not cost savings of the original learner.
+The exporter retains 194 deduplicated prospective query-action examples across 71
+behavioral/lineage groups; 412 repeated candidates are excluded. The clean and repair
+files are byte-identical to export without acquisition. Repeated execution reproduces
+the aggregate exactly. The generated rows and private fixture files are discarded.
+37 focused acquisition/rollout/dispatch tests passed locally against source-matched
+worker modules, including exhaustive subsets on a small fixture and a collective
+redundancy counterexample. Checkout CI qualifies the actual Rust receipt smoke.
+No native model rollout, training, causal mechanism, or sealed evaluation result.
