@@ -1,0 +1,330 @@
+{
+  "baseline_policy": {
+    "k02_avx2_p16_status": "retained_explicit_feature_parity_qualified_3.42x_to_6.56x_on_avx2_only",
+    "k04_k05_status": "archived_negative_results_do_not_enable_on_vnni",
+    "rollback_preserved": true,
+    "vnni_default_preserved": true
+  },
+  "batched_repair_rollouts": {
+    "batch_1": {
+      "batch": 1,
+      "decode_profile": {
+        "agg_tps": 4.91,
+        "batch": 1,
+        "ms_per_step": {
+          "act_quant_subset": 0.18,
+          "attn": 20.653,
+          "barrier_wait_subset": 132.037,
+          "down_proj": 59.692,
+          "embed": 0.001,
+          "gate_up": 62.684,
+          "lm_head": 4.812,
+          "o_proj": 21.918,
+          "qkv": 32.557,
+          "residual": 0.055,
+          "rmsnorm": 0.064,
+          "rope_kv": 0.499,
+          "sched_other": 0.575,
+          "silu_mul": 0.174,
+          "total": 203.684
+        },
+        "pct_of_total": {
+          "act_quant_subset": 0.09,
+          "attn": 10.14,
+          "barrier_wait_subset": 64.82,
+          "down_proj": 29.31,
+          "embed": 0.0,
+          "gate_up": 30.78,
+          "lm_head": 2.36,
+          "o_proj": 10.76,
+          "qkv": 15.98,
+          "residual": 0.03,
+          "rmsnorm": 0.03,
+          "rope_kv": 0.24,
+          "sched_other": 0.28,
+          "silu_mul": 0.09
+        },
+        "steps": 16,
+        "sync": {
+          "condvar_wakes_per_step": 16.25,
+          "dispatches_per_step": 121.0,
+          "total_condvar_wakes": 260
+        }
+      },
+      "prefill_agg_tps": 43.99,
+      "prefill_tokens": 64,
+      "prefill_wall_s": 1.4548
+    },
+    "batch_2": {
+      "batch": 2,
+      "decode_profile": {
+        "agg_tps": 30.51,
+        "batch": 2,
+        "ms_per_step": {
+          "act_quant_subset": 0.193,
+          "attn": 6.862,
+          "barrier_wait_subset": 33.719,
+          "down_proj": 17.441,
+          "embed": 0.002,
+          "gate_up": 21.262,
+          "lm_head": 2.128,
+          "o_proj": 6.489,
+          "qkv": 10.55,
+          "residual": 0.074,
+          "rmsnorm": 0.088,
+          "rope_kv": 0.262,
+          "sched_other": 0.095,
+          "silu_mul": 0.301,
+          "total": 65.554
+        },
+        "pct_of_total": {
+          "act_quant_subset": 0.29,
+          "attn": 10.47,
+          "barrier_wait_subset": 51.44,
+          "down_proj": 26.61,
+          "embed": 0.0,
+          "gate_up": 32.43,
+          "lm_head": 3.25,
+          "o_proj": 9.9,
+          "qkv": 16.09,
+          "residual": 0.11,
+          "rmsnorm": 0.13,
+          "rope_kv": 0.4,
+          "sched_other": 0.15,
+          "silu_mul": 0.46
+        },
+        "steps": 16,
+        "sync": {
+          "condvar_wakes_per_step": 8.12,
+          "dispatches_per_step": 121.0,
+          "total_condvar_wakes": 130
+        }
+      },
+      "prefill_agg_tps": 176.88,
+      "prefill_tokens": 128,
+      "prefill_wall_s": 0.7237
+    },
+    "batch_4": {
+      "batch": 4,
+      "decode_profile": {
+        "agg_tps": 25.65,
+        "batch": 4,
+        "ms_per_step": {
+          "act_quant_subset": 0.585,
+          "attn": 18.86,
+          "barrier_wait_subset": 103.817,
+          "down_proj": 36.513,
+          "embed": 0.005,
+          "gate_up": 44.274,
+          "lm_head": 4.256,
+          "o_proj": 17.083,
+          "qkv": 31.577,
+          "residual": 0.266,
+          "rmsnorm": 0.448,
+          "rope_kv": 1.057,
+          "sched_other": 0.298,
+          "silu_mul": 1.299,
+          "total": 155.936
+        },
+        "pct_of_total": {
+          "act_quant_subset": 0.38,
+          "attn": 12.09,
+          "barrier_wait_subset": 66.58,
+          "down_proj": 23.42,
+          "embed": 0.0,
+          "gate_up": 28.39,
+          "lm_head": 2.73,
+          "o_proj": 10.96,
+          "qkv": 20.25,
+          "residual": 0.17,
+          "rmsnorm": 0.29,
+          "rope_kv": 0.68,
+          "sched_other": 0.19,
+          "silu_mul": 0.83
+        },
+        "steps": 16,
+        "sync": {
+          "condvar_wakes_per_step": 16.5,
+          "dispatches_per_step": 121.0,
+          "total_condvar_wakes": 264
+        }
+      },
+      "prefill_agg_tps": 185.1,
+      "prefill_tokens": 256,
+      "prefill_wall_s": 1.3831
+    }
+  },
+  "batched_throughput_scaling": {
+    "b1_agg_tps": 4.91,
+    "b2_agg_tps": 30.51,
+    "b2_vs_b1_scaling": 6.2138,
+    "b4_agg_tps": 25.65,
+    "b4_vs_b1_scaling": 5.224
+  },
+  "candidate_kernel_roadmap": [
+    {
+      "category": "batched_repair_rollouts",
+      "id": "H1_batched_repair_rollouts",
+      "measured_status": "qualified_positive",
+      "observed_gain": "B=4 achieves 5.22x aggregate decode tok/s (25.6 vs 4.9 tok/s) by amortizing Q4 weight reads across 4 candidates/rollouts",
+      "risk": "low"
+    },
+    {
+      "category": "q4_unpack_dequant_reuse",
+      "hotspot_pct": 60.09,
+      "id": "H2_q4_activation_quant_reuse_and_fused_gate_up",
+      "measured_status": "high_priority_next_kernel",
+      "rationale": "MLP gate_up (30.8%) + down_proj (29.3%) dominate decode; fusing gate+up activation quantization and register-blocking 2-4 rollout tokens reuses unpacked Q4 nibbles across batch elements",
+      "risk": "low_medium_parity_gated"
+    },
+    {
+      "category": "frontier_drafting_pr159",
+      "id": "H3_frontier_drafting_pr159_fg_x5",
+      "measured_status": "architecture_compatible_next_integration",
+      "rationale": "PR #159 FG-X5 extracts shallow (visit 10) and deep-minus-shallow (visit 20) frontier residuals from the exact 24-visit word without rerunning recurrent passes, pairing naturally with batched suffix verification (B=4 scaling above) and tile-local Q4 lm_head readout",
+      "risk": "medium_requires_same_isa_parity_gate",
+      "source_pr": 159
+    },
+    {
+      "category": "recurrent_block_residency",
+      "id": "H4_cache_aware_recurrent_block_residency",
+      "measured_status": "measured_diagnostic",
+      "rationale": "Aleph-100M Q4-P16 weights = 933.8 MB vs L3 cache (~24 MB), so recurrent core blocks (10 blocks ~500 MB) still stream from DRAM per pass (ms/visit stays ~3.331 ms across R=1..3); L3 residency gains require batch>=4 or block-major/BPD rank reduction",
+      "risk": "low"
+    },
+    {
+      "category": "avx2_only_host_qualification",
+      "id": "H5_avx2_only_host_k02_qualification",
+      "measured_status": "qualified_explicit_feature_on_k06",
+      "rationale": "K02 (rsi-q4-p16-avx2) delivered 3.42x-6.56x verified decode speedup over scalar fallback on AVX2-only paths with exact parity; remains opt-in so VNNI hosts stay on default VNNI",
+      "risk": "low"
+    }
+  ],
+  "host_caps": {
+    "avx2": true,
+    "avx512bf16": true,
+    "avx512bw": true,
+    "avx512dq": true,
+    "avx512f": true,
+    "avx512vl": true,
+    "avx512vnni": true,
+    "fma": true,
+    "logical_cpus": 20
+  },
+  "hotspot_analysis_b1_vnni": {
+    "act_quant_subset_pct": 0.09,
+    "attn_proj_share_pct": 26.74,
+    "barrier_wait_subset_pct": 64.82,
+    "dispatches_per_step": 121.0,
+    "lm_head_share_pct": 2.36,
+    "mlp_share_pct": 60.18
+  },
+  "real_width_q4_p16_gemm": {
+    "down_proj_8960x2048_m1": {
+      "eff_gb_s": 140.478,
+      "elapsed_s": 0.001,
+      "gflops": 528.859,
+      "us_per_call": 69.395,
+      "weight_bytes": 9748480
+    },
+    "down_proj_8960x2048_m4": {
+      "eff_gb_s": 17.362,
+      "elapsed_s": 0.011,
+      "gflops": 261.448,
+      "us_per_call": 561.49,
+      "weight_bytes": 9748480
+    },
+    "gate_up_2048x17920_m1": {
+      "eff_gb_s": 34.089,
+      "elapsed_s": 0.011,
+      "gflops": 128.337,
+      "us_per_call": 571.935,
+      "weight_bytes": 19496960
+    },
+    "gate_up_2048x17920_m4": {
+      "eff_gb_s": 23.465,
+      "elapsed_s": 0.017,
+      "gflops": 353.353,
+      "us_per_call": 830.9,
+      "weight_bytes": 19496960
+    },
+    "lm_head_2048x49152_m1": {
+      "eff_gb_s": 24.361,
+      "elapsed_s": 0.044,
+      "gflops": 91.711,
+      "us_per_call": 2195.225,
+      "weight_bytes": 53477376
+    },
+    "o_proj_2048x2048_m1": {
+      "eff_gb_s": 190.04,
+      "elapsed_s": 0.0,
+      "gflops": 715.446,
+      "us_per_call": 11.725,
+      "weight_bytes": 2228224
+    },
+    "qkv_2048x3072_m1": {
+      "eff_gb_s": 17.093,
+      "elapsed_s": 0.004,
+      "gflops": 64.351,
+      "us_per_call": 195.535,
+      "weight_bytes": 3342336
+    },
+    "qkv_2048x3072_m4": {
+      "eff_gb_s": 91.646,
+      "elapsed_s": 0.001,
+      "gflops": 1380.084,
+      "us_per_call": 36.47,
+      "weight_bytes": 3342336
+    }
+  },
+  "recurrent_residency_sweep": {
+    "R1_14v": {
+      "act_quant_pct": 0.23,
+      "agg_tps": 19.53,
+      "barrier_wait_pct": 59.13,
+      "down_proj_pct": 26.32,
+      "gate_up_pct": 32.47,
+      "lm_head_pct": 5.39,
+      "ms_per_step": 51.191,
+      "ms_per_visit": 3.6565,
+      "o_proj_pct": 8.19,
+      "qkv_pct": 19.01,
+      "visits": 14
+    },
+    "R2_24v": {
+      "act_quant_pct": 0.32,
+      "agg_tps": 12.51,
+      "barrier_wait_pct": 53.3,
+      "down_proj_pct": 29.24,
+      "gate_up_pct": 31.31,
+      "lm_head_pct": 3.75,
+      "ms_per_step": 79.943,
+      "ms_per_visit": 3.331,
+      "o_proj_pct": 7.03,
+      "qkv_pct": 22.19,
+      "visits": 24
+    },
+    "R3_34v": {
+      "act_quant_pct": 0.29,
+      "agg_tps": 7.81,
+      "barrier_wait_pct": 59.42,
+      "down_proj_pct": 29.79,
+      "gate_up_pct": 32.1,
+      "lm_head_pct": 10.91,
+      "ms_per_step": 128.01,
+      "ms_per_visit": 3.765,
+      "o_proj_pct": 10.76,
+      "qkv_pct": 12.58,
+      "visits": 34
+    }
+  },
+  "runtime_config": {
+    "affinity": "physical_p_first",
+    "isa": "auto_vnni_default",
+    "mem_bw_64mib_gb_s": 33.64,
+    "packed_bytes": 933765120,
+    "resident_load_wall_s": 4.7171,
+    "threads": 4
+  },
+  "schema": "dg-rsi-03.stage_h_runtime_profiling.v1"
+}
