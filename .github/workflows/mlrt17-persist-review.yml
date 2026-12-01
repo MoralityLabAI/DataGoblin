@@ -1,0 +1,109 @@
+name: ML-RT-17 durable review persistence
+on:
+  pull_request:
+    paths:
+      - 'research/research_taste/ml_rt01/content_screen_17/**'
+      - '.github/workflows/mlrt17-persist-review.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: mlrt17-durable-review
+  cancel-in-progress: false
+jobs:
+  persist:
+    if: >-
+      github.event.pull_request.number == 249 &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'research/ml-rt01-pruning-20261201'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      MLRT: research/research_taste/ml_rt01
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: One-shot branch guard
+        id: guard
+        run: |
+          if test -f "$MLRT/content_screen_17/durable_receipt.json"; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.guard.outputs.ready == 'true'
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        if: steps.guard.outputs.ready == 'true'
+        with:
+          name: mlrt05-review-receipts
+          run-id: 46567822922
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/mlrt17-source
+      - uses: actions/download-artifact@v4
+        if: steps.guard.outputs.ready == 'true'
+        with:
+          name: mlrt14-priority-review
+          run-id: 46583587984
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/mlrt17-auto
+      - uses: actions/download-artifact@v4
+        if: steps.guard.outputs.ready == 'true'
+        with:
+          name: mlrt16-contextual-review
+          run-id: 46591171444
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/mlrt17-context
+      - name: Retrieve frozen tokenizer
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0'
+          python - <<'PY'
+          import os, pathlib, shutil
+          from huggingface_hub import hf_hub_download
+          p=hf_hub_download('HuggingFaceTB/SmolLM2-135M','tokenizer.json',revision='93efa2f097d58c2a74874c7e644dbc9b0cee75a2',token=False)
+          shutil.copyfile(p,pathlib.Path(os.environ['RUNNER_TEMP'])/'mlrt17-tokenizer.json')
+          PY
+      - name: Recount and materialize retained review shards
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          python "$MLRT/content_screen_17/persist_review.py" \
+            --ledger "$RUNNER_TEMP/mlrt17-source/mlrt-screen/receipts.jsonl" \
+            --auto "$RUNNER_TEMP/mlrt17-auto" \
+            --context "$RUNNER_TEMP/mlrt17-context" \
+            --tokenizer "$RUNNER_TEMP/mlrt17-tokenizer.json"
+      - uses: actions/upload-artifact@v4
+        if: steps.guard.outputs.ready == 'true'
+        with:
+          name: mlrt17-durable-review
+          path: |
+            research/research_taste/ml_rt01/content_screen_17/*.jsonl
+            research/research_taste/ml_rt01/content_screen_17/durable_receipt.json
+            research/research_taste/ml_rt01/manifest.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Commit verified review-only shards to the draft PR
+        if: steps.guard.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git add -- "$MLRT/manifest.json" "$MLRT/content_screen_17/"*.jsonl "$MLRT/content_screen_17/durable_receipt.json"
+          python - <<'PY'
+          import subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines()
+          root='research/research_taste/ml_rt01/'
+          assert paths and all(p==root+'manifest.json' or (p.startswith(root+'content_screen_17/') and (p.endswith('.jsonl') or p.endswith('/durable_receipt.json'))) for p in paths)
+          PY
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'ML-RT-17: persist verified review candidates and hold receipts'
+          git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/research/ml-rt01-pruning-20261201
+          git rev-parse HEAD
