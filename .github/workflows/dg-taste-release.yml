@@ -1,0 +1,88 @@
+name: DG-TASTE full-difficulty corpus release
+on:
+  pull_request:
+    paths:
+      - 'src/datagoblin/training_gym/taste_release.py'
+      - 'tests/unit/test_taste_release.py'
+      - '.github/workflows/dg-taste-release.yml'
+  workflow_dispatch:
+    inputs:
+      count:
+        description: Records per context and level
+        type: number
+        default: 2
+permissions:
+  contents: read
+concurrency:
+  group: dg-taste-release-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python -m pip install -e ".[dev]" tiktoken==0.12.0
+      - run: python -m pytest tests/unit/test_taste_release.py tests/unit/test_taste_segments.py tests/unit/test_taste_corpus.py
+      - run: ruff check src/datagoblin/training_gym/taste_release.py tests/unit/test_taste_release.py
+  generate:
+    needs: qualify
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        stage: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DG_TASTE_CORPUS_TRAIN_ROOT: public-taste-corpus-scale-train-v1
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      STAGE: ${{ matrix.stage }}
+      COUNT: ${{ inputs.count || 2 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python -m pip install -e ".[dev]" tiktoken==0.12.0
+      - name: Generate full stage
+        run: |
+          test "$COUNT" -ge 1 && test "$COUNT" -le 32
+          python -m datagoblin.training_gym.taste_corpus export --profile all --stages "$STAGE" --count "$COUNT" --length 24 --timeout 1200 --encoding o200k_base --max-tokens 10000 --output /tmp/taste-part/source
+      - name: Segment interactive stage
+        run: |
+          if [ "$STAGE" -ge 5 ] && [ "$STAGE" -le 8 ]; then
+            python -m datagoblin.training_gym.taste_segments --input /tmp/taste-part/source --output /tmp/taste-part/segments --max-tokens 10000 --all-interactive
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: taste-stage-${{ matrix.stage }}
+          path: /tmp/taste-part/
+          retention-days: 14
+          if-no-files-found: error
+  assemble:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python -m pip install -e ".[dev]" tiktoken==0.12.0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: taste-stage-*
+          path: /tmp/taste-parts
+      - run: python -m datagoblin.training_gym.taste_release --parts /tmp/taste-parts --output /tmp/taste-release --max-tokens 10000 --require-all
+      - run: cat /tmp/taste-release/manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dg-taste-full-release
+          path: /tmp/taste-release/
+          retention-days: 14
+          if-no-files-found: error
