@@ -68,8 +68,7 @@ def check_split_sequence_isolation(
                     union = len(a_set | b_set)
                     if union > 0:
                         j_val = len(a_set & b_set) / union
-                        if j_val > max_j:
-                            max_j = j_val
+                        max_j = max(max_j, j_val)
             ngram_max_jaccard[pair_key] = round(max_j, 4)
 
     total_exact_overlaps = sum(exact_overlaps.values())
