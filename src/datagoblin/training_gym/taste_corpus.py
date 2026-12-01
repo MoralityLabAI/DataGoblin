@@ -15,7 +15,7 @@ from pathlib import Path
 
 VERSION = "dg-taste-corpus-v1"
 PACKAGE = "datagoblin.training_gym."
-# Stage versions 06/07 revisit 13–15, stage 09 revisits 16–18.
+# Stage versions 06/07 revisit 13-15, stage 09 revisits 16-18.
 STAGES = {
     1: ("taste_cli", (1, 2, 3), None),
     2: ("taste_deep_cli", (4, 5, 6), None),
