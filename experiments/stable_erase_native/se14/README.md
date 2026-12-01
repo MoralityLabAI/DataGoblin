@@ -40,3 +40,7 @@ node experiments/stable_erase_native/se14/jacobian.mjs /tmp/se14-jacobian.json
 ```
 
 Compare integer counts exactly and floating metrics within a stated tolerance across runtimes. A native adapter pilot must extract actual coefficients and actual hidden-state trajectories, include gate derivatives and any state-dependent key/value/decay, compare full JVP/VJP to explicit small Jacobians, and charge all verifier and extraction costs. Never claim a sampled JVP is a spectral upper bound. No native rollout, checkpoint training or deployment has been performed here.
+
+## Native Python integration helper
+
+`src/datagoblin/research/se14_jacobian.py` implements the reduced full-state gain, JVP, VJP and conservative neighborhood bound with NumPy. The fixed-input contract is enforced; near nondifferentiable norm points the point derivative is withheld while the Lipschitz bound remains available. The helper requires a unit key in float64 diagnostic arithmetic. Normalize extracted keys deliberately and report the discrepancy from the native state before using the helper; compare the actual full write with autograd. The bound is evaluated in floating point and is not an outward-rounded interval certificate. Tests compare all columns against central finite differences, compare spectral norms with NumPy SVD, and test the transpose action and degeneracy. Dedicated CI qualifies the helper separately from the prior full campaign.
