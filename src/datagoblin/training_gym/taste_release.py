@@ -54,14 +54,15 @@ def read_rows(path, meta, measure, segmented=False):
                 size += len(raw)
                 tokens += count
                 yield row
-        require((n, tokens, size) == (shard["documents"], shard["tokens"], shard["text_bytes"]), "shard totals mismatch")
+        require((n, tokens, size) == (shard["documents"], shard["tokens"], shard["text_bytes"]),
+                "shard totals mismatch")
 
 
 def parent_key(row):
     return row["stage"], row["level"], row["source_id"], row.get("source_sha256", row["sha256"])
 
 
-def complete_parts(rows):
+def complete_parts(rows, expected_turns=None):
     """Validate contiguous turns and exact part coverage; never use incomplete parents."""
     turns = defaultdict(list)
     for row in rows:
@@ -69,7 +70,9 @@ def complete_parts(rows):
         require(type(row["part"]) is int and type(row["parts"]) is int and row["parts"] > 0, "invalid part")
         require(row["kind"] in ("action", "certificate", "complete_request"), "unknown segment kind")
         turns[row["turn"]].append(row)
-    require(sorted(turns) == list(range(len(turns))), "noncontiguous turns")
+    require(bool(turns) and sorted(turns) == list(range(len(turns))), "noncontiguous turns")
+    if expected_turns is not None:
+        require(len(turns) == expected_turns, "missing source request")
     for items in turns.values():
         n = items[0]["parts"]
         require(all(r["parts"] == n for r in items) and sorted(r["part"] for r in items) == list(range(n)),
@@ -113,8 +116,10 @@ def reconcile(source, segments, measure, info, cap, require_all_interactive):
             require(key in selected, "foreign or unselected segment parent")
             groups[key].append(row)
         require(set(groups) == selected, "missing segmented parent")
-        for items in groups.values():
-            complete_parts(items)
+        for row in originals:
+            key = parent_key(row)
+            if key in groups:
+                complete_parts(groups[key], len(json.loads(row["text"])["transcript"]))
         require(sm["totals"]["source_documents"] == len(groups), "wrong segmented parent count")
         require(sm["totals"]["verified_public_requests"] == sum(
             len({r["turn"] for r in items}) for items in groups.values()), "wrong request count")

@@ -22,7 +22,7 @@ def source_fixture(path):
     path.mkdir()
     rows = []
     for i in range(12):
-        text = c.canonical({"observation": {"id": str(i), "difficulty": 13}, "transcript": []})
+        text = c.canonical({"observation": {"id": str(i), "difficulty": 13}, "transcript": [{"request": {"kind": "finish"}}]})
         rows.append({"schema": c.VERSION, "split": "train", "stage": 7, "level": 13,
                      "source_id": str(i), "lane": "research_trace", "disposition": "oversized",
                      "sha256": c.digest(text.encode()), "text": text, "text_tokens": len(text)})
@@ -50,7 +50,8 @@ def segment_fixture(source, path, originals, drop=False, oversize=False):
     shard = write(path, rows, 7, 13, "candidate")
     meta = {"schema": s.VERSION, "split": "train", "tokenizer": INFO, "source_commit": "abc",
             "source_manifest_sha256": c.digest((source/"manifest.json").read_bytes()),
-            "source_policy": "all_interactive", "verification": "public_receipt_replay_and_exact_request_reconstruction",
+            "source_policy": "all_interactive",
+            "verification": "public_receipt_replay_and_exact_request_reconstruction",
             "totals": {"source_documents": len(rows), "verified_public_requests": len(rows)}, "shards": [shard]}
     (path/"manifest.json").write_text(c.canonical(meta), encoding="utf-8")
 
@@ -91,4 +92,7 @@ def test_part_integrity():
     row = {"turn": 0, "part": 0, "parts": 2, "kind": "action"}
     with pytest.raises(ValueError, match="missing"):
         r.complete_parts([row])
-    r.complete_parts([row, {**row, "part": 1, "kind": "certificate"}])
+    parts = [row, {**row, "part": 1, "kind": "certificate"}]
+    r.complete_parts(parts, 1)
+    with pytest.raises(ValueError, match="missing source request"):
+        r.complete_parts(parts, 2)
