@@ -6,6 +6,7 @@ on:
       - 'research/research_taste/ml_rt01/content_screen_05/hosted_screen.py'
       - 'research/research_taste/ml_rt01/content_screen_07/**'
       - 'research/research_taste/ml_rt01/content_screen_08/**'
+      - 'research/research_taste/ml_rt01/content_screen_11/**'
       - '.github/workflows/mlrt05-public-source-screen.yml'
 permissions:
   contents: read
@@ -40,6 +41,7 @@ jobs:
           python "$MLRT/content_screen_05/hosted_screen.py" --self-test
           python "$MLRT/content_screen_07/test_prune_review.py"
           python "$MLRT/content_screen_03/count_review_tokens.py" --self-test
+          python "$MLRT/content_screen_11/bulk_harvest.py" --self-test
       - name: Install frozen tokenizer client
         run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0'
       - name: Verify frozen tokenizer and count staged review records
@@ -71,6 +73,12 @@ jobs:
             --receipts "$RUNNER_TEMP/mlrt-screen/receipts.jsonl" \
             --tokenizer "$RUNNER_TEMP/mlrt-tokenizer.json" \
             --out "$RUNNER_TEMP/mlrt07-prose" --workers 6 --emit-text
+      - name: Harvest full research prose and count all direct bulk rows
+        run: |
+          python "$MLRT/content_screen_11/bulk_harvest.py" \
+            --receipts "$RUNNER_TEMP/mlrt-screen/receipts.jsonl" \
+            --tokenizer "$RUNNER_TEMP/mlrt-tokenizer.json" \
+            --out "$RUNNER_TEMP/mlrt11-bulk" --workers 6
       - name: Upload metadata-only receipts
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -94,3 +102,15 @@ jobs:
             ${{ runner.temp }}/mlrt07-prose/review_candidates.jsonl
           if-no-files-found: error
           retention-days: 7
+
+      - name: Upload MLRT11 high-recall review-only corpus
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlrt11-bulk-prose
+          path: |
+            ${{ runner.temp }}/mlrt11-bulk/summary.json
+            ${{ runner.temp }}/mlrt11-bulk/direct_token_receipt.json
+            ${{ runner.temp }}/mlrt11-bulk/bulk_candidates.jsonl
+            ${{ runner.temp }}/mlrt11-bulk/bulk_receipts.jsonl
+          if-no-files-found: error
+          retention-days: 14
