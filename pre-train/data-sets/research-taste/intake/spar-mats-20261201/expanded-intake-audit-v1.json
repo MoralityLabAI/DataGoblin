@@ -1,0 +1,101 @@
+{
+  "schema": "dg-spar-mats-expanded-intake-audit-v1",
+  "as_of": "2026-12-01",
+  "state": "metadata_and_targeted_license_review_no_admission",
+  "profile_discovery_commit": "92d06787eb260a1fef4958b2449167f17109903e",
+  "expanded_tree_commit": "12334eff648832ca99ea887f0a5f91ea77692904",
+  "raw": {
+    "direct_complete": 75,
+    "expanded_complete": 24,
+    "direct_prose_bytes": 25187020,
+    "expanded_prose_bytes": 250072584,
+    "combined_prose_path_bytes": 275259604,
+    "combined_structured_bytes": 4835158662,
+    "combined_notebooks": 862,
+    "combined_prose_path_files": 2913,
+    "flagged_expansion_prose_path_bytes": 249170042,
+    "unflagged_expansion_prose_path_bytes": 902542
+  },
+  "scenario": {
+    "gross_combined_text_path_low": 55051921,
+    "gross_combined_text_path_high": 91753201,
+    "unflagged_expansion_path_low": 180508,
+    "unflagged_expansion_path_high": 300847,
+    "interpretation": "Raw bytes / 3-5 bytes per token only; even unflagged paths require content screening and dedup. Do not add to accepted tokens or extrapolate to all discovered repos."
+  },
+  "source_dispositions": [
+    {
+      "repository": "7vik/nn-modularity",
+      "classification": "generated_feature_samples_candidate_upstream_overlap",
+      "prose_path_bytes": 175681716,
+      "commit": "8cdb9e4dd7c14af86ee30e6e4b45f82ef1936d58",
+      "license_blob": "0e259d42c996742e9e3cba14c677129b2c1b6311",
+      "license": "CC0-1.0",
+      "evidence": "https://github.com/7vik/nn-modularity/blob/8cdb9e4dd7c14af86ee30e6e4b45f82ef1936d58/LICENSE",
+      "action": "Inspect sample source fields and training-corpus provenance; CC0 applies only to rights held by publisher; no novel-token credit based on paths."
+    },
+    {
+      "repository": "Stefan-Heimersheim/spar-2024",
+      "classification": "generated_similarity_reports_rights_hold",
+      "prose_path_bytes": 43449749,
+      "action": "No LICENSE path observed; verify rights and whether reports contain repeated feature examples. Hold."
+    },
+    {
+      "repository": "callummcdougall/arena-llm-context",
+      "classification": "bundled_research_source_family_hold",
+      "prose_path_bytes": 24121794,
+      "action": "Imported research repos, generated analyses, overlapping Thought Anchors, eval datasets; verify each upstream source and compare hashes; no blanket rights or additive credit."
+    },
+    {
+      "repository": "callummcdougall/arena-pragmatic-interp",
+      "classification": "course_version_overlap_rights_hold",
+      "prose_path_bytes": 5916783,
+      "action": "Likely overlap with canonical ARENA; contains third-party book text. Exclude imported content and exercises until license scope and holdout audited."
+    },
+    {
+      "repository": "ARENA-education/ARENA_materials",
+      "classification": "course_prose_rights_hold",
+      "prose_path_bytes": 7074126,
+      "commit": "376c6c8228c2acdcb0c52838d9f4c27177dd4693",
+      "actual_git_tree": "c8334548115635b59992bfabef092c6fbf8a349f",
+      "action": "No root LICENSE/COPYING path observed in pinned tree. Check course-specific terms/permission. 7.07 MB includes code blocks, solutions, examples and duplicate content; no training admission."
+    },
+    {
+      "repository": "adamkarvonen/Chess_SAE",
+      "classification": "shared_SAELens_documentation_overlap",
+      "commit": "7f787983f82fa64d3a22905c327ce32f080839eb",
+      "license_blob": "2968c24a32d0b93123609d9f947775886f5c92f4",
+      "license": "MIT",
+      "readme_blob": "b3e40fd095b800328d3bf5b386ed7ca365f16266",
+      "action": "README explicitly describes SAELens, license notice names Joseph Bloom. Compare against canonical SAELens before extracting chess-specific differences. No additive credit."
+    },
+    {
+      "repository": "wesg52/llm-context-neurons",
+      "classification": "small_methodology_documentation_and_upstream_corpus_hold",
+      "commit": "1f8083c76e1b23999f5aba7d319a3a150fc95aeb",
+      "license_blob": "626b9521df60aafeb8bb1810ce3d0386ad85e198",
+      "license": "MIT",
+      "readme_blob": "1c7e22a032c204496cb5b3f951fba0f72ded64a2",
+      "action": "Extract only methodology/caveats; Pile and Europarl examples need their own rights and dedup; do not count underlying corpus."
+    },
+    {
+      "repository": "uzaymacar/understanding-reasoning-models",
+      "classification": "reasoning_repair_root_overlap_hold",
+      "commit": "edcadd22f1b0b51bd37860ba805a1a00f8d82d22",
+      "license_blob": "3e7143b7707b86c097521fe5ae772ccd777f471a",
+      "license": "MIT",
+      "readme_blob": "67742eb2624a6e6f3cfd0425719f52b237562747",
+      "action": "Compare 1000-root backtracking artifact against Hugging Face backtracking datasets. Verify labels and MATH roots. Count new trajectories only."
+    }
+  ],
+  "remaining_keyword_screened_repositories": 200,
+  "queue_file": "expanded-review-queue-v1.json",
+  "accepted_tokens": 0,
+  "limitations": [
+    "No raw data collected this pass; no exact DG tokenizer count.",
+    "Search hit coverage is not an exhaustive all-GitHub census; one owner search failed.",
+    "Name filter is a heuristic, not content-level relevance.",
+    "Metadata response SHA can identify commit or tree depending on endpoint; confirm pinned commit and actual tree via commits endpoint before extraction.",
+    "No cross-repo exact or semantic dedup performed in these receipts; source-family holds are precautionary."
+  ]
+}
