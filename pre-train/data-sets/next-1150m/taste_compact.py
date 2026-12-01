@@ -12,13 +12,13 @@ from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
+from taste_candidates import CONTEXT, VIEW_CAP, load_frozen, require, token_identity
+
 from datagoblin.training_gym import taste_corpus as c
 from datagoblin.training_gym import taste_prospective as p
 from datagoblin.training_gym import taste_recover as recover
 from datagoblin.training_gym import taste_release as release
 from datagoblin.training_gym import taste_segments as segments
-
-from taste_candidates import CONTEXT, VIEW_CAP, load_frozen, require, token_identity
 
 STAGES = (5, 6, 7, 8)
 SCORING = {

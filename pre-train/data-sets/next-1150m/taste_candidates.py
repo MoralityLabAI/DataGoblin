@@ -14,7 +14,6 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
-
 from collect_candidates import PartWriter
 from verify_custody import PLAN
 
