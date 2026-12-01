@@ -255,9 +255,14 @@ def main():
                 stem = p["id"].replace(":", "-") + p["version"]
                 pdf = archive / (stem + ".pdf")
                 pdf.write_bytes(raw)
-                result = subprocess.run(["pdftotext", "-enc", "UTF-8", str(pdf), "-"],
-                                        check=True, capture_output=True, timeout=90)
-                text = clean(result.stdout.decode("utf-8", errors="strict"))
+                from pypdf import PdfReader
+                reader = PdfReader(str(pdf))
+                if reader.is_encrypted or not 1 <= len(reader.pages) <= 300:
+                    raise ValueError("encrypted or oversized PDF")
+                pages = [page.extract_text() or "" for page in reader.pages]
+                if sum(bool(page.strip()) for page in pages) < 0.8 * len(pages):
+                    raise ValueError("incomplete PDF text extraction")
+                text = clean("\n\n".join(pages))
                 accept(text, raw, {"title": p["title"], "authors": p["authors"],
                     "source_revision": p["version"], "source_path": pdf.name,
                     "source_uri": p["pdf_url"], "license_url": p["license_url"],
