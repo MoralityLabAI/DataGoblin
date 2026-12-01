@@ -56,10 +56,42 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "filtration_bench"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "filtration_bench", "filtration_branch", "filtration_followup", "filtration_distill", "filtration_compact"]
     }
   },
   "recipes": {
+    "filtration_branch": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "1G"},
+      "description": "Shared branch evidence and delayed acquisition; train-only fit and diagnostic dev/test. No promotion.",
+      "argv": ["{python}", "-m", "datagoblin.hillclimb.filtration_branch", "--roots", "{roots}", "--out", "{out}"],
+      "params": {"roots": {"type": "int", "min": 1, "max": 64, "default": 64}}
+    },
+    "filtration_followup": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "1G"},
+      "description": "Certificate-aware acquisition, conservative planning and exact reference. No promotion.",
+      "argv": ["{python}", "-m", "datagoblin.hillclimb.filtration_followup", "--roots", "{roots}", "--out", "{out}"],
+      "params": {"roots": {"type": "int", "min": 1, "max": 64, "default": 64}}
+    },
+    "filtration_distill": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "1G"},
+      "description": "Train-only compact action-value distillation; paired diagnostic evaluation. No promotion.",
+      "argv": ["{python}", "-m", "datagoblin.hillclimb.filtration_distill", "--roots", "{roots}", "--out", "{out}"],
+      "params": {"roots": {"type": "int", "min": 1, "max": 64, "default": 64}}
+    },
+    "filtration_compact": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "1G"},
+      "description": "Belief quantization and exact finite-state value-bound audit. No promotion.",
+      "argv": ["{python}", "-m", "datagoblin.hillclimb.filtration_compact", "--roots", "{roots}", "--out", "{out}"],
+      "params": {"roots": {"type": "int", "min": 1, "max": 64, "default": 32}}
+    },
     "filtration_bench": {
       "tier": "offline",
       "timeout_seconds": 120,
