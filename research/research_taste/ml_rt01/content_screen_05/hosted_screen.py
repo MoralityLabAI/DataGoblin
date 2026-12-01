@@ -139,7 +139,7 @@ def load_manifest(manifest):
     return m, allow, rows
 
 def run(manifest, out, workers, encode=None):
-    m,allow,rows = load_manifest(manifest)
+    _m,allow,rows = load_manifest(manifest)
     keys = sorted({(r["repository"],r["source_commit"]) for r in rows
                    if r["repository"] in allow and gate.HEX.fullmatch(r["source_commit"])})
     trees = {}
@@ -152,24 +152,25 @@ def run(manifest, out, workers, encode=None):
     verified_bytes = verified = raw_tokens = 0
     tokens_by_status = collections.Counter()
     out.mkdir(parents=True,exist_ok=False)
-    with (out/"receipts.jsonl").open("x",encoding="utf-8",newline="\n") as f:
-        with cf.ThreadPoolExecutor(max_workers=workers) as pool:
-            for r in pool.map(lambda x: check(x,allow,trees,encode=encode), rows):
-                if r.get("source_verified"):
-                    verified += 1
-                    verified_bytes += r["bytes"]
-                fp = r.get("normalized_sha256")
-                if fp:
-                    if fp in seen:
-                        r["status"] = "normalized_duplicate_hold"
-                        r["duplicate_of"] = seen[fp]
-                    else:
-                        seen[fp] = r["blob_sha"]
-                        raw_tokens += r.get("raw_review_tokens",0)
-                counts[r["status"]] += 1
-                if "raw_review_tokens" in r:
-                    tokens_by_status[r["status"]] += r["raw_review_tokens"]
-                f.write(json.dumps(r,ensure_ascii=True)+"\n")
+    with (out/"receipts.jsonl").open("x",encoding="utf-8",newline="\n") as f, cf.ThreadPoolExecutor(
+        max_workers=workers
+    ) as pool:
+        for r in pool.map(lambda x: check(x,allow,trees,encode=encode), rows):
+            if r.get("source_verified"):
+                verified += 1
+                verified_bytes += r["bytes"]
+            fp = r.get("normalized_sha256")
+            if fp:
+                if fp in seen:
+                    r["status"] = "normalized_duplicate_hold"
+                    r["duplicate_of"] = seen[fp]
+                else:
+                    seen[fp] = r["blob_sha"]
+                    raw_tokens += r.get("raw_review_tokens",0)
+            counts[r["status"]] += 1
+            if "raw_review_tokens" in r:
+                tokens_by_status[r["status"]] += r["raw_review_tokens"]
+            f.write(json.dumps(r,ensure_ascii=True)+"\n")
     summary = {"schema":"mlrt05-hosted-screen-v1","queue_records":len(rows),
                "permissive_queue_records":sum(r["repository"] in allow for r in rows),
                "tree_refs":len(keys),"tree_status_counts":dict(collections.Counter(v[0] for v in trees.values())),
