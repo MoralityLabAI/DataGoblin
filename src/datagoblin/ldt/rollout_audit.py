@@ -16,6 +16,7 @@ from pathlib import Path
 
 from training.rlt_gym.ldt35.gym import Machine
 
+from .acquisition import MAX_AUDIT_QUERIES, MAX_AUDIT_SYMBOLS, audit_candidate
 from .portfolio import minimize
 from .server import Service
 from .service import Investigation, digest, identity, integer, table
@@ -289,8 +290,10 @@ def replay_receipt(receipt, config, root, custody_sha, *, include_repairs=False)
                 "evidence_class": "replayed_verified_tool_trajectory", "messages": messages}
 
 
-def export(custody_path, receipts_path, out, *, max_rows=128, include_repairs=False):
+def export(custody_path, receipts_path, out, *, max_rows=128, include_repairs=False,
+           include_acquisition=False, max_acquisition_rows=256):
     integer(max_rows, 1, MAX_EXPORT)
+    integer(max_acquisition_rows, 1, MAX_EXPORT)
     entries, groups, custody_sha = inventory(custody_path)
     # Validate every train-side digest, including roots absent from the receipts.
     # Never open an evaluation config. Non-train fingerprints are operator attestations.
@@ -302,6 +305,14 @@ def export(custody_path, receipts_path, out, *, max_rows=128, include_repairs=Fa
     repairs = []
     roots = set()
     repair_roots = set()
+    acquisition_rows = []
+    acquisition_roots = set()
+    acquisition_seen = set()
+    acquisition_stats = Counter()
+    acquisition_reports = []
+    acquisition_bytes = 0
+    acquisition_report_bytes = 0
+    acquisition_queries = acquisition_symbols = 0
     seen = set()
     input_bytes = output_bytes = 0
     # Read bounded records, not a potentially enormous untrusted JSONL file.
@@ -347,6 +358,42 @@ def export(custody_path, receipts_path, out, *, max_rows=128, include_repairs=Fa
                     roots.add(candidate["root"])
                     accepted.append(encoded)
                     stats["accepted"] += 1
+                if include_acquisition:
+                    # Fresh replay and custody have already succeeded. Any
+                    # invariant mismatch aborts the requested export, rather
+                    # than quietly publishing an unsupported acquisition label.
+                    try:
+                        report, rows = audit_candidate(
+                            candidate, cfg, remaining_queries=MAX_AUDIT_QUERIES - acquisition_queries,
+                            remaining_symbols=MAX_AUDIT_SYMBOLS - acquisition_symbols,
+                        )
+                    except (ValueError, KeyError, TypeError, AttributeError, IndexError, RecursionError) as exc:
+                        raise RuntimeError("acquisition audit invariant failed") from exc
+                    acquisition_queries += report.get("audit_membership_calls", 0) + report.get("prospective_words", 0)
+                    acquisition_symbols += (report.get("audit_membership_symbols", 0)
+                                            + report.get("prospective_symbols", 0))
+                    acquisition_stats[report["status"]] += 1
+                    report = {"trace_id": candidate["id"], "root": candidate["root"], **report}
+                    report_size = len(canonical(report).encode()) + 1
+                    if acquisition_report_bytes + report_size > MAX_OUTPUT:
+                        acquisition_stats["report_byte_cap"] += 1
+                        continue
+                    acquisition_report_bytes += report_size
+                    acquisition_reports.append(report)
+                    for example in rows:
+                        if example["id"] in acquisition_seen:
+                            acquisition_stats["duplicate"] += 1
+                            continue
+                        content = (canonical(example) + "\n").encode()
+                        if (len(acquisition_rows) >= max_acquisition_rows or len(content) > MAX_ROW
+                                or acquisition_bytes + len(content) > MAX_OUTPUT):
+                            acquisition_stats["export_cap"] += 1
+                            continue
+                        acquisition_seen.add(example["id"])
+                        acquisition_roots.add(example["root"])
+                        acquisition_rows.append(content)
+                        acquisition_bytes += len(content)
+                        acquisition_stats["accepted"] += 1
             except AuditError as exc:
                 stats[str(exc)] += 1
             except (ValueError, KeyError, TypeError, AttributeError, IndexError,
@@ -369,6 +416,19 @@ def export(custody_path, receipts_path, out, *, max_rows=128, include_repairs=Fa
         result.update(repair_candidate_rows=len(repairs), repair_candidate_roots=len(repair_roots),
                       repair_sha256=sha(repair_data), total_candidate_roots=len(roots | repair_roots),
                       repair_supervision="single independently accepted corrective action; history is user data")
+    if include_acquisition:
+        acq_data = b"".join(acquisition_rows)
+        (out / "acquisition_candidates.jsonl").write_bytes(acq_data)
+        report_data = (canonical({"schema": "ldt.acquisition-audit.v1", "reports": acquisition_reports})
+                       + "\n").encode()
+        (out / "acquisition_audit.json").write_bytes(report_data)
+        result.update(acquisition_candidate_rows=len(acquisition_rows),
+                      acquisition_candidate_roots=len(acquisition_roots),
+                      acquisition_counts=dict(sorted(acquisition_stats.items())), acquisition_sha256=sha(acq_data),
+                      acquisition_membership_calls=acquisition_queries,
+                      acquisition_membership_symbols=acquisition_symbols,
+                      acquisition_audit_sha256=sha(report_data),
+                      acquisition_supervision="prospective query selection under an explicitly supplied proof proposal")
     (out / "manifest.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result
 
@@ -380,9 +440,12 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--max-rows", type=int, default=128)
     parser.add_argument("--include-repairs", action="store_true")
+    parser.add_argument("--include-acquisition", action="store_true")
+    parser.add_argument("--max-acquisition-rows", type=int, default=256)
     args = parser.parse_args()
     result = export(args.custody, args.receipts, args.out, max_rows=args.max_rows,
-                    include_repairs=args.include_repairs)
+                    include_repairs=args.include_repairs, include_acquisition=args.include_acquisition,
+                    max_acquisition_rows=args.max_acquisition_rows)
     print(json.dumps(result, sort_keys=True))
     return 0
 
