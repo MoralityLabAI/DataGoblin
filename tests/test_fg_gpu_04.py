@@ -17,6 +17,7 @@ def test_telemetry_bootstrap_and_percentile():
 
 
 def test_fg_gpu_04_x6_suffix_index():
+    pytest.importorskip("torch")
     from training.fg_gpu_04.policies import SuffixIndex
 
     idx = SuffixIndex()
