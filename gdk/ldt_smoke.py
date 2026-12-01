@@ -177,7 +177,7 @@ def main() -> int:
             audit_out = Path(tmp) / "audit-out"
             audited = subprocess.run(
                 [python, "-m", "datagoblin.ldt.rollout_audit", "--custody", str(custody),
-                 "--receipts", str(traces), "--out", str(audit_out), "--include-repairs"],
+                 "--receipts", str(traces), "--out", str(audit_out), "--include-repairs", "--include-acquisition"],
                 cwd=ci_smoke.ROOT, capture_output=True, text=True, check=True, timeout=30,
             )
             audit_manifest = json.loads(audited.stdout)
@@ -192,12 +192,26 @@ def main() -> int:
             assert repair["rejected_proofs"] == 1 and repair["training_ready"] is False
             assert json.loads(repair["messages"][-1]["content"]) == {
                 "name": "ldt_submit_cover", "arguments": COVER}
+            assert audit_manifest["acquisition_candidate_rows"] > 0, audit_manifest
+            assert audit_manifest["acquisition_candidate_roots"] == 1
+            evidence = json.loads((audit_out / "acquisition_audit.json").read_text(encoding="utf-8"))["reports"]
+            assert len(evidence) == 2, evidence
+            assert all(r["status"] == "audited" and r["exact_minimum_proved"] for r in evidence)
+            assert all(r["observed_words"] == r["reduced_words"] == 5 for r in evidence)
+            assert all(r["prospective_status"] == "ready" for r in evidence)
+            acquisition = (audit_out / "acquisition_candidates.jsonl").read_text(encoding="utf-8").splitlines()
+            for line in acquisition:
+                row = json.loads(line)
+                assert [m["role"] for m in row["messages"]] == ["system", "user", "assistant"]
+                assert json.loads(row["messages"][-1]["content"])["name"] == "ldt_query"
+                assert row["training_ready"] is False
             print(json.dumps({"ok": True, "verified": True, "queries": 5, "replay_queries": 5,
                               "planner_verified": True, "planner_queries": planned["ldtOutcome"]["queries"],
                               "repair_verified": True, "repair_queries": repaired["ldtOutcome"]["queries"],
                               "local_edit_verified": True, "local_edit_queries": edited["ldtOutcome"]["queries"],
                               "rollout_audit_rows": audit_manifest["candidate_rows"],
-                              "repair_audit_rows": audit_manifest["repair_candidate_rows"], "read_only": True}))
+                              "repair_audit_rows": audit_manifest["repair_candidate_rows"],
+                              "acquisition_rows": audit_manifest["acquisition_candidate_rows"], "read_only": True}))
     finally:
         server.shutdown()
     return 0
