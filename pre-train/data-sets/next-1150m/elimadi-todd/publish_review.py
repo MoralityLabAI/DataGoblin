@@ -36,9 +36,7 @@ def main():
             f = root / name
             if f.is_file():
                 files[prefix + "/" + name] = f
-        if prefix == "new":
-            for f in sorted((root / "papers").glob("*.pdf")):
-                files[prefix + "/papers/" + f.name] = f
+        # Original PDFs are kept on the runner; only screened text and receipts are staged.
     local = {rel: digest(path) for rel, path in files.items()}
     receipt = {"schema": "aleph.elimadi-todd.private-review-staging.v1",
                "candidate_tokens_initial": initial["candidate_tokens"],

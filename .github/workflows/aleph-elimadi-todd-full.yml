@@ -68,6 +68,33 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           python pre-train/data-sets/next-1150m/elimadi-todd/publish_review.py --out "$RUNNER_TEMP/et-new" --baseline "$RUNNER_TEMP/et-initial" --batch "$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Retain screened licensed text as a review-only download
+        run: |
+          python - "$RUNNER_TEMP/et-new" "$RUNNER_TEMP/et-initial" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          for directory in sys.argv[1:]:
+              p=Path(directory)
+              summary=json.loads((p/"summary.json").read_text())
+              assert not summary["admitted_positions"]
+              raw=(p/"review-candidates.jsonl").read_bytes()
+              assert hashlib.sha256(raw).hexdigest()==summary["payload_sha256"]
+              for line in raw.splitlines():
+                  row=json.loads(line)
+                  assert row["custody"]=="review" and row["rights_status"]=="review"
+                  assert row.get("license")=="MIT" or row.get("rights","").startswith(("MIT;","CC-BY-4.0;"))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: elimadi-todd-licensed-review-payload
+          path: |
+            ${{ runner.temp }}/et-new/review-candidates.jsonl
+            ${{ runner.temp }}/et-new/summary.json
+            ${{ runner.temp }}/et-new/receipts.json
+            ${{ runner.temp }}/et-initial/review-candidates.jsonl
+            ${{ runner.temp }}/et-initial/summary.json
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:

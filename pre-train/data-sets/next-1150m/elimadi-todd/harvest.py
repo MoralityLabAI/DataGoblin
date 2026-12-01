@@ -205,7 +205,7 @@ def main():
                     git_dir = checkout_tree(name, repo["tree"], Path(scratch.name) / "repo")
                 except Exception:
                     pass
-                license_rows = [r for r in files if "/" not in r["path"] and re.fullmatch(r"(?i)(LICENSE|COPYING)(\.[a-z0-9]+)?", r["path"])]
+                license_rows = [r for r in files if "/" not in r["path"] and re.fullmatch(r"(?i)(LICEN[CS]E|COPYING)(\.[a-z0-9]+)?", r["path"])]
                 try:
                     if not license_rows:
                         raise ValueError("root license missing")
@@ -262,13 +262,18 @@ def main():
                 pages = [page.extract_text() or "" for page in reader.pages]
                 if sum(bool(page.strip()) for page in pages) < 0.8 * len(pages):
                     raise ValueError("incomplete PDF text extraction")
-                text = clean("\n\n".join(pages))
+                extracted = "\n\n".join(pages)
+                extracted, secret_redactions = SECRET.subn("[credential redacted]", extracted)
+                extracted, path_redactions = PERSONAL.subn("[local path redacted]", extracted)
+                text = clean(extracted)
                 accept(text, raw, {"title": p["title"], "authors": p["authors"],
                     "source_revision": p["version"], "source_path": pdf.name,
                     "source_uri": p["pdf_url"], "license_url": p["license_url"],
                     "rights": "CC-BY-4.0; third-party figures and split review pending",
                     "attribution_url": p["url"], "lane": p["lane"], "root": p["id"],
-                    "changes": "PDF text extraction and contact/whitespace scrub"})
+                    "changes": "PDF text extraction and contact/whitespace scrub; sensitive span redaction",
+                    "secret_pattern_redactions": secret_redactions,
+                    "private_path_redactions": path_redactions})
             except Exception as exc:
                 receipts.append({"paper": p["id"], "status": "held", "reason": str(exc)})
 
