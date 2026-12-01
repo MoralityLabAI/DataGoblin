@@ -22,7 +22,8 @@ def source_fixture(path):
     path.mkdir()
     rows = []
     for i in range(12):
-        text = c.canonical({"observation": {"id": str(i), "difficulty": 13}, "transcript": [{"request": {"kind": "finish"}}]})
+        text = c.canonical({"observation": {"id": str(i), "difficulty": 13},
+                            "transcript": [{"request": {"kind": "finish"}}]})
         rows.append({"schema": c.VERSION, "split": "train", "stage": 7, "level": 13,
                      "source_id": str(i), "lane": "research_trace", "disposition": "oversized",
                      "sha256": c.digest(text.encode()), "text": text, "text_tokens": len(text)})
