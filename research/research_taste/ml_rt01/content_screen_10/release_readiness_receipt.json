@@ -1,0 +1,117 @@
+{
+  "schema": "mlrt10-release-readiness-audit-v1",
+  "input_head": "bfaa012126b74b7f8b7b89f7912a807ef07ef631",
+  "artifact": {
+    "id": 15432128078,
+    "run_id": 46532051838,
+    "sha256": "f4a0488f33de6b0ac14f52d07db799dba30b0480e5b15aed88edc13da677e8d7",
+    "verification": "local ZIP hash and CRC, token/source ledger digest compared against current committed text hashes"
+  },
+  "record_join_sha256": "3cce207285b067349fa818c4d39c99b4af5828dd068082f2b099acfc133f5427",
+  "sorted_source_blob_sha256": "b01bf9782e0302f7dc635b5b5dcc2e6c5c52776b89f730ad4a9eee93e0b5363c",
+  "review_records": 117,
+  "unique_source_blobs": 107,
+  "core_tokens": 19263,
+  "with_contrast_tokens": 20847,
+  "rights_disposition_record_totals": {
+    "original_rightsholder_authorization_and_per_file_provenance_review_required": {
+      "records": 24,
+      "core_tokens": 2965,
+      "with_contrast_tokens": 3407
+    },
+    "permissive_root_file_review_required": {
+      "records": 91,
+      "core_tokens": 16055,
+      "with_contrast_tokens": 17197
+    },
+    "copyleft_scope_review_required": {
+      "records": 1,
+      "core_tokens": 147,
+      "with_contrast_tokens": 147
+    },
+    "upstream_provenance_review_only": {
+      "records": 1,
+      "core_tokens": 96,
+      "with_contrast_tokens": 96
+    }
+  },
+  "hosted_state_source_counts": {
+    "verified_no_protected_scope_regex": 51,
+    "verified_protected_scope_regex": 29,
+    "source_rights_hold": 25,
+    "absent_from_hosted_queue": 2
+  },
+  "hosted_state_record_token_totals": {
+    "source_rights_hold": {
+      "records": 25,
+      "core_tokens": 3112,
+      "with_contrast_tokens": 3554
+    },
+    "verified_protected_scope_regex": {
+      "records": 35,
+      "core_tokens": 5708,
+      "with_contrast_tokens": 6359
+    },
+    "verified_no_protected_scope_regex": {
+      "records": 55,
+      "core_tokens": 10223,
+      "with_contrast_tokens": 10714
+    },
+    "absent_from_hosted_queue": {
+      "records": 2,
+      "core_tokens": 220,
+      "with_contrast_tokens": 220
+    }
+  },
+  "family_labels": 58,
+  "provisional_leakage_blocks": 51,
+  "within_review_corpus_overlap": {
+    "document_pairs": 6786,
+    "paragraph_pairs": 26426,
+    "exact_normalized_document_pairs": [],
+    "lexical_document_pairs": [],
+    "lexical_paragraph_pairs": [],
+    "thresholds": "NFKC lowercase, five-word shingles Jaccard >= .45 or containment >= .85; paragraph length >=160; only current 117 review records"
+  },
+  "training_approved_tokens": 0,
+  "training_admitted_records": 0,
+  "limitations": [
+    "Source-state matching by blob identity; alternate paths still need provenance reconciliation.",
+    "Root notices are evidence only, not per-file authorization.",
+    "No independent scientific or semantic decontamination review.",
+    "Existing and provisional leakage blocks are editorial; all rows exposed development.",
+    "All approval flags intentionally false."
+  ],
+  "absent_source_reconciliation": {
+    "count": 2,
+    "metadata_reconciled": 2,
+    "added_to_hosted_screen": 0,
+    "source_exceptions": "content_screen_10/source_exceptions.jsonl",
+    "details": [
+      {
+        "record_id": "MLRT01-017",
+        "disposition": "upstream_provenance_hold"
+      },
+      {
+        "record_id": "MLRT01-011",
+        "disposition": "inventory_path_omission_and_historical_transcript_provenance_review"
+      }
+    ]
+  },
+  "ci_repair": {
+    "head": "bfaa012126b74b7f8b7b89f7912a807ef07ef631",
+    "main_ci": {
+      "run_id": 46558543982,
+      "conclusion": "success"
+    },
+    "hosted_screen": {
+      "run_id": 46558543871,
+      "conclusion": "success"
+    },
+    "agent_authority": {
+      "run_id": 46558543833,
+      "conclusion": "success"
+    },
+    "scope": "Three workflows at the pre-audit formatting-repair commit; new audit metadata has not yet run CI."
+  }
+}
