@@ -19,7 +19,7 @@ from research.spectral_algebra_08.dual import rebalance, unary_bound
 from research.spectral_algebra_08.ledger import Ledger, audit
 
 
-def solve(p, mode='incremental', dual=False, max_nodes=4, publish=None):
+def solve(p, mode='incremental', dual=False, max_nodes=4, publish=None, shift_policy=None):
     if mode not in ('full', 'incremental') or max_nodes < 0:
         raise ValueError('invalid mode or cap')
     start = time.process_time()
@@ -42,7 +42,8 @@ def solve(p, mode='incremental', dual=False, max_nodes=4, publish=None):
         entries += best[3]
         evidence = [dict(cap=7, order=order, lower=best[0], moves=[])]
         if dual and best[2] and best[0] < upper:
-            transformed, moves = rebalance(residual, order, 1)
+            transformed, moves = (rebalance(residual, order, 1) if shift_policy is None
+                                  else shift_policy(residual, order))
             other = cache.get(transformed, order, 7)
             entries += other[3]
             shifted += 1
