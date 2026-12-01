@@ -1,0 +1,59 @@
+{
+  "schema": "se17.resource_receipts.v1",
+  "timestamp_utc": "2026-12-01T17:10:26Z",
+  "git_head": "33925fcd46adeb5c38110b8cb8670dd438e9a7a8",
+  "compute_policy": {
+    "device": "cpu_only",
+    "threads_configured": 2,
+    "paid_inference_calls": 0,
+    "remote_downloads": 0,
+    "backbone_weights_frozen": true,
+    "native_kv_runtime_frozen": true,
+    "native_adaptive_depth_promoted": false,
+    "ram_cap_gib": 1.5
+  },
+  "host_summary": {
+    "os": "Windows",
+    "python_version": "3.12.10",
+    "numpy_version": "2.5.4",
+    "torch_version": "2.15.0+cpu",
+    "logical_cpus": 20
+  },
+  "peak_rss_mib_by_process": {
+    "se17_expanded_96_extraction": 638.09,
+    "se17_campaign_and_precision_probe": 313.41
+  },
+  "within_1_5_gib_rss_cap": true,
+  "total_campaign_wall_seconds": 737.083,
+  "stage_wall_seconds": {
+    "stage_a_s": 6.694,
+    "stage_b_s": 43.193,
+    "stage_c_s": 488.466,
+    "stage_d_s": 197.064,
+    "stage_e_s": 1.632
+  },
+  "dev_seeds": [
+    501,
+    502,
+    503,
+    504,
+    505,
+    506,
+    507,
+    508
+  ],
+  "confirmation_custody": {
+    "source": "stewarded_local_custody_file",
+    "frozen_before_tuning_utc": "2026-12-01T16:45:00Z",
+    "n_roots": 8,
+    "commitment_sha256": "86f43fcbbad947cc347f82e5b44445d8cb8f16be4ea3e9e88ec7f1e894020c88",
+    "raw_seeds_committed": false
+  },
+  "source_sha256": {
+    "src/datagoblin/research/se17_precision_memory.py": "50f2c542a4b7b2478876a61340d0649fdd5edd2c1a5555ecc7140ee5ff42249e",
+    "experiments/se17_native/se17_precision_probe.py": "43a0fcebc5b185f0e9cd1a5fb67ee5a1d1799a841392b349561a40b66bca331e",
+    "experiments/se17_native/extract_se17_expanded_sem.py": "91b2fe20a4c9f9e2f3c15c32756da744aa1dceb421df0bd3b6e9e52cdd6fec87",
+    "experiments/se17_native/run_se17_campaign.py": "5ee3c0f2e14f21e264c6abca386a1ea12e75a90f6542388ad9f8b210e7cf82e6",
+    "experiments/se17_native/audit_se17_receipts.py": "8fea82a6f15efdd750ec0dfbd75396ecd2401f98b1d364a24c45317d9db11495"
+  }
+}

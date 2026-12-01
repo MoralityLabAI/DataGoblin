@@ -1,0 +1,180 @@
+{
+  "schema": "se17.precision_probe_receipt.v1",
+  "supplied_probe_status": "No external se17_precision_probe.py existed in base commit 33925fcd; authored and executed deterministic reference probe in experiments/se17_native/se17_precision_probe.py.",
+  "canonical_key_norm": 1.35,
+  "canonical_target_norm": 126.26346,
+  "exact_cap_gamma_tau": 0.25,
+  "arithmetic_vs_storage_matrix": [
+    {
+      "compute_precision": "fp64",
+      "storage_format": "fp64",
+      "stored_bytes": 1032,
+      "exact_dyadic_passed": true,
+      "r_post_norm_exact_dyadic": 0.2489962513,
+      "exact_excess_over_0_25": 0.0,
+      "state_fro_error_vs_fp64": 0.0,
+      "verify_wall_s": 0.001624
+    },
+    {
+      "compute_precision": "fp32",
+      "storage_format": "fp32",
+      "stored_bytes": 520,
+      "exact_dyadic_passed": true,
+      "r_post_norm_exact_dyadic": 0.2489834811,
+      "exact_excess_over_0_25": 0.0,
+      "state_fro_error_vs_fp64": 1.062e-05,
+      "verify_wall_s": 0.002933
+    },
+    {
+      "compute_precision": "fp32",
+      "storage_format": "fp16",
+      "stored_bytes": 264,
+      "exact_dyadic_passed": true,
+      "r_post_norm_exact_dyadic": 0.2421306642,
+      "exact_excess_over_0_25": 0.0,
+      "state_fro_error_vs_fp64": 0.02233217,
+      "verify_wall_s": 0.001507
+    },
+    {
+      "compute_precision": "fp32",
+      "storage_format": "bf16",
+      "stored_bytes": 264,
+      "exact_dyadic_passed": false,
+      "r_post_norm_exact_dyadic": 0.2681470329,
+      "exact_excess_over_0_25": 0.0181470329,
+      "state_fro_error_vs_fp64": 0.13949108,
+      "verify_wall_s": 0.001382
+    },
+    {
+      "compute_precision": "fp32",
+      "storage_format": "int8_tensor",
+      "stored_bytes": 140,
+      "exact_dyadic_passed": false,
+      "r_post_norm_exact_dyadic": 0.272350554,
+      "exact_excess_over_0_25": 0.022350554,
+      "state_fro_error_vs_fp64": 0.60838775,
+      "verify_wall_s": 0.00099
+    },
+    {
+      "compute_precision": "fp32",
+      "storage_format": "int8_row",
+      "stored_bytes": 200,
+      "exact_dyadic_passed": false,
+      "r_post_norm_exact_dyadic": 0.2751756893,
+      "exact_excess_over_0_25": 0.0251756893,
+      "state_fro_error_vs_fp64": 0.31486841,
+      "verify_wall_s": 0.001688
+    },
+    {
+      "compute_precision": "fp32",
+      "storage_format": "int4_row",
+      "stored_bytes": 104,
+      "exact_dyadic_passed": false,
+      "r_post_norm_exact_dyadic": 2.2700102535,
+      "exact_excess_over_0_25": 2.0200102535,
+      "state_fro_error_vs_fp64": 6.29853341,
+      "verify_wall_s": 0.001333
+    },
+    {
+      "compute_precision": "fp16",
+      "storage_format": "fp16",
+      "stored_bytes": 264,
+      "exact_dyadic_passed": true,
+      "r_post_norm_exact_dyadic": 0.2426726241,
+      "exact_excess_over_0_25": 0.0,
+      "state_fro_error_vs_fp64": 0.03789164,
+      "verify_wall_s": 0.000707
+    },
+    {
+      "compute_precision": "bf16",
+      "storage_format": "bf16",
+      "stored_bytes": 264,
+      "exact_dyadic_passed": false,
+      "r_post_norm_exact_dyadic": 0.371888823,
+      "exact_excess_over_0_25": 0.121888823,
+      "state_fro_error_vs_fp64": 0.39819277,
+      "verify_wall_s": 0.00139
+    },
+    {
+      "compute_precision": "fp64",
+      "storage_format": "int8_row",
+      "stored_bytes": 200,
+      "exact_dyadic_passed": false,
+      "r_post_norm_exact_dyadic": 0.2751901387,
+      "exact_excess_over_0_25": 0.0251901387,
+      "state_fro_error_vs_fp64": 0.31486816,
+      "verify_wall_s": 0.001343
+    },
+    {
+      "compute_precision": "fp64",
+      "storage_format": "int4_row",
+      "stored_bytes": 104,
+      "exact_dyadic_passed": false,
+      "r_post_norm_exact_dyadic": 2.2700102535,
+      "exact_excess_over_0_25": 2.0200102535,
+      "state_fro_error_vs_fp64": 6.29853341,
+      "verify_wall_s": 0.001238
+    }
+  ],
+  "escalation_and_abstention_64writes": {
+    "total_writes": 64,
+    "certified_accepted": 64,
+    "selected_format_histogram": {
+      "int8_row": 2,
+      "fp16": 31,
+      "fp32": 30,
+      "bf16": 1
+    },
+    "total_fallbacks": 217,
+    "mean_fallbacks_per_write": 3.3906,
+    "mean_dyadic_verify_ms": 5.7213,
+    "tight_160B_budget_abstentions": 64
+  },
+  "horizon_error_propagation": {
+    "1024": {
+      "fp64_state_norm": 20.378875,
+      "fp32_cum_err_vs_fp64": 4.31e-06,
+      "fp16_cum_err_vs_fp64": 0.0172987,
+      "bf16_cum_err_vs_fp64": 0.15384037,
+      "int8_row_cum_err_vs_fp64": 0.31565129,
+      "fp32_dyadic_post_pass": true,
+      "fp16_dyadic_post_pass": true,
+      "bf16_dyadic_post_pass": true,
+      "int8_row_dyadic_post_pass": true,
+      "all_finite": true
+    },
+    "8192": {
+      "fp64_state_norm": 21.289338,
+      "fp32_cum_err_vs_fp64": 4.73e-06,
+      "fp16_cum_err_vs_fp64": 0.01661616,
+      "bf16_cum_err_vs_fp64": 0.13952262,
+      "int8_row_cum_err_vs_fp64": 0.28939624,
+      "fp32_dyadic_post_pass": true,
+      "fp16_dyadic_post_pass": true,
+      "bf16_dyadic_post_pass": true,
+      "int8_row_dyadic_post_pass": true,
+      "all_finite": true
+    },
+    "65536": {
+      "fp64_state_norm": 22.667898,
+      "fp32_cum_err_vs_fp64": 4.11e-06,
+      "fp16_cum_err_vs_fp64": 0.01523449,
+      "bf16_cum_err_vs_fp64": 0.11153328,
+      "int8_row_cum_err_vs_fp64": 0.27046369,
+      "fp32_dyadic_post_pass": true,
+      "fp16_dyadic_post_pass": true,
+      "bf16_dyadic_post_pass": true,
+      "int8_row_dyadic_post_pass": true,
+      "all_finite": true
+    }
+  },
+  "horizon_probe_wall_seconds": 42.1075,
+  "finite_precision_disclaimer": "Real-arithmetic non-expansiveness does NOT imply finite-precision non-expansiveness; low-bit formats accumulate measurable state drift and require per-write exact dyadic postconditions.",
+  "memory_mib": {
+    "rss_mib": 294.15,
+    "peak_rss_mib": 297.88,
+    "private_mib": 301.29
+  },
+  "git_head": "33925fcd46adeb5c38110b8cb8670dd438e9a7a8",
+  "probe_source_sha256": "43a0fcebc5b185f0e9cd1a5fb67ee5a1d1799a841392b349561a40b66bca331e"
+}

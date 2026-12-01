@@ -1,0 +1,291 @@
+{
+  "schema": "se17.stage_d_fixed_byte_memory.v1",
+  "git_head": "33925fcd46adeb5c38110b8cb8670dd438e9a7a8",
+  "confirmation_custody": {
+    "source": "stewarded_local_custody_file",
+    "frozen_before_tuning_utc": "2026-12-01T16:45:00Z",
+    "n_roots": 8,
+    "commitment_sha256": "86f43fcbbad947cc347f82e5b44445d8cb8f16be4ea3e9e88ec7f1e894020c88",
+    "raw_seeds_committed": false
+  },
+  "hard_byte_budget": 8192,
+  "total_transitions_serialized_and_checked": 31680,
+  "max_wire_bytes_observed": 8176,
+  "all_transitions_within_8192_bytes": true,
+  "causal_online_uses_past_events_only": true,
+  "pareto_frontier_policies": [
+    "causal_online_allocator"
+  ],
+  "confirmation_by_policy": {
+    "plastic_only_8192": {
+      "mean_durable_recall": 0.087,
+      "mean_transient_recall_active_workloads": 1.0,
+      "by_workload": {
+        "durable_heavy_N72_T0": {
+          "durable_recall": 0.2118,
+          "transient_recall": null,
+          "final_wire_bytes_max": 8144,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 0.0
+        },
+        "durable_burst_N72_T32": {
+          "durable_recall": 0.059,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 8144,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 0.0
+        },
+        "balanced_N36_T64": {
+          "durable_recall": 0.0521,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 8144,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 0.0
+        },
+        "transient_heavy_N12_T128": {
+          "durable_recall": 0.1562,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 8144,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 0.0
+        },
+        "saturated_N144_T32": {
+          "durable_recall": 0.0234,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 8144,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 0.0
+        },
+        "dual_stress_N72_T128": {
+          "durable_recall": 0.0191,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 8144,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 0.0
+        }
+      }
+    },
+    "cache_only_8192": {
+      "mean_durable_recall": 0.241,
+      "mean_transient_recall_active_workloads": 0.0,
+      "by_workload": {
+        "durable_heavy_N72_T0": {
+          "durable_recall": 0.2708,
+          "transient_recall": null,
+          "final_wire_bytes_max": 7816,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 0.0
+        },
+        "durable_burst_N72_T32": {
+          "durable_recall": 0.3038,
+          "transient_recall": 0.0,
+          "final_wire_bytes_max": 7816,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 0.0
+        },
+        "balanced_N36_T64": {
+          "durable_recall": 0.2188,
+          "transient_recall": 0.0,
+          "final_wire_bytes_max": 3928,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 0.0
+        },
+        "transient_heavy_N12_T128": {
+          "durable_recall": 0.2604,
+          "transient_recall": 0.0,
+          "final_wire_bytes_max": 1336,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 0.0
+        },
+        "saturated_N144_T32": {
+          "durable_recall": 0.1424,
+          "transient_recall": 0.0,
+          "final_wire_bytes_max": 8140,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 69.0
+        },
+        "dual_stress_N72_T128": {
+          "durable_recall": 0.25,
+          "transient_recall": 0.0,
+          "final_wire_bytes_max": 7816,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 0.0
+        }
+      }
+    },
+    "fixed_hybrid_4096_4096": {
+      "mean_durable_recall": 0.2238,
+      "mean_transient_recall_active_workloads": 1.0,
+      "by_workload": {
+        "durable_heavy_N72_T0": {
+          "durable_recall": 0.2899,
+          "transient_recall": null,
+          "final_wire_bytes_max": 8076,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 35.0
+        },
+        "durable_burst_N72_T32": {
+          "durable_recall": 0.1962,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 8076,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 35.0
+        },
+        "balanced_N36_T64": {
+          "durable_recall": 0.2535,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 7968,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 0.0
+        },
+        "transient_heavy_N12_T128": {
+          "durable_recall": 0.3542,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 5376,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 0.0
+        },
+        "saturated_N144_T32": {
+          "durable_recall": 0.0877,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 8076,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 107.0
+        },
+        "dual_stress_N72_T128": {
+          "durable_recall": 0.1615,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 8076,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 35.0
+        }
+      }
+    },
+    "offline_oracle_upper_bound": {
+      "mean_durable_recall": 0.258,
+      "mean_transient_recall_active_workloads": 1.0,
+      "by_workload": {
+        "durable_heavy_N72_T0": {
+          "durable_recall": 0.2708,
+          "transient_recall": null,
+          "final_wire_bytes_max": 7816,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 0.0
+        },
+        "durable_burst_N72_T32": {
+          "durable_recall": 0.2847,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 7808,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 12.0
+        },
+        "balanced_N36_T64": {
+          "durable_recall": 0.2569,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 5984,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 0.0
+        },
+        "transient_heavy_N12_T128": {
+          "durable_recall": 0.375,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 3392,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 0.0
+        },
+        "saturated_N144_T32": {
+          "durable_recall": 0.1259,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 7808,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 84.0
+        },
+        "dual_stress_N72_T128": {
+          "durable_recall": 0.2344,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 7808,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 12.0
+        }
+      }
+    },
+    "causal_online_allocator": {
+      "mean_durable_recall": 0.2778,
+      "mean_transient_recall_active_workloads": 1.0,
+      "by_workload": {
+        "durable_heavy_N72_T0": {
+          "durable_recall": 0.3698,
+          "transient_recall": null,
+          "final_wire_bytes_max": 8172,
+          "migrations_mean": 2.0,
+          "precision_fallbacks_mean": 2.0,
+          "cache_evictions_mean": 9.0
+        },
+        "durable_burst_N72_T32": {
+          "durable_recall": 0.2951,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 8172,
+          "migrations_mean": 2.0,
+          "precision_fallbacks_mean": 2.0,
+          "cache_evictions_mean": 9.0
+        },
+        "balanced_N36_T64": {
+          "durable_recall": 0.2569,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 6016,
+          "migrations_mean": 1.0,
+          "precision_fallbacks_mean": 1.0,
+          "cache_evictions_mean": 0.0
+        },
+        "transient_heavy_N12_T128": {
+          "durable_recall": 0.375,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 5464,
+          "migrations_mean": 0.0,
+          "precision_fallbacks_mean": 0.0,
+          "cache_evictions_mean": 0.0
+        },
+        "saturated_N144_T32": {
+          "durable_recall": 0.1337,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 8172,
+          "migrations_mean": 2.0,
+          "precision_fallbacks_mean": 2.0,
+          "cache_evictions_mean": 81.0
+        },
+        "dual_stress_N72_T128": {
+          "durable_recall": 0.2361,
+          "transient_recall": 1.0,
+          "final_wire_bytes_max": 8172,
+          "migrations_mean": 2.0,
+          "precision_fallbacks_mean": 2.0,
+          "cache_evictions_mean": 9.0
+        }
+      }
+    }
+  }
+}
