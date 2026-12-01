@@ -18,7 +18,7 @@ def count(root, tok):
     ids = set()
     results = []
     totals = Counter()
-    for path in sorted(root.glob("pruned/wave*/research-methods.candidates.jsonl")):
+    for path in sorted(set(root.glob("pruned/wave*/research-methods.candidates.jsonl")) | set(root.glob("structured/pilot*/*.candidates.jsonl"))):
         raw = path.read_bytes()
         stats = Counter()
         for line in raw.decode("utf-8").splitlines():
@@ -42,7 +42,7 @@ def count(root, tok):
         results.append({"path": str(path.relative_to(root)), "sha256": hashlib.sha256(raw).hexdigest(), **stats})
         totals.update(stats)
     assert results, "no candidate shards found"
-    return {"schema": "dg-spar-mats-exact-count-v1", "scope": "candidate text only; no packing EOS or metadata; normalized exact paragraph dedup within this intake", "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c", "waves": results, "totals": dict(totals), "admitted_positions": 0, "training_ready": False}
+    return {"schema": "dg-spar-mats-exact-count-v1", "scope": "candidate text only (prose and structured pilot game replays); no packing EOS or metadata; normalized exact text dedup within this intake", "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c", "waves": results, "totals": dict(totals), "admitted_positions": 0, "training_ready": False}
 
 if __name__ == "__main__":
     sys.path.insert(0, str(NEXT))

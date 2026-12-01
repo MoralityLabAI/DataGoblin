@@ -1,0 +1,39 @@
+{
+  "schema": "dg-codenames-hub-scale-plan-v1",
+  "status": "ready_for_operator_candidate_only",
+  "dataset": "mariiakoroliuk/codenames-AI",
+  "revision": "982b61c249bbbb963c944acabcbf63c05bde4622",
+  "source_url": "https://huggingface.co/datasets/mariiakoroliuk/codenames-AI/tree/982b61c249bbbb963c944acabcbf63c05bde4622/game_logs",
+  "revision_evidence": "https://huggingface.co/datasets/mariiakoroliuk/codenames-AI/commit/982b61c249bbbb963c944acabcbf63c05bde4622",
+  "reported_logs": 78,
+  "reported_total_file_bytes_approx": 226000000,
+  "viewer_line_rows": 2947151,
+  "observed_license": "Current README text says Apache-2.0; prior README YAML license label was removed, and original log rights need confirmation",
+  "github_pilot": {
+    "unique_games": 75,
+    "structured_json_games": 6,
+    "bulk_text_games": 69,
+    "bulk_source_bytes": 3691941,
+    "bulk_candidate_text_bytes": 135612,
+    "bulk_replay_mutations_rejected": 207,
+    "structured_mutations_rejected": 18
+  },
+  "yield_scenario": {
+    "assumption": "Apply GitHub text-log retained byte ratio to reported Hub byte count before Hub root dedup; heuristic only, may overestimate due to overlapping snapshots and file format differences.",
+    "ratio": 0.03673189793661383,
+    "projected_candidate_bytes_before_hub_dedup": 8301409,
+    "illustrative_token_range": [
+      1660282,
+      2767136
+    ]
+  },
+  "operator_gates": [
+    "Confirm dataset-specific rights before downloading for training; retain only candidate receipts.",
+    "Use explicit immutable snapshot download and materialized local_dir.",
+    "Run offline parser and inspect holds, duplicates, file hashes and provisional root splits.",
+    "Compare root hashes with global evaluation and corpus custody; run frozen tokenizer for exact candidate counts.",
+    "Do not admit as operative policy training: retrospective annotation includes hidden colors."
+  ],
+  "runner": "harvest_hub.mjs",
+  "accepted_tokens": 0
+}
