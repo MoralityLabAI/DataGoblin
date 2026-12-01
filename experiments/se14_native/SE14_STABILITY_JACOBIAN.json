@@ -1,0 +1,179 @@
+{
+  "schema": "se14.stability_jacobian.v1",
+  "git_head": "842550ad9518a89872b966f40956007c813c1a1b",
+  "complete_recurrent_stability": {
+    "jvp_vjp_vs_explicit_validation": [
+      {
+        "regime": "calm_trained_gate",
+        "seed": 201,
+        "step": 0,
+        "frozen_erase_gain": 1.0,
+        "full_jacobian_jvp_vjp": 1.0,
+        "full_jacobian_explicit": 1.0,
+        "rel_err": 2.384185222581572e-07,
+        "passed": true
+      },
+      {
+        "regime": "calm_trained_gate",
+        "seed": 201,
+        "step": 8,
+        "frozen_erase_gain": 1.0,
+        "full_jacobian_jvp_vjp": 1.0,
+        "full_jacobian_explicit": 1.0,
+        "rel_err": 2.384185222581572e-07,
+        "passed": true
+      },
+      {
+        "regime": "calm_trained_gate",
+        "seed": 202,
+        "step": 0,
+        "frozen_erase_gain": 1.0,
+        "full_jacobian_jvp_vjp": 1.0,
+        "full_jacobian_explicit": 1.0,
+        "rel_err": 4.76836930829558e-07,
+        "passed": true
+      },
+      {
+        "regime": "calm_trained_gate",
+        "seed": 202,
+        "step": 8,
+        "frozen_erase_gain": 1.0,
+        "full_jacobian_jvp_vjp": 1.0,
+        "full_jacobian_explicit": 1.0,
+        "rel_err": 4.76836930829558e-07,
+        "passed": true
+      },
+      {
+        "regime": "calm_trained_gate",
+        "seed": 203,
+        "step": 0,
+        "frozen_erase_gain": 1.0,
+        "full_jacobian_jvp_vjp": 1.0,
+        "full_jacobian_explicit": 1.0,
+        "rel_err": 4.76836930829558e-07,
+        "passed": true
+      },
+      {
+        "regime": "calm_trained_gate",
+        "seed": 203,
+        "step": 8,
+        "frozen_erase_gain": 1.0,
+        "full_jacobian_jvp_vjp": 1.0,
+        "full_jacobian_explicit": 1.0,
+        "rel_err": 2.384185222581572e-07,
+        "passed": true
+      }
+    ],
+    "jvp_vjp_validation_all_passed": true,
+    "regimes": {
+      "calm_trained_gate": {
+        "gate_slope_on_state_norms": 0.5,
+        "frozen_erase_gain_max": 1.0,
+        "frozen_erase_gain_mean": 1.0,
+        "full_state_dep_jacobian_max_exact": 1.0,
+        "full_state_dep_jacobian_mean_exact": 1.0,
+        "full_state_dep_jacobian_mean_jvp_est": 1.0,
+        "expansive_full_jacobian_steps": 0,
+        "total_evaluated_steps": 64,
+        "expansive_fraction": 0.0,
+        "cumulative_trajectory_jvp_est_mean": 0.768693,
+        "cumulative_trajectory_jvp_est_max": 0.834534,
+        "gain_estimate_disclaimer": "Directional / finite-restart JVP estimates are lower-bound estimates, not guaranteed global spectral upper bounds."
+      },
+      "sharp_state_sensitive_gate": {
+        "gate_slope_on_state_norms": 4.0,
+        "frozen_erase_gain_max": 1.0,
+        "frozen_erase_gain_mean": 1.0,
+        "full_state_dep_jacobian_max_exact": 1.529632,
+        "full_state_dep_jacobian_mean_exact": 1.124713,
+        "full_state_dep_jacobian_mean_jvp_est": 1.124394,
+        "expansive_full_jacobian_steps": 38,
+        "total_evaluated_steps": 64,
+        "expansive_fraction": 0.5938,
+        "cumulative_trajectory_jvp_est_mean": 1.114674,
+        "cumulative_trajectory_jvp_est_max": 1.185842,
+        "gain_estimate_disclaimer": "Directional / finite-restart JVP estimates are lower-bound estimates, not guaranteed global spectral upper bounds."
+      }
+    },
+    "key_finding": "Even when frozen linear erase gain sigma_max(I - eta k k^T) == 1.0, state-dependent scalar gates eta(x, ||k^T S||, ||v - k^T S||) induce rank-one Jacobian perturbations (k res^T) (d eta / d S) whose full spectral norm exceeds 1.0 when gate sensitivity is sharp."
+  },
+  "bpd_routing_development": {
+    "n_roots": 8,
+    "summary": {
+      "stability_aware": {
+        "pass3_gain_mean": 1.904434,
+        "pass4_gain_mean": 2.294199,
+        "pass4_gain_max": 2.450688,
+        "task_mse_mean": 0.01015,
+        "cosine_alignment_mean": 0.951648
+      },
+      "uniform": {
+        "pass3_gain_mean": 2.613515,
+        "pass4_gain_mean": 3.321566,
+        "pass4_gain_max": 3.994615,
+        "task_mse_mean": 0.096889,
+        "cosine_alignment_mean": 0.64497
+      },
+      "gradient_based": {
+        "pass3_gain_mean": 3.084286,
+        "pass4_gain_mean": 4.045887,
+        "pass4_gain_max": 5.576644,
+        "task_mse_mean": 0.120948,
+        "cosine_alignment_mean": 0.672123
+      }
+    }
+  },
+  "bpd_routing_confirmation": {
+    "n_roots": 8,
+    "summary": {
+      "stability_aware": {
+        "pass3_gain_mean": 1.906872,
+        "pass4_gain_mean": 2.288695,
+        "pass4_gain_max": 2.440515,
+        "task_mse_mean": 0.022454,
+        "cosine_alignment_mean": 0.900892
+      },
+      "uniform": {
+        "pass3_gain_mean": 2.563105,
+        "pass4_gain_mean": 3.258995,
+        "pass4_gain_max": 4.291559,
+        "task_mse_mean": 0.086493,
+        "cosine_alignment_mean": 0.60046
+      },
+      "gradient_based": {
+        "pass3_gain_mean": 2.86441,
+        "pass4_gain_mean": 3.706468,
+        "pass4_gain_max": 5.249973,
+        "task_mse_mean": 0.14708,
+        "cosine_alignment_mean": 0.456675
+      }
+    },
+    "paired_stability_vs_uniform_pass4_gain": {
+      "mean_diff": -0.970299,
+      "ci95_low": -1.365446,
+      "ci95_high": -0.569682,
+      "n_seeds": 8,
+      "wins": 0,
+      "ties": 0,
+      "losses": 8
+    },
+    "paired_stability_vs_gradient_pass4_gain": {
+      "mean_diff": -1.417772,
+      "ci95_low": -2.043668,
+      "ci95_high": -0.869513,
+      "n_seeds": 8,
+      "wins": 0,
+      "ties": 0,
+      "losses": 8
+    },
+    "paired_stability_vs_uniform_mse": {
+      "mean_diff": -0.064039,
+      "ci95_low": -0.074919,
+      "ci95_high": -0.053863,
+      "n_seeds": 8,
+      "wins": 0,
+      "ties": 0,
+      "losses": 8
+    }
+  }
+}

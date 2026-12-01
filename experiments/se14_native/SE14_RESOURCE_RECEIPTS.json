@@ -1,0 +1,80 @@
+{
+  "schema": "se14.resource_receipts.v1",
+  "timestamp_utc": "2026-12-01T12:06:15Z",
+  "git_head": "842550ad9518a89872b966f40956007c813c1a1b",
+  "compute_policy": {
+    "device": "cpu_only",
+    "threads_configured": 2,
+    "paid_inference_calls": 0,
+    "remote_downloads": 0,
+    "backbone_weights_frozen": true,
+    "floodgates_kv_semantics_retained": true,
+    "variable_depth_kv_modified": false,
+    "runtime_promoted": false,
+    "ram_cap_gib": 1.5
+  },
+  "host_summary": {
+    "os": "Windows",
+    "python_version": "3.12.10",
+    "numpy_version": "2.5.4",
+    "torch_version": "2.15.0+cpu",
+    "logical_cpus": 20
+  },
+  "extraction_peak_rss_mib": 686.44,
+  "campaign_peak_rss_mib": 702.36,
+  "campaign_memory_mib": {
+    "rss_mib": 330.2,
+    "peak_rss_mib": 702.36,
+    "private_mib": 331.21
+  },
+  "timing_separation_seconds": {
+    "aleph_backbone_extraction_wall_s": 589.687,
+    "aleph_mean_forward_pass4_s": 16.5002,
+    "aleph_mean_jvp_overhead_s": 18.6497,
+    "adapter_training_and_eval_wall_s": 1919.51,
+    "campaign_total_wall_s": 2128.329,
+    "stage_wall_seconds": {
+      "section1_qualification_s": 7.909,
+      "section2_memory_training_eval_s": 1919.51,
+      "section3_stability_jacobian_s": 200.239,
+      "section4_halting_kc_gym_s": 0.541
+    }
+  },
+  "dev_seeds": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208
+  ],
+  "confirmation_custody": {
+    "source": "stewarded_local_custody_file",
+    "frozen_before_tuning_utc": "2026-12-01T11:13:00Z",
+    "n_roots": 8,
+    "commitment_sha256": "0e040e46eeb1d9362d1ecb90172e23c1959322730983e6165ffc57624c48ca64",
+    "raw_seeds_committed": false
+  },
+  "acceptance_verdict": {
+    "native_parity_passed": true,
+    "zero_nonfinite_confirmation_admissible": true,
+    "asym_stress_control_nonfinite_count": 24,
+    "zero_unauthorized_membrane_admissions": true,
+    "verifier_gated_halting_degradation_pp": 0.0,
+    "halting_within_2pp_gate": true,
+    "within_1_5_gib_rss_cap": true,
+    "all_acceptance_gates_passed": true,
+    "runtime_promotion_status": "held_pending_operator_signoff_and_variable_kv_phase"
+  },
+  "source_sha256": {
+    "research/agent_authority/generate.py": "d2361e007fa9bffc661f8321b956ac9da36e7d0c56296171b3ee87835d1bf668",
+    "research/agent_authority/test_generate.py": "857906fb793e2b2d070e714dcf7823979416ce0fe880bb49de5bc44c13d5d1b0",
+    "src/datagoblin/research/se14_kc_gym.py": "382aa64c44e570b1bf995d443261835950aecb55a0d1bed3731a7b3bb4d5b326",
+    "src/datagoblin/research/se14_memory.py": "d235990809060452269f496b8e6bddf761dd382bcdfa2821ea35e73c2cf762c7",
+    "experiments/se14_native/extract_aleph_hidden.py": "93533cbac8c7accbcb3d56d9d99abf8b494914bd023ac3308ee4bbaeda1c33f5",
+    "experiments/se14_native/run_se14_campaign.py": "dea41529c6d93ac64e321c614d2c2b3217ff9dfe3cd51a4a985ef730eb1c7e19",
+    "experiments/se14_native/audit_se14_receipts.py": "a1b69904183cc65cb38df11c326e0934f2725cbb1712fc4f2f0ddc771f3bf64b"
+  }
+}

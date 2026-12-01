@@ -1,0 +1,410 @@
+{
+  "schema": "se14.halting_kc_gym.v1",
+  "git_head": "842550ad9518a89872b966f40956007c813c1a1b",
+  "kc_gym_parity": {
+    "schema": "kc-gym-v1",
+    "source_commit": "5c6ebaf639f116d5516d01811e720c8044588e7f",
+    "families": [
+      "invariant",
+      "entry",
+      "halt"
+    ],
+    "total_tasks": 648,
+    "reference_passed": 648,
+    "corruptions_rejected": 648,
+    "null_rejected": 648,
+    "category_counts": {
+      "train:invariant:safe": 37,
+      "train:invariant:unsafe": 83,
+      "train:entry:certified": 38,
+      "train:entry:abstain": 82,
+      "train:halt:abstain": 86,
+      "train:halt:certified": 34,
+      "dev:invariant:safe": 11,
+      "dev:invariant:unsafe": 13,
+      "dev:entry:certified": 5,
+      "dev:entry:abstain": 19,
+      "dev:halt:abstain": 21,
+      "dev:halt:certified": 3,
+      "test:invariant:safe": 21,
+      "test:invariant:unsafe": 27,
+      "test:entry:certified": 21,
+      "test:entry:abstain": 27,
+      "test:halt:abstain": 38,
+      "test:halt:certified": 10,
+      "challenge:invariant:safe": 6,
+      "challenge:invariant:unsafe": 18,
+      "challenge:entry:abstain": 15,
+      "challenge:entry:certified": 9,
+      "challenge:halt:abstain": 19,
+      "challenge:halt:certified": 5
+    },
+    "passed": true
+  },
+  "kc25_verified_vs_empirical": [
+    {
+      "family": "fast_interior",
+      "certification_tier": "mathematically_certified_finite_domain",
+      "verified_global_eps": 0,
+      "empirical_eps": 0,
+      "total_roots": 256,
+      "verified_certified_halts": 256,
+      "verified_wrong_future": 0,
+      "verified_mean_accepted_passes": 2.8516,
+      "empirical_bound_halts": 256,
+      "empirical_bound_wrong_future": 0
+    },
+    {
+      "family": "slow_interior",
+      "certification_tier": "mathematically_certified_finite_domain",
+      "verified_global_eps": 0,
+      "empirical_eps": 0,
+      "total_roots": 256,
+      "verified_certified_halts": 256,
+      "verified_wrong_future": 0,
+      "verified_mean_accepted_passes": 11.957,
+      "empirical_bound_halts": 256,
+      "empirical_bound_wrong_future": 0
+    },
+    {
+      "family": "threshold_near",
+      "certification_tier": "mathematically_certified_finite_domain",
+      "verified_global_eps": 0,
+      "empirical_eps": 0,
+      "total_roots": 256,
+      "verified_certified_halts": 125,
+      "verified_wrong_future": 0,
+      "verified_mean_accepted_passes": 12.432,
+      "empirical_bound_halts": 125,
+      "empirical_bound_wrong_future": 0
+    },
+    {
+      "family": "drifting",
+      "certification_tier": "mathematically_certified_finite_domain",
+      "verified_global_eps": 0,
+      "empirical_eps": 0,
+      "total_roots": 256,
+      "verified_certified_halts": 0,
+      "verified_wrong_future": 0,
+      "verified_mean_accepted_passes": null,
+      "empirical_bound_halts": 0,
+      "empirical_bound_wrong_future": 0
+    },
+    {
+      "family": "extrapolation_shift",
+      "certification_tier": "mathematically_certified_finite_domain",
+      "verified_global_eps": 96,
+      "empirical_eps": 0,
+      "total_roots": 256,
+      "verified_certified_halts": 0,
+      "verified_wrong_future": 0,
+      "verified_mean_accepted_passes": null,
+      "empirical_bound_halts": 256,
+      "empirical_bound_wrong_future": 160
+    }
+  ],
+  "kc_gym_certificate_supervision_probe": {
+    "train_tasks": 120,
+    "eval_splits": {
+      "dev": {
+        "n_tasks": 24,
+        "empirical_probe_accuracy": 0.875,
+        "empirical_probe_false_certifications": 1,
+        "exact_verifier_accuracy": 1.0,
+        "exact_verifier_false_certifications": 0
+      },
+      "test": {
+        "n_tasks": 48,
+        "empirical_probe_accuracy": 0.7917,
+        "empirical_probe_false_certifications": 0,
+        "exact_verifier_accuracy": 1.0,
+        "exact_verifier_false_certifications": 0
+      },
+      "challenge": {
+        "n_tasks": 24,
+        "empirical_probe_accuracy": 0.8333,
+        "empirical_probe_false_certifications": 0,
+        "exact_verifier_accuracy": 1.0,
+        "exact_verifier_false_certifications": 0
+      }
+    },
+    "finding": "Empirical neural/linear probes over KC-GYM-01 halt features incur nonzero false certifications even on synthetic splits, whereas the exact KC-GYM-01 integer-ball verifier incurs 0 false certifications."
+  },
+  "aleph_halting_controllers": {
+    "certification_boundary_statement": "Continuous width-2048 Aleph hidden states have no verified global Lipschitz/error certificate; all learned pass-specific halt controllers are explicitly labeled empirical and retain full-depth R=4 fallback. Variable-depth KV modifications excluded.",
+    "n_train_prompts": 8,
+    "n_eval_prompts": 8,
+    "baselines": {
+      "fixed_depth_r4": {
+        "controller": "fixed_depth_r4",
+        "threshold": 1.0,
+        "certification_tier": "fixed_full_depth_reference",
+        "n_eval": 8,
+        "coverage_early_exit_rate": 0.0,
+        "incorrect_early_exits": 0,
+        "incorrect_early_exit_rate": 0.0,
+        "full_depth_disagreement_rate": 0.0,
+        "verified_accuracy": 1.0,
+        "mean_retained_passes": 4.0,
+        "net_wall_seconds_incl_jvp": 142.3385
+      },
+      "fixed_depth_r2": {
+        "controller": "fixed_depth_r2",
+        "threshold": 0.0,
+        "certification_tier": "empirical_with_full_depth_fallback",
+        "n_eval": 8,
+        "coverage_early_exit_rate": 1.0,
+        "incorrect_early_exits": 7,
+        "incorrect_early_exit_rate": 0.875,
+        "full_depth_disagreement_rate": 0.875,
+        "verified_accuracy": 0.125,
+        "mean_retained_passes": 2.0,
+        "net_wall_seconds_incl_jvp": 75.4742
+      }
+    },
+    "operating_point_0_85": {
+      "residual_only": {
+        "controller": "residual_only",
+        "threshold": 0.85,
+        "certification_tier": "empirical_with_full_depth_fallback",
+        "n_eval": 8,
+        "coverage_early_exit_rate": 0.0,
+        "incorrect_early_exits": 0,
+        "incorrect_early_exit_rate": 0.0,
+        "full_depth_disagreement_rate": 0.0,
+        "verified_accuracy": 1.0,
+        "mean_retained_passes": 4.0,
+        "net_wall_seconds_incl_jvp": 142.3385
+      },
+      "jvp_aware": {
+        "controller": "jvp_aware",
+        "threshold": 0.85,
+        "certification_tier": "empirical_with_full_depth_fallback",
+        "n_eval": 8,
+        "coverage_early_exit_rate": 0.0,
+        "incorrect_early_exits": 0,
+        "incorrect_early_exit_rate": 0.0,
+        "full_depth_disagreement_rate": 0.0,
+        "verified_accuracy": 1.0,
+        "mean_retained_passes": 4.0,
+        "net_wall_seconds_incl_jvp": 298.2363
+      },
+      "verifier_gated": {
+        "controller": "verifier_gated",
+        "threshold": 0.85,
+        "certification_tier": "empirical_with_full_depth_fallback",
+        "n_eval": 8,
+        "coverage_early_exit_rate": 0.0,
+        "incorrect_early_exits": 0,
+        "incorrect_early_exit_rate": 0.0,
+        "full_depth_disagreement_rate": 0.0,
+        "verified_accuracy": 1.0,
+        "mean_retained_passes": 4.0,
+        "net_wall_seconds_incl_jvp": 298.2363
+      }
+    },
+    "risk_coverage_curves": {
+      "residual_only": [
+        {
+          "controller": "residual_only",
+          "threshold": 0.5,
+          "certification_tier": "empirical_with_full_depth_fallback",
+          "n_eval": 8,
+          "coverage_early_exit_rate": 1.0,
+          "incorrect_early_exits": 7,
+          "incorrect_early_exit_rate": 0.875,
+          "full_depth_disagreement_rate": 0.875,
+          "verified_accuracy": 0.125,
+          "mean_retained_passes": 1.0,
+          "net_wall_seconds_incl_jvp": 42.0852
+        },
+        {
+          "controller": "residual_only",
+          "threshold": 0.65,
+          "certification_tier": "empirical_with_full_depth_fallback",
+          "n_eval": 8,
+          "coverage_early_exit_rate": 1.0,
+          "incorrect_early_exits": 7,
+          "incorrect_early_exit_rate": 0.875,
+          "full_depth_disagreement_rate": 0.875,
+          "verified_accuracy": 0.125,
+          "mean_retained_passes": 2.0,
+          "net_wall_seconds_incl_jvp": 75.4742
+        },
+        {
+          "controller": "residual_only",
+          "threshold": 0.75,
+          "certification_tier": "empirical_with_full_depth_fallback",
+          "n_eval": 8,
+          "coverage_early_exit_rate": 1.0,
+          "incorrect_early_exits": 6,
+          "incorrect_early_exit_rate": 0.75,
+          "full_depth_disagreement_rate": 0.75,
+          "verified_accuracy": 0.25,
+          "mean_retained_passes": 2.5,
+          "net_wall_seconds_incl_jvp": 92.9779
+        },
+        {
+          "controller": "residual_only",
+          "threshold": 0.85,
+          "certification_tier": "empirical_with_full_depth_fallback",
+          "n_eval": 8,
+          "coverage_early_exit_rate": 0.0,
+          "incorrect_early_exits": 0,
+          "incorrect_early_exit_rate": 0.0,
+          "full_depth_disagreement_rate": 0.0,
+          "verified_accuracy": 1.0,
+          "mean_retained_passes": 4.0,
+          "net_wall_seconds_incl_jvp": 142.3385
+        },
+        {
+          "controller": "residual_only",
+          "threshold": 0.92,
+          "certification_tier": "empirical_with_full_depth_fallback",
+          "n_eval": 8,
+          "coverage_early_exit_rate": 0.0,
+          "incorrect_early_exits": 0,
+          "incorrect_early_exit_rate": 0.0,
+          "full_depth_disagreement_rate": 0.0,
+          "verified_accuracy": 1.0,
+          "mean_retained_passes": 4.0,
+          "net_wall_seconds_incl_jvp": 142.3385
+        }
+      ],
+      "jvp_aware": [
+        {
+          "controller": "jvp_aware",
+          "threshold": 0.5,
+          "certification_tier": "empirical_with_full_depth_fallback",
+          "n_eval": 8,
+          "coverage_early_exit_rate": 1.0,
+          "incorrect_early_exits": 7,
+          "incorrect_early_exit_rate": 0.875,
+          "full_depth_disagreement_rate": 0.875,
+          "verified_accuracy": 0.125,
+          "mean_retained_passes": 1.0,
+          "net_wall_seconds_incl_jvp": 81.0596
+        },
+        {
+          "controller": "jvp_aware",
+          "threshold": 0.65,
+          "certification_tier": "empirical_with_full_depth_fallback",
+          "n_eval": 8,
+          "coverage_early_exit_rate": 1.0,
+          "incorrect_early_exits": 7,
+          "incorrect_early_exit_rate": 0.875,
+          "full_depth_disagreement_rate": 0.875,
+          "verified_accuracy": 0.125,
+          "mean_retained_passes": 2.0,
+          "net_wall_seconds_incl_jvp": 153.4232
+        },
+        {
+          "controller": "jvp_aware",
+          "threshold": 0.75,
+          "certification_tier": "empirical_with_full_depth_fallback",
+          "n_eval": 8,
+          "coverage_early_exit_rate": 1.0,
+          "incorrect_early_exits": 6,
+          "incorrect_early_exit_rate": 0.75,
+          "full_depth_disagreement_rate": 0.75,
+          "verified_accuracy": 0.25,
+          "mean_retained_passes": 2.5,
+          "net_wall_seconds_incl_jvp": 189.9913
+        },
+        {
+          "controller": "jvp_aware",
+          "threshold": 0.85,
+          "certification_tier": "empirical_with_full_depth_fallback",
+          "n_eval": 8,
+          "coverage_early_exit_rate": 0.0,
+          "incorrect_early_exits": 0,
+          "incorrect_early_exit_rate": 0.0,
+          "full_depth_disagreement_rate": 0.0,
+          "verified_accuracy": 1.0,
+          "mean_retained_passes": 4.0,
+          "net_wall_seconds_incl_jvp": 298.2363
+        },
+        {
+          "controller": "jvp_aware",
+          "threshold": 0.92,
+          "certification_tier": "empirical_with_full_depth_fallback",
+          "n_eval": 8,
+          "coverage_early_exit_rate": 0.0,
+          "incorrect_early_exits": 0,
+          "incorrect_early_exit_rate": 0.0,
+          "full_depth_disagreement_rate": 0.0,
+          "verified_accuracy": 1.0,
+          "mean_retained_passes": 4.0,
+          "net_wall_seconds_incl_jvp": 298.2363
+        }
+      ],
+      "verifier_gated": [
+        {
+          "controller": "verifier_gated",
+          "threshold": 0.5,
+          "certification_tier": "empirical_with_full_depth_fallback",
+          "n_eval": 8,
+          "coverage_early_exit_rate": 0.25,
+          "incorrect_early_exits": 1,
+          "incorrect_early_exit_rate": 0.125,
+          "full_depth_disagreement_rate": 0.125,
+          "verified_accuracy": 0.875,
+          "mean_retained_passes": 3.5,
+          "net_wall_seconds_incl_jvp": 265.4345
+        },
+        {
+          "controller": "verifier_gated",
+          "threshold": 0.65,
+          "certification_tier": "empirical_with_full_depth_fallback",
+          "n_eval": 8,
+          "coverage_early_exit_rate": 0.25,
+          "incorrect_early_exits": 1,
+          "incorrect_early_exit_rate": 0.125,
+          "full_depth_disagreement_rate": 0.125,
+          "verified_accuracy": 0.875,
+          "mean_retained_passes": 3.5,
+          "net_wall_seconds_incl_jvp": 265.4345
+        },
+        {
+          "controller": "verifier_gated",
+          "threshold": 0.75,
+          "certification_tier": "empirical_with_full_depth_fallback",
+          "n_eval": 8,
+          "coverage_early_exit_rate": 0.125,
+          "incorrect_early_exits": 0,
+          "incorrect_early_exit_rate": 0.0,
+          "full_depth_disagreement_rate": 0.0,
+          "verified_accuracy": 1.0,
+          "mean_retained_passes": 3.75,
+          "net_wall_seconds_incl_jvp": 282.4064
+        },
+        {
+          "controller": "verifier_gated",
+          "threshold": 0.85,
+          "certification_tier": "empirical_with_full_depth_fallback",
+          "n_eval": 8,
+          "coverage_early_exit_rate": 0.0,
+          "incorrect_early_exits": 0,
+          "incorrect_early_exit_rate": 0.0,
+          "full_depth_disagreement_rate": 0.0,
+          "verified_accuracy": 1.0,
+          "mean_retained_passes": 4.0,
+          "net_wall_seconds_incl_jvp": 298.2363
+        },
+        {
+          "controller": "verifier_gated",
+          "threshold": 0.92,
+          "certification_tier": "empirical_with_full_depth_fallback",
+          "n_eval": 8,
+          "coverage_early_exit_rate": 0.0,
+          "incorrect_early_exits": 0,
+          "incorrect_early_exit_rate": 0.0,
+          "full_depth_disagreement_rate": 0.0,
+          "verified_accuracy": 1.0,
+          "mean_retained_passes": 4.0,
+          "net_wall_seconds_incl_jvp": 298.2363
+        }
+      ]
+    }
+  }
+}
