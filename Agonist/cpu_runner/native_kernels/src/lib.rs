@@ -20,6 +20,12 @@ use model::{
 use pool::{WorkerPool, AFFINITY_E_CORES_ONLY, AFFINITY_P_CORES_ONLY};
 use quant::{DType, PackMode, PackedMatrix};
 
+/// Version of the C ABI consumed by the isolated RSI worker.
+#[no_mangle]
+pub extern "C" fn aleph_runtime_abi_version() -> u32 {
+    1
+}
+
 #[repr(C)]
 pub struct CpuCapsC {
     pub avx2: i32,

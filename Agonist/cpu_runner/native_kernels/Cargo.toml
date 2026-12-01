@@ -7,6 +7,13 @@ edition = "2021"
 name = "aleph_cpu_kernels"
 crate-type = ["cdylib"]
 
+[features]
+default = []
+rsi-rope-chunks = []
+rsi-q4-p16-avx2 = []
+rsi-q4-vnni-split-dot = []
+rsi-q4-vnni-pair-schedule = []
+
 [profile.release]
 opt-level = 3
 lto = "fat"

@@ -24,6 +24,12 @@ jobs:
         run: |
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install pytest numpy psutil safetensors tokenizers
+          python -m pip install -e .
+      - name: Verify RSI resident and reconstructed native fixtures
+        run: |
+          mkdir -p native-certstop-receipts
+          python -c "from Agonist.cpu_runner import native_backend as nb; assert nb.is_available()"
+          python -m pytest -v Agonist/cpu_runner/test_rsi_runtime.py tests/unit/test_rsi_deployment.py tests/unit/test_rsi_ladder.py tests/unit/test_rsi_factorial.py tests/unit/test_rsi_confirm.py tests/unit/test_rsi_handoff.py --junitxml=native-certstop-receipts/rsi-junit.xml
       - name: Verify native shared-prefill parity and guards
         run: |
           mkdir -p native-certstop-receipts
@@ -31,6 +37,69 @@ jobs:
           python -m pytest -s -v Agonist/cpu_runner/test_native_shared_prefill.py --junitxml=native-certstop-receipts/junit.xml | tee native-certstop-receipts/pytest.txt
       - name: Verify completion deployment API and packed checkpoint loading
         run: python -m pytest -v Agonist/cpu_runner/test_serve.py
+      - name: Build reviewed RSI-K01 candidate and verify exact RoPE parity
+        working-directory: Agonist/cpu_runner/native_kernels
+        run: |
+          cargo test --release rsi_k01_matches_indexed_reference
+          cargo test --release --features rsi-rope-chunks --target-dir "${RUNNER_TEMP}/rsi-k01" rsi_k01_matches_indexed_reference
+          cargo build --release --features rsi-rope-chunks --target-dir "${RUNNER_TEMP}/rsi-k01"
+      - name: Run paired baseline and candidate binaries and retain fixture receipt
+        run: |
+          python -m Agonist.cpu_runner.rsi_fixture_benchmark \
+            --baseline-library Agonist/cpu_runner/native_kernels/target/release/libaleph_cpu_kernels.so \
+            --candidate-library "${RUNNER_TEMP}/rsi-k01/release/libaleph_cpu_kernels.so" \
+            --out native-certstop-receipts/rsi-k01.json
+      - name: Build RSI-K02 AVX2 fallback and test bitwise scalar parity
+        working-directory: Agonist/cpu_runner/native_kernels
+        run: |
+          cargo test --release --features rsi-q4-p16-avx2 --target-dir "${RUNNER_TEMP}/rsi-k02" rsi_k02_matches_scalar_p16
+          cargo build --release --features rsi-q4-p16-avx2 --target-dir "${RUNNER_TEMP}/rsi-k02"
+      - name: Qualify RSI-K02 on Q4 medium fixture and retain matched receipt
+        run: |
+          python -m Agonist.cpu_runner.rsi_fixture_benchmark \
+            --candidate k02 \
+            --baseline-library Agonist/cpu_runner/native_kernels/target/release/libaleph_cpu_kernels.so \
+            --candidate-library "${RUNNER_TEMP}/rsi-k02/release/libaleph_cpu_kernels.so" \
+            --out native-certstop-receipts/rsi-k02.json
+      - name: Build RSI-K03 VNNI split-dot and test original parity
+        working-directory: Agonist/cpu_runner/native_kernels
+        run: |
+          cargo test --release --features rsi-q4-vnni-split-dot --target-dir "${RUNNER_TEMP}/rsi-k03" rsi_k03_split_dot_matches_original -- --nocapture
+          cargo build --release --features rsi-q4-vnni-split-dot --target-dir "${RUNNER_TEMP}/rsi-k03"
+      - name: Qualify RSI-K03 on single-stream Q4 fixture when supported
+        run: |
+          python -m Agonist.cpu_runner.rsi_fixture_benchmark \
+            --candidate k03 \
+            --baseline-library Agonist/cpu_runner/native_kernels/target/release/libaleph_cpu_kernels.so \
+            --candidate-library "${RUNNER_TEMP}/rsi-k03/release/libaleph_cpu_kernels.so" \
+            --out native-certstop-receipts/rsi-k03.json
+      - name: Build RSI-K04 pair scheduling and verify exact tile coverage
+        working-directory: Agonist/cpu_runner/native_kernels
+        run: |
+          cargo test --release --features rsi-q4-vnni-pair-schedule --target-dir "${RUNNER_TEMP}/rsi-k04" rsi_k04_pair_schedule_covers_tiles_exactly_once
+          cargo build --release --features rsi-q4-vnni-pair-schedule --target-dir "${RUNNER_TEMP}/rsi-k04"
+      - name: Qualify RSI-K04 on multi-threaded single-stream Q4 fixture
+        run: |
+          python -m Agonist.cpu_runner.rsi_fixture_benchmark \
+            --candidate k04 \
+            --baseline-library Agonist/cpu_runner/native_kernels/target/release/libaleph_cpu_kernels.so \
+            --candidate-library "${RUNNER_TEMP}/rsi-k04/release/libaleph_cpu_kernels.so" \
+            --out native-certstop-receipts/rsi-k04.json
+      - name: Build K05 combined split-dot and pair-schedule binary
+        working-directory: Agonist/cpu_runner/native_kernels
+        run: |
+          cargo build --release --features rsi-q4-vnni-split-dot,rsi-q4-vnni-pair-schedule --target-dir "${RUNNER_TEMP}/rsi-k05"
+      - name: Evaluate balanced K03 x K04 factorial at two widths
+        run: |
+          for variant in q4-medium q4-wide; do
+            python -m Agonist.cpu_runner.rsi_factorial \
+              --variant "$variant" \
+              --control-library Agonist/cpu_runner/native_kernels/target/release/libaleph_cpu_kernels.so \
+              --split-library "${RUNNER_TEMP}/rsi-k03/release/libaleph_cpu_kernels.so" \
+              --pair-library "${RUNNER_TEMP}/rsi-k04/release/libaleph_cpu_kernels.so" \
+              --both-library "${RUNNER_TEMP}/rsi-k05/release/libaleph_cpu_kernels.so" \
+              --out "native-certstop-receipts/rsi-k05-${variant}.json" || exit $?
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

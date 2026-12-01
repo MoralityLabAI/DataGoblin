@@ -13,6 +13,8 @@ use crate::kernels_p16::{
     gemm_fp32_p16_scalar, gemm_q4_p16_avx512_vnni, gemm_q4_p16_scalar, gemm_q8_p16_avx512_vnni,
     gemm_q8_p16_scalar, residual_add_avx512, rmsnorm_row_avx512, silu_mul_row_avx512,
 };
+#[cfg(feature = "rsi-q4-p16-avx2")]
+use crate::kernels_p16::gemm_q4_p16_avx2;
 use crate::pool::WorkerPool;
 use crate::quant::{
     bf16_to_f32, f32_to_bf16, pad_up, quantize_q4_row_raw, quantize_q8_row_raw, ActQ4, ActQ8,
@@ -260,6 +262,18 @@ pub fn prepare_activations(
         }
     }
 }
+/// Number of complete or trailing work units for a P16 output tile span.
+#[inline(always)]
+fn tile_units(n_tiles: usize, stride: usize) -> usize {
+    n_tiles.div_ceil(stride)
+}
+
+/// Map a non-overlapping range of work units to its corresponding tile span.
+#[inline(always)]
+fn tile_range(n_tiles: usize, stride: usize, start: usize, end: usize) -> (usize, usize) {
+    (start * stride, (end * stride).min(n_tiles))
+}
+
 
 /// Parallel linear projection: `out[b, r] = sum_k x[b, k] * w[r, k]`.
 /// `out` has shape `[batch, w.out_features]`.
@@ -305,8 +319,18 @@ pub fn matmul_linear(
     // Prepacked16 fast path: work units are 16-row tiles!
     if w.pack_mode == PackMode::Prepacked16 {
         let n_tiles = w.n_pad / 16;
-        let min_grain = 2usize;
-        pool.parallel_for(n_tiles, min_grain, |rt_start, rt_end| unsafe {
+        // K04: keep two output tiles together for the B=1 VNNI Q4 microkernel.
+        // Other paths and the default build retain the original scheduling.
+        let paired = cfg!(feature = "rsi-q4-vnni-pair-schedule")
+            && batch == 1
+            && w.dtype == DType::Q4
+            && eff_isa == IsaMode::Avx512
+            && caps.avx512vnni;
+        let stride = if paired { 2 } else { 1 };
+        let units = tile_units(n_tiles, stride);
+        let min_grain = if paired { 1 } else { 2 };
+        pool.parallel_for(units, min_grain, |start, end| unsafe {
+            let (rt_start, rt_end) = tile_range(n_tiles, stride, start, end);
             let out_p = out_ptr as *mut f32;
             match &w.data {
                 PackedData::Q4P16 { qs, d_f16 } => {
@@ -316,6 +340,11 @@ pub fn matmul_linear(
                     if eff_isa == IsaMode::Avx512 && caps.avx512vnni {
                         gemm_q4_p16_avx512_vnni(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
                     } else {
+                        #[cfg(feature = "rsi-q4-p16-avx2")]
+                        if eff_isa != IsaMode::Scalar && caps.avx2 {
+                            gemm_q4_p16_avx2(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
+                            return;
+                        }
                         gemm_q4_p16_scalar(qs, d_f16, qx_p, sx_p, bx_p, out_p, batch, n, k_pad, rt_start, rt_end);
                     }
                 }
@@ -1622,6 +1651,7 @@ pub fn rope_apply_interleaved(
     sin_row: &[f32],
 ) {
     let half = head_dim / 2;
+    #[cfg(not(feature = "rsi-rope-chunks"))]
     for h in 0..n_heads {
         let hv = &mut vec[h * head_dim..(h + 1) * head_dim];
         for p in 0..half {
@@ -1631,6 +1661,24 @@ pub fn rope_apply_interleaved(
             let s = sin_row[p];
             hv[2 * p] = a * c - b * s;
             hv[2 * p + 1] = a * s + b * c;
+        }
+    }
+    // RSI-K01: hoist bounds checks and expose independent pair operations to
+    // the optimizer, with exactly the original arithmetic and odd-tail behavior.
+    #[cfg(feature = "rsi-rope-chunks")]
+    {
+        if n_heads == 0 || head_dim == 0 {
+            return;
+        }
+        let cos = &cos_row[..half];
+        let sin = &sin_row[..half];
+        for hv in vec[..n_heads * head_dim].chunks_exact_mut(head_dim) {
+            for (pair, (&c, &s)) in hv.chunks_exact_mut(2).zip(cos.iter().zip(sin.iter())) {
+                let a = pair[0];
+                let b = pair[1];
+                pair[0] = a * c - b * s;
+                pair[1] = a * s + b * c;
+            }
         }
     }
 }
@@ -1767,5 +1815,68 @@ unsafe fn axpy_f32_avx2(dst: *mut f32, src: *const f32, alpha: f32, n: usize) {
     while i < n {
         *dst.add(i) += alpha * *src.add(i);
         i += 1;
+    }
+}
+
+
+#[cfg(test)]
+mod rsi_rope_tests {
+    use super::rope_apply_interleaved;
+
+    #[test]
+    fn rsi_k01_matches_indexed_reference() {
+        for heads in [1, 3, 8] {
+            for dim in [1, 2, 15, 16, 32, 64, 128] {
+                let cos: Vec<f32> = (0..dim / 2).map(|p| (p as f32 * 0.17).cos()).collect();
+                let sin: Vec<f32> = (0..dim / 2).map(|p| (p as f32 * 0.17).sin()).collect();
+                let input: Vec<f32> = (0..heads * dim + 3)
+                    .map(|i| (i as f32 * 0.31).sin()).collect();
+                let mut reference = input.clone();
+                for h in 0..heads {
+                    for p in 0..dim / 2 {
+                        let idx = h * dim + 2 * p;
+                        let a = reference[idx];
+                        let b = reference[idx + 1];
+                        reference[idx] = a * cos[p] - b * sin[p];
+                        reference[idx + 1] = a * sin[p] + b * cos[p];
+                    }
+                }
+                let mut actual = input;
+                rope_apply_interleaved(&mut actual, heads, dim, &cos, &sin);
+                assert_eq!(actual.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
+                           reference.iter().map(|x| x.to_bits()).collect::<Vec<_>>());
+            }
+        }
+    }
+}
+
+
+#[cfg(test)]
+mod rsi_k04_tests {
+    use super::{tile_range, tile_units, WorkerPool};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[test]
+    fn rsi_k04_pair_schedule_covers_tiles_exactly_once() {
+        for threads in [1usize, 2, 4] {
+            let pool = WorkerPool::new(threads, 0);
+            for n in [0usize, 1, 2, 3, 7, 8, 15, 16, 17, 63, 64, 65, 257] {
+                for stride in [1usize, 2] {
+                    for _ in 0..5 {
+                        let hits: Vec<AtomicUsize> = (0..n).map(|_| AtomicUsize::new(0)).collect();
+                        pool.parallel_for(tile_units(n, stride), if stride == 2 { 1 } else { 2 },
+                            |start, end| {
+                                let (a, b) = tile_range(n, stride, start, end);
+                                assert!(a <= b && b <= n && a % stride == 0);
+                                assert!(b == n || b % stride == 0);
+                                for hit in &hits[a..b] {
+                                    hit.fetch_add(1, Ordering::Relaxed);
+                                }
+                            });
+                        assert!(hits.iter().all(|x| x.load(Ordering::Relaxed) == 1));
+                    }
+                }
+            }
+        }
     }
 }

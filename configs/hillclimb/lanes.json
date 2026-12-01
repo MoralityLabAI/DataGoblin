@@ -56,10 +56,22 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "rsi_runtime_fixture"]
     }
   },
   "recipes": {
+    "rsi_runtime_fixture": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "2G"},
+      "description": "Run a CPU-only RSI resident/profile deployment fixture using a prebuilt native library. No agent code, weight download, or promotion.",
+      "argv": ["{python}", "-m", "Agonist.cpu_runner.rsi_runtime", "--fixture", "--dtype", "fp32",
+               "--baseline", "auto:1:os_default", "--candidate", "scalar:1:os_default",
+               "--candidate", "auto:2:os_default", "--thread-cap", "2", "--deployment-study",
+               "--budget-s", "240", "--out", "{out}/rsi_fixture.json"],
+      "mkdir_out": true,
+      "params": {}
+    },
     "bench_make": {
       "tier": "offline",
       "timeout_seconds": 120,
