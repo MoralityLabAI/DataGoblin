@@ -1,0 +1,132 @@
+{
+  "schema": "dg-spar-mats-codenames-bulk-replay-v1",
+  "status": "candidate_only",
+  "source": {
+    "repository": "marichkakorolyuk/codenames-ai",
+    "commit": "9d3272c822b9096a43398deab02a98481d4249a3",
+    "tree_sha": "c44fbf60c32283fe58624c20653f23afff5aa2a3",
+    "license_notice_ref": "marichkakorolyuk/codenames-ai@9d3272c822b9096a43398deab02a98481d4249a3:LICENSE"
+  },
+  "counts": {
+    "source_files": 6,
+    "source_bytes": 3691941,
+    "started_games": 70,
+    "validated_unique_games": 64,
+    "held_games": 6,
+    "candidate_text_bytes": 125473,
+    "clues": 418,
+    "guesses": 958,
+    "snapshots": 482,
+    "correct": 633,
+    "wrong": 325,
+    "accepted_tokens": 0
+  },
+  "files": [
+    {
+      "path": "ai_game_logs/gemini-2.5-pro-preview-claude3.7_10games.txt",
+      "blob_sha": "7ba8ccda73bba244ee59b14fb9b9227a73235cd9",
+      "source_bytes": 406512,
+      "source_lines": 8208,
+      "started_games": 10,
+      "replay_pass": 7,
+      "held_games": 3,
+      "holds": [
+        {
+          "line_start": 725,
+          "line_end": 2021,
+          "reason": "Error: snapshot board row"
+        },
+        {
+          "line_start": 2022,
+          "line_end": 2975,
+          "reason": "Error: snapshot board row"
+        },
+        {
+          "line_start": 7108,
+          "line_end": 7241,
+          "reason": "Error: incomplete game or corroboration"
+        }
+      ]
+    },
+    {
+      "path": "ai_game_logs/gpt4.1-claude3.7_10games.txt",
+      "blob_sha": "2aae18595ab61a5168900e87e43194d71118ea80",
+      "source_bytes": 534961,
+      "source_lines": 9449,
+      "started_games": 10,
+      "replay_pass": 9,
+      "held_games": 1,
+      "holds": [
+        {
+          "line_start": 8932,
+          "line_end": 9114,
+          "reason": "Error: snapshot board row"
+        }
+      ]
+    },
+    {
+      "path": "ai_game_logs/gpt4o-x2+sonnet__sonnet-x3_10games.txt",
+      "blob_sha": "fe17b0fe3f3ed6d8c8f4def4ffd1de2e81168012",
+      "source_bytes": 647366,
+      "source_lines": 11470,
+      "started_games": 10,
+      "replay_pass": 9,
+      "held_games": 1,
+      "holds": [
+        {
+          "line_start": 1165,
+          "line_end": 2582,
+          "reason": "Error: snapshot board row"
+        }
+      ]
+    },
+    {
+      "path": "ai_game_logs/gpt4o-x2+sonnet__sonnet-x3_20games.txt",
+      "blob_sha": "c4c120686fa40e5b611d986c84ab4c48c76bf868",
+      "source_bytes": 998478,
+      "source_lines": 17679,
+      "started_games": 20,
+      "replay_pass": 20,
+      "held_games": 0,
+      "holds": []
+    },
+    {
+      "path": "ai_game_logs/gpt4o__claude_10games.txt",
+      "blob_sha": "765a3d5e64a51e3cfdccb8f1b97d929a2c91bc3b",
+      "source_bytes": 475493,
+      "source_lines": 8151,
+      "started_games": 10,
+      "replay_pass": 9,
+      "held_games": 1,
+      "holds": [
+        {
+          "line_start": 4374,
+          "line_end": 5371,
+          "reason": "Error: snapshot board row"
+        }
+      ]
+    },
+    {
+      "path": "ai_game_logs/openai-gpt-4.1+claude__openai-gpt-4.1_10games.txt",
+      "blob_sha": "b390db9688a1922363baedfd5b370f96c527a889",
+      "source_bytes": 629131,
+      "source_lines": 10706,
+      "started_games": 10,
+      "replay_pass": 10,
+      "held_games": 0,
+      "holds": []
+    }
+  ],
+  "mutation_tests": {
+    "tested": 192,
+    "rejected": 192
+  },
+  "scope": "Dedup initial board+color assignment against six structured pilot games and across this batch. Parse only allowlisted event markers, not agent prose. Final board contains retrospective hidden information; do not use as operative policy input.",
+  "related_hf": "https://huggingface.co/datasets/mariiakoroliuk/codenames-AI",
+  "limits": [
+    "No exact DG tokenizer, no upstream log license or dataset root split; zero admitted tokens.",
+    "Raw text log rows are not independent trajectories. Hub records remain unprocessed.",
+    "Board snapshots validate assignments and counts, not revealed word flags (not available in printed view)."
+  ],
+  "accepted_tokens": 0
+}
