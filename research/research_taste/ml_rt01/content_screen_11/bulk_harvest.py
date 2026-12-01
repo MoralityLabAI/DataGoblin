@@ -238,7 +238,7 @@ def source_family(repo, path):
     return stem + ":" + "/".join(path.split("/")[:-1])
 
 
-def run(manifest_path, receipts_path, tokenizer_path, output, workers):
+def run(manifest_path, receipts_path, tokenizer_path, output, workers, direct_only=False):
     for name in ("content_screen_04", "content_screen_05", "content_screen_03"):
         sys.path.insert(0, str(ROOT / name))
     import bulk_screen as gate
@@ -257,9 +257,21 @@ def run(manifest_path, receipts_path, tokenizer_path, output, workers):
     m, allow, queue = hosted.load_manifest(manifest_path)
     root = manifest_path.parent.resolve()
     qindex = {r["blob_sha"]: r for r in queue}
-    receipts = jsonl(receipts_path)
-    if len(receipts) != len(qindex) or {r["blob_sha"] for r in receipts} != set(qindex):
-        raise ValueError("hosted receipt queue mismatch")
+    if receipts_path is None:
+        ledger = m["mlrt12_frozen_source_ledger"]
+        frozen_bytes = b"".join(safe_path(root, name).read_bytes() for name in ledger["shards"])
+        if sha(frozen_bytes) != "1a29e0fe0ddc33359d2c3f5f329df9cc60e08117f2dfc8d621bcdd1998a22121":
+            raise ValueError("frozen source ledger digest mismatch")
+        receipts = [json.loads(line) for line in frozen_bytes.splitlines() if line.strip()]
+        if (len(receipts) != 230 or len({r["blob_sha"] for r in receipts}) != 230
+                or sum(r["raw_review_tokens"] for r in receipts) != 405387
+                or any(r["status"] != "verified_review_required" or r.get("source_verified") is not True
+                       or r.get("protected_scope_terms") is not False for r in receipts)):
+            raise ValueError("frozen source ledger selection mismatch")
+    else:
+        receipts = jsonl(receipts_path)
+        if len(receipts) != len(qindex) or {r["blob_sha"] for r in receipts} != set(qindex):
+            raise ValueError("hosted receipt queue mismatch")
     for row in receipts:
         ref = qindex[row["blob_sha"]]
         if row.get("training_admission") is not False or any(
@@ -332,7 +344,7 @@ def run(manifest_path, receipts_path, tokenizer_path, output, workers):
         return "eligible"
 
     states = collections.Counter(state(r) for r in receipts)
-    candidates = [r for r in receipts if state(r) == "eligible"]
+    candidates = [] if direct_only else [r for r in receipts if state(r) == "eligible"]
     candidates.sort(key=lambda r: (-r["raw_review_tokens"], r["repository"], r["path"]))
 
     def fetch(r):
@@ -349,6 +361,7 @@ def run(manifest_path, receipts_path, tokenizer_path, output, workers):
 
     output.mkdir(parents=True, exist_ok=False)
     summary = {"schema": "mlrt11-bulk-prose-summary-v1", "direct_records": len(direct_rows),
+               "source_ledger_mode": "frozen" if receipts_path is None else "live", "direct_only": direct_only,
                "direct_core_tokens": sum(r["core_tokens"] for r in direct_rows),
                "direct_core_characters": sum(r["core_characters"] for r in direct_rows),
                "triage_counts": dict(states), "attempted_documents": len(candidates),
@@ -434,7 +447,8 @@ def self_test():
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--manifest", type=Path, default=ROOT / "manifest.json")
-    p.add_argument("--receipts", type=Path)
+    p.add_argument("--receipts", type=Path, help="live full receipt ledger; omit to use frozen verified subset")
+    p.add_argument("--direct-only", action="store_true", help="count committed text without source network reads")
     p.add_argument("--tokenizer", type=Path)
     p.add_argument("--out", type=Path)
     p.add_argument("--workers", type=int, default=6)
@@ -443,9 +457,9 @@ def main():
     if args.self_test:
         self_test()
         return
-    if not args.receipts or not args.tokenizer or not args.out or not 1 <= args.workers <= 8:
-        p.error("--receipts, --tokenizer, --out, workers 1..8 required")
-    run(args.manifest, args.receipts, args.tokenizer, args.out, args.workers)
+    if not args.tokenizer or not args.out or not 1 <= args.workers <= 8:
+        p.error("--tokenizer, --out, workers 1..8 required")
+    run(args.manifest, args.receipts, args.tokenizer, args.out, args.workers, args.direct_only)
 
 
 if __name__ == "__main__":
