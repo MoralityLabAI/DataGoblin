@@ -41,7 +41,7 @@ jobs:
           path: ${{ runner.temp }}/research-index
       - name: Count original review shards
         run: python pre-train/data-sets/next-1150m/elimadi-todd/count_review.py --out "$RUNNER_TEMP/et-initial"
-      - name: Harvest pinned source blobs and four licensed whole papers
+      - name: Harvest pinned source blobs and five licensed whole papers
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

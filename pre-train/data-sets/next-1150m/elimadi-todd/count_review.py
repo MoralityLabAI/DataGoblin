@@ -4,18 +4,24 @@ The output is a review-only private staging payload, never an admission ledger.
 No imported candidate code is executed. License notices stay with each record.
 """
 import argparse
-from collections import Counter
 import hashlib
 import json
-from pathlib import Path
 import re
 import sys
+from collections import Counter
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from harvest_public_code import tokenizer, TOKENIZER_SHA
+from harvest_public_code import TOKENIZER_SHA, tokenizer  # noqa: E402
 
-SENSITIVE = re.compile(r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|(?:ghp_|github_pat_|hf_|sk-(?:proj-|ant-)?)[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|xox[baprs]-[A-Za-z0-9-]{10,}|(?:[A-Z]:[\\/]Users[\\/][^\\/\s]+|/home/[^/\s]+|/Users/[^/\s]+)", re.I)
+SENSITIVE = re.compile(
+    r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|"
+    r"(?:ghp_|github_pat_|hf_|sk-(?:proj-|ant-)?)[A-Za-z0-9_-]{20,}|"
+    r"AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|xox[baprs]-[A-Za-z0-9-]{10,}|"
+    r"(?:[A-Z]:[\\/]Users[\\/][^\\/\s]+|/home/[^/\s]+|/Users/[^/\s]+)",
+    re.I,
+)
 
 
 def digest(raw):
@@ -48,7 +54,8 @@ def main():
                     raise ValueError("invalid custody state")
                 if row["license"] != "MIT" or "Permission is hereby granted" not in row["license_text"]:
                     raise ValueError("missing MIT notice")
-                if row["lane"] not in {"code", "research_taste"} or not re.fullmatch(r"[a-f0-9]{40}", row["git_blob_sha1"]):
+                if (row["lane"] not in {"code", "research_taste"}
+                        or not re.fullmatch(r"[a-f0-9]{40}", row["git_blob_sha1"])):
                     raise ValueError("invalid source identity or lane")
                 if SENSITIVE.search(text) or "\x00" in text or len(text) < 100:
                     rejects["content_gate"] += 1
@@ -88,7 +95,8 @@ def main():
         "payload_sha256": digest((out / "review-candidates.jsonl").read_bytes()),
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    (out / "inventory.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records), encoding="utf-8")
+    inventory = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records)
+    (out / "inventory.jsonl").write_text(inventory, encoding="utf-8")
     print(json.dumps(summary, indent=2))
     if not counts:
         raise ValueError("no surviving candidate tokens")

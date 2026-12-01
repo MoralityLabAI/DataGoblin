@@ -7,26 +7,39 @@ No imported notebook/code is executed.
 """
 import argparse
 import base64
+import contextlib
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
 import tempfile
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 LIB = ROOT / "papers" / "2026" / "elimadi-todd-intake"
 TOKENIZER_SHA256 = "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
 MAX_BLOB = 8 * 1024 * 1024
 MAX_PDF = 80 * 1024 * 1024
-SECRET = re.compile(r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|(?:ghp_|github_pat_|hf_|sk-(?:proj-|ant-)?)[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|xox[baprs]-[0-9A-Za-z-]{10,}")
+SECRET = re.compile(
+    r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|"
+    r"(?:ghp_|github_pat_|hf_|sk-(?:proj-|ant-)?)[A-Za-z0-9_-]{20,}|"
+    r"AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|xox[baprs]-[0-9A-Za-z-]{10,}"
+)
 PERSONAL = re.compile(r"(?:[A-Z]:[\\/]Users[\\/][^\\/\s]+|/home/[^/\s]+|/Users/[^/\s]+)")
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-EXCLUDE = re.compile(r"(?i)(?:^|/)(?:vendor|node_modules|generated|dist|build|checkpoints?|datasets?|data|dataset_files|tasks?|test[^/]*|eval[^/]*|fixtures?|heldout|sealed|golden|answers?|solutions?|outputs?|logs?)(?:[._/-]|$)")
-SITE = {"brokttv/adam", "brokttv/brokttv", "brokttv/majority", "brokttv/blog-2", "brokttv/blog-consciousness-", "ericwtodd/ericwtodd.github.io", "ericwtodd/functionsweb", "ericwtodd/algebra-web"}
+EXCLUDE = re.compile(
+    r"(?i)(?:^|/)(?:vendor|node_modules|generated|dist|build|checkpoints?|datasets?|data|dataset_files|"
+    r"tasks?|test[^/]*|eval[^/]*|fixtures?|heldout|sealed|golden|answers?|solutions?|outputs?|logs?)"
+    r"(?:[._/-]|$)"
+)
+SITE = {
+    "brokttv/adam", "brokttv/brokttv", "brokttv/majority", "brokttv/blog-2",
+    "brokttv/blog-consciousness-", "ericwtodd/ericwtodd.github.io", "ericwtodd/functionsweb",
+    "ericwtodd/algebra-web",
+}
 
 
 def sha(raw):
@@ -148,7 +161,8 @@ def main():
     from tokenizers import Tokenizer
     tok = Tokenizer.from_file(str(args.tokenizer))
     tok.encode_special_tokens = True
-    if tok.get_vocab_size() != 49152 or tok.encode("∀ x, x = x", add_special_tokens=False).ids != [22052, 218, 1792, 28, 1792, 446, 1792]:
+    fixture = tok.encode("∀ x, x = x", add_special_tokens=False).ids
+    if tok.get_vocab_size() != 49152 or fixture != [22052, 218, 1792, 28, 1792, 446, 1792]:
         raise ValueError("tokenizer fixture mismatch")
     seen_text = set(args.prior_text_sha256.read_text().split()) if args.prior_text_sha256 else set()
     prior_blobs = set(args.prior_blob_sha1.read_text().split()) if args.prior_blob_sha1 else set()
@@ -201,11 +215,12 @@ def main():
                 # Use Git transport first to avoid the public REST API rate limit.
                 scratch = tempfile.TemporaryDirectory(prefix="dg-et-")
                 git_dir = None
-                try:
+                with contextlib.suppress(Exception):
                     git_dir = checkout_tree(name, repo["tree"], Path(scratch.name) / "repo")
-                except Exception:
-                    pass
-                license_rows = [r for r in files if "/" not in r["path"] and re.fullmatch(r"(?i)(LICEN[CS]E|COPYING)(\.[a-z0-9]+)?", r["path"])]
+                license_rows = [
+                    r for r in files if "/" not in r["path"]
+                    and re.fullmatch(r"(?i)(LICEN[CS]E|COPYING)(\.[a-z0-9]+)?", r["path"])
+                ]
                 try:
                     if not license_rows:
                         raise ValueError("root license missing")
@@ -226,7 +241,8 @@ def main():
                     try:
                         raw = read_blob(name, row, git_dir)
                         text = decode_source(raw, p)
-                        if re.search(r"(?i)copyright|all rights reserved", text) and not p.lower().endswith("readme.md"):
+                        if (re.search(r"(?i)copyright|all rights reserved", text)
+                                and not p.lower().endswith("readme.md")):
                             raise ValueError("file-level rights review")
                         lane = "research_taste" if ext in {".md", ".rst", ".tex"} else "code"
                         accept(text, raw, {"repo": name, "source_revision": repo["tree"],

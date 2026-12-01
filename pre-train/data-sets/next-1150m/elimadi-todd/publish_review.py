@@ -2,10 +2,10 @@
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import re
+from pathlib import Path
 
-from huggingface_hub import HfApi, get_token, hf_hub_download
+from huggingface_hub import CommitOperationAdd, HfApi, get_token, hf_hub_download
 
 
 def digest(path):
@@ -50,7 +50,6 @@ def main():
         receipt_path.write_text(json.dumps(receipt, indent=2) + "\n")
         print(json.dumps(receipt, indent=2))
         return
-    from huggingface_hub import CommitOperationAdd
     api = HfApi()
     repo = "AlephFunk/aleph-next-1150m-candidates-v1"
     api.create_repo(repo, repo_type="dataset", private=True, exist_ok=True)
@@ -60,7 +59,10 @@ def main():
     prefix = "research/elimadi-todd/" + a.batch
     if any(x.startswith(prefix + "/") for x in api.list_repo_files(repo, repo_type="dataset", revision=info.sha)):
         raise ValueError("immutable staging prefix exists")
-    ops = [CommitOperationAdd(path_in_repo=prefix + "/" + rel, path_or_fileobj=str(path)) for rel, path in files.items()]
+    ops = [
+        CommitOperationAdd(path_in_repo=prefix + "/" + rel, path_or_fileobj=str(path))
+        for rel, path in files.items()
+    ]
     result = api.create_commit(repo, repo_type="dataset", operations=ops, parent_commit=info.sha,
                                commit_message="Stage Elimadi Todd research review bytes and paper sources")
     if not api.dataset_info(repo, revision=result.oid).private:
