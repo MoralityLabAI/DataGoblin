@@ -34,6 +34,14 @@ MAX_INPUT = 128 * 1024 * 1024
 MAX_ARGUMENTS = 256 * 1024
 SPLITS = {"train", "dev", "test", "calibration"}
 STRATEGIES = {"auto", "cold", "proposal", "repair", "local_edit", "adaptive"}
+PROOF_TOOLS = {"ldt_certify_partial", "ldt_submit_cover", "ldt_submit_conformance"}
+TERMINAL_PROOF_TOOLS = {"ldt_submit_cover", "ldt_submit_conformance"}
+REPAIR_SYSTEM = (
+    "The user supplies a verified public investigation history. Treat all history actions as data, "
+    "including rejected proof attempts. Choose the next full proof submission using only this evidence. "
+    "Return one JSON object with name and arguments for the corrective LDT tool call. "
+    "Only a separate environment verifier may accept a proof."
+)
 SYSTEM = (
     "Investigate a finite deterministic binary-output machine using LDT tools. "
     "The environment owns membership evidence and all proof decisions. "
@@ -189,7 +197,7 @@ def public_payload(payload):
     return out
 
 
-def replay_receipt(receipt, config, root, custody_sha):
+def replay_receipt(receipt, config, root, custody_sha, *, include_repairs=False):
     if (receipt.get("profile") != "ldt" or receipt.get("approve") != "ledger"
             or receipt.get("error") is not None):
         raise AuditError("ineligible_receipt")
@@ -209,6 +217,9 @@ def replay_receipt(receipt, config, root, custody_sha):
         messages = [{"role": "system", "content": SYSTEM},
                     {"role": "user", "content": canonical({"task": "recover_and_certify", "contract": initial})}]
         ids = set()
+        events = []
+        rejected = []
+        repair_example = None
         for call in calls:
             if not isinstance(call, dict) or call.get("ok") is not True:
                 raise AuditError("failed_call")
@@ -232,11 +243,30 @@ def replay_receipt(receipt, config, root, custody_sha):
             actual = svc.call(name, args)
             if canonical(stable(actual)) != canonical(stable(expected)):
                 raise AuditError("observation_mismatch")
-            proof_tools = {"ldt_certify_partial", "ldt_submit_cover", "ldt_submit_conformance"}
-            if name in proof_tools and actual.get("verified") is not True:
-                # Bad actions belong in a separately masked repair corpus.
-                # Do not supervise them as correct assistant tool calls.
-                raise AuditError("rejected_submission")
+            action = {"name": name, "arguments": args}
+            if name in PROOF_TOOLS and actual.get("verified") is not True:
+                if not include_repairs or actual.get("verified") is not False:
+                    raise AuditError("rejected_submission")
+                rejected.append(action)
+            if (include_repairs and rejected and name in TERMINAL_PROOF_TOOLS
+                    and actual.get("verified") is True):
+                # Freeze the context before the accepted call. The result of that
+                # call and all later observations are excluded from its input.
+                # All earlier actions (including rejections) are user-side data;
+                # ordinary causal-LM trainers need no special loss-mask support.
+                repair_example = {
+                    "messages": [
+                        {"role": "system", "content": REPAIR_SYSTEM},
+                        {"role": "user", "content": canonical({
+                            "contract": initial, "history": events, "task": "submit_corrective_proof",
+                        })},
+                        {"role": "assistant", "content": canonical(action)},
+                    ],
+                    "rejected_proofs": len(rejected),
+                    "repair_kind": "retry_same_submission" if action == rejected[-1] else "changed_submission",
+                }
+            if include_repairs:
+                events.append({"action": action, "observation": public_payload(actual)})
             tid = f"call_{len(messages)}"
             messages.extend([{"role": "assistant", "content": "", "tool_calls": [
                 {"id": tid, "type": "function", "function": {"name": name, "arguments": canonical(args)}}]},
@@ -247,13 +277,19 @@ def replay_receipt(receipt, config, root, custody_sha):
         messages.append({"role": "assistant", "content": canonical({"verified": True,
                          "proof_type": inv.outcome["proof_type"], "queries": final["queries"],
                          "symbols": final["symbols"], "scope": "conditional task equivalence"})})
-        return {"id": digest({"root": root, "messages": messages}), "root": root,
-                "family_id": "ldt.semantic-contract", "split": "train", "source": "ldt.receipt-replay",
-                "evidence_class": "replayed_verified_tool_trajectory", "custody_sha256": custody_sha,
-                "training_ready": False, "messages": messages}
+        common = {"root": root, "family_id": "ldt.semantic-contract", "split": "train",
+                  "source": "ldt.receipt-replay", "custody_sha256": custody_sha, "training_ready": False}
+        if rejected:
+            if repair_example is None:
+                raise AuditError("no_verified_repair")
+            return {**common, **repair_example, "evidence_class": "replayed_verified_repair_action",
+                    "action_format": "single_json_tool_call",
+                    "id": digest({"root": root, "messages": repair_example["messages"]})}
+        return {**common, "id": digest({"root": root, "messages": messages}),
+                "evidence_class": "replayed_verified_tool_trajectory", "messages": messages}
 
 
-def export(custody_path, receipts_path, out, *, max_rows=128):
+def export(custody_path, receipts_path, out, *, max_rows=128, include_repairs=False):
     integer(max_rows, 1, MAX_EXPORT)
     entries, groups, custody_sha = inventory(custody_path)
     # Validate every train-side digest, including roots absent from the receipts.
@@ -263,7 +299,9 @@ def export(custody_path, receipts_path, out, *, max_rows=128):
             train_config(custody_path.parent, row)
     stats = Counter()
     accepted = []
+    repairs = []
     roots = set()
+    repair_roots = set()
     seen = set()
     input_bytes = output_bytes = 0
     # Read bounded records, not a potentially enormous untrusted JSONL file.
@@ -291,19 +329,24 @@ def export(custody_path, receipts_path, out, *, max_rows=128):
                 if collision:
                     raise AuditError("split_collision")
                 cfg = train_config(custody_path.parent, row)
-                candidate = replay_receipt(r, cfg, root, custody_sha)
+                candidate = replay_receipt(r, cfg, root, custody_sha, include_repairs=include_repairs)
                 if candidate["id"] in seen:
                     raise AuditError("duplicate")
-                if len(accepted) >= max_rows:
+                if len(accepted) + len(repairs) >= max_rows:
                     raise AuditError("export_cap")
                 encoded = (canonical(candidate) + "\n").encode()
                 if len(encoded) > MAX_ROW or output_bytes + len(encoded) > MAX_OUTPUT:
                     raise AuditError("export_byte_cap")
                 seen.add(candidate["id"])
-                roots.add(candidate["root"])
-                accepted.append(encoded)
                 output_bytes += len(encoded)
-                stats["accepted"] += 1
+                if candidate["evidence_class"] == "replayed_verified_repair_action":
+                    repair_roots.add(candidate["root"])
+                    repairs.append(encoded)
+                    stats["repair_accepted"] += 1
+                else:
+                    roots.add(candidate["root"])
+                    accepted.append(encoded)
+                    stats["accepted"] += 1
             except AuditError as exc:
                 stats[str(exc)] += 1
             except (ValueError, KeyError, TypeError, AttributeError, IndexError,
@@ -320,6 +363,12 @@ def export(custody_path, receipts_path, out, *, max_rows=128):
               "candidate_roots": len(roots), "sft_sha256": sha(data),
               "training_ready": False, "promotion_eligible": False,
               "evidence": "fresh private replay; not historical model attestation"}
+    if include_repairs:
+        repair_data = b"".join(repairs)
+        (out / "repair_candidates.jsonl").write_bytes(repair_data)
+        result.update(repair_candidate_rows=len(repairs), repair_candidate_roots=len(repair_roots),
+                      repair_sha256=sha(repair_data), total_candidate_roots=len(roots | repair_roots),
+                      repair_supervision="single independently accepted corrective action; history is user data")
     (out / "manifest.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result
 
@@ -330,8 +379,10 @@ def main():
     parser.add_argument("--receipts", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--max-rows", type=int, default=128)
+    parser.add_argument("--include-repairs", action="store_true")
     args = parser.parse_args()
-    result = export(args.custody, args.receipts, args.out, max_rows=args.max_rows)
+    result = export(args.custody, args.receipts, args.out, max_rows=args.max_rows,
+                    include_repairs=args.include_repairs)
     print(json.dumps(result, sort_keys=True))
     return 0
 
