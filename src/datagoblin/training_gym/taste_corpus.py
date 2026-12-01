@@ -195,7 +195,8 @@ def export(dest, root, plan, count, length, measure, tokenizer_info, max_tokens,
                 "tokenizer": tokenizer_info, "max_document_tokens": max_tokens,
                 "count_per_context_level": count, "transfer_stream_length": length,
                 "plan": plan, "shards": [], "totals": {}, "dedup": "exact serialized payload SHA256 only",
-                "admission": "candidate_only", "token_scope": "text only; excludes wrappers, packing, BOS/EOS and padding"}
+                "admission": "candidate_only",
+                "token_scope": "text only; excludes wrappers, packing, BOS/EOS and padding"}
     totals = Counter()
     with tempfile.TemporaryDirectory(prefix=".taste-export-", dir=dest.parent) as tmp:
         tmp = Path(tmp)
