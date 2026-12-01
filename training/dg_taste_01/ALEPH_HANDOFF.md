@@ -112,3 +112,18 @@ qualification job on PR changes, but only regenerates all 12 stage
 artifacts on explicit workflow_dispatch. This avoids repeatedly
 materializing the same count-8 public root on unrelated code changes.
 The successful earlier artifacts remain the baseline.
+
+## Matched-parent representation comparison
+
+The compact workflow independently audits the original recovered release
+and the alternative with the same pinned tokenizer, then runs taste_compare.
+It checks audit inventories, exact parent identities, context, exact-token
+uniqueness and the four-view cap. It reports original/compact interactive
+root coverage, newly covered roots, original-only roots and token yield.
+A separate selection ledger prefers compact for a parent with fitting
+compact views and retains the original only where compact has none.
+Noninteractive original selections are preserved. Cross-representation
+exact-token duplicates are excluded. This ledger is an audit proposal,
+not a materialized corpus or an admission receipt. The representation
+preference is a fixed heuristic; evaluate actual training utility before
+changing the mixture. Both source representations use the same roots.
