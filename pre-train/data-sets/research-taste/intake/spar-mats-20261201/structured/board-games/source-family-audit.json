@@ -1,0 +1,143 @@
+{
+  "schema": "dg-board-game-source-family-v1",
+  "status": "candidate_plan_no_admission",
+  "chess": {
+    "source_readme": "https://huggingface.co/datasets/adamkarvonen/chess_games/blob/main/README.md",
+    "batching_notebook": {
+      "url": "https://github.com/adamkarvonen/chess_gpt_eval/blob/dataset_generation/logs/batching.ipynb",
+      "blob_sha": "44a70e843149b4934af45983f639c3bfb4d7a4d0",
+      "observed": "Packs games with semicolon separators; truncates each to 1023 chars, reinserts an overflow game, truncates block to 1024 chars, shuffles rows. Therefore no additive credit or cross-row reconstruction from blocks."
+    },
+    "archives": [
+      {
+        "name": "lichess_6gb.zip",
+        "dataset": "adamkarvonen/chess_games",
+        "sha256": "a2385563413d688d7e63cf0acbf6f77aeb281cb7a2ed1aac2bba8685f1fd78fc",
+        "reported_games": 16492151,
+        "reported_chars": 6486463314,
+        "months": [
+          "2016-06",
+          "2017-05"
+        ]
+      },
+      {
+        "name": "lichess_9gb.zip",
+        "dataset": "adamkarvonen/chess_games",
+        "sha256": "df2463a3cd0fdde441e7f6f52c3182ab1e404bbec65b107a6d850767946f0dd3",
+        "reported_approx_chars": 9000000000,
+        "months": [
+          "2017-07",
+          "2017-08"
+        ]
+      }
+    ],
+    "revision": "1a932e1abca935aae585f417ede39ecde4f2a620",
+    "probe_holdout": {
+      "id": "adamkarvonen/chess_sae_individual_games",
+      "revision": "8bf5fcb7cdc46f60f55c00bdde4378d88d7906ac",
+      "sha256": "52af0a02722027003196e005d50005f686dc53a0763a2f98e142a05cd722d68b",
+      "reported_rows": 291000,
+      "reason": "author identifies 100 MB Jan 2016 corpus as probe data; hold entire source and derivatives"
+    },
+    "blocks": {
+      "id": "adamkarvonen/chess_sae_text",
+      "revision": "dcdf4287e89aa6d3035589780ac4918a969b45e6",
+      "sha256": "215074d8d19f7b69734daf3960ba10fbdcfcc19090f65e4a357edd3658dcb318",
+      "rows_approx": 8280000,
+      "block_chars": 1024,
+      "additive_credit": 0
+    },
+    "gross_char_scenario": {
+      "chars": 15486463314,
+      "assumed_chars_per_token": [
+        2,
+        4
+      ],
+      "raw_positions": [
+        3871615829,
+        7743231657
+      ],
+      "interpretation": "Uses author's approximate 9GB text and exact reported 6GB chars as a scenario, not measured novel tokens. No derivative blocks added."
+    },
+    "rights": "Lichess direct standard exports CC0: https://database.lichess.org/ . Verify repackaged source rights; direct exports fallback.",
+    "planned_scale_cap": 130000000
+  },
+  "othello": {
+    "id": "adamkarvonen/othello_45MB_games",
+    "revision": "caafaff9fd273cd1783e146d039e262f97c9f5f8",
+    "train_rows": 792498,
+    "test_rows": 198125,
+    "placements_per_row": 60,
+    "train_source_positions": 47549880,
+    "test_source_positions": 11887500,
+    "train_sha256": "9488636e5fcc2528dd7606d965853825748857093d8dfbbec20d2cbaa0ff45a3",
+    "test_sha256": "01c33df3286e232db2158f683ffd46d5fee33a83f128529a9dd9717d05815014",
+    "mapping": {
+      "url": "https://github.com/adamkarvonen/chess_llm_interpretability/blob/1dae190a712c3dad57722ccdb0ad74d2c8cf8d1f/othello_engine_utils.py#L296-L359",
+      "blob_sha": "36a17414039f87f0f504ae56305fda3417032c95",
+      "observed": "IDs 1–60 enumerate row-major playable squares excluding initial four center cells; 0 is pass. Pilot full-length runner only accepts 60 placements and infers forced passes."
+    },
+    "preview_test": [
+      {
+        "preview_row": 1,
+        "placements": 20,
+        "passed": true,
+        "black": 11,
+        "white": 13,
+        "passes": 0
+      },
+      {
+        "preview_row": 2,
+        "placements": 20,
+        "passed": true,
+        "black": 13,
+        "white": 11,
+        "passes": 0
+      },
+      {
+        "preview_row": 3,
+        "placements": 20,
+        "passed": true,
+        "black": 12,
+        "white": 12,
+        "passes": 0
+      },
+      {
+        "preview_row": 4,
+        "passed": false,
+        "error": "Error: illegal move"
+      },
+      {
+        "preview_row": 5,
+        "passed": false,
+        "error": "Error: illegal move"
+      },
+      {
+        "preview_row": 6,
+        "placements": 20,
+        "passed": true,
+        "black": 10,
+        "white": 14,
+        "passes": 0
+      }
+    ],
+    "synthetic_tests": {
+      "attempts": 66,
+      "complete_games": 64,
+      "games_with_pass": 23,
+      "mutations": {
+        "tested": 256,
+        "rejected": 256
+      }
+    },
+    "license": "Unresolved, hold candidate output until rights checked.",
+    "planned_scale_cap": 20000000
+  },
+  "accepted_tokens": 0,
+  "limitations": [
+    "No large source downloads or exact DG tokenization in this environment. python-chess/pyarrow/tokenizers unavailable; chess runner requires local execution and tests.",
+    "GitHub code is independent, fixture results apply to Othello replay engine only; actual full Othello source not processed.",
+    "Probe holdout requires complete legal parse; failure stops extraction rather than silently weakening holdout.",
+    "Chess prefix grouping is conservative but not semantic/global game dedup; no admission."
+  ]
+}
