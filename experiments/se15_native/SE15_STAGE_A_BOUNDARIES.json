@@ -1,0 +1,127 @@
+{
+  "schema": "se15.stage_a_boundaries.v1",
+  "git_head": "cf5cfcbccb604596e71a4b7d543d6f1c2c907f65",
+  "frozen_protocol": {
+    "schema": "se15.frozen_protocol.v1",
+    "frozen_before_confirmation": true,
+    "dev_roots": [
+      301,
+      302,
+      303,
+      304,
+      305,
+      306,
+      307,
+      308
+    ],
+    "confirmation_roots_required": 8,
+    "carrier_fit_split": "train_only_strictly_disjoint_from_cal_and_confirm",
+    "causal_switches_eval_policy": "unseen_instances_never_written_to_memory_before_eval",
+    "same_key_retrieval_policy": "reported_separately_as_positive_control",
+    "stage_b_capacities": [
+      12,
+      39,
+      78,
+      156
+    ],
+    "stage_c_train_steps": 200,
+    "stage_c_horizons": [
+      1024,
+      2048,
+      4096,
+      8192
+    ],
+    "stage_c_stress_horizon": 65536,
+    "stage_e_risk_target_max": 0.05,
+    "stage_e_threshold_selection": "frozen_on_calibration_before_confirmation",
+    "peak_rss_cap_mib": 1536.0,
+    "cpu_threads_cap": 2,
+    "runtime_promotion_requires": "positive_net_latency_savings_at_acceptable_verified_risk"
+  },
+  "se14_repro_audit_status": "PASS",
+  "se14_repro_checks": "10/10",
+  "aleph_extraction_meta": {
+    "schema": "se15.aleph_batched_extraction.v1",
+    "checkpoint_id": "aleph_1b_100m",
+    "checkpoint_sha256": "1f226c608302a12b3535a90575342f88a4c4fb7f7acc2caa3b50ce71e1e96991",
+    "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "hidden_width": 2048,
+    "stage_d_semantic_pairs": {
+      "total_pairs": 48,
+      "train_pairs": 16,
+      "calibration_pairs": 16,
+      "confirmation_pairs": 16,
+      "classes": [
+        "astronomy",
+        "botany",
+        "chemistry",
+        "geology",
+        "marine",
+        "music",
+        "optics",
+        "robotics"
+      ],
+      "max_context_tokens": 13,
+      "extraction_wall_seconds": 78.635,
+      "all_finite": true
+    },
+    "stage_e_math_tasks": {
+      "total_tasks": 96,
+      "train_tasks_with_offline_jvp": 32,
+      "calibration_tasks_zero_jvp": 32,
+      "confirmation_tasks_zero_jvp": 32,
+      "max_context_tokens": 25,
+      "extraction_wall_seconds": 283.182,
+      "offline_train_jvp_wall_seconds": 134.2402,
+      "exact_correct_rate_by_pass": [
+        0.0729,
+        0.125,
+        0.125,
+        0.1875
+      ],
+      "r2_agree_with_r4_rate": 0.3438,
+      "all_finite": true
+    },
+    "total_extraction_wall_seconds": 286.878,
+    "memory_mib": {
+      "rss_mib": 354.32,
+      "peak_rss_mib": 898.01,
+      "private_mib": 367.62
+    },
+    "within_1_5_gib_ram_cap": true
+  },
+  "unseen_causal_switches_development": {
+    "n_roots": 8,
+    "unseen_eval_answers_inserted_into_memory": false,
+    "unseen_plastic_radial_acc_mean": 0.802083,
+    "unseen_cache_nearest_acc_mean": 0.924479,
+    "same_key_positive_control_plastic_mean": 0.875,
+    "same_key_positive_control_cache_mean": 1.0,
+    "paired_unseen_plastic_vs_cache": {
+      "mean_diff": -0.122396,
+      "ci95_low": -0.164063,
+      "ci95_high": -0.083268,
+      "n_seeds": 8,
+      "wins": 0,
+      "ties": 0,
+      "losses": 8
+    }
+  },
+  "unseen_causal_switches_confirmation": {
+    "n_roots": 8,
+    "unseen_eval_answers_inserted_into_memory": false,
+    "unseen_plastic_radial_acc_mean": 0.71875,
+    "unseen_cache_nearest_acc_mean": 0.953125,
+    "same_key_positive_control_plastic_mean": 0.726562,
+    "same_key_positive_control_cache_mean": 1.0,
+    "paired_unseen_plastic_vs_cache": {
+      "mean_diff": -0.234375,
+      "ci95_low": -0.328125,
+      "ci95_high": -0.148438,
+      "n_seeds": 8,
+      "wins": 0,
+      "ties": 0,
+      "losses": 8
+    }
+  }
+}

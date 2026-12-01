@@ -1,0 +1,889 @@
+{
+  "schema": "se15.stage_b_factorial.v1",
+  "git_head": "cf5cfcbccb604596e71a4b7d543d6f1c2c907f65",
+  "confirmation_custody": {
+    "source": "stewarded_local_custody_file",
+    "frozen_before_tuning_utc": "2026-12-01T15:30:00Z",
+    "n_roots": 8,
+    "commitment_sha256": "91b67f2126c603b07ba83bbf7f40fd45f2cdb06bbaeac1f2268ad534dde297d2",
+    "raw_seeds_committed": false
+  },
+  "packed_serialization_measurements": {
+    "budget_4096": {
+      "byte_budget": 4096,
+      "capacity_slots": 39,
+      "bytes_per_slot": 104,
+      "header_bytes": 32,
+      "packed_serialized_bytes_full": 4088,
+      "packed_blob_sha256": "4f10f69d9d49718a2d5090035c85f1c7b9aac2565738450ad310a864e18b3910",
+      "python_retained_heap_bytes": 93440,
+      "roundtrip_verified": true
+    },
+    "budget_8192": {
+      "byte_budget": 8192,
+      "capacity_slots": 78,
+      "bytes_per_slot": 104,
+      "header_bytes": 32,
+      "packed_serialized_bytes_full": 8144,
+      "packed_blob_sha256": "8ae7584b3654b819263fc520f1488d16f73b4296af42dc25b90f4b95bc78700d",
+      "python_retained_heap_bytes": 240787,
+      "roundtrip_verified": true
+    }
+  },
+  "accounting_persistent_vs_param": {
+    "A_existing_scalar_aligned": {
+      "persistent_bytes": 8192,
+      "plastic_bytes": 8192,
+      "cache_bytes": 0,
+      "projection_trained": true,
+      "proj_params": 8192
+    },
+    "B_arm_f_plastic_only_8192": {
+      "persistent_bytes": 8192,
+      "plastic_bytes": 8192,
+      "cache_bytes": 0,
+      "projection_trained": true,
+      "proj_params": 8192
+    },
+    "C_arm_f_hybrid_4096_4096": {
+      "persistent_bytes": 8184,
+      "plastic_bytes": 4096,
+      "cache_bytes": 4088,
+      "projection_trained": true,
+      "proj_params": 8192
+    },
+    "D_cache_only_8192": {
+      "persistent_bytes": 8144,
+      "plastic_bytes": 0,
+      "cache_bytes": 8144,
+      "projection_trained": true,
+      "proj_params": 8192
+    },
+    "E_cache_only_4096": {
+      "persistent_bytes": 4088,
+      "plastic_bytes": 0,
+      "cache_bytes": 4088,
+      "projection_trained": true,
+      "proj_params": 8192
+    },
+    "F_hybrid_untrained_frozen_proj": {
+      "persistent_bytes": 8184,
+      "plastic_bytes": 4096,
+      "cache_bytes": 4088,
+      "projection_trained": false,
+      "proj_params": 0
+    }
+  },
+  "development": {
+    "cohort": "development",
+    "n_roots": 8,
+    "by_record_count": {
+      "12": {
+        "summary_by_arm": {
+          "A_existing_scalar_aligned": {
+            "persistent_bytes_total": 8192,
+            "plastic_bytes": 8192,
+            "packed_cache_bytes": 0,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 0.5521,
+            "paraphrased_recall_mean": 0.5312,
+            "overwrite_acc_mean": 0.9844,
+            "near_neighbor_acc_mean": 0.5208,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 1.0,
+            "wall_seconds_mean": 0.00637
+          },
+          "B_arm_f_plastic_only_8192": {
+            "persistent_bytes_total": 8192,
+            "plastic_bytes": 8192,
+            "packed_cache_bytes": 0,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 0.625,
+            "paraphrased_recall_mean": 0.5729,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.5417,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 1.0,
+            "wall_seconds_mean": 0.00654
+          },
+          "C_arm_f_hybrid_4096_4096": {
+            "persistent_bytes_total": 5376,
+            "plastic_bytes": 4096,
+            "packed_cache_bytes": 1280,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 1.0,
+            "paraphrased_recall_mean": 1.0,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 1.0,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9844,
+            "wall_seconds_mean": 0.01787
+          },
+          "D_cache_only_8192": {
+            "persistent_bytes_total": 1280,
+            "plastic_bytes": 0,
+            "packed_cache_bytes": 1280,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 1.0,
+            "paraphrased_recall_mean": 1.0,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 1.0,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.0,
+            "wall_seconds_mean": 0.0118
+          },
+          "E_cache_only_4096": {
+            "persistent_bytes_total": 1280,
+            "plastic_bytes": 0,
+            "packed_cache_bytes": 1280,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 1.0,
+            "paraphrased_recall_mean": 1.0,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 1.0,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.0,
+            "wall_seconds_mean": 0.01287
+          },
+          "F_hybrid_untrained_frozen_proj": {
+            "persistent_bytes_total": 5376,
+            "plastic_bytes": 4096,
+            "packed_cache_bytes": 1280,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 1.0,
+            "paraphrased_recall_mean": 1.0,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 1.0,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9688,
+            "wall_seconds_mean": 0.01618
+          }
+        },
+        "paired_hybrid_vs_cache8192_paraphrase": {
+          "mean_diff": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n_seeds": 8,
+          "wins": 0,
+          "ties": 8,
+          "losses": 0
+        },
+        "paired_hybrid_vs_untrained_paraphrase": {
+          "mean_diff": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n_seeds": 8,
+          "wins": 0,
+          "ties": 8,
+          "losses": 0
+        }
+      },
+      "39": {
+        "summary_by_arm": {
+          "A_existing_scalar_aligned": {
+            "persistent_bytes_total": 8192,
+            "plastic_bytes": 8192,
+            "packed_cache_bytes": 0,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 0.6314,
+            "paraphrased_recall_mean": 0.5673,
+            "overwrite_acc_mean": 0.9688,
+            "near_neighbor_acc_mean": 0.4167,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9531,
+            "wall_seconds_mean": 0.00774
+          },
+          "B_arm_f_plastic_only_8192": {
+            "persistent_bytes_total": 8192,
+            "plastic_bytes": 8192,
+            "packed_cache_bytes": 0,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 0.4167,
+            "paraphrased_recall_mean": 0.3878,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.5,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 1.0,
+            "wall_seconds_mean": 0.00819
+          },
+          "C_arm_f_hybrid_4096_4096": {
+            "persistent_bytes_total": 8184,
+            "plastic_bytes": 4096,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 1.0,
+            "paraphrased_recall_mean": 1.0,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 1.0,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9844,
+            "wall_seconds_mean": 0.06849
+          },
+          "D_cache_only_8192": {
+            "persistent_bytes_total": 4088,
+            "plastic_bytes": 0,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 1.0,
+            "paraphrased_recall_mean": 1.0,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 1.0,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.0,
+            "wall_seconds_mean": 0.06111
+          },
+          "E_cache_only_4096": {
+            "persistent_bytes_total": 4088,
+            "plastic_bytes": 0,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 1.0,
+            "paraphrased_recall_mean": 1.0,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 1.0,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.0,
+            "wall_seconds_mean": 0.06071
+          },
+          "F_hybrid_untrained_frozen_proj": {
+            "persistent_bytes_total": 8184,
+            "plastic_bytes": 4096,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 1.0,
+            "paraphrased_recall_mean": 1.0,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 1.0,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9688,
+            "wall_seconds_mean": 0.06569
+          }
+        },
+        "paired_hybrid_vs_cache8192_paraphrase": {
+          "mean_diff": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n_seeds": 8,
+          "wins": 0,
+          "ties": 8,
+          "losses": 0
+        },
+        "paired_hybrid_vs_untrained_paraphrase": {
+          "mean_diff": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n_seeds": 8,
+          "wins": 0,
+          "ties": 8,
+          "losses": 0
+        }
+      },
+      "78": {
+        "summary_by_arm": {
+          "A_existing_scalar_aligned": {
+            "persistent_bytes_total": 8192,
+            "plastic_bytes": 8192,
+            "packed_cache_bytes": 0,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 0.4583,
+            "paraphrased_recall_mean": 0.4022,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.3125,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9219,
+            "wall_seconds_mean": 0.00703
+          },
+          "B_arm_f_plastic_only_8192": {
+            "persistent_bytes_total": 8192,
+            "plastic_bytes": 8192,
+            "packed_cache_bytes": 0,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 0.2949,
+            "paraphrased_recall_mean": 0.2468,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.3646,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9531,
+            "wall_seconds_mean": 0.00804
+          },
+          "C_arm_f_hybrid_4096_4096": {
+            "persistent_bytes_total": 8184,
+            "plastic_bytes": 4096,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 47.0,
+            "exact_durable_recall_mean": 0.5144,
+            "paraphrased_recall_mean": 0.5048,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.6667,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9531,
+            "wall_seconds_mean": 0.18603
+          },
+          "D_cache_only_8192": {
+            "persistent_bytes_total": 8144,
+            "plastic_bytes": 0,
+            "packed_cache_bytes": 8144,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 1.0,
+            "paraphrased_recall_mean": 1.0,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 1.0,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.0,
+            "wall_seconds_mean": 0.18756
+          },
+          "E_cache_only_4096": {
+            "persistent_bytes_total": 4088,
+            "plastic_bytes": 0,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 47.0,
+            "exact_durable_recall_mean": 0.5,
+            "paraphrased_recall_mean": 0.5,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.6667,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.0,
+            "wall_seconds_mean": 0.1634
+          },
+          "F_hybrid_untrained_frozen_proj": {
+            "persistent_bytes_total": 8184,
+            "plastic_bytes": 4096,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 47.0,
+            "exact_durable_recall_mean": 0.5176,
+            "paraphrased_recall_mean": 0.5144,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.6667,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9219,
+            "wall_seconds_mean": 0.17219
+          }
+        },
+        "paired_hybrid_vs_cache8192_paraphrase": {
+          "mean_diff": -0.495192,
+          "ci95_low": -0.498397,
+          "ci95_high": -0.490384,
+          "n_seeds": 8,
+          "wins": 0,
+          "ties": 0,
+          "losses": 8
+        },
+        "paired_hybrid_vs_untrained_paraphrase": {
+          "mean_diff": -0.009615,
+          "ci95_low": -0.017628,
+          "ci95_high": 0.0,
+          "n_seeds": 8,
+          "wins": 1,
+          "ties": 2,
+          "losses": 5
+        }
+      },
+      "156": {
+        "summary_by_arm": {
+          "A_existing_scalar_aligned": {
+            "persistent_bytes_total": 8192,
+            "plastic_bytes": 8192,
+            "packed_cache_bytes": 0,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 0.2532,
+            "paraphrased_recall_mean": 0.2123,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.1667,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9844,
+            "wall_seconds_mean": 0.01104
+          },
+          "B_arm_f_plastic_only_8192": {
+            "persistent_bytes_total": 8192,
+            "plastic_bytes": 8192,
+            "packed_cache_bytes": 0,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 0.1538,
+            "paraphrased_recall_mean": 0.1298,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.3021,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 1.0,
+            "wall_seconds_mean": 0.01261
+          },
+          "C_arm_f_hybrid_4096_4096": {
+            "persistent_bytes_total": 8184,
+            "plastic_bytes": 4096,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 125.0,
+            "exact_durable_recall_mean": 0.2652,
+            "paraphrased_recall_mean": 0.258,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.6667,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9531,
+            "wall_seconds_mean": 0.60787
+          },
+          "D_cache_only_8192": {
+            "persistent_bytes_total": 8144,
+            "plastic_bytes": 0,
+            "packed_cache_bytes": 8144,
+            "cache_evictions_mean": 86.0,
+            "exact_durable_recall_mean": 0.5,
+            "paraphrased_recall_mean": 0.5,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.6667,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.0,
+            "wall_seconds_mean": 0.61032
+          },
+          "E_cache_only_4096": {
+            "persistent_bytes_total": 4088,
+            "plastic_bytes": 0,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 125.0,
+            "exact_durable_recall_mean": 0.25,
+            "paraphrased_recall_mean": 0.25,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.6667,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.0,
+            "wall_seconds_mean": 0.5669
+          },
+          "F_hybrid_untrained_frozen_proj": {
+            "persistent_bytes_total": 8184,
+            "plastic_bytes": 4096,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 125.0,
+            "exact_durable_recall_mean": 0.266,
+            "paraphrased_recall_mean": 0.258,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.6771,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9688,
+            "wall_seconds_mean": 0.59535
+          }
+        },
+        "paired_hybrid_vs_cache8192_paraphrase": {
+          "mean_diff": -0.241987,
+          "ci95_low": -0.245192,
+          "ci95_high": -0.237981,
+          "n_seeds": 8,
+          "wins": 0,
+          "ties": 0,
+          "losses": 8
+        },
+        "paired_hybrid_vs_untrained_paraphrase": {
+          "mean_diff": -0.0,
+          "ci95_low": -0.004007,
+          "ci95_high": 0.004006,
+          "n_seeds": 8,
+          "wins": 3,
+          "ties": 2,
+          "losses": 3
+        }
+      }
+    }
+  },
+  "confirmation": {
+    "cohort": "confirmation",
+    "n_roots": 8,
+    "by_record_count": {
+      "12": {
+        "summary_by_arm": {
+          "A_existing_scalar_aligned": {
+            "persistent_bytes_total": 8192,
+            "plastic_bytes": 8192,
+            "packed_cache_bytes": 0,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 0.5104,
+            "paraphrased_recall_mean": 0.5208,
+            "overwrite_acc_mean": 0.9062,
+            "near_neighbor_acc_mean": 0.4479,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9688,
+            "wall_seconds_mean": 0.00588
+          },
+          "B_arm_f_plastic_only_8192": {
+            "persistent_bytes_total": 8192,
+            "plastic_bytes": 8192,
+            "packed_cache_bytes": 0,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 0.6146,
+            "paraphrased_recall_mean": 0.5729,
+            "overwrite_acc_mean": 0.9844,
+            "near_neighbor_acc_mean": 0.5833,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9688,
+            "wall_seconds_mean": 0.00621
+          },
+          "C_arm_f_hybrid_4096_4096": {
+            "persistent_bytes_total": 5376,
+            "plastic_bytes": 4096,
+            "packed_cache_bytes": 1280,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 1.0,
+            "paraphrased_recall_mean": 1.0,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 1.0,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9844,
+            "wall_seconds_mean": 0.01644
+          },
+          "D_cache_only_8192": {
+            "persistent_bytes_total": 1280,
+            "plastic_bytes": 0,
+            "packed_cache_bytes": 1280,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 1.0,
+            "paraphrased_recall_mean": 1.0,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 1.0,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.0,
+            "wall_seconds_mean": 0.0109
+          },
+          "E_cache_only_4096": {
+            "persistent_bytes_total": 1280,
+            "plastic_bytes": 0,
+            "packed_cache_bytes": 1280,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 1.0,
+            "paraphrased_recall_mean": 1.0,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 1.0,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.0,
+            "wall_seconds_mean": 0.01065
+          },
+          "F_hybrid_untrained_frozen_proj": {
+            "persistent_bytes_total": 5376,
+            "plastic_bytes": 4096,
+            "packed_cache_bytes": 1280,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 1.0,
+            "paraphrased_recall_mean": 1.0,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 1.0,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9844,
+            "wall_seconds_mean": 0.01686
+          }
+        },
+        "paired_hybrid_vs_cache8192_paraphrase": {
+          "mean_diff": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n_seeds": 8,
+          "wins": 0,
+          "ties": 8,
+          "losses": 0
+        },
+        "paired_hybrid_vs_untrained_paraphrase": {
+          "mean_diff": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n_seeds": 8,
+          "wins": 0,
+          "ties": 8,
+          "losses": 0
+        }
+      },
+      "39": {
+        "summary_by_arm": {
+          "A_existing_scalar_aligned": {
+            "persistent_bytes_total": 8192,
+            "plastic_bytes": 8192,
+            "packed_cache_bytes": 0,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 0.6378,
+            "paraphrased_recall_mean": 0.5833,
+            "overwrite_acc_mean": 0.9844,
+            "near_neighbor_acc_mean": 0.3542,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9531,
+            "wall_seconds_mean": 0.00675
+          },
+          "B_arm_f_plastic_only_8192": {
+            "persistent_bytes_total": 8192,
+            "plastic_bytes": 8192,
+            "packed_cache_bytes": 0,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 0.4808,
+            "paraphrased_recall_mean": 0.4231,
+            "overwrite_acc_mean": 0.9844,
+            "near_neighbor_acc_mean": 0.4688,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9844,
+            "wall_seconds_mean": 0.00679
+          },
+          "C_arm_f_hybrid_4096_4096": {
+            "persistent_bytes_total": 8184,
+            "plastic_bytes": 4096,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 1.0,
+            "paraphrased_recall_mean": 1.0,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 1.0,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9688,
+            "wall_seconds_mean": 0.06016
+          },
+          "D_cache_only_8192": {
+            "persistent_bytes_total": 4088,
+            "plastic_bytes": 0,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 1.0,
+            "paraphrased_recall_mean": 1.0,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 1.0,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.0,
+            "wall_seconds_mean": 0.05872
+          },
+          "E_cache_only_4096": {
+            "persistent_bytes_total": 4088,
+            "plastic_bytes": 0,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 1.0,
+            "paraphrased_recall_mean": 1.0,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 1.0,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.0,
+            "wall_seconds_mean": 0.05351
+          },
+          "F_hybrid_untrained_frozen_proj": {
+            "persistent_bytes_total": 8184,
+            "plastic_bytes": 4096,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 1.0,
+            "paraphrased_recall_mean": 1.0,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 1.0,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9844,
+            "wall_seconds_mean": 0.0614
+          }
+        },
+        "paired_hybrid_vs_cache8192_paraphrase": {
+          "mean_diff": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n_seeds": 8,
+          "wins": 0,
+          "ties": 8,
+          "losses": 0
+        },
+        "paired_hybrid_vs_untrained_paraphrase": {
+          "mean_diff": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n_seeds": 8,
+          "wins": 0,
+          "ties": 8,
+          "losses": 0
+        }
+      },
+      "78": {
+        "summary_by_arm": {
+          "A_existing_scalar_aligned": {
+            "persistent_bytes_total": 8192,
+            "plastic_bytes": 8192,
+            "packed_cache_bytes": 0,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 0.4503,
+            "paraphrased_recall_mean": 0.3958,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.3646,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9375,
+            "wall_seconds_mean": 0.00703
+          },
+          "B_arm_f_plastic_only_8192": {
+            "persistent_bytes_total": 8192,
+            "plastic_bytes": 8192,
+            "packed_cache_bytes": 0,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 0.3045,
+            "paraphrased_recall_mean": 0.25,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.4688,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9688,
+            "wall_seconds_mean": 0.00753
+          },
+          "C_arm_f_hybrid_4096_4096": {
+            "persistent_bytes_total": 8184,
+            "plastic_bytes": 4096,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 47.0,
+            "exact_durable_recall_mean": 0.5128,
+            "paraphrased_recall_mean": 0.5048,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.6875,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9688,
+            "wall_seconds_mean": 0.16023
+          },
+          "D_cache_only_8192": {
+            "persistent_bytes_total": 8144,
+            "plastic_bytes": 0,
+            "packed_cache_bytes": 8144,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 1.0,
+            "paraphrased_recall_mean": 1.0,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 1.0,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.0,
+            "wall_seconds_mean": 0.16951
+          },
+          "E_cache_only_4096": {
+            "persistent_bytes_total": 4088,
+            "plastic_bytes": 0,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 47.0,
+            "exact_durable_recall_mean": 0.5,
+            "paraphrased_recall_mean": 0.5,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.6667,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.0,
+            "wall_seconds_mean": 0.14451
+          },
+          "F_hybrid_untrained_frozen_proj": {
+            "persistent_bytes_total": 8184,
+            "plastic_bytes": 4096,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 47.0,
+            "exact_durable_recall_mean": 0.5112,
+            "paraphrased_recall_mean": 0.516,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.6771,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9844,
+            "wall_seconds_mean": 0.16137
+          }
+        },
+        "paired_hybrid_vs_cache8192_paraphrase": {
+          "mean_diff": -0.495192,
+          "ci95_low": -0.5,
+          "ci95_high": -0.488782,
+          "n_seeds": 8,
+          "wins": 0,
+          "ties": 0,
+          "losses": 8
+        },
+        "paired_hybrid_vs_untrained_paraphrase": {
+          "mean_diff": -0.011218,
+          "ci95_low": -0.022436,
+          "ci95_high": -0.001603,
+          "n_seeds": 8,
+          "wins": 1,
+          "ties": 3,
+          "losses": 4
+        }
+      },
+      "156": {
+        "summary_by_arm": {
+          "A_existing_scalar_aligned": {
+            "persistent_bytes_total": 8192,
+            "plastic_bytes": 8192,
+            "packed_cache_bytes": 0,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 0.2716,
+            "paraphrased_recall_mean": 0.2163,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.2292,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9219,
+            "wall_seconds_mean": 0.00957
+          },
+          "B_arm_f_plastic_only_8192": {
+            "persistent_bytes_total": 8192,
+            "plastic_bytes": 8192,
+            "packed_cache_bytes": 0,
+            "cache_evictions_mean": 0.0,
+            "exact_durable_recall_mean": 0.1739,
+            "paraphrased_recall_mean": 0.1458,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.3125,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9844,
+            "wall_seconds_mean": 0.0122
+          },
+          "C_arm_f_hybrid_4096_4096": {
+            "persistent_bytes_total": 8184,
+            "plastic_bytes": 4096,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 125.0,
+            "exact_durable_recall_mean": 0.2652,
+            "paraphrased_recall_mean": 0.2644,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.6667,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9844,
+            "wall_seconds_mean": 0.59319
+          },
+          "D_cache_only_8192": {
+            "persistent_bytes_total": 8144,
+            "plastic_bytes": 0,
+            "packed_cache_bytes": 8144,
+            "cache_evictions_mean": 86.0,
+            "exact_durable_recall_mean": 0.5,
+            "paraphrased_recall_mean": 0.5,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.6667,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.0,
+            "wall_seconds_mean": 0.631
+          },
+          "E_cache_only_4096": {
+            "persistent_bytes_total": 4088,
+            "plastic_bytes": 0,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 125.0,
+            "exact_durable_recall_mean": 0.25,
+            "paraphrased_recall_mean": 0.25,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.6667,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.0,
+            "wall_seconds_mean": 0.56696
+          },
+          "F_hybrid_untrained_frozen_proj": {
+            "persistent_bytes_total": 8184,
+            "plastic_bytes": 4096,
+            "packed_cache_bytes": 4088,
+            "cache_evictions_mean": 125.0,
+            "exact_durable_recall_mean": 0.266,
+            "paraphrased_recall_mean": 0.2612,
+            "overwrite_acc_mean": 1.0,
+            "near_neighbor_acc_mean": 0.6771,
+            "unseen_false_cache_hit_rate_mean": 0.0,
+            "recent_plastic_recall_mean": 0.9531,
+            "wall_seconds_mean": 0.60882
+          }
+        },
+        "paired_hybrid_vs_cache8192_paraphrase": {
+          "mean_diff": -0.235577,
+          "ci95_low": -0.239583,
+          "ci95_high": -0.232372,
+          "n_seeds": 8,
+          "wins": 0,
+          "ties": 0,
+          "losses": 8
+        },
+        "paired_hybrid_vs_untrained_paraphrase": {
+          "mean_diff": 0.003205,
+          "ci95_low": -0.004007,
+          "ci95_high": 0.011218,
+          "n_seeds": 8,
+          "wins": 4,
+          "ties": 0,
+          "losses": 4
+        }
+      }
+    }
+  }
+}

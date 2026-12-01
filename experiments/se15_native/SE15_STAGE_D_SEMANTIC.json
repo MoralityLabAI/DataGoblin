@@ -1,0 +1,186 @@
+{
+  "schema": "se15.stage_d_semantic_transfer.v1",
+  "git_head": "cf5cfcbccb604596e71a4b7d543d6f1c2c907f65",
+  "representations": {
+    "real_frozen_aleph_100m": {
+      "representation": "real_frozen_aleph_100m_p2",
+      "n_train_pairs": 16,
+      "n_calibration_pairs": 16,
+      "n_confirmation_pairs": 16,
+      "frozen_cal_ridge_reg": 50.0,
+      "frozen_cal_hybrid_min_cos": 0.5,
+      "calibration_metrics": {
+        "fact_paraphrase_mean_cosine": 0.995,
+        "train_only_zero_memory_acc": 0.0625,
+        "cache_only_paraphrase_acc": 0.25,
+        "trained_plastic_paraphrase_acc": 0.125,
+        "hybrid_paraphrase_acc": 0.25
+      },
+      "fact_paraphrase_mean_cosine": 0.9954,
+      "train_only_zero_memory_acc": 0.125,
+      "cache_only_paraphrase_acc": 0.1875,
+      "trained_plastic_paraphrase_acc": 0.125,
+      "hybrid_paraphrase_acc": 0.1875,
+      "plastic_improves_over_cache_only": false,
+      "hybrid_improves_over_cache_only": false
+    },
+    "train_only_synthetic_carrier": {
+      "representation": "train_only_synthetic_carrier",
+      "n_train_pairs": 16,
+      "n_calibration_pairs": 16,
+      "n_confirmation_pairs": 16,
+      "frozen_cal_ridge_reg": 1.0,
+      "frozen_cal_hybrid_min_cos": 0.5,
+      "calibration_metrics": {
+        "fact_paraphrase_mean_cosine": 0.2132,
+        "train_only_zero_memory_acc": 0.125,
+        "cache_only_paraphrase_acc": 0.25,
+        "trained_plastic_paraphrase_acc": 0.25,
+        "hybrid_paraphrase_acc": 0.3125
+      },
+      "fact_paraphrase_mean_cosine": 0.1781,
+      "train_only_zero_memory_acc": 0.1875,
+      "cache_only_paraphrase_acc": 0.3125,
+      "trained_plastic_paraphrase_acc": 0.1875,
+      "hybrid_paraphrase_acc": 0.25,
+      "plastic_improves_over_cache_only": false,
+      "hybrid_improves_over_cache_only": false
+    },
+    "random_orthogonal_carrier": {
+      "representation": "random_orthogonal_carrier",
+      "n_train_pairs": 16,
+      "n_calibration_pairs": 16,
+      "n_confirmation_pairs": 16,
+      "frozen_cal_ridge_reg": 1.0,
+      "frozen_cal_hybrid_min_cos": 0.5,
+      "calibration_metrics": {
+        "fact_paraphrase_mean_cosine": 0.3036,
+        "train_only_zero_memory_acc": 0.1875,
+        "cache_only_paraphrase_acc": 0.375,
+        "trained_plastic_paraphrase_acc": 0.3125,
+        "hybrid_paraphrase_acc": 0.375
+      },
+      "fact_paraphrase_mean_cosine": 0.2883,
+      "train_only_zero_memory_acc": 0.125,
+      "cache_only_paraphrase_acc": 0.3125,
+      "trained_plastic_paraphrase_acc": 0.125,
+      "hybrid_paraphrase_acc": 0.3125,
+      "plastic_improves_over_cache_only": false,
+      "hybrid_improves_over_cache_only": false
+    }
+  },
+  "kc_gym_exact_checker_audit": {
+    "smoke_passed": true,
+    "total_tasks": 648,
+    "admitted_verified_answers": 648,
+    "counterexamples_and_abstentions_recorded": 448,
+    "sample_counterexamples": [
+      {
+        "id": "kc-gym-v1-train-invariant-0-003",
+        "family": "invariant",
+        "answer": {
+          "safe": [
+            7,
+            14,
+            15
+          ],
+          "path": [
+            0,
+            1,
+            2,
+            4
+          ]
+        }
+      },
+      {
+        "id": "kc-gym-v1-train-invariant-0-004",
+        "family": "invariant",
+        "answer": {
+          "safe": [
+            4,
+            5,
+            6,
+            13,
+            14
+          ],
+          "path": [
+            0,
+            2,
+            3,
+            4
+          ]
+        }
+      },
+      {
+        "id": "kc-gym-v1-train-invariant-0-005",
+        "family": "invariant",
+        "answer": {
+          "safe": [
+            2,
+            4,
+            5,
+            6,
+            13,
+            14,
+            15
+          ],
+          "path": [
+            12,
+            9
+          ]
+        }
+      },
+      {
+        "id": "kc-gym-v1-train-invariant-0-006",
+        "family": "invariant",
+        "answer": {
+          "safe": [],
+          "path": [
+            5,
+            7,
+            8
+          ]
+        }
+      },
+      {
+        "id": "kc-gym-v1-train-invariant-0-007",
+        "family": "invariant",
+        "answer": {
+          "safe": [
+            4,
+            5,
+            6,
+            7,
+            11,
+            12,
+            15
+          ],
+          "path": [
+            14,
+            7
+          ]
+        }
+      },
+      {
+        "id": "kc-gym-v1-train-invariant-0-008",
+        "family": "invariant",
+        "answer": {
+          "safe": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "path": [
+            0,
+            5
+          ]
+        }
+      }
+    ]
+  }
+}
