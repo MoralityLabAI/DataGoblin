@@ -56,10 +56,18 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "filtration_bench", "filtration_branch", "filtration_followup", "filtration_distill", "filtration_compact"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "filtration_bench", "filtration_branch", "filtration_followup", "filtration_distill", "filtration_compact", "filtration_joint"]
     }
   },
   "recipes": {
+    "filtration_joint": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "1G"},
+      "description": "Exact joint reliability filter and particle approximation. Diagnostic, no promotion.",
+      "argv": ["{python}", "-m", "datagoblin.hillclimb.filtration_joint", "--roots", "{roots}", "--out", "{out}"],
+      "params": {"roots": {"type": "int", "min": 1, "max": 32, "default": 32}}
+    },
     "filtration_branch": {
       "tier": "offline",
       "timeout_seconds": 180,
