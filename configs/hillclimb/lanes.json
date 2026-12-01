@@ -56,10 +56,20 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "rsi_runtime_fixture"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "rsi_runtime_fixture", "dg_rsi_03_fixture"]
     }
   },
   "recipes": {
+    "dg_rsi_03_fixture": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "1G"},
+      "description": "Offline RSI-RUNTIME-07 / DG-RSI-03 split-custody and K06-disjointness fixture for the resident recursive reasoning gym.",
+      "argv": ["{python}", "-m", "training.rlt_gym.rsi03.run_dg_rsi_03", "--fixture", "--seed", "{seed}", "--out", "{out}"],
+      "params": {
+        "seed": {"type": "int", "min": 0, "max": 2147483647, "default": 20261201}
+      }
+    },
     "rsi_runtime_fixture": {
       "tier": "offline",
       "timeout_seconds": 300,
