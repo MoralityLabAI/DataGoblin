@@ -72,3 +72,30 @@ ordinary learned selection, activation-guided selection, shuffled activation
 and matched-budget extra depth. The present exporter neither contacts an
 LLM nor fits an activation probe. Keep live evaluation outside the training
 corpus runner and enforce the model-specific context cap.
+
+## Evaluator-assisted local model benchmark
+
+The taste_live adapter evaluates stage-eight action selection via an HTTP
+loopback OpenAI-compatible chat-completions server. No provider calls are made
+until the operator explicitly runs it. It sends only the current public
+observation, requests a small JSON decision, then freezes that decision before
+computing the arithmetic receipt. The model chooses query row, query forecast,
+registration program, adoption, and abstention. The evaluator computes final
+forecasts from the selected model. This is an action-only ablation; it cannot
+measure independent arithmetic or full-certificate construction. It does not
+score query forecasts separately (stage-eight verifier limitation).
+
+    python -m datagoblin.training_gym.taste_live --model YOUR_LOCAL_MODEL --url http://127.0.0.1:8080/v1/chat/completions --split dev --difficulty 16 --count 1 --output runs/private-taste-live.jsonl
+
+Set a separate private DG_TASTE_LIVE_ROOT. Bind the server to loopback, enforce
+its actual context and resource caps and isolate evaluator files from the
+model. The client rejects non-loopback URLs, proxies and redirects. It records
+server-reported prompt/completion counts and wall time, caps requested output,
+requests per episode, response size and prompt bytes, rejects a reported
+context/budget violation and stops on invalid JSON. Provider usage is required.
+Context enforcement before actual generation still belongs to the server:
+the client does not know the exact server chat template. Do not treat
+client-side caps as an OS resource sandbox. Keep grades and transcripts
+private and out of training. Use a fresh independent root for comparison.
+Actual Inkling/Baby Goblin inference and activation capture require the local
+operator's running model server. The tests use a mock endpoint callable.
