@@ -121,7 +121,8 @@
         "ldt_fixture",
         "ldt_planner_bench",
         "ldt_portfolio_bench",
-        "ldt_dispatch_bench"
+        "ldt_dispatch_bench",
+        "ldt_repair_bench"
       ]
     }
   },
@@ -1138,6 +1139,14 @@
           "default": 96
         }
       }
+    },
+    "ldt_repair_bench": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {"ram": "1G"},
+      "description": "Disposable paired LDT failure-aware export qualification; no model calls, promotion or training data.",
+      "argv": ["{python}", "-m", "datagoblin.ldt.repair_bench", "--count", "{count}", "--out", "{out}"],
+      "params": {"count": {"type": "int", "min": 1, "max": 96, "default": 96}}
     },
     "ldt_dispatch_bench": {
       "tier": "offline",
