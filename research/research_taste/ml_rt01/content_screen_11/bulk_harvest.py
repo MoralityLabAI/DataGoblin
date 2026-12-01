@@ -313,7 +313,8 @@ def run(manifest_path, receipts_path, tokenizer_path, output, workers):
             direct_rows.append({"id": r["id"], "source_blob": source["blob_sha"],
                                 "text_sha256": r["text_sha256"], "core_characters": r["core_characters"],
                                 "core_tokens": encode(r["text"]), "training_admission": False})
-    if len(direct_rows) != direct["records"] or sum(r["core_characters"] for r in direct_rows) != direct["core_characters"]:
+    if (len(direct_rows) != direct["records"]
+            or sum(r["core_characters"] for r in direct_rows) != direct["core_characters"]):
         raise ValueError("direct manifest total mismatch")
 
     def state(r):
