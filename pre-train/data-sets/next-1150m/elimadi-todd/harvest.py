@@ -163,7 +163,7 @@ def main():
                 oid = r["git_blob_sha1"]
                 text = r["text"]
                 key = sha("\n".join(x.rstrip() for x in text.splitlines()).strip().encode())
-                if oid in counted or key in seen_text:
+                if oid in counted or oid in prior_blobs or key in seen_text:
                     continue
                 counted.add(oid)
                 seen_blobs.add(oid)
