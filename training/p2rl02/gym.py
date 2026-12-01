@@ -192,7 +192,8 @@ def main():
     torch.use_deterministic_algorithms(True)
     t = time.monotonic()
     rows = [r for seed in range(a.seeds) for r in run(seed, a.smoke)]
-    a.out.write_text(json.dumps(dict(schema='p2rl02-v1', source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+    a.out.write_text(json.dumps(dict(schema='p2rl02-v1',
+                                     source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                                      torch_version=str(torch.__version__), device='cpu', paid_spend_usd=0,
                                      wall_seconds=time.monotonic()-t, rows=rows), allow_nan=False)+'\n')
 
