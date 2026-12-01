@@ -58,6 +58,18 @@ class PersistentRunner:
         self.lib.dg_persist_close.argtypes = [vp]
         self.lib.dg_persist_close.restype = ct.c_int
 
+    def open_context(self):
+        if self.poisoned:
+            raise RuntimeError('persistent context poisoned')
+        if self.handle is None:
+            elapsed = ct.c_int64()
+            self.handle = self.lib.dg_persist_open(
+                os.fsencode(self.bundle / 'design.xclbin'), os.fsencode(self.bundle / 'design.insts.bin'),
+                self.rounds, self.count, ct.byref(elapsed))
+            if not self.handle:
+                raise RuntimeError('persistent context open rejected')
+            self.receipt['setup_ns'] = elapsed.value
+
     def __call__(self, w, x):
         if self.poisoned or self.calls >= self.count:
             raise RuntimeError('persistent context unavailable or exhausted')
@@ -65,14 +77,7 @@ class PersistentRunner:
         if len(w) != slots*WEIGHT_BYTES or len(x) != K or any(not -128 <= v <= 127 for v in x):
             raise ValueError('wrong persistent packet size or type')
         try:
-            if self.handle is None:
-                elapsed = ct.c_int64()
-                self.handle = self.lib.dg_persist_open(
-                    os.fsencode(self.bundle / 'design.xclbin'), os.fsencode(self.bundle / 'design.insts.bin'),
-                    self.rounds, self.count, ct.byref(elapsed))
-                if not self.handle:
-                    raise RuntimeError('persistent context open rejected')
-                self.receipt['setup_ns'] = elapsed.value
+            self.open_context()
             wb = (ct.c_uint8*len(w)).from_buffer_copy(w)
             xb = (ct.c_int8*K)(*x)
             out = (ct.c_int32*(slots*DOTS))()
@@ -131,7 +136,12 @@ def native_test(a, receipt, runner):
         schedule = (i*24)(0, *range(1, 11), *range(1, 11), 11, 12, 13)
         arithmetic = 1 if a.isa == 'scalar' else 3
         metadata = {}
-        callback = make_callback(runner, HERE / 'dg-q4-host.dll', rounds, metadata, full=True)
+        if a.native_host:
+            from native_host import make_native_callback
+            callback = make_native_callback(runner, HERE / 'dg-native-host.dll', rounds, calls, metadata,
+                                            live=a.allow_device_execution)
+        else:
+            callback = make_callback(runner, HERE / 'dg-q4-host.dll', rounds, metadata, full=True)
 
         def tokens(candidate=False):
             session = session_create(model, 1, 3, schedule, 24, 0, 0, 0)
@@ -178,9 +188,12 @@ def native_test(a, receipt, runner):
 
 def child(a):
     receipt = {'status': 'started', 'projection_op': a.op, 'requested_isa': a.isa, 'dispatches': [],
-               'backend': 'hrx_requested' if a.allow_device_execution else 'cpu_stream'}
+               'backend': 'hrx_requested' if a.allow_device_execution else 'cpu_stream',
+               'native_host': a.native_host}
     try:
         manifest = verify_package()
+        if a.native_host and sha(HERE / 'dg-native-host.dll') != manifest['files']['dg-native-host.dll']:
+            raise ValueError('native host DLL digest mismatch')
         rounds, calls = GEOMETRY[a.op][3:]
         if a.allow_device_execution:
             receipt['host'] = gate()
@@ -211,6 +224,7 @@ def main():
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--allow-local-weights', action='store_true', required=True)
     p.add_argument('--accept-unverified-partition', action='store_true')
+    p.add_argument('--native-host', action='store_true')
     p.add_argument('--child', action='store_true', help=argparse.SUPPRESS)
     p.add_argument('--runtime-dir', type=Path, help=argparse.SUPPRESS)
     modes = p.add_mutually_exclusive_group(required=True)
