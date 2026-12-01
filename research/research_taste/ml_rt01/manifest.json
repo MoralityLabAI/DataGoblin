@@ -940,7 +940,7 @@
     "scope": "Exact sum of four distinct source-record review lanes, before complete cross-lane lexical and semantic deduplication; per-record tokenization, no packing or metadata."
   },
   "scope_trim_candidate_registry": {
-    "schema": "mlrt13-16-isolated-candidate-registry-v1",
+    "schema": "mlrt13-17-isolated-candidate-registry-v1",
     "baseline": {
       "manifest_lane": "extended_review_inventory",
       "records": 149,
@@ -966,8 +966,14 @@
         "run_id": 46583587984,
         "artifact_id": 15455851731,
         "artifact_sha256": "0cbdb25608ff400ba3cac2c99bbb38086e6a2269564613bde6120ef96f101e83",
-        "storage": "temporary_actions_artifact",
-        "status": "automatic_review_only"
+        "storage": "retained_review_records_committed_holds_in_original_artifact",
+        "status": "automatic_review_only",
+        "durable_records": 61,
+        "durable_core_tokens": 10399,
+        "durable_shards": [
+          "content_screen_17/mlrt14_auto_empirical_000.jsonl",
+          "content_screen_17/mlrt14_auto_theory_000.jsonl"
+        ]
       },
       {
         "id": "mlrt14-manual",
@@ -1009,20 +1015,202 @@
         "artifact_id": 15459826180,
         "artifact_sha256": "6974610b4012019f8e11d46fcb7e5ac754a7de7c6a14544d09726c090799f4da",
         "receipt": "content_screen_16/integrity_triage_receipt.json",
-        "storage": "temporary_actions_artifact_and_downloadable_local_bundle",
-        "status": "automatic_review_only"
+        "storage": "retained_review_records_committed_holds_in_original_artifact",
+        "status": "automatic_review_only",
+        "durable_records": 207,
+        "durable_core_tokens": 138077,
+        "durable_shards": [
+          "content_screen_17/mlrt16_contextual_empirical_000.jsonl",
+          "content_screen_17/mlrt16_contextual_empirical_001.jsonl",
+          "content_screen_17/mlrt16_contextual_empirical_002.jsonl",
+          "content_screen_17/mlrt16_contextual_empirical_003.jsonl",
+          "content_screen_17/mlrt16_contextual_empirical_004.jsonl",
+          "content_screen_17/mlrt16_contextual_empirical_005.jsonl",
+          "content_screen_17/mlrt16_contextual_theory_000.jsonl",
+          "content_screen_17/mlrt16_contextual_theory_001.jsonl",
+          "content_screen_17/mlrt16_contextual_theory_002.jsonl",
+          "content_screen_17/mlrt16_contextual_theory_003.jsonl"
+        ]
       }
     ],
     "gross_review_and_candidate_records": 476,
     "gross_review_and_candidate_with_contrast_tokens": 307974,
-    "gross_committed_review_and_candidate_records": 174,
-    "gross_committed_review_and_candidate_with_contrast_tokens": 137589,
+    "gross_committed_review_and_candidate_records": 442,
+    "gross_committed_review_and_candidate_with_contrast_tokens": 286065,
     "review_and_candidate_with_contrast_tokens_excluding_mlrt15_overlap_holds": 302870,
-    "committed_review_and_candidate_with_contrast_tokens_excluding_mlrt15_overlap_holds": 132485,
+    "committed_review_and_candidate_with_contrast_tokens_excluding_mlrt15_overlap_holds": 280961,
     "training_approved_tokens": 0,
     "training_admitted_records": 0,
-    "scope": "Review-only candidate accounting, including temporary hosted artifacts. Totals include per-record tokens and baseline contrast; not a final unique-token estimate. MLRT15 whole-record overlap and MLRT16 path/heading holds excluded only from named subtotals. No release authority.",
+    "scope": "Gross historical counts preserve original extraction receipts. Current retained totals use committed candidate shards only, with prior MLRT15 overlap holds excluded. All records review-only; no final unique-token or training approval claim.",
     "review_and_candidate_with_contrast_tokens_excluding_mlrt15_overlap_and_mlrt16_triage_holds": 281558,
-    "review_and_candidate_records_excluding_mlrt15_overlap_and_mlrt16_triage_holds": 443
+    "review_and_candidate_records_excluding_mlrt15_overlap_and_mlrt16_triage_holds": 443,
+    "current_retained_records_excluding_known_holds": 439,
+    "current_retained_with_contrast_tokens_excluding_known_holds": 280961,
+    "durable_receipt": "content_screen_17/durable_receipt.json"
+  },
+  "mlrt17_durable_review": {
+    "receipt": "content_screen_17/durable_receipt.json",
+    "dispositions": "content_screen_17/durable_dispositions.jsonl",
+    "records": 268,
+    "core_tokens": 148476,
+    "inputs": {
+      "mlrt14-auto": {
+        "source_run": 46583587984,
+        "source_artifact": 15455851731,
+        "input_records": 65,
+        "input_tokens": 10996,
+        "path_heading_dispositions": {
+          "priority_theory_review": [
+            17,
+            3595
+          ],
+          "empirical_and_other_review": [
+            44,
+            6804
+          ],
+          "operational_or_protocol_hold": [
+            3,
+            347
+          ],
+          "external_attribution_hold": [
+            1,
+            250
+          ]
+        },
+        "committed_records": 61,
+        "committed_core_tokens": 10399,
+        "exact_long_field_overlap_holds": 0,
+        "exact_long_field_overlap_hold_tokens": 0,
+        "prior_source_overlap_records": 1,
+        "shards": [
+          {
+            "path": "content_screen_17/mlrt14_auto_empirical_000.jsonl",
+            "sha256": "5dd042074ddb165278a0f3c03513be3ac2789ee33d0d86dafb36f21d0872fbde",
+            "bytes": 112010,
+            "records": 44,
+            "core_tokens": 6804
+          },
+          {
+            "path": "content_screen_17/mlrt14_auto_theory_000.jsonl",
+            "sha256": "66025cc60881277c1788369d7ae3d70cb9ab0a3abefcd9f4c5cb463c3e50be73",
+            "bytes": 51087,
+            "records": 17,
+            "core_tokens": 3595
+          }
+        ]
+      },
+      "mlrt16-contextual": {
+        "source_run": 46591171444,
+        "source_artifact": 15459826180,
+        "input_records": 237,
+        "input_tokens": 159389,
+        "path_heading_dispositions": {
+          "empirical_and_other_review": [
+            152,
+            77539
+          ],
+          "operational_or_protocol_hold": [
+            17,
+            4965
+          ],
+          "persona_or_agent_interface_hold": [
+            8,
+            4592
+          ],
+          "priority_theory_review": [
+            55,
+            60538
+          ],
+          "external_attribution_hold": [
+            5,
+            11755
+          ]
+        },
+        "committed_records": 207,
+        "committed_core_tokens": 138077,
+        "exact_long_field_overlap_holds": 0,
+        "exact_long_field_overlap_hold_tokens": 0,
+        "prior_source_overlap_records": 0,
+        "shards": [
+          {
+            "path": "content_screen_17/mlrt16_contextual_empirical_000.jsonl",
+            "sha256": "e731e4470d6e68b951f5087e3a0b6aaa5fa7b09d33987656dd64d2bc95a18df8",
+            "bytes": 176051,
+            "records": 24,
+            "core_tokens": 17485
+          },
+          {
+            "path": "content_screen_17/mlrt16_contextual_empirical_001.jsonl",
+            "sha256": "2df228cfa0870522e86c13887ed6f9569f6c272e1af2c7bd11e844b58c21bedf",
+            "bytes": 177600,
+            "records": 26,
+            "core_tokens": 15756
+          },
+          {
+            "path": "content_screen_17/mlrt16_contextual_empirical_002.jsonl",
+            "sha256": "f9e56c5af66fe6f6a2efff4a489b11476c0a08a3ec7d4ae46c66f9a2e0a210d0",
+            "bytes": 178490,
+            "records": 25,
+            "core_tokens": 16259
+          },
+          {
+            "path": "content_screen_17/mlrt16_contextual_empirical_003.jsonl",
+            "sha256": "4681a7cf91134814ed39d9edadc05bbcf22a3c9ee8f813c79bc100bcfe60316b",
+            "bytes": 174781,
+            "records": 29,
+            "core_tokens": 14867
+          },
+          {
+            "path": "content_screen_17/mlrt16_contextual_empirical_004.jsonl",
+            "sha256": "aaa5381be25daae5c435662ff614eaebf4614caf63c27ba9f75e5b126b52fce5",
+            "bytes": 179137,
+            "records": 47,
+            "core_tokens": 13104
+          },
+          {
+            "path": "content_screen_17/mlrt16_contextual_empirical_005.jsonl",
+            "sha256": "dc2ad62310f77fc334bd9dedf58e4868ce582d7ada10709b5146dc45431bf75f",
+            "bytes": 1774,
+            "records": 1,
+            "core_tokens": 68
+          },
+          {
+            "path": "content_screen_17/mlrt16_contextual_theory_000.jsonl",
+            "sha256": "1eef5c0cf1a60fcfe43ad1a2d5d264324fabbc067dd6d3e80f208f8fe70de5e5",
+            "bytes": 175716,
+            "records": 8,
+            "core_tokens": 19726
+          },
+          {
+            "path": "content_screen_17/mlrt16_contextual_theory_001.jsonl",
+            "sha256": "e6cc317e9c9bcb8475b3c4db5c8f63c22202bd457e13ee1a8cbd3919539d2a63",
+            "bytes": 178438,
+            "records": 18,
+            "core_tokens": 16633
+          },
+          {
+            "path": "content_screen_17/mlrt16_contextual_theory_002.jsonl",
+            "sha256": "4206ee468f1296e54697f196c6facba189147979e604417055f77168eb1a67d6",
+            "bytes": 176894,
+            "records": 16,
+            "core_tokens": 15638
+          },
+          {
+            "path": "content_screen_17/mlrt16_contextual_theory_003.jsonl",
+            "sha256": "d096639911e66d28baff70cf17b8086707722e24fccb075748ce0fdc74ae2e6d",
+            "bytes": 97580,
+            "records": 13,
+            "core_tokens": 8541
+          }
+        ]
+      }
+    },
+    "gross_committed_review_and_candidate_records": 442,
+    "gross_committed_review_and_candidate_with_contrast_tokens": 286065,
+    "committed_review_and_candidate_records_excluding_mlrt15_overlap_holds": 439,
+    "committed_review_and_candidate_with_contrast_tokens_excluding_mlrt15_overlap_holds": 280961,
+    "training_approved_tokens": 0,
+    "training_admitted_records": 0,
+    "scope": "Supersedes temporary-artifact accounting for MLRT14 automatic and MLRT16 contextual retained review text. All new records remain isolated candidates; no final unique-token claim."
   }
 }
