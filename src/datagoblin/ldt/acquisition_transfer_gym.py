@@ -16,7 +16,7 @@ from .acquisition_bench import MODES, capture
 from .acquisition_screen import select_batch
 from .acquisition_screen_bench import legacy
 from .joint_bench import task
-from .rollout_audit import SCHEMA, canonical, export, semantic_fingerprint, sha
+from .rollout_audit import MAX_INPUT, MAX_MANIFEST, SCHEMA, canonical, export, semantic_fingerprint, sha
 from .server import Service
 from .service import Investigation
 
@@ -164,22 +164,29 @@ def qualify(custody, receipts, directory, repeats=1, max_rows=128, max_acquisiti
     """Repeat three serial arms on immutable inputs; compare every exported byte by digest."""
     if not 1 <= repeats <= 3:
         raise ValueError("repeats outside [1,3]")
-    # Streaming file digests avoid copying large private inputs into memory.
-    def file_digest(path):
+    # Apply the existing auditor's byte limits to the preflight digest too.
+    def file_digest(path, limit):
         digest = hashlib.sha256()
+        total = 0
         with path.open("rb") as stream:
             for block in iter(lambda: stream.read(65536), b""):
+                total += len(block)
+                if total > limit:
+                    raise ValueError("audit input byte cap")
                 digest.update(block)
         return digest.hexdigest()
 
-    inputs = {"custody": file_digest(custody), "receipts": file_digest(receipts)}
+    def input_digests():
+        return {"custody": file_digest(custody, MAX_MANIFEST), "receipts": file_digest(receipts, MAX_INPUT)}
+
+    inputs = input_digests()
     rows = []
     for i in range(repeats):
         order = ARMS[i:] + ARMS[:i]
         for arm in order:
             row = one_arm(custody, receipts, directory / f"{i}-{arm}", arm, max_rows, max_acquisition_rows)
             rows.append({"repeat": i, **row})
-    if inputs != {"custody": file_digest(custody), "receipts": file_digest(receipts)}:
+    if inputs != input_digests():
         raise RuntimeError("audit inputs changed during qualification")
     reference = rows[0]
     keys = ("trace_sha256", "output_sha256", "manifest")
