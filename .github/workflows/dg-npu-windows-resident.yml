@@ -8,6 +8,10 @@ on:
       - 'Agonist/npu_runner/install_resident.py'
       - 'Agonist/npu_runner/windows_resident.py'
       - 'Agonist/npu_runner/test_windows_resident.py'
+      - 'Agonist/npu_runner/nh03_common.py'
+      - 'Agonist/npu_runner/nh03_bench.py'
+      - 'Agonist/npu_runner/test_nh03.py'
+      - 'Agonist/npu_runner/NH03_REPORT.md'
       - 'Agonist/npu_runner/regression_native_host.py'
       - 'Agonist/npu_runner/test_regression_native_host.py'
       - 'Agonist/npu_runner/WINDOWS_RESIDENT.md'
@@ -90,10 +94,10 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $package = Join-Path $env:RUNNER_TEMP 'dg-resident-package'
-          Copy-Item regression_native_host.py,test_regression_native_host.py,windows_resident.py,test_windows_resident.py,WINDOWS_RESIDENT.md $package
+          Copy-Item regression_native_host.py,test_regression_native_host.py,windows_resident.py,test_windows_resident.py,WINDOWS_RESIDENT.md,nh03_common.py,nh03_bench.py,test_nh03.py $package
           $env:DG_FROZEN_NATIVE_HOST_PKG = $package
           $env:DG_RESIDENT_PKG = $package
-          python -m unittest -v test_regression_native_host test_windows_resident
+          python -m unittest -v test_regression_native_host test_windows_resident test_nh03
           if ($LASTEXITCODE -ne 0) { throw 'unit tests failed' }
           python (Join-Path $package 'windows_resident.py') --package $package --out (Join-Path $env:RUNNER_TEMP 'offline-abi.json') --suite offline-abi
           if ($LASTEXITCODE -ne 0) { throw 'offline ABI smoke failed' }

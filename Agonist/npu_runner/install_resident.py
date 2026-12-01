@@ -92,6 +92,14 @@ def install(crate: Path) -> None:
             '        2, &blk.down, pool, &sc.silu[..rows * blk.ff_dim], rows,\n'
             '        &mut sc.proj[..rows * d], &mut sc.mid, &mut sc.lin, isa, caps,\n    );',
         ),
+        (
+            '    sc.lin.q4_split_active = false;\n'
+            '    residual_add_inplace(&mut sc.x[..rows * d], &sc.proj[..rows * d]);',
+            '    sc.lin.q4_split_active = false;\n'
+            '    let dg_t_res = std::time::Instant::now();\n'
+            '    residual_add_inplace(&mut sc.x[..rows * d], &sc.proj[..rows * d]);\n'
+            '    crate::resident_projection::record_ffn_residual_ns(dg_t_res.elapsed().as_nanos() as u64);',
+        ),
     ]
     for old, new in replacements:
         model = once(model, old, new)

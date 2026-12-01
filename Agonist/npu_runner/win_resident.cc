@@ -1,7 +1,8 @@
-// Persistent multi-op Windows AMD NPU2 HRX execution session (NPU-RESIDENT-02..10).
-// Supports multiple executables (stream-8/32/280), cached resident weight buffers,
-// immutable dispatch descriptors, async chunk batching, HRX graph exec caching,
-// double-buffered pipelined reduction, strict FP32 reduction, and full telemetry.
+// Persistent multi-op Windows AMD NPU2 HRX execution session (NPU-RESIDENT-02..10 & NH-03).
+// Supports multiple executables (stream-8/32/280), unified zero-PDI-switch stream-32 scheduling,
+// bounded LRU weight/packet/scale caching with eviction and stale-weight / incompatible-packet
+// rejection, runtime-dispatched AVX-512/AVX2 bitwise-exact FP32 reduction, async chunk batching,
+// HRX graph exec caching, double-buffered pipelined reduction, and full Stage A-E telemetry.
 
 #include "hrx_amdxdna.h"
 #include "hrx_runtime.h"
@@ -15,11 +16,22 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <iostream>
+#include <limits>
+#include <list>
 #include <map>
 #include <stdexcept>
 #include <string>
 #include <tuple>
 #include <vector>
+
+#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+#include <immintrin.h>
+#include <intrin.h>
+#define DG_HAS_X86_SIMD 1
+#else
+#define DG_HAS_X86_SIMD 0
+#endif
 
 #ifdef _WIN32
 #define DG_EXPORT __declspec(dllexport)
@@ -46,6 +58,13 @@ enum ResidentFlags : uint32_t {
     DG_RES_OPT_DOUBLE_BUFFER = 1u << 3,
     DG_RES_MODE_OFFLINE_CPU = 1u << 4,
     DG_RES_MODE_PRODUCTION = 1u << 5,
+    // NH-03 flags (backward-compatible extension bits):
+    DG_RES_OPT_FAST_REDUCE = 1u << 6,        // Cached FP32 scales + AVX-512/AVX2 bitwise-exact reduction
+    DG_RES_OPT_SKIP_OUT_POISON = 1u << 7,    // Skip 0xa5 output memset+flush in production mode
+    DG_RES_OPT_CHECK_WEIGHT_DIGEST = 1u << 8,// Full content hash verification on cache lookup
+    DG_RES_OPT_UNIFIED_STREAM32 = 1u << 9,   // Run gate_up (9x32) & down (5x32) on stream-32 (0 PDI switch)
+    DG_RES_OPT_REJECT_STALE_ERROR = 1u << 10,// Return -6 on stale cached weight instead of auto-refresh
+    DG_RES_OPT_STRICT_PACKET_COMPAT = 1u << 11, // Return -7 on incompatible packet reuse at same pointer
 };
 
 enum PolicyMode : uint32_t {
@@ -56,6 +75,7 @@ enum PolicyMode : uint32_t {
 
 static constexpr int DG_RES_POLICY_SKIP_TO_CPU = 10;
 
+// ABI v1 config (32 bytes, preserved for backward compatibility).
 struct ResidentConfig {
     uint32_t abi_version;
     uint32_t struct_bytes;
@@ -67,6 +87,7 @@ struct ResidentConfig {
     uint32_t inject_fault_call;
 };
 
+// ABI v1 stats (preserved for backward compatibility).
 struct ResidentStats {
     uint64_t setup_total_ns;
     uint64_t setup_init_ns;
@@ -96,6 +117,75 @@ struct ResidentStats {
     uint64_t npu_ns_by_op[5];
 };
 
+// NH-03 extended detailed stats (Stage A-E timers, cache eviction/invalidation, per-op breakdown, device telemetry).
+struct ResidentDetailedStats {
+    uint32_t abi_version;
+    uint32_t struct_bytes;
+    // Device & session setup / amortization
+    uint64_t setup_total_ns;
+    uint64_t setup_init_ns;
+    uint64_t setup_exe_ns;
+    uint64_t setup_alloc_ns;
+    uint64_t session_cache_hits;
+    uint64_t session_cache_misses;
+    // Weight preparation & packet construction
+    uint64_t packet_build_ns;
+    uint64_t scale_prep_ns;
+    uint64_t digest_check_ns;
+    uint64_t weight_upload_bytes;
+    // Buffer allocation & synchronization
+    uint64_t buf_alloc_ns;
+    uint64_t buf_flush_ns;
+    uint64_t buf_invalidate_ns;
+    uint64_t act_stage_ns;
+    uint64_t out_poison_ns;
+    uint64_t buffer_alloc_count;
+    uint64_t buffer_reuse_count;
+    // Dispatch, readback, reduction
+    uint64_t dispatch_submit_ns;
+    uint64_t dispatch_wait_ns;
+    uint64_t readback_ns;
+    uint64_t reduce_ns;
+    // Bounded cache & invalidation counters
+    uint64_t weight_cache_hits;
+    uint64_t weight_cache_misses;
+    uint64_t weight_cache_evictions;
+    uint64_t graph_cache_hits;
+    uint64_t graph_cache_misses;
+    uint64_t graph_cache_evictions;
+    uint64_t cache_invalidations;
+    uint64_t stale_weight_rejections;
+    uint64_t incompatible_packet_rejections;
+    uint64_t cache_resident_bytes;
+    uint64_t cache_peak_bytes;
+    uint64_t scale_cache_bytes;
+    uint64_t max_cache_bytes;
+    // Per-op breakdown (index 1=gate_up, 2=down, 3=qkv, 4=o)
+    uint64_t op_calls[5];
+    uint64_t op_chunks[5];
+    uint64_t op_total_ns[5];
+    uint64_t op_weight_prep_ns[5];
+    uint64_t op_act_prep_ns[5];
+    uint64_t op_dispatch_submit_ns[5];
+    uint64_t op_dispatch_wait_ns[5];
+    uint64_t op_readback_ns[5];
+    uint64_t op_reduce_ns[5];
+    uint64_t op_min_call_ns[5];
+    uint64_t op_max_call_ns[5];
+    uint64_t op_warm_calls[5];
+    uint64_t op_warm_chunks[5];
+    uint64_t op_warm_total_ns[5];
+    uint64_t op_warm_dispatch_wait_ns[5];
+    uint64_t op_warm_reduce_ns[5];
+    // Device & host capability telemetry
+    uint64_t device_total_memory_bytes;
+    uint64_t device_free_memory_bytes;
+    int32_t device_memory_info_status;
+    int32_t device_total_memory_status;
+    uint32_t device_compute_units;
+    uint32_t cpu_simd_level; // 0=scalar, 1=AVX2+FMA, 2=AVX-512F
+};
+
 namespace {
 
 using Clock = std::chrono::steady_clock;
@@ -106,6 +196,29 @@ int64_t ns_since(Clock::time_point start) {
 
 int64_t ns_between(Clock::time_point a, Clock::time_point b) {
     return std::chrono::duration_cast<std::chrono::nanoseconds>(b - a).count();
+}
+
+uint32_t detect_cpu_simd_level() {
+#if DG_HAS_X86_SIMD
+    int regs[4] = {};
+    __cpuid(regs, 0);
+    if (regs[0] < 7) return 0;
+    __cpuid(regs, 1);
+    const bool osxsave = (regs[2] & (1 << 27)) != 0;
+    const bool avx = (regs[2] & (1 << 28)) != 0;
+    const bool fma = (regs[2] & (1 << 12)) != 0;
+    if (!osxsave || !avx || !fma) return 0;
+    const unsigned long long xcr0 = _xgetbv(0);
+    const bool ymm_ok = (xcr0 & 0x6ull) == 0x6ull;
+    if (!ymm_ok) return 0;
+    __cpuidex(regs, 7, 0);
+    const bool avx2 = (regs[1] & (1 << 5)) != 0;
+    const bool avx512f = (regs[1] & (1 << 16)) != 0;
+    const bool zmm_ok = (xcr0 & 0xE6ull) == 0xE6ull;
+    if (avx512f && zmm_ok) return 2;
+    if (avx2) return 1;
+#endif
+    return 0;
 }
 
 float half_to_f32(uint16_t bits) {
@@ -121,6 +234,65 @@ float half_to_f32(uint16_t bits) {
     float out;
     std::memcpy(&out, &f, 4);
     return out;
+}
+
+inline uint64_t mix64(uint64_t h, uint64_t v) {
+    h ^= v + 0x9e3779b97f4a7c15ull + (h << 6) + (h >> 2);
+    h ^= h >> 30;
+    h *= 0xbf58476d1ce4e5b9ull;
+    return h;
+}
+
+// Fast ~1us fingerprint over boundaries + 64 strided 8-byte words of weights and scales.
+uint64_t compute_quick_fingerprint(const uint8_t *w, size_t w_bytes,
+                                   const uint16_t *s, size_t s_count) {
+    uint64_t h = 0x517cc1b727220a95ull ^ uint64_t(w_bytes) ^ (uint64_t(s_count) << 32);
+    auto sample_bytes = [&](const uint8_t *p, size_t n) {
+        if (n >= 8) {
+            uint64_t v0 = 0, v1 = 0, vm = 0;
+            std::memcpy(&v0, p, 8);
+            std::memcpy(&v1, p + n - 8, 8);
+            std::memcpy(&vm, p + (n / 2) - 4, 8);
+            h = mix64(h, v0);
+            h = mix64(h, vm);
+            h = mix64(h, v1);
+            const size_t words = n / 8;
+            const size_t step = std::max<size_t>(1, words / 64);
+            for (size_t i = 0; i < words; i += step) {
+                uint64_t vw = 0;
+                std::memcpy(&vw, p + i * 8, 8);
+                h = mix64(h, vw);
+            }
+        } else {
+            for (size_t i = 0; i < n; ++i) h = mix64(h, p[i]);
+        }
+    };
+    sample_bytes(w, w_bytes);
+    sample_bytes(reinterpret_cast<const uint8_t *>(s), s_count * sizeof(uint16_t));
+    return h;
+}
+
+// Full 64-bit content digest over every byte (used on cache insert and strict digest check).
+uint64_t compute_full_digest(const uint8_t *p, size_t n) {
+    uint64_t h0 = 0x243f6a8885a308d3ull ^ n;
+    uint64_t h1 = 0x13198a2e03707344ull;
+    uint64_t h2 = 0xa4093822299f31d0ull;
+    uint64_t h3 = 0x082efa98ec4e6c89ull;
+    size_t i = 0;
+    for (; i + 32 <= n; i += 32) {
+        uint64_t a, b, c, d;
+        std::memcpy(&a, p + i, 8);
+        std::memcpy(&b, p + i + 8, 8);
+        std::memcpy(&c, p + i + 16, 8);
+        std::memcpy(&d, p + i + 24, 8);
+        h0 = (h0 ^ a) * 0x9e3779b185ebca87ull;
+        h1 = (h1 ^ b) * 0xc2b2ae3d27d4eb4full;
+        h2 = (h2 ^ c) * 0x165667b19e3779f9ull;
+        h3 = (h3 ^ d) * 0x85ebca77c2b2ae63ull;
+    }
+    uint64_t h = mix64(mix64(h0, h1), mix64(h2, h3));
+    for (; i < n; ++i) h = mix64(h, p[i]);
+    return h;
 }
 
 std::vector<uint8_t> read_file_bounded(const std::filesystem::path &path, size_t max_bytes) {
@@ -187,26 +359,40 @@ struct ExeSlot {
     uint32_t ordinal = 0;
 };
 
-using WeightKey = std::tuple<uintptr_t, uint32_t, uint32_t, uint32_t, unsigned>;
+struct ChunkMeta {
+    size_t g0, ng, t0, nt;
+};
+
+using WeightKey = std::tuple<uintptr_t, uintptr_t, uint32_t, uint32_t, uint32_t, uint32_t, unsigned>;
+using GraphKey = std::tuple<WeightKey, uint32_t>;
 
 struct WeightEntry {
-    size_t arena_index = 0;
-    size_t offset = 0;
+    MappedBuffer buf;
     size_t total_bytes = 0;
     size_t chunk_bytes = 0;
     size_t chunks = 0;
+    uint64_t epoch = 0;
+    uint64_t quick_fp = 0;
+    uint64_t full_w_hash = 0;
+    uint64_t full_s_hash = 0;
+    size_t raw_w_bytes = 0;
+    size_t scale_count = 0;
     std::vector<hrx_buffer_ref_t> refs;
+    std::vector<ChunkMeta> metas;
+    std::vector<float> scales_f32;
+    std::list<WeightKey>::iterator lru_it;
 };
 
-using GraphKey = std::tuple<WeightKey, uint32_t>;
-
-static constexpr size_t kMaxChunks = 8;
+static constexpr size_t kMaxChunks = 16;
 static constexpr size_t kMaxSlots = 4 * 280;
 static constexpr size_t kMaxChunkWeightBytes = kMaxSlots * 16384; // 18,350,080 B
-static constexpr size_t kMaxChunkOutBytes = kMaxSlots * 2048;     // 2,293,760 B
-static constexpr size_t kArenaSlabBytes = 32u * 1024u * 1024u;    // 32 MiB slabs
+static constexpr size_t kMaxTotalOutBytes = 16 * 128 * 2048;      // 4,194,304 B (covers 1x280 & 16x32)
 
-unsigned choose_rounds(uint32_t tiles) {
+unsigned choose_rounds(uint32_t tiles, uint32_t flags) {
+    if ((flags & DG_RES_OPT_UNIFIED_STREAM32) != 0) {
+        if (tiles <= 32) return 8;
+        return 32;
+    }
     if (tiles <= 32) return 8;
     if (tiles <= 256) return 32;
     return 280;
@@ -215,15 +401,9 @@ unsigned choose_rounds(uint32_t tiles) {
 bool policy_prefers_cpu(const Request *q, const ResidentConfig &cfg) {
     if (cfg.policy_mode == DG_POLICY_ALL_ENABLED) return false;
     if (cfg.policy_mode == DG_POLICY_HYBRID_MLP) {
-        // Offload MLP (gate_up=1, down=2), keep smaller attention projections (qkv=3, o=4) on CPU.
         return q->op == 3 || q->op == 4;
     }
     if (cfg.policy_mode == DG_POLICY_LATENCY_AUTO) {
-        // Measured on Ryzen AI 9 365:
-        // - With AVX-512 VNNI (isa=3), batch=1 Q4P16 GEMV on 8T CPU (0.07-0.42 ms)
-        //   outperforms 4-col NPU2 DMA/dispatch (0.54-1.98 ms) across all batch=1 shapes.
-        // - With Scalar CPU (isa=1), NPU2 wins on large MLP ops (gate_up, down)
-        //   while small/low-tile ops (rows <= 512 or qkv/o <= 3072x2048 at R=1) stay on CPU.
         if (cfg.cpu_isa == 3) return true;
         const uint64_t macs = uint64_t(q->rows) * uint64_t(q->cols);
         if (q->rows <= 512 || macs < 8ull * 1024ull * 1024ull) return true;
@@ -232,44 +412,163 @@ bool policy_prefers_cpu(const Request *q, const ResidentConfig &cfg) {
     return false;
 }
 
+#if DG_HAS_X86_SIMD
+__declspec(noinline) bool reduce_chunk_avx512(
+    const Request *q, size_t g0, size_t ng, size_t t0, size_t nt,
+    size_t slots, const int32_t *dots, const float *scales_f32, float *candidate) {
+    const size_t groups = q->k_pad / 64;
+    const __m512i v_min = _mm512_set1_epi32(-122880);
+    const __m512i v_max = _mm512_set1_epi32(122880);
+    const __m512i v_zero = _mm512_setzero_si512();
+    const bool fused = (q->fused != 0);
+
+    for (size_t t = 0; t < slots; ++t) {
+        const int32_t *tdots = dots + t * 512;
+        if (t >= nt) {
+            for (size_t g = 0; g < 32; ++g) {
+                const __m512i vi = _mm512_loadu_si512(tdots + g * 16);
+                if (_mm512_cmpneq_epi32_mask(vi, v_zero)) return false;
+            }
+            continue;
+        }
+        const size_t row_base = (t0 + t) * 16;
+        __m512 acc = _mm512_loadu_ps(candidate + row_base);
+        const float *tscales = scales_f32 + ((t0 + t) * groups + g0) * 16;
+        for (size_t g = 0; g < ng; ++g) {
+            const __m512i vi = _mm512_loadu_si512(tdots + g * 16);
+            if (_mm512_cmplt_epi32_mask(vi, v_min) | _mm512_cmpgt_epi32_mask(vi, v_max)) {
+                return false;
+            }
+            const __m512 fv = _mm512_cvtepi32_ps(vi);
+            const __m512 d = _mm512_loadu_ps(tscales + g * 16);
+            const __m512 sx = _mm512_set1_ps(q->sx[g0 + g]);
+            const __m512 bx = _mm512_set1_ps(q->bx[g0 + g]);
+            if (fused) {
+                const __m512 z = _mm512_fmadd_ps(fv, sx, bx);
+                acc = _mm512_fmadd_ps(d, z, acc);
+            } else {
+                const __m512 z = _mm512_add_ps(_mm512_mul_ps(fv, sx), bx);
+                acc = _mm512_add_ps(acc, _mm512_mul_ps(d, z));
+            }
+        }
+        _mm512_storeu_ps(candidate + row_base, acc);
+        for (size_t g = ng; g < 32; ++g) {
+            const __m512i vi = _mm512_loadu_si512(tdots + g * 16);
+            if (_mm512_cmpneq_epi32_mask(vi, v_zero)) return false;
+        }
+    }
+    return true;
+}
+
+__declspec(noinline) bool reduce_chunk_avx2(
+    const Request *q, size_t g0, size_t ng, size_t t0, size_t nt,
+    size_t slots, const int32_t *dots, const float *scales_f32, float *candidate) {
+    const size_t groups = q->k_pad / 64;
+    const __m256i v_min = _mm256_set1_epi32(-122880);
+    const __m256i v_max = _mm256_set1_epi32(122880);
+    const bool fused = (q->fused != 0);
+
+    for (size_t t = 0; t < slots; ++t) {
+        const int32_t *tdots = dots + t * 512;
+        if (t >= nt) {
+            for (size_t g = 0; g < 32; ++g) {
+                const __m256i lo = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(tdots + g * 16));
+                const __m256i hi = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(tdots + g * 16 + 8));
+                const __m256i any = _mm256_or_si256(lo, hi);
+                if (!_mm256_testz_si256(any, any)) return false;
+            }
+            continue;
+        }
+        const size_t row_base = (t0 + t) * 16;
+        __m256 acc0 = _mm256_loadu_ps(candidate + row_base);
+        __m256 acc1 = _mm256_loadu_ps(candidate + row_base + 8);
+        const float *tscales = scales_f32 + ((t0 + t) * groups + g0) * 16;
+        for (size_t g = 0; g < ng; ++g) {
+            const __m256i vi0 = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(tdots + g * 16));
+            const __m256i vi1 = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(tdots + g * 16 + 8));
+            const __m256i bad0 = _mm256_or_si256(_mm256_cmpgt_epi32(vi0, v_max), _mm256_cmpgt_epi32(v_min, vi0));
+            const __m256i bad1 = _mm256_or_si256(_mm256_cmpgt_epi32(vi1, v_max), _mm256_cmpgt_epi32(v_min, vi1));
+            const __m256i bad = _mm256_or_si256(bad0, bad1);
+            if (!_mm256_testz_si256(bad, bad)) return false;
+
+            const __m256 fv0 = _mm256_cvtepi32_ps(vi0);
+            const __m256 fv1 = _mm256_cvtepi32_ps(vi1);
+            const __m256 d0 = _mm256_loadu_ps(tscales + g * 16);
+            const __m256 d1 = _mm256_loadu_ps(tscales + g * 16 + 8);
+            const __m256 sx = _mm256_set1_ps(q->sx[g0 + g]);
+            const __m256 bx = _mm256_set1_ps(q->bx[g0 + g]);
+            if (fused) {
+                acc0 = _mm256_fmadd_ps(d0, _mm256_fmadd_ps(fv0, sx, bx), acc0);
+                acc1 = _mm256_fmadd_ps(d1, _mm256_fmadd_ps(fv1, sx, bx), acc1);
+            } else {
+                acc0 = _mm256_add_ps(acc0, _mm256_mul_ps(d0, _mm256_add_ps(_mm256_mul_ps(fv0, sx), bx)));
+                acc1 = _mm256_add_ps(acc1, _mm256_mul_ps(d1, _mm256_add_ps(_mm256_mul_ps(fv1, sx), bx)));
+            }
+        }
+        _mm256_storeu_ps(candidate + row_base, acc0);
+        _mm256_storeu_ps(candidate + row_base + 8, acc1);
+        for (size_t g = ng; g < 32; ++g) {
+            const __m256i lo = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(tdots + g * 16));
+            const __m256i hi = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(tdots + g * 16 + 8));
+            const __m256i any = _mm256_or_si256(lo, hi);
+            if (!_mm256_testz_si256(any, any)) return false;
+        }
+    }
+    return true;
+}
+#endif
+
 struct ResidentSession {
     ResidentConfig cfg{};
     bool live_hrx = false;
+    uint32_t cpu_simd_level = 0;
     std::array<float, 65536> f16_lut{};
     hrx_device_t dev = nullptr;
     hrx_stream_t stream = nullptr;
     std::array<ExeSlot, 3> exes{}; // 8, 32, 280 rounds
 
-    // Double-buffered activation & output staging buffers; each holds up to kMaxChunks slices.
+    // Double-buffered activation & output staging buffers.
     std::array<MappedBuffer, 2> act_bo{};
     std::array<MappedBuffer, 2> out_bo{};
     std::array<hrx_event_t, 2> events{};
 
-    // Single reusable transient weight buffer for uncached mode or cache-full fallback.
+    // Single reusable transient weight buffer for uncached mode or oversized tensor fallback.
     MappedBuffer transient_w_bo{};
 
-    // Persistent resident weight arena slabs + cached entries.
-    struct ArenaSlab {
-        MappedBuffer buf;
-        size_t used = 0;
-    };
-    std::vector<ArenaSlab> weight_slabs;
+    // Bounded LRU resident weight/packet/scale cache.
     size_t max_weight_cache_bytes = 480ull * 1024ull * 1024ull;
+    uint64_t weight_epoch = 1;
+    std::list<WeightKey> lru_list;
     std::map<WeightKey, WeightEntry> weight_cache;
+    std::map<uintptr_t, WeightKey> ptr_last_key;
     std::map<GraphKey, hrx_graph_exec_t> graph_cache;
 
     hrx_dispatch_config_t dispatch_cfg{};
     std::vector<uint8_t> scratch_packet;
     std::vector<int32_t> scratch_dots;
     std::vector<float> scratch_candidate;
+    std::vector<float> scratch_scales_f32;
     uint64_t attempt_seq = 0;
+    std::array<bool, 5> op_seen_warm{};
     ResidentStats stats{};
+    ResidentDetailedStats detailed{};
 
     const ExeSlot &exe_for_rounds(unsigned rounds) const {
         for (const auto &s : exes) {
             if (s.rounds == rounds) return s;
         }
         throw std::runtime_error("missing executable for rounds");
+    }
+
+    void init_detailed_bounds() {
+        detailed.abi_version = 1;
+        detailed.struct_bytes = sizeof(ResidentDetailedStats);
+        detailed.max_cache_bytes = max_weight_cache_bytes;
+        detailed.cpu_simd_level = cpu_simd_level;
+        for (size_t i = 0; i < 5; ++i) {
+            detailed.op_min_call_ns[i] = std::numeric_limits<uint64_t>::max();
+            detailed.op_max_call_ns[i] = 0;
+        }
     }
 
     void pack_chunk(const Request *q, size_t g0, size_t ng, size_t t0, size_t nt,
@@ -289,88 +588,240 @@ struct ResidentSession {
         }
     }
 
-    bool allocate_from_arena(size_t total_bytes, size_t &out_slab, size_t &out_offset) {
-        const size_t aligned = (total_bytes + 4095) & ~size_t(4095);
-        for (size_t idx = 0; idx < weight_slabs.size(); ++idx) {
-            if (weight_slabs[idx].used + aligned <= weight_slabs[idx].buf.bytes) {
-                out_slab = idx;
-                out_offset = weight_slabs[idx].used;
-                weight_slabs[idx].used += aligned;
-                return true;
-            }
+    bool validate_and_convert_scales(const uint16_t *scales, size_t count, std::vector<float> &out_f32) const {
+        out_f32.resize(count);
+        for (size_t j = 0; j < count; ++j) {
+            const float dv = f16_lut[scales[j]];
+            if (!std::isfinite(dv) || dv < 0.0f) return false;
+            out_f32[j] = dv;
         }
-        const size_t remaining = (stats.weight_alloc_bytes < max_weight_cache_bytes)
-            ? (max_weight_cache_bytes - stats.weight_alloc_bytes) : 0;
-        if (remaining < aligned) return false;
-        const size_t alloc_sz = std::min(remaining, std::max(kArenaSlabBytes, aligned));
-        ArenaSlab slab;
-        slab.buf.allocate(stream, alloc_sz);
-        slab.used = aligned;
-        ++stats.buffer_alloc_count;
-        stats.weight_alloc_bytes += alloc_sz;
-        weight_slabs.push_back(std::move(slab));
-        out_slab = weight_slabs.size() - 1;
-        out_offset = 0;
         return true;
     }
 
-    const WeightEntry *get_or_upload_weights(const Request *q, unsigned rounds, size_t chunks,
-                                             size_t chunk_weight_bytes) {
-        const WeightKey key{reinterpret_cast<uintptr_t>(q->weights), q->op, q->rows, q->cols, rounds};
-        auto it = weight_cache.find(key);
-        if (it != weight_cache.end()) {
-            ++stats.weight_cache_hits;
-            return &it->second;
+    void release_graphs_for_weight(const WeightKey &wkey) {
+        for (auto it = graph_cache.begin(); it != graph_cache.end(); ) {
+            if (std::get<0>(it->first) == wkey) {
+                if (it->second) hrx_graph_exec_release(it->second);
+                it = graph_cache.erase(it);
+                ++detailed.graph_cache_evictions;
+            } else {
+                ++it;
+            }
         }
-        const size_t total_bytes = chunks * chunk_weight_bytes;
-        size_t slab_idx = 0, base_off = 0;
-        if (!allocate_from_arena(total_bytes, slab_idx, base_off)) {
-            return nullptr;
+    }
+
+    void evict_entry(std::map<WeightKey, WeightEntry>::iterator it, bool is_eviction) {
+        const WeightKey key = it->first;
+        release_graphs_for_weight(key);
+        const size_t buf_bytes = it->second.buf.bytes;
+        const size_t scale_bytes = it->second.scales_f32.size() * sizeof(float);
+        it->second.buf.release();
+        if (detailed.cache_resident_bytes >= buf_bytes) detailed.cache_resident_bytes -= buf_bytes;
+        else detailed.cache_resident_bytes = 0;
+        if (stats.weight_alloc_bytes >= buf_bytes) stats.weight_alloc_bytes -= buf_bytes;
+        else stats.weight_alloc_bytes = 0;
+        if (detailed.scale_cache_bytes >= scale_bytes) detailed.scale_cache_bytes -= scale_bytes;
+        else detailed.scale_cache_bytes = 0;
+        lru_list.erase(it->second.lru_it);
+        weight_cache.erase(it);
+        if (is_eviction) ++detailed.weight_cache_evictions;
+    }
+
+    void enforce_cache_budget(size_t incoming_bytes) {
+        while (detailed.cache_resident_bytes + incoming_bytes > max_weight_cache_bytes && !lru_list.empty()) {
+            const WeightKey victim_key = lru_list.back();
+            auto vit = weight_cache.find(victim_key);
+            if (vit != weight_cache.end()) {
+                evict_entry(vit, true);
+            } else {
+                lru_list.pop_back();
+            }
         }
-        ++stats.weight_cache_misses;
-        const auto t_up = Clock::now();
+    }
+
+    size_t invalidate_by_weights_ptr(const void *weights_ptr) {
+        const uintptr_t waddr = reinterpret_cast<uintptr_t>(weights_ptr);
+        size_t removed = 0;
+        for (auto it = weight_cache.begin(); it != weight_cache.end(); ) {
+            if (std::get<0>(it->first) == waddr) {
+                auto cur = it++;
+                evict_entry(cur, false);
+                ++removed;
+            } else {
+                ++it;
+            }
+        }
+        ptr_last_key.erase(waddr);
+        ++detailed.cache_invalidations;
+        return removed;
+    }
+
+    size_t invalidate_all() {
+        size_t removed = weight_cache.size();
+        while (!weight_cache.empty()) {
+            evict_entry(weight_cache.begin(), false);
+        }
+        ptr_last_key.clear();
+        ++weight_epoch;
+        ++detailed.cache_invalidations;
+        return removed;
+    }
+
+    // Lookup or populate cached weights + packet metadata + validated FP32 scales.
+    // Returns 0 with *out_entry populated (or nullptr if oversized/uncacheable),
+    // or negative error code (-2 bad scale, -6 stale weight rejected, -7 incompatible packet rejected).
+    int get_or_prepare_weights(const Request *q, unsigned rounds, size_t chunks,
+                               size_t chunk_weight_bytes, bool need_hrx_buf,
+                               const WeightEntry **out_entry) {
+        *out_entry = nullptr;
         const size_t groups = q->k_pad / 64;
         const size_t tiles = (q->rows + 15) / 16;
-        const size_t slots = 4 * rounds;
+        const size_t slots = 4 * size_t(rounds);
         const size_t stride = q->k_pad * 8;
+        const size_t raw_w_bytes = tiles * stride;
+        const size_t scale_count = tiles * groups * 16;
+        const uintptr_t waddr = reinterpret_cast<uintptr_t>(q->weights);
+        const uintptr_t saddr = reinterpret_cast<uintptr_t>(q->scales);
 
+        const WeightKey key{waddr, saddr, q->op, q->rows, q->cols, q->k_pad, rounds};
+
+        // Detect incompatible packet reuse at the same weights pointer.
+        auto pit = ptr_last_key.find(waddr);
+        if (pit != ptr_last_key.end() && pit->second != key) {
+            ++detailed.incompatible_packet_rejections;
+            if ((cfg.flags & DG_RES_OPT_STRICT_PACKET_COMPAT) != 0) {
+                return -7;
+            }
+        }
+
+        auto it = weight_cache.find(key);
+        if (it != weight_cache.end()) {
+            const auto td = Clock::now();
+            bool stale = (it->second.epoch != weight_epoch);
+            if (!stale) {
+                const uint64_t qfp = compute_quick_fingerprint(q->weights, raw_w_bytes, q->scales, scale_count);
+                if (qfp != it->second.quick_fp) stale = true;
+            }
+            if (!stale && (cfg.flags & DG_RES_OPT_CHECK_WEIGHT_DIGEST) != 0) {
+                const uint64_t fh_w = compute_full_digest(q->weights, raw_w_bytes);
+                const uint64_t fh_s = compute_full_digest(reinterpret_cast<const uint8_t *>(q->scales),
+                                                          scale_count * sizeof(uint16_t));
+                if (fh_w != it->second.full_w_hash || fh_s != it->second.full_s_hash) stale = true;
+            }
+            detailed.digest_check_ns += ns_since(td);
+
+            if (!stale) {
+                // LRU touch: move to front.
+                lru_list.splice(lru_list.begin(), lru_list, it->second.lru_it);
+                ++stats.weight_cache_hits;
+                ++detailed.weight_cache_hits;
+                ++detailed.buffer_reuse_count;
+                ptr_last_key[waddr] = key;
+                *out_entry = &it->second;
+                return 0;
+            }
+
+            // Stale cached weight detected -> reject and evict!
+            ++detailed.stale_weight_rejections;
+            evict_entry(it, false);
+            if ((cfg.flags & DG_RES_OPT_REJECT_STALE_ERROR) != 0) {
+                return -6;
+            }
+        }
+
+        const size_t total_bytes = need_hrx_buf ? (chunks * chunk_weight_bytes) : 0;
+        if (need_hrx_buf && total_bytes > max_weight_cache_bytes) {
+            ++stats.weight_cache_misses;
+            ++detailed.weight_cache_misses;
+            return 0; // Too large for cache budget -> caller uses transient_w_bo.
+        }
+
+        ++stats.weight_cache_misses;
+        ++detailed.weight_cache_misses;
+
+        // Validate and pre-convert scales to FP32.
+        const auto ts = Clock::now();
         WeightEntry entry;
-        entry.arena_index = slab_idx;
-        entry.offset = base_off;
+        if (!validate_and_convert_scales(q->scales, scale_count, entry.scales_f32)) {
+            return -2;
+        }
+        detailed.scale_prep_ns += ns_since(ts);
+
+        const auto td = Clock::now();
+        entry.epoch = weight_epoch;
+        entry.raw_w_bytes = raw_w_bytes;
+        entry.scale_count = scale_count;
+        entry.quick_fp = compute_quick_fingerprint(q->weights, raw_w_bytes, q->scales, scale_count);
+        entry.full_w_hash = compute_full_digest(q->weights, raw_w_bytes);
+        entry.full_s_hash = compute_full_digest(reinterpret_cast<const uint8_t *>(q->scales),
+                                                scale_count * sizeof(uint16_t));
+        detailed.digest_check_ns += ns_since(td);
+
         entry.total_bytes = total_bytes;
         entry.chunk_bytes = chunk_weight_bytes;
         entry.chunks = chunks;
-        entry.refs.resize(chunks);
-
-        auto &slab = weight_slabs[slab_idx].buf;
-        size_t c = 0;
+        entry.metas.reserve(chunks);
         for (size_t g0 = 0; g0 < groups; g0 += 32) {
             const size_t ng = std::min(size_t(32), groups - g0);
             for (size_t t0 = 0; t0 < tiles; t0 += slots) {
                 const size_t nt = std::min(slots, tiles - t0);
-                const size_t off = base_off + c * chunk_weight_bytes;
-                pack_chunk(q, g0, ng, t0, nt, stride, chunk_weight_bytes, slab.ptr + off);
-                entry.refs[c] = hrx_buffer_ref_t{slab.handle, off, chunk_weight_bytes};
-                ++c;
+                entry.metas.push_back(ChunkMeta{g0, ng, t0, nt});
             }
         }
-        slab.flush_range(base_off, total_bytes);
-        stats.weight_upload_bytes += total_bytes;
-        stats.weight_upload_ns += ns_since(t_up);
+
+        if (need_hrx_buf) {
+            enforce_cache_budget(total_bytes);
+            const auto ta = Clock::now();
+            entry.buf.allocate(stream, total_bytes);
+            detailed.buf_alloc_ns += ns_since(ta);
+            ++stats.buffer_alloc_count;
+            ++detailed.buffer_alloc_count;
+            stats.weight_alloc_bytes += total_bytes;
+            detailed.cache_resident_bytes += total_bytes;
+            detailed.cache_peak_bytes = std::max(detailed.cache_peak_bytes, detailed.cache_resident_bytes);
+
+            const auto tp = Clock::now();
+            entry.refs.resize(chunks);
+            for (size_t c = 0; c < chunks; ++c) {
+                const size_t off = c * chunk_weight_bytes;
+                pack_chunk(q, entry.metas[c].g0, entry.metas[c].ng, entry.metas[c].t0, entry.metas[c].nt,
+                           stride, chunk_weight_bytes, entry.buf.ptr + off);
+                entry.refs[c] = hrx_buffer_ref_t{entry.buf.handle, off, chunk_weight_bytes};
+            }
+            const auto tpf = Clock::now();
+            const uint64_t pack_ns = ns_between(tp, tpf);
+            detailed.packet_build_ns += pack_ns;
+            stats.packet_ns += pack_ns;
+
+            entry.buf.flush_range(0, total_bytes);
+            const uint64_t flush_ns = ns_since(tpf);
+            detailed.buf_flush_ns += flush_ns;
+            stats.weight_upload_bytes += total_bytes;
+            detailed.weight_upload_bytes += total_bytes;
+            stats.weight_upload_ns += (pack_ns + flush_ns);
+        }
+
+        detailed.scale_cache_bytes += entry.scales_f32.size() * sizeof(float);
+        lru_list.push_front(key);
+        entry.lru_it = lru_list.begin();
+        ptr_last_key[waddr] = key;
         auto [inserted, _] = weight_cache.emplace(key, std::move(entry));
-        return &inserted->second;
+        *out_entry = &inserted->second;
+        return 0;
     }
 
     hrx_graph_exec_t get_or_build_graph(const WeightKey &wkey, const WeightEntry &wentry,
                                         uint32_t act_slot, const ExeSlot &exe,
-                                        size_t chunk_out_bytes) {
+                                        size_t chunk_out_bytes, bool single_act_slice) {
         const GraphKey gkey{wkey, act_slot};
         auto it = graph_cache.find(gkey);
         if (it != graph_cache.end()) {
             ++stats.graph_cache_hits;
+            ++detailed.graph_cache_hits;
             return it->second;
         }
         ++stats.graph_cache_misses;
+        ++detailed.graph_cache_misses;
         hrx_graph_t g = nullptr;
         hrx_check(hrx_graph_create(dev, 0, &g), "graph_create");
         hrx_graph_node_t prev = nullptr;
@@ -378,7 +829,7 @@ struct ResidentSession {
             for (size_t c = 0; c < wentry.chunks; ++c) {
                 hrx_buffer_ref_t refs[3] = {
                     wentry.refs[c],
-                    hrx_buffer_ref_t{act_bo[act_slot].handle, c * 2048, 2048},
+                    hrx_buffer_ref_t{act_bo[act_slot].handle, single_act_slice ? 0 : (c * 2048), 2048},
                     hrx_buffer_ref_t{out_bo[act_slot].handle, c * chunk_out_bytes, chunk_out_bytes},
                 };
                 hrx_graph_kernel_node_attrs_t ka{
@@ -400,8 +851,9 @@ struct ResidentSession {
         }
     }
 
-    void reduce_chunk(const Request *q, size_t g0, size_t ng, size_t t0, size_t nt,
-                      size_t slots, const int32_t *dots, std::vector<float> &candidate) {
+    void reduce_chunk_scalar(const Request *q, size_t g0, size_t ng, size_t t0, size_t nt,
+                             size_t slots, const int32_t *dots, const float *scales_f32,
+                             std::vector<float> &candidate) {
         const size_t groups = q->k_pad / 64;
         for (size_t t = 0; t < slots; ++t) {
             for (size_t g = 0; g < 32; ++g) {
@@ -413,7 +865,8 @@ struct ResidentSession {
                     if (t >= nt || g >= ng) continue;
                     const size_t row = (t0 + t) * 16 + r;
                     const size_t group = g0 + g;
-                    const float d = f16_lut[q->scales[((t0 + t) * groups + group) * 16 + r]];
+                    const size_t sidx = ((t0 + t) * groups + group) * 16 + r;
+                    const float d = scales_f32 ? scales_f32[sidx] : f16_lut[q->scales[sidx]];
                     if (q->fused) {
                         const float z = std::fma(float(v), q->sx[group], q->bx[group]);
                         candidate[row] = std::fma(d, z, candidate[row]);
@@ -425,14 +878,37 @@ struct ResidentSession {
         }
     }
 
+    void reduce_chunk(const Request *q, size_t g0, size_t ng, size_t t0, size_t nt,
+                      size_t slots, const int32_t *dots, const float *scales_f32,
+                      std::vector<float> &candidate) {
+#if DG_HAS_X86_SIMD
+        if (scales_f32 && (cfg.flags & DG_RES_OPT_FAST_REDUCE) != 0) {
+            if (cpu_simd_level >= 2) {
+                if (!reduce_chunk_avx512(q, g0, ng, t0, nt, slots, dots, scales_f32, candidate.data()))
+                    throw std::runtime_error("invalid NPU dot word or nonzero padding");
+                return;
+            }
+            if (cpu_simd_level >= 1) {
+                if (!reduce_chunk_avx2(q, g0, ng, t0, nt, slots, dots, scales_f32, candidate.data()))
+                    throw std::runtime_error("invalid NPU dot word or nonzero padding");
+                return;
+            }
+        }
+#endif
+        reduce_chunk_scalar(q, g0, ng, t0, nt, slots, dots, scales_f32, candidate);
+    }
+
     void close() {
         for (auto &kv : graph_cache) {
             if (kv.second) hrx_graph_exec_release(kv.second);
         }
         graph_cache.clear();
+        for (auto &kv : weight_cache) {
+            kv.second.buf.release();
+        }
         weight_cache.clear();
-        for (auto &slab : weight_slabs) slab.buf.release();
-        weight_slabs.clear();
+        lru_list.clear();
+        ptr_last_key.clear();
         transient_w_bo.release();
         for (auto &b : act_bo) b.release();
         for (auto &b : out_bo) b.release();
@@ -453,6 +929,7 @@ extern "C" DG_EXPORT void *dg_resident_open(
         const char *bundles_dir, const ResidentConfig *cfg, ResidentStats *out_stats) {
     if (!cfg || cfg->abi_version != 1 || cfg->struct_bytes != sizeof(ResidentConfig)) return nullptr;
     auto *sess = new ResidentSession();
+    sess->cpu_simd_level = detect_cpu_simd_level();
     for (uint32_t b = 0; b < 65536; ++b) {
         sess->f16_lut[b] = half_to_f32(static_cast<uint16_t>(b));
     }
@@ -460,6 +937,8 @@ extern "C" DG_EXPORT void *dg_resident_open(
     if (cfg->max_weight_cache_mb > 0) {
         sess->max_weight_cache_bytes = size_t(cfg->max_weight_cache_mb) * 1024ull * 1024ull;
     }
+    sess->init_detailed_bounds();
+    sess->detailed.session_cache_misses = 1;
     for (int i = 0; i < 3; ++i) {
         sess->dispatch_cfg.workgroup_count[i] = 1;
         sess->dispatch_cfg.workgroup_size[i] = 1;
@@ -480,11 +959,54 @@ extern "C" DG_EXPORT void *dg_resident_open(
         if (!driver || std::string(driver) != "amdxdna")
             throw std::runtime_error("require explicit HRX_GPU_DRIVER=amdxdna");
 #endif
-        hrx_check(hrx_gpu_initialize(0), "initialize");
-        int count = 0;
-        hrx_check(hrx_gpu_device_count(&count), "device_count");
-        if (count != 1) throw std::runtime_error("expected exactly one HRX XDNA accelerator");
-        hrx_check(hrx_gpu_device_get(0, &sess->dev), "device_get");
+        static bool g_hrx_gpu_initialized = false;
+        static hrx_device_t g_shared_dev = nullptr;
+        if (!g_hrx_gpu_initialized) {
+            hrx_status_t st_init = hrx_gpu_initialize(0);
+            if (!hrx_status_is_ok(st_init)) {
+                const int code = hrx_status_code(st_init);
+                hrx_status_ignore(st_init);
+                if (code != HRX_STATUS_ALREADY_EXISTS) {
+                    throw std::runtime_error("initialize status " + std::to_string(code));
+                }
+            }
+            int count = 0;
+            hrx_check(hrx_gpu_device_count(&count), "device_count");
+            if (count != 1) throw std::runtime_error("expected exactly one HRX XDNA accelerator");
+            hrx_check(hrx_gpu_device_get(0, &g_shared_dev), "device_get");
+            g_hrx_gpu_initialized = true;
+        }
+        hrx_device_retain(g_shared_dev);
+        sess->dev = g_shared_dev;
+
+        // Query device memory & compute unit telemetry cleanly (ignore unsupported status codes).
+        {
+            uint64_t tmem = 0;
+            hrx_status_t st = hrx_device_get_property(
+                sess->dev, HRX_DEVICE_PROPERTY_TOTAL_MEMORY, &tmem, sizeof(tmem));
+            if (hrx_status_is_ok(st)) {
+                sess->detailed.device_total_memory_status = 0;
+                sess->detailed.device_total_memory_bytes = tmem;
+            } else {
+                sess->detailed.device_total_memory_status = hrx_status_code(st);
+                hrx_status_ignore(st);
+            }
+            size_t fbytes = 0, tbytes = 0;
+            st = hrx_device_memory_info(sess->dev, &fbytes, &tbytes);
+            if (hrx_status_is_ok(st)) {
+                sess->detailed.device_memory_info_status = 0;
+                sess->detailed.device_free_memory_bytes = fbytes;
+                if (tbytes) sess->detailed.device_total_memory_bytes = tbytes;
+            } else {
+                sess->detailed.device_memory_info_status = hrx_status_code(st);
+                hrx_status_ignore(st);
+            }
+            uint32_t cus = 0;
+            st = hrx_device_get_property(sess->dev, HRX_DEVICE_PROPERTY_COMPUTE_UNITS, &cus, sizeof(cus));
+            if (hrx_status_is_ok(st)) sess->detailed.device_compute_units = cus;
+            else hrx_status_ignore(st);
+        }
+
         hrx_check(hrx_stream_create(sess->dev, 0, &sess->stream), "stream_create");
         const auto t1 = Clock::now();
 
@@ -529,13 +1051,17 @@ extern "C" DG_EXPORT void *dg_resident_open(
 
         for (size_t s = 0; s < 2; ++s) {
             sess->act_bo[s].allocate(sess->stream, kMaxChunks * 2048);
-            sess->out_bo[s].allocate(sess->stream, kMaxChunks * kMaxChunkOutBytes);
+            sess->out_bo[s].allocate(sess->stream, kMaxTotalOutBytes);
+            // Clean host cache lines once so production skip-poison never writes back dirty lines.
+            std::memset(sess->out_bo[s].ptr, 0, kMaxTotalOutBytes);
+            sess->out_bo[s].flush_range(0, kMaxTotalOutBytes);
             hrx_check(hrx_event_create(sess->dev, HRX_EVENT_FLAG_NONE, &sess->events[s]), "event_create");
             sess->stats.buffer_alloc_count += 2;
+            sess->detailed.buffer_alloc_count += 2;
         }
-        // Single transient weight buffer for uncached mode (max 1 * 18.35 MiB or 5 * 2.10 MiB <= 18.35 MiB).
         sess->transient_w_bo.allocate(sess->stream, kMaxChunkWeightBytes);
         ++sess->stats.buffer_alloc_count;
+        ++sess->detailed.buffer_alloc_count;
         const auto t3 = Clock::now();
 
         sess->live_hrx = true;
@@ -543,9 +1069,22 @@ extern "C" DG_EXPORT void *dg_resident_open(
         sess->stats.setup_exe_ns = ns_between(t1, t2);
         sess->stats.setup_alloc_ns = ns_between(t2, t3);
         sess->stats.setup_total_ns = ns_between(t0, t3);
+
+        sess->detailed.setup_init_ns = sess->stats.setup_init_ns;
+        sess->detailed.setup_exe_ns = sess->stats.setup_exe_ns;
+        sess->detailed.setup_alloc_ns = sess->stats.setup_alloc_ns;
+        sess->detailed.setup_total_ns = sess->stats.setup_total_ns;
+        sess->detailed.buf_alloc_ns = sess->stats.setup_alloc_ns;
+
         if (out_stats) *out_stats = sess->stats;
         return sess;
+    } catch (const std::exception &e) {
+        std::cerr << "dg_resident_open failed: " << e.what() << std::endl;
+        sess->close();
+        delete sess;
+        return nullptr;
     } catch (...) {
+        std::cerr << "dg_resident_open failed: unknown exception" << std::endl;
         sess->close();
         delete sess;
         return nullptr;
@@ -555,11 +1094,15 @@ extern "C" DG_EXPORT void *dg_resident_open(
 extern "C" DG_EXPORT int dg_resident_set_config(void *handle, const ResidentConfig *cfg) {
     auto *sess = static_cast<ResidentSession *>(handle);
     if (!sess || !cfg || cfg->abi_version != 1 || cfg->struct_bytes != sizeof(ResidentConfig)) return -1;
-    // Keep offline/live mode immutable per session.
     const bool was_offline = (sess->cfg.flags & DG_RES_MODE_OFFLINE_CPU) != 0;
     const bool req_offline = (cfg->flags & DG_RES_MODE_OFFLINE_CPU) != 0;
     if (was_offline != req_offline) return -1;
     sess->cfg = *cfg;
+    if (cfg->max_weight_cache_mb > 0) {
+        sess->max_weight_cache_bytes = size_t(cfg->max_weight_cache_mb) * 1024ull * 1024ull;
+        sess->detailed.max_cache_bytes = sess->max_weight_cache_bytes;
+        sess->enforce_cache_budget(0);
+    }
     sess->attempt_seq = 0;
     return 0;
 }
@@ -571,10 +1114,36 @@ extern "C" DG_EXPORT int dg_resident_get_stats(void *handle, ResidentStats *out)
     return 0;
 }
 
+extern "C" DG_EXPORT int dg_resident_get_detailed_stats(void *handle, ResidentDetailedStats *out) {
+    auto *sess = static_cast<ResidentSession *>(handle);
+    if (!sess || !out) return -1;
+    *out = sess->detailed;
+    for (size_t i = 0; i < 5; ++i) {
+        if (out->op_min_call_ns[i] == std::numeric_limits<uint64_t>::max()) {
+            out->op_min_call_ns[i] = 0;
+        }
+    }
+    return 0;
+}
+
+extern "C" DG_EXPORT int dg_resident_invalidate_weights(void *handle, const void *weights_ptr) {
+    auto *sess = static_cast<ResidentSession *>(handle);
+    if (!sess || !weights_ptr) return -1;
+    return static_cast<int>(sess->invalidate_by_weights_ptr(weights_ptr));
+}
+
+extern "C" DG_EXPORT int dg_resident_invalidate_all(void *handle) {
+    auto *sess = static_cast<ResidentSession *>(handle);
+    if (!sess) return -1;
+    return static_cast<int>(sess->invalidate_all());
+}
+
 extern "C" DG_EXPORT int dg_resident_reset_stats(void *handle) {
     auto *sess = static_cast<ResidentSession *>(handle);
     if (!sess) return -1;
     sess->attempt_seq = 0;
+    sess->op_seen_warm.fill(false);
+
     const auto setup_total = sess->stats.setup_total_ns;
     const auto setup_init = sess->stats.setup_init_ns;
     const auto setup_exe = sess->stats.setup_exe_ns;
@@ -588,6 +1157,30 @@ extern "C" DG_EXPORT int dg_resident_reset_stats(void *handle) {
     sess->stats.setup_alloc_ns = setup_alloc;
     sess->stats.buffer_alloc_count = alloc_cnt;
     sess->stats.weight_alloc_bytes = w_alloc;
+
+    const auto d_res = sess->detailed.cache_resident_bytes;
+    const auto d_peak = sess->detailed.cache_peak_bytes;
+    const auto d_scale = sess->detailed.scale_cache_bytes;
+    const auto d_tmem = sess->detailed.device_total_memory_bytes;
+    const auto d_fmem = sess->detailed.device_free_memory_bytes;
+    const auto d_mstat = sess->detailed.device_memory_info_status;
+    const auto d_tmstat = sess->detailed.device_total_memory_status;
+    const auto d_cu = sess->detailed.device_compute_units;
+    sess->detailed = ResidentDetailedStats{};
+    sess->init_detailed_bounds();
+    sess->detailed.setup_total_ns = setup_total;
+    sess->detailed.setup_init_ns = setup_init;
+    sess->detailed.setup_exe_ns = setup_exe;
+    sess->detailed.setup_alloc_ns = setup_alloc;
+    sess->detailed.buffer_alloc_count = alloc_cnt;
+    sess->detailed.cache_resident_bytes = d_res;
+    sess->detailed.cache_peak_bytes = d_res;
+    sess->detailed.scale_cache_bytes = d_scale;
+    sess->detailed.device_total_memory_bytes = d_tmem;
+    sess->detailed.device_free_memory_bytes = d_fmem;
+    sess->detailed.device_memory_info_status = d_mstat;
+    sess->detailed.device_total_memory_status = d_tmstat;
+    sess->detailed.device_compute_units = d_cu;
     return 0;
 }
 
@@ -615,7 +1208,7 @@ extern "C" DG_EXPORT int dg_resident_project(void *handle, const Request *q, flo
 
     const size_t groups = q->k_pad / 64;
     const size_t tiles = (q->rows + 15) / 16;
-    const unsigned rounds = choose_rounds(static_cast<uint32_t>(tiles));
+    const unsigned rounds = choose_rounds(static_cast<uint32_t>(tiles), sess->cfg.flags);
     const size_t slots = 4 * size_t(rounds);
     const size_t stride = q->k_pad * 8;
     const size_t chunk_weight_bytes = slots * 16384;
@@ -623,7 +1216,8 @@ extern "C" DG_EXPORT int dg_resident_project(void *handle, const Request *q, flo
     const size_t chunk_out_bytes = chunk_out_words * sizeof(int32_t);
     const size_t chunks = ((tiles + slots - 1) / slots) * ((groups + 31) / 32);
 
-    if (tiles * stride + tiles * groups * 32 > 32 * 1024 * 1024 || chunks == 0 || chunks > kMaxChunks) {
+    if (tiles * stride + tiles * groups * 32 > 32 * 1024 * 1024 ||
+        chunks == 0 || chunks > kMaxChunks || chunks * chunk_out_bytes > kMaxTotalOutBytes) {
         return -1;
     }
 
@@ -634,13 +1228,37 @@ extern "C" DG_EXPORT int dg_resident_project(void *handle, const Request *q, flo
         for (size_t g = 0; g < groups; ++g) {
             if (!std::isfinite(q->sx[g]) || q->sx[g] < 0 || !std::isfinite(q->bx[g])) return -2;
         }
-        for (size_t j = 0; j < tiles * groups * 16; ++j) {
-            const float dv = half_to_f32(q->scales[j]);
-            if (!std::isfinite(dv) || dv < 0) return -2;
+
+        const bool use_cache = (sess->cfg.flags & DG_RES_OPT_WEIGHT_CACHE) != 0;
+        const bool use_fast_reduce = (sess->cfg.flags & DG_RES_OPT_FAST_REDUCE) != 0;
+        const WeightEntry *wentry = nullptr;
+        const float *scales_f32_ptr = nullptr;
+
+        const auto tw_prep0 = Clock::now();
+        if (use_cache) {
+            const int wrc = sess->get_or_prepare_weights(
+                q, rounds, chunks, chunk_weight_bytes, sess->live_hrx, &wentry);
+            if (wrc != 0) return wrc;
+            if (wentry) scales_f32_ptr = wentry->scales_f32.data();
         }
+        if (!scales_f32_ptr) {
+            const auto ts = Clock::now();
+            if (!sess->validate_and_convert_scales(q->scales, tiles * groups * 16, sess->scratch_scales_f32)) {
+                return -2;
+            }
+            sess->detailed.scale_prep_ns += ns_since(ts);
+            if (use_fast_reduce) scales_f32_ptr = sess->scratch_scales_f32.data();
+        }
+        const uint64_t call_weight_prep_ns = ns_since(tw_prep0);
 
         sess->scratch_candidate.assign(tiles * 16, 0.0f);
         auto &candidate = sess->scratch_candidate;
+
+        uint64_t call_act_prep_ns = 0;
+        uint64_t call_submit_ns = 0;
+        uint64_t call_wait_ns = 0;
+        uint64_t call_readback_ns = 0;
+        uint64_t call_reduce_ns = 0;
 
         if (!sess->live_hrx) {
             // Offline CPU emulation path (zero HRX hardware calls).
@@ -654,98 +1272,138 @@ extern "C" DG_EXPORT int dg_resident_project(void *handle, const Request *q, flo
                     const size_t nt = std::min(slots, tiles - t0);
                     const auto tp = Clock::now();
                     sess->pack_chunk(q, g0, ng, t0, nt, stride, chunk_weight_bytes, sess->scratch_packet.data());
-                    sess->stats.packet_ns += ns_since(tp);
+                    const uint64_t pns = ns_since(tp);
+                    sess->stats.packet_ns += pns;
+                    sess->detailed.packet_build_ns += pns;
                     const auto td = Clock::now();
                     for (size_t t = 0; t < slots; ++t) {
                         dg_q4p16_dots(sess->scratch_packet.data() + t * 16384, act, sess->scratch_dots.data() + t * 512);
                     }
-                    sess->stats.dispatch_submit_ns += ns_since(td);
+                    const uint64_t dns = ns_since(td);
+                    sess->stats.dispatch_submit_ns += dns;
+                    call_submit_ns += dns;
                     const auto tr = Clock::now();
-                    sess->reduce_chunk(q, g0, ng, t0, nt, slots, sess->scratch_dots.data(), candidate);
-                    sess->stats.reduce_ns += ns_since(tr);
+                    sess->reduce_chunk(q, g0, ng, t0, nt, slots, sess->scratch_dots.data(), scales_f32_ptr, candidate);
+                    const uint64_t rns = ns_since(tr);
+                    sess->stats.reduce_ns += rns;
+                    call_reduce_ns += rns;
                 }
             }
-            ++sess->stats.offline_calls;
-            ++sess->stats.calls_by_op[q->op];
-            sess->stats.npu_ns_by_op[q->op] += ns_since(call_start);
             if (std::any_of(candidate.begin(), candidate.end(), [](float v) { return !std::isfinite(v); }))
                 return -4;
             std::memcpy(out, candidate.data(), count * sizeof(float));
+            const uint64_t call_ns = ns_since(call_start);
+            ++sess->stats.offline_calls;
+            ++sess->stats.calls_by_op[q->op];
+            sess->stats.npu_ns_by_op[q->op] += call_ns;
+            ++sess->detailed.session_cache_hits;
+            ++sess->detailed.op_calls[q->op];
+            sess->detailed.op_chunks[q->op] += chunks;
+            sess->detailed.op_total_ns[q->op] += call_ns;
+            sess->detailed.op_weight_prep_ns[q->op] += call_weight_prep_ns;
+            sess->detailed.op_dispatch_submit_ns[q->op] += call_submit_ns;
+            sess->detailed.op_reduce_ns[q->op] += call_reduce_ns;
+            sess->detailed.dispatch_submit_ns += call_submit_ns;
+            sess->detailed.reduce_ns += call_reduce_ns;
             return 0;
         }
 
+        ++sess->detailed.session_cache_hits;
         const auto &exe = sess->exe_for_rounds(rounds);
-        const bool use_cache = (sess->cfg.flags & DG_RES_OPT_WEIGHT_CACHE) != 0;
         const bool use_async = (sess->cfg.flags & DG_RES_OPT_ASYNC_BATCH) != 0;
         const bool use_graph = (sess->cfg.flags & DG_RES_OPT_GRAPH_EXEC) != 0;
         const bool use_double = (sess->cfg.flags & DG_RES_OPT_DOUBLE_BUFFER) != 0;
+        const bool skip_poison = ((sess->cfg.flags & DG_RES_MODE_PRODUCTION) != 0) &&
+                                 ((sess->cfg.flags & DG_RES_OPT_SKIP_OUT_POISON) != 0);
 
-        const WeightEntry *wentry = use_cache
-            ? sess->get_or_upload_weights(q, rounds, chunks, chunk_weight_bytes)
-            : nullptr;
-
-        struct ChunkMeta { size_t g0, ng, t0, nt; };
         std::array<ChunkMeta, kMaxChunks> metas{};
-        size_t c_idx = 0;
-        for (size_t g0 = 0; g0 < groups; g0 += 32) {
-            const size_t ng = std::min(size_t(32), groups - g0);
-            for (size_t t0 = 0; t0 < tiles; t0 += slots) {
-                const size_t nt = std::min(slots, tiles - t0);
-                metas[c_idx++] = ChunkMeta{g0, ng, t0, nt};
+        if (wentry) {
+            for (size_t c = 0; c < chunks; ++c) metas[c] = wentry->metas[c];
+        } else {
+            size_t c_idx = 0;
+            for (size_t g0 = 0; g0 < groups; g0 += 32) {
+                const size_t ng = std::min(size_t(32), groups - g0);
+                for (size_t t0 = 0; t0 < tiles; t0 += slots) {
+                    const size_t nt = std::min(slots, tiles - t0);
+                    metas[c_idx++] = ChunkMeta{g0, ng, t0, nt};
+                }
             }
         }
+        // When all chunks share g0==0 (e.g. gate_up 9x32 with groups==32), stage only 1 activation slice!
+        const bool single_act_slice = (groups <= 32);
+
+        auto stage_acts_and_poison = [&](MappedBuffer &act_b, MappedBuffer &out_b,
+                                         size_t start_c, size_t n_c, bool share_single) {
+            const auto tp0 = Clock::now();
+            const size_t act_slices = share_single ? 1 : n_c;
+            for (size_t i = 0; i < act_slices; ++i) {
+                const auto &m = metas[start_c + i];
+                uint8_t *ap = act_b.ptr + i * 2048;
+                std::memcpy(ap, q->qx + m.g0 * 64, m.ng * 64);
+                if (m.ng < 32) std::memset(ap + m.ng * 64, 0, (32 - m.ng) * 64);
+            }
+            const auto tp1 = Clock::now();
+            act_b.flush_range(0, act_slices * 2048);
+            const auto tp2 = Clock::now();
+            sess->detailed.act_stage_ns += ns_between(tp0, tp1);
+            sess->detailed.buf_flush_ns += ns_between(tp1, tp2);
+            sess->stats.act_upload_bytes += act_slices * 2048;
+
+            if (!skip_poison) {
+                const auto tpo0 = Clock::now();
+                std::memset(out_b.ptr, 0xa5, n_c * chunk_out_bytes);
+                const auto tpo1 = Clock::now();
+                out_b.flush_range(0, n_c * chunk_out_bytes);
+                const auto tpo2 = Clock::now();
+                sess->detailed.out_poison_ns += ns_between(tpo0, tpo1);
+                sess->detailed.buf_flush_ns += ns_between(tpo1, tpo2);
+            }
+            const uint64_t total_ap = ns_since(tp0);
+            sess->stats.act_prep_ns += total_ap;
+            call_act_prep_ns += total_ap;
+        };
 
         if (wentry && use_graph) {
-            // Graph path: stage all activation chunks, poison output chunks, launch cached graph, sync once, reduce all.
-            const auto tp = Clock::now();
             auto &act_b = sess->act_bo[0];
             auto &out_b = sess->out_bo[0];
-            for (size_t c = 0; c < chunks; ++c) {
-                uint8_t *ap = act_b.ptr + c * 2048;
-                std::memset(ap, 0, 2048);
-                std::memcpy(ap, q->qx + metas[c].g0 * 64, metas[c].ng * 64);
-            }
-            act_b.flush_range(0, chunks * 2048);
-            std::memset(out_b.ptr, 0xa5, chunks * chunk_out_bytes);
-            out_b.flush_range(0, chunks * chunk_out_bytes);
-            sess->stats.act_upload_bytes += chunks * 2048;
-            sess->stats.act_prep_ns += ns_since(tp);
+            sess->detailed.buffer_reuse_count += 2;
+            stage_acts_and_poison(act_b, out_b, 0, chunks, single_act_slice);
 
-            const WeightKey wkey{reinterpret_cast<uintptr_t>(q->weights), q->op, q->rows, q->cols, rounds};
+            const WeightKey wkey{
+                reinterpret_cast<uintptr_t>(q->weights),
+                reinterpret_cast<uintptr_t>(q->scales),
+                q->op, q->rows, q->cols, q->k_pad, rounds
+            };
             const auto ts = Clock::now();
-            auto gx = sess->get_or_build_graph(wkey, *wentry, 0, exe, chunk_out_bytes);
+            auto gx = sess->get_or_build_graph(wkey, *wentry, 0, exe, chunk_out_bytes, single_act_slice);
             hrx_check(hrx_graph_exec_launch(gx, sess->stream), "graph_exec_launch");
             const auto tsync = Clock::now();
-            sess->stats.dispatch_submit_ns += ns_between(ts, tsync);
+            call_submit_ns += ns_between(ts, tsync);
             hrx_check(hrx_stream_synchronize(sess->stream), "graph_sync");
             const auto tend = Clock::now();
-            sess->stats.sync_wait_ns += ns_between(tsync, tend);
+            call_wait_ns += ns_between(tsync, tend);
 
             out_b.invalidate_range(0, chunks * chunk_out_bytes);
             sess->stats.output_readback_bytes += chunks * chunk_out_bytes;
             const auto tread = Clock::now();
-            sess->stats.readback_ns += ns_between(tend, tread);
+            const uint64_t rb_ns = ns_between(tend, tread);
+            call_readback_ns += rb_ns;
+            sess->detailed.buf_invalidate_ns += rb_ns;
 
             const auto tred = Clock::now();
             for (size_t c = 0; c < chunks; ++c) {
                 const auto *dots = reinterpret_cast<const int32_t *>(out_b.ptr + c * chunk_out_bytes);
-                sess->reduce_chunk(q, metas[c].g0, metas[c].ng, metas[c].t0, metas[c].nt, slots, dots, candidate);
+                sess->reduce_chunk(q, metas[c].g0, metas[c].ng, metas[c].t0, metas[c].nt,
+                                   slots, dots, scales_f32_ptr, candidate);
             }
-            sess->stats.reduce_ns += ns_since(tred);
+            call_reduce_ns += ns_since(tred);
         } else if (wentry && use_double && chunks > 1) {
-            // Pipelined double-buffer path: overlap CPU reduction of chunk c-1 with NPU execution of chunk c.
             for (size_t c = 0; c < chunks; ++c) {
                 const uint32_t cur = static_cast<uint32_t>(c & 1);
-                const auto tp = Clock::now();
                 auto &act_b = sess->act_bo[cur];
                 auto &out_b = sess->out_bo[cur];
-                std::memset(act_b.ptr, 0, 2048);
-                std::memcpy(act_b.ptr, q->qx + metas[c].g0 * 64, metas[c].ng * 64);
-                act_b.flush_range(0, 2048);
-                std::memset(out_b.ptr, 0xa5, chunk_out_bytes);
-                out_b.flush_range(0, chunk_out_bytes);
-                sess->stats.act_upload_bytes += 2048;
-                sess->stats.act_prep_ns += ns_since(tp);
+                sess->detailed.buffer_reuse_count += 2;
+                stage_acts_and_poison(act_b, out_b, c, 1, false);
 
                 const auto ts = Clock::now();
                 hrx_buffer_ref_t refs[3] = {
@@ -757,82 +1415,78 @@ extern "C" DG_EXPORT int dg_resident_project(void *handle, const Request *q, flo
                                               nullptr, 0, refs, 3, HRX_DISPATCH_FLAG_NONE), "dispatch_db");
                 hrx_check(hrx_event_record(sess->events[cur], sess->stream), "event_record");
                 hrx_check(hrx_stream_flush(sess->stream), "stream_flush");
-                sess->stats.dispatch_submit_ns += ns_since(ts);
+                call_submit_ns += ns_since(ts);
 
                 if (c > 0) {
                     const uint32_t prev = static_cast<uint32_t>((c - 1) & 1);
                     const auto tw = Clock::now();
                     hrx_check(hrx_event_synchronize(sess->events[prev]), "event_sync_prev");
                     const auto trb = Clock::now();
-                    sess->stats.sync_wait_ns += ns_between(tw, trb);
+                    call_wait_ns += ns_between(tw, trb);
                     sess->out_bo[prev].invalidate_range(0, chunk_out_bytes);
                     sess->stats.output_readback_bytes += chunk_out_bytes;
                     const auto tred = Clock::now();
-                    sess->stats.readback_ns += ns_between(trb, tred);
+                    const uint64_t rb_ns = ns_between(trb, tred);
+                    call_readback_ns += rb_ns;
+                    sess->detailed.buf_invalidate_ns += rb_ns;
                     const auto *dots = reinterpret_cast<const int32_t *>(sess->out_bo[prev].ptr);
                     sess->reduce_chunk(q, metas[c - 1].g0, metas[c - 1].ng, metas[c - 1].t0, metas[c - 1].nt,
-                                       slots, dots, candidate);
-                    sess->stats.reduce_ns += ns_since(tred);
+                                       slots, dots, scales_f32_ptr, candidate);
+                    call_reduce_ns += ns_since(tred);
                 }
             }
             const uint32_t last = static_cast<uint32_t>((chunks - 1) & 1);
             const auto tw = Clock::now();
             hrx_check(hrx_event_synchronize(sess->events[last]), "event_sync_last");
             const auto trb = Clock::now();
-            sess->stats.sync_wait_ns += ns_between(tw, trb);
+            call_wait_ns += ns_between(tw, trb);
             sess->out_bo[last].invalidate_range(0, chunk_out_bytes);
             sess->stats.output_readback_bytes += chunk_out_bytes;
             const auto tred = Clock::now();
-            sess->stats.readback_ns += ns_between(trb, tred);
+            const uint64_t rb_ns = ns_between(trb, tred);
+            call_readback_ns += rb_ns;
+            sess->detailed.buf_invalidate_ns += rb_ns;
             const auto *dots = reinterpret_cast<const int32_t *>(sess->out_bo[last].ptr);
             sess->reduce_chunk(q, metas[chunks - 1].g0, metas[chunks - 1].ng, metas[chunks - 1].t0,
-                               metas[chunks - 1].nt, slots, dots, candidate);
-            sess->stats.reduce_ns += ns_since(tred);
+                               metas[chunks - 1].nt, slots, dots, scales_f32_ptr, candidate);
+            call_reduce_ns += ns_since(tred);
         } else if (wentry && use_async) {
-            // Batched async stream path with cached weights: prep all acts -> submit all chunks -> 1 sync -> reduce.
-            const auto tp = Clock::now();
             auto &act_b = sess->act_bo[0];
             auto &out_b = sess->out_bo[0];
-            for (size_t c = 0; c < chunks; ++c) {
-                uint8_t *ap = act_b.ptr + c * 2048;
-                std::memset(ap, 0, 2048);
-                std::memcpy(ap, q->qx + metas[c].g0 * 64, metas[c].ng * 64);
-            }
-            act_b.flush_range(0, chunks * 2048);
-            std::memset(out_b.ptr, 0xa5, chunks * chunk_out_bytes);
-            out_b.flush_range(0, chunks * chunk_out_bytes);
-            sess->stats.act_upload_bytes += chunks * 2048;
-            sess->stats.act_prep_ns += ns_since(tp);
+            sess->detailed.buffer_reuse_count += 2;
+            stage_acts_and_poison(act_b, out_b, 0, chunks, single_act_slice);
 
             const auto ts = Clock::now();
             for (size_t c = 0; c < chunks; ++c) {
                 hrx_buffer_ref_t refs[3] = {
                     wentry->refs[c],
-                    hrx_buffer_ref_t{act_b.handle, c * 2048, 2048},
+                    hrx_buffer_ref_t{act_b.handle, single_act_slice ? 0 : (c * 2048), 2048},
                     hrx_buffer_ref_t{out_b.handle, c * chunk_out_bytes, chunk_out_bytes},
                 };
                 hrx_check(hrx_stream_dispatch(sess->stream, exe.exe, exe.ordinal, &sess->dispatch_cfg,
                                               nullptr, 0, refs, 3, HRX_DISPATCH_FLAG_NONE), "dispatch_async");
             }
             const auto tsync = Clock::now();
-            sess->stats.dispatch_submit_ns += ns_between(ts, tsync);
+            call_submit_ns += ns_between(ts, tsync);
             hrx_check(hrx_stream_synchronize(sess->stream), "sync_async");
             const auto tend = Clock::now();
-            sess->stats.sync_wait_ns += ns_between(tsync, tend);
+            call_wait_ns += ns_between(tsync, tend);
 
             out_b.invalidate_range(0, chunks * chunk_out_bytes);
             sess->stats.output_readback_bytes += chunks * chunk_out_bytes;
             const auto tread = Clock::now();
-            sess->stats.readback_ns += ns_between(tend, tread);
+            const uint64_t rb_ns = ns_between(tend, tread);
+            call_readback_ns += rb_ns;
+            sess->detailed.buf_invalidate_ns += rb_ns;
 
             const auto tred = Clock::now();
             for (size_t c = 0; c < chunks; ++c) {
                 const auto *dots = reinterpret_cast<const int32_t *>(out_b.ptr + c * chunk_out_bytes);
-                sess->reduce_chunk(q, metas[c].g0, metas[c].ng, metas[c].t0, metas[c].nt, slots, dots, candidate);
+                sess->reduce_chunk(q, metas[c].g0, metas[c].ng, metas[c].t0, metas[c].nt,
+                                   slots, dots, scales_f32_ptr, candidate);
             }
-            sess->stats.reduce_ns += ns_since(tred);
+            call_reduce_ns += ns_since(tred);
         } else {
-            // Sequential per-chunk path (used for uncached baseline OR cache-hit sequential sync).
             auto &act_b = sess->act_bo[0];
             auto &out_b = sess->out_bo[0];
             for (size_t c = 0; c < chunks; ++c) {
@@ -840,23 +1494,28 @@ extern "C" DG_EXPORT int dg_resident_project(void *handle, const Request *q, flo
                 if (wentry) {
                     wref = wentry->refs[c];
                 } else {
-                    if (!use_cache) ++sess->stats.weight_cache_misses;
+                    if (!use_cache) {
+                        ++sess->stats.weight_cache_misses;
+                        ++sess->detailed.weight_cache_misses;
+                    }
+                    sess->detailed.buffer_reuse_count += 1;
                     const auto tw = Clock::now();
                     sess->pack_chunk(q, metas[c].g0, metas[c].ng, metas[c].t0, metas[c].nt,
                                      stride, chunk_weight_bytes, sess->transient_w_bo.ptr);
+                    const auto twf = Clock::now();
+                    const uint64_t pns = ns_between(tw, twf);
+                    sess->stats.packet_ns += pns;
+                    sess->detailed.packet_build_ns += pns;
                     sess->transient_w_bo.flush_range(0, chunk_weight_bytes);
+                    const uint64_t fns = ns_since(twf);
+                    sess->detailed.buf_flush_ns += fns;
                     sess->stats.weight_upload_bytes += chunk_weight_bytes;
-                    sess->stats.weight_upload_ns += ns_since(tw);
+                    sess->detailed.weight_upload_bytes += chunk_weight_bytes;
+                    sess->stats.weight_upload_ns += (pns + fns);
                     wref = hrx_buffer_ref_t{sess->transient_w_bo.handle, 0, chunk_weight_bytes};
                 }
-                const auto tp = Clock::now();
-                std::memset(act_b.ptr, 0, 2048);
-                std::memcpy(act_b.ptr, q->qx + metas[c].g0 * 64, metas[c].ng * 64);
-                act_b.flush_range(0, 2048);
-                std::memset(out_b.ptr, 0xa5, chunk_out_bytes);
-                out_b.flush_range(0, chunk_out_bytes);
-                sess->stats.act_upload_bytes += 2048;
-                sess->stats.act_prep_ns += ns_since(tp);
+                sess->detailed.buffer_reuse_count += 2;
+                stage_acts_and_poison(act_b, out_b, c, 1, false);
 
                 const auto ts = Clock::now();
                 hrx_buffer_ref_t refs[3] = {
@@ -867,27 +1526,63 @@ extern "C" DG_EXPORT int dg_resident_project(void *handle, const Request *q, flo
                 hrx_check(hrx_stream_dispatch(sess->stream, exe.exe, exe.ordinal, &sess->dispatch_cfg,
                                               nullptr, 0, refs, 3, HRX_DISPATCH_FLAG_NONE), "dispatch_seq");
                 const auto tsync = Clock::now();
-                sess->stats.dispatch_submit_ns += ns_between(ts, tsync);
+                call_submit_ns += ns_between(ts, tsync);
                 hrx_check(hrx_stream_synchronize(sess->stream), "sync_seq");
                 const auto tend = Clock::now();
-                sess->stats.sync_wait_ns += ns_between(tsync, tend);
+                call_wait_ns += ns_between(tsync, tend);
 
                 out_b.invalidate_range(0, chunk_out_bytes);
                 sess->stats.output_readback_bytes += chunk_out_bytes;
                 const auto tred = Clock::now();
-                sess->stats.readback_ns += ns_between(tend, tred);
+                const uint64_t rb_ns = ns_between(tend, tred);
+                call_readback_ns += rb_ns;
+                sess->detailed.buf_invalidate_ns += rb_ns;
                 const auto *dots = reinterpret_cast<const int32_t *>(out_b.ptr);
-                sess->reduce_chunk(q, metas[c].g0, metas[c].ng, metas[c].t0, metas[c].nt, slots, dots, candidate);
-                sess->stats.reduce_ns += ns_since(tred);
+                sess->reduce_chunk(q, metas[c].g0, metas[c].ng, metas[c].t0, metas[c].nt,
+                                   slots, dots, scales_f32_ptr, candidate);
+                call_reduce_ns += ns_since(tred);
             }
         }
 
         if (std::any_of(candidate.begin(), candidate.end(), [](float v) { return !std::isfinite(v); }))
             return -4;
         std::memcpy(out, candidate.data(), count * sizeof(float));
+
+        const uint64_t call_ns = ns_since(call_start);
+        sess->stats.dispatch_submit_ns += call_submit_ns;
+        sess->stats.sync_wait_ns += call_wait_ns;
+        sess->stats.readback_ns += call_readback_ns;
+        sess->stats.reduce_ns += call_reduce_ns;
         ++sess->stats.npu_calls;
         ++sess->stats.calls_by_op[q->op];
-        sess->stats.npu_ns_by_op[q->op] += ns_since(call_start);
+        sess->stats.npu_ns_by_op[q->op] += call_ns;
+
+        sess->detailed.dispatch_submit_ns += call_submit_ns;
+        sess->detailed.dispatch_wait_ns += call_wait_ns;
+        sess->detailed.readback_ns += call_readback_ns;
+        sess->detailed.reduce_ns += call_reduce_ns;
+
+        const uint32_t op = q->op;
+        ++sess->detailed.op_calls[op];
+        sess->detailed.op_chunks[op] += chunks;
+        sess->detailed.op_total_ns[op] += call_ns;
+        sess->detailed.op_weight_prep_ns[op] += call_weight_prep_ns;
+        sess->detailed.op_act_prep_ns[op] += call_act_prep_ns;
+        sess->detailed.op_dispatch_submit_ns[op] += call_submit_ns;
+        sess->detailed.op_dispatch_wait_ns[op] += call_wait_ns;
+        sess->detailed.op_readback_ns[op] += call_readback_ns;
+        sess->detailed.op_reduce_ns[op] += call_reduce_ns;
+        if (call_ns < sess->detailed.op_min_call_ns[op]) sess->detailed.op_min_call_ns[op] = call_ns;
+        if (call_ns > sess->detailed.op_max_call_ns[op]) sess->detailed.op_max_call_ns[op] = call_ns;
+        if (sess->op_seen_warm[op]) {
+            ++sess->detailed.op_warm_calls[op];
+            sess->detailed.op_warm_chunks[op] += chunks;
+            sess->detailed.op_warm_total_ns[op] += call_ns;
+            sess->detailed.op_warm_dispatch_wait_ns[op] += call_wait_ns;
+            sess->detailed.op_warm_reduce_ns[op] += call_reduce_ns;
+        } else {
+            sess->op_seen_warm[op] = true;
+        }
         return 0;
     } catch (...) {
         ++sess->stats.cpu_fallbacks;
