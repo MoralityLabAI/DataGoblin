@@ -13,7 +13,7 @@ theorem denied_of_revoked_ancestor (revoked : ClaimId → Prop)
 
 theorem eligible_antitone (old new : ClaimId → Prop)
     (ancestry : List ClaimId)
-    (extends : ∀ a, old a → new a)
+    (hExtend : ∀ a, old a → new a)
     (allowed : Eligible new ancestry) : Eligible old ancestry := by
   intro a member denied
-  exact allowed a member (extends a denied)
+  exact allowed a member (hExtend a denied)

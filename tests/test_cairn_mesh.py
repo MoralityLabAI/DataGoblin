@@ -15,6 +15,8 @@ from datagoblin.cairn_mesh import (
     nostr_auth,
     run,
     schedule,
+    solve,
+    verify,
     sign,
 )
 
@@ -97,3 +99,34 @@ def test_campaign_and_custody():
         for row in arms.values():
             assert row["correct"] + row["abstained"] == 256
             assert row["utility"] == 20 * row["correct"] - row["spend"]
+
+
+def test_extended_oracles_and_bounded_ancestry():
+    for family in ("boolean_repair", "shortest_path"):
+        for root in range(128):
+            task = f"{family}:{root}"
+            answer = solve(task)
+            assert verify(task, answer)
+            assert not verify(task, answer + 1)
+    keys = {"a": b"a"}
+    node = Store(fixture_auth(keys))
+    deps = []
+    for x in range(33):
+        body = make_claim("a", f"square:{x}", deps=deps)
+        result = node.ingest(sign(body, keys["a"]))
+        assert result == ("admitted" if x < 32 else "inactive")
+        deps = [digest(body)]
+    assert node.read(deps[0]) is None
+    node.close()
+
+
+def test_paired_audit():
+    rows = []
+    run(7, 64, audit=rows)
+    assert len(rows) == 640
+    for split in ("dev", "test"):
+        for index in range(64):
+            group = [r for r in rows if r["split"] == split and r["episode"] == index]
+            assert len(group) == 5
+            assert len({(r["root"], r["node"], r["cap"]) for r in group}) == 1
+            assert all(r["spend"] <= r["cap"] for r in group)

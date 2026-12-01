@@ -13,7 +13,7 @@ from pathlib import Path
 MAX_BYTES = 4096
 MAX_DEPS = 8
 MAX_ANCESTRY = 128
-FAMILIES = ("square", "gcd", "mod", "triangular")
+FAMILIES = ("square", "gcd", "mod", "triangular", "boolean_repair", "shortest_path")
 ACTIONS = ("local", "fetch", "cold", "abstain")
 
 
@@ -94,6 +94,14 @@ def parse_task(task):
     return family, root
 
 
+def repair_goal(x, mask):
+    return mask.bit_count() % 2 == (x >> 4) % 2
+
+
+def path_weights(x):
+    return (1 + x % 7, 1 + (x // 7) % 7, 1 + (x // 49) % 7, 1 + (x // 343) % 7, 1 + x % 11)
+
+
 def solve(task):
     family, x = parse_task(task)
     if family == "square":
@@ -102,6 +110,12 @@ def solve(task):
         return math.gcd(x + 1, 3 * x + 9)
     if family == "mod":
         return pow(x + 2, 5, 97)
+    if family == "boolean_repair":
+        start = x & 15
+        return min((m for m in range(16) if repair_goal(x, m)), key=lambda m: ((start ^ m).bit_count(), m))
+    if family == "shortest_path":
+        a, b, c, d, direct = path_weights(x)
+        return min(a + b, c + d, direct)
     return x * (x + 1) // 2
 
 
@@ -119,6 +133,16 @@ def verify(task, answer):
         for _ in range(5):
             result = result * (x + 2) % 97
         return answer == result
+    if family == "boolean_repair":
+        if not 0 <= answer < 16 or not repair_goal(x, answer):
+            return False
+        start = x & 15
+        score = ((start ^ answer).bit_count(), answer)
+        return all(score <= ((start ^ m).bit_count(), m) for m in range(16) if repair_goal(x, m))
+    if family == "shortest_path":
+        a, b, c, d, direct = path_weights(x)
+        paths = (a + b, c + d, direct)
+        return answer in paths and all(answer <= p for p in paths)
     return answer >= 0 and 2 * answer == x * (x + 1)
 
 
@@ -149,7 +173,7 @@ class Store:
     def close(self):
         self.db.close()
 
-    def body(self, event_id):
+    def _body(self, event_id):
         row = self.db.execute("SELECT body FROM claims WHERE id=?", (event_id,)).fetchone()
         return json.loads(row[0]) if row else None
 
@@ -164,7 +188,7 @@ class Store:
                 return True
             if len(seen) + len(path) >= MAX_ANCESTRY:
                 return False
-            body = self.body(item)
+            body = self._body(item)
             if body is None:
                 return False
             if self.db.execute(
@@ -181,7 +205,7 @@ class Store:
         return walk(event_id)
 
     def read(self, event_id):
-        return self.body(event_id) if self.active(event_id) else None
+        return self._body(event_id) if self.active(event_id) else None
 
     def ingest(self, event):
         try:
@@ -346,7 +370,7 @@ def choose(arm, local, hint, cap, cold_cost, policy):
     return "fetch" if hint or cap < cold_cost else "cold"
 
 
-def campaign(seed, split, count, arm, policy=None, collect=False):
+def campaign(seed, split, count, arm, policy=None, collect=False, audit=None):
     policy = {} if policy is None else policy
     rng = random.Random(seed)
     keys = {str(i): rng.randbytes(32) for i in range(8)}
@@ -393,21 +417,26 @@ def campaign(seed, split, count, arm, policy=None, collect=False):
             stats["abstained"] += int(not correct)
             stats["spend"] += ledger.spent
             stats["utility"] += utility((correct, ledger.spent))
+            if audit is not None:
+                audit.append({
+                    "split": split, "episode": index, "root": task, "node": author, "arm": arm,
+                    "action": action, "cap": cap, "spend": ledger.spent, "verified": correct,
+                })
         return stats, rows
     finally:
         for node in nodes.values():
             node.close()
 
 
-def run(seed=20261201, tasks=256):
+def run(seed=20261201, tasks=256, audit=None):
     if not 1 <= tasks <= 4096:
         raise ValueError("task count")
     _, train = campaign(seed, "train", tasks * 2, "adaptive", collect=True)
     learned = fit(train)
     results = {}
-    for split in ("dev", "test"):
+    for offset, split in enumerate(("dev", "test"), start=1):
         results[split] = {
-            arm: campaign(seed + 1, split, tasks, arm, learned)[0]
+            arm: campaign(seed + offset, split, tasks, arm, learned, audit=audit)[0]
             for arm in ("cold", "local", "mesh", "adaptive", "learned")
         }
     return {"seed": seed, "tasks_per_arm": tasks, "cost_model": "synthetic-v1",
@@ -420,11 +449,13 @@ def main():
     parser.add_argument("--tasks", type=int, default=256)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    summary, rows = run(args.seed, args.tasks)
+    audit = []
+    summary, rows = run(args.seed, args.tasks, audit=audit)
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
         (args.out / "train.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+        (args.out / "eval.jsonl").write_text("".join(json.dumps(row) + "\n" for row in audit), encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
 
