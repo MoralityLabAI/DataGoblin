@@ -1,6 +1,4 @@
-// Offline parser used in bulk replay extraction. Candidate-only; no network or source execution.
-function bytes(s){return Array.from(s).reduce((a,c)=>a+(c.codePointAt(0)<128?1:c.codePointAt(0)<2048?2:c.codePointAt(0)<65536?3:4),0)}
-
+// Offline parser. No network or source execution.
 function norm(s){return s.toLowerCase().trim().replace(/\s+/g," ")}
 
 function safe(s){return typeof s==="string"&&/^[A-Za-z][A-Za-z'-]{0,39}(?: [A-Za-z][A-Za-z'-]{0,39}){0,2}$/.test(s)}
@@ -13,7 +11,7 @@ function splitGames(text){const lines=text.split(/\r?\n/);const starts=[];for(le
 
 function snapshot(lines,i){
  const h=lines[i].match(/^GAME: ([a-f0-9]+) game_state\.random_seed=(\d+)$/);check(h,"snapshot header");const turn=lines[i+1]?.match(/^Turn: (\d+), Current Team: (RED|BLUE)$/);const score=lines[i+2]?.match(/^RED remaining: (\d+), BLUE remaining: (\d+)$/);check(turn&&score&&/^={10,}$/.test(lines[i+3]??""),"snapshot score header");
- let j=i+4,board=[];for(let row=0;row<5;row++){while(j<lines.length&&!lines[j].trim())j++;const words=(lines[j++]??"").trim().split(/\s{2,}/).map(norm);const colors=(lines[j++]??"").trim().split(/\s+/).map(c=>c.match(/^\[(RED|BLUE|NEUTRAL|ASSASSIN)\]$/)?.[1].toLowerCase());check(words.length===5&&colors.length===5&&words.every(safe)&&colors.every(Boolean),"snapshot board row");for(let k=0;k<5;k++)board.push([words[k],colors[k]])}check(new Set(board.map(x=>x[0])).size===25,"snapshot repeated word");return {game:h[1],turn:Number(turn[1]),team:turn[2].toLowerCase(),red:Number(score[1]),blue:Number(score[2]),board,last:j-1};
+ let j=i+4,board=[];for(let row=0;row<5;row++){while(j<lines.length&&!lines[j].trim())j++;const wline=lines[j++]??"";const words=Array.from({length:5},(_,k)=>norm(wline.slice(k*12,(k+1)*12)));const colors=(lines[j++]??"").trim().split(/\s+/).map(c=>c.match(/^\[(RED|BLUE|NEUTRAL|ASSASSIN)\]$/)?.[1].toLowerCase());check(wline.slice(60).trim()===""&&words.every(safe)&&words.map(w=>w.padEnd(12)).join("").trimEnd()===wline.toLowerCase().trimEnd()&&colors.length===5&&colors.every(Boolean),"snapshot board row");for(let k=0;k<5;k++)board.push([words[k],colors[k]])}check(new Set(board.map(x=>x[0])).size===25,"snapshot repeated word");return {game:h[1],turn:Number(turn[1]),team:turn[2].toLowerCase(),red:Number(score[1]),blue:Number(score[2]),board,last:j-1};
 }
 
 function replayText(lines){
