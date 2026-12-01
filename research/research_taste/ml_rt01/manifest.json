@@ -879,13 +879,17 @@
     "records": 14,
     "core_characters": 157519,
     "source_raw_tokens_screened": 68154,
-    "token_count_status": "pending_frozen_tokenizer_count",
+    "token_count_status": "measured_frozen_tokenizer_review_only",
     "release_status": "bulk_prose_review_only",
     "excluded_from_combined_review_inventory": true,
     "training_admitted_records": 0,
     "runner": "content_screen_11/bulk_harvest.py",
     "hosted_artifact": "mlrt11-bulk-prose",
-    "hosted_status": "frozen_ledger_workflow_committed"
+    "hosted_status": "successful_frozen_ledger_harvest",
+    "core_tokens": 56824,
+    "tokenizer_receipt": "content_screen_12/direct_token_receipt.json",
+    "run_id": 46566555981,
+    "artifact_id": 15447639566
   },
   "mlrt12_frozen_source_ledger": {
     "receipt": "content_screen_12/frozen_source_receipt.json",
@@ -899,5 +903,40 @@
     "combined_sha256": "1a29e0fe0ddc33359d2c3f5f329df9cc60e08117f2dfc8d621bcdd1998a22121",
     "artifact_id": 15432128078,
     "training_admission": false
+  },
+  "mlrt12_bulk_review": {
+    "shards": [
+      "content_screen_12/reviewed_bulk_000.jsonl",
+      "content_screen_12/reviewed_bulk_001.jsonl",
+      "content_screen_12/reviewed_bulk_002.jsonl",
+      "content_screen_12/reviewed_bulk_003.jsonl",
+      "content_screen_12/reviewed_bulk_004.jsonl",
+      "content_screen_12/reviewed_bulk_005.jsonl"
+    ],
+    "records": 18,
+    "core_characters": 42485,
+    "core_tokens": 11194,
+    "receipt": "content_screen_12/triage_receipt.json",
+    "editorial_dispositions": "content_screen_12/editorial_dispositions.jsonl",
+    "held_records": 22,
+    "held_candidate_tokens": 28743,
+    "release_status": "bulk_prose_review_only",
+    "excluded_from_previous_combined_review_inventory": true,
+    "training_admitted_records": 0
+  },
+  "extended_review_inventory": {
+    "records": 149,
+    "core_characters": 296656,
+    "contrast_characters": 8025,
+    "core_tokens": 87281,
+    "with_contrast_tokens": 88865,
+    "lanes": [
+      "active_review_registry",
+      "mlrt08_excerpt_review",
+      "mlrt11_bulk_prose",
+      "mlrt12_bulk_review"
+    ],
+    "training_approved_tokens": 0,
+    "scope": "Exact sum of four distinct source-record review lanes, before complete cross-lane lexical and semantic deduplication; per-record tokenization, no packing or metadata."
   }
 }

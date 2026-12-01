@@ -329,6 +329,31 @@ def run(manifest_path, receipts_path, tokenizer_path, output, workers, direct_on
             or sum(r["core_characters"] for r in direct_rows) != direct["core_characters"]):
         raise ValueError("direct manifest total mismatch")
 
+    reviewed = m.get("mlrt12_bulk_review")
+    reviewed_records = []
+    if reviewed:
+        for name in reviewed["shards"]:
+            for r in jsonl(safe_path(root, name)):
+                source = r["source"]
+                hosted_row = by_blob[source["blob_sha"]]
+                if (r["training_admission"] is not False or r["release_status"] != "bulk_prose_review_only"
+                        or r["id"] in ids or source["blob_sha"] in existing
+                        or hosted_row["raw_sha256"] != source["raw_sha256"]
+                        or sha(r["text"].encode()) != r["text_sha256"]
+                        or len(r["text"]) != r["core_characters"] or encode(r["text"]) != r["core_tokens"]):
+                    raise ValueError("invalid previously reviewed bulk record")
+                existing.add(source["blob_sha"])
+                ids.add(r["id"])
+                for part in r["text"].split("\n\n"):
+                    index.add(part)
+                reviewed_records.append(r)
+        if (len(reviewed_records) != reviewed["records"]
+                or sum(r["core_tokens"] for r in reviewed_records) != reviewed["core_tokens"]):
+            raise ValueError("reviewed bulk registry mismatch")
+        for r in jsonl(safe_path(root, reviewed["editorial_dispositions"])):
+            if r["disposition"] == "hold":
+                historical.add(r["source_blob"])
+
     def state(r):
         if r["status"] != "verified_review_required" or r.get("source_verified") is not True:
             return "source_gate_hold"
@@ -362,6 +387,8 @@ def run(manifest_path, receipts_path, tokenizer_path, output, workers, direct_on
     output.mkdir(parents=True, exist_ok=False)
     summary = {"schema": "mlrt11-bulk-prose-summary-v1", "direct_records": len(direct_rows),
                "source_ledger_mode": "frozen" if receipts_path is None else "live", "direct_only": direct_only,
+               "previously_reviewed_bulk_records": len(reviewed_records),
+               "previously_reviewed_bulk_tokens": sum(r["core_tokens"] for r in reviewed_records),
                "direct_core_tokens": sum(r["core_tokens"] for r in direct_rows),
                "direct_core_characters": sum(r["core_characters"] for r in direct_rows),
                "triage_counts": dict(states), "attempted_documents": len(candidates),
