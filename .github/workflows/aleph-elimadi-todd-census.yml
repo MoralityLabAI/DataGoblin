@@ -1,0 +1,37 @@
+name: Elimadi Todd review token census
+on:
+  pull_request:
+    paths:
+      - 'pre-train/data-sets/next-1150m/elimadi-todd/**'
+      - '.github/workflows/aleph-elimadi-todd-census.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: aleph-elimadi-todd-census
+  cancel-in-progress: true
+jobs:
+  census:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'research/elimadi-todd-intake-20261201')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0'
+      - name: Count and deduplicate committed source text
+        run: |
+          python pre-train/data-sets/next-1150m/elimadi-todd/count_review.py --out "$RUNNER_TEMP/elimadi-todd"
+          cat "$RUNNER_TEMP/elimadi-todd/summary.json" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: elimadi-todd-token-census
+          path: |
+            ${{ runner.temp }}/elimadi-todd/summary.json
+            ${{ runner.temp }}/elimadi-todd/inventory.jsonl
+          if-no-files-found: error
+          retention-days: 30
