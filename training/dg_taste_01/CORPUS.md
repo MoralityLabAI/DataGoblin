@@ -99,3 +99,48 @@ client-side caps as an OS resource sandbox. Keep grades and transcripts
 private and out of training. Use a fresh independent root for comparison.
 Actual Inkling/Baby Goblin inference and activation capture require the local
 operator's running model server. The tests use a mock endpoint callable.
+
+## Context-bounded sequential supervision
+
+The first all-stage smoke (commit 38309ca456a2e3ead78b73a994c01db04eee87d3,
+Actions run 46558427039) measured 618716 o200k_base tokens using
+tiktoken 0.12.0: 384992 fitting research tokens, 41224 fitting decision
+supervision tokens, 192500 oversized research tokens. All twelve
+oversized source documents were stage 07. The artifact is public
+train-fixture data, not an admitted Aleph corpus.
+
+taste_segments consumes a trusted train corpus package. It verifies source
+shard bytes, SHA256, identity, tokenizer metadata and text counts. For
+interactive stages 05-08 it replays public receipts using the original
+Session checker and the recorded query result, with no hidden target
+labels. Finish receipts are independently recomputed from public data;
+the private outcome scorer is deliberately not run. It constructs
+input/target pairs with the observation as it was before each decision.
+Revealed labels enter only subsequent observations. The target is the
+registered request, never the evaluator's sampled result. A fitting
+request stays intact; otherwise create a separate action target, then
+named certificate calculation subtasks conditional on that locked action.
+Recursive dictionary fields and contiguous array slices preserve exact
+values; the code checks exact reconstruction of the original request.
+An indivisible oversized leaf remains quarantined.
+
+    python -m datagoblin.training_gym.taste_segments --input runs/taste-train-v1 --output runs/taste-turns-v1 --max-tokens 10000
+
+Default: replace oversized interactive research documents only. Add
+--all-interactive to turn-segment fitting interactive documents too.
+Noninteractive oversized documents are counted but not transformed.
+Use --tokenizer-json when the source was counted using a local pinned
+tokenizer JSON. The tokenizer version must also agree. Token counts
+cover serialized input/target text, without actual model chat templates
+or packing. Default 10k reserves nominal headroom below the 12k reference
+context. Exact context safety still requires the real model tokenizer
+and chat template. The input/target structure needs a proper training
+collator and loss mask; it is not itself a packed tensor dataset.
+
+Each segment carries parent text SHA256 and source identity. Segment
+tokens include repeated public observations, and are not additive to
+the parent corpus: use replacement segments instead of their source
+documents. Split by source ID/stream, not by fragment. The output
+manifest distinguishes complete coverage from sources with quarantined
+fragments. No semantic cross-corpus deduplication is implied. No external
+model, actual BPD probe, or production Aleph tokenizer was used.
