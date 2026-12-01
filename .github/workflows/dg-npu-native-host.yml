@@ -1,0 +1,68 @@
+name: DataGoblin native host projection
+on:
+  pull_request:
+    paths:
+      - 'Agonist/npu_runner/native_project.cc'
+      - 'Agonist/npu_runner/native_host.py'
+      - 'Agonist/npu_runner/test_native_project.py'
+      - 'Agonist/npu_runner/windows_native_host/**'
+      - 'Agonist/npu_runner/windows_full.py'
+      - '.github/workflows/dg-npu-native-host.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows-native:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - name: Preserve source byte identity
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dg-windows-q4-vector
+          run-id: 46623141779
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/dg-native-host-package
+      - name: Build strict FP32 native bridge
+        shell: pwsh
+        working-directory: Agonist/npu_runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Join-Path $env:RUNNER_TEMP 'dg-native-host-package'
+          $build = Join-Path $env:RUNNER_TEMP 'dg-native-host-build'
+          cmake -S windows_native_host -B $build -A x64
+          if ($LASTEXITCODE -ne 0) { throw 'configure failed' }
+          cmake --build $build --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { throw 'build failed' }
+          cmake --install $build --config Release --prefix $package
+          if ($LASTEXITCODE -ne 0) { throw 'install failed' }
+          $env:DG_NATIVE_HOST = Join-Path $package 'dg-native-host.dll'
+          $env:DG_Q4P16_LIB = Join-Path $package 'dg-q4-host.dll'
+          python test_native_project.py
+          if ($LASTEXITCODE -ne 0) { throw 'native projection parity failed' }
+          foreach ($op in @('gate_up','down')) {
+            foreach ($isa in @('scalar','avx512')) {
+              python shadow_smoke.py --native-lib (Join-Path $package 'aleph_cpu_shadow.dll') --host-lib $env:DG_Q4P16_LIB --native-host $env:DG_NATIVE_HOST --op $op --isa $isa --full
+              if ($LASTEXITCODE -ne 0) { throw 'native Rust callback parity failed' }
+            }
+          }
+          Copy-Item native_host.py,windows_full.py,WINDOWS_NATIVE_HOST.md $package
+          $env:DG_NATIVE_PACKAGE = $package
+          python -c "import os,json,hashlib,pathlib; p=pathlib.Path(os.environ['DG_NATIVE_PACKAGE']); m=p/'package.json'; j=json.loads(m.read_text()); j['files']['dg-native-host.dll']=hashlib.sha256((p/'dg-native-host.dll').read_bytes()).hexdigest(); j['native_host_parent_artifact']=15474620503; m.write_text(json.dumps(j,indent=2)+'\n')"
+          if ($LASTEXITCODE -ne 0) { throw 'manifest update failed' }
+          python (Join-Path $package 'windows_full.py') --help
+          if ($LASTEXITCODE -ne 0) { throw 'packaged Python import failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dg-windows-q4-native-host
+          path: ${{ runner.temp }}/dg-native-host-package/
+          if-no-files-found: error
+          retention-days: 14

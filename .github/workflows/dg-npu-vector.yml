@@ -1,0 +1,193 @@
+name: DataGoblin Q4P16 vector kernel qualification
+on:
+  pull_request:
+    paths:
+      - 'Agonist/npu_runner/q4p16_dot_vector.cc'
+      - 'Agonist/npu_runner/package_vector.py'
+      - 'Agonist/npu_runner/WINDOWS_VECTOR.md'
+      - '.github/workflows/dg-npu-vector.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: dg-npu-vector-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      AIE_KERNEL_COMPILE_JOBS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install host compiler prerequisites only
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang lld llvm uuid-dev cmake ninja-build zstd
+      - name: Fetch and verify released compiler wheels
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/xdna-wheels" "$RUNNER_TEMP/xdna-receipts"
+          cd "$RUNNER_TEMP/xdna-wheels"
+          aie=mlir_aie-1.4.5-cp312-cp312-manylinux_2_35_x86_64.whl
+          peano=llvm_aie-22.0.0.2026102001+4f5df13d-py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+          curl --fail --location --retry 2 --max-time 240 --output "$aie" \
+            "https://github.com/Xilinx/mlir-aie/releases/download/v1.4.5/$aie"
+          curl --fail --location --retry 2 --max-time 240 --output "$peano" \
+            'https://github.com/Xilinx/llvm-aie/releases/download/nightly/llvm_aie-22.0.0.2026102001%2B4f5df13d-py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl'
+          printf '%s  %s\n' \
+            db95882eac71a3990d51bae15fa11e07eb8bf8548ed3438ec30975f4c1a2392b "$aie" \
+            63c988f06bd7359737f881443b5166ade847efd1e5d27d57d8481ee406e62d41 "$peano" \
+            | tee "$RUNNER_TEMP/xdna-receipts/wheels.sha256" | sha256sum --check -
+          python -m pip install --only-binary=:all: "./$aie" "./$peano" \
+            2>&1 | tee "$RUNNER_TEMP/xdna-receipts/install.log"
+          python -m pip freeze > "$RUNNER_TEMP/xdna-receipts/pip-freeze.txt"
+          aie_root="$(python -c 'from importlib.metadata import distribution; print(distribution("mlir-aie").locate_file("mlir_aie"))')"
+          peano_root="$(python -c 'from importlib.metadata import distribution; print(distribution("llvm-aie").locate_file("llvm-aie"))')"
+          test -d "$aie_root/python"
+          test -x "$peano_root/bin/clang++"
+          {
+            echo "MLIR_AIE_INSTALL_DIR=$aie_root"
+            echo "PEANO_INSTALL_DIR=$peano_root"
+            echo "PYTHONPATH=$aie_root/python"
+            echo "LD_LIBRARY_PATH=$aie_root/lib:${LD_LIBRARY_PATH:-}"
+            echo "NPU_CACHE_HOME=$RUNNER_TEMP/xdna-cache"
+          } >> "$GITHUB_ENV"
+          echo "$aie_root/bin" >> "$GITHUB_PATH"
+      - name: Build and qualify XRT-free XCLBIN packager
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/xdna-receipts"
+          mkdir -p "$root" "$RUNNER_TEMP/xdna-bin"
+          pin=86ca39d361d3b24bebfd2f699131fabb8fa47fc4
+          src="$RUNNER_TEMP/xdna-mlir-aie-source"
+          build="$RUNNER_TEMP/xdna-packager-build"
+          git init --quiet "$src"
+          git -C "$src" remote add origin https://github.com/Xilinx/mlir-aie.git
+          git -C "$src" fetch --no-tags --depth=1 origin "$pin"
+          git -C "$src" checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$src" rev-parse HEAD)" = "$pin"
+          git -C "$src" rev-parse HEAD > "$root/packager-source-commit.txt"
+          git -C "$src" rev-parse HEAD:third_party/hrx-xclbinutil > "$root/packager-source-tree.txt"
+          clang++ --version > "$root/packager-compiler.txt"
+          cmake -G Ninja -B "$build" -S "$src/third_party/hrx-xclbinutil" \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+            2>&1 | tee "$root/packager-configure.log"
+          cmake --build "$build" --parallel 2 2>&1 | tee "$root/packager-build.log"
+          ctest --test-dir "$build" --output-on-failure 2>&1 | tee "$root/packager-tests.log"
+          install -m 0755 "$build/tools/hrx-xclbinutil" "$RUNNER_TEMP/xdna-bin/xclbinutil"
+          "$RUNNER_TEMP/xdna-bin/xclbinutil" --version | tee "$root/packager-version.txt"
+          sha256sum "$RUNNER_TEMP/xdna-bin/xclbinutil" > "$root/packager.sha256"
+          echo "$RUNNER_TEMP/xdna-bin" >> "$GITHUB_PATH"
+      - name: Provision HRX and compile SIMD stream candidates
+        shell: bash
+        working-directory: Agonist/npu_runner
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/dg-q4p16-hrx"
+          mkdir -p "$root" "$RUNNER_TEMP/xdna-hrx"
+          asset=hrx-amdxdna-2026.09.02-amdxdna-hal-native-rel-6867cba-linux-x86_64.tar.zst
+          curl --fail --location --retry 2 --max-time 120 \
+            "https://github.com/jtuyls/hrx/releases/download/flm-hrx-amdxdna-v2026.09.02/$asset" \
+            --output "$RUNNER_TEMP/$asset"
+          printf '%s  %s\n' c273a92ab69c3280d6bdbf4f6e4c6317fde821d4dcc53b45e82a1dacb7d4a2de \
+            "$RUNNER_TEMP/$asset" | tee "$root/hrx-release.sha256" | sha256sum --check -
+          tar --zstd -xf "$RUNNER_TEMP/$asset" -C "$RUNNER_TEMP/xdna-hrx"
+          header="$(find "$RUNNER_TEMP/xdna-hrx" -type f -path '*/include/hrx/hrx_runtime.h' -print -quit)"
+          test -n "$header"
+          export HRX_DIR="$(dirname "$(dirname "$(dirname "$header")")")"
+          export LIBHRX_DIR="$HRX_DIR/lib"
+          test -f "$LIBHRX_DIR/libhrx.so"
+          export LD_LIBRARY_PATH="$LIBHRX_DIR:${LD_LIBRARY_PATH:-}"
+          export NPU_RUNTIME=hrx
+          python -c 'import aie.utils as u; assert u.has_hrx and not u.npu_runtime_folds_ddr_addr_offset()'
+          scratch="$RUNNER_TEMP/dg-vector-source"
+          mkdir -p "$scratch"
+          cp q4p16.py stream_q4p16.py "$scratch/"
+          cp q4p16_dot_vector.cc "$scratch/q4p16_dot.cc"
+          test "$(sha256sum "$scratch/q4p16_dot.cc" | cut -d' ' -f1)" = "$(sha256sum q4p16_dot_vector.cc | cut -d' ' -f1)"
+          for flags in '-O2' '-O1 -g -fsanitize=undefined'; do
+            c++ -std=c++17 $flags -DDG_HOST_TEST -Wall -Wextra -Werror -pedantic \
+              -ffp-contract=off -shared -fPIC q4p16_dot_vector.cc q4p16_host.cc stream_cpu.cc -o "$root/vector-host.so"
+            export DG_Q4P16_LIB="$root/vector-host.so" UBSAN_OPTIONS=halt_on_error=1
+            python test_q4p16.py
+            python test_stream.py
+            python test_accumulate.py
+          done
+          status=0
+          for rounds in 8 32 280; do
+            label="npu2_4col-stream-$rounds"
+            if timeout --kill-after=10s 240s python "$scratch/stream_q4p16.py" \
+              --target npu2_4col --abi unfolded --rounds "$rounds" --out "$root/$label" \
+              2>&1 | tee "$root/$label.log"; then
+              xclbinutil --info --input "$root/$label/design.xclbin" > "$root/$label/xclbin-info.txt"
+              grep -q AIE_PARTITION "$root/$label/xclbin-info.txt"
+            else
+              status=1
+            fi
+          done
+          exit "$status"
+      - name: Preserve vector compiler receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dg-q4-vector-compiler-receipts
+          path: |
+            ${{ runner.temp }}/dg-q4p16-hrx/
+            ${{ runner.temp }}/xdna-receipts/
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/download-artifact@v4
+        with:
+          name: dg-windows-q4-full
+          run-id: 46597862475
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/dg-scalar-package
+      - name: Assemble vector candidate with unchanged Windows host binaries
+        working-directory: Agonist/npu_runner
+        run: |
+          python package_vector.py --scalar "$RUNNER_TEMP/dg-scalar-package" \
+            --compiled "$RUNNER_TEMP/dg-q4p16-hrx" --out "$RUNNER_TEMP/dg-vector-package"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dg-windows-q4-vector-candidate
+          path: ${{ runner.temp }}/dg-vector-package/
+          if-no-files-found: error
+          retention-days: 14
+  windows-offline:
+    needs: compile
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dg-windows-q4-vector-candidate
+          path: ${{ runner.temp }}/dg-vector-package
+      - name: Qualify packet shapes without device access
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Join-Path $env:RUNNER_TEMP 'dg-vector-package'
+          python (Join-Path $package 'check_persistent_abi.py')
+          if ($LASTEXITCODE -ne 0) { throw 'ABI check failed' }
+          foreach ($rounds in @(8,32,280)) {
+            python (Join-Path $package 'windows_repeat.py') --rounds $rounds --out (Join-Path $package "vector-offline-$rounds.json") --offline-check
+            if ($LASTEXITCODE -ne 0) { throw 'vector offline packet qualification failed' }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dg-windows-q4-vector
+          path: ${{ runner.temp }}/dg-vector-package/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.26)
+project(dg_win_repeat LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(hrx CONFIG REQUIRED)
+add_executable(dg-win-repeat ../win_repeat.cc)
+target_link_libraries(dg-win-repeat PRIVATE hrx::hrx)
+install(TARGETS dg-win-repeat RUNTIME DESTINATION .)

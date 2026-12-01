@@ -17,7 +17,10 @@ def main():
     p.add_argument('--op', choices=('gate_up', 'down'), required=True)
     p.add_argument('--isa', choices=('scalar', 'avx512'), required=True)
     p.add_argument('--full', action='store_true')
+    p.add_argument('--native-host', type=Path)
     a = p.parse_args()
+    if a.native_host and not a.full:
+        p.error('native-host smoke requires --full')
     for name in list(os.environ):
         if name.startswith('DG_NPU_CAPTURE_'):
             del os.environ[name]
@@ -89,7 +92,11 @@ def main():
                             raise RuntimeError('injected backend failure')
 
                         run = failed if case == 'backend_error' else cpu_stream_runner(a.host_lib, 8)
-                        base = make_callback(run, a.host_lib, 8, receipt, full=a.full)
+                        if a.native_host and case == 'pass':
+                            from native_host import make_native_callback
+                            base = make_native_callback(None, a.native_host, 8, 1, receipt, live=False)
+                        else:
+                            base = make_callback(run, a.host_lib, 8, receipt, full=a.full)
 
                         @CALLBACK
                         def fault(req, out, count, case=case, base=base):
@@ -141,6 +148,8 @@ def main():
                 session_free(session)
         else:
             expected['unsupported'] = -2
+        if a.native_host:
+            expected = {'pass': 2}
         expected_rows = (2*ff if a.op == 'gate_up' else width) if a.full else 32
         for case, code in expected.items():
             result, receipt = tokens(case)
