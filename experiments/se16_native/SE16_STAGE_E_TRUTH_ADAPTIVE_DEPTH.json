@@ -1,0 +1,152 @@
+{
+  "schema": "se16.stage_e_truth_adaptive_depth.v1",
+  "git_head": "af5a6519e3453cd4f045f8c5a1ae1aa8c0af11a6",
+  "stopping_supervision_target": "independent_exact_arithmetic_truth_only",
+  "offline_jvp_distillation_train_mae": 0.1149,
+  "frozen_calibration_thresholds": {
+    "residual_only": 0.35,
+    "distilled_stability_aware": 0.35
+  },
+  "aleph_1b_100m_live_confirmation_32": {
+    "direct_symbolic_solver": {
+      "controller": "direct_symbolic_solver",
+      "execution_mode": "live_symbolic_execution",
+      "n_eval": 32,
+      "extra_backbone_passes_at_inference": 0,
+      "task_exact_correctness": 1.0,
+      "agreement_with_r4": null,
+      "accepted_early_exits": 32,
+      "early_exit_coverage": 1.0,
+      "conditional_truth_error_given_exit": 0.0,
+      "conditional_truth_risk_cp95_upper": 0.089368,
+      "conditional_r4_disagree_given_exit": null,
+      "mean_retained_passes": 0.0,
+      "controller_overhead_seconds": 7.3e-05,
+      "live_end_to_end_wall_seconds": 7.3e-05
+    },
+    "fixed_r2": {
+      "controller": "fixed_r2",
+      "execution_mode": "live_dynamic_batch_eviction",
+      "threshold": 0.0,
+      "n_eval": 32,
+      "extra_backbone_passes_at_inference": 0,
+      "task_exact_correctness": 0.0938,
+      "agreement_with_r4": 0.3438,
+      "accepted_early_exits": 32,
+      "early_exit_coverage": 1.0,
+      "errors_given_exit": 29,
+      "conditional_truth_error_given_exit": 0.9062,
+      "conditional_truth_risk_cp95_upper": 0.973957,
+      "conditional_r4_disagree_given_exit": 0.6562,
+      "mean_retained_passes": 2.0,
+      "controller_overhead_seconds": 0.0,
+      "live_end_to_end_wall_seconds": 38.0407
+    },
+    "fixed_r4": {
+      "controller": "fixed_r4",
+      "execution_mode": "live_dynamic_batch_eviction",
+      "threshold": 1.0,
+      "n_eval": 32,
+      "extra_backbone_passes_at_inference": 0,
+      "task_exact_correctness": 0.25,
+      "agreement_with_r4": 1.0,
+      "accepted_early_exits": 0,
+      "early_exit_coverage": 0.0,
+      "errors_given_exit": 0,
+      "conditional_truth_error_given_exit": 0.0,
+      "conditional_truth_risk_cp95_upper": null,
+      "conditional_r4_disagree_given_exit": 0.0,
+      "mean_retained_passes": 4.0,
+      "controller_overhead_seconds": 0.0,
+      "live_end_to_end_wall_seconds": 61.7297
+    },
+    "residual_only": {
+      "controller": "residual_only",
+      "execution_mode": "live_dynamic_batch_eviction",
+      "threshold": 0.35,
+      "n_eval": 32,
+      "extra_backbone_passes_at_inference": 0,
+      "task_exact_correctness": 0.25,
+      "agreement_with_r4": 1.0,
+      "accepted_early_exits": 0,
+      "early_exit_coverage": 0.0,
+      "errors_given_exit": 0,
+      "conditional_truth_error_given_exit": 0.0,
+      "conditional_truth_risk_cp95_upper": null,
+      "conditional_r4_disagree_given_exit": 0.0,
+      "mean_retained_passes": 4.0,
+      "controller_overhead_seconds": 0.002541,
+      "live_end_to_end_wall_seconds": 74.614
+    },
+    "distilled_stability_aware": {
+      "controller": "distilled_stability_aware",
+      "execution_mode": "live_dynamic_batch_eviction",
+      "threshold": 0.35,
+      "n_eval": 32,
+      "extra_backbone_passes_at_inference": 0,
+      "task_exact_correctness": 0.25,
+      "agreement_with_r4": 1.0,
+      "accepted_early_exits": 0,
+      "early_exit_coverage": 0.0,
+      "errors_given_exit": 0,
+      "conditional_truth_error_given_exit": 0.0,
+      "conditional_truth_risk_cp95_upper": null,
+      "conditional_r4_disagree_given_exit": 0.0,
+      "mean_retained_passes": 4.0,
+      "controller_overhead_seconds": 0.003628,
+      "live_end_to_end_wall_seconds": 77.461
+    },
+    "exact_verifier_gated": {
+      "controller": "exact_verifier_gated",
+      "execution_mode": "live_dynamic_batch_eviction",
+      "threshold": 1.0,
+      "n_eval": 32,
+      "extra_backbone_passes_at_inference": 0,
+      "task_exact_correctness": 0.2812,
+      "agreement_with_r4": 0.9688,
+      "accepted_early_exits": 4,
+      "early_exit_coverage": 0.125,
+      "errors_given_exit": 0,
+      "conditional_truth_error_given_exit": 0.0,
+      "conditional_truth_risk_cp95_upper": 0.527129,
+      "conditional_r4_disagree_given_exit": 0.25,
+      "mean_retained_passes": 3.7188,
+      "controller_overhead_seconds": 0.001928,
+      "live_end_to_end_wall_seconds": 78.579
+    }
+  },
+  "kc_gym_216_heldout": {
+    "smoke_passed": true,
+    "n_heldout_tasks": 216,
+    "direct_symbolic_solver": {
+      "exact_accuracy": 1.0,
+      "certified_answers": 117,
+      "live_wall_seconds": 0.01252
+    },
+    "fixed_full_budget_r8": {
+      "exact_accuracy": 1.0,
+      "mean_passes": 8.0,
+      "live_wall_seconds": 0.10009
+    },
+    "exact_verifier_gated": {
+      "accepted_certified_exits": 117,
+      "errors_given_certified_exit": 0,
+      "conditional_risk_cp95_upper": 0.02528,
+      "meets_59_exit_and_5pct_cp95_rule": true,
+      "mean_passes": 4.2083,
+      "live_wall_seconds": 0.05486,
+      "note_vs_direct_symbolic": "Exact-verifier early exit satisfies >=59 exits & CP95<5% on KC-GYM-01, but direct symbolic solving already solves all 216 tasks in less wall time because the verifier computes the exact fixed-point certificate directly."
+    }
+  },
+  "native_runtime_promotion_gate": {
+    "durable_memory_subsystem_decoupled": true,
+    "distilled_live_latency_saved_s": -15.7313,
+    "distilled_accepted_exits_conf": 0,
+    "distilled_cp95_upper": null,
+    "exact_verifier_live_latency_saved_s": -16.8493,
+    "exact_verifier_accepted_exits_conf": 4,
+    "exact_verifier_cp95_upper": 0.527129,
+    "promotion_authorized": false,
+    "status": "HELD_INSUFFICIENT_TRUTH_EXITS_AND_SAVINGS"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "se16.resource_receipts.v1",
+  "timestamp_utc": "2026-12-01T16:23:23Z",
+  "git_head": "af5a6519e3453cd4f045f8c5a1ae1aa8c0af11a6",
+  "compute_policy": {
+    "device": "cpu_only",
+    "threads_configured": 2,
+    "paid_inference_calls": 0,
+    "remote_downloads": 0,
+    "backbone_weights_frozen": true,
+    "native_kv_runtime_frozen": true,
+    "durable_memory_subsystem_decoupled": true,
+    "native_adaptive_depth_promoted": false,
+    "ram_cap_gib": 1.5
+  },
+  "host_summary": {
+    "os": "Windows",
+    "python_version": "3.12.10",
+    "numpy_version": "2.5.4",
+    "torch_version": "2.15.0+cpu",
+    "logical_cpus": 20
+  },
+  "peak_rss_mib_by_process": {
+    "se15_cached_100m_extraction": 898.01,
+    "se16_10m_semantic_extraction": 643.29,
+    "se16_live_adaptive_aleph": 652.46,
+    "se16_campaign_orchestrator": 314.32
+  },
+  "within_1_5_gib_rss_cap": true,
+  "total_campaign_wall_seconds": 242.36,
+  "stage_wall_seconds": {
+    "stage_a_s": 187.336,
+    "stage_b_s": 0.163,
+    "stage_c_s": 51.108,
+    "stage_d_s": 3.353,
+    "stage_e_s": 0.39
+  },
+  "dev_seeds": [
+    401,
+    402,
+    403,
+    404,
+    405,
+    406,
+    407,
+    408
+  ],
+  "confirmation_custody": {
+    "source": "stewarded_local_custody_file",
+    "frozen_before_tuning_utc": "2026-12-01T16:04:00Z",
+    "n_roots": 8,
+    "commitment_sha256": "414cc7828494cc8a76be60cb982e8cc5f4be0da370172919537ddc45aa9acf83",
+    "raw_seeds_committed": false
+  },
+  "source_sha256": {
+    "src/datagoblin/research/se16_residual_retention.py": "4672c73a72cd6590b608e5e821a3dd15fdda0d076be1339526333198bd68698d",
+    "experiments/se16_native/extract_se16_aleph10m.py": "11467f1382752fae8c634bcd2fc32005602046de232fff84c6e155e399fa1436",
+    "experiments/se16_native/run_se16_live_adaptive.py": "8968aa8baf27485fb95d0351a8b4677e39e71c05d866f09e5db2031b24846221",
+    "experiments/se16_native/run_se16_campaign.py": "f21b066e3560d8c79ecbd867f319697f92e046cd8368571d97a9feda62556bc7",
+    "experiments/se16_native/audit_se16_receipts.py": "1fbfea65139bcc9957e042610508555ad7a151b6fbd3ccd2ff5e39b74b0c4ade"
+  }
+}
