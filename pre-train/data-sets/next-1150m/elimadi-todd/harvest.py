@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import urllib.error
 import urllib.request
 
@@ -60,16 +61,37 @@ def blob_url(repo, oid):
     return "https://api.github.com/repos/" + repo + "/git/blobs/" + oid
 
 
-def read_blob(repo, row):
+def read_blob(repo, row, git_dir=None):
     if not isinstance(row.get("bytes"), int) or not 0 <= row["bytes"] <= MAX_BLOB:
         raise ValueError("blob exceeds limit")
-    result = json.loads(fetch(blob_url(repo, row["sha"]), MAX_BLOB * 2, github=True))
-    if result.get("encoding") != "base64":
-        raise ValueError("unexpected blob encoding")
-    raw = base64.b64decode(result["content"])
+    if git_dir is not None:
+        raw = subprocess.run(["git", "-C", str(git_dir), "cat-file", "blob", row["sha"]],
+                             capture_output=True, check=True, timeout=90).stdout
+    else:
+        result = json.loads(fetch(blob_url(repo, row["sha"]), MAX_BLOB * 2, github=True))
+        if result.get("encoding") != "base64":
+            raise ValueError("unexpected blob encoding")
+        raw = base64.b64decode(result["content"])
     if len(raw) != row["bytes"] or git_sha(raw) != row["sha"]:
         raise ValueError("blob size or SHA1 mismatch")
     return raw
+
+
+def checkout_tree(repo, tree, dest):
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo) or not re.fullmatch(r"[a-f0-9]{40}", tree):
+        raise ValueError("invalid pinned repository")
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1",
+           "GIT_CONFIG_GLOBAL": os.devnull}
+    # No checkout, no source execution, no submodules; only inspect Git objects.
+    subprocess.run(["git", "-c", "credential.helper=", "clone", "--quiet",
+                    "--no-checkout", "--depth=1", "--filter=blob:none",
+                    "https://github.com/" + repo + ".git", str(dest)],
+                   check=True, capture_output=True, timeout=120, env=env)
+    actual = subprocess.run(["git", "-C", str(dest), "rev-parse", "HEAD^{tree}"],
+                            check=True, capture_output=True, timeout=10, env=env).stdout.decode().strip()
+    if actual != tree:
+        raise ValueError("default tree moved; use pinned blob API")
+    return dest
 
 
 def clean(text):
@@ -114,6 +136,8 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--tokenizer", type=Path, required=True, help="exact frozen Aleph tokenizer JSON")
     ap.add_argument("--prior-text-sha256", type=Path, help="optional normalized text SHA256 exclusion ledger")
+    ap.add_argument("--prior-review-shards", type=Path)
+    ap.add_argument("--prior-blob-sha1", type=Path)
     ap.add_argument("--no-papers", action="store_true")
     ap.add_argument("--no-repos", action="store_true")
     args = ap.parse_args()
@@ -123,21 +147,43 @@ def main():
         raise SystemExit("frozen tokenizer SHA256 mismatch")
     from tokenizers import Tokenizer
     tok = Tokenizer.from_file(str(args.tokenizer))
+    tok.encode_special_tokens = True
+    if tok.get_vocab_size() != 49152 or tok.encode("∀ x, x = x", add_special_tokens=False).ids != [22052, 218, 1792, 28, 1792, 446, 1792]:
+        raise ValueError("tokenizer fixture mismatch")
     seen_text = set(args.prior_text_sha256.read_text().split()) if args.prior_text_sha256 else set()
-    seen_blobs = set()
+    prior_blobs = set(args.prior_blob_sha1.read_text().split()) if args.prior_blob_sha1 else set()
+    seen_blobs = set(prior_blobs)
+    baseline_tokens = 0
+    baseline_docs = 0
+    if args.prior_review_shards:
+        counted = set()
+        for part in sorted(args.prior_review_shards.glob("*.jsonl")):
+            for line in part.read_text(encoding="utf-8").splitlines():
+                r = json.loads(line)
+                oid = r["git_blob_sha1"]
+                text = r["text"]
+                key = sha("\n".join(x.rstrip() for x in text.splitlines()).strip().encode())
+                if oid in counted or key in seen_text:
+                    continue
+                counted.add(oid)
+                seen_blobs.add(oid)
+                seen_text.add(key)
+                baseline_docs += 1
+                baseline_tokens += len(tok.encode(text, add_special_tokens=False).ids)
     receipts = []
     candidates = []
     papers = json.loads((LIB / "paper_manifest.json").read_text())["papers"]
 
     def accept(text, raw, metadata):
         text_sha = sha(text.encode("utf-8"))
-        if text_sha in seen_text:
+        normalized = sha("\n".join(x.rstrip() for x in text.splitlines()).strip().encode())
+        if normalized in seen_text:
             raise ValueError("exact normalized-text duplicate")
-        seen_text.add(text_sha)
+        seen_text.add(normalized)
         count = len(tok.encode(text, add_special_tokens=False).ids)
         if not count:
             raise ValueError("zero tokens")
-        row = {**metadata, "source_sha256": sha(raw), "text_sha256": text_sha,
+        row = {**metadata, "source_sha256": sha(raw), "text_sha256": text_sha, "normalized_text_sha256": normalized,
                "token_count": count, "custody": "review",
                "rights_status": "review", "verification": "source_hash_verified",
                "text": text}
@@ -152,15 +198,23 @@ def main():
                     receipts.append({"repo": name, "status": "held_for_rights_or_upstream_diff"})
                     continue
                 files = repo.get("paths", [])
+                # Use Git transport first to avoid the public REST API rate limit.
+                scratch = tempfile.TemporaryDirectory(prefix="dg-et-")
+                git_dir = None
+                try:
+                    git_dir = checkout_tree(name, repo["tree"], Path(scratch.name) / "repo")
+                except Exception:
+                    pass
                 license_rows = [r for r in files if "/" not in r["path"] and re.fullmatch(r"(?i)(LICENSE|COPYING)(\.[a-z0-9]+)?", r["path"])]
                 try:
                     if not license_rows:
                         raise ValueError("root license missing")
-                    licenses = [read_blob(name, row).decode("utf-8") for row in license_rows]
+                    licenses = [read_blob(name, row, git_dir).decode("utf-8") for row in license_rows]
                     if not all("MIT License" in s and "Permission is hereby granted" in s for s in licenses):
                         raise ValueError("root license unverified")
                 except Exception as exc:
                     receipts.append({"repo": name, "status": "license_hold", "reason": str(exc)})
+                    scratch.cleanup()
                     continue
                 for row in files:
                     p = row["path"]
@@ -170,7 +224,7 @@ def main():
                     if row["sha"] in seen_blobs:
                         continue
                     try:
-                        raw = read_blob(name, row)
+                        raw = read_blob(name, row, git_dir)
                         text = decode_source(raw, p)
                         if re.search(r"(?i)copyright|all rights reserved", text) and not p.lower().endswith("readme.md"):
                             raise ValueError("file-level rights review")
@@ -185,6 +239,7 @@ def main():
                         seen_blobs.add(row["sha"])
                     except Exception as exc:
                         receipts.append({"repo": name, "path": p, "status": "held", "reason": str(exc)})
+                scratch.cleanup()
 
     if not args.no_papers:
         archive = out / "papers"
@@ -223,6 +278,12 @@ def main():
                "tokenizer_sha256": TOKENIZER_SHA256,
                "prior_text_ledger_supplied": bool(args.prior_text_sha256),
                "production_custody_required": True,
+               "baseline_review_tokens": baseline_tokens, "baseline_review_docs": baseline_docs,
+               "combined_review_tokens": baseline_tokens + sum(totals.values()),
+               "prior_blob_exclusions": len(prior_blobs),
+               "paper_documents": sum(r["root"].startswith("arxiv:") for r in candidates),
+               "paper_tokens": sum(r["token_count"] for r in candidates if r["root"].startswith("arxiv:")),
+               "status_counts": dict(__import__("collections").Counter(r.get("status", "candidate") for r in receipts)),
                "payload_sha256": sha((out / "review-candidates.jsonl").read_bytes())}
     write_json(out / "summary.json", summary)
     print(json.dumps(summary, indent=2))
