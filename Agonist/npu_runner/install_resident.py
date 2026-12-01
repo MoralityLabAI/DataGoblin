@@ -56,34 +56,40 @@ def install(crate: Path) -> None:
             '    blk.qkv.forward(\n        pool,\n        &sc.norm[..rows * d],\n        rows,\n'
             '        &mut sc.qkv[..rows * qkv_stride],\n        &mut sc.mid,\n        &mut sc.lin,\n'
             '        isa,\n        caps,\n    );',
-            '    crate::resident_projection::forward_or_verify(\n        3, &blk.qkv, pool, &sc.norm[..rows * d], rows,\n'
+            '    crate::resident_projection::forward_or_verify(\n'
+            '        3, &blk.qkv, pool, &sc.norm[..rows * d], rows,\n'
             '        &mut sc.qkv[..rows * qkv_stride], &mut sc.mid, &mut sc.lin, isa, caps,\n    );',
         ),
         (
             '    blk.o.forward(\n        pool,\n        &sc.attn_out[..rows * d],\n        rows,\n'
             '        &mut sc.proj[..rows * d],\n        &mut sc.mid,\n        &mut sc.lin,\n'
             '        isa,\n        caps,\n    );',
-            '    crate::resident_projection::forward_or_verify(\n        4, &blk.o, pool, &sc.attn_out[..rows * d], rows,\n'
+            '    crate::resident_projection::forward_or_verify(\n'
+            '        4, &blk.o, pool, &sc.attn_out[..rows * d], rows,\n'
             '        &mut sc.proj[..rows * d], &mut sc.mid, &mut sc.lin, isa, caps,\n    );',
         ),
         (
             '    blk.gate_up.forward(\n        pool,\n        &sc.norm[..rows * d],\n        rows,\n'
             '        &mut sc.gu[..rows * 2 * blk.ff_dim],\n        &mut sc.mid,\n        &mut sc.lin,\n'
             '        isa,\n        caps,\n    );',
-            '    crate::resident_projection::forward_or_verify(\n        1, &blk.gate_up, pool, &sc.norm[..rows * d], rows,\n'
+            '    crate::resident_projection::forward_or_verify(\n'
+            '        1, &blk.gate_up, pool, &sc.norm[..rows * d], rows,\n'
             '        &mut sc.gu[..rows * 2 * blk.ff_dim], &mut sc.mid, &mut sc.lin, isa, caps,\n    );',
         ),
         (
-            '    silu_mul_fused(pool, &sc.gu[..rows * 2 * blk.ff_dim], &mut sc.silu[..rows * blk.ff_dim], rows, blk.ff_dim);',
+            '    silu_mul_fused(pool, &sc.gu[..rows * 2 * blk.ff_dim], '
+            '&mut sc.silu[..rows * blk.ff_dim], rows, blk.ff_dim);',
             '    let dg_t_silu = std::time::Instant::now();\n'
-            '    silu_mul_fused(pool, &sc.gu[..rows * 2 * blk.ff_dim], &mut sc.silu[..rows * blk.ff_dim], rows, blk.ff_dim);\n'
+            '    silu_mul_fused(pool, &sc.gu[..rows * 2 * blk.ff_dim], '
+            '&mut sc.silu[..rows * blk.ff_dim], rows, blk.ff_dim);\n'
             '    crate::resident_projection::record_silu_ns(dg_t_silu.elapsed().as_nanos() as u64);',
         ),
         (
             '    blk.down.forward(\n        pool,\n        &sc.silu[..rows * blk.ff_dim],\n        rows,\n'
             '        &mut sc.proj[..rows * d],\n        &mut sc.mid,\n        &mut sc.lin,\n'
             '        isa,\n        caps,\n    );',
-            '    crate::resident_projection::forward_or_verify(\n        2, &blk.down, pool, &sc.silu[..rows * blk.ff_dim], rows,\n'
+            '    crate::resident_projection::forward_or_verify(\n'
+            '        2, &blk.down, pool, &sc.silu[..rows * blk.ff_dim], rows,\n'
             '        &mut sc.proj[..rows * d], &mut sc.mid, &mut sc.lin, isa, caps,\n    );',
         ),
     ]

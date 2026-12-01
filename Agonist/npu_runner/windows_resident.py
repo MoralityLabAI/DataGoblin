@@ -1,5 +1,6 @@
 """Persistent Windows AMD NPU2 HRX session & full-model qualification/benchmark harness (NPU-RESIDENT-02..10)."""
 import argparse
+import contextlib
 import ctypes as ct
 import json
 import math
@@ -8,6 +9,7 @@ import statistics
 import subprocess
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 from capture_packed import inspect_packed
@@ -129,6 +131,12 @@ def percentile(values, p):
 def load_libraries(package_dir: Path):
     pkg = package_dir.resolve()
     os.environ['HRX_GPU_DRIVER'] = 'amdxdna'
+    if not (pkg / 'hrx.dll').is_file() and (pkg / 'hrx-release.zip').is_file():
+        with zipfile.ZipFile(pkg / 'hrx-release.zip') as zf:
+            for member in zf.namelist():
+                if member.endswith('/bin/hrx.dll'):
+                    (pkg / 'hrx.dll').write_bytes(zf.read(member))
+                    break
     dll_dir = os.add_dll_directory(str(pkg))
     res_lib = ct.CDLL(str(pkg / 'dg-win-resident.dll'))
     cpu_lib = ct.CDLL(str(pkg / 'aleph_cpu_resident.dll'))
@@ -221,7 +229,8 @@ def query_windows_telemetry():
     if sys.platform != 'win32':
         return {'npu_counter_available': False, 'power_counter_available': False}
     ps = (
-        "$npu = (Get-Counter '\\GPU Engine(*engtype_Compute)\\Utilization Percentage' -ErrorAction SilentlyContinue).CounterSamples | "
+        "$npu = (Get-Counter '\\GPU Engine(*engtype_Compute)\\Utilization Percentage' "
+        "-ErrorAction SilentlyContinue).CounterSamples | "
         "Where-Object { $_.InstanceName -notmatch '0x000144b3' }; "
         "$pwr = (Get-Counter '\\Power Meter(*)\\Power' -ErrorAction SilentlyContinue).CounterSamples; "
         "@{ npu_samples = @($npu | Select-Object InstanceName, CookedValue); "
@@ -358,10 +367,15 @@ def run_resident_session(res_lib, cpu_lib, res_handle, model, vocab: int, schedu
         cpu_lib.aleph_pool_destroy(pool)
 
     warm = tok_times_ns[1:] if len(tok_times_ns) > 1 else tok_times_ns
+    unchanged_bytes = (
+        len(tok_times_ns) * vocab * 4
+        if logit_mismatches == 0 and ref_logits is not None
+        else 0
+    )
     return {
         'finish_status': int(fin_status),
         'logit_mismatches': logit_mismatches,
-        'unchanged_logit_bytes': (len(tok_times_ns) * vocab * 4) if logit_mismatches == 0 and ref_logits is not None else 0,
+        'unchanged_logit_bytes': unchanged_bytes,
         'total_wall_ns': total_wall_ns,
         'cpu_used_ns': cpu_used_ns,
         'cpu_util_pct_of_single_core': round(100.0 * cpu_used_ns / max(1, total_wall_ns), 2),
@@ -506,7 +520,9 @@ def run_ladder(package_dir: Path, checkpoint: Path, source_sha256: str, out_path
         # Stage 3: Warm repetitions at 1, 8, 32, 128, 256 tokens without restarting process
         token_counts = (1, 8, 32, 128, 256) if include_256 else (1, 8, 32)
         max_n = max(token_counts)
-        ref_cpu_max = run_cpu_session(res_lib, cpu_lib, model, vocab, sched_r2, [3], max_n - 1, 8, ISA_SCALAR, max_n + 16)
+        ref_cpu_max = run_cpu_session(
+            res_lib, cpu_lib, model, vocab, sched_r2, [3], max_n - 1, 8, ISA_SCALAR, max_n + 16,
+        )
         best_flags = OPT_WEIGHT_CACHE | OPT_GRAPH_EXEC | MODE_PRODUCTION | (0 if live else MODE_OFFLINE_CPU)
         sweep = {}
         for ntok in token_counts:
@@ -580,14 +596,21 @@ def run_ladder(package_dir: Path, checkpoint: Path, source_sha256: str, out_path
         if live and sys.platform == 'win32':
             ps_live = (
                 "$s = for ($i=0; $i -lt 5; $i++) { "
-                "(Get-Counter '\\GPU Engine(*engtype_Compute)\\Utilization Percentage' -ErrorAction SilentlyContinue).CounterSamples | "
+                "(Get-Counter '\\GPU Engine(*engtype_Compute)\\Utilization Percentage' "
+                "-ErrorAction SilentlyContinue).CounterSamples | "
                 "Where-Object { $_.InstanceName -notmatch '0x000144b3' } | "
-                "Measure-Object -Property CookedValue -Sum | Select-Object -ExpandProperty Sum; Start-Sleep -Milliseconds 800 }; "
-                "$p = ((Get-Counter '\\Power Meter(*)\\Power' -ErrorAction SilentlyContinue).CounterSamples | Measure-Object -Property CookedValue -Sum).Sum; "
-                "@{ npu_samples = @($s); npu_max_pct = ($s | Measure-Object -Maximum).Maximum; power_sum = $p } | ConvertTo-Json -Compress"
+                "Measure-Object -Property CookedValue -Sum | Select-Object -ExpandProperty Sum; "
+                "Start-Sleep -Milliseconds 800 }; "
+                "$p = ((Get-Counter '\\Power Meter(*)\\Power' "
+                "-ErrorAction SilentlyContinue).CounterSamples | "
+                "Measure-Object -Property CookedValue -Sum).Sum; "
+                "@{ npu_samples = @($s); npu_max_pct = ($s | Measure-Object -Maximum).Maximum; "
+                "power_sum = $p } | ConvertTo-Json -Compress"
             )
-            tel_proc = subprocess.Popen(['powershell', '-NoProfile', '-Command', ps_live],
-                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            tel_proc = subprocess.Popen(
+                ['powershell', '-NoProfile', '-Command', ps_live],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            )
         npu_4op_scalar_host = run_resident_session(
             res_lib, cpu_lib, res_handle, model, vocab, sched_r2, [3], bench_n - 1, 2, ISA_SCALAR, 48,
             mode=1, ops_mask=MASK_ALL_4,
@@ -598,10 +621,8 @@ def run_ladder(package_dir: Path, checkpoint: Path, source_sha256: str, out_path
         if tel_proc is not None:
             out_t, _ = tel_proc.communicate(timeout=20)
             if out_t.strip():
-                try:
+                with contextlib.suppress(Exception):
                     live_telemetry['active_sampling'] = json.loads(out_t)
-                except Exception:
-                    pass
         hybrid_avx512_auto = run_resident_session(
             res_lib, cpu_lib, res_handle, model, vocab, sched_r2, [3], bench_n - 1, 8, ISA_AVX512, 48,
             mode=1, ops_mask=MASK_ALL_4,
@@ -644,7 +665,8 @@ def run_offline_abi_smoke(package_dir: Path):
         assert h is not None
         assert res_lib.dg_resident_project(h, None, None, 0) == -1
         # Verify policy skip returns 10 on small shape in LATENCY_AUTO
-        assert res_lib.dg_resident_set_config(h, ct.byref(make_cfg(MODE_OFFLINE_CPU, POLICY_LATENCY_AUTO, 2, ISA_AVX512))) == 0
+        auto_cfg = make_cfg(MODE_OFFLINE_CPU, POLICY_LATENCY_AUTO, 2, ISA_AVX512)
+        assert res_lib.dg_resident_set_config(h, ct.byref(auto_cfg)) == 0
         assert res_lib.dg_resident_close(h) == 0
         assert cpu_lib.dg_npu_resident_arm(None, 0, MASK_MLP, None, None) == -2
     finally:

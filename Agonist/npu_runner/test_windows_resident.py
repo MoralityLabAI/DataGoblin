@@ -38,7 +38,10 @@ class ResidentUnitTests(unittest.TestCase):
             res = wr.run_ladder(pkg, ckpt, wr.DEFAULT_SOURCE_SHA256, out, live=False, include_256=False)
             self.assertEqual(res['status'], 'passed')
             self.assertEqual(res['stages']['stage_2_4_joint_qualification']['joint_mlp_scalar']['logit_mismatches'], 0)
-            self.assertEqual(res['stages']['stage_5_production_and_fault_injection']['fault_inject_scalar']['rust_stats']['fallbacks'], 1)
+            self.assertEqual(
+                res['stages']['stage_5_production_and_fault_injection']['fault_inject_scalar']['rust_stats']['fallbacks'],
+                1,
+            )
 
 
 if __name__ == '__main__':

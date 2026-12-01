@@ -57,6 +57,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'resident DLL build failed' }
           cmake --install $build --config Release --prefix $package
           if ($LASTEXITCODE -ne 0) { throw 'resident DLL install failed' }
+          $hrxDll = @(Get-ChildItem $extract -Recurse -File -Filter hrx.dll)
+          if ($hrxDll.Count -ne 1) { throw 'missing or ambiguous hrx.dll' }
+          Copy-Item $hrxDll[0].FullName (Join-Path $package 'hrx.dll')
       - name: Build multi-op resident-enabled native CPU runner
         shell: pwsh
         working-directory: Agonist/npu_runner

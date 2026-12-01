@@ -1,6 +1,5 @@
 """Unit tests for the frozen NPU-RESIDENT-01 native-host regression fixture."""
 import copy
-import json
 import os
 import tempfile
 import unittest
@@ -56,9 +55,8 @@ class RegressionFixtureTests(unittest.TestCase):
             rnh.assert_full_receipt(bad_logits, 'gate_up', live=True)
 
     def test_verify_frozen_package_rejects_missing_manifest(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaises(FileNotFoundError):
-                rnh.verify_frozen_package(Path(tmp))
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaises(FileNotFoundError):
+            rnh.verify_frozen_package(Path(tmp))
 
     @unittest.skipUnless(os.environ.get('DG_FROZEN_NATIVE_HOST_PKG'), 'optional live package dir')
     def test_frozen_package_offline_regression(self):
