@@ -1,0 +1,3558 @@
+{
+  "schema": "aleph.neon-queue-execution-receipt.v1",
+  "generated_at_utc": "2026-12-01T15:27:11Z",
+  "mode": "review_only",
+  "train": false,
+  "active_training_preserved": true,
+  "manifest": {
+    "repo": "MoralityLabAI/DataGoblin",
+    "commit": "88a5fc49ac44eaa349c22b009d3f561a56a1a431",
+    "path": "pre-train/data-sets/next-1150m/NEON_QUEUE_20261130.json",
+    "raw_uri": "https://raw.githubusercontent.com/MoralityLabAI/DataGoblin/88a5fc49ac44eaa349c22b009d3f561a56a1a431/pre-train/data-sets/next-1150m/NEON_QUEUE_20261130.json",
+    "sha256": "92b410e10e42a2f20c0a529ccbb7bb158b9ea98a067e94c3cf2b3db0618eb5e8",
+    "packages_verified": 25,
+    "receipt_git_blobs_verified": 25,
+    "gross_candidate_positions": 3841953743
+  },
+  "tokenizer": {
+    "family": "SmolLM2",
+    "tokenizers_version": "0.22.2",
+    "encode_special_tokens": true,
+    "sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+  },
+  "historical_custody_boundary": {
+    "index_receipt_sha256": "620b26a91c573aca0fd0b66513df7d943302641bbcb80ef629b7848069abc658",
+    "custody_stats": {
+      "eval": {
+        "files": 8,
+        "positions": 3070169,
+        "records": 2669,
+        "windows": 176005
+      },
+      "train": {
+        "files": 211,
+        "positions": 850720809,
+        "records": 744563,
+        "windows": 43768417
+      }
+    },
+    "dedup_policy": {
+      "eval_64tok_window_overlap_max": 0,
+      "prior_train_64tok_window_overlap_threshold": 0.2,
+      "cross_root_64tok_window_overlap_threshold": 0.5,
+      "same_root_max_views": 4,
+      "exact_token_digest_dedup": true,
+      "secret_and_local_path_screening": true
+    },
+    "final_cumulative_dedup_state": {
+      "unique_64tok_windows": 172151743,
+      "accepted_exact_docs": 3325297,
+      "unique_roots": 3325192
+    }
+  },
+  "storage": {
+    "hf_dataset_repo": "AlephFunk/aleph-neon-queue-20261130-review",
+    "hf_dataset_uri": "https://huggingface.co/datasets/AlephFunk/aleph-neon-queue-20261130-review",
+    "hf_shards_verified_revision": "2c902594fa5b1d868abb9ced87b1909995874fd9",
+    "private": true,
+    "compression": "zstd-level3",
+    "total_units": 69,
+    "total_shards": 177,
+    "total_compressed_bytes": 3926297499,
+    "total_uncompressed_bytes": 15559574953
+  },
+  "totals": {
+    "accepted_pretrain_positions": 3113577430,
+    "accepted_pretrain_rows": 3169226,
+    "accepted_prompt_reserve_positions": 32874582,
+    "accepted_prompt_reserve_rows": 156071,
+    "accepted_pretrain_by_lane": {
+      "formal_math": 66855768,
+      "formal_math_source_reserve": 18621,
+      "frontier_reasoning": 249290677,
+      "games_verified_synthetic": 127625536,
+      "general_anchor": 1659642794,
+      "metta_symbolic": 7808110,
+      "native_research": 2053699,
+      "research_conversation_reserve": 10897485,
+      "research_taste": 986603412,
+      "tool_conversation_reserve": 2781328
+    },
+    "accepted_prompt_reserve_by_lane": {
+      "prompt_reserve": 32874582
+    },
+    "accepted_by_lane_and_rights_status": {
+      "formal_math": {
+        "pending_review": 66855768
+      },
+      "formal_math_source_reserve": {
+        "pending_review": 18621
+      },
+      "frontier_reasoning": {
+        "pending_intake_review": 10999906,
+        "pending_review": 238290771
+      },
+      "games_verified_synthetic": {
+        "cleared_cc0_review_pending": 23999866,
+        "owned_cleared": 46153200,
+        "pending_intake_review": 57472470
+      },
+      "general_anchor": {
+        "pending_review": 1659642794
+      },
+      "metta_symbolic": {
+        "pending_intake_review": 1999072,
+        "pending_review": 5809038
+      },
+      "native_research": {
+        "pending_review": 1917804,
+        "public_owned_review_pending": 135895
+      },
+      "prompt_reserve": {
+        "pending_review": 32874582
+      },
+      "research_conversation_reserve": {
+        "candidate_review_pending": 10897485
+      },
+      "research_taste": {
+        "candidate_review_pending": 446365454,
+        "pending_review": 540237958
+      },
+      "tool_conversation_reserve": {
+        "candidate_review_pending": 2781328
+      }
+    },
+    "excluded_generic_code": {
+      "total_positions": 636355917,
+      "manifest_gross_code_sublanes_positions": 632619768,
+      "verse_code_reserve_additional_positions": 3736149,
+      "breakdown": {
+        "bulk/julia": {
+          "candidate_positions": 480649226,
+          "lane": "code",
+          "package": "bulk",
+          "reason": "Excluded generic code (bulk/julia) from research curriculum per directive",
+          "sub_id": "julia"
+        },
+        "first_tranche/expansion_code": {
+          "candidate_positions": 97550861,
+          "lane": "code",
+          "package": "first_tranche",
+          "reason": "Excluded generic code from research curriculum per directive",
+          "sub_id": "expansion_code"
+        },
+        "first_tranche/haskell": {
+          "candidate_positions": 8322510,
+          "lane": "code",
+          "package": "first_tranche",
+          "reason": "Excluded generic code from research curriculum per directive",
+          "sub_id": "haskell"
+        },
+        "first_tranche/original_code": {
+          "candidate_positions": 46097171,
+          "lane": "code",
+          "package": "first_tranche",
+          "reason": "Excluded generic code from research curriculum per directive",
+          "sub_id": "original_code"
+        }
+      }
+    },
+    "reconciled_zero_double_count": {
+      "16_coq": {
+        "pr": 216,
+        "reconciled_positions": 19636204,
+        "reconciled_rows": 3034,
+        "superset_unit": "13_first_tranche__coq",
+        "superset_index_sha256": "ba8f810f05c4820773afd3b29b2a762f9fc1d6baaae46dbfa073a1865b5e1ef9"
+      }
+    },
+    "rejections_positions": {
+      "eval_overlap": 54937,
+      "excluded_generic_code": 3736149,
+      "new_exact": 31962,
+      "new_overlap": 21695117,
+      "prior_overlap": 20512347,
+      "secret_or_local_path": 93766
+    },
+    "rejections_rows": {
+      "eval_overlap": 6,
+      "excluded_generic_code": 817,
+      "new_exact": 15,
+      "new_overlap": 24133,
+      "prior_overlap": 6793,
+      "secret_or_local_path": 14
+    },
+    "live_url_fail_closed_skips": {
+      "12_unified_research": "7 live-web / arXiv HTML / GitHub-429 docs skipped fail-closed (mutated bytes never admitted)",
+      "25_verse_papers": "5 drifted live arXiv HTML docs skipped fail-closed (2501.16496, 2510.06182, 2510.24256, 2602.11079, 2604.28119)"
+    },
+    "full_pretrain_tpu_v5e1_cu_estimate": {
+      "opt128_197_cu_per_B": 613.4,
+      "opt64_217_cu_per_B": 675.6,
+      "wall_hours_at_5200_pos_s": 166.3
+    }
+  },
+  "quarantined_held_entries": [
+    {
+      "candidate_positions": 3138723,
+      "commit": "faee513d32e826897fe22130c139ad06ea2ae5c3",
+      "id": "levinverse",
+      "pr": 232,
+      "reason": "training rights pending",
+      "receipt_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/faee513d32e826897fe22130c139ad06ea2ae5c3/pre-train/data-sets/next-1150m/levinverse-eurykosmotron-indexes/levin-ben-levinverse/receipt.json"
+    },
+    {
+      "candidate_positions": 2374692,
+      "id": "third_party_game_design",
+      "reason": "rights pending"
+    },
+    {
+      "candidate_positions": 16000103,
+      "id": "earlier_prime_prompt_bank",
+      "pr": 233,
+      "reason": "possible overlap; superseded for accounting by PR235"
+    },
+    {
+      "candidate_positions": 3736149,
+      "id": "verse_generic_code",
+      "reason": "generic code reserve"
+    },
+    {
+      "estimated_positions": [
+        1000000000,
+        2000000000
+      ],
+      "id": "private_history_and_owned_repos",
+      "reason": "local acquisition only; not measured"
+    }
+  ],
+  "budget_checkpoint_tiers": [
+    {
+      "cu_budget": 100,
+      "max_fit_opt128_197_per_B": {
+        "unit_slug": "12_unified_research__historical_c00",
+        "cumulative_pretrain_positions": 485958480,
+        "cumulative_prompt_reserve_positions": 0,
+        "est_tpu_v5e1_cu_opt128": 95.7,
+        "est_tpu_v5e1_cu_opt64": 105.5,
+        "package_id": "unified_research",
+        "rank": 12
+      },
+      "max_fit_opt64_217_per_B": {
+        "unit_slug": "11_openr1__c01",
+        "cumulative_pretrain_positions": 345958731,
+        "cumulative_prompt_reserve_positions": 0,
+        "est_tpu_v5e1_cu_opt128": 68.2,
+        "est_tpu_v5e1_cu_opt64": 75.1,
+        "package_id": "openr1",
+        "rank": 11
+      }
+    },
+    {
+      "cu_budget": 200,
+      "max_fit_opt128_197_per_B": {
+        "unit_slug": "13_first_tranche__procedural",
+        "cumulative_pretrain_positions": 810552071,
+        "cumulative_prompt_reserve_positions": 0,
+        "est_tpu_v5e1_cu_opt128": 159.7,
+        "est_tpu_v5e1_cu_opt64": 175.9,
+        "package_id": "first_tranche",
+        "rank": 13
+      },
+      "max_fit_opt64_217_per_B": {
+        "unit_slug": "13_first_tranche__procedural",
+        "cumulative_pretrain_positions": 810552071,
+        "cumulative_prompt_reserve_positions": 0,
+        "est_tpu_v5e1_cu_opt128": 159.7,
+        "est_tpu_v5e1_cu_opt64": 175.9,
+        "package_id": "first_tranche",
+        "rank": 13
+      }
+    },
+    {
+      "cu_budget": 300,
+      "max_fit_opt128_197_per_B": {
+        "unit_slug": "14_bulk__gap",
+        "cumulative_pretrain_positions": 1515481578,
+        "cumulative_prompt_reserve_positions": 0,
+        "est_tpu_v5e1_cu_opt128": 298.5,
+        "est_tpu_v5e1_cu_opt64": 328.9,
+        "package_id": "bulk",
+        "rank": 14
+      },
+      "max_fit_opt64_217_per_B": {
+        "unit_slug": "13_first_tranche__procedural",
+        "cumulative_pretrain_positions": 810552071,
+        "cumulative_prompt_reserve_positions": 0,
+        "est_tpu_v5e1_cu_opt128": 159.7,
+        "est_tpu_v5e1_cu_opt64": 175.9,
+        "package_id": "first_tranche",
+        "rank": 13
+      }
+    },
+    {
+      "cu_budget": 500,
+      "max_fit_opt128_197_per_B": {
+        "unit_slug": "14_bulk__public_domain_review",
+        "cumulative_pretrain_positions": 1557015155,
+        "cumulative_prompt_reserve_positions": 0,
+        "est_tpu_v5e1_cu_opt128": 306.7,
+        "est_tpu_v5e1_cu_opt64": 337.9,
+        "package_id": "bulk",
+        "rank": 14
+      },
+      "max_fit_opt64_217_per_B": {
+        "unit_slug": "14_bulk__public_domain_review",
+        "cumulative_pretrain_positions": 1557015155,
+        "cumulative_prompt_reserve_positions": 0,
+        "est_tpu_v5e1_cu_opt128": 306.7,
+        "est_tpu_v5e1_cu_opt64": 337.9,
+        "package_id": "bulk",
+        "rank": 14
+      }
+    },
+    {
+      "cu_budget": 620,
+      "max_fit_opt128_197_per_B": {
+        "unit_slug": "25_verse_papers",
+        "cumulative_pretrain_positions": 3113577430,
+        "cumulative_prompt_reserve_positions": 32874582,
+        "est_tpu_v5e1_cu_opt128": 613.4,
+        "est_tpu_v5e1_cu_opt64": 675.6,
+        "package_id": "verse_papers",
+        "rank": 25
+      },
+      "max_fit_opt64_217_per_B": {
+        "unit_slug": "14_bulk__public_domain_review",
+        "cumulative_pretrain_positions": 1557015155,
+        "cumulative_prompt_reserve_positions": 0,
+        "est_tpu_v5e1_cu_opt128": 306.7,
+        "est_tpu_v5e1_cu_opt64": 337.9,
+        "package_id": "bulk",
+        "rank": 14
+      }
+    },
+    {
+      "cu_budget": 700,
+      "max_fit_opt128_197_per_B": {
+        "unit_slug": "25_verse_papers",
+        "cumulative_pretrain_positions": 3113577430,
+        "cumulative_prompt_reserve_positions": 32874582,
+        "est_tpu_v5e1_cu_opt128": 613.4,
+        "est_tpu_v5e1_cu_opt64": 675.6,
+        "package_id": "verse_papers",
+        "rank": 25
+      },
+      "max_fit_opt64_217_per_B": {
+        "unit_slug": "25_verse_papers",
+        "cumulative_pretrain_positions": 3113577430,
+        "cumulative_prompt_reserve_positions": 32874582,
+        "est_tpu_v5e1_cu_opt128": 613.4,
+        "est_tpu_v5e1_cu_opt64": 675.6,
+        "package_id": "verse_papers",
+        "rank": 25
+      }
+    }
+  ],
+  "packages": [
+    {
+      "rank": 1,
+      "id": "game_design_owned",
+      "pr": 205,
+      "pinned_commit": "4b7e8af4d3aaf9414a154edd235cb92e5f3b4355",
+      "receipt_path": "pre-train/data-sets/game-design/manifests/intake_receipt.json",
+      "receipt_git_blob_sha1": "6ab4b3deb9fd7b1fc3be7a8c39eca72ecb2cfff2",
+      "gross_candidate_positions": 46246966,
+      "accepted_pretrain_positions": 46153200,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 461,
+      "accepted_by_lane": {
+        "games_verified_synthetic": 46153200
+      },
+      "accepted_by_lane_and_rights_status": {
+        "games_verified_synthetic": {
+          "owned_cleared": 46153200
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {
+        "secret_or_local_path": 93766
+      },
+      "rejections_rows": {
+        "secret_or_local_path": 14
+      },
+      "shard_count": 2,
+      "compressed_bytes": 6132570,
+      "uncompressed_bytes": 259098137,
+      "cumulative_pretrain_positions": 46153200,
+      "cumulative_prompt_reserve_positions": 0,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 9.1,
+        "tpu_v5e1_cu_opt64_217_per_B": 10.0,
+        "tpu_v5e1_hours_at_5200_pos_s": 2.5
+      },
+      "units": [
+        {
+          "unit_slug": "01_game_design_owned",
+          "accepted_rows": 461,
+          "accepted_positions": 46153200,
+          "shard_count": 2,
+          "compressed_bytes": 6132570,
+          "hf_path": "shards/01_game_design_owned",
+          "hf_commit_sha": "ed7f652d9861178087b866c6c295a14268fc605a",
+          "shards": [
+            {
+              "path": "shards/01_game_design_owned/games_verified_synthetic/part-0000.jsonl.zst",
+              "lane": "games_verified_synthetic",
+              "rows": 362,
+              "positions": 27352855,
+              "compressed_bytes": 4084471,
+              "compressed_sha256": "69945e1345fe175296941b590f888dd67beafff402e5a563c8fc33e1a67e5f0d"
+            },
+            {
+              "path": "shards/01_game_design_owned/games_verified_synthetic/part-0001.jsonl.zst",
+              "lane": "games_verified_synthetic",
+              "rows": 99,
+              "positions": 18800345,
+              "compressed_bytes": 2048099,
+              "compressed_sha256": "0b0467e10bcc09bf2f4896ce0b7602861e55be1336e301f2f80243f4946b04c1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "synthetic_v2",
+      "pr": 211,
+      "pinned_commit": "8bcac1d06d9654504f95b7c0ed2c36f0bd89cba6",
+      "receipt_path": "pre-train/data-sets/next-1150m/checked-v2-diversity-receipt.json",
+      "receipt_git_blob_sha1": "85270a9da43c745f4218b8cdd5aa7d0a412d534c",
+      "gross_candidate_positions": 14655519,
+      "accepted_pretrain_positions": 14655519,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 56031,
+      "accepted_by_lane": {
+        "frontier_reasoning": 7000876,
+        "games_verified_synthetic": 7654643
+      },
+      "accepted_by_lane_and_rights_status": {
+        "frontier_reasoning": {
+          "pending_intake_review": 7000876
+        },
+        "games_verified_synthetic": {
+          "pending_intake_review": 7654643
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {
+        "new_overlap": 377298
+      },
+      "rejections_rows": {
+        "new_overlap": 1490
+      },
+      "shard_count": 2,
+      "compressed_bytes": 14130186,
+      "uncompressed_bytes": 112491328,
+      "cumulative_pretrain_positions": 60808719,
+      "cumulative_prompt_reserve_positions": 0,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 12.0,
+        "tpu_v5e1_cu_opt64_217_per_B": 13.2,
+        "tpu_v5e1_hours_at_5200_pos_s": 3.2
+      },
+      "units": [
+        {
+          "unit_slug": "02_synthetic_v2",
+          "accepted_rows": 56031,
+          "accepted_positions": 14655519,
+          "shard_count": 2,
+          "compressed_bytes": 14130186,
+          "hf_path": "shards/02_synthetic_v2",
+          "hf_commit_sha": "8b327e1fdb269f115e8fd0abd9c21a01c1608f7c",
+          "shards": [
+            {
+              "path": "shards/02_synthetic_v2/frontier_reasoning/part-0000.jsonl.zst",
+              "lane": "frontier_reasoning",
+              "rows": 31318,
+              "positions": 7000876,
+              "compressed_bytes": 7547960,
+              "compressed_sha256": "6a86d98c88a242f78e883e80acbecbec44d5c35b467180b57988a4885b0f32c2"
+            },
+            {
+              "path": "shards/02_synthetic_v2/games_verified_synthetic/part-0000.jsonl.zst",
+              "lane": "games_verified_synthetic",
+              "rows": 24713,
+              "positions": 7654643,
+              "compressed_bytes": 6582226,
+              "compressed_sha256": "f81e2c3bff0c1f0a4946febf605f4b771bdc555aba3a986099cf4655cb8c5f4c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "synthetic_v3",
+      "pr": 214,
+      "pinned_commit": "d0a202cc0744150774f0595f51795e5c6ee693e9",
+      "receipt_path": "pre-train/data-sets/next-1150m/checked-v3-payload/SUMMARY.json",
+      "receipt_git_blob_sha1": "ec69236029676ab2a21d0e4949a1c9763e9cd2e0",
+      "gross_candidate_positions": 11997411,
+      "accepted_pretrain_positions": 11997019,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 47657,
+      "accepted_by_lane": {
+        "frontier_reasoning": 3999030,
+        "games_verified_synthetic": 7997989
+      },
+      "accepted_by_lane_and_rights_status": {
+        "frontier_reasoning": {
+          "pending_intake_review": 3999030
+        },
+        "games_verified_synthetic": {
+          "pending_intake_review": 7997989
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {
+        "eval_overlap": 392
+      },
+      "rejections_rows": {
+        "eval_overlap": 1
+      },
+      "shard_count": 2,
+      "compressed_bytes": 11674584,
+      "uncompressed_bytes": 93609758,
+      "cumulative_pretrain_positions": 72805738,
+      "cumulative_prompt_reserve_positions": 0,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 14.3,
+        "tpu_v5e1_cu_opt64_217_per_B": 15.8,
+        "tpu_v5e1_hours_at_5200_pos_s": 3.9
+      },
+      "units": [
+        {
+          "unit_slug": "03_synthetic_v3",
+          "accepted_rows": 47657,
+          "accepted_positions": 11997019,
+          "shard_count": 2,
+          "compressed_bytes": 11674584,
+          "hf_path": "shards/03_synthetic_v3",
+          "hf_commit_sha": "5791ca0664ba0157cd54994bfc6b566d581d3295",
+          "shards": [
+            {
+              "path": "shards/03_synthetic_v3/frontier_reasoning/part-0000.jsonl.zst",
+              "lane": "frontier_reasoning",
+              "rows": 18516,
+              "positions": 3999030,
+              "compressed_bytes": 4430830,
+              "compressed_sha256": "d50762efc30313d21713bde3b403003de10d881eca3e9e343ed3237e70226918"
+            },
+            {
+              "path": "shards/03_synthetic_v3/games_verified_synthetic/part-0000.jsonl.zst",
+              "lane": "games_verified_synthetic",
+              "rows": 29141,
+              "positions": 7997989,
+              "compressed_bytes": 7243754,
+              "compressed_sha256": "ec238974e00577be418041b018c8668dc20b104ecc0d9e0cc1ee57fbe18cfc1f"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "storyworld_v4",
+      "pr": 217,
+      "pinned_commit": "4d2c54117119f4825d3504f3c5c38d9925844bb3",
+      "receipt_path": "pre-train/data-sets/next-1150m/storyworld-v4-payload/SUMMARY.json",
+      "receipt_git_blob_sha1": "3896edb43b33afee30cc6c39023fe8a501f328c2",
+      "gross_candidate_positions": 11999328,
+      "accepted_pretrain_positions": 11999328,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 7258,
+      "accepted_by_lane": {
+        "games_verified_synthetic": 11999328
+      },
+      "accepted_by_lane_and_rights_status": {
+        "games_verified_synthetic": {
+          "pending_intake_review": 11999328
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {},
+      "rejections_rows": {},
+      "shard_count": 1,
+      "compressed_bytes": 4222105,
+      "uncompressed_bytes": 47204109,
+      "cumulative_pretrain_positions": 84805066,
+      "cumulative_prompt_reserve_positions": 0,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 16.7,
+        "tpu_v5e1_cu_opt64_217_per_B": 18.4,
+        "tpu_v5e1_hours_at_5200_pos_s": 4.5
+      },
+      "units": [
+        {
+          "unit_slug": "04_storyworld_v4",
+          "accepted_rows": 7258,
+          "accepted_positions": 11999328,
+          "shard_count": 1,
+          "compressed_bytes": 4222105,
+          "hf_path": "shards/04_storyworld_v4",
+          "hf_commit_sha": "8575f1dfdffe66a3f11f04d5ab30ac0bd6ed156c",
+          "shards": [
+            {
+              "path": "shards/04_storyworld_v4/games_verified_synthetic/part-0000.jsonl.zst",
+              "lane": "games_verified_synthetic",
+              "rows": 7258,
+              "positions": 11999328,
+              "compressed_bytes": 4222105,
+              "compressed_sha256": "b8dfbacaf82ce6a87ff4ce77d45660f43bfc878783f8743ba1567b745073aab8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "hol",
+      "pr": 223,
+      "pinned_commit": "28fac6fefe39b0817c9c3cd981bb3135085b6180",
+      "receipt_path": "pre-train/data-sets/next-1150m/games-replay-expansion/games-replay-hol/hol-replay-payload/SUMMARY.json",
+      "receipt_git_blob_sha1": "5c37512ca910255ebdc5cdd0b9e0f8c0a8c0c64f",
+      "gross_candidate_positions": 4206091,
+      "accepted_pretrain_positions": 4205730,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 18268,
+      "accepted_by_lane": {
+        "games_verified_synthetic": 4205730
+      },
+      "accepted_by_lane_and_rights_status": {
+        "games_verified_synthetic": {
+          "pending_intake_review": 4205730
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {
+        "prior_overlap": 361
+      },
+      "rejections_rows": {
+        "prior_overlap": 1
+      },
+      "shard_count": 1,
+      "compressed_bytes": 3843011,
+      "uncompressed_bytes": 37392439,
+      "cumulative_pretrain_positions": 89010796,
+      "cumulative_prompt_reserve_positions": 0,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 17.5,
+        "tpu_v5e1_cu_opt64_217_per_B": 19.3,
+        "tpu_v5e1_hours_at_5200_pos_s": 4.8
+      },
+      "units": [
+        {
+          "unit_slug": "05_hol",
+          "accepted_rows": 18268,
+          "accepted_positions": 4205730,
+          "shard_count": 1,
+          "compressed_bytes": 3843011,
+          "hf_path": "shards/05_hol",
+          "hf_commit_sha": "ddbbca042d39e3f1beb5f9b5fd0cd343b2e2b3b0",
+          "shards": [
+            {
+              "path": "shards/05_hol/games_verified_synthetic/part-0000.jsonl.zst",
+              "lane": "games_verified_synthetic",
+              "rows": 18268,
+              "positions": 4205730,
+              "compressed_bytes": 3843011,
+              "compressed_sha256": "a5268904c30f0439a04b660d7f81c4ef6813cd27400470d460001ef55e77beba"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "id": "openspiel",
+      "pr": 227,
+      "pinned_commit": "bffb2a734d1684c9525b522d53c51f50a370e9f1",
+      "receipt_path": "pre-train/data-sets/next-1150m/openspiel-game-payload/SUMMARY.json",
+      "receipt_git_blob_sha1": "493b32310fdf0eb3c6d443094de5e760d96007b6",
+      "gross_candidate_positions": 21065707,
+      "accepted_pretrain_positions": 21065707,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 38106,
+      "accepted_by_lane": {
+        "games_verified_synthetic": 21065707
+      },
+      "accepted_by_lane_and_rights_status": {
+        "games_verified_synthetic": {
+          "pending_intake_review": 21065707
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {},
+      "rejections_rows": {},
+      "shard_count": 1,
+      "compressed_bytes": 12944496,
+      "uncompressed_bytes": 102260106,
+      "cumulative_pretrain_positions": 110076503,
+      "cumulative_prompt_reserve_positions": 0,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 21.7,
+        "tpu_v5e1_cu_opt64_217_per_B": 23.9,
+        "tpu_v5e1_hours_at_5200_pos_s": 5.9
+      },
+      "units": [
+        {
+          "unit_slug": "06_openspiel",
+          "accepted_rows": 38106,
+          "accepted_positions": 21065707,
+          "shard_count": 1,
+          "compressed_bytes": 12944496,
+          "hf_path": "shards/06_openspiel",
+          "hf_commit_sha": "204ab3c557b29c59b7907c4b01eb368c87e85295",
+          "shards": [
+            {
+              "path": "shards/06_openspiel/games_verified_synthetic/part-0000.jsonl.zst",
+              "lane": "games_verified_synthetic",
+              "rows": 38106,
+              "positions": 21065707,
+              "compressed_bytes": 12944496,
+              "compressed_sha256": "be29dba76a0a493e4394561a8e4a9d806484fd7337122434233c39f5f0efba1f"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "id": "lichess",
+      "pr": 223,
+      "pinned_commit": "28fac6fefe39b0817c9c3cd981bb3135085b6180",
+      "receipt_path": "pre-train/data-sets/next-1150m/lichess-recovery-index/receipt.json",
+      "receipt_git_blob_sha1": "0e0f395e20c41419a0b898ff31d69bb7445360d1",
+      "gross_candidate_positions": 23999866,
+      "accepted_pretrain_positions": 23999866,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 113340,
+      "accepted_by_lane": {
+        "games_verified_synthetic": 23999866
+      },
+      "accepted_by_lane_and_rights_status": {
+        "games_verified_synthetic": {
+          "cleared_cc0_review_pending": 23999866
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {},
+      "rejections_rows": {},
+      "shard_count": 1,
+      "compressed_bytes": 24804673,
+      "uncompressed_bytes": 178047131,
+      "cumulative_pretrain_positions": 134076369,
+      "cumulative_prompt_reserve_positions": 0,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 26.4,
+        "tpu_v5e1_cu_opt64_217_per_B": 29.1,
+        "tpu_v5e1_hours_at_5200_pos_s": 7.2
+      },
+      "units": [
+        {
+          "unit_slug": "07_lichess",
+          "accepted_rows": 113340,
+          "accepted_positions": 23999866,
+          "shard_count": 1,
+          "compressed_bytes": 24804673,
+          "hf_path": "shards/07_lichess",
+          "hf_commit_sha": "39680322d5fd6d1175b02808dd35649eaa817cbb",
+          "shards": [
+            {
+              "path": "shards/07_lichess/games_verified_synthetic/part-0000.jsonl.zst",
+              "lane": "games_verified_synthetic",
+              "rows": 113340,
+              "positions": 23999866,
+              "compressed_bytes": 24804673,
+              "compressed_sha256": "fbd537436bed93624a2401c7ba7db99c58ee20b414095780e4f0adb3fd3d4650"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "id": "metta_native",
+      "pr": 224,
+      "pinned_commit": "b54c8c4f27ba399e2d25a8f4bd1ed25ce30f5b0f",
+      "receipt_path": "pre-train/data-sets/next-1150m/metta-native-expansion/metta-expand-registry/receipt.json",
+      "receipt_git_blob_sha1": "065bef2063e2e18505f9d63179c42f05662a041e",
+      "gross_candidate_positions": 2653658,
+      "accepted_pretrain_positions": 2594770,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 1540,
+      "accepted_by_lane": {
+        "metta_symbolic": 2594770
+      },
+      "accepted_by_lane_and_rights_status": {
+        "metta_symbolic": {
+          "pending_review": 2594770
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {
+        "new_overlap": 58888
+      },
+      "rejections_rows": {
+        "new_overlap": 20
+      },
+      "shard_count": 1,
+      "compressed_bytes": 1763645,
+      "uncompressed_bytes": 10025862,
+      "cumulative_pretrain_positions": 136671139,
+      "cumulative_prompt_reserve_positions": 0,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 26.9,
+        "tpu_v5e1_cu_opt64_217_per_B": 29.7,
+        "tpu_v5e1_hours_at_5200_pos_s": 7.3
+      },
+      "units": [
+        {
+          "unit_slug": "08_metta_native",
+          "accepted_rows": 1540,
+          "accepted_positions": 2594770,
+          "shard_count": 1,
+          "compressed_bytes": 1763645,
+          "hf_path": "shards/08_metta_native",
+          "hf_commit_sha": "6051225b1a5237a564dbc481ea034e6408195a29",
+          "shards": [
+            {
+              "path": "shards/08_metta_native/metta_symbolic/part-0000.jsonl.zst",
+              "lane": "metta_symbolic",
+              "rows": 1540,
+              "positions": 2594770,
+              "compressed_bytes": 1763645,
+              "compressed_sha256": "1fee0f4147582d9f92b36835d2e6699b2b7ac4df666c77dede485625335e813c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "id": "native_v2",
+      "pr": 211,
+      "pinned_commit": "8bcac1d06d9654504f95b7c0ed2c36f0bd89cba6",
+      "receipt_path": "pre-train/data-sets/next-1150m/native-expansion-v2-index/receipt.json",
+      "receipt_git_blob_sha1": "542d4230cb9cf3952700acbecc86c835d2b87dda",
+      "gross_candidate_positions": 1052346,
+      "accepted_pretrain_positions": 930800,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 337,
+      "accepted_by_lane": {
+        "native_research": 930800
+      },
+      "accepted_by_lane_and_rights_status": {
+        "native_research": {
+          "pending_review": 930800
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {
+        "new_overlap": 66761,
+        "prior_overlap": 54785
+      },
+      "rejections_rows": {
+        "new_overlap": 4,
+        "prior_overlap": 17
+      },
+      "shard_count": 1,
+      "compressed_bytes": 1188956,
+      "uncompressed_bytes": 3653445,
+      "cumulative_pretrain_positions": 137601939,
+      "cumulative_prompt_reserve_positions": 0,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 27.1,
+        "tpu_v5e1_cu_opt64_217_per_B": 29.9,
+        "tpu_v5e1_hours_at_5200_pos_s": 7.4
+      },
+      "units": [
+        {
+          "unit_slug": "09_native_v2",
+          "accepted_rows": 337,
+          "accepted_positions": 930800,
+          "shard_count": 1,
+          "compressed_bytes": 1188956,
+          "hf_path": "shards/09_native_v2",
+          "hf_commit_sha": "42b91190cf84177f4c2031995b68155b054fcfca",
+          "shards": [
+            {
+              "path": "shards/09_native_v2/native_research/part-0000.jsonl.zst",
+              "lane": "native_research",
+              "rows": 337,
+              "positions": 930800,
+              "compressed_bytes": 1188956,
+              "compressed_sha256": "4503e3e1470f9fa49e1ee90f39cc90ea1953e298ccc0e8e8e28b24fa464b10a8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "id": "frontier",
+      "pr": 202,
+      "pinned_commit": "e560267a91e8395e49a8d71a8895c414c1e7a55b",
+      "receipt_path": "pre-train/data-sets/next-1150m/frontier-scale-index/receipt.json",
+      "receipt_git_blob_sha1": "c5110f10abb17912a19d9a8a6093bbe89c876d00",
+      "gross_candidate_positions": 118648391,
+      "accepted_pretrain_positions": 118356815,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 12232,
+      "accepted_by_lane": {
+        "frontier_reasoning": 118356815
+      },
+      "accepted_by_lane_and_rights_status": {
+        "frontier_reasoning": {
+          "pending_review": 118356815
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {
+        "eval_overlap": 22512,
+        "prior_overlap": 269064
+      },
+      "rejections_rows": {
+        "eval_overlap": 2,
+        "prior_overlap": 24
+      },
+      "shard_count": 6,
+      "compressed_bytes": 112598379,
+      "uncompressed_bytes": 400576590,
+      "cumulative_pretrain_positions": 255958754,
+      "cumulative_prompt_reserve_positions": 0,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 50.4,
+        "tpu_v5e1_cu_opt64_217_per_B": 55.5,
+        "tpu_v5e1_hours_at_5200_pos_s": 13.7
+      },
+      "units": [
+        {
+          "unit_slug": "10_frontier__c00",
+          "accepted_rows": 7936,
+          "accepted_positions": 72365620,
+          "shard_count": 3,
+          "compressed_bytes": 70299644,
+          "hf_path": "shards/10_frontier__c00",
+          "hf_commit_sha": "2395d871732e46a2fb7924dd6831f7850da5ac12",
+          "shards": [
+            {
+              "path": "shards/10_frontier__c00/frontier_reasoning/part-0000.jsonl.zst",
+              "lane": "frontier_reasoning",
+              "rows": 3107,
+              "positions": 25007370,
+              "compressed_bytes": 25477632,
+              "compressed_sha256": "25d42e5fed46cb3e725c8de02b8299bd532de5be43d88b2281b8430d200bdc70"
+            },
+            {
+              "path": "shards/10_frontier__c00/frontier_reasoning/part-0001.jsonl.zst",
+              "lane": "frontier_reasoning",
+              "rows": 2677,
+              "positions": 25004013,
+              "compressed_bytes": 24072129,
+              "compressed_sha256": "f07d2172188d468c96bc5384871ed947985e36fa4b913ff63be8bb9bb1c94193"
+            },
+            {
+              "path": "shards/10_frontier__c00/frontier_reasoning/part-0002.jsonl.zst",
+              "lane": "frontier_reasoning",
+              "rows": 2152,
+              "positions": 22354237,
+              "compressed_bytes": 20749883,
+              "compressed_sha256": "558fff4908c17bfdd56860cf3d8999ee82162a2fd652d652644fada1b520ad2f"
+            }
+          ]
+        },
+        {
+          "unit_slug": "10_frontier__c01",
+          "accepted_rows": 3445,
+          "accepted_positions": 36780543,
+          "shard_count": 2,
+          "compressed_bytes": 33838224,
+          "hf_path": "shards/10_frontier__c01",
+          "hf_commit_sha": "3d9300661c3a3c3a6ed3d57761dc59441894249a",
+          "shards": [
+            {
+              "path": "shards/10_frontier__c01/frontier_reasoning/part-0000.jsonl.zst",
+              "lane": "frontier_reasoning",
+              "rows": 2355,
+              "positions": 25009313,
+              "compressed_bytes": 23033667,
+              "compressed_sha256": "adc1964ff7c39e0d265ee1becbc45197fdb8d2b5f0dc8c7228cf465056c7f01b"
+            },
+            {
+              "path": "shards/10_frontier__c01/frontier_reasoning/part-0001.jsonl.zst",
+              "lane": "frontier_reasoning",
+              "rows": 1090,
+              "positions": 11771230,
+              "compressed_bytes": 10804557,
+              "compressed_sha256": "e4fc1d5b198241f5b88cddd2885a6f0a7b627b5308f2d531678acae83bdf0ea8"
+            }
+          ]
+        },
+        {
+          "unit_slug": "10_frontier__c02",
+          "accepted_rows": 851,
+          "accepted_positions": 9210652,
+          "shard_count": 1,
+          "compressed_bytes": 8460511,
+          "hf_path": "shards/10_frontier__c02",
+          "hf_commit_sha": "3fc3998915f544642968aa85b828fcc8ad7796f4",
+          "shards": [
+            {
+              "path": "shards/10_frontier__c02/frontier_reasoning/part-0000.jsonl.zst",
+              "lane": "frontier_reasoning",
+              "rows": 851,
+              "positions": 9210652,
+              "compressed_bytes": 8460511,
+              "compressed_sha256": "4058caf26976692fc7a2becf0a00ac9f7def5283c596afe952429cc969817f4e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 11,
+      "id": "openr1",
+      "pr": 216,
+      "pinned_commit": "abc39ed479ae2fbca5d24d24b05de8799248ac26",
+      "receipt_path": "pre-train/data-sets/next-1150m/openr1-frontier-index/receipt.json",
+      "receipt_git_blob_sha1": "755d8e2e0afaab0272d7768dd388f41efe047158",
+      "gross_candidate_positions": 89999977,
+      "accepted_pretrain_positions": 89999977,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 18065,
+      "accepted_by_lane": {
+        "frontier_reasoning": 89999977
+      },
+      "accepted_by_lane_and_rights_status": {
+        "frontier_reasoning": {
+          "pending_review": 89999977
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {},
+      "rejections_rows": {},
+      "shard_count": 4,
+      "compressed_bytes": 72519312,
+      "uncompressed_bytes": 264964497,
+      "cumulative_pretrain_positions": 345958731,
+      "cumulative_prompt_reserve_positions": 0,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 68.2,
+        "tpu_v5e1_cu_opt64_217_per_B": 75.1,
+        "tpu_v5e1_hours_at_5200_pos_s": 18.5
+      },
+      "units": [
+        {
+          "unit_slug": "11_openr1__c00",
+          "accepted_rows": 9076,
+          "accepted_positions": 45147351,
+          "shard_count": 2,
+          "compressed_bytes": 36390425,
+          "hf_path": "shards/11_openr1__c00",
+          "hf_commit_sha": "5908816cea323e7c3cc2708a65c8ffd384e92d92",
+          "shards": [
+            {
+              "path": "shards/11_openr1__c00/frontier_reasoning/part-0000.jsonl.zst",
+              "lane": "frontier_reasoning",
+              "rows": 5087,
+              "positions": 25003616,
+              "compressed_bytes": 20146817,
+              "compressed_sha256": "e5325a269571329ba140922a19bb7284d33553969796ebfcc6c9ae94b766f0d6"
+            },
+            {
+              "path": "shards/11_openr1__c00/frontier_reasoning/part-0001.jsonl.zst",
+              "lane": "frontier_reasoning",
+              "rows": 3989,
+              "positions": 20143735,
+              "compressed_bytes": 16243608,
+              "compressed_sha256": "85a76d93bd557a941a0780feb83fedf938981261332107f65e069444af1a713a"
+            }
+          ]
+        },
+        {
+          "unit_slug": "11_openr1__c01",
+          "accepted_rows": 8989,
+          "accepted_positions": 44852626,
+          "shard_count": 2,
+          "compressed_bytes": 36128887,
+          "hf_path": "shards/11_openr1__c01",
+          "hf_commit_sha": "9006c317c532c4b2d7da4f20e2fa4f9efd2f100f",
+          "shards": [
+            {
+              "path": "shards/11_openr1__c01/frontier_reasoning/part-0000.jsonl.zst",
+              "lane": "frontier_reasoning",
+              "rows": 5039,
+              "positions": 25003738,
+              "compressed_bytes": 20075709,
+              "compressed_sha256": "acb56b321438063d946c5879b6396f2655bc7f62449347326bd6cd82287fa37f"
+            },
+            {
+              "path": "shards/11_openr1__c01/frontier_reasoning/part-0001.jsonl.zst",
+              "lane": "frontier_reasoning",
+              "rows": 3950,
+              "positions": 19848888,
+              "compressed_bytes": 16053178,
+              "compressed_sha256": "fb35bb20c888f42ca96b691a801c053f987c6f4e7d16c178e9c46f6c5fcf3b5c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "id": "unified_research",
+      "pr": 240,
+      "pinned_commit": "c36dd7b5113587d156a2df4973c36d421b670764",
+      "receipt_path": "pre-train/data-sets/next-1150m/unified-research-reserve-index/receipt.json",
+      "receipt_git_blob_sha1": "60aa4e6d59b3230ad080511549eacc6ac82f37d0",
+      "gross_candidate_positions": 460532605,
+      "accepted_pretrain_positions": 460044267,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 53827,
+      "accepted_by_lane": {
+        "research_conversation_reserve": 10897485,
+        "research_taste": 446365454,
+        "tool_conversation_reserve": 2781328
+      },
+      "accepted_by_lane_and_rights_status": {
+        "research_conversation_reserve": {
+          "candidate_review_pending": 10897485
+        },
+        "research_taste": {
+          "candidate_review_pending": 446365454
+        },
+        "tool_conversation_reserve": {
+          "candidate_review_pending": 2781328
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {
+        "new_overlap": 340680,
+        "prior_overlap": 27182
+      },
+      "rejections_rows": {
+        "new_overlap": 686,
+        "prior_overlap": 97
+      },
+      "shard_count": 36,
+      "compressed_bytes": 502284581,
+      "uncompressed_bytes": 1645842284,
+      "cumulative_pretrain_positions": 806002998,
+      "cumulative_prompt_reserve_positions": 0,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 158.8,
+        "tpu_v5e1_cu_opt64_217_per_B": 174.9,
+        "tpu_v5e1_hours_at_5200_pos_s": 43.1
+      },
+      "units": [
+        {
+          "unit_slug": "12_unified_research__historical_c00",
+          "accepted_rows": 8007,
+          "accepted_positions": 139999749,
+          "shard_count": 6,
+          "compressed_bytes": 145047602,
+          "hf_path": "shards/12_unified_research__historical_c00",
+          "hf_commit_sha": "3ea42f37e0ac57b0935d869b31329793538a2038",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__historical_c00/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 1751,
+              "positions": 25005579,
+              "compressed_bytes": 27209352,
+              "compressed_sha256": "9c495eeb66e7b876a870636a36fd24f0cc573e0176fb99f3d4c5b0fe432c81f5"
+            },
+            {
+              "path": "shards/12_unified_research__historical_c00/research_taste/part-0001.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 1540,
+              "positions": 25007083,
+              "compressed_bytes": 26789923,
+              "compressed_sha256": "a803cde7044a3ef8c286556b9b3b912bd8711e8f1d4e8ca4b9b1c657fdea829e"
+            },
+            {
+              "path": "shards/12_unified_research__historical_c00/research_taste/part-0002.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 1334,
+              "positions": 25007571,
+              "compressed_bytes": 25290753,
+              "compressed_sha256": "5b16b20d3788b5c89c10602227c0724f3bdb6b4d25e9d02a3d4959b99b816904"
+            },
+            {
+              "path": "shards/12_unified_research__historical_c00/research_taste/part-0003.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 1345,
+              "positions": 25004188,
+              "compressed_bytes": 25360819,
+              "compressed_sha256": "972c116c4cc032675aa0aa2e5e2510a24acb8d882ddfa8179caf48b5ae14dce0"
+            },
+            {
+              "path": "shards/12_unified_research__historical_c00/research_taste/part-0004.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 1264,
+              "positions": 25005968,
+              "compressed_bytes": 25231286,
+              "compressed_sha256": "3dcf32c1d05c847cffba15a68f3cd4783ea9fdd550e89ff671cce33b7b961ce2"
+            },
+            {
+              "path": "shards/12_unified_research__historical_c00/research_taste/part-0005.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 773,
+              "positions": 14969360,
+              "compressed_bytes": 15165469,
+              "compressed_sha256": "272dc2778322a78edddf9888483fa746db084846f423b93a083a14a65660470e"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__historical_c01",
+          "accepted_rows": 7316,
+          "accepted_positions": 139982682,
+          "shard_count": 6,
+          "compressed_bytes": 147021942,
+          "hf_path": "shards/12_unified_research__historical_c01",
+          "hf_commit_sha": "2fac80e2cc280d2a195e703b917d86c24ef273f0",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__historical_c01/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 1298,
+              "positions": 25043901,
+              "compressed_bytes": 26025428,
+              "compressed_sha256": "a4e6d56b72c5d6706de4482a8083028e80250c7fd96f7a548660184910e8c622"
+            },
+            {
+              "path": "shards/12_unified_research__historical_c01/research_taste/part-0001.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 1287,
+              "positions": 25009195,
+              "compressed_bytes": 26206353,
+              "compressed_sha256": "a3be49999b23811bce0b20a8984d40c1970248d97fa11b3429c452b8f2969636"
+            },
+            {
+              "path": "shards/12_unified_research__historical_c01/research_taste/part-0002.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 1395,
+              "positions": 25013400,
+              "compressed_bytes": 27010312,
+              "compressed_sha256": "d3c5a697673fcbbbb59db405f38fafebc1d904c5cb59f6903fffc5f325f98b2f"
+            },
+            {
+              "path": "shards/12_unified_research__historical_c01/research_taste/part-0003.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 1250,
+              "positions": 25023787,
+              "compressed_bytes": 25572643,
+              "compressed_sha256": "681f710338c9639348e0f705eff934b3916bf969517113b8034c7d8892b314d5"
+            },
+            {
+              "path": "shards/12_unified_research__historical_c01/research_taste/part-0004.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 1282,
+              "positions": 25002039,
+              "compressed_bytes": 26257006,
+              "compressed_sha256": "579aa6528674063ce1284fb517dcdee8ec1a5402908dbfa2430828ad3e0fd190"
+            },
+            {
+              "path": "shards/12_unified_research__historical_c01/research_taste/part-0005.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 804,
+              "positions": 14890360,
+              "compressed_bytes": 15950200,
+              "compressed_sha256": "724a8c9ff3f421d4ce6b850525dc93d3ed05cc2c6763babf5b6cdd1116f16e59"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__historical_singles",
+          "accepted_rows": 2713,
+          "accepted_positions": 5879073,
+          "shard_count": 1,
+          "compressed_bytes": 6305893,
+          "hf_path": "shards/12_unified_research__historical_singles",
+          "hf_commit_sha": "4d53ca1d7025f2220f1bb75e28472fc1a3c4653f",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__historical_singles/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 2713,
+              "positions": 5879073,
+              "compressed_bytes": 6305893,
+              "compressed_sha256": "4766b73be160bbea7b8ec28d408e0b9f12b8d0f8ff4dfb2c5d74c86a2f351290"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__nous",
+          "accepted_rows": 22189,
+          "accepted_positions": 10897485,
+          "shard_count": 1,
+          "compressed_bytes": 16419067,
+          "hf_path": "shards/12_unified_research__nous",
+          "hf_commit_sha": "54aeae4750966bd723d13200e76444ae4f3120c0",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__nous/research_conversation_reserve/part-0000.jsonl.zst",
+              "lane": "research_conversation_reserve",
+              "rows": 22189,
+              "positions": 10897485,
+              "compressed_bytes": 16419067,
+              "compressed_sha256": "e2f3457db22adeebaec048052d52aa4d314149ee1d3d6fa78d6c44a11ee8276c"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__nous_function",
+          "accepted_rows": 3290,
+          "accepted_positions": 2781328,
+          "shard_count": 1,
+          "compressed_bytes": 2386499,
+          "hf_path": "shards/12_unified_research__nous_function",
+          "hf_commit_sha": "4bef1af527e21752357bedc69672c8e78e241243",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__nous_function/tool_conversation_reserve/part-0000.jsonl.zst",
+              "lane": "tool_conversation_reserve",
+              "rows": 3290,
+              "positions": 2781328,
+              "compressed_bytes": 2386499,
+              "compressed_sha256": "57fcb1821629a5c4bb9fb85f3cd3521a658b34184b5ee88061a768c2680904de"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__nous_singles",
+          "accepted_rows": 206,
+          "accepted_positions": 525139,
+          "shard_count": 1,
+          "compressed_bytes": 584825,
+          "hf_path": "shards/12_unified_research__nous_singles",
+          "hf_commit_sha": "9b3b1f5ba39a48d04042d77b96513f05d1999a5a",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__nous_singles/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 206,
+              "positions": 525139,
+              "compressed_bytes": 584825,
+              "compressed_sha256": "4e489e5c55511dc28db483e22527e01c5996cef5ce8462133a9d95c75c117bd1"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__recent_c00",
+          "accepted_rows": 2697,
+          "accepted_positions": 60693820,
+          "shard_count": 3,
+          "compressed_bytes": 60181914,
+          "hf_path": "shards/12_unified_research__recent_c00",
+          "hf_commit_sha": "d7b94b1f0478bfcf8ba2648d1be5df1991d30bf3",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__recent_c00/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 1239,
+              "positions": 25005790,
+              "compressed_bytes": 25317334,
+              "compressed_sha256": "97ff62ef981e2a2ed8540d9bc0ef93873429a1ece6e1e7bed6096b444f4b7a75"
+            },
+            {
+              "path": "shards/12_unified_research__recent_c00/research_taste/part-0001.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 1041,
+              "positions": 25063111,
+              "compressed_bytes": 24511243,
+              "compressed_sha256": "d52379b1146d50c278ac644c276f0291346f8fd3ecc991a5ca9921de879a5be0"
+            },
+            {
+              "path": "shards/12_unified_research__recent_c00/research_taste/part-0002.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 417,
+              "positions": 10624919,
+              "compressed_bytes": 10353337,
+              "compressed_sha256": "c9eeda9a61541daddb706abb7e6f0cbe26ed385775a2da9abc1ba50d56c40e5f"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__recent_c01",
+          "accepted_rows": 416,
+          "accepted_positions": 5277486,
+          "shard_count": 1,
+          "compressed_bytes": 6599214,
+          "hf_path": "shards/12_unified_research__recent_c01",
+          "hf_commit_sha": "93aec27dbad99375fae8b7db3e86d8c792b600f2",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__recent_c01/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 416,
+              "positions": 5277486,
+              "compressed_bytes": 6599214,
+              "compressed_sha256": "87138c4fa68b5d71af99e7dcb88549a5262d7a7d5c5bc17d7c2c4ed060a3157c"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__recent_c02",
+          "accepted_rows": 437,
+          "accepted_positions": 5405788,
+          "shard_count": 1,
+          "compressed_bytes": 6600758,
+          "hf_path": "shards/12_unified_research__recent_c02",
+          "hf_commit_sha": "6ab948df559057cb2b178dfaef4dc1154578c28a",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__recent_c02/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 437,
+              "positions": 5405788,
+              "compressed_bytes": 6600758,
+              "compressed_sha256": "8352e6a20adb4d38323d1ebaa5a3a036881b973c4728e9bcc939651ce195e839"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__recent_c03",
+          "accepted_rows": 486,
+          "accepted_positions": 6073501,
+          "shard_count": 1,
+          "compressed_bytes": 7501704,
+          "hf_path": "shards/12_unified_research__recent_c03",
+          "hf_commit_sha": "0f67ea9597c5605ed7eee5d1f032a5ed04f3e480",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__recent_c03/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 486,
+              "positions": 6073501,
+              "compressed_bytes": 7501704,
+              "compressed_sha256": "16f8e949e4dc8284cd7f7fe3bf1d6ca6d67cc4a12e8301388743cc05554c0b76"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__recent_c04",
+          "accepted_rows": 482,
+          "accepted_positions": 6173046,
+          "shard_count": 1,
+          "compressed_bytes": 7588733,
+          "hf_path": "shards/12_unified_research__recent_c04",
+          "hf_commit_sha": "afaf35fe624f97a11c03defc1906de817abb5c95",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__recent_c04/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 482,
+              "positions": 6173046,
+              "compressed_bytes": 7588733,
+              "compressed_sha256": "e8aa2dbe8a92e08bf1bd9ec86fc87dbc7e68de23003d40acfe462bf91dad033e"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__recent_c05",
+          "accepted_rows": 480,
+          "accepted_positions": 5612965,
+          "shard_count": 1,
+          "compressed_bytes": 7161513,
+          "hf_path": "shards/12_unified_research__recent_c05",
+          "hf_commit_sha": "e7d5021ddfd95c16143a383828458f438e36407c",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__recent_c05/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 480,
+              "positions": 5612965,
+              "compressed_bytes": 7161513,
+              "compressed_sha256": "aa50b741635640b065392e8bb1856516f110717e5715a6279f33ebf948edc840"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__recent_c06",
+          "accepted_rows": 533,
+          "accepted_positions": 6939900,
+          "shard_count": 1,
+          "compressed_bytes": 8538945,
+          "hf_path": "shards/12_unified_research__recent_c06",
+          "hf_commit_sha": "d9a7ba197b8a00d9599b1ba99f255d8644ff996a",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__recent_c06/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 533,
+              "positions": 6939900,
+              "compressed_bytes": 8538945,
+              "compressed_sha256": "ba1a3c4fe1630cde13570903d1d63473cbaddbd04895f74a87756b80f92151d2"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__recent_c07",
+          "accepted_rows": 520,
+          "accepted_positions": 6769208,
+          "shard_count": 1,
+          "compressed_bytes": 8452742,
+          "hf_path": "shards/12_unified_research__recent_c07",
+          "hf_commit_sha": "77446b9b6899cf5f7116272eea594e3c0832d26c",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__recent_c07/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 520,
+              "positions": 6769208,
+              "compressed_bytes": 8452742,
+              "compressed_sha256": "92f2a63d0352a0b67f3ce0dc7fe1d64091448e017eb8b8655465e4286d55f546"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__recent_c08",
+          "accepted_rows": 521,
+          "accepted_positions": 7071700,
+          "shard_count": 1,
+          "compressed_bytes": 8893741,
+          "hf_path": "shards/12_unified_research__recent_c08",
+          "hf_commit_sha": "65d9bfcff2051d7a7c281ed45a1074a5abe3069b",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__recent_c08/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 521,
+              "positions": 7071700,
+              "compressed_bytes": 8893741,
+              "compressed_sha256": "b14f53a089e37a1b11e81742d18c02e0a2d96a652e5c202283b47835ba9eeced"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__recent_c09",
+          "accepted_rows": 532,
+          "accepted_positions": 7353963,
+          "shard_count": 1,
+          "compressed_bytes": 9249089,
+          "hf_path": "shards/12_unified_research__recent_c09",
+          "hf_commit_sha": "2a7cbc3b3b16e7a7ffbf914e504e0e5f48129499",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__recent_c09/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 532,
+              "positions": 7353963,
+              "compressed_bytes": 9249089,
+              "compressed_sha256": "45d14b9616a3dc414a3516514447243ff4a7560772a43946361b483c72d023bc"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__recent_c10",
+          "accepted_rows": 505,
+          "accepted_positions": 6462041,
+          "shard_count": 1,
+          "compressed_bytes": 8226887,
+          "hf_path": "shards/12_unified_research__recent_c10",
+          "hf_commit_sha": "f2a8bc4c2c11a857444bf729353c8e21d9febc84",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__recent_c10/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 505,
+              "positions": 6462041,
+              "compressed_bytes": 8226887,
+              "compressed_sha256": "6edba19d54c198623561b2ee2870c177e8314a73b3de760785af112fb26755cc"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__recent_c11",
+          "accepted_rows": 467,
+          "accepted_positions": 6121258,
+          "shard_count": 1,
+          "compressed_bytes": 7651970,
+          "hf_path": "shards/12_unified_research__recent_c11",
+          "hf_commit_sha": "523db862b120a814f74d0a602c5bca8db279b882",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__recent_c11/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 467,
+              "positions": 6121258,
+              "compressed_bytes": 7651970,
+              "compressed_sha256": "d2e50c00489806eb08b51842b4ca679c1dc173d15b8f34e4d7ae6158e128013d"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__recent_c12",
+          "accepted_rows": 472,
+          "accepted_positions": 6026234,
+          "shard_count": 1,
+          "compressed_bytes": 7826519,
+          "hf_path": "shards/12_unified_research__recent_c12",
+          "hf_commit_sha": "d796029b3817b6a4de747df65e7391de582763e4",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__recent_c12/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 472,
+              "positions": 6026234,
+              "compressed_bytes": 7826519,
+              "compressed_sha256": "954c87f58a42afc396d4eac8e4ab02bdc30e2c9eafc34056a01819b151d4f2f6"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__recent_c13",
+          "accepted_rows": 522,
+          "accepted_positions": 7163178,
+          "shard_count": 1,
+          "compressed_bytes": 9012504,
+          "hf_path": "shards/12_unified_research__recent_c13",
+          "hf_commit_sha": "7baef48f33fec7df44fc94d58b67c0befed7b8a2",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__recent_c13/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 522,
+              "positions": 7163178,
+              "compressed_bytes": 9012504,
+              "compressed_sha256": "514923cb0ea9d672eab667604542a0cd295d71729a71aea404532abca3b30e34"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__recent_c14",
+          "accepted_rows": 380,
+          "accepted_positions": 5792365,
+          "shard_count": 1,
+          "compressed_bytes": 7433571,
+          "hf_path": "shards/12_unified_research__recent_c14",
+          "hf_commit_sha": "c4fb8090c8277a1ab9dfa73962f59a8dc0459d93",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__recent_c14/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 380,
+              "positions": 5792365,
+              "compressed_bytes": 7433571,
+              "compressed_sha256": "757525afbb3e1cdf1f665df3cc8911907793311ff8930afd887ce1b322c2ee1f"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__recent_c15",
+          "accepted_rows": 248,
+          "accepted_positions": 4229760,
+          "shard_count": 1,
+          "compressed_bytes": 5275453,
+          "hf_path": "shards/12_unified_research__recent_c15",
+          "hf_commit_sha": "155f9d04e39d3f7b9816b3e393ae75e4e78a0df0",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__recent_c15/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 248,
+              "positions": 4229760,
+              "compressed_bytes": 5275453,
+              "compressed_sha256": "ca631dad0f72b030f467ca795c31986693537fa434793b824f9ffddfc3101af5"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__recent_c16",
+          "accepted_rows": 231,
+          "accepted_positions": 3960812,
+          "shard_count": 1,
+          "compressed_bytes": 4803357,
+          "hf_path": "shards/12_unified_research__recent_c16",
+          "hf_commit_sha": "ad96b5a233427abd28dd29b704ea8914a918a86f",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__recent_c16/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 231,
+              "positions": 3960812,
+              "compressed_bytes": 4803357,
+              "compressed_sha256": "9a15dfed2b8bcb60c33aad0b4dcfcf533689cc80cea67e62acccf321fb03205d"
+            }
+          ]
+        },
+        {
+          "unit_slug": "12_unified_research__recent_c17",
+          "accepted_rows": 177,
+          "accepted_positions": 2851786,
+          "shard_count": 1,
+          "compressed_bytes": 3520139,
+          "hf_path": "shards/12_unified_research__recent_c17",
+          "hf_commit_sha": "14ad645455aea4adafed5544bee8f65b55c4ec16",
+          "shards": [
+            {
+              "path": "shards/12_unified_research__recent_c17/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 177,
+              "positions": 2851786,
+              "compressed_bytes": 3520139,
+              "compressed_sha256": "fe50d3b498fd059305587d906ac67ed0f42c9d8a088911ac59bb9f05a4aca3fa"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 13,
+      "id": "first_tranche",
+      "pr": 199,
+      "pinned_commit": "42f6fa1ad3815fe48fbd443e3913bed8b81e5812",
+      "receipt_path": "pre-train/data-sets/next-1150m/first-tranche-unified-bundle.json",
+      "receipt_git_blob_sha1": "7f7940a0406fdc2d95f68f714aeb26e5e9f4fc81",
+      "gross_candidate_positions": 888518277,
+      "accepted_pretrain_positions": 708514451,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 2562887,
+      "accepted_by_lane": {
+        "formal_math": 22918879,
+        "frontier_reasoning": 29933979,
+        "games_verified_synthetic": 4549073,
+        "general_anchor": 108128530,
+        "metta_symbolic": 2836637,
+        "native_research": 987004,
+        "research_taste": 539160349
+      },
+      "accepted_by_lane_and_rights_status": {
+        "formal_math": {
+          "pending_review": 22918879
+        },
+        "frontier_reasoning": {
+          "pending_review": 29933979
+        },
+        "games_verified_synthetic": {
+          "pending_intake_review": 4549073
+        },
+        "general_anchor": {
+          "pending_review": 108128530
+        },
+        "metta_symbolic": {
+          "pending_review": 2836637
+        },
+        "native_research": {
+          "pending_review": 987004
+        },
+        "research_taste": {
+          "pending_review": 539160349
+        }
+      },
+      "excluded_generic_code": {
+        "first_tranche/expansion_code": {
+          "candidate_positions": 97550861,
+          "lane": "code",
+          "package": "first_tranche",
+          "reason": "Excluded generic code from research curriculum per directive",
+          "sub_id": "expansion_code"
+        },
+        "first_tranche/haskell": {
+          "candidate_positions": 8322510,
+          "lane": "code",
+          "package": "first_tranche",
+          "reason": "Excluded generic code from research curriculum per directive",
+          "sub_id": "haskell"
+        },
+        "first_tranche/original_code": {
+          "candidate_positions": 46097171,
+          "lane": "code",
+          "package": "first_tranche",
+          "reason": "Excluded generic code from research curriculum per directive",
+          "sub_id": "original_code"
+        }
+      },
+      "rejections_positions": {
+        "eval_overlap": 22616,
+        "new_overlap": 10110984,
+        "prior_overlap": 17899684
+      },
+      "rejections_rows": {
+        "eval_overlap": 2,
+        "new_overlap": 8756,
+        "prior_overlap": 6111
+      },
+      "shard_count": 35,
+      "compressed_bytes": 1369229392,
+      "uncompressed_bytes": 5407111035,
+      "cumulative_pretrain_positions": 1514517449,
+      "cumulative_prompt_reserve_positions": 0,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 298.4,
+        "tpu_v5e1_cu_opt64_217_per_B": 328.7,
+        "tpu_v5e1_hours_at_5200_pos_s": 80.9
+      },
+      "units": [
+        {
+          "unit_slug": "13_first_tranche__arxiv",
+          "accepted_rows": 2486745,
+          "accepted_positions": 539160349,
+          "shard_count": 23,
+          "compressed_bytes": 1159953922,
+          "hf_path": "shards/13_first_tranche__arxiv",
+          "hf_commit_sha": "c4ea6e851e09b387f57a4b19ed61b5aeceaca0c3",
+          "shards": [
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 123352,
+              "positions": 23233307,
+              "compressed_bytes": 51279414,
+              "compressed_sha256": "758c2f3aa6f521a66bd0e46bd1d34cd40aa50b145a0b660dd9074d4459858df1"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0001.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 120732,
+              "positions": 23612641,
+              "compressed_bytes": 51797807,
+              "compressed_sha256": "040903a8074b4d6b56276c019b69218872105c375f7ce0ebe49cd493c847a144"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0002.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 114114,
+              "positions": 22958634,
+              "compressed_bytes": 50075264,
+              "compressed_sha256": "0b1df70b9da6feb2264e4540f3b2ff74d27f52a31e43781c9080e9ee701f1691"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0003.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 113021,
+              "positions": 23036751,
+              "compressed_bytes": 50279779,
+              "compressed_sha256": "d870e14aa15d20407e4fcd3d1f0d9287d3c256b2cdc073018ee51269b984c756"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0004.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 111249,
+              "positions": 23420046,
+              "compressed_bytes": 50595363,
+              "compressed_sha256": "63b69f6732576f41ece5833fb46ff626176345d5abc99e745a3cd4d31daf4afe"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0005.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 109778,
+              "positions": 23571044,
+              "compressed_bytes": 50711852,
+              "compressed_sha256": "0a0dff8e3a8742a6d2a3ff22d7262e34bc53c3508a56070b0a0a01596d0901b1"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0006.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 108460,
+              "positions": 23697060,
+              "compressed_bytes": 50975922,
+              "compressed_sha256": "722070ed315a6d28c5d7936f69fad5dc56b97e98a8291e2cb6d503625ae3fc1a"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0007.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 107303,
+              "positions": 23806263,
+              "compressed_bytes": 51150161,
+              "compressed_sha256": "6b87715dc5f3ddca9accdfbf3da0e3f58f40105c23ec880b31704a2f371be205"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0008.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 105924,
+              "positions": 23886055,
+              "compressed_bytes": 51383494,
+              "compressed_sha256": "d17a05a257c0f1ffeeae1159b55b700004da722bd96a6c2e4ccc19061daa5aa5"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0009.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 105296,
+              "positions": 23868570,
+              "compressed_bytes": 51420453,
+              "compressed_sha256": "4543f98cde040d6056673d1d578b420c6245b96952d56b3e2c103e339f7b7561"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0010.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 104327,
+              "positions": 23924515,
+              "compressed_bytes": 51547004,
+              "compressed_sha256": "78fdf4d5e8988d20f40690adec9e78e7d041a7fa79f1fb284e6cd6d1507e76b1"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0011.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 102856,
+              "positions": 24089737,
+              "compressed_bytes": 51791438,
+              "compressed_sha256": "ab02512fec7dd01f9c4c4026d69900c8774e50957522c9076411a196129b124c"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0012.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 101676,
+              "positions": 24295611,
+              "compressed_bytes": 52040869,
+              "compressed_sha256": "0350252721df7b6b689676c2740cc4b5ba7ce33ec4d3b88b2eb6e7ab5d405d15"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0013.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 101285,
+              "positions": 24293209,
+              "compressed_bytes": 52006846,
+              "compressed_sha256": "639f9bc256b91ef18db1b20f428f465a8ab05bd7640750ea72c14a02909e7bf7"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0014.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 100902,
+              "positions": 24445395,
+              "compressed_bytes": 52138978,
+              "compressed_sha256": "eaa1a300875135b0a1b558126603d8d9fb992cad0b5e5c8091a74fca389e30f3"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0015.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 96136,
+              "positions": 23560670,
+              "compressed_bytes": 50082451,
+              "compressed_sha256": "5ebd56033b70a09205d454846de1e568ad610901a78796a510a3f2eddd3f9f88"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0016.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 95580,
+              "positions": 23556948,
+              "compressed_bytes": 50124250,
+              "compressed_sha256": "180e63eaaac43f73bed7d01e16f8cc61f4327591ad0d15e05712210723d8b95d"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0017.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 94608,
+              "positions": 23605706,
+              "compressed_bytes": 50229987,
+              "compressed_sha256": "93173754a448596d52d4b7e519e18eb4802c6ab9af47ba862d90beea7cfe858f"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0018.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 94611,
+              "positions": 23388403,
+              "compressed_bytes": 50090238,
+              "compressed_sha256": "6cff8feb480cb41f01267255ab7812651634b4508f36f0e77743c833b1377f0b"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0019.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 99798,
+              "positions": 24770378,
+              "compressed_bytes": 51635129,
+              "compressed_sha256": "12f15e323b3b4ee61f1da405a749572c2bb5d8c70d424d298c4b0d45431f278b"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0020.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 121545,
+              "positions": 24690531,
+              "compressed_bytes": 51560465,
+              "compressed_sha256": "356fe21d373ba276e27e6bd663eb1f7ab7c1b189e9f941d82ea7a45ac9678ca6"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0021.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 149189,
+              "positions": 23544040,
+              "compressed_bytes": 51011290,
+              "compressed_sha256": "5046fbfcd4a83b74cfbb6e93b0592bc476246aa35fce1df7c99746a540d04ddd"
+            },
+            {
+              "path": "shards/13_first_tranche__arxiv/research_taste/part-0022.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 105003,
+              "positions": 15904835,
+              "compressed_bytes": 36025468,
+              "compressed_sha256": "f0044769c4455ca60147e11da1a8b8bb53acd8fac511ee65afd9d44c0b7d421c"
+            }
+          ]
+        },
+        {
+          "unit_slug": "13_first_tranche__coq",
+          "accepted_rows": 3762,
+          "accepted_positions": 22918879,
+          "shard_count": 1,
+          "compressed_bytes": 14180975,
+          "hf_path": "shards/13_first_tranche__coq",
+          "hf_commit_sha": "6a34f2c810c0740422e32536bd089d1c6fecb329",
+          "shards": [
+            {
+              "path": "shards/13_first_tranche__coq/formal_math/part-0000.jsonl.zst",
+              "lane": "formal_math",
+              "rows": 3762,
+              "positions": 22918879,
+              "compressed_bytes": 14180975,
+              "compressed_sha256": "550eb7e31e9dc3679c0c83bb057519570723ae21da925efddb4582303ab24051"
+            }
+          ]
+        },
+        {
+          "unit_slug": "13_first_tranche__fable_research",
+          "accepted_rows": 11,
+          "accepted_positions": 29875,
+          "shard_count": 1,
+          "compressed_bytes": 17370,
+          "hf_path": "shards/13_first_tranche__fable_research",
+          "hf_commit_sha": "3893c36a00f2219a738f222e50d1434358d4adba",
+          "shards": [
+            {
+              "path": "shards/13_first_tranche__fable_research/frontier_reasoning/part-0000.jsonl.zst",
+              "lane": "frontier_reasoning",
+              "rows": 11,
+              "positions": 29875,
+              "compressed_bytes": 17370,
+              "compressed_sha256": "3108c2d4d795816cf36446499821bcf85a8ec672e92009b5fe1de04eb7982dd1"
+            }
+          ]
+        },
+        {
+          "unit_slug": "13_first_tranche__metta",
+          "accepted_rows": 2864,
+          "accepted_positions": 2836637,
+          "shard_count": 1,
+          "compressed_bytes": 2345069,
+          "hf_path": "shards/13_first_tranche__metta",
+          "hf_commit_sha": "3928d665d4e83d13eadca820d6171170c2272dd1",
+          "shards": [
+            {
+              "path": "shards/13_first_tranche__metta/metta_symbolic/part-0000.jsonl.zst",
+              "lane": "metta_symbolic",
+              "rows": 2864,
+              "positions": 2836637,
+              "compressed_bytes": 2345069,
+              "compressed_sha256": "98961e5e24565ce52e252154190ee77dfb2b2442386db937bde1870b9c071f99"
+            }
+          ]
+        },
+        {
+          "unit_slug": "13_first_tranche__native",
+          "accepted_rows": 434,
+          "accepted_positions": 987004,
+          "shard_count": 1,
+          "compressed_bytes": 1204827,
+          "hf_path": "shards/13_first_tranche__native",
+          "hf_commit_sha": "d7d347b5076f93690e24f2dfe67712ed87eef7f3",
+          "shards": [
+            {
+              "path": "shards/13_first_tranche__native/native_research/part-0000.jsonl.zst",
+              "lane": "native_research",
+              "rows": 434,
+              "positions": 987004,
+              "compressed_bytes": 1204827,
+              "compressed_sha256": "479b467f71e92941079c8972fb7ca2cfc824d045c0da5a6a0b66cf3c40070c61"
+            }
+          ]
+        },
+        {
+          "unit_slug": "13_first_tranche__ot3_math",
+          "accepted_rows": 1511,
+          "accepted_positions": 14907062,
+          "shard_count": 1,
+          "compressed_bytes": 13727588,
+          "hf_path": "shards/13_first_tranche__ot3_math",
+          "hf_commit_sha": "55a15e1f1fb8a45d4f6cc37d016e83c4b2542c7b",
+          "shards": [
+            {
+              "path": "shards/13_first_tranche__ot3_math/frontier_reasoning/part-0000.jsonl.zst",
+              "lane": "frontier_reasoning",
+              "rows": 1511,
+              "positions": 14907062,
+              "compressed_bytes": 13727588,
+              "compressed_sha256": "5ff5dcfd55493753547f90bfb705899a10e6e570331bdc37fc9ccd093fbc0619"
+            }
+          ]
+        },
+        {
+          "unit_slug": "13_first_tranche__ot3_science",
+          "accepted_rows": 2211,
+          "accepted_positions": 14997042,
+          "shard_count": 1,
+          "compressed_bytes": 16655824,
+          "hf_path": "shards/13_first_tranche__ot3_science",
+          "hf_commit_sha": "ea538310528d27684035b4efc5db4dd41f4bc770",
+          "shards": [
+            {
+              "path": "shards/13_first_tranche__ot3_science/frontier_reasoning/part-0000.jsonl.zst",
+              "lane": "frontier_reasoning",
+              "rows": 2211,
+              "positions": 14997042,
+              "compressed_bytes": 16655824,
+              "compressed_sha256": "039376aefc8fcb58e9325e9e4c1c716ac660ae7ff69188342678558200c106f4"
+            }
+          ]
+        },
+        {
+          "unit_slug": "13_first_tranche__pressbooks",
+          "accepted_rows": 45866,
+          "accepted_positions": 108128530,
+          "shard_count": 5,
+          "compressed_bytes": 156420243,
+          "hf_path": "shards/13_first_tranche__pressbooks",
+          "hf_commit_sha": "c26b3ccaaf440d59e3a2012939a2ed50758e4408",
+          "shards": [
+            {
+              "path": "shards/13_first_tranche__pressbooks/general_anchor/part-0000.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 18600,
+              "positions": 25001191,
+              "compressed_bytes": 38837885,
+              "compressed_sha256": "d23429a23362d3b789c99c0ef9fe7147c054d018302d10f303921825f505a4f5"
+            },
+            {
+              "path": "shards/13_first_tranche__pressbooks/general_anchor/part-0001.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 8318,
+              "positions": 25001576,
+              "compressed_bytes": 34388218,
+              "compressed_sha256": "7bad3eb20bb39642392fab7f79faa61e28c514822fdc55e17bca1962607258ea"
+            },
+            {
+              "path": "shards/13_first_tranche__pressbooks/general_anchor/part-0002.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 8215,
+              "positions": 25000361,
+              "compressed_bytes": 34763786,
+              "compressed_sha256": "b8fbf741e943da4f0c33d1f11d99febe7f8d0cfd3990cb97c85deb80468bf402"
+            },
+            {
+              "path": "shards/13_first_tranche__pressbooks/general_anchor/part-0003.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 7402,
+              "positions": 25000669,
+              "compressed_bytes": 36605327,
+              "compressed_sha256": "f645932792d30084dea8d10bf03aa2a8a1da0aa47c351139aea1f43cdd62203a"
+            },
+            {
+              "path": "shards/13_first_tranche__pressbooks/general_anchor/part-0004.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3331,
+              "positions": 8124733,
+              "compressed_bytes": 11825027,
+              "compressed_sha256": "e3394c9159690a1f4abc89f2f1a1f2c8a6fe51508f284e348a918b68e949c3ce"
+            }
+          ]
+        },
+        {
+          "unit_slug": "13_first_tranche__procedural",
+          "accepted_rows": 19483,
+          "accepted_positions": 4549073,
+          "shard_count": 1,
+          "compressed_bytes": 4723574,
+          "hf_path": "shards/13_first_tranche__procedural",
+          "hf_commit_sha": "378e74084b05d13bf5f5d215e8f8681e60368adf",
+          "shards": [
+            {
+              "path": "shards/13_first_tranche__procedural/games_verified_synthetic/part-0000.jsonl.zst",
+              "lane": "games_verified_synthetic",
+              "rows": 19483,
+              "positions": 4549073,
+              "compressed_bytes": 4723574,
+              "compressed_sha256": "6a3d512c721eb7c83416dd6df2324c31d9ca26723266dc3900b3807a5f59abc2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 14,
+      "id": "bulk",
+      "pr": 200,
+      "pinned_commit": "4dd47b47e7085d5fcfcab30c8444987c37ab7b1f",
+      "receipt_path": "pre-train/data-sets/next-1150m/bulk-expansion-indexes/SUMMARY.json",
+      "receipt_git_blob_sha1": "75270f493ec76d402c5c0f755d65688b1de88e76",
+      "gross_candidate_positions": 2087037701,
+      "accepted_pretrain_positions": 1592451167,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 234496,
+      "accepted_by_lane": {
+        "formal_math": 40936903,
+        "general_anchor": 1551514264
+      },
+      "accepted_by_lane_and_rights_status": {
+        "formal_math": {
+          "pending_review": 40936903
+        },
+        "general_anchor": {
+          "pending_review": 1551514264
+        }
+      },
+      "excluded_generic_code": {
+        "bulk/julia": {
+          "candidate_positions": 480649226,
+          "lane": "code",
+          "package": "bulk",
+          "reason": "Excluded generic code (bulk/julia) from research curriculum per directive",
+          "sub_id": "julia"
+        }
+      },
+      "rejections_positions": {
+        "eval_overlap": 9417,
+        "new_overlap": 10680058,
+        "prior_overlap": 2255346
+      },
+      "rejections_rows": {
+        "eval_overlap": 1,
+        "new_overlap": 12936,
+        "prior_overlap": 510
+      },
+      "shard_count": 69,
+      "compressed_bytes": 1744442461,
+      "uncompressed_bytes": 6711365246,
+      "cumulative_pretrain_positions": 3106968616,
+      "cumulative_prompt_reserve_positions": 0,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 612.1,
+        "tpu_v5e1_cu_opt64_217_per_B": 674.2,
+        "tpu_v5e1_hours_at_5200_pos_s": 166.0
+      },
+      "units": [
+        {
+          "unit_slug": "14_bulk__agda",
+          "accepted_rows": 15577,
+          "accepted_positions": 30568764,
+          "shard_count": 2,
+          "compressed_bytes": 20340360,
+          "hf_path": "shards/14_bulk__agda",
+          "hf_commit_sha": "2f096af1c4a1585385c17ef9ed980e4c740f21d6",
+          "shards": [
+            {
+              "path": "shards/14_bulk__agda/formal_math/part-0000.jsonl.zst",
+              "lane": "formal_math",
+              "rows": 12769,
+              "positions": 25000276,
+              "compressed_bytes": 16522103,
+              "compressed_sha256": "30db3cca193e67bde08297080966485fbc2cefb8cc4d8d3ed8c987c53dc6bf6b"
+            },
+            {
+              "path": "shards/14_bulk__agda/formal_math/part-0001.jsonl.zst",
+              "lane": "formal_math",
+              "rows": 2808,
+              "positions": 5568488,
+              "compressed_bytes": 3818257,
+              "compressed_sha256": "c011cdfd35fccad909f1e4370e3f36d36ba0447864b5c45c114b2484ea0c9bb8"
+            }
+          ]
+        },
+        {
+          "unit_slug": "14_bulk__doab_f00",
+          "accepted_rows": 89786,
+          "accepted_positions": 665818423,
+          "shard_count": 27,
+          "compressed_bytes": 730089089,
+          "hf_path": "shards/14_bulk__doab_f00",
+          "hf_commit_sha": "1e3787ccb996ce90597bd1781a5c9889cb12eb8d",
+          "shards": [
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0000.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3249,
+              "positions": 25040759,
+              "compressed_bytes": 28509300,
+              "compressed_sha256": "19fd0101a1b49aa3cae0c89609ba66828ff9d5f953acb63976c328b557efc5e1"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0001.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3179,
+              "positions": 25047121,
+              "compressed_bytes": 28048835,
+              "compressed_sha256": "2e6071e0c16a30cc57166bec299f39ac0ff0d996236cdbbbde058627cc41e115"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0002.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2993,
+              "positions": 25294573,
+              "compressed_bytes": 27914819,
+              "compressed_sha256": "6d2c4e85d716c2f57fcd38d21fcb32b54f2bdebf64ede86865c340902d3a928b"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0003.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2523,
+              "positions": 25006141,
+              "compressed_bytes": 26723580,
+              "compressed_sha256": "82015bfbe7dabcce0db409fddc5f5519951c352bf25d2bdc19f9b4096723aec0"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0004.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3080,
+              "positions": 25017483,
+              "compressed_bytes": 27376121,
+              "compressed_sha256": "39c4487f71a24686c1af85ef0faeb6ab2c1f60f1656fdb05c9d658ba38bacbed"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0005.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3152,
+              "positions": 25190262,
+              "compressed_bytes": 26853254,
+              "compressed_sha256": "52f6f621673f47f543bc128dac19e66e789565da433e7bb51c287791f650989a"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0006.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3084,
+              "positions": 25059798,
+              "compressed_bytes": 30020959,
+              "compressed_sha256": "9f783b990e72848518d9b54eba05944184fb428ff7d35e26b93e068da6753c4a"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0007.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3684,
+              "positions": 25051305,
+              "compressed_bytes": 26808985,
+              "compressed_sha256": "e47f20f4f4c9b440541ec0c1583437a19d3852ce3bdc1e5464688f9fe3348495"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0008.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3466,
+              "positions": 25006002,
+              "compressed_bytes": 26287278,
+              "compressed_sha256": "efb10e44292eb26322cd0e6f740ac7fa97378914d81f8bf90518f5fd1a9c6081"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0009.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3149,
+              "positions": 25001416,
+              "compressed_bytes": 27116292,
+              "compressed_sha256": "27d2ec129d1036a6f1db78489ef970b0b62a98ef000d13b775f3238d9a4dbb82"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0010.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3843,
+              "positions": 25054804,
+              "compressed_bytes": 26735044,
+              "compressed_sha256": "747f159971ca0fcf876267328138d4f1f78c7236811c22c5893424c2f0f92a36"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0011.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3281,
+              "positions": 25185774,
+              "compressed_bytes": 28220246,
+              "compressed_sha256": "91f50bd24e23a4c79f50dcc8bb17f95c2878725c321568afe81e6e6b890093e1"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0012.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3561,
+              "positions": 25002561,
+              "compressed_bytes": 27027906,
+              "compressed_sha256": "c94ec0b6c7373603eaee89d071e05dfada1d2b6ffd2ae13bfb02dbf65612b634"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0013.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3562,
+              "positions": 25009374,
+              "compressed_bytes": 28069220,
+              "compressed_sha256": "f04ab3c223593a8bd2c305cfe8cc82d200c8526cdd5dec9c2f883f4f24dd7eae"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0014.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3641,
+              "positions": 25010123,
+              "compressed_bytes": 27073085,
+              "compressed_sha256": "15b78b2959192cb5e00c5cc7153724a866a016a1da5fa549e948ef7e50dff642"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0015.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3114,
+              "positions": 25014709,
+              "compressed_bytes": 27503780,
+              "compressed_sha256": "e5d7cb653e9e84f494d965621c4ebbe88c0324027273e74106dec5c5fae773f1"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0016.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3671,
+              "positions": 25090849,
+              "compressed_bytes": 28733937,
+              "compressed_sha256": "bce5c4815a7abe2798798548b68096026bbb09cc890a531fd019ce68397bf401"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0017.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2330,
+              "positions": 25093491,
+              "compressed_bytes": 27120172,
+              "compressed_sha256": "b32197c1c774c550f612f183088ea789dcdbc6ee0046c72745655cc193d67695"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0018.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3357,
+              "positions": 25017112,
+              "compressed_bytes": 26592000,
+              "compressed_sha256": "504cedb7d0f5b6b455bdc7c72510ec6e8017dfcb5fa70f11bf5d80f813ca7a96"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0019.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2831,
+              "positions": 25130367,
+              "compressed_bytes": 27398180,
+              "compressed_sha256": "778751c51e1d77627e7eb652f5473a0ef080e5e525820f7c429709ccc6208e0f"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0020.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3275,
+              "positions": 25123367,
+              "compressed_bytes": 27261906,
+              "compressed_sha256": "84e15547992a04c6f0add760c521e203f2182d5deac8ac20f36a5c5780f5496e"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0021.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3138,
+              "positions": 25014410,
+              "compressed_bytes": 27911734,
+              "compressed_sha256": "e030eb914eb489df98d23635a2703d8bb6b06bf6ca2a2d16cbafa5b750e4d573"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0022.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3112,
+              "positions": 25009362,
+              "compressed_bytes": 27073248,
+              "compressed_sha256": "325df38659a9ec679c1b6847678320b1d74a40ef364bc91f3959771e530a92ef"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0023.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3925,
+              "positions": 25001862,
+              "compressed_bytes": 27576311,
+              "compressed_sha256": "95b36a477e52bbb20278911ffd4a99919caf08cfb3e5859b08d64d93fa1f9bd7"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0024.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 5070,
+              "positions": 25056934,
+              "compressed_bytes": 26958242,
+              "compressed_sha256": "7a1ce108547a1524b733d5125d3d5c8c21229f442664491d58c5607d1263ca5a"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0025.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3960,
+              "positions": 25071321,
+              "compressed_bytes": 27069464,
+              "compressed_sha256": "a55c3bcc85ef9e2990b1c1028d50c7c8462e66cc83d2488ffea31eb52892cbe6"
+            },
+            {
+              "path": "shards/14_bulk__doab_f00/general_anchor/part-0026.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2556,
+              "positions": 14217143,
+              "compressed_bytes": 16105191,
+              "compressed_sha256": "6a1cd162cc824886931ff1c6a9f7a01a47cd81270e39fcfc1e66f1843ffa1c24"
+            }
+          ]
+        },
+        {
+          "unit_slug": "14_bulk__doab_f01",
+          "accepted_rows": 86695,
+          "accepted_positions": 657895645,
+          "shard_count": 27,
+          "compressed_bytes": 727799449,
+          "hf_path": "shards/14_bulk__doab_f01",
+          "hf_commit_sha": "2631e4a5be7c4809f1c748b290a327420d1f0664",
+          "shards": [
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0000.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3798,
+              "positions": 25073003,
+              "compressed_bytes": 28094347,
+              "compressed_sha256": "858fe4e112392ce83574ce8b0b58b20e61af0a84c286fbc50c6139cdaef40f2d"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0001.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 4676,
+              "positions": 25001361,
+              "compressed_bytes": 27419698,
+              "compressed_sha256": "66fd20a35fec7baaf946765ac96f0b29f5115b185d053ef8697c99615816e6fe"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0002.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3461,
+              "positions": 25006872,
+              "compressed_bytes": 27654467,
+              "compressed_sha256": "2d97764756e8c349809869739a05faf1b1c9135fc8c6bfea269906c5bd697acd"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0003.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2352,
+              "positions": 25039461,
+              "compressed_bytes": 28114388,
+              "compressed_sha256": "6bc669c1fc48f94857edb130b057223f2376b2286a4fd68137524f189d68b5e3"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0004.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2876,
+              "positions": 25013347,
+              "compressed_bytes": 27578474,
+              "compressed_sha256": "90abc97e2bc79ab539c3b9516ab20ad13eea8f995cb4e3bb562c3edc84cb1102"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0005.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2758,
+              "positions": 25214616,
+              "compressed_bytes": 28336326,
+              "compressed_sha256": "9a0b060fa6d9fc9cbcc6caa05c0c10f0947bafe9348633b2d11b91c86f96e056"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0006.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3067,
+              "positions": 25001904,
+              "compressed_bytes": 26546127,
+              "compressed_sha256": "2588e602e81a8a8e9af41abee78a854f8081e6ffae28d311403b8ef02e0d0a28"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0007.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3670,
+              "positions": 25191069,
+              "compressed_bytes": 28055546,
+              "compressed_sha256": "ce3787bd79ff4bac83e4a7e42bda9c0fea36af429593ecc2a5baef1682fa6b1b"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0008.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3860,
+              "positions": 25146450,
+              "compressed_bytes": 27206701,
+              "compressed_sha256": "2282313699864eab461f78c9d41cb4dbb3842dcc7fe4444f4f65942efcf61946"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0009.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2725,
+              "positions": 25080470,
+              "compressed_bytes": 26926738,
+              "compressed_sha256": "54fd92b0e26bf2fecc825396e97f12a453eb6f48a3f308308c57159967192d7b"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0010.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 4034,
+              "positions": 25046374,
+              "compressed_bytes": 29398050,
+              "compressed_sha256": "abb38b6b1d7b0c888147cde846d36691805f4ffa087e58832c63f74f3cd5575b"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0011.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2864,
+              "positions": 25094633,
+              "compressed_bytes": 27673345,
+              "compressed_sha256": "5e5a78ead53c2e3664b5d002361007f1ac25492006351ae6a49f541cc72330f6"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0012.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3924,
+              "positions": 25011289,
+              "compressed_bytes": 28139111,
+              "compressed_sha256": "a8097fab9d2b5e5587bece49c22c1a755542dd089bfe9fd37b5423931f4c88ae"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0013.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3217,
+              "positions": 25047567,
+              "compressed_bytes": 28537778,
+              "compressed_sha256": "b77e88d20480b97179d72f3e0bb5033e8f0f58a775f446e0fc426df7742e7780"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0014.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2701,
+              "positions": 25081427,
+              "compressed_bytes": 27904453,
+              "compressed_sha256": "02651ede2fc0828ac2f96413d6b6416680304f6d5c15013eb786bafe1db04aea"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0015.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3409,
+              "positions": 25008635,
+              "compressed_bytes": 27832309,
+              "compressed_sha256": "f2c2ed86d5fc5f3d2e41375f1227a384dbeb16e8323e6f6bb9a3f59f0f0cb632"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0016.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2701,
+              "positions": 25000682,
+              "compressed_bytes": 27310569,
+              "compressed_sha256": "6e212ee7c44211db00b0131cc5dc2336fc6cbab0c4cba17eaf64b75062c5a69b"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0017.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3778,
+              "positions": 25062005,
+              "compressed_bytes": 27247756,
+              "compressed_sha256": "207e317d3f308ec2489c25e145a513fed0d54b4c45990b945018bb322c57f567"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0018.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3544,
+              "positions": 25062880,
+              "compressed_bytes": 27908080,
+              "compressed_sha256": "ed4d1d7368161f1aca5ed45d1a58e1929f30e35cfb253db5231537ba39dde8c9"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0019.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3690,
+              "positions": 25064409,
+              "compressed_bytes": 26145438,
+              "compressed_sha256": "f4cee36654d2e5280a7ae10f11909be00895bc7f0cbf67a6668b1100baff30df"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0020.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2787,
+              "positions": 25017447,
+              "compressed_bytes": 27414357,
+              "compressed_sha256": "de4c32bee951d121797bf3e3d551d14c36b65b86bbd6f018c1ff7ea59ff6c13f"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0021.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3066,
+              "positions": 25039184,
+              "compressed_bytes": 28858497,
+              "compressed_sha256": "0343859f8ca61e0dcd425813840182d2043f12f92a84e4f96bcee245650c57c9"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0022.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2450,
+              "positions": 25074318,
+              "compressed_bytes": 26947651,
+              "compressed_sha256": "1870af4b8830c52e3c291e3bb9311a366005fae7cd847bc7c7340b89c88c5b0a"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0023.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3065,
+              "positions": 25007221,
+              "compressed_bytes": 27446738,
+              "compressed_sha256": "f82f91f765db56675f64515b24ecebab775a541c919b283647575144ab4d9ddf"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0024.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2907,
+              "positions": 25062057,
+              "compressed_bytes": 28652227,
+              "compressed_sha256": "f28fdf07cc1c145402c559d3000b577818a93d0ce8eff34b2921e60de1b2ae0a"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0025.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 4296,
+              "positions": 25000080,
+              "compressed_bytes": 27288555,
+              "compressed_sha256": "f78ab28d8e5fff3f1e364e8a2b4ef42ce086c3f788e42d908c43194e20dc0c64"
+            },
+            {
+              "path": "shards/14_bulk__doab_f01/general_anchor/part-0026.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 1019,
+              "positions": 6446884,
+              "compressed_bytes": 7161723,
+              "compressed_sha256": "ddb672058375b9e5b8dc4c4c11a8bead2c7e0be2e3f3b04929aec367bd7d1860"
+            }
+          ]
+        },
+        {
+          "unit_slug": "14_bulk__doab_f02",
+          "accepted_rows": 29092,
+          "accepted_positions": 218171428,
+          "shard_count": 9,
+          "compressed_bytes": 242278846,
+          "hf_path": "shards/14_bulk__doab_f02",
+          "hf_commit_sha": "2c902594fa5b1d868abb9ced87b1909995874fd9",
+          "shards": [
+            {
+              "path": "shards/14_bulk__doab_f02/general_anchor/part-0000.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3232,
+              "positions": 25069182,
+              "compressed_bytes": 27550778,
+              "compressed_sha256": "05f3fd2b77e4f9fe3165847d17f838f35f06fd938fb92c5dba6ab7ad599e564a"
+            },
+            {
+              "path": "shards/14_bulk__doab_f02/general_anchor/part-0001.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2546,
+              "positions": 25000488,
+              "compressed_bytes": 27622745,
+              "compressed_sha256": "3867f7ecaa380cfa2bf676e76fe3a6ecfbd21a9d07b9732c70b418dc937dbee9"
+            },
+            {
+              "path": "shards/14_bulk__doab_f02/general_anchor/part-0002.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 4130,
+              "positions": 25000915,
+              "compressed_bytes": 28862411,
+              "compressed_sha256": "f54d077a2f9c6febe134447da619d03a9af9b841969ed217855a4d296bb7078d"
+            },
+            {
+              "path": "shards/14_bulk__doab_f02/general_anchor/part-0003.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 4249,
+              "positions": 25078630,
+              "compressed_bytes": 28914935,
+              "compressed_sha256": "29ea37aaec2c4fdb5181e0f9786e43dcedba84046a60f3f62a3b80ea68701dc4"
+            },
+            {
+              "path": "shards/14_bulk__doab_f02/general_anchor/part-0004.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2902,
+              "positions": 25000783,
+              "compressed_bytes": 27642931,
+              "compressed_sha256": "4624fe7fb2fad477c6ac3a510557e79ed6cdf979734c0663ac590f926bc42d43"
+            },
+            {
+              "path": "shards/14_bulk__doab_f02/general_anchor/part-0005.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3134,
+              "positions": 25281802,
+              "compressed_bytes": 27049862,
+              "compressed_sha256": "997ef2b0f17f2964a607ad9d8083a1202479f6bce7e292e6880ffb6b41530f05"
+            },
+            {
+              "path": "shards/14_bulk__doab_f02/general_anchor/part-0006.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2902,
+              "positions": 25000540,
+              "compressed_bytes": 28208542,
+              "compressed_sha256": "47c4dd42415fbb02920d77ba1ae72f0ab3d18b24c023cee6eac6620e344c5474"
+            },
+            {
+              "path": "shards/14_bulk__doab_f02/general_anchor/part-0007.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 3362,
+              "positions": 25137854,
+              "compressed_bytes": 26936060,
+              "compressed_sha256": "9e46d2826485c4c93e94ce843a9e401abdd58b4616a2819b757e751636140376"
+            },
+            {
+              "path": "shards/14_bulk__doab_f02/general_anchor/part-0008.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 2635,
+              "positions": 17601234,
+              "compressed_bytes": 19490582,
+              "compressed_sha256": "1c6bb586f73d951d0e1957651f59394779c46d0398b39ac7d91d7e1f8ef5d43c"
+            }
+          ]
+        },
+        {
+          "unit_slug": "14_bulk__gap",
+          "accepted_rows": 307,
+          "accepted_positions": 964129,
+          "shard_count": 1,
+          "compressed_bytes": 569278,
+          "hf_path": "shards/14_bulk__gap",
+          "hf_commit_sha": "378a91457b969740a3723881cf3456fe39a82ae0",
+          "shards": [
+            {
+              "path": "shards/14_bulk__gap/formal_math/part-0000.jsonl.zst",
+              "lane": "formal_math",
+              "rows": 307,
+              "positions": 964129,
+              "compressed_bytes": 569278,
+              "compressed_sha256": "f5f0c0e81eb53a283b4cfc60f74a526445aa69c01fd75bad680d3598aedd38d4"
+            }
+          ]
+        },
+        {
+          "unit_slug": "14_bulk__idris",
+          "accepted_rows": 7147,
+          "accepted_positions": 9404010,
+          "shard_count": 1,
+          "compressed_bytes": 7923728,
+          "hf_path": "shards/14_bulk__idris",
+          "hf_commit_sha": "519549112f1eb519895ebbe627ddc2b8a94b735d",
+          "shards": [
+            {
+              "path": "shards/14_bulk__idris/formal_math/part-0000.jsonl.zst",
+              "lane": "formal_math",
+              "rows": 7147,
+              "positions": 9404010,
+              "compressed_bytes": 7923728,
+              "compressed_sha256": "75bb39b2feeeba8d8ce9b4f91ef7a185a927392aaddc4222ae132e25b5a2200e"
+            }
+          ]
+        },
+        {
+          "unit_slug": "14_bulk__oercommons",
+          "accepted_rows": 4492,
+          "accepted_positions": 8067965,
+          "shard_count": 1,
+          "compressed_bytes": 12421817,
+          "hf_path": "shards/14_bulk__oercommons",
+          "hf_commit_sha": "9d83c7134935405816a69f831c51ab3a7b1cd421",
+          "shards": [
+            {
+              "path": "shards/14_bulk__oercommons/general_anchor/part-0000.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 4492,
+              "positions": 8067965,
+              "compressed_bytes": 12421817,
+              "compressed_sha256": "25f1d650498d3234328a8598a2fd880b51375b721437e6de1505390b890bc396"
+            }
+          ]
+        },
+        {
+          "unit_slug": "14_bulk__public_domain_review",
+          "accepted_rows": 1400,
+          "accepted_positions": 1560803,
+          "shard_count": 1,
+          "compressed_bytes": 3019894,
+          "hf_path": "shards/14_bulk__public_domain_review",
+          "hf_commit_sha": "e33d122dda30e6e1eebae64e25e011e0537c9b4d",
+          "shards": [
+            {
+              "path": "shards/14_bulk__public_domain_review/general_anchor/part-0000.jsonl.zst",
+              "lane": "general_anchor",
+              "rows": 1400,
+              "positions": 1560803,
+              "compressed_bytes": 3019894,
+              "compressed_sha256": "ae8e32be142fe2a22084a08c67e0399a77e0713945b989515399312c8e027c2f"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 15,
+      "id": "prime_prompts",
+      "pr": 235,
+      "pinned_commit": "c4952d170ea7bcbba141ae3321c8ff9f97a9ea3a",
+      "receipt_path": "pre-train/data-sets/next-1150m/prime-prompt-recovery/exact-reconciliation/receipt.json",
+      "receipt_git_blob_sha1": "6c926988784a432206821ed4bbd16a6ec866867c",
+      "gross_candidate_positions": 32916386,
+      "accepted_pretrain_positions": 0,
+      "accepted_prompt_reserve_positions": 32874582,
+      "accepted_rows": 156071,
+      "accepted_by_lane": {
+        "prompt_reserve": 32874582
+      },
+      "accepted_by_lane_and_rights_status": {
+        "prompt_reserve": {
+          "pending_review": 32874582
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {
+        "new_overlap": 35879,
+        "prior_overlap": 5925
+      },
+      "rejections_rows": {
+        "new_overlap": 219,
+        "prior_overlap": 33
+      },
+      "shard_count": 4,
+      "compressed_bytes": 39689810,
+      "uncompressed_bytes": 260815569,
+      "cumulative_pretrain_positions": 3106968616,
+      "cumulative_prompt_reserve_positions": 32874582,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 612.1,
+        "tpu_v5e1_cu_opt64_217_per_B": 674.2,
+        "tpu_v5e1_hours_at_5200_pos_s": 166.0
+      },
+      "units": [
+        {
+          "unit_slug": "15_prime_prompts__dolci",
+          "accepted_rows": 55158,
+          "accepted_positions": 7993564,
+          "shard_count": 1,
+          "compressed_bytes": 14857752,
+          "hf_path": "shards/15_prime_prompts__dolci",
+          "hf_commit_sha": "4dd4449bea4482722b6b1012f5f9379bcef19273",
+          "shards": [
+            {
+              "path": "shards/15_prime_prompts__dolci/prompt_reserve/part-0000.jsonl.zst",
+              "lane": "prompt_reserve",
+              "rows": 55158,
+              "positions": 7993564,
+              "compressed_bytes": 14857752,
+              "compressed_sha256": "91abfa94def1ebb5051821c87aea46eaa64a11150a7bc4d6f8333e5fb2fe6175"
+            }
+          ]
+        },
+        {
+          "unit_slug": "15_prime_prompts__prime_intellect2",
+          "accepted_rows": 23064,
+          "accepted_positions": 1980709,
+          "shard_count": 1,
+          "compressed_bytes": 5393869,
+          "hf_path": "shards/15_prime_prompts__prime_intellect2",
+          "hf_commit_sha": "4045c2a310a883b79e393f16134691c91a77f9c6",
+          "shards": [
+            {
+              "path": "shards/15_prime_prompts__prime_intellect2/prompt_reserve/part-0000.jsonl.zst",
+              "lane": "prompt_reserve",
+              "rows": 23064,
+              "positions": 1980709,
+              "compressed_bytes": 5393869,
+              "compressed_sha256": "0dd9571bd2223624e0eb7f55d85befe61f4da2df25a4a84e650ae262a177b5ab"
+            }
+          ]
+        },
+        {
+          "unit_slug": "15_prime_prompts__reasoning_core",
+          "accepted_rows": 72351,
+          "accepted_positions": 17983760,
+          "shard_count": 1,
+          "compressed_bytes": 17048239,
+          "hf_path": "shards/15_prime_prompts__reasoning_core",
+          "hf_commit_sha": "8aaf725ee3658afb83e8779713aa863934503579",
+          "shards": [
+            {
+              "path": "shards/15_prime_prompts__reasoning_core/prompt_reserve/part-0000.jsonl.zst",
+              "lane": "prompt_reserve",
+              "rows": 72351,
+              "positions": 17983760,
+              "compressed_bytes": 17048239,
+              "compressed_sha256": "47b6811dafcff89afda93a110bae5cdb0280c337933aa0ff274e08887064fcde"
+            }
+          ]
+        },
+        {
+          "unit_slug": "15_prime_prompts__synlogic",
+          "accepted_rows": 5498,
+          "accepted_positions": 4916549,
+          "shard_count": 1,
+          "compressed_bytes": 2389950,
+          "hf_path": "shards/15_prime_prompts__synlogic",
+          "hf_commit_sha": "1c3c169fe92d0e60d4cd1b3e16f5b5c74a44c144",
+          "shards": [
+            {
+              "path": "shards/15_prime_prompts__synlogic/prompt_reserve/part-0000.jsonl.zst",
+              "lane": "prompt_reserve",
+              "rows": 5498,
+              "positions": 4916549,
+              "compressed_bytes": 2389950,
+              "compressed_sha256": "88d5748448d73ebc09f943f7cb5d981ed48fba839b90a683628f4874098f77c2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 16,
+      "id": "coq",
+      "pr": 216,
+      "pinned_commit": "abc39ed479ae2fbca5d24d24b05de8799248ac26",
+      "receipt_path": "pre-train/data-sets/next-1150m/provisional-reconciliation-v2-20261130.json",
+      "receipt_git_blob_sha1": "77b929f9819318353e69240f43c62fe3ce4517e8",
+      "gross_candidate_positions": 19636204,
+      "accepted_pretrain_positions": 0,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 0,
+      "accepted_by_lane": {},
+      "accepted_by_lane_and_rights_status": {},
+      "excluded_generic_code": {},
+      "rejections_positions": {},
+      "rejections_rows": {},
+      "shard_count": 0,
+      "compressed_bytes": 0,
+      "uncompressed_bytes": 0,
+      "cumulative_pretrain_positions": 3106968616,
+      "cumulative_prompt_reserve_positions": 32874582,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 612.1,
+        "tpu_v5e1_cu_opt64_217_per_B": 674.2,
+        "tpu_v5e1_hours_at_5200_pos_s": 166.0
+      },
+      "units": [
+        {
+          "unit_slug": "16_coq",
+          "accepted_rows": 0,
+          "accepted_positions": 0,
+          "shard_count": 0,
+          "compressed_bytes": 0,
+          "hf_path": "shards/16_coq",
+          "hf_commit_sha": "b109de07c310822ffdf8ec997f7cf06f55cde668",
+          "shards": []
+        }
+      ]
+    },
+    {
+      "rank": 17,
+      "id": "metta_nested_pattern",
+      "pr": 224,
+      "pinned_commit": "b54c8c4f27ba399e2d25a8f4bd1ed25ce30f5b0f",
+      "receipt_path": "pre-train/data-sets/next-1150m/metta-finite-recovery/metta-recovery-nested_pattern/SUMMARY.json",
+      "receipt_git_blob_sha1": "4a6db1ef6a6e9062e062cc37790cebdfe6ffb5b9",
+      "gross_candidate_positions": 499605,
+      "accepted_pretrain_positions": 499605,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 738,
+      "accepted_by_lane": {
+        "metta_symbolic": 499605
+      },
+      "accepted_by_lane_and_rights_status": {
+        "metta_symbolic": {
+          "pending_intake_review": 499605
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {},
+      "rejections_rows": {},
+      "shard_count": 1,
+      "compressed_bytes": 284648,
+      "uncompressed_bytes": 2290552,
+      "cumulative_pretrain_positions": 3107468221,
+      "cumulative_prompt_reserve_positions": 32874582,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 612.2,
+        "tpu_v5e1_cu_opt64_217_per_B": 674.3,
+        "tpu_v5e1_hours_at_5200_pos_s": 166.0
+      },
+      "units": [
+        {
+          "unit_slug": "17_metta_nested_pattern",
+          "accepted_rows": 738,
+          "accepted_positions": 499605,
+          "shard_count": 1,
+          "compressed_bytes": 284648,
+          "hf_path": "shards/17_metta_nested_pattern",
+          "hf_commit_sha": "1885338d7b7364ebbe05bdb8c614b74e10dff4c8",
+          "shards": [
+            {
+              "path": "shards/17_metta_nested_pattern/metta_symbolic/part-0000.jsonl.zst",
+              "lane": "metta_symbolic",
+              "rows": 738,
+              "positions": 499605,
+              "compressed_bytes": 284648,
+              "compressed_sha256": "b71ba03343b099ed88dc5cabdbb9a7d4039c1b743d77e3a66c73059923fd7b0d"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 18,
+      "id": "metta_relation_projection",
+      "pr": 224,
+      "pinned_commit": "b54c8c4f27ba399e2d25a8f4bd1ed25ce30f5b0f",
+      "receipt_path": "pre-train/data-sets/next-1150m/metta-finite-recovery/metta-recovery-relation_projection/SUMMARY.json",
+      "receipt_git_blob_sha1": "e728a285e3d9f0c627d3f52ebd193ebffac9a789",
+      "gross_candidate_positions": 499745,
+      "accepted_pretrain_positions": 499745,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 1213,
+      "accepted_by_lane": {
+        "metta_symbolic": 499745
+      },
+      "accepted_by_lane_and_rights_status": {
+        "metta_symbolic": {
+          "pending_intake_review": 499745
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {},
+      "rejections_rows": {},
+      "shard_count": 1,
+      "compressed_bytes": 421478,
+      "uncompressed_bytes": 3024078,
+      "cumulative_pretrain_positions": 3107967966,
+      "cumulative_prompt_reserve_positions": 32874582,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 612.3,
+        "tpu_v5e1_cu_opt64_217_per_B": 674.4,
+        "tpu_v5e1_hours_at_5200_pos_s": 166.0
+      },
+      "units": [
+        {
+          "unit_slug": "18_metta_relation_projection",
+          "accepted_rows": 1213,
+          "accepted_positions": 499745,
+          "shard_count": 1,
+          "compressed_bytes": 421478,
+          "hf_path": "shards/18_metta_relation_projection",
+          "hf_commit_sha": "9b49fd2324a81ed16be7ae56d6f9d31835ec9a25",
+          "shards": [
+            {
+              "path": "shards/18_metta_relation_projection/metta_symbolic/part-0000.jsonl.zst",
+              "lane": "metta_symbolic",
+              "rows": 1213,
+              "positions": 499745,
+              "compressed_bytes": 421478,
+              "compressed_sha256": "8a3168bfd5ec9bcd3a11e8bdb423478fae84d8b8ea6e282a9830472632f4b71f"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 19,
+      "id": "metta_repeated_variable",
+      "pr": 224,
+      "pinned_commit": "b54c8c4f27ba399e2d25a8f4bd1ed25ce30f5b0f",
+      "receipt_path": "pre-train/data-sets/next-1150m/metta-finite-recovery/metta-recovery-repeated_variable/SUMMARY.json",
+      "receipt_git_blob_sha1": "7c6f0bdfa8148f9a73a8d700c0eed9f19bfeb9a9",
+      "gross_candidate_positions": 499793,
+      "accepted_pretrain_positions": 499793,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 948,
+      "accepted_by_lane": {
+        "metta_symbolic": 499793
+      },
+      "accepted_by_lane_and_rights_status": {
+        "metta_symbolic": {
+          "pending_intake_review": 499793
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {},
+      "rejections_rows": {},
+      "shard_count": 1,
+      "compressed_bytes": 333907,
+      "uncompressed_bytes": 2512484,
+      "cumulative_pretrain_positions": 3108467759,
+      "cumulative_prompt_reserve_positions": 32874582,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 612.4,
+        "tpu_v5e1_cu_opt64_217_per_B": 674.5,
+        "tpu_v5e1_hours_at_5200_pos_s": 166.1
+      },
+      "units": [
+        {
+          "unit_slug": "19_metta_repeated_variable",
+          "accepted_rows": 948,
+          "accepted_positions": 499793,
+          "shard_count": 1,
+          "compressed_bytes": 333907,
+          "hf_path": "shards/19_metta_repeated_variable",
+          "hf_commit_sha": "7ef067dc1fc989d66876f77654f67880a0f15b06",
+          "shards": [
+            {
+              "path": "shards/19_metta_repeated_variable/metta_symbolic/part-0000.jsonl.zst",
+              "lane": "metta_symbolic",
+              "rows": 948,
+              "positions": 499793,
+              "compressed_bytes": 333907,
+              "compressed_sha256": "f636df19ffa93c97c15bf05d93b5548224085d077e2cfe99848ef24d1ab2434b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 20,
+      "id": "metta_rule_alternatives",
+      "pr": 224,
+      "pinned_commit": "b54c8c4f27ba399e2d25a8f4bd1ed25ce30f5b0f",
+      "receipt_path": "pre-train/data-sets/next-1150m/metta-finite-recovery/metta-recovery-rule_alternatives/SUMMARY.json",
+      "receipt_git_blob_sha1": "278519cde1d0053f36d1278b10b584a9a7457498",
+      "gross_candidate_positions": 499929,
+      "accepted_pretrain_positions": 499929,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 1006,
+      "accepted_by_lane": {
+        "metta_symbolic": 499929
+      },
+      "accepted_by_lane_and_rights_status": {
+        "metta_symbolic": {
+          "pending_intake_review": 499929
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {},
+      "rejections_rows": {},
+      "shard_count": 1,
+      "compressed_bytes": 352141,
+      "uncompressed_bytes": 2485750,
+      "cumulative_pretrain_positions": 3108967688,
+      "cumulative_prompt_reserve_positions": 32874582,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 612.5,
+        "tpu_v5e1_cu_opt64_217_per_B": 674.6,
+        "tpu_v5e1_hours_at_5200_pos_s": 166.1
+      },
+      "units": [
+        {
+          "unit_slug": "20_metta_rule_alternatives",
+          "accepted_rows": 1006,
+          "accepted_positions": 499929,
+          "shard_count": 1,
+          "compressed_bytes": 352141,
+          "hf_path": "shards/20_metta_rule_alternatives",
+          "hf_commit_sha": "1daecac152c7952f96bd1744c161dca3a7986ab6",
+          "shards": [
+            {
+              "path": "shards/20_metta_rule_alternatives/metta_symbolic/part-0000.jsonl.zst",
+              "lane": "metta_symbolic",
+              "rows": 1006,
+              "positions": 499929,
+              "compressed_bytes": 352141,
+              "compressed_sha256": "6aaf183f72b378d86794d5df380ed75d85d71b57093b98dbac2c52f2307037b5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 21,
+      "id": "afp",
+      "pr": 230,
+      "pinned_commit": "c192dc049ddb01fe6ca8447f6ca297e7539bbb96",
+      "receipt_path": "pre-train/data-sets/next-1150m/afp-native-sweep/afp-native-sweep-afp/receipt.json",
+      "receipt_git_blob_sha1": "365282f22141f4990b2340cb454aa16a1498cb6d",
+      "gross_candidate_positions": 2999986,
+      "accepted_pretrain_positions": 2999986,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 265,
+      "accepted_by_lane": {
+        "formal_math": 2999986
+      },
+      "accepted_by_lane_and_rights_status": {
+        "formal_math": {
+          "pending_review": 2999986
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {},
+      "rejections_rows": {},
+      "shard_count": 1,
+      "compressed_bytes": 1672277,
+      "uncompressed_bytes": 8316877,
+      "cumulative_pretrain_positions": 3111967674,
+      "cumulative_prompt_reserve_positions": 32874582,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 613.1,
+        "tpu_v5e1_cu_opt64_217_per_B": 675.3,
+        "tpu_v5e1_hours_at_5200_pos_s": 166.2
+      },
+      "units": [
+        {
+          "unit_slug": "21_afp",
+          "accepted_rows": 265,
+          "accepted_positions": 2999986,
+          "shard_count": 1,
+          "compressed_bytes": 1672277,
+          "hf_path": "shards/21_afp",
+          "hf_commit_sha": "b566f4c327e7eb60655fe49d6f7c762998043a7d",
+          "shards": [
+            {
+              "path": "shards/21_afp/formal_math/part-0000.jsonl.zst",
+              "lane": "formal_math",
+              "rows": 265,
+              "positions": 2999986,
+              "compressed_bytes": 1672277,
+              "compressed_sha256": "441596e9639a6abb5133b14d17ea9e9284f3decd189284f02b75cdfb71b94d85"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 22,
+      "id": "native_final",
+      "pr": 230,
+      "pinned_commit": "c192dc049ddb01fe6ca8447f6ca297e7539bbb96",
+      "receipt_path": "pre-train/data-sets/next-1150m/afp-native-sweep/afp-native-sweep-native/receipt.json",
+      "receipt_git_blob_sha1": "b8b3ac16c247f481b8fc5f241f50fd66010da70e",
+      "gross_candidate_positions": 167857,
+      "accepted_pretrain_positions": 135895,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 54,
+      "accepted_by_lane": {
+        "native_research": 135895
+      },
+      "accepted_by_lane_and_rights_status": {
+        "native_research": {
+          "public_owned_review_pending": 135895
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {
+        "new_exact": 31962
+      },
+      "rejections_rows": {
+        "new_exact": 15
+      },
+      "shard_count": 1,
+      "compressed_bytes": 202121,
+      "uncompressed_bytes": 602025,
+      "cumulative_pretrain_positions": 3112103569,
+      "cumulative_prompt_reserve_positions": 32874582,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 613.1,
+        "tpu_v5e1_cu_opt64_217_per_B": 675.3,
+        "tpu_v5e1_hours_at_5200_pos_s": 166.2
+      },
+      "units": [
+        {
+          "unit_slug": "22_native_final",
+          "accepted_rows": 54,
+          "accepted_positions": 135895,
+          "shard_count": 1,
+          "compressed_bytes": 202121,
+          "hf_path": "shards/22_native_final",
+          "hf_commit_sha": "e35a5260a0e88a31e1a38b48b84a671b70af394b",
+          "shards": [
+            {
+              "path": "shards/22_native_final/native_research/part-0000.jsonl.zst",
+              "lane": "native_research",
+              "rows": 54,
+              "positions": 135895,
+              "compressed_bytes": 202121,
+              "compressed_sha256": "b4d052054ace572a1afc069673df53721e4bdb854cf4e4f396cd69c56bdcba1a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 23,
+      "id": "verse_goodfire",
+      "pr": 231,
+      "pinned_commit": "ed6f0b28570aa3d2972ba7ec678326410b893445",
+      "receipt_path": "pre-train/data-sets/next-1150m/verse-intake-indexes/verse-intake-goodfire/receipt.json",
+      "receipt_git_blob_sha1": "0d5c9b0e7ef1bce8ba4df141639c2796fa98cd73",
+      "gross_candidate_positions": 153581,
+      "accepted_pretrain_positions": 153581,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 43,
+      "accepted_by_lane": {
+        "research_taste": 153581
+      },
+      "accepted_by_lane_and_rights_status": {
+        "research_taste": {
+          "pending_review": 153581
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {
+        "excluded_generic_code": 875588
+      },
+      "rejections_rows": {
+        "excluded_generic_code": 264
+      },
+      "shard_count": 1,
+      "compressed_bytes": 198793,
+      "uncompressed_bytes": 608063,
+      "cumulative_pretrain_positions": 3112257150,
+      "cumulative_prompt_reserve_positions": 32874582,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 613.1,
+        "tpu_v5e1_cu_opt64_217_per_B": 675.4,
+        "tpu_v5e1_hours_at_5200_pos_s": 166.3
+      },
+      "units": [
+        {
+          "unit_slug": "23_verse_goodfire",
+          "accepted_rows": 43,
+          "accepted_positions": 153581,
+          "shard_count": 1,
+          "compressed_bytes": 198793,
+          "hf_path": "shards/23_verse_goodfire",
+          "hf_commit_sha": "04c347e247da06cf5f39a89d48fff4417b27759b",
+          "shards": [
+            {
+              "path": "shards/23_verse_goodfire/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 43,
+              "positions": 153581,
+              "compressed_bytes": 198793,
+              "compressed_sha256": "03b3e01546430ed57064cb2cf73e238809d2b81e0d540662400b0fb9909cc8f9"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 24,
+      "id": "verse_goertzel",
+      "pr": 231,
+      "pinned_commit": "ed6f0b28570aa3d2972ba7ec678326410b893445",
+      "receipt_path": "pre-train/data-sets/next-1150m/verse-intake-indexes/verse-intake-goertzel/receipt.json",
+      "receipt_git_blob_sha1": "7bbf817ba6f920ace158c5d6f4d4d1a3f8ddfc66",
+      "gross_candidate_positions": 1093605,
+      "accepted_pretrain_positions": 1069036,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 443,
+      "accepted_by_lane": {
+        "formal_math_source_reserve": 18621,
+        "metta_symbolic": 377631,
+        "research_taste": 672784
+      },
+      "accepted_by_lane_and_rights_status": {
+        "formal_math_source_reserve": {
+          "pending_review": 18621
+        },
+        "metta_symbolic": {
+          "pending_review": 377631
+        },
+        "research_taste": {
+          "pending_review": 672784
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {
+        "excluded_generic_code": 2860561,
+        "new_overlap": 24569
+      },
+      "rejections_rows": {
+        "excluded_generic_code": 553,
+        "new_overlap": 22
+      },
+      "shard_count": 3,
+      "compressed_bytes": 1080509,
+      "uncompressed_bytes": 4340332,
+      "cumulative_pretrain_positions": 3113326186,
+      "cumulative_prompt_reserve_positions": 32874582,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 613.3,
+        "tpu_v5e1_cu_opt64_217_per_B": 675.6,
+        "tpu_v5e1_hours_at_5200_pos_s": 166.3
+      },
+      "units": [
+        {
+          "unit_slug": "24_verse_goertzel",
+          "accepted_rows": 443,
+          "accepted_positions": 1069036,
+          "shard_count": 3,
+          "compressed_bytes": 1080509,
+          "hf_path": "shards/24_verse_goertzel",
+          "hf_commit_sha": "717835eef02d55284552d8e55b195c1017a41912",
+          "shards": [
+            {
+              "path": "shards/24_verse_goertzel/formal_math_source_reserve/part-0000.jsonl.zst",
+              "lane": "formal_math_source_reserve",
+              "rows": 5,
+              "positions": 18621,
+              "compressed_bytes": 13240,
+              "compressed_sha256": "135b4f888acb9e48492be95b7ed82af65ed4aa467e3f39c20d65de31141529d0"
+            },
+            {
+              "path": "shards/24_verse_goertzel/metta_symbolic/part-0000.jsonl.zst",
+              "lane": "metta_symbolic",
+              "rows": 130,
+              "positions": 377631,
+              "compressed_bytes": 299051,
+              "compressed_sha256": "4af0f14cea427c3416e69ca98fac4eaebd18069b69e519e8c111231a12b0d766"
+            },
+            {
+              "path": "shards/24_verse_goertzel/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 308,
+              "positions": 672784,
+              "compressed_bytes": 768218,
+              "compressed_sha256": "6c1d2d067dbc86b7b4e263e494ade51834a0eecded73ad8f264e395e22c66f83"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 25,
+      "id": "verse_papers",
+      "pr": 231,
+      "pinned_commit": "ed6f0b28570aa3d2972ba7ec678326410b893445",
+      "receipt_path": "pre-train/data-sets/next-1150m/verse-intake-indexes/verse-intake-papers/receipt.json",
+      "receipt_git_blob_sha1": "3f7789665d891283851902f763c499ed0964495e",
+      "gross_candidate_positions": 373209,
+      "accepted_pretrain_positions": 251244,
+      "accepted_prompt_reserve_positions": 0,
+      "accepted_rows": 11,
+      "accepted_by_lane": {
+        "research_taste": 251244
+      },
+      "accepted_by_lane_and_rights_status": {
+        "research_taste": {
+          "pending_review": 251244
+        }
+      },
+      "excluded_generic_code": {},
+      "rejections_positions": {},
+      "rejections_rows": {},
+      "shard_count": 1,
+      "compressed_bytes": 283464,
+      "uncompressed_bytes": 937256,
+      "cumulative_pretrain_positions": 3113577430,
+      "cumulative_prompt_reserve_positions": 32874582,
+      "cumulative_budget_fit": {
+        "tpu_v5e1_cu_opt128_197_per_B": 613.4,
+        "tpu_v5e1_cu_opt64_217_per_B": 675.6,
+        "tpu_v5e1_hours_at_5200_pos_s": 166.3
+      },
+      "units": [
+        {
+          "unit_slug": "25_verse_papers",
+          "accepted_rows": 11,
+          "accepted_positions": 251244,
+          "shard_count": 1,
+          "compressed_bytes": 283464,
+          "hf_path": "shards/25_verse_papers",
+          "hf_commit_sha": "f25833539aaa88adfb9860850c8be76108edf4f5",
+          "shards": [
+            {
+              "path": "shards/25_verse_papers/research_taste/part-0000.jsonl.zst",
+              "lane": "research_taste",
+              "rows": 11,
+              "positions": 251244,
+              "compressed_bytes": 283464,
+              "compressed_sha256": "f0ca794c43ed5eddca394cac2d4a4ac9092fdd5eca4a8af8163714d5c550e492"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
