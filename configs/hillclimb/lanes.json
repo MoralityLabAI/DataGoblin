@@ -122,7 +122,7 @@
         "ldt_planner_bench",
         "ldt_portfolio_bench",
         "ldt_dispatch_bench",
-        "ldt_repair_bench", "ldt_acquisition_bench"
+        "ldt_repair_bench", "ldt_acquisition_bench", "ldt_controller_bench"
       ]
     }
   },
@@ -1139,6 +1139,14 @@
           "default": 96
         }
       }
+    },
+    "ldt_controller_bench": {
+      "tier": "offline",
+      "timeout_seconds": 240,
+      "resources": {"ram": "1G"},
+      "description": "Exposed grouped LDT controller option benchmark; no model calls, training or promotion.",
+      "argv": ["{python}", "-m", "datagoblin.ldt.controller_bench", "--count", "{count}", "--out", "{out}"],
+      "params": {"count": {"type": "int", "min": 2, "max": 96, "default": 32}}
     },
     "ldt_acquisition_bench": {
       "tier": "offline",
