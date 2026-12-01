@@ -7,14 +7,88 @@ import json
 import math
 import random
 import sqlite3
+import time
 from collections import defaultdict
 from pathlib import Path
 
 MAX_BYTES = 4096
 MAX_DEPS = 8
 MAX_ANCESTRY = 128
+MAX_JSON_DEPTH = 16
+DEFAULT_MAX_CLAIMS = 10_000
+DEFAULT_MAX_REVOCATIONS = 10_000
+DEFAULT_MAX_TOTAL_BYTES = 16 * 1024 * 1024
+DEFAULT_MAX_RETRIES = 3
 FAMILIES = ("square", "gcd", "mod", "triangular", "boolean_repair", "shortest_path")
 ACTIONS = ("local", "fetch", "cold", "abstain")
+
+
+def _reject_constant(token):
+    raise ValueError(f"disallowed JSON constant: {token}")
+
+
+def _check_depth(value, limit=MAX_JSON_DEPTH):
+    if limit < 0:
+        raise ValueError("nesting depth exceeded")
+    if isinstance(value, dict):
+        for k, v in value.items():
+            if not isinstance(k, str):
+                raise ValueError("non-string key")
+            _check_depth(v, limit - 1)
+    elif isinstance(value, list):
+        for item in value:
+            _check_depth(item, limit - 1)
+
+
+def _nip01_escape_string(text):
+    """NIP-01 string escaping: only \\\", \\\\, \\n, \\r, \\t, \\b, \\f; all other UTF-8 verbatim."""
+    if not isinstance(text, str):
+        raise TypeError("expected str")
+    out = ['"']
+    for ch in text:
+        code = ord(ch)
+        if 0xD800 <= code <= 0xDFFF:
+            raise ValueError("lone surrogate disallowed")
+        if ch == '"':
+            out.append('\\"')
+        elif ch == "\\":
+            out.append("\\\\")
+        elif ch == "\n":
+            out.append("\\n")
+        elif ch == "\r":
+            out.append("\\r")
+        elif ch == "\t":
+            out.append("\\t")
+        elif ch == "\b":
+            out.append("\\b")
+        elif ch == "\f":
+            out.append("\\f")
+        else:
+            out.append(ch)
+    out.append('"')
+    return "".join(out)
+
+
+def nip01_serialize(pubkey, created_at, kind, tags, content):
+    """Exact NIP-01 canonical serialization [0, pubkey, created_at, kind, tags, content] as UTF-8 bytes."""
+    if not is_hex(pubkey):
+        raise ValueError("invalid pubkey")
+    if type(created_at) is not int or not 0 <= created_at < 2**63:
+        raise ValueError("invalid created_at")
+    if type(kind) is not int or not 0 <= kind <= 65535:
+        raise ValueError("invalid kind")
+    if not isinstance(tags, list):
+        raise ValueError("invalid tags")
+    encoded_tags = []
+    for tag in tags:
+        if not isinstance(tag, list) or not all(isinstance(v, str) for v in tag):
+            raise ValueError("invalid tag entry")
+        encoded_tags.append("[" + ",".join(_nip01_escape_string(v) for v in tag) + "]")
+    wire = (
+        f"[0,{_nip01_escape_string(pubkey)},{created_at},{kind},"
+        f"[{','.join(encoded_tags)}],{_nip01_escape_string(content)}]"
+    )
+    return wire.encode("utf-8")
 
 
 def canonical(value):
@@ -52,21 +126,26 @@ def nostr_auth(event, *, kind=7777):
     """NIP-01 envelope; experimental kind, no relay publication. Requires optional coincurve."""
     fields = {"id", "pubkey", "created_at", "kind", "tags", "content", "sig"}
     try:
-        if not isinstance(event, dict) or set(event) != fields or len(canonical(event)) > MAX_BYTES:
+        if not isinstance(event, dict) or set(event) != fields:
+            return None
+        _check_depth(event)
+        if len(canonical(event)) > MAX_BYTES:
             return None
         if not (is_hex(event["id"]) and is_hex(event["pubkey"]) and is_hex(event["sig"], 128)):
             return None
         if type(event["created_at"]) is not int or not 0 <= event["created_at"] < 2**63:
             return None
-        if type(event["kind"]) is not int or event["kind"] != kind or event["tags"] != []:
+        if type(event["kind"]) is not int or not 0 <= event["kind"] <= 65535 or event["kind"] != kind:
+            return None
+        if event["tags"] != []:
             return None
         if not isinstance(event["content"], str):
             return None
-        wire = [0, event["pubkey"], event["created_at"], kind, [], event["content"]]
-        encoded = json.dumps(wire, separators=(",", ":"), ensure_ascii=False).encode()
+        encoded = nip01_serialize(event["pubkey"], event["created_at"], kind, [], event["content"])
         if hashlib.sha256(encoded).hexdigest() != event["id"]:
             return None
-        body = json.loads(event["content"])
+        body = json.loads(event["content"], parse_constant=_reject_constant)
+        _check_depth(body)
         if not isinstance(body, dict) or canonical(body).decode() != event["content"]:
             return None
         if body.get("author") != event["pubkey"]:
@@ -161,8 +240,32 @@ def make_revoke(author, target):
 class Store:
     """Local source of authority for reads; Cairn is a projection, never the admission gate."""
 
-    def __init__(self, authenticate, path=":memory:"):
+    def __init__(
+        self,
+        authenticate,
+        path=":memory:",
+        *,
+        max_claims=DEFAULT_MAX_CLAIMS,
+        max_revocations=DEFAULT_MAX_REVOCATIONS,
+        max_total_bytes=DEFAULT_MAX_TOTAL_BYTES,
+        max_retries=DEFAULT_MAX_RETRIES,
+        retry_delay_s=0.005,
+    ):
+        if type(max_claims) is not int or max_claims < 1:
+            raise ValueError("invalid max_claims")
+        if type(max_revocations) is not int or max_revocations < 1:
+            raise ValueError("invalid max_revocations")
+        if type(max_total_bytes) is not int or max_total_bytes < 1:
+            raise ValueError("invalid max_total_bytes")
+        if type(max_retries) is not int or max_retries < 0:
+            raise ValueError("invalid max_retries")
         self.authenticate = authenticate
+        self.max_claims = max_claims
+        self.max_revocations = max_revocations
+        self.max_total_bytes = max_total_bytes
+        self.max_retries = max_retries
+        self.retry_delay_s = retry_delay_s
+        self.denial_counts = defaultdict(int)
         self.db = sqlite3.connect(path)
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS claims(id TEXT PRIMARY KEY, body TEXT, task TEXT);
@@ -172,6 +275,34 @@ class Store:
 
     def close(self):
         self.db.close()
+
+    def _deny(self, reason, status="denied"):
+        self.denial_counts[reason] += 1
+        return status
+
+    def _run_db(self, fn, *, write=False):
+        last_err = None
+        for attempt in range(self.max_retries + 1):
+            try:
+                if write:
+                    with self.db:
+                        return fn()
+                return fn()
+            except sqlite3.OperationalError as exc:
+                last_err = exc
+                if attempt < self.max_retries and self.retry_delay_s > 0:
+                    time.sleep(self.retry_delay_s)
+        self.denial_counts["retry_exhausted"] += 1
+        raise sqlite3.OperationalError(f"retries exhausted: {last_err}")
+
+    def storage_usage(self):
+        claim_count, claim_bytes = self._run_db(
+            lambda: self.db.execute(
+                "SELECT COUNT(*), COALESCE(SUM(LENGTH(CAST(body AS BLOB))), 0) FROM claims"
+            ).fetchone()
+        )
+        rev_count = self._run_db(lambda: self.db.execute("SELECT COUNT(*) FROM revocations").fetchone()[0])
+        return {"claims": claim_count, "revocations": rev_count, "claim_bytes": claim_bytes}
 
     def _body(self, event_id):
         row = self.db.execute("SELECT body FROM claims WHERE id=?", (event_id,)).fetchone()
@@ -209,40 +340,77 @@ class Store:
 
     def ingest(self, event):
         try:
-            if not isinstance(event, dict) or len(canonical(event)) > MAX_BYTES:
-                return "denied"
+            if not isinstance(event, dict):
+                return self._deny("malformed")
+            _check_depth(event)
+            if len(canonical(event)) > MAX_BYTES:
+                return self._deny("oversized")
             body = self.authenticate(event)
-            if not isinstance(body, dict) or body.get("visibility") != "public":
-                return "denied"
+            if not isinstance(body, dict):
+                return self._deny("auth_failed")
+            _check_depth(body)
+            if body.get("visibility") != "public":
+                return self._deny("non_public")
             if type(body.get("v")) is not int or body["v"] != 1:
-                return "denied"
+                return self._deny("invalid_schema")
             author = body.get("author")
             if not isinstance(author, str) or not 1 <= len(author) <= 64:
-                return "denied"
+                return self._deny("invalid_schema")
             common = {"v", "kind", "author", "visibility"}
             if body.get("kind") == "revoke":
                 if set(body) != common | {"target"} or not is_hex(body["target"]):
-                    return "denied"
-                with self.db:
-                    self.db.execute("INSERT OR IGNORE INTO revocations VALUES (?,?)", (body["target"], author))
+                    return self._deny("invalid_schema")
+                exists = self._run_db(
+                    lambda: self.db.execute(
+                        "SELECT 1 FROM revocations WHERE target=? AND author=?", (body["target"], author)
+                    ).fetchone()
+                )
+                if not exists:
+                    rev_count = self._run_db(
+                        lambda: self.db.execute("SELECT COUNT(*) FROM revocations").fetchone()[0]
+                    )
+                    if rev_count >= self.max_revocations:
+                        return self._deny("quota_revocations", "overloaded")
+                self._run_db(
+                    lambda: self.db.execute(
+                        "INSERT OR IGNORE INTO revocations VALUES (?,?)", (body["target"], author)
+                    ),
+                    write=True,
+                )
                 return "revoked"
             if body.get("kind") != "claim" or set(body) != common | {"task", "answer", "deps", "artifact"}:
-                return "denied"
+                return self._deny("invalid_schema")
             deps = body["deps"]
             if not isinstance(deps, list) or len(deps) > MAX_DEPS or not all(is_hex(d) for d in deps):
-                return "denied"
-            if len(set(deps)) != len(deps) or body["artifact"] != digest([body["task"], body["answer"]]):
-                return "denied"
+                return self._deny("invalid_deps")
+            if len(set(deps)) != len(deps):
+                return self._deny("duplicate_deps")
+            if body["artifact"] != digest([body["task"], body["answer"]]):
+                return self._deny("invalid_artifact")
             if not verify(body["task"], body["answer"]):
-                return "invalid_evidence"
+                return self._deny("invalid_evidence", "invalid_evidence")
             item = digest(body)
-            with self.db:
-                self.db.execute(
-                    "INSERT OR IGNORE INTO claims VALUES (?,?,?)", (item, canonical(body).decode(), body["task"])
-                )
+            encoded_body = canonical(body).decode()
+            exists = self._run_db(
+                lambda: self.db.execute("SELECT 1 FROM claims WHERE id=?", (item,)).fetchone()
+            )
+            if not exists:
+                usage = self.storage_usage()
+                if usage["claims"] >= self.max_claims:
+                    return self._deny("quota_claims", "overloaded")
+                if usage["claim_bytes"] + len(encoded_body.encode("utf-8")) > self.max_total_bytes:
+                    return self._deny("quota_bytes", "overloaded")
+            self._run_db(
+                lambda: self.db.execute(
+                    "INSERT OR IGNORE INTO claims VALUES (?,?,?)", (item, encoded_body, body["task"])
+                ),
+                write=True,
+            )
             return "admitted" if self.active(item) else "inactive"
+        except sqlite3.OperationalError:
+            return self._deny("overloaded", "overloaded")
         except (TypeError, ValueError, KeyError, UnicodeError, RecursionError):
-            return "denied"
+            return self._deny("malformed")
 
     def lookup(self, task):
         for (item,) in self.db.execute("SELECT id FROM claims WHERE task=? ORDER BY id", (task,)):
@@ -280,6 +448,192 @@ class CairnProjection:
         ]
 
     def read(self, item):
+        return self.store.read(item)
+
+
+def parse_cairn_envelope(response):
+    """Unwrap Cairn 0.3.11 standalone MCP JSON envelope ({ok, value: {memory: {id, revision}}, ...})."""
+    if not isinstance(response, dict) or response.get("ok") is not True:
+        raise ValueError("cairn response not ok")
+    value = response.get("value")
+    if not isinstance(value, dict):
+        raise ValueError("missing cairn value envelope")
+    memory = value.get("memory")
+    if not isinstance(memory, dict):
+        raise ValueError("missing cairn memory object")
+    memory_id = memory.get("id") or memory.get("memoryId")
+    revision = memory.get("revision")
+    if not isinstance(memory_id, str) or not memory_id or type(revision) is not int or revision < 1:
+        raise ValueError("invalid cairn memory reference")
+    return memory_id, revision
+
+
+class DurableCairnProjection:
+    """Transactional SQLite projection mapping, outbox, and reconciliation over Store authority gate."""
+
+    def __init__(self, store, path=None):
+        self.store = store
+        self._owns_db = path is not None
+        self.db = sqlite3.connect(path) if path is not None else store.db
+        self.db.executescript("""
+            CREATE TABLE IF NOT EXISTS projection_refs(
+                claim_id TEXT PRIMARY KEY,
+                memory_id TEXT NOT NULL,
+                revision INTEGER NOT NULL,
+                content TEXT NOT NULL,
+                status TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS projection_outbox(
+                op_id TEXT PRIMARY KEY,
+                claim_id TEXT NOT NULL,
+                action TEXT NOT NULL,
+                payload TEXT NOT NULL,
+                status TEXT NOT NULL,
+                attempts INTEGER NOT NULL DEFAULT 0,
+                memory_id TEXT,
+                revision INTEGER
+            );
+        """)
+
+    def close(self):
+        if self._owns_db:
+            self.db.close()
+
+    def _content_for(self, item, body):
+        return f"Verified mesh fixture {item}: {body['task']} = {body['answer']}; artifact {body['artifact']}"
+
+    def plan_remember(self, item):
+        body = self.store.read(item)
+        if body is None:
+            return None
+        row = self.db.execute(
+            "SELECT status FROM projection_refs WHERE claim_id=?", (item,)
+        ).fetchone()
+        if row and row[0] == "active":
+            return None
+        content = self._content_for(item, body)
+        if len(content) > 600:
+            raise ValueError("exceeds Cairn 600-unit content bound")
+        req = {"name": "remember_memory", "arguments": {"content": content, "kind": "fact"}}
+        op_id = digest(["remember", item, content])
+        with self.db:
+            self.db.execute(
+                "INSERT OR IGNORE INTO projection_outbox(op_id, claim_id, action, payload, status) VALUES (?,?,?,?,?)",
+                (op_id, item, "remember_memory", canonical(req).decode(), "pending"),
+            )
+        return op_id, req
+
+    def plan_correct(self, item, new_content):
+        body = self.store.read(item)
+        if body is None:
+            return None
+        ref = self.db.execute(
+            "SELECT memory_id, revision, status FROM projection_refs WHERE claim_id=?", (item,)
+        ).fetchone()
+        if not ref or ref[2] != "active":
+            return None
+        if not isinstance(new_content, str) or not 1 <= len(new_content) <= 600:
+            raise ValueError("invalid correction content")
+        req = {
+            "name": "correct_memory",
+            "arguments": {"memoryId": ref[0], "expectedRevision": ref[1], "content": new_content, "kind": "fact"},
+        }
+        op_id = digest(["correct", item, ref[0], ref[1], new_content])
+        with self.db:
+            self.db.execute(
+                "INSERT OR IGNORE INTO projection_outbox"
+                "(op_id, claim_id, action, payload, status, memory_id, revision) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (op_id, item, "correct_memory", canonical(req).decode(), "pending", ref[0], ref[1]),
+            )
+        return op_id, req
+
+    def plan_forgets(self):
+        planned = []
+        rows = self.db.execute(
+            "SELECT claim_id, memory_id, revision FROM projection_refs WHERE status='active' ORDER BY claim_id"
+        ).fetchall()
+        for claim_id, memory_id, revision in rows:
+            if self.store.read(claim_id) is None:
+                req = {"name": "forget_memory", "arguments": {"memoryId": memory_id, "expectedRevision": revision}}
+                op_id = digest(["forget", claim_id, memory_id, revision])
+                with self.db:
+                    self.db.execute(
+                        "INSERT OR IGNORE INTO projection_outbox"
+                        "(op_id, claim_id, action, payload, status, memory_id, revision) "
+                        "VALUES (?,?,?,?,?,?,?)",
+                        (op_id, claim_id, "forget_memory", canonical(req).decode(), "pending", memory_id, revision),
+                    )
+                planned.append((op_id, req))
+        return planned
+
+    def mark_in_flight(self, op_id):
+        with self.db:
+            self.db.execute(
+                "UPDATE projection_outbox SET status='in_flight', attempts=attempts+1 "
+                "WHERE op_id=? AND status!='acked'",
+                (op_id,),
+            )
+
+    def acknowledge(self, op_id, memory_id, revision):
+        if not isinstance(memory_id, str) or not memory_id or type(revision) is not int or revision < 1:
+            raise ValueError("invalid projection acknowledgement")
+        row = self.db.execute(
+            "SELECT claim_id, action, payload FROM projection_outbox WHERE op_id=?", (op_id,)
+        ).fetchone()
+        if row is None:
+            raise ValueError("unknown outbox op_id")
+        claim_id, action, payload = row
+        args = json.loads(payload)["arguments"]
+        with self.db:
+            if action in ("remember_memory", "correct_memory"):
+                if self.store.read(claim_id) is None:
+                    raise ValueError("cannot acknowledge active ref for inactive claim")
+                self.db.execute(
+                    "INSERT OR REPLACE INTO projection_refs(claim_id, memory_id, revision, content, status) "
+                    "VALUES (?,?,?,?,?)",
+                    (claim_id, memory_id, revision, args["content"], "active"),
+                )
+            elif action == "forget_memory":
+                self.db.execute(
+                    "UPDATE projection_refs SET revision=?, status='forgotten' WHERE claim_id=?",
+                    (revision, claim_id),
+                )
+            self.db.execute(
+                "UPDATE projection_outbox SET status='acked', memory_id=?, revision=? WHERE op_id=?",
+                (memory_id, revision, op_id),
+            )
+
+    def reconcile_in_flight(self, remote_active_memories):
+        """Idempotently reconcile ops crashed between remote commit and local acknowledgement."""
+        reconciled = []
+        rows = self.db.execute(
+            "SELECT op_id, claim_id, action, payload FROM projection_outbox WHERE status='in_flight' ORDER BY op_id"
+        ).fetchall()
+        for op_id, claim_id, action, payload in rows:
+            args = json.loads(payload)["arguments"]
+            if action == "remember_memory":
+                match = next(
+                    (m for m in remote_active_memories if claim_id in str(m.get("content", ""))),
+                    None,
+                )
+                if match is not None:
+                    mid = match.get("id") or match.get("memoryId")
+                    rev = match.get("revision")
+                    if self.store.read(claim_id) is not None and isinstance(mid, str) and type(rev) is int:
+                        self.acknowledge(op_id, mid, rev)
+                        reconciled.append(op_id)
+            elif action == "forget_memory":
+                still_active = any(
+                    (m.get("id") or m.get("memoryId")) == args["memoryId"] for m in remote_active_memories
+                )
+                if not still_active:
+                    self.acknowledge(op_id, args["memoryId"], args["expectedRevision"] + 1)
+                    reconciled.append(op_id)
+        return reconciled
+
+    def read(self, item):
+        """All trusted reads pass strictly through the Store authority gate."""
         return self.store.read(item)
 
 

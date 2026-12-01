@@ -35,3 +35,10 @@ Five paired arms: cold, local, eager mesh, adaptive heuristic, fitted tabular po
 Pin exact upstream revisions. Use official MCP client to execute planner requests against a separate keyless local Cairn store; persist mappings and verify response schema, CAS revisions, crash recovery and stale projection refusal before live use. Separate BitAgent host must grant a job-specific budget and verify independent receipts, with durable idempotent accounting and explicit payment approval. No production relay access or transfers in this gym. Lean file proves the abstract predicate, not correspondence to Python or distributed delivery; compile with pinned toolchain before claiming proof.
 
 References: https://github.com/Cairn-ink/cairn-memory/blob/main/docs/standalone-mcp.md ; https://github.com/nostr-protocol/nips/blob/master/01.md .
+
+## Campaign deliverables (CAIRN-MESH-01..08)
+
+- [`CAMPAIGN_REPORT.md`](CAMPAIGN_REPORT.md): Full 8-stage execution report (measured, simulated, and skipped labels; preserved negative results; live Cairn MCP schema diffs; per-family bootstrap; Lean 4.35.0 proof receipt).
+- [`NETWORK_INTEGRATION_PLAN.md`](NETWORK_INTEGRATION_PLAN.md): Staged network integration architecture and separate operator-reviewed deployment checklists for Nostr, Cairn, and BitAgent.
+- [`campaign_summary.json`](campaign_summary.json): Scrubbed structured summary across Stages 01–08.
+- [`SHA256SUMS`](SHA256SUMS): SHA-256 checksums for all campaign code, tests, Lean proofs, and scrubbed reports.
