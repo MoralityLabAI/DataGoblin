@@ -1,7 +1,9 @@
 """Scripted local provider test of the actual Goose LDT profile; no model weights."""
 from __future__ import annotations
 
+import hashlib
 import json
+import subprocess
 import sys
 import tempfile
 import threading
@@ -139,11 +141,42 @@ def main() -> int:
             offered = {t["function"]["name"] for t in ci_smoke.SEEN[0]["tools"]}
             assert offered == {"ldt_status", "ldt_evidence", "load_skill"}
             assert ro["ldtOutcome"]["read_only"] and ro["ldtOutcome"]["queries"] == 0
+            # A public scripted training-split fixture tests the actual Rust receipt
+            # format. The operator-only exporter never reads model prose or a held-out config.
+            ci_smoke.SEEN.clear()
+            config.write_text(json.dumps({"task_id": "gdk-public-audit-fixture", "version": "1",
+                                          "split": "train", "teacher": TEACHER, "state_bound": 2,
+                                          "alphabet": 2}), encoding="utf-8")
+            ci_smoke.native_script = scripted
+            train = ci_smoke.run(binary, python, server.server_address[1], Path(tmp) / "train-fixture",
+                                 "--ldt-config", str(config), "--approve", "ledger", "--skill", "ldt-investigate")
+            semantic = json.dumps({"alphabet": 2, "minimal": TEACHER}, sort_keys=True, separators=(",", ":"))
+            custody = Path(tmp) / "custody.json"
+            custody.write_text(json.dumps({
+                "schema": "ldt.rollout-custody.v1", "split_inventory_complete": True,
+                "tasks": [{"task_id": "gdk-public-audit-fixture", "version": "1", "split": "train",
+                           "lineage_id": "public-fixture", "config": config.name,
+                           "config_sha256": hashlib.sha256(config.read_bytes()).hexdigest(),
+                           "semantic_sha256": hashlib.sha256(semantic.encode()).hexdigest()}],
+            }), encoding="utf-8")
+            traces = Path(tmp) / "audit-receipts.jsonl"
+            traces.write_text(json.dumps(train) + "\n", encoding="utf-8")
+            audit_out = Path(tmp) / "audit-out"
+            audited = subprocess.run(
+                [python, "-m", "datagoblin.ldt.rollout_audit", "--custody", str(custody),
+                 "--receipts", str(traces), "--out", str(audit_out)],
+                cwd=ci_smoke.ROOT, capture_output=True, text=True, check=True, timeout=30,
+            )
+            audit_manifest = json.loads(audited.stdout)
+            assert audit_manifest["candidate_rows"] == 1, audit_manifest
+            assert not audit_manifest["training_ready"] and not audit_manifest["promotion_eligible"]
+            candidate = json.loads((audit_out / "sft.jsonl").read_text(encoding="utf-8"))
+            assert candidate["split"] == "train" and not candidate["training_ready"]
             print(json.dumps({"ok": True, "verified": True, "queries": 5, "replay_queries": 5,
                               "planner_verified": True, "planner_queries": planned["ldtOutcome"]["queries"],
                               "repair_verified": True, "repair_queries": repaired["ldtOutcome"]["queries"],
                               "local_edit_verified": True, "local_edit_queries": edited["ldtOutcome"]["queries"],
-                              "read_only": True}))
+                              "rollout_audit_rows": audit_manifest["candidate_rows"], "read_only": True}))
     finally:
         server.shutdown()
     return 0
