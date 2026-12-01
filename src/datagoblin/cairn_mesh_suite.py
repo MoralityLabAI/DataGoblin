@@ -3,11 +3,22 @@
 from __future__ import annotations
 
 import hmac
+import json
+import math
 import sqlite3
+import time
 from dataclasses import dataclass
 from typing import Any
 
 from datagoblin.cairn_mesh import Store, canonical, digest, is_hex
+
+
+def _is_strict_int(value: Any) -> bool:
+    return type(value) is int
+
+
+def _is_finite_nonneg_number(value: Any) -> bool:
+    return type(value) in (int, float) and math.isfinite(value) and value >= 0.0
 
 # BitAgent launch-kernel contract (patrickdugan/BitAgent@1cfe7e01, remoteWalletProtocol.ts):
 # reject any secret, raw signed transaction, or PSBT material at the capability/broker seam.
@@ -63,6 +74,20 @@ class CapabilityGrant:
     expires_at: int
     issuer: str
     funded_execution_allowed: bool = False
+
+    def __post_init__(self) -> None:
+        if not _is_finite_nonneg_number(self.max_cpu_seconds):
+            raise ValueError("nonfinite or negative max_cpu_seconds")
+        if not _is_strict_int(self.max_ram_mb) or self.max_ram_mb < 0:
+            raise ValueError("invalid max_ram_mb")
+        if not _is_strict_int(self.max_bytes) or self.max_bytes < 0:
+            raise ValueError("invalid max_bytes")
+        if not _is_strict_int(self.max_budget) or self.max_budget < 0:
+            raise ValueError("invalid max_budget")
+        if not _is_strict_int(self.expires_at) or self.expires_at < 0:
+            raise ValueError("invalid expires_at")
+        if type(self.funded_execution_allowed) is not bool:
+            raise ValueError("invalid funded_execution_allowed")
 
     def payload(self) -> dict[str, Any]:
         return {
@@ -123,23 +148,33 @@ def verify_capability_grant(
             return False, "invalid_signature", None
         if body.get("funded_execution_allowed") is not False:
             return False, "production_payment_gate_closed", None
+        if not _is_finite_nonneg_number(body.get("max_cpu_seconds")):
+            return False, "nonfinite_resource", None
+        for int_field in ("max_ram_mb", "max_bytes", "max_budget", "expires_at"):
+            if not _is_strict_int(body.get(int_field)) or body[int_field] < 0:
+                return False, "malformed_grant", None
+        allowed_raw = body.get("allowed_actors")
+        if not isinstance(allowed_raw, list) or not all(isinstance(a, str) and a for a in allowed_raw):
+            return False, "malformed_grant", None
         grant = CapabilityGrant(
             grant_id=str(body["grant_id"]),
             task_id=str(body["task_id"]),
             verifier_id=str(body["verifier_id"]),
             owner_scope=str(body["owner_scope"]),
-            allowed_actors=tuple(body["allowed_actors"]),
+            allowed_actors=tuple(allowed_raw),
             max_cpu_seconds=float(body["max_cpu_seconds"]),
-            max_ram_mb=int(body["max_ram_mb"]),
-            max_bytes=int(body["max_bytes"]),
-            max_budget=int(body["max_budget"]),
-            expires_at=int(body["expires_at"]),
+            max_ram_mb=body["max_ram_mb"],
+            max_bytes=body["max_bytes"],
+            max_budget=body["max_budget"],
+            expires_at=body["expires_at"],
             issuer=issuer,
             funded_execution_allowed=False,
         )
     except (KeyError, TypeError, ValueError):
         return False, "malformed_grant", None
 
+    if not _is_strict_int(now) or now < 0:
+        return False, "invalid_timestamp", None
     if not grant.owner_scope or "*" in grant.allowed_actors:
         return False, "wildcard_scope_denied", None
     if actor not in grant.allowed_actors:
@@ -150,13 +185,19 @@ def verify_capability_grant(
         return False, "verifier_mismatch", None
     if now > grant.expires_at:
         return False, "grant_expired", None
-    if requested_cpu_s < 0 or requested_cpu_s > grant.max_cpu_seconds:
+    if not _is_finite_nonneg_number(requested_cpu_s):
+        return False, "nonfinite_resource", None
+    if requested_cpu_s > grant.max_cpu_seconds:
         return False, "cpu_cap_exceeded", None
-    if requested_ram_mb < 0 or requested_ram_mb > grant.max_ram_mb:
+    if not _is_strict_int(requested_ram_mb) or requested_ram_mb < 0:
+        return False, "invalid_ram_request", None
+    if requested_ram_mb > grant.max_ram_mb:
         return False, "ram_cap_exceeded", None
-    if requested_bytes < 0 or requested_bytes > grant.max_bytes:
+    if not _is_strict_int(requested_bytes) or requested_bytes < 0:
+        return False, "invalid_bytes_request", None
+    if requested_bytes > grant.max_bytes:
         return False, "bytes_cap_exceeded", None
-    if type(requested_budget) is not int or requested_budget < 0 or requested_budget > grant.max_budget:
+    if not _is_strict_int(requested_budget) or requested_budget < 0 or requested_budget > grant.max_budget:
         return False, "budget_cap_exceeded", None
     return True, "ok", grant
 
@@ -164,49 +205,99 @@ def verify_capability_grant(
 class DurableSettlementLedger:
     """Durable SQLite reservation/commit/release ledger for simulated BitAgent balances only.
 
-    Production payment gate is permanently closed (`funded_execution_allowed=False`).
+    Uses explicit `BEGIN IMMEDIATE` transactions, cumulative per-grant budget enforcement,
+    grant expiry checks at settlement, and strict actor binding. Production payment gate
+    is permanently closed (`funded_execution_allowed=False`).
     """
 
-    def __init__(self, issuer_keys: dict[str, bytes], path: str = ":memory:"):
+    def __init__(
+        self,
+        issuer_keys: dict[str, bytes],
+        path: str = ":memory:",
+        *,
+        max_retries: int = 8,
+        retry_delay_s: float = 0.01,
+    ):
         self.issuer_keys = dict(issuer_keys)
         self.funded_execution_allowed = False
-        self.db = sqlite3.connect(path)
-        self.db.executescript("""
-            CREATE TABLE IF NOT EXISTS accounts(
-                owner_scope TEXT PRIMARY KEY,
-                balance INTEGER NOT NULL,
-                reserved INTEGER NOT NULL DEFAULT 0
-            );
-            CREATE TABLE IF NOT EXISTS reservations(
-                job_id TEXT PRIMARY KEY,
-                grant_id TEXT NOT NULL,
-                grant_hash TEXT NOT NULL,
-                owner_scope TEXT NOT NULL,
-                task_id TEXT NOT NULL,
-                actor TEXT NOT NULL,
-                verifier_id TEXT NOT NULL,
-                amount INTEGER NOT NULL,
-                settled_amount INTEGER NOT NULL DEFAULT 0,
-                status TEXT NOT NULL,
-                claim_id TEXT,
-                receipt_hash TEXT,
-                updated_at INTEGER NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS settlement_claims(
-                task_id TEXT NOT NULL,
-                claim_id TEXT NOT NULL,
-                job_id TEXT NOT NULL,
-                PRIMARY KEY(task_id, claim_id)
-            );
-        """)
+        self.max_retries = max_retries
+        self.retry_delay_s = retry_delay_s
+        self.db = sqlite3.connect(path, timeout=5.0, isolation_level=None)
+        if path != ":memory:":
+            self.db.execute("PRAGMA journal_mode=WAL")
+        self.db.execute("PRAGMA busy_timeout=5000")
+        self._exec_immediate(
+            lambda: self.db.executescript("""
+                CREATE TABLE IF NOT EXISTS accounts(
+                    owner_scope TEXT PRIMARY KEY,
+                    balance INTEGER NOT NULL,
+                    reserved INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE TABLE IF NOT EXISTS grant_usage(
+                    grant_id TEXT PRIMARY KEY,
+                    max_budget INTEGER NOT NULL,
+                    reserved INTEGER NOT NULL DEFAULT 0,
+                    committed INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE TABLE IF NOT EXISTS reservations(
+                    job_id TEXT PRIMARY KEY,
+                    grant_id TEXT NOT NULL,
+                    grant_hash TEXT NOT NULL,
+                    owner_scope TEXT NOT NULL,
+                    task_id TEXT NOT NULL,
+                    actor TEXT NOT NULL,
+                    allowed_commit_actors TEXT NOT NULL,
+                    verifier_id TEXT NOT NULL,
+                    amount INTEGER NOT NULL,
+                    settled_amount INTEGER NOT NULL DEFAULT 0,
+                    expires_at INTEGER NOT NULL,
+                    status TEXT NOT NULL,
+                    claim_id TEXT,
+                    receipt_hash TEXT,
+                    updated_at INTEGER NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS settlement_claims(
+                    task_id TEXT NOT NULL,
+                    claim_id TEXT NOT NULL,
+                    job_id TEXT NOT NULL,
+                    PRIMARY KEY(task_id, claim_id)
+                );
+            """)
+        )
 
     def close(self) -> None:
         self.db.close()
 
+    def _exec_immediate(self, fn):
+        last_err = None
+        for attempt in range(self.max_retries + 1):
+            try:
+                return fn()
+            except sqlite3.OperationalError as exc:
+                last_err = exc
+                if attempt < self.max_retries and self.retry_delay_s > 0:
+                    time.sleep(self.retry_delay_s)
+        raise sqlite3.OperationalError(f"ledger retries exhausted: {last_err}")
+
+    def _tx(self, fn):
+        def run_once():
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                result = fn()
+                self.db.execute("COMMIT")
+                return result
+            except Exception:
+                if self.db.in_transaction:
+                    self.db.execute("ROLLBACK")
+                raise
+
+        return self._exec_immediate(run_once)
+
     def credit_simulated(self, owner_scope: str, amount: int) -> None:
-        if not owner_scope or type(amount) is not int or amount < 0:
+        if not owner_scope or not _is_strict_int(amount) or amount < 0:
             raise ValueError("invalid simulated credit")
-        with self.db:
+
+        def op():
             row = self.db.execute("SELECT balance FROM accounts WHERE owner_scope=?", (owner_scope,)).fetchone()
             if row is None:
                 self.db.execute(
@@ -216,6 +307,8 @@ class DurableSettlementLedger:
             else:
                 self.db.execute("UPDATE accounts SET balance=balance+? WHERE owner_scope=?", (amount, owner_scope))
 
+        self._tx(op)
+
     def account_state(self, owner_scope: str) -> dict[str, int]:
         row = self.db.execute(
             "SELECT balance, reserved FROM accounts WHERE owner_scope=?", (owner_scope,)
@@ -223,6 +316,19 @@ class DurableSettlementLedger:
         if row is None:
             return {"balance": 0, "reserved": 0, "available": 0}
         return {"balance": row[0], "reserved": row[1], "available": row[0] - row[1]}
+
+    def grant_state(self, grant_id: str) -> dict[str, int] | None:
+        row = self.db.execute(
+            "SELECT max_budget, reserved, committed FROM grant_usage WHERE grant_id=?", (grant_id,)
+        ).fetchone()
+        if row is None:
+            return None
+        return {
+            "max_budget": row[0],
+            "reserved": row[1],
+            "committed": row[2],
+            "remaining": row[0] - row[1] - row[2],
+        }
 
     def execute_production_payment(self, *args: Any, **kwargs: Any) -> None:
         raise PermissionError("production_payment_gate_closed: fundedExecutionAllowed=false")
@@ -240,6 +346,7 @@ class DurableSettlementLedger:
         requested_cpu_s: float = 1.0,
         requested_ram_mb: int = 256,
         requested_bytes: int = 4096,
+        allowed_commit_actors: tuple[str, ...] | None = None,
     ) -> dict[str, Any]:
         if not isinstance(job_id, str) or not 1 <= len(job_id) <= 128:
             return {"ok": False, "reason": "invalid_job_id"}
@@ -257,9 +364,34 @@ class DurableSettlementLedger:
         )
         if not ok or grant is None:
             return {"ok": False, "reason": reason}
-        with self.db:
+        if allowed_commit_actors is None:
+            commit_actors = [actor]
+        else:
+            if not allowed_commit_actors or not all(a in grant.allowed_actors for a in allowed_commit_actors):
+                return {"ok": False, "reason": "unauthorized_actor"}
+            commit_actors = sorted(set(allowed_commit_actors))
+
+        def op():
             if self.db.execute("SELECT 1 FROM reservations WHERE job_id=?", (job_id,)).fetchone():
                 return {"ok": False, "reason": "duplicate_job_id"}
+            gu = self.db.execute(
+                "SELECT max_budget, reserved, committed FROM grant_usage WHERE grant_id=?",
+                (grant.grant_id,),
+            ).fetchone()
+            if gu is None:
+                if amount > grant.max_budget:
+                    return {"ok": False, "reason": "grant_budget_exhausted"}
+                self.db.execute(
+                    "INSERT INTO grant_usage(grant_id, max_budget, reserved, committed) VALUES (?,?,0,0)",
+                    (grant.grant_id, grant.max_budget),
+                )
+                g_max, g_res, g_com = grant.max_budget, 0, 0
+            else:
+                g_max, g_res, g_com = gu
+                if g_max != grant.max_budget:
+                    return {"ok": False, "reason": "grant_cap_mismatch"}
+            if g_res + g_com + amount > g_max:
+                return {"ok": False, "reason": "grant_budget_exhausted"}
             acct = self.db.execute(
                 "SELECT balance, reserved FROM accounts WHERE owner_scope=?", (grant.owner_scope,)
             ).fetchone()
@@ -269,9 +401,13 @@ class DurableSettlementLedger:
                 "UPDATE accounts SET reserved=reserved+? WHERE owner_scope=?", (amount, grant.owner_scope)
             )
             self.db.execute(
-                "INSERT INTO reservations(job_id, grant_id, grant_hash, owner_scope, task_id, actor, verifier_id, "
-                "amount, settled_amount, status, claim_id, receipt_hash, updated_at) "
-                "VALUES (?,?,?,?,?,?,?,?,0,'reserved',NULL,NULL,?)",
+                "UPDATE grant_usage SET reserved=reserved+? WHERE grant_id=?", (amount, grant.grant_id)
+            )
+            self.db.execute(
+                "INSERT INTO reservations(job_id, grant_id, grant_hash, owner_scope, task_id, actor, "
+                "allowed_commit_actors, verifier_id, amount, settled_amount, expires_at, status, "
+                "claim_id, receipt_hash, updated_at) "
+                "VALUES (?,?,?,?,?,?,?,?,?,0,?,'reserved',NULL,NULL,?)",
                 (
                     job_id,
                     grant.grant_id,
@@ -279,12 +415,19 @@ class DurableSettlementLedger:
                     grant.owner_scope,
                     task_id,
                     actor,
+                    json.dumps(commit_actors),
                     verifier_id,
                     amount,
+                    grant.expires_at,
                     now,
                 ),
             )
-        return {"ok": True, "reason": "reserved", "job_id": job_id, "reserved_amount": amount}
+            return {"ok": True, "reason": "reserved", "job_id": job_id, "reserved_amount": amount}
+
+        try:
+            return self._tx(op)
+        except sqlite3.OperationalError:
+            return {"ok": False, "reason": "overloaded"}
 
     def commit(
         self,
@@ -295,32 +438,61 @@ class DurableSettlementLedger:
         verifier_id: str,
         now: int,
         actual_cost: int | None = None,
+        actor: str | None = None,
     ) -> dict[str, Any]:
-        with self.db:
+        if not _is_strict_int(now) or now < 0:
+            return {"ok": False, "reason": "invalid_timestamp"}
+
+        def op():
             row = self.db.execute(
-                "SELECT grant_id, grant_hash, owner_scope, task_id, actor, verifier_id, amount, status "
-                "FROM reservations WHERE job_id=?",
+                "SELECT grant_id, grant_hash, owner_scope, task_id, actor, allowed_commit_actors, "
+                "verifier_id, amount, expires_at, status FROM reservations WHERE job_id=?",
                 (job_id,),
             ).fetchone()
             if row is None:
                 return {"ok": False, "reason": "unknown_job_id"}
-            grant_id, grant_hash, owner_scope, task_id, actor, expected_verifier, reserved_amt, status = row
+            (
+                grant_id,
+                grant_hash,
+                owner_scope,
+                task_id,
+                reserved_actor,
+                allowed_actors_json,
+                expected_verifier,
+                reserved_amt,
+                expires_at,
+                status,
+            ) = row
             if status != "reserved":
                 return {"ok": False, "reason": f"duplicate_or_closed_settlement:{status}"}
+            if now > expires_at:
+                return {"ok": False, "reason": "grant_expired"}
             if verifier_id != expected_verifier:
                 return {"ok": False, "reason": "verifier_mismatch"}
-            body = store.read(claim_id)
+            allowed_actors = json.loads(allowed_actors_json)
+            if actor is not None:
+                if actor not in allowed_actors:
+                    return {"ok": False, "reason": "actor_mismatch"}
+                expected_author = actor
+            else:
+                expected_author = reserved_actor
+            try:
+                body = store.read(claim_id)
+            except sqlite3.OperationalError:
+                return {"ok": False, "reason": "overloaded"}
             if body is None:
                 return {"ok": False, "reason": "revoked_or_inactive_claim"}
             if body.get("task") != task_id:
                 return {"ok": False, "reason": "claim_task_mismatch"}
-            # Prevent duplicate settlement of the exact same (task_id, claim_id) across distinct jobs
+            claim_author = body.get("author")
+            if claim_author not in allowed_actors or claim_author != expected_author:
+                return {"ok": False, "reason": "claim_author_mismatch"}
             if self.db.execute(
                 "SELECT 1 FROM settlement_claims WHERE task_id=? AND claim_id=?", (task_id, claim_id)
             ).fetchone():
                 return {"ok": False, "reason": "duplicate_claim_settlement"}
             cost = reserved_amt if actual_cost is None else actual_cost
-            if type(cost) is not int or not 0 <= cost <= reserved_amt:
+            if not _is_strict_int(cost) or not 0 <= cost <= reserved_amt:
                 return {"ok": False, "reason": "invalid_actual_cost"}
             receipt_body = {
                 "job_id": job_id,
@@ -328,7 +500,7 @@ class DurableSettlementLedger:
                 "grant_hash": grant_hash,
                 "owner_scope": owner_scope,
                 "task_id": task_id,
-                "actor": actor,
+                "actor": expected_author,
                 "verifier_id": verifier_id,
                 "claim_id": claim_id,
                 "settled_amount": cost,
@@ -341,6 +513,10 @@ class DurableSettlementLedger:
                 (cost, reserved_amt, owner_scope),
             )
             self.db.execute(
+                "UPDATE grant_usage SET reserved=reserved-?, committed=committed+? WHERE grant_id=?",
+                (reserved_amt, cost, grant_id),
+            )
+            self.db.execute(
                 "UPDATE reservations SET settled_amount=?, status='committed', claim_id=?, "
                 "receipt_hash=?, updated_at=? WHERE job_id=?",
                 (cost, claim_id, receipt_hash, now, job_id),
@@ -349,25 +525,38 @@ class DurableSettlementLedger:
                 "INSERT INTO settlement_claims(task_id, claim_id, job_id) VALUES (?,?,?)",
                 (task_id, claim_id, job_id),
             )
-        return {"ok": True, "reason": "committed", "receipt_hash": receipt_hash, "receipt": receipt_body}
+            return {"ok": True, "reason": "committed", "receipt_hash": receipt_hash, "receipt": receipt_body}
+
+        try:
+            return self._tx(op)
+        except sqlite3.OperationalError:
+            return {"ok": False, "reason": "overloaded"}
 
     def release(self, job_id: str, *, now: int, reason: str = "released") -> dict[str, Any]:
-        with self.db:
+        def op():
             row = self.db.execute(
-                "SELECT owner_scope, amount, status FROM reservations WHERE job_id=?", (job_id,)
+                "SELECT grant_id, owner_scope, amount, status FROM reservations WHERE job_id=?", (job_id,)
             ).fetchone()
             if row is None:
                 return {"ok": False, "reason": "unknown_job_id"}
-            owner_scope, reserved_amt, status = row
+            grant_id, owner_scope, reserved_amt, status = row
             if status != "reserved":
                 return {"ok": False, "reason": f"cannot_release:{status}"}
             self.db.execute(
                 "UPDATE accounts SET reserved=reserved-? WHERE owner_scope=?", (reserved_amt, owner_scope)
             )
             self.db.execute(
+                "UPDATE grant_usage SET reserved=reserved-? WHERE grant_id=?", (reserved_amt, grant_id)
+            )
+            self.db.execute(
                 "UPDATE reservations SET status='released', updated_at=? WHERE job_id=?", (now, job_id)
             )
-        return {"ok": True, "reason": reason, "job_id": job_id, "released_amount": reserved_amt}
+            return {"ok": True, "reason": reason, "job_id": job_id, "released_amount": reserved_amt}
+
+        try:
+            return self._tx(op)
+        except sqlite3.OperationalError:
+            return {"ok": False, "reason": "overloaded"}
 
 
 class DistributedBountyMarket:
@@ -423,6 +612,7 @@ class DistributedBountyMarket:
             verifier_id=verifier_id,
             amount=reward,
             now=now,
+            allowed_commit_actors=allowed_workers,
         )
         if not res["ok"]:
             return res
@@ -497,6 +687,7 @@ class DistributedBountyMarket:
             verifier_id=verifier_id,
             now=now,
             actual_cost=bounty["reward"],
+            actor=worker,
         )
         if not commit_res["ok"]:
             self.attributions.append(

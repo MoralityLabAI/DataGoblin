@@ -42,3 +42,10 @@ References: https://github.com/Cairn-ink/cairn-memory/blob/main/docs/standalone-
 - [`NETWORK_INTEGRATION_PLAN.md`](NETWORK_INTEGRATION_PLAN.md): Staged network integration architecture and separate operator-reviewed deployment checklists for Nostr, Cairn, and BitAgent.
 - [`campaign_summary.json`](campaign_summary.json): Scrubbed structured summary across Stages 01–08.
 - [`SHA256SUMS`](SHA256SUMS): SHA-256 checksums for all campaign code, tests, Lean proofs, and scrubbed reports.
+
+## Follow-up campaign deliverables (CAIRN-MESH-09..16)
+
+- [`CAMPAIGN_REPORT_09_16.md`](CAMPAIGN_REPORT_09_16.md): Authority hardening, live Cairn recovery matrix, 8-agent loopback Nostr federation, adaptive self-model, selective LDT VoC, evidence routing, specialization, 1,024-episode Store-backed tournament, finite-horizon DP oracle, and ranked next hypotheses.
+- [`campaign_09_16_summary.json`](campaign_09_16_summary.json): Scrubbed structured summary across MESH-09..16.
+- [`per_root_outcomes_mesh16.json`](per_root_outcomes_mesh16.json): Per-root diagnostic outcomes across all 5 tournament arms.
+- [`SHA256SUMS_09_16`](SHA256SUMS_09_16): SHA-256 checksums for all MESH-09..16 code, tests, GDK config, Lean proofs, and scrubbed docs.

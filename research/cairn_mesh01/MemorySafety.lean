@@ -256,3 +256,153 @@ def expectedDifferentialTrace : List Bool :=
 theorem differential_fixture_verified :
     differentialTrace = expectedDifferentialTrace := by
   decide
+
+/-!
+## CAIRN-MESH-09 Hardened Authority & Settlement Invariants
+
+Extends the settlement model with:
+- Grant expiry enforcement at settlement (`now ≤ grant.expiresAt`)
+- Cumulative per-grant budget conservation (`grantUsed + cost ≤ grant.maxBudget`)
+- Strict actor binding (caller actor ∈ grant.allowedActors ∧ claim.author == actor)
+- Interleaved revocation race safety (revoking before commit guarantees refusal)
+-/
+
+abbrev GrantId := Nat
+
+structure HardenedGrant where
+  grantId : GrantId
+  maxBudget : Nat
+  expiresAt : Nat
+  allowedActors : List AuthorId
+  deriving DecidableEq, Repr
+
+structure HardenedLedger where
+  cap : Nat
+  spent : Nat
+  grantSpent : GrantId → Nat
+  settled : List JobId
+
+def claimAuthor (st : MeshState) (cid : ClaimId) : Option AuthorId :=
+  (findClaim st.claims cid).map (fun c => c.author)
+
+def updateGrantSpent (f : GrantId → Nat) (gid : GrantId) (delta : Nat) : GrantId → Nat :=
+  fun g => if g == gid then f g + delta else f g
+
+def settleHardened (st : MeshState) (fuel : Nat) (ledger : HardenedLedger)
+    (grant : HardenedGrant) (job : JobId) (actor : AuthorId) (cid : ClaimId)
+    (cost : Nat) (now : Nat) : Option HardenedLedger :=
+  if job ∈ ledger.settled then
+    none
+  else if now > grant.expiresAt then
+    none
+  else if actor ∉ grant.allowedActors then
+    none
+  else if claimAuthor st cid != some actor then
+    none
+  else if activeFuel st fuel cid = false then
+    none
+  else if ledger.spent + cost ≤ ledger.cap ∧ ledger.grantSpent grant.grantId + cost ≤ grant.maxBudget then
+    some {
+      cap := ledger.cap
+      spent := ledger.spent + cost
+      grantSpent := updateGrantSpent ledger.grantSpent grant.grantId cost
+      settled := job :: ledger.settled
+    }
+  else
+    none
+
+theorem settleHardened_refuses_expired (st : MeshState) (fuel : Nat) (ledger : HardenedLedger)
+    (grant : HardenedGrant) (job : JobId) (actor : AuthorId) (cid : ClaimId)
+    (cost now : Nat) (hExp : now > grant.expiresAt) :
+    settleHardened st fuel ledger grant job actor cid cost now = none := by
+  simp [settleHardened, hExp]
+
+theorem settleHardened_refuses_wrong_actor (st : MeshState) (fuel : Nat) (ledger : HardenedLedger)
+    (grant : HardenedGrant) (job : JobId) (actor : AuthorId) (cid : ClaimId)
+    (cost now : Nat) (hActor : actor ∉ grant.allowedActors) :
+    settleHardened st fuel ledger grant job actor cid cost now = none := by
+  simp [settleHardened, hActor]
+
+theorem settleHardened_refuses_claim_author_mismatch (st : MeshState) (fuel : Nat)
+    (ledger : HardenedLedger) (grant : HardenedGrant) (job : JobId) (actor : AuthorId)
+    (cid : ClaimId) (cost now : Nat) (hMismatch : claimAuthor st cid ≠ some actor) :
+    settleHardened st fuel ledger grant job actor cid cost now = none := by
+  have hBne : (claimAuthor st cid != some actor) = true := by
+    simp [bne_iff_ne, hMismatch]
+  simp [settleHardened, hBne]
+
+theorem settleHardened_preserves_caps (st : MeshState) (fuel : Nat)
+    (ledger ledger' : HardenedLedger) (grant : HardenedGrant) (job : JobId)
+    (actor : AuthorId) (cid : ClaimId) (cost now : Nat)
+    (hOk : settleHardened st fuel ledger grant job actor cid cost now = some ledger') :
+    ledger'.spent ≤ ledger'.cap ∧ ledger'.grantSpent grant.grantId ≤ grant.maxBudget := by
+  unfold settleHardened at hOk
+  split at hOk
+  · contradiction
+  · split at hOk
+    · contradiction
+    · split at hOk
+      · contradiction
+      · split at hOk
+        · contradiction
+        · split at hOk
+          · contradiction
+          · split at hOk
+            · rename_i hBounds
+              cases hOk
+              simp [updateGrantSpent, hBounds.1, hBounds.2]
+            · contradiction
+
+theorem settleHardened_refuses_duplicate_job (st : MeshState) (fuel : Nat)
+    (ledger ledger' : HardenedLedger) (grant grant2 : HardenedGrant) (job : JobId)
+    (actor actor2 : AuthorId) (cid cid2 : ClaimId) (cost cost2 now now2 : Nat)
+    (hFirst : settleHardened st fuel ledger grant job actor cid cost now = some ledger') :
+    settleHardened st fuel ledger' grant2 job actor2 cid2 cost2 now2 = none := by
+  unfold settleHardened at hFirst
+  split at hFirst
+  · contradiction
+  · split at hFirst
+    · contradiction
+    · split at hFirst
+      · contradiction
+      · split at hFirst
+        · contradiction
+        · split at hFirst
+          · contradiction
+          · split at hFirst
+            · cases hFirst
+              simp [settleHardened]
+            · contradiction
+
+theorem settleHardened_refuses_after_revocation_race (st : MeshState) (fuel : Nat)
+    (ledger : HardenedLedger) (grant : HardenedGrant) (job : JobId) (actor : AuthorId)
+    (cid : ClaimId) (rec : ClaimRecord) (cost now : Nat)
+    (hFind : findClaim st.claims cid = some rec) :
+    let stRevoked : MeshState := ⟨st.claims, ⟨cid, rec.author⟩ :: st.revocations⟩
+    settleHardened stRevoked (fuel + 1) ledger grant job actor cid cost now = none := by
+  intro stRevoked
+  have hRev : isAuthorRevoked stRevoked.revocations cid rec.author = true := by
+    simp [stRevoked, isAuthorRevoked]
+  have hInactive : activeFuel stRevoked (fuel + 1) cid = false :=
+    author_revoked_denied stRevoked fuel cid rec hFind hRev
+  simp [settleHardened, hInactive]
+
+def hardenedDifferentialTrace : List Bool :=
+  let sValid : MeshState := ⟨[fixtureRoot, fixtureChild], []⟩
+  let sRevoked : MeshState := ⟨[fixtureRoot, fixtureChild], [fixtureRevRoot]⟩
+  let g : HardenedGrant := ⟨1, 25, 2000, [10, 20]⟩
+  let l0 : HardenedLedger := ⟨100, 0, fun _ => 0, []⟩
+  let l1 := (settleHardened sValid 4 l0 g 201 20 2 20 1900).getD l0
+  [
+    (settleHardened sValid 4 l0 g 200 20 2 20 2001).isSome,   -- 0: false (expired at commit)
+    (settleHardened sValid 4 l0 g 201 10 2 20 1900).isSome,   -- 1: false (claim authored by 20, actor 10)
+    (settleHardened sValid 4 l0 g 201 99 2 20 1900).isSome,   -- 2: false (actor 99 not in allowedActors)
+    (settleHardened sValid 4 l0 g 201 20 2 20 1900).isSome,   -- 3: true  (valid first settlement, 20/25)
+    (settleHardened sValid 4 l1 g 202 20 2 10 1901).isSome,   -- 4: false (cumulative grant overspend 20+10>25)
+    (settleHardened sValid 4 l1 g 203 20 2 5 1902).isSome,    -- 5: true  (within cumulative grant cap 20+5<=25)
+    (settleHardened sRevoked 4 l1 g 204 20 2 5 1903).isSome   -- 6: false (revocation race denies commit)
+  ]
+
+theorem hardened_differential_verified :
+    hardenedDifferentialTrace = [false, false, false, true, false, true, false] := by
+  decide
