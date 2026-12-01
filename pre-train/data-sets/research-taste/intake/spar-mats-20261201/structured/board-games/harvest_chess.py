@@ -26,7 +26,7 @@ def file_sha(path):
             h.update(b)
     return h.hexdigest()
 
-def moves(text):
+def moves(text, minimum_plies=16):
     # Source uses compact SAN move numbers. Reject comments, headers, variations,
     # malformed and ambiguous moves instead of allowing a tolerant PGN parser
     # to silently discard them. Outcome strings are omitted from all training text.
@@ -58,11 +58,14 @@ def moves(text):
         if word!=actual:
             raise ValueError("noncanonical SAN")
         san.append(actual); uci.append(mv.uci()); board.push(mv); marker=None
-    if marker is not None or len(uci)<16:
+    if marker is not None or len(uci)<minimum_plies:
         raise ValueError("short or dangling transcript")
     # Only the moves are verified, not historical game outcomes or source completeness.
     rendered=" ".join((f"{i//2+1}."+s if i%2==0 else s) for i,s in enumerate(san))
-    return rendered, sha(" ".join(uci)), sha(" ".join(uci[:16])),len(uci)
+    # Include short prefix identities so legal short probe games are held without
+    # making the source scan impossible. No move sequence is exposed by the hashes.
+    prefixes = tuple(sha(" ".join(uci[:i])) for i in range(1, min(16,len(uci))+1))
+    return rendered, sha(" ".join(uci)), prefixes[-1],len(uci),prefixes
 
 def records(path,kind):
     if kind=="parquet":
@@ -98,30 +101,42 @@ def main():
         raise ValueError("source probe holdout must be scanned exhaustively")
     sys.path.insert(0,str(ROOT.parents[4]/"next-1150m"))
     from harvest_public_code import tokenizer
-    tok=tokenizer()
+    tok=tokenizer() if role!="source_probe_holdout" else None
     if a.output.exists(): raise ValueError("output exists")
     a.output.mkdir(parents=True)
     con=sqlite3.connect(a.ledger)
-    con.execute("CREATE TABLE IF NOT EXISTS held(prefix TEXT PRIMARY KEY)")
-    con.execute("CREATE TABLE IF NOT EXISTS seen(root TEXT PRIMARY KEY)")
     con.execute("CREATE TABLE IF NOT EXISTS flags(key TEXT PRIMARY KEY)")
-    if role!="source_probe_holdout" and not con.execute("SELECT 1 FROM flags WHERE key='probe_scan_complete'").fetchone():
-        raise ValueError("scan pinned individual probe set into ledger first")
+    # Version the holdout flag and tables. Earlier ledgers cannot satisfy v2.
+    con.execute("CREATE TABLE IF NOT EXISTS held_v2(prefix TEXT PRIMARY KEY, plies INTEGER NOT NULL)")
+    con.execute("CREATE TABLE IF NOT EXISTS seen_v2(root TEXT PRIMARY KEY)")
+    flag = "probe_scan_complete_v2:" + PINS["individual_100mb"][0]
+    if role!="source_probe_holdout" and not con.execute("SELECT 1 FROM flags WHERE key=?",(flag,)).fetchone():
+        raise ValueError("scan pinned individual probe set into ledger with v2 first")
+    if role=="source_probe_holdout" and con.execute("SELECT 1 FROM seen_v2 LIMIT 1").fetchone():
+        raise ValueError("probe scan must precede candidate output; use a fresh ledger")
+    if role=="source_probe_holdout":
+        import pyarrow.parquet as pq
+        expected_probe_rows = pq.ParquetFile(a.input).metadata.num_rows
+        if expected_probe_rows <= 0:
+            raise ValueError("empty probe set")
     stats=Counter(); reached_eof=True
     with (a.output/"chess.candidates.jsonl").open("x",encoding="utf-8") as out:
         for n,raw in enumerate(records(a.input,fmt),1):
             if a.max_rows and n>a.max_rows: reached_eof=False;break
             stats["rows_read"]+=1
-            try: text,root,prefix,nplies=moves(raw)
+            try: text,root,prefix,nplies,prefixes=moves(raw, minimum_plies=1 if role=="source_probe_holdout" else 16)
             except ValueError:
                 stats["parse_or_legal_hold"]+=1; continue
             stats["legal_transcripts"]+=1
             if role=="source_probe_holdout":
-                con.execute("INSERT OR IGNORE INTO held VALUES (?)",(prefix,))
-                stats["source_probe_holdout_rows"]+=1; continue
-            if con.execute("SELECT 1 FROM held WHERE prefix=?",(prefix,)).fetchone():
+                con.execute("INSERT OR IGNORE INTO held_v2 VALUES (?,?)",(prefix,min(16,nplies)))
+                stats["source_probe_holdout_rows"]+=1
+                stats["short_probe_rows"]+=int(nplies<16)
+                continue
+            marks = ",".join("?" for _ in prefixes)
+            if con.execute("SELECT 1 FROM held_v2 WHERE prefix IN ("+marks+") LIMIT 1",prefixes).fetchone():
                 stats["source_probe_overlap"]+=1;continue
-            if con.execute("SELECT 1 FROM seen WHERE root=?",(root,)).fetchone():
+            if con.execute("SELECT 1 FROM seen_v2 WHERE root=?",(root,)).fetchone():
                 stats["exact_duplicate"]+=1;continue
             positions=len(tok.encode(text,add_special_tokens=False).ids)
             if a.max_tokens and stats["candidate_positions"]+positions>a.max_tokens:
@@ -131,16 +146,17 @@ def main():
             split="candidate_train" if bucket<90 else "candidate_dev" if bucket<95 else "candidate_test"
             row={"id":"SM-CHESS-"+root,"kind":"legal_chess_transcript_candidate","lane":"games","text":text,"root_sha256":root,"prefix_group_sha256":prefix,"provisional_split":split,"plies":nplies,"source":{"dataset":ds,"revision":rev,"source_sha256":digest,"archive_family":a.source,"row":n},"candidate_positions":positions,"accepted_tokens":0,"review":"rights, full source and global overlap pending"}
             out.write(json.dumps(row,ensure_ascii=False)+"\n")
-            con.execute("INSERT INTO seen VALUES (?)",(root,))
+            con.execute("INSERT INTO seen_v2 VALUES (?)",(root,))
             stats["candidate_rows"]+=1;stats["candidate_positions"]+=positions
             stats[split+"_positions"]+=positions
         if role=="source_probe_holdout" and reached_eof:
             # Any unparsed probe row can hide overlap. Fail closed.
-            if stats["parse_or_legal_hold"]: raise ValueError("unresolved probe rows; inspect parser before training scan")
-            con.execute("INSERT OR IGNORE INTO flags VALUES ('probe_scan_complete')")
+            if stats["parse_or_legal_hold"] or stats["rows_read"]!=expected_probe_rows:
+                raise ValueError("unresolved or incomplete probe rows; inspect before training scan")
+            con.execute("INSERT OR IGNORE INTO flags VALUES (?)",(flag,))
         con.commit()
     con.close()
-    receipt={"schema":"dg-chess-candidate-v1","source":a.source,"source_sha256":digest,"source_revision":rev,"source_role":role,"counts":dict(stats),"reached_eof":reached_eof,"tokenizer_sha256":"9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c","training_ready":False,"admitted_positions":0}
+    receipt={"schema":"dg-chess-candidate-v2","source":a.source,"source_sha256":digest,"source_revision":rev,"source_role":role,"counts":dict(stats),"reached_eof":reached_eof,"tokenizer_sha256":"9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c","training_ready":False,"admitted_positions":0}
     (a.output/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(receipt,indent=2))
 if __name__=="__main__": main()
