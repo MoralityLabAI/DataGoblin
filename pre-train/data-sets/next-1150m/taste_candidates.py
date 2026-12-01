@@ -182,7 +182,8 @@ def review_manifest(path, source_sha, meta, uri):
     obj = json.loads(raw)
     require(obj.get("schema") == REVIEW_SCHEMA, "wrong review schema")
     require(obj.get("release_manifest_sha256") == source_sha, "review bound to different release")
-    require(obj.get("source_uri") == uri and obj.get("source_revision") == meta["source_commit"], "review source differs")
+    require(obj.get("source_uri") == uri and obj.get("source_revision") == meta["source_commit"],
+            "review source differs")
     require(obj.get("rights_status") == "cleared" and obj.get("custody") == "train", "rights/custody not approved")
     require(obj.get("semantic_lineage_reviewed") is True and obj.get("benchmark_exclusions_reviewed") is True,
             "operator semantic and benchmark review required")
