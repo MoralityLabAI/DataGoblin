@@ -1,0 +1,100 @@
+{
+  "categorical_operator_approximation_error": {
+    "anchored_rsi_vs_base_verifier_op": {
+      "mean_categorical_kl": 0.177488,
+      "mean_categorical_tv": 0.164835
+    },
+    "warm_start_sft_vs_base_verifier_op": {
+      "mean_categorical_kl": 0.182427,
+      "mean_categorical_tv": 0.165599
+    }
+  },
+  "core_vs_readout_operator_shift": {
+    "anchored_rsi_repair_prob_delta": 0.02569,
+    "coda_sft_repair_prob_delta": 0.031586,
+    "coda_sft_surplus_delta": 0.007021,
+    "core_lora_lambda2_delta": -0.004249,
+    "core_lora_repair_prob_delta": -0.010902,
+    "core_lora_surplus_delta": 0.000957
+  },
+  "measured_student_runtime_and_efficiency_cal64": {
+    "anchored_rsi_best_gate": {
+      "eval_cpu_s": 128.7812,
+      "eval_wall_s": 32.5678,
+      "greedy_acc": 0.59375,
+      "verified_solutions_per_cpu_s": 0.295074
+    },
+    "baseline_400m": {
+      "eval_cpu_s": 127.3906,
+      "eval_wall_s": 32.0962,
+      "greedy_acc": 0.4375,
+      "verified_solutions_per_cpu_s": 0.219796
+    },
+    "note": "Actual measured PyTorch Coda-LoRA student runtime (not multiplicative projection).",
+    "warm_start_sft": {
+      "eval_cpu_s": 129.7812,
+      "eval_wall_s": 32.7288,
+      "greedy_acc": 0.640625,
+      "verified_solutions_per_cpu_s": 0.315916
+    }
+  },
+  "repair_kernels_cal14_paired": {
+    "anchored_rsi_best_gate": {
+      "P_correct_given_wrong": 0.272223,
+      "P_preserve_given_correct": 0.342726,
+      "P_wrong_given_correct": 0.657274,
+      "attempt1_expected_acc": 0.30011,
+      "positive_repair_surplus": -0.006728,
+      "roots": 14,
+      "spectral_lambda2": 0.070503
+    },
+    "baseline_400m_coda_view": {
+      "P_correct_given_wrong": 0.246533,
+      "P_preserve_given_correct": 0.370396,
+      "P_wrong_given_correct": 0.629604,
+      "attempt1_expected_acc": 0.297028,
+      "positive_repair_surplus": -0.013704,
+      "roots": 14,
+      "spectral_lambda2": 0.123863
+    },
+    "coda_lora_sft_warmstart": {
+      "P_correct_given_wrong": 0.278119,
+      "P_preserve_given_correct": 0.349403,
+      "P_wrong_given_correct": 0.650597,
+      "attempt1_expected_acc": 0.306662,
+      "positive_repair_surplus": -0.006683,
+      "roots": 14,
+      "spectral_lambda2": 0.071285
+    },
+    "core_lora_post_32_updates": {
+      "P_correct_given_wrong": 0.235559,
+      "P_preserve_given_correct": 0.355183,
+      "P_wrong_given_correct": 0.644817,
+      "attempt1_expected_acc": 0.282133,
+      "positive_repair_surplus": -0.012824,
+      "roots": 14,
+      "spectral_lambda2": 0.119624
+    },
+    "core_lora_pre_training": {
+      "P_correct_given_wrong": 0.246461,
+      "P_preserve_given_correct": 0.370334,
+      "P_wrong_given_correct": 0.629666,
+      "attempt1_expected_acc": 0.297037,
+      "positive_repair_surplus": -0.013781,
+      "roots": 14,
+      "spectral_lambda2": 0.123873
+    }
+  },
+  "schema": "dg-rsi-04.stage_h_compactification.v1",
+  "theoretical_sufficient_conditions": {
+    "assumptions": [
+      "A1 (Bounded Reward): R(x, y) in [0, 1].",
+      "A2 (Gated Teacher Surplus): On admitted set G={x: g(x)=1} with mass gamma=P(G), teacher q_T satisfies E[R(q_T)-R(p_0)|G] >= Delta_T > 0.",
+      "A3 (Distillation Approximation): Optimized student achieves E[KL(q_T || p_theta)|G] <= eps_KL.",
+      "A4 (Anchor Trust Region): KL_to_base penalty beta bounds drift on unadmitted set G^c by E[KL(p_0 || p_theta)|G^c] <= eps_anchor(beta)."
+    ],
+    "bounded_reward_range": "[0, 1]",
+    "objective": "L(theta) = L_SFT(theta) + alpha * E[g(x) * KL(q_T(.|x) || p_theta(.|x))] + beta * KL(p_0(.|x) || p_theta(.|x))",
+    "sufficient_condition_inequality": "By Pinsker's inequality (TV <= sqrt(KL/2)) and bounded reward in [0,1], E[R(p_theta) - R(p_0)] >= gamma * (Delta_T - sqrt(eps_KL / 2)) - (1 - gamma) * sqrt(eps_anchor(beta) / 2). Hence strict improvement is guaranteed whenever gamma * (Delta_T - sqrt(eps_KL / 2)) > (1 - gamma) * sqrt(eps_anchor(beta) / 2), which requires (i) positive teacher surplus Delta_T > sqrt(eps_KL / 2) on gated inputs (explaining why unverified moving-ref with Delta_T <= 0 fails), and (ii) sufficient anchor strength beta keeping eps_anchor(beta) small on already-correct / unadmitted inputs."
+  }
+}

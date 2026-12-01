@@ -1,0 +1,40 @@
+{
+  "ranked_experiments": [
+    {
+      "exact_host_command": "python -m training.rlt_gym.rsi04.stage_b_ladder --work-dir <work>/stage_b_1b --packed-10m <10m.alephp> --packed-100m <100m.alephp> --packed-400m <1b.alephp> --tokenizer <tokenizer.json> --threads 4",
+      "id": "FU-01-aleph-1b-competence-ladder-and-anchored-rsi",
+      "motivation": "At 400M tokens, Aleph-400M reached NLL=4.17, 4/14 schema-valid open-ended JSON, and R=2 greedy=0.500 but still exhibited negative repair surplus (-0.0067 post-SFT), causing anchored RSI (0.6771) to tie rather than beat verified SFT (0.6771) on ORD128. Per Theorem H, strict anchored RSI gains require positive teacher surplus Delta_T > sqrt(eps_KL/2), which should be tested first at 1B+ tokens.",
+      "rank": 1,
+      "title": "Qualify Aleph-1B (step-2420+) on DG-RSI-04 competence ladder and anchored RSI once weights are locally exported"
+    },
+    {
+      "exact_host_command": "python -m training.rlt_gym.rsi04.stage_cdehi_pipeline --native-400m <model.safetensors> --tokenizer <tokenizer.json> --stage-b-dir <work>/stage_b --work-dir <work>/stage_cdehi_repair_sft --threads 4",
+      "id": "FU-02-multi-turn-repair-sft-for-positive-delta-t",
+      "motivation": "Stage C trained mostly on single-step base->gold and 1-step synthetic repairs, raising P(correct|wrong) from 0.2465 to 0.2781 (+0.0316) yet leaving repair surplus at -0.0067. Dedicated multi-step repair trajectories with explicit error-diagnosis supervision should first establish Delta_T > 0 before distillation.",
+      "rank": 2,
+      "title": "Explicit multi-step verifier-conditioned repair SFT (both Core+Coda) to push Delta_T > sqrt(eps_KL/2)"
+    },
+    {
+      "exact_host_command": "python -m training.rlt_gym.rsi04.stage_g_runtime_08 --baseline-dll <default.dll> --superdispatch-dll <superdispatch.dll> --packed-model <aleph-400m-q4-p16.alephp> --work-dir <work>/stage_g_clean --threads 4",
+      "id": "FU-03-clean-host-6round-abba-superdispatch",
+      "motivation": "RSI-RUNTIME-08 achieved 0.0 bit-for-bit same-ISA parity, -19.83% dispatches/step (121->97), -53% to -73% barrier wait, 1.22x-1.30x prefill speedup, and 1.06x-1.22x rollout speedup on real Aleph-400M, but conservative A/B/B/A gating kept default VNNI because B1=10.11 < A1=12.30 under concurrent host load. Re-qualify with 6 interleaved rounds on a quiet CPU before flipping default.",
+      "rank": 3,
+      "title": "6-round clean-host A/B/B/A confirmation of RSI-RUNTIME-08 superdispatch for default promotion"
+    },
+    {
+      "exact_host_command": "python -m training.rlt_gym.rsi04.run_dg_rsi_04 --lane productive_recurrence --out-dir <work>/lane_prod_rec",
+      "id": "FU-04-coprime-depth-finetuning-to-fix-r3-r4-aliasing",
+      "motivation": "Stage B revealed developmental depth specialization: Aleph-100M gained +6.25 pp from R=2 to R=3 (0.391->0.453), whereas Aleph-400M peaked at trained R=2 (0.500) and dropped sharply at R=3 (0.391) and R=4 (0.359). Mixed-depth Core-LoRA training should restore monotonic depth transfer so Stage F adaptive recurrence routers have genuine positive marginal utility V(x,R) > 0.",
+      "rank": 4,
+      "title": "Coprime-depth recurrence fine-tuning (R in {1,2,3,4}) to cure Aleph-400M's R=3/R=4 depth overshoot"
+    },
+    {
+      "exact_host_command": "python -m training.rlt_gym.rsi04.run_dg_rsi_04 --lane anchored_distillation --out-dir <work>/lane_anchored",
+      "id": "FU-05-merged-q4-p16-student-end-to-end-runtime",
+      "motivation": "Stage H/I measured actual PyTorch Coda-LoRA student runtime (0.3385 verified/CPU-s vs 0.2271 base, 1.49x gain at matched latency). Merging the adapter into Q4-P16 enables end-to-end resident VNNI measurement of verified solutions per CPU-second without multiplicative projections.",
+      "rank": 5,
+      "title": "Merge winning Verified SFT / Anchored RSI Coda-LoRA adapter into Q4-P16 .alephp and measure resident VNNI throughput"
+    }
+  ],
+  "schema": "dg-rsi-04.ranked_followup_experiments.v1"
+}
