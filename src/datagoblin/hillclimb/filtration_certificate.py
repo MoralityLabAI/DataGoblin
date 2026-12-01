@@ -105,10 +105,9 @@ def choose(candidates: tuple[Machine, ...], queries: tuple[Word, ...], arm: str,
         if arm != 'exhaustive' and upper(n, 0, n)*best_den <= best_num*den:
             static_skips += 1
             continue
-        ones = done = 0
-        for machine in candidates:
+        ones = 0
+        for done, machine in enumerate(candidates, start=1):
             ones += machine.reply(word)
-            done += 1
             calls += 1
             symbols += len(word)
             if (arm == 'interval_bound' and done < n and done % chunk == 0
