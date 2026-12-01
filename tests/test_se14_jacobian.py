@@ -15,7 +15,7 @@ def test_complete_jacobian(rank: int, values: int) -> None:
         v = rng.normal(size=values)
         p = dict(bias=0.2, read_weight=0.9, residual_weight=-1.2, decay=0.95)
 
-        def step(z: np.ndarray) -> np.ndarray:
+        def step(z: np.ndarray, k=k, v=v, p=p) -> np.ndarray:
             d = diagnose_aligned_write(z, k, v, **p)
             return d.decay * z + np.outer(k, d.gate * d.residual)
 
