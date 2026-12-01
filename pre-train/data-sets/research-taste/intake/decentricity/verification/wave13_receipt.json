@@ -1,0 +1,94 @@
+{
+  "schema": "decentricity_wave13_pruned_v1",
+  "prior_archive_sha256": "772735ab2ff17242b5f07f2fe309d228bf7b24a7606e46f5a72e79689ab4408f",
+  "prior_candidate_records": 1344,
+  "new_candidate_records": 256,
+  "preprune_records": 1600,
+  "pruned_records": 1563,
+  "retained_families": {
+    "memory_revision": 64,
+    "certificate_dag": 64,
+    "rule_revision": 64,
+    "typed_evidence": 128,
+    "costly_observation": 128,
+    "shard_leakage": 128,
+    "coverage_budget": 256,
+    "stratified_effect": 256,
+    "correlated_arbitration": 219,
+    "robust_diagnosis": 256
+  },
+  "learner_text_characters": 1393654,
+  "equivalent_variants_removed": 37,
+  "equivalence_groups": 31,
+  "equivalence_target_agreement": 31,
+  "new_diagnostic_roots": 320,
+  "cumulative_diagnostic_roots": 2096,
+  "new_reference_agreement": 320,
+  "noiseless_baseline": {
+    "unsafe_selected": 115,
+    "selected": 270,
+    "exact": 205,
+    "all_roots": 320
+  },
+  "robust_feasible_roots": 157,
+  "new_regression_tests_passed": 11,
+  "results": {
+    "train_candidate": {
+      "roots": 256,
+      "agreement": 256,
+      "feasible": 123,
+      "noiseless_unsafe": 96,
+      "noiseless_feasible": 218,
+      "noiseless_exact": 160
+    },
+    "public_dev": {
+      "roots": 64,
+      "agreement": 64,
+      "feasible": 34,
+      "noiseless_unsafe": 19,
+      "noiseless_feasible": 52,
+      "noiseless_exact": 45
+    }
+  },
+  "source_files": {
+    "audit_candidates.py": {
+      "bytes": 5488,
+      "sha256": "06049552593c16efd15dd10d7a160e762c7302bcd6c51be5c4b1db046b15b4ad",
+      "git_blob": "ddbb0a1fddd2b7015efa25d5d5486317fc3582f6"
+    },
+    "dec_diagnostic.py": {
+      "bytes": 6075,
+      "sha256": "f960594217b372d716ee386fea91cf5ea267c10886a080d13fb4ed69f642a236",
+      "git_blob": "31d9ca7288fb9f10e2a214d6a03368630287bb55"
+    },
+    "test_audit_candidates.py": {
+      "bytes": 1696,
+      "sha256": "c62e73acc88951720e2409eed661779244343fdbb19479a95dd16a1d97878560",
+      "git_blob": "0cf8d1b01fcef3ec00b2a86443d41034c8a86395"
+    },
+    "test_dec_diagnostic.py": {
+      "bytes": 1640,
+      "sha256": "28c0eb40fb92a1bab1e208dd7a17a7d866a4860cf25da35f8323f3d4b838de86",
+      "git_blob": "dfdc8dd528deb427d4387ec0f1f9f5ee09df3a56"
+    }
+  },
+  "new_candidate_sha256": "6fc05b8884238b000953e142b4b3f3b9d33f5b8f1e1f47fe3a34a22852bc4880",
+  "pruned_candidate_sha256": "c944c7db4036a16269bc07fd5a15a87b0bc6c48bdf15883923ce902e9fa2c7ee",
+  "structural_audit_sha256": "112a97edb29933b5474a97b62811167a725b0af70e4ca8e1c849c83b4dc5a66d",
+  "archive": {
+    "name": "decentricity_wave13_pruned_bundle.zip",
+    "bytes": 530373,
+    "sha256": "9f991076b79406e0ab1d8309dc7ce0539bdc10d37af8f7c5b004cd56349a2fe5",
+    "manifest_sha256": "ca5fecf5b186fbe607dfb42833570587b1fb0e70bdfe3548db99d99781036042",
+    "member_hashes": "verified"
+  },
+  "admitted_training_tokens": 0,
+  "production_tokens": null,
+  "limitations": [
+    "Within-bundle invariance pruning, not cross-corpus semantic deduplication.",
+    "Both solvers are same-author implementations; no independent validation or model training.",
+    "Public diagnostic roots excluded from candidate payload.",
+    "No production tokenizer installed or located in checked paths; no exact token count.",
+    "Full repository tests not executed."
+  ]
+}
