@@ -16,7 +16,7 @@ COVER = {"representatives": [[], [1]], "suffixes": [[]]}
 TEACHER = {"T": [[0, 1], [1, 0]], "Y": [0, 1], "start": 0}
 
 
-def scripted(messages):
+def scripted(messages, *, repair=False):
     done = len(ci_smoke.tool_results(messages))
     steps = [
         ("ldt_status", {}),
@@ -27,9 +27,15 @@ def scripted(messages):
         ("ldt_submit_cover", COVER),
         ("ldt_execute", {"words": [[1, 1], [0, 1, 0]]}),
     ]
+    if repair:
+        steps.insert(4, ("ldt_submit_cover", COVER))
     if done < len(steps):
         return ci_smoke.call(*steps[done])
     return "The worker accepted the cover; the two outputs were certified."
+
+
+def repair_script(messages):
+    return scripted(messages, repair=True)
 
 
 def replay_script(messages):
@@ -150,6 +156,13 @@ def main() -> int:
             ci_smoke.native_script = scripted
             train = ci_smoke.run(binary, python, server.server_address[1], Path(tmp) / "train-fixture",
                                  "--ldt-config", str(config), "--approve", "ledger", "--skill", "ldt-investigate")
+            ci_smoke.SEEN.clear()
+            ci_smoke.native_script = repair_script
+            recovered = ci_smoke.run(binary, python, server.server_address[1], Path(tmp) / "repair-fixture",
+                                     "--ldt-config", str(config), "--approve", "ledger", "--skill", "ldt-investigate")
+            assert recovered["ldtOutcome"]["state"] == "verified", recovered
+            assert recovered["ldtOutcome"]["metrics"]["rejected_submissions"] == 1
+            assert all(c["ok"] for c in recovered["toolCalls"]), recovered["toolCalls"]
             semantic = json.dumps({"alphabet": 2, "minimal": TEACHER}, sort_keys=True, separators=(",", ":"))
             custody = Path(tmp) / "custody.json"
             custody.write_text(json.dumps({
@@ -160,23 +173,31 @@ def main() -> int:
                            "semantic_sha256": hashlib.sha256(semantic.encode()).hexdigest()}],
             }), encoding="utf-8")
             traces = Path(tmp) / "audit-receipts.jsonl"
-            traces.write_text(json.dumps(train) + "\n", encoding="utf-8")
+            traces.write_text(json.dumps(train) + "\n" + json.dumps(recovered) + "\n", encoding="utf-8")
             audit_out = Path(tmp) / "audit-out"
             audited = subprocess.run(
                 [python, "-m", "datagoblin.ldt.rollout_audit", "--custody", str(custody),
-                 "--receipts", str(traces), "--out", str(audit_out)],
+                 "--receipts", str(traces), "--out", str(audit_out), "--include-repairs"],
                 cwd=ci_smoke.ROOT, capture_output=True, text=True, check=True, timeout=30,
             )
             audit_manifest = json.loads(audited.stdout)
             assert audit_manifest["candidate_rows"] == 1, audit_manifest
+            assert audit_manifest["repair_candidate_rows"] == 1, audit_manifest
             assert not audit_manifest["training_ready"] and not audit_manifest["promotion_eligible"]
             candidate = json.loads((audit_out / "sft.jsonl").read_text(encoding="utf-8"))
             assert candidate["split"] == "train" and not candidate["training_ready"]
+            repair = json.loads((audit_out / "repair_candidates.jsonl").read_text(encoding="utf-8"))
+            assert [m["role"] for m in repair["messages"]] == ["system", "user", "assistant"]
+            assert repair["repair_kind"] == "retry_same_submission"
+            assert repair["rejected_proofs"] == 1 and repair["training_ready"] is False
+            assert json.loads(repair["messages"][-1]["content"]) == {
+                "name": "ldt_submit_cover", "arguments": COVER}
             print(json.dumps({"ok": True, "verified": True, "queries": 5, "replay_queries": 5,
                               "planner_verified": True, "planner_queries": planned["ldtOutcome"]["queries"],
                               "repair_verified": True, "repair_queries": repaired["ldtOutcome"]["queries"],
                               "local_edit_verified": True, "local_edit_queries": edited["ldtOutcome"]["queries"],
-                              "rollout_audit_rows": audit_manifest["candidate_rows"], "read_only": True}))
+                              "rollout_audit_rows": audit_manifest["candidate_rows"],
+                              "repair_audit_rows": audit_manifest["repair_candidate_rows"], "read_only": True}))
     finally:
         server.shutdown()
     return 0
