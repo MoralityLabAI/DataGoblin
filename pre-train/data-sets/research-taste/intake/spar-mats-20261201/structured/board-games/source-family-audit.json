@@ -131,7 +131,59 @@
       }
     },
     "license": "Unresolved, hold candidate output until rights checked.",
-    "planned_scale_cap": 20000000
+    "planned_scale_cap": 20000000,
+    "source_engine_audit": {
+      "source": "https://github.com/adamkarvonen/chess_llm_interpretability/blob/1dae190a712c3dad57722ccdb0ad74d2c8cf8d1f/othello_engine_utils.py#L86-L141",
+      "observation": "The upstream umpire switches player if the supplied move cannot flip for the current player, without first requiring that the current player has no legal moves. This does not enforce the standard forced-pass rule. The strict validator must not copy this behavior.",
+      "preview_diagnostics": [
+        {
+          "preview_row": 1,
+          "permissive_prefix_pass": true,
+          "nonforced_passes": [],
+          "other_failure": null
+        },
+        {
+          "preview_row": 2,
+          "permissive_prefix_pass": true,
+          "nonforced_passes": [],
+          "other_failure": null
+        },
+        {
+          "preview_row": 3,
+          "permissive_prefix_pass": true,
+          "nonforced_passes": [],
+          "other_failure": null
+        },
+        {
+          "preview_row": 4,
+          "permissive_prefix_pass": false,
+          "nonforced_passes": [],
+          "other_failure": {
+            "placement": 13,
+            "token": 17,
+            "reason": "illegal for both colors"
+          }
+        },
+        {
+          "preview_row": 5,
+          "permissive_prefix_pass": false,
+          "nonforced_passes": [],
+          "other_failure": {
+            "placement": 9,
+            "token": 4,
+            "reason": "illegal for both colors"
+          }
+        },
+        {
+          "preview_row": 6,
+          "permissive_prefix_pass": true,
+          "nonforced_passes": [],
+          "other_failure": null
+        }
+      ],
+      "scope": "Six manually transcribed 20-token viewer prefixes; a tiny diagnostic, not a random sample, not a corpus error rate. Verify transcription against pinned Parquet before drawing source-wide conclusions."
+    },
+    "decision": "Hold entire Othello family until actual pinned test split scan and illegal-move audit. Never relax forced-pass semantics to make a trace pass."
   },
   "accepted_tokens": 0,
   "limitations": [
