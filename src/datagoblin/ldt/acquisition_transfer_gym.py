@@ -41,9 +41,8 @@ def fixture_receipt(config, path, mode):
     proof = {"representatives": [[], [1]], "suffixes": [[]]}
     call("ldt_status", {})
     call("ldt_query", {"words": [[], [1]]})
-    if mode == "repair":
-        if call("ldt_submit_cover", proof)["verified"]:
-            raise RuntimeError("incomplete cover accepted")
+    if mode == "repair" and call("ldt_submit_cover", proof)["verified"]:
+        raise RuntimeError("incomplete cover accepted")
     if mode == "padding":
         call("ldt_query", {"words": [[0, 0, 0], [1, 1, 1]]})
     call("ldt_query", {"words": [[0], [1, 0], [1, 1]]})
