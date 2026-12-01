@@ -49,7 +49,8 @@ def run(config, budget, mode):
     verified = False
     start = time.perf_counter_ns()
     planner_ns = 0
-    for turns in range(512):
+    for turn in range(1, 513):
+        turns = turn
         args = dict(alphabet=a, bound=n, max_length=64, remaining_queries=budget - len(ledger),
                     remaining_symbols=32768 - symbols, limit=16)
         before = time.perf_counter_ns()
@@ -102,7 +103,7 @@ def run(config, budget, mode):
     return {"mode": mode, "family": config["family"], "task_id": config["task_id"],
             "budget": budget, "verified": verified, "queries": len(ledger), "symbols": symbols,
             "elapsed_ns": elapsed, "planner_ns": planner_ns, "routes": routes, "proof_type": proof_type,
-            "turns": turns + 1}
+            "turns": turns}
 
 
 def benchmark(start, count):
