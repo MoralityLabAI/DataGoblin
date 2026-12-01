@@ -56,10 +56,11 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "cairn_mesh_demo"]
     }
   },
   "recipes": {
+    "cairn_mesh_demo": {"tier":"offline","timeout_seconds":120,"resources":{"ram":"1G"},"description":"Offline federated memory fixture, synthetic cost comparison only; no promotion evidence.","argv":["{python}","-m","datagoblin.cairn_mesh","--seed","{seed}","--tasks","{count}","--out","{out}"],"params":{"seed":{"type":"int","min":0,"max":1000000,"default":7},"count":{"type":"int","min":16,"max":4096,"default":256}}},
     "bench_make": {
       "tier": "offline",
       "timeout_seconds": 120,
