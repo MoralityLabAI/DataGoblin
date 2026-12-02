@@ -1,5 +1,7 @@
 # FILT-LDT-16 Qualification Report
 
+[Independent reproduction on `d5639aff`](#independent-reproduction-on-d5639aff)
+
 - **Branch:** `research/filt-ldt-15-acquisition-screen` (PR #263, draft; stacked on PR #229 `edc8cddf35b482346b6f5537e80731236b707756`, independent of PR #257)
 - **Evaluated checkout SHA:** `ebb519d0`
 - **GDK lane / move:** `research_loop` / `m0001` (verdict: `explored`, no promotion metric, `training_ready=false`, `promotion_eligible=false`)
@@ -111,3 +113,32 @@ Every run in every campaign (`r0002` `1x1` = 3 runs; `r0003` `8x3` = 9 runs; `r0
 - **Stage C (`BLOCKED`):**
   1. Conditionally gated on Gate B passing.
   2. No curated Stage B eligible train-only receipts exist, and no approved Baby Goblin student checkpoint / CPU-compatible training runner is configured in this session (`external_roots.adapter_bits == null`).
+
+## Independent reproduction on d5639aff
+
+The registered GDK recipes reproduced Gate A at `d5639affccc3bbe61e39eadaab6431ce6b91bc7e`. The isolated selector matched all four ordered batches on 216 cover and 72 dense fixtures. The one-root smoke, eight-root campaign and 24-root extension then matched across all 21 replay/export runs. Each panel also reproduced the ordered trace, five export digests and full manifest recorded at `ebb519d0`. [Scrubbed aggregate receipt and paired timings](receipts/filt_ldt_16_reproduction_d5639aff.json)
+
+| Public train roots | Verified captures / positive attempts | Verified trajectories | Verified repairs | Acquisition rows | Membership calls / symbols per arm |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 3 / 3 | 2 | 1 | 2 | 154 / 213 |
+| 8 | 24 / 24 | 16 | 8 | 22 | 37,461 / 126,965 |
+| 24 | 71 / 72 | 47 | 24 | 64 | 94,834 / 342,937 |
+
+Each arm rejected the duplicate receipt, tampered observation, non-train claim and cross-split semantic collision exactly once per panel. The 24-root panel also rejected one receipt for `no_terminal_proof`. The ledger closed the diagnostic move as `explored`, with `training_ready=false` and `promotion_eligible=false`.
+
+| Roots | Selector | Selector calls | Effect reads | Mean selector CPU, ms | Mean replay/export CPU, ms | Mean replay/export wall, ms |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 8 | Legacy | 42 | 14,760 | 10.42 | 494.79 | 5,393.92 |
+| 8 | Budget-filtered scan | 42 | 18,285 | 10.42 | 520.83 | 6,178.96 |
+| 8 | Lazy | 42 | 2,019 | 0.00 | 546.88 | 7,523.94 |
+| 24 | Legacy | 153 | 45,035 | 46.88 | 1,510.42 | 2,216.06 |
+| 24 | Budget-filtered scan | 153 | 57,113 | 26.04 | 1,494.79 | 2,017.32 |
+| 24 | Lazy | 153 | 6,728 | 5.21 | 1,500.00 | 2,104.15 |
+
+Each mean covers three serial repeats with rotating arm order. The Windows process CPU clock advanced in 15.625 ms ticks, so a zero selector reading is below the observed resolution. Lazy took longer on average than both controls at eight roots. At 24 roots it beat legacy on mean wall time and trailed scan. It trailed both controls on wall time in the last repeat of each panel. These timings do not establish a consistent end-to-end speedup.
+
+The screen, smoke, eight-root and 24-root recipes used one logical CPU and a 1,024 MiB job cap. Their capped wall times were 39.813, 22.500, 69.391 and 28.766 seconds. Observed worker peak working sets were at least 19.91, 32.22, 36.01 and 38.13 MiB respectively. No run hit its cap. The recipe times include shared fixture capture, digest comparison and cleanup. The per-arm table times the replay, verifier, acquisition and export. GPU and model calls were both zero.
+
+The focused suite passed all 36 tests. The initial Windows full suite recorded 15 failures, 748 passes and 13 skips. The sandbox temporary path and shared reservation lock affected the run. The cross-split ingest test also wrote CRLF bytes while hashing LF bytes, which triggered a digest rejection before the custody assertion. Writing and hashing the same UTF-8 bytes fixed that test. With a short temporary path and access to the reservation lock, the full suite passed 763 tests with 13 skips in 150.04 seconds. Repository-wide Ruff passed.
+
+Stage B stopped at preflight. The approved endpoint refused the host connection. The inspected discovery manifest lacks the required LDT custody schema, complete task inventory and train config hashes. The inspected LDT run locations yielded no custody/receipt pair. Stage C remains gated on verified private replay.

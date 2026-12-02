@@ -125,11 +125,11 @@ def test_cross_split_leakage_rejected(tmp_path: Path) -> None:
     path = source / "controller_sft.jsonl"
     rows = [json.loads(x) for x in path.read_text().splitlines()]
     rows[0]["split"] = "development"
-    text = "".join(canonical_json(x) + "\n" for x in rows)
-    path.write_text(text)
+    data = "".join(canonical_json(x) + "\n" for x in rows).encode("utf-8")
+    path.write_bytes(data)
     manifest_path = source / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
-    manifest["files_sha256"][path.name] = hashlib.sha256(text.encode()).hexdigest()
+    manifest["files_sha256"][path.name] = hashlib.sha256(data).hexdigest()
     manifest_path.write_text(canonical_json(manifest))
     with pytest.raises(ValueError, match="custody"):
         ingest(source, tmp_path / "bad")
