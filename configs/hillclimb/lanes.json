@@ -56,10 +56,18 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "apg_privacy_demo"]
     }
   },
   "recipes": {
+    "apg_privacy_demo": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {"ram": "1G"},
+      "description": "Synthetic robust privacy accounting and guarded controller qualification; no promotion evidence.",
+      "argv": ["{python}", "-m", "datagoblin.apg_privacy", "--out", "{out}"],
+      "params": {}
+    },
     "bench_make": {
       "tier": "offline",
       "timeout_seconds": 120,
