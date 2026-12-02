@@ -13,8 +13,9 @@ from MeTTa.ram_hillclimb import FAMILIES, OOD_FAMILY, canonical, digest, root_na
 from MeTTa.ram_trajectory import STOP, RepairVerifier
 from MeTTa.sft_oracle import first_state, make_task, next_edit
 
+from . import MAX_DECISIONS
+
 BENCHMARK_ID = "metta-research-bench"
-MAX_DECISIONS = 10
 REVISION_REPLICATION_SPLIT = "looped_revision_replication"
 LINEAGE_REPLICATION_SPLIT = "looped_lineage_replication"
 FAMILY_REPLICATION_ROOTS = 400

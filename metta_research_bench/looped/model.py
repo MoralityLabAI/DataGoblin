@@ -16,7 +16,7 @@ from MeTTa.ram_trajectory import STOP, RepairVerifier, typed_proposal
 from MeTTa.ram_trajectory_policy import features, slot
 from MeTTa.sft_oracle import edit, first_state, make_task
 
-from ..taskset import MAX_DECISIONS
+from .. import MAX_DECISIONS
 
 UPSTREAM_COMMIT = "950d4d594d87a1f74c6139a928a9b6cb4ab70617"
 HIDDEN = 32
