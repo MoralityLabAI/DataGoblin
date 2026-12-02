@@ -1,0 +1,212 @@
+{
+  "baseline_commit": "3e9e224",
+  "comparison": {
+    "approval": "pending_independent_training_approval",
+    "arms": [
+      {
+        "arm": "uniform",
+        "evidence_classes": {
+          "proposal_conditioned_acquisition_action": 11,
+          "replayed_verified_repair_action": 1,
+          "replayed_verified_tool_trajectory": 4
+        },
+        "roots": 6,
+        "rows_in_common_with_uniform": 16,
+        "seed": 17,
+        "truncated_contexts": 5
+      },
+      {
+        "arm": "filtration",
+        "evidence_classes": {
+          "proposal_conditioned_acquisition_action": 9,
+          "replayed_verified_repair_action": 2,
+          "replayed_verified_tool_trajectory": 5
+        },
+        "roots": 7,
+        "rows_in_common_with_uniform": 13,
+        "seed": 17,
+        "truncated_contexts": 7
+      },
+      {
+        "arm": "uniform",
+        "evidence_classes": {
+          "proposal_conditioned_acquisition_action": 9,
+          "replayed_verified_repair_action": 2,
+          "replayed_verified_tool_trajectory": 5
+        },
+        "roots": 7,
+        "rows_in_common_with_uniform": 16,
+        "seed": 29,
+        "truncated_contexts": 8
+      },
+      {
+        "arm": "filtration",
+        "evidence_classes": {
+          "proposal_conditioned_acquisition_action": 9,
+          "replayed_verified_repair_action": 2,
+          "replayed_verified_tool_trajectory": 5
+        },
+        "roots": 7,
+        "rows_in_common_with_uniform": 16,
+        "seed": 29,
+        "truncated_contexts": 8
+      },
+      {
+        "arm": "uniform",
+        "evidence_classes": {
+          "proposal_conditioned_acquisition_action": 12,
+          "replayed_verified_repair_action": 1,
+          "replayed_verified_tool_trajectory": 3
+        },
+        "roots": 6,
+        "rows_in_common_with_uniform": 16,
+        "seed": 43,
+        "truncated_contexts": 5
+      },
+      {
+        "arm": "filtration",
+        "evidence_classes": {
+          "proposal_conditioned_acquisition_action": 9,
+          "replayed_verified_repair_action": 2,
+          "replayed_verified_tool_trajectory": 5
+        },
+        "roots": 7,
+        "rows_in_common_with_uniform": 13,
+        "seed": 43,
+        "truncated_contexts": 7
+      }
+    ],
+    "batch_size": 1,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "checkpoint": "AlephFunk/aleph-direct-a-10m-v2",
+    "dense_positions_per_arm_seed": 16384,
+    "dense_positions_per_step": 1024,
+    "development_evaluation": {
+      "baseline": "unchanged checkpoint",
+      "confirmation_access": false,
+      "decode": "greedy, native raw-completion",
+      "primary": "paired difference in independently verified terminal proof rate",
+      "roots": 32,
+      "secondary": [
+        "abstentions",
+        "invalid actions",
+        "membership calls",
+        "symbols"
+      ],
+      "split": "dev"
+    },
+    "epsilon": 1e-08,
+    "execution": "CPU single thread, full dense native forward/backward, all parameters, dropout disabled, constant learning rate, no accumulation, packing, early stopping or dynamic padding",
+    "gradient_clip_norm": 1.0,
+    "learning_rate": 1e-05,
+    "loss": "mean cross entropy over 16 pre-shifted next-token labels per update",
+    "optimizer": "AdamW",
+    "precision": "float32",
+    "real_tokens_per_arm_seed": 9399,
+    "seeds": [
+      17,
+      29,
+      43
+    ],
+    "selection": "16 distinct rows; uniform seeded draw or round robin by root, ranking proof repairs, argument repairs, trajectories and acquisition actions; shared seeded presentation order",
+    "steps_per_arm_seed": 16,
+    "supervised_tokens_per_arm_seed": 256,
+    "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "tokenizers_version": "0.23.3",
+    "training_ready": false,
+    "weight_decay": 0.01,
+    "weights_sha256": "2e40e32da6a6d975fbd7dc7bd56cd440321531e2e755b9bcc215a289c64232a8"
+  },
+  "confirmation_configurations_opened": 0,
+  "experiment": "FILT-LDT-18",
+  "hosted_calls": 0,
+  "original_candidates": 20,
+  "pool_roots": 7,
+  "pooled_candidates": 22,
+  "repair_examples": {
+    "changed_submission": 1,
+    "corrected_cover_arguments": 1
+  },
+  "replay": {
+    "call_and_proof_counts": {
+      "budget_violation": 0,
+      "malformed_arguments": 5,
+      "rejected_hypotheses": 1,
+      "tool_execution_error": 0
+    },
+    "history_profiles": [
+      {
+        "count": 1,
+        "failed_tools": {
+          "ldt_certify_partial": 1,
+          "ldt_submit_cover": 2
+        },
+        "proof_rejections": {
+          "certificate rejected; acquire more evidence": 1
+        },
+        "recovery": "repair_accepted",
+        "refusal_reasons": {
+          "invalid_cover_shape": 3
+        },
+        "strict": "failed_call",
+        "terminal": "verified"
+      },
+      {
+        "count": 1,
+        "failed_tools": {
+          "ldt_submit_cover": 2
+        },
+        "proof_rejections": {},
+        "recovery": "repair_accepted",
+        "refusal_reasons": {
+          "invalid_cover_shape": 2
+        },
+        "strict": "failed_call",
+        "terminal": "verified"
+      },
+      {
+        "count": 5,
+        "failed_tools": {},
+        "proof_rejections": {},
+        "recovery": "accepted",
+        "refusal_reasons": {},
+        "strict": "accepted",
+        "terminal": "verified"
+      },
+      {
+        "count": 1,
+        "failed_tools": {},
+        "proof_rejections": {},
+        "recovery": "no_terminal_proof",
+        "refusal_reasons": {},
+        "strict": "no_terminal_proof",
+        "terminal": "abstained"
+      }
+    ],
+    "paired_terminal_matches": 8,
+    "recovery": {
+      "accepted": 5,
+      "no_terminal_proof": 1,
+      "repair_accepted": 2
+    },
+    "strict": {
+      "accepted": 5,
+      "failed_call": 2,
+      "no_terminal_proof": 1
+    },
+    "terminal_outcomes": {
+      "abstained": 1,
+      "verified": 7
+    },
+    "verifier_rejections": {
+      "certificate rejected; acquire more evidence": 1
+    }
+  },
+  "scope": "historical hosted train panel",
+  "strict_export_digests_matched": 5,
+  "student_updates_executed": 0,
+  "training_ready": false
+}
