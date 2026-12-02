@@ -14,7 +14,7 @@ from training.p2rl_tail.lineage import PINS, STAGES
 DEV_INDEX = '131cb6c80fae1a7063c58fa72a693fdbb92dc3b4dbd5c3084cbfd3bab3bd84bf'
 
 
-def rows(root):
+def rows(root, skip=0, per_lane=2):
     path = root/'dev_index.json'
     if sha256(path) != DEV_INDEX:
         raise ValueError('different dev panel')
@@ -34,9 +34,9 @@ def rows(root):
                     if len(ids) == len(mask) == 65 and sum(mask[1:]) > 0:
                         key = hashlib.sha256(r['root'].encode()).hexdigest()
                         group.append((key, ids, mask))
-        if len(group) < 2:
-            raise ValueError('empty lane')
-        for key, ids, mask in sorted(group)[:2]:
+        if skip < 0 or not 1 <= per_lane <= 64 or len(group) < skip+per_lane:
+            raise ValueError('unsupported panel slice')
+        for key, ids, mask in sorted(group)[skip:skip+per_lane]:
             yield lane, key, ids, mask
 
 
@@ -63,6 +63,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('export', 'dev', 'out'):
         parser.add_argument('--'+name, type=Path, required=True)
+    parser.add_argument('--skip-per-lane', type=int, default=0)
+    parser.add_argument('--per-lane', type=int, default=2)
     args = parser.parse_args()
     start = time.monotonic()
     torch.set_num_threads(2)
@@ -71,7 +73,7 @@ def main():
     weights = args.export/'native/model.safetensors'
     if sha256(weights) != pin:
         raise ValueError('wrong native weights')
-    result = measure(load_checkpoint(weights), list(rows(args.dev)))
+    result = measure(load_checkpoint(weights), list(rows(args.dev, args.skip_per_lane, args.per_lane)))
     with args.out.open('x') as f:
         json.dump(dict(weights_sha256=pin, step=manifest['step'], rows=result, wall_s=time.monotonic()-start,
                        nll=sum(r['nll_sum'] for r in result)/sum(r['labels'] for r in result)), f, allow_nan=False)

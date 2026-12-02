@@ -2,11 +2,12 @@
 import numpy as np
 import pytest
 
-from training.p2rl_tail import lineage
+from training.p2rl_tail import lineage, resource_verifier
 
 torch = pytest.importorskip('torch')
 readout = pytest.importorskip('training.p2rl_tail.native_readout')
 repair = pytest.importorskip('training.p2rl_tail.repair_geometry')
+components = pytest.importorskip('training.p2rl_tail.component_probe')
 
 
 def test_paired_roots_and_independent_actions():
@@ -50,3 +51,24 @@ def test_exposure_fails_on_gap_or_label_overcount():
     for change in (dict(group=2), dict(stop=6), dict(labels=7)):
         with pytest.raises(ValueError):
             lineage.exposure([{**group, **change}])
+
+
+def test_resource_verifier_observes_order_ties_and_caps():
+    profile = dict(id=3, prompt=20, output=10, min_action=10, work=10, quality=4)
+    public = dict(input=dict(context=30, compute=10, profiles=[profile]),
+                  actions=[{'profile': 3}, {'abstain': True}])
+    assert resource_verifier.winners(public) == [0, 1]
+    profile['quality'] += 1
+    assert resource_verifier.winners(public) == [0]
+    profile['work'] += 1
+    assert resource_verifier.winners(public) == [1]
+
+
+def test_sham_matches_signed_response_and_dose():
+    g = torch.tensor([1., 2., -3.], dtype=torch.double)
+    selected = torch.tensor([0., 1., 0.], dtype=torch.double)
+    random = torch.tensor([-1., 0., 2.], dtype=torch.double)
+    control = components.paired_sham(g, selected, random)
+    torch.testing.assert_close(control.norm(), selected.norm())
+    torch.testing.assert_close(g @ control, g @ selected)
+    assert not torch.allclose(control, selected)

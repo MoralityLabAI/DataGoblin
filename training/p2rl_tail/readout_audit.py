@@ -39,7 +39,13 @@ def audit(path):
                 for v in values.values():
                     if v.shape != (len(SEEDS), len(ix)) or not np.isfinite(v).all() or v.min() < 0 or v.max() > 1:
                         raise ValueError('invalid measurements')
-                summary.append(dict(split=split, arm=arm, step=step, **{k: float(v.mean()) for k, v in values.items()}))
+                # Both presentations of a root ask about the same two numbers. The second
+                # option is correct in the first order and incorrect in the second.
+                pp = values['conditional_p']
+                gap = pp[:, ::2] - (1-pp[:, 1::2])
+                summary.append(dict(split=split, arm=arm, step=step,
+                                    mean_order_pair_gap=float(gap.mean()),
+                                    **{k: float(v.mean()) for k, v in values.items()}))
         for control in ('frozen', 'shuffled'):
             delta = [np.subtract(indexed['reinforce', s, 32, split]['correct'],
                                  indexed[control, s, 32, split]['correct']) for s in SEEDS]
