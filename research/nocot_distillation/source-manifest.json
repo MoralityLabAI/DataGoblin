@@ -1,0 +1,89 @@
+{
+  "ancestor": "MOLT-12/13 addressed-clock carry, frozen historical family; new modulus, affine operations and independent random programs.",
+  "component_examples": 0,
+  "development_commitment": "development-roots.txt",
+  "development_roots": 256,
+  "development_sha256": "d697d6db82dce6ea8c8befc02316243795c610959d66e73ff39f3e9b91572763",
+  "examples": "procedural-train.jsonl",
+  "examples_sha256": "5413eb0d79b8ec43208854b1c30e5cb4f7d2085df54faf0d83df406e60979d95",
+  "generator": "research/nocot_distillation/procedural.py",
+  "generator_commit": "e6b897397db31cfd3204a5b448100507b2763594",
+  "mechanism": "Typed recurrent state transport. No learned BPD component identity established.",
+  "overlap": 0,
+  "per_example_fields": [
+    "root",
+    "start",
+    "ops",
+    "terminal",
+    "states",
+    "stop_at",
+    "verification"
+  ],
+  "source_artifacts": [
+    {
+      "url": "https://github.com/MoralityLabAI/DataGoblin/actions/runs/46987636143/artifacts/15664341157",
+      "zip_digest": "sha256:e5b5b9487fe9458816ed9bebda3f05b2bcd141b26a891fb8a848aeae1cf6092a"
+    },
+    {
+      "url": "https://github.com/MoralityLabAI/DataGoblin/actions/runs/46987636143/artifacts/15662322663",
+      "zip_digest": "sha256:d08a449c69d76e29e429be7fbaf059f9259cb71b71495e2603e289056ff50bdb"
+    }
+  ],
+  "student_readouts": [
+    {
+      "correct": 26,
+      "mode": "scheduled",
+      "n": 256,
+      "recipe": "terminal",
+      "seed": 151,
+      "total_visits": 1536
+    },
+    {
+      "correct": 256,
+      "mode": "scheduled",
+      "n": 256,
+      "recipe": "procedural_latent_halt",
+      "seed": 151,
+      "total_visits": 1536
+    },
+    {
+      "correct": 256,
+      "mode": "learned_halt",
+      "n": 256,
+      "recipe": "procedural_latent_halt",
+      "seed": 151,
+      "total_visits": 961
+    },
+    {
+      "correct": 30,
+      "mode": "scheduled",
+      "n": 256,
+      "recipe": "terminal",
+      "seed": 163,
+      "total_visits": 1536
+    },
+    {
+      "correct": 256,
+      "mode": "scheduled",
+      "n": 256,
+      "recipe": "procedural_latent_halt",
+      "seed": 163,
+      "total_visits": 1536
+    },
+    {
+      "correct": 256,
+      "mode": "learned_halt",
+      "n": 256,
+      "recipe": "procedural_latent_halt",
+      "seed": 163,
+      "total_visits": 961
+    }
+  ],
+  "teacher": {
+    "rollouts": 0,
+    "source": null,
+    "status": "No authorized local Inkling-2-Mini deployment was available."
+  },
+  "train_roots": 4096,
+  "verification": "Forward state walk and composed affine transform agree at every prefix. Independent inverse walk reconstructed every predecessor in all 4,096 training rows."
+}
