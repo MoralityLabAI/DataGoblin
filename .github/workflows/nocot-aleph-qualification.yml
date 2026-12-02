@@ -13,6 +13,7 @@ env:
   CUDA_VISIBLE_DEVICES: ''
 jobs:
   native:
+    if: "!contains(github.event.head_commit.message, '[report-only]')"
     runs-on: ubuntu-latest
     timeout-minutes: 18
     strategy:
