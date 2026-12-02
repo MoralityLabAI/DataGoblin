@@ -1,0 +1,92 @@
+From 1f3f8440b0d03affc49709ca5116bbe6a8de2e63 Mon Sep 17 00:00:00 2001
+From: Patrick Dugan <patrick.buchanan.dugan@gmail.com>
+Date: Wed, 2 Dec 2026 08:28:29 +0800
+Subject: [PATCH] Prepare pinned public ARG-03 development fixtures before
+ replay
+
+---
+ .github/workflows/arg03-preunseal.yml         |  2 +
+ .../dark_fiber_gyms/arg03_preunseal/README.md |  5 ++-
+ .../arg03_preunseal/prepare_fixtures.py       | 40 +++++++++++++++++++
+ 3 files changed, 46 insertions(+), 1 deletion(-)
+ create mode 100644 mechinterp/dark_fiber_gyms/arg03_preunseal/prepare_fixtures.py
+
+diff --git a/.github/workflows/arg03-preunseal.yml b/.github/workflows/arg03-preunseal.yml
+index fb2962f..5ee016b 100644
+--- a/.github/workflows/arg03-preunseal.yml
++++ b/.github/workflows/arg03-preunseal.yml
+@@ -24,6 +24,8 @@ jobs:
+       - name: Install CPU Tensor runtime for new local-control test
+         run: |
+           python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
++      - name: Prepare pinned public development fixtures
++        run: python -m mechinterp.dark_fiber_gyms.arg03_preunseal.prepare_fixtures
+       - name: Compile development-only source
+         run: python -m compileall -q mechinterp/dark_fiber_gyms/arg03_preunseal
+       - name: Run sealed-test guard and independent receipt checks
+diff --git a/mechinterp/dark_fiber_gyms/arg03_preunseal/README.md b/mechinterp/dark_fiber_gyms/arg03_preunseal/README.md
+index 35291f6..0017caf 100644
+--- a/mechinterp/dark_fiber_gyms/arg03_preunseal/README.md
++++ b/mechinterp/dark_fiber_gyms/arg03_preunseal/README.md
+@@ -10,8 +10,11 @@ Pure development analysis and prospective controls responding to Fable's indepen
+ - calibration.py fits a 3x4 per-operator-site bias (12 stored parameters, 9 degrees of freedom after gauge-fixing). It reports source-program rank and top1 on new development fit/validation score tapes.
+ - tests/test_preunseal.py exercises the frozen development receipts, safeguards and pure known-answer controls.
+ 
+-Run from LoopedTransformers repository root:
++From the BPD repository root, fetch the two published development fixtures once.
++The preparation command verifies their pinned Git blob IDs. The tests and audit
++can then run offline.
+ 
++    python -m mechinterp.dark_fiber_gyms.arg03_preunseal.prepare_fixtures
+     python -m unittest discover -s mechinterp/dark_fiber_gyms/arg03_preunseal/tests -p 'test_*.py' -v
+     python -m mechinterp.dark_fiber_gyms.arg03_preunseal.audit --output /tmp/arg03_dev_preunseal.json
+ 
+diff --git a/mechinterp/dark_fiber_gyms/arg03_preunseal/prepare_fixtures.py b/mechinterp/dark_fiber_gyms/arg03_preunseal/prepare_fixtures.py
+new file mode 100644
+index 0000000..8000cdd
+--- /dev/null
++++ b/mechinterp/dark_fiber_gyms/arg03_preunseal/prepare_fixtures.py
+@@ -0,0 +1,40 @@
++"""Materialize the two published development fixtures used by the BPD mirror."""
++from hashlib import sha1
++from pathlib import Path
++from tempfile import NamedTemporaryFile
++from urllib.request import urlopen
++
++
++REVISION = "68eb6f1c2cca99809e83142f6802c429decb6d3a"
++PREFIX = "mechinterp/dark_fiber_gyms/arg03_preunseal/data"
++BLOBS = {
++    "dev96_compact.json": "f2a8d84b1ae36a1135d5dc04c1adaf0c63d18c1d",
++    "gramian_compact.json": "ad437ce0e66c5dd7e2fbb1561ad8cd24990a079b",
++}
++
++
++def blob_id(data: bytes) -> str:
++    return sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
++
++
++def main() -> None:
++    directory = Path(__file__).resolve().parent / "data"
++    directory.mkdir(exist_ok=True)
++    for name, expected in BLOBS.items():
++        target = directory / name
++        if target.exists():
++            if blob_id(target.read_bytes()) != expected:
++                raise ValueError(f"Existing development fixture differs from its pin: {name}")
++            continue
++        url = f"https://raw.githubusercontent.com/MoralityLabAI/LoopedTransformers/{REVISION}/{PREFIX}/{name}"
++        with urlopen(url, timeout=30) as response:
++            data = response.read()
++        if blob_id(data) != expected:
++            raise ValueError(f"Development fixture does not match its Git blob: {name}")
++        with NamedTemporaryFile(dir=directory, delete=False) as temporary:
++            temporary.write(data)
++        Path(temporary.name).replace(target)
++
++
++if __name__ == "__main__":
++    main()
+-- 
+2.55.0.windows.5
+

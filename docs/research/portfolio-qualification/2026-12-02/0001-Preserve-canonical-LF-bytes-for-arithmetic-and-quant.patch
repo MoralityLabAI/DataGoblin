@@ -1,0 +1,27 @@
+From 558f1e00cf6b1110f37773d10692de2a93b3b06d Mon Sep 17 00:00:00 2001
+From: Patrick Dugan <patrick.buchanan.dugan@gmail.com>
+Date: Wed, 2 Dec 2026 08:12:06 +0800
+Subject: [PATCH] Preserve canonical LF bytes for arithmetic and quantum
+ replays
+
+---
+ .gitattributes | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/.gitattributes b/.gitattributes
+index dfe0770..c642bc2 100644
+--- a/.gitattributes
++++ b/.gitattributes
+@@ -1,2 +1,9 @@
+ # Auto detect text files and perform LF normalization
+ * text=auto
++
++# The arithmetic replay hashes the source and compares both receipts as bytes.
++research/arithmetic_self_models/collatz_core.py text eol=lf
++research/arithmetic_self_models/summary.json text eol=lf
++research/arithmetic_self_models/decisions.csv text eol=lf
++# QSM-05 verifies its canonical CSV one line at a time.
++research/quantum_self_models/qsm05_trajectories.csv text eol=lf
+-- 
+2.55.0.windows.5
+
