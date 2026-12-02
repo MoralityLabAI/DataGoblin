@@ -1,0 +1,76 @@
+{
+  "experiment": "FILT-LDT-17",
+  "scope": "Aggregate results of operator-approved hosted train capture",
+  "evaluated_commit": "777deec7f37499e58bcb9a3af8a94ce1b9880a15",
+  "model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+  "capture": {
+    "train_roots": 8,
+    "provider_requests": 157,
+    "successful_requests": 157,
+    "terminal_outcomes": {
+      "verified": 7,
+      "abstained": 1
+    },
+    "prospective_recovery_challenges": 2,
+    "challenges_verified_after_rejection": 1,
+    "local_gpu_calls": 0,
+    "ram_cap_mib": 1024,
+    "maximum_job_committed_memory_mib": 40,
+    "ram_cap_hits": 0
+  },
+  "independent_replay": {
+    "recipe": "ldt_acquisition_transfer_audit",
+    "status": "pass",
+    "receipt_outcomes": {
+      "accepted": 5,
+      "failed_call": 2,
+      "no_terminal_proof": 1,
+      "read": 8
+    },
+    "ordered_trace_parity": true,
+    "export_digests_matched": 5,
+    "manifest_parity": true,
+    "nonvacuous_cover_selection": true,
+    "nonempty_acquisition_export": true,
+    "verified_trajectory_rows": 5,
+    "verified_repair_rows": 0,
+    "acquisition_rows": 15,
+    "membership_calls_per_arm": 4672,
+    "membership_symbols_per_arm": 13985,
+    "repeats": 1,
+    "arms": [
+      {
+        "selector": "legacy",
+        "replay_export_cpu_ns": 359375000,
+        "replay_export_wall_ns": 559247300,
+        "selector_calls": 11,
+        "effect_reads": 708
+      },
+      {
+        "selector": "scan",
+        "replay_export_cpu_ns": 296875000,
+        "replay_export_wall_ns": 743739500,
+        "selector_calls": 11,
+        "effect_reads": 1267
+      },
+      {
+        "selector": "lazy",
+        "replay_export_cpu_ns": 468750000,
+        "replay_export_wall_ns": 797401700,
+        "selector_calls": 11,
+        "effect_reads": 269
+      }
+    ]
+  },
+  "curation": {
+    "admitted_train_rows": 20,
+    "admitted_train_roots": 5,
+    "evidence_classes": {
+      "replayed_verified_tool_trajectory": 5,
+      "proposal_conditioned_acquisition_action": 15
+    },
+    "approval": "pending_independent_training_approval",
+    "training_ready": false,
+    "promotion_eligible": false
+  }
+}

@@ -42,3 +42,9 @@ Use a fresh private output directory under the checkout. Keep the same operator-
     python -m datagoblin.ldt.hosted_capture audit-curate --custody <custody.json> --manifest-sha256 <approved-sha256> --out <fresh-private-output>
 
 On a pass, compare the standalone export to all five qualified artifact digests before curating train rows at four presentations per root. Retain trajectories, repair actions and proposal-conditioned acquisition rows as separate evidence classes. Keep every candidate pending independent training approval. Record counts, resource receipts, failures and the first unresolved gate. Any redistribution of raw material or student training requires separate authorization.
+
+## First hosted capture
+
+The worker verified seven of eight investigations and recorded one abstention. Independent replay accepted five trajectories, rejected two receipts containing failed calls and excluded the abstention. One recovery challenge reached verification after a rejected proof, but its receipt contained failed calls. Zero repair rows qualified.
+
+The three selectors reproduced the same ordered trace, manifest and five export digests. Lazy had the fewest effect reads and the longest wall time in the single replay. Curation admitted five verified trajectories and 15 proposal-conditioned acquisition actions from five train roots. Independent training approval remains pending. [Aggregate receipt and per-arm timings](receipts/filt_ldt_17_hosted_capture_aggregate.json)
