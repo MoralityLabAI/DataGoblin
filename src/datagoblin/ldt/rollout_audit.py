@@ -18,7 +18,7 @@ from training.rlt_gym.ldt35.gym import Machine
 
 from .acquisition import MAX_AUDIT_QUERIES, MAX_AUDIT_SYMBOLS, audit_candidate
 from .portfolio import minimize
-from .server import Service
+from .server import REFUSAL, Service
 from .service import Investigation, digest, identity, integer, table
 
 SCHEMA = "ldt.rollout-custody.v1"
@@ -198,7 +198,41 @@ def public_payload(payload):
     return out
 
 
-def replay_receipt(receipt, config, root, custody_sha, *, include_repairs=False):
+def refusal_reason(exc):
+    """Classify a local exception, never infer its cause from the generic MCP wire refusal."""
+    if not isinstance(exc, ValueError):
+        return "tool_execution_error"
+    reason = str(exc)
+    if reason == "cover requires distinct representatives and empty access/suffix":
+        return "invalid_cover_shape"
+    if reason in {"tool budget exhausted", "membership budget exhausted; batch was not executed"}:
+        return "budget_violation"
+    if reason in {"invalid argument keys", "invalid batch size", "invalid integer or limit"}:
+        return "malformed_arguments"
+    return "tool_execution_error"
+
+
+def replay_refusal(svc, name, args, text):
+    if text != "error: " + json.dumps(REFUSAL, separators=(",", ":")):
+        raise AuditError("refusal_observation_mismatch")
+    before = stable(svc.inv.status())
+    if before["state"] != "open":
+        raise AuditError("terminal_refusal")
+    try:
+        svc.call(name, args)
+    except (ValueError, TypeError, KeyError, IndexError, AttributeError, OSError, sqlite3.Error) as exc:
+        reason = refusal_reason(exc)
+        if reason != "invalid_cover_shape" or name not in {"ldt_submit_cover", "ldt_certify_partial"}:
+            raise AuditError(reason) from exc
+    else:
+        raise AuditError("refusal_not_reproduced")
+    before["remaining_tool_calls"] -= 1
+    if canonical(before) != canonical(stable(svc.inv.status())):
+        raise AuditError("refusal_state_change")
+    return {"name": name, "arguments": args}
+
+
+def replay_receipt(receipt, config, root, custody_sha, *, include_repairs=False, recover_refusals=False):
     if (receipt.get("profile") != "ldt" or receipt.get("approve") != "ledger"
             or receipt.get("error") is not None):
         raise AuditError("ineligible_receipt")
@@ -220,16 +254,18 @@ def replay_receipt(receipt, config, root, custody_sha, *, include_repairs=False)
         ids = set()
         events = []
         rejected = []
+        refused = []
         repair_example = None
         for call in calls:
-            if not isinstance(call, dict) or call.get("ok") is not True:
+            if not isinstance(call, dict) or not (call.get("ok") is True or
+                    (recover_refusals and include_repairs and call.get("ok") is False)):
                 raise AuditError("failed_call")
             call_id, name, args = call.get("id"), call.get("name"), call.get("arguments")
             if not isinstance(call_id, str) or not call_id or len(call_id) > 256 or call_id in ids:
                 raise AuditError("call_identity")
             ids.add(call_id)
             if name == "load_skill":
-                if args != {"name": "ldt-investigate"}:
+                if args != {"name": "ldt-investigate"} or call["ok"] is not True:
                     raise AuditError("unknown_skill")
                 continue  # replace skill prose with the fixed system prompt
             if not isinstance(name, str) or name not in allowed:
@@ -238,6 +274,11 @@ def replay_receipt(receipt, config, root, custody_sha, *, include_repairs=False)
             text = call.get("result")
             if not isinstance(text, str) or len(text) > MAX_TEXT or text.endswith("... [truncated]"):
                 raise AuditError("truncated_result")
+            if call["ok"] is False:
+                failed = replay_refusal(svc, name, args, text)
+                refused.append(failed)
+                events.append({"action": failed, "observation": {"refused": True, "reason": "invalid_cover_shape"}})
+                continue
             expected = json.loads(text)
             if name == "ldt_reuse" and expected.get("verified") is True:
                 raise AuditError("memory_reuse_requires_packet")
@@ -249,7 +290,8 @@ def replay_receipt(receipt, config, root, custody_sha, *, include_repairs=False)
                 if not include_repairs or actual.get("verified") is not False:
                     raise AuditError("rejected_submission")
                 rejected.append(action)
-            if (include_repairs and rejected and name in TERMINAL_PROOF_TOOLS
+            corrected_shape = any(f["name"] == name and f["arguments"] != args for f in refused)
+            if (include_repairs and (rejected or corrected_shape) and name in TERMINAL_PROOF_TOOLS
                     and actual.get("verified") is True):
                 # Freeze the context before the accepted call. The result of that
                 # call and all later observations are excluded from its input.
@@ -264,8 +306,11 @@ def replay_receipt(receipt, config, root, custody_sha, *, include_repairs=False)
                         {"role": "assistant", "content": canonical(action)},
                     ],
                     "rejected_proofs": len(rejected),
-                    "repair_kind": "retry_same_submission" if action == rejected[-1] else "changed_submission",
+                    "repair_kind": ("retry_same_submission" if rejected and action == rejected[-1] else
+                                    "changed_submission" if rejected else "corrected_cover_arguments"),
                 }
+                if refused:
+                    repair_example["replayed_argument_refusals"] = len(refused)
             if include_repairs:
                 events.append({"action": action, "observation": public_payload(actual)})
             tid = f"call_{len(messages)}"
@@ -280,7 +325,7 @@ def replay_receipt(receipt, config, root, custody_sha, *, include_repairs=False)
                          "symbols": final["symbols"], "scope": "conditional task equivalence"})})
         common = {"root": root, "family_id": "ldt.semantic-contract", "split": "train",
                   "source": "ldt.receipt-replay", "custody_sha256": custody_sha, "training_ready": False}
-        if rejected:
+        if rejected or refused:
             if repair_example is None:
                 raise AuditError("no_verified_repair")
             return {**common, **repair_example, "evidence_class": "replayed_verified_repair_action",

@@ -97,6 +97,9 @@ class Service:
         return getattr(self.inv, s["method"])(**arguments)
 
 
+REFUSAL = {"error": "refused", "detail": "invalid, unavailable or over budget; inspect ldt_status and the tool schema"}
+
+
 def result(payload: dict, error=False) -> dict:
     return {"content": [{"type": "text", "text": json.dumps(payload, sort_keys=True)}],
             "structuredContent": payload, "isError": error}
@@ -121,8 +124,7 @@ def handle(service: Service, message: dict) -> dict | None:
             response["result"] = result(service.call(params["name"], params.get("arguments", {})))
         except (ValueError, KeyError, TypeError, IndexError, AttributeError, OSError, sqlite3.Error):
             # Avoid leaking private teacher data, paths or internal tracebacks.
-            response["result"] = result({"error": "refused", "detail": "invalid, unavailable or over budget; "
-                                         "inspect ldt_status and the tool schema"}, True)
+            response["result"] = result(REFUSAL, True)
     else:
         response["error"] = {"code": -32601, "message": "method not found"}
     return response

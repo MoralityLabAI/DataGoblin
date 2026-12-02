@@ -368,7 +368,16 @@ pub struct Agent {
 
 impl Agent {
     pub fn new(setup: AgentSetup, tools: Arc<HillclimbTools>, skills: Arc<SkillSet>) -> Result<Self> {
-        let api = ApiClient::with_timeout_and_tls(setup.base_url.clone(), AuthMethod::NoAuth, setup.timeout, None)?;
+        // The hosted LDT launcher supplies a per-run loopback token. Its provider
+        // credential stays in the adapter, outside the GDK and the verifier.
+        let auth = if tools.is_ldt() {
+            std::env::var("DATAGOBLIN_LDT_LOOPBACK_TOKEN")
+                .ok().filter(|token| !token.is_empty())
+                .map(AuthMethod::BearerToken).unwrap_or(AuthMethod::NoAuth)
+        } else {
+            AuthMethod::NoAuth
+        };
+        let api = ApiClient::with_timeout_and_tls(setup.base_url.clone(), auth, setup.timeout, None)?;
         let provider = Arc::new(OpenAiCompatibleProvider::new("local".into(), api, String::new()).with_supports_streaming(false));
         Ok(Self { runtime: Runtime::new(), tools, skills, setup, provider })
     }

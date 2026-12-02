@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FILT-LDT-17 profile of ldt.rollout-custody.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "profile", "approval", "split_inventory_complete", "training_ready", "capture_panel", "tasks"],
+  "properties": {
+    "schema": {"const": "ldt.rollout-custody.v1"},
+    "profile": {"const": "filt-ldt-17.v1"},
+    "approval": {"const": "pending_operator_approval"},
+    "split_inventory_complete": {"const": true},
+    "training_ready": {"const": false},
+    "capture_panel": {"type": "array", "minItems": 8, "maxItems": 8, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "tasks": {
+      "type": "array", "minItems": 128, "maxItems": 128, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/task"},
+      "allOf": [
+        {"contains": {"properties": {"split": {"const": "train"}}}, "minContains": 64, "maxContains": 64},
+        {"contains": {"properties": {"split": {"const": "dev"}}}, "minContains": 32, "maxContains": 32},
+        {"contains": {"properties": {"split": {"const": "test"}}}, "minContains": 32, "maxContains": 32}
+      ]
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9_.-]{1,80}$"},
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "task": {
+      "type": "object", "additionalProperties": false,
+      "required": ["task_id", "version", "split", "config_sha256", "semantic_sha256", "lineage_id"],
+      "properties": {
+        "task_id": {"$ref": "#/$defs/id"}, "version": {"const": "1"}, "split": {"enum": ["train", "dev", "test"]},
+        "lineage_id": {"$ref": "#/$defs/hash"}, "semantic_sha256": {"$ref": "#/$defs/hash"},
+        "config_sha256": {"$ref": "#/$defs/hash"}, "config": {"type": "string", "pattern": "^train/[A-Za-z0-9_-]+\\.json$"}
+      },
+      "if": {"properties": {"split": {"const": "train"}}},
+      "then": {"required": ["config"]},
+      "else": {"not": {"required": ["config"]}}
+    }
+  }
+}
