@@ -19,7 +19,9 @@ def main(seed):
     torch.set_num_interop_threads(1)
     previous = json.loads(Path("previous/capture.json").read_text())["stages"][-1]
     saved = torch.load("previous/continued.pt", weights_only=True)
-    model = native.build_tiny_native_aleph(width=32, vocab=64, seed=seed, dtype=torch.float32)
+    model = native.build_tiny_native_aleph(
+        width=32, vocab=64, core_ff=saved["state_dict"]["blocks.1.up.weight"].shape[0], seed=seed, dtype=torch.float32
+    )
     model.load_state_dict(saved["state_dict"])
     assert tensor_state_hash(model) == previous["checkpoint_sha256"]
     factor = native.BPDCalibrationArtifact(**saved["factor"])
