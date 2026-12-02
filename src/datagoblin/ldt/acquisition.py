@@ -15,6 +15,7 @@ from itertools import combinations, islice
 
 from training.rlt_gym.ldt35.gym import Machine, Session, suite
 
+from .acquisition_screen import select_batch
 from .service import digest, equivalent
 
 Word = tuple[int, ...]
@@ -320,21 +321,15 @@ def next_batch(proof, ledger, contract):
                     scores[w][i, j] = gain
     if not unresolved:
         return "ready", []
-    # Avoid probes that only touch already covered cells in this batch. Rank
-    # by guaranteed eliminations across untouched cells using current signatures.
-    touched = set()
-    selected = []
-    while len(selected) < MAX_QUERY_BATCH:
-        options = [w for w, effects in scores.items() if w not in selected and effects.keys() - touched]
-        if not options:
-            break
-        w = min(options, key=lambda w, touched=touched: (-sum(g for c, g in scores[w].items() if c not in touched),
-                                                          len(w), w))
-        if w not in affordable([*selected, w], ledger, contract):
-            scores.pop(w)
-            continue
-        selected.append(w)
-        touched.update(scores[w])
+    # Marginal gains and affordability only decrease within this batch.
+    remaining_q = contract["query_budget"] - len(ledger)
+    remaining_s = contract["symbol_budget"] - sum(map(len, ledger))
+    if remaining_q <= 0 or remaining_s < 0 or contract["max_word_length"] < 0:
+        return "budget", []
+    selected, _ = select_batch(
+        scores, queries=remaining_q, symbols=remaining_s,
+        max_length=contract["max_word_length"], limit=MAX_QUERY_BATCH,
+    )
     return ("query" if selected else "budget"), selected
 
 

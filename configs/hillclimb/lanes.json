@@ -122,11 +122,46 @@
         "ldt_planner_bench",
         "ldt_portfolio_bench",
         "ldt_dispatch_bench",
-        "ldt_repair_bench", "ldt_acquisition_bench", "ldt_controller_bench"
+        "ldt_repair_bench", "ldt_acquisition_bench", "ldt_controller_bench",
+        "ldt_acquisition_screen_bench", "ldt_acquisition_transfer_gym", "ldt_acquisition_transfer_audit"
       ]
     }
   },
   "recipes": {
+    "ldt_acquisition_transfer_gym": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "1G"},
+      "description": "Full service and receipt-export parity with positive and negative public fixtures. No promotion.",
+      "argv": ["{python}", "-m", "datagoblin.ldt.acquisition_transfer_gym",
+               "--count", "{count}", "--repeats", "{repeats}", "--out", "{out}"],
+      "params": {
+        "count": {"type": "int", "min": 1, "max": 32, "default": 8},
+        "repeats": {"type": "int", "min": 1, "max": 3, "default": 1}
+      }
+    },
+    "ldt_acquisition_transfer_audit": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "1G"},
+      "description": "Operator-local audited receipt parity. Only aggregate receipts and digests are retained. No promotion.",
+      "argv": ["{python}", "-m", "datagoblin.ldt.acquisition_transfer_gym", "--custody", "{custody}",
+               "--receipts", "{receipts}", "--repeats", "{repeats}", "--out", "{out}"],
+      "params": {
+        "custody": {"type": "path", "kind": "file"},
+        "receipts": {"type": "path", "kind": "file"},
+        "repeats": {"type": "int", "min": 1, "max": 3, "default": 1}
+      }
+    },
+    "ldt_acquisition_screen_bench": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {"ram": "1G"},
+      "description": "Exact greedy cover-batch screening, paired reference and dense-overlap stress. Diagnostic only.",
+      "argv": ["{python}", "-m", "datagoblin.ldt.acquisition_screen_bench",
+               "--roots", "{roots}", "--out", "{out}"],
+      "params": {"roots": {"type": "int", "min": 1, "max": 32, "default": 16}}
+    },
     "ldt_planner_bench": {
       "tier": "offline",
       "timeout_seconds": 120,

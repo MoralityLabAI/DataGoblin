@@ -1,0 +1,1075 @@
+{
+  "schema": "datagoblin.filt-ldt-16.stage-a-public-aggregate.v1",
+  "branch": "research/filt-ldt-15-acquisition-screen",
+  "pr": 263,
+  "base_commit_pr229": "edc8cddf35b482346b6f5537e80731236b707756",
+  "evaluated_sha": "ebb519d0",
+  "gdk_lane": "research_loop",
+  "gdk_move_id": "m0001",
+  "gdk_verdict": "explored",
+  "gpu_calls": 0,
+  "model_calls": 0,
+  "training_ready": false,
+  "promotion_eligible": false,
+  "ci_checks": {
+    "focused_pytest": {
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 15.8
+    },
+    "gdk_ldt_hillclimb_pytest": {
+      "passed": 85,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 53.51
+    },
+    "full_pytest_windows": {
+      "passed": 762,
+      "failed": 1,
+      "skipped": 13,
+      "seconds": 212.74,
+      "note": "Single failure is unrelated pre-existing Windows CRLF vs LF hash mismatch in tests/unit/test_rlt_gym_pretrained_exit_ingest.py::test_cross_split_leakage_rejected (write_text translates LF to CRLF on Windows while hashing LF bytes; Linux CI unaffected)."
+    },
+    "ruff_check": {
+      "status": "pass",
+      "violations": 0
+    }
+  },
+  "stage_a_runs": {
+    "r0001_screen_bench_roots8": {
+      "recipe": "ldt_acquisition_screen_bench",
+      "params": {
+        "roots": 8
+      },
+      "summary": {
+        "trials": 864,
+        "paired_fixtures": 216,
+        "arms": {
+          "all": {
+            "legacy": {
+              "cpu_ns": 1312500000,
+              "effect_reads": 301085,
+              "heap_pops": 0,
+              "rechecks": 0,
+              "index_updates": 0
+            },
+            "scan": {
+              "cpu_ns": 234375000,
+              "effect_reads": 54713,
+              "heap_pops": 0,
+              "rechecks": 0,
+              "index_updates": 0
+            },
+            "lazy": {
+              "cpu_ns": 46875000,
+              "effect_reads": 9394,
+              "heap_pops": 3447,
+              "rechecks": 1818,
+              "index_updates": 0
+            },
+            "indexed": {
+              "cpu_ns": 0,
+              "effect_reads": 7576,
+              "heap_pops": 3447,
+              "rechecks": 0,
+              "index_updates": 1744
+            }
+          },
+          "2": {
+            "legacy": {
+              "cpu_ns": 31250000,
+              "effect_reads": 2464,
+              "heap_pops": 0,
+              "rechecks": 0,
+              "index_updates": 0
+            },
+            "scan": {
+              "cpu_ns": 15625000,
+              "effect_reads": 2210,
+              "heap_pops": 0,
+              "rechecks": 0,
+              "index_updates": 0
+            },
+            "lazy": {
+              "cpu_ns": 15625000,
+              "effect_reads": 819,
+              "heap_pops": 420,
+              "rechecks": 339,
+              "index_updates": 0
+            },
+            "indexed": {
+              "cpu_ns": 0,
+              "effect_reads": 480,
+              "heap_pops": 420,
+              "rechecks": 0,
+              "index_updates": 0
+            }
+          },
+          "4": {
+            "legacy": {
+              "cpu_ns": 109375000,
+              "effect_reads": 23341,
+              "heap_pops": 0,
+              "rechecks": 0,
+              "index_updates": 0
+            },
+            "scan": {
+              "cpu_ns": 46875000,
+              "effect_reads": 12529,
+              "heap_pops": 0,
+              "rechecks": 0,
+              "index_updates": 0
+            },
+            "lazy": {
+              "cpu_ns": 15625000,
+              "effect_reads": 2412,
+              "heap_pops": 945,
+              "rechecks": 656,
+              "index_updates": 0
+            },
+            "indexed": {
+              "cpu_ns": 0,
+              "effect_reads": 1756,
+              "heap_pops": 945,
+              "rechecks": 0,
+              "index_updates": 535
+            }
+          },
+          "8": {
+            "legacy": {
+              "cpu_ns": 1171875000,
+              "effect_reads": 275280,
+              "heap_pops": 0,
+              "rechecks": 0,
+              "index_updates": 0
+            },
+            "scan": {
+              "cpu_ns": 171875000,
+              "effect_reads": 39974,
+              "heap_pops": 0,
+              "rechecks": 0,
+              "index_updates": 0
+            },
+            "lazy": {
+              "cpu_ns": 15625000,
+              "effect_reads": 6163,
+              "heap_pops": 2082,
+              "rechecks": 823,
+              "index_updates": 0
+            },
+            "indexed": {
+              "cpu_ns": 0,
+              "effect_reads": 5340,
+              "heap_pops": 2082,
+              "rechecks": 0,
+              "index_updates": 1209
+            }
+          }
+        },
+        "max_words": 280,
+        "max_incidences": 280,
+        "nonempty_fixtures": 216,
+        "stress": {
+          "trials": 288,
+          "paired_fixtures": 72,
+          "arms": {
+            "legacy": {
+              "cpu_ns": 14687500000,
+              "effect_reads": 9305808,
+              "heap_pops": 0,
+              "rechecks": 0,
+              "index_updates": 0
+            },
+            "scan": {
+              "cpu_ns": 703125000,
+              "effect_reads": 1104506,
+              "heap_pops": 0,
+              "rechecks": 0,
+              "index_updates": 0
+            },
+            "lazy": {
+              "cpu_ns": 437500000,
+              "effect_reads": 769808,
+              "heap_pops": 26083,
+              "rechecks": 20878,
+              "index_updates": 0
+            },
+            "indexed": {
+              "cpu_ns": 1234375000,
+              "effect_reads": 225792,
+              "heap_pops": 188860,
+              "rechecks": 0,
+              "index_updates": 200375
+            }
+          }
+        }
+      },
+      "resources": {
+        "admitted": true,
+        "exit_code": 0,
+        "limit_hit": false,
+        "limit_mib": 1024,
+        "peak_mib": 13,
+        "platform": "win32",
+        "priority": "below_normal",
+        "run_seconds": 23.687,
+        "waited_seconds": 0.016
+      }
+    },
+    "r0002_transfer_smoke_1x1": {
+      "recipe": "ldt_acquisition_transfer_gym",
+      "params": {
+        "count": 1,
+        "repeats": 1
+      },
+      "schema": "ldt.acquisition-transfer.v1",
+      "scope": "public development",
+      "status": "pass",
+      "fixture": {
+        "train_fixture_languages": 1,
+        "verified_captures": 3,
+        "receipts": 7,
+        "negative_controls": [
+          "duplicate",
+          "observation_mismatch",
+          "non_train",
+          "split_collision"
+        ]
+      },
+      "input_sha256": {
+        "custody": "b0e26e7b0f565c8de9393ddc27de1b2a455c85bc730961a3d1bdf74d83699eee",
+        "receipts": "e1e40301efdc3c390a7ddecde459d326fbceb7966bdc75171114f2c2910b3aab"
+      },
+      "repeats": 1,
+      "byte_digest_parity": true,
+      "nonvacuous_cover_selection": true,
+      "nonempty_acquisition_export": true,
+      "negative_controls_pass": true,
+      "training_ready": false,
+      "promotion_eligible": false,
+      "reference_trace_sha256": "96ac819f75854802e636e57b589e4b0a6e3a5ac3535596b8f2dc29601fc7f756",
+      "reference_output_sha256": {
+        "sft.jsonl": "706de5c9c83c23635a1bd65eb61819ea6a49950ae55298433f225dab71168871",
+        "repair_candidates.jsonl": "ef4c939422a6b8a3093578d34229e5ef8360e58d2d30d877ca7496b780852f9f",
+        "acquisition_candidates.jsonl": "49d16148ee1968f477aba840e6402bc85b3460c0c7a1b8919b2ec6ab81e1648d",
+        "acquisition_audit.json": "218ca8ccb0e735b49bee523e1b01aba6a61a05e6a0e827d00f877b02c58f46b1",
+        "manifest.json": "71e6e9ab764d85d3f223fa857d17cbc5d10aaa86bf4596e68ffee5c752911356"
+      },
+      "reference_manifest": {
+        "schema": "ldt.rollout-audit.v1",
+        "custody_sha256": "b0e26e7b0f565c8de9393ddc27de1b2a455c85bc730961a3d1bdf74d83699eee",
+        "counts": {
+          "accepted": 2,
+          "duplicate": 1,
+          "non_train": 1,
+          "observation_mismatch": 1,
+          "read": 7,
+          "repair_accepted": 1,
+          "split_collision": 1
+        },
+        "candidate_rows": 2,
+        "candidate_roots": 1,
+        "sft_sha256": "706de5c9c83c23635a1bd65eb61819ea6a49950ae55298433f225dab71168871",
+        "training_ready": false,
+        "promotion_eligible": false,
+        "evidence": "fresh private replay; not historical model attestation",
+        "repair_candidate_rows": 1,
+        "repair_candidate_roots": 1,
+        "repair_sha256": "ef4c939422a6b8a3093578d34229e5ef8360e58d2d30d877ca7496b780852f9f",
+        "total_candidate_roots": 1,
+        "repair_supervision": "single independently accepted corrective action; history is user data",
+        "acquisition_candidate_rows": 2,
+        "acquisition_candidate_roots": 1,
+        "acquisition_counts": {
+          "accepted": 2,
+          "audited": 3,
+          "duplicate": 4
+        },
+        "acquisition_sha256": "49d16148ee1968f477aba840e6402bc85b3460c0c7a1b8919b2ec6ab81e1648d",
+        "acquisition_membership_calls": 154,
+        "acquisition_membership_symbols": 213,
+        "acquisition_audit_sha256": "218ca8ccb0e735b49bee523e1b01aba6a61a05e6a0e827d00f877b02c58f46b1",
+        "acquisition_supervision": "prospective query selection under an explicitly supplied proof proposal"
+      },
+      "resources": {
+        "admitted": true,
+        "exit_code": 0,
+        "limit_hit": false,
+        "limit_mib": 1024,
+        "peak_mib": 22,
+        "platform": "win32",
+        "priority": "below_normal",
+        "run_seconds": 2.312,
+        "waited_seconds": 0.0
+      },
+      "runs": [
+        {
+          "repeat": 0,
+          "arm": "legacy",
+          "cpu_ns": 171875000,
+          "wall_ns": 222611600,
+          "counts": {
+            "next_batch_calls": 9,
+            "status_query": 6,
+            "selector_cpu_ns": 0,
+            "effect_reads": 18,
+            "heap_pops": 0,
+            "rechecks": 0,
+            "index_updates": 0,
+            "selector_calls": 3,
+            "nonempty_selector_calls": 3,
+            "selected_words": 9,
+            "status_ready": 3
+          },
+          "trace_sha256": "96ac819f75854802e636e57b589e4b0a6e3a5ac3535596b8f2dc29601fc7f756",
+          "output_sha256": {
+            "sft.jsonl": "706de5c9c83c23635a1bd65eb61819ea6a49950ae55298433f225dab71168871",
+            "repair_candidates.jsonl": "ef4c939422a6b8a3093578d34229e5ef8360e58d2d30d877ca7496b780852f9f",
+            "acquisition_candidates.jsonl": "49d16148ee1968f477aba840e6402bc85b3460c0c7a1b8919b2ec6ab81e1648d",
+            "acquisition_audit.json": "218ca8ccb0e735b49bee523e1b01aba6a61a05e6a0e827d00f877b02c58f46b1",
+            "manifest.json": "71e6e9ab764d85d3f223fa857d17cbc5d10aaa86bf4596e68ffee5c752911356"
+          }
+        },
+        {
+          "repeat": 0,
+          "arm": "scan",
+          "cpu_ns": 156250000,
+          "wall_ns": 257250800,
+          "counts": {
+            "next_batch_calls": 9,
+            "status_query": 6,
+            "selector_cpu_ns": 0,
+            "effect_reads": 18,
+            "heap_pops": 0,
+            "rechecks": 0,
+            "index_updates": 0,
+            "selector_calls": 3,
+            "nonempty_selector_calls": 3,
+            "selected_words": 9,
+            "status_ready": 3
+          },
+          "trace_sha256": "96ac819f75854802e636e57b589e4b0a6e3a5ac3535596b8f2dc29601fc7f756",
+          "output_sha256": {
+            "sft.jsonl": "706de5c9c83c23635a1bd65eb61819ea6a49950ae55298433f225dab71168871",
+            "repair_candidates.jsonl": "ef4c939422a6b8a3093578d34229e5ef8360e58d2d30d877ca7496b780852f9f",
+            "acquisition_candidates.jsonl": "49d16148ee1968f477aba840e6402bc85b3460c0c7a1b8919b2ec6ab81e1648d",
+            "acquisition_audit.json": "218ca8ccb0e735b49bee523e1b01aba6a61a05e6a0e827d00f877b02c58f46b1",
+            "manifest.json": "71e6e9ab764d85d3f223fa857d17cbc5d10aaa86bf4596e68ffee5c752911356"
+          }
+        },
+        {
+          "repeat": 0,
+          "arm": "lazy",
+          "cpu_ns": 156250000,
+          "wall_ns": 262378000,
+          "counts": {
+            "next_batch_calls": 9,
+            "status_query": 6,
+            "selector_cpu_ns": 0,
+            "effect_reads": 15,
+            "heap_pops": 9,
+            "rechecks": 6,
+            "index_updates": 0,
+            "selector_calls": 3,
+            "nonempty_selector_calls": 3,
+            "selected_words": 9,
+            "status_ready": 3
+          },
+          "trace_sha256": "96ac819f75854802e636e57b589e4b0a6e3a5ac3535596b8f2dc29601fc7f756",
+          "output_sha256": {
+            "sft.jsonl": "706de5c9c83c23635a1bd65eb61819ea6a49950ae55298433f225dab71168871",
+            "repair_candidates.jsonl": "ef4c939422a6b8a3093578d34229e5ef8360e58d2d30d877ca7496b780852f9f",
+            "acquisition_candidates.jsonl": "49d16148ee1968f477aba840e6402bc85b3460c0c7a1b8919b2ec6ab81e1648d",
+            "acquisition_audit.json": "218ca8ccb0e735b49bee523e1b01aba6a61a05e6a0e827d00f877b02c58f46b1",
+            "manifest.json": "71e6e9ab764d85d3f223fa857d17cbc5d10aaa86bf4596e68ffee5c752911356"
+          }
+        }
+      ]
+    },
+    "r0003_transfer_public_8x3": {
+      "recipe": "ldt_acquisition_transfer_gym",
+      "params": {
+        "count": 8,
+        "repeats": 3
+      },
+      "schema": "ldt.acquisition-transfer.v1",
+      "scope": "public development",
+      "status": "pass",
+      "fixture": {
+        "train_fixture_languages": 8,
+        "verified_captures": 24,
+        "receipts": 28,
+        "negative_controls": [
+          "duplicate",
+          "observation_mismatch",
+          "non_train",
+          "split_collision"
+        ]
+      },
+      "input_sha256": {
+        "custody": "58b1db83440e4b71883035245b182923fe8aa84b8d1199845a8eabe9b86ace8b",
+        "receipts": "a2deb6dc3997691895acffc603a6e1e2039b01cd580b81e8a3b571722f81e60f"
+      },
+      "repeats": 3,
+      "byte_digest_parity": true,
+      "nonvacuous_cover_selection": true,
+      "nonempty_acquisition_export": true,
+      "negative_controls_pass": true,
+      "training_ready": false,
+      "promotion_eligible": false,
+      "reference_trace_sha256": "ba3335d00e8a8bb1322303b7892b341807a9c2dae687f003e872844ae901e483",
+      "reference_output_sha256": {
+        "sft.jsonl": "9dcb948c316b72ca80031d48d8414393492d0bdfa1f9dd24dfe2872d478252e7",
+        "repair_candidates.jsonl": "5286e7cf675ef38538a407797bd8ca521f536d81002f97a3dec2c07fc6a8b24e",
+        "acquisition_candidates.jsonl": "c417ac08a84d63909be3c49576b0a21500e94d83a44f4aa3b59d3a26981f021d",
+        "acquisition_audit.json": "2328ab2c7679c1ef02c5d8e0509f0bbd0fd2f729dd231d9c9441bb8dd666a549",
+        "manifest.json": "8a3858dd0d1c2f3ee9f74821c6d68de7e43285b8bbdbc75c7154825d60802c0a"
+      },
+      "reference_manifest": {
+        "schema": "ldt.rollout-audit.v1",
+        "custody_sha256": "58b1db83440e4b71883035245b182923fe8aa84b8d1199845a8eabe9b86ace8b",
+        "counts": {
+          "accepted": 16,
+          "duplicate": 1,
+          "non_train": 1,
+          "observation_mismatch": 1,
+          "read": 28,
+          "repair_accepted": 8,
+          "split_collision": 1
+        },
+        "candidate_rows": 16,
+        "candidate_roots": 8,
+        "sft_sha256": "9dcb948c316b72ca80031d48d8414393492d0bdfa1f9dd24dfe2872d478252e7",
+        "training_ready": false,
+        "promotion_eligible": false,
+        "evidence": "fresh private replay; not historical model attestation",
+        "repair_candidate_rows": 8,
+        "repair_candidate_roots": 8,
+        "repair_sha256": "5286e7cf675ef38538a407797bd8ca521f536d81002f97a3dec2c07fc6a8b24e",
+        "total_candidate_roots": 8,
+        "repair_supervision": "single independently accepted corrective action; history is user data",
+        "acquisition_candidate_rows": 22,
+        "acquisition_candidate_roots": 8,
+        "acquisition_counts": {
+          "accepted": 22,
+          "audited": 24,
+          "duplicate": 35
+        },
+        "acquisition_sha256": "c417ac08a84d63909be3c49576b0a21500e94d83a44f4aa3b59d3a26981f021d",
+        "acquisition_membership_calls": 37461,
+        "acquisition_membership_symbols": 126965,
+        "acquisition_audit_sha256": "2328ab2c7679c1ef02c5d8e0509f0bbd0fd2f729dd231d9c9441bb8dd666a549",
+        "acquisition_supervision": "prospective query selection under an explicitly supplied proof proposal"
+      },
+      "resources": {
+        "admitted": true,
+        "exit_code": 0,
+        "limit_hit": false,
+        "limit_mib": 1024,
+        "peak_mib": 26,
+        "platform": "win32",
+        "priority": "below_normal",
+        "run_seconds": 32.594,
+        "waited_seconds": 0.0
+      },
+      "runs": [
+        {
+          "repeat": 0,
+          "arm": "legacy",
+          "cpu_ns": 2203125000,
+          "wall_ns": 2833024300,
+          "counts": {
+            "next_batch_calls": 129,
+            "status_query": 105,
+            "selector_cpu_ns": 62500000,
+            "effect_reads": 14760,
+            "heap_pops": 0,
+            "rechecks": 0,
+            "index_updates": 0,
+            "selector_calls": 42,
+            "nonempty_selector_calls": 42,
+            "selected_words": 477,
+            "status_ready": 24
+          },
+          "trace_sha256": "ba3335d00e8a8bb1322303b7892b341807a9c2dae687f003e872844ae901e483",
+          "output_sha256": {
+            "sft.jsonl": "9dcb948c316b72ca80031d48d8414393492d0bdfa1f9dd24dfe2872d478252e7",
+            "repair_candidates.jsonl": "5286e7cf675ef38538a407797bd8ca521f536d81002f97a3dec2c07fc6a8b24e",
+            "acquisition_candidates.jsonl": "c417ac08a84d63909be3c49576b0a21500e94d83a44f4aa3b59d3a26981f021d",
+            "acquisition_audit.json": "2328ab2c7679c1ef02c5d8e0509f0bbd0fd2f729dd231d9c9441bb8dd666a549",
+            "manifest.json": "8a3858dd0d1c2f3ee9f74821c6d68de7e43285b8bbdbc75c7154825d60802c0a"
+          }
+        },
+        {
+          "repeat": 0,
+          "arm": "scan",
+          "cpu_ns": 1906250000,
+          "wall_ns": 2506697100,
+          "counts": {
+            "next_batch_calls": 129,
+            "status_query": 105,
+            "selector_cpu_ns": 31250000,
+            "effect_reads": 18285,
+            "heap_pops": 0,
+            "rechecks": 0,
+            "index_updates": 0,
+            "selector_calls": 42,
+            "nonempty_selector_calls": 42,
+            "selected_words": 477,
+            "status_ready": 24
+          },
+          "trace_sha256": "ba3335d00e8a8bb1322303b7892b341807a9c2dae687f003e872844ae901e483",
+          "output_sha256": {
+            "sft.jsonl": "9dcb948c316b72ca80031d48d8414393492d0bdfa1f9dd24dfe2872d478252e7",
+            "repair_candidates.jsonl": "5286e7cf675ef38538a407797bd8ca521f536d81002f97a3dec2c07fc6a8b24e",
+            "acquisition_candidates.jsonl": "c417ac08a84d63909be3c49576b0a21500e94d83a44f4aa3b59d3a26981f021d",
+            "acquisition_audit.json": "2328ab2c7679c1ef02c5d8e0509f0bbd0fd2f729dd231d9c9441bb8dd666a549",
+            "manifest.json": "8a3858dd0d1c2f3ee9f74821c6d68de7e43285b8bbdbc75c7154825d60802c0a"
+          }
+        },
+        {
+          "repeat": 0,
+          "arm": "lazy",
+          "cpu_ns": 1828125000,
+          "wall_ns": 2254287900,
+          "counts": {
+            "next_batch_calls": 129,
+            "status_query": 105,
+            "selector_cpu_ns": 15625000,
+            "effect_reads": 2019,
+            "heap_pops": 639,
+            "rechecks": 597,
+            "index_updates": 0,
+            "selector_calls": 42,
+            "nonempty_selector_calls": 42,
+            "selected_words": 477,
+            "status_ready": 24
+          },
+          "trace_sha256": "ba3335d00e8a8bb1322303b7892b341807a9c2dae687f003e872844ae901e483",
+          "output_sha256": {
+            "sft.jsonl": "9dcb948c316b72ca80031d48d8414393492d0bdfa1f9dd24dfe2872d478252e7",
+            "repair_candidates.jsonl": "5286e7cf675ef38538a407797bd8ca521f536d81002f97a3dec2c07fc6a8b24e",
+            "acquisition_candidates.jsonl": "c417ac08a84d63909be3c49576b0a21500e94d83a44f4aa3b59d3a26981f021d",
+            "acquisition_audit.json": "2328ab2c7679c1ef02c5d8e0509f0bbd0fd2f729dd231d9c9441bb8dd666a549",
+            "manifest.json": "8a3858dd0d1c2f3ee9f74821c6d68de7e43285b8bbdbc75c7154825d60802c0a"
+          }
+        },
+        {
+          "repeat": 1,
+          "arm": "scan",
+          "cpu_ns": 2250000000,
+          "wall_ns": 2738275400,
+          "counts": {
+            "next_batch_calls": 129,
+            "status_query": 105,
+            "selector_cpu_ns": 78125000,
+            "effect_reads": 18285,
+            "heap_pops": 0,
+            "rechecks": 0,
+            "index_updates": 0,
+            "selector_calls": 42,
+            "nonempty_selector_calls": 42,
+            "selected_words": 477,
+            "status_ready": 24
+          },
+          "trace_sha256": "ba3335d00e8a8bb1322303b7892b341807a9c2dae687f003e872844ae901e483",
+          "output_sha256": {
+            "sft.jsonl": "9dcb948c316b72ca80031d48d8414393492d0bdfa1f9dd24dfe2872d478252e7",
+            "repair_candidates.jsonl": "5286e7cf675ef38538a407797bd8ca521f536d81002f97a3dec2c07fc6a8b24e",
+            "acquisition_candidates.jsonl": "c417ac08a84d63909be3c49576b0a21500e94d83a44f4aa3b59d3a26981f021d",
+            "acquisition_audit.json": "2328ab2c7679c1ef02c5d8e0509f0bbd0fd2f729dd231d9c9441bb8dd666a549",
+            "manifest.json": "8a3858dd0d1c2f3ee9f74821c6d68de7e43285b8bbdbc75c7154825d60802c0a"
+          }
+        },
+        {
+          "repeat": 1,
+          "arm": "lazy",
+          "cpu_ns": 1796875000,
+          "wall_ns": 2365577500,
+          "counts": {
+            "next_batch_calls": 129,
+            "status_query": 105,
+            "selector_cpu_ns": 0,
+            "effect_reads": 2019,
+            "heap_pops": 639,
+            "rechecks": 597,
+            "index_updates": 0,
+            "selector_calls": 42,
+            "nonempty_selector_calls": 42,
+            "selected_words": 477,
+            "status_ready": 24
+          },
+          "trace_sha256": "ba3335d00e8a8bb1322303b7892b341807a9c2dae687f003e872844ae901e483",
+          "output_sha256": {
+            "sft.jsonl": "9dcb948c316b72ca80031d48d8414393492d0bdfa1f9dd24dfe2872d478252e7",
+            "repair_candidates.jsonl": "5286e7cf675ef38538a407797bd8ca521f536d81002f97a3dec2c07fc6a8b24e",
+            "acquisition_candidates.jsonl": "c417ac08a84d63909be3c49576b0a21500e94d83a44f4aa3b59d3a26981f021d",
+            "acquisition_audit.json": "2328ab2c7679c1ef02c5d8e0509f0bbd0fd2f729dd231d9c9441bb8dd666a549",
+            "manifest.json": "8a3858dd0d1c2f3ee9f74821c6d68de7e43285b8bbdbc75c7154825d60802c0a"
+          }
+        },
+        {
+          "repeat": 1,
+          "arm": "legacy",
+          "cpu_ns": 2359375000,
+          "wall_ns": 2949785200,
+          "counts": {
+            "next_batch_calls": 129,
+            "status_query": 105,
+            "selector_cpu_ns": 46875000,
+            "effect_reads": 14760,
+            "heap_pops": 0,
+            "rechecks": 0,
+            "index_updates": 0,
+            "selector_calls": 42,
+            "nonempty_selector_calls": 42,
+            "selected_words": 477,
+            "status_ready": 24
+          },
+          "trace_sha256": "ba3335d00e8a8bb1322303b7892b341807a9c2dae687f003e872844ae901e483",
+          "output_sha256": {
+            "sft.jsonl": "9dcb948c316b72ca80031d48d8414393492d0bdfa1f9dd24dfe2872d478252e7",
+            "repair_candidates.jsonl": "5286e7cf675ef38538a407797bd8ca521f536d81002f97a3dec2c07fc6a8b24e",
+            "acquisition_candidates.jsonl": "c417ac08a84d63909be3c49576b0a21500e94d83a44f4aa3b59d3a26981f021d",
+            "acquisition_audit.json": "2328ab2c7679c1ef02c5d8e0509f0bbd0fd2f729dd231d9c9441bb8dd666a549",
+            "manifest.json": "8a3858dd0d1c2f3ee9f74821c6d68de7e43285b8bbdbc75c7154825d60802c0a"
+          }
+        },
+        {
+          "repeat": 2,
+          "arm": "lazy",
+          "cpu_ns": 2875000000,
+          "wall_ns": 4090634000,
+          "counts": {
+            "next_batch_calls": 129,
+            "status_query": 105,
+            "selector_cpu_ns": 62500000,
+            "effect_reads": 2019,
+            "heap_pops": 639,
+            "rechecks": 597,
+            "index_updates": 0,
+            "selector_calls": 42,
+            "nonempty_selector_calls": 42,
+            "selected_words": 477,
+            "status_ready": 24
+          },
+          "trace_sha256": "ba3335d00e8a8bb1322303b7892b341807a9c2dae687f003e872844ae901e483",
+          "output_sha256": {
+            "sft.jsonl": "9dcb948c316b72ca80031d48d8414393492d0bdfa1f9dd24dfe2872d478252e7",
+            "repair_candidates.jsonl": "5286e7cf675ef38538a407797bd8ca521f536d81002f97a3dec2c07fc6a8b24e",
+            "acquisition_candidates.jsonl": "c417ac08a84d63909be3c49576b0a21500e94d83a44f4aa3b59d3a26981f021d",
+            "acquisition_audit.json": "2328ab2c7679c1ef02c5d8e0509f0bbd0fd2f729dd231d9c9441bb8dd666a549",
+            "manifest.json": "8a3858dd0d1c2f3ee9f74821c6d68de7e43285b8bbdbc75c7154825d60802c0a"
+          }
+        },
+        {
+          "repeat": 2,
+          "arm": "legacy",
+          "cpu_ns": 2906250000,
+          "wall_ns": 3925205200,
+          "counts": {
+            "next_batch_calls": 129,
+            "status_query": 105,
+            "selector_cpu_ns": 78125000,
+            "effect_reads": 14760,
+            "heap_pops": 0,
+            "rechecks": 0,
+            "index_updates": 0,
+            "selector_calls": 42,
+            "nonempty_selector_calls": 42,
+            "selected_words": 477,
+            "status_ready": 24
+          },
+          "trace_sha256": "ba3335d00e8a8bb1322303b7892b341807a9c2dae687f003e872844ae901e483",
+          "output_sha256": {
+            "sft.jsonl": "9dcb948c316b72ca80031d48d8414393492d0bdfa1f9dd24dfe2872d478252e7",
+            "repair_candidates.jsonl": "5286e7cf675ef38538a407797bd8ca521f536d81002f97a3dec2c07fc6a8b24e",
+            "acquisition_candidates.jsonl": "c417ac08a84d63909be3c49576b0a21500e94d83a44f4aa3b59d3a26981f021d",
+            "acquisition_audit.json": "2328ab2c7679c1ef02c5d8e0509f0bbd0fd2f729dd231d9c9441bb8dd666a549",
+            "manifest.json": "8a3858dd0d1c2f3ee9f74821c6d68de7e43285b8bbdbc75c7154825d60802c0a"
+          }
+        },
+        {
+          "repeat": 2,
+          "arm": "scan",
+          "cpu_ns": 2640625000,
+          "wall_ns": 3816414300,
+          "counts": {
+            "next_batch_calls": 129,
+            "status_query": 105,
+            "selector_cpu_ns": 31250000,
+            "effect_reads": 18285,
+            "heap_pops": 0,
+            "rechecks": 0,
+            "index_updates": 0,
+            "selector_calls": 42,
+            "nonempty_selector_calls": 42,
+            "selected_words": 477,
+            "status_ready": 24
+          },
+          "trace_sha256": "ba3335d00e8a8bb1322303b7892b341807a9c2dae687f003e872844ae901e483",
+          "output_sha256": {
+            "sft.jsonl": "9dcb948c316b72ca80031d48d8414393492d0bdfa1f9dd24dfe2872d478252e7",
+            "repair_candidates.jsonl": "5286e7cf675ef38538a407797bd8ca521f536d81002f97a3dec2c07fc6a8b24e",
+            "acquisition_candidates.jsonl": "c417ac08a84d63909be3c49576b0a21500e94d83a44f4aa3b59d3a26981f021d",
+            "acquisition_audit.json": "2328ab2c7679c1ef02c5d8e0509f0bbd0fd2f729dd231d9c9441bb8dd666a549",
+            "manifest.json": "8a3858dd0d1c2f3ee9f74821c6d68de7e43285b8bbdbc75c7154825d60802c0a"
+          }
+        }
+      ]
+    },
+    "r0004_transfer_public_24x3": {
+      "recipe": "ldt_acquisition_transfer_gym",
+      "params": {
+        "count": 24,
+        "repeats": 3
+      },
+      "schema": "ldt.acquisition-transfer.v1",
+      "scope": "public development",
+      "status": "pass",
+      "fixture": {
+        "train_fixture_languages": 24,
+        "verified_captures": 71,
+        "receipts": 76,
+        "negative_controls": [
+          "duplicate",
+          "observation_mismatch",
+          "non_train",
+          "split_collision"
+        ]
+      },
+      "input_sha256": {
+        "custody": "bf4771ea9591472e35a07f8be1f7c4e83a7db4c21769dab627400d2c247e77b6",
+        "receipts": "54a6686747ba05a1cbc82164f79ce1f2ce695ab71addf5a2551cb246f62ed328"
+      },
+      "repeats": 3,
+      "byte_digest_parity": true,
+      "nonvacuous_cover_selection": true,
+      "nonempty_acquisition_export": true,
+      "negative_controls_pass": true,
+      "training_ready": false,
+      "promotion_eligible": false,
+      "reference_trace_sha256": "8240c9a388331fedb0f47fbee8c267cfff200a3a995843999eedff9014994003",
+      "reference_output_sha256": {
+        "sft.jsonl": "3bdd83f48c1875bd229d75feb604accfd784af8c679042bfdb58de7e7821e2f2",
+        "repair_candidates.jsonl": "2ad516666839a34861db27c1e01b779a7be5365611757ebad0666a0be0a42040",
+        "acquisition_candidates.jsonl": "95f41e60002219ae17ad702e6740cd70a8594a00eac2482e4205f04d7cad78e0",
+        "acquisition_audit.json": "0d3a4dba43f931b9712fed397d4bec6b08df0f44189b787e29c4bdc776af0264",
+        "manifest.json": "27a02dc872e637d50f5359213e5c851ba3fc75bf0a064342aa3b762801c84ef1"
+      },
+      "reference_manifest": {
+        "schema": "ldt.rollout-audit.v1",
+        "custody_sha256": "bf4771ea9591472e35a07f8be1f7c4e83a7db4c21769dab627400d2c247e77b6",
+        "counts": {
+          "accepted": 47,
+          "duplicate": 1,
+          "no_terminal_proof": 1,
+          "non_train": 1,
+          "observation_mismatch": 1,
+          "read": 76,
+          "repair_accepted": 24,
+          "split_collision": 1
+        },
+        "candidate_rows": 47,
+        "candidate_roots": 24,
+        "sft_sha256": "3bdd83f48c1875bd229d75feb604accfd784af8c679042bfdb58de7e7821e2f2",
+        "training_ready": false,
+        "promotion_eligible": false,
+        "evidence": "fresh private replay; not historical model attestation",
+        "repair_candidate_rows": 24,
+        "repair_candidate_roots": 24,
+        "repair_sha256": "2ad516666839a34861db27c1e01b779a7be5365611757ebad0666a0be0a42040",
+        "total_candidate_roots": 24,
+        "repair_supervision": "single independently accepted corrective action; history is user data",
+        "acquisition_candidate_rows": 64,
+        "acquisition_candidate_roots": 24,
+        "acquisition_counts": {
+          "accepted": 64,
+          "audited": 71,
+          "duplicate": 116
+        },
+        "acquisition_sha256": "95f41e60002219ae17ad702e6740cd70a8594a00eac2482e4205f04d7cad78e0",
+        "acquisition_membership_calls": 94834,
+        "acquisition_membership_symbols": 342937,
+        "acquisition_audit_sha256": "0d3a4dba43f931b9712fed397d4bec6b08df0f44189b787e29c4bdc776af0264",
+        "acquisition_supervision": "prospective query selection under an explicitly supplied proof proposal"
+      },
+      "resources": {
+        "admitted": true,
+        "exit_code": 0,
+        "limit_hit": false,
+        "limit_mib": 1024,
+        "peak_mib": 28,
+        "platform": "win32",
+        "priority": "below_normal",
+        "run_seconds": 77.156,
+        "waited_seconds": 0.0
+      },
+      "runs": [
+        {
+          "repeat": 0,
+          "arm": "legacy",
+          "cpu_ns": 8750000000,
+          "wall_ns": 12746200600,
+          "counts": {
+            "next_batch_calls": 352,
+            "status_query": 281,
+            "selector_cpu_ns": 312500000,
+            "effect_reads": 45035,
+            "heap_pops": 0,
+            "rechecks": 0,
+            "index_updates": 0,
+            "selector_calls": 153,
+            "nonempty_selector_calls": 153,
+            "selected_words": 1638,
+            "status_ready": 71
+          },
+          "trace_sha256": "8240c9a388331fedb0f47fbee8c267cfff200a3a995843999eedff9014994003",
+          "output_sha256": {
+            "sft.jsonl": "3bdd83f48c1875bd229d75feb604accfd784af8c679042bfdb58de7e7821e2f2",
+            "repair_candidates.jsonl": "2ad516666839a34861db27c1e01b779a7be5365611757ebad0666a0be0a42040",
+            "acquisition_candidates.jsonl": "95f41e60002219ae17ad702e6740cd70a8594a00eac2482e4205f04d7cad78e0",
+            "acquisition_audit.json": "0d3a4dba43f931b9712fed397d4bec6b08df0f44189b787e29c4bdc776af0264",
+            "manifest.json": "27a02dc872e637d50f5359213e5c851ba3fc75bf0a064342aa3b762801c84ef1"
+          }
+        },
+        {
+          "repeat": 0,
+          "arm": "scan",
+          "cpu_ns": 7656250000,
+          "wall_ns": 10348578700,
+          "counts": {
+            "next_batch_calls": 352,
+            "status_query": 281,
+            "selector_cpu_ns": 234375000,
+            "effect_reads": 57113,
+            "heap_pops": 0,
+            "rechecks": 0,
+            "index_updates": 0,
+            "selector_calls": 153,
+            "nonempty_selector_calls": 153,
+            "selected_words": 1638,
+            "status_ready": 71
+          },
+          "trace_sha256": "8240c9a388331fedb0f47fbee8c267cfff200a3a995843999eedff9014994003",
+          "output_sha256": {
+            "sft.jsonl": "3bdd83f48c1875bd229d75feb604accfd784af8c679042bfdb58de7e7821e2f2",
+            "repair_candidates.jsonl": "2ad516666839a34861db27c1e01b779a7be5365611757ebad0666a0be0a42040",
+            "acquisition_candidates.jsonl": "95f41e60002219ae17ad702e6740cd70a8594a00eac2482e4205f04d7cad78e0",
+            "acquisition_audit.json": "0d3a4dba43f931b9712fed397d4bec6b08df0f44189b787e29c4bdc776af0264",
+            "manifest.json": "27a02dc872e637d50f5359213e5c851ba3fc75bf0a064342aa3b762801c84ef1"
+          }
+        },
+        {
+          "repeat": 0,
+          "arm": "lazy",
+          "cpu_ns": 6375000000,
+          "wall_ns": 9149373100,
+          "counts": {
+            "next_batch_calls": 352,
+            "status_query": 281,
+            "selector_cpu_ns": 46875000,
+            "effect_reads": 6728,
+            "heap_pops": 2316,
+            "rechecks": 2163,
+            "index_updates": 0,
+            "selector_calls": 153,
+            "nonempty_selector_calls": 153,
+            "selected_words": 1638,
+            "status_ready": 71
+          },
+          "trace_sha256": "8240c9a388331fedb0f47fbee8c267cfff200a3a995843999eedff9014994003",
+          "output_sha256": {
+            "sft.jsonl": "3bdd83f48c1875bd229d75feb604accfd784af8c679042bfdb58de7e7821e2f2",
+            "repair_candidates.jsonl": "2ad516666839a34861db27c1e01b779a7be5365611757ebad0666a0be0a42040",
+            "acquisition_candidates.jsonl": "95f41e60002219ae17ad702e6740cd70a8594a00eac2482e4205f04d7cad78e0",
+            "acquisition_audit.json": "0d3a4dba43f931b9712fed397d4bec6b08df0f44189b787e29c4bdc776af0264",
+            "manifest.json": "27a02dc872e637d50f5359213e5c851ba3fc75bf0a064342aa3b762801c84ef1"
+          }
+        },
+        {
+          "repeat": 1,
+          "arm": "scan",
+          "cpu_ns": 4406250000,
+          "wall_ns": 5706188900,
+          "counts": {
+            "next_batch_calls": 352,
+            "status_query": 281,
+            "selector_cpu_ns": 109375000,
+            "effect_reads": 57113,
+            "heap_pops": 0,
+            "rechecks": 0,
+            "index_updates": 0,
+            "selector_calls": 153,
+            "nonempty_selector_calls": 153,
+            "selected_words": 1638,
+            "status_ready": 71
+          },
+          "trace_sha256": "8240c9a388331fedb0f47fbee8c267cfff200a3a995843999eedff9014994003",
+          "output_sha256": {
+            "sft.jsonl": "3bdd83f48c1875bd229d75feb604accfd784af8c679042bfdb58de7e7821e2f2",
+            "repair_candidates.jsonl": "2ad516666839a34861db27c1e01b779a7be5365611757ebad0666a0be0a42040",
+            "acquisition_candidates.jsonl": "95f41e60002219ae17ad702e6740cd70a8594a00eac2482e4205f04d7cad78e0",
+            "acquisition_audit.json": "0d3a4dba43f931b9712fed397d4bec6b08df0f44189b787e29c4bdc776af0264",
+            "manifest.json": "27a02dc872e637d50f5359213e5c851ba3fc75bf0a064342aa3b762801c84ef1"
+          }
+        },
+        {
+          "repeat": 1,
+          "arm": "lazy",
+          "cpu_ns": 4109375000,
+          "wall_ns": 5049414500,
+          "counts": {
+            "next_batch_calls": 352,
+            "status_query": 281,
+            "selector_cpu_ns": 15625000,
+            "effect_reads": 6728,
+            "heap_pops": 2316,
+            "rechecks": 2163,
+            "index_updates": 0,
+            "selector_calls": 153,
+            "nonempty_selector_calls": 153,
+            "selected_words": 1638,
+            "status_ready": 71
+          },
+          "trace_sha256": "8240c9a388331fedb0f47fbee8c267cfff200a3a995843999eedff9014994003",
+          "output_sha256": {
+            "sft.jsonl": "3bdd83f48c1875bd229d75feb604accfd784af8c679042bfdb58de7e7821e2f2",
+            "repair_candidates.jsonl": "2ad516666839a34861db27c1e01b779a7be5365611757ebad0666a0be0a42040",
+            "acquisition_candidates.jsonl": "95f41e60002219ae17ad702e6740cd70a8594a00eac2482e4205f04d7cad78e0",
+            "acquisition_audit.json": "0d3a4dba43f931b9712fed397d4bec6b08df0f44189b787e29c4bdc776af0264",
+            "manifest.json": "27a02dc872e637d50f5359213e5c851ba3fc75bf0a064342aa3b762801c84ef1"
+          }
+        },
+        {
+          "repeat": 1,
+          "arm": "legacy",
+          "cpu_ns": 4343750000,
+          "wall_ns": 5620441900,
+          "counts": {
+            "next_batch_calls": 352,
+            "status_query": 281,
+            "selector_cpu_ns": 156250000,
+            "effect_reads": 45035,
+            "heap_pops": 0,
+            "rechecks": 0,
+            "index_updates": 0,
+            "selector_calls": 153,
+            "nonempty_selector_calls": 153,
+            "selected_words": 1638,
+            "status_ready": 71
+          },
+          "trace_sha256": "8240c9a388331fedb0f47fbee8c267cfff200a3a995843999eedff9014994003",
+          "output_sha256": {
+            "sft.jsonl": "3bdd83f48c1875bd229d75feb604accfd784af8c679042bfdb58de7e7821e2f2",
+            "repair_candidates.jsonl": "2ad516666839a34861db27c1e01b779a7be5365611757ebad0666a0be0a42040",
+            "acquisition_candidates.jsonl": "95f41e60002219ae17ad702e6740cd70a8594a00eac2482e4205f04d7cad78e0",
+            "acquisition_audit.json": "0d3a4dba43f931b9712fed397d4bec6b08df0f44189b787e29c4bdc776af0264",
+            "manifest.json": "27a02dc872e637d50f5359213e5c851ba3fc75bf0a064342aa3b762801c84ef1"
+          }
+        },
+        {
+          "repeat": 2,
+          "arm": "lazy",
+          "cpu_ns": 4468750000,
+          "wall_ns": 6476195400,
+          "counts": {
+            "next_batch_calls": 352,
+            "status_query": 281,
+            "selector_cpu_ns": 62500000,
+            "effect_reads": 6728,
+            "heap_pops": 2316,
+            "rechecks": 2163,
+            "index_updates": 0,
+            "selector_calls": 153,
+            "nonempty_selector_calls": 153,
+            "selected_words": 1638,
+            "status_ready": 71
+          },
+          "trace_sha256": "8240c9a388331fedb0f47fbee8c267cfff200a3a995843999eedff9014994003",
+          "output_sha256": {
+            "sft.jsonl": "3bdd83f48c1875bd229d75feb604accfd784af8c679042bfdb58de7e7821e2f2",
+            "repair_candidates.jsonl": "2ad516666839a34861db27c1e01b779a7be5365611757ebad0666a0be0a42040",
+            "acquisition_candidates.jsonl": "95f41e60002219ae17ad702e6740cd70a8594a00eac2482e4205f04d7cad78e0",
+            "acquisition_audit.json": "0d3a4dba43f931b9712fed397d4bec6b08df0f44189b787e29c4bdc776af0264",
+            "manifest.json": "27a02dc872e637d50f5359213e5c851ba3fc75bf0a064342aa3b762801c84ef1"
+          }
+        },
+        {
+          "repeat": 2,
+          "arm": "legacy",
+          "cpu_ns": 4312500000,
+          "wall_ns": 5837344700,
+          "counts": {
+            "next_batch_calls": 352,
+            "status_query": 281,
+            "selector_cpu_ns": 171875000,
+            "effect_reads": 45035,
+            "heap_pops": 0,
+            "rechecks": 0,
+            "index_updates": 0,
+            "selector_calls": 153,
+            "nonempty_selector_calls": 153,
+            "selected_words": 1638,
+            "status_ready": 71
+          },
+          "trace_sha256": "8240c9a388331fedb0f47fbee8c267cfff200a3a995843999eedff9014994003",
+          "output_sha256": {
+            "sft.jsonl": "3bdd83f48c1875bd229d75feb604accfd784af8c679042bfdb58de7e7821e2f2",
+            "repair_candidates.jsonl": "2ad516666839a34861db27c1e01b779a7be5365611757ebad0666a0be0a42040",
+            "acquisition_candidates.jsonl": "95f41e60002219ae17ad702e6740cd70a8594a00eac2482e4205f04d7cad78e0",
+            "acquisition_audit.json": "0d3a4dba43f931b9712fed397d4bec6b08df0f44189b787e29c4bdc776af0264",
+            "manifest.json": "27a02dc872e637d50f5359213e5c851ba3fc75bf0a064342aa3b762801c84ef1"
+          }
+        },
+        {
+          "repeat": 2,
+          "arm": "scan",
+          "cpu_ns": 4984375000,
+          "wall_ns": 6699962500,
+          "counts": {
+            "next_batch_calls": 352,
+            "status_query": 281,
+            "selector_cpu_ns": 125000000,
+            "effect_reads": 57113,
+            "heap_pops": 0,
+            "rechecks": 0,
+            "index_updates": 0,
+            "selector_calls": 153,
+            "nonempty_selector_calls": 153,
+            "selected_words": 1638,
+            "status_ready": 71
+          },
+          "trace_sha256": "8240c9a388331fedb0f47fbee8c267cfff200a3a995843999eedff9014994003",
+          "output_sha256": {
+            "sft.jsonl": "3bdd83f48c1875bd229d75feb604accfd784af8c679042bfdb58de7e7821e2f2",
+            "repair_candidates.jsonl": "2ad516666839a34861db27c1e01b779a7be5365611757ebad0666a0be0a42040",
+            "acquisition_candidates.jsonl": "95f41e60002219ae17ad702e6740cd70a8594a00eac2482e4205f04d7cad78e0",
+            "acquisition_audit.json": "0d3a4dba43f931b9712fed397d4bec6b08df0f44189b787e29c4bdc776af0264",
+            "manifest.json": "27a02dc872e637d50f5359213e5c851ba3fc75bf0a064342aa3b762801c84ef1"
+          }
+        }
+      ]
+    }
+  },
+  "stage_status": {
+    "stage_a_offline_reproducibility": "pass",
+    "gate_a": "pass",
+    "stage_b_actual_local_receipts": "blocked",
+    "gate_b": "blocked",
+    "stage_c_student_transfer": "blocked"
+  },
+  "blockers": [
+    {
+      "stage": "stage_b",
+      "kind": "endpoint_and_custody_missing",
+      "detail": "No running approved local Inkling-2-Mini endpoint (DATAGOBLIN_ENDPOINTS unset; suite_status.endpoints=[]; documented http://127.0.0.1:18090/v1 refused connection) and no operator-supplied immutable custody.json + receipts.jsonl or train-only task inventory."
+    },
+    {
+      "stage": "stage_c",
+      "kind": "conditional_on_gate_b_and_missing_runner",
+      "detail": "Blocked on unresolved Gate B, missing curated Stage B train-only receipts, and unconfigured approved student checkpoint / CPU-compatible runner (external_roots.adapter_bits=null)."
+    }
+  ]
+}
