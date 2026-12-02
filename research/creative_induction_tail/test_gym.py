@@ -60,9 +60,9 @@ class CreativeInductionTest(unittest.TestCase):
     def test_four_split_disjoint(self):
         used = set()
         splits = [ci.worlds(10000, 2, ci.FAMILIES, used),
-                  ci.worlds(100000, 4, ci.FAMILIES + ('unseen',), used),
+                  ci.worlds(100000, 4, (*ci.FAMILIES, 'unseen'), used),
                   ci.worlds(200000, 3, ci.FAMILIES, used),
-                  ci.worlds(300000, 4, ci.FAMILIES + ('unseen',), used)]
+                  ci.worlds(300000, 4, (*ci.FAMILIES, 'unseen'), used)]
         self.assertEqual([len(s) for s in splits], [72, 168, 108, 168])
         self.assertEqual(len(used), sum(map(len, splits)))
         self.assertTrue(all(w['family'] != 'unseen' for w in splits[0]+splits[2]))

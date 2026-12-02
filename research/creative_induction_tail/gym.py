@@ -9,7 +9,7 @@ from pathlib import Path
 
 CAP, WORK_CAP, SOURCE_COST, CHALLENGES = 1024, 200000, 16, 48
 INITIAL_ARMS = ('anf', 'pair_scan', 'repair', 'source_repair', 'hybrid', 'archive', 'router')
-ARMS = INITIAL_ARMS[:-1] + ('residual', 'source_residual', 'factor_residual', 'router')
+ARMS = (*INITIAL_ARMS[:-1], 'residual', 'source_residual', 'factor_residual', 'router')
 FAMILIES = ('motif', 'permuted', 'bridge', 'chain', 'dense', 'linear')
 
 
@@ -50,7 +50,7 @@ def world(seed, family, n, price):
             terms.add(sum(1 << i for i in rng.sample(range(n), 5 if family == 'unseen' else 3)))
     elif family == 'chain':
         order = rng.sample(range(n), n)
-        terms.update((1 << a) | (1 << b) for a, b in zip(order, order[1:]))
+        terms.update((1 << a) | (1 << b) for a, b in itertools.pairwise(order))
     elif family == 'dense':
         for _ in range(n*3):
             terms.add(sum(1 << i for i in rng.sample(range(n), rng.choice((2, 3)))))
@@ -194,7 +194,7 @@ def residual(o, rng):
                 if j & (1 << i):
                     o.tick()
                     values[j] ^= values[j ^ (1 << i)]
-        discovered = {m for m, v in zip(masks, values) if v} - o.model
+        discovered = {m for m, v in zip(masks, values, strict=True) if v} - o.model
         assert discovered
         o.model |= discovered
         o.partition = ()
@@ -270,7 +270,9 @@ def episode(w, arm, archive=None, routes=None):
                 install(o, initial)
                 residual(o, rng)
             else:
-                fallback = 'residual' if chosen == 'factor_residual' else chosen in ('hybrid', 'archive', 'source_repair')
+                fallback = (
+                    'residual' if chosen == 'factor_residual' else chosen in ('hybrid', 'archive', 'source_repair')
+                )
                 repair(o, rng, initial, fallback=fallback)
     except Exhausted as exc:
         status = str(exc)
@@ -296,7 +298,7 @@ def worlds(start, repeats, families, used):
 
 def fit_archive(train, receipts):
     hist = collections.defaultdict(collections.Counter)
-    for w, r in zip(train, receipts):
+    for w, r in zip(train, receipts, strict=True):
         if r['exact'] and r['partition'] and any(g.bit_count() > 1 for g in r['partition']):
             hist[w['n'], w['tag']][tuple(r['partition'])] += 1
     return {k: min(c, key=lambda p: (-c[p], p)) for k, c in hist.items()}
@@ -308,7 +310,9 @@ def fit_routes(rows):
         if r['arm'] not in tuple(a for a in ARMS if a not in ('router', 'pair_scan')):
             continue
         s = totals[key(w), r['arm']]
-        s[0] += r['exact']; s[1] += r['cost']; s[2] += r['work']
+        s[0] += r['exact']
+        s[1] += r['cost']
+        s[2] += r['work']
     return {k: min((a for kk, a in totals if kk == k),
                    key=lambda a: (-totals[k,a][0], totals[k,a][1], totals[k,a][2], a))
             for k in {k for k, _ in totals}}
@@ -352,18 +356,18 @@ def run(out, followup=False):
     out.mkdir(parents=True, exist_ok=True)
     used = set()
     train = worlds(10000, 2, FAMILIES, used)
-    test = worlds(100000, 4, FAMILIES+('unseen',), used)
+    test = worlds(100000, 4, (*FAMILIES, 'unseen'), used)
     arms = INITIAL_ARMS
     if followup:
         train = worlds(200000, 3, FAMILIES, used)
-        test = worlds(300000, 4, FAMILIES+('unseen',), used)
+        test = worlds(300000, 4, (*FAMILIES, 'unseen'), used)
         arms = ARMS
     roots = [episode(w,'repair') for w in train]
     archive = fit_archive(train, roots)
     train_rows = [(w,episode(w,a,archive)) for w in train for a in arms[:-1]]
     routes = fit_routes(train_rows)
     rows = [(w,episode(w,a,archive,routes)) for w in test for a in arms]
-    root_pairs = list(zip(train, roots))
+    root_pairs = list(zip(train, roots, strict=True))
     for w,r in root_pairs+train_rows+rows:
         verify(w,r)
         assert episode(w,r['arm'],archive,routes) == r
@@ -374,7 +378,7 @@ def run(out, followup=False):
     with (out/'summary.csv').open('w',newline='') as f:
         writer = csv.writer(f)
         writer.writerow(['arm','family','worlds','exact','mean_cost','mean_queries','mean_work'])
-        for a,family in itertools.product(arms,('all',)+FAMILIES+('unseen',)):
+        for a,family in itertools.product(arms,('all', *FAMILIES, 'unseen')):
             rs = [r for w,r in rows if r['arm']==a and (family=='all' or w['family']==family)]
             writer.writerow([a,family,len(rs),sum(r['exact'] for r in rs),
                              *[round(sum(r[k] for r in rs)/len(rs),3) for k in ('cost','queries','work')]])
