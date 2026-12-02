@@ -80,3 +80,5 @@ jobs:
 
       - name: LDT GDK profile against scripted local provider
         run: python gdk/ldt_smoke.py gdk/target/release/data-goblin --python python
+      - name: Hosted LDT adapter against an offline scripted provider
+        run: PYTHONPATH=src:. python gdk/ldt_hosted_smoke.py gdk/target/release/data-goblin
