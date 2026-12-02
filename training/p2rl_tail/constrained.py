@@ -107,7 +107,7 @@ def main():
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     t = time.monotonic()
-    rows = run([16]+list(range(24, 24+a.seeds)))
+    rows = run([16, *range(24, 24+a.seeds)])
     a.out.write_text(json.dumps(dict(stage=9, device='cpu', paid_spend_usd=0, wall_seconds=time.monotonic()-t,
         torch_version=str(torch.__version__), source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         dependency_sha256={n: hashlib.sha256(Path(__file__).with_name(n).read_bytes()).hexdigest()

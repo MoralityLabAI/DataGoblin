@@ -29,12 +29,13 @@ def update(model, opt, arm, g, a, protected):
     q = .8*lp.detach().exp()+.1
     actions = (torch.rand(len(x), generator=a) >= q[:, 0]).long()
     good = actions.eq(y).float()
-    l = F.cross_entropy(logits, y) if arm == 'guarded_ce' else -(lp.gather(1, actions[:, None]).flatten()*good).mean()
+    loss = (F.cross_entropy(logits, y) if arm == 'guarded_ce'
+            else -(lp.gather(1, actions[:, None]).flatten()*good).mean())
     anchor_logits = model(xx)
     anchor = F.cross_entropy(anchor_logits, yy, reduction='none')
     weight = .5 if arm in ('anchored_replay', 'anchored_guard') else 0.0
-    l = l + weight*(anchor*protected).sum()/protected.sum().clamp_min(1)
-    l.backward()
+    loss = loss + weight*(anchor*protected).sum()/protected.sum().clamp_min(1)
+    loss.backward()
     opt.step()
     after = gate_probs(model)
     # Ties count as unsafe regardless of argmax convention.

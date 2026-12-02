@@ -5,7 +5,6 @@ import json
 import re
 from pathlib import Path
 
-
 HEX = re.compile(r'[0-9a-f]{64}')
 
 
