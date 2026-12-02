@@ -24,7 +24,7 @@ jobs:
           path: producer
       - run: |
           apt-get update -qq && apt-get install -y --no-install-recommends libseccomp2
-          pip install numpy==2.3.5 pytest
+          pip install . numpy==2.3.5 pytest
           python -m pytest tests/unit/test_evo_swarm_export.py
           p=producer/research/evo_swarm
           python "$p/cpu.py" "$p/trajectories.py" "$p/receipts/grouped-frozen.json" > trajectories.jsonl
