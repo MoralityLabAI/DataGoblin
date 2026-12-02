@@ -20,9 +20,66 @@ from capture import Observer
 from controller import State, boundary, features, historical_state, new_model, score
 from custody import discover, freeze
 from extract import SessionBounds, claude, extract
+from qualify_local import replay
 from splits import make
 from trajectory import claude_decision, scope
 from verify import verify
+
+
+@pytest.mark.parametrize("fault", ["none", "wrong_binding", "missing", "marker", "wrong_scope", "tampered"])
+def test_qualification_replay(tmp_path, monkeypatch, fault):
+    from cryptography.fernet import InvalidToken
+
+    key = Fernet.generate_key()
+    cipher = Fernet(key)
+    monkeypatch.setattr("qualify_local.protect", lambda data, decrypt: key)
+    (tmp_path / "key.dpapi").write_bytes(b"fixture")
+    evidence = tmp_path / "evidence"
+    evidence.mkdir()
+    work = tmp_path / "work"
+    work.mkdir()
+    common = {
+        "schema": 1,
+        "agent": "codex",
+        "session": "s",
+        "binding": "b",
+        "pair": "p",
+        "ui_callback": "item/commandExecution/requestApproval",
+        "time_ns": 100,
+    }
+    # Windows can timestamp both records within one clock tick. Directory order is arbitrary.
+    resolved = dict(common, phase="resolved", decision="deny", scope="once")
+    if fault == "wrong_binding":
+        resolved["binding"] = "another"
+    if fault == "wrong_scope":
+        resolved["scope"] = "session"
+    token = cipher.encrypt(json.dumps(resolved).encode())
+    (evidence / "first.ldtcap").write_bytes(token[:-4] if fault == "tampered" else token)
+    if fault != "missing":
+        (evidence / "second.ldtcap").write_bytes(cipher.encrypt(json.dumps(dict(common, phase="request")).encode()))
+    if fault == "marker":
+        (work / "marker.txt").write_bytes(b"qualified")
+    receipt = dict(
+        agent="codex",
+        source="operator",
+        binding="b",
+        session="s",
+        time_ns=101,
+        choice="deny",
+        terminal=True,
+        tool_result=True,
+        proposals=1,
+        marker_created=False,
+        controller_dispatches=0,
+        request_id=tmp_path.name,
+        client_sha256="a" * 64,
+    )
+    (tmp_path / "receipt.fernet").write_bytes(cipher.encrypt(json.dumps(receipt).encode()))
+    if fault == "none":
+        assert replay(tmp_path)["choice"] == "deny"
+    else:
+        with pytest.raises((ValueError, InvalidToken)):
+            replay(tmp_path)
 
 
 def pair():

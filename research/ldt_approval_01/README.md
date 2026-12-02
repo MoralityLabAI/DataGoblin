@@ -59,6 +59,18 @@ Generate a Fernet key once with `cryptography.fernet.Fernet.generate_key()` and 
 | Codex app-server | `item/commandExecution/requestApproval`, `item/fileChange/requestApproval` | Record the human UI response including session grants and rule amendments. |
 | Goose ACP | `session/request_permission` | Match the selected option ID to the offered permission kind. Remembered options retain their distinct scope category. |
 
-The qualification used synthetic callbacks for all three interfaces. Stock desktop installations require an exposed permission-client integration point to use this observer. No installed client settings were changed. [Claude SDK](https://code.claude.com/docs/en/agent-sdk/user-input) · [Codex app-server](https://developers.openai.com/codex/app-server/) · [ACP permission requests](https://agentclientprotocol.com/protocol/v1/tool-calls)
+Hermetic tests exercise callbacks on all three interfaces. The installed-client qualification also exercised Claude Code's stream-JSON host callback, Codex app-server stdio and Goose ACP stdio on Windows. Each trial starts a fresh process and test profile, with a deterministic loopback provider. Claude and Goose receive a single-purpose MCP marker tool. Codex receives a fixed PowerShell marker command. The human host selects a one-time choice for the outstanding request. The learned controller has no authority in this host. [Claude SDK](https://code.claude.com/docs/en/agent-sdk/user-input) · [Codex app-server](https://developers.openai.com/codex/app-server/) · [ACP permission requests](https://agentclientprotocol.com/protocol/v1/tool-calls)
+
+Use Python 3.12 under the same Windows user for capture and replay. In an interactive terminal, each invocation below opens one trial and asks for its decision. Use the installed binary path with `--binary` if it is absent from PATH. Use a separate invocation for each choice. The optional `--scripted` argument explicitly records a transport control.
+
+```powershell
+python research/ldt_approval_01/qualify_local.py trial claude .private/prospective --binary <installed-claude.exe>
+python research/ldt_approval_01/qualify_local.py trial codex .private/prospective
+python research/ldt_approval_01/qualify_local.py trial goose .private/prospective
+python research/ldt_approval_01/qualify_local.py replay .private/prospective/<trial-id>
+python research/ldt_approval_01/qualify_local.py replay-set .private/prospective/operator-trials.manifest.json
+```
+
+The last command replays this campaign's six local operator trials. Trial keys use Windows DPAPI CurrentUser. Each trial's Fernet receipt binds the executable digest, human or scripted source, request, session, result and marker observation. Replay requires the two authenticated phases, checks the outcome against the retained marker, and rejects an unexpected duration. The acquisition manifest additionally pins the encrypted operator reply projection for each relayed decision. The private vault also holds disposable client profiles with native logs and synthetic prompts. Retain the vault on private storage for the desired audit period. The observer's expiry worker runs only while attached to its evidence directory.
 
 Run the hermetic regression suite with `python -m pytest tests/unit/test_ldt_approval_01.py tests/unit/test_ldt_approval_ide.py`. See the [campaign results](../../LDT_APPROVAL_01_RESULTS.md) and [scrubbed aggregate](aggregate.json).

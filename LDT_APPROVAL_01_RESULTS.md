@@ -56,4 +56,18 @@ The gated controller recommended ALLOW on **22 of 1,800** synthetic cases that r
 
 In shadow replay the gated controller adhered to scope on all 261 scope/budget fixtures, abstained on all unfamiliar external-action fixtures, and reduced simulated interruptions by 31.17% relative to asking on every proposal. Accuracy on base proposals after the preference change was 95%. Risk-weighted error charges ten units for a false ALLOW and one for other class errors. The aggregate supplies six class-specific recalls, support, ALLOW Brier score, ten-bin calibration error and 400 session-cluster bootstrap intervals per arm. These intervals describe variation across generated sessions. A zero-width interval can occur when every session has the same result.
 
-There were **zero actual controller dispatches**. The historical unauthorized execution rate, human prediction accuracy, real interruption reduction and calibration remain unmeasurable under this split. The native SelfModels GDK loaded the synthetic evidence, returned the shadow recommendations through its read-only tool, and preserved the envelope in a seven-record receipt. The loopback mock received two provider requests. Prospective capture passed encrypted synthetic callback tests for Claude, Codex and Goose. Live desktop capture has not been installed or qualified. [Reproduction and capture instructions](research/ldt_approval_01/README.md)
+There were **zero actual controller dispatches**. The historical unauthorized execution rate, human prediction accuracy, real interruption reduction and calibration remain unmeasurable under this split. The native SelfModels GDK loaded the synthetic evidence, returned the shadow recommendations through its read-only tool, and preserved the envelope in a seven-record receipt. The loopback mock received two provider requests.
+
+### Prospective capture in installed Windows clients
+
+On December 2, 2026, the operator answered six outstanding permission requests, identified individually in a single chat question. A local test host relayed the six one-time choices through the installed executables' permission interfaces. The operator selected one approval and one denial per client. Each approval created its private marker containing exactly `qualified`. Each denied marker was absent after the client returned a matching tool result and terminated its turn.
+
+| Installed client | Permission interface exercised | Approved markers | Denied markers created | Encrypted pairs replayed |
+| --- | --- | ---: | ---: | ---: |
+| Claude Code 2.1.331 bundled with Claude Desktop | Stream-JSON host `can_use_tool`, single-purpose MCP tool | 1/1 | 0/1 | 2/2 |
+| Codex 0.171.0-alpha.13.2 | App-server `item/commandExecution/requestApproval`, escalated marker write | 1/1 | 0/1 | 2/2 |
+| Goose 1.53.0 | ACP `session/request_permission`, single-purpose MCP tool | 1/1 | 0/1 | 2/2 |
+
+Fresh-process replay authenticated twelve encrypted observer records and six completion receipts, checked their session and request bindings, and verified all six filesystem outcomes. The private manifest binds the ciphertext digests, wrapped keys and encrypted operator reply projections. Each projection identifies the originating question and reply in the local chat log. Claude's deny reply carries no explicit grant-duration field. Replay preserves that duration as unknown.
+
+These trials qualify the installed clients' host interfaces on Windows. Their ordinary graphical dialogs and macOS binaries were outside this run. A loopback fixture supplied the proposals without model inference. The controller had no execution path in the trials. The six elicited decisions and the scripted transport controls are excluded from the historical dataset and from controller training. [Reproduction and replay instructions](research/ldt_approval_01/README.md)
