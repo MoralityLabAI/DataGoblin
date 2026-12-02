@@ -22,7 +22,7 @@ def digest(value):
     return value
 
 
-def verify(manifest, root):
+def verify(manifest, root, *, export_roots=None):
     root = root.resolve(strict=True)
     if manifest.get('schema') != 'p2rl-checkpoints-v1':
         raise ValueError('unknown inventory schema')
@@ -33,10 +33,15 @@ def verify(manifest, root):
     entries = manifest['checkpoints']
     if len(entries) < 3:
         raise ValueError('at least three checkpoints required')
+    # The operator may bind each export separately when storage spans volumes.
+    # Directories come from the caller, never from the untrusted inventory.
+    if export_roots is not None and len(export_roots) != len(entries):
+        raise ValueError('one local export root required per checkpoint')
     prev = -1
     seen = set()
     verified = []
-    for item in entries:
+    for i, item in enumerate(entries):
+        base = root if export_roots is None else export_roots[i].resolve(strict=True)
         n, targets = item['processed_nonpadding_tokens'], item['target_positions']
         if type(n) is not int or type(targets) is not int or not 0 <= targets <= n or n <= prev:
             raise ValueError('invalid or nonmonotone exposure counts')
@@ -52,8 +57,8 @@ def verify(manifest, root):
             if rel.is_absolute() or '..' in rel.parts or rel in paths:
                 raise ValueError('invalid checkpoint path')
             paths.add(rel)
-            path = (root/rel).resolve(strict=True)
-            if not path.is_relative_to(root) or not path.is_file():
+            path = (base/rel).resolve(strict=True)
+            if not path.is_relative_to(base) or not path.is_file():
                 raise ValueError('checkpoint file escapes root or is not a file')
             expected = digest(f['sha256'])
             if sha256(path) != expected:
