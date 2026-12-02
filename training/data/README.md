@@ -96,3 +96,7 @@ Store raw training content, generated runs and evaluation labels outside this di
 ## Model Atlas: small-model research specimens
 
 [Model Atlas collator](../model_atlas/README.md) stages pinned fit receipts, recipes, development benchmarks, causal and mechanistic summaries for Aleph's research-learning corpus. The first catalog targets 55 distinct archived LBF fits. Generated candidate documents are discovery-only until rights, evidence, lineage and token-admission review; no additional training quota is assumed.
+
+## PG-BONSAI-07 epistemic & research-taste corpus intake (2026-12-01)
+
+[pg_bonsai07_intake_manifest.json](pg_bonsai07_intake_manifest.json) pins the deduplicated `PG01–03` and `PG05–07` synthetic MCP, counterfactual repair, and research-taste shards hosted in `HybridTRMLDT` at commit `49aaf4d06fee5a56248287d2a377bc7897c50789` (`5,893,689` cumulative `SmolLM2` tokens across `13,731` examples / `920,093` supervised tokens, matching the `aleph_10b_mix.json` tokenizer SHA-256 `9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c`). `pg_bonsai04_complete.zip` (`28,896` candidates) remains recorded as `BLOCKED_MISSING_ARCHIVE`, and `0` quarantine overlaps were verified across `9,555` tracked dev/test/restricted hashes (including `dg-research-taste-100m` stages through `stage_100m`).
