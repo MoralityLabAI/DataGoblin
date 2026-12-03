@@ -64,3 +64,5 @@ Before corpus ingestion: resolve canonical URL and exact version, fetch only aut
 ## Next experiment
 
 See GDM-01.md for a finite, independently checkable benchmark of greedy and lookahead data acquisition. The central test is whether greedy discovery suffers systematically when evidence is complementary and whether a bounded search controller can recover without paying full exhaustive-search cost.
+
+[RTA-03](RTA-03.md) extends this line with exact finite model-adequacy decisions, Lean certificates, typed predicate mining, and matched-token and learned-allocation pilots.

@@ -1,0 +1,58 @@
+{
+  "manifest": {
+    "schema_version": "rta03.distillation.v1",
+    "source": "synthetic",
+    "split": "train",
+    "record_unit": "independently replayed state-action value in values; streams can share decision states",
+    "states": 100000,
+    "root_count": 1618,
+    "target_states": 100000,
+    "tokenizer": "UTF-8 byte identity over serialized JSONL",
+    "streams": {
+      "states": {
+        "file": "states.jsonl.gz",
+        "sha256": "cccd28c16e74777d81598880d9d8a5d14796b257ba8ccd1d6aeddae63befaabd",
+        "rows": 100000,
+        "byte_tokens": 130995497,
+        "compressed_bytes": 8855336
+      },
+      "values": {
+        "file": "values.jsonl.gz",
+        "sha256": "a473eff3afb64dcddce49f40bdff8f1bf3ddfafc9b1839b1293b562da6074066",
+        "rows": 612632,
+        "byte_tokens": 330983143,
+        "compressed_bytes": 20056691
+      },
+      "sft": {
+        "file": "sft.jsonl.gz",
+        "sha256": "197108a97a31991ec32fc794fab1b6303ea8186c22b731b6b3cd2c0122c031a8",
+        "rows": 100000,
+        "byte_tokens": 194313736,
+        "compressed_bytes": 14365249
+      },
+      "preferences": {
+        "file": "preferences.jsonl.gz",
+        "sha256": "2fc5915191f7c68168eca89ab578970320816ac640ff8d432a9722e2075a7a2c",
+        "rows": 475281,
+        "byte_tokens": 212894078,
+        "compressed_bytes": 14681873
+      },
+      "observations": {
+        "file": "observations.jsonl.gz",
+        "sha256": "33a313f5a7e8781ad31e17003c8c0625167e444ff6f0b65fd6798a0dbca24940",
+        "rows": 312632,
+        "byte_tokens": 79426431,
+        "compressed_bytes": 7639851
+      },
+      "repairs": {
+        "file": "repairs.jsonl.gz",
+        "sha256": "84de10b6ecb84c5dc179bdc2e3cbd7457dbb4d6ad3bb627dca77507b95f96825",
+        "rows": 89786,
+        "byte_tokens": 43556411,
+        "compressed_bytes": 6833879
+      }
+    }
+  },
+  "wall_seconds": 191.894858075,
+  "peak_rss_kib": 43704
+}

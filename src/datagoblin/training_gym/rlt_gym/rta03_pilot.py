@@ -144,6 +144,14 @@ def fixed(name: str) -> Policy:
     return choose
 
 
+def certified_full(model: Model, state: State) -> tuple[str, bool, int]:
+    terminal_action, valid, check = fixed("certified_stop")(model, state)
+    if valid:
+        return terminal_action, True, check
+    action, valid, search = fixed("full")(model, state)
+    return action, valid, check + search
+
+
 def heuristic(model: Model, state: State) -> tuple[str, bool, int]:
     if certified_stop(model, state):
         return terminal(model, state.weights)[1], True, OPERATORS["certified_stop"].charge
@@ -320,6 +328,30 @@ def execute(split: str, roots: int, fit_roots: int, namespace: str) -> dict:
     }
 
 
+def stopping_control(roots: int, namespace: str) -> dict:
+    """Prospective fixed comparison after the original confirmation was closed."""
+    results: dict[str, list[dict]] = {name: [] for name in ("full", "certified_full", "promoted", "pair")}
+    policies = {"full": fixed("full"), "certified_full": certified_full, "promoted": promoted(mine(30)),
+                "pair": fixed("pair")}
+    for i in range(roots):
+        model, state, _ = generate("confirm", i, namespace=namespace)
+        for name, policy in policies.items():
+            results[name].append(evaluate(model, state, state, policy))
+    hard_stops = [
+        abs(a.get("utility", 0.) - b.get("utility", 0.))
+        for a, b in zip(results["full"], results["certified_full"], strict=True)
+    ]
+    summary = {name: {key: mean(row.get(key, 0.) for row in rows)
+                      for key in ("net", "utility", "compute_charge", "expected_policy_wall_seconds")}
+               for name, rows in results.items()}
+    return {"roots": roots, "namespace_digest": sha256_json(namespace), "metrics": summary,
+            "max_guarded_value_difference": max(hard_stops),
+            "net_deltas_vs_full": {name: paired_interval({i: [row["net"] - reference["net"]]
+                                  for i, (row, reference) in enumerate(zip(rows, results["full"], strict=True))})
+                                  for name, rows in results.items() if name != "full"},
+            "peak_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -329,6 +361,9 @@ def main() -> None:
     run.add_argument("--roots", type=int, default=40)
     run.add_argument("--fit-roots", type=int, default=32)
     run.add_argument("--namespace-file", type=Path)
+    followup = commands.add_parser("certified-control")
+    followup.add_argument("--roots", type=int, default=96)
+    followup.add_argument("--namespace-file", type=Path, required=True)
     dataset = commands.add_parser("export")
     dataset.add_argument("--out", type=Path, required=True)
     dataset.add_argument("--states", type=int, default=100000)
@@ -337,6 +372,11 @@ def main() -> None:
         result = verify_fixtures()
     elif args.command == "export":
         result = export(args.out, args.states)
+    elif args.command == "certified-control":
+        namespace = args.namespace_file.read_text().strip()
+        if not namespace or args.roots < 1:
+            parser.error("require a nonempty namespace and a positive root budget")
+        result = stopping_control(args.roots, namespace)
     else:
         if args.split == "confirm" and args.namespace_file is None:
             parser.error("confirmation requires a separately held namespace file")

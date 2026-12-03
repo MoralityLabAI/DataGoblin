@@ -223,7 +223,7 @@ def generate(split: str, index: int, family: str | None = None, *, namespace: st
     family = family or families[index % len(families)]
     if family not in families or index < 0:
         raise ValueError("root belongs to a different structural split")
-    rng = Random(int.from_bytes(sha256(f"rta03-v1/{split}/{namespace}/{family}/{index}".encode()).digest()))
+    rng = Random(int.from_bytes(sha256(f"rta03-v1/{split}/{namespace}/{family}/{index}".encode()).digest(), "big"))
     experiments = [
         Experiment("screen", "acquisition", 1), Experiment("replicate", "replication", 1),
         Experiment("calibrate", "diagnostic", rng.choice((2, 3))), Experiment("search", "search", 1),

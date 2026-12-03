@@ -182,7 +182,7 @@ class ByteModel:
         return (self.counts[(context << 8) | b] + 4 * base) / (self.totals[context] + 4)
 
     def distribution(self, prefix: str, choices: str) -> list[float]:
-        ctx = int.from_bytes(prefix.encode()[-7:])
+        ctx = int.from_bytes(prefix.encode()[-7:], "big")
         results = [self.prob(ctx, ord(c)) for c in choices]
         total = sum(results)
         return [p / total for p in results]

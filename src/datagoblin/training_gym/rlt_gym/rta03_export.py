@@ -12,7 +12,20 @@ from typing import TextIO
 
 from datagoblin.hashing import sha256_file, sha256_json
 
-from .rta03 import ABSTAIN, CLAIM_0, CLAIM_1, DEN, certified_stop, factor_valid, generate, options, purchase
+from .rta03 import (
+    ABSTAIN,
+    CLAIM_0,
+    CLAIM_1,
+    DEN,
+    OPERATORS,
+    PAY,
+    certified_stop,
+    factor_valid,
+    generate,
+    options,
+    pair_scores,
+    purchase,
+)
 from .rta03_verify import public_packet, sampled_targets, verified_actions
 
 TERMINAL = (ABSTAIN, CLAIM_0, CLAIM_1)
@@ -90,18 +103,24 @@ def export(out: Path, target: int) -> dict:
             cert = certified_stop(model, state)
             valid = factor_valid(model, state)
             stop = max(scores[a] for a in TERMINAL)
+            shallow = max(pair_scores(model, state).values()) / (sum(state.weights) * DEN**2 * PAY)
+            deeper_gain = scores[best] / scale - shallow
+            evidence_gain = (scores[best] - stop) / scale
+            deepen = deeper_gain > (OPERATORS["full"].charge - OPERATORS["pair"].charge) / 1000
+            allocation = "stop" if best in TERMINAL else ("deepen" if deepen else "continue")
             expert = {
-                "action": best, "allocation": "stop" if best in TERMINAL else "continue",
+                "action": best, "allocation": allocation,
                 "certificate": "signature_upper_bound" if cert else "verified_bounded_search",
                 "claim_factorization_valid": valid,
             }
             write("states", {"state_id": state_id, "problem": packet})
-            write("sft", {"schema_version": "rlt_gym.training_row.v1", "kind": "verified_sft",
+            write("sft", {"schema_version": "rta03.sft.v1", "kind": "verified_sft",
                           "split": "train", "state_id": state_id, "messages": pack_messages(packet, expert),
                           "verification": receipt})
             for action, realized, outcome in sampled_targets(model, state, scores, rng):
                 write("values", {"state_id": state_id, "action": action, "expected_numerator": scores[action],
                                  "denominator": scale, "expected_gain": (scores[action] - stop) / scale,
+                                 "expected_deeper_gain": deeper_gain, "expected_evidence_gain": evidence_gain,
                                  "realized_return": realized, "outcome": outcome, "verification": receipt})
                 if scores[best] > scores[action]:
                     write("preferences", {"kind": "verified_preference", "split": "train", "state_id": state_id,
