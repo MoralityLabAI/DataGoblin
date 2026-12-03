@@ -12,10 +12,11 @@ from datagoblin.training_gym.rlt_gym.adaptive_repair import (
     fork_messages,
     paired_contrast,
     parse,
+    run,
     schema,
     selected,
 )
-from datagoblin.training_gym.rlt_gym.tasks import generate_tasks, public_task, reference_answer, verify
+from datagoblin.training_gym.rlt_gym.tasks import generate_tasks, public_task, reference_answer, verify, write_suite
 
 
 def test_split_field_repair_only_changes_public_constants():
@@ -24,6 +25,7 @@ def test_split_field_repair_only_changes_public_constants():
     broken = {**answer, "training_split": 0.7, "selection_split": 0.15, "confirmation_split": 0.15}
     assert not verify(task, broken)["passed"]
     assert schema(task, broken) == answer
+    assert schema({**task, "prompt": "Do not use train, calibration or ordinary_test."}, broken) == broken
     broken["replicates"] = 0
     assert not verify(task, schema(task, broken))["passed"]
 
@@ -57,6 +59,7 @@ def test_matched_forks_and_train_custody():
     weights = fit([row])
     assert selected(row, "learned", weights)["passed"]
     assert selected(row, "fresh", weights)["calls"] == 2
+    assert selected(row, "fresh", weights)["verifier_calls"] == 2
     assert selected(row, "fresh", weights)["tokens"] == [80, 20]
     with pytest.raises(ValueError):
         fit([{**row, "split": "ordinary_test"}])
@@ -74,6 +77,24 @@ def test_first_pass_retained():
     row = capture(task, demo, endpoint, 73)
     assert set(row["forks"]) == {"stop"}
     assert selected(row, "feedback", {})["calls"] == 1
+    assert selected(row, "feedback", {})["verifier_calls"] == 1
+
+
+def test_transport_failure_keeps_completed_attempts_without_marking_run_complete(tmp_path):
+    suite = write_suite(tmp_path / "suite", seed=3, per_family=2)
+    out = tmp_path / "capture"
+
+    def endpoint(prompt, temperature, seed):
+        if temperature:
+            raise TimeoutError("fixture transport failed on the first retry")
+        return "{}", [12, 2], 0.01
+
+    with pytest.raises(TimeoutError):
+        run(suite, out, endpoint, 73, "fixture")
+    attempts = [json.loads(line) for line in (out / "train_attempts.jsonl").read_text().splitlines()]
+    assert [attempt["arm"] for attempt in attempts] == ["direct", "example"]
+    assert attempts[0]["outcome"]["receipt"]["task_digest"] == attempts[1]["outcome"]["receipt"]["task_digest"]
+    assert not (out / "completed.json").exists()
 
 
 def test_exact_paper_discordance():

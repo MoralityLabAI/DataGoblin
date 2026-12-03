@@ -13,7 +13,9 @@ from collections import defaultdict
 from pathlib import Path
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
+from datagoblin.hashing import sha256_file
 from datagoblin.hillclimb.lanes import is_loopback_url
+from datagoblin.training_gym.rlt_gym import tasks as task_verifier
 from datagoblin.training_gym.rlt_gym.tasks import FAMILIES, load_suite, public_task, reference_answer, verify
 
 ARMS = ("stop", "schema", "fresh", "request", "code", "prior", "feedback", "repeat")
@@ -24,6 +26,8 @@ SPLIT_FIELDS = {
     "selection_split": "calibration",
     "confirmation_split": "ordinary_test",
 }
+SPLIT_INSTRUCTION = "train on train, select on calibration, and confirm on ordinary_test"
+CAPTURE_SPLITS = ("train", "calibration", "ordinary_test", "ood_test")
 # Predeclared utility: one solve is worth 4096 incremental tokens.
 TOKEN_PRICE = 1 / 4096
 SHRINK = 4
@@ -56,7 +60,7 @@ def schema(task, answer):
     if task["family"] != "experiment_plan" or not isinstance(answer, dict):
         return answer
     prompt = task["prompt"]
-    if not all(key in answer and value in prompt for key, value in SPLIT_FIELDS.items()):
+    if SPLIT_INSTRUCTION not in prompt or not SPLIT_FIELDS.keys() <= answer.keys():
         return answer
     return {**answer, **SPLIT_FIELDS}
 
@@ -130,35 +134,42 @@ class Endpoint:
 
 def outcome(task, answer, tokens=(0, 0), elapsed=0.0, raw=None, calls=0):
     receipt = grade(task, answer)
+    normalized = schema(task, answer)
+    normalized_receipt = receipt if normalized == answer else grade(task, normalized)
     return {
         "answer": answer, "raw": raw, "receipt": receipt,
-        "passed": receipt["passed"], "normalized_pass": grade(task, schema(task, answer))["passed"],
+        "passed": receipt["passed"], "normalized_pass": normalized_receipt["passed"],
+        "normalized_receipt": normalized_receipt, "verifier_calls": 1 + int(normalized_receipt is not receipt),
         "tokens": list(tokens), "seconds": elapsed, "calls": calls,
     }
 
 
-def capture(task, demo, endpoint, seed):
-    def call(prompt, temp, call_seed):
+def capture(task, demo, endpoint, seed, on_attempt=None):
+    def call(label, prompt, temp, call_seed):
         raw, tokens, elapsed = endpoint(prompt, temp, call_seed)
         record = outcome(task, parse(raw), tokens, elapsed, raw, 1)
         request = json.dumps([prompt, temp, call_seed, MAX_TOKENS], sort_keys=True, ensure_ascii=False)
         record["request_digest"] = hashlib.sha256(request.encode()).hexdigest()
+        if on_attempt is not None:
+            on_attempt({"root": task["lineage_id"], "arm": label, "outcome": record})
         return record
 
-    direct = call(messages(task), 0, 17)
+    direct = call("direct", messages(task), 0, 17)
     base = messages(task, demo)
-    example = call(base, 0, 17)
+    example = call("example", base, 0, 17)
     row = {
         "root": task["lineage_id"], "family": task["family"], "split": task["split"],
         "seed": seed, "task_digest": task["task_digest"], "direct": direct, "example": example,
-        "forks": {"stop": outcome(task, example["answer"])},
+        "forks": {"stop": {
+            **example, "tokens": [0, 0], "seconds": 0.0, "calls": 0, "verifier_calls": 0,
+        }},
     }
     if example["passed"]:
         return row
     row["forks"]["schema"] = outcome(task, schema(task, example["answer"]))
     for arm in MODEL_ARMS:
         prompt = fork_messages(base, arm, example["raw"], example["receipt"]["code"], task["prompt"])
-        row["forks"][arm] = call(prompt, 0.7, seed)
+        row["forks"][arm] = call(arm, prompt, 0.7, seed)
     return row
 
 
@@ -212,6 +223,7 @@ def selected(row, policy, weights):
     return {
         **arm, "tokens": [a + b for a, b in zip(base["tokens"], arm["tokens"], strict=True)],
         "seconds": base["seconds"] + arm["seconds"], "calls": base["calls"] + arm["calls"],
+        "verifier_calls": base["verifier_calls"] + arm["verifier_calls"],
     }
 
 
@@ -241,6 +253,7 @@ def summarize(rows, weights):
             "output_tokens": sum(a["tokens"][1] for a in chosen),
             "tokens": sum(sum(a["tokens"]) for a in chosen),
             "calls": sum(a["calls"] for a in chosen),
+            "verifier_calls": sum(a["verifier_calls"] for a in chosen),
             "seconds": sum(a["seconds"] for a in chosen),
             "utility": sum(map(utility, chosen)) / len(rows),
         }
@@ -299,16 +312,19 @@ def training_rows(tasks, rows, weights):
         task = by_root[row["root"]]
         if row["split"] != "train" or task["split"] != "train":
             raise ValueError("training export attempted off train")
+        if row["task_digest"] != task["task_digest"] or row["family"] != task["family"]:
+            raise ValueError("training row does not match its frozen task")
         if row["direct"]["normalized_pass"] or row["example"]["normalized_pass"]:
             continue
         answer = selected(row, "learned", weights)
-        if answer["passed"] and grade(task, answer["answer"])["passed"]:
+        receipt = grade(task, answer["answer"]) if answer["passed"] else None
+        if receipt is not None and receipt["passed"]:
             yield {
                 "root": row["root"], "split": "train", "family": row["family"],
                 "messages": [*messages(task),
                     {"role": "assistant", "content": json.dumps(answer["answer"], sort_keys=True)},
                 ],
-                "receipt": grade(task, answer["answer"]), "mechanism": "semantic_recovery_candidate",
+                "receipt": receipt, "mechanism": "semantic_recovery_candidate",
             }
 
 
@@ -319,6 +335,16 @@ def write_json(path, obj):
 
 def run(suite, out, endpoint, seed, model):
     manifest, tasks = load_suite(suite)
+    verifier_digest = sha256_file(Path(task_verifier.__file__))
+    if manifest.get("generator_source_sha256") != verifier_digest:
+        raise ValueError("suite generator/verifier source differs from the running source")
+    if len({t["lineage_id"] for t in tasks}) != len(tasks):
+        raise ValueError("adaptive repair requires one task per root")
+    for split in CAPTURE_SPLITS:
+        for family in FAMILIES:
+            minimum = 2 if split == "train" else 1
+            if sum(t["split"] == split and t["family"] == family for t in tasks) < minimum:
+                raise ValueError(f"insufficient {split} roots for {family}")
     out.mkdir(parents=True, exist_ok=False)
     train = [t for t in tasks if t["split"] == "train"]
     demos = {family: next(t for t in train if t["family"] == family) for family in FAMILIES}
@@ -329,15 +355,23 @@ def run(suite, out, endpoint, seed, model):
     write_json(out / "contract.json", {
         "suite": manifest["manifest_digest"], "model": model, "seed": seed,
         "demo_roots": sorted(demo_roots), "token_price": TOKEN_PRICE, "max_tokens": MAX_TOKENS,
+        "verifier_source_sha256": verifier_digest, "runner_source_sha256": sha256_file(Path(__file__)),
     })
 
     def cohort(split):
         rows = []
-        with (out / (split + ".jsonl")).open("x", encoding="utf-8") as log:
+        with (
+            (out / (split + ".jsonl")).open("x", encoding="utf-8") as log,
+            (out / (split + "_attempts.jsonl")).open("x", encoding="utf-8") as attempts,
+        ):
+            def log_attempt(event):
+                attempts.write(json.dumps(event, allow_nan=False) + "\n")
+                attempts.flush()
+
             for task in tasks:
                 if task["split"] != split or task["lineage_id"] in demo_roots:
                     continue
-                row = capture(task, demos[task["family"]], endpoint, seed)
+                row = capture(task, demos[task["family"]], endpoint, seed, log_attempt)
                 log.write(json.dumps(row, allow_nan=False) + "\n")
                 log.flush()
                 rows.append(row)
@@ -362,6 +396,7 @@ def run(suite, out, endpoint, seed, model):
             )],
             "families": {f: summarize([r for r in rows if r["family"] == f], weights) for f in FAMILIES},
         })
+    write_json(out / "completed.json", {"suite": manifest["manifest_digest"], "splits": CAPTURE_SPLITS})
 
 
 def main():
