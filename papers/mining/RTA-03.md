@@ -93,7 +93,8 @@ One fresh subagent per configuration received the same four independent train-on
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | GPT-6 Luna | Low | 0/4 | 4/4 | 3/4 | 0/4 | .0971325 |
 | GPT-6 Luna | Medium | 2/4 | 4/4 | 3/4 | 2/4 | .0612625 |
+| GPT-6 Luna | High | 3/4 | 4/4 | 4/4 | 3/4 | .0397500 |
 | GPT-6.1 Terra | Low | 3/4 | 4/4 | 4/4 | 3/4 | .0150000 |
 | GPT-6.1 Terra | Medium | 4/4 | 4/4 | 4/4 | 4/4 | .0000000 |
 
-The independent integer verifier accepted every tied optimum. First-action regret uses the verified value of the proposed first move followed by optimal continuation. Case B was the only decision that three configurations missed in common. Terra medium requested search for an expected value of .77, which unlocked a follow-up. The other configurations chose screen, worth .71. All four roots reject claim-only factorization, so the probe exercised only the negative factor label. Four roots and one run per setting give a feasibility check with limited coverage.
+The independent integer verifier accepted every tied optimum. First-action regret uses the verified value of the proposed first move followed by optimal continuation. Case B separated Terra medium from the other configurations. Its search action unlocked a follow-up and was worth .77. Luna high chose calibrate, worth .611. Luna low, Luna medium and Terra low chose screen, worth .71. Luna high was a follow-up using the same four-case prompt after the low and medium results were available. All four roots reject claim-only factorization, so the probe exercised only the negative factor label. Four roots and one run per setting give a feasibility check with limited coverage.
