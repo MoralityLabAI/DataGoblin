@@ -190,7 +190,8 @@ def ci13(args, out):
                 w, r, args.arm_seconds, libraries, choices, bool(source["records"])))
             _replay_rows(world, rows)
             if world.split == "train":
-                train_groups.append(rows)
+                if world.identity not in excluded:
+                    train_groups.append(rows)
             else:
                 evaluated.extend(rows)
     # Commit measured branch outcomes independently of the training projection.
@@ -202,7 +203,10 @@ def ci13(args, out):
     write(out / "metrics.json", [compact(row) for row in evaluated])
     distillation = None
     if args.emit_distillation:
-        distillation = emit(train_groups, out / "train-only", excluded, args.arm_seconds, args.tokenizer)
+        derivations = []
+        distillation = emit(train_groups, out / "train-only", excluded, args.arm_seconds, args.tokenizer,
+                            worlds={w.world_id: w for w in calibration}, audit_sink=derivations)
+        write(out / "distillation-derivations.json", derivations)
         for kind in LANES:
             list(load_shard(out / "train-only", kind))
     result = {"schema": "creative-induction-results-v1", "freeze": freeze, "cohort": evaluation[0].split,
@@ -231,7 +235,7 @@ def args_for_run(argv):
     parser.add_argument("--teacher", choices=["none", "inky"], default="none")
     parser.add_argument("--verify", action="store_true", help="explicit alias for mandatory independent verification")
     parser.add_argument("--emit-distillation", action="store_true")
-    parser.add_argument("--tokenizer", type=Path, help="local tokenizer.json used for exact serialized counts")
+    parser.add_argument("--tokenizer", type=Path, help="local tokenizer.json or cl100k_base.tiktoken")
     parser.add_argument("--out", type=Path, default=Path("runs/creative_induction"))
     parser.add_argument("--confirmation", type=Path)
     parser.add_argument("--confirmation-sha256")

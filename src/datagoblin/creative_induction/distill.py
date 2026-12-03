@@ -8,7 +8,9 @@ from pathlib import Path
 from datagoblin.hashing import sha256_file, sha256_json
 from datagoblin.serialization import canonical_json
 
+from .actions import Action
 from .benchmark import counterfactuals, parameters
+from .lab import Laboratory
 from .language import Signature, inputs, parse, semantic_id
 from .verify import reference
 
@@ -18,13 +20,16 @@ LANES = ("research_action_sft", "counterfactual_preferences", "research_value",
          "representation_discovery", "abstraction_repair", "failure_diagnosis", "verified_programs")
 
 
-def projected(kind, row, state, target, identity):
+def projected(kind, row, state, target, identity, *, verification_id=None):
     context = {"research_state": state["research_state"], "observations": state["observations"]}
     example_id = sha256_json([kind, context, target])
+    verification = {"status": "finite_exhaustive", "receipt_id": row["verification"]["receipt_id"]}
+    if verification_id:
+        verification["derivation_receipt_id"] = verification_id
     return {"schema_version": SCHEMA, "campaign": "CI-13", "kind": kind, "id": example_id,
             "root": row["world_id"], "family": row["domain"], "split": "train",
             "semantic_id": identity, "input": context, "target": target,
-            "verification": {"status": "finite_exhaustive", "receipt_id": row["verification"]["receipt_id"]},
+            "verification": verification,
             "loss": {"boundary": "response_only", "field": "target", "eligible": True},
             "episode_digest": row["receipt_id"], "source_model": {"provider": "symbolic", "model": None}}
 
@@ -75,8 +80,46 @@ def _blocked_subprograms(row, expr, forbidden):
     return False
 
 
-def _lane_rows(groups, forbidden, seconds):
-    seen_documents, seen_meanings = set(), set()
+def _experiences(world, selected, group, thought, expr, forbidden, lineage):
+    lab = Laboratory(world)
+    max_checks = 8 * len(inputs(world.signature))
+    limits = {"verify_cases": max_checks, "expansions": 1200}
+    generator = {"type": Action.CREATE_GENERATOR, "parameters": {
+        "seed": int(selected["world_id"][:8], 16), "count": 4, "program": expr.json()}}
+    generated = lab.action(thought, generator, limits, parents=(lineage,))
+    if generated["status"] == "verified_samples":
+        yield "eval_generator_synthesis", thought, {
+            "action": generator, "verified_examples": generated["result"]["examples"],
+            "verification_scope": "cross_checked_samples", "lineage": [lineage, generated["receipt_id"]],
+        }, generated
+    alternatives = sorted([row for row in group if row["program"] is not None and not row["exact"]],
+                          key=lambda row: (row["costs"]["unit_cost"], row["arm"]))
+    if not alternatives:
+        return
+    wrong = alternatives[0]
+    defs = {op: parse(value) for op, value in wrong["definitions"].items()}
+    failed = _expanded(parse(wrong["program"]), defs)
+    if _blocked_subprograms(wrong, failed, forbidden):
+        return
+    repair_action = {"type": Action.REPAIR_ABSTRACTION, "parameters": {"program": failed.json()}}
+    repaired = lab.action(thought, repair_action, limits, parents=(lineage, wrong["receipt_id"]))
+    counterexamples = repaired["result"]["known_counterexamples"]
+    if repaired["status"] != "finite_exhaustive" or not counterexamples:
+        return
+    program = parse(repaired["result"]["program"])
+    if _blocked_subprograms(selected, program, forbidden):
+        return
+    # A single witnessed failure is visible at the repair decision boundary.
+    repair_state = {**thought, "research_state": {
+        **thought["research_state"], "failed_candidate": failed.json(), "witness": counterexamples[0]}}
+    yield "abstraction_repair", repair_state, {
+        "program": program.json(), "later_counterexamples": counterexamples[1:],
+        "lineage": [lineage, wrong["receipt_id"], repaired["receipt_id"]],
+    }, repaired
+
+
+def _lane_rows(groups, forbidden, seconds, worlds, audits):
+    seen_documents, seen_meanings, seen_experiences = set(), set(), set()
     for rows in groups:
         if any(row["split"] != "train" or row["semantic_target"] in forbidden for row in rows):
             continue
@@ -123,17 +166,27 @@ def _lane_rows(groups, forbidden, seconds):
         if selected["routed_strategy"] == "classical":
             base["strategy_invention"] = {"strategy": "domain_specific_baseline",
                                           "verified_plan": expr.json()}
-        if selected["routed_strategy"] == "semantic":
-            base["representation_discovery"] = {"representation": "observational_equivalence",
-                                                  "action": choice}
-        for kind, target in base.items():
-            record = projected(kind, selected, thought, target, identity)
+        if any(row["routed_strategy"] == "semantic" for row in eligible):
+            base["representation_discovery"] = {
+                "representation": "observational_equivalence",
+                "action": {"type": "CHANGE_REPRESENTATION", "parameters": {"arm": "semantic"}},
+            }
+        views = [(kind, thought, target, None) for kind, target in base.items()]
+        world = worlds.get(selected["world_id"])
+        if world is not None and world.split == "train" and identity not in seen_experiences:
+            seen_experiences.add(identity)
+            views.extend(_experiences(world, selected, rows, thought, expr, forbidden, selected_receipt["receipt_id"]))
+        for kind, context, target, audit in views:
+            record = projected(kind, selected, context, target, identity,
+                               verification_id=audit["receipt_id"] if audit else None)
             meaning = (kind, identity, sha256_json(thought) if kind != "verified_programs" else "")
             if record["id"] in seen_documents or meaning in seen_meanings:
                 continue
             validate_record(record)
             seen_documents.add(record["id"])
             seen_meanings.add(meaning)
+            if audit is not None:
+                audits.append(audit)
             yield record
 
 
@@ -169,11 +222,12 @@ def _tokenizer(tokenizer_path):
     return encode, {"format": name, "sha256": digest, "serialization": serialization}
 
 
-def emit(groups, directory, forbidden, seconds, tokenizer_path=None):
+def emit(groups, directory, forbidden, seconds, tokenizer_path=None, *, worlds=None, audit_sink=None):
     directory.mkdir(parents=True, exist_ok=True)
     encode, tokenizer = _tokenizer(tokenizer_path)
     lanes = {kind: [] for kind in LANES}
-    for record in _lane_rows(groups, forbidden, seconds):
+    audits = [] if audit_sink is None else audit_sink
+    for record in _lane_rows(groups, forbidden, seconds, worlds or {}, audits):
         lanes[record["kind"]].append(canonical_json(record) + "\n")
     shards = {}
     for kind, lines in lanes.items():
@@ -184,8 +238,12 @@ def emit(groups, directory, forbidden, seconds, tokenizer_path=None):
     total = sum(s["tokens"] or 0 for s in shards.values()) if encode else None
     # Intake position counts across separately consumable views. Reusing a root
     # across lanes does not create an additional unique training world.
+    derivation_costs = {component: sum(item["research_value"][component] for item in audits)
+                        for component in ("reasoning_cost", "experimental_cost", "verification_cost")}
     result = {"schema_version": SCHEMA, "campaign": "CI-13", "split": "train", "tokenizer": tokenizer,
               "held_out_semantics_commitment": sha256_json(sorted(forbidden)), "shards": shards,
+              "research_derivation_receipts": len(audits),
+              "research_derivation_costs": derivation_costs,
               "serialized_tokens": total, "unique_semantic_roots": len({
                   json.loads(line)["semantic_id"] for lines in lanes.values() for line in lines}),
               "intake_targets": {str(n): (total >= n if total is not None else None)
