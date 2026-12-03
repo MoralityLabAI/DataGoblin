@@ -56,10 +56,26 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "isp07_replay", "isp07_score"]
     }
   },
   "recipes": {
+    "isp07_replay": {
+      "tier": "offline",
+      "timeout_seconds": 45,
+      "resources": {"ram": "1G"},
+      "description": "Replay 288 finite rational instrument-transfer certificates and export 96 verified train examples. Public synthetic development evidence; no promotion metric.",
+      "argv": ["{python}", "-m", "research.isp07.run", "--output", "{out}"],
+      "params": {}
+    },
+    "isp07_score": {
+      "tier": "offline",
+      "timeout_seconds": 45,
+      "resources": {"ram": "1G"},
+      "description": "Score external ISP-07 candidates against host-owned finite problems, preserving split custody. Makes no model calls.",
+      "argv": ["{python}", "-m", "research.isp07.run", "--proposals", "{proposals}", "--output", "{out}"],
+      "params": {"proposals": {"type": "path", "kind": "file"}}
+    },
     "bench_make": {
       "tier": "offline",
       "timeout_seconds": 120,
