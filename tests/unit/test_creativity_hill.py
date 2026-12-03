@@ -52,3 +52,15 @@ def test_paired_scores_keep_negative_outcomes_and_match_task_identity():
     assert aggregate(adapted)["exact"] == 1
     with pytest.raises(ValueError, match="order"):
         paired(base, list(reversed(adapted)))
+
+
+def test_research_action_admits_only_the_verified_result(suite):
+    from datagoblin.creative_induction import routing_task
+
+    task = next(row for row in suite["confirmation"] if row["kind"] == "abstraction")
+    task = {**task, "budget": 400}
+    verdict = routing_task.score(task, {"action": "compress"})
+    assert verdict["pass"] and verdict["nodes_saved"] > 0
+    assert routing_task.score(task, {"action": "quotient"})["status"] == "inapplicable"
+    assert routing_task.score(task, {"action": "compress", "program": {}})["status"] == "malformed_action"
+    assert routing_task.score(task, {"action": "stop"})["search_work"] == 0

@@ -55,6 +55,10 @@ For another compatible route, set `INKY_BASE_URL`, `INKY_MODEL`, and the endpoin
 
 Pass a local tokenizer with `--tokenizer /path/to/tokenizer.json` for counts over canonical serialized JSONL, including the newline. A pinned `cl100k_base.tiktoken` file is also supported with the optional `tiktoken` package. Without a tokenizer the manifest gives byte counts and leaves token counts unknown. Use the tokenizer of the intended student before setting an intake target. The `train-only` directory is the export boundary. DataGoblin’s loader validates each shard’s hash, train split, response-only loss boundary and evidence fields. [Distillation notes](distillation/README.md)
 
+## Training hosted Inkling on creativity evals
+
+The two capped studies compare verifier-supervised program generation and learned research-action routing. They include a ConceptARC transfer probe, frozen development and held-out splits, and a typed router control. [Benchmark guide and training commands](inky_hill/README.md) · [Measured results](inky_hill/RESULTS.md)
+
 ## Evidence
 
 - [Campaign and partition registry](manifest.json)

@@ -38,3 +38,18 @@ python -m datagoblin.creative_induction.hill_train run --live \
 ```
 
 The run directory contains the sealed generated suite, checked train certificates, provider journal, and report. Keep it outside the published corpus. Completed provider batches are replayed from the journal. A pending entry requires checking its provider outcome before reissuing the same operation.
+
+## Follow-up on learned research actions
+
+Both direct-answer adapters lost their development comparison while producing shorter replies. The follow-up freezes a fresh suite and trains the model to choose an executable research action. Its available actions are flat typed search, semantic quotient search, counterexample-guided repair, macro induction, and stopping. Each choice is run with the same visible examples and 400- or 1,000-expansion cap before the independent verifier evaluates the outcome.
+
+The train label maximizes verified exact success first and then minimizes counted solver work across the counterfactual choices. Verifier failures and unresolved examples stay outside the positive SFT set. The base model and adapter receive the same five-action interface and 1,024 output-token cap. A deterministic typed router provides a separate, matched solver-budget comparator. This study measures tool orchestration and budgeted program recovery through the gym. The direct-answer and ConceptARC scores remain separate.
+
+```bash
+python -m datagoblin.creative_induction.route_hill prepare \
+  --out runs/creative_induction/inky-route
+python -m datagoblin.creative_induction.route_hill run --live \
+  --out runs/creative_induction/inky-route
+```
+
+If training and evaluation batches all completed before a finalization error, rebuild the original study report from the matched, completed provider receipts with the `hill_train recover` subcommand.

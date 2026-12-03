@@ -4,45 +4,14 @@ from __future__ import annotations
 
 import argparse
 import json
-from itertools import combinations
 from pathlib import Path
 from time import monotonic
 
 from datagoblin.creative_induction import creativity
-from datagoblin.creative_induction.archive import anti_unify
-from datagoblin.creative_induction.language import DOMAINS, Expr, Signature, parse
+from datagoblin.creative_induction.language import DOMAINS, Signature
+from datagoblin.creative_induction.routing_task import counterfactual
 from datagoblin.creative_induction.search import synthesize
 from datagoblin.hashing import sha256_json
-
-
-def bind(pattern, concrete, variables):
-    if isinstance(pattern.name, int):
-        return variables.setdefault(pattern.name, concrete) == concrete
-    return pattern.name == concrete.name and len(pattern.args) == len(concrete.args) and all(
-        bind(a, b, variables) for a, b in zip(pattern.args, concrete.args, strict=True)
-    )
-
-
-def compress(item, signature, library):
-    originals = [parse(expr) for expr in item["public"]["programs"]]
-    configurations = []
-    for a, b in combinations(originals, 2):
-        pattern, params, _, _ = anti_unify(a, b, signature.inputs, library)
-        if signature.inputs[:len(params)] != params:
-            continue
-        rewrites = []
-        for term in originals:
-            variables = {}
-            if not bind(pattern, term, variables):
-                break
-            rewrites.append(Expr(creativity.MACRO, tuple(variables.get(i, Expr(i))
-                                                         for i in range(len(signature.inputs)))))
-        if len(rewrites) == len(originals):
-            configurations.append({"definition": pattern.json(), "rewrites": [term.json() for term in rewrites]})
-    scored = [creativity.score(item, proposal) for proposal in configurations]
-    return max(scored, key=lambda s: (s["pass"], s.get("nodes_saved", 0)), default={
-        "pass": False, "status": "no_common_pattern", "cases": 0,
-    })
 
 
 def search(item, signature, library):
@@ -77,8 +46,8 @@ def main():
                     continue
                 signature = Signature(tuple(item["signature"]["inputs"]), item["signature"]["output"])
                 library = DOMAINS[item["domain"]]
-                evaluate = compress if kind == "abstraction" else search
-                results.append(evaluate(item, signature, library))
+                result = counterfactual(item, "compress") if kind == "abstraction" else search(item, signature, library)
+                results.append(result)
             tallies[kind] = {"exact": sum(r["pass"] for r in results), "total": len(results),
                             "expansions": sum(r.get("expansions", 0) for r in results),
                             "nodes_saved": sum(r.get("nodes_saved", 0) for r in results if r["pass"])}

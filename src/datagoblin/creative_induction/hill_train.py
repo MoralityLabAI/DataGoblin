@@ -89,29 +89,31 @@ def prepare(directory, conceptarc, seed=None):
 
 
 class Hosted:
-    def __init__(self, journal):
+    def __init__(self, journal, *, lesson=creativity, limits=None):
         import tinker
         from tml_renderers.renderers import Inkling2
 
         self.tinker, self.renderer, self.journal = tinker, Inkling2(effort=EFFORT), journal
+        self.lesson = lesson
+        self.limits = LIMITS if limits is None else limits
         self.service = tinker.ServiceClient(base_url=BASE_URL, display_name="DataGoblin creative induction")
         self.samplers = {}
 
-    @staticmethod
-    def messages(task):
-        return [{"role": "user", "content": creativity.prompt(task)}]
+    def messages(self, task):
+        return [{"role": "user", "content": self.lesson.prompt(task)}]
 
     def datum(self, task, certificate):
         from tml_renderers import chat
         from tml_renderers.tinker import training_example_to_tinker_model_input_and_weights
 
-        if task["split"] != "train" or certificate != creativity.score(task, task["answer"]) or not certificate["pass"]:
+        if (task["split"] != "train" or not certificate["pass"]
+                or certificate != self.lesson.score(task, task["answer"])):
             raise ValueError("training example is outside the verified lane")
         messages = [*self.messages(task), {"role": "assistant", "content": creativity.canonical_json(task["answer"])}]
         rendered, = self.renderer.render_for_sft(chat.MessageList.from_openai_chat_dicts(messages))
         unshifted, weights = training_example_to_tinker_model_input_and_weights(rendered)
         tokens = unshifted.to_ints()
-        if not 0 < sum(weights[1:]) < len(weights) or len(tokens) > LIMITS["max_context"]:
+        if not 0 < sum(weights[1:]) < len(weights) or len(tokens) > self.limits["max_context"]:
             raise ValueError("invalid response-only example")
         return self.tinker.Datum(model_input=self.tinker.ModelInput.from_ints(tokens[:-1]),
                                  loss_fn_inputs={"target_tokens": tokens[1:], "weights": weights[1:]})
@@ -124,12 +126,12 @@ class Hosted:
         lengths = [item.model_input.length for item in data]
         batch_size = 6 if label == ROUND1 else 4
         steps = (len(data) + batch_size - 1) // batch_size
-        if sum(lengths) > LIMITS["training_tokens"] or steps > LIMITS["max_updates"]:
+        if sum(lengths) > self.limits["training_tokens"] or steps > self.limits["max_updates"]:
             raise ValueError("training stage exceeds its cap")
         fingerprint = [label, state, *[row["id"] for row in rows]]
 
         def invoke():
-            kwargs = {"base_model": TINKER_MODEL, "rank": LIMITS["model_rank"], "seed": 13}
+            kwargs = {"base_model": TINKER_MODEL, "rank": self.limits["model_rank"], "seed": 13}
             future = (self.service.create_training_client_from_state_with_optimizer(state) if state
                       else self.service.create_lora_training_client(**kwargs))
             client = future.result(timeout=120)
@@ -138,13 +140,13 @@ class Hosted:
             for _ in range(steps):
                 batch = list(islice(batches, batch_size))
                 backward = client.forward_backward(batch, loss_fn="cross_entropy")
-                step = client.optim_step(self.tinker.AdamParams(learning_rate=LIMITS["learning_rate"]))
+                step = client.optim_step(self.tinker.AdamParams(learning_rate=self.limits["learning_rate"]))
                 values = backward.result(timeout=180).metrics
                 step.result(timeout=180)
                 metrics.append({k: float(v) for k, v in values.items()
                                 if isinstance(v, (int, float)) and isfinite(v)})
             name = "dg-creativity-" + label + "-" + sha256_json(fingerprint)[:12]
-            ttl = LIMITS["checkpoint_ttl_seconds"]
+            ttl = self.limits["checkpoint_ttl_seconds"]
             full = client.save_state(name, ttl_seconds=ttl).result(timeout=180)
             sampler = client.save_weights_for_sampler(name, ttl_seconds=ttl).result(timeout=180)
             return {"label": label, "sampler": sampler.path, "state": full.path, "updates": steps,
@@ -170,8 +172,8 @@ class Hosted:
         from tml_renderers.parse_errors import ParseError
         from tml_renderers.tinker import token_spans_to_tinker_model_input
 
-        cap = LIMITS["generation_per_task"]
-        size = LIMITS["sample_batch"]
+        cap = self.limits["generation_per_task"]
+        size = self.limits["sample_batch"]
         outputs = []
         for start in range(0, len(rows), size):
             batch = rows[start:start + size]
@@ -185,7 +187,7 @@ class Hosted:
                     messages = chat.MessageList.from_openai_chat_dicts(self.messages(item))
                     spans, parser = self.renderer.render_for_completion(messages)
                     model_input = token_spans_to_tinker_model_input(spans)
-                    if model_input.length + cap > LIMITS["max_context"]:
+                    if model_input.length + cap > self.limits["max_context"]:
                         raise ValueError("evaluation context exceeds frozen budget")
                     params = self.tinker.SamplingParams(max_tokens=cap, temperature=0.2, seed=13,
                                                         stop=self.renderer.stop())
@@ -199,7 +201,7 @@ class Hosted:
                     except ParseError:
                         verdict = {"pass": False, "status": "renderer_parse_error", "cases": 0}
                     else:
-                        verdict = creativity.score_reply(item, self._visible_text(parsed))
+                        verdict = self.lesson.score_reply(item, self._visible_text(parsed))
                     outcomes.append({"id": item["id"], "kind": item["kind"], "domain": item.get("domain"),
                                      "prompt_tokens": prompt_tokens, "completion_tokens": len(sequence.tokens),
                                      "stop_reason": str(sequence.stop_reason), "verdict": verdict})
@@ -287,7 +289,7 @@ def execute(directory, *, live):
         held_candidate = hosted.sample("confirmation", contender["label"], contender["sampler"], suite["confirmation"])
         transfer_base = hosted.sample("transfer", BASE, None, suite["transfer"])
         transfer_candidate = hosted.sample("transfer", contender["label"], contender["sampler"], suite["transfer"])
-        hosted.service.close().result(timeout=60)
+        hosted.service.close("success").result(timeout=60)
     versions = {k: version(k) for k in ("tinker", "tml-renderers")}
     result = {"study": study, "renderer": RENDERER, "dependencies": versions,
               "development": summaries, "confirmed_candidate": contender["label"], "selected": selected,
@@ -297,6 +299,49 @@ def execute(directory, *, live):
               "conceptarc": {"base": aggregate(transfer_base), "candidate": aggregate(transfer_candidate),
                              "paired": paired(transfer_base, transfer_candidate)},
               "provider": journal.summary(), "wall_seconds": round(monotonic() - begun, 3)}
+    write(directory / "report.json", result)
+    return result
+
+
+def recover_report(directory):
+    """Recover a report from completed provider receipts without sending requests."""
+    study = read(directory / "freeze.json")
+    suite = read(directory / "sealed-suite.json")
+    if sha256_json(suite) != study["suite_sha256"]:
+        raise ValueError("frozen custody mismatch")
+    journal = Journal(directory / "provider", mode="clean")
+    receipts = journal.receipts()
+    if any(item["state"] != "complete" for item in receipts):
+        raise ValueError("provider journal contains pending records")
+    logged = {item["call_id"]: item["result"] for item in receipts}
+
+    def rows(phase, label, split):
+        batch = study["limits"]["sample_batch"]
+        data = [row for i in range(0, len(suite[split]), batch)
+                for row in logged[f"eval-{phase}-{label}-{i}"]["rows"]]
+        if [d["id"] for d in data] != [x["id"] for x in suite[split]]:
+            raise ValueError("provider record does not match the frozen tasks")
+        return data
+
+    decision = journal.get_event("frozen-selection")
+    contender = decision["adapter_for_comparison"]
+    held_base = rows("confirmation", BASE, "confirmation")
+    held_candidate = rows("confirmation", contender, "confirmation")
+    transfer_base = rows("transfer", BASE, "transfer")
+    transfer_candidate = rows("transfer", contender, "transfer")
+    development = {label: aggregate(rows("dev", label, "development")) for label in (BASE, ROUND1, ROUND2)}
+    if development != decision["dev"]:
+        raise ValueError("development measurements do not match the frozen decision")
+    result = {"study": study, "renderer": RENDERER, "development": development,
+              "confirmed_candidate": contender, "selected": decision["selected"], "focused_round2": decision["focus"],
+              "training": [logged["train-round1"], logged["train-round2"]],
+              "held_out": {"base": aggregate(held_base), "candidate": aggregate(held_candidate),
+                           "paired": paired(held_base, held_candidate)},
+              "conceptarc": {"base": aggregate(transfer_base), "candidate": aggregate(transfer_candidate),
+                             "paired": paired(transfer_base, transfer_candidate)},
+              "provider": journal.summary(), "wall_seconds": None,
+              "evaluation_batch_wall_seconds": sum(r.get("wall_seconds", 0) for r in logged.values()),
+              "recovered_from_completed_journal": True}
     write(directory / "report.json", result)
     return result
 
@@ -311,11 +356,13 @@ def main():
     stage = stages.add_parser("run")
     stage.add_argument("--out", type=Path, required=True)
     stage.add_argument("--live", action="store_true")
+    stage = stages.add_parser("recover")
+    stage.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if args.stage == "prepare":
         print(json.dumps(prepare(args.out, args.conceptarc, args.seed)))
     else:
-        report = execute(args.out, live=args.live)
+        report = recover_report(args.out) if args.stage == "recover" else execute(args.out, live=args.live)
         print(json.dumps({k: report[k] for k in ("selected", "development", "held_out", "conceptarc", "wall_seconds")}))
 
 
