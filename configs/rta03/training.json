@@ -1,0 +1,39 @@
+{
+  "schema_version": "rta03.training_plan.v1",
+  "distillation": {
+    "generator": ["python", "-m", "datagoblin", "rlt-gym", "rta03-export", "--states", "100000", "--out", "runs/rta03/distillation"],
+    "split": "train",
+    "join_key": "state_id",
+    "prompt": "states.problem or the user message in sft",
+    "targets": ["sft", "values", "observations", "preferences", "repairs"],
+    "use_only_verified": true,
+    "teacher_rollout": {
+      "runner": "datagoblin.training_gym.rlt_gym.rta03_inkling",
+      "endpoint_source": "docs/inkling_variable_loop_gym.md and src/datagoblin/training_gym/rlt_gym/inkling.py",
+      "base_url": "http://127.0.0.1:8000/v1",
+      "max_requests": 8,
+      "max_tokens": 256,
+      "max_wall_seconds": 100,
+      "train_only": true
+    }
+  },
+  "proxy": {
+    "runner": "datagoblin.training_gym.rlt_gym.rta03_pretrain",
+    "input": "runs/rta03/distillation/sft.jsonl.gz",
+    "tokens_per_arm_seed": 1000000,
+    "tokenizer": "UTF-8 byte identity",
+    "seeds": [17, 41, 83],
+    "arms": ["P0", "P1", "P2", "P3", "P4", "P5", "CC", "AC", "CB", "AB"]
+  },
+  "adapter_followup": {
+    "status": "unrun",
+    "backend": "operator-pinned local looped-transformer or LDT/TRM checkpoint",
+    "required_runtime_inputs": ["checkpoint_revision", "tokenizer_revision", "CUDA_memory_cap_bytes", "max_wall_seconds"],
+    "max_sequence_tokens": 2048,
+    "adapter_rank": 8,
+    "seed_pairs": [17, 41, 83],
+    "training_arms": ["outcome", "realized_return", "prospective_expected_value"],
+    "control": "identical model initialization, loss-bearing tokens, optimizer steps, examples, and held-out schedules",
+    "scaling_gate": "Independently reproduce a gain in cost-adjusted utility over the exact shallow and certified heuristic baselines before scaling."
+  }
+}

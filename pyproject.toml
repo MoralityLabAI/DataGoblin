@@ -42,5 +42,10 @@ strict = true
 packages = ["datagoblin"]
 
 [tool.ruff.lint.per-file-ignores]
+# Frozen reproduction sources for the mining pilots.
+"papers/mining/gdm01.py" = ["RUF005", "UP033"]
+"papers/mining/gdm02.py" = ["B023", "B905", "E501", "E702", "E731"]
+"papers/mining/rta01.py" = ["B019", "B905", "E501", "E701", "E702", "E731", "I001", "RUF005", "UP033"]
+"papers/mining/rta01_confirm.py" = ["B007", "E501", "E701", "I001"]
 # Exact archived MathCan generator; preserve source bytes for provenance replay.
 "training/rlt_gym/bsar09/mathcan_exact_oracle.py" = ["RUF005"]

@@ -15,6 +15,9 @@ from datagoblin.serialization import dump_structured, load_structured
 
 def add_arguments(parser: argparse.ArgumentParser) -> None:
     commands = parser.add_subparsers(dest="rlt_command", required=True)
+    rta = commands.add_parser("rta03-export", help="Export train-only verified finite research decisions")
+    rta.add_argument("--out", type=Path, required=True)
+    rta.add_argument("--states", type=int, default=100000)
     make = commands.add_parser("make-suite", help="Freeze a generated suite with lineage-separated splits")
     make.add_argument("--seed", type=int, default=7)
     make.add_argument("--per-family", type=int, default=4, help="Tasks per family per split")
@@ -91,6 +94,10 @@ def dispatch(args: argparse.Namespace) -> dict[str, Any]:
         prepare_teacher_repairs,
     )
 
+    if args.rlt_command == "rta03-export":
+        from .rta03_export import export
+
+        return export(args.out, args.states)
     if args.rlt_command == "make-suite":
         path = write_suite(args.out, seed=args.seed, per_family=args.per_family)
         manifest, tasks = load_suite(path)
