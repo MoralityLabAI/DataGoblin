@@ -19,7 +19,7 @@ from .archive import Archive
 from .benchmark import ARMS, REGIMES, compact, counterfactuals, fit, match_arms, parameters
 from .distill import LANES, emit, load_shard
 from .language import parse
-from .teacher import collect
+from .teacher import Teacher, collect
 from .verify import replay
 from .worlds import SPECS, make_worlds, private_worlds
 
@@ -46,6 +46,7 @@ def commit_digest(paths):
 
 def frozen_plan(args, *, confirmation_digest=None):
     calibration, development, seeds = PROFILES[args.profile]
+    teacher_config = Teacher.env() if args.teacher == "inky" else None
     return {"schema": "creative-induction-freeze-v1", "campaign": "CI-13", "profile": args.profile,
             "protocol_sha256": sha256_file(RESEARCH / "ci13" / "protocol.json"),
             "engine_sha256": commit_digest(sorted(ENGINE.glob("*.py"))),
@@ -53,6 +54,7 @@ def frozen_plan(args, *, confirmation_digest=None):
             "seeds": seeds, "confirmation_sha256": confirmation_digest, "regimes": REGIMES, "arms": list(ARMS),
             "device": args.device, "max_rss_mib": args.max_rss_mib, "arm_seconds": args.arm_seconds,
             "teacher": args.teacher, "teacher_token_cap": args.teacher_token_cap,
+            "teacher_settings": teacher_config.public_settings() if teacher_config else None,
             "tokenizer_sha256": sha256_file(args.tokenizer) if args.tokenizer else None}
 
 
@@ -240,7 +242,7 @@ def args_for_run(argv):
     parser.add_argument("--confirmation", type=Path)
     parser.add_argument("--confirmation-sha256")
     parser.add_argument("--arm-seconds", type=float, default=2.0)
-    parser.add_argument("--teacher-token-cap", type=int, default=2048)
+    parser.add_argument("--teacher-token-cap", type=int, default=4096)
     parser.add_argument("--max-rss-mib", type=int, default=5 * 1024)
     parser.add_argument("--seed", type=int, default=13)
     args = parser.parse_args(argv)

@@ -162,3 +162,53 @@ def test_preregistered_experiment_and_cost_replay():
     assert costs["unit_cost"] == a * costs["acquisition_queries"] + c * (
         costs["synthesis_expansions"] + costs["internal_evaluations"]) + v * costs["verifier_evaluations"]
     assert costs["synthesis_expansions"] <= budget["expansions"]
+
+
+def test_tinker_teacher_uses_scoped_key_and_pins_public_settings(monkeypatch):
+    from datagoblin.creative_induction.teacher import TINKER_MODEL, TINKER_URL, Teacher
+
+    for name in ("INKY_BASE_URL", "INKY_MODEL", "INKY_API_KEY", "INKY_CONTEXT_LENGTH",
+                 "INKY_MAX_CONCURRENT", "INKY_MAX_TOKENS"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("TINKER_API_KEY", "fixture-key")
+    config = Teacher.env()
+    assert (config.url, config.model, config.provider) == (TINKER_URL, TINKER_MODEL, "tinker")
+    assert config.api_key == "fixture-key"
+    assert "fixture-key" not in repr(config)
+    assert "fixture-key" not in repr(config.public_settings())
+
+    monkeypatch.setenv("INKY_BASE_URL", "https://example.com/v1")
+    monkeypatch.setenv("INKY_MODEL", "external-model")
+    config = Teacher.env()
+    assert config.provider == "openai_compatible"
+    assert config.api_key is None
+    monkeypatch.setenv("INKY_API_KEY", "external-key")
+    assert Teacher.env().api_key == "external-key"
+
+
+def test_hosted_teacher_checks_response_and_accounts_usage(monkeypatch):
+    from datagoblin.creative_induction import teacher
+
+    monkeypatch.setenv("INKY_BASE_URL", teacher.TINKER_URL)
+    monkeypatch.setenv("INKY_MODEL", teacher.TINKER_MODEL)
+    monkeypatch.setenv("INKY_API_KEY", "fixture-key")
+    monkeypatch.setenv("INKY_MAX_TOKENS", "128")
+    value = {"type": "INDUCE_ABSTRACTION", "parameters": {
+        "types": ["bit", "bit"], "definition_ast": op("not", op("xor", X, Y)).json(),
+    }}
+
+    def response(config, request, timeout):
+        assert config.api_key == "fixture-key"
+        assert request["max_tokens"] == 128
+        return {"model": teacher.TINKER_MODEL, "usage": {"prompt_tokens": 42, "completion_tokens": 54},
+                "choices": [{"message": {"content": json.dumps(value), "reasoning_content": "fixture-private"},
+                             "finish_reason": "stop"}]}
+
+    monkeypatch.setattr(teacher, "_tinker_post", response)
+    summary, records = teacher.collect(["boolean", "field"], calls=2, completion_cap=128)
+    assert (summary["requests"], summary["responses"], summary["verified"]) == (1, 1, 1)
+    assert summary["prompt_tokens"] + summary["completion_tokens"] == 96
+    assert summary["malformed_rate"] == 0.0
+    assert "fixture-private" not in repr(summary)
+    assert records[0]["verification_receipts"][0]["status"] == "finite_exhaustive"
+    assert summary["receipts"][0]["response_sha256"] in records[0]["discovery_provenance"]

@@ -43,7 +43,15 @@ Production can process independent sealed epochs in distinct output directories.
 
 ## Teacher and distillation
 
-`--teacher inky` uses the existing Inkling OpenAI-compatible transport and bounded JSON parser. Set `INKY_BASE_URL`, `INKY_MODEL`, optional `INKY_API_KEY`, `INKY_CONTEXT_LENGTH`, `INKY_MAX_CONCURRENT`, and `INKY_MAX_TOKENS` in the environment. The URL accepts loopback HTTP or configured HTTPS with a `/v1` base. The smoke profile allows one call and independently checks executable proposals. Provider receipts preserve failed replies and report missing token usage explicitly. Provider-specific chat-template tokenization is required for an exact preflight context count. This integration uses a conservative request-size bound and provider usage receipts.
+`--teacher inky` selects the hosted Inkling 2 Mini free tier when `TINKER_API_KEY` is configured. Install the `creative-induction` extra to use the OpenAI SDK against Tinker’s hosted API. The default Tinker smoke permits one completion of up to 4,096 tokens.
+
+```bash
+python -m datagoblin.creative_induction.run \
+  --campaign ci13 --profile smoke --teacher inky --verify --emit-distillation \
+  --tokenizer /path/to/cl100k_base.tiktoken --out runs/creative_induction/inky-api
+```
+
+For another compatible route, set `INKY_BASE_URL`, `INKY_MODEL`, and the endpoint’s `INKY_API_KEY`. `INKY_CONTEXT_LENGTH`, `INKY_MAX_CONCURRENT`, `INKY_MAX_TOKENS`, and `--teacher-token-cap` set bounds. The route, model and public limits are frozen with the run. Credentials stay in the environment and the Tinker key stays scoped to its hosted endpoint. Provider receipts preserve failed replies and report missing token usage explicitly. The runner independently checks executable proposals and persists the parsed action and response digest. The preflight context check uses a conservative request-size bound, and provider usage supplies the actual turn counts. [Hosted smoke and verification receipt](results/CI13_INKY_TINKER.md)
 
 Pass a local tokenizer with `--tokenizer /path/to/tokenizer.json` for counts over canonical serialized JSONL, including the newline. A pinned `cl100k_base.tiktoken` file is also supported with the optional `tiktoken` package. Without a tokenizer the manifest gives byte counts and leaves token counts unknown. Use the tokenizer of the intended student before setting an intake target. The `train-only` directory is the export boundary. DataGoblin’s loader validates each shard’s hash, train split, response-only loss boundary and evidence fields. [Distillation notes](distillation/README.md)
 

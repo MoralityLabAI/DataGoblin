@@ -4,17 +4,21 @@ from __future__ import annotations
 
 import os
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from time import monotonic
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 
+from datagoblin.hashing import sha256_text
 from datagoblin.hillclimb.agonist_worker import _post, first_json_object
 from datagoblin.serialization import canonical_json
 
 from .actions import Action, validate_action
 from .archive import Proposal, make_operator
-from .language import DOMAINS, VALUES, parse
+from .language import DOMAINS, parse
+
+TINKER_URL = "https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1"
+TINKER_MODEL = "thinkingmachines/Inkling-2-Mini:peft:65536:free"
 
 
 @dataclass(frozen=True)
@@ -28,12 +32,18 @@ class Teacher:
 
     @classmethod
     def env(cls):
-        url = os.getenv("INKY_BASE_URL")
-        model = os.getenv("INKY_MODEL")
+        tinker_key = os.getenv("TINKER_API_KEY")
+        url = os.getenv("INKY_BASE_URL") or (TINKER_URL if tinker_key else None)
+        tinker = url is not None and url.rstrip("/") == TINKER_URL
+        model = os.getenv("INKY_MODEL") or (TINKER_MODEL if tinker else None)
         if not url or not model:
             return None
-        config = cls(url, model, os.getenv("INKY_API_KEY"), int(os.getenv("INKY_CONTEXT_LENGTH", "12288")),
-                     int(os.getenv("INKY_MAX_CONCURRENT", "1")), int(os.getenv("INKY_MAX_TOKENS", "256")))
+        api_key = os.getenv("INKY_API_KEY") or (tinker_key if tinker else None)
+        if tinker and not api_key:
+            return None
+        default_tokens = "4096" if tinker else "256"
+        config = cls(url, model, api_key, int(os.getenv("INKY_CONTEXT_LENGTH", "12288")),
+                     int(os.getenv("INKY_MAX_CONCURRENT", "1")), int(os.getenv("INKY_MAX_TOKENS", default_tokens)))
         parsed = urlsplit(config.url)
         local = parsed.hostname in {"localhost", "127.0.0.1", "::1"}
         if (not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment
@@ -43,6 +53,34 @@ class Teacher:
         if not 1 <= config.concurrent <= 16 or not 1 <= config.output_tokens < config.context <= 131_072:
             raise ValueError("invalid Inky context, concurrency or token limits")
         return config
+
+    @property
+    def provider(self):
+        return "tinker" if self.url.rstrip("/") == TINKER_URL else "openai_compatible"
+
+    def public_settings(self):
+        return {"provider": self.provider, "model": self.model, "endpoint_sha256": sha256_text(self.url.rstrip("/")),
+                "authenticated": bool(self.api_key), "context_length": self.context, "concurrency": self.concurrent,
+                "max_output_tokens": self.output_tokens,
+                "reasoning_effort": "none" if self.provider == "tinker" else None,
+                "temperature": 0.2 if self.provider == "tinker" else 0}
+
+
+def _tinker_post(config, body, timeout):
+    from openai import APIConnectionError, APIStatusError, DefaultHttpxClient, OpenAI
+
+    try:
+        with OpenAI(base_url=config.url, api_key=config.api_key, timeout=timeout, max_retries=0,
+                    http_client=DefaultHttpxClient(follow_redirects=False, timeout=timeout)) as client:
+            args = {key: value for key, value in body.items() if key not in {"max_tokens", "temperature"}}
+            response = client.chat.completions.create(
+                **args, temperature=0.2, max_completion_tokens=config.output_tokens, reasoning_effort="none",
+            )
+            return response.model_dump(mode="json")
+    except APIStatusError as exc:
+        raise HTTPError(config.url, exc.status_code, "teacher request failed", {}, None) from None
+    except APIConnectionError:
+        raise OSError("teacher connection failed") from None
 
 
 def proposal(value, domain):
@@ -63,16 +101,15 @@ def proposal(value, domain):
 
 def _prompt(domain):
     primitives = {name: op.signature.json() for name, op in DOMAINS[domain].items()}
-    return canonical_json({
-        "instruction": "Propose one new executable abstraction composed of primitives. Use exact types. "
-        "Reply with only the JSON action. Definition variables are zero-indexed, e.g. {\"var\":0}. "
-        "Do not claim utility or correctness beyond the executable proposal.",
-        "domain": domain, "primitive_signatures": primitives,
-        "value_sets": {t: list(VALUES[t]) for t in sorted({x for op in DOMAINS[domain].values()
-                                                           for x in (*op.signature.inputs, op.signature.output)})},
-        "action_format": {"type": "INDUCE_ABSTRACTION", "parameters": {
-            "types": ["argument_type"], "definition_ast": {"op": "primitive", "args": [{"var": 0}]}}},
-    })
+    action_format = {"type": "INDUCE_ABSTRACTION", "parameters": {
+        "types": ["argument_type"], "definition_ast": {"op": "primitive_name", "args": [{"var": 0}]}}}
+    return (
+        f"Invent one small {domain} operator by composing two or three listed primitive calls. "
+        "Return one compact JSON object, with no explanation. "
+        "The types array gives the argument types. Use zero-indexed variables like {\"var\":0}. "
+        f"Primitives: {canonical_json(primitives)}. "
+        f"JSON shape: {canonical_json(action_format)}. Replace the placeholder names."
+    )
 
 
 def _request(config, domain, timeout):
@@ -86,34 +123,46 @@ def _request(config, domain, timeout):
     if len(prompt.encode("utf-8")) + 256 + config.output_tokens > config.context:
         return {**receipt, "status": "context_budget", "wall_seconds": 0}, record
     try:
-        response = _post(config.url.rstrip("/") + "/chat/completions",
-                             {"model": config.model, "messages": [{"role": "user", "content": prompt}],
-                              "temperature": 0, "max_tokens": config.output_tokens},
+        body = {"model": config.model, "messages": [{"role": "user", "content": prompt}],
+                "temperature": 0, "max_tokens": config.output_tokens}
+        if config.provider == "tinker":
+            response = _tinker_post(config, body, timeout)
+        else:
+            response = _post(config.url.rstrip("/") + "/chat/completions", body,
                              timeout, api_key=config.api_key, use_proxy=not local)
+        receipt["returned_model"] = response.get("model")
+        choice = response["choices"][0]
+        receipt["finish_reason"] = choice.get("finish_reason")
         usage = response.get("usage") or {}
         for field in ("prompt_tokens", "completion_tokens"):
             count = usage.get(field)
             receipt[field] = count if type(count) is int and count >= 0 else None
-        content = response["choices"][0]["message"]["content"]
+        content = choice["message"]["content"]
+        receipt["response_sha256"] = sha256_text(content)
         value = first_json_object(content)
         receipt["proposal"] = value
         candidate = proposal(value, domain)
+        candidate = replace(candidate, provenance=(*candidate.provenance, receipt["response_sha256"]))
         record = make_operator(domain, candidate)
         receipt["status"] = "finite_exhaustive"
+    except ImportError:
+        receipt["status"] = "provider_dependency_missing"
     except HTTPError as exc:
         receipt.update(status="http_error", http_status=exc.code)
     except OSError:
         receipt["status"] = "connection_error"
     except (KeyError, TypeError, IndexError, AttributeError, ValueError, RecursionError):
-        receipt["status"] = "invalid_proposal"
+        receipt["status"] = "truncated_proposal" if receipt.get("finish_reason") == "length" else "invalid_proposal"
     return {**receipt, "wall_seconds": round(monotonic() - start, 6)}, record
 
 
-def collect(domains, *, timeout=15.0, calls=1, completion_cap=2048):
+def collect(domains, *, timeout=None, calls=1, completion_cap=4096):
     config = Teacher.env()
     if config is None:
         return {"status": "unconfigured", "requests": 0, "model": None, "prompt_tokens": 0,
                 "completion_tokens": 0, "verified": 0, "receipts": []}, []
+    if timeout is None:
+        timeout = 50.0 if config.provider == "tinker" else 15.0
     begun = monotonic()
     selected = list(domains)[:min(calls, completion_cap // config.output_tokens)]
     with ThreadPoolExecutor(max_workers=config.concurrent) as workers:
@@ -123,10 +172,12 @@ def collect(domains, *, timeout=15.0, calls=1, completion_cap=2048):
     counts = {name: sum(r[name] or 0 for r in receipts) for name in ("prompt_tokens", "completion_tokens")}
     elapsed = monotonic() - begun
     total = sum(counts.values())
-    return {"status": "attempted" if receipts else "token_budget", "model": config.model, "requests": len(receipts),
+    valid_responses = [r for r in receipts if "finish_reason" in r]
+    return {"status": "attempted" if receipts else "token_budget", "model": config.model,
+            "provider": config.provider, "requests": len(receipts), "responses": len(valid_responses),
             **counts, "usage_missing": sum(any(r[x] is None for x in counts) for r in receipts),
             "wall_seconds": round(elapsed, 6), "tokens_per_second": total / elapsed,
-            "malformed_rate": sum(r["status"] == "invalid_proposal" for r in receipts) / len(receipts)
-            if receipts else None, "verified": len(records),
+            "malformed_rate": sum(r["status"] in {"invalid_proposal", "truncated_proposal"} for r in valid_responses)
+            / len(valid_responses) if valid_responses else None, "verified": len(records),
             "verified_per_1000_tokens": len(records) * 1000 / total if total else None,
             "receipts": receipts}, records
