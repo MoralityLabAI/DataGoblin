@@ -84,3 +84,16 @@ python -m datagoblin.training_gym.rlt_gym.rta03_inkling \
   --dataset runs/rta03/distillation/sft.jsonl.gz --out runs/rta03/tinker \
   --max-requests 8 --max-tokens 768 --max-wall-seconds 240
 ```
+
+## Isolated Luna and Terra probes
+
+One fresh subagent per configuration received the same four independent train-only roots, without conversation history. The task prompt gave each agent the public rows, objective and certificate definitions. It excluded verifier labels and asked for answers without tool use. The roots match the four higher-cap hosted Inkling cases by public-state digest. This run used compact table formatting and batched all four cases in one prompt. Hosted Inkling received separate JSON prompts with explicit generation caps.
+
+| Model | Reasoning effort | Optimal first action | Correct factor flag | Correct stop flag | All three correct | Mean first-action regret |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| GPT-6 Luna | Low | 0/4 | 4/4 | 3/4 | 0/4 | .0971325 |
+| GPT-6 Luna | Medium | 2/4 | 4/4 | 3/4 | 2/4 | .0612625 |
+| GPT-6.1 Terra | Low | 3/4 | 4/4 | 4/4 | 3/4 | .0150000 |
+| GPT-6.1 Terra | Medium | 4/4 | 4/4 | 4/4 | 4/4 | .0000000 |
+
+The independent integer verifier accepted every tied optimum. First-action regret uses the verified value of the proposed first move followed by optimal continuation. Case B was the only decision that three configurations missed in common. Terra medium requested search for an expected value of .77, which unlocked a follow-up. The other configurations chose screen, worth .71. All four roots reject claim-only factorization, so the probe exercised only the negative factor label. Four roots and one run per setting give a feasibility check with limited coverage.
