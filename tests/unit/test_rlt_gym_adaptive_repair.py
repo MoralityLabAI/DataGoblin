@@ -168,6 +168,7 @@ def test_corpus_replays_complete_train_only_and_rejects_changed_verdict(tmp_path
     train = [task for task in tasks if task["split"] == "train"]
     demos = {}
     rows = []
+    attempts = []
     for task in train:
         family = task["family"]
         if family not in demos:
@@ -178,7 +179,7 @@ def test_corpus_replays_complete_train_only_and_rejects_changed_verdict(tmp_path
         def endpoint(prompt, temperature, seed, target=answer):
             return target if temperature else "{}", [40, 10], 0.01
 
-        rows.append(capture(task, demos[family], endpoint, 73))
+        rows.append(capture(task, demos[family], endpoint, 73, attempts.append))
     run_dir = tmp_path / "capture"
     run_dir.mkdir()
     (run_dir / "contract.json").write_text(json.dumps({
@@ -187,6 +188,7 @@ def test_corpus_replays_complete_train_only_and_rejects_changed_verdict(tmp_path
     }))
     train_file = run_dir / "train.jsonl"
     train_file.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    (run_dir / "train_attempts.jsonl").write_text("".join(json.dumps(event) + "\n" for event in attempts))
 
     report = build(suite, run_dir, tmp_path / "corpus")
     assert report["roots_reverified"] == len(demos)

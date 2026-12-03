@@ -105,11 +105,15 @@ def candidates(task, row, contract):
 
 
 def build(suite, capture, out, *, custody_suite=None):
+    from .adaptive_audit import audit
+
     manifest, tasks = load_suite(suite)
     contract_path = capture / "contract.json"
     contract = json.loads(contract_path.read_text(encoding="utf-8"))
     if contract["suite"] != manifest["manifest_digest"]:
         raise ValueError("capture and suite disagree")
+    if not audit(suite, capture, split="train")["splits"]["train"]["complete"]:
+        raise ValueError("training capture is incomplete")
     ordered_train = [task for task in tasks if task["split"] == "train"]
     demos = {next(task["lineage_id"] for task in ordered_train if task["family"] == family)
              for family in {task["family"] for task in tasks}}

@@ -1,6 +1,6 @@
 # DG-RLT-02 campaign qualification
 
-The first Bonsai 2B panel is a new replication on the current seven-family RLT generator. The first capture segment closed at 2026-12-04 00:40 Asia/Taipei with 28 of 105 eligible training roots complete. Independent replay checked 201 actual endpoint replies, including the completed attempts of an interrupted root, against the frozen worlds and reconstructed requests. The verifier accepted 30 replies under both exact and split-name-normalized scoring. Among 23 paired demonstrated failures in this partial train prefix, feedback recovered nine, prior-only recovered six, fresh and generic retry recovered two each, verifier-code-only and public repetition recovered one each, and deterministic schema repair and stop recovered zero. The prefix covers graph and arithmetic roots only. Calibration, ordinary and OOD results require complete cohorts.
+The first Bonsai 2B panel is a new replication on the current seven-family RLT generator. The first capture segment closed at 2026-12-04 00:40 Asia/Taipei with 28 of 105 eligible training roots complete. Independent replay checked 201 actual endpoint replies, including the completed attempts of an interrupted root, against the frozen worlds and reconstructed requests. The verifier accepted 30 replies under both exact and split-name-normalized scoring. Among 23 paired demonstrated failures in this partial train prefix, feedback recovered nine, prior-only recovered six, fresh and generic retry recovered two each, verifier-code-only and public repetition recovered one each, and deterministic schema repair and stop recovered zero. The prefix covers graph and arithmetic roots only. The resumed panel passed replay at 45/105 complete training roots, with 258 model replies and 51 exact verified replies in the 00:49 Asia/Taipei snapshot. Calibration, ordinary and OOD results require complete cohorts.
 
 ## Original evidence
 
@@ -27,6 +27,8 @@ The initial capture used registry and runner revision `e0a5dd5233efff7ee52da2af8
 | Server cap | vramorama `1dacbc553ee3e008f54b7e7957d2fa11d37f2441`, Linux `RLIMIT_AS=4294967296` soft and hard. A local seccomp launcher allows threads and blocks creation of child processes, verified before loading weights. |
 | Resource snapshot | 82,336 input tokens, 5,190 output tokens, 834.12 endpoint wall-seconds and 201 logged verifier calls on model replies. vramorama reported 3,040 MiB peak RSS. The last observed address-space high-water mark before stopping was 4,090,384 KiB. These cover the first segment only. |
 
+The 4B and 9B PTQ1_0 checkpoints were downloaded once and verified against the publisher's full hashes. Their model runs are queued after the 2B replication on the shared root-disjoint suite. The queued runs use the same CPU-only limits. Later suites at 32, 64 and 128 worlds per family per split passed offline generator and disjointness checks. No additional model calls were used to qualify those sizes.
+
 ### Reproduce the panel
 
 1. Start an operator-owned PrismML llama.cpp server under the 4 GiB process-tree guard. Use `--n-gpu-layers 0 --threads 4 --threads-batch 4 --ctx-size 2048 --parallel 1 --reasoning off` and bind to loopback. Match the publisher's model hash before collection.
@@ -34,6 +36,12 @@ The initial capture used registry and runner revision `e0a5dd5233efff7ee52da2af8
 3. Independently replay requests and candidate receipts with `python -m datagoblin.training_gym.rlt_gym.adaptive_audit --suite "$suite" --capture "$capture" --out "$receipt"`. To inspect an in-flight development capture, add `--split train`.
 4. After train capture completes, `dg_rlt02_corpus` reverifies candidates and runs the GDK curation gate. The response-only streams carry task lineage, retry intervention, token counts and verifier receipts. Multi-round rows stay empty until such rounds are collected. Manifests remain candidate-only until training admission.
 5. On the completed panel, `dg_rlt02_compare` fits the smoothed table, global and family policies, a fixed random control, linear contextual bandit, regularized logistic predictor and small MLP. It freezes the calibration winner at each price before reading confirmation outcomes. Prices are zero, 1/8192, 1/4096 and 1/2048 per token. It reports accuracy-cost frontiers and paired uncertainty against unaided direct generation.
+
+## Development controller and corpus check
+
+An internal check used the two families with 15 completed training panels each (graph and arithmetic). A fixed root hash fold assigned 21 roots for fit and nine for the check. At 1/4096 per token, direct solved 1/9 at 2,555 tokens, the smoothed table solved 6/9 at 8,250 tokens, and the linear bandit, logistic predictor and MLP each solved 6/9 at 7,356 tokens. The result is descriptive and closer to a development check than a replication. In leave-one-family-out replay, training on graph yielded 0/15 arithmetic solves for every policy, including direct. Training on arithmetic yielded 5/15 graph solves for the smoothed table, 6/15 for logistic and MLP, 7/15 for the fixed random router and 4/15 for direct. These comparisons used only train-split worlds and did not select a controller for confirmation.
+
+The same 30 completed train panels produced private, independently reverified and GDK-curated development candidates. Admission counts were four unaided direct solutions, two independent search recoveries, 14 verifier-conditioned repair presentations (including unaided targets), 25 action labels and 128 failed trajectories. Schema grounding, public repetition and multi-round streams were empty in this two-family subset. No examples came from calibration or confirmation. The shard manifests record candidate-only status and no Aleph tokenizer budget.
 
 ## Confirmation and student learning
 
