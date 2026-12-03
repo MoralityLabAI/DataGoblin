@@ -10,6 +10,7 @@ from datagoblin.training_gym.rlt_gym.adaptive_repair import (
     capture,
     fit,
     fork_messages,
+    paired_contrast,
     parse,
     schema,
     selected,
@@ -66,8 +67,23 @@ def test_matched_forks_and_train_custody():
 def test_first_pass_retained():
     tasks = generate_tasks(4, 2)
     task, demo = [t for t in tasks if t["split"] == "train" and t["family"] == "arithmetic_program"]
+
     def endpoint(prompt, temperature, seed):
         return json.dumps(reference_answer(task)), [10, 10], 0.01
+
     row = capture(task, demo, endpoint, 73)
     assert set(row["forks"]) == {"stop"}
     assert selected(row, "feedback", {})["calls"] == 1
+
+
+def test_exact_paper_discordance():
+    rows = [
+        {"family": "graph_route", "example": {"passed": False},
+         "forks": {"fresh": {"passed": a}, "feedback": {"passed": b}}}
+        for a, b in [(True, False)] * 7 + [(False, True)] + [(True, True)] * 3 + [(False, False)] * 33
+    ]
+    result = paired_contrast(rows, "fresh", "feedback", resamples=200)
+    assert result["failed_roots"] == 44
+    assert result["left_pass"] == 10
+    assert result["right_pass"] == 4
+    assert result["mcnemar_exact_p"] == 0.0703125

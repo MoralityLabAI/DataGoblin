@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import math
+import random
 import re
 import time
 from collections import defaultdict
@@ -137,7 +140,10 @@ def outcome(task, answer, tokens=(0, 0), elapsed=0.0, raw=None, calls=0):
 def capture(task, demo, endpoint, seed):
     def call(prompt, temp, call_seed):
         raw, tokens, elapsed = endpoint(prompt, temp, call_seed)
-        return outcome(task, parse(raw), tokens, elapsed, raw, 1)
+        record = outcome(task, parse(raw), tokens, elapsed, raw, 1)
+        request = json.dumps([prompt, temp, call_seed, MAX_TOKENS], sort_keys=True, ensure_ascii=False)
+        record["request_digest"] = hashlib.sha256(request.encode()).hexdigest()
+        return record
 
     direct = call(messages(task), 0, 17)
     base = messages(task, demo)
@@ -225,12 +231,55 @@ def summarize(rows, weights):
                 not r["example"]["normalized_pass"] and a["normalized_pass"]
                 for r, a in zip(rows, chosen, strict=True)
             ),
+            "new_vs_direct": sum(
+                not r["direct"]["passed"] and a["passed"] for r, a in zip(rows, chosen, strict=True)
+            ),
+            "lost_vs_direct": sum(
+                r["direct"]["passed"] and not a["passed"] for r, a in zip(rows, chosen, strict=True)
+            ),
+            "input_tokens": sum(a["tokens"][0] for a in chosen),
+            "output_tokens": sum(a["tokens"][1] for a in chosen),
             "tokens": sum(sum(a["tokens"]) for a in chosen),
             "calls": sum(a["calls"] for a in chosen),
             "seconds": sum(a["seconds"] for a in chosen),
             "utility": sum(map(utility, chosen)) / len(rows),
         }
     return output
+
+
+def paired_contrast(rows, left, right, *, resamples=20000):
+    """Paired recovery on shared demonstrated failures; fixed-family bootstrap."""
+    if resamples < 1:
+        raise ValueError("positive bootstrap count required")
+    groups = defaultdict(list)
+    left_only = right_only = left_pass = right_pass = 0
+    for row in rows:
+        if row["example"]["passed"]:
+            continue
+        a, b = (int(row["forks"][arm]["passed"]) for arm in (left, right))
+        groups[row["family"]].append(a - b)
+        left_only += a > b
+        right_only += b > a
+        left_pass += a
+        right_pass += b
+    n = sum(map(len, groups.values()))
+    discordant = left_only + right_only
+    p = min(1.0, 2 * sum(math.comb(discordant, k) for k in range(min(left_only, right_only) + 1))
+            / (2 ** discordant))
+    result = {
+        "left": left, "right": right, "failed_roots": n, "left_pass": left_pass, "right_pass": right_pass,
+        "left_only": left_only, "right_only": right_only, "mcnemar_exact_p": p,
+        "recovery_rate_difference": (left_pass - right_pass) / n if n else None, "paired_95": None,
+    }
+    if n:
+        rng = random.Random(17)
+        ordered = [groups[key] for key in sorted(groups)]
+        draws = sorted(
+            sum(sum(rng.choices(values, k=len(values))) for values in ordered) / n
+            for _ in range(resamples)
+        )
+        result["paired_95"] = [draws[int(0.025 * (resamples - 1))], draws[int(0.975 * (resamples - 1))]]
+    return result
 
 
 def calibration_choice(rows, weights):
@@ -307,6 +356,10 @@ def run(suite, out, endpoint, seed, model):
         rows = cohort(split)
         write_json(out / (split + "_score.json"), {
             "frozen_policy": chosen, "overall": summarize(rows, weights),
+            "paired": [paired_contrast(rows, left, right) for left, right in (
+                ("fresh", "feedback"), ("code", "request"), ("prior", "request"),
+                ("feedback", "request"), ("feedback", "code"), ("feedback", "prior"),
+            )],
             "families": {f: summarize([r for r in rows if r["family"] == f], weights) for f in FAMILIES},
         })
 

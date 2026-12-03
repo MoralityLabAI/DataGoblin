@@ -44,8 +44,9 @@ bootstrap, and multiple decoder seeds clustered by root in a later
 replication. Also compare request vs code/prior/feedback to isolate anchoring.
 Report exact and normalized solves, new/lost solves, per-family rates, and
 input/output tokens and time; normalized outcomes apply only the three
-public split-name substitutions. The included runner reports paired raw
-records and aggregates; inferential intervals are a follow-up analysis.
+public split-name substitutions. The runner reports paired raw records, exact McNemar tests and 20,000
+family-stratified bootstrap draws conditional on the observed failure cohort.
+Multi-seed clustered inference and family transfer remain follow-up work.
 
 ## Stage B: controller
 
@@ -77,7 +78,8 @@ persistent gains until weights have been trained and independently tested.
 ## GDK execution
 
 Use research_loop (diagnostic only) with the allowlisted
-`dg_rlt02_capture` recipe on a frozen `rlt_make_suite` output. The recipe
+`dg_rlt02_capture` recipe on a frozen `rlt_make_suite` output from a prior
+looped_modules move. The recipe
 reserves 1 GiB for the evaluator; the already-running inference server must
 have its own external resource cap. Use an operator-owned loopback /v1
 endpoint; no automatic checkpoint download. Start on the CPU 2B, replicate
