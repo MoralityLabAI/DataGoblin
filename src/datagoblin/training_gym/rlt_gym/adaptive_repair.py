@@ -305,7 +305,7 @@ def training_rows(tasks, rows, weights):
         if answer["passed"] and grade(task, answer["answer"])["passed"]:
             yield {
                 "root": row["root"], "split": "train", "family": row["family"],
-                "messages": messages(task) + [
+                "messages": [*messages(task),
                     {"role": "assistant", "content": json.dumps(answer["answer"], sort_keys=True)},
                 ],
                 "receipt": grade(task, answer["answer"]), "mechanism": "semantic_recovery_candidate",
