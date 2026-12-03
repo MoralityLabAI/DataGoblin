@@ -51,7 +51,7 @@ On held-out roots J = 0 with root-cluster percentile interval [0, 0]. P3 and P5 
 
 The train export contains exactly 100,000 distinct decision states from 1,618 roots and 612,632 independently verified action values. Each state includes SFT, prospective labels, observations and belief-updates where available, same-state preferences, and repair examples when a claim-only reduction fails. Realized-return and outcome labels use common latent examples and experiment coins across candidate actions. The streams store observed context and subsequent targets separately, including stop, continue and deepen targets in SFT. The final export took 191.89 seconds and 43,704 KiB peak RSS. The [distillation receipt](rta03-distillation-receipt.json) gives exact row counts, compressed checksums and serialized UTF-8 byte counts. The [training manifest](../../configs/rta03/training.json) records matched training controls and the local Inkling capture configuration. The current checkout's public RLT CLI dispatches the gym export. Its legacy Aleph corpus verifier handles a different set of task contracts, so the RTA-03 exact verifier and its own streams are the integration boundary in this run.
 
-No CUDA device was exposed. The documented Inkling endpoints on ports 8000 and 18090 refused connections. The RTA-03 local adapter staged successfully and one bounded capture returned a provider connection error with zero completions. The final Cloud dataset is at `/workspace/scratch/rta03-distillation-final/`. Its six gzip streams contain 992,169,296 serialized byte positions, including 194,313,736 in SFT. The two byte-proxy directories are `/workspace/scratch/rta03-byte-dev-v2/` and `/workspace/scratch/rta03-byte-confirm/`. Their train contents are identical by checksum. Git contains the executable sources, receipts and manifests.
+No CUDA device was exposed. The documented local Inkling endpoints on ports 8000 and 18090 refused connections. A later authenticated Tinker pilot used the hosted free Inkling 2 Mini model on the synthetic train split. See the hosted rollout follow-up below. The final Cloud dataset is at `/workspace/scratch/rta03-distillation-final/`. Its six gzip streams contain 992,169,296 serialized byte positions, including 194,313,736 in SFT. The two byte-proxy directories are `/workspace/scratch/rta03-byte-dev-v2/` and `/workspace/scratch/rta03-byte-confirm/`. Their train contents are identical by checksum. Git contains the executable sources, receipts and manifests.
 
 ## Reproduction
 
@@ -69,3 +69,18 @@ python -m pytest
 ```
 
 For independent confirmation use `--split confirm` and `--namespace-file` pointing to a freshly held key for each pilot. Use `--roots 96 --fit-roots 40` for the controller. Freeze policy decisions and budget before opening confirmation.
+
+## Hosted Inkling rollout follow-up
+
+The existing `TINKER_API_KEY` authenticated the documented OpenAI-compatible endpoint. The runner sends train-only decision packets and checks each returned action and both certificate flags against the CPU verifier. The endpoint and free model are fixed for authenticated requests. Only aggregate receipts enter Git. The local rollout files retain scored replies and protocol failures.
+
+The first eight distinct synthetic training roots were reused across three 768-token runs. All 24 calls returned HTTP 200 and reached the completion cap without a scoreable candidate. The low and none presets recorded 19,136 input and 12,288 output tokens across their 16 requests. The initial default-effort receipt records finish reasons for all eight requests and lacks provider token totals. These are sample capture results for the declared cap. The train-only prompts cannot establish transfer or a training benefit. [Tinker API documentation](https://tinker-docs.thinkingmachines.ai/inference/openai/chat-completions/)
+
+Four of those roots were also tried at high effort with a 4,096-token cap. Three replies reached the cap and the fourth exceeded the 45-second request limit. Two structured prompts using the smaller correlated-replication terminal fixture also truncated. Across the five structured runs, 29 of 30 requests returned HTTP 200 and zero produced a candidate the exact verifier could score. The 21 metered responses used 23,581 prompt and 26,112 completion tokens. In a separate two-question terminal-action probe using short plain-language prompts, Inkling returned the correct `claim_1` decision for posterior 48/65. The 12/29 abstention case reached its 256-token limit. These results test authenticated inference. Adapter and pretraining requests remained at zero. [Hosted inference receipt](rta03-tinker-receipt.json)
+
+```sh
+python -m datagoblin.training_gym.rlt_gym.rta03_inkling \
+  --provider tinker --root-only --reasoning-effort low \
+  --dataset runs/rta03/distillation/sft.jsonl.gz --out runs/rta03/tinker \
+  --max-requests 8 --max-tokens 768 --max-wall-seconds 240
+```

@@ -113,3 +113,43 @@ def test_rollout_export_binds_public_prompt_to_receipt(tmp_path) -> None:
             target = json.loads(row["messages"][1]["content"])
             assert row["state_id"] == sha256_json(prompt) == row["verification"]["state_digest"]
             assert select(bellman(*unpack_public(prompt))) == target["action"]
+
+
+def test_tinker_capture_uses_train_root_and_exact_verifier(tmp_path, monkeypatch) -> None:
+    import json
+
+    import pytest
+
+    from datagoblin.training_gym.rlt_gym import rta03_inkling as inkling
+    from datagoblin.training_gym.rlt_gym.rta03_export import export
+    from datagoblin.training_gym.rlt_gym.rta03_verify import unpack_public
+
+    export(tmp_path / "train", 3)
+    dataset = tmp_path / "train" / "sft.jsonl.gz"
+    monkeypatch.setenv("TINKER_API_KEY", "fixture-token")
+
+    def sample(payload, key, timeout):
+        assert key == "fixture-token" and 0 < timeout <= 45
+        assert payload["max_completion_tokens"] == 256
+        packet = json.loads(payload["messages"][0]["content"])["state"]
+        assert packet["history"] == []
+        model, state = unpack_public(packet)
+        candidate = {
+            "action": select(bellman(model, state)),
+            "factor_valid": factor_valid(model, state),
+            "certified_stop": certified_stop(model, state),
+        }
+        reply = {"model": inkling.TINKER_MODEL, "usage": {"prompt_tokens": 4, "completion_tokens": 8},
+                 "choices": [{"message": {"content": json.dumps({"candidate": candidate})}}]}
+        return 200, json.dumps(reply).encode()
+
+    monkeypatch.setattr(inkling, "tinker_request", sample)
+    with pytest.raises(ValueError, match="documented free"):
+        inkling.capture(dataset, tmp_path / "unexpected", inkling.LOCAL_BASE, inkling.TINKER_MODEL, provider="tinker")
+    result = inkling.capture(dataset, tmp_path / "tinker", inkling.TINKER_BASE, inkling.TINKER_MODEL,
+                             provider="tinker", root_only=True, requests=3)
+    assert result["network_calls"] == 1
+    assert result["counts"] == {"passed": 1}
+    assert result["token_usage"] == {"input_tokens": 4, "output_tokens": 8}
+    assert result["verified_criteria"] == {"optimal_action": 1, "factor_valid": 1, "certified_stop": 1}
+    assert "fixture-token" not in (tmp_path / "tinker" / "rollouts.jsonl").read_text()
