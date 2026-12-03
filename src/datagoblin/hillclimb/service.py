@@ -533,9 +533,7 @@ class Service:
             elif param.type == "path_list":
                 value = [str(self._resolve_path(item, param.kind, state)) for item in value]
             values[name] = value
-        run_id = state.next_run_id()
-        run_dir = self.state_dir / "moves" / move_id / f"{run_id}-{recipe}"
-        run_dir.mkdir(parents=True, exist_ok=False)
+        run_id, run_dir = self.ledger.allocate_run(move_id, recipe)
         out = run_dir / "out"
         if spec.mkdir_out:
             out.mkdir()

@@ -13,7 +13,7 @@ from collections import defaultdict
 from pathlib import Path
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
-from datagoblin.hashing import sha256_file
+from datagoblin.hashing import sha256_file, sha256_json
 from datagoblin.hillclimb.lanes import is_loopback_url
 from datagoblin.training_gym.rlt_gym import tasks as task_verifier
 from datagoblin.training_gym.rlt_gym.tasks import FAMILIES, load_suite, public_task, reference_answer, verify
@@ -34,10 +34,24 @@ SHRINK = 4
 MAX_TOKENS = 192
 
 
+def _object(pairs):
+    answer = dict(pairs)
+    if len(answer) != len(pairs):
+        raise ValueError("duplicate JSON key")
+    return answer
+
+
+def _finite_float(token):
+    value = float(token)
+    if not math.isfinite(value):
+        raise ValueError("non-finite JSON number")
+    return value
+
+
 def parse(raw):
     cleaned = re.sub(r"<think>.*?</think>", "", raw, flags=re.S)
     # Use the first decodable object, even when a later object would pass.
-    decoder = json.JSONDecoder()
+    decoder = json.JSONDecoder(object_pairs_hook=_object, parse_float=_finite_float, parse_constant=_finite_float)
     for match in re.finditer(r"\{", cleaned):
         try:
             obj, _ = decoder.raw_decode(cleaned[match.start():])
@@ -338,7 +352,8 @@ def run(suite, out, endpoint, seed, model):
     verifier_digest = sha256_file(Path(task_verifier.__file__))
     if manifest.get("generator_source_sha256") != verifier_digest:
         raise ValueError("suite generator/verifier source differs from the running source")
-    if len({t["lineage_id"] for t in tasks}) != len(tasks):
+    if (len({t["lineage_id"] for t in tasks}) != len(tasks)
+            or len({sha256_json([t["family"], t["input"]]) for t in tasks}) != len(tasks)):
         raise ValueError("adaptive repair requires one task per root")
     for split in CAPTURE_SPLITS:
         for family in FAMILIES:

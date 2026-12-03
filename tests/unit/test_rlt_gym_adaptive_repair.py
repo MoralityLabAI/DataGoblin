@@ -4,6 +4,7 @@ import json
 
 import pytest
 
+from datagoblin.training_gym.rlt_gym.adaptive_corpus import build
 from datagoblin.training_gym.rlt_gym.adaptive_repair import (
     MODEL_ARMS,
     calibration_choice,
@@ -16,7 +17,14 @@ from datagoblin.training_gym.rlt_gym.adaptive_repair import (
     schema,
     selected,
 )
-from datagoblin.training_gym.rlt_gym.tasks import generate_tasks, public_task, reference_answer, verify, write_suite
+from datagoblin.training_gym.rlt_gym.tasks import (
+    generate_tasks,
+    load_suite,
+    public_task,
+    reference_answer,
+    verify,
+    write_suite,
+)
 
 
 def test_split_field_repair_only_changes_public_constants():
@@ -38,6 +46,9 @@ def test_fork_factorial_and_prompt_privacy():
         assert ("BAD" in note) == (arm in ("prior", "feedback"))
         assert ("ERR" in note) == (arm in ("code", "feedback"))
     assert parse('<think>{"wrong":0}</think>{"value":1}') == {"value": 1}
+    assert parse('{"value":NaN}') is None
+    assert parse('{"value":1e999}') is None
+    assert parse('{"value":0,"value":1}') is None
 
 
 def test_matched_forks_and_train_custody():
@@ -95,6 +106,54 @@ def test_transport_failure_keeps_completed_attempts_without_marking_run_complete
     assert [attempt["arm"] for attempt in attempts] == ["direct", "example"]
     assert attempts[0]["outcome"]["receipt"]["task_digest"] == attempts[1]["outcome"]["receipt"]["task_digest"]
     assert not (out / "completed.json").exists()
+
+
+def test_replication_suite_excludes_all_prior_roots(tmp_path):
+    prior = write_suite(tmp_path / "prior", seed=3, per_family=2)
+    replication = write_suite(tmp_path / "replication", seed=3, per_family=2, exclude_suite=prior)
+    prior_manifest, prior_tasks = load_suite(prior)
+    manifest, tasks = load_suite(replication)
+    assert manifest["excluded_suite_digest"] == prior_manifest["manifest_digest"]
+    assert manifest["counts_by_split"] == prior_manifest["counts_by_split"]
+    assert {task["lineage_id"] for task in prior_tasks}.isdisjoint(task["lineage_id"] for task in tasks)
+
+
+def test_corpus_replays_complete_train_only_and_rejects_changed_verdict(tmp_path):
+    suite = write_suite(tmp_path / "suite", seed=3, per_family=2)
+    manifest, tasks = load_suite(suite)
+    train = [task for task in tasks if task["split"] == "train"]
+    demos = {}
+    rows = []
+    for task in train:
+        family = task["family"]
+        if family not in demos:
+            demos[family] = task
+            continue
+        answer = json.dumps(reference_answer(task))
+
+        def endpoint(prompt, temperature, seed, target=answer):
+            return target if temperature else "{}", [40, 10], 0.01
+
+        rows.append(capture(task, demos[family], endpoint, 73))
+    run_dir = tmp_path / "capture"
+    run_dir.mkdir()
+    (run_dir / "contract.json").write_text(json.dumps({
+        "suite": manifest["manifest_digest"], "model": "fixture", "seed": 73,
+        "demo_roots": [demo["lineage_id"] for demo in demos.values()],
+    }))
+    train_file = run_dir / "train.jsonl"
+    train_file.write_text("".join(json.dumps(row) + "\n" for row in rows))
+
+    report = build(suite, run_dir, tmp_path / "corpus")
+    assert report["roots_reverified"] == len(demos)
+    assert report["streams"]["independent_search"]["admitted"]["roots"] == len(demos)
+    assert report["streams"]["multi_round"]["admitted"]["rows"] == 0
+    assert not report["training_ready"]
+
+    rows[0]["forks"]["fresh"]["receipt"]["code"] = "tampered"
+    train_file.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    with pytest.raises(ValueError, match="independent replay"):
+        build(suite, run_dir, tmp_path / "tampered")
 
 
 def test_exact_paper_discordance():
