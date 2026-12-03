@@ -1,0 +1,34 @@
+# Research references
+
+Metadata was checked against publisher, author or project records. This registry links to publications and code. It stores no paper copies. Code SPDX identifiers below refer to the linked repositories, whose licenses govern any later reuse.
+
+| Topic | Publication | Reference implementation |
+| --- | --- | --- |
+| Formal creativity | Jürgen Schmidhuber, *Formal Theory of Creativity, Fun, and Intrinsic Motivation (1990–2010)*, IEEE Transactions on Affective Computing, 2010. [Author copy](https://people.idsia.ch/~juergen/ieeecreative.pdf) | |
+| Novelty Search | Joel Lehman and Kenneth O. Stanley, *Abandoning Objectives: Evolution Through the Search for Novelty Alone*, Evolutionary Computation, 2011. [Bibliographic record](https://pubmed.ncbi.nlm.nih.gov/20868264/) | |
+| Quality diversity | Justin K. Pugh, Lisa B. Soros and Kenneth O. Stanley, *Quality Diversity: A New Frontier for Evolutionary Computation*, Frontiers in Robotics and AI, 2016. [Publisher](https://doi.org/10.3389/frobt.2016.00040) | |
+| POET | Rui Wang, Joel Lehman, Jeff Clune and Kenneth O. Stanley, *Paired Open-Ended Trailblazer (POET): Endlessly Generating Increasingly Complex and Diverse Learning Environments and Their Solutions*, 2019. [Preprint](https://arxiv.org/abs/1901.01753), [Enhanced POET, ICML 2020](https://proceedings.mlr.press/v119/wang20l.html) | Apache-2.0. [POET](https://github.com/uber-research/poet) |
+| ACCEL | Jack Parker-Holder et al., *Evolving Curricula with Regret-Based Environment Design*, ICML 2022. [Proceedings](https://proceedings.mlr.press/v162/parker-holder22a.html) | Review source license terms before reuse. [DCD/ACCEL](https://github.com/facebookresearch/dcd) |
+| DreamCoder | Kevin Ellis et al., *DreamCoder: Bootstrapping Inductive Program Synthesis with Wake-Sleep Library Learning*, PLDI 2021. [Proceedings](https://doi.org/10.1145/3453483.3454080) | MIT. [DreamCoder](https://github.com/ellisk42/ec) |
+| Stitch | Matthew Bowers et al., *Top-Down Synthesis for Library Learning*, PACMPL, POPL 2023. [Preprint](https://arxiv.org/abs/2211.16605) | MIT. [Stitch](https://github.com/mlb2251/stitch) |
+| Bayesian program learning | Brenden M. Lake, Ruslan Salakhutdinov and Joshua B. Tenenbaum, *Human-Level Concept Learning Through Probabilistic Program Induction*, Science, 2015. [Bibliographic record](https://pubmed.ncbi.nlm.nih.gov/26659050/) | |
+| CEGIS | Armando Solar-Lezama, *Program Synthesis by Sketching*, UC Berkeley technical report and dissertation, 2008. [EECS record](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/EECS-2008-176.html) | |
+| Equality saturation | Max Willsey et al., *egg: Fast and Extensible Equality Saturation*, POPL 2021. [Proceedings](https://doi.org/10.1145/3434304) | MIT. [egg](https://github.com/egraphs-good/egg) |
+| Sparse interpolation | Michael Ben-Or and Prasoon Tiwari, *A Deterministic Algorithm for Sparse Multivariate Polynomial Interpolation*, STOC 1988. [Proceedings](https://doi.org/10.1145/62212.62241) | |
+| Algorithmic information and MDL | A. N. Kolmogorov, *Three Approaches to the Quantitative Definition of Information*, Problems of Information Transmission, 1965. Jorma Rissanen, *Modeling by Shortest Data Description*, Automatica, 1978. [Kolmogorov](https://cqi.inf.usi.ch/qic/Kolmogorov_Complexity_1965.pdf), [Rissanen](https://doi.org/10.1016/0005-1098(78)90005-5) | |
+| Evolutionary synthesis | Alexander Novikov et al., *AlphaEvolve: A Coding Agent for Scientific and Algorithmic Discovery*, 2025. [DeepMind project and report](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/) | |
+| Self-generated reasoning | Andrew Zhao et al., *Absolute Zero: Reinforced Self-Play Reasoning with Zero Data*, NeurIPS 2025. [Proceedings](https://papers.nips.cc/paper_files/paper/2025/hash/9837dc00ff67d176373268ed48042d49-Abstract-Conference.html) | MIT. [Absolute Zero Reasoner](https://github.com/LeapLabTHU/Absolute-Zero-Reasoner) |
+| Sequential experimental design | Adam Foster, Desi R. Ivanova, Ilyas Malik and Tom Rainforth, *Deep Adaptive Design: Amortizing Sequential Bayesian Experimental Design*, ICML 2021. [Proceedings](https://proceedings.mlr.press/v139/foster21a.html) | |
+| Data valuation | Amirata Ghorbani and James Zou, *Data Shapley: Equitable Valuation of Data for Machine Learning*, ICML 2019. [Proceedings](https://proceedings.mlr.press/v97/ghorbani19c.html) | |
+| Gradient-based selection | Mengzhou Xia et al., *LESS: Selecting Influential Data for Targeted Instruction Tuning*, ICML 2024. [Proceedings](https://proceedings.mlr.press/v235/xia24c.html) | MIT. [LESS](https://github.com/princeton-nlp/LESS) |
+| Autotelic agents | Cédric Colas, Tristan Karch, Olivier Sigaud and Pierre-Yves Oudeyer, *Autotelic Agents with Intrinsically Motivated Goal-Conditioned Reinforcement Learning: A Short Survey*, JAIR, 2022. [Publisher DOI](https://doi.org/10.1613/JAIR.1.13554) | |
+
+## Implications for the program
+
+DreamCoder, Stitch and MDL motivate charging both the library description and the code or search work saved after adoption. CI-13’s semantic table uses concrete finite evaluations to merge observational classes. Equality saturation can add scalable rewrite-derived classes, with explicit assumptions and proof checking. CI-12+ shows why CEGIS and calibrated interpolation should remain strong comparators. A small residual mechanism can invalidate a compact representation even when sampled challenges pass.
+
+Novelty Search, POET, ACCEL, autotelic learning and Absolute Zero motivate generators that produce new mechanism families and retain difficult failures. Independent evals must track whether mutual proposer and solver improvement transfers beyond their shared generator. Schmidhuber’s compression-progress objective predicts value from previously unexplained regularities. The CI-13 cost receipts allow a direct comparison between buying new evidence, introducing a new abstraction and simply expanding an existing search.
+
+Deep Adaptive Design, Data Shapley and LESS supply acquisition and valuation baselines. Their calibration costs matter if only a few later decisions reuse them. A short horizon can favor uniform training or a strong fixed solver even when a valuation model predicts useful gains. The current smoke supports testing this cost crossover. The missing historical archives prevent attributing the CI-08 through CI-10 statements to reproduced experiments.
+
+Open questions include how to recognize that a useful primitive is absent, how to price abstraction failure on unseen mechanisms, how to predict library depreciation under changing distributions, and when an evaluator should reveal a counterexample. A transferable program proof and a transferable training benefit are distinct outcomes that need separate experiments.

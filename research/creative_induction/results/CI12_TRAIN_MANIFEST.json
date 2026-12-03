@@ -1,0 +1,48 @@
+{
+  "campaign": "CI-12+",
+  "split": "train",
+  "schema": "ci12-replay-intake-v1",
+  "train_roots": 108,
+  "tokenizer": {
+    "format": "cl100k_base",
+    "sha256": "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7",
+    "serialization": "legacy UTF-8 JSONL with newline, no special tokens"
+  },
+  "heldout_semantic_commitment": "37272ca8d5d747f0c66d02feeebcf1e4a1e3d95ff51d2557370978377bb4e1fd",
+  "shards": {
+    "policy_values.jsonl": {
+      "sha256": "e05e7f2e039e98fa1ed5799ecce47c3d1f5e9247dca23f4e807dd8b451805bf2",
+      "bytes": 91823,
+      "records": 108,
+      "tokens": 37253,
+      "duplicate_state_targets_removed": 0,
+      "legacy_sha256": "e05e7f2e039e98fa1ed5799ecce47c3d1f5e9247dca23f4e807dd8b451805bf2"
+    },
+    "operator_demos.jsonl": {
+      "sha256": "defa1871b8008875995ca05ab15e0ab7e310e2120be10f1f2c67c1325edb4b11",
+      "bytes": 12274517,
+      "records": 5323,
+      "tokens": 7056069,
+      "duplicate_state_targets_removed": 4438,
+      "legacy_sha256": "e906adb0e777580cdbfe634ba53e7cd10709c8970bbe52e93990d146f6ecab20"
+    }
+  },
+  "serialized_tokens": 7093322,
+  "ordered_prefixes": {
+    "10000": {
+      "through_shard": "policy_values.jsonl",
+      "rows_in_shard": 28,
+      "tokens": 9663
+    },
+    "100000": {
+      "through_shard": "operator_demos.jsonl",
+      "rows_in_shard": 112,
+      "tokens": 99866
+    },
+    "1000000": {
+      "through_shard": "operator_demos.jsonl",
+      "rows_in_shard": 1155,
+      "tokens": 999095
+    }
+  }
+}

@@ -1,5 +1,8 @@
+import json
 from dataclasses import replace
+from pathlib import Path
 
+import jsonschema
 import pytest
 
 from datagoblin.creative_induction.actions import Action, Outcome, ResearchValue, branch
@@ -17,6 +20,12 @@ from datagoblin.creative_induction.worlds import World, make_worlds, op
 X, Y = Expr(0), Expr(1)
 BIT = Signature(("bit", "bit"), "bit")
 LIBRARY = DOMAINS["boolean"]
+SCHEMAS = Path(__file__).resolve().parents[2] / "research" / "creative_induction" / "schemas"
+
+
+def validate_schema(document, name):
+    schema = json.loads((SCHEMAS / f"{name}.schema.json").read_text(encoding="utf-8"))
+    jsonschema.validate(document, schema)
 
 
 @pytest.mark.parametrize("domain", list(DOMAINS))
@@ -51,6 +60,7 @@ def test_anti_unification_equivalence_and_archive_replay(tmp_path):
     assert substitute(pattern, right_args) == right
     built = make_operator("boolean", Proposal(pattern, types, 2, ("a", "b"), 3,
                                               ((left, left_args, BIT.inputs), (right, right_args, BIT.inputs))))
+    validate_schema(built, "operator")
     archive = Archive(tmp_path)
     archive.add(built)
     archive.add(built)
@@ -134,6 +144,7 @@ def test_split_integrity_semantic_and_document_dedup(tmp_path):
     result = emit([[row], [row], [held]], tmp_path, set(), 2)
     assert result["shards"]["verified_programs"]["records"] == 1
     record, = list(load_shard(tmp_path, "verified_programs"))
+    validate_schema(record, "train-record")
     assert record["split"] == "train"
     assert record["root"] == world.world_id
     assert record["loss"]["boundary"] == "response_only"
