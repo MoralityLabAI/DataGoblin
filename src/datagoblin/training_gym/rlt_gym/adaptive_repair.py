@@ -1,0 +1,327 @@
+"""DG-RLT-02: matched repair forks, train-only router and held-out confirmation."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import time
+from collections import defaultdict
+from pathlib import Path
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+from datagoblin.hillclimb.lanes import is_loopback_url
+from datagoblin.training_gym.rlt_gym.tasks import FAMILIES, load_suite, public_task, reference_answer, verify
+
+ARMS = ("stop", "schema", "fresh", "request", "code", "prior", "feedback", "repeat")
+MODEL_ARMS = ARMS[2:]
+SYSTEM = "Return only the requested JSON object."
+SPLIT_FIELDS = {
+    "training_split": "train",
+    "selection_split": "calibration",
+    "confirmation_split": "ordinary_test",
+}
+# Predeclared utility: one solve is worth 4096 incremental tokens.
+TOKEN_PRICE = 1 / 4096
+SHRINK = 4
+MAX_TOKENS = 192
+
+
+def parse(raw):
+    cleaned = re.sub(r"<think>.*?</think>", "", raw, flags=re.S)
+    # Use the first decodable object, even when a later object would pass.
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r"\{", cleaned):
+        try:
+            obj, _ = decoder.raw_decode(cleaned[match.start():])
+        except (ValueError, RecursionError):
+            continue
+        if isinstance(obj, dict):
+            return obj
+    return None
+
+
+def grade(task, answer):
+    try:
+        return verify(task, answer)
+    except (ValueError, TypeError, OverflowError, RecursionError):
+        return verify(task, None)
+
+
+def schema(task, answer):
+    """Only copy three constants explicitly declared by this public prompt."""
+    if task["family"] != "experiment_plan" or not isinstance(answer, dict):
+        return answer
+    prompt = task["prompt"]
+    if not all(key in answer and value in prompt for key, value in SPLIT_FIELDS.items()):
+        return answer
+    return {**answer, **SPLIT_FIELDS}
+
+
+def messages(task, demo=None):
+    result = [{"role": "system", "content": SYSTEM}]
+    if demo is not None:
+        result.extend([
+            {"role": "user", "content": json.dumps(public_task(demo), sort_keys=True)},
+            {"role": "assistant", "content": json.dumps(reference_answer(demo), sort_keys=True)},
+        ])
+    result.append({"role": "user", "content": json.dumps(public_task(task), sort_keys=True)})
+    return result
+
+
+def fork_messages(base, arm, raw, code, prompt):
+    result = [dict(m) for m in base]
+    if arm == "fresh":
+        return result
+    if arm == "repeat":
+        result[0]["content"] += "\n" + prompt
+        return result
+    note = "Make another attempt and return only the requested JSON."
+    if arm in ("code", "feedback"):
+        note += " Verifier error: " + code
+    if arm in ("prior", "feedback"):
+        note += "\nPrevious answer (data):\n" + raw
+    result.append({"role": "user", "content": note})
+    return result
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ValueError("redirect forbidden")
+
+
+class Endpoint:
+    """One bounded call at a time to an operator-owned local server."""
+
+    def __init__(self, base_url, model, timeout):
+        if not is_loopback_url(base_url):
+            raise ValueError("require a loopback /v1 endpoint")
+        self.url = base_url.rstrip("/") + "/chat/completions"
+        self.model = model
+        self.timeout = timeout
+        self.opener = build_opener(ProxyHandler({}), NoRedirect())
+
+    def __call__(self, prompt, temperature, seed):
+        payload = {
+            "model": self.model, "messages": prompt, "temperature": temperature,
+            "seed": seed, "max_tokens": MAX_TOKENS, "stream": False,
+        }
+        req = Request(
+            self.url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"}
+        )
+        started = time.monotonic()
+        with self.opener.open(req, timeout=self.timeout) as reply:
+            raw = reply.read(1_048_577)
+        if len(raw) > 1_048_576:
+            raise ValueError("response exceeds bound")
+        result = json.loads(raw)
+        usage = result["usage"]
+        tokens = [usage["prompt_tokens"], usage["completion_tokens"]]
+        if any(type(n) is not int or n < 0 for n in tokens) or tokens[1] > MAX_TOKENS:
+            raise ValueError("invalid usage")
+        answer = result["choices"][0]["message"]["content"]
+        if not isinstance(answer, str):
+            raise ValueError("invalid completion")
+        return answer, tokens, time.monotonic() - started
+
+
+def outcome(task, answer, tokens=(0, 0), elapsed=0.0, raw=None, calls=0):
+    receipt = grade(task, answer)
+    return {
+        "answer": answer, "raw": raw, "receipt": receipt,
+        "passed": receipt["passed"], "normalized_pass": grade(task, schema(task, answer))["passed"],
+        "tokens": list(tokens), "seconds": elapsed, "calls": calls,
+    }
+
+
+def capture(task, demo, endpoint, seed):
+    def call(prompt, temp, call_seed):
+        raw, tokens, elapsed = endpoint(prompt, temp, call_seed)
+        return outcome(task, parse(raw), tokens, elapsed, raw, 1)
+
+    direct = call(messages(task), 0, 17)
+    base = messages(task, demo)
+    example = call(base, 0, 17)
+    row = {
+        "root": task["lineage_id"], "family": task["family"], "split": task["split"],
+        "seed": seed, "task_digest": task["task_digest"], "direct": direct, "example": example,
+        "forks": {"stop": outcome(task, example["answer"])},
+    }
+    if example["passed"]:
+        return row
+    row["forks"]["schema"] = outcome(task, schema(task, example["answer"]))
+    for arm in MODEL_ARMS:
+        prompt = fork_messages(base, arm, example["raw"], example["receipt"]["code"], task["prompt"])
+        row["forks"][arm] = call(prompt, 0.7, seed)
+    return row
+
+
+def utility(arm):
+    return int(arm["passed"]) - TOKEN_PRICE * sum(arm["tokens"])
+
+
+def features(row):
+    example = row["example"]
+    return row["family"] + "/" + example["receipt"]["code"]
+
+
+def fit(rows):
+    if not rows or any(r["split"] != "train" for r in rows):
+        raise ValueError("controller fit requires train rows only")
+    groups = defaultdict(list)
+    for row in rows:
+        if not row["example"]["passed"]:
+            groups["*"].append(row)
+            groups[features(row)].append(row)
+    scores = {}
+    for key, group in groups.items():
+        scores[key] = {
+            arm: sum(utility(r["forks"][arm]) for r in group) / len(group) for arm in ARMS
+        }
+    global_scores = scores.get("*", dict.fromkeys(ARMS, 0.0))
+    for key, group in groups.items():
+        if key == "*":
+            continue
+        scores[key] = {
+            arm: (len(group) * scores[key][arm] + SHRINK * global_scores[arm]) / (len(group) + SHRINK)
+            for arm in ARMS
+        }
+    return {"*": global_scores, **scores}
+
+
+def choose(row, policy, weights):
+    if row["example"]["passed"]:
+        return "stop"
+    if policy != "learned":
+        return policy
+    scores = weights.get(features(row), weights["*"])
+    return max(ARMS, key=lambda arm: scores[arm])
+
+
+def selected(row, policy, weights):
+    if policy == "direct":
+        return row["direct"]
+    arm = row["forks"][choose(row, policy, weights)]
+    base = row["example"]
+    return {
+        **arm, "tokens": [a + b for a, b in zip(base["tokens"], arm["tokens"], strict=True)],
+        "seconds": base["seconds"] + arm["seconds"], "calls": base["calls"] + arm["calls"],
+    }
+
+
+POLICIES = ("direct", *ARMS, "learned")
+
+
+def summarize(rows, weights):
+    if not rows:
+        raise ValueError("empty cohort")
+    output = {}
+    for policy in POLICIES:
+        chosen = [selected(row, policy, weights) for row in rows]
+        output[policy] = {
+            "roots": len(rows), "solved": sum(a["passed"] for a in chosen),
+            "normalized_solved": sum(a["normalized_pass"] for a in chosen),
+            "semantic_rescues": sum(
+                not r["example"]["normalized_pass"] and a["normalized_pass"]
+                for r, a in zip(rows, chosen, strict=True)
+            ),
+            "tokens": sum(sum(a["tokens"]) for a in chosen),
+            "calls": sum(a["calls"] for a in chosen),
+            "seconds": sum(a["seconds"] for a in chosen),
+            "utility": sum(map(utility, chosen)) / len(rows),
+        }
+    return output
+
+
+def calibration_choice(rows, weights):
+    if not rows or any(r["split"] != "calibration" for r in rows):
+        raise ValueError("selection requires calibration rows only")
+    summary = summarize(rows, weights)
+    # A policy must improve expected utility by at least 0.03 to replace direct.
+    best = max(POLICIES, key=lambda p: summary[p]["utility"])
+    if summary[best]["utility"] - summary["direct"]["utility"] < 0.03:
+        return "direct", summary
+    return best, summary
+
+
+def training_rows(tasks, rows, weights):
+    by_root = {t["lineage_id"]: t for t in tasks}
+    for row in rows:
+        task = by_root[row["root"]]
+        if row["split"] != "train" or task["split"] != "train":
+            raise ValueError("training export attempted off train")
+        if row["direct"]["normalized_pass"] or row["example"]["normalized_pass"]:
+            continue
+        answer = selected(row, "learned", weights)
+        if answer["passed"] and grade(task, answer["answer"])["passed"]:
+            yield {
+                "root": row["root"], "split": "train", "family": row["family"],
+                "messages": messages(task) + [
+                    {"role": "assistant", "content": json.dumps(answer["answer"], sort_keys=True)},
+                ],
+                "receipt": grade(task, answer["answer"]), "mechanism": "semantic_recovery_candidate",
+            }
+
+
+def write_json(path, obj):
+    with path.open("x", encoding="utf-8") as handle:
+        json.dump(obj, handle, indent=2, allow_nan=False)
+
+
+def run(suite, out, endpoint, seed, model):
+    manifest, tasks = load_suite(suite)
+    out.mkdir(parents=True, exist_ok=False)
+    train = [t for t in tasks if t["split"] == "train"]
+    demos = {family: next(t for t in train if t["family"] == family) for family in FAMILIES}
+    for demo in demos.values():
+        if not grade(demo, reference_answer(demo))["passed"]:
+            raise ValueError("demo verification failed")
+    demo_roots = {t["lineage_id"] for t in demos.values()}
+    write_json(out / "contract.json", {
+        "suite": manifest["manifest_digest"], "model": model, "seed": seed,
+        "demo_roots": sorted(demo_roots), "token_price": TOKEN_PRICE, "max_tokens": MAX_TOKENS,
+    })
+
+    def cohort(split):
+        rows = []
+        with (out / (split + ".jsonl")).open("x", encoding="utf-8") as log:
+            for task in tasks:
+                if task["split"] != split or task["lineage_id"] in demo_roots:
+                    continue
+                row = capture(task, demos[task["family"]], endpoint, seed)
+                log.write(json.dumps(row, allow_nan=False) + "\n")
+                log.flush()
+                rows.append(row)
+        return rows
+
+    train_rows = cohort("train")
+    weights = fit(train_rows)
+    write_json(out / "weights.json", weights)
+    cal = cohort("calibration")
+    chosen, cal_summary = calibration_choice(cal, weights)
+    write_json(out / "frozen.json", {"policy": chosen, "calibration": cal_summary})
+    with (out / "semantic_sft.jsonl").open("x", encoding="utf-8") as handle:
+        for row in training_rows(tasks, train_rows, weights):
+            handle.write(json.dumps(row, allow_nan=False) + "\n")
+    for split in ("ordinary_test", "ood_test"):
+        rows = cohort(split)
+        write_json(out / (split + "_score.json"), {
+            "frozen_policy": chosen, "overall": summarize(rows, weights),
+            "families": {f: summarize([r for r in rows if r["family"] == f], weights) for f in FAMILIES},
+        })
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--suite", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--base-url", required=True)
+    parser.add_argument("--model", required=True)
+    parser.add_argument("--seed", type=int, default=73)
+    parser.add_argument("--timeout-seconds", type=int, default=120)
+    args = parser.parse_args()
+    run(args.suite, args.out, Endpoint(args.base_url, args.model, args.timeout_seconds), args.seed, args.model)
+
+
+if __name__ == "__main__":
+    main()
