@@ -2,6 +2,11 @@
   "schema": "datagoblin.hillclimb.lanes.v1",
   "tiers": ["offline", "loopback", "gpu"],
   "roots": {
+    "looped_transformers": {
+      "env": "DATAGOBLIN_LOOPED_TRANSFORMERS",
+      "siblings": ["LoopedTransformers"],
+      "marker": "experiments/slt_pattern_engineering/pilot.mjs"
+    },
     "adapter_bits": {
       "env": "DATAGOBLIN_ADAPTER_BITS",
       "siblings": ["adapter-bits", "Compactification-Theory"],
@@ -56,10 +61,20 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "slt_finite_pilot"]
     }
   },
   "recipes": {
+    "slt_finite_pilot": {
+      "tier": "offline",
+      "timeout_seconds": 60,
+      "resources": {"ram": "1G"},
+      "requires": ["looped_transformers"],
+      "description": "Run public finite SLT development checks; no model downloads, real corpus data or promotion evidence. Requires Node 20+ and a local checkout.",
+      "argv": ["node", "{looped_transformers}/experiments/slt_pattern_engineering/pilot.mjs", "--out", "{out}/slt.json"],
+      "mkdir_out": true,
+      "params": {}
+    },
     "bench_make": {
       "tier": "offline",
       "timeout_seconds": 120,
