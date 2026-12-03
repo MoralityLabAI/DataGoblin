@@ -12,3 +12,7 @@ suite does before proposing moves elsewhere.
 - `etiquette_demo`: the collection-etiquette pipeline's custody lanes.
 
 Report what a run showed that changes your next move in another lane.
+
+### SLT pattern engineering
+
+`slt_finite_pilot` invokes the [six-arm finite reference](https://github.com/MoralityLabAI/LoopedTransformers/tree/research/slt-six-arm-pilot-20261204/experiments/slt_pattern_engineering) using Node 20+ and an operator-provided checkout (`DATAGOBLIN_LOOPED_TRANSFORMERS` or sibling `LoopedTransformers`). Run only through a research_loop move. Read `out/slt.json`; its verdict is PILOT_ONLY. The public synthetic roots are not admissible promotion, real-corpus acquisition, or confirmation evidence. Never use this receipt as an incumbent or as an independently verified real-model rollout. Follow the upstream experiment protocol before enabling GPU work.
