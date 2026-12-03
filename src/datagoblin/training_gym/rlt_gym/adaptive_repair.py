@@ -347,10 +347,34 @@ def write_json(path, obj):
         json.dump(obj, handle, indent=2, allow_nan=False)
 
 
-def run(suite, out, endpoint, seed, model):
+def _reuse_training(suite, source, manifest, model, seed):
+    from .adaptive_audit import _visible_lines, audit
+
+    path = source / "contract.json"
+    contract = json.loads(path.read_text(encoding="utf-8"))
+    expected = {
+        "suite": manifest["manifest_digest"], "model": model, "seed": seed,
+        "max_tokens": MAX_TOKENS, "token_price": TOKEN_PRICE,
+    }
+    if any(contract.get(key) != value for key, value in expected.items()):
+        raise ValueError("training prefix does not match the new capture contract")
+    inputs = [path, source / "train.jsonl", source / "train_attempts.jsonl"]
+    hashes = {item.name: sha256_file(item) for item in inputs}
+    report = audit(suite, source, split="train")["splits"]["train"]
+    rows = {row["root"]: row for row in _visible_lines(inputs[1])}
+    events = defaultdict(list)
+    for event in _visible_lines(inputs[2]):
+        if event["root"] in rows:
+            events[event["root"]].append(event)
+    if hashes != {item.name: sha256_file(item) for item in inputs} or len(rows) != report["complete_roots"]:
+        raise ValueError("training prefix changed during independent replay")
+    return rows, events, {"roots": len(rows), "sources_sha256": hashes}
+
+
+def run(suite, out, endpoint, seed, model, *, reuse_train_from=None):
     manifest, tasks = load_suite(suite)
     verifier_digest = sha256_file(Path(task_verifier.__file__))
-    if manifest.get("generator_source_sha256") != verifier_digest:
+    if reuse_train_from is None and manifest.get("generator_source_sha256") != verifier_digest:
         raise ValueError("suite generator/verifier source differs from the running source")
     if (len({t["lineage_id"] for t in tasks}) != len(tasks)
             or len({sha256_json([t["family"], t["input"]]) for t in tasks}) != len(tasks)):
@@ -360,6 +384,9 @@ def run(suite, out, endpoint, seed, model):
             minimum = 2 if split == "train" else 1
             if sum(t["split"] == split and t["family"] == family for t in tasks) < minimum:
                 raise ValueError(f"insufficient {split} roots for {family}")
+    prior_rows, prior_events, prior_receipt = {}, {}, None
+    if reuse_train_from is not None:
+        prior_rows, prior_events, prior_receipt = _reuse_training(suite, reuse_train_from, manifest, model, seed)
     out.mkdir(parents=True, exist_ok=False)
     train = [t for t in tasks if t["split"] == "train"]
     demos = {family: next(t for t in train if t["family"] == family) for family in FAMILIES}
@@ -371,6 +398,7 @@ def run(suite, out, endpoint, seed, model):
         "suite": manifest["manifest_digest"], "model": model, "seed": seed,
         "demo_roots": sorted(demo_roots), "token_price": TOKEN_PRICE, "max_tokens": MAX_TOKENS,
         "verifier_source_sha256": verifier_digest, "runner_source_sha256": sha256_file(Path(__file__)),
+        "reused_training_prefix": prior_receipt,
     })
 
     def cohort(split):
@@ -386,7 +414,13 @@ def run(suite, out, endpoint, seed, model):
             for task in tasks:
                 if task["split"] != split or task["lineage_id"] in demo_roots:
                     continue
-                row = capture(task, demos[task["family"]], endpoint, seed, log_attempt)
+                root = task["lineage_id"]
+                if split == "train" and root in prior_rows:
+                    row = prior_rows[root]
+                    for event in prior_events[root]:
+                        log_attempt(event)
+                else:
+                    row = capture(task, demos[task["family"]], endpoint, seed, log_attempt)
                 log.write(json.dumps(row, allow_nan=False) + "\n")
                 log.flush()
                 rows.append(row)
@@ -422,8 +456,12 @@ def main():
     parser.add_argument("--model", required=True)
     parser.add_argument("--seed", type=int, default=73)
     parser.add_argument("--timeout-seconds", type=int, default=120)
+    parser.add_argument("--reuse-train-from", type=Path, help="Reuse independently replayed train roots")
     args = parser.parse_args()
-    run(args.suite, args.out, Endpoint(args.base_url, args.model, args.timeout_seconds), args.seed, args.model)
+    run(
+        args.suite, args.out, Endpoint(args.base_url, args.model, args.timeout_seconds), args.seed, args.model,
+        reuse_train_from=args.reuse_train_from,
+    )
 
 
 if __name__ == "__main__":

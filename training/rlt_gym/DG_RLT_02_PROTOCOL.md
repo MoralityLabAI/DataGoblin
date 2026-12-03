@@ -86,3 +86,6 @@ endpoint; no automatic checkpoint download. Start on the CPU 2B, replicate
 with 4B and 9B; use different output directories for each checkpoint/seed.
 Do not commit generated runs, private suite seeds or model weights.
 Fixture tests only validate wiring, not model efficacy.
+
+The [campaign qualification](DG_RLT_02_CAMPAIGN.md) and [evidence ledger](DG_RLT_02_EVIDENCE.json)
+record live capture progress, source recovery, resource receipts and remaining confirmation work.

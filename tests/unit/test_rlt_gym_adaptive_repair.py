@@ -4,7 +4,10 @@ import json
 
 import pytest
 
+from datagoblin.training_gym.rlt_gym.adaptive_audit import audit
 from datagoblin.training_gym.rlt_gym.adaptive_corpus import build
+from datagoblin.training_gym.rlt_gym.adaptive_lengths import padded
+from datagoblin.training_gym.rlt_gym.adaptive_policies import POLICIES, TOKEN_PRICES, fit_policies, scores
 from datagoblin.training_gym.rlt_gym.adaptive_repair import (
     MODEL_ARMS,
     calibration_choice,
@@ -49,6 +52,18 @@ def test_fork_factorial_and_prompt_privacy():
     assert parse('{"value":NaN}') is None
     assert parse('{"value":1e999}') is None
     assert parse('{"value":0,"value":1}') is None
+
+
+def test_padding_reaches_target_without_changing_request_contents():
+    original = [{"role": "user", "content": "Please retry."}]
+
+    def count(prompt):
+        return len(prompt[0]["content"].split())
+
+    matched = padded(original, count, 7)
+    assert count(matched) == 7
+    assert matched[0]["content"] == "Please retry. . . . . ."
+    assert original[0]["content"] == "Please retry."
 
 
 def test_matched_forks_and_train_custody():
@@ -106,6 +121,13 @@ def test_transport_failure_keeps_completed_attempts_without_marking_run_complete
     assert [attempt["arm"] for attempt in attempts] == ["direct", "example"]
     assert attempts[0]["outcome"]["receipt"]["task_digest"] == attempts[1]["outcome"]["receipt"]["task_digest"]
     assert not (out / "completed.json").exists()
+    snapshot = audit(suite, out, split="train")["splits"]["train"]
+    assert snapshot["endpoint_calls"] == 2 and not snapshot["complete"]
+
+    attempts[0]["outcome"]["request_digest"] = "tampered"
+    (out / "train_attempts.jsonl").write_text("".join(json.dumps(attempt) + "\n" for attempt in attempts))
+    with pytest.raises(ValueError, match="different prompt"):
+        audit(suite, out, split="train")
 
 
 def test_replication_suite_excludes_all_prior_roots(tmp_path):
@@ -116,6 +138,28 @@ def test_replication_suite_excludes_all_prior_roots(tmp_path):
     assert manifest["excluded_suite_digest"] == prior_manifest["manifest_digest"]
     assert manifest["counts_by_split"] == prior_manifest["counts_by_split"]
     assert {task["lineage_id"] for task in prior_tasks}.isdisjoint(task["lineage_id"] for task in tasks)
+
+
+def test_retry_reuses_only_complete_verified_training_roots(tmp_path):
+    suite = write_suite(tmp_path / "suite", seed=3, per_family=2)
+    initial, retry = tmp_path / "initial", tmp_path / "retry"
+    calls = 0
+
+    def endpoint(prompt, temperature, seed):
+        nonlocal calls
+        calls += 1
+        if calls in {10, 11}:
+            raise TimeoutError("fixture transport failure")
+        return "{}", [40, 10], 0.01
+
+    with pytest.raises(TimeoutError):
+        run(suite, initial, endpoint, 73, "fixture")
+    with pytest.raises(TimeoutError):
+        run(suite, retry, endpoint, 73, "fixture", reuse_train_from=initial)
+    assert (initial / "train.jsonl").read_bytes() == (retry / "train.jsonl").read_bytes()
+    snapshot = audit(suite, retry, split="train")["splits"]["train"]
+    assert snapshot["complete_roots"] == 1 and snapshot["endpoint_calls"] == 8
+    assert calls == 11
 
 
 def test_corpus_replays_complete_train_only_and_rejects_changed_verdict(tmp_path):
@@ -149,6 +193,13 @@ def test_corpus_replays_complete_train_only_and_rejects_changed_verdict(tmp_path
     assert report["streams"]["independent_search"]["admitted"]["roots"] == len(demos)
     assert report["streams"]["multi_round"]["admitted"]["rows"] == 0
     assert not report["training_ready"]
+
+    choose = fit_policies(rows, {task["lineage_id"]: task for task in tasks})
+    comparison, _ = scores(rows, choose, TOKEN_PRICES[2])
+    assert comparison.keys() == set(POLICIES)
+    assert comparison["smoothed"]["solves"] == len(rows)
+    with pytest.raises(ValueError, match="train roots only"):
+        fit_policies([dict(rows[0], split="calibration")], {})
 
     rows[0]["forks"]["fresh"]["receipt"]["code"] = "tampered"
     train_file.write_text("".join(json.dumps(row) + "\n" for row in rows))

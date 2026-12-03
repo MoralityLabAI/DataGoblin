@@ -1,0 +1,77 @@
+{
+  "schema": "dg-rlt02.evidence.v1",
+  "starting_revision": "20b08e5639cba79a59f6b979ec7c60edf804fc87",
+  "observations": [
+    {
+      "id": "bonsai-yellow-paper-recovery",
+      "kind": "archive_search",
+      "status": "sources_unavailable",
+      "requested_revision": "c35e30d",
+      "original_generations_recovered": false
+    },
+    {
+      "id": "bonsai-9b-reported-ood-contrast",
+      "kind": "recomputed_from_reported_counts",
+      "status": "arithmetic_only",
+      "shared_failures": 44,
+      "fresh_recovered": 10,
+      "feedback_recovered": 4,
+      "fresh_only": 7,
+      "feedback_only": 1,
+      "exact_two_sided_p": 0.0703125
+    },
+    {
+      "id": "bonsai-2b-live-train-snapshot",
+      "kind": "independently_replayed_model_replies",
+      "status": "interrupted_training_segment",
+      "observed_at": "2026-12-04T00:40:00+08:00",
+      "capture_revision": "e0a5dd5233efff7ee52da2af85b537a5f48fa32b",
+      "model": "Ternary-Bonsai-2-2B-PTQ1_0",
+      "model_sha256": "36061ad406df8a4903a6db005be350c50fabfaf717f9ef0acf4b76adcd9929fa",
+      "server_build": "prism-b12232-f702476",
+      "suite_digest": "6217da7aebdb5cd2715b6a78e433449fbe82b01b0e65d61064880dd2a7bde71e",
+      "split": "train",
+      "complete_roots": 28,
+      "expected_roots": 105,
+      "endpoint_replies": 201,
+      "verified_exact_replies": 30,
+      "verified_normalized_replies": 30,
+      "reported_verifier_calls_on_model_replies": 201,
+      "input_tokens": 82336,
+      "output_tokens": 5190,
+      "endpoint_seconds": 834.122,
+      "process_tree_address_space_cap_bytes": 4294967296,
+      "server_peak_rss_mib": 3040,
+      "last_observed_address_space_high_water_kib": 4090384,
+      "paired_demonstrated_failures": 23,
+      "exact_recoveries": {
+        "stop": 0,
+        "schema": 0,
+        "fresh": 2,
+        "request": 2,
+        "code": 1,
+        "prior": 6,
+        "feedback": 9,
+        "repeat": 1
+      },
+      "resumed_with_prompt_cache_mib": 256
+    },
+    {
+      "id": "bonsai-2b-replication-custody",
+      "kind": "frozen_suite",
+      "status": "qualified_unrun",
+      "suite_digest": "e42cdcf96c792211d963c003059a2f698a39d58dac4ab648bee0bd41258bd4ef",
+      "roots": 560,
+      "pilot_root_overlap": 0,
+      "quarantined_initial_candidate_overlap": 7
+    },
+    {
+      "id": "aleph-400m-persistent-learning",
+      "kind": "resource_qualification",
+      "status": "blocked",
+      "native_checkpoint_available_on_selected_host": false,
+      "gpu_lease_available_on_selected_host": false,
+      "student_weight_updates": 0
+    }
+  ]
+}
