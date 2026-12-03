@@ -1,0 +1,194 @@
+{
+  "schema_version": "isp01.instruments.v1",
+  "source_family": "isp01-invariant-subspaces",
+  "split": "train_only",
+  "authorship": "Original editorial questions and responses authored for DataGoblin after inspecting the cited public texts.",
+  "records": [
+    {
+      "source_family": "isp01-invariant-subspaces",
+      "split": "train_only",
+      "record_id": "isp01-taste-01",
+      "kind": "author_reported_provenance",
+      "evidence_status": "author_reported",
+      "prompt": "What evidence supports the proposed OpenAI-to-Xie-to-Claude transfer?",
+      "response": "Anthropic reports that Claude read Xie section 9.4.3 on 5 November 2026 and produced its proof on 14 November. The cited OpenAI manuscript and the versioned Xie discussion are accessible. That establishes an attributed publication trail. The reading event and its causal role remain statements by Anthropic; the public artifacts provide published arguments rather than a recovered execution trace.",
+      "source_refs": [
+        {
+          "source_id": "anthropic_paper",
+          "locator": "Related work; AI usage statement"
+        },
+        {
+          "source_id": "openai_readme",
+          "locator": "title, author and date"
+        },
+        {
+          "source_id": "xie_survey_v1",
+          "locator": "9.4.3"
+        }
+      ],
+      "assumptions": [
+        "The dated assertions are attributed to their authors."
+      ],
+      "transfer_scope": "Use attribution labels when curating discovery histories."
+    },
+    {
+      "source_family": "isp01-invariant-subspaces",
+      "split": "train_only",
+      "record_id": "isp01-taste-02",
+      "kind": "source_extraction",
+      "evidence_status": "source_statement_inspected",
+      "prompt": "Which part of the earlier operator construction can be transferred to the ordinary invariant-subspace target?",
+      "response": "OpenAI organizes each weighted-shift fiber through a chain of invariant tails and uses commuting transport to rule out hyperinvariant subspaces. Its operator still preserves ordinary tails. Anthropic reuses the chain structure while coupling finite copies through small perturbations. The transfer question is whether polynomial actions of the resulting single operator can supply the required interaction between copies.",
+      "source_refs": [
+        {
+          "source_id": "openai_introduction",
+          "locator": "Construction theorem; Context and relation to the companion"
+        },
+        {
+          "source_id": "openai_conclusion",
+          "locator": "Ordinary invariant subspaces and compactness"
+        },
+        {
+          "source_id": "anthropic_paper",
+          "locator": "Related work"
+        }
+      ],
+      "assumptions": [
+        "Hyperinvariance refers to invariance under every operator in the commutant."
+      ],
+      "transfer_scope": "Transfer a construction together with the exact invariant property it must establish."
+    },
+    {
+      "source_family": "isp01-invariant-subspaces",
+      "split": "train_only",
+      "record_id": "isp01-taste-03",
+      "kind": "source_extraction",
+      "evidence_status": "source_statement_inspected",
+      "prompt": "Why introduce many small multipliers when building the next block?",
+      "response": "The endpoints contribute 1-z^2. A truncated fractional power supplies compensating factors whose low-degree coefficients cancel this contribution. Choosing enough copies keeps each interior multiplier within tau while enforcing product_j(1-u_j z)=1 modulo z^d. Combined with x^d=0, this algebraic cancellation makes the auxiliary operator y nilpotent at the desired order.",
+      "source_refs": [
+        {
+          "source_id": "anthropic_multipliers",
+          "locator": "exists_multipliers; trunc_pow_mul; gPoly_dvd"
+        },
+        {
+          "source_id": "anthropic_step",
+          "locator": "homogenise; yOp_pow_eq_zero"
+        }
+      ],
+      "assumptions": [
+        "The old block is cyclic and nilpotent.",
+        "Interior multipliers satisfy the stated magnitude bound."
+      ],
+      "transfer_scope": "Look for algebraic cancellation that survives a strict perturbation budget."
+    },
+    {
+      "source_family": "isp01-invariant-subspaces",
+      "split": "train_only",
+      "record_id": "isp01-taste-04",
+      "kind": "source_extraction",
+      "evidence_status": "source_statement_inspected",
+      "prompt": "What does the identity S^d=epsilon*y contribute to the recursive step?",
+      "response": "The basis x^i y^j e exposes a carry operation: the perturbation moves the last position of one x-chain to the start of the next. For nonzero epsilon, S=x+epsilon*R traverses the entire basis and satisfies S^d=epsilon*y. This realizes the auxiliary mixing operation as a polynomial in one operator. Choosing epsilon after R is defined controls the perturbation norm.",
+      "source_refs": [
+        {
+          "source_id": "anthropic_step",
+          "locator": "exists_chain; exists_S"
+        }
+      ],
+      "assumptions": [
+        "The dD displayed basis vectors span the dD-dimensional space.",
+        "epsilon is nonzero and epsilon*norm(R) is at most tau."
+      ],
+      "transfer_scope": "Separate the algebraic construction from the later choice of its scale."
+    },
+    {
+      "source_family": "isp01-invariant-subspaces",
+      "split": "train_only",
+      "record_id": "isp01-taste-05",
+      "kind": "source_extraction",
+      "evidence_status": "source_statement_inspected",
+      "prompt": "How does Reach turn pairwise polynomial access into a uniform positive margin?",
+      "response": "The cyclic nilpotent block gives a polynomial sending the first vector to a suitable last-slot target. Scaling and phase rotation produce a norm-bounded operator with positive pairing. The admissible vector pairs form a compact set, so positivity can be made uniform. The Lean route extracts a finite subcover. A finite sample of positive pairings measures those samples and leaves the uniform margin as a separate proof obligation.",
+      "source_refs": [
+        {
+          "source_id": "anthropic_reach",
+          "locator": "qual_reach; rescale_phase; reach_of_qual"
+        }
+      ],
+      "assumptions": [
+        "Both vector norms are bounded by 2.",
+        "The relevant boundary components have norms at least 1/2."
+      ],
+      "transfer_scope": "Track separately a sample witness and a bound covering the entire admissible set."
+    },
+    {
+      "source_family": "isp01-invariant-subspaces",
+      "split": "train_only",
+      "record_id": "isp01-taste-06",
+      "kind": "source_extraction",
+      "evidence_status": "source_statement_inspected",
+      "prompt": "Which quantitative cost lets Split survive recursive use?",
+      "response": "Split builds W_plus and W_minus from y^2 and S*y, then combines them with polynomials for the selected boundary operators. Rescaling gives a contraction with error at most 24*L*tau. Here L bounds the weighted polynomial coefficients. Recursive use must schedule later perturbations against the reach margin already obtained at each level.",
+      "source_refs": [
+        {
+          "source_id": "anthropic_split",
+          "locator": "Wop_mem; split"
+        },
+        {
+          "source_id": "anthropic_paper",
+          "locator": "The construction, equation (2)"
+        }
+      ],
+      "assumptions": [
+        "The boundary operators belong to the unit ball of t^2 C[t].",
+        "The operators used in the perturbation estimates are contractions."
+      ],
+      "transfer_scope": "A useful perturbation bound includes its coefficient-growth factor."
+    },
+    {
+      "source_family": "isp01-invariant-subspaces",
+      "split": "train_only",
+      "record_id": "isp01-taste-07",
+      "kind": "mathematical_derivation",
+      "evidence_status": "derived_finite_model",
+      "prompt": "For a finite weighted shift, how can exact reachability coexist with a large polynomial coefficient?",
+      "response": "Let T e_j=w_j e_(j+1). Then T^k e_0=(product_(j<k) w_j)e_k. When that product is nonzero, the monomial reaching e_k has coefficient equal to its reciprocal. For w_j=1/2, the coefficient is 2^k. This calculation supplies an exact finite target and an explicit coefficient cost. Numerical rank thresholds and floating-point underflow require their own measurements.",
+      "source_refs": [
+        {
+          "source_id": "anthropic_step",
+          "locator": "motivating cyclic-chain construction"
+        }
+      ],
+      "assumptions": [
+        "The finite shift is expressed in an orthonormal coordinate basis.",
+        "All weights along the requested path are nonzero."
+      ],
+      "transfer_scope": "This is an elementary derivation for a toy family; it gives no spectrum or invariant-subspace result for the infinite limit."
+    },
+    {
+      "source_family": "isp01-invariant-subspaces",
+      "split": "train_only",
+      "record_id": "isp01-taste-08",
+      "kind": "proposed_transfer",
+      "evidence_status": "proposal",
+      "prompt": "How should ISP-01 test whether a research policy chooses an adequate numerical method?",
+      "response": "Present a finite operator and a target under an explicit degree and precision budget. Compare the policy choice with exact rational reachability and measure the resulting residual. Include a broken coupling as a negative control, then vary dimension and coupling strength. Keep source-derived editorial examples in the training partition. A later policy comparison should reserve new instance families and report runtime as well as correctness.",
+      "source_refs": [
+        {
+          "source_id": "anthropic_statement",
+          "locator": "OnL2; ISP"
+        },
+        {
+          "source_id": "anthropic_deviations",
+          "locator": "F1; F2"
+        }
+      ],
+      "assumptions": [
+        "The experiment uses finite matrices.",
+        "An independent verifier computes the reference answer."
+      ],
+      "transfer_scope": "This is a proposed research-policy experiment. A trained-policy result requires an executed study."
+    }
+  ]
+}
