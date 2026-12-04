@@ -10,7 +10,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,3 +39,12 @@ jobs:
           path: |
             basal04.json
             basal04_diagnostic.json
+      - run: node --check training/rlt_gym/basal01/basal05.mjs
+      - run: node training/rlt_gym/basal01/basal05.mjs --check > basal05.json
+      - run: node training/rlt_gym/basal01/basal05_diagnostic.mjs > basal05_diagnostic.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: basal05-public-receipts
+          path: |
+            basal05.json
+            basal05_diagnostic.json
