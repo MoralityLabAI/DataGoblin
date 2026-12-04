@@ -95,6 +95,7 @@ def score(rows, baseline, budget):
     tasks = fixtures()
     arms = defaultdict(dict)
     snapshots = {}
+    accepted_rows = []
     for row in rows:
         if not isinstance(row, dict):
             raise ValueError("expected object")
@@ -116,7 +117,7 @@ def score(rows, baseline, budget):
         task, gold = tasks[task_id]
         if row.get("task_sha256") != task["task_sha256"]:
             raise ValueError("target digest mismatch")
-        if row.get("budget_tokens") != budget:
+        if type(row.get("budget_tokens")) is not int or row["budget_tokens"] != budget:
             raise ValueError("unmatched budget")
         tokens, decision = row.get("tokens"), row.get("decision")
         if type(tokens) is not int or not 0 <= tokens <= budget:
@@ -129,6 +130,11 @@ def score(rows, baseline, budget):
         if key in arms[arm]:
             raise ValueError("duplicate trial")
         arms[arm][key] = (int(decision == gold), tokens, decision)
+        accepted_rows.append({
+            "arm": arm, "snapshot": snap, "id": task_id,
+            "task_sha256": task["task_sha256"], "repeat": repeat,
+            "decision": decision, "tokens": tokens, "budget_tokens": budget,
+        })
     expected = {(tid, r) for tid in tasks for r in range(REPEATS)}
     if baseline not in arms or len(arms) < 2:
         raise ValueError("require baseline and at least one comparison arm")
@@ -137,6 +143,7 @@ def score(rows, baseline, budget):
     report = {
         "protocol": "GODEL-01-fixed-audit-v1",
         "fixture_sha256": digest([tasks[k][0] for k in sorted(tasks)]),
+        "observations_sha256": digest(sorted(accepted_rows, key=lambda row: (row["arm"], row["id"], row["repeat"]))),
         "targets": len(tasks),
         "repeats": REPEATS,
         "budget_tokens": budget,
@@ -162,6 +169,7 @@ def score(rows, baseline, budget):
             "paired_accuracy_delta": mean(deltas.values()),
             "positive_targets": sum(v > 0 for v in deltas.values()),
             "negative_targets": sum(v < 0 for v in deltas.values()),
+            "tied_targets": sum(v == 0 for v in deltas.values()),
             "per_family_accuracy": {
                 f: mean(trials[k][0] for k in keys if tasks[k[0]][0]["family"] == f)
                 for f in FAMILIES
@@ -195,13 +203,16 @@ def selftest():
     assert result["arms"]["gold"]["accuracy"] == 1.0
     assert result["arms"]["gold"]["paired_accuracy_delta"] == 0.5
     assert result["arms"]["gold"]["reported_tokens"] == 1920
+    assert score(list(reversed(rows)), "base", 100) == result
+    assert result["arms"]["gold"]["tied_targets"] == 32
     for bad in (
         rows[:-1],
-        rows + [rows[0]],
-        [{**rows[0], "task_sha256": "bad"}] + rows[1:],
-        [{**rows[0], "tokens": 101}] + rows[1:],
-        [{**rows[0], "budget_tokens": 99}] + rows[1:],
-        [{**rows[0], "snapshot": "mixed"}] + rows[1:],
+        [*rows, rows[0]],
+        [{**rows[0], "task_sha256": "bad"}, *rows[1:]],
+        [{**rows[0], "tokens": 101}, *rows[1:]],
+        [{**rows[0], "budget_tokens": 99}, *rows[1:]],
+        [{**rows[0], "budget_tokens": 100.0}, *rows[1:]],
+        [{**rows[0], "snapshot": "mixed"}, *rows[1:]],
     ):
         try:
             score(bad, "base", 100)
@@ -209,7 +220,22 @@ def selftest():
             pass
         else:
             raise AssertionError("malformed grid accepted")
+    try:
+        json.loads('{"arm":"a","arm":"b"}', object_pairs_hook=unique_object)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("duplicate JSON key accepted")
     print(json.dumps({"synthetic_selftest": "pass", "report": result}, sort_keys=True))
+
+
+def unique_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
 
 
 def main():
@@ -229,7 +255,7 @@ def main():
         selftest()
     else:
         with args.observations.open(encoding="utf-8") as stream:
-            rows = [json.loads(line) for line in stream if line.strip()]
+            rows = [json.loads(line, object_pairs_hook=unique_object) for line in stream if line.strip()]
         print(json.dumps(score(rows, args.baseline, args.budget), indent=2, sort_keys=True))
 
 
