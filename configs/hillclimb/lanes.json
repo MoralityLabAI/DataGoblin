@@ -61,10 +61,29 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "slt_finite_pilot", "slt_pointer_stages", "slt_pointer_mala", "slt_continuous_control", "slt_llc_reference", "slt_horizon_control", "slt_horizon_short", "slt_eval_discovery", "slt_eval_resolution"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "slt_finite_pilot", "slt_pointer_stages", "slt_pointer_mala", "slt_continuous_control", "slt_llc_reference", "slt_horizon_control", "slt_horizon_short", "slt_eval_discovery", "slt_eval_resolution", "slt_variance_allocation"]
     }
   },
   "recipes": {
+    "slt_variance_allocation": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public SLT-05 stratified response allocation and uncertainty-gated curriculum. Requires local CPU PyTorch and NumPy. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/variance.py",
+        "--out",
+        "{out}/variance.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
     "slt_eval_discovery": {
       "tier": "offline",
       "timeout_seconds": 240,
