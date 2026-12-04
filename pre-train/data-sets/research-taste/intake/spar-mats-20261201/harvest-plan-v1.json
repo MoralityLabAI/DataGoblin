@@ -1,0 +1,1364 @@
+{
+  "schema": "dg-spar-mats-harvest-plan-v1",
+  "as_of": "2026-12-01",
+  "source_index_commit": "ce3f17e1f19151c44577c0f48281e7a3e01f7f32",
+  "status": "conditional_metadata_plan_no_corpus_admission",
+  "prior_proposal_tokens": 410000000,
+  "revised_initial_pilot_cap": 5760000,
+  "revised_scale_ceiling": 220000000,
+  "interpretation": "Caps are operator stop limits, not measured yield or approved tokens. Actual admitted tokens can be zero. Prior 200M reasoning allocation revised due to concentrated MATH roots. Additional reasoning sources need independent evidence.",
+  "accepted_tokens": 0,
+  "downloaded_corpus_bytes": 0,
+  "source_policies": [
+    {
+      "family": "chess_sae",
+      "lane": "games",
+      "pilot_cap": 2000000,
+      "scale_cap": 130000000,
+      "gate": "Verify Lichess upstream and file rights, normalize complete legal game moves, strip identifiers, one representation, game-root holdout."
+    },
+    {
+      "family": "othello",
+      "lane": "games",
+      "pilot_cap": 1000000,
+      "scale_cap": 20000000,
+      "gate": "Explicit rights and source token mapping; replay legal games; preserve test roots; count DG encoding."
+    },
+    {
+      "family": "thought_anchors",
+      "lane": "reasoning_repair",
+      "pilot_cap": 2000000,
+      "scale_cap": 10000000,
+      "gate": "MIT card; verify MATH upstream rights and split. Group normalized problem across models/interventions. Verify labels; store shared prefixes once; cap eligible roots at 50000 DG tokens each; forced answers labeled as interventions, not truth."
+    },
+    {
+      "family": "behavioral_autobiographies",
+      "lane": "self_model",
+      "pilot_cap": 500000,
+      "scale_cap": 30000000,
+      "gate": "Resolve license, transcript provenance, privacy and safety; strip raw dialogues and unreliable labels; group transcript roots."
+    },
+    {
+      "family": "fact_and_math_verification",
+      "lane": "factual_verification",
+      "pilot_cap": 250000,
+      "scale_cap": 20000000,
+      "gate": "Review rights, correctness, benchmark contamination and cross-author overlap; hold gated sources until authorized operator accepts terms."
+    },
+    {
+      "family": "research_prose",
+      "lane": "research_taste",
+      "pilot_cap": 10000,
+      "scale_cap": 10000000,
+      "gate": "Licensed researcher-authored methodology, instructional prose and negative results; preserve notice, exclude code and evaluation answers; dedup ARENA editions and existing DG corpus."
+    }
+  ],
+  "major_sources": [
+    {
+      "dataset_id": "adamkarvonen/chess_sae_text",
+      "family": "chess_sae",
+      "revision": "dcdf4287e89aa6d3035589780ac4918a969b45e6",
+      "rows_approx": 8280000,
+      "chars_per_row_approx": 1024,
+      "repo_bytes_approx": 5470000000,
+      "raw_token_scenario": {
+        "tokens_per_row_low": 350,
+        "tokens_per_row_high": 650,
+        "low": 2898000000,
+        "high": 5382000000
+      },
+      "license": "upstream and dataset rights unverified",
+      "evidence": "https://huggingface.co/datasets/adamkarvonen/chess_sae_text",
+      "revision_url": "https://huggingface.co/datasets/adamkarvonen/chess_sae_text/commit/dcdf4287e89aa6d3035589780ac4918a969b45e6"
+    },
+    {
+      "dataset_id": "adamkarvonen/chess_sae_individual_games",
+      "family": "chess_sae",
+      "rows_approx": 291000,
+      "additive_credit": 0,
+      "evidence": "https://huggingface.co/datasets/adamkarvonen/chess_sae_individual_games"
+    },
+    {
+      "dataset_id": "adamkarvonen/chess_sae_individual_games_filtered",
+      "family": "chess_sae",
+      "train_rows_approx": 92900,
+      "additive_credit": 0,
+      "evidence": "https://huggingface.co/datasets/adamkarvonen/chess_sae_individual_games_filtered"
+    },
+    {
+      "dataset_id": "adamkarvonen/othello_45MB_games",
+      "family": "othello",
+      "train_rows_approx": 792000,
+      "source_tokens_per_row": 60,
+      "source_token_positions_approx": 47520000,
+      "license": "unverified",
+      "evidence": "https://huggingface.co/datasets/adamkarvonen/othello_45MB_games"
+    },
+    {
+      "dataset_id": "uzaymacar/math-rollouts",
+      "family": "thought_anchors",
+      "revision": "a3a2fe1eb6d52e6ef81860baff018a8df2eb8ae2",
+      "repo_bytes_approx": 111000000000,
+      "viewer_file_rows_estimate": 20997,
+      "license_card": "MIT",
+      "upstream": "MATH",
+      "problem_counts_card": "about 20 per solution type per model; roots may overlap",
+      "evidence": "https://huggingface.co/datasets/uzaymacar/math-rollouts",
+      "revision_url": "https://huggingface.co/datasets/uzaymacar/math-rollouts/commit/a3a2fe1eb6d52e6ef81860baff018a8df2eb8ae2"
+    },
+    {
+      "dataset_id": "uzaymacar/behavioral-autobiographies",
+      "family": "behavioral_autobiographies",
+      "revision": "925c5dbfb1f30602e1dc8a8cd1e5a034ac2a498e",
+      "repo_bytes_approx": 242000000,
+      "license": "unverified",
+      "evidence": "https://huggingface.co/datasets/uzaymacar/behavioral-autobiographies",
+      "revision_url": "https://huggingface.co/datasets/uzaymacar/behavioral-autobiographies/commit/925c5dbfb1f30602e1dc8a8cd1e5a034ac2a498e"
+    },
+    {
+      "dataset_id": "obalcells/labeled-entity-facts",
+      "family": "fact_and_math_verification",
+      "repo_bytes_approx": 847000000,
+      "access": "gated; terms require acceptance by authorized operator",
+      "evidence": "https://huggingface.co/datasets/obalcells/labeled-entity-facts"
+    },
+    {
+      "dataset_id": "7vik/amongus",
+      "family": "isolated_gym",
+      "repo_bytes_approx": 575000000,
+      "license_card": "CC0-1.0",
+      "scale_cap": 0,
+      "pilot_cap": 0,
+      "gate": "Separate gym only; schema error; benign fictional game-state transitions after review; no raw deception traces.",
+      "evidence": "https://huggingface.co/datasets/7vik/amongus"
+    }
+  ],
+  "triage_counts": {
+    "metadata_hold": 31,
+    "evaluation_or_nontext_hold": 59,
+    "quarantine_mixed_safety": 6,
+    "priority_rights_and_contamination_review": 30,
+    "defer_general_text_or_derived": 33,
+    "evaluation_holdout": 3,
+    "privacy_rights_hold": 6,
+    "out_of_scope": 2,
+    "isolated_gym_review": 1
+  },
+  "all_indexed_dataset_decisions": [
+    {
+      "dataset_id": "adamkarvonen/chive-data",
+      "lane": "unclassified",
+      "decision": "metadata_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/inf_ver",
+      "lane": "unclassified",
+      "decision": "metadata_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/sae_max_acts",
+      "lane": "unclassified",
+      "decision": "metadata_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/introspection_data",
+      "lane": "unclassified",
+      "decision": "metadata_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/llama_8b_introspect_lora",
+      "lane": "unclassified",
+      "decision": "metadata_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/bias_eval",
+      "lane": "unclassified",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/resumes",
+      "lane": "excluded",
+      "decision": "quarantine_mixed_safety",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/sae_bench_results_0125",
+      "lane": "unclassified",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/ravel_prompts",
+      "lane": "unclassified",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/matryoshka_ablation_results_0125",
+      "lane": "unclassified",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/sae_bench_results",
+      "lane": "unclassified",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/ravel",
+      "lane": "unclassified",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/chess_games",
+      "lane": "unclassified",
+      "decision": "metadata_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/othello_45MB_games",
+      "lane": "games",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/chess_sae_individual_games_filtered",
+      "lane": "games",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/chess_sae_individual_games",
+      "lane": "games",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/chess_sae_text",
+      "lane": "games",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/chess_sae_test",
+      "lane": "evaluation",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/chess_sae",
+      "lane": "games",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "adamkarvonen/chess_owt",
+      "lane": "games_general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "uzaymacar/behavioral-autobiographies",
+      "lane": "self_model",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "uzaymacar/introspective-awareness",
+      "lane": "self_model_eval",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "uzaymacar/blackmail-rollouts",
+      "lane": "excluded",
+      "decision": "quarantine_mixed_safety",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "uzaymacar/whistleblower-rollouts",
+      "lane": "excluded",
+      "decision": "quarantine_mixed_safety",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "uzaymacar/swe-rollouts",
+      "lane": "evaluation_code",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "uzaymacar/math-rollouts",
+      "lane": "reasoning_causal_eval",
+      "decision": "evaluation_holdout",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "uzaymacar/apps-rollouts",
+      "lane": "evaluation_code",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "uzaymacar/fineweb-turkish-1m",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "uzaymacar/fineweb-turkish-100k",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "uzaymacar/fineweb-turkish-10k",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "uzaymacar/openr1_math_backtracking_dataset",
+      "lane": "reasoning_repair",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "uzaymacar/backtracking-dataset-n_1000",
+      "lane": "reasoning_repair",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "shash42/forecast-news-embeddings",
+      "lane": "forecasting",
+      "decision": "defer_general_text_or_derived",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "shash42/forecast-news",
+      "lane": "forecasting",
+      "decision": "defer_general_text_or_derived",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "shash42/GPQA-Diamond-Verify",
+      "lane": "evaluation",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "shash42/MATH-Verify",
+      "lane": "evaluation",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "shash42/MMLU-Pro-Verify",
+      "lane": "evaluation",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "jbloom/openwebtext_tokenized_gemma-2-9b",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "kaifronsdal/Putnam-AXIOM",
+      "lane": "formal_math_evaluation",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "canrager/dyn_rep",
+      "lane": "unclassified",
+      "decision": "metadata_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "canrager/cluster-rerun",
+      "lane": "unclassified",
+      "decision": "metadata_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "canrager/sfc_data",
+      "lane": "unclassified",
+      "decision": "metadata_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "canrager/graphing_eval_results_0122",
+      "lane": "unclassified",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "canrager/temp",
+      "lane": "unclassified",
+      "decision": "metadata_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "canrager/amazon_reviews_mcauley_1and5",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/pile-uncopyrighted-pythia-1024-abbrv-2B",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": "pile_uncopyrighted",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/pile-uncopyrighted-qwen-3.5-1024-abbrv-2B",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": "pile_uncopyrighted",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/pile-uncopyrighted-olmo-3-1024-abbrv-2B",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": "pile_uncopyrighted",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/pile-uncopyrighted-gemma-4-1024-abbrv-2B",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": "pile_uncopyrighted",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/lmsys-chat-1m-qwen-2.5-concat",
+      "lane": "rights_privacy_hold",
+      "decision": "privacy_rights_hold",
+      "source_family": "lmsys_chat_1m",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/lmsys-chat-1m-qwen-2.5",
+      "lane": "rights_privacy_hold",
+      "decision": "privacy_rights_hold",
+      "source_family": "lmsys_chat_1m",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/pile-uncopyrighted-gemma-1024-abbrv-2B",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": "pile_uncopyrighted",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/pile-uncopyrighted-llama-3_2-1024-abbrv-1B",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": "pile_uncopyrighted",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/pile-uncopyrighted-qwen-2-1024-abbrv-1B",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": "pile_uncopyrighted",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/openwebtext-gemma-1024-abbrv-2B",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": "openwebtext",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "andyrdt/gpt-oss-20b-rollouts",
+      "lane": "reasoning_distillation",
+      "decision": "quarantine_mixed_safety",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "andyrdt/maes-gpt-oss-20b",
+      "lane": "unclassified",
+      "decision": "metadata_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "andyrdt/apps-materialized",
+      "lane": "evaluation_code",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "andyrdt/labeled-entity-facts",
+      "lane": "factual_probing",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "andyrdt/persona_vec_dataset_filtering",
+      "lane": "unclassified",
+      "decision": "metadata_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "andyrdt/maes-qwen2.5-7b-instruct",
+      "lane": "unclassified",
+      "decision": "metadata_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "andyrdt/maes-llama-3.1-8b-instruct",
+      "lane": "unclassified",
+      "decision": "metadata_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "psidharth567/toolkit-containers",
+      "lane": "nontext_artifact",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "psidharth567/mech_interp_experiments",
+      "lane": "research_artifact",
+      "decision": "metadata_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "psidharth567/neuralese-move",
+      "lane": "representation_research",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "psidharth567/gpt_2_runs",
+      "lane": "research_artifact",
+      "decision": "metadata_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "psidharth567/NPT_weights",
+      "lane": "nontext_artifact",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "psidharth567/translit_punct_norm_data",
+      "lane": "language_data",
+      "decision": "defer_general_text_or_derived",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "psidharth567/transliteration_punct_ckpt_270M_SFT",
+      "lane": "nontext_artifact",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "psidharth567/transliteration_punct_ckpt_1B_SFT",
+      "lane": "nontext_artifact",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "psidharth567/transliteration_punct_ckpt",
+      "lane": "nontext_artifact",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "psidharth567/transliteration_punct_28000_ckpt",
+      "lane": "nontext_artifact",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "psidharth567/transliteration_final_ckpt",
+      "lane": "nontext_artifact",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "psidharth567/tokenized",
+      "lane": "language_data",
+      "decision": "defer_general_text_or_derived",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "psidharth567/normalization",
+      "lane": "language_data",
+      "decision": "defer_general_text_or_derived",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "psidharth567/transliteration",
+      "lane": "language_data",
+      "decision": "defer_general_text_or_derived",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "psidharth567/punctuation",
+      "lane": "language_data",
+      "decision": "defer_general_text_or_derived",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "psidharth567/EmbeddingData",
+      "lane": "language_data",
+      "decision": "defer_general_text_or_derived",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "psidharth567/final-subsampled-data",
+      "lane": "language_data",
+      "decision": "defer_general_text_or_derived",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "jettjaniak/stories-tokenized-v02-test2",
+      "lane": "synthetic_stories",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "jett_stories_unresolved_upstream",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "jettjaniak/stories-tokenized-v02-test",
+      "lane": "synthetic_stories",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "jett_stories_unresolved_upstream",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "jettjaniak/tok-debug",
+      "lane": "synthetic_stories",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": "jett_stories_unresolved_upstream",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "jettjaniak/chunks3",
+      "lane": "synthetic_stories",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": "jett_stories_unresolved_upstream",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "jettjaniak/chunks2",
+      "lane": "synthetic_stories",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": "jett_stories_unresolved_upstream",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "jettjaniak/chunks1",
+      "lane": "synthetic_stories",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": "jett_stories_unresolved_upstream",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "jettjaniak/chunks0",
+      "lane": "synthetic_stories",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": "jett_stories_unresolved_upstream",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "jettjaniak/st0",
+      "lane": "synthetic_stories",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": "jett_stories_unresolved_upstream",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "lauritowal/truthful_qa",
+      "lane": "evaluation",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "truthfulqa_variants",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "lauritowal/trutuful_qa",
+      "lane": "evaluation",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "truthfulqa_variants",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "lauritowal/trutuful_qa_2",
+      "lane": "evaluation",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "truthfulqa_variants",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "lauritowal/your_transformed_truthful_qa",
+      "lane": "evaluation",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "truthfulqa_variants",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "lauritowal/claims",
+      "lane": "evaluation",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "lauritowal_other",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "lauritowal/redefine_math",
+      "lane": "evaluation",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "lauritowal_other",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "SaketR1/SafeTulu",
+      "lane": "quarantine",
+      "decision": "quarantine_mixed_safety",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "SaketR1/shallowbench",
+      "lane": "evaluation",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "SaketR1/conflict-scope-cots",
+      "lane": "value_reasoning",
+      "decision": "privacy_rights_hold",
+      "source_family": "saket_conflict_scope",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "SaketR1/uncertainty-vlm-prm-data",
+      "lane": "multimodal",
+      "decision": "out_of_scope",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "SaketR1/ambiguous-images",
+      "lane": "multimodal",
+      "decision": "out_of_scope",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "SaketR1/bias-grpo-data",
+      "lane": "metadata_only",
+      "decision": "metadata_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "SaketR1/wmdp_harmful",
+      "lane": "quarantine",
+      "decision": "quarantine_mixed_safety",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/mo-reference-evals",
+      "lane": "mechanistic_artifact",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "mechanistic_artifacts",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/mo-steering-vectors",
+      "lane": "mechanistic_artifact",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "mechanistic_artifacts",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/labeled-entity-facts",
+      "lane": "factual_verification",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": "fact_extraction",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/longfact-augmented-prompts",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "longfact",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/longfact-augmented-annotations",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "longfact",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/longfact-annotations",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "longfact",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/healthbench-annotations",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "healthbench",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/hallucination-heads-math",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "hallucination_probes",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/simpleqa",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "simpleqa",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/hallucination-heads-healthbench",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "healthbench",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/generations",
+      "lane": "generation_traces",
+      "decision": "metadata_hold",
+      "source_family": "pos_ner",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/triviaqa-unbalanced",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "triviaqa",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/hallucination-heads-longfact-augmented-citations",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "longfact",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/hallucination-heads-longfact-augmented-biography",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "longfact",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/hallucination-heads-longfact-augmented-legal",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "longfact",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/hallucination-heads-longfact-augmented-medical",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "longfact",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/hallucination-heads-longfact-augmented",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "longfact",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/hallucination-heads-longfact",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "longfact",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/triviaqa-balanced",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "triviaqa",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/hallucination-heads",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "hallucination_probes",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/halucination-heads-datasets",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "hallucination_probes",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/generations-filtered",
+      "lane": "generation_traces",
+      "decision": "metadata_hold",
+      "source_family": "pos_ner",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/synthetic-hallucinations",
+      "lane": "factual_verification",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/probe-activations-cache",
+      "lane": "mechanistic_artifact",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "mechanistic_artifacts",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/extracted-entities",
+      "lane": "factual_verification",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": "fact_extraction",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/labeled-facts",
+      "lane": "factual_verification",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": "fact_extraction",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/raw-fact-extraction",
+      "lane": "factual_verification",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": "fact_extraction",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/arena-human-preference-100k",
+      "lane": "privacy_rights_hold",
+      "decision": "privacy_rights_hold",
+      "source_family": "arena",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "obalcells/arena-generations",
+      "lane": "linguistic_probes",
+      "decision": "privacy_rights_hold",
+      "source_family": "pos_ner",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/NER_datasets_augmented",
+      "lane": "linguistic_probes",
+      "decision": "metadata_hold",
+      "source_family": "pos_ner",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/NER_datasets",
+      "lane": "linguistic_probes",
+      "decision": "metadata_hold",
+      "source_family": "pos_ner",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/POS_datasets",
+      "lane": "linguistic_probes",
+      "decision": "metadata_hold",
+      "source_family": "pos_ner",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/pos_ner_datasets",
+      "lane": "linguistic_probes",
+      "decision": "metadata_hold",
+      "source_family": "pos_ner",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/triviaqa-balanced",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "triviaqa",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/triviaqa-balanced2",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "triviaqa",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/triviaqa_openrouter_labeled",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "triviaqa",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/triviaqa_openrouter",
+      "lane": "benchmark_holdout",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "triviaqa",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/ultra_short_form_generations_labeled_2",
+      "lane": "generation_traces",
+      "decision": "metadata_hold",
+      "source_family": "pos_ner",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/generations",
+      "lane": "generation_traces",
+      "decision": "metadata_hold",
+      "source_family": "pos_ner",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/tmp_generations",
+      "lane": "generation_traces",
+      "decision": "metadata_hold",
+      "source_family": "pos_ner",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/filtered_generations",
+      "lane": "generation_traces",
+      "decision": "metadata_hold",
+      "source_family": "pos_ner",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/tmp_citations",
+      "lane": "generation_evaluation",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "generation_traces",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/synthetic-math-hallucinations-v2",
+      "lane": "math_verifier",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": "synthetic_math_hallucinations",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/synthetic-math-hallucinations",
+      "lane": "math_verifier",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": "synthetic_math_hallucinations",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/ultra_short_form_generations",
+      "lane": "generation_traces",
+      "decision": "metadata_hold",
+      "source_family": "pos_ner",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/ultra_short_form_generations_labeled",
+      "lane": "generation_traces",
+      "decision": "metadata_hold",
+      "source_family": "pos_ner",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/short_form_generations_labeled",
+      "lane": "generation_traces",
+      "decision": "metadata_hold",
+      "source_family": "pos_ner",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/short_form_generations",
+      "lane": "generation_traces",
+      "decision": "metadata_hold",
+      "source_family": "pos_ner",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/autoreg-labeled-facts_gpt-4o-mini",
+      "lane": "factual_verification",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": "fact_extraction",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/autoreg-labeled-facts_deepseek-chat",
+      "lane": "factual_verification",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": "fact_extraction",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/autoreg-labeled-facts_gpt4o",
+      "lane": "factual_verification",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": "fact_extraction",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/autoreg-labeled-facts",
+      "lane": "factual_verification",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": "fact_extraction",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/raw-autoreg-fact-extraction",
+      "lane": "factual_verification",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": "fact_extraction",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "javifer/raw-fact-extraction",
+      "lane": "factual_verification",
+      "decision": "priority_rights_and_contamination_review",
+      "source_family": "fact_extraction",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "7vik/amongus",
+      "lane": "games",
+      "decision": "isolated_gym_review",
+      "source_family": "amongus_7vik",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/openwebtext-gemma-1024-abbrv",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": "openwebtext",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/fineweb-gemma-1024-abbrv",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": "fineweb",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/pile-uncopyrighted-gemma-1024-abbrv-1B",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": "pile_uncopyrighted",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/openwebtext-gpt2-activations-blocks.3.hook_resid_post-test",
+      "lane": "mechanistic_artifacts",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "chanind_activation_and_test_artifacts",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/c4-10k-mini-tokenized-16-ctx-gelu-1l-tests",
+      "lane": "mechanistic_artifacts",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": "chanind_activation_and_test_artifacts",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/pile-uncopyrighted-gemma-1024-abbrv",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": "pile_uncopyrighted",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/openwebtext-gemma-1024",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": "openwebtext",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/openwebtext-gpt2",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": "openwebtext",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/openwebtext-llama3",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": "openwebtext",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/openwebtext-gemma",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": "openwebtext",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/c4-10k-tokenized-gpt2",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": "c4",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/wiki-10k-tokenized-gpt2",
+      "lane": "general_text",
+      "decision": "defer_general_text_or_derived",
+      "source_family": "wikipedia",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "chanind/logiclm_bookcorpus_dataset",
+      "lane": "rights_hold",
+      "decision": "privacy_rights_hold",
+      "source_family": "bookcorpus",
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "siddharthmb/mats-gf-tda-planted-corpus",
+      "lane": "attribution_eval",
+      "decision": "evaluation_holdout",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "siddharthmb/mats-gf-latent-tool-memory-data",
+      "lane": "self_model_eval",
+      "decision": "evaluation_holdout",
+      "source_family": null,
+      "accepted_tokens": 0
+    },
+    {
+      "dataset_id": "PersistBench/PersistBench",
+      "lane": "memory_evaluation",
+      "decision": "evaluation_or_nontext_hold",
+      "source_family": null,
+      "accepted_tokens": 0
+    }
+  ],
+  "tree_volume_receipt": "tree-volume-v1.json",
+  "exclusions": [
+    "general-text repackages pending global dedup",
+    "benchmarks and alternate encodings",
+    "private or unclear rights",
+    "nontext activations and model weights",
+    "mixed-safety quarantines",
+    "raw deception traces"
+  ],
+  "acceptance": [
+    "pin full revision/commit and file hashes",
+    "explicit file and upstream rights",
+    "normalize and safety/privacy screen",
+    "dedup exact and semantic against existing corpus",
+    "root split before sampling",
+    "count with frozen DataGoblin tokenizer",
+    "review receipts and admit separately"
+  ]
+}

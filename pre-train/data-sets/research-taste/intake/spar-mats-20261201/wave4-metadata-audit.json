@@ -1,0 +1,89 @@
+{
+  "schema_version": "roster-metadata-audit-v1",
+  "state": "metadata_integrity_pass_content_dedup_pending",
+  "source_base_commit": "f7e90886bd56f26ac40f672c0c6eb4a64b61ca86",
+  "checks": {
+    "unique_dataset_ids": true,
+    "unique_github_seed_urls": true,
+    "unique_hf_profile_urls": true,
+    "zero_accepted_tokens": true,
+    "profile_id_crosslinks": true
+  },
+  "prior_counts": {
+    "mats_people": 65,
+    "spar_teams": 30,
+    "unique_spar_fellow_names": 122,
+    "distinct_named_people": 187,
+    "github_urls": 84,
+    "personal_github_mats": 26,
+    "spar_report_linked_projects": 15,
+    "hf_dataset_bearing_profiles": 9,
+    "hf_public_dataset_count_sum": 92,
+    "hf_named_dataset_ids": 82
+  },
+  "counts": {
+    "mats_people": 100,
+    "spar_teams": 42,
+    "unique_spar_fellow_names": 140,
+    "distinct_named_people": 240,
+    "github_urls": 100,
+    "personal_github_mats": 33,
+    "spar_report_linked_projects": 16,
+    "hf_dataset_bearing_profiles": 12,
+    "hf_public_dataset_count_sum": 113,
+    "hf_named_dataset_ids": 103
+  },
+  "profiles": {
+    "profiles_with_public_datasets": 12,
+    "verified_empty_profiles": 10,
+    "candidate_empty_profiles": 1,
+    "reported_personal_dataset_count_sum": 113,
+    "named_personal_dataset_ids": 100,
+    "associated_dataset_ids": 3,
+    "accepted_tokens": 0
+  },
+  "known_family_groups": [
+    {
+      "family": "truthfulqa_variants",
+      "ids": [
+        "lauritowal/truthful_qa",
+        "lauritowal/trutuful_qa",
+        "lauritowal/trutuful_qa_2",
+        "lauritowal/your_transformed_truthful_qa"
+      ],
+      "disposition": "holdout all; content overlap unmeasured"
+    },
+    {
+      "family": "jett_stories_unresolved_upstream",
+      "ids": [
+        "jettjaniak/stories-tokenized-v02-test2",
+        "jettjaniak/stories-tokenized-v02-test",
+        "jettjaniak/tok-debug",
+        "jettjaniak/chunks3",
+        "jettjaniak/chunks2",
+        "jettjaniak/chunks1",
+        "jettjaniak/chunks0",
+        "jettjaniak/st0"
+      ],
+      "disposition": "decode and compare story roots before additive token accounting"
+    },
+    {
+      "family": "chess_sae",
+      "ids": [
+        "adamkarvonen/chess_sae_individual_games_filtered",
+        "adamkarvonen/chess_sae_individual_games",
+        "adamkarvonen/chess_sae_text",
+        "adamkarvonen/chess_sae_test",
+        "adamkarvonen/chess_sae"
+      ],
+      "disposition": "overlap suspected; content overlap unmeasured"
+    }
+  ],
+  "coverage_limits": [
+    "SPAR older Airtable census unresolved",
+    "MATS archive selective; not comprehensive",
+    "direct Hub API unavailable; Chanin full listing unavailable",
+    "profile counts are snapshot counts; no private dataset inference",
+    "no dataset body download, exact tokenization or record-level deduplication"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "dg-chess-probe-custody-revision-v2",
+  "status": "implemented_not_executed_with_python_chess",
+  "parent_commit": "e9e4100ae6999df78ec7e96e8a20a27b60ea7c32",
+  "changes": [
+    "Parse legal probe transcripts with one or more plies; candidate minimum stays 16.",
+    "Store full short probe root or first 16 plies and reject a candidate matching any stored prefix.",
+    "Require v2-specific pinned holdout flag and full Parquet row coverage; use new ledger tables.",
+    "Tokenizer not needed for source holdout scan."
+  ],
+  "tests": "test_chess_probe_custody.py added; no python-chess package available in runtime. These tests are not claimed passed.",
+  "limitations": [
+    "Global corpus dedup and source rights pending.",
+    "Short opening holdouts can exclude many legal candidates. Measure exclusion rate before scaling.",
+    "Older candidate output cannot be retroactively certified by this patch."
+  ],
+  "accepted_tokens": 0
+}

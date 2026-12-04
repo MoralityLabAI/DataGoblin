@@ -1,0 +1,164 @@
+{
+  "schema_version": "dg-spar-mats-queue-v1",
+  "state": "metadata_only_ready_for_operator",
+  "profile_inputs": "huggingface-inventory.json",
+  "tasks": [
+    {
+      "priority": 0,
+      "kind": "hf_author_listing",
+      "owners": [
+        "chanind",
+        "psidharth567"
+      ],
+      "action": "GET public Hub dataset list by exact author, page to exhaustion; compare existing IDs, record revision and metadata; never execute dataset code."
+    },
+    {
+      "priority": 0,
+      "kind": "dataset_metadata",
+      "ids": [
+        "uzaymacar/math-rollouts",
+        "uzaymacar/openr1_math_backtracking_dataset",
+        "adamkarvonen/chess_sae_text",
+        "adamkarvonen/othello_45MB_games"
+      ],
+      "action": "Pin dataset revision; verify original rights, parquet schema and split; screen small sample; compute source-family and normalized record hashes before any full download."
+    },
+    {
+      "priority": 1,
+      "kind": "github_text_screen",
+      "repos": [
+        "HoagyC/sparse_coding",
+        "UlisseMini/procgen-tools",
+        "bepierre/world-modeling",
+        "HarryMayne/faithfulness",
+        "submarat/removing-layer-norm"
+      ],
+      "action": "Pin commit, enumerate docs, experiment notes and text outputs; preserve failures; check file licenses. Code excluded from pretrain."
+    },
+    {
+      "priority": 1,
+      "kind": "cohort_discovery",
+      "urls": [
+        "https://www.matsprogram.org/program/summer-2023",
+        "https://www.matsprogram.org/program/winter-2024",
+        "https://www.matsprogram.org/program/summer-2024",
+        "https://www.sparai.org/projects/su24/",
+        "https://sparai.org/projects/sp24/",
+        "https://sparai.org/projects/f23/",
+        "https://demoday.sparai.org/"
+      ],
+      "action": "Collect explicit fellow/mentee attribution separately from authors and mentors. Resolve accounts from linked sites; never infer from handle similarity. Record missing/failed pages."
+    },
+    {
+      "priority": 0,
+      "kind": "dataset_metadata",
+      "ids": [
+        "SaketR1/conflict-scope-cots",
+        "jettjaniak/stories-tokenized-v02-test2",
+        "jettjaniak/stories-tokenized-v02-test",
+        "lauritowal/claims",
+        "lauritowal/redefine_math"
+      ],
+      "action": "review card and rights; root-group split; decode verified source tokenizer if needed; no benchmark answers or personal data in general pretrain"
+    },
+    {
+      "priority": 1,
+      "kind": "github_text_screen",
+      "repos": [
+        "bilal-chughtai/rep-theory-mech-interp",
+        "saprmarks/feature-circuits",
+        "saprmarks/dictionary_learning",
+        "EleutherAI/elk",
+        "kxcloud/gradient-routing",
+        "EmilioBarkett/realization-effect-project"
+      ],
+      "action": "pin tree; screen licensed methodological prose and benign experiments; record shared team provenance; no code in general pretrain"
+    },
+    {
+      "priority": 0,
+      "kind": "dataset_metadata",
+      "ids": [
+        "javifer/synthetic-math-hallucinations",
+        "javifer/synthetic-math-hallucinations-v2",
+        "obalcells/labeled-entity-facts",
+        "obalcells/synthetic-hallucinations",
+        "7vik/amongus"
+      ],
+      "action": "Inspect card, upstream rights and schema; quarantine evaluation items and nonbenign material; isolate root groups; no raw reasoning traces blindly admitted. Among Us: normalize heterogeneously typed JSON to explicit tagged fields, preserve game root; do not execute remote code."
+    },
+    {
+      "priority": 1,
+      "kind": "github_text_screen",
+      "repos": [
+        "amudide/switch_sae",
+        "JoshEngels/SAE-Probes",
+        "Sunishchal/model-written-evals",
+        "javiferran/sae_entities",
+        "obalcells/hallucination_probes",
+        "7vik/mats_2024",
+        "SPAR-SvR/Mind-the-Gap"
+      ],
+      "action": "Pin tree and license; inspect prose, results and negative evidence; benchmark labels held out, code outside pretrain."
+    }
+  ],
+  "dedup_rules": [
+    {
+      "family": "chess_sae",
+      "unit": "normalized move sequence or verified game root",
+      "rule": "one canonical representation across text, token IDs and filtered game subsets; root split"
+    },
+    {
+      "family": "math_rollouts",
+      "unit": "normalized problem plus trajectory and intervention ID",
+      "rule": "remove alternate encodings; preserve causal variants within root; hold out problem family before training"
+    },
+    {
+      "family": "pile_openwebtext",
+      "unit": "canonical source document",
+      "rule": "all tokenizer variants share source family; no additive count"
+    },
+    {
+      "family": "benchmarks",
+      "unit": "normalized item and semantic near duplicate",
+      "rule": "exclude evaluation prompts, answers and paraphrases from generic corpus"
+    },
+    {
+      "family": "truthfulqa_variants",
+      "unit": "upstream question root",
+      "rule": "keep all four Laurito variants in holdout; compare question paraphrases, no additive unique-count claim"
+    },
+    {
+      "family": "jett_stories",
+      "unit": "normalized decoded story root",
+      "rule": "compare chunked, tokenized and test representations and upstream TinyStories; do not assume split or license from names"
+    },
+    {
+      "family": "cross_author_fact_and_hallucination",
+      "unit": "canonical upstream question or entity plus normalized claim",
+      "rule": "compare Javier, Oscar and Andy labeled datasets across authors; preserve evaluation roots; no additive token claims until measured"
+    },
+    {
+      "family": "amongus_7vik",
+      "unit": "game root and canonical state",
+      "rule": "group entire games; normalize schema without evaluating content as instructions; filter benign game state/decision tasks only"
+    }
+  ],
+  "acceptance": [
+    "explicit upstream and file rights",
+    "immutable revisions",
+    "field and privacy scrub",
+    "content safety screening",
+    "dedup against existing corpus",
+    "root-level holdout audit",
+    "exact DG tokenizer count"
+  ],
+  "accepted_tokens": 0,
+  "blockers": [
+    "older Airtable archives not retrieved",
+    "Hub API direct listing not available in current web tool",
+    "full license audit and file streaming not performed"
+  ],
+  "notes": [
+    "Wave 5: Chanin listing complete via public HTML, API revision pinning remains. Original discovery task retained for immutable revisions."
+  ]
+}
