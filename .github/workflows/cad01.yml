@@ -32,8 +32,12 @@ jobs:
       - run: python research/categorical_adjoint/cad08.py --native --seeds 3109 > cad08-native-receipt.json
       - run: python research/categorical_adjoint/cad09.py > cad09-receipt.json
       - run: python research/categorical_adjoint/cad09.py --native --seeds 4303 > cad09-native-receipt.json
+      - run: python research/categorical_adjoint/cad10.py > cad10-receipt.json
+      - run: python research/categorical_adjoint/cad10.py > cad10-replay.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: cad-receipts
-          path: '*-receipt.json'
+          path: |
+            *-receipt.json
+            *-replay.json
