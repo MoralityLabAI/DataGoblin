@@ -1,0 +1,107 @@
+{
+  "source_commit": "790814fd29f68b4219b3f825b52f1c179f4bd333",
+  "runs": {
+    "gdm01": {
+      "stdout_sha256": "ce67061556aac6fb611f3e0fee96605d8a7cc1cdd46d070ba9a55293776b2209",
+      "output_rows": 512,
+      "source_blob": "929c405a6afa06a2467e1b6fa7d969a2a29e0d55",
+      "command": "python papers/mining/gdm01.py --self-test --seeds 32 --records",
+      "wall": "0m2.304s"
+    },
+    "gdm02": {
+      "stdout_sha256": "32ab75810b41a328688fcc71ef1b7ccac8f30217f4813e80bdea671e17cb3fa3",
+      "output_rows": 432,
+      "source_blob": "1301f02a99cab535f7c4511dd7a99f7664adae88",
+      "command": "python papers/mining/gdm02.py --self-test --seeds 12 --dev-seeds 8 --records",
+      "wall": "0m9.075s",
+      "gate": 0.35
+    },
+    "rta01": {
+      "stdout_sha256": "af38e703bef84dbdc8b55188f6162906febc6d851964ecfa31cb0465bc0cdec5",
+      "output_rows": 2268,
+      "source_blob": "41a53c1c2327d87ee441219925b6a54dffc92712",
+      "command": "python papers/mining/rta01.py --self-test --records --export /tmp/rta01-data",
+      "wall": "0m4.285s",
+      "train_rows": [
+        1383,
+        1529,
+        1374
+      ]
+    },
+    "rta01-confirm": {
+      "stdout_sha256": "c035def06c2f301f28ce661db0eaddb2c57d7478fa72ac7bfe941d2e5968b814",
+      "output_rows": 0,
+      "source_blob": "9f8bdd4ca56eec6813bd58c77b8af63725459e6c",
+      "command": "python papers/mining/rta01_confirm.py",
+      "wall": "0m9.872s",
+      "transfer_intervals": [
+        {
+          "a": "expected",
+          "b": "realized",
+          "roots": 96,
+          "difference": 0.01094540969717462,
+          "lo": 0.0071489130070033794,
+          "hi": 0.014475689765252372
+        },
+        {
+          "a": "expected",
+          "b": "outcome",
+          "roots": 96,
+          "difference": 0.031192432406918116,
+          "lo": 0.024715107869771186,
+          "hi": 0.037549552674952205
+        },
+        {
+          "a": "guarded",
+          "b": "greedy",
+          "roots": 96,
+          "difference": 0.1432643808149889,
+          "lo": 0.11153272983436391,
+          "hi": 0.17595603708455262
+        },
+        {
+          "a": "guarded",
+          "b": "depth2",
+          "roots": 96,
+          "difference": -0.007250087852773133,
+          "lo": -0.014297176525931323,
+          "hi": 0.0007914877883515559
+        },
+        {
+          "a": "guarded",
+          "b": "expected",
+          "roots": 96,
+          "difference": 0.0034650881236476796,
+          "lo": 0.0016793306391461437,
+          "hi": 0.005559342141120199
+        }
+      ]
+    },
+    "rta02": {
+      "stdout_sha256": "340079c7fa55b8fa9e9779ece927fac3fc90ce6613a762a9cc5aa36e06fe432a",
+      "output_rows": 2016,
+      "source_blob": "5793805dbbb22ee100fe707565bc1857ba22fd85",
+      "command": "node papers/mining/rta02.js",
+      "wall": "0m4.232s",
+      "compact_report_exact": true,
+      "transfer_factorial": {
+        "mean": 4.705910591461094e-05,
+        "interval": [
+          0,
+          0.00014117731774383283
+        ],
+        "roots": 36
+      }
+    },
+    "rta02-pair": {
+      "stdout_sha256": "4d9e31c5f16d2222e6703886323c8bac2f3fcad27b0c74501bec43b4a99001b3",
+      "output_rows": 3528,
+      "source_blob": "99f34675b226133f1d74c5ceb13a0d065bbf7956",
+      "command": "node papers/mining/rta02_pair.js",
+      "wall": "0m4.469s",
+      "compact_report_exact": true,
+      "paired_comparisons": 504,
+      "max_difference": 0.0
+    }
+  }
+}
