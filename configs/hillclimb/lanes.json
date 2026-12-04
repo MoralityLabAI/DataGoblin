@@ -7,6 +7,16 @@
       "siblings": ["LoopedTransformers"],
       "marker": "experiments/slt_pattern_engineering/pilot.mjs"
     },
+    "slt_lcd_source": {
+      "env": "DATAGOBLIN_SLT_LCD_SOURCE",
+      "siblings": ["lcd-pinned"],
+      "marker": "experiments/lcd_campaign/inky_qual.py"
+    },
+    "slt_lean": {
+      "env": "DATAGOBLIN_SLT_LEAN",
+      "siblings": ["lean-4.34.1-linux"],
+      "marker": "bin/lean"
+    },
     "adapter_bits": {
       "env": "DATAGOBLIN_ADAPTER_BITS",
       "siblings": ["adapter-bits", "Compactification-Theory"],
@@ -108,11 +118,49 @@
         "slt_bpd_revision",
         "slt_bpd_revision_audit",
         "slt_bpd_phase",
-        "slt_bpd_phase_audit"
+        "slt_bpd_phase_audit",
+        "slt_bpd03_export",
+        "slt_bpd03_audit"
       ]
     }
   },
   "recipes": {
+    "slt_bpd03_export": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "1G"},
+      "requires": ["looped_transformers", "slt_lcd_source", "slt_lean"],
+      "description": "Build SLT-BPD-03 verified train-only trajectories and disjoint development roots. No model calls or promotion.",
+      "cwd": "{looped_transformers}",
+      "argv": ["{python}", "-m", "experiments.slt_bpd03.run", "build",
+               "--out", "{out}", "--lcd", "{slt_lcd_source}", "--lean", "{slt_lean}/bin/lean",
+               "--seed", "{fixture_seed}", "--train-per-family", "{train_per_family}",
+               "--calibration-per-family", "{calibration_per_family}", "--dev-per-family", "{dev_per_family}"],
+      "mkdir_out": true,
+      "params": {
+        "fixture_seed": {"type": "int", "min": 1, "max": 2147483647, "default": 4103},
+        "train_per_family": {"type": "int", "min": 1, "max": 12, "default": 2},
+        "calibration_per_family": {"type": "int", "min": 1, "max": 8, "default": 2},
+        "dev_per_family": {"type": "int", "min": 1, "max": 6, "default": 2}
+      }
+    },
+    "slt_bpd03_audit": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "1G"},
+      "requires": ["looped_transformers", "slt_lcd_source", "slt_lean"],
+      "description": "Replay solver, Lean kernel, train-only export, split custody and artifact digests. No promotion.",
+      "cwd": "{looped_transformers}",
+      "argv": ["{python}", "-m", "experiments.slt_bpd03.run", "audit",
+               "--out", "{out}", "--input", "{bundle}", "--lcd", "{slt_lcd_source}", "--lean", "{slt_lean}/bin/lean",
+               "{credit?--credit}", "{training?--training}"],
+      "mkdir_out": true,
+      "params": {
+        "bundle": {"type": "path", "kind": "dir"},
+        "credit": {"type": "path", "kind": "dir", "optional": true},
+        "training": {"type": "path", "kind": "dir", "optional": true}
+      }
+    },
     "slt_bpd_phase": {
       "tier": "offline",
       "timeout_seconds": 240,
