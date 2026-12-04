@@ -97,8 +97,8 @@ def data(family, seed, native):
         from datagoblin.training_gym.rlt_gym.tasks import generate_tasks, reference_answer, verify
         tasks = [t for t in generate_tasks(seed, 128) if t['family'] == family]
         by = {s: [t for t in tasks if t['split'] == s] for s in ('train','calibration','ordinary_test','ood_test')}
-        sources = dict(train=by['train'][:96], candidate=by['train'][96:], dev=by['calibration'][:64],
-                       gate=by['calibration'][64:], confirm=by['ordinary_test'], ood=by['ood_test'])
+        sources = dict(train=by['train'], candidate=by['train'], dev=by['calibration'],
+                       gate=by['calibration'], confirm=by['ordinary_test'], ood=by['ood_test'])
     rng = random.Random(seed)
     seen, result, manifests = set(), {}, {}
     for split, size in sizes.items():

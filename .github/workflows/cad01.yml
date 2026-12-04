@@ -24,6 +24,8 @@ jobs:
       - run: python research/categorical_adjoint/cad04.py > cad04-receipt.json
       - run: python research/categorical_adjoint/cad05.py > cad05-receipt.json
       - run: python research/categorical_adjoint/cad05.py --native --seeds 613 > cad05-native-receipt.json
+      - run: python research/categorical_adjoint/cad06.py > cad06-receipt.json
+      - run: python research/categorical_adjoint/cad06.py --native --seeds 613 > cad06-native-receipt.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
