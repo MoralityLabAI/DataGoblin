@@ -61,10 +61,97 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "slt_finite_pilot", "slt_pointer_stages", "slt_pointer_mala", "slt_continuous_control", "slt_llc_reference", "slt_horizon_control", "slt_horizon_short", "slt_eval_discovery", "slt_eval_resolution", "slt_variance_allocation", "slt_amortized_fit", "slt_amortized_evaluate", "slt_amortized_audit", "slt_multifidelity_fit", "slt_multifidelity_evaluate", "slt_multifidelity_audit", "slt_symmetry", "slt_symmetry_audit"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "slt_finite_pilot", "slt_pointer_stages", "slt_pointer_mala", "slt_continuous_control", "slt_llc_reference", "slt_horizon_control", "slt_horizon_short", "slt_eval_discovery", "slt_eval_resolution", "slt_variance_allocation", "slt_amortized_fit", "slt_amortized_evaluate", "slt_amortized_audit", "slt_multifidelity_fit", "slt_multifidelity_evaluate", "slt_multifidelity_audit", "slt_symmetry", "slt_symmetry_audit", "slt_directional_fit", "slt_directional_evaluate", "slt_directional_audit"]
     }
   },
   "recipes": {
+    "slt_directional_fit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Freeze SLT-09 directional-regret policy from the public SLT-08 receipt. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/directional.py",
+        "fit",
+        "{receipt}",
+        "--out",
+        "{out}/policy.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_directional_evaluate": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public frozen directional-regret and matched curriculum pilot. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/directional.py",
+        "evaluate",
+        "{policy}",
+        "--out",
+        "{out}/directional.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "policy": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_directional_audit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Replay SLT-09 oracle labels, decisions and frozen conditional regret. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/directional_audit.py",
+        "{receipt}",
+        "{policy}",
+        "{fit_receipt}",
+        "--out",
+        "{out}/audit.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        },
+        "policy": {
+          "type": "path",
+          "kind": "file"
+        },
+        "fit_receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
     "slt_symmetry": {
       "tier": "offline",
       "timeout_seconds": 180,
