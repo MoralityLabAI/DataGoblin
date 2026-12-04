@@ -20,6 +20,7 @@ jobs:
       - run: python research/categorical_adjoint/cad01.py > cad01-receipt.json
       - run: python research/categorical_adjoint/cad02.py > cad02-receipt.json
       - run: python research/categorical_adjoint/cad03.py > cad03-receipt.json
+      - run: python research/categorical_adjoint/cad04.py > cad04-receipt.json
       - uses: actions/upload-artifact@v4
         with:
           name: cad-receipts
@@ -27,3 +28,4 @@ jobs:
             cad01-receipt.json
             cad02-receipt.json
             cad03-receipt.json
+            cad04-receipt.json
