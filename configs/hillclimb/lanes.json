@@ -61,10 +61,100 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "slt_finite_pilot", "slt_pointer_stages", "slt_pointer_mala", "slt_continuous_control", "slt_llc_reference", "slt_horizon_control", "slt_horizon_short", "slt_eval_discovery", "slt_eval_resolution", "slt_variance_allocation", "slt_amortized_fit", "slt_amortized_evaluate", "slt_amortized_audit", "slt_multifidelity_fit", "slt_multifidelity_evaluate", "slt_multifidelity_audit", "slt_symmetry", "slt_symmetry_audit", "slt_directional_fit", "slt_directional_evaluate", "slt_directional_audit", "slt_finite_dose", "slt_finite_dose_audit", "slt_sustained", "slt_sustained_audit", "slt_constructive", "slt_constructive_audit", "slt_relational", "slt_relational_audit", "slt_stability", "slt_stability_audit"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "slt_finite_pilot", "slt_pointer_stages", "slt_pointer_mala", "slt_continuous_control", "slt_llc_reference", "slt_horizon_control", "slt_horizon_short", "slt_eval_discovery", "slt_eval_resolution", "slt_variance_allocation", "slt_amortized_fit", "slt_amortized_evaluate", "slt_amortized_audit", "slt_multifidelity_fit", "slt_multifidelity_evaluate", "slt_multifidelity_audit", "slt_symmetry", "slt_symmetry_audit", "slt_directional_fit", "slt_directional_evaluate", "slt_directional_audit", "slt_finite_dose", "slt_finite_dose_audit", "slt_sustained", "slt_sustained_audit", "slt_constructive", "slt_constructive_audit", "slt_relational", "slt_relational_audit", "slt_stability", "slt_stability_audit", "slt_radius", "slt_radius_audit", "slt_boundary_probe", "slt_boundary_probe_audit"]
     }
   },
   "recipes": {
+    "slt_radius": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public SLT-15 radius sweep and adaptive cap across 12 seeds. CPU only; no promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/radius.py",
+        "--out",
+        "{out}/radius.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_radius_audit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Replay public SLT-15 radius, graph and prediction receipts.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/radius.py",
+        "--audit",
+        "{receipt}",
+        "--out",
+        "{out}/audit.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_boundary_probe": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public SLT-15B forced-radius stress; stress updates never adopted. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/boundary_probe.py",
+        "--out",
+        "{out}/probe.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_boundary_probe_audit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Replay forced-radius graph and oracle prediction receipts.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/boundary_probe.py",
+        "--audit",
+        "{receipt}",
+        "--out",
+        "{out}/audit.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
     "slt_stability": {
       "tier": "offline",
       "timeout_seconds": 180,
