@@ -1,0 +1,82 @@
+name: DOM-RLT CPU reproduction and development
+on:
+  push:
+    branches: [research/dom-rlt-03]
+    paths: ['research/dom_rlt/**', '.github/workflows/dom-rlt.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dom-rlt-${{ github.ref }}
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+env:
+  CUDA_VISIBLE_DEVICES: "-1"
+  MKL_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  PYTHONPATH: src
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13.5"
+      - run: python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install numpy==2.3.5
+      - name: Verify receipt and rerun all 36 historical fits
+        run: |
+          mkdir "$RUNNER_TEMP/dom-rlt-history"
+          out="$RUNNER_TEMP/dom-rlt-history"
+          cd research/dom_rlt
+          python verify.py > "$out/corpus.json"
+          prlimit --as=4294967296 /usr/bin/time -v -o "$out/01-resources.txt" \
+            python history/run.py --out "$out/01" > "$out/01.log"
+          prlimit --as=4294967296 /usr/bin/time -v -o "$out/02-resources.txt" \
+            python history/followup/run.py --out "$out/02" > "$out/02.log"
+          (cd "$out"; python "$GITHUB_WORKSPACE/research/dom_rlt/history/followup/diagnose.py" > diagnostic.log)
+          python verify.py --replay01 "$out/01/results.json" --replay02 "$out/02/results.json" \
+            --diagnostic "$out/diagnostic.json" > "$out/verified.json"
+          cat "$out/verified.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dom-rlt-history-replay
+          path: ${{ runner.temp }}/dom-rlt-history
+          retention-days: 30
+  develop:
+    needs: reproduce
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13.5"
+      - run: python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install numpy==2.3.5 pyyaml==6.0.3
+      - name: Fit matched development arms and export verified train trajectories
+        run: |
+          mkdir "$RUNNER_TEMP/dom-rlt-development"
+          out="$RUNNER_TEMP/dom-rlt-development"
+          prlimit --as=4294967296 /usr/bin/time -v -o "$out/development-resources.txt" \
+            python research/dom_rlt/train.py --out "$out/fit" | tee "$out/development.log"
+          python research/dom_rlt/audit.py "$out/fit/results.json" > "$out/verified.json"
+          cat "$out/verified.json"
+          cat "$out/development-resources.txt"
+          prlimit --as=4294967296 python research/dom_rlt/export.py --out "$out/corpus" > "$out/export.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dom-rlt-development
+          path: ${{ runner.temp }}/dom-rlt-development
+          retention-days: 30

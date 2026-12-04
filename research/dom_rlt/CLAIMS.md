@@ -1,0 +1,13 @@
+# DOM-RLT scientific claim ledger
+
+| Claim | Status and evidence | Boundary |
+| --- | --- | --- |
+| DominoTree v4 gains accepted draft length from path-conditioned scoring | Published inference result. [DominoTree v4, Appendix D](https://arxiv.org/html/2607.08642v4#A4) | Motivates the marginal, shared and path ladder. Neural training transfer is an empirical hypothesis. |
+| DOM-RLT-01 showed native saturation despite much better conditional auxiliary loss | Historical negative. All six arms were 768/768 on primary OOD8. Sibling swaps succeeded in multiple controls too. [Archive](history/REPORT.md#dom-rlt-01) | Auxiliary prediction and swap competence alone do not identify native improvement. |
+| DOM-RLT-02 did not establish improvement from path-conditioned correction | Historical negative. Conditional 113/768, static 115/768 and exact stepwise 128/768 at final OOD8. [Archive](history/REPORT.md#dom-rlt-02) | Exploratory three-seed finite-world comparisons. |
+| Corpus produces verified disambiguation examples | Independently replayed. 1,314 train-only pairs, 714 roots, 600 depth-four and 714 depth-six examples. [Independent verifier](verify.py) | This is verifier replay, not evidence of learning. |
+| RLT reliably improves completion over direct or damped feedback | Prior LoopedTransformers trials did not establish it. [RLT-02](https://github.com/MoralityLabAI/LoopedTransformers/blob/68eb6f1c2cca99809e83142f6802c429decb6d3a/research/lean_cgrt_hrm400/results/rlt02/RLT-long-report.md) | Keep clock placement and coefficient matching explicit. |
+| Preserving predictive signatures characterizes exact decoding | Kernel-checkable finite statement plus paper derivation for log-score information, Gibbs susceptibility and singular scaling. [Theory](THEORY.md) | Controlled queries can refine the passive quotient. |
+| Mode supervision or predictive correction yields a more useful acquired mechanism | Development hypothesis tested by paired head-free outcomes, mode probes and controlled interventions. [Protocol](README.md) | Native improvements require independent confirmation before transfer. |
+| BPD sensitivity predicts beneficial training gradients prospectively | Development hypothesis tested using observed one-step NLL gain. [Measurement](measure.py) | Physical boundary sensitivity is an observable local quantity. |
+| ECTL selection increases capability gained per training compute | Development hypothesis tested against stratified uniform, random and loss selection. [Protocol](README.md) | Finite Bayesian information value and neural optimizer gain are different estimands. |
