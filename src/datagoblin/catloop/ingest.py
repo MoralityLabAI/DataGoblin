@@ -31,8 +31,11 @@ def digest(value: Any) -> str:
     return hashlib.sha256(canonical(value).encode()).hexdigest()
 
 
-def load_verifier(root: Path, expected_sha256: str) -> ModuleType:
-    path = root.resolve() / "research" / "catloop" / "gym.py"
+def load_verifier(root: Path, expected_sha256: str, version: str = "legacy") -> ModuleType:
+    paths = {"legacy": "gym.py", "tail": "tail_gym.py"}
+    if version not in paths:
+        raise ValueError("unknown CATLOOP verifier")
+    path = root.resolve() / "research" / "catloop" / paths[version]
     if hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha256:
         raise ValueError("CATLOOP verifier source does not match the reviewed SHA-256")
     spec = importlib.util.spec_from_file_location("_reviewed_catloop_verifier", path)
@@ -110,10 +113,11 @@ def replay(records: list[dict[str, Any]], verifier: ModuleType, expected_sha256:
                         "training_ready": False, "baby_goblin_fit_executed": False}}
 
 
-def ingest(source: Path, root: Path, expected_sha256: str, out: Path) -> dict[str, Any]:
+def ingest(source: Path, root: Path, expected_sha256: str, out: Path,
+           version: str = "legacy") -> dict[str, Any]:
     if source.stat().st_size > MAX_FILE_BYTES:
         raise ValueError("trajectory byte bound")
-    verifier = load_verifier(root, expected_sha256)
+    verifier = load_verifier(root, expected_sha256, version)
     records = [json.loads(line) for line in source.read_text().splitlines() if line.strip()]
     if any(not isinstance(record, dict) for record in records):
         raise ValueError("trajectory rows must be objects")
@@ -134,9 +138,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--catloop-root", type=Path, required=True)
     parser.add_argument("--verifier-sha256", required=True)
+    parser.add_argument("--verifier", choices=("legacy", "tail"), default="legacy")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
-    result = ingest(args.input, args.catloop_root, args.verifier_sha256, args.out)
+    result = ingest(args.input, args.catloop_root, args.verifier_sha256, args.out, args.verifier)
     print(canonical(result))
     return 0
 

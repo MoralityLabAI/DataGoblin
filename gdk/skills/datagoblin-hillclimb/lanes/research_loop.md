@@ -55,3 +55,5 @@ Use `catloop_fixture`, `catloop_import`, and `catloop_tiny_pilot` with the revie
 `catloop_information_audit` takes the pinned CATLOOP-15 receipt. It recomputes empirical conditional information and paired scores from stored counts and outcome bits. This is a nonpromoting development diagnostic; it does not reproduce training or authorize a real model fit.
 
 `catloop_valuation_audit` verifies the pinned CATLOOP-17 coefficient/prediction arithmetic, teacher holdout grid and regret. The H4 ridge uses more recurrent visits than H16 under its instrumented policy. Keep the negative efficiency result; no training promotion.
+
+`catloop_tail_fixture` generates the six-family TG-01 public panel, `catloop_tail_stage` prepares answer-free tasks, and `catloop_tail_import` replays the exact pinned tail verifier and existing curator. These are offline research diagnostics. Preserve failed controls and split custody; no promotion, no sealed evaluation, no real checkpoint training. Use the source-pinned LoopedTransformers checkout.

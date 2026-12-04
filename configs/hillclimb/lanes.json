@@ -79,6 +79,9 @@
         "catloop_counterexample_audit",
         "catloop_information_audit",
         "catloop_valuation_audit",
+        "catloop_tail_fixture",
+        "catloop_tail_stage",
+        "catloop_tail_import",
         "dg_rlt02_capture",
         "dg_rlt02_corpus",
         "dg_rlt02_compare",
@@ -122,6 +125,109 @@
     }
   },
   "recipes": {
+    "catloop_tail_fixture": {
+      "tier": "offline",
+      "timeout_seconds": 240,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "catloop"
+      ],
+      "cwd": "{catloop}",
+      "description": "Generate exact CATLOOP-TG-01 structural fixtures and adversarial controls.",
+      "argv": [
+        "{python}",
+        "-m",
+        "research.catloop.tail_gym",
+        "fixture",
+        "--per-family",
+        "{per_family}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "per_family": {
+          "type": "int",
+          "min": 1,
+          "max": 128,
+          "default": 64
+        }
+      }
+    },
+    "catloop_tail_stage": {
+      "tier": "offline",
+      "timeout_seconds": 60,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "catloop"
+      ],
+      "cwd": "{catloop}",
+      "description": "Stage public CATLOOP-TG-01 tasks without answers.",
+      "argv": [
+        "{python}",
+        "-m",
+        "research.catloop.tail_gym",
+        "stage",
+        "--split",
+        "{split}",
+        "--count",
+        "{count}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "split": {
+          "type": "enum",
+          "choices": [
+            "train",
+            "dev",
+            "test"
+          ],
+          "default": "train"
+        },
+        "count": {
+          "type": "int",
+          "min": 1,
+          "max": 768,
+          "default": 24
+        }
+      }
+    },
+    "catloop_tail_import": {
+      "tier": "offline",
+      "timeout_seconds": 240,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "catloop"
+      ],
+      "description": "Replay the reviewed tail verifier and curate train roots; no training promotion.",
+      "argv": [
+        "{python}",
+        "-m",
+        "datagoblin.catloop.ingest",
+        "--input",
+        "{input}",
+        "--catloop-root",
+        "{catloop}",
+        "--verifier",
+        "tail",
+        "--verifier-sha256",
+        "5522cdee75f8748d186599fe8d75bb7d450505bc168c5479bb1f4368a9381033",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "input": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
     "catloop_valuation_audit": {
       "tier": "offline",
       "timeout_seconds": 60,

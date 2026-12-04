@@ -101,7 +101,8 @@ def audit(data: dict) -> dict:
             pred = predict(model, rows)
             rec = results[name]
             require(len(rec["predictions"]) == 5, "prediction shape")
-            require(all(close(a, b) for a, b in zip(pred, rec["predictions"])), "prediction mismatch")
+            require(all(close(a, b) for a, b in zip(pred, rec["predictions"], strict=True)),
+                    "prediction mismatch")
             target, regret = selection(rows, pred)
             require(target == rec["selected"] and close(regret, rec["regret"]), "ridge regret")
             verified += 1
