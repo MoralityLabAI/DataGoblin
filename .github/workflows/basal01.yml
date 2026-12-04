@@ -1,0 +1,20 @@
+name: BASAL-01 CPU fixtures
+on:
+  pull_request:
+    paths:
+      - 'training/rlt_gym/basal01/**'
+      - '.github/workflows/basal01.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node --check training/rlt_gym/basal01/run.mjs
+      - run: node training/rlt_gym/basal01/audit.mjs
