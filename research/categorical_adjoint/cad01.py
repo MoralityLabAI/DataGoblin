@@ -22,7 +22,7 @@ def pull(cache, w, a):
     dq = ds @ k / math.sqrt(h.shape[-1])
     dk = ds.T @ q / math.sqrt(h.shape[-1])
     parts = (dq, dk, dv)
-    dh = 0.25 * a + sum(d @ wi.T for d, wi in zip(parts, w))
+    dh = 0.25 * a + sum(d @ wi.T for d, wi in zip(parts, w, strict=True))
     dw = torch.stack([h.T @ d for d in parts])
     return dh, dw
 
