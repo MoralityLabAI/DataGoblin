@@ -4,8 +4,7 @@ import json
 import time
 
 import torch
-
-from cad05 import BATCH, BUDGET, FAMILIES, H, N, ROUNDS, WARM, data, evaluate, model, roll, select, update
+from cad05 import BATCH, BUDGET, FAMILIES, ROUNDS, WARM, H, N, data, evaluate, model, roll, select, update
 
 POLICIES = ('alignment', 'hyper1', 'hyper3', 'adaptive', 'gate_mix', 'oracle3')
 RANDOM_REPEATS = 3
@@ -18,7 +17,7 @@ def panel(family, seed, native=False):
     idx = torch.randint(len(train[0]), (WARM + ROUNDS * 32, BATCH), generator=gen)
     batches = [(train[0][i], train[1][i]) for i in idx]
     draws = torch.randint(N, (ROUNDS,), generator=gen).tolist()
-    random_draws = [draws] + torch.randint(N, (RANDOM_REPEATS-1, ROUNDS), generator=gen).tolist()
+    random_draws = [draws, *torch.randint(N, (RANDOM_REPEATS - 1, ROUNDS), generator=gen).tolist()]
     p = model(seed)
     initial = p, tuple(torch.zeros_like(x) for x in p), tuple(torch.zeros_like(x) for x in p)
     for t, batch in enumerate(batches[:WARM], 1):
