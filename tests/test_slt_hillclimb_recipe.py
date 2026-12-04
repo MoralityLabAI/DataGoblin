@@ -24,3 +24,15 @@ def test_slt_pilot_stays_offline_and_non_promoting(tmp_path: Path, monkeypatch) 
     assert Path(argv[1]) == marker
     assert argv[2] == "--out"
     assert Path(argv[3]) == out / "slt.json"
+
+
+def test_slt02_recipes_cannot_promote() -> None:
+    registry = Registry.load()
+    for name in ("slt_pointer_stages", "slt_pointer_mala", "slt_continuous_control", "slt_llc_reference"):
+        recipe = registry.recipes[name]
+        assert registry.lanes_using(name) == ["research_loop"]
+        assert recipe.tier == "offline"
+        assert recipe.produces == {}
+        assert recipe.requires == ("looped_transformers",)
+        assert recipe.params == {}
+        assert recipe.mkdir_out
