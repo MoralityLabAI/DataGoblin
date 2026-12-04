@@ -76,6 +76,7 @@
         "catloop_fixture",
         "catloop_import",
         "catloop_tiny_pilot",
+        "catloop_counterexample_audit",
         "dg_rlt02_capture",
         "dg_rlt02_corpus",
         "dg_rlt02_compare",
@@ -119,6 +120,29 @@
     }
   },
   "recipes": {
+    "catloop_counterexample_audit": {
+      "tier": "offline",
+      "timeout_seconds": 60,
+      "resources": {
+        "ram": "1G"
+      },
+      "description": "Independently audit exact finite CATLOOP transition certificates; development diagnostics only.",
+      "argv": [
+        "{python}",
+        "-m",
+        "datagoblin.catloop.counterexample_audit",
+        "--input",
+        "{receipt}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
     "catloop_fixture": {
       "tier": "offline",
       "timeout_seconds": 120,
