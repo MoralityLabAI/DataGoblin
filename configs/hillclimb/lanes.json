@@ -2,6 +2,13 @@
   "schema": "datagoblin.hillclimb.lanes.v1",
   "tiers": ["offline", "loopback", "gpu"],
   "roots": {
+    "catloop": {
+      "env": "DATAGOBLIN_CATLOOP_ROOT",
+      "siblings": [
+        "LoopedTransformers"
+      ],
+      "marker": "research/catloop/gym.py"
+    },
     "looped_transformers": {
       "env": "DATAGOBLIN_LOOPED_TRANSFORMERS",
       "siblings": ["LoopedTransformers"],
@@ -66,6 +73,15 @@
         "dg_validate",
         "gym_demo",
         "etiquette_demo",
+        "catloop_fixture",
+        "catloop_import",
+        "catloop_tiny_pilot",
+        "catloop_counterexample_audit",
+        "catloop_information_audit",
+        "catloop_valuation_audit",
+        "catloop_tail_fixture",
+        "catloop_tail_stage",
+        "catloop_tail_import",
         "dg_rlt02_capture",
         "dg_rlt02_corpus",
         "dg_rlt02_compare",
@@ -109,6 +125,270 @@
     }
   },
   "recipes": {
+    "catloop_tail_fixture": {
+      "tier": "offline",
+      "timeout_seconds": 240,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "catloop"
+      ],
+      "cwd": "{catloop}",
+      "description": "Generate exact CATLOOP-TG-01 structural fixtures and adversarial controls.",
+      "argv": [
+        "{python}",
+        "-m",
+        "research.catloop.tail_gym",
+        "fixture",
+        "--per-family",
+        "{per_family}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "per_family": {
+          "type": "int",
+          "min": 1,
+          "max": 128,
+          "default": 64
+        }
+      }
+    },
+    "catloop_tail_stage": {
+      "tier": "offline",
+      "timeout_seconds": 60,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "catloop"
+      ],
+      "cwd": "{catloop}",
+      "description": "Stage public CATLOOP-TG-01 tasks without answers.",
+      "argv": [
+        "{python}",
+        "-m",
+        "research.catloop.tail_gym",
+        "stage",
+        "--split",
+        "{split}",
+        "--count",
+        "{count}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "split": {
+          "type": "enum",
+          "choices": [
+            "train",
+            "dev",
+            "test"
+          ],
+          "default": "train"
+        },
+        "count": {
+          "type": "int",
+          "min": 1,
+          "max": 768,
+          "default": 24
+        }
+      }
+    },
+    "catloop_tail_import": {
+      "tier": "offline",
+      "timeout_seconds": 240,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "catloop"
+      ],
+      "description": "Replay the reviewed tail verifier and curate train roots; no training promotion.",
+      "argv": [
+        "{python}",
+        "-m",
+        "datagoblin.catloop.ingest",
+        "--input",
+        "{input}",
+        "--catloop-root",
+        "{catloop}",
+        "--verifier",
+        "tail",
+        "--verifier-sha256",
+        "5e184bb96ee112af169cbefb04a20e1da881cd95d2be7a52dbf044cf344f2aca",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "input": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "catloop_valuation_audit": {
+      "tier": "offline",
+      "timeout_seconds": 60,
+      "resources": {
+        "ram": "1G"
+      },
+      "description": "Replay CATLOOP-17 teacher-held-out valuation predictions and regret from a pinned receipt.",
+      "argv": [
+        "{python}",
+        "-m",
+        "datagoblin.catloop.valuation_audit",
+        "--input",
+        "{receipt}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "catloop_information_audit": {
+      "tier": "offline",
+      "timeout_seconds": 60,
+      "resources": {
+        "ram": "1G"
+      },
+      "description": "Recompute CATLOOP-15 conditional information and paired learning scores from a pinned receipt.",
+      "argv": [
+        "{python}",
+        "-m",
+        "datagoblin.catloop.information_audit",
+        "--input",
+        "{receipt}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "catloop_counterexample_audit": {
+      "tier": "offline",
+      "timeout_seconds": 60,
+      "resources": {
+        "ram": "1G"
+      },
+      "description": "Independently audit exact finite CATLOOP transition certificates; development diagnostics only.",
+      "argv": [
+        "{python}",
+        "-m",
+        "datagoblin.catloop.counterexample_audit",
+        "--input",
+        "{receipt}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "catloop_fixture": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "catloop"
+      ],
+      "cwd": "{catloop}",
+      "description": "Generate exact CATLOOP public rewrite fixtures and retain negative controls.",
+      "argv": [
+        "{python}",
+        "-m",
+        "research.catloop.gym",
+        "--count-per-split",
+        "{count}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "count": {
+          "type": "int",
+          "min": 5,
+          "max": 1000,
+          "default": 30
+        }
+      }
+    },
+    "catloop_import": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "catloop"
+      ],
+      "description": "Replay a reviewed CATLOOP verifier and curate accepted train roots only.",
+      "argv": [
+        "{python}",
+        "-m",
+        "datagoblin.catloop.ingest",
+        "--input",
+        "{input}",
+        "--catloop-root",
+        "{catloop}",
+        "--verifier-sha256",
+        "{verifier_sha256}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "input": {
+          "type": "path",
+          "kind": "file"
+        },
+        "verifier_sha256": {
+          "type": "str",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "catloop_tiny_pilot": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "catloop"
+      ],
+      "cwd": "{catloop}",
+      "description": "Train a bounded CPU rewrite router; compare fixed and development-guided acquisition.",
+      "argv": [
+        "{python}",
+        "-m",
+        "research.catloop.continual",
+        "--rounds",
+        "{rounds}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "rounds": {
+          "type": "int",
+          "min": 5,
+          "max": 100,
+          "default": 30
+        }
+      }
+    },
     "slt_radius": {
       "tier": "offline",
       "timeout_seconds": 300,

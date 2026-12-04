@@ -1,0 +1,57 @@
+name: CATLOOP tail gym intake
+on:
+  pull_request:
+    paths:
+      - 'src/datagoblin/catloop/**'
+      - 'tests/test_catloop_tail.py'
+      - 'configs/hillclimb/lanes.json'
+      - '.github/workflows/catloop-tail-intake.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: datagoblin
+      - uses: actions/checkout@v4
+        with:
+          repository: MoralityLabAI/LoopedTransformers
+          ref: 133c93c0b00778eae02daf91aaf3107281ab6e7e
+          path: looped
+          sparse-checkout: research/catloop
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python -m pip install -e './datagoblin[dev]'
+      - name: Verify source pin and regenerate fixture panel
+        working-directory: looped
+        run: |
+          echo '5e184bb96ee112af169cbefb04a20e1da881cd95d2be7a52dbf044cf344f2aca  research/catloop/tail_gym.py' | sha256sum -c -
+          python -m research.catloop.tail_gym fixture --per-family 64 --out "$RUNNER_TEMP/tail"
+      - name: Independent intake and custody checks
+        working-directory: datagoblin
+        run: |
+          ruff check src/datagoblin/catloop tests/test_catloop_tail.py
+          python -m pytest tests/test_catloop_tail.py tests/test_catloop.py -q
+          python -m datagoblin.catloop.ingest --input "$RUNNER_TEMP/tail/trajectories.jsonl" --catloop-root ../looped --verifier tail --verifier-sha256 5e184bb96ee112af169cbefb04a20e1da881cd95d2be7a52dbf044cf344f2aca --out "$RUNNER_TEMP/tail-intake"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP']) / 'tail-intake'
+          r = json.loads((root / 'manifest.json').read_text())
+          assert r['input_records'] == 3456
+          assert r['admitted_train_roots'] == r['curated']['rows'] == 384
+          assert r['rejected'] == {'independent_verifier_rejected': 2304, 'non_train_split': 768}
+          assert r['failed_attempts_retained'] == 2304
+          assert not r['training_ready']
+          assert all(json.loads(line)['split'] == 'train' for line in (root / 'curated/admitted.jsonl').read_text().splitlines())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catloop-tail-intake
+          path: ${{ runner.temp }}/tail-intake
+          retention-days: 14

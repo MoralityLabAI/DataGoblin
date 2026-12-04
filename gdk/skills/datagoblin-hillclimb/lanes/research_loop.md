@@ -44,3 +44,16 @@ SLT-13 adds `slt_relational` and `slt_relational_audit` (receipt). The public CP
 SLT-14 adds `slt_stability` and `slt_stability_audit` (receipt). The public CPU pilot compares ordinary and smaller-step SGD, capped parameter displacements, capability-preserving projection and a finite anchor guard. The primary projection-versus-cap contrast is null. The secondary cap-versus-SGD improvement and reduced collapse rate are descriptive; the finite guard never rejects an update. Audit verifies stored graph, prediction, norm and decision records, not independent training. Requires current SLT checkout and CPU PyTorch/NumPy. No promotion or sealed confirmation.
 
 SLT-15 adds `slt_radius`, `slt_radius_audit`, `slt_boundary_probe`, and `slt_boundary_probe_audit`. Both pilots use public development seeds, CPU-only PyTorch and NumPy, and the SLT LoopedTransformers checkout. The adaptive cap improves on the previous .20 cap but loses to fixed .40/.60; its protective rule rarely binds. Stress probes are never adopted, and the observed ray boundaries are censored and grid-dependent. The audit recipes accept their experiment receipts and verify stored metrics, labels and decisions, not independent neural training. No promotion or sealed confirmation.
+
+
+### CATLOOP
+
+Use `catloop_fixture`, `catloop_import`, and `catloop_tiny_pilot` with the reviewed CATLOOP checkout and original verifier pin. CATLOOP-11 exact counterexample acquisition receipts are public development diagnostics. Post-training failures remain development-only; none of these moves has a promotion metric.
+
+`catloop_counterexample_audit` takes the pinned CATLOOP-11 receipt and replays final quantized depth certificates and first failures independently. The recipe is development-only and has no promotion metric.
+
+`catloop_information_audit` takes the pinned CATLOOP-15 receipt. It recomputes empirical conditional information and paired scores from stored counts and outcome bits. This is a nonpromoting development diagnostic; it does not reproduce training or authorize a real model fit.
+
+`catloop_valuation_audit` verifies the pinned CATLOOP-17 coefficient/prediction arithmetic, teacher holdout grid and regret. The H4 ridge uses more recurrent visits than H16 under its instrumented policy. Keep the negative efficiency result; no training promotion.
+
+`catloop_tail_fixture` generates the six-family TG-01 public panel, `catloop_tail_stage` prepares answer-free tasks, and `catloop_tail_import` replays the exact pinned tail verifier and existing curator. These are offline research diagnostics. Preserve failed controls and split custody; no promotion, no sealed evaluation, no real checkpoint training. Use the source-pinned LoopedTransformers checkout.
