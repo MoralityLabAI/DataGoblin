@@ -61,10 +61,93 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "slt_finite_pilot", "slt_pointer_stages", "slt_pointer_mala", "slt_continuous_control", "slt_llc_reference", "slt_horizon_control", "slt_horizon_short", "slt_eval_discovery", "slt_eval_resolution", "slt_variance_allocation", "slt_amortized_fit", "slt_amortized_evaluate", "slt_amortized_audit"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "slt_finite_pilot", "slt_pointer_stages", "slt_pointer_mala", "slt_continuous_control", "slt_llc_reference", "slt_horizon_control", "slt_horizon_short", "slt_eval_discovery", "slt_eval_resolution", "slt_variance_allocation", "slt_amortized_fit", "slt_amortized_evaluate", "slt_amortized_audit", "slt_multifidelity_fit", "slt_multifidelity_evaluate", "slt_multifidelity_audit"]
     }
   },
   "recipes": {
+    "slt_multifidelity_fit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Fit the public SLT-07 developmental-state and shallow/deep response atlas. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/multifidelity.py",
+        "fit",
+        "--out",
+        "{out}/policy.json",
+        "--atlas",
+        "{out}/fit-atlas.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_multifidelity_evaluate": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Test trusted frozen SLT-07 policy on eight new public seeds; static checkpoint risk only.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/multifidelity.py",
+        "evaluate",
+        "{policy}",
+        "--out",
+        "{out}/multifidelity.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "policy": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_multifidelity_audit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Replay public SLT-07 receipts and retrospective joint integer allocation. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/multifidelity_audit.py",
+        "{receipt}",
+        "{policy}",
+        "{atlas}",
+        "--out",
+        "{out}/audit.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        },
+        "policy": {
+          "type": "path",
+          "kind": "file"
+        },
+        "atlas": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
     "slt_amortized_fit": {
       "tier": "offline",
       "timeout_seconds": 60,
