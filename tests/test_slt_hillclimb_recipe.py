@@ -256,3 +256,17 @@ def test_slt_bpd_phase_recipes_stay_offline_and_non_promoting() -> None:
         assert recipe.requires == ("looped_transformers",)
         assert set(recipe.params) == params
         assert recipe.mkdir_out
+
+
+def test_slt_bpd03_exports_and_audits_offline() -> None:
+    registry = Registry.load()
+    for name in ("slt_bpd03_export", "slt_bpd03_audit"):
+        recipe = registry.recipes[name]
+        assert registry.lanes_using(name) == ["research_loop"]
+        assert registry.lanes["research_loop"].metric is None
+        assert recipe.tier == "offline"
+        assert recipe.produces == {}
+        assert recipe.requires == ("looped_transformers", "slt_lcd_source", "slt_lean")
+        assert recipe.cwd == "{looped_transformers}"
+    audit = registry.recipes["slt_bpd03_audit"]
+    assert audit.params["bundle"].kind == "dir"
