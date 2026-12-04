@@ -1,4 +1,4 @@
-name: CAD-01 CPU adjoint parity
+name: CAD CPU adjoint and curriculum experiments
 on:
   pull_request:
     paths:
@@ -10,15 +10,22 @@ permissions:
 jobs:
   parity:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
       - run: python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e .
       - run: python research/categorical_adjoint/cad01.py > cad01-receipt.json
+      - run: python research/categorical_adjoint/cad02.py > cad02-receipt.json
+      - run: python research/categorical_adjoint/cad03.py > cad03-receipt.json
+      - run: python research/categorical_adjoint/cad04.py > cad04-receipt.json
+      - run: python research/categorical_adjoint/cad05.py > cad05-receipt.json
+      - run: python research/categorical_adjoint/cad05.py --native --seeds 613 > cad05-native-receipt.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: cad01-receipt
-          path: cad01-receipt.json
+          name: cad-receipts
+          path: '*-receipt.json'
