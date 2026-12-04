@@ -1,0 +1,94 @@
+{
+  "schema": "decentricity_wave14_consolidated_v1",
+  "prior_records": 1563,
+  "new_records": 512,
+  "retained_records": 2075,
+  "topic_families": 11,
+  "cumulative_diagnostic_roots": 2736,
+  "new_diagnostic_roots": 640,
+  "new_solver_agreement": 640,
+  "new_regression_tests": {
+    "solver": 8,
+    "consolidation": 4,
+    "total": 12
+  },
+  "learner_text_characters": 1845803,
+  "prior_structural_reaudit_retained": 1563,
+  "new_structural_variants_removed": 0,
+  "prior_candidate_sha256": "c944c7db4036a16269bc07fd5a15a87b0bc6c48bdf15883923ce902e9fa2c7ee",
+  "new_candidate_sha256": "6b5372decf4f05ab65b077cd051b6b8210673882e968df2040cba57302b6266a",
+  "combined_candidate_sha256": "1bebbec80dbba59bb4c3269aab585062955c3f2b78a870c516fd1a66d1cfdb54",
+  "combined_candidate_bytes": 2891185,
+  "results": {
+    "train_candidate": {
+      "roots": 512,
+      "agreement": 512,
+      "strict_adaptive_gain": 268,
+      "one_probe_exact": 244,
+      "one_probe_action_agreement": 472,
+      "one_probe_mean_regret": 0.02040758363610229,
+      "myopic_stop_but_optimal_probe": 2,
+      "optimal_probe": 440
+    },
+    "public_dev": {
+      "roots": 128,
+      "agreement": 128,
+      "strict_adaptive_gain": 106,
+      "one_probe_exact": 22,
+      "one_probe_action_agreement": 97,
+      "one_probe_mean_regret": 0.04133911507640677,
+      "myopic_stop_but_optimal_probe": 1,
+      "optimal_probe": 124
+    }
+  },
+  "source_files": [
+    {
+      "path": "dec_noisy_design.py",
+      "blob": "9bf901f7f3587c564e8a18ab4c48f1dea6156b22",
+      "sha256": "85729e58151c9bfed52832d8d1ac9e6435c0a6616220e38140d3cc2de1047efb"
+    },
+    {
+      "path": "test_dec_noisy_design.py",
+      "blob": "ca6164676646597b6b79e7bc6f02dbbde19aec16",
+      "sha256": "67ba27a879af36092d8196797104e089ba9a190b263502ff78127042f8e97892"
+    },
+    {
+      "path": "consolidate_wave14.py",
+      "blob": "9341591e9126ceff84d5c135cbf7213f76170a14",
+      "sha256": "5a72fa6005c0218b1b48082d73bd288e43d5b0a0e7044a856575630c5e8ae3b8"
+    },
+    {
+      "path": "test_consolidate_wave14.py",
+      "blob": "96bdfa46e93b881cd700e80d2f01a4c554e5dde4",
+      "sha256": "172ac934ba44a55589da8716395695ce0defbcbca0d27450f0021118bf514191"
+    }
+  ],
+  "receipt_hashes": {
+    "new_receipt": "00691f91f3d3d3b4c8cf985393bdf3e9f76ccc225f686162999e26f107be2046",
+    "consolidation_receipt": "3594602641576980187986dd64853aa2f024ea2c59767da4c98047a8c9e88f8d"
+  },
+  "archive": {
+    "name": "decentricity_wave14_candidate_bundle.zip",
+    "bytes": 254698,
+    "sha256": "1a3086143c51f181fa4e34098afd9387e711a0f5be214d0180110f75e5538f10",
+    "manifest_sha256": "0b5b14da281881c6dc97344f26593caa5cfe288b434569a84367267110020e89",
+    "crc_and_member_hashes": "verified",
+    "delivery": "user-delivered archive; original synthetic payload not committed"
+  },
+  "tokenizer": {
+    "repo": "HuggingFaceTB/SmolLM2-135M",
+    "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "version": "0.22.2",
+    "status": "not available in local runtime"
+  },
+  "production_tokens": null,
+  "admitted_training_tokens": 0,
+  "limitations": [
+    "Same-author exact solvers, not independent validation.",
+    "Conditional independence and known likelihoods are assumed.",
+    "One-probe baseline has a smaller planning horizon by construction; no model performance conclusion.",
+    "Prior audit replays structural signatures, not all prior labels.",
+    "No cross-corpus semantic dedup, full repository tests or production tokenization."
+  ]
+}

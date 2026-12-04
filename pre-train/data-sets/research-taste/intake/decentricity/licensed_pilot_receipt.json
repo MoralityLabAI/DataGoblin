@@ -1,0 +1,87 @@
+{
+  "schema": "decentricity_pruned_pilot_v1",
+  "source": {
+    "repo": "Decentricity/lina-offline-assistant",
+    "commit": "8eb3cba8dc8033fe0b94827d1ead811da8db8381",
+    "path": "docs/DESIGN.md",
+    "git_blob_sha": "ce5040e1a8b47880e05c9bde190c4e1aea5e9c5b",
+    "license": "MIT",
+    "license_path": "LICENSE",
+    "license_git_blob_sha": "2bae548a22699dbaea736195faa0caa61532762d",
+    "url": "https://github.com/Decentricity/lina-offline-assistant/blob/8eb3cba8dc8033fe0b94827d1ead811da8db8381/docs/DESIGN.md"
+  },
+  "recipe": "Fetch pinned document and license. Split on line endings. Locate exact heading, collect lines after heading until next Markdown heading at any level, omit listed original 1-based lines, join using LF and strip surrounding whitespace. Preserve license notice in a separate accompanying file. SHA-256 of each resulting UTF-8 text must match. Keep payload outside public repository; verify original blob with git hash-object at local replay. Exact normalized dedup uses casefold and collapsed whitespace.",
+  "sections": [
+    {
+      "id": "DEC-LINA-EXTRACT-01",
+      "heading": "### Runtime loop (`CompanionAgent`)",
+      "source_section_lines": [
+        59,
+        68
+      ],
+      "removed_lines": [],
+      "characters": 464,
+      "text_sha256": "c4300ac364bd678cccde41435a7ba6a1af8c54c64089e57c00ad2f2dddd9ec56"
+    },
+    {
+      "id": "DEC-LINA-EXTRACT-02",
+      "heading": "### Exclusive playback",
+      "source_section_lines": [
+        85,
+        92
+      ],
+      "removed_lines": [],
+      "characters": 311,
+      "text_sha256": "0307e575ec771e0ad246f823b1f51a685197c0d0be9fc1ce772c6322805ac562"
+    },
+    {
+      "id": "DEC-LINA-EXTRACT-03",
+      "heading": "### Self-hearing",
+      "source_section_lines": [
+        93,
+        96
+      ],
+      "removed_lines": [],
+      "characters": 198,
+      "text_sha256": "df6ccff479bb8e49bb1c655032589a048c002931550effd775bf26aba79baaa8"
+    },
+    {
+      "id": "DEC-LINA-EXTRACT-04",
+      "heading": "## Memory",
+      "source_section_lines": [
+        107,
+        113
+      ],
+      "removed_lines": [
+        110
+      ],
+      "characters": 205,
+      "text_sha256": "42282aeb09b60f178b96c5825406f80f1ccdb46b95a745918cf97e4d51e7ba9b"
+    }
+  ],
+  "candidate_records": 4,
+  "characters": 1178,
+  "whitespace_words": 191,
+  "utf8_text_bytes": 1194,
+  "unique_normalized_records": 4,
+  "production_token_count": null,
+  "training_admitted_records": 0,
+  "training_admitted_tokens": 0,
+  "private_bundle_file_sha256": {
+    "pilot.jsonl": "8d78c66d23ebf67f1fb67560904f55c8525fba2b03b483f0673b0a25af02ee0d",
+    "LICENSE.txt": "f7f05a37aa61b762ac544dd8ca322a7a92a28fb7b91cd8b1eda11644b34bebb3"
+  },
+  "checks": [
+    "Pinned document fetched and sections extracted in connector.",
+    "Local transcribed excerpts match extracted section character and word counts.",
+    "MIT notice Git blob SHA reproduced locally.",
+    "Within-batch normalized exact dedup and basic privacy/path/code-fence screening passed."
+  ],
+  "pending": [
+    "Local full-document git blob replay",
+    "Cross-corpus and near-duplicate review",
+    "Production tokenizer count",
+    "Independent content audit"
+  ],
+  "status": "candidate_private_pilot_not_admitted"
+}

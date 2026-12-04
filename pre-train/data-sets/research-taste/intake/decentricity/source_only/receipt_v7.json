@@ -1,0 +1,155 @@
+{
+  "schema": "decentricity_source_only_v7",
+  "supersedes": "receipt_v6.json",
+  "source_only": true,
+  "synthetic_records": 0,
+  "total": {
+    "documents": 43,
+    "characters": 119389,
+    "whitespace_words": 16845,
+    "estimated_tokens": 29847
+  },
+  "delta": {
+    "documents": 3,
+    "characters": 4337,
+    "whitespace_words": 690,
+    "estimated_tokens": 1084
+  },
+  "rights_classes": {
+    "MIT_labeled": {
+      "documents": 9,
+      "characters": 20597,
+      "whitespace_words": 3003,
+      "estimated_tokens": 5149
+    },
+    "document_license_review": {
+      "documents": 34,
+      "characters": 98792,
+      "whitespace_words": 13842,
+      "estimated_tokens": 24698
+    }
+  },
+  "source_files": [
+    {
+      "path": "filtered_pretrain.jsonl",
+      "blob": "24b759f1ab53ad36ab2274ec38548dfa9db526a7",
+      "documents": 7,
+      "characters": 12651,
+      "whitespace_words": 1960,
+      "estimated_tokens": 3163,
+      "disposition": "MIT_labeled_candidate_pending_external_dedup_and_scope_check"
+    },
+    {
+      "path": "prolog_userworld_review.jsonl",
+      "blob": "2d1285283063a3f29391447ef53f4c8eb68ffd77",
+      "documents": 5,
+      "characters": 17350,
+      "whitespace_words": 2284,
+      "estimated_tokens": 4338,
+      "disposition": "hold_document_license_review"
+    },
+    {
+      "path": "dissertation_gpl_scope_review.jsonl",
+      "blob": "9631d931aa4eeffe87cd27b4d9bcace033274df5",
+      "documents": 6,
+      "characters": 31915,
+      "whitespace_words": 4178,
+      "estimated_tokens": 7979,
+      "disposition": "hold_document_license_review"
+    },
+    {
+      "path": "website_methodology_scope_review.jsonl",
+      "blob": "2fc5c240847e015ef0a03589d858ececddaf97b4",
+      "documents": 9,
+      "characters": 20005,
+      "whitespace_words": 2895,
+      "estimated_tokens": 5001,
+      "disposition": "hold_document_license_review"
+    },
+    {
+      "path": "remaining_technical_source_review.jsonl",
+      "blob": "fefe27beeecfc9f581636b2bca05afb68ede02a7",
+      "documents": 6,
+      "characters": 14121,
+      "whitespace_words": 2234,
+      "estimated_tokens": 3530,
+      "disposition": "hold_document_license_review"
+    },
+    {
+      "path": "gedi_mit_source.jsonl",
+      "blob": "d0fc9dbbe33e0eb58b6062127d5f1d1bd989bdff",
+      "documents": 2,
+      "characters": 7946,
+      "whitespace_words": 1043,
+      "estimated_tokens": 1987,
+      "disposition": "MIT_labeled_candidate_pending_external_dedup_and_scope_check"
+    },
+    {
+      "path": "panix_scope_review.jsonl",
+      "blob": "77c72b6daac98fd228fe1c083db98332d48579a4",
+      "documents": 5,
+      "characters": 11064,
+      "whitespace_words": 1561,
+      "estimated_tokens": 2766,
+      "disposition": "hold_document_license_review"
+    },
+    {
+      "path": "hitomi_scope_review.jsonl",
+      "blob": "fd777530f09a8a645cebd26ecf0aed0bfca18d77",
+      "documents": 3,
+      "characters": 4337,
+      "whitespace_words": 690,
+      "estimated_tokens": 1084,
+      "disposition": "hold_document_license_review"
+    }
+  ],
+  "production_queue": {
+    "admitted_records": 0,
+    "admitted_tokens": 0,
+    "review_held_files": [
+      "prolog_userworld_review.jsonl",
+      "dissertation_gpl_scope_review.jsonl",
+      "website_methodology_scope_review.jsonl",
+      "remaining_technical_source_review.jsonl",
+      "panix_scope_review.jsonl",
+      "hitomi_scope_review.jsonl"
+    ],
+    "mit_labeled_files": [
+      "filtered_pretrain.jsonl",
+      "gedi_mit_source.jsonl"
+    ],
+    "note": "MIT-labeled files are candidates only. Check the narrower application-code license statement in Interdimensional Radio and the installer/analyzer distinction in Muse before admission. No synthetic fixture or generated research-design Q&A from sibling directories belongs to this source-only queue."
+  },
+  "exclusions": [
+    {
+      "repo": "Decentricity/zoobc-core",
+      "reason": "README attributes canonical upstream; CLI documentation contains credential-like example material. No marginal original research text retained. Canonical read attempts returned 404."
+    },
+    {
+      "repo": "Decentricity/Grant-Milestone-Delivery",
+      "reason": "Confirmed zero commits ahead of upstream master."
+    },
+    {
+      "repo": "Decentricity/ai-odyssey",
+      "reason": "One fork-specific commit adds book packaging/format conversions; derivative book content and boilerplate excluded."
+    },
+    {
+      "repo": "Decentricity/open-math-agents",
+      "reason": "Canonical comparison timed out; keep held-out mathematical tasks out of training."
+    },
+    {
+      "repo": "Decentricity/simulate-humans",
+      "reason": "Only 299-byte README and license; low-information game description."
+    }
+  ],
+  "checks": "Re-read all eight source-only shards. Unique IDs and normalized whole-document text. New paragraphs checked for exact and high-overlap word trigrams against prior candidate text; one repeated heading removed. No external corpus comparison.",
+  "tokenizer": {
+    "repo": "HuggingFaceTB/SmolLM2-135M",
+    "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "version": "0.22.2",
+    "status": "local tokenizer package absent; DNS failed; direct frozen tokenizer download unavailable"
+  },
+  "production_tokens": null,
+  "admitted_training_tokens": 0
+}

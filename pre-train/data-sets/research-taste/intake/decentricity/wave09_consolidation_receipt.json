@@ -1,0 +1,89 @@
+{
+  "schema": "decentricity_wave09_consolidation_v1",
+  "source_replay": {
+    "wave04": "wave04_harvest_receipt.json",
+    "wave08_verified": "wave09_byte_replay.json",
+    "verified_source_excerpt_count": 11,
+    "source_repo_count": 5,
+    "distinct_mit_notice_blobs": 1,
+    "scope": "All retained excerpt hashes matched source ranges across the prior local replay and current connector byte replay; source rights and scientific validation remain separate."
+  },
+  "source_archive": {
+    "name": "decentricity_consolidated_candidate.zip",
+    "sha256": "ca718f98160f77767b3cfc1ae25af3f3f4626df95f9b49a0e9c0a88c654c31d1",
+    "bytes": 28562,
+    "records": 11,
+    "characters": 3887,
+    "utf8_text_bytes": 3917,
+    "whitespace_words": 611,
+    "within_batch_normalized_duplicates": 0,
+    "within_batch_max_word_trigram_jaccard": 0,
+    "files": {
+      "consolidate_py_sha256": "d366dc1dcb6a8d0ca2cb149db4485a564719ecf5751696f197f935155ca4b390",
+      "test_sha256": "35767e58135d241db3ba69dba6ba0e280cdc61952733e30eff88860011fb3ec7",
+      "receipt_sha256": "f0f04dcc984570a738df949380bc9aca3a982780cf30063679f082a866fb96ea",
+      "jsonl_sha256": "43c1eeec67921187d6b40203419ade702e37621ce131ec9f615fd182be3d16aa"
+    },
+    "tests": {
+      "passed": 6,
+      "failed": 0,
+      "scope": "local archive replay, external duplicate rejection, corrupt receipt member, wrong tokenizer hash, invalid external text, no overwrite"
+    },
+    "delivery": "User-delivered ZIP; no raw upstream text in public Git repository."
+  },
+  "research_design": {
+    "file": "research_candidates_consolidated_v1.jsonl",
+    "blob": "13af8198637d950a4354f2ca4409bca8b944d7ef",
+    "original_records": 33,
+    "retained": 31,
+    "unique_covered_original_ids": 33,
+    "topic_families": 15,
+    "learner_text_characters": 18885,
+    "max_word_trigram_jaccard": 0.012269938650306749,
+    "max_overlap_pair": [
+      "DEC-TASTE-UW-01-R1",
+      "DEC-TASTE-DB-02-R1"
+    ],
+    "merges": [
+      {
+        "retired": "DEC-TASTE-DIS-04",
+        "retained": "DEC-TASTE-SH-01-R1"
+      },
+      {
+        "retired": "DEC-TASTE-DIS-03",
+        "retained": "DEC-TASTE-BR-01-R1"
+      }
+    ],
+    "editorial_review": "First-party content review; not independent scientific validation. New consolidated packet file supersedes all four earlier design JSONL files for any subsequent candidate export; do not mix versions.",
+    "evaluation_policy": "Candidate train-review only; hold all source families out of independent evaluation."
+  },
+  "tokenizer": {
+    "contract_source": "https://github.com/MoralityLabAI/DataGoblin/blob/master/pre-train/data-sets/next-1150m/harvest_public_code.py",
+    "contract_source_blob": "500f9f31b5d07a743bcca8b2f7b53306070adfb8",
+    "repo": "HuggingFaceTB/SmolLM2-135M",
+    "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "uri": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/resolve/93efa2f097d58c2a74874c7e644dbc9b0cee75a2/tokenizer.json",
+    "sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "version": "0.22.2",
+    "sentinel_ids": [
+      22052,
+      218,
+      1792,
+      28,
+      1792,
+      446,
+      1792
+    ],
+    "status": "runtime lacks tokenizer and network DNS; hash-negative test passed; positive token count not run"
+  },
+  "admission": {
+    "production_tokens": null,
+    "admitted_training_tokens": 0,
+    "blocking": [
+      "independent rights and research review",
+      "cross-corpus semantic dedup",
+      "exact production token count",
+      "full DataGoblin repository tests"
+    ]
+  }
+}
