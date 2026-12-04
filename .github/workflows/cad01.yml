@@ -1,4 +1,4 @@
-name: CAD-01 CPU adjoint parity
+name: CAD CPU adjoint and curriculum experiments
 on:
   pull_request:
     paths:
@@ -10,15 +10,65 @@ permissions:
 jobs:
   parity:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
       - run: python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e .
       - run: python research/categorical_adjoint/cad01.py > cad01-receipt.json
+      - run: python research/categorical_adjoint/cad02.py > cad02-receipt.json
+      - run: python research/categorical_adjoint/cad03.py > cad03-receipt.json
+      - run: python research/categorical_adjoint/cad04.py > cad04-receipt.json
+      - run: python research/categorical_adjoint/cad05.py > cad05-receipt.json
+      - run: python research/categorical_adjoint/cad05.py --native --seeds 613 > cad05-native-receipt.json
+      - run: python research/categorical_adjoint/cad06.py > cad06-receipt.json
+      - run: python research/categorical_adjoint/cad06.py --native --seeds 613 > cad06-native-receipt.json
+      - run: python research/categorical_adjoint/cad07.py > cad07-receipt.json
+      - run: python research/categorical_adjoint/cad07.py --native --seeds 2203 > cad07-native-receipt.json
+      - run: python research/categorical_adjoint/cad08.py > cad08-receipt.json
+      - run: python research/categorical_adjoint/cad08.py --native --seeds 3109 > cad08-native-receipt.json
+      - run: python research/categorical_adjoint/cad09.py > cad09-receipt.json
+      - run: python research/categorical_adjoint/cad09.py --native --seeds 4303 > cad09-native-receipt.json
+      - run: python research/categorical_adjoint/cad10.py > cad10-receipt.json
+      - run: python research/categorical_adjoint/cad10.py > cad10-replay.json
+      - run: python research/categorical_adjoint/cad11.py > cad11-receipt.json
+      - run: python research/categorical_adjoint/cad11.py > cad11-replay.json
+      - name: Check CAD-11 deterministic replay
+        run: |
+          python - <<'PY'
+          import json
+          def strip(x):
+              if isinstance(x, dict):
+                  return {k: strip(v) for k, v in x.items() if k != 'seconds'}
+              if isinstance(x, list):
+                  return [strip(v) for v in x]
+              return x
+          with open('cad11-receipt.json') as a, open('cad11-replay.json') as b:
+              assert strip(json.load(a)) == strip(json.load(b))
+          PY
+      - run: python research/categorical_adjoint/cad12.py > cad12-receipt.json
+      - run: python research/categorical_adjoint/cad12.py > cad12-replay.json
+      - name: Check CAD-12 deterministic replay
+        run: |
+          python - <<'PY'
+          import json
+          def strip(x):
+              if isinstance(x, dict):
+                  return {k: strip(v) for k, v in x.items() if not k.endswith('seconds')}
+              if isinstance(x, list):
+                  return [strip(v) for v in x]
+              return x
+          with open('cad12-receipt.json') as a, open('cad12-replay.json') as b:
+              assert strip(json.load(a)) == strip(json.load(b))
+          PY
+      - run: python research/categorical_adjoint/cad12.py --rollout-seeds 8501 8803 9103 > cad12-full-receipt.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: cad01-receipt
-          path: cad01-receipt.json
+          name: cad-receipts
+          path: |
+            *-receipt.json
+            *-replay.json
