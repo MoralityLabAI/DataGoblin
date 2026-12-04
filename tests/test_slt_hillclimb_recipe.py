@@ -48,3 +48,15 @@ def test_slt03_recipes_cannot_promote() -> None:
         assert recipe.requires == ("looped_transformers",)
         assert recipe.params == {}
         assert recipe.mkdir_out
+
+
+def test_slt04_recipes_cannot_promote() -> None:
+    registry = Registry.load()
+    for name in ("slt_eval_discovery", "slt_eval_resolution"):
+        recipe = registry.recipes[name]
+        assert registry.lanes_using(name) == ["research_loop"]
+        assert recipe.tier == "offline"
+        assert recipe.produces == {}
+        assert recipe.requires == ("looped_transformers",)
+        assert recipe.params == {}
+        assert recipe.mkdir_out
