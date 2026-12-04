@@ -70,8 +70,7 @@ def metrics(model,data,v,intervene=False):
  q,p,action=torch.cat(qs),torch.cat(ps),torch.cat(acts); delta=target(k); flip=delta!=0; qshift=q[:,1]-q[:,0]; pshift=p[:,1]-p[:,0]
  cls=2*(q[:,0]>0).long()+(q[:,1]>0).long(); joint=y.gather(-1,action.unsqueeze(-1)).squeeze(-1).all(-1)
  def summary(change): return [int(((change*delta>1e-7)&flip).sum()),float((change[flip]*delta[flip]).mean())]
- out=dict(n=len(k),classes=dict(Counter(k.tolist())),flip_n=int(flip.sum()),
-             joint_q={str(i):int(((k==i)&(cls==k)).sum()) for i in range(4)},joint_policy=int(joint.sum()),q_direction=summary(qshift),policy_direction=summary(pshift),false_flip=int((((q[:,0]>0)!=(q[:,1]>0))&~flip).sum()),per_pair=dict(pred=cls.tolist(),joint=joint.tolist(),q_shift=qshift.tolist(),p_shift=pshift.tolist()))
+ out=dict(n=len(k),classes=dict(Counter(k.tolist())),flip_n=int(flip.sum()),joint_q={str(i):int(((k==i)&(cls==k)).sum()) for i in range(4)},joint_policy=int(joint.sum()),q_direction=summary(qshift),policy_direction=summary(pshift),false_flip=int((((q[:,0]>0)!=(q[:,1]>0))&~flip).sum()),per_pair=dict(pred=cls.tolist(),joint=joint.tolist(),q_shift=qshift.tolist(),p_shift=pshift.tolist()))
  if intervene:
   out['patch']={}
   for mode,vals in changes.items():
