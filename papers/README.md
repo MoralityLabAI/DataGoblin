@@ -34,7 +34,7 @@ Use [OpenAlex](https://openalex.org/), [arXiv](https://arxiv.org/), [PMLR](https
 
 ## Source custody
 
-This directory contains only Markdown bibliographies and original reading notes. It does not contain copies of third-party PDFs, extracted text, model outputs, or code. A citation or open-access page alone is not evidence of redistribution or training permission. Check paper-level terms and retain bibliographic identity, source URL, version, and license before adding full text to any corpus. Use the canonical paper identifier across editions and cross-indexes to avoid duplicate training material. Preserve evaluation-only tasks and solutions outside training.
+This directory includes bibliographies and original research records. The [continuous-learning conversation PDF](LoopedTransformers/2026-12-04-continuous-learning-chat.pdf) was added at the user's request and labels its available excerpts, recovered research narrative and source commits. Third-party papers remain linked to primary sources. A citation or open-access page alone is not evidence of redistribution or training permission. Check paper-level terms and retain bibliographic identity, source URL, version, and license before adding full text to any corpus. Use the canonical paper identifier across editions and cross-indexes to avoid duplicate training material. Preserve evaluation-only tasks and solutions outside training.
 
 ## Researcher intake
 

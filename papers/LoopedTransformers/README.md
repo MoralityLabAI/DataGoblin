@@ -37,10 +37,14 @@ Priority reading for Aleph and the HybridTRMLDT research program. Separate repea
 - [Awesome Tiny Recursive Models](https://github.com/kuoyang1999/awesome-tiny-recursive-models), adjacent TRM and HRM literature.
 - [RecurrentDepth research library](https://recurrentdepth.org/research).
 
+## Original research records
+
+- [Continuous learning and SLT: recovered conversation record, 4 December 2026](2026-12-04-continuous-learning-chat.pdf) ([Markdown source](2026-12-04-continuous-learning-chat.md)). User-requested archive of the finite reference and SLT-01 through SLT-15B, with exact available chat excerpts and an explicitly labeled reconstruction of earlier research discussion. Includes the fresh reproduction, unresolved numerical differences, and source commits. These experiments use small synthetic CPU models and public development data.
+
 ## Research companions
 
 - [MoralityLabAI/LoopedTransformers papers](https://github.com/MoralityLabAI/LoopedTransformers/tree/main/papers), including [Floodgates](https://github.com/MoralityLabAI/LoopedTransformers/tree/main/papers/floodgates).
 - [HybridTRMLDT](https://github.com/MoralityLabAI/HybridTRMLDT): recursive skills, routing, and native gym experiments.
 - [RecurrentMechinterp](../RecurrentMechinterp/README.md): causal mechanisms and diagnostics.
 
-Use original papers for claims. Keep publication versions, model checkpoints, budgets and comparison regimes explicit. This is a link library; no full-text licensing or training admission is asserted.
+Use original papers for claims. Keep publication versions, model checkpoints, budgets and comparison regimes explicit. The linked third-party works retain their own rights. The original conversation record documents this research; adding it here grants no training admission.
