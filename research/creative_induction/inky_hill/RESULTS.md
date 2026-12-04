@@ -34,3 +34,7 @@ There was one paired win, one paired loss, and seven ties on the held-out tasks.
 The follow-up used 14,288 prompt tokens and 6,751 sampled tokens across 30 model calls. The published free-tier model ID was used in both studies. These sample counts describe the recorded requests and the training totals count shifted input positions.
 
 The direct-answer and routing results answer different questions. Direct answer training reduced time spent generating output while losing exact program recovery. Routing offered an efficiency gain on this held-out draw while the original incumbent remained stronger on development. The smaller model-token bill is a pilot observation. Confirming it requires additional fresh suites and matched policies.
+
+## Luna and Terra reasoning sweep
+
+Eight subagents evaluated the same held-out tasks at four reasoning levels. Terra xhigh tied the symbolic direct comparator at 11/12. All eight conditions matched the fixed typed router at 8/9. [Report](REASONING_SWEEP.md) · [Aggregate score receipt](REASONING_SWEEP_RECEIPT.json)

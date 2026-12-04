@@ -1,0 +1,699 @@
+{
+  "schema": "ci13-reasoning-sweep-v1",
+  "scoring_revision": "a3fc2b36296c507cce169cc359cf7446180690c4",
+  "scored_task_attempts": 192,
+  "private_score_receipt_sha256": "ea6d6b34011c89bb4eccda5f8ec22b3fe78071b347752232fa7429451380f241",
+  "plan": {
+    "direct_suite_sha256": "3782498e602ba6ad82883683a87c6d13f1f9c969073cd4f7c08efadb5e423b41",
+    "routing_suite_sha256": "a85ee70491ae7162e9457e96a275109e0ba6e1ccae920c045d9ad90b70a1c321",
+    "public_prompts_sha256": "f13f880208dbe85d1977216a9c13f739a94e9e16a28a9f8ec45d8b20613452da",
+    "counts": {
+      "direct": 12,
+      "routing": 9,
+      "conceptarc": 3
+    },
+    "models": {
+      "luna": "gpt-6-luna",
+      "terra": "gpt-6.1-terra"
+    },
+    "levels": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+    ],
+    "procedure": "One independent fork-free subagent per condition. Only public prompts, no execution or scoring feedback. All tasks bundled."
+  },
+  "comparators": {
+    "Inky base": {
+      "direct": 2,
+      "routing": 7,
+      "conceptarc": 0
+    },
+    "Inky adapters": {
+      "direct": 0,
+      "routing": 7,
+      "conceptarc": 0
+    },
+    "Symbolic comparators": {
+      "direct": 11,
+      "routing": 8,
+      "conceptarc": null
+    }
+  },
+  "conditions": {
+    "luna_low": {
+      "submission_sha256": "8d4c10815bd90f4842f54eba0abb555fd48609f966ec711b597fa58b18a59083",
+      "abstentions": 0,
+      "valid_bundle": false,
+      "unparseable_task_count": 1,
+      "tracks": {
+        "direct": {
+          "exact": 1,
+          "total": 12,
+          "by_kind": {
+            "abstraction": {
+              "exact": 0,
+              "total": 4,
+              "statuses": {
+                "invalid_program": 2,
+                "refuted": 1,
+                "unparseable_submission": 1
+              }
+            },
+            "repair": {
+              "exact": 1,
+              "total": 4,
+              "statuses": {
+                "refuted": 3,
+                "finite_exhaustive": 1
+              }
+            },
+            "synthesis": {
+              "exact": 0,
+              "total": 4,
+              "statuses": {
+                "refuted": 4
+              }
+            }
+          },
+          "solver_work": 0
+        },
+        "routing": {
+          "exact": 8,
+          "total": 9,
+          "by_kind": {
+            "abstraction": {
+              "exact": 3,
+              "total": 3,
+              "statuses": {
+                "finite_exhaustive": 3
+              }
+            },
+            "repair": {
+              "exact": 2,
+              "total": 3,
+              "statuses": {
+                "malformed": 1,
+                "finite_exhaustive": 2
+              }
+            },
+            "synthesis": {
+              "exact": 3,
+              "total": 3,
+              "statuses": {
+                "finite_exhaustive": 3
+              }
+            }
+          },
+          "solver_work": 4337
+        },
+        "conceptarc": {
+          "exact": 0,
+          "total": 3,
+          "by_kind": {
+            "conceptarc": {
+              "exact": 0,
+              "total": 3,
+              "statuses": {
+                "scored": 3
+              }
+            }
+          },
+          "solver_work": 0
+        }
+      }
+    },
+    "luna_medium": {
+      "submission_sha256": "af70340dd1cca3da5d6a7ce7cdbcd3b40a92ae48cfa39418ee437ff63cecb852",
+      "abstentions": 12,
+      "valid_bundle": true,
+      "unparseable_task_count": 0,
+      "tracks": {
+        "direct": {
+          "exact": 0,
+          "total": 12,
+          "by_kind": {
+            "abstraction": {
+              "exact": 0,
+              "total": 4,
+              "statuses": {
+                "malformed": 4
+              }
+            },
+            "repair": {
+              "exact": 0,
+              "total": 4,
+              "statuses": {
+                "malformed": 4
+              }
+            },
+            "synthesis": {
+              "exact": 0,
+              "total": 4,
+              "statuses": {
+                "malformed": 4
+              }
+            }
+          },
+          "solver_work": 0
+        },
+        "routing": {
+          "exact": 8,
+          "total": 9,
+          "by_kind": {
+            "abstraction": {
+              "exact": 3,
+              "total": 3,
+              "statuses": {
+                "finite_exhaustive": 3
+              }
+            },
+            "repair": {
+              "exact": 2,
+              "total": 3,
+              "statuses": {
+                "malformed": 1,
+                "finite_exhaustive": 2
+              }
+            },
+            "synthesis": {
+              "exact": 3,
+              "total": 3,
+              "statuses": {
+                "finite_exhaustive": 3
+              }
+            }
+          },
+          "solver_work": 4337
+        },
+        "conceptarc": {
+          "exact": 1,
+          "total": 3,
+          "by_kind": {
+            "conceptarc": {
+              "exact": 1,
+              "total": 3,
+              "statuses": {
+                "scored": 3
+              }
+            }
+          },
+          "solver_work": 0
+        }
+      }
+    },
+    "luna_high": {
+      "submission_sha256": "acb6912c222c15e57cd54b9e410aee62291d35875be666f90fe17ead912615c7",
+      "abstentions": 6,
+      "valid_bundle": true,
+      "unparseable_task_count": 0,
+      "tracks": {
+        "direct": {
+          "exact": 3,
+          "total": 12,
+          "by_kind": {
+            "abstraction": {
+              "exact": 2,
+              "total": 4,
+              "statuses": {
+                "finite_exhaustive": 2,
+                "refuted": 2
+              }
+            },
+            "repair": {
+              "exact": 1,
+              "total": 4,
+              "statuses": {
+                "malformed": 2,
+                "finite_exhaustive": 1,
+                "refuted": 1
+              }
+            },
+            "synthesis": {
+              "exact": 0,
+              "total": 4,
+              "statuses": {
+                "malformed": 4
+              }
+            }
+          },
+          "solver_work": 0
+        },
+        "routing": {
+          "exact": 8,
+          "total": 9,
+          "by_kind": {
+            "abstraction": {
+              "exact": 3,
+              "total": 3,
+              "statuses": {
+                "finite_exhaustive": 3
+              }
+            },
+            "repair": {
+              "exact": 2,
+              "total": 3,
+              "statuses": {
+                "malformed": 1,
+                "finite_exhaustive": 2
+              }
+            },
+            "synthesis": {
+              "exact": 3,
+              "total": 3,
+              "statuses": {
+                "finite_exhaustive": 3
+              }
+            }
+          },
+          "solver_work": 4337
+        },
+        "conceptarc": {
+          "exact": 2,
+          "total": 3,
+          "by_kind": {
+            "conceptarc": {
+              "exact": 2,
+              "total": 3,
+              "statuses": {
+                "scored": 3
+              }
+            }
+          },
+          "solver_work": 0
+        }
+      }
+    },
+    "luna_xhigh": {
+      "submission_sha256": "307b068f9c366ec1a5719c0f241c7a64067b67a8bf8352a4d32b4921e0e61cf0",
+      "abstentions": 5,
+      "valid_bundle": true,
+      "unparseable_task_count": 0,
+      "tracks": {
+        "direct": {
+          "exact": 3,
+          "total": 12,
+          "by_kind": {
+            "abstraction": {
+              "exact": 2,
+              "total": 4,
+              "statuses": {
+                "finite_exhaustive": 2,
+                "invalid_program": 1,
+                "refuted": 1
+              }
+            },
+            "repair": {
+              "exact": 1,
+              "total": 4,
+              "statuses": {
+                "malformed": 3,
+                "finite_exhaustive": 1
+              }
+            },
+            "synthesis": {
+              "exact": 0,
+              "total": 4,
+              "statuses": {
+                "refuted": 1,
+                "invalid_program": 1,
+                "malformed": 2
+              }
+            }
+          },
+          "solver_work": 0
+        },
+        "routing": {
+          "exact": 8,
+          "total": 9,
+          "by_kind": {
+            "abstraction": {
+              "exact": 3,
+              "total": 3,
+              "statuses": {
+                "finite_exhaustive": 3
+              }
+            },
+            "repair": {
+              "exact": 2,
+              "total": 3,
+              "statuses": {
+                "malformed": 1,
+                "finite_exhaustive": 2
+              }
+            },
+            "synthesis": {
+              "exact": 3,
+              "total": 3,
+              "statuses": {
+                "finite_exhaustive": 3
+              }
+            }
+          },
+          "solver_work": 4337
+        },
+        "conceptarc": {
+          "exact": 2,
+          "total": 3,
+          "by_kind": {
+            "conceptarc": {
+              "exact": 2,
+              "total": 3,
+              "statuses": {
+                "scored": 3
+              }
+            }
+          },
+          "solver_work": 0
+        }
+      }
+    },
+    "terra_low": {
+      "submission_sha256": "57e3b63dbda730fa6ef1034b8680820b4de8fcfc84b231abc6b0e5d502fdc623",
+      "abstentions": 4,
+      "valid_bundle": true,
+      "unparseable_task_count": 0,
+      "tracks": {
+        "direct": {
+          "exact": 7,
+          "total": 12,
+          "by_kind": {
+            "abstraction": {
+              "exact": 4,
+              "total": 4,
+              "statuses": {
+                "finite_exhaustive": 4
+              }
+            },
+            "repair": {
+              "exact": 1,
+              "total": 4,
+              "statuses": {
+                "malformed": 3,
+                "finite_exhaustive": 1
+              }
+            },
+            "synthesis": {
+              "exact": 2,
+              "total": 4,
+              "statuses": {
+                "refuted": 1,
+                "finite_exhaustive": 2,
+                "malformed": 1
+              }
+            }
+          },
+          "solver_work": 0
+        },
+        "routing": {
+          "exact": 8,
+          "total": 9,
+          "by_kind": {
+            "abstraction": {
+              "exact": 3,
+              "total": 3,
+              "statuses": {
+                "finite_exhaustive": 3
+              }
+            },
+            "repair": {
+              "exact": 2,
+              "total": 3,
+              "statuses": {
+                "malformed": 1,
+                "finite_exhaustive": 2
+              }
+            },
+            "synthesis": {
+              "exact": 3,
+              "total": 3,
+              "statuses": {
+                "finite_exhaustive": 3
+              }
+            }
+          },
+          "solver_work": 3889
+        },
+        "conceptarc": {
+          "exact": 2,
+          "total": 3,
+          "by_kind": {
+            "conceptarc": {
+              "exact": 2,
+              "total": 3,
+              "statuses": {
+                "scored": 3
+              }
+            }
+          },
+          "solver_work": 0
+        }
+      }
+    },
+    "terra_medium": {
+      "submission_sha256": "6f60da0f559dc80de13fbffc09b71a94dc9514240d8770a0f8bf97d5f202ff40",
+      "abstentions": 4,
+      "valid_bundle": true,
+      "unparseable_task_count": 0,
+      "tracks": {
+        "direct": {
+          "exact": 7,
+          "total": 12,
+          "by_kind": {
+            "abstraction": {
+              "exact": 4,
+              "total": 4,
+              "statuses": {
+                "finite_exhaustive": 4
+              }
+            },
+            "repair": {
+              "exact": 1,
+              "total": 4,
+              "statuses": {
+                "malformed": 3,
+                "finite_exhaustive": 1
+              }
+            },
+            "synthesis": {
+              "exact": 2,
+              "total": 4,
+              "statuses": {
+                "refuted": 1,
+                "finite_exhaustive": 2,
+                "malformed": 1
+              }
+            }
+          },
+          "solver_work": 0
+        },
+        "routing": {
+          "exact": 8,
+          "total": 9,
+          "by_kind": {
+            "abstraction": {
+              "exact": 3,
+              "total": 3,
+              "statuses": {
+                "finite_exhaustive": 3
+              }
+            },
+            "repair": {
+              "exact": 2,
+              "total": 3,
+              "statuses": {
+                "malformed": 1,
+                "finite_exhaustive": 2
+              }
+            },
+            "synthesis": {
+              "exact": 3,
+              "total": 3,
+              "statuses": {
+                "finite_exhaustive": 3
+              }
+            }
+          },
+          "solver_work": 3889
+        },
+        "conceptarc": {
+          "exact": 3,
+          "total": 3,
+          "by_kind": {
+            "conceptarc": {
+              "exact": 3,
+              "total": 3,
+              "statuses": {
+                "scored": 3
+              }
+            }
+          },
+          "solver_work": 0
+        }
+      }
+    },
+    "terra_high": {
+      "submission_sha256": "ea7e1bab3bd10c92bade23ee241295f109c27b1a3a2581598e164b8e2f1dab2f",
+      "abstentions": 4,
+      "valid_bundle": true,
+      "unparseable_task_count": 0,
+      "tracks": {
+        "direct": {
+          "exact": 7,
+          "total": 12,
+          "by_kind": {
+            "abstraction": {
+              "exact": 4,
+              "total": 4,
+              "statuses": {
+                "finite_exhaustive": 4
+              }
+            },
+            "repair": {
+              "exact": 1,
+              "total": 4,
+              "statuses": {
+                "malformed": 3,
+                "finite_exhaustive": 1
+              }
+            },
+            "synthesis": {
+              "exact": 2,
+              "total": 4,
+              "statuses": {
+                "refuted": 1,
+                "finite_exhaustive": 2,
+                "malformed": 1
+              }
+            }
+          },
+          "solver_work": 0
+        },
+        "routing": {
+          "exact": 8,
+          "total": 9,
+          "by_kind": {
+            "abstraction": {
+              "exact": 3,
+              "total": 3,
+              "statuses": {
+                "finite_exhaustive": 3
+              }
+            },
+            "repair": {
+              "exact": 2,
+              "total": 3,
+              "statuses": {
+                "malformed": 1,
+                "finite_exhaustive": 2
+              }
+            },
+            "synthesis": {
+              "exact": 3,
+              "total": 3,
+              "statuses": {
+                "finite_exhaustive": 3
+              }
+            }
+          },
+          "solver_work": 3889
+        },
+        "conceptarc": {
+          "exact": 3,
+          "total": 3,
+          "by_kind": {
+            "conceptarc": {
+              "exact": 3,
+              "total": 3,
+              "statuses": {
+                "scored": 3
+              }
+            }
+          },
+          "solver_work": 0
+        }
+      }
+    },
+    "terra_xhigh": {
+      "submission_sha256": "1245e73161b5eafda771c5e428521c03b400f946f16f6c4e41975c3290f99b92",
+      "abstentions": 0,
+      "valid_bundle": true,
+      "unparseable_task_count": 0,
+      "tracks": {
+        "direct": {
+          "exact": 11,
+          "total": 12,
+          "by_kind": {
+            "abstraction": {
+              "exact": 4,
+              "total": 4,
+              "statuses": {
+                "finite_exhaustive": 4
+              }
+            },
+            "repair": {
+              "exact": 4,
+              "total": 4,
+              "statuses": {
+                "finite_exhaustive": 4
+              }
+            },
+            "synthesis": {
+              "exact": 3,
+              "total": 4,
+              "statuses": {
+                "refuted": 1,
+                "finite_exhaustive": 3
+              }
+            }
+          },
+          "solver_work": 0
+        },
+        "routing": {
+          "exact": 8,
+          "total": 9,
+          "by_kind": {
+            "abstraction": {
+              "exact": 3,
+              "total": 3,
+              "statuses": {
+                "finite_exhaustive": 3
+              }
+            },
+            "repair": {
+              "exact": 2,
+              "total": 3,
+              "statuses": {
+                "malformed": 1,
+                "finite_exhaustive": 2
+              }
+            },
+            "synthesis": {
+              "exact": 3,
+              "total": 3,
+              "statuses": {
+                "finite_exhaustive": 3
+              }
+            }
+          },
+          "solver_work": 3889
+        },
+        "conceptarc": {
+          "exact": 2,
+          "total": 3,
+          "by_kind": {
+            "conceptarc": {
+              "exact": 2,
+              "total": 3,
+              "statuses": {
+                "scored": 3
+              }
+            }
+          },
+          "solver_work": 0
+        }
+      }
+    }
+  }
+}
