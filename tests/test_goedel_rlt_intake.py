@@ -110,7 +110,7 @@ def test_unclosed_trajectory_does_not_supply_training_counts():
 def test_duplicate_receipt_rejected():
     row, receipts, cohort = fixture()
     with pytest.raises(ValueError, match="duplicate receipt"):
-        audit([row], receipts + [receipts[0]], cohort)
+        audit([row], [*receipts, receipts[0]], cohort)
 
 
 def test_overlap_rejected():
