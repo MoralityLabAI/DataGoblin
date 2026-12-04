@@ -25,7 +25,7 @@ export function basal05Diagnostic(){
       for(const id of shuffle(pool,r).slice(0,num))out.push(task(n,id));
     }else{
       while(out.length<num){
-        const id=Math.floor(r()*limit);if(ids.has(id))continue;ids.add(id);const t=task(n,id,kind==="xor");
+        const id=limit>2**32?Math.floor(r()*(limit/2**32))*2**32+Math.floor(r()*2**32):Math.floor(r()*limit);if(ids.has(id))continue;ids.add(id);const t=task(n,id,kind==="xor");
         if((kind!=="xor"&&new Set(t.op).size!==2)||exclude.has(t.id))continue;out.push(t);
       }
     }
