@@ -1,0 +1,44 @@
+{
+  "custody_lane": "authorized_open_training",
+  "fable_records_included": false,
+  "pack_sha256": "780ac676e09891db7c0a779e439eb8c404ccb055d8b4e88c7741e170efa22790",
+  "paper": "https://arxiv.org/abs/2611.33148",
+  "replay_spec": {
+    "heldout_kl_drift_probe_size": 100,
+    "in_domain_replay_forbidden": true,
+    "objective_equation": "L(theta) = CE_teacher(T)/|T| + KL(p_init || p_theta)(R)/|R|",
+    "paper": "https://arxiv.org/abs/2611.33148",
+    "rationale": "CoT-Proxy Table 4 shows in-domain replay pins the student to its initial suboptimal policy and collapses cross-format transfer.",
+    "replay_domain": "general_out_of_domain_only",
+    "replay_fraction": 0.15,
+    "replay_pool_size": 1000,
+    "replay_sources": [
+      "general_math_single_turn",
+      "general_instruction_following"
+    ],
+    "schema_version": "dg.cotp02.replay_spec.v1",
+    "update_composition": {
+      "replay_samples": 3,
+      "teacher_samples": 17
+    }
+  },
+  "schema_version": "dg.cotp02.cot_proxy_pack.v1",
+  "variant_counts": {
+    "A_action_only": 12,
+    "B_concise_decision_proxy": 12,
+    "C_structured_scientific_rationale": 12,
+    "D_authorized_full_explanation": 12,
+    "E_shuffled_proxy_control": 12,
+    "F_retrospective_proxy": 12,
+    "G_counterfactual_state_decision": 8
+  },
+  "variant_hashes": {
+    "A_action_only": "94b85aab7c809c952d345e8d882defddd543ce86930ba4158bdeccce59cbc401",
+    "B_concise_decision_proxy": "e9cc79ec5e19cd5a5b4e9f57296ac97524f2b620c8b62498145c47d203df6a1a",
+    "C_structured_scientific_rationale": "2ca27e1d338913b111f08272f71a4d821b0ab2430c1239b6a4fadb15a11b85e7",
+    "D_authorized_full_explanation": "1f9fbe9597d0e21344db9aeee7fdae86ff1bc8db51a0dc3e9ea93b90a64f1374",
+    "E_shuffled_proxy_control": "12453383e180f2af78ee898de0e1cc3e70a7bab662fe1815cc7c291416bf5729",
+    "F_retrospective_proxy": "9033d7b9eb7fe31e40a55d5dcb457878c09c2f03b3dbae63ffb8f2b655858a9c",
+    "G_counterfactual_state_decision": "2490137321f36b45c75202d676095914514fb693a3d666c30d88bdf2b17caaeb"
+  }
+}
