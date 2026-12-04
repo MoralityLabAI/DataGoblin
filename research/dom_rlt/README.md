@@ -1,6 +1,8 @@
 # DOM-RLT mechanism acquisition
 
-The [unchanged research bundle](history/REPORT.md) contains DOM-RLT-01 and DOM-RLT-02 plus the frozen design hashes and 1,314 training pairs. [verify.py](verify.py) independently verifies labels from a finite transition table and compares all 36 re-fits with the archived results. The [Windows CPU replay receipt](history_replay.json) records a run with Python 3.12, PyTorch 2.15.0+cpu and NumPy 2.5.4. CI repeats the check with the archived Linux dependency versions. The scientific [claim ledger](CLAIMS.md), [finite-world propositions](THEORY.md), and [development manifest](development.json) distinguish the historical results, mathematical claims and prospective tests.
+The [unchanged research bundle](history/REPORT.md) contains DOM-RLT-01 and DOM-RLT-02 plus the frozen design hashes and 1,314 training pairs. [verify.py](verify.py) independently verifies labels from a finite transition table and compares all 36 re-fits with the archived results. Both independent replays passed. [Windows replay receipt](history_replay.json) [Linux CI replay receipt](history_ci_replay.json)
+
+The [development report](RESULTS.md) records the 72-fit null and the decision to leave confirmation unrun. The [claim ledger](CLAIMS.md), [finite-world propositions](THEORY.md), and [development manifest](development.json) distinguish the historical results, mathematical claims and tested hypotheses.
 
 ## DOM-RLT-03 development protocol
 
