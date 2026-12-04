@@ -34,6 +34,21 @@ jobs:
       - run: python research/categorical_adjoint/cad09.py --native --seeds 4303 > cad09-native-receipt.json
       - run: python research/categorical_adjoint/cad10.py > cad10-receipt.json
       - run: python research/categorical_adjoint/cad10.py > cad10-replay.json
+      - run: python research/categorical_adjoint/cad11.py > cad11-receipt.json
+      - run: python research/categorical_adjoint/cad11.py > cad11-replay.json
+      - name: Check CAD-11 deterministic replay
+        run: |
+          python - <<'PY'
+          import json
+          def strip(x):
+              if isinstance(x, dict):
+                  return {k: strip(v) for k, v in x.items() if k != 'seconds'}
+              if isinstance(x, list):
+                  return [strip(v) for v in x]
+              return x
+          with open('cad11-receipt.json') as a, open('cad11-replay.json') as b:
+              assert strip(json.load(a)) == strip(json.load(b))
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
