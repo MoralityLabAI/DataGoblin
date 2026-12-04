@@ -103,3 +103,18 @@ def test_slt07_recipes_stay_offline_and_non_promoting() -> None:
         assert recipe.requires == ("looped_transformers",)
         assert set(recipe.params) == params
         assert recipe.mkdir_out
+
+
+def test_slt08_recipes_stay_offline_and_non_promoting() -> None:
+    registry = Registry.load()
+    for name, params in (
+        ("slt_symmetry", set()),
+        ("slt_symmetry_audit", {"receipt"}),
+    ):
+        recipe = registry.recipes[name]
+        assert registry.lanes_using(name) == ["research_loop"]
+        assert recipe.tier == "offline"
+        assert recipe.produces == {}
+        assert recipe.requires == ("looped_transformers",)
+        assert set(recipe.params) == params
+        assert recipe.mkdir_out
