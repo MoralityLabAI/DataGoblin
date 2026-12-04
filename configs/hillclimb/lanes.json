@@ -78,6 +78,7 @@
         "catloop_tiny_pilot",
         "catloop_counterexample_audit",
         "catloop_information_audit",
+        "catloop_valuation_audit",
         "dg_rlt02_capture",
         "dg_rlt02_corpus",
         "dg_rlt02_compare",
@@ -121,6 +122,29 @@
     }
   },
   "recipes": {
+    "catloop_valuation_audit": {
+      "tier": "offline",
+      "timeout_seconds": 60,
+      "resources": {
+        "ram": "1G"
+      },
+      "description": "Replay CATLOOP-17 teacher-held-out valuation predictions and regret from a pinned receipt.",
+      "argv": [
+        "{python}",
+        "-m",
+        "datagoblin.catloop.valuation_audit",
+        "--input",
+        "{receipt}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
     "catloop_information_audit": {
       "tier": "offline",
       "timeout_seconds": 60,
