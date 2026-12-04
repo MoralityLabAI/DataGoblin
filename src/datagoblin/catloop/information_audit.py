@@ -125,8 +125,8 @@ def audit(data: dict) -> dict:
     ]
     for row in data["paired"]:
         key = (row["teacherSeed"], row["rep"])
-        require(same_number(row["clean"], scores[*key, "clean"]), "clean pair")
-        require(same_number(row["flip50"], scores[*key, "flip50"]), "control pair")
+        require(same_number(row["clean"], scores[(*key, "clean")]), "clean pair")
+        require(same_number(row["flip50"], scores[(*key, "flip50")]), "control pair")
     return {
         "schema": "datagoblin.catloop.information_audit.v1",
         "verified_fits": len(scores),
