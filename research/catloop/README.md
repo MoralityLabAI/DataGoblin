@@ -88,3 +88,16 @@ Run `catloop_counterexample_audit` in the offline research_loop lane with the pi
 The [six-family tail gym](https://github.com/MoralityLabAI/LoopedTransformers/blob/133c93c0b00778eae02daf91aaf3107281ab6e7e/research/catloop/TAIL_GYM.md) covers cost-constrained task-relevant information, shortest distinguishing suffixes, minimal observable quotients, rounded inductive invariants, exact depth counterexamples, and conservative temporal selection. CATLOOP-18–20 found a 10.43 pp mean goal-weighted improvement from relevance selection over a uniform tie among full-MI channels in a public oracle-supervised pilot. That is not native model evidence.
 
 The source-pinned offline `catloop_tail_fixture`, `catloop_tail_stage` and `catloop_tail_import` recipes keep the original legacy verifier default unchanged. For the tail, use `--verifier tail` and reviewed SHA-256 `5e184bb96ee112af169cbefb04a20e1da881cd95d2be7a52dbf044cf344f2aca` at LoopedTransformers commit `133c93c0b00778eae02daf91aaf3107281ab6e7e`. The tail default is 1,152 roots and 3,456 attempts; the independent curation replay expects 384 admitted train roots, 768 successful dev/test rows excluded and 2,304 rejected controls. External unattested proposals may be scored but cannot self-attest model provenance for intake. The original curator and training gate remain unchanged. No native checkpoint fit or paid rollout.
+
+## TG-01 Inkling-2-Mini intake
+
+The live TG-01 bundle contains the submitted train trajectories, the reviewed
+verifier intake outputs, the one-per-root curated set and a provenance index.
+The provenance index binds each admission to the exact task, provider response,
+prompt, verifier and any rejected parent proposal used for repair. The receipt
+binds the train, development and test root manifests. Only train rows enter
+the DataGoblin import. Candidate rows carry `training_ready=false`.
+
+The [train-only bundle](https://github.com/MoralityLabAI/LoopedTransformers/blob/a1509cde4e1343df4e17a0f7f39a3d1f8c9dbd13/research/catloop/results/tg01/datagoblin-train.tar.gz) is pinned to the LoopedTransformers results commit.
+The [export receipt](tg01-export-receipt.json) records file digests and the
+independent intake decision counts.
