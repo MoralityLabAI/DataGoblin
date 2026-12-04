@@ -1,0 +1,727 @@
+{
+  "evidence": "executed finite synthetic benchmark, exact integer utility oracle, floating-point logistic fit; no pretrained models",
+  "independent_tree_checks": 32,
+  "pilot": {
+    "roots": {
+      "train": 36,
+      "dev": 12,
+      "heldout": 32
+    },
+    "training_states": 3970,
+    "training_continue_fraction": 0.20780856423173805,
+    "threshold": 0.45,
+    "weights": [
+      -1.4792994452126365,
+      1.4371367180303982,
+      -1.9084705994840045,
+      -0.3136504472170946,
+      1.4100464765105265,
+      -0.22564805467374144,
+      1.0240150389026828,
+      1.1875561682453173
+    ],
+    "dev": {
+      "n": 12,
+      "oracle": 1.5833333333333333,
+      "oracle_continues": 1,
+      "arms": {
+        "stop": {
+          "value": 1.5416666666666667,
+          "queries": 0,
+          "cost": 0,
+          "regret": 0.041666666666666664,
+          "states": 1
+        },
+        "all": {
+          "value": -5.848958333333333,
+          "queries": 4,
+          "cost": 10.833333333333334,
+          "regret": 7.432291666666667,
+          "states": 37.666666666666664
+        },
+        "greedy": {
+          "value": 1.5416666666666667,
+          "queries": 0,
+          "cost": 0,
+          "regret": 0.041666666666666664,
+          "states": 1
+        },
+        "two_step": {
+          "value": 1.5416666666666667,
+          "queries": 0,
+          "cost": 0,
+          "regret": 0.041666666666666664,
+          "states": 1
+        },
+        "learned": {
+          "value": 1.5416666666666667,
+          "queries": 0,
+          "cost": 0,
+          "regret": 0.041666666666666664,
+          "states": 1
+        },
+        "bundle": {
+          "value": 1.5416666666666667,
+          "queries": 0,
+          "cost": 0,
+          "regret": 0.041666666666666664,
+          "states": 1
+        },
+        "macro_lookahead": {
+          "value": 1.5833333333333333,
+          "queries": 0.14583333333333334,
+          "cost": 0.20833333333333334,
+          "regret": 0,
+          "states": 1.5
+        }
+      }
+    },
+    "heldout": {
+      "n": 32,
+      "oracle": 2.293212890625,
+      "oracle_continues": 6,
+      "arms": {
+        "stop": {
+          "value": 2.150390625,
+          "queries": 0,
+          "cost": 0,
+          "regret": 0.142822265625,
+          "states": 1
+        },
+        "all": {
+          "value": -10.872802734375,
+          "queries": 6.71875,
+          "cost": 16.40625,
+          "regret": 13.166015625,
+          "states": 219
+        },
+        "greedy": {
+          "value": 2.28857421875,
+          "queries": 0.1875,
+          "cost": 0.25,
+          "regret": 0.004638671875,
+          "states": 1.375
+        },
+        "two_step": {
+          "value": 2.29296875,
+          "queries": 0.2109375,
+          "cost": 0.28125,
+          "regret": 0.000244140625,
+          "states": 1.5
+        },
+        "learned": {
+          "value": 2.1806640625,
+          "queries": 0.03125,
+          "cost": 0.03125,
+          "regret": 0.112548828125,
+          "states": 1.0625
+        },
+        "bundle": {
+          "value": 2.150390625,
+          "queries": 0,
+          "cost": 0,
+          "regret": 0.142822265625,
+          "states": 1
+        },
+        "macro_lookahead": {
+          "value": 2.29296875,
+          "queries": 0.2109375,
+          "cost": 0.28125,
+          "regret": 0.000244140625,
+          "states": 1.5
+        }
+      }
+    },
+    "heldout_by_family": {
+      "conjunction": {
+        "n": 8,
+        "oracle": 0,
+        "oracle_continues": 0,
+        "arms": {
+          "stop": {
+            "value": 0,
+            "queries": 0,
+            "cost": 0,
+            "regret": 0,
+            "states": 1
+          },
+          "all": {
+            "value": -16.4326171875,
+            "queries": 6.75,
+            "cost": 16.625,
+            "regret": 16.4326171875,
+            "states": 223
+          },
+          "greedy": {
+            "value": 0,
+            "queries": 0,
+            "cost": 0,
+            "regret": 0,
+            "states": 1
+          },
+          "two_step": {
+            "value": 0,
+            "queries": 0,
+            "cost": 0,
+            "regret": 0,
+            "states": 1
+          },
+          "learned": {
+            "value": 0,
+            "queries": 0,
+            "cost": 0,
+            "regret": 0,
+            "states": 1
+          },
+          "bundle": {
+            "value": 0,
+            "queries": 0,
+            "cost": 0,
+            "regret": 0,
+            "states": 1
+          },
+          "macro_lookahead": {
+            "value": 0,
+            "queries": 0,
+            "cost": 0,
+            "regret": 0,
+            "states": 1
+          }
+        }
+      },
+      "gated_parity": {
+        "n": 8,
+        "oracle": 0.6875,
+        "oracle_continues": 2,
+        "arms": {
+          "stop": {
+            "value": 0.46875,
+            "queries": 0,
+            "cost": 0,
+            "regret": 0.21875,
+            "states": 1
+          },
+          "all": {
+            "value": -13.71875,
+            "queries": 6.625,
+            "cost": 17.5,
+            "regret": 14.40625,
+            "states": 207
+          },
+          "greedy": {
+            "value": 0.6875,
+            "queries": 0.25,
+            "cost": 0.5,
+            "regret": 0,
+            "states": 1.5
+          },
+          "two_step": {
+            "value": 0.6875,
+            "queries": 0.25,
+            "cost": 0.5,
+            "regret": 0,
+            "states": 1.5
+          },
+          "learned": {
+            "value": 0.46875,
+            "queries": 0,
+            "cost": 0,
+            "regret": 0.21875,
+            "states": 1
+          },
+          "bundle": {
+            "value": 0.46875,
+            "queries": 0,
+            "cost": 0,
+            "regret": 0.21875,
+            "states": 1
+          },
+          "macro_lookahead": {
+            "value": 0.6875,
+            "queries": 0.25,
+            "cost": 0.5,
+            "regret": 0,
+            "states": 1.5
+          }
+        }
+      },
+      "majority": {
+        "n": 8,
+        "oracle": 3.1103515625,
+        "oracle_continues": 4,
+        "arms": {
+          "stop": {
+            "value": 2.7578125,
+            "queries": 0,
+            "cost": 0,
+            "regret": 0.3525390625,
+            "states": 1
+          },
+          "all": {
+            "value": -8.08984375,
+            "queries": 6.75,
+            "cost": 15.625,
+            "regret": 11.2001953125,
+            "states": 223
+          },
+          "greedy": {
+            "value": 3.091796875,
+            "queries": 0.5,
+            "cost": 0.5,
+            "regret": 0.0185546875,
+            "states": 2
+          },
+          "two_step": {
+            "value": 3.109375,
+            "queries": 0.59375,
+            "cost": 0.625,
+            "regret": 0.0009765625,
+            "states": 2.5
+          },
+          "learned": {
+            "value": 2.87890625,
+            "queries": 0.125,
+            "cost": 0.125,
+            "regret": 0.2314453125,
+            "states": 1.25
+          },
+          "bundle": {
+            "value": 2.7578125,
+            "queries": 0,
+            "cost": 0,
+            "regret": 0.3525390625,
+            "states": 1
+          },
+          "macro_lookahead": {
+            "value": 3.109375,
+            "queries": 0.59375,
+            "cost": 0.625,
+            "regret": 0.0009765625,
+            "states": 2.5
+          }
+        }
+      },
+      "parity": {
+        "n": 8,
+        "oracle": 5.375,
+        "oracle_continues": 0,
+        "arms": {
+          "stop": {
+            "value": 5.375,
+            "queries": 0,
+            "cost": 0,
+            "regret": 0,
+            "states": 1
+          },
+          "all": {
+            "value": -5.25,
+            "queries": 6.75,
+            "cost": 15.875,
+            "regret": 10.625,
+            "states": 223
+          },
+          "greedy": {
+            "value": 5.375,
+            "queries": 0,
+            "cost": 0,
+            "regret": 0,
+            "states": 1
+          },
+          "two_step": {
+            "value": 5.375,
+            "queries": 0,
+            "cost": 0,
+            "regret": 0,
+            "states": 1
+          },
+          "learned": {
+            "value": 5.375,
+            "queries": 0,
+            "cost": 0,
+            "regret": 0,
+            "states": 1
+          },
+          "bundle": {
+            "value": 5.375,
+            "queries": 0,
+            "cost": 0,
+            "regret": 0,
+            "states": 1
+          },
+          "macro_lookahead": {
+            "value": 5.375,
+            "queries": 0,
+            "cost": 0,
+            "regret": 0,
+            "states": 1
+          }
+        }
+      }
+    }
+  },
+  "balanced": {
+    "roots": {
+      "train": 48,
+      "dev": 24,
+      "heldout": 48
+    },
+    "training_states": 4236,
+    "training_continue_fraction": 0.4940982058545798,
+    "threshold": 0.65,
+    "weights": [
+      -1.5534937130382422,
+      1.541996264259317,
+      -1.6983141249205627,
+      -0.25837110168997857,
+      0.9603200719235223,
+      -0.11007772361113657,
+      0.9801269350465288,
+      1.3161981171081438
+    ],
+    "dev": {
+      "n": 24,
+      "oracle": 10.859375,
+      "oracle_continues": 14,
+      "arms": {
+        "stop": {
+          "value": 3.0559895833333335,
+          "queries": 0,
+          "cost": 0,
+          "regret": 7.803385416666667,
+          "states": 1
+        },
+        "all": {
+          "value": 6.057291666666667,
+          "queries": 4.25,
+          "cost": 11.375,
+          "regret": 4.802083333333333,
+          "states": 42.333333333333336
+        },
+        "greedy": {
+          "value": 8.537760416666666,
+          "queries": 0.8203125,
+          "cost": 1.5572916666666667,
+          "regret": 2.3216145833333335,
+          "states": 4.583333333333333
+        },
+        "two_step": {
+          "value": 9.212239583333334,
+          "queries": 1.0703125,
+          "cost": 2.265625,
+          "regret": 1.6471354166666667,
+          "states": 6.916666666666667
+        },
+        "learned": {
+          "value": 10.779947916666666,
+          "queries": 1.8645833333333333,
+          "cost": 4.510416666666667,
+          "regret": 0.07942708333333333,
+          "states": 14.583333333333334
+        },
+        "bundle": {
+          "value": 9.786458333333334,
+          "queries": 1.265625,
+          "cost": 3.265625,
+          "regret": 1.0729166666666667,
+          "states": 11.166666666666666
+        },
+        "macro_lookahead": {
+          "value": 10.859375,
+          "queries": 1.7083333333333333,
+          "cost": 4.1875,
+          "regret": 0,
+          "states": 14.083333333333334
+        }
+      }
+    },
+    "heldout": {
+      "n": 48,
+      "oracle": 13.899739583333334,
+      "oracle_continues": 40,
+      "arms": {
+        "stop": {
+          "value": 3.8531901041666665,
+          "queries": 0,
+          "cost": 0,
+          "regret": 10.046549479166666,
+          "states": 1
+        },
+        "all": {
+          "value": 6.48046875,
+          "queries": 6.104166666666667,
+          "cost": 14.916666666666666,
+          "regret": 7.419270833333333,
+          "states": 140.33333333333334
+        },
+        "greedy": {
+          "value": 10.894205729166666,
+          "queries": 1.072265625,
+          "cost": 1.8997395833333333,
+          "regret": 3.0055338541666665,
+          "states": 5.291666666666667
+        },
+        "two_step": {
+          "value": 11.652994791666666,
+          "queries": 1.3626302083333333,
+          "cost": 2.5377604166666665,
+          "regret": 2.2467447916666665,
+          "states": 9.958333333333334
+        },
+        "learned": {
+          "value": 13.523111979166666,
+          "queries": 2.4296875,
+          "cost": 5.238932291666667,
+          "regret": 0.3766276041666667,
+          "states": 39.208333333333336
+        },
+        "bundle": {
+          "value": 12.1396484375,
+          "queries": 1.5865885416666667,
+          "cost": 3.6087239583333335,
+          "regret": 1.7600911458333333,
+          "states": 27.083333333333332
+        },
+        "macro_lookahead": {
+          "value": 13.896158854166666,
+          "queries": 2.3938802083333335,
+          "cost": 5.099609375,
+          "regret": 0.0035807291666666665,
+          "states": 34.625
+        }
+      }
+    },
+    "heldout_by_family": {
+      "conjunction": {
+        "n": 12,
+        "oracle": 17.846354166666668,
+        "oracle_continues": 12,
+        "arms": {
+          "stop": {
+            "value": 6.37109375,
+            "queries": 0,
+            "cost": 0,
+            "regret": 11.475260416666666,
+            "states": 1
+          },
+          "all": {
+            "value": 6.153645833333333,
+            "queries": 6,
+            "cost": 14.833333333333334,
+            "regret": 11.692708333333334,
+            "states": 127
+          },
+          "greedy": {
+            "value": 17.846354166666668,
+            "queries": 1.90625,
+            "cost": 3,
+            "regret": 0,
+            "states": 11.333333333333334
+          },
+          "two_step": {
+            "value": 17.846354166666668,
+            "queries": 1.90625,
+            "cost": 3,
+            "regret": 0,
+            "states": 11.333333333333334
+          },
+          "learned": {
+            "value": 17.3671875,
+            "queries": 1.4609375,
+            "cost": 2.3619791666666665,
+            "regret": 0.4791666666666667,
+            "states": 9.333333333333334
+          },
+          "bundle": {
+            "value": 14.96875,
+            "queries": 0.8203125,
+            "cost": 1.4244791666666667,
+            "regret": 2.8776041666666665,
+            "states": 6
+          },
+          "macro_lookahead": {
+            "value": 17.846354166666668,
+            "queries": 1.90625,
+            "cost": 3,
+            "regret": 0,
+            "states": 11.333333333333334
+          }
+        }
+      },
+      "gated_parity": {
+        "n": 12,
+        "oracle": 16.78125,
+        "oracle_continues": 12,
+        "arms": {
+          "stop": {
+            "value": 3.0833333333333335,
+            "queries": 0,
+            "cost": 0,
+            "regret": 13.697916666666666,
+            "states": 1
+          },
+          "all": {
+            "value": 7.59375,
+            "queries": 6.25,
+            "cost": 15.666666666666666,
+            "regret": 9.1875,
+            "states": 159
+          },
+          "greedy": {
+            "value": 15.333333333333334,
+            "queries": 1.2083333333333333,
+            "cost": 2.9166666666666665,
+            "regret": 1.4479166666666667,
+            "states": 3.8333333333333335
+          },
+          "two_step": {
+            "value": 15.333333333333334,
+            "queries": 1.2083333333333333,
+            "cost": 2.9166666666666665,
+            "regret": 1.4479166666666667,
+            "states": 3.8333333333333335
+          },
+          "learned": {
+            "value": 16.604166666666668,
+            "queries": 2.0416666666666665,
+            "cost": 5.354166666666667,
+            "regret": 0.17708333333333334,
+            "states": 36.666666666666664
+          },
+          "bundle": {
+            "value": 14.541666666666666,
+            "queries": 1.5208333333333333,
+            "cost": 4.083333333333333,
+            "regret": 2.2395833333333335,
+            "states": 28.166666666666668
+          },
+          "macro_lookahead": {
+            "value": 16.78125,
+            "queries": 2.2083333333333335,
+            "cost": 5.541666666666667,
+            "regret": 0,
+            "states": 34.666666666666664
+          }
+        }
+      },
+      "majority": {
+        "n": 12,
+        "oracle": 12.846354166666666,
+        "oracle_continues": 11,
+        "arms": {
+          "stop": {
+            "value": 4.5,
+            "queries": 0,
+            "cost": 0,
+            "regret": 8.346354166666666,
+            "states": 1
+          },
+          "all": {
+            "value": 6.341145833333333,
+            "queries": 6.166666666666667,
+            "cost": 15.833333333333334,
+            "regret": 6.505208333333333,
+            "states": 148.33333333333334
+          },
+          "greedy": {
+            "value": 8.938802083333334,
+            "queries": 1.1744791666666667,
+            "cost": 1.6822916666666667,
+            "regret": 3.9075520833333335,
+            "states": 5
+          },
+          "two_step": {
+            "value": 11.973958333333334,
+            "queries": 2.3359375,
+            "cost": 4.234375,
+            "regret": 0.8723958333333334,
+            "states": 23.666666666666668
+          },
+          "learned": {
+            "value": 12.162760416666666,
+            "queries": 2.2161458333333335,
+            "cost": 4.239583333333333,
+            "regret": 0.68359375,
+            "states": 25.833333333333332
+          },
+          "bundle": {
+            "value": 10.923177083333334,
+            "queries": 1.5052083333333333,
+            "cost": 3.0104166666666665,
+            "regret": 1.9231770833333333,
+            "states": 20.666666666666668
+          },
+          "macro_lookahead": {
+            "value": 12.83203125,
+            "queries": 2.9609375,
+            "cost": 5.940104166666667,
+            "regret": 0.014322916666666666,
+            "states": 39
+          }
+        }
+      },
+      "parity": {
+        "n": 12,
+        "oracle": 8.125,
+        "oracle_continues": 5,
+        "arms": {
+          "stop": {
+            "value": 1.4583333333333333,
+            "queries": 0,
+            "cost": 0,
+            "regret": 6.666666666666667,
+            "states": 1
+          },
+          "all": {
+            "value": 5.833333333333333,
+            "queries": 6,
+            "cost": 13.333333333333334,
+            "regret": 2.2916666666666665,
+            "states": 127
+          },
+          "greedy": {
+            "value": 1.4583333333333333,
+            "queries": 0,
+            "cost": 0,
+            "regret": 6.666666666666667,
+            "states": 1
+          },
+          "two_step": {
+            "value": 1.4583333333333333,
+            "queries": 0,
+            "cost": 0,
+            "regret": 6.666666666666667,
+            "states": 1
+          },
+          "learned": {
+            "value": 7.958333333333333,
+            "queries": 4,
+            "cost": 9,
+            "regret": 0.16666666666666666,
+            "states": 85
+          },
+          "bundle": {
+            "value": 8.125,
+            "queries": 2.5,
+            "cost": 5.916666666666667,
+            "regret": 0,
+            "states": 53.5
+          },
+          "macro_lookahead": {
+            "value": 8.125,
+            "queries": 2.5,
+            "cost": 5.916666666666667,
+            "regret": 0,
+            "states": 53.5
+          }
+        }
+      }
+    }
+  },
+  "packet_counts": {
+    "train": 606,
+    "dev": 338,
+    "heldout": 1688
+  },
+  "limitations": "pilot-informed redesigned curriculum; fresh roots, deeper heldout and gated_parity absent from train/dev; known gain tables; feature scans and search computation uncharged, compare probe costs only; no real-time acceleration claim",
+  "source_blob_sha": "992bfb17af01ef1086d18bb2db7ebec74255dbc7"
+}
