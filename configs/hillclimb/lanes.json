@@ -61,10 +61,94 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "slt_finite_pilot"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "slt_finite_pilot", "slt_pointer_stages", "slt_pointer_mala", "slt_continuous_control", "slt_llc_reference"]
     }
   },
   "recipes": {
+    "slt_pointer_stages": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public CPU graph developmental sweep and paired edge interventions; requires local CPU PyTorch and current SLT checkout. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/stages.py",
+        "--out",
+        "{out}/stages.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_pointer_mala": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public early-checkpoint pointer MALA diagnostic; requires local CPU PyTorch. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/pointer.py",
+        "--seeds",
+        "51",
+        "52",
+        "53",
+        "--train-steps",
+        "25",
+        "--mala-steps",
+        "240",
+        "--out",
+        "{out}/pointer.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_continuous_control": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public matched SGD response controller pilot; requires local CPU PyTorch. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/control.py",
+        "--out",
+        "{out}/control.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_llc_reference": {
+      "tier": "offline",
+      "timeout_seconds": 60,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public deterministic toy RLCT reference; requires local SciPy. No neural LLC estimate or promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/llc_reference.py",
+        "--out",
+        "{out}/llc-reference.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
     "slt_finite_pilot": {
       "tier": "offline",
       "timeout_seconds": 60,
