@@ -1,0 +1,220 @@
+"""GODEL-RLT-03: exact distance supervision on alternative-proof graphs."""
+import json
+import random
+import sys
+from collections import Counter, deque
+from functools import lru_cache
+
+import torch
+from torch.nn import functional as F
+from base import N, M, Relational, ancestor_rules, encode, step
+
+# Facts 0,1 are initial. Each rule is (premises, conclusion).
+FAMILIES = {
+    'train_parallel': (10, [((0,),2),((1,),3),((2,),4),((3,),5),((4,),6),((5,),7),((6,7),10),((2,3),8),((8,),9),((9,),10)]),
+    'train_join': (10, [((0,),2),((1,),3),((2,3),4),((4,),5),((5,),10),((0,),6),((6,),7),((7,),8),((8,),9),((9,3),10)]),
+    'train_shared': (10, [((0,),2),((2,),3),((3,),4),((4,),5),((5,),10),((1,),6),((6,),7),((2,7),8),((8,),9),((9,),10),((3,6),5)]),
+    'held_reconverge': (12, [((0,),2),((1,),3),((2,),4),((3,),5),((4,5),6),((6,),7),((7,),12),((2,3),8),((8,),9),((9,),10),((10,),11),((11,),12),((4,8),7)]),
+    'held_overlap': (12, [((0,),2),((2,),3),((3,),4),((1,),5),((5,),6),((6,),7),((4,7),12),((2,5),8),((8,),9),((9,),10),((10,),11),((11,3),12),((3,6),10)]),
+    'held_nested_or': (12, [((0,),2),((1,),3),((2,),4),((3,),5),((4,),6),((5,),6),((6,),7),((7,),8),((8,),12),((2,3),9),((9,),10),((10,),11),((11,),8),((7,9),12)]),
+}
+
+
+def world(seed, family):
+    rng = random.Random(seed)
+    goal, rules = FAMILIES[family]
+    rules = list(rules)
+    while len(rules) < M:
+        b = rng.randrange(goal + 1, N)
+        a = tuple(sorted(rng.sample([i for i in range(N) if i != b], rng.choice((1, 2)))))
+        if (a, b) not in rules:
+            rules.append((a,b))
+    perm = rng.sample(range(N), N)
+    rng.shuffle(rules)
+    rules = tuple((sum(1 << perm[i] for i in a), perm[b]) for a,b in rules)
+    return seed, family, rules, (1 << perm[0]) | (1 << perm[1]), perm[goal]
+
+
+def cohort(n, start, families):
+    return [world(start+i, families[i % len(families)]) for i in range(n)]
+
+
+def oracle(rules, goal):
+    core = ancestor_rules(rules, goal)
+    mask = 1 << goal
+    for i in core:
+        a,b = rules[i]
+        mask |= a | (1 << b)
+
+    @lru_cache(None)
+    def distance(s):
+        if s & (1 << goal):
+            return 0
+        vals = [distance(t) for i in core if (t := step(rules,s,i)) != s]
+        return 1+min(vals) if vals else 100
+
+    def d(s):
+        return distance(s & mask)
+
+    return d, core
+
+
+def full_bfs(rules, root, goal):
+    # Separate enumeration, including distractors; no ancestor pruning.
+    q, seen = deque([(root,0)]), {root}
+    while q:
+        s,n = q.popleft()
+        if s & (1 << goal):
+            return n
+        for a,b in rules:
+            if s & a == a and not s & (1 << b):
+                t = s | (1 << b)
+                if t not in seen:
+                    seen.add(t)
+                    q.append((t,n+1))
+    return 100
+
+
+def get_labels(rules, s, d):
+    nxt = [step(rules,s,i) for i in range(M)]
+    prod = [t != s for t in nxt]
+    next_d = [d(t) for t in nxt]
+    q = [d(s)-v for v in next_d]
+    assert set(q) <= {0,1} and any(q)
+    return [bool(v) for v in q], prod, next_d
+
+
+def bank(worlds, seed):
+    rng = random.Random(seed)
+    xs, ys, zs, ds, provenance = [], [], [], [], []
+    for wid,family,rules,root,g in worlds:
+        d, core = oracle(rules,g)
+        seen = set()
+        for _ in range(3):
+            s = root
+            while not s & (1 << g):
+                y,z,nd = get_labels(rules,s,d)
+                if s not in seen:
+                    seen.add(s)
+                    xs.append(encode(rules,s,g)); ys.append(y); zs.append(z); ds.append(nd)
+                    provenance.append((wid,s,d(s)))
+                noise = [i for i in range(M) if z[i] and not y[i]]
+                chosen = rng.choice(noise) if noise and rng.random()<.45 else rng.choice([i for i in range(M) if y[i]])
+                s = step(rules,s,chosen)
+    return (torch.tensor(xs,dtype=torch.float32),torch.tensor(ys),torch.tensor(zs),torch.tensor(ds,dtype=torch.float32)), provenance
+
+
+def local_controls(data):
+    x,y,z,_=data
+    a,b,s,g=x.split(N,-1)
+    local=torch.stack((a.sum(-1),(a*s).sum(-1),(b*s).sum(-1),(b*g).sum(-1)),-1)
+    analytic=(local[...,0]==local[...,1]) & (local[...,2]==0)
+    assert torch.equal(analytic,z)
+    groups={}
+    for f,t,p in zip(local.reshape(-1,4).tolist(),y.flatten().tolist(),z.flatten().tolist(),strict=True):
+        if p:
+            groups.setdefault(tuple(f),Counter())[int(t)]+=1
+    pos,neg=int((y&z).sum()),int((~y&z).sum())
+    ceiling=.5*sum(max(c[1]/pos,c[0]/neg) for c in groups.values())
+    return dict(productive=int(z.sum()),optimal=pos,productive_nonoptimal=neg,
+                local_gate_correct=int((analytic==z).sum()),total=y.numel(),
+                local_balanced_ceiling=ceiling,ambiguous_groups=sum(bool(c[0] and c[1]) for c in groups.values()),
+                ambiguous_examples=sum(sum(c.values()) for c in groups.values() if c[0] and c[1]))
+
+
+@torch.no_grad()
+def evaluate(model, worlds, visits, intervention='none', mask=False):
+    states=[w[3] for w in worlds]
+    oracles=[oracle(w[2],w[4])[0] for w in worlds]
+    shortest=[d(s) for d,s in zip(oracles,states,strict=True)]
+    solved=[None]*len(worlds); attempts=productive=optimal=0
+    for t in range(1,max(shortest)+3):
+        active=[i for i,v in enumerate(solved) if v is None and t<=shortest[i]+2]
+        if not active: break
+        x=torch.tensor([encode(worlds[i][2],states[i],worlds[i][4]) for i in active],dtype=torch.float32)
+        logits,_=model(x,visits,intervention)
+        if mask:
+            a,b,s,_=x.split(N,-1)
+            logits=logits.masked_fill(((a*s).sum(-1)!=a.sum(-1)) | ((b*s).sum(-1)>0),-torch.inf)
+        for j,i in enumerate(active):
+            _,_,rules,_,g=worlds[i]; d=oracles[i]
+            nxt=step(rules,states[i],int(logits[j].argmax()))
+            attempts+=1; productive+=int(nxt!=states[i]); optimal+=int(d(states[i])-d(nxt)==1)
+            states[i]=nxt
+            if nxt & (1<<g): solved[i]=t
+    return dict(steps=solved,shortest=shortest,attempts=attempts,productive=productive,optimal=optimal)
+
+
+@torch.no_grad()
+def metrics(model,data,visits,arm):
+    x,y,z,nd=data
+    logits,h=model(x,visits)
+    best=logits.argmax(-1)
+    correct=int(y.gather(1,best[:,None]).sum())
+    p=h>0
+    result=dict(policy_optimal=correct,states=len(x),q_tp=int((p&y&z).sum()),q_tn=int((~p&~y&z).sum()),
+                q_p=int((y&z).sum()),q_n=int((~y&z).sum()))
+    if arm=='distance':
+        result['successor_distance_mae']=float((h*8-nd).abs().mean())
+        pred=h < h.max(-1,keepdim=True).values-.0625
+        result.update(q_tp=int((pred&y&z).sum()),q_tn=int((~pred&~y&z).sum()))
+    return result
+
+
+def balanced(logits,target):
+    z=target.float()
+    w=torch.where(z>0,.5/z.mean().clamp_min(1e-8),.5/(1-z.mean()).clamp_min(1e-8))
+    return (F.binary_cross_entropy_with_logits(logits,z,reduction='none')*w).mean()
+
+
+def run():
+    torch.set_num_threads(1); torch.use_deterministic_algorithms(True)
+    train=cohort(60,15100,list(FAMILIES)[:3]); dev=cohort(24,16100,list(FAMILIES)[:3]); held=cohort(48,17100,list(FAMILIES)[3:])
+    root_checks=[]
+    for w in train+dev+held:
+        wid,family,rules,s,g=w; d,core=oracle(rules,g)
+        exact=full_bfs(rules,s,g)
+        assert d(s)==exact<100
+        root_checks.append([wid,family,exact,len(core)])
+    data,train_prov=bank(train,81); held_bank,held_prov=bank(held,83)
+    byid={w[0]:w for w in held}
+    for wid,s,dist in random.Random(85).sample(held_prov,24):
+        _,_,rules,_,g=byid[wid]; assert full_bfs(rules,s,g)==dist
+    print('oracle checks complete; training',len(train_prov),'held states',len(held_prov),flush=True,file=sys.stderr)
+    out=[]
+    for seed in (131,149,173):
+        gen=torch.Generator().manual_seed(seed+1)
+        batches=[torch.randint(len(data[0]),(24,),generator=gen) for _ in range(100)]
+        variable=[1,3]*25+[2]*50; random.Random(seed+2).shuffle(variable)
+        for schedule in ('fixed2','variable123'):
+            depths=[2]*100 if schedule=='fixed2' else variable
+            assert sum(depths)==200
+            for arm in ('policy','local','q','shuffle_q','distance'):
+                torch.manual_seed(seed); model=Relational(); opt=torch.optim.AdamW(model.parameters(),lr=.002)
+                for k,(ids,visits) in enumerate(zip(batches,depths,strict=True)):
+                    x,y,z,nd=(a[ids] for a in data); logits,h=model(x,visits)
+                    loss=(logits.logsumexp(-1)-logits.masked_fill(~y,-torch.inf).logsumexp(-1)).mean()
+                    if arm=='local': aux=balanced(h,z)
+                    elif arm in ('q','shuffle_q'):
+                        target=y[z]
+                        if arm=='shuffle_q':
+                            perm=torch.randperm(len(target),generator=torch.Generator().manual_seed(seed*1000+k))
+                            target=target[perm]
+                        aux=balanced(h[z],target)
+                    elif arm=='distance': aux=F.mse_loss(h,nd/8)
+                    else: aux=0
+                    loss=loss+.5*aux
+                    opt.zero_grad(); loss.backward(); opt.step()
+                result=dict(seed=seed,schedule=schedule,arm=arm,
+                    dev={str(v):evaluate(model,dev,v) for v in (1,2,3,4,6)},
+                    held={str(v):evaluate(model,held,v) for v in (1,2,3,4,6)},
+                    bank={str(v):metrics(model,held_bank,v,arm) for v in (1,2,3,4,6)},
+                    masked=evaluate(model,held,3,mask=True),
+                    interventions={m:evaluate(model,held,3,m) for m in ('zero_messages','rotate_messages')})
+                out.append(result); print(seed,schedule,arm,flush=True,file=sys.stderr)
+    return dict(torch_version=torch.__version__,scope='finite synthetic Horn graphs only',root_checks=root_checks,
+                additional_bfs_checks=24,train_states=len(train_prov),held_states=len(held_prov),
+                local_controls=local_controls(held_bank),updates=100,visits_per_fit=200,results=out)
+
+
+if __name__=='__main__': print(json.dumps(run(),indent=2))
