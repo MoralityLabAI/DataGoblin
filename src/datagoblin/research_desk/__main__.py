@@ -43,11 +43,19 @@ def provider_url(url):
 
 
 def public_prompt(row):
-    return ("Use the supplied public gym observation. Reply with one JSON action. "
-            'For a named purchase use {"kind":"buy","name":"..."}. For a named terminal decision '
-            'use {"kind":"submit","name":"..."}. For answer-based submission use '
-            '{"kind":"submit","answer":{...}}. Do not request evaluator files.\n'
-            + canonical({k: row[k] for k in ("observation", "legal", "remaining")}))
+    prompt = ("Use the supplied public gym observation. Reply with one JSON action. "
+              'For a named purchase use {"kind":"buy","name":"..."}. For a named terminal decision '
+              'use {"kind":"submit","name":"..."}. For answer-based submission use '
+              '{"kind":"submit","answer":{...}}. Do not request evaluator files.')
+    if row["gym"] == "rta-03":
+        prompt += (
+            " Each row contains a claim, early and late observation likelihood numerators, and a belief weight. "
+            "Purchases switch to the late likelihoods and each cost unit subtracts six payoff units. "
+            "Optimize the expected value with optimal continuation. Optional flags are factor_valid when "
+            "the claim fixes every remaining likelihood in each applicable round, and certified_stop when "
+            "free full likelihood signatures minus the cheapest eligible purchase cannot improve stopping."
+        )
+    return prompt + "\n" + canonical({k: row[k] for k in ("observation", "legal", "remaining")})
 
 
 def propose(row, provider, config):

@@ -55,6 +55,11 @@ def test_native_rta_and_creative_pins(tmp_path):
     root = desk.reset("rta-03")
     representation = desk.intervention(root["id"], "representation")
     assert sum(representation["aid"]["posterior_mass_by_claim"]) > 0
+    reference = desk.load(root["id"])["native"]["reference"]
+    incorrect = {**reference, "flags": {name: not value for name, value in reference["flags"].items()}}
+    flagged = desk.act(root["id"], incorrect)
+    assert flagged["events"][0]["optimal"] and not any(flagged["events"][0]["flag_checks"].values())
+    assert localize(flagged)["observations"][-1]["type"] == "certificate_flag_mismatch"
     for gym, split, seed in (("ci13-frontier", "frontier", 111), ("ci13-abstraction", "train", 111)):
         episode = desk.reset(gym, split, seed, private=True)
         state = desk.load(episode["id"])

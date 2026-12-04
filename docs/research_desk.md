@@ -36,7 +36,9 @@ The first command is a CPU-only intervention control. It compares abstention
 with the native optimal first action on four public RTA training roots. The
 expected totals are 1/4 and 4/4. This is a scripted positive control. The
 frontier command is evaluator-side. Keep private seeds, banks, source trees
-and receipt directories out of the agent's workspace.
+and receipt directories out of the agent's workspace. CI-13 retains four
+native confirmation cases per kind. The Desk uses four training and two
+development cases per kind to bound interactive generation.
 
 ### Providers and tools
 

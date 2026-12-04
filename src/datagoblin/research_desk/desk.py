@@ -52,7 +52,8 @@ class PinnedNative:
             source = checkout / "src"
         process = subprocess.run([sys.executable, "-BI", str(HERE / "native.py"), str(source)],
                                  input=canonical({**spec, "actions": actions}),
-                                 capture_output=True, text=True, encoding="utf-8", timeout=45, check=True)
+                                 capture_output=True, text=True, encoding="utf-8",
+                                 timeout=120 if spec["gym"].startswith("ci13-") else 45, check=True)
         row = json.loads(process.stdout)
         if "error" in row:
             raise ValueError(row["error"])
@@ -110,7 +111,10 @@ class Desk:
 
     def act(self, identity, action, proposer=None):
         row = self.load(identity)
-        if not isinstance(action, dict) or set(action) not in ({"kind", "name"}, {"kind", "answer"}):
+        fields = [{"kind", "name"}, {"kind", "answer"}]
+        if row["spec"]["gym"] == "rta-03":
+            fields.append({"kind", "name", "flags"})
+        if not isinstance(action, dict) or set(action) not in fields:
             raise ValueError("action must contain a kind and exactly one native name or answer")
         if row["native"]["done"] or len(row["actions"]) >= GYMS[row["spec"]["gym"]]["budget"]:
             raise ValueError("episode budget exhausted")
@@ -142,7 +146,7 @@ class Desk:
         if spec["split"] != "train" or not target["actions"] or target["native"]["passed"]:
             raise ValueError("remediation requires a failed train episode")
         self.replay(identity)
-        index = next((i for i, event in enumerate(target["native"]["events"]) if not event["optimal"]), None)
+        index = next((i for i, event in enumerate(target["native"]["events"]) if wrong_decision(event)), None)
         if index is None:
             raise ValueError("episode has no independently identified wrong decision")
         prefix = target["actions"][:index]
@@ -156,7 +160,7 @@ class Desk:
             raise ValueError("structural overlap with frontier custody")
         preferred = before["reference"]
         checked = self.adapter.replay(spec, [*prefix, preferred])
-        if not checked["events"][-1]["optimal"]:
+        if wrong_decision(checked["events"][-1]):
             raise ValueError("native checker rejected proposed remedial action")
         rejected = target["actions"][index]
         observation = {"observation": before["observation"], "legal": before["legal"]}
@@ -245,14 +249,20 @@ class Desk:
                 "intervention_delta": plan["intervention_delta"]}
 
 
+def wrong_decision(event):
+    return not event["optimal"] or not all(event.get("flag_checks", {}).values())
+
+
 def localize(episode):
     events = episode["events"]
-    wrong = next((i for i, event in enumerate(events) if not event["optimal"]), None)
+    wrong = next((i for i, event in enumerate(events) if wrong_decision(event)), None)
     observations = []
     if wrong is not None:
         event = events[wrong]
         observations.append({"step": wrong, "evidence": event["certificate"], "type": "verified_wrong_decision"})
-        if event["action"].get("kind") == "submit" and "regret_units" in event:
+        if event.get("flag_checks") and not all(event["flag_checks"].values()):
+            observations.append({"step": wrong, "type": "certificate_flag_mismatch", "flags": event["flag_checks"]})
+        if not event["optimal"] and event["action"].get("kind") == "submit" and "regret_units" in event:
             observations.append({"step": wrong, "type": "suboptimal_stop", "regret_units": event["regret_units"]})
     return {"first_wrong": wrong, "observations": observations,
             "hypotheses": {name: "untested" for name in CAPS}}

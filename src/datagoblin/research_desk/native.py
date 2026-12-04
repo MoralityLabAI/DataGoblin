@@ -37,7 +37,8 @@ def native_rlt(gym, split, seed, index):
 def native_creative(gym, split, seed, index):
     from datagoblin.creative_induction import creativity
 
-    suite = creativity.generate(seed)
+    # Confirmation is generated first by the native implementation.
+    suite = creativity.generate(seed, per_kind=(4, 2, 4))
     native_split = "train" if split == "train" else "confirmation"
     kinds = ("abstraction",) if gym == "ci13-abstraction" else ("synthesis", "repair")
     task = [t for t in suite[native_split] if t["kind"] in kinds][index]
@@ -56,7 +57,10 @@ def native_rta(request):
     latent = random.choices(model.rows, weights=state.weights, k=1)[0]
     events = []
     finished = False
-    correct = None
+
+    def flags():
+        return {"factor_valid": rta03.factor_valid(model, state), "certified_stop": rta03.certified_stop(model, state)}
+
     for action in request["actions"]:
         if finished:
             raise ValueError("episode already terminated")
@@ -70,6 +74,11 @@ def native_rta(request):
         correct = scores[name] == max(scores.values())
         event = {"action": action, "optimal": correct, "regret_units": max(scores.values()) - scores[name],
                  "score_denominator": certificate["denominator"], "certificate": certificate["code"]}
+        if "flags" in action:
+            expected = flags()
+            declared = action["flags"]
+            event["flag_checks"] = {name: isinstance(declared, dict) and declared.get(name) is value
+                                    for name, value in expected.items()}
         if index is None:
             finished = True
         else:
@@ -83,10 +92,10 @@ def native_rta(request):
     packet = rta03_verify.public_packet(model, state)
     return {"initial": initial, "observation": packet, "legal": [] if finished else sorted(scores),
             "events": events, "remaining": state.budget, "done": finished,
-            "passed": finished and all(x["optimal"] for x in events),
+            "passed": finished and all(x["optimal"] and all(x.get("flag_checks", {}).values()) for x in events),
             "identities": [digest(initial)], "reference": {"kind": "buy" if best in {
                 exp.name for exp in model.experiments
-            } else "submit", "name": best}, "native_certificate": receipt["code"]}
+            } else "submit", "name": best, "flags": flags()}, "native_certificate": receipt["code"]}
 
 
 def evaluate(request):
