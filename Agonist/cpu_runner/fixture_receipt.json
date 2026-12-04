@@ -1,0 +1,83 @@
+{
+  "fixture_only": true,
+  "torch": "2.10.0+cpu",
+  "visible_cpu_count": 5,
+  "cpu_capability": "AVX512",
+  "threads": 2,
+  "width": 256,
+  "logical_visits": 24,
+  "physical_blocks": 14,
+  "prompt": 16,
+  "decode_steps": 12,
+  "warmups": 1,
+  "repeats": 3,
+  "selftest": {
+    "threaded_runner_parity": true,
+    "checkpoint_roundtrip": true,
+    "native_parameter_count": 999352320,
+    "max_abs_error": 0.00000762939453125,
+    "cache_parity_checks": 15
+  },
+  "results": [
+    {
+      "precision": "fp32",
+      "batch": 1,
+      "aggregate_decode_tps": 127.5635110019347,
+      "per_row_decode_tps": 127.5635110019347,
+      "prefill_tps": 1055.2586871039268,
+      "trials": [
+        128.82066803952557,
+        103.77054333555087,
+        127.5635110019347
+      ]
+    },
+    {
+      "precision": "fp32",
+      "batch": 4,
+      "aggregate_decode_tps": 343.85073640111045,
+      "per_row_decode_tps": 85.96268410027761,
+      "prefill_tps": 2198.4550906463473,
+      "trials": [
+        320.75229885679147,
+        343.85073640111045,
+        376.4938422667182
+      ]
+    },
+    {
+      "precision": "fp32",
+      "batch": 8,
+      "aggregate_decode_tps": 551.6280690494866,
+      "per_row_decode_tps": 68.95350863118583,
+      "prefill_tps": 2341.7957782840394,
+      "trials": [
+        496.30732102044175,
+        586.662255618374,
+        551.6280690494866
+      ]
+    },
+    {
+      "precision": "int8",
+      "batch": 8,
+      "aggregate_decode_tps": 501.7940601215453,
+      "per_row_decode_tps": 62.72425751519316,
+      "prefill_tps": 3201.5499503692217,
+      "trials": [
+        501.7940601215453,
+        477.05669851662464,
+        547.1139420407937
+      ]
+    },
+    {
+      "precision": "bf16",
+      "batch": 8,
+      "aggregate_decode_tps": 285.46485654789416,
+      "per_row_decode_tps": 35.68310706848677,
+      "prefill_tps": 1604.6348473509543,
+      "trials": [
+        285.46485654789416,
+        288.2538692181759,
+        244.22051452779505
+      ]
+    }
+  ]
+}
