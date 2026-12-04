@@ -1,0 +1,156 @@
+{
+  "schema": "dg-rlt02.evidence.v1",
+  "starting_revision": "20b08e5639cba79a59f6b979ec7c60edf804fc87",
+  "observations": [
+    {
+      "id": "bonsai-yellow-paper-recovery",
+      "kind": "archive_search",
+      "status": "sources_unavailable",
+      "requested_revision": "c35e30d",
+      "original_generations_recovered": false
+    },
+    {
+      "id": "bonsai-9b-reported-ood-contrast",
+      "kind": "recomputed_from_reported_counts",
+      "status": "arithmetic_only",
+      "shared_failures": 44,
+      "fresh_recovered": 10,
+      "feedback_recovered": 4,
+      "fresh_only": 7,
+      "feedback_only": 1,
+      "exact_two_sided_p": 0.0703125
+    },
+    {
+      "id": "bonsai-2b-live-train-snapshot",
+      "kind": "independently_replayed_model_replies",
+      "status": "interrupted_training_segment",
+      "observed_at": "2026-12-04T00:40:00+08:00",
+      "capture_revision": "e0a5dd5233efff7ee52da2af85b537a5f48fa32b",
+      "model": "Ternary-Bonsai-2-2B-PTQ1_0",
+      "model_sha256": "36061ad406df8a4903a6db005be350c50fabfaf717f9ef0acf4b76adcd9929fa",
+      "server_build": "prism-b12232-f702476",
+      "suite_digest": "6217da7aebdb5cd2715b6a78e433449fbe82b01b0e65d61064880dd2a7bde71e",
+      "split": "train",
+      "complete_roots": 28,
+      "expected_roots": 105,
+      "endpoint_replies": 201,
+      "verified_exact_replies": 30,
+      "verified_normalized_replies": 30,
+      "reported_verifier_calls_on_model_replies": 201,
+      "input_tokens": 82336,
+      "output_tokens": 5190,
+      "endpoint_seconds": 834.122,
+      "process_tree_address_space_cap_bytes": 4294967296,
+      "server_peak_rss_mib": 3040,
+      "last_observed_address_space_high_water_kib": 4090384,
+      "paired_demonstrated_failures": 23,
+      "exact_recoveries": {
+        "stop": 0,
+        "schema": 0,
+        "fresh": 2,
+        "request": 2,
+        "code": 1,
+        "prior": 6,
+        "feedback": 9,
+        "repeat": 1
+      },
+      "resumed_with_prompt_cache_mib": 256
+    },
+    {
+      "id": "bonsai-2b-resumed-train-snapshot",
+      "kind": "independently_replayed_model_replies",
+      "status": "partial_training_prefix",
+      "observed_at": "2026-12-04T00:49:27+08:00",
+      "capture_runner_sha256": "e19d95b47eb36757fb83b28e5b31cd0dc0a7f1c1040a4cf0a907346125f0d599",
+      "complete_roots": 45,
+      "expected_roots": 105,
+      "reused_verified_roots": 28,
+      "endpoint_replies": 258,
+      "verified_exact_replies": 51,
+      "verified_normalized_replies": 51,
+      "input_tokens": 105601,
+      "output_tokens": 8556,
+      "endpoint_seconds_mixed_server_segments": 1328.253
+    },
+    {
+      "id": "bonsai-2b-replication-custody",
+      "kind": "frozen_suite",
+      "status": "qualified_unrun",
+      "suite_digest": "e42cdcf96c792211d963c003059a2f698a39d58dac4ab648bee0bd41258bd4ef",
+      "roots": 560,
+      "pilot_root_overlap": 0,
+      "quarantined_initial_candidate_overlap": 7
+    },
+    {
+      "id": "bonsai-2b-train-only-controller-check",
+      "kind": "development_replay_on_model_evidence",
+      "status": "internal_train_split_check",
+      "fit_roots": 21,
+      "check_roots": 9,
+      "families": [
+        "graph_route",
+        "arithmetic_program"
+      ],
+      "utility_token_price": 0.000244140625,
+      "direct": {
+        "solves": 1,
+        "tokens": 2555
+      },
+      "smoothed": {
+        "solves": 6,
+        "tokens": 8250
+      },
+      "linear_bandit_logistic_mlp_each": {
+        "solves": 6,
+        "tokens": 7356
+      },
+      "all_policies_on_arithmetic_after_graph_fit": {
+        "solves": 0,
+        "roots": 15
+      }
+    },
+    {
+      "id": "bonsai-2b-development-candidate-curation",
+      "kind": "independently_reverified_train_candidates",
+      "status": "provisional",
+      "source_roots": 30,
+      "training_ready": false,
+      "admitted_rows": {
+        "direct_verified": 4,
+        "schema_grounding": 0,
+        "instruction_repetition": 0,
+        "independent_search": 2,
+        "verifier_semantic_repair": 14,
+        "controller_actions": 25,
+        "multi_round": 0,
+        "failed_trajectories": 128
+      }
+    },
+    {
+      "id": "bonsai-4b-9b-checkpoint-inventory",
+      "kind": "publisher_hash_verified",
+      "status": "available_mapping_queued",
+      "models": [
+        {
+          "id": "Ternary-Bonsai-2-4B-PTQ1_0",
+          "publisher_revision": "50ebba61be85e5be07e8083db468ace0fc1bac43",
+          "sha256": "56711263ec9a9ffeaa74a3a0e58dece8127cf9268404746c721113ca76994d60"
+        },
+        {
+          "id": "Ternary-Bonsai-2-9B-PTQ1_0",
+          "publisher_revision": "82265ccc78ddaac4700286a35e9badcc32376dd9",
+          "sha256": "3561df7ac7d26a71ffa991ac2db740b10841c3a350aa2676ccd3ff5d428b4e8b"
+        }
+      ],
+      "complete_model_runs": 0
+    },
+    {
+      "id": "aleph-400m-persistent-learning",
+      "kind": "resource_qualification",
+      "status": "blocked",
+      "native_checkpoint_available_on_selected_host": false,
+      "gpu_lease_available_on_selected_host": false,
+      "student_weight_updates": 0
+    }
+  ]
+}

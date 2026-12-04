@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RTA-03 temporal research episode",
+  "type": "object",
+  "required": ["id", "lineage", "authorship", "rights_basis", "decision_time", "subsequent", "sources"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "lineage": {"type": "string", "minLength": 1},
+    "authorship": {"enum": ["original_author", "inferred_annotation", "synthetic"]},
+    "rights_basis": {"type": "string", "minLength": 1},
+    "decision_time": {
+      "type": "object",
+      "required": ["method", "invariant", "shortcut", "assumptions"],
+      "properties": {
+        "method": {"type": "string"},
+        "invariant": {"type": "string"},
+        "shortcut": {"type": "string"},
+        "assumptions": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "subsequent": {
+      "type": "object",
+      "required": ["verification", "measurement", "counterexample", "decision"],
+      "properties": {
+        "verification": {"type": "string"},
+        "measurement": {"type": ["string", "null"]},
+        "counterexample": {"type": "string"},
+        "decision": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["repository", "commit", "path", "blob", "role"],
+        "properties": {
+          "repository": {"type": "string"},
+          "commit": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+          "path": {"type": "string"},
+          "blob": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+          "role": {"enum": ["protocol", "report", "verification"]}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

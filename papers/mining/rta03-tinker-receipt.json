@@ -1,0 +1,222 @@
+{
+  "schema_version": "rta03.tinker_hosted_probe.v1",
+  "credential_variable": "TINKER_API_KEY",
+  "authentication_smoke": {
+    "http_status": 200,
+    "expected_scalar": "391",
+    "returned_scalar": "391",
+    "input_tokens": 23,
+    "output_tokens": 31
+  },
+  "structured_runs": {
+    "full_default_768": {
+      "schema_version": "rta03.inkling_capture.v1",
+      "endpoint": "https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1/chat/completions",
+      "model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+      "source_sha256": "197108a97a31991ec32fc794fab1b6303ea8186c22b731b6b3cd2c0122c031a8",
+      "max_requests": 8,
+      "max_tokens": 768,
+      "max_wall_seconds": 240.0,
+      "network_calls": 8,
+      "dry_run": false,
+      "provider": "tinker",
+      "root_only": true,
+      "counts": {
+        "unavailable_or_malformed": 8
+      },
+      "token_usage": {},
+      "verified_criteria": {},
+      "wall_seconds": 42.43232957600003,
+      "rollout_sha256": "654e675e56e838f2994c01465854c79dc0f0444320608720ebddc39411073236",
+      "finish_reasons": {
+        "length": 8
+      },
+      "http_statuses": {
+        "200": 8
+      },
+      "responses_with_usage": 0,
+      "local_run_directory": "/workspace/scratch/rta03-tinker-inkling"
+    },
+    "full_low_768": {
+      "schema_version": "rta03.inkling_capture.v1",
+      "endpoint": "https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1/chat/completions",
+      "model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+      "source_sha256": "197108a97a31991ec32fc794fab1b6303ea8186c22b731b6b3cd2c0122c031a8",
+      "max_requests": 8,
+      "max_tokens": 768,
+      "max_wall_seconds": 240.0,
+      "network_calls": 8,
+      "dry_run": false,
+      "provider": "tinker",
+      "root_only": true,
+      "reasoning_effort": "low",
+      "counts": {
+        "truncated": 8
+      },
+      "token_usage": {
+        "input_tokens": 9576,
+        "output_tokens": 6144
+      },
+      "verified_criteria": {},
+      "wall_seconds": 46.934164838000015,
+      "rollout_sha256": "6a7cde770c3b2a056524fdc0388c9504a7058293a33da80bd7937cf8824468e7",
+      "finish_reasons": {
+        "length": 8
+      },
+      "http_statuses": {
+        "200": 8
+      },
+      "responses_with_usage": 8,
+      "local_run_directory": "/workspace/scratch/rta03-tinker-inkling-low"
+    },
+    "full_none_768": {
+      "schema_version": "rta03.inkling_capture.v1",
+      "endpoint": "https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1/chat/completions",
+      "model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+      "source_sha256": "197108a97a31991ec32fc794fab1b6303ea8186c22b731b6b3cd2c0122c031a8",
+      "max_requests": 8,
+      "max_tokens": 768,
+      "max_wall_seconds": 180.0,
+      "network_calls": 8,
+      "dry_run": false,
+      "provider": "tinker",
+      "root_only": true,
+      "reasoning_effort": "none",
+      "counts": {
+        "truncated": 8
+      },
+      "token_usage": {
+        "input_tokens": 9560,
+        "output_tokens": 6144
+      },
+      "verified_criteria": {},
+      "wall_seconds": 42.01351541599979,
+      "rollout_sha256": "d256fade9bf301f3b1e10bafd9d5e86cfb978155044b57e3f9e0a1ed6a99af1a",
+      "finish_reasons": {
+        "length": 8
+      },
+      "http_statuses": {
+        "200": 8
+      },
+      "responses_with_usage": 8,
+      "local_run_directory": "/workspace/scratch/rta03-tinker-inkling-none"
+    },
+    "full_high_4096": {
+      "schema_version": "rta03.inkling_capture.v1",
+      "endpoint": "https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1/chat/completions",
+      "model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+      "source_sha256": "197108a97a31991ec32fc794fab1b6303ea8186c22b731b6b3cd2c0122c031a8",
+      "max_requests": 4,
+      "max_tokens": 4096,
+      "max_wall_seconds": 200.0,
+      "network_calls": 4,
+      "dry_run": false,
+      "provider": "tinker",
+      "root_only": true,
+      "reasoning_effort": "high",
+      "counts": {
+        "unavailable_or_malformed": 1,
+        "truncated": 3
+      },
+      "token_usage": {
+        "input_tokens": 3591,
+        "output_tokens": 12288
+      },
+      "verified_criteria": {},
+      "wall_seconds": 139.93851284499988,
+      "rollout_sha256": "71f2561784c18863a97fa767b323291acf40293e7b1652de1b633621c2f07b26",
+      "finish_reasons": {
+        "no_response": 1,
+        "length": 3
+      },
+      "http_statuses": {
+        "200": 3
+      },
+      "responses_with_usage": 3,
+      "local_run_directory": "/workspace/scratch/rta03-tinker-inkling-4096"
+    },
+    "terminal_fixture_structured_768": {
+      "schema_version": "rta03.inkling_capture.v1",
+      "endpoint": "https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1/chat/completions",
+      "model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+      "source_sha256": "0fed77ca21a8fe0f48b778bd456086af8e92734d3c8908c81c94566fbc2e83b3",
+      "max_requests": 2,
+      "max_tokens": 768,
+      "max_wall_seconds": 60.0,
+      "network_calls": 2,
+      "dry_run": false,
+      "provider": "tinker",
+      "root_only": false,
+      "reasoning_effort": "none",
+      "counts": {
+        "truncated": 2
+      },
+      "token_usage": {
+        "input_tokens": 854,
+        "output_tokens": 1536
+      },
+      "verified_criteria": {},
+      "wall_seconds": 13.110744748999878,
+      "rollout_sha256": "a8dc03e6a1817087ddda43e678cf9cb6381338c37753f5b46a0f493fc413c7e2",
+      "finish_reasons": {
+        "length": 2
+      },
+      "http_statuses": {
+        "200": 2
+      },
+      "responses_with_usage": 2,
+      "local_run_directory": "/workspace/scratch/rta03-tinker-correlated"
+    }
+  },
+  "structured_requests": 30,
+  "structured_http_200": 29,
+  "structured_verified": 0,
+  "structured_recorded_token_usage": {
+    "input_tokens": 23581,
+    "output_tokens": 26112
+  },
+  "structured_token_usage_scope": "provider totals recorded on 21 responses; eight default-effort totals were not recorded and one request timed out",
+  "training_requests": 0,
+  "short_terminal_probe": {
+    "model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+    "reasoning_effort": "none",
+    "max_completion_tokens": 256,
+    "fixture": "two correlated-replication terminal posteriors 12/29 and 48/65",
+    "score_scope": "terminal action only",
+    "results": [
+      {
+        "http_status": 200,
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 81,
+          "completion_tokens": 256,
+          "total_tokens": 337,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "action": null,
+        "expected_action": "abstain",
+        "passed": false,
+        "wall_seconds": 3.847464764000051
+      },
+      {
+        "http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 81,
+          "completion_tokens": 254,
+          "total_tokens": 335,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "action": "claim_1",
+        "expected_action": "claim_1",
+        "passed": true,
+        "wall_seconds": 3.673110853000253
+      }
+    ],
+    "peak_rss_kib": 27256
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "development": {
+    "adapter": {
+      "actions": {
+        "compress": 2,
+        "quotient": 2,
+        "unparsed": 2
+      },
+      "by_task": {
+        "abstraction": {
+          "checked_cases": 132,
+          "exact": 2,
+          "failures": {},
+          "total": 2
+        },
+        "repair": {
+          "checked_cases": 89,
+          "exact": 2,
+          "failures": {},
+          "total": 2
+        },
+        "synthesis": {
+          "checked_cases": 0,
+          "exact": 0,
+          "failures": {
+            "renderer_parse_error": 2
+          },
+          "total": 2
+        }
+      },
+      "completion_tokens": 2100,
+      "exact": 4,
+      "length_stops": 2,
+      "prompt_tokens": 2954,
+      "solver_work": 2217,
+      "total": 6
+    },
+    "base": {
+      "actions": {
+        "compress": 2,
+        "enumerate": 2,
+        "repair": 2
+      },
+      "by_task": {
+        "abstraction": {
+          "checked_cases": 132,
+          "exact": 2,
+          "failures": {},
+          "total": 2
+        },
+        "repair": {
+          "checked_cases": 89,
+          "exact": 2,
+          "failures": {},
+          "total": 2
+        },
+        "synthesis": {
+          "checked_cases": 25,
+          "exact": 1,
+          "failures": {
+            "malformed": 1
+          },
+          "total": 2
+        }
+      },
+      "completion_tokens": 1174,
+      "exact": 5,
+      "length_stops": 0,
+      "prompt_tokens": 2954,
+      "solver_work": 3489,
+      "total": 6
+    }
+  },
+  "held_out": {
+    "adapter": {
+      "actions": {
+        "compress": 3,
+        "quotient": 5,
+        "unparsed": 1
+      },
+      "by_task": {
+        "abstraction": {
+          "checked_cases": 164,
+          "exact": 3,
+          "failures": {},
+          "total": 3
+        },
+        "repair": {
+          "checked_cases": 145,
+          "exact": 2,
+          "failures": {
+            "malformed": 1
+          },
+          "total": 3
+        },
+        "synthesis": {
+          "checked_cases": 89,
+          "exact": 2,
+          "failures": {
+            "renderer_parse_error": 1
+          },
+          "total": 3
+        }
+      },
+      "completion_tokens": 1128,
+      "exact": 7,
+      "length_stops": 1,
+      "prompt_tokens": 4190,
+      "solver_work": 3248,
+      "total": 9
+    },
+    "base": {
+      "actions": {
+        "compress": 2,
+        "enumerate": 3,
+        "repair": 3,
+        "unparsed": 1
+      },
+      "by_task": {
+        "abstraction": {
+          "checked_cases": 132,
+          "exact": 2,
+          "failures": {
+            "renderer_parse_error": 1
+          },
+          "total": 3
+        },
+        "repair": {
+          "checked_cases": 145,
+          "exact": 2,
+          "failures": {
+            "malformed": 1
+          },
+          "total": 3
+        },
+        "synthesis": {
+          "checked_cases": 170,
+          "exact": 3,
+          "failures": {},
+          "total": 3
+        }
+      },
+      "completion_tokens": 2349,
+      "exact": 7,
+      "length_stops": 1,
+      "prompt_tokens": 4190,
+      "solver_work": 4331,
+      "total": 9
+    },
+    "paired": {
+      "losses": 1,
+      "ties": 7,
+      "wins": 1
+    },
+    "typed_router": {
+      "exact": 8,
+      "solver_work": 3889,
+      "total": 9
+    }
+  },
+  "provider": {
+    "events": 1,
+    "mode": "clean",
+    "reservations": [
+      {
+        "calls": 11,
+        "provider": "tinker-free",
+        "reserved_usd": 0.0,
+        "state": "complete"
+      }
+    ]
+  },
+  "runtime_report_sha256": "ed6a03d5b3ed464cc33ffca9c821eca5a6b23868bb56aec71da68cbf69af7f76",
+  "selected": "base",
+  "study": {
+    "code_sha256": "6ff5c23f7f6b220a42e8ec7d2bb22f61a0e35ec2d4043ccbe9abe65c6aaba62e",
+    "counts": {
+      "confirmation": 9,
+      "development": 6,
+      "train": 24
+    },
+    "effort": 0.1,
+    "limits": {
+      "checkpoint_ttl_seconds": 604800,
+      "generation_per_task": 1024,
+      "learning_rate": 0.0003,
+      "max_completion_tokens": 32000,
+      "max_context": 4096,
+      "max_updates": 4,
+      "model_rank": 8,
+      "sample_batch": 3,
+      "training_tokens": 25000
+    },
+    "model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+    "schema": "ci-inky-route-v1",
+    "seed_commitment": "b5c01076b4b2e39ff71e14574aca8be1717181d22bfc23e102814a9247382d9f",
+    "selection": "retain baseline on a development tie; report matched held-out performance of both",
+    "suite_sha256": "a85ee70491ae7162e9457e96a275109e0ba6e1ccae920c045d9ad90b70a1c321",
+    "train_admissible": 23
+  },
+  "training": {
+    "forward_backward_loss_sums": [
+      165.71195030212402,
+      93.44365310668945,
+      49.177568435668945,
+      15.964586108922958
+    ],
+    "label": "round1",
+    "sampler_sha256": "df7ffb45bd4dca1f7738597a01bb835e46457aaefe1f46415c33d53e1917a3ce",
+    "shifted_input_tokens": 13354,
+    "train_roots": 23,
+    "updates": 4
+  },
+  "wall_seconds": 169.175
+}
