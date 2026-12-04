@@ -61,10 +61,48 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "slt_finite_pilot", "slt_pointer_stages", "slt_pointer_mala", "slt_continuous_control", "slt_llc_reference", "slt_horizon_control", "slt_horizon_short"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "slt_finite_pilot", "slt_pointer_stages", "slt_pointer_mala", "slt_continuous_control", "slt_llc_reference", "slt_horizon_control", "slt_horizon_short", "slt_eval_discovery", "slt_eval_resolution"]
     }
   },
   "recipes": {
+    "slt_eval_discovery": {
+      "tier": "offline",
+      "timeout_seconds": 240,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public SLT-04 generated evaluation families and matched curriculum policies; requires local CPU PyTorch and NumPy. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/discover.py",
+        "--out",
+        "{out}/discovery.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_eval_resolution": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Nested public evaluation-root budget and uncertainty diagnostic; requires local CPU PyTorch and NumPy. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/discovery_resolution.py",
+        "--out",
+        "{out}/discovery-resolution.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
     "slt_horizon_control": {
       "tier": "offline",
       "timeout_seconds": 240,
