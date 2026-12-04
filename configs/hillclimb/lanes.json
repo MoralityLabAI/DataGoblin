@@ -61,10 +61,55 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "slt_finite_pilot", "slt_pointer_stages", "slt_pointer_mala", "slt_continuous_control", "slt_llc_reference"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "slt_finite_pilot", "slt_pointer_stages", "slt_pointer_mala", "slt_continuous_control", "slt_llc_reference", "slt_horizon_control", "slt_horizon_short"]
     }
   },
   "recipes": {
+    "slt_horizon_control": {
+      "tier": "offline",
+      "timeout_seconds": 240,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public matched four-step SGD lookahead and counterfactual curriculum search. Requires local CPU PyTorch. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/horizon.py",
+        "--out",
+        "{out}/horizon.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_horizon_short": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public shortened horizon pilot on distinct seeds; requires local CPU PyTorch. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/horizon.py",
+        "--seeds",
+        "85",
+        "86",
+        "87",
+        "88",
+        "--blocks",
+        "5",
+        "--out",
+        "{out}/horizon-short.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
     "slt_pointer_stages": {
       "tier": "offline",
       "timeout_seconds": 120,
