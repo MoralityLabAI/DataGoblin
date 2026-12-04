@@ -49,6 +49,22 @@ jobs:
           with open('cad11-receipt.json') as a, open('cad11-replay.json') as b:
               assert strip(json.load(a)) == strip(json.load(b))
           PY
+      - run: python research/categorical_adjoint/cad12.py > cad12-receipt.json
+      - run: python research/categorical_adjoint/cad12.py > cad12-replay.json
+      - name: Check CAD-12 deterministic replay
+        run: |
+          python - <<'PY'
+          import json
+          def strip(x):
+              if isinstance(x, dict):
+                  return {k: strip(v) for k, v in x.items() if not k.endswith('seconds')}
+              if isinstance(x, list):
+                  return [strip(v) for v in x]
+              return x
+          with open('cad12-receipt.json') as a, open('cad12-replay.json') as b:
+              assert strip(json.load(a)) == strip(json.load(b))
+          PY
+      - run: python research/categorical_adjoint/cad12.py --rollout-seeds 8501 8803 9103 > cad12-full-receipt.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

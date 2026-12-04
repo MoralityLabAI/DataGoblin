@@ -133,7 +133,7 @@ def rollout(task, regime, seed, bound):
                         i = choose(lin)
                     else:
                         i, queried = trust(lin, [0.5*bound*v for v in n],
-                                           lambda j: base-evaluate(states[j],gate)[0])
+                                           lambda j, base=base, states=states: base-evaluate(states[j],gate)[0])
                         fw += len(queried)
                 if i >= 0:
                     s = states[i]
