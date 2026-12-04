@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: MoralityLabAI/LoopedTransformers
-          ref: 823215da19cd79efca818d17a3c196337146d2c1
+          ref: 133c93c0b00778eae02daf91aaf3107281ab6e7e
           path: looped
           sparse-checkout: research/catloop
       - uses: actions/setup-python@v5
@@ -30,14 +30,14 @@ jobs:
       - name: Verify source pin and regenerate fixture panel
         working-directory: looped
         run: |
-          echo '5522cdee75f8748d186599fe8d75bb7d450505bc168c5479bb1f4368a9381033  research/catloop/tail_gym.py' | sha256sum -c -
+          echo '5e184bb96ee112af169cbefb04a20e1da881cd95d2be7a52dbf044cf344f2aca  research/catloop/tail_gym.py' | sha256sum -c -
           python -m research.catloop.tail_gym fixture --per-family 64 --out "$RUNNER_TEMP/tail"
       - name: Independent intake and custody checks
         working-directory: datagoblin
         run: |
           ruff check src/datagoblin/catloop tests/test_catloop_tail.py
           python -m pytest tests/test_catloop_tail.py tests/test_catloop.py -q
-          python -m datagoblin.catloop.ingest --input "$RUNNER_TEMP/tail/trajectories.jsonl" --catloop-root ../looped --verifier tail --verifier-sha256 5522cdee75f8748d186599fe8d75bb7d450505bc168c5479bb1f4368a9381033 --out "$RUNNER_TEMP/tail-intake"
+          python -m datagoblin.catloop.ingest --input "$RUNNER_TEMP/tail/trajectories.jsonl" --catloop-root ../looped --verifier tail --verifier-sha256 5e184bb96ee112af169cbefb04a20e1da881cd95d2be7a52dbf044cf344f2aca --out "$RUNNER_TEMP/tail-intake"
           python - <<'PY'
           import json, os
           from pathlib import Path
