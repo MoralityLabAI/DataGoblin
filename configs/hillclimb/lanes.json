@@ -104,11 +104,105 @@
         "slt_radius",
         "slt_radius_audit",
         "slt_boundary_probe",
-        "slt_boundary_probe_audit"
+        "slt_boundary_probe_audit",
+        "slt_bpd_revision",
+        "slt_bpd_revision_audit",
+        "slt_bpd_phase",
+        "slt_bpd_phase_audit"
       ]
     }
   },
   "recipes": {
+    "slt_bpd_phase": {
+      "tier": "offline",
+      "timeout_seconds": 240,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public CPU SLT-BPD-02 phase-specific verified supervision with SVD proxy. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/phase_supervision.py",
+        "--out",
+        "{out}/phase.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_bpd_phase_audit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Replay public phase-supervision decisions and oracle labels. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/phase_supervision.py",
+        "--audit",
+        "{receipt}",
+        "--out",
+        "{out}/audit.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_bpd_revision": {
+      "tier": "offline",
+      "timeout_seconds": 240,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "SLT-BPD-01 CPU component-response proxy. SVD basis only; no promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/revision_response.py",
+        "--out",
+        "{out}/revision.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_bpd_revision_audit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Replay public SLT-BPD-01 response and revision receipts. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/revision_response.py",
+        "--audit",
+        "{receipt}",
+        "--out",
+        "{out}/audit.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
     "slt_radius": {
       "tier": "offline",
       "timeout_seconds": 300,
