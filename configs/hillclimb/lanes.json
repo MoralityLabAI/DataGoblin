@@ -61,10 +61,55 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "slt_finite_pilot", "slt_pointer_stages", "slt_pointer_mala", "slt_continuous_control", "slt_llc_reference", "slt_horizon_control", "slt_horizon_short", "slt_eval_discovery", "slt_eval_resolution", "slt_variance_allocation", "slt_amortized_fit", "slt_amortized_evaluate", "slt_amortized_audit", "slt_multifidelity_fit", "slt_multifidelity_evaluate", "slt_multifidelity_audit", "slt_symmetry", "slt_symmetry_audit", "slt_directional_fit", "slt_directional_evaluate", "slt_directional_audit", "slt_finite_dose", "slt_finite_dose_audit", "slt_sustained", "slt_sustained_audit", "slt_constructive", "slt_constructive_audit"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "slt_finite_pilot", "slt_pointer_stages", "slt_pointer_mala", "slt_continuous_control", "slt_llc_reference", "slt_horizon_control", "slt_horizon_short", "slt_eval_discovery", "slt_eval_resolution", "slt_variance_allocation", "slt_amortized_fit", "slt_amortized_evaluate", "slt_amortized_audit", "slt_multifidelity_fit", "slt_multifidelity_evaluate", "slt_multifidelity_audit", "slt_symmetry", "slt_symmetry_audit", "slt_directional_fit", "slt_directional_evaluate", "slt_directional_audit", "slt_finite_dose", "slt_finite_dose_audit", "slt_sustained", "slt_sustained_audit", "slt_constructive", "slt_constructive_audit", "slt_relational", "slt_relational_audit"]
     }
   },
   "recipes": {
+    "slt_relational": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public CPU SLT-13 matched true and shuffled pair auxiliary-loss training. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/relational.py",
+        "--out",
+        "{out}/relational.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_relational_audit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Replay SLT-13 graph custody, shuffle, gradient scale and prediction receipts. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/relational.py",
+        "--audit",
+        "{receipt}",
+        "--out",
+        "{out}/audit.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
     "slt_constructive": {
       "tier": "offline",
       "timeout_seconds": 240,
