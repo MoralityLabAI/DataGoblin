@@ -107,7 +107,8 @@ def audit(receipt: dict) -> dict:
             "verified_cells": len(seen), "verified_first_failures": len(failures),
             "depth_cap": DEPTH, "paired": paired, "development_failures": failures,
             "training_ready": False,
-            "scope": "Exact finite certificate replay; token counts are receipt assertions; no retraining or confirmation."}
+            "scope": ("Exact finite certificate replay; token counts are receipt assertions; "
+                      "no retraining or confirmation.")}
 
 
 def main() -> None:
