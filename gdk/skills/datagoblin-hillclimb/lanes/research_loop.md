@@ -51,3 +51,5 @@ SLT-15 adds `slt_radius`, `slt_radius_audit`, `slt_boundary_probe`, and `slt_bou
 Use `catloop_fixture`, `catloop_import`, and `catloop_tiny_pilot` with the reviewed CATLOOP checkout and original verifier pin. CATLOOP-11 exact counterexample acquisition receipts are public development diagnostics. Post-training failures remain development-only; none of these moves has a promotion metric.
 
 `catloop_counterexample_audit` takes the pinned CATLOOP-11 receipt and replays final quantized depth certificates and first failures independently. The recipe is development-only and has no promotion metric.
+
+`catloop_information_audit` takes the pinned CATLOOP-15 receipt. It recomputes empirical conditional information and paired scores from stored counts and outcome bits. This is a nonpromoting development diagnostic; it does not reproduce training or authorize a real model fit.
