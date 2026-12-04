@@ -1,0 +1,91 @@
+name: DG-MESH-01 real weights
+on:
+  pull_request:
+    paths:
+      - 'post-training/dg-decision-01/**'
+      - '.github/workflows/dg-mesh-real.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dg-mesh-real-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  real-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      CUDA_VISIBLE_DEVICES: ''
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Acquire pinned public Liquid Q4 and CPU runtime
+        run: |
+          mkdir -p "$RUNNER_TEMP/mesh/bin" runs/mesh-real
+          curl -fL --retry 2 --max-time 300 https://github.com/ggml-org/llama.cpp/releases/download/b11960/llama-b11960-bin-ubuntu-x64.tar.gz -o "$RUNNER_TEMP/mesh/llama.tar.gz"
+          tar -xf "$RUNNER_TEMP/mesh/llama.tar.gz" -C "$RUNNER_TEMP/mesh/bin"
+          curl -fL --retry 2 --max-time 300 https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/b3f2ae5d73cd3c91bf40e8ba752c648aa05dffdf/LFM3-1.7B-Q4_K_M.gguf -o "$RUNNER_TEMP/mesh/liquid.gguf"
+          echo "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4  $RUNNER_TEMP/mesh/liquid.gguf" | sha256sum -c -
+      - name: Check Aleph weight availability (anonymous on fork PRs)
+        id: aleph
+        env:
+          HF_TOKEN: ${{ (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository) && secrets.HF_TOKEN || '' }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/mesh"
+          auth=()
+          if [[ -n "${HF_TOKEN:-}" ]]; then auth=(-H "Authorization: Bearer $HF_TOKEN"); fi
+          status=$(curl -sSL --retry 2 --max-time 300 "${auth[@]}" -w '%{http_code}' -o "$dir/dg.safetensors" https://huggingface.co/AlephFunk/aleph-direct-a-100m-v1/resolve/main/native/model.safetensors)
+          case "$status" in
+            200)
+              echo "1f226c608302a12b3535a90575342f88a4c4fb7f7acc2caa3b50ce71e1e96991  $dir/dg.safetensors" | sha256sum -c -
+              echo "available=true" >> "$GITHUB_OUTPUT"
+              ;;
+            401|403|404)
+              rm -f "$dir/dg.safetensors"
+              echo "available=false" >> "$GITHUB_OUTPUT"
+              echo "::warning::DG checkpoint inaccessible (HTTP $status); Liquid-only result, dyad blocked."
+              ;;
+            *) echo "Unexpected checkpoint HTTP $status"; exit 1 ;;
+          esac
+      - name: Checkout pinned native DG CPU engine
+        if: steps.aleph.outputs.available == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: 7017ba397f8f4ab04581fb4023a23094f35fcb09
+          path: dg-engine
+          persist-credentials: false
+      - name: Prepare native engine and pinned tokenizer
+        if: steps.aleph.outputs.available == 'true'
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install numpy tokenizers psutil
+          cargo build --release --manifest-path dg-engine/Agonist/cpu_runner/native_kernels/Cargo.toml
+          curl -fL --max-time 60 https://huggingface.co/HuggingFaceTB/SmolLM2-135M/resolve/93efa2f0/tokenizer.json -o "$RUNNER_TEMP/mesh/tokenizer.json"
+          echo "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c  $RUNNER_TEMP/mesh/tokenizer.json" | sha256sum -c -
+      - name: Run bounded real checkpoint campaign
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/mesh"
+          server=$(find "$dir/bin" -type f -name llama-server -print -quit)
+          test -n "$server"
+          export LD_LIBRARY_PATH="$(dirname "$server"):${LD_LIBRARY_PATH:-}"
+          args=()
+          if [[ -f "$dir/dg.safetensors" ]]; then
+            args=(--dg "$dir/dg.safetensors" --tokenizer "$dir/tokenizer.json" --engine-root "$PWD/dg-engine")
+          fi
+          timeout 12m python post-training/dg-decision-01/real_dyad.py --server "$server" --liquid "$dir/liquid.gguf" "${args[@]}" --out runs/mesh-real/receipt.json
+      - name: Upload evidence (no model weights)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dg-mesh-real-receipt
+          path: runs/mesh-real/
+          if-no-files-found: warn
+          retention-days: 14

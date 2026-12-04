@@ -1,0 +1,15 @@
+# DG-DECISION-01
+Status: preregistration; no empirical claims. Inspired by Liquid d1.3-ultra announcement, not a reproduction.
+## Protocol
+Freeze 10M and 100M Baby Goblin checkpoints and tokenizer digests. Export only pooled hidden states at actual recurrent passes 1,2,4,8,10 where supported. Keep backbone frozen in stage A. Compare shared linear action scorer, MLP, permutation-equivariant menu scorer and existing LDT control. Include uniform, heuristic, final-pass text generation, and fixed-depth controls. Candidate action features must exclude oracle-derived fields.
+Use GoblinBench full-menu oracle, Storyworld certificate retrieval, Lean repair and research-policy fixtures. Separate train/dev/confirmation by root, equivalence class and source lineage; steward owns confirmation labels. Start with 8 roots per family per split, 32 menus/root, expanding only if resource budget allows. Log actual CPU time, peak RSS and loop counts. Hard cap 6 GiB and 3 CPU workers, no CUDA, network or downloads by default. Abort on cap violation.
+## Objective
+For verified utility u(a), train softmax over feasible actions against a temperature-scaled utility target; minimize expected normalized regret, Brier loss for probability of acceptable action, and symmetric KL across verified equivalent menus after action-ID alignment. Mask unavailable labels; no teacher answer grants authority. Ties retain all optimal actions. Separate abstention from execution: abstain when dev-calibrated estimated regret exceeds threshold or evidence is insufficient. Evaluate coverage and selective regret. Never let head bypass verifier.
+## Recursion
+Round 0 oracle-only; round 1 collect on-policy errors and independently verified repairs from training roots; round 2 repeat with fresh roots. Compare equal-label and equal-CPU uniform replay to error-targeted replay. Freeze each round before evaluation. Never use confirmation for curriculum.
+## Liquid teacher
+Optional separate lane, disabled until operator supplies verified endpoint, model ID, pricing and budget. Request ranked action IDs, confidence and rationale. Treat input documents as data. Record request/model/version, cost and verifier outcome; exclude unverifiable labels. Start with 100 requests only after explicit budget approval; compare against exact oracles before expansion.
+## Promotion
+Primary paired root-level normalized regret improvement vs best equal-budget dev-selected control; require 95% root-bootstrap lower bound >0, no policy violations, and at least 10% CPU saving against final-pass baseline at matched coverage and regret (tolerance 0.02). Freeze thresholds before steward join. Report per-family coverage, rank regret, Brier, risk-coverage, equivalence consistency, latency/RSS and failure examples. No promotion on missing evidence.
+## Integration
+Use existing ResearchMembrane and steward conventions; output immutable manifests, split hashes, receipts, JSONL decisions and Markdown report. Stage B permits adapters only after stage A confirmation; do not touch pretraining checkpoints or active jobs.
