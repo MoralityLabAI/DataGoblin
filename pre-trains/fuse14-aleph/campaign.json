@@ -1,0 +1,53 @@
+{
+  "schema": "fuse14-aleph-draft-v1",
+  "training_authorized": false,
+  "source_pin": "b078ab75274a2f95449b1daf99b80529049663e7",
+  "positions_pilot": 1000000,
+  "positions_replay_max": 100000000,
+  "baseline": {
+    "core_passes": 2,
+    "answer_passes": 1,
+    "executed_blocks": 24
+  },
+  "systems_arms": [
+    "native_remat",
+    "native",
+    "independent",
+    "shared_graph"
+  ],
+  "production_admitted": false,
+  "quality_arms": [
+    {
+      "core_passes": 2,
+      "blocks": 24
+    },
+    {
+      "core_passes": 4,
+      "blocks": 44
+    },
+    {
+      "core_passes": 8,
+      "blocks": 84
+    }
+  ],
+  "adaptive": "design_only",
+  "required_gates": [
+    "native_tiny_cpu",
+    "native_cuda_parity",
+    "production_optimizer_and_checkpoint_restart",
+    "operator_resource_authorization",
+    "measured_memory_and_throughput",
+    "isolated_data_replay_identity",
+    "heldout_evaluation"
+  ],
+  "cpu_proxy": {
+    "torch": "2.10.0+cpu",
+    "cells": 9,
+    "independent_pass": 9,
+    "compared_tensors": 450,
+    "shared_graph_pass": 0,
+    "shared_graph_mismatches": 274,
+    "native_remat_pass": 9
+  },
+  "raw_receipt": "regenerate with runner.py qualify; keep outside Git"
+}
