@@ -2,6 +2,11 @@
   "schema": "datagoblin.hillclimb.lanes.v1",
   "tiers": ["offline", "loopback", "gpu"],
   "roots": {
+    "catloop": {
+      "env": "DATAGOBLIN_CATLOOP_ROOT",
+      "siblings": ["LoopedTransformers"],
+      "marker": "research/catloop/gym.py"
+    },
     "adapter_bits": {
       "env": "DATAGOBLIN_ADAPTER_BITS",
       "siblings": ["adapter-bits", "Compactification-Theory"],
@@ -57,10 +62,36 @@
       "patience": 0,
       "max_moves": 20,
       "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo",
+                  "catloop_fixture", "catloop_import", "catloop_tiny_pilot",
                   "dg_rlt02_capture", "dg_rlt02_corpus", "dg_rlt02_compare", "dg_rlt02_lengths"]
     }
   },
   "recipes": {
+    "catloop_fixture": {
+      "tier": "offline", "timeout_seconds": 120, "resources": {"ram": "1G"},
+      "requires": ["catloop"], "cwd": "{catloop}",
+      "description": "Generate exact CATLOOP public rewrite fixtures and retain negative controls.",
+      "argv": ["{python}", "-m", "research.catloop.gym", "--count-per-split", "{count}", "--out", "{out}"],
+      "params": {"count": {"type": "int", "min": 5, "max": 1000, "default": 30}}
+    },
+    "catloop_import": {
+      "tier": "offline", "timeout_seconds": 120, "resources": {"ram": "1G"},
+      "requires": ["catloop"],
+      "description": "Replay a reviewed CATLOOP verifier and curate accepted train roots only.",
+      "argv": ["{python}", "-m", "datagoblin.catloop.ingest", "--input", "{input}",
+               "--catloop-root", "{catloop}", "--verifier-sha256", "{verifier_sha256}", "--out", "{out}"],
+      "params": {
+        "input": {"type": "path", "kind": "file"},
+        "verifier_sha256": {"type": "str", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "catloop_tiny_pilot": {
+      "tier": "offline", "timeout_seconds": 120, "resources": {"ram": "2G"},
+      "requires": ["catloop"], "cwd": "{catloop}",
+      "description": "Train a bounded CPU rewrite router; compare fixed and development-guided acquisition.",
+      "argv": ["{python}", "-m", "research.catloop.continual", "--rounds", "{rounds}", "--out", "{out}"],
+      "params": {"rounds": {"type": "int", "min": 5, "max": 100, "default": 30}}
+    },
     "dg_rlt02_lengths": {
       "tier": "loopback",
       "timeout_seconds": 28800,
