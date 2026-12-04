@@ -99,11 +99,16 @@ action("propose", async () => {
   byId("draft").value = format(proposal.action);
   write("status", `Proposal from ${proposal.model}. Verification is pending.`);
 });
+action("preview-aid", async () => {
+  if (!current) throw new Error("Open a training episode first.");
+  write("interventions", format(await api("/api/intervention", {id: current.id, arm: byId("arm").value})));
+});
 action("experiment", async () => write("interventions", format(await api("/api/synthetic", {}))));
 api("/api/registry").then(async data => {
   for (const [level, title] of Object.entries(data.levels)) item("levels", `${level} · ${title}`);
   for (const [key, gym] of Object.entries(data.gyms)) {
-    option("gym", key, `${gym.level} · ${key} · ${gym.status}`).disabled = gym.status === "unrecovered" || key === "rlt-evidence-shift";
+    const status = gym.configured ? gym.difficulty : "unavailable";
+    option("gym", key, `${gym.level} · ${key} · ${status}`).disabled = !gym.configured || key === "rlt-evidence-shift";
     if (gym.prerequisites.length) item("dependencies", `${gym.prerequisites.join(", ")} → ${key} · ${gym.difficulty}`);
   }
   for (const row of data.history) {
@@ -113,7 +118,7 @@ api("/api/registry").then(async data => {
     a.target = "_blank";
     a.rel = "noopener";
     a.textContent = row.label;
-    line.append(a, document.createTextNode(` · ${row.result}`));
+    line.append(a, document.createTextNode(` · ${row.result} (${row.status})`));
     byId("history").append(line);
   }
   for (const entry of byId("provider").options) {

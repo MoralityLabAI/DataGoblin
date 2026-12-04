@@ -10,6 +10,7 @@ import sys
 from hashlib import sha256
 from pathlib import Path
 from random import Random
+from tempfile import TemporaryDirectory
 from typing import Protocol
 from uuid import uuid4
 
@@ -75,7 +76,7 @@ def receipt(spec, actions, native, parent=None, proposer=None):
 class Desk:
     def __init__(self, state: Path, adapter: GymAdapter):
         self.state = state.resolve()
-        self.state.mkdir(parents=True, exist_ok=True)
+        self.state.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.adapter = adapter
 
     def record(self, row):
@@ -156,6 +157,11 @@ class Desk:
             for row in [self.load(path.stem)] if row["spec"]["split"] == "frontier"
             for semantic in row["native"]["identities"]
         }
+        for path in (self.state / "frontier-inventory").glob("*.json"):
+            registered = json.loads(path.read_bytes())
+            if registered["schema"] != "research-desk.frontier/v1" or registered["suite_sha256"] != path.stem:
+                raise ValueError("invalid frontier inventory receipt")
+            withheld.update(registered["semantic_identities"])
         if set(before["identities"]) & withheld:
             raise ValueError("structural overlap with frontier custody")
         preferred = before["reference"]
@@ -167,10 +173,14 @@ class Desk:
         messages = [{"role": "user", "content": canonical(observation)},
                     {"role": "assistant", "content": canonical(preferred)}]
         out.mkdir(parents=True, exist_ok=False)
-        save_new(out / "sft.jsonl", {"messages": messages})
-        save_new(out / "preferences.jsonl", {"prompt": messages[:1], "chosen": messages[1:],
+        provenance = {"root": digest(sorted(before["identities"])), "split": "train", "family": spec["gym"],
+                      "verification": checked["events"][-1]["certificate"],
+                      "rights": GYMS[spec["gym"]]["rights"], "teacher": "native_exact_reference",
+                      "source_receipt": identity, "training_ready": False}
+        save_new(out / "sft.jsonl", {**provenance, "messages": messages})
+        save_new(out / "preferences.jsonl", {**provenance, "prompt": messages[:1], "chosen": messages[1:],
                                              "rejected": [{"role": "assistant", "content": canonical(rejected)}]})
-        save_new(out / "state-actions.jsonl", {"state": observation, "action": preferred,
+        save_new(out / "state-actions.jsonl", {**provenance, "state": observation, "action": preferred,
                                                 "outcome": checked["events"][-1]})
         manifest = {"schema": "research-desk.training/v1", "split": "train", "gym": spec["gym"],
                     "source": identity, "native_revision": GYMS[spec["gym"]].get("revision", "host"),
@@ -181,6 +191,25 @@ class Desk:
                                           "bytes": path.stat().st_size} for path in out.iterdir()}}
         save_new(out / "manifest.json", manifest)
         return manifest
+
+    def curate(self, identities, out):
+        """Recheck exported SFT against current custody and hand it to the existing curator."""
+        from datagoblin.hillclimb.curate import curate
+
+        if not 1 <= len(identities) <= 64 or len(set(identities)) != len(identities):
+            raise ValueError("supply one to 64 distinct failed train receipts")
+        inputs = []
+        with TemporaryDirectory() as scratch:
+            for identity in identities:
+                staged = self.state / "exports" / digest(identity)
+                path = staged / "sft.jsonl"
+                recomputed = self.remediate(identity, Path(scratch) / identity)
+                if recomputed != json.loads((staged / "manifest.json").read_bytes()):
+                    raise ValueError("export manifest no longer matches replay")
+                if sha256(path.read_bytes()).hexdigest() != recomputed["files"]["sft.jsonl"]["sha256"]:
+                    raise ValueError("export shard differs from verified replay")
+                inputs.append(path)
+        return curate(inputs, out)
 
     def intervention(self, identity, arm):
         """Build train-only evidence aids for paired experiments with the same prefix."""
@@ -213,6 +242,8 @@ class Desk:
         train = [self.load(identity) for identity in plan["training"]]
         if not train or any(row["spec"]["split"] != "train" for row in train):
             raise ValueError("explicit train-side receipts required")
+        for row in train:
+            self.replay(row["id"])
         training_roots = {item for row in train for item in row["native"]["identities"]}
         heldout_roots = set()
         differences = []
@@ -298,6 +329,9 @@ def select_curriculum(candidates, seed=7):
                 not (set(c["heldout_roots"]) & set(c["train_roots"]))]
     if not eligible:
         raise ValueError("no verified structurally held-out transfer result")
+    cohorts = {(c.get("evidence_class"), tuple(sorted(c["heldout_roots"]))) for c in eligible}
+    if len(cohorts) != 1:
+        raise ValueError("curriculum comparison requires one held-out cohort and evidence class")
     ordered = sorted(eligible, key=lambda c: c["id"])
     def ranked(key):
         return max(ordered, key=key)["id"]

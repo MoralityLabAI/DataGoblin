@@ -15,12 +15,15 @@
 <p id="status" role="status">Select a gym to begin.</p>
 <section id="work"><div class="card"><h2>Public observation</h2><pre id="observation"></pre></div>
 <div class="card"><h2>Decision</h2><label for="provider">Provider</label><select id="provider">
-<option value="manual">Manual</option><option value="inky">Inky Mini · local</option>
+<option value="manual">Manual</option><option value="inky">Inky Mini · local</option><option value="tinker">Inky Mini · Tinker free tier</option>
 <option value="goose">Goose · isolated</option></select><button id="propose">Request proposed action</button>
 <label for="draft">Action JSON</label><textarea id="draft" rows="7" spellcheck="false"></textarea>
 <button id="apply">Verify action</button><button id="export">Verify and export remediation</button></div></section>
 <section id="trajectory" hidden><div class="card"><h2>Evidence ledger</h2><ol id="ledger"></ol>
 <h3>Failure hypotheses</h3><pre id="failures"></pre><h3>Training inventory</h3><pre id="inventory">No exports in this view.</pre></div></section>
 <section id="methods" hidden><div class="card"><h2>Capability dependencies</h2><ul id="dependencies"></ul>
-<h3>Intervention comparison</h3><button id="experiment">Run deterministic control</button><pre id="interventions"></pre></div></section>
+<h3>Intervention comparison</h3><label for="arm">Evidence aid</label><select id="arm">
+<option value="representation">Structured representation</option><option value="verified_observation">Verified observations</option>
+<option value="hypotheses">Candidate actions</option><option value="partial_plan">Oracle next action</option></select>
+<button id="preview-aid">Inspect aid at this prefix</button><button id="experiment">Run deterministic control</button><pre id="interventions"></pre></div></section>
 </section></main><script src="/desk.js" defer></script></body></html>

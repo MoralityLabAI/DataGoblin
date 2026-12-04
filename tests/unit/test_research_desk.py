@@ -39,6 +39,9 @@ def test_native_retrieval_replay_and_train_only_export(tmp_path):
     transfer = desk.transfer(plan)
     assert transfer["transfer_delta"] == 1 and transfer["gain_per_training_token"] == 1 / 16
     assert select_curriculum([transfer])["selected"] == "scripted-control"
+    for mismatch in ({"evidence_class": "live"}, {"heldout_roots": ["different-root"]}):
+        with pytest.raises(ValueError, match="one held-out cohort"):
+            select_curriculum([transfer, {**transfer, **mismatch, "id": "different-run"}])
     with pytest.raises(ValueError, match="structurally held-out"):
         desk.transfer({**plan, "pairs": plan["pairs"] * 2})
 
@@ -79,3 +82,62 @@ def test_loopback_provider_and_matched_controls():
     assert result == [{"root": "a", "model": "offline", "evidence_class": "synthetic", "arm": "hypotheses", "delta": 1}]
     with pytest.raises(ValueError, match="matched controls"):
         paired_interventions([dict(shared, arm="hypotheses", passed=True)])
+
+
+def test_archive_denylist_and_verified_curation(tmp_path):
+    from datagoblin.hashing import sha256_json
+    from datagoblin.research_desk.custody import register_ci13
+    from datagoblin.research_desk.native import digest
+
+    desk = Desk(tmp_path / "receipts", PinnedNative(SOURCE, {}))
+    root = desk.reset("rlt-retrieval")
+    failed = desk.act(root["id"], {"kind": "submit", "answer": {}})
+    staged = desk.state / "exports" / digest(failed["id"])
+    desk.remediate(failed["id"], staged)
+    curated = desk.curate([failed["id"]], tmp_path / "curated")
+    assert curated["admitted"]["rows"] == 1 and curated["training_ready"] is False
+    shard = staged / "sft.jsonl"
+    clean = shard.read_bytes()
+    shard.write_bytes(b'{"messages":[]}\n')
+    with pytest.raises(ValueError, match="shard"):
+        desk.curate([failed["id"]], tmp_path / "tampered")
+    shard.write_bytes(clean)
+
+    # Simulate imported structural identity overlap without materializing its trial in the Desk.
+    item = {"split": "confirmation", "semantics": desk.load(root["id"])["native"]["identities"]}
+    suite = {"confirmation": [item]}
+    suite_path, freeze_path = tmp_path / "suite.json", tmp_path / "freeze.json"
+    suite_path.write_text(json.dumps(suite))
+    freeze_path.write_text(json.dumps({"schema": "ci-inky-hill-v1", "suite_sha256": sha256_json(suite),
+                                      "counts": {"confirmation": 1}}))
+    assert register_ci13(desk.state, suite_path, freeze_path)["count"] == 1
+    assert register_ci13(desk.state, suite_path, freeze_path)["count"] == 1
+    with pytest.raises(ValueError, match="structural overlap"):
+        desk.curate([failed["id"]], tmp_path / "withheld")
+    suite_path.write_text(json.dumps({"confirmation": []}))
+    with pytest.raises(ValueError, match="frozen"):
+        register_ci13(desk.state, suite_path, freeze_path)
+
+
+def test_provider_probe_branches_and_does_not_count_illegal_actions(tmp_path, monkeypatch):
+    from datagoblin.research_desk import __main__ as entry
+
+    desk = Desk(tmp_path, PinnedNative(SOURCE, {}))
+    opened = desk.reset("rlt-retrieval")
+    expected = desk.load(opened["id"])["native"]["reference"]
+    external = {"kind": "host-shell"}
+    actions = iter((external, expected))
+
+    def proposal(row, provider, config):
+        assert row["id"] == opened["id"]
+        assert "seed" not in row and "reference" not in row
+        return {"action": next(actions), "model": "fixture", "source": "fixture", "status": "proposed"}
+
+    monkeypatch.setattr(entry, "propose", proposal)
+    first = entry.probe(desk, opened["id"], "tinker", None)
+    second = entry.probe(desk, opened["id"], "tinker", None, "representation")
+    assert first["provider"]["status"] == "illegal_action"
+    assert not first["passed"] and first["decision_receipt"] is None
+    assert second["passed"] and desk.replay(second["decision_receipt"])["passed"]
+    assert paired_interventions([first, second])[0]["delta"] == 1
+    assert len(list((desk.state / "provider-attempts").glob("*.json"))) == 2

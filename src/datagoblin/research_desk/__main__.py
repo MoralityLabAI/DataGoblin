@@ -3,6 +3,7 @@
 import argparse
 import ipaddress
 import json
+import os
 import tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -12,6 +13,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
+from .custody import register_ci13
 from .desk import (
     CURRICULUM,
     GYMS,
@@ -23,6 +25,7 @@ from .desk import (
     paired_interventions,
     save_new,
     select_curriculum,
+    wrong_decision,
 )
 from .native import canonical, digest
 
@@ -55,11 +58,20 @@ def public_prompt(row):
             "the claim fixes every remaining likelihood in each applicable round, and certified_stop when "
             "free full likelihood signatures minus the cheapest eligible purchase cannot improve stopping."
         )
-    return prompt + "\n" + canonical({k: row[k] for k in ("observation", "legal", "remaining")})
+    visible = {k: row[k] for k in ("observation", "legal", "remaining")}
+    if row.get("aid") is not None:
+        visible["intervention_aid"] = row["aid"]
+    return prompt + "\n" + canonical(visible)
 
 
 def propose(row, provider, config):
     prompt = public_prompt(row)
+    if provider == "tinker":
+        from .hosted import proposal
+
+        if not config.inky_tinker:
+            raise ValueError("start the Desk with --inky-tinker to enable hosted Inky proposals")
+        return proposal(prompt)
     if provider == "inky":
         if not config.inky_url or not config.inky_model:
             raise ValueError("Inky endpoint and model require operator configuration")
@@ -96,6 +108,32 @@ def propose(row, provider, config):
         return {"model": config.goose_model, "source": "live_isolated_goose",
                 "status": "proposed" if action is not None else "invalid_output", "action": action}
     raise ValueError("unknown provider")
+
+
+
+def probe(desk, identity, provider, config, arm="control"):
+    """Record one bounded provider attempt and independently verify its action."""
+    row = desk.public(desk.load(identity))
+    if row["done"]:
+        raise ValueError("episode has ended")
+    if arm != "control":
+        row["aid"] = desk.intervention(identity, arm)["aid"]
+    result = propose(row, provider, config)
+    metadata = {k: v for k, v in result.items() if k != "action"}
+    checked = None
+    if result.get("action") is not None:
+        try:
+            checked = desk.act(identity, result["action"], {**metadata, "intervention": arm})
+        except ValueError:
+            metadata["status"] = "illegal_action"
+    summary = {"root": identity, "model": result["model"], "budget": row["remaining"],
+               "evidence_class": "live", "arm": arm, "provider": metadata,
+               "decision_receipt": checked["id"] if checked else None,
+               "passed": bool(checked and not wrong_decision(checked["events"][-1]))}
+    attempts = desk.state / "provider-attempts"
+    attempts.mkdir(exist_ok=True)
+    save_new(attempts / f"{token_urlsafe()}.json", {**summary, "action": result.get("action")})
+    return summary
 
 
 def deterministic(desk):
@@ -137,8 +175,13 @@ def serve(desk, config):
                 filename, mime = assets[self.path]
                 self.send(200, (HERE / "ui" / filename).read_bytes(), mime)
             elif self.path == "/api/registry":
-                self.send(200, {**CURRICULUM, "providers": {
-                    "inky": bool(config.inky_url and config.inky_model), "goose": bool(config.goose_image),
+                gyms = {name: {**row, "configured": row.get("revision") in desk.adapter.roots
+                               if row.get("revision") else row["status"] == "available"}
+                        for name, row in GYMS.items()}
+                self.send(200, {**CURRICULUM, "gyms": gyms, "providers": {
+                    "inky": bool(config.inky_url and config.inky_model),
+                    "tinker": bool(config.inky_tinker and os.getenv("TINKER_API_KEY")),
+                    "goose": bool(config.goose_image and config.goose_provider and config.goose_model),
                 }, "history": json.loads((HERE / "evidence.json").read_bytes())})
             elif self.path == "/api/episodes":
                 self.send(200, desk.inventory())
@@ -187,6 +230,8 @@ def serve(desk, config):
                     attempts.mkdir(exist_ok=True)
                     save_new(attempts / f"{token}.json", {"episode": data["id"], **result})
                     result["proposal"] = token if result["action"] is not None else None
+                elif self.path == "/api/intervention":
+                    result = desk.intervention(data["id"], data["arm"])
                 elif self.path == "/api/synthetic":
                     result = deterministic(desk)
                 else:
@@ -210,6 +255,7 @@ def main():
     parser.add_argument("--creative", type=Path)
     parser.add_argument("--inky-url")
     parser.add_argument("--inky-model")
+    parser.add_argument("--inky-tinker", action="store_true", help="Enable hosted Inky Mini on Tinker's free tier")
     parser.add_argument("--goose-image")
     parser.add_argument("--goose-provider")
     parser.add_argument("--goose-model")
@@ -219,6 +265,16 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("serve")
     commands.add_parser("experiment")
+    curation = commands.add_parser("curate")
+    curation.add_argument("--receipt", action="append", required=True)
+    curation.add_argument("--out", type=Path, required=True)
+    frontier = commands.add_parser("register-frontier")
+    frontier.add_argument("suite", type=Path)
+    frontier.add_argument("freeze", type=Path)
+    trial = commands.add_parser("probe")
+    trial.add_argument("id")
+    trial.add_argument("--provider", choices=("inky", "tinker", "goose"), required=True)
+    trial.add_argument("--arm", choices=("representation", "partial_plan", "verified_observation", "hypotheses"))
     transfer = commands.add_parser("transfer")
     transfer.add_argument("plan", type=Path, help="Operator-owned matched receipt plan")
     reset = commands.add_parser("reset")
@@ -235,6 +291,17 @@ def main():
         serve(desk, args)
     elif args.command == "experiment":
         print(canonical(deterministic(desk)))
+    elif args.command == "curate":
+        print(canonical(desk.curate(args.receipt, args.out)))
+    elif args.command == "register-frontier":
+        print(canonical(register_ci13(desk.state, args.suite, args.freeze)))
+    elif args.command == "probe":
+        if args.arm:
+            desk.intervention(args.id, args.arm)  # Reject an inadmissible arm before any provider calls.
+        rows = [probe(desk, args.id, args.provider, args, arm)
+                for arm in (("control", args.arm) if args.arm else ("control",))]
+        print(canonical({"trials": rows, "comparisons": paired_interventions(rows),
+                         "endpoint": "optimal_first_decision"}))
     elif args.command == "transfer":
         records = [desk.transfer(p) for p in json.loads(args.plan.read_bytes())]
         print(canonical({"records": records, "selection": select_curriculum(records)}))
