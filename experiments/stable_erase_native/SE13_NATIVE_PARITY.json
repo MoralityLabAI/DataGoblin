@@ -1,0 +1,267 @@
+{
+  "schema": "se13.native_parity.v1",
+  "git_head": "d2f3fd388a37ec58c7809d1e41f3972c26a4742c",
+  "prospective_gates": {
+    "frozen_before_confirmation": true,
+    "native_parity_required": true,
+    "zero_nonfinite_confirmation_horizons": true,
+    "min_orthogonal_cold_alignment": 0.9,
+    "max_recent_or_task_degradation_pp": 2.0,
+    "max_deployment_overhead_pct": 5.0,
+    "required_dev_roots": 8,
+    "required_confirmation_roots": 8
+  },
+  "synthetic_fixture_65536": {
+    "status": "PASS_REPLAY",
+    "parity": {
+      "dtype": "float32",
+      "steps": 80,
+      "one_step_max": 9.672406752924145e-08,
+      "chained_max": 3.60664793917746e-07,
+      "tolerance": 2e-05,
+      "passed": true
+    },
+    "asym_final_log10_ratio": 2063.6163895314694,
+    "asym_first_nonfinite_fp32_fp64": [
+      1282,
+      9845
+    ],
+    "symmetric_final_log10_ratio": -0.010879027054566046,
+    "scalar_final_log10_ratio": -0.010879027054565869
+  },
+  "architectures": {
+    "aleph_1b_100m": {
+      "checkpoint_sha256": "1f226c608302a12b3535a90575342f88a4c4fb7f7acc2caa3b50ce71e1e96991",
+      "checkpoint_bytes": 3997421432,
+      "has_rank_one_erase": false,
+      "recurrence_kind": "depth_weight_tied_looped_transformer",
+      "sequence_state_kind": "append_only_per_visit_gqa_kv_cache",
+      "fp32_top1_agreement": "4/4",
+      "fp32_rows": [
+        {
+          "prompt_idx": 0,
+          "n_tokens": 5,
+          "expected_top1_id": 253,
+          "got_top1_id": 253,
+          "exact_top1_match": true,
+          "pass_last_token_norms": [
+            13.2076,
+            88.1691,
+            169.5973
+          ],
+          "pass_adjacent_cosines": [
+            0.251908,
+            0.955405
+          ],
+          "all_finite": true
+        },
+        {
+          "prompt_idx": 1,
+          "n_tokens": 10,
+          "expected_top1_id": 216,
+          "got_top1_id": 216,
+          "exact_top1_match": true,
+          "pass_last_token_norms": [
+            10.8864,
+            64.8264,
+            114.8871
+          ],
+          "pass_adjacent_cosines": [
+            0.249497,
+            0.92696
+          ],
+          "all_finite": true
+        },
+        {
+          "prompt_idx": 2,
+          "n_tokens": 6,
+          "expected_top1_id": 260,
+          "got_top1_id": 260,
+          "exact_top1_match": true,
+          "pass_last_token_norms": [
+            10.0464,
+            89.6904,
+            185.1346
+          ],
+          "pass_adjacent_cosines": [
+            0.188507,
+            0.945318
+          ],
+          "all_finite": true
+        },
+        {
+          "prompt_idx": 3,
+          "n_tokens": 5,
+          "expected_top1_id": 216,
+          "got_top1_id": 216,
+          "exact_top1_match": true,
+          "pass_last_token_norms": [
+            13.3264,
+            64.034,
+            123.8868
+          ],
+          "pass_adjacent_cosines": [
+            0.250321,
+            0.905143
+          ],
+          "all_finite": true
+        }
+      ],
+      "bf16_vs_fp32_rows": [
+        {
+          "prompt_idx": 0,
+          "top1_match_vs_fp32": true,
+          "logit_cosine_vs_fp32": 0.999999,
+          "logit_mae_vs_fp32": 0.002647,
+          "logit_max_abs_vs_fp32": 0.01503
+        },
+        {
+          "prompt_idx": 1,
+          "top1_match_vs_fp32": true,
+          "logit_cosine_vs_fp32": 0.999999,
+          "logit_mae_vs_fp32": 0.003584,
+          "logit_max_abs_vs_fp32": 0.021536
+        }
+      ],
+      "passed": true,
+      "finding": "Lacks rank-one channel erase operator; depth recurrence investigated via passes 1-4 Jacobian gains in Stage 10."
+    },
+    "aleph_1b_10m": {
+      "checkpoint_sha256": "2e40e32da6a6d975fbd7dc7bd56cd440321531e2e755b9bcc215a289c64232a8",
+      "checkpoint_bytes": 3997421432,
+      "has_rank_one_erase": false,
+      "recurrence_kind": "depth_weight_tied_looped_transformer",
+      "sequence_state_kind": "append_only_per_visit_gqa_kv_cache",
+      "fp32_top1_agreement": "4/4",
+      "fp32_rows": [
+        {
+          "prompt_idx": 0,
+          "n_tokens": 5,
+          "expected_top1_id": 28,
+          "got_top1_id": 28,
+          "exact_top1_match": true,
+          "pass_last_token_norms": [
+            8.2168,
+            55.4918,
+            104.3679
+          ],
+          "pass_adjacent_cosines": [
+            0.164998,
+            0.924789
+          ],
+          "all_finite": true
+        },
+        {
+          "prompt_idx": 1,
+          "n_tokens": 10,
+          "expected_top1_id": 30,
+          "got_top1_id": 30,
+          "exact_top1_match": true,
+          "pass_last_token_norms": [
+            7.0189,
+            50.0214,
+            90.9915
+          ],
+          "pass_adjacent_cosines": [
+            0.106658,
+            0.903552
+          ],
+          "all_finite": true
+        },
+        {
+          "prompt_idx": 2,
+          "n_tokens": 6,
+          "expected_top1_id": 28,
+          "got_top1_id": 28,
+          "exact_top1_match": true,
+          "pass_last_token_norms": [
+            8.494,
+            52.5933,
+            91.915
+          ],
+          "pass_adjacent_cosines": [
+            0.170559,
+            0.913788
+          ],
+          "all_finite": true
+        },
+        {
+          "prompt_idx": 3,
+          "n_tokens": 5,
+          "expected_top1_id": 33,
+          "got_top1_id": 33,
+          "exact_top1_match": true,
+          "pass_last_token_norms": [
+            9.7339,
+            87.2251,
+            149.1834
+          ],
+          "pass_adjacent_cosines": [
+            0.137336,
+            0.962609
+          ],
+          "all_finite": true
+        }
+      ],
+      "bf16_vs_fp32_rows": [],
+      "passed": true,
+      "finding": "Lacks rank-one channel erase operator; depth recurrence investigated via passes 1-4 Jacobian gains in Stage 10."
+    },
+    "aleph_native_floodgates": {
+      "architecture": "aleph_native_floodgates",
+      "has_rank_one_erase": false,
+      "recurrence_kind": "speculative_draft_kv_rollback",
+      "state_bytes_per_token_fp32_1b": 98304,
+      "state_bytes_per_token_bf16_1b": 49152,
+      "rollback_max_abs_diff": 0.0,
+      "passed": true,
+      "finding": "No rank-one channel erase operator; state transitions are append-only per-visit KV plus exact truncation rollback."
+    },
+    "qwen3_5_4b_linear_attn_l0": {
+      "architecture": "qwen3_5_4b_linear_attn",
+      "layer_idx": 0,
+      "head_idx": 0,
+      "steps": 80,
+      "state_shape": [
+        128,
+        128
+      ],
+      "native_equation": "S' = alpha_t * (I - beta_t k_t k_t^T) S + beta_t k_t v_t^T",
+      "native_gate_type": "per_head_scalar_alpha_beta",
+      "fp64_one_step_max_rel_err": 7.925394450760049e-16,
+      "fp64_chained_max_rel_err": 1.909107202683898e-15,
+      "fp32_chained_max_rel_err": 2.0361049618602358e-07,
+      "max_native_step_gain": 0.9999746680259705,
+      "alpha_mean": 0.9889832139015198,
+      "alpha_min": 0.6797761917114258,
+      "alpha_max": 0.9999746680259705,
+      "beta_mean": 0.14334676647558808,
+      "beta_min": 0.07306727021932602,
+      "beta_max": 0.3811664581298828,
+      "passed": true,
+      "config_sha256": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670"
+    },
+    "dg_mem02_persistent_delta": {
+      "architecture": "dg_mem02_persistent_delta",
+      "loaded_real_adapter_weights": true,
+      "adapter_sha256": "54e4fc77d612957996377a82fd3b85ce43c6e44e456a25c5126cd38436c31236",
+      "geometry": {
+        "width": 64,
+        "rank": 32,
+        "values": 8
+      },
+      "native_equation": "S' = S + eta(x, ||k^T S||, ||v - k^T S||) * k (v - k^T S)^T = (I - eta k k^T) S + eta k v^T",
+      "has_rank_one_erase": true,
+      "native_erase_is_channel_asymmetric": false,
+      "native_gate_type": "state_dependent_scalar_sigmoid",
+      "steps": 80,
+      "fp32_one_step_max_rel_err": 3.4490173955860235e-08,
+      "fp32_chained_max_rel_err": 1.6200886612807982e-07,
+      "max_native_step_gain": 1.0,
+      "eta_mean": 0.5,
+      "eta_min": 0.5,
+      "eta_max": 0.5,
+      "passed": true
+    }
+  }
+}
