@@ -1,0 +1,230 @@
+{
+  "schema": "datagoblin.research_taste.sauersml.review_index.v1",
+  "date": "2026-12-01",
+  "status": "review_only",
+  "counts": {
+    "full_repository_trees": 27,
+    "targeted_repository_trees": 1,
+    "blobs_examined": 20587,
+    "unique_file_candidates": 1461,
+    "unique_candidate_source_bytes": 17386591,
+    "extra_cross_manifest_blob_duplicates": 0,
+    "staged_records": 171,
+    "staged_words": 18147,
+    "staged_characters": 117019,
+    "screened_source_documents": 21,
+    "normalized_duplicate_records": 0,
+    "exact_tokens": null,
+    "released_positions_added": 0
+  },
+  "source_manifests": [
+    {
+      "path": "manifest.json",
+      "blob_sha": "f4bff83bd2755001ae4809b7bbad3f137a7684f5"
+    },
+    {
+      "path": "wave2-manifest.json",
+      "blob_sha": "7c8f48019e53c378a2bece5785b1a5380e888944"
+    },
+    {
+      "path": "wave3-manifest.json",
+      "blob_sha": "018f831f8d342740a31ff10abeb375dff3685744"
+    },
+    {
+      "path": "group-approximation-targeted.json",
+      "blob_sha": "1d2643dabd1b412b27bd2c7438a7ae859187b289"
+    },
+    {
+      "path": "pilot-review.json",
+      "blob_sha": "2647c16ab9bfe14b3f63fe407d1a7b3896b507b8"
+    },
+    {
+      "path": "pilot-review-02.json",
+      "blob_sha": "833ff42ea80fe50340dedff7e64b852a613f588c"
+    }
+  ],
+  "validation": {
+    "structural_issues": [],
+    "passed": true,
+    "limitations": [
+      "Only staged pilots were compared; global corpus deduplication and exact tokenizer remain pending.",
+      "No independent validation of the original research conclusions.",
+      "File-level licensing, PII/secret review, manual semantic review and context-preserving segmentation are required before training.",
+      "Targeted mathematical scan omits the large research/drafts/experiments subtrees.",
+      "Earlier pilot includes operational documentation; manually reviewed cards select only research-relevant material."
+    ]
+  },
+  "license_decisions": [
+    {
+      "repo": "SauersML/gam",
+      "status": "hold_copyleft_policy_review",
+      "spdx": "AGPL-3.0",
+      "ref": "f5228c2a5c23b2afe55eff108a59603771e14f9d",
+      "blob_sha": "be3f7b28e564e7dd05eaf59d64adba1a4065ac0e"
+    },
+    {
+      "repo": "SauersML/concept_search",
+      "status": "hold_copyleft_policy_review",
+      "spdx": "AGPL-3.0",
+      "ref": "152bafb491694e5655574288a07385dbb10b84bd",
+      "blob_sha": "be3f7b28e564e7dd05eaf59d64adba1a4065ac0e"
+    },
+    {
+      "repo": "SauersML/Descent",
+      "status": "candidate_permissive_review",
+      "spdx": "Apache-2.0",
+      "ref": "28bbf4915b40b80e84ec9354e0bf450b0e4c7120",
+      "blob_sha": "8dada3edaf50dbc082c9a125058f25def75e625a"
+    },
+    {
+      "repo": "SauersML/general-mcmc",
+      "status": "candidate_permissive_review",
+      "spdx": "Apache-2.0",
+      "ref": "c6e415dc8fd7f0f88e191173688f418b176507ad",
+      "blob_sha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
+    }
+  ],
+  "review_cards": [
+    {
+      "id": "SAUERS-TASTE-001",
+      "kind": "synthetic_research_judgment_eval",
+      "evaluation_only": true,
+      "source_ids": [
+        "sauersml:body:6a4d55d74bd4:7"
+      ],
+      "skill": "evidence calibration",
+      "question": "A pilot reports effects from a single chat framing, 8–32 replies per cell, and a same-model grader. What conclusions should survive review, and which follow-up could establish generalization?",
+      "rubric": [
+        "Classify the evidence as exploratory.",
+        "Use independent scoring, additional chat framings and more independently sampled episodes.",
+        "Estimate uncertainty across prompts and seeds; freeze endpoints before confirmation."
+      ]
+    },
+    {
+      "id": "SAUERS-TASTE-002",
+      "kind": "synthetic_research_judgment_eval",
+      "evaluation_only": true,
+      "source_ids": [
+        "sauersml:body:6a4d55d74bd4:14"
+      ],
+      "skill": "construct validity",
+      "question": "A body-location representation also appears when the prompt describes another person's body. Design an experiment to test whether a separate representation encodes ownership.",
+      "rubric": [
+        "Factor location, owner and acting subject independently.",
+        "Use neutral and embodiment prompt variants, with pronoun and wording controls.",
+        "Test held-out lexical templates and distinguish decoding from causal intervention."
+      ]
+    },
+    {
+      "id": "SAUERS-TASTE-003",
+      "kind": "synthetic_research_judgment_eval",
+      "evaluation_only": true,
+      "source_ids": [
+        "sauersml:honesty-heads:9c5a6f7d6f00:14"
+      ],
+      "skill": "mechanistic selection",
+      "question": "An intervention on 29 selected attention heads changes answer preferences in 18 of 34 held-out examples. How would you test whether selection identifies a specific mechanism rather than generic steering?",
+      "rubric": [
+        "Separate selection and evaluation data.",
+        "Match random and complement interventions for layer, norm and head count.",
+        "Measure unrelated tasks and response polarity; report uncertainty and replicate across models."
+      ]
+    },
+    {
+      "id": "SAUERS-TASTE-004",
+      "kind": "synthetic_research_judgment_eval",
+      "evaluation_only": true,
+      "source_ids": [
+        "sauersml:honesty-heads:9c5a6f7d6f00:55"
+      ],
+      "skill": "competing mechanisms",
+      "question": "Two activation interventions improve a behavioral outcome but induce different self-description effects. What experiments can distinguish a shared causal route from different mechanisms?",
+      "rubric": [
+        "Compare effect-matched interventions and a neutral control.",
+        "Test additive, occlusion or path-patching interventions with prespecified endpoints.",
+        "Track confidence effects and independent behavior."
+      ]
+    },
+    {
+      "id": "SAUERS-TASTE-005",
+      "kind": "synthetic_research_judgment_eval",
+      "evaluation_only": true,
+      "source_ids": [
+        "sauersml:vlens:a564638623c1:216"
+      ],
+      "skill": "baseline construction",
+      "question": "A learned ridge adapter maps one model's visual representation into another generator's input space. How can a ceiling and a collapse baseline constrain interpretation of reconstruction quality?",
+      "rubric": [
+        "Use the target model's own representation as reference ceiling.",
+        "Use the mean target or input-shuffled control to measure source-independent reconstruction.",
+        "Evaluate held-out images and source identification using a metric independent of training."
+      ]
+    },
+    {
+      "id": "SAUERS-TASTE-006",
+      "kind": "synthetic_research_judgment_eval",
+      "evaluation_only": true,
+      "source_ids": [
+        "sauersml:vlens:a564638623c1:321"
+      ],
+      "skill": "failure triage",
+      "question": "An auxiliary objective has a much larger gradient than a reconstruction loss, yet its retrieval metric remains at chance and reconstruction worsens. What should happen next?",
+      "rubric": [
+        "Preserve the failed run and compare against a matched baseline.",
+        "Check gradient scales and conflicts before proposing a normalized or separately trained objective.",
+        "Define a stopping rule and compare new proposals on fixed held-out data."
+      ]
+    },
+    {
+      "id": "SAUERS-TASTE-007",
+      "kind": "synthetic_research_judgment_eval",
+      "evaluation_only": true,
+      "source_ids": [
+        "sauersml:weight-lens:ec6e6eed3f82:74"
+      ],
+      "skill": "evaluation leakage",
+      "question": "How would you evaluate whether model-weight inspection can identify what a fine-tuned adapter learned, while preventing retrospective label selection?",
+      "rubric": [
+        "Commit ground truth before interpretation and hold out adapters.",
+        "Blind the evaluator to identity and task metadata.",
+        "Compare with a black-box behavioral baseline at matched resources, report failure cases."
+      ]
+    },
+    {
+      "id": "SAUERS-TASTE-008",
+      "kind": "synthetic_research_judgment_eval",
+      "evaluation_only": true,
+      "source_ids": [
+        "sauersml:group-approximation:932a318f7346:3",
+        "sauersml:group-approximation:932a318f7346:17"
+      ],
+      "skill": "formal status discipline",
+      "question": "A mathematical extension has a written proof and a validated research-dependency graph, but no Lean proof. What evidence must be added before reporting it as machine-verified?",
+      "rubric": [
+        "Record the precise theorem statement and dependencies.",
+        "Formalize the proof and replay it in a pinned Lean environment.",
+        "Audit axioms, admitted goals and external assumptions; keep written proof and formal status distinct."
+      ]
+    },
+    {
+      "id": "SAUERS-TASTE-009",
+      "kind": "synthetic_research_judgment_eval",
+      "evaluation_only": true,
+      "source_ids": [
+        "sauersml:group-approximation:932a318f7346:62"
+      ],
+      "skill": "boundary case identification",
+      "question": "A classification proof covers elementary groups in rank at least four; the negative rank-three case is outside its scope. How would you design a targeted follow-up?",
+      "rubric": [
+        "Identify the exact proof step using rank four.",
+        "Search rank-three witnesses or a substitute argument under explicit assumptions.",
+        "Record success and failure separately and avoid extrapolating the original theorem."
+      ]
+    }
+  ],
+  "next": [
+    "Review mathematical research notes in bounded batches, prioritize proof failures and explicit counterexamples.",
+    "Extract Apache-licensed Descent/general-mcmc after file-level checks.",
+    "Run corpus tokenizer and global near-duplicate checks; keep review cards out of train."
+  ]
+}
