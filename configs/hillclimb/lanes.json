@@ -56,10 +56,104 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo",
+                  "dg_rlt02_capture", "dg_rlt02_corpus", "dg_rlt02_compare", "dg_rlt02_lengths"]
     }
   },
   "recipes": {
+    "dg_rlt02_lengths": {
+      "tier": "loopback",
+      "timeout_seconds": 28800,
+      "resources": {"ram": "1G"},
+      "description": "Collect exact input-token-matched neutral control replies on a complete DG-RLT-02 split.",
+      "argv": ["{python}", "-m", "datagoblin.training_gym.rlt_gym.adaptive_lengths", "--suite", "{suite}",
+               "--capture", "{capture}", "--base-url", "{base_url}", "--model", "{model}",
+               "--split", "{split}", "--out", "{out}"],
+      "params": {
+        "suite": {"type": "path", "kind": "dir"},
+        "capture": {"type": "path", "kind": "dir"},
+        "base_url": {"type": "loopback_url"},
+        "model": {"type": "str", "pattern": "^[A-Za-z0-9._:/@+-]{1,200}$"},
+        "split": {"type": "enum", "choices": ["train", "calibration", "ordinary_test", "ood_test"]}
+      }
+    },
+    "dg_rlt02_compare": {
+      "tier": "offline",
+      "timeout_seconds": 600,
+      "resources": {"ram": "1G"},
+      "description": "Replay complete DG-RLT-02 cohorts and compare train-fitted policies at frozen token prices.",
+      "argv": ["{python}", "-m", "datagoblin.training_gym.rlt_gym.adaptive_policies",
+               "--suite", "{suite}", "--capture", "{capture}", "--out", "{out}"],
+      "params": {
+        "suite": {"type": "path", "kind": "dir"},
+        "capture": {"type": "path", "kind": "dir"}
+      }
+    },
+    "dg_rlt02_corpus": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "1G"},
+      "description": "Independently reverify complete DG-RLT-02 training trajectories and curate separate candidate streams.",
+      "argv": ["{python}", "-m", "datagoblin.training_gym.rlt_gym.adaptive_corpus",
+               "--suite", "{suite}", "--capture", "{capture}", "{custody_suite?--custody-suite}", "--out", "{out}"],
+      "params": {
+        "suite": {"type": "path", "kind": "dir"},
+        "capture": {"type": "path", "kind": "dir"},
+        "custody_suite": {"type": "path", "kind": "dir", "optional": true}
+      }
+    },
+    "dg_rlt02_capture": {
+      "tier": "loopback",
+      "timeout_seconds": 28800,
+      "resources": {
+        "ram": "1G"
+      },
+      "description": "DG-RLT-02 paired repair panel and train-only controller selection; diagnostic, no promotion.",
+      "argv": [
+        "{python}",
+        "-m",
+        "datagoblin.training_gym.rlt_gym.adaptive_repair",
+        "--suite",
+        "{suite}",
+        "--base-url",
+        "{base_url}",
+        "--model",
+        "{model}",
+        "--seed",
+        "{seed}",
+        "--timeout-seconds",
+        "{timeout_seconds}",
+        "{reuse_train_from?--reuse-train-from}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "suite": {
+          "type": "path",
+          "kind": "dir"
+        },
+        "reuse_train_from": {"type": "path", "kind": "dir", "optional": true},
+        "base_url": {
+          "type": "loopback_url"
+        },
+        "model": {
+          "type": "str",
+          "pattern": "^[A-Za-z0-9._:/@+-]{1,200}$"
+        },
+        "seed": {
+          "type": "int",
+          "min": 0,
+          "max": 1000000,
+          "default": 73
+        },
+        "timeout_seconds": {
+          "type": "int",
+          "min": 10,
+          "max": 900,
+          "default": 120
+        }
+      }
+    },
     "bench_make": {
       "tier": "offline",
       "timeout_seconds": 120,
@@ -171,10 +265,11 @@
       "resources": {"ram": "1G"},
       "description": "Freeze an RLT task suite with lineage-separated train, calibration and test splits.",
       "argv": ["{python}", "-m", "datagoblin", "rlt-gym", "make-suite", "--seed", "{seed}",
-               "--per-family", "{per_family}", "--out", "{out}"],
+               "--per-family", "{per_family}", "{exclude_suite?--exclude-suite}", "--out", "{out}"],
       "params": {
         "seed": {"type": "int", "min": 0, "max": 1000000, "default": 7},
-        "per_family": {"type": "int", "min": 1, "max": 16, "default": 4}
+        "per_family": {"type": "int", "min": 1, "max": 128, "default": 4},
+        "exclude_suite": {"type": "path", "kind": "dir", "optional": true}
       }
     },
     "rlt_run": {

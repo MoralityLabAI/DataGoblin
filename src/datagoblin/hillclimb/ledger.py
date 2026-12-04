@@ -126,9 +126,6 @@ class State:
     def next_move_id(self) -> str:
         return f"m{len(self.moves) + 1:04d}"
 
-    def next_run_id(self) -> str:
-        return f"r{len(self.runs) + 1:04d}"
-
 
 class Ledger:
     """`<state_dir>/ledger.jsonl`, one JSON record per line, with a lock file for appends."""
@@ -196,6 +193,24 @@ class Ledger:
                 stream.flush()
                 os.fsync(stream.fileno())
             return record
+        finally:
+            os.close(handle)
+            self.lock_path.unlink(missing_ok=True)
+
+    def allocate_run(self, move_id: str, recipe: str) -> tuple[str, Path]:
+        """Reserve an ID before execution so in-flight recipes cannot share it."""
+        handle = self._lock()
+        try:
+            recorded = (record["body"]["run_id"] for record in self.read() if record["kind"] == "run")
+            reserved = (path.name.partition("-")[0] for path in self.dir.glob("moves/*/r[0-9]*-*"))
+            highest = max(
+                (int(run_id[1:]) for ids in (recorded, reserved) for run_id in ids if run_id[1:].isdigit()),
+                default=0,
+            )
+            run_id = f"r{highest + 1:04d}"
+            run_dir = self.dir / "moves" / move_id / f"{run_id}-{recipe}"
+            run_dir.mkdir(parents=True, exist_ok=False)
+            return run_id, run_dir
         finally:
             os.close(handle)
             self.lock_path.unlink(missing_ok=True)
