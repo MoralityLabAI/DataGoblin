@@ -1,0 +1,56 @@
+{
+  "schema": "datagoblin.pcb-fable-intake-receipt-v1",
+  "date": "2026-11-29",
+  "upstream_campaign_repo": "MoralityLabAI/EvalMath",
+  "upstream_campaign_pr": 113,
+  "teacher_model": "claude-fable-5-2",
+  "teacher_effort": "high",
+  "source_packets_sha256": "4d4d10b16c9ad515e05f1c508f863910c5b1d81b2b92a656f8a48a4fa64af634",
+  "tokenizer": {
+    "name": "SmolLM2",
+    "sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "vocab_size": 49152,
+    "context_limit": 2048
+  },
+  "split_custody": {
+    "train_roots_included": ["pcb-0", "pcb-1", "pcb-2", "pcb-3"],
+    "holdout_roots_checked": 48,
+    "holdout_overlap_count": 0,
+    "calibration_excluded": true,
+    "dev_test_excluded": true,
+    "private_excluded": true
+  },
+  "candidates": {
+    "initial_export_fable_optimal_accepted": 18,
+    "post_repair_optimal_accepted_added": 4,
+    "total_unique_optimal_accepted": 22,
+    "initial_full_trace_view": {
+      "unique_records": 22,
+      "unique_prompt_tokens": 9264,
+      "unique_loss_bearing_response_tokens": 26241,
+      "unique_total_tokens": 35505,
+      "records_fitting_2048_context": 22,
+      "mean_total_tokens_per_record": 1613.9,
+      "prompt_masked_in_loss": true,
+      "separates_verified_from_speculative": true
+    },
+    "verified_facts_only_view": {
+      "unique_records": 22,
+      "unique_prompt_tokens": 9264,
+      "unique_loss_bearing_response_tokens": 3223,
+      "unique_total_tokens": 12487,
+      "records_fitting_2048_context": 22,
+      "mean_total_tokens_per_record": 567.6,
+      "prompt_masked_in_loss": true
+    }
+  },
+  "provider_permissions_gate": {
+    "provider": "anthropic",
+    "policy_checked": "Anthropic Commercial Terms of Service Section D.4 / Usage Policy (prohibits using Claude outputs to train competing AI models without explicit prior written authorization)",
+    "status": "BLOCKED_PENDING_EXPLICIT_ANTHROPIC_WRITTEN_AUTHORIZATION",
+    "raw_teacher_text_in_git": false
+  },
+  "active_pretraining_modified": false,
+  "training_ready": false,
+  "admitted_tokens": 0
+}
