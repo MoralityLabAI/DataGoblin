@@ -1,0 +1,5 @@
+# Wave 03 secondary routing
+
+The downloaded successful census artifact was SHA-256 checked with all declared members. A local metadata-only partition was executed and read back with identity and token conservation. It separates research methods, research history, engineering design, operational documents, agent protocols, evaluation instructions and hash inventories. The normalized-identical Levanter and inherited Marin mixture documents both stay held for lineage adjudication. The 7,541-token Pythia hash inventory is excluded. All 445 measured records remain in one of the review partitions; no raw source or cleaned text is published.
+
+Run `python wave03_review.py --artifact /private/github-actions-artifact-15407366689.zip --out /private/dg-taste-wave03-review.zip` to recreate the partitions. Counts and member digests are in CONTENT-REVIEW-RECEIPT.json. ZIP container bytes can differ between runs because of ZIP metadata; compare member digests. These are path-based review priorities, not content quality or legal clearance. No training authorization.
