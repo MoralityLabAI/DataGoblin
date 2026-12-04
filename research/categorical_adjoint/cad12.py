@@ -166,6 +166,7 @@ def rollout(task, regime, seed, radius):
                     base, pred, _ = screen(s,b,sets['gate'])
                     charged += SCREEN
                 states = {}
+
                 counters = [charged, 0]
 
                 def oracle(j, state=s, batch=b, base_loss=base, cache=states, counts=counters, gate=sets['gate']):
