@@ -1,0 +1,66 @@
+name: BPD-INFER-01 Native Adaptive Looped Inference (CPU CI)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'Agonist/bpd_infer/**'
+      - 'docs/bpd_infer_01/**'
+      - 'reports/bpd_infer_01/**'
+      - 'src/datagoblin/goblinbench_bf02/**'
+      - 'src/datagoblin/training_gym/hg_epd_07*.py'
+      - 'tests/unit/test_bpd_infer_01.py'
+      - 'Agonist/continuation_quotient.py'
+      - 'tests/unit/test_bpd_infer_06.py'
+      - 'docs/bpd_infer_06/**'
+      - 'tests/unit/test_gb_bf_02.py'
+      - 'tests/test_hg_epd_07.py'
+      - '.github/workflows/bpd-infer-01.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  bpd-infer-01-cpu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      PYTHONPATH: 'src:.'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check numpy==1.26.4 pytest==8.3.5 psutil==6.1.1 PyYAML==6.0.2 safetensors==0.5.3 tokenizers==0.21.1
+      - name: Run GB-BF-02, HG-EPD-07, and BPD-INFER-01 unit & math witness tests
+        shell: bash
+        run: |
+          set +e
+          python -m pytest -ra -o addopts='' --tb=short tests/unit/test_gb_bf_02.py tests/test_hg_epd_07.py tests/unit/test_bpd_infer_01.py tests/unit/test_bpd_infer_06.py 2>&1 | tee "$RUNNER_TEMP/pytest.log"
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            grep -E "FAILED|ERROR|AssertionError|E   " "$RUNNER_TEMP/pytest.log" | tail -n 15 | while IFS= read -r line; do echo "::error::$line"; done
+            exit "$rc"
+          fi
+      - name: Run self-contained BPD-INFER-01 CPU fixture campaign
+        run: |
+          python -m Agonist.bpd_infer --mode ci-fixture --threads 2 --out "$RUNNER_TEMP/bpd_infer_01" --report-md "$RUNNER_TEMP/BPD_INFER_01_RESULTS.md"
+      - name: Run BPD-INFER-06 synthetic continuation pilot
+        run: |
+          OPENBLAS_NUM_THREADS=2 python -m Agonist.continuation_quotient --out "$RUNNER_TEMP/bpd_infer_06/synthetic.json"
+      - name: Upload CI fixture receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bpd-infer-01-cpu-ci-receipts
+          path: |
+            ${{ runner.temp }}/bpd_infer_01/
+            ${{ runner.temp }}/bpd_infer_06/
+            ${{ runner.temp }}/BPD_INFER_01_RESULTS.md
+          retention-days: 90
