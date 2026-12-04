@@ -1,0 +1,43 @@
+name: Research Desk CPU qualification
+on:
+  pull_request:
+    paths:
+      - 'src/datagoblin/research_desk/**'
+      - 'tests/unit/test_research_desk.py'
+      - 'gdk/src/main.rs'
+      - '.github/workflows/research-desk.yml'
+permissions:
+  contents: read
+jobs:
+  native-gym-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: fd8c11288079dff7208f999518182736afd45825
+          path: native-rta
+          sparse-checkout: src
+      - uses: actions/checkout@v4
+        with:
+          ref: a3fc2b36296c507cce169cc359cf7446180690c4
+          path: native-creative
+          sparse-checkout: src
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e '.[dev]'
+      - env:
+          DESK_RTA: ${{ github.workspace }}/native-rta
+          DESK_CREATIVE: ${{ github.workspace }}/native-creative
+          PYTHONDONTWRITEBYTECODE: '1'
+          CUDA_VISIBLE_DEVICES: ''
+        run: python -m pytest tests/unit/test_research_desk.py
+      - run: node --check src/datagoblin/research_desk/ui/desk.js
+  gdk-dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --manifest-path gdk/Cargo.toml --locked

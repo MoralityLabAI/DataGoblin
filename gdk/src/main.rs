@@ -4,6 +4,7 @@
 //!   data-goblin climb [--lane LANE] [--moves N] [options]
 //!   data-goblin skills [--root DIR] [--skills-dir DIR]...
 //!   data-goblin tools [options]
+//!   data-goblin research-desk [research desk options] serve
 //!
 //! `run` and every `climb` move print one JSON receipt and append it to `--receipts`
 //! (default `<state dir>/receipts.jsonl`).
@@ -23,7 +24,7 @@ use tokio_util::sync::CancellationToken;
 const HILLCLIMB_SKILL: &str = "datagoblin-hillclimb";
 
 const USAGE: &str = "usage: data-goblin (run (--prompt TEXT | --skill NAME [--args TEXT]) | climb [--lane LANE] [--moves N] \
-| skills | tools) [--root DIR] [--python PY] [--base-url URL] [--model ID] [--teacher URL]... [--tool-mode native|text] \
+| skills | tools | research-desk) [--root DIR] [--python PY] [--base-url URL] [--model ID] [--teacher URL]... [--tool-mode native|text] \
 [--approve read-only|ledger|local|all] [--max-turns N] [--max-tokens N] [--context N] [--temperature F] \
 [--timeout-secs N] [--state-dir DIR] [--receipts FILE] [--skills-dir DIR]...";
 
@@ -241,6 +242,23 @@ async fn climb(args: &Args, tools: Arc<HillclimbTools>, skills: Arc<SkillSet>) -
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    if std::env::args().nth(1).as_deref() == Some("research-desk") {
+        let root = PathBuf::from(env_or("DATAGOBLIN_ROOT", ".")).canonicalize()?;
+        let mut imports = vec![root.join("src")];
+        if let Some(paths) = std::env::var_os("PYTHONPATH") {
+            imports.extend(std::env::split_paths(&paths));
+        }
+        let status = std::process::Command::new(env_or("DATAGOBLIN_PYTHON", "python"))
+            .args(["-m", "datagoblin.research_desk"])
+            .args(std::env::args().skip(2))
+            .env("PYTHONPATH", std::env::join_paths(imports)?)
+            .current_dir(root)
+            .status()?;
+        if !status.success() {
+            bail!("Research Desk exited with {status}");
+        }
+        return Ok(());
+    }
     let args = parse_args()?;
     let skills = Arc::new(SkillSet::discover(&args.skills_dirs));
     if args.command == "skills" {
