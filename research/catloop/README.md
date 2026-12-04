@@ -58,3 +58,13 @@ Live proposer captures use the existing documented Inkling-2-Mini free route or
 an explicitly configured local Inkling endpoint. With neither configured the
 capture reports `blocked_missing_inkling_route` and zero calls. Public structural
 oracle demonstrations retain their origin label throughout curation.
+
+## Follow-up evidence: CATLOOP-09 and CATLOOP-10
+
+The [alignment diagnostic](https://github.com/MoralityLabAI/LoopedTransformers/blob/1eb5e3652bc3fd7d803f0060b740ca303aed7999/research/catloop/ALIGNMENT.md) uses a shared-weight recurrent classifier without an oracle executor at inference. Goal-gradient acquisition increased longer-word accuracy by 4.69 percentage points over uniform acquisition in five paired synthetic pilots, while ordinary accuracy stayed near chance. No confirmatory claim.
+
+The [process-supervision diagnostic](https://github.com/MoralityLabAI/LoopedTransformers/blob/664221c22f8ea27071f96a05d120122b95c9460c/research/catloop/PROCESS.md) uses a deliberately structured ten-parameter stochastic two-state transition model. Random prefix labels and terminal-only labels consume equal target-label budgets; teacher-transition supervision also uses oracle preceding states. The exact rational reachability verifier reports certified compositional depth for the quantized model separately from sampled accuracy. Counterexamples at the first failing depth are retained.
+
+These are separate public development receipts, not new training-ready CATLOOP v1 trajectories. Keep the original verifier pin and curator unchanged. For a follow-up intake schema, record operator, prefix, exact state label, supervision mode, distinct root lineage, target-label count, teacher-state-input count, certificate scope, and counterexample separately. Freeze source-family splits before using these examples for a real checkpoint fit.
+
+The sibling [CAD-01](../categorical_adjoint/README.md) measures recurrent attention adjoints and residual bounds. CATLOOP measures symbolic acquisition and finite transition behavior. Combine their contracts at the recurrent-training interface, keeping gradient parity, approximation error, empirical task success, and exact finite certificates as distinct evidence classes.
