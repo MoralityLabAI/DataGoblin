@@ -1,4 +1,4 @@
-# LDT-RES-01 to RES-07
+# LDT-RES-01 to RES-08
 
 Exploratory CPU-only research on recurrent synthetic logical controllers. The independent exact oracle retains sole authority. These are not production LDTs or evidence of improved operational security.
 
@@ -12,3 +12,5 @@ RES-06: read res06/README.md and receipt.json; run.py imports the RES-05 mesh an
 RES-07: read res07/README.md and receipt.json; run.py reuses the RES-05 mesh and RES-06 graph helpers. Matched temporal/spectral comparison, paired graph bootstrap and 64-pass autonomous relaxation. Three controller fits, 15 observer fits, 4,640 distinct graph fingerprints.
 
 Archival scope: RES-02/03/04 original ZIP archives were locally available. This branch initially preserves the prior research notes and RES-04 receipts plus the new RES-05 runnable code and compact receipt. Prior archive source and remaining full JSON receipts are not yet fully mirrored. RES-01 was recovered from the conversation only. No deployment or changes to live control.
+
+RES-08: read res08/README.md and receipt.json; run.py reproduces the independent signed arrival-time oracle and matched passive settling analysis on six graph families. Six controller fits, 3840 graph fingerprints.
