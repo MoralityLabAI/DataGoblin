@@ -16,7 +16,7 @@ from datagoblin.serialization import canonical_json
 SCHEMA = "datagoblin.blc08.train.v1"
 MODEL = "thinkingmachines/Inkling-2-Mini:peft:65536:free"
 TRAIN_ROOTS = range(202612052800, 202612052808)
-ROW_FILES = ("cases", "provider", "trajectories", "repairs")
+ROW_FILES = ("cases", "provider", "trajectories", "repairs", "state_repairs")
 MEMBERS = {"manifest.json", *(f"{name}.jsonl" for name in ROW_FILES)}
 MAX_MEMBER_BYTES = 8 * 1024 * 1024
 NODES = set(range(8))
@@ -215,6 +215,53 @@ def _verify_labels(
     return sft
 
 
+def _state_repairs(
+    rows: list[dict[str, Any]], cases: dict[str, dict[str, Any]], calls: dict[str, dict[str, Any]],
+    trajectories: list[dict[str, Any]], config: dict[str, Any] | None,
+) -> None:
+    if config is None:
+        if rows:
+            raise ValueError("state repairs require a corruption checkpoint")
+        return
+    if (config["panel"], config["backend"], config["model"]) != ("train_corruption", "inkling", MODEL):
+        raise ValueError("invalid corruption checkpoint")
+    suffixes = {row["graph_hash"]: row["provider_ids"][-1] for row in trajectories}
+    seen = set()
+    for row in rows:
+        key = row["graph_hash"]
+        case = cases[key]
+        gold_boundary = _walk(dict(direction="forward", node=case["start"], rows=case["graph"][:-4]))
+        wrong_boundary = (gold_boundary + 1 + case["root"] % 7) % 8
+        corrected = dict(direction="forward", node=gold_boundary, rows=case["graph"][-4:])
+        propagated = dict(corrected, node=wrong_boundary)
+        true_end = _walk(corrected)
+        false_end = _walk(propagated)
+        cap = 2048 // (case["depth"] // 4)
+        lineage_id = _digest([_digest([config, key]), 0])
+        suffix = calls[suffixes[key]]
+        if (
+            key in seen or row["id"] != lineage_id or row["root"] != case["root"]
+            or (row["split"], row["kind"]) != ("train", "induced_boundary_corruption")
+            or row["rejected_source"] != "inkling" or row["chosen_source"] != "exact_solver"
+            or row["provider_model"] != MODEL or not _hash(row["provider_body_sha256"])
+            or row["cap"] != cap or row["correct_suffix_receipt"] != suffix["id"]
+            or suffix["cap"] != cap or suffix["task"] != corrected or _answer(suffix["content"]) != true_end
+            or row["repaired_task"] != corrected or row["corrupted_task"] != propagated
+            or row["repaired_prompt"] != _expected_prompt(corrected)
+            or row["corrupted_prompt"] != _expected_prompt(propagated)
+            or _answer(row["rejected"]) != false_end or _answer(row["chosen"]) != true_end or false_end == true_end
+        ):
+            raise ValueError("invalid induced boundary repair")
+        usage = row["provider_usage"]
+        if (
+            usage.keys() != USAGE or any(type(value) is not int or value < 0 for value in usage.values())
+            or usage["completion_tokens"] > cap
+            or usage["total_tokens"] != usage["prompt_tokens"] + usage["completion_tokens"]
+        ):
+            raise ValueError("invalid corruption provider usage")
+        seen.add(key)
+
+
 def ingest(source: Path, out: Path) -> dict[str, Any]:
     """Stage only independently verified labels with train-partition custody."""
     raw = _archive(source)
@@ -240,12 +287,14 @@ def ingest(source: Path, out: Path) -> dict[str, Any]:
     cases = _cases(rows["cases"], set(dev))
     calls, by_graph, gold = _provider(rows["provider"], cases, config)
     sft = _verify_labels(rows, cases, calls, by_graph, gold)
+    _state_repairs(rows["state_repairs"], cases, calls, rows["trajectories"], manifest["corruption_config"])
     receipt = dict(
         schema="datagoblin.blc08.intake.v1", independently_replayed=True, cross_split_graph_overlap=0,
         source_manifest_sha256=_sha(raw["manifest.json"]), files_sha256=manifest["files_sha256"],
         train_graphs=len(cases), verified_trajectories=len(rows["trajectories"]),
         verified_inkling_sft_rows=len(sft), verified_solver_labeled_repairs=len(rows["repairs"]),
         verified_parseable_model_calls=len(calls),
+        verified_induced_boundary_repairs=len(rows["state_repairs"]),
     )
     out.mkdir(parents=True, exist_ok=False)
     for name, data in raw.items():
