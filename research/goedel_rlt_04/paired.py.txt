@@ -1,0 +1,95 @@
+"""GODEL-RLT-04: paired graph counterfactuals and message patching."""
+import json, random, sys
+from collections import Counter
+import torch
+from torch.nn import functional as F
+from base import N,M,Relational,encode,step
+from distance import FAMILIES,cohort,bank,oracle,full_bfs,get_labels,evaluate,balanced
+FAMILIES.update({
+ 'cf_cross':(12,[((0,),2),((1,),3),((2,),4),((3,),5),((4,5),6),((6,),12),((2,3),7),((7,),8),((8,),9),((9,),10),((10,),12),((4,),8),((5,8),10)]),
+ 'cf_three':(12,[((0,),2),((1,),3),((2,),4),((4,),5),((5,),12),((3,),6),((6,),7),((7,2),12),((3,4),8),((8,),9),((9,),10),((10,),12),((5,7),9)]),
+ 'cf_bridge':(12,[((0,),2),((1,),3),((2,),4),((3,),5),((4,5),6),((6,),7),((7,),12),((2,3),8),((8,),9),((9,),10),((10,4),12),((5,),11),((11,8),7)])})
+
+def pairs(worlds,seed):
+ rng=random.Random(seed); _,prov=bank(worlds,seed+1); states={}
+ for wid,s,_ in prov: states.setdefault(wid,[]).append(s)
+ rows,xs,ys,zs,checks=[],[],[],[],[]
+ for wid,family,rules,root,g in worlds:
+  d,core=oracle(rules,g); assert d(root)==full_bfs(rules,root,g); groups=[[] for _ in range(4)]
+  for e in sorted(core):
+   a,b=rules[e]; edited=list(rules); edited[e]=(1<<b,b); edited=tuple(edited); nd,_=oracle(edited,g)
+   for s in states[wid][:10]:
+    if nd(s)>=100: continue
+    y,z,_=get_labels(rules,s,d); ny,nz,_=get_labels(edited,s,nd)
+    for j in range(M):
+     if j==e or not z[j]: continue
+     assert nz[j] and step(rules,s,j)==step(edited,s,j)
+     rev=bool(rng.getrandbits(1)); q0,q1=(ny[j],y[j]) if rev else (y[j],ny[j]); groups[2*int(q0)+int(q1)].append((s,e,j,rev,edited))
+  for k,group in enumerate(groups):
+   for s,e,j,rev,edited in rng.sample(group,min(8,len(group))):
+    r0,r1=(edited,rules) if rev else (rules,edited); d0,_=oracle(r0,g); d1,_=oracle(r1,g)
+    y0,z0,_=get_labels(r0,s,d0); y1,z1,_=get_labels(r1,s,d1); x0,x1=encode(r0,s,g),encode(r1,s,g)
+    assert x0[j]==x1[j] and 2*int(y0[j])+int(y1[j])==k
+    rows.append([wid,family,s,e,j,rev,k]); xs.append([x0,x1]); ys.append([y0,y1]); zs.append([z0,z1])
+    if k in (1,2) and len(checks)<12:
+     t=step(r0,s,j); ds=[d0(s),d0(t),d1(s),d1(t)]; assert ds==[full_bfs(r0,s,g),full_bfs(r0,t,g),full_bfs(r1,s,g),full_bfs(r1,t,g)]; checks.append([wid,s,e,j,*ds])
+ return (torch.tensor(xs,dtype=torch.float32),torch.tensor(ys),torch.tensor(zs),torch.tensor([r[4] for r in rows]),torch.tensor([r[6] for r in rows])),rows,checks
+
+def select(t,j): return t.gather(-1,j[:,None,None].expand(-1,2,1)).squeeze(-1)
+def forward(model,x,v):
+ p,h=model(x.flatten(0,1),v); return p.reshape(-1,2,M),h.reshape(-1,2,M)
+def target(k): return (k%2-k//2).float()
+
+@torch.no_grad()
+def patch(model,x,j,depth,mode):
+ a,b,s,g=x.split(N,-1); local=torch.stack((a.sum(-1),(a*s).sum(-1),(b*s).sum(-1),(b*g).sum(-1)),-1)
+ adj=(a@b.transpose(-1,-2)).clamp_max(1); fwd=adj/adj.sum(-1,keepdim=True).clamp_min(1); back=adj.transpose(-1,-2); back=back/back.sum(-1,keepdim=True).clamp_min(1); h=model.embed(local)
+ for v in range(depth):
+  u,w=fwd@h,back@h
+  if v==1 and mode!='intact':
+   u,w=u.clone(),w.clone()
+   if mode=='aligned': u[:,0],w[:,0]=u[:,1],w[:,1]
+   elif mode=='candidate':
+    rows=torch.arange(len(x)); u[rows,0,j],w[rows,0,j]=u[rows,1,j],w[rows,1,j]
+   elif mode=='rotated': u[:,0],w[:,0]=u[:,1].roll(1,dims=1),w[:,1].roll(1,dims=1)
+   elif mode=='self': u[:,0],w[:,0]=u[:,0].clone(),w[:,0].clone()
+  h=h+model.cell(torch.cat((h,u,w),-1))
+ return model.policy(h).squeeze(-1),model.enabled(h).squeeze(-1)
+
+@torch.no_grad()
+def metrics(model,data,v,intervene=False):
+ x,y,z,j,k=data; qs,ps,acts=[],[],[]; changes={m:[] for m in ('aligned','candidate','rotated','self')} if intervene else {}
+ for i in range(0,len(x),128):
+  sl=slice(i,i+128); p,h=forward(model,x[sl],v); q=select(h,j[sl]); pr=select(p.softmax(-1),j[sl]); qs.append(q); ps.append(pr); acts.append(p.argmax(-1))
+  if intervene:
+   pi,hi=patch(model,x[sl],j[sl],v,'intact'); assert torch.allclose(pi,p,atol=1e-4) and torch.allclose(hi,h,atol=1e-4)
+   for mode in changes:
+    pp,hh=patch(model,x[sl],j[sl],v,mode)
+    if mode=='self': assert torch.equal(pi,pp) and torch.equal(hi,hh)
+    changes[mode].append(torch.stack((select(hh,j[sl])[:,0]-q[:,0],select(pp.softmax(-1),j[sl])[:,0]-pr[:,0]),-1))
+ q,p,action=torch.cat(qs),torch.cat(ps),torch.cat(acts); delta=target(k); flip=delta!=0; qshift=q[:,1]-q[:,0]; pshift=p[:,1]-p[:,0]
+ cls=2*(q[:,0]>0).long()+(q[:,1]>0).long(); joint=y.gather(-1,action.unsqueeze(-1)).squeeze(-1).all(-1)
+ def summary(change): return [int(((change*delta>1e-7)&flip).sum()),float((change[flip]*delta[flip]).mean())]
+ out=dict(n=len(k),classes=dict(Counter(k.tolist())),flip_n=int(flip.sum()),joint_q={str(i):int(((k==i)&(cls==k)).sum()) for i in range(4)},joint_policy=int(joint.sum()),q_direction=summary(qshift),policy_direction=summary(pshift),false_flip=int((((q[:,0]>0)!=(q[:,1]>0))&~flip).sum()),per_pair=dict(pred=cls.tolist(),joint=joint.tolist(),q_shift=qshift.tolist(),p_shift=pshift.tolist()))
+ if intervene:
+  out['patch']={}
+  for mode,vals in changes.items():
+   c=torch.cat(vals); out['patch'][mode]=dict(q=summary(c[:,0]),policy=summary(c[:,1]),q_donor_mae=float((c[flip,0]-qshift[flip]).abs().mean()),policy_donor_mae=float((c[flip,1]-pshift[flip]).abs().mean()))
+ return out
+
+def run():
+ torch.set_num_threads(1); torch.use_deterministic_algorithms(True); names=list(FAMILIES)
+ train=cohort(36,25100,names[:3]); dev=cohort(12,26100,names[:3]); held=cohort(30,27100,names[-3:]); sets,prov,checks={},{},{}
+ for name,worlds in [('train',train),('dev',dev),('held',held)]:
+  sets[name],prov[name],checks[name]=pairs(worlds,91); print(name,len(prov[name]),Counter(sets[name][-1].tolist()),file=sys.stderr,flush=True)
+ x,y,z,j,k=sets['train']; results=[]
+ for seed in (131,149,173):
+  gen=torch.Generator().manual_seed(seed+1); pools=[torch.where(k==i)[0] for i in range(4)]
+  batches=[torch.cat([p[torch.randint(len(p),(4,),generator=gen)] for p in pools]) for _ in range(90)]; perms=[torch.randperm(16,generator=gen) for _ in batches]; depths=[1,2,3]*30; random.Random(seed+2).shuffle(depths)
+  for arm in ('q','true_delta','shuffled_delta'):
+   torch.manual_seed(seed); model=Relational(); opt=torch.optim.AdamW(model.parameters(),lr=.002)
+   for ids,perm,v in zip(batches,perms,depths,strict=True):
+    p,h=forward(model,x[ids],v); yy=y[ids]; zz=z[ids]; pol=(p.logsumexp(-1)-p.masked_fill(~yy,-torch.inf).logsumexp(-1)).mean(); qloss=balanced(h[zz],yy[zz]); q=select(h,j[ids]).sigmoid(); delta=target(k[ids]); pairloss=F.mse_loss(q[:,1]-q[:,0],delta[perm] if arm=='shuffled_delta' else delta); loss=pol+.5*qloss+(0 if arm=='q' else 1)*pairloss; opt.zero_grad(); loss.backward(); opt.step()
+   results.append(dict(seed=seed,arm=arm,dev=metrics(model,sets['dev'],3),held={str(v):metrics(model,sets['held'],v,v==3) for v in (1,2,3,4,6)},proof={str(v):evaluate(model,held,v) for v in (2,3,6)})); print(seed,arm,flush=True,file=sys.stderr)
+ return dict(scope='finite synthetic Horn graphs only',torch_version=torch.__version__,updates=90,paired_batch=16,graph_example_visits=5760,provenance=prov,bfs_checks=checks,results=results)
+if __name__=='__main__': print(json.dumps(run(),separators=(',',':')))

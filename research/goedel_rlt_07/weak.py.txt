@@ -1,0 +1,70 @@
+"""GODEL-RLT-07: one verified proof path per training root."""
+import json, random, sys
+from pathlib import Path
+import torch
+from torch.nn import functional as F
+from base import M, encode, step
+from distance import oracle, full_bfs, get_labels
+from bellman import worlds, state_rows, pack, ValueModel, mask_logits, rollout
+from distill import layered, schedule, train_teacher, targets, shuffled_probs, top1
+
+
+def single_paths(cohort, seed):
+    rng = random.Random(seed)
+    rows, actions, paths = [], [], []
+    for wid, family, rules, root, g, _, minimum in cohort:
+        d, _ = oracle(rules, g)
+        s, path = root, []
+        while not s & (1 << g):
+            q, z, nd = get_labels(rules, s, d)
+            a = rng.choice([i for i, ok in enumerate(q) if ok])
+            productive = [i for i, ok in enumerate(z) if ok]
+            rows.append((wid, s, encode(rules, s, g), q, d(s),
+                         [encode(rules, step(rules, s, i), g) for i in productive],
+                         [nd[i] for i in productive], productive))
+            actions.append(a); path.append(a)
+            nxt = step(rules, s, a)
+            assert nxt != s and d(nxt) == d(s) - 1
+            s = nxt
+        assert len(path) == minimum
+        paths.append(dict(root=wid, actions=path))
+    return rows, torch.tensor(actions), paths
+
+
+def run():
+    torch.set_num_threads(1); torch.use_deterministic_algorithms(True)
+    teach = worlds(48, 125000, 'train_dag'); train = worlds(64, 135000, 'train_dag'); dev = worlds(16, 145000, 'train_dag')
+    held = layered(16, 155000, False) + layered(16, 165000, True); allw = teach + train + dev + held
+    sigs = {w[5] for w in allw}; assert len(sigs) == len(allw)
+    prior = json.loads(Path('prior_receipt.json').read_text()); assert not sigs & {w[2] for w in prior['roots']}
+    tr_teacher = state_rows(teach, 291); tr, demo, paths = single_paths(train, 292)
+    dv = pack(state_rows(dev, 293)); he = pack(state_rows(held, 294)); data = pack(tr); x, q, *_ = data
+    byid = {w[0]: w for w in teach + train}
+    for r in random.Random(295).sample(tr_teacher, 12) + random.Random(296).sample(tr, 12):
+        w = byid[r[0]]; assert full_bfs(w[2], r[1], w[4]) == r[4]
+    assert q.gather(1, demo[:, None]).all(); demo_probs = F.one_hot(demo, M).float()
+    print('cohorts', len(tr_teacher), len(tr), len(dv[0]), len(he[0]), flush=True, file=sys.stderr)
+    results = []
+    for seed in (131, 149, 173):
+        teacher, compute = train_teacher(tr_teacher, seed); probs, valid, train_stats = targets(teacher, data); _, _, held_stats = targets(teacher, he)
+        shuffled = shuffled_probs(probs, valid, seed); hard = F.one_hot(probs.argmax(-1), M).float(); exact = q.float() / q.sum(-1, keepdim=True)
+        distributions = {'single': demo_probs, 'soft': (demo_probs + probs) / 2,
+                         'hard': (demo_probs + hard) / 2, 'shuffled': (demo_probs + shuffled) / 2,
+                         'full_exact': (demo_probs + exact) / 2}
+        train_stats.update(demo_agreement=int((demo == probs.argmax(-1)).sum()), states_multiple_optimal=int((q.sum(-1) > 1).sum()))
+        print(seed, 'teacher', train_stats, flush=True, file=sys.stderr)
+        batches, depths = schedule(seed, 120, 24, len(x)); teacher_result = dict(seed=seed, compute=compute, train=train_stats, held=held_stats, rollout={str(v): rollout(teacher, held, v, 'value') for v in (3, 6)})
+        arms = []
+        for arm, target in distributions.items():
+            torch.manual_seed(seed); model = ValueModel(); opt = torch.optim.AdamW(model.parameters(), lr=.002)
+            for ids, v in zip(batches, depths, strict=True):
+                p, _ = model(x[ids], v); p = mask_logits(p, x[ids]); logp = p.log_softmax(-1).masked_fill(~valid[ids], 0.)
+                loss = -(target[ids] * logp).sum(-1).mean(); opt.zero_grad(); loss.backward(); opt.step()
+            model.eval(); arms.append(dict(arm=arm, dev_top1=top1(model, dv, 3), held_top1={str(v): top1(model, he, v) for v in (3, 6)}, rollout={str(v): rollout(model, held, v, 'policy') for v in (3, 6)}))
+            print(seed, arm, flush=True, file=sys.stderr)
+        results.append(dict(seed=seed, teacher=teacher_result, arms=arms))
+    return dict(scope='synthetic Horn worlds', torch_version=torch.__version__, roots=[(w[0], w[1], w[5], w[6]) for w in allw], teacher_states=len(tr_teacher), student_states=len(tr), demo_paths=paths, dev_states=len(dv[0]), held_states=len(he[0]), student_successors=len(data[3]), held_successors=len(he[3]), student_updates=120, student_example_visits=5760, results=results)
+
+
+if __name__ == '__main__':
+    print(json.dumps(run(), sort_keys=True, indent=2))
