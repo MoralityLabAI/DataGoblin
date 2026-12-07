@@ -43,3 +43,35 @@ for committed in (F("2"), F("3.2"), F("4")):
 4. Pilot at least 24 new independent dev roots over the existing domains with multiple rotated repeats, not as independent replicates. A 10% incremental speedup over optimized LDT/X6 (choose incumbent on calibration before dev) is the provisional minimum practical effect; exact parity is mandatory; no regression in VRAM cap. Measure root-level paired uncertainty; set confirmation root count from dev effect and variability via EvalMath; frozen disjoint readout, register one primary contrast, retain all considered variants. If claiming mechanistic advantage of BPD guidance, add ordinary/matched-shuffled/random equal-rank/updates arms, define physical dose and matched sham floor using independent dev worlds, preregister causal contrast, follow EvalMath preflight; acceptance correlation alone has no causal interpretation.
 
 Evidence class: descriptive audit of archived measurements and exact arithmetic over stated numbers. New units=0, new cases=0; no live candidate/causal comparisons, no physical intervention, no estimated confirmation power or matched-sham floor. Proposed engineering threshold 10%; not a registered causal minimum. No fresh sealed readout opened; previous sealed summaries were read for parity debugging rationale. Verdict: REDESIGN_OR_PILOT_ONLY; real native confirmation and parity repair pending. No changes to existing model or runtime.
+
+
+## Implementation and operator handoff (development branch)
+
+The row-statistics repair adds an opt-in per-position CUDA Graph margin/entropy result. A positive ambiguity threshold automatically activates it. The previous graph output was one margin per lane; the guard required a two-dimensional row tensor and consequently did not activate on captured grouped verification. The old last-row statistic could refer to padding or rejected tokens. The new path slices padding, reports the last committed prediction's statistics and updates them after the empirical single-row fallback. This repair enables the intended guard but does not bound BF16 error or certify numerical equivalence. Default zero-threshold graph calls retain their legacy output shape. The all-row entropy computation has a real cost, charged to both speculative arms.
+
+`selfspec.py` adds a model-specific rank 4/16/64 first-pass draft-only Q/V/O adapter over all ten core blocks and the unchanged answer tail. Parallel learned mask slots and serial causal recomputation are separate arms; serial recomputes the suffix and is not yet a captured or persistent draft cache. Both read only earlier mature target KV. X6 proposals remain unchanged; the candidate invokes the adapter only on X6 abstention. The pilot deliberately tests unthresholded learned proposals with one rank/architecture declared before the run. Further confidence gating and graph capture of the draft are follow-up experiments. The parallel arm has extra learned mask parameters, so equal rank/updates is not equal parameter count.
+
+`selfspec_pilot.py` is an operator-only, X6-first screen. It verifies the explicitly supplied checkpoint SHA-256 and frozen tokenizer SHA-256. It requires an operator-created, local JSON panel:
+
+    {"tokenizer_sha256":"<actual verified frozen tokenizer digest>","rows":[
+      {"root":"<unique independent family ID>","domain":"procedural_math","split":"fit","ids":[1,2,3]}
+    ]}
+
+This is a schema example, not an experimental roster. Supply 16+ fit, 16+ calibration and 24+ fresh development roots (56..96 total), 1..256 prompt tokens each, and all five existing domains in dev. Do not reuse the old sealed panel; no sealed split is accepted. Unique IDs and exact token arrays are checked; the operator must independently enforce family/source disjointness and remove near duplicates. Do not commit prompts, panel seeds, generated runs or weights. Preserve the private input and raw output separately from Git. Choose one candidate per invocation; rerunning architecture selection on the same dev set invalidates an independent confirmation.
+
+From a clean checkout on this branch, on the existing 5080 WSL environment with the previously authorized checkpoint and actual tokenizer:
+
+```bash
+python -m pytest -q tests/test_fg_gpu_04.py
+ruff check training/fg_gpu_04 tests/test_fg_gpu_04.py
+timeout --signal=TERM --kill-after=10s 2690s \
+  python -m training.fg_gpu_04.selfspec_pilot \
+  --checkpoint "$CHECKPOINT" --tokenizer "$TOKENIZER" \
+  --panel "$PRIVATE_PANEL" --out "$PRIVATE_RESULTS/selfspec-r64-parallel.json" \
+  --rank 64 --mode parallel --updates 160 --repeats 3 \
+  --max-cuda-gib 10 --wall-seconds 2700
+```
+
+Use a new receipt path outside the repository. The existing checkpoint loader enforces geometry, digest, BF16 storage and a CUDA allocator fraction; the external timeout is mandatory. Check free GPU memory before launch, leave pretraining uninterrupted and avoid running if the device is busy. The runner first audits forced input blocks at 0/2/4/8/16/31 guesses against sequential CUDA Graph predictions, including a deliberately wrong suffix and rollback. It records per-row stats shape, finite values and KV max absolute differences; stops on an observed ID mismatch. It then measures calibration-only verification tariffs, trains on fit, and picks width 2/4/8/16 solely from paired warmed calibration. If no width beats X6 with parity, stop and keep the negative result. On dev, measure stock graph AR, rowwise-stat X6 and the selected hybrid, rotating order across repeats. All warmup mismatches count. The gate to further LDT comparison is zero dev mismatch, immutable model digest, <=10 GiB peak allocated and a descriptive paired root-bootstrap lower 95% speedup bound >=1.10 over X6. This is a pilot filter, not promotion or causal/mechanistic evidence. The historical LDT controller remains a necessary matched comparator before any advancement beyond the pilot. A stronger parity qualification (EOS and longer-context edge cases, full prefix rollback matrix, separate Q4 study and numerical bound or a common deterministic kernel) remains outstanding. The harness uses a fixed 64-token generation budget, not EOS stopping. A per-request capture pool can reach the allocator cap; preserve partial receipts rather than relaxing it.
+
+Test status at authoring: new CPU fixture and optional CUDA regression tests have been added to the existing FG-GPU-04 test module, including adapter fitting, target/KV immutability, future-cache isolation, fallback routing, exact fixture output and panel validation. CUDA capture and the native checkpoint campaign require the local operator; do not infer GPU throughput or exact BF16 parity from tests of a mini model. No fresh private data has been accessed or generated here.
