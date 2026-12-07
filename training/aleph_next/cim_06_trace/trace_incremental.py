@@ -8,7 +8,6 @@ from pathlib import Path
 
 import torch
 from torch.nn import functional as F
-
 from trace_direct_a import WORD, Ledger, digest, validate
 
 ATOL = 2e-5
