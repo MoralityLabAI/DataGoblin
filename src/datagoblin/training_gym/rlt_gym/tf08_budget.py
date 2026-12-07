@@ -65,6 +65,50 @@ def problem_digest(task):
     return sha256_json({"family": task["family"], "input": task["input"]})
 
 
+def structural_signature(task):
+    """Finite template normalization, not a general graph-isomorphism solver."""
+    family, w = task["family"], task["input"]
+    if family == "graph_route":
+        idx = {n: i for i, n in enumerate(w["nodes"])}
+        shape = [len(idx), idx[w["start"]], idx[w["goal"]],
+                 sorted((idx[a], idx[b], cost) for a, b, cost in w["edges"])]
+    elif family == "constraint_assignment":
+        idx = {n: i for i, n in enumerate(w["variables"])}
+        shape = [len(idx), w["colors"], sorted((idx[a], idx[b]) for a, b in w["different"]),
+                 sorted((idx[a], value) for a, value in w["fixed"].items()),
+                 sorted(sorted(idx[a] for a in group) for group in w["all_different"])]
+    elif family == "evidence_retrieval":
+        q = w["query"]
+        # For the development current-fact grammar, aliases and absolute epochs are nuisance variables.
+        if q["resolve_alias"]:
+            raise ValueError("TF-08 diagnostic supports development grammar only")
+        shape = [q["attribute"], sorted(
+            (d["subject"] == q["subject"], d["attribute"], d["value"], d["epoch"] - q["epoch"], d["active"])
+            for d in w["documents"]
+        )]
+    elif family == "table_transform":
+        idx = {g: i for i, g in enumerate(sorted(w["multipliers"]))}
+        shape = [w["minimum_amount"], sorted((idx[g], v) for g, v in w["multipliers"].items()),
+                 sorted((idx[r["group"]], r["amount"], r["keep"]) for r in w["records"])]
+    else:
+        shape = w
+    return sha256_json([family, shape])
+
+
+def structure_report(tasks):
+    """Count exposed train/calibration structure collisions separately from exact IDs."""
+    result = {}
+    for f in FAMILIES:
+        tr = [structural_signature(t) for t in tasks if t["family"] == f and t["split"] == "train"]
+        dev = [structural_signature(t) for t in tasks if t["family"] == f and t["split"] == "calibration"]
+        overlap = set(tr) & set(dev)
+        result[f] = {
+            "train_distinct": len(set(tr)), "calibration_distinct": len(set(dev)),
+            "shared_signatures": len(overlap), "calibration_rows_overlapping": sum(x in overlap for x in dev),
+        }
+    return result
+
+
 def read_exclusions(path, expected):
     """Consume only operator-supplied digest exclusions, never reserved task bytes."""
     if not HASH.fullmatch(expected) or path.is_symlink() or sha256_file(path) != expected:
@@ -91,7 +135,7 @@ def render(task, codec):
     prefix = canonical_json({"task": public}) + "\nANSWER:\n"
     answer = canonical_json(target)
     prompt_ids = codec.encode(prefix)
-    response_ids = codec.encode(answer) + [codec.eos]
+    response_ids = [*codec.encode(answer), codec.eos]
     ids = prompt_ids + response_ids
     if not prompt_ids or len(response_ids) < 2:
         raise ValueError("empty prompt or target")
@@ -101,7 +145,7 @@ def render(task, codec):
         raise ValueError("invalid token ID")
     # A shifted causal LM predicts each response token using the preceding token.
     # No prompt token receives loss, and no target is truncated or padded.
-    labels = [-100] * len(prompt_ids) + response_ids
+    labels = [*([-100] * len(prompt_ids)), *response_ids]
     return {
         "root": task["lineage_id"], "family": task["family"], "split": task["split"],
         "task_digest": task["task_digest"], "problem_digest": problem_digest(task),
@@ -249,11 +293,13 @@ def stage(codec, out, per_family=96, excluded=(), custody_sha=None):
             name: sha256_file(Path(__file__).parent / name)
             for name in ("tf08_budget.py", "tf07_factory.py", "tasks.py")
         },
-        "family": family, "matched_slots_per_epoch": len(uniform), "shared_roots": len(u & n),
+        "family": family, "structural_diagnostics": structure_report(tasks),
+        "matched_slots_per_epoch": len(uniform), "shared_roots": len(u & n),
         "different_roots_per_arm": len(u - n), "nonpadding_per_arm": total,
         "supervised_per_arm": supervised, "selector_distance_comparisons": work,
         "calibration_rows": len(dev), "files": files,
         "decision": "STAGING_COVERAGE_OK" if ready else "INSUFFICIENT_MATCHED_COVERAGE",
+        "structurally_disjoint_readout": False, "checkpoint_training_authorized": False,
     }
     (out / "manifest.json").write_text(canonical_json(result) + "\n", encoding="utf-8")
     return result
