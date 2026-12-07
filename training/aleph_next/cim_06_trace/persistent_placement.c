@@ -9,6 +9,7 @@
 typedef struct {
     uint32_t *req, nr, counts[MAX_KEYS];
 } Descriptor;
+
 typedef struct {
     uint32_t n, registered, history_len, cursor, ring[HISTORY];
     uint32_t pending_id, rolling[MAX_KEYS];
