@@ -180,7 +180,13 @@ def main():
         raise RuntimeError(f"expected v5e, got {backend.identity}")
     emit("start", args=vars(args) | {"out": str(args.out)}, hardware=backend.identity,
          torch=torch.__version__, memory=backend.memory())
-    compiled = torch.compile(ns, backend="tpu")
+    # Fail on graph breaks; keep shape specialization above the nine known shapes.
+    torch._dynamo.config.suppress_errors = False
+    if hasattr(torch._dynamo.config, "recompile_limit"):
+        torch._dynamo.config.recompile_limit = 32
+    else:
+        torch._dynamo.config.cache_size_limit = 32
+    compiled = torch.compile(ns, backend="tpu", fullgraph=True, dynamic=False)
 
     def direction(x):
         guard()
@@ -193,7 +199,10 @@ def main():
         keys = ("allocated_bytes.all.current", "reserved_bytes.all.current",
                 "allocated_bytes.current", "reserved_bytes.current")
         current = [stats[k] for k in keys if k in stats]
-        if current and max(current) > 0.85 * backend.identity["memory_limit"]:
+        if args.mode == "full1b" and not current:
+            raise RuntimeError("current HBM telemetry unavailable; full1b HOLD")
+        limit = min(int(backend.identity["memory_limit"]), 16_909_336_064)
+        if current and max(current) > 0.85 * limit:
             raise MemoryError("current HBM exceeded 85% guard")
         return stats
 
@@ -251,6 +260,7 @@ def main():
                 del g, w0
                 gc.collect()
         else:
+            sample_memory()
             if args.arm == "muon":
                 for name, shape, _, yes in shapes(2048):
                     if yes:
@@ -259,10 +269,13 @@ def main():
                         finite(direction(torch.randn(shape)))
                         emit("shape_warmup", name=name, shape=shape, seconds_compile_and_call=time.monotonic()-t)
             cfg = json.loads((ROOT / "training/aleph_next/candidate01/RECIPE.json").read_text())
+            # Muon prewarming consumes CPU RNG; reset before matched fresh init.
+            torch.manual_seed(137)
             net = Aleph(2048, 49152, heads=16, kv=4, core_ff=8960)
             assert sum(p.numel() for p in net.parameters()) == 999352320
             prepare_tpu_working_model(net, device)
             opt = HostOffloadFP32AdamW(net, cfg, backend)
+            sample_memory()
             mapping = {n: is_muon(n, w) for n, w in opt.named}
             assert sum(mapping.values()) == 98
             if args.arm == "muon":
