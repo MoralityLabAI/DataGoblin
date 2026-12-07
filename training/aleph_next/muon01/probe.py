@@ -7,11 +7,15 @@ import json
 import math
 import os
 import re
-import resource
 import statistics
 import sys
 import time
 from pathlib import Path
+
+try:
+    import resource
+except ImportError:
+    resource = None
 
 import torch
 
@@ -138,7 +142,7 @@ def main():
     if not (args.execute and args.outer_watchdog_confirmed and args.out and args.rate_cu_hour is not None and
             args.session_elapsed_seconds is not None and 0 < args.rate_cu_hour < 60 and
             math.isfinite(args.session_elapsed_seconds) and
-            0 <= args.session_elapsed_seconds and 0 < args.wall_seconds <= 720):
+            args.session_elapsed_seconds >= 0 and 0 < args.wall_seconds <= 720):
         p.error("explicit execute, independent watchdog, rate, billed session age, out and bounded wall required")
     if args.session_elapsed_seconds + args.wall_seconds + 120 > 3600/args.rate_cu_hour:
         p.error("1 CU budget with 120s disconnect reserve exceeded")
@@ -157,8 +161,9 @@ def main():
             raise TimeoutError("pilot wall budget reached")
 
     def emit(event, **kw):
+        rss_kib = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if resource is not None else 0
         row = dict(event=event, seconds=time.monotonic()-start,
-                   host_peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss, **kw)
+                   host_peak_rss_kib=rss_kib, **kw)
         with args.out.open("a", encoding="utf-8") as fp:
             fp.write(json.dumps(row, allow_nan=False)+"\n")
             fp.flush()
@@ -168,9 +173,8 @@ def main():
     for rel in ("training/aleph_next/continuation10b", "training/aleph_rlt_placement",
                 "training/aleph_next/candidate01"):
         sys.path.insert(0, str(ROOT / rel))
-    from tpu_backend import (HostOffloadFP32AdamW, TorchTPUBackend,
-                             make_tpu_loss_fn, prepare_tpu_working_model)
     from restart import Aleph
+    from tpu_backend import HostOffloadFP32AdamW, TorchTPUBackend, make_tpu_loss_fn, prepare_tpu_working_model
 
     torch.set_num_threads(min(24, os.cpu_count() or 1))
     torch.manual_seed(137)
