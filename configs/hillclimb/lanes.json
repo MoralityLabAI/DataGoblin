@@ -2,6 +2,11 @@
   "schema": "datagoblin.hillclimb.lanes.v1",
   "tiers": ["offline", "loopback", "gpu"],
   "roots": {
+    "hybrid_trm_ldt_cascade": {
+      "env": "DATAGOBLIN_HYBRID_TRM_LDT_CASCADE",
+      "siblings": ["HybridTRMLDT"],
+      "marker": "MCP/pocketgoblin_bench/mandrel_cascade.py"
+    },
     "hybrid_trm_ldt": {
       "env": "DATAGOBLIN_HYBRID_TRM_LDT",
       "siblings": ["HybridTRMLDT"],
@@ -110,11 +115,28 @@
         "slt_radius_audit",
         "slt_boundary_probe",
         "slt_boundary_probe_audit",
-        "mandrel_frontier_dev"
+        "mandrel_frontier_dev",
+        "mandrel_cascade_dev"
       ]
     }
   },
   "recipes": {
+    "mandrel_cascade_dev": {
+      "tier": "offline",
+      "timeout_seconds": 600,
+      "resources": {"ram": "4G"},
+      "requires": ["hybrid_trm_ldt_cascade"],
+      "description": "MANDREL-03 native CPU dense/TRM cascade, three model seeds, public train/cal/dev only. No promotion.",
+      "cwd": "{hybrid_trm_ldt_cascade}",
+      "argv": [
+        "{python}", "-m", "MCP.pocketgoblin_bench.mandrel_cascade",
+        "--out", "{out}", "--train-roots", "96", "--cal-roots", "64",
+        "--dev-roots", "96", "--seeds", "7", "19", "91",
+        "--epochs", "3", "--max-steps", "128"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
     "mandrel_frontier_dev": {
       "tier": "offline",
       "timeout_seconds": 600,
