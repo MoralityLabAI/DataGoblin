@@ -66,6 +66,8 @@
         "dg_validate",
         "gym_demo",
         "etiquette_demo",
+        "tf10_routing_fixture",
+        "tf10_routing_stage",
         "tf09_topology_fixture",
         "tf09_topology_stage",
         "tf08_budget_fixture",
@@ -959,6 +961,34 @@
         "suite": {"type": "path", "kind": "dir"},
         "capture": {"type": "path", "kind": "dir"},
         "custody_suite": {"type": "path", "kind": "dir", "optional": true}
+      }
+    },
+    "tf10_routing_fixture": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "1G"},
+      "description": "TF-10 directed graph custody, exhaustive route verification and byte-fixture matched schedules.",
+      "argv": ["{python}", "-m", "datagoblin.training_gym.rlt_gym.tf10_routing", "--fixture", "--per-split", "{per_split}", "--out", "{out}"],
+      "params": {"per_split": {"type": "int", "min": 4, "max": 128, "default": 96}}
+    },
+    "tf10_routing_stage": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "1G"},
+      "description": "Stage routing-only matched candidates with pinned local tokenizer and terminal topology custody. No model or training.",
+      "argv": [
+        "{python}", "-m", "datagoblin.training_gym.rlt_gym.tf10_routing",
+        "--tokenizer", "{tokenizer}", "--tokenizer-sha256", "{tokenizer_sha256}", "--eos-id", "{eos_id}",
+        "--custody", "{custody}", "--custody-sha256", "{custody_sha256}",
+        "--per-split", "{per_split}", "--out", "{out}"
+      ],
+      "params": {
+        "tokenizer": {"type": "path", "kind": "file"},
+        "tokenizer_sha256": {"type": "str", "pattern": "^[a-f0-9]{64}$"},
+        "eos_id": {"type": "int", "min": 0, "max": 1000000},
+        "custody": {"type": "path", "kind": "file"},
+        "custody_sha256": {"type": "str", "pattern": "^[a-f0-9]{64}$"},
+        "per_split": {"type": "int", "min": 4, "max": 128, "default": 96}
       }
     },
     "tf09_topology_fixture": {
