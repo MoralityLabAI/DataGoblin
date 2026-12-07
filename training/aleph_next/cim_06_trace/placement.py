@@ -99,9 +99,10 @@ def weight_replay(seq, steps, capacity, policy, pins=None):
     sizes, counts = inventory(seq)
     if steps <= 0 or capacity < 0 or policy not in POLICIES:
         raise ValueError("invalid replay")
-    if policy in ("frequency_pin", "exact_static"):
-        if pins is None or not pins <= sizes.keys() or sum(sizes[k] for k in pins) > capacity:
-            raise ValueError("invalid pins")
+    if policy in ("frequency_pin", "exact_static") and (
+        pins is None or not pins <= sizes.keys() or sum(sizes[k] for k in pins) > capacity
+    ):
+        raise ValueError("invalid pins")
     resident = OrderedDict()
     occupied = traffic = peak = 0
     cold = 0
