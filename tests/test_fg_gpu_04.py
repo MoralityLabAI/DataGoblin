@@ -213,3 +213,30 @@ def test_cuda_graph_row_stats_guard_opt_in():
         engine, prompt, 8, width=3, mode="C4", margin_guard_tau=1e9, graph_row_stats=True,
     )
     assert stats["graph_row_stats"] and stats["guard_resolutions"] > 0
+
+
+def test_selfspec_panel_custody():
+    pytest.importorskip("torch")
+    from training.fg_gpu_04 import TOKENIZER_SHA256
+    from training.fg_gpu_04.panels import DOMAINS
+    from training.fg_gpu_04.selfspec_pilot import validate_panel
+
+    rows = []
+    for split, n in (("fit", 16), ("cal", 16), ("dev", 24)):
+        for i in range(n):
+            rows.append({
+                "root": f"{split}-{i}", "split": split,
+                "domain": DOMAINS[i % len(DOMAINS)], "ids": [len(rows) + 1, 0],
+            })
+    panel = {"tokenizer_sha256": TOKENIZER_SHA256, "rows": rows}
+    assert {s: len(rs) for s, rs in validate_panel(panel, 128).items()} == {
+        "fit": 16, "cal": 16, "dev": 24,
+    }
+    for replacement in (
+        {**rows[-1], "split": "sealed"},
+        {**rows[-1], "root": rows[0]["root"]},
+        {**rows[-1], "ids": rows[0]["ids"]},
+        {**rows[-1], "ids": [True]},
+    ):
+        with pytest.raises(ValueError):
+            validate_panel({**panel, "rows": [*rows[:-1], replacement]}, 128)
