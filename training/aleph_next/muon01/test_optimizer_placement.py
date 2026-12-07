@@ -3,10 +3,9 @@ from __future__ import annotations
 
 import pytest
 import torch
-from torch.nn import functional as F
-
 from optimizer_placement import ARMS, aleph_shapes, placement_summary, uses_muon, validate_native_placement
 from streamed_cuda import StreamedHostOptimizer
+from torch.nn import functional as F
 
 
 @pytest.mark.parametrize("arm,muon_params,muon_tensors,optimizer_bytes", [
@@ -36,7 +35,7 @@ def test_invalid_placement():
     with pytest.raises(ValueError):
         validate_native_placement(shapes[:-1], 2048, "muon_core")
     with pytest.raises(ValueError):
-        placement_summary(shapes + [shapes[0]], "muon_shell")
+        placement_summary([*shapes, shapes[0]], "muon_shell")
     with pytest.raises(ValueError):
         uses_muon("muon_core", "blocks.14.q.weight", (4, 4))
     with pytest.raises(ValueError):

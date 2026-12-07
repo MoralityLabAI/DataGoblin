@@ -8,7 +8,6 @@ import math
 import time
 
 import torch
-
 from optimizer_placement import ARMS, matrix_role, placement_summary, uses_muon
 
 

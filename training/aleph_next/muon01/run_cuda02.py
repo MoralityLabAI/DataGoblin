@@ -11,7 +11,6 @@ import time
 from pathlib import Path
 
 import torch
-
 from optimizer_placement import ARMS, validate_native_placement
 from streamed_cuda import StreamedHostOptimizer
 
@@ -170,9 +169,20 @@ def main():
             metrics = opt.update(2.5e-4, guard=guard)
             guard()
             elapsed = time.monotonic() - started
-            emit("group", arm=args.arm, assignment_sha256=placement["assignment_sha256"], step=opt.step, positions=args.microbatches * 2048, labels=den,
-                 loss=total / den, forward_backward_seconds=backward_s, group_seconds=elapsed,
-                 pos_per_s=args.microbatches * 2048 / elapsed, memory=backend.memory(), **metrics)
+            emit(
+                "group",
+                arm=args.arm,
+                assignment_sha256=placement["assignment_sha256"],
+                step=opt.step,
+                positions=args.microbatches * 2048,
+                labels=den,
+                loss=total / den,
+                forward_backward_seconds=backward_s,
+                group_seconds=elapsed,
+                pos_per_s=args.microbatches * 2048 / elapsed,
+                memory=backend.memory(),
+                **metrics,
+            )
         emit("complete", synthetic_only=True, production_checkpoint_written=False)
     except Exception as exc:
         emit("hold", error_type=type(exc).__name__, error=str(exc)[:1000])
