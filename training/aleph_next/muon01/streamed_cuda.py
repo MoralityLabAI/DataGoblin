@@ -5,10 +5,11 @@ No production checkpoint I/O. A failed update invalidates the instance.
 from __future__ import annotations
 
 import math
-import re
 import time
 
 import torch
+
+from optimizer_placement import ARMS, matrix_role, placement_summary, uses_muon
 
 
 @torch.no_grad()
@@ -26,16 +27,6 @@ def ns_direction(x):
     return z.T if tall else z
 
 
-def matrix_role(name, p):
-    if re.fullmatch(r"blocks\.\d+\.(q|kp|v|o|up|gate|down)\.weight", name) and p.ndim == 2:
-        return True
-    if name == "embed.weight" and p.ndim == 2:
-        return False
-    if (name == "norm.weight" or re.fullmatch(r"blocks\.\d+\.n[12]\.weight", name)) and p.ndim == 1:
-        return False
-    raise ValueError(f"unexpected parameter identity or shape: {name}")
-
-
 class StreamedHostOptimizer:
     """FP32 CPU masters/moments, FP32 device accumulators, bounded D2H scratch.
 
@@ -44,7 +35,7 @@ class StreamedHostOptimizer:
     """
 
     def __init__(self, masters, working, *, arm, chunk_elements=2**20):
-        if arm not in {"adamw", "muon"} or not 1 <= chunk_elements <= 2**22:
+        if arm not in ARMS or not 1 <= chunk_elements <= 2**22:
             raise ValueError("invalid optimizer or chunk size")
         self.arm = arm
         self.chunk_elements = chunk_elements
@@ -69,10 +60,10 @@ class StreamedHostOptimizer:
                     or not w.is_contiguous() or not p.is_contiguous()
                     or (p.device.type == "cpu" and w.data_ptr() == p.data_ptr())):
                 raise ValueError(f"master/working mismatch: {name}")
-            eligible = matrix_role(name, w)
-            self.muon[name] = arm == "muon" and eligible
+            self.muon[name] = uses_muon(arm, name, w.shape)
             self.moments[name] = (torch.zeros_like(w), None if self.muon[name] else torch.zeros_like(w))
             self.grad_acc[name] = torch.zeros_like(p, dtype=torch.float32)
+        self.placement = placement_summary(((n, p.shape) for n, p in self.named), arm)
         self.sync_weights()
 
     def _check(self):
