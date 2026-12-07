@@ -114,7 +114,7 @@ function cim12(){
     assert(actual.size===ref.size&&[...ref].every(k=>actual.has(k)),"sync set");
     actual.clear();for(const k of ref)actual.add(k);return {miss:sum(loads.map(k=>sizes[k])),discard,peak,loads};
   }
-  function replay(events,sizes,budget,arm,eps,B,cal,mode,withLedger=false){
+  function replay(events,sizes,budget,arm,eps,B,cal,mode,withLedger=false,forceSyncAt=-1){
     const a=new Set(),ref=new Set(),seen=new Set(),history=[],decisions={},ledger=[];
     let A=0,L=0,weight=0,kvRead=0,kvWrite=0,recovery=0,reloads=0,cold=0,discard=0,peak=0,
       forced=0,checks=0,maxDebt=0,maxOver=0,maxBoundOver=0,oldCap=budget,oldKV=0,forecastCount=0,minSlack=Infinity;
@@ -147,7 +147,7 @@ function cim12(){
               best={score,next,mv,name:plan.name}
             }
           }forecastCount+=3;
-          if(best){actual=best.next;m=best.mv;name=best.name}
+          if(best&&t!==forceSyncAt){actual=best.next;m=best.mv;name=best.name}
           else{
             // Fall back BEFORE the new KV reservation: restore old shadow under old cap.
             actual=new Set(a);syncM=sync(actual,oldRef,sizes,oldCap);assert(syncM.miss===oldDebt,"paid recovery");
@@ -164,9 +164,8 @@ function cim12(){
       A+=m.miss+kvCost+(syncM?.miss??0);a.clear();for(const k of actual)a.add(k);
       const D=debt(a,ref,sizes);maxDebt=Math.max(maxDebt,D);peak=Math.max(peak,m.peak+kv);
       assert(peak<=budget&&occupied(a,sizes)<=cap,"physical capacity");
-      if(eps!==null){const slack=limit(L,eps,B)-A-D;minSlack=Math.min(minSlack,slack);assert(slack>=0,"prefix bound");
-        maxBoundOver=Math.max(maxBoundOver,L?((A+D)/L-1):0)}
-      if(L)maxOver=Math.max(maxOver,A/L-1);
+      if(eps!==null){const slack=limit(L,eps,B)-A-D;minSlack=Math.min(minSlack,slack);assert(slack>=0,"prefix bound")}
+      if(L){maxOver=Math.max(maxOver,A/L-1);maxBoundOver=Math.max(maxBoundOver,(A+D)/L-1)}
       decisions[name]=(decisions[name]||0)+1;
       if(withLedger)ledger.push([A,L,D,syncM?.miss??0,m.miss,kvCost,name,[...a],[...ref]]);
       history.push(e);if(history.length>8)history.shift();oldCap=cap;oldKV=kv;
@@ -206,7 +205,35 @@ function cim12(){
     assert(s.miss===3&&s.discard===3&&occupied(a2,sizes)===3,"all missing restore");manual++;
     // Integer-rounding and budget monotonicity.
     for(let i=0;i<101;i++){assert(limit(i,5,0)===i+Math.floor(i/20)&&limit(i+1,5,0)>=limit(i,5,0),"budget floor");manual++}
-    return {tiny,prefix,boundaries,forced,manual};
+    // Deliberately reject all feasible proposals at a boundary with positive debt.
+    // The preceding actual and shadow states are obtained by the normal policy.
+    const forcedEvents=[1,0,0,0].map((k,i)=>compile([k],4-[2,2,0,0][i]));
+    const injected=replay(forcedEvents,sizes,4,"boundAdd",0,3,cal,"resident",true,2);
+    assert(injected.ledger[1][2]===1&&injected.ledger[2][3]===1&&
+      injected.ledger[2][6]==="sync_lru"&&injected.forced===1&&injected.recovery===1,"forced real restore");
+    assert(injected.ledger.every(([A,L,D])=>A+D<=L+3),"forced prefix bound");
+    // Enumerate every ordered subset of three tensors as a possible prior cache.
+    const orders=[[]];function permute(prefix,left){for(const k of left){const p=[...prefix,k];orders.push(p);permute(p,left.filter(j=>j!==k))}}
+    permute([],[0,1,2]);
+    let fallbackTransitions=0;
+    for(const priorCap of [0,2,4,6])for(const nextCap of [0,2,4,6]){
+      for(const aOrder of orders)for(const rOrder of orders){
+        if(sum(aOrder.map(k=>sizes[k]))>priorCap||sum(rOrder.map(k=>sizes[k]))>priorCap)continue;
+        for(const k of [0,1,2]){
+          const a=new Set(aOrder),r=new Set(rOrder);
+          const d=sum(rOrder.filter(j=>!aOrder.includes(j)).map(j=>sizes[j]));
+          const paid=sync(a,r,sizes,priorCap);
+          assert(paid.miss===d&&paid.peak<=priorCap,"explicit fallback debt");
+          trim(a,sizes,nextCap);trim(r,sizes,nextCap);
+          const x=move(a,sizes,nextCap,[k]),y=move(r,sizes,nextCap,[k]);
+          assert(x.miss===y.miss&&JSON.stringify([...a])===JSON.stringify([...r]),"exact fallback state");
+          const oldL=20,oldA=oldL-d;
+          assert(oldA+paid.miss+x.miss<=oldL+y.miss,"zero-allowance induction");
+          fallbackTransitions++;
+        }
+      }
+    }
+    return {tiny,prefix,boundaries,forced,manual,injectedForced:injected.forced,injectedRecovery:injected.recovery,fallbackTransitions};
   }
   function run(){
     const checks=tests(),rows=[];
