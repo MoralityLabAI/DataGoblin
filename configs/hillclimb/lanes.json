@@ -66,6 +66,7 @@
         "dg_validate",
         "gym_demo",
         "etiquette_demo",
+        "tf07_native_factory",
         "dg_rlt02_capture",
         "dg_rlt02_corpus",
         "dg_rlt02_compare",
@@ -955,6 +956,15 @@
         "capture": {"type": "path", "kind": "dir"},
         "custody_suite": {"type": "path", "kind": "dir", "optional": true}
       }
+    },
+    "tf07_native_factory": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "1G"},
+      "description": "TF-07 public development-only native ranker curation audit; no promotion or pretrained checkpoint.",
+      "argv": ["{python}", "-m", "datagoblin.training_gym.rlt_gym.tf07_factory", "--per-family", "{per_family}", "--out", "{out}"],
+      "env": {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"},
+      "params": {"per_family": {"type": "int", "min": 2, "max": 16, "default": 12}}
     },
     "dg_rlt02_capture": {
       "tier": "loopback",
