@@ -14,6 +14,8 @@ from datagoblin.training_gym.rlt_gym.tf08_budget import (
     render,
     schedule,
     stage,
+    structural_signature,
+    structure_report,
 )
 
 
@@ -71,3 +73,10 @@ def test_stage_replay(tmp_path):
         assert set(json.loads(line)) == {"root", "family", "task_digest", "input"}
     with pytest.raises(ValueError):
         stage(ByteFixture(), tmp_path / "a", 8)
+
+def test_structural_alias_overlap():
+    rows = generate_tasks(seed=882, per_family=4, development_only=True)
+    constraints = [t for t in rows if t["family"] == "constraint_assignment"]
+    assert len({t["lineage_id"] for t in constraints}) == 8
+    assert len({structural_signature(t) for t in constraints}) == 1
+    assert structure_report(rows)["constraint_assignment"]["calibration_rows_overlapping"] == 4
