@@ -2,6 +2,11 @@
   "schema": "datagoblin.hillclimb.lanes.v1",
   "tiers": ["offline", "loopback", "gpu"],
   "roots": {
+    "hybrid_trm_ldt": {
+      "env": "DATAGOBLIN_HYBRID_TRM_LDT",
+      "siblings": ["HybridTRMLDT"],
+      "marker": "MCP/pocketgoblin_bench/mandrel_frontier.py"
+    },
     "looped_transformers": {
       "env": "DATAGOBLIN_LOOPED_TRANSFORMERS",
       "siblings": ["LoopedTransformers"],
@@ -104,11 +109,28 @@
         "slt_radius",
         "slt_radius_audit",
         "slt_boundary_probe",
-        "slt_boundary_probe_audit"
+        "slt_boundary_probe_audit",
+        "mandrel_frontier_dev"
       ]
     }
   },
   "recipes": {
+    "mandrel_frontier_dev": {
+      "tier": "offline",
+      "timeout_seconds": 600,
+      "resources": {"ram": "4G"},
+      "requires": ["hybrid_trm_ldt"],
+      "description": "MANDREL-02 native CPU frontier routing, public train/dev roots only. No promotion or confirmation.",
+      "cwd": "{hybrid_trm_ldt}",
+      "argv": [
+        "{python}", "-m", "MCP.pocketgoblin_bench.mandrel_frontier",
+        "--out", "{out}", "--train-roots", "64", "--dev-roots", "64",
+        "--families", "dense", "looped", "trm", "--seeds", "7",
+        "--epochs", "3", "--max-steps", "128"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
     "slt_radius": {
       "tier": "offline",
       "timeout_seconds": 300,
