@@ -66,6 +66,8 @@
         "dg_validate",
         "gym_demo",
         "etiquette_demo",
+        "tf08_budget_fixture",
+        "tf08_budget_stage",
         "tf07_native_factory",
         "dg_rlt02_capture",
         "dg_rlt02_corpus",
@@ -955,6 +957,34 @@
         "suite": {"type": "path", "kind": "dir"},
         "capture": {"type": "path", "kind": "dir"},
         "custody_suite": {"type": "path", "kind": "dir", "optional": true}
+      }
+    },
+    "tf08_budget_fixture": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "1G"},
+      "description": "Public synthetic byte-tokenizer budget and structural overlap audit; no model or promotion.",
+      "argv": ["{python}", "-m", "datagoblin.training_gym.rlt_gym.tf08_budget", "--fixture", "--per-family", "{per_family}", "--out", "{out}"],
+      "params": {"per_family": {"type": "int", "min": 4, "max": 128, "default": 96}}
+    },
+    "tf08_budget_stage": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "1G"},
+      "description": "Stage candidate-only schedules with a pinned operator-local tokenizer and exclusion manifest. No weights or training.",
+      "argv": [
+        "{python}", "-m", "datagoblin.training_gym.rlt_gym.tf08_budget",
+        "--tokenizer", "{tokenizer}", "--tokenizer-sha256", "{tokenizer_sha256}", "--eos-id", "{eos_id}",
+        "--exclusions", "{exclusions}", "--exclusions-sha256", "{exclusions_sha256}",
+        "--per-family", "{per_family}", "--out", "{out}"
+      ],
+      "params": {
+        "tokenizer": {"type": "path", "kind": "file"},
+        "tokenizer_sha256": {"type": "str", "pattern": "^[a-f0-9]{64}$"},
+        "eos_id": {"type": "int", "min": 0, "max": 1000000},
+        "exclusions": {"type": "path", "kind": "file"},
+        "exclusions_sha256": {"type": "str", "pattern": "^[a-f0-9]{64}$"},
+        "per_family": {"type": "int", "min": 4, "max": 128, "default": 96}
       }
     },
     "tf07_native_factory": {
