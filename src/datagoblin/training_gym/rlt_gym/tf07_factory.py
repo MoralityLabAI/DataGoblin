@@ -232,7 +232,8 @@ def main() -> None:
     for name, obj in (
         ("receipt.json", receipt), ("timing.json", timing), ("preflight_input.json", preflight_input(receipt)),
     ):
-        (args.out / name).write_text(json.dumps(obj, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+        serialized = json.dumps(obj, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        (args.out / name).write_text(serialized, encoding="utf-8")
     summary = {
         "tasks": receipt["tasks"], "audit": receipt["audit"]["cells"],
         "selection": {a: {k: v for k, v in x.items() if k != "task_ids"} for a, x in receipt["selection"].items()},
