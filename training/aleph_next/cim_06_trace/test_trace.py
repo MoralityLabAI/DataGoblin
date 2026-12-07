@@ -7,7 +7,6 @@ from types import SimpleNamespace
 
 import pytest
 import torch
-
 from run_cim06 import SOURCES, build_runner, fixture, load_runner
 from trace_direct_a import Ledger, trace
 
