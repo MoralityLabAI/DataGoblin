@@ -13,7 +13,6 @@ from types import SimpleNamespace
 import torch
 from torch import nn
 from torch.nn import functional as F
-
 from trace_direct_a import trace
 
 PIN = "b078ab75274a2f95449b1daf99b80529049663e7"
