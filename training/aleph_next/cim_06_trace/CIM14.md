@@ -4,7 +4,7 @@
 
 ## Decision
 
-PASS successful-boundary byte and capacity gate. Guarded actual CPU payload copies: 64,739,820 bytes vs 91,253,394 bytes for LRU across 24 cells, 29.05598% aggregate reduction and 32.05334% equal-cell mean reduction. Wins/ties/losses: 18/6/0. All admitted prediction boundaries preserve zero debt and cumulative transferred bytes <= independently tracked LRU. Latency improvement is unestablished: first-run median paired wall-time ratio 1.15863x LRU, repeat 1.12049x. First run 7/24 faster cells, repeat 10/24. The higher-level Python controller consumes more planning time than the copy savings recover on this fixture.
+PASS successful-boundary byte and capacity gate. Guarded actual CPU payload copies: 64,739,820 bytes vs 91,253,394 bytes for LRU across 24 cells, 29.05489% aggregate reduction and 32.05334% equal-cell mean reduction. Wins/ties/losses: 18/6/0. All admitted prediction boundaries preserve zero debt and cumulative transferred bytes <= independently tracked LRU. Latency improvement is unestablished: first-run median paired wall-time ratio 1.15863x LRU, repeat 1.12049x. First run 7/24 faster cells, repeat 10/24. The higher-level Python controller consumes more planning time than the copy savings recover on this fixture.
 
 ## Runtime design and invariant
 
