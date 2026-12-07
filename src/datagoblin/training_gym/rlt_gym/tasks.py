@@ -583,13 +583,17 @@ def _pool(family: str, world: dict[str, Any], rng: random.Random) -> list[dict[s
 
 def generate_tasks(
     seed: int = 7, per_family: int = 4, *, excluded_worlds: Collection[str] = (),
+    development_only: bool = False,
 ) -> list[dict[str, Any]]:
-    """Generate instance-disjoint worlds; OOD uses different generator structures."""
+    """Generate instance-disjoint worlds; optionally restrict generation to train/calibration."""
+    if type(development_only) is not bool:
+        raise ValueError("development_only must be boolean")
     if not _integer(seed, 0, 2**63 - 1) or not _integer(per_family, 1, 128):
         raise ValueError("seed must be a nonnegative integer and per_family must be 1 through 128")
     tasks: list[dict[str, Any]] = []
     problem_digests = set(excluded_worlds)
-    for split, family, index in itertools.product(SPLITS, FAMILIES, range(per_family)):
+    splits = ("train", "calibration") if development_only else SPLITS
+    for split, family, index in itertools.product(splits, FAMILIES, range(per_family)):
         rng = random.Random(int(sha256_json([GENERATOR_VERSION, seed, split, family, index]), 16))
         ood = split in {"ood_test", "sealed_poison"}
         for _ in range(512):
