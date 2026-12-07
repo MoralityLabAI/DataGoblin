@@ -31,7 +31,7 @@ def schedule(width=2048, vocab=49152, heads=16, kv=4, core_ff=8960, bits=4, scal
             ("down", matrix(width * ff)),
         ):
             seq.append((f"b{block}.{name}", size))
-    return seq + [("norm", width * 4), ("embed", embed)]
+    return [*seq, ("norm", width * 4), ("embed", embed)]
 
 
 def replay(seq, prompt, steps, budget, kv_per_visit, pins, reserve):
