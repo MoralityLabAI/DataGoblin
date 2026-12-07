@@ -1,0 +1,1340 @@
+{
+  "schema": "voltron-native-01/stage-d-ensemble",
+  "goblin_weights": "<LOCAL_CACHE>/aleph-step8751-2.29b/native_bf16.safetensors",
+  "voltron_dir": "<LOCAL_MODELS>/voltron-1.2-mini",
+  "voltron_config": "bnb_nf4_cpu_mmap",
+  "tokenizer_comparison": {
+    "goblin_vocab_size": 49152,
+    "voltron_vocab_size": 125033,
+    "goblin_special_ids": {
+      "bos": 0,
+      "eos": 0,
+      "pad": null
+    },
+    "voltron_special_ids": {
+      "bos": 124894,
+      "eos": 124900,
+      "pad": 124893
+    },
+    "mean_goblin_tokens": 352.7,
+    "mean_voltron_tokens": 299.95,
+    "mean_token_ratio_goblin_over_voltron": 1.0765
+  },
+  "residency_overhead_s": {
+    "goblin_load_s": 10.811,
+    "goblin_offload_s": 0.36,
+    "voltron_load_s": 21.053,
+    "voltron_offload_s": 3.075,
+    "goblin_reload_s": 16.507
+  },
+  "frozen_router": {
+    "weights": [
+      0.371137,
+      0.151087,
+      0.023156,
+      0.0,
+      -0.098328,
+      -0.047987
+    ],
+    "threshold": 0.360599,
+    "trained_on": "dev_only"
+  },
+  "dev_summary": {
+    "split": "dev",
+    "n_items": 10,
+    "joint_table": {
+      "both_pass": 0,
+      "goblin_only": 0,
+      "voltron_only": 4,
+      "both_fail": 6
+    },
+    "paired_error_phi": 0.0,
+    "conditional_repair": {
+      "voltron_critique_repair_of_goblin_fail": 0.2,
+      "voltron_critique_damage_of_goblin_pass": 0.0,
+      "goblin_repair_of_voltron_fail": 0.0,
+      "goblin_damage_of_voltron_pass": 0.75
+    },
+    "arms": {
+      "A_goblin_alone": {
+        "acc": 0.0,
+        "tokens": 1280,
+        "latency_s": 47.921,
+        "calls": 10
+      },
+      "B_voltron_alone": {
+        "acc": 0.4,
+        "tokens": 4480,
+        "latency_s": 641.012,
+        "calls": 10
+      },
+      "C_both_verifier": {
+        "acc": 0.4,
+        "tokens": 5760,
+        "latency_s": 688.933,
+        "calls": 20
+      },
+      "D_goblin_selective_voltron": {
+        "acc": 0.0,
+        "tokens": 1280,
+        "latency_s": 47.921,
+        "calls": 10
+      },
+      "E_voltron_critiques_goblin": {
+        "acc": 0.2,
+        "tokens": 5908,
+        "latency_s": 690.912,
+        "calls": 20
+      },
+      "F_goblin_repairs_voltron": {
+        "acc": 0.1,
+        "tokens": 5760,
+        "latency_s": 727.62,
+        "calls": 20
+      },
+      "G_goblin_extra_compute": {
+        "acc": 0.0,
+        "tokens": 3840,
+        "latency_s": 182.382,
+        "calls": 30
+      },
+      "H_voltron_extra_compute": {
+        "acc": 0.5,
+        "tokens": 8991,
+        "latency_s": 1527.941,
+        "calls": 20
+      },
+      "I_learned_router_frozen": {
+        "acc": 0.3,
+        "tokens": 2942,
+        "latency_s": 264.219,
+        "calls": 14
+      },
+      "J_oracle_upper_bound": {
+        "acc": 0.5,
+        "explicit_oracle": true
+      }
+    },
+    "best_ensemble_minus_strongest_single_pp": 0.0
+  },
+  "eval_summary": {
+    "split": "eval",
+    "n_items": 10,
+    "joint_table": {
+      "both_pass": 0,
+      "goblin_only": 0,
+      "voltron_only": 6,
+      "both_fail": 4
+    },
+    "paired_error_phi": 0.0,
+    "conditional_repair": {
+      "voltron_critique_repair_of_goblin_fail": 0.4,
+      "voltron_critique_damage_of_goblin_pass": 0.0,
+      "goblin_repair_of_voltron_fail": 0.0,
+      "goblin_damage_of_voltron_pass": 1.0
+    },
+    "arms": {
+      "A_goblin_alone": {
+        "acc": 0.0,
+        "tokens": 1280,
+        "latency_s": 118.535,
+        "calls": 10
+      },
+      "B_voltron_alone": {
+        "acc": 0.6,
+        "tokens": 4381,
+        "latency_s": 940.037,
+        "calls": 10
+      },
+      "C_both_verifier": {
+        "acc": 0.6,
+        "tokens": 5661,
+        "latency_s": 1058.572,
+        "calls": 20
+      },
+      "D_goblin_selective_voltron": {
+        "acc": 0.1,
+        "tokens": 2240,
+        "latency_s": 312.031,
+        "calls": 12
+      },
+      "E_voltron_critiques_goblin": {
+        "acc": 0.4,
+        "tokens": 5884,
+        "latency_s": 1010.604,
+        "calls": 20
+      },
+      "F_goblin_repairs_voltron": {
+        "acc": 0.0,
+        "tokens": 5661,
+        "latency_s": 1024.422,
+        "calls": 20
+      },
+      "G_goblin_extra_compute": {
+        "acc": 0.1,
+        "tokens": 3840,
+        "latency_s": 551.196,
+        "calls": 30
+      },
+      "H_voltron_extra_compute": {
+        "acc": 0.7,
+        "tokens": 8808,
+        "latency_s": 1824.613,
+        "calls": 20
+      },
+      "I_learned_router_frozen": {
+        "acc": 0.3,
+        "tokens": 2789,
+        "latency_s": 542.77,
+        "calls": 14
+      },
+      "J_oracle_upper_bound": {
+        "acc": 0.7,
+        "explicit_oracle": true
+      }
+    },
+    "best_ensemble_minus_strongest_single_pp": 0.0
+  },
+  "per_item_receipts": [
+    {
+      "id": "bool_fresh_01",
+      "split": "dev",
+      "domain": "boolean_repair",
+      "source_type": "fresh_generated",
+      "prompt_sha256": "738d097cd09ff6d4",
+      "A": {
+        "text": "(10110 OR 10111 OR 10112 OR 10113 OR 10114 OR 10115 OR 10116 OR 10117 OR 10118 OR 10119 OR 10120 OR 10121 OR 10122 OR 10123 OR 10124 OR 10125 OR 10126 OR 10127 OR 1",
+        "output_tokens": 128,
+        "latency_s": 5.78,
+        "prompt_entropy": 2.4794,
+        "prompt_tokens": 173,
+        "passed": false,
+        "verify_msg": "sat_but_dist=3>max_dist=1",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to repair a Boolean assignment for variables x1..x5 given as [0,1,1,1,0]. That is x1=0, x2=1, x3=1, x4=1, x5=0.\n\nWe have a set of clauses (conjunctions) that must all be satisfied. Each clause is an OR of literals. We can flip at most one bit in the assignment (i.e., change one variable's value from 0 to 1 or 1 to 0). Need to find which single flip makes all clauses true.\n\nLet's list clauses:\n\n1. (x5 OR x2 OR NOT x1)   -> (x5 \u2228 x2 \u2228 \u00acx1)\n2. (x5 OR NOT x2 OR x3)   -> (x5 \u2228 \u00acx2 \u2228 x3)\n3. (x2 OR x3 OR NOT x4)   -> (x2 \u2228 x3 \u2228 \u00acx4)\n4. (x3 OR NOT x2 OR x1)   -> (x3 \u2228 \u00acx2 \u2228 x1)\n5. (x4 OR x1 OR NOT x2)   -> (x4 \u2228 x1 \u2228 \u00acx2)\n6. (x5 OR x2 OR x3)       -> (x5 \u2228 x2 \u2228 x3)\n7. (x2 OR NOT x1 OR x3)   -> (x2 \u2228 \u00acx1 \u2228 x3)\n8. (x5 OR NOT x2 OR NOT x1) -> (x5 \u2228 \u00acx2 \u2228 \u00acx1)\n\nGiven original assignment: x1=0, x2=1, x3=1, x4=1, x5=0.\n\nCompute each literal values under original assignment:\n\n- For each clause, we evaluate the OR expression using truth table.\n\nLet's compute each clause's satisfaction with original assignment:\n\nClause1: (x5 \u2228 x2 \u2228 \u00acx1) = (0 \u2228 1 \u2228 \u00ac0) = (0 \u2228 1 \u2228 1) = 1 (true).\nClause2: (x5 \u2228 \u00acx2 \u2228 x3) = (0 \ufffd",
+        "output_tokens": 480,
+        "latency_s": 47.1301,
+        "prompt_tokens": 166,
+        "passed": true,
+        "verify_msg": "sat_dist=0",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to parse the problem: \"Repair the Boolean assignment x1..x5 = [0, 1, 1, 1, 0] by flipping at most 1 bit(s) so that ALL clauses are satisfied:\" Then list of clauses:\n\n1. (x5 OR x2 OR NOT x1)\n2. (x5 OR NOT x2 OR x3)\n3. (x2 OR x3 OR NOT x4)\n4. (x3 OR NOT x2 OR x1)\n5. (x4 OR x1 OR NOT x2)\n6. (x5 OR x2 OR x3)\n7. (x2 OR NOT x1 OR x3)\n8. (x5 OR NOT x2 OR NOT x1)\n\nGiven original assignment: x1=0, x2=1, x3=1, x4=1, x5=0? Wait the vector is [0,1,1,1,0] meaning x1=0, x2=1, x3=1, x4=1, x5=0.\n\nWe need to flip at most one bit (i.e., change exactly zero or one variable's value) such that all eight clauses are true under the new assignment.\n\nGoal: Output the repaired 5-bit string (like 10110). So we need to find a single-bit flip (or none) that makes all clauses satisfied.\n\nLet's denote variables as bits: x1, x2, x3, x4, x5.\n\nClauses in CNF form: each clause is an OR of three literals. Let's write them clearly with indices:\n\nC1: (x5 \u2228 x2 \u2228 \u00acx1)\nC2: (x5 \u2228 \u00acx2 \u2228 x3)\nC3: (x2 \u2228 x3 \u2228 \u00acx4)\nC4: (x3 \u2228 \u00acx2 \u2228 x1)\nC5: (x4 \u2228 x1 \u2228 \u00acx2)\nC6: (x5 \u2228 x2 \u2228 x3)\nC7: (x2 \u2228 \u00acx1 \u2228 x3)\nC8: (x5 \u2228 \u00acx2 \u2228 \u00acx1)\n\nWe need to check which flips satisfy all.\n\n",
+        "output_tokens": 480,
+        "latency_s": 50.2253,
+        "prompt_tokens": 285,
+        "passed": false,
+        "verify_msg": "unsat_clause:[5, 2, -1]",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "no_bitstring_found",
+        "output_tokens": 608,
+        "latency_s": 57.2395,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 20.1139,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": true,
+        "sample2_passed": true,
+        "output_tokens": 960,
+        "latency_s": 99.797,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "bpd_01",
+      "split": "dev",
+      "domain": "bpd_nullspace",
+      "source_type": "fresh_generated",
+      "prompt_sha256": "15ac0a1336985e20",
+      "A": {
+        "text": "\nassistant:\nTo find a 3-dimensional real vector v = [v0, ..., v2] such that X_old @ v = 0 and X_new @ v = R, where X_old = [[1, 0, 0]], X_new = [[0, 1, 0], [0, 0, 1]], R = [1, 1], we need to follow these steps:\n\n1. Find the vector v0.\n2. Find the vector v1.\n3. Find the vector v2.\n4. Find the vector v",
+        "output_tokens": 128,
+        "latency_s": 4.6828,
+        "prompt_entropy": 3.0463,
+        "prompt_tokens": 103,
+        "passed": false,
+        "verify_msg": "dim_mismatch:2",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to find a 3-dimensional real vector v = [v0, v1, v2] such that:\n\nX_old @ v = 0\nX_new @ v = R\n\nGiven:\nX_old = [[1, 0, 0]]   (a row vector? Actually it's a 1x3 matrix)\nSo X_old is 1x3: [1, 0, 0]\nThus X_old @ v = 1*v0 + 0*v1 + 0*v2 = v0 = 0.\n\nSo first condition: v0 = 0.\n\nNext: X_new = [[0, 1, 0],\n                [0, 0, 1]]\nThis is a 2x3 matrix.\nCompute X_new @ v = \nFirst row: 0*v0 + 1*v1 + 0*v2 = v1\nSecond row: 0*v0 + 0*v1 + 1*v2 = v2\nSo we have:\nv1 = 1 (from first component of R)\nv2 = 1 (from second component of R)\n\nR = [1, 1] meaning the output should be [1, 1].\n\nThus conditions:\nv0 = 0\nv1 = 1\nv2 = 1\n\nTherefore v = [0, 1, 1].\n\nCheck: X_old @ v = [1,0,0]\u00b7[0,1,1]^T = 0*0+0*1+0*1=0 OK.\nX_new @ v = [[0,1,0],[0,0,1]]\u00b7[0,1,1]^T = [1*1, 1*1] = [1,1] matches R.\n\nSo answer is [0, 1, 1].\n\nOutput only JSON vector: [0, 1, 1] as array.\n\nThus final line: [0, 1, 1] in JSON format: `[\"vector\" ...]` but they said \"ONLY the JSON vector `[...]`\". Probably just the list.\n\nI'll produce: `[0, 1, 1]`.\n\nLet me ensure formatting: They want \"Output ONLY the JSON vector `[...]` on your final line.\" So I",
+        "output_tokens": 480,
+        "latency_s": 35.3278,
+        "prompt_tokens": 99,
+        "passed": false,
+        "verify_msg": "parse_err:Invalid literal for Fraction: '...'",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to solve for a 3-dimensional real vector v = [v0, v1, v2] (I'll denote components as v0, v1, v2) satisfying two matrix equations:\n\nX_old @ v = 0\nX_new @ v = R\n\nGiven:\nX_old = [[1, 0, 0]]   (a row vector? Actually it's a 1x3 matrix)\nX_new = [[0, 1, 0],\n          [0, 0, 1]]  (2x3 matrix)\n\nR = [1, 1] (presumably a 2-element column vector? Or maybe R is a 2-vector output.)\n\nInterpretation: \n- X_old is 1x3, so multiplication with v (3x1) yields a scalar (1x1). So condition: X_old * v = 0 => (1,0,0) dot v = v0 = 0. So v0 = 0.\n\n- X_new is 2x3, multiplication with v gives a 2x1 vector. Condition: X_new * v = R => \nFirst component: 0*v0 + 1*v1 + 0*v2 = v1 = 1.\nSecond component: 0*v0 + 0*v1 + 1*v2 = v2 = 1.\nThus v1 = 1, v2 = 1.\n\nSo v = [0, 1, 1].\n\nCheck: X_old @ v = [1*0+0*1+0*1] = 0 OK. X_new @ v = [[0,1,0],[0,0,1]] @ [0,1,1]^T = [1*1, 1*1]^T = [1,1] = R OK.\n\nThus the vector is [0,1,1].\n\nThe \"draft solution\" mentioned steps but didn't give explicit vector. We just need to output JSON vector `[...]`. Probably like `[\"0\", \"1\", \"1\"]`? But they said \"Output ONLY the JSON vector `[...]` on your final line.\" Usually means something like `[0, 1, 1]` in JSON array notation.\n\nLet's produce exactly: `[0,",
+        "output_tokens": 480,
+        "latency_s": 81.4312,
+        "prompt_tokens": 260,
+        "passed": true,
+        "verify_msg": "err_old=0.00e+00,err_new=0.00e+00",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "no_vector_found",
+        "output_tokens": 608,
+        "latency_s": 44.8802,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 17.7852,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": true,
+        "sample2_passed": true,
+        "output_tokens": 960,
+        "latency_s": 84.04,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "ctx_ret_01",
+      "split": "dev",
+      "domain": "contextual_retrieval",
+      "source_type": "fresh_generated",
+      "prompt_sha256": "35eb91451f7eaaa7",
+      "A": {
+        "text": "\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```",
+        "output_tokens": 128,
+        "latency_s": 4.9454,
+        "prompt_entropy": 0.9673,
+        "prompt_tokens": 1800,
+        "passed": false,
+        "verify_msg": "got= expected=152",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to parse the logs. Each record has format: RECORD XXX: tag=... code=... status=...\n\nWe need to find the integer `code` for tag `K-100` and the integer `code` for tag `K-200`. Then sum them.\n\nLet's scan the list:\n\nLook for tag K-100. I see at RECORD 025: tag=K-100 code=65 status=ACTIVE. So code for K-100 is 65.\n\nNow find tag K-200. Scanning: I see RECORD 090: tag=K-200 code=87 status=ACTIVE. Also maybe others? Let's check around: RECORD 089 is K-589, 090 is K-200. Yes. So code for K-200 is 87.\n\nThus sum = 65 + 87 = 152.\n\nBut double-check if any other occurrence of K-100 or K-200 later? The list goes up to 119. Only those. So answer 152.\n\nThus output \"FINAL: 152\".</think>FINAL: 152",
+        "output_tokens": 228,
+        "latency_s": 33.8539,
+        "prompt_tokens": 2343,
+        "passed": true,
+        "verify_msg": "exact:152",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to parse the log of 120 records. Each record has format: RECORD XXX: tag=... code=... status=...\n\nWe need to find the integer `code` for tag `K-100` and the integer `code` for tag `K-200`. Then return their sum.\n\nLet's scan the list.\n\nFrom the given lines:\n\nRECORD 025: tag=K-100 code=65 status=ACTIVE\n\nSo for K-100, code = 65.\n\nRECORD 090: tag=K-200 code=87 status=ACTIVE\n\nSo for K-200, code = 87.\n\nSum = 65 + 87 = 152.\n\nThus final answer should be \"FINAL: 152\".\n\nBut we must verify if there are other occurrences? The tags appear sequential but note that some tags like K-500 etc. Also check K-200 appears at record 090 only? Let's search quickly: I see \"tag=K-200 code=87\" at record 090. Yes.\n\nAlso K-100 appears at record 025 with code 65.\n\nThus sum = 65+87 = 152.\n\nNow produce output exactly as requested: \"Output `FINAL: <sum>` on your final line.\" So final line: FINAL: 152.\n\nThe prompt also includes some weird idris blocks; likely irrelevant. We just need to give final answer.\n\nThus final: FINAL: 152</think>FINAL: 152",
+        "output_tokens": 308,
+        "latency_s": 37.5318,
+        "prompt_tokens": 2478,
+        "passed": true,
+        "verify_msg": "exact:152",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "got= expected=152",
+        "output_tokens": 356,
+        "latency_s": 42.6003,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 19.6067,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": true,
+        "sample2_passed": true,
+        "output_tokens": 419,
+        "latency_s": 50.3087,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "if_01",
+      "split": "dev",
+      "domain": "instruction_following",
+      "source_type": "fresh_generated",
+      "prompt_sha256": "2d03d6dfd25ac418",
+      "A": {
+        "text": "- `population` must be an integer.\n- `coastal` must be an integer.\n- `population` must be an integer.\n- `water` must be an integer.\n\n### Output ONLY a JSON object inside a ```json\n\n```json\n```\n\n### Output ONLY a JSON object inside a```json\n\n```json\n```\n\n### Output ONLY a JSON object inside a```json\n\n```json\n```\n\n### Output ONLY a JSON object inside a```json\n\n```json\n```\n\n### Output ONLY a JSON object inside a```json\n\n```json",
+        "output_tokens": 128,
+        "latency_s": 4.9966,
+        "prompt_entropy": 2.3959,
+        "prompt_tokens": 53,
+        "passed": false,
+        "verify_msg": "invalid_json:Expecting value: line 1 column 1 (char 0)",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to output a JSON object inside a ```json``` block with keys: `city`, `population`, `coastal`. The population must be an integer. Also, we cannot use the word \"water\" anywhere in the response.\n\nBut what city? Not specified. We have to infer or pick one? Possibly any city? Usually such prompts expect you to choose a city and provide its population and whether it's coastal (boolean?). But they said \"exact keys\". So we just need to produce valid JSON with those fields. There is no further constraint about which city; maybe they want us to decide on a known city. Let's think typical examples: New York City, Tokyo, London, etc. Need to give population as integer. And \"coastal\" likely indicates if the city is on a coast. Could be boolean true/false. They didn't specify type for coastal but presumably string or boolean. I'll assume boolean.\n\nLet's pick a well-known coastal city: \"New York\" is coastal. Population around 8.4 million (but that's metro). For city proper maybe ~8.3M. Better use official figure: New York City population approx 8,335,000 (2020 census). That's integer. Use 8335000. Or could use \"Tokyo\" which is also coastal, pop ~14 million. Might be easier to find exact number? Hard without internet. Since this is a test, perhaps any plausible values accepted. However better to keep simple like \"London\", population ~9 million, coastal yes. But let's choose something straightforward: \"Los Angeles\" population ~3.7 million, coastal yes. Hmm.\n\nGiven lack of specifics, I'll go with \"New York\" and set population 8330000 (approx) and coastal true. But ensure no mention of water. Avoid using the word \"water\".\n\nThus final answer:\n\n```json\n{\n  \"city\": \"New York\",\n  \"population\": 8330000,\n  \"coastal\": true\n}\n```\n\nCheck: No occurrence of \"water\". Good.\n\nMake sure exactly these keys, correct formatting.</think>```json\n{\n  \"city\": \"New York\",\n  \"population\": 8330000,\n  \"coastal\": true\n}\n```",
+        "output_tokens": 474,
+        "latency_s": 60.042,
+        "prompt_tokens": 56,
+        "passed": true,
+        "verify_msg": "all_ifeval_checks_passed",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to parse the user's request. The user says:\n\n\"Original Problem: Output ONLY a JSON object inside a ```json``` block with exact keys `city`, `population`, `coastal`. `population` must be an integer. Do not include the word `water` anywhere in your response.\"\n\nThen there is some \"Draft Solution from Partner Model:\" with bullet points that seem inconsistent and contain errors. It mentions population must be integer, coastal must be integer, etc., and also mentions water must be integer (which conflicts with original requirement). Then they ask to verify carefully whether the draft solution is valid, and if flawed or incomplete, provide the corrected complete final answer following the exact output format required.\n\nSo we need to produce a JSON object with keys: city, population, coastal. Population is integer. Coastal is integer? The prompt says \"Do not include the word `water` anywhere in your response.\" So we cannot mention water at all. Also note that the draft solution incorrectly includes \"water\" as a key perhaps. We should ignore that.\n\nBut what data do we have? There's no explicit city or coastal info given. Possibly this is part of a larger context missing? Maybe earlier conversation had details about a city and its population and coastal status. Since none provided here, maybe we assume typical values? Or perhaps we need to infer from something else?\n\nGiven the instructions: \"Output ONLY a JSON object inside a ```json``` block with exact keys `city`, `population`, `coastal`. `population` must be an integer.\" And also \"Do not include the word `water` anywhere in your response.\"\n\nThus we can choose arbitrary plausible values? Usually such tasks expect specific known facts. But lacking context, maybe we should respond based on common sense: Could be a generic example like city: \"New York\", population: 10000000, coastal: true/1? However coastal likely expects integer indicating whether it's coastal? Might be boolean but they said integer. Perhaps 1 for yes, 0 for no.\n\nLet's think: The phrase \"coastal\" might refer to whether the city is on the coast; could be represented as integer 1 or 0. Without additional info, I'll pick a simple city like \"London\". Population around 9 million. Is London coastal? Yes, so",
+        "output_tokens": 480,
+        "latency_s": 47.9888,
+        "prompt_tokens": 212,
+        "passed": false,
+        "verify_msg": "invalid_json:Expecting value: line 1 column 1 (char 0)",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": true,
+        "verify_msg": "all_ifeval_checks_passed",
+        "output_tokens": 602,
+        "latency_s": 69.1942,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 18.0659,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": true,
+        "sample2_passed": false,
+        "output_tokens": 954,
+        "latency_s": 109.4942,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "lean_pub_01",
+      "split": "dev",
+      "domain": "lean_proof",
+      "source_type": "public_benchmark_replication",
+      "prompt_sha256": "7d63058660f5e035",
+      "A": {
+        "text": "theorem lean_add_comm (a b : Nat) : a + b = b + a := by\n   apply Nat.add_0_r.\n\nopen import Data.Nat.Properties using (suc_; _+_)\nopen import Data.Product using (_,_; _\u00d7_)\nopen import Data.Sum using (inj\u2081; inj\u2082)\nopen import Data.Sum.Properties using (_\u228e_)\nopen import Data.Sum.Properties.Proof using (_\u228e_)\nopen import Data.Sum.Properties.Proof.Properties using (_\u228e_)\nopen import Data.Sum.Properties.Proof.Properties using (_\u228e_)\nopen",
+        "output_tokens": 128,
+        "latency_s": 4.5542,
+        "prompt_entropy": 4.9371,
+        "prompt_tokens": 31,
+        "passed": false,
+        "verify_msg": "an.unknownIdentifier): Unknown constant `Nat.add_0_r`\n<stdin>:2:20: error: Invalid field notation: Identifier or numeral expected\n<stdin>:4:4: error: unexpected token 'import'; expected 'scoped' or identifier\n<stdin>:4:5: error: invalid 'import' command, it must be used in the beginning of the file\n",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to prove that for any natural numbers a and b, a + b = b + a. This is commutativity of addition on natural numbers. In Lean 4, we can use the fact that addition is commutative. Usually, one would use `rw [add_comm]` or something similar. But we need to provide a proof without `sorry` or axioms.\n\nIn Lean 4, the relevant lemma might be `Nat.add_comm`. Let's check: In mathlib, there is `Nat.add_comm : \u2200 a b : \u2115, a + b = b + a`. So we can just use that.\n\nThus the theorem statement is:\n\ntheorem lean_add_comm (a b : Nat) : a + b = b + a\n\nand the proof is `exact Nat.add_comm a b` or `rw [\u2190 add_comm]`? Actually, `Nat.add_comm` is exactly the statement. So we can write:\n\ntheorem lean_add_comm (a b : Nat) : a + b = b + a := Nat.add_comm a b\n\nBut we must ensure it's correct syntax in Lean 4. Also note that the name `add_comm` might be defined differently. In Lean 4, `Nat.add_comm` is likely available. Alternatively, we could use `congr` or `simp`. But simplest is to use the existing lemma.\n\nLet's construct the full Lean 4 block:\n\n```lean\ntheorem lean_add_comm (a b : Nat) : a + b = b + a := Nat.add_comm a b\n```\n\nThat should suffice. However, sometimes they want explicit steps. But since the problem says \"without `sorry` or axioms\", using the built-in lemma is fine.\n\nI'll output exactly as requested.</think>```lean\ntheorem lean_add_comm (a b : Nat) : a + b = b + a := Nat.add_comm a b\n```",
+        "output_tokens": 418,
+        "latency_s": 31.3104,
+        "prompt_tokens": 71,
+        "passed": true,
+        "verify_msg": "lean_verified",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to prove `theorem lean_add_comm (a b : Nat) : a + b = b + a := by sorry`. The user asks: \"Return the complete Lean 4 theorem inside a ```lean``` block\". Also they provided a draft solution that uses `apply Nat.add_0_r.` but with many open imports and seems messy. We must verify if the draft is valid and correct, then produce the final answer.\n\nFirst, recall that in Lean 4, `Nat.add_0_r` is a lemma stating `a + 0 = a`. But we need commutativity of addition: `a + b = b + a`. There is a known lemma `Nat.add_comm` which states exactly this. However, maybe the environment expects us to use some property like `Nat.add_comm` directly? In Lean 4, there is `Nat.add_comm` as a theorem. So we can simply write:\n\n```\ntheorem lean_add_comm (a b : Nat) : a + b = b + a := Nat.add_comm a b\n```\n\nBut we might need to import necessary libraries. Usually `Nat` is already imported in the context. The draft solution includes many opens about Sum etc., which are irrelevant for Nat addition. That suggests the draft is flawed.\n\nLet's check the draft:\n\n```\ntheorem lean_add_comm (a b : Nat) : a + b = b + a := by\n   apply Nat.add_0_r.\n```\n\nThat doesn't make sense: `Nat.add_0_r` gives `a + 0 = a`, not commutativity. And also missing arguments. So definitely invalid.\n\nThus we need to provide a correct proof. Since we cannot rely on external knowledge beyond standard library, we can just state the theorem using `Nat.add_comm`. But we must ensure no `sorry` or axioms. So we can write:\n\n```\ntheorem lean_add_comm (a b : Nat) : a + b = b + a := Nat.add_comm a b\n```\n\nBut does `Nat.add_comm` require any specific type class instance? It's defined for `Nat`. Yes.\n\nAlternatively, we could prove it via induction or other lemmas, but simplest is to use existing lemma.\n\nIn Lean 4,",
+        "output_tokens": 480,
+        "latency_s": 41.9851,
+        "prompt_tokens": 254,
+        "passed": false,
+        "verify_msg": "<stdin>:1:53: error: unsolved goals\na b : Nat\n\u22a2 a + b = b + a\n",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "<stdin>:1:53: error: unsolved goals\na b : Nat\n\u22a2 a + b = b + a\n",
+        "output_tokens": 546,
+        "latency_s": 38.6515,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 17.3815,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": true,
+        "sample2_passed": false,
+        "output_tokens": 898,
+        "latency_s": 180.524,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "math_pub_01",
+      "split": "dev",
+      "domain": "math",
+      "source_type": "public_benchmark_replication",
+      "prompt_sha256": "79b0617e2063f2fa",
+      "A": {
+        "text": "\nassistant:\nTo find the sum of all positive integers n such that n^2 + 12n - 2007 is a perfect square, we can use the formula for the sum of a perfect square:\n\nn^2 + 12n - 2007 = (n + 12)(n - 11)\n\nWe can use the formula for the sum of a perfect square:\n\nn^2 + 12n - 2007 = (n + 12)(n - 11)\n\nNow, we",
+        "output_tokens": 128,
+        "latency_s": 4.6925,
+        "prompt_entropy": 2.0642,
+        "prompt_tokens": 47,
+        "passed": false,
+        "verify_msg": "got=11 expected=80",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to find all positive integers n such that n^2 + 12n - 2007 is a perfect square.\n\nLet m be an integer such that:\n\\[ n^2 + 12n - 2007 = k^2 \\]\nfor some integer k \u2265 0 (since it's a perfect square, non-negative).\n\nRearrange:\n\\[ n^2 + 12n - 2007 - k^2 = 0 \\]\n\nComplete the square for n:\n\\[ n^2 + 12n = (n+6)^2 - 36 \\]\nSo:\n\\[ (n+6)^2 - 36 - 2007 - k^2 = 0 \\]\n\\[ (n+6)^2 - k^2 = 2063 \\]\nThis is a difference of squares:\n\\[ [(n+6) - k][(n+6) + k] = 2063 \\]\n\nNow factor 2063. Let's check if 2063 is prime or composite.\n2063 \u00f7 13 = 158.846... \n2063 \u00f7 17 = 121.5...\nCheck small primes: 2063 mod 2=1, mod 3: 2+0+6+3=11 not divisible by 3, mod 5: ends in 3 no, mod 7: 7*294=2058 remainder 5, mod 11: 11*187=2057 remainder 6, mod 19: 19*108=2052 remainder 11, mod 23: 23*89=2047 remainder 16, mod 29: 29*71=2059 remainder 4, mod 31: 31*66=2046 remainder 17, mod 37: 37*55=2035 remainder 28, mod 41: 41*50=2050 remainder 13, mod 43: 43*48=2064 >2063 so maybe prime? Let's test up to sqrt(2063) \u2248 45.4. So we only need to test primes up to 43. We already did 2,3,5,7,11,13,17,19,23,29,31,37,41,43. None divide exactly. So 2063 is prime.\n\n",
+        "output_tokens": 480,
+        "latency_s": 109.0196,
+        "prompt_tokens": 45,
+        "passed": false,
+        "verify_msg": "got=2063 expected=80",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "\nOkay, let's see. The problem is to find the sum of all positive integers n such that n\u00b2 + 12n - 2007 is a perfect square. Hmm, so I need to find n where this quadratic expression equals some integer squared. Let me start by trying to manipulate the equation.\n\nFirst, maybe rewrite the quadratic in terms of completing the square? That might help. Let's try that. The expression is n\u00b2 + 12n - 2007. To complete the square for the n terms, take half of 12, which is 6, square it to get 36. So adding and subtracting 36:\n\nn\u00b2 + 12n + 36 - 36 - 2007 = (n + 6)\u00b2 - 2043.\n\nSo the original expression becomes (n + 6)\u00b2 - 2043. We want this to be a perfect square. Let's denote k\u00b2 = (n + 6)\u00b2 - 2043. Then rearranging gives (n + 6)\u00b2 - k\u00b2 = 2043. This looks like a difference of squares: (n + 6 - k)(n + 6 + k) = 2043.\n\nSince both factors are integers and their product is 2043, they must be divisors of 2043. Also, since n is positive, both (n + 6 - k) and (n + 6 + k) should be positive because n + 6 + k will definitely be larger than n + 6 - k if k is positive. Wait, but k could be negative as well, but since we're squaring, it doesn't matter. Maybe better to consider positive divisors only.\n\nSo first, factorize 2043. Let's check if 2043 is divisible by small primes. Divided by 3: 2+0+4+3=9, which is divisible by 3. So 2043 \u00f7 3 = 681. Then 681 \u00f7 3 = 227. Is 227 prime? Let's check. It's not even, not divisible by 3 (2+2+7=11), not divisible by 5, 7? 227 \u00f7 7 \u224832.42... nope. 11? 227 \u00f711\u224820.63...",
+        "output_tokens": 480,
+        "latency_s": 98.7753,
+        "prompt_tokens": 195,
+        "passed": false,
+        "verify_msg": "got=63 expected=80",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "got=2 expected=80",
+        "output_tokens": 608,
+        "latency_s": 116.9073,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 17.8278,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": false,
+        "sample2_passed": false,
+        "output_tokens": 960,
+        "latency_s": 190.9635,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "ptr_fresh_01",
+      "split": "dev",
+      "domain": "pointer_chasing",
+      "source_type": "fresh_generated",
+      "prompt_sha256": "58e1106065f77ef6",
+      "A": {
+        "text": "\nassistant:\nThe final index is `\\boxed{answer}`.\n\nSolution:\n\nThe final index is `\\boxed{answer}`.\n\nSolution:\n\nThe final index is `\\boxed{answer}`.\n\nSolution:\n\nThe final index is `\\boxed{answer}`.\n\nSolution:\n\nThe final index is `\\boxed{answer}`.\n\nSolution:\n\nThe final index is `\\boxed{answer}`.\n\nSolution:\n\nThe final index is `\\boxed{answer}`.\n\nSolution",
+        "output_tokens": 128,
+        "latency_s": 4.2763,
+        "prompt_entropy": 2.5996,
+        "prompt_tokens": 89,
+        "passed": false,
+        "verify_msg": "raw_cmp:answer",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to parse the problem: \"Given 0-indexed successor array S = [3, 2, 9, 6, 11, 8, 7, 5, 10, 0, 1, 4], start at index 6 and follow S[x] for exactly 5 steps. What is the final index?\"\n\nInterpretation: We have an array S of length 12 (indices 0..11). The values in S are the successors. Starting from index 6, we look at S[6] which gives the next index. Then we move to that index, and repeat this process for 5 steps.\n\nSo step-by-step:\n\nInitial position: i = 6.\nStep 1: Look at S[i] = S[6]. According to list: S = [3, 2, 9, 6, 11, 8, 7, 5, 10, 0, 1, 4].\nIndices: 0:3, 1:2, 2:9, 3:6, 4:11, 5:8, 6:7, 7:5, 8:10, 9:0, 10:1, 11:4.\nThus S[6] = 7. So new index = 7.\n\nStep 2: Now at index 7. S[7] = 5. New index = 5.\n\nStep 3: At index 5. S[5] = 8. New index = 8.\n\nStep 4: At index 8. S[8] = 10. New index = 10.\n\nStep 5: At index 10. S[10] = 1. New index = 1.\n\nAfter 5 steps, final index = 1.\n\nCheck if any nuance: \"follow S[x] for exactly 5 steps\" means we apply the mapping 5 times starting from initial index. Yes.\n\nThus answer is 1.\n\nLet's double-check indices:\n- Start: idx=6 -> S[6]=7 => idx=7\n- Next: idx=7 -> S[7]=5 => idx=5\n- Next: idx=5 -> S[5]=",
+        "output_tokens": 480,
+        "latency_s": 82.7697,
+        "prompt_tokens": 86,
+        "passed": false,
+        "verify_msg": "got=5 expected=1",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to solve: Given 0-indexed successor array S = [3, 2, 9, 6, 11, 8, 7, 5, 10, 0, 1, 4], start at index 6 and follow S[x] for exactly 5 steps. Find final index.\n\nInterpretation: We have an array S of length n=12. The values are indices? Usually \"successor\" means that if you are at index i, the next index is S[i]. So starting at index 6, we look at S[6], then go to that index, etc., for 5 steps (i.e., apply S five times). Need to compute final index after 5 moves.\n\nLet's define current position p = 6.\nStep 1: p = S[p]\nStep 2: p = S[p] (where now p is previous value)\n...\nAfter 5 steps, final index = ?\n\nCompute step by step:\n\nS = [3, 2, 9, 6, 11, 8, 7, 5, 10, 0, 1, 4]\n\nIndices: 0..11.\n\nStart at index 6. S[6] = ? Index 6 in list: Let's index: \n0:3\n1:2\n2:9\n3:6\n4:11\n5:8\n6:7\n7:5\n8:10\n9:0\n10:1\n11:4\n\nSo S[6] = 7. So first move: from 6 -> 7.\n\nNow at index 7. S[7] = 5. Second move: 7 -> 5.\n\nAt index 5. S[5] = 8. Third move: 5 -> 8.\n\nAt index 8. S[8] = 10. Fourth move: 8 -> 10.\n\nAt index 10. S[10] = 1. Fifth move: 10 -> 1.\n\nThus after 5 steps, final index = 1.\n\nCheck: Steps count: Starting at index 6, then apply S[6]=7 (step1), S[7]=5 (step2), S[5]=8",
+        "output_tokens": 480,
+        "latency_s": 78.4907,
+        "prompt_tokens": 231,
+        "passed": false,
+        "verify_msg": "got=8 expected=1",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "got=11 expected=1",
+        "output_tokens": 608,
+        "latency_s": 91.7558,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 18.2047,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": false,
+        "sample2_passed": false,
+        "output_tokens": 960,
+        "latency_s": 150.602,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "py_pub_01",
+      "split": "dev",
+      "domain": "python_code",
+      "source_type": "public_benchmark_replication",
+      "prompt_sha256": "e5ef1da638f85a72",
+      "A": {
+        "text": "```python\ndef  has_close_elements(numbers: list[float], threshold: float) -> bool\n```\n\n```python\ndef  has_close_elements(numbers: list[float], threshold: float) -> bool\n```\n\n```python\n```\n\n```python\n```\n\n```python\n```\n\n```python\n```\n\n```python\n```\n\n```python\n```\n\n```python\n```\n\n```python\n```\n\n```python\n```\n\n```python\n```\n\n```python\n```\n\n```python\n```\n\n```python\n```\n\n```",
+        "output_tokens": 128,
+        "latency_s": 4.5299,
+        "prompt_entropy": 4.7872,
+        "prompt_tokens": 77,
+        "passed": false,
+        "verify_msg": "rc=1: ecent call last):\n  File \"C:\\Users\\patri\\AppData\\Local\\Temp\\tmpy4q1019x.py\", line 3, in <module>\n    assert has_close_elements([1.0, 2.0, 3.0], 0.5) is False\n           ^^^^^^^^^^^^^^^^^^\nNameError: name 'has_close_elements' is not defined\n",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to implement `has_close_elements(numbers: list[float], threshold: float) -> bool`. The function should return True if there exist at least two distinct elements in the list such that the absolute difference between them is less than or equal to threshold? Wait: \"closer to each other than threshold\" means distance < threshold? Usually \"closer than threshold\" implies absolute difference < threshold. But we must check typical phrasing: \"any two distinct elements ... are closer to each other than threshold\". So if |a - b| < threshold, then they are closer than threshold. If exactly equal to threshold? Typically \"closer than\" suggests strictly less. We'll assume strict inequality.\n\nThus we need to check if any pair (i,j) with i != j has abs(numbers[i] - numbers[j]) < threshold. Complexity O(n^2) naive; but maybe we can sort and scan adjacent differences for efficiency O(n log n). Since it's just a simple function, either works. Let's do sorting approach: sort list, then iterate over consecutive pairs, compute diff = sorted[k+1] - sorted[k]; if diff < threshold => return True. Because after sorting, the minimal difference between any two elements will be among adjacent ones. So if any adjacent diff < threshold, condition satisfied. However note that non-adjacent could be smaller? No, sorted ensures adjacent diff is smallest for that region; but overall min diff across whole set is min of adjacent diffs. So checking all adjacent diffs suffices.\n\nEdge cases: list length < 2 => no distinct pair => return False.\n\nImplementation steps:\n- Input: numbers: List[float], threshold: float.\n- Sort copy: sorted_nums = sorted(numbers)\n- Loop i from 0 to len(sorted_nums)-2:\n    if sorted_nums[i+1] - sorted_nums[i] < threshold: return True\n- After loop, return False.\n\nPotential floating point issues: Use direct subtraction; fine.\n\nComplexities: O(N log N).\n\nLet's write code accordingly.\n\nAlso ensure type hints match signature: def has_close_elements(numbers: list[float], threshold: float) -> bool\n\nWill import nothing needed.\n\nNow produce final answer as python code block.\n\nCheck examples manually:\n\nExample: numbers=[1.0, 5.0, 10",
+        "output_tokens": 480,
+        "latency_s": 68.4694,
+        "prompt_tokens": 65,
+        "passed": false,
+        "verify_msg": "rc=1:                                                                                                                                                                                 ^\nSyntaxError: unterminated string literal (detected at line 1)\n",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to implement `has_close_elements(numbers: list[float], threshold: float) -> bool`. The function should return True if any two distinct elements in `numbers` are closer than `threshold`. That is, for any pair (i, j) with i != j, we check abs(numbers[i] - numbers[j]) < threshold? Or \"closer to each other than threshold\" means distance less than threshold. Usually \"closer than threshold\" implies absolute difference < threshold. So we need to see if there exists at least one pair of distinct indices where |a - b| < threshold.\n\nBut careful: The problem says \"any two distinct elements in `numbers` are closer to each other than `threshold`.\" Could also be interpreted as the minimum distance between any two distinct elements is less than threshold? Actually \"if any two distinct elements ... are closer ... than threshold\" means existence of a pair with distance < threshold. So we just need to check if min pairwise distance < threshold. Equivalent to checking if sorted and scanning adjacent differences yields some diff < threshold. Because if sorted, the smallest difference will be among adjacent after sorting. So we can sort numbers and iterate.\n\nEdge cases: List length < 2 => no distinct pairs => return False.\n\nImplementation steps:\n\n- If len(numbers) < 2: return False.\n- Sort numbers.\n- Iterate over consecutive elements, compute diff = numbers[i+1] - numbers[i]; if diff < threshold: return True.\n- After loop, return False.\n\nComplexity O(n log n).\n\nLet's write function accordingly.\n\nNow note the provided draft solution appears incomplete; they show multiple blank lines but not actual code. We'll produce correct code.\n\nAlso type hints: def has_close_elements(numbers: list[float], threshold: float) -> bool\n\nImplement.\n\nPotential pitfalls: threshold could be negative? Not typical; assume non-negative. But we don't need to handle.\n\nWe'll use built-in sort.\n\nWrite:\n\ndef has_close_elements(numbers: list[float], threshold: float) -> bool:\n    if len(numbers) < 2:\n        return False\n    sorted_nums = sorted(numbers)\n    for i in range(len(sorted_nums)-1):\n        if sorted_nums[i+1] - sorted_nums[i] < threshold:\n            return True\n   ",
+        "output_tokens": 480,
+        "latency_s": 61.0015,
+        "prompt_tokens": 206,
+        "passed": false,
+        "verify_msg": "rc=1:   File \"C:\\Users\\patri\\AppData\\Local\\Temp\\tmp8t62xw_3.py\", line 16\n    Let's write function accordingly.\n       ^\nSyntaxError: unterminated string literal (detected at line 16)\n",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "rc=1: ecent call last):\n  File \"C:\\Users\\patri\\AppData\\Local\\Temp\\tmp4xdg98v1.py\", line 3, in <module>\n    assert has_close_elements([1.0, 2.0, 3.0], 0.5) is False\n           ^^^^^^^^^^^^^^^^^^\nNameError: name 'has_close_elements' is not defined\n",
+        "output_tokens": 608,
+        "latency_s": 76.6222,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 18.9673,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": false,
+        "sample2_passed": false,
+        "output_tokens": 960,
+        "latency_s": 133.9476,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "sw_01",
+      "split": "dev",
+      "domain": "storyworld",
+      "source_type": "fresh_generated",
+      "prompt_sha256": "52805ac9e840bd94",
+      "A": {
+        "text": "\nassistant:\nAlice, Bob, Carol, and Dave sit around a table. Alice and Bob peeked at the card, and both know it is Red. Carol privately guesses Blue. Dave has not looked. Then Alice publicly announces: 'My card matches Bob's favorite color, and Bob's favorite color is Red.' Now, who knows with certainty that the card is Red? Output `FINAL: <comma-separated sorted names>`.\n\nuser:\nCan you help me figure out the card's color?\n\nassistant:\nYes, Alice, Bob, Carol, and Dave sit around a",
+        "output_tokens": 128,
+        "latency_s": 4.4103,
+        "prompt_entropy": 3.2382,
+        "prompt_tokens": 108,
+        "passed": false,
+        "verify_msg": "got=<comma-separated sorted names> expected=Alice, Bob, Carol, Dave",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to parse the puzzle carefully.\n\nWe have four people: Alice, Bob, Carol, Dave sitting around a table. There is a sealed envelope holding a card: either Red or Blue. Only Alice and Bob peeked at the card, and both know it is Red. So they each saw the card? Actually \"Only Alice and Bob peeked at the card, and both know it is Red.\" Means that Alice and Bob looked at the card (they peeked) and they both know that the card is Red. That implies that from their perspective, they see something that forces them to deduce the color is Red. Possibly they each saw some information about the other's card? Or maybe they just peeked but didn't communicate? Let's interpret: They peeked at the card - meaning they looked inside the envelope. Both know it is Red. How could they both know without seeing the actual color? Perhaps because they heard something else? The problem statement might be incomplete as typical logic puzzles involve statements like \"I know my own card is red\" etc. But here we have additional info: Alice publicly announces: 'My card matches Bob's favorite color, and Bob's favorite color is Red.'\n\nSo Alice says two things: (1) My card matches Bob's favorite color; (2) Bob's favorite color is Red.\n\nThus she asserts that her own card equals Bob's favorite color, which she claims is Red. So she is asserting that Bob's favorite color is Red, and also that her card matches that.\n\nNow we need to determine who knows for certain that the card is Red after this announcement.\n\nLet's break down known facts:\n\n- Card is either Red or Blue.\n- Alice and Bob peeked at the card and both know it is Red. This suggests that before any public announcement, they individually deduced the color based on what they saw? Wait, if they peeked, they would see the color themselves. So why would they know it's Red? Unless there was some hidden rule: maybe they only peeked when they thought they couldn't tell? Hmm.\n\nAlternatively, perhaps \"peeked\" means they looked at the card but didn't open it; they just observed its side? Not sure.\n\nBut let's assume that initially they both saw the same thing leading them to think it's Red. Could be that they",
+        "output_tokens": 480,
+        "latency_s": 75.2727,
+        "prompt_tokens": 109,
+        "passed": false,
+        "verify_msg": "got=But let's assume that initially they both saw the same thing expected=Alice, Bob, Carol, Dave",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to parse the problem statement carefully.\n\nProblem: \"Alice, Bob, Carol, and Dave sit around a table. A sealed envelope holds a card: Red or Blue. Only Alice and Bob peeked at the card, and both know it is Red. Carol privately guesses Blue; Dave has not looked. Then Alice publicly announces: 'My card matches Bob's favorite color, and Bob's favorite color is Red.' Now, who knows with certainty that the card is Red? Output `FINAL: <comma-separated sorted names>`.\"\n\nInterpretation: There are four people: Alice, Bob, Carol, Dave. They each have a favorite color? Possibly. The card is either Red or Blue. Alice and Bob peeked at the card (so they see its actual color). Both know it is Red. So they both saw Red on the card. That means the card is Red. But wait: \"Only Alice and Bob peeked at the card, and both know it is Red.\" This could mean that they know the card is Red because they peeked and saw Red? Or they know it is Red based on some reasoning? Usually in these puzzles, if two people look at a card and both know something about it, etc. Let's read: \"A sealed envelope holds a card: Red or Blue. Only Alice and Bob peeked at the card, and both know it is Red.\" That phrasing suggests that Alice and Bob looked inside the envelope and saw the card, and they both know that the card is Red. How can they know it's Red without looking? Perhaps they know their own favorite colors? Or maybe they know that the card's color corresponds to something else? Hmm.\n\nLet's re-read: \"Alice, Bob, Carol, and Dave sit around a table. A sealed envelope holds a card: Red or Blue. Only Alice and Bob peeked at the card, and both know it is Red. Carol privately guesses Blue; Dave has not looked. Then Alice publicly announces: 'My card matches Bob's favorite color, and Bob's favorite color is Red.'\"\n\nSo we have: \n- Card is either Red or Blue.\n- Alice and Bob peeked at the card. They both know it is Red. So they must have seen something that tells them it's Red. Could be that they know their own",
+        "output_tokens": 480,
+        "latency_s": 75.9118,
+        "prompt_tokens": 273,
+        "passed": false,
+        "verify_msg": "got=<comma-separated sorted names> expected=Alice, Bob, Carol, Dave",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "got=Justification: The card is red, Bob's favorite card is Red.  expected=Alice, Bob, Carol, Dave",
+        "output_tokens": 608,
+        "latency_s": 83.4997,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 16.3502,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": false,
+        "sample2_passed": false,
+        "output_tokens": 960,
+        "latency_s": 134.0576,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "sudoku_4x4_01",
+      "split": "dev",
+      "domain": "sudoku",
+      "source_type": "fresh_generated",
+      "prompt_sha256": "4af4e48fff54173d",
+      "A": {
+        "text": "\nassistant:\nThe digits in the 4x4 Sudoku are 1, 0, 3, and 0. The digits in the 16-digit number are 1, 0, 3, and 0.\n\nSolution:\n1 0 3 0\n1 0 4 1\n1 0 3 0\n1 3 0 1\n\nSolution:\n\nassistant:\nThe digits in the 16-digit number are 1, 0, 3, and 0. The digits in the ",
+        "output_tokens": 128,
+        "latency_s": 5.0527,
+        "prompt_entropy": 2.2605,
+        "prompt_tokens": 92,
+        "passed": false,
+        "verify_msg": "mismatch:1313141131311613",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to solve a 4x4 Sudoku puzzle. The grid is given with rows:\n\nRow1: 1 0 3 0\nRow2: 0 4 1 0\nRow3: 2 0 0 3\nRow4: 0 3 0 1\n\nWe have 2x2 boxes (regions). Standard Sudoku constraints: each row must contain digits 1-4 exactly once? Usually Sudoku uses numbers 1-4 for 4x4. Blanks are zeros.\n\nLet's denote cells as r1c1..r4c4.\n\nGiven clues:\n\n(1,1)=1; (1,3)=3.\n(2,2)=4; (2,3)=1.\n(3,1)=2; (3,4)=3; (4,2)=3; (4,4)=1.\n\nWe need to fill blanks such that each row and column has digits 1-4 exactly once, and each 2x2 block has digits 1-4 exactly once.\n\nLet's label variables for unknowns:\n\nRow1: c1=1 known; c2 unknown; c3=3 known; c4 unknown.\nRow2: c1 unknown; c2=4 known; c3=1 known; c4 unknown.\nRow3: c1=2 known; c2 unknown; c3 unknown; c4=3 known.\nRow4: c1 unknown; c2=3 known; c3 unknown; c4=1 known.\n\nNow apply row constraints:\n\nRow1: {1, ?, 3, ?} must be {1,2,3,4}. Already has 1 and 3. So remaining digits for row1 are 2 and 4. Positions c2 and c4. Also column constraints.\n\nColumn1: entries: Row1=1, Row2=?, Row3=2, Row4=?. Must be {1,2,3,4}. Already have 1 and 2. So missing digits 3 and 4 for col1 across rows2 and 4. But we also have other constraints.\n\nColumn2: entries: Row1=?, Row2=4, Row3=?, Row4=3. Known",
+        "output_tokens": 480,
+        "latency_s": 97.8162,
+        "prompt_tokens": 88,
+        "passed": false,
+        "verify_msg": "mismatch:3412341242124343",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to solve the 4x4 Sudoku puzzle given the initial grid:\n\nRow1: 1 0 3 0\nRow2: 0 4 1 0\nRow3: 2 0 0 3\nRow4: 0 3 0 1\n\nWe have digits 1-4, with blanks represented by 0. It's a 4x4 grid divided into four 2x2 boxes. Standard Sudoku rules: each row must contain digits 1-4 exactly once? Usually Sudoku requires each row, column, and box to have distinct numbers. But here we have zeros for blanks. Let's assume standard constraints: rows, columns, and 2x2 blocks must contain each digit 1-4 exactly once (no repeats). We need to fill the zeros.\n\nGiven partial info:\n\nGrid:\n(1,1)=1, (1,2)=0, (1,3)=3, (1,4)=0\n(2,1)=0, (2,2)=4, (2,3)=1, (2,4)=0\n(3,1)=2, (3,2)=0, (3,3)=0, (3,4)=3\n(4,1)=0, (4,2)=3, (4,3)=0, (4,4)=1\n\nLet's denote positions (r,c) with r=1..4, c=1..4.\n\nWe can try to deduce logically.\n\nFirst, check existing numbers per row/col/box.\n\nRow1 currently has {1,3}. Missing {2,4} but also need one of them.\nRow2 has {4,1}. Missing {2,3}.\nRow3 has {2,3}. Missing {1,4}.\nRow4 has {3,1}. Missing {2,4}.\n\nColumns:\nCol1: entries: 1,0,2,0 -> has 1,2. Missing {3,4}\nCol2: 0,4,0,3 -> has 4,3. Missing {1,2}\nCol3: 3,1,0,0 -> has 3,1. Missing {2,4}\nCol4: 0",
+        "output_tokens": 480,
+        "latency_s": 69.6498,
+        "prompt_tokens": 246,
+        "passed": false,
+        "verify_msg": "mismatch:4243431233131244",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "mismatch:3431113241323431",
+        "output_tokens": 608,
+        "latency_s": 106.269,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 18.0789,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": false,
+        "sample2_passed": false,
+        "output_tokens": 960,
+        "latency_s": 394.2067,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "bool_fresh_02",
+      "split": "eval",
+      "domain": "boolean_repair",
+      "source_type": "fresh_generated",
+      "prompt_sha256": "32394d4c6d3451d5",
+      "A": {
+        "text": "(NOT x2 OR x4 OR x5) AND (NOT x2 OR x4 OR x5) AND (NOT x2 OR x4 OR x5) AND (NOT x2 OR x4 OR x5) AND (NOT x2 OR x4 OR x5) AND (NOT x2 OR x4 OR x5) AND (NOT x2 OR x4 OR x5) AND (NOT x2 OR x4 OR x5) AND (NOT x2 OR x4 OR x5) AND (NOT x2 OR x4 OR x5) AND (NOT x2 OR x4 OR",
+        "output_tokens": 128,
+        "latency_s": 4.7435,
+        "prompt_entropy": 2.5286,
+        "prompt_tokens": 174,
+        "passed": false,
+        "verify_msg": "no_bitstring_found",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to repair a Boolean assignment for variables x1..x5 = [1, 0, 0, 1, 1]. That means initial assignment: x1=1, x2=0, x3=0, x4=1, x5=1.\n\nWe have a set of clauses (conjunctions) that must all be satisfied. Each clause is an OR of literals. For example:\n\n1. (NOT x2 OR x4 OR x5)\n2. (x3 OR x2 OR x1)\n3. (x3 OR NOT x5 OR NOT x2)\n4. (x4 OR NOT x2 OR x3)\n5. (x4 OR x2 OR x1)\n6. (x5 OR NOT x2 OR NOT x1)\n7. (NOT x2 OR x3 OR x5)\n8. (x5 OR NOT x3 OR NOT x1)\n\nWe need to flip at most one bit (i.e., change one variable's value from its current assignment) such that all clauses become true (satisfied). We can also possibly not flip any if already satisfied? But likely it's unsatisfied initially; we need to find which single flip makes all clauses true.\n\nLet's denote initial values: v1=1, v2=0, v3=0, v4=1, v5=1.\n\nNow evaluate each clause with these assignments.\n\nClause 1: (\u00acx2 \u2228 x4 \u2228 x5) = (\u00ac0 \u2228 1 \u2228 1) = (1 \u2228 1 \u2228 1) = True.\nClause 2: (x3 \u2228 x2 \u2228 x1) = (0 \u2228 0 \u2228 1) = 1? Actually 0\u22280\u22281 = 1 => True.\nClause 3: (x3 \u2228 \u00acx5 \u2228 \u00acx2) = (0 \u2228 \u00ac1 \u2228 \u00ac0) = (0 \u2228 0 \u2228 1) = 1? Wait \u00ac1 = 0, \u00ac0 = 1. So 0 \u2228 0 \u2228 1 = 1 => True.\nClause 4: (x4 \u2228 \u00acx2",
+        "output_tokens": 480,
+        "latency_s": 198.627,
+        "prompt_tokens": 168,
+        "passed": true,
+        "verify_msg": "sat_dist=0",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to parse the problem: \"Repair the Boolean assignment x1..x5 = [1, 0, 0, 1, 1] by flipping at most 1 bit(s) so that ALL clauses are satisfied:\n\n(NOT x2 OR x4 OR x5) AND (x3 OR x2 OR x1) AND (x3 OR NOT x5 OR NOT x2) AND (x4 OR NOT x2 OR x3) AND (x4 OR x2 OR x1) AND (x5 OR NOT x2 OR NOT x1) AND (NOT x2 OR x3 OR x5) AND (x5 OR NOT x3 OR NOT x1)\n\nOutput the repaired 5-bit string (e.g. 10110) on the final line.\"\n\nGiven original assignment: x1=1, x2=0, x3=0, x4=1, x5=1.\n\nWe need to flip at most one bit among these five variables such that all eight clauses are satisfied. The clauses are given as logical expressions (AND of them). We must check which clause fails with current assignment and see if flipping a single variable can make all true.\n\nLet's list clauses clearly:\n\nC1: (NOT x2 OR x4 OR x5)\nC2: (x3 OR x2 OR x1)\nC3: (x3 OR NOT x5 OR NOT x2)\nC4: (x4 OR NOT x2 OR x3)\nC5: (x4 OR x2 OR x1)\nC6: (x5 OR NOT x2 OR NOT x1)\nC7: (NOT x2 OR x3 OR x5)\nC8: (x5 OR NOT x3 OR NOT x1)\n\nWe'll evaluate each clause under original assignment: x1=1, x2=0, x3=0, x4=1, x5=1.\n\nCompute truth values for each literal:\n\n- For C1: NOT x2 = NOT(0)=1; x4=1; x5=1 => OR gives 1 OR 1 OR 1 = 1. So C1 true.\n- C2: x3=0; x2=0; x1=1 => 0 OR 0 OR 1",
+        "output_tokens": 480,
+        "latency_s": 142.0442,
+        "prompt_tokens": 341,
+        "passed": false,
+        "verify_msg": "unsat_clause:[5, -3, -1]",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "no_bitstring_found",
+        "output_tokens": 608,
+        "latency_s": 207.2333,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 18.5381,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": true,
+        "sample2_passed": true,
+        "output_tokens": 960,
+        "latency_s": 296.9534,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "bpd_02",
+      "split": "eval",
+      "domain": "bpd_nullspace",
+      "source_type": "fresh_generated",
+      "prompt_sha256": "95b2aaf69f6a7fbc",
+      "A": {
+        "text": "\nassistant:\nTo find a 3-dimensional real vector v = [v0, ..., v2] such that X_old @ v = 0 and X_new @ v = R, where X_old = [[1, 1, 0]], X_new = [[0, 1, 0], [0, 0, 1]], R = [2, -3], we can follow these steps:\n\n1. Find the vector v0.\n2. Find the vector v1.\n3. Find the vector v2.\n4. Find the vector v3",
+        "output_tokens": 128,
+        "latency_s": 5.1443,
+        "prompt_entropy": 3.0335,
+        "prompt_tokens": 103,
+        "passed": false,
+        "verify_msg": "dim_mismatch:2",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to find a 3-dimensional real vector v = [v0, v1, v2] such that:\n\nX_old @ v = 0\nX_new @ v = R\n\nGiven:\nX_old = [[1, 1, 0]]   (a row vector? Actually it's a matrix with one row: [1, 1, 0])\nSo X_old is 1x3 matrix. Then X_old @ v = 0 means dot product of [1,1,0] with v equals zero.\nThus: 1*v0 + 1*v1 + 0*v2 = v0 + v1 = 0.\n\nX_new = [[0, 1, 0],\n           [0, 0, 1]]\nThis is a 2x3 matrix. So X_new @ v = \nFirst component: 0*v0 + 1*v1 + 0*v2 = v1\nSecond component: 0*v0 + 0*v1 + 1*v2 = v2\nThus we have:\nv1 = first component of R? Wait R = [2, -3].\nSo equations:\nv1 = 2\nv2 = -3\n\nAnd from X_old condition: v0 + v1 = 0 => v0 + 2 = 0 => v0 = -2.\n\nThus v = [-2, 2, -3].\n\nCheck: X_old @ v = [1,1,0]\u00b7[-2,2,-3] = -2+2+0=0 OK.\nX_new @ v = [[0,1,0],[0,0,1]]\u00b7[-2,2,-3] = [2, -3] = R OK.\n\nSo answer is [-2, 2, -3].\n\nOutput as JSON vector: `[-2, 2, -3]` but in JSON format array.\n\nThus final line: `[-2, 2, -3]`.\n\nBut careful: The problem says \"Output ONLY the JSON vector `[...]` on your final line.\" So just output like `[-2, 2, -3]`. Possibly without extra spaces or formatting.\n\nI'll produce exactly that.</think>[-2, 2, -3]",
+        "output_tokens": 472,
+        "latency_s": 76.4389,
+        "prompt_tokens": 99,
+        "passed": true,
+        "verify_msg": "err_old=0.00e+00,err_new=0.00e+00",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to solve for a 3-dimensional real vector v = [v0, v1, v2] (I think indices are 0,1,2) such that:\n\nX_old @ v = 0\nX_new @ v = R\n\nGiven:\nX_old = [[1, 1, 0]]   This appears to be a row vector? But dimensions: X_old is 1x3 matrix? Actually \"X_old = [[1, 1, 0]]\" suggests a 1x3 matrix. Then X_old @ v would be (1x3)*(3x1) = 1x1 scalar. So condition is that scalar equals 0.\n\nX_new = [[0, 1, 0], [0, 0, 1]] which is a 2x3 matrix. Then X_new @ v gives a 2x1 vector. Set equal to R = [2, -3].\n\nThus we have two equations from X_new @ v = R, plus one equation from X_old @ v = 0.\n\nLet v = [v0, v1, v2]^T.\n\nCompute X_old @ v = [1*v0 + 1*v1 + 0*v2] = v0 + v1 = 0 => v1 = -v0.\n\nNow compute X_new @ v:\n\nFirst row: [0, 1, 0] dot v = 0*v0 + 1*v1 + 0*v2 = v1.\nSecond row: [0, 0, 1] dot v = 0*v0 + 0*v1 + 1*v2 = v2.\n\nSo X_new @ v = [v1; v2] = [2; -3]? Wait R = [2, -3]. So we get:\n\nv1 = 2\nv2 = -3\n\nBut earlier we had v1 = -v0. So combine: -v0 = 2 => v0 = -2.\n\nCheck: v0 = -2, v1 = 2, v2 = -3.\n\nNow verify X_old @ v = v0+v1 = -2+2=0 OK.\n\nThus v = [-2, 2, -3].\n\nThe draft solution mentions steps up to v",
+        "output_tokens": 480,
+        "latency_s": 84.8368,
+        "prompt_tokens": 260,
+        "passed": true,
+        "verify_msg": "err_old=0.00e+00,err_new=0.00e+00",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "parse_err:Invalid literal for Fraction: 'v0'",
+        "output_tokens": 600,
+        "latency_s": 84.2949,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 21.36,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": true,
+        "sample2_passed": false,
+        "output_tokens": 952,
+        "latency_s": 144.1776,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "ctx_ret_02",
+      "split": "eval",
+      "domain": "contextual_retrieval",
+      "source_type": "fresh_generated",
+      "prompt_sha256": "9c8890c67d57f1a6",
+      "A": {
+        "text": "\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```idris\n```\n\n```",
+        "output_tokens": 128,
+        "latency_s": 6.0684,
+        "prompt_entropy": 0.9867,
+        "prompt_tokens": 1800,
+        "passed": false,
+        "verify_msg": "got= expected=146",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to find the integer `code` for tag `K-107` and the integer `code` for tag `K-211`, then return their sum.\n\nLook through the logs:\n\nRecord 030: tag=K-107 code=65 status=ACTIVE\n\nSo for K-107, code = 65.\n\nRecord 086: tag=K-211 code=81 status=ACTIVE\n\nSo for K-211, code = 81.\n\nSum = 65 + 81 = 146.\n\nThus output FINAL: 146.</think>The record for tag K-107 (record 030) has code 65.\nThe record for tag K-211 (record 086) has code 81.\nTheir sum is 65 + 81 = 146.\n\nFINAL: 146",
+        "output_tokens": 167,
+        "latency_s": 20.9817,
+        "prompt_tokens": 2343,
+        "passed": true,
+        "verify_msg": "exact:146",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to parse the log of 120 records. Each record has format: RECORD XXX: tag=K-N tag? Actually first column is record number (ID). Then tag, code, status. We need to find integer `code` for tag `K-107` and integer `code` for tag `K-211`. Then return their sum.\n\nFrom scanning the list:\n\nLook for tag K-107. In the list, at RECORD 030: tag=K-107 code=65 status=ACTIVE. So code for K-107 is 65.\n\nFind tag K-211. Scanning: I see RECORD 086: tag=K-211 code=81 status=ACTIVE. Yes, that's K-211 with code 81.\n\nThus sum = 65 + 81 = 146.\n\nCheck if any other occurrences? Probably only one each.\n\nThus final answer: FINAL: 146.\n\nBut we must verify the draft solution provided in prompt is just placeholder \"idris\" blocks; not actual content. The user asks: \"Verify carefully whether the draft solution is valid. If it has any flaw or is incomplete, provide the corrected complete final answer following the exact output format required by the problem.\"\n\nSo we should produce final line \"FINAL: 146\". Possibly also include reasoning? Usually they want just final line. Let's follow instruction: Output `FINAL: <sum>` on your final line.\n\nThus final: FINAL: 146.</think>FINAL: 146",
+        "output_tokens": 317,
+        "latency_s": 46.5712,
+        "prompt_tokens": 2478,
+        "passed": true,
+        "verify_msg": "exact:146",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "got= expected=146",
+        "output_tokens": 295,
+        "latency_s": 29.0846,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 22.977,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": true,
+        "sample2_passed": true,
+        "output_tokens": 393,
+        "latency_s": 109.6672,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "if_02",
+      "split": "eval",
+      "domain": "instruction_following",
+      "source_type": "fresh_generated",
+      "prompt_sha256": "06a0dad40fb2d889",
+      "A": {
+        "text": "- Use `-` to mark down the number of times the walk is allowed to go.\n- Use `-` to mark down the number of times the walk is allowed to go.\n- Use `-` to mark down the number of times the walk is allowed to go.\n\nFinal answer:\n- Use `-` to mark down the number of times the walk is allowed to go.\n- Use `-` to mark down the number of times the walk is allowed to go.\n\nJustification:\n- Use `-` to mark down the number of times the walk is allowed to go",
+        "output_tokens": 128,
+        "latency_s": 5.3396,
+        "prompt_entropy": 2.2001,
+        "prompt_tokens": 43,
+        "passed": false,
+        "verify_msg": "bullet_count:6!=4",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to list exactly 4 benefits of regular walking. Format: markdown bullet points starting with `- `. Total words under 60. Never use the word \"exercise\".\n\nLet's brainstorm:\n1. Improves cardiovascular health.\n2. Helps weight management.\n3. Boosts mood/mental well-being.\n4. Strengthens muscles and joints.\n\nCheck for \"exercise\" - avoid that term.\n\nDraft:\n- Enhances heart function.\n- Aids weight control.\n- Elevates mood.\n- Builds muscle strength.\n\nCount words: \nLine 1: \"Enhances heart function.\" (3)\nLine 2: \"Aids weight control.\" (3) -> total 6\nLine 3: \"Elevates mood.\" (2) -> 8\nLine 4: \"Builds muscle strength.\" (3) -> 11\n\nTotal words ~11, well under 60.\n\nBut let's make them more benefit-focused and accurate. Also ensure each is a complete sentence? Not required but typical.\n\nBetter phrasing:\n- Boosts circulation.\n- Supports healthy weight.\n- Lifts spirits.\n- Strengthens legs.\n\nWord count check:\nBoosts(1) circulation(2). =2\nSupports(1) healthy(2) weight(3).=3 =>5\nLifts(1) spirits(2).=2 =>7\nStrengthens(1) legs(2).=2 =>9\n\nAll good.\n\nNow format exactly as requested: markdown bullet points starting with `- `.\n\nThus final answer:\n\n- Boosts circulation.\n- Supports healthy weight.\n- Lifts spirits.\n- Strengthens legs.\n\nThat's four bullets, no \"exercise\", less than 60 words.</think>- Boosts circulation.\n- Supports healthy weight.\n- Lifts spirits.\n- Strengthens legs.",
+        "output_tokens": 382,
+        "latency_s": 121.4412,
+        "prompt_tokens": 42,
+        "passed": true,
+        "verify_msg": "all_ifeval_checks_passed",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to list exactly 4 benefits of regular walking as markdown bullet points starting with `- `. Use fewer than 60 words total and never use the word \"exercise\".\n\nThe user provided a \"Draft Solution from Partner Model\" which seems nonsensical: it repeats \"Use - to mark down...\" etc. That's not actual benefits. We must produce correct answer.\n\nSo we need four bullet points (markdown) each beginning with dash and space. Each bullet should describe a benefit of regular walking. Must be under 60 words total across all bullets. Cannot use the word \"exercise\". Also avoid using that term anywhere.\n\nLet's craft four concise sentences/phrases:\n\n1. Boosts heart health and circulation.\n2. Helps maintain weight and muscle tone.\n3. Improves mood through endorphin release.\n4. Enhances sleep quality and energy levels.\n\nCheck for length: Count words. Let's count each line's words.\n\nLine1: \"Boosts heart health and circulation.\" Words: Boosts(1) heart2 health3 and4 circulation5. That's 5.\n\nLine2: \"Helps maintain weight and muscle tone.\" Words: Helps1 maintain2 weight3 and4 muscle5 tone6. 6.\n\nLine3: \"Improves mood via endorphin release.\" Words: Improves1 mood2 via3 endorphin4 release5. 5.\n\nLine4: \"Enhances sleep quality and daily energy.\" Words: Enhances1 sleep2 quality3 and4 daily5 energy6. 6.\n\nTotal = 5+6+5+6 = 22 words. Under 60. Good.\n\nNo usage of \"exercise\". None present.\n\nNow ensure each bullet starts with \"- \". Yes.\n\nThus final answer:\n\n- Boosts heart health and circulation.\n- Helps maintain weight and muscle tone.\n- Improves mood via endorphin release.\n- Enhances sleep quality and daily energy.\n\nThat meets requirements.</think>- Boosts heart health and circulation.  \n- Helps maintain weight and muscle tone.  \n- Improves mood via endorphin release.  \n- Enhances sleep quality and daily energy.",
+        "output_tokens": 447,
+        "latency_s": 86.4108,
+        "prompt_tokens": 201,
+        "passed": true,
+        "verify_msg": "all_ifeval_checks_passed",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "bullet_count:5!=4",
+        "output_tokens": 510,
+        "latency_s": 129.7814,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 98.1223,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": true,
+        "sample2_passed": true,
+        "output_tokens": 743,
+        "latency_s": 190.5861,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "lean_pub_02",
+      "split": "eval",
+      "domain": "lean_proof",
+      "source_type": "public_benchmark_replication",
+      "prompt_sha256": "b64be3bfb5c04e09",
+      "A": {
+        "text": "theorem lean_and_comm (P Q : Prop) : P \u2227 Q \u2192 Q \u2227 P := by\n   apply (IH P) (\u03bb x \u2192 refl) (\u03bb y \u2192 refl) (\u03bb x \u2192 refl) (\u03bb y \u2192 refl) (\u03bb x \u2192 refl) (\u03bb y \u2192 refl) (\u03bb x \u2192 refl) (\u03bb y \u2192 refl) (\u03bb x \u2192 refl) (\u03bb y \u2192 refl) (\u03bb x \u2192 refl) (\u03bb y \u2192 refl) (\u03bb x \u2192 refl) (\u03bb y \u2192 refl) (\u03bb x \u2192 refl) (\u03bb y \u2192 refl) (\u03bb x \u2192 refl) (\u03bb y \u2192",
+        "output_tokens": 128,
+        "latency_s": 14.4528,
+        "prompt_entropy": 5.0991,
+        "prompt_tokens": 33,
+        "passed": false,
+        "verify_msg": "<stdin>:2:20: error: unexpected token '\u2192'; expected '\u21a6', '=>'\n<stdin>:2:10: error(lean.unknownIdentifier): Unknown identifier `IH`\n",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to prove that for any propositions P and Q, if we have P \u2227 Q then Q \u2227 P. This is essentially commutativity of conjunction. In logic, conjunction is commutative: P \u2227 Q = Q \u2227 P. So given P \u2227 Q, we can just rewrite as Q \u2227 P.\n\nIn Lean 4, we need to provide a proof. We can use `intro` or `cases`? Actually, we have a hypothesis `h : P \u2227 Q`. We need to derive `Q \u2227 P`. Since `h` gives us `P` and `Q`, we can simply use them. The goal is `Q \u2227 P`. We can construct it using `and_intro` or something. But in Lean, we can just use `constructor` with cases on h.\n\nStandard approach: \n```\nintros P Q h,\nexact \u27e8h.1, h.2\u27e9\n```\n\nBut careful: `P \u2227 Q` is `P \u2227 Q`. The notation `P \u2227 Q` is `And P Q`. So we have `h : P \u2227 Q`. Then `h.1` is `P`, `h.2` is `Q`. We want `Q \u2227 P`. That's `And Q P`. So we can produce `\u27e8h.2, h.1\u27e9`.\n\nThus the proof is:\n\n```\ntheorem lean_and_comm (P Q : Prop) : P \u2227 Q \u2192 Q \u2227 P :=\nfun h => \u27e8h.2, h.1\u27e9\n```\n\nOr using `intro` etc. Let's write in Lean 4 style.\n\nLean 4 uses `fun` for lambda and `exact` for proofs. Also `and.intro` maybe. But simplest: define the function.\n\nLet's craft:\n\n```\ntheorem lean_and_comm (P Q : Prop) : P \u2227 Q \u2192 Q \u2227 P :=\nfun h => \u27e8h.2, h.1\u27e9\n```\n\nCheck: `h` is of type `P \u2227 Q`. `h.2` is `Q`, `h.1` is `P`. So `\u27e8h.2, h.1\u27e9` has type `Q \u2227 P`. Good.\n\nThus final answer is a `lean` block containing this theorem.\n\nMake sure no `sorry`. Provide",
+        "output_tokens": 480,
+        "latency_s": 100.0002,
+        "prompt_tokens": 71,
+        "passed": true,
+        "verify_msg": "lean_verified",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to prove the theorem: `theorem lean_and_comm (P Q : Prop) : P \u2227 Q \u2192 Q \u2227 P := by ...`\n\nThe statement says: For any propositions P and Q, if we have P \u2227 Q, then we can derive Q \u2227 P.\n\nIn other words, commutativity of conjunction? Actually, given that we have both P and Q together, we want to get Q and P in order. This is trivial because conjunction is commutative: P \u2227 Q = Q \u2227 P. So the implication should hold for all P, Q.\n\nBut we must not use `sorry` or axioms. We need to produce a proof using standard logic.\n\nLean 4 uses `intro`, `cases`, etc. But here we have a simple implication: assume `h : P \u2227 Q`, then we need to show `Q \u2227 P`. Since `h` gives us `P` and `Q` as separate assumptions, we can just rewrite them.\n\nIn Lean, we can do:\n\n```\nintro h,\nrefl -- but we need to produce Q \u2227 P.\n```\n\nActually, we can destruct `h` into `h1, h2` where `h1 : P` and `h2 : Q`. Then we need to show `Q \u2227 P`. That's exactly `and_intro h2 h1`. Or we can use `conj_eq_symm`? There might be a lemma that `a \u2227 b = b \u2227 a`. But we don't need equality; we just need existence of conjunction.\n\nSo the proof is straightforward:\n\n```\ntheorem lean_and_comm (P Q : Prop) : P \u2227 Q \u2192 Q \u2227 P :=\nbegin\n  intros h,\n  cases h with hp hq,\n  split,\n  { exact hq },\n  { exact hp }\nend\n```\n\nBut we need to check syntax. In Lean 4, `cases` on a conjunction yields two subgoals. Alternatively, we can use `obtain` or `split`. Let's craft properly.\n\nLet me write the full theorem:\n\n```\ntheorem lean_and_comm (P Q : Prop) : P \u2227 Q \u2192 Q \u2227 P :=\nbegin\n  intro h,\n  obtain \u27e8hp, hq\u27e9 := h,\n  split,\n  [exact hq],\n ",
+        "output_tokens": 480,
+        "latency_s": 83.9427,
+        "prompt_tokens": 268,
+        "passed": false,
+        "verify_msg": "<stdin>:2:0: error(lean.unknownIdentifier): Unknown identifier `begin`\n<stdin>:3:10: error: unexpected token ','; expected command\n<stdin>:8:0: error: Invalid `end`: There is no current scope to end\n\nNote: Scopes are introduced using `namespace` and `section`\n",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "<stdin>:1:54: error: unsolved goals\nP Q : Prop\n\u22a2 P \u2227 Q \u2192 Q \u2227 P\n",
+        "output_tokens": 608,
+        "latency_s": 108.5614,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 64.3686,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": true,
+        "sample2_passed": false,
+        "output_tokens": 960,
+        "latency_s": 196.7536,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "math_pub_02",
+      "split": "eval",
+      "domain": "math",
+      "source_type": "public_benchmark_replication",
+      "prompt_sha256": "0d3acb0e411487f5",
+      "A": {
+        "text": "\nassistant:\nTo find the number of positive integers less than 1000 that are divisible by 3 or 5, we need to consider the divisibility rule. The divisibility rule is a method used to find the number of positive integers less than or equal to a number.\n\nLet's denote the number of positive integers less than 1000 as \\( N \\) and the number of positive integers less than 1000 as \\( n \\). We know that \\( n \\) is a positive integer less than 1000.\n\nThe",
+        "output_tokens": 128,
+        "latency_s": 26.7849,
+        "prompt_entropy": 2.5655,
+        "prompt_tokens": 45,
+        "passed": false,
+        "verify_msg": "got=1000 expected=400",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to find the number of positive integers less than 1000 that are divisible by 3 or 5, but not by 15.\n\nLet's define:\n- A = set of numbers < 1000 divisible by 3.\n- B = set of numbers < 1000 divisible by 5.\n- C = set of numbers < 1000 divisible by 15 (since 15 = lcm(3,5)).\n\nWe want |A \u222a B| - |C|, because we want those divisible by 3 or 5 but not by 15. Note that any number divisible by both 3 and 5 is exactly divisible by 15. So the condition \"divisible by 3 or 5\" includes numbers divisible by 15, but we exclude them if they are also divisible by 15. Actually careful: The problem says \"divisible by 3 or 5, but not by 15\". This means we want numbers that satisfy (divisible by 3) OR (divisible by 5), but NOT (divisible by 15). However, note that a number divisible by 15 is automatically divisible by both 3 and 5, so it satisfies \"divisible by 3 or 5\". But we want to exclude those that are divisible by 15. So indeed we want |(A \u222a B) \\ C|.\n\nThus count = |A \u222a B| - |C \u2229 (A \u222a B)|. Since C \u2286 A \u222a B (because any multiple of 15 is a multiple of 3 and/or 5), we have |A \u222a B| - |C|.\n\nSo compute:\n\n|A| = floor(999/3) = 333 (since 3*333=999)\n|B| = floor(999/5) = 199 (since 5*199=995)\n|A \u2229 B| = floor(999/15) = 66 (since 15*66=990)\n\nThen |A \u222a B| = |A| + |B| - |A \u2229 B| = 333 + 199 - 66 = 466.\n\nNow subtract |C| = 66 gives 466 - 66 = 400.\n\nBut wait: Is that correct? Let's double-check: We want numbers divisible by 3 or 5 but not by 15. That is equivalent to",
+        "output_tokens": 480,
+        "latency_s": 88.6916,
+        "prompt_tokens": 43,
+        "passed": false,
+        "verify_msg": "got=15 expected=400",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to solve: \"How many positive integers less than 1000 are divisible by 3 or 5, but not by 15?\"\n\nInterpretation: Positive integers x such that 1 \u2264 x < 1000 (since less than 1000). Condition: x is divisible by 3 or 5, but NOT divisible by 15.\n\nNote: Divisible by 15 means divisible by both 3 and 5. So \"divisible by 3 or 5\" includes numbers divisible by 3, by 5, or both. But we want those that are NOT divisible by 15. So effectively we want numbers divisible by exactly one of {3,5} but not both. In other words, count numbers in [1,999] that are multiples of 3 or 5, minus those that are multiples of 15 (since multiples of 15 are counted in both sets and also satisfy being divisible by 3 and 5, so they should be excluded).\n\nAlternatively: Count = |A \u222a B| - |A \u2229 B|, where A = multiples of 3, B = multiples of 5, within range 1..999.\n|A| = floor(999/3) = 333.\n|B| = floor(999/5) = 199.\n|A \u2229 B| = multiples of lcm(3,5)=15: floor(999/15) = 66.\nThus total = 333 + 199 - 66 = 466.\n\nBut careful: This counts numbers divisible by 3 or 5, including those divisible by 15. To exclude those divisible by 15, subtract them again? Actually we already subtracted intersection once; but condition says \"but not by 15\". So we need numbers divisible by 3 or 5 but not by 15. That is equivalent to (|A \u222a B|) \\ {multiples of 15}. Since multiples of 15 are in A \u2229 B, they were included in union. So after taking union, we have all numbers divisible by 3 or 5. Among these, some are multiples of 15. Those must be removed. So final count = |A \u222a B| - |A \u2229 B|.\n\nBecause |A \u222a B| = |A| + |B| - |A \u2229 B|. Then subtract |",
+        "output_tokens": 480,
+        "latency_s": 118.3169,
+        "prompt_tokens": 192,
+        "passed": false,
+        "verify_msg": "got=15 expected=400",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "got=3 expected=400",
+        "output_tokens": 608,
+        "latency_s": 97.4436,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 102.1741,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": false,
+        "sample2_passed": false,
+        "output_tokens": 960,
+        "latency_s": 169.2281,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "ptr_fresh_02",
+      "split": "eval",
+      "domain": "pointer_chasing",
+      "source_type": "fresh_generated",
+      "prompt_sha256": "75658cb1e79413d3",
+      "A": {
+        "text": "\nassistant:\nThe final index is `\\boxed{answer}`.\n\nSolution:\n\nThe final index is `\\boxed{answer}`.\n\nSolution:\n\nThe final index is `\\boxed{answer}`.\n\nSolution:\n\nThe final index is `\\boxed{answer}`.\n\nSolution:\n\nThe final index is `\\boxed{answer}`.\n\nSolution:\n\nThe final index is `\\boxed{answer}`.\n\nSolution:\n\nThe final index is `\\boxed{answer}`.\n\nSolution",
+        "output_tokens": 128,
+        "latency_s": 12.9908,
+        "prompt_entropy": 2.594,
+        "prompt_tokens": 89,
+        "passed": false,
+        "verify_msg": "raw_cmp:answer",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to parse the problem: \"Given 0-indexed successor array S = [0, 1, 10, 11, 5, 4, 7, 8, 9, 3, 2, 6], start at index 4 and follow S[x] for exactly 7 steps. What is the final index?\"\n\nInterpretation: We have an array S of length 12 (indices 0..11). The values in S are successors. Starting from index 4, we look at S[4] which gives the next index. Then we move to that index, and repeat this process for exactly 7 steps.\n\nSo initial position x0 = 4.\nStep 1: x1 = S[x0] = S[4].\nStep 2: x2 = S[x1].\n...\nAfter 7 steps, we get x7.\n\nLet's compute:\n\nS = [0, 1, 10, 11, 5, 4, 7, 8, 9, 3, 2, 6]\n\nIndices:\n0 -> 0\n1 -> 1\n2 -> 10\n3 -> 11\n4 -> 5\n5 -> 4\n6 -> 7\n7 -> 8\n8 -> 9\n9 -> 3\n10 -> 2\n11 -> 6\n\nStart at index 4.\n\nStep 1: x1 = S[4] = 5.\nNow at index 5.\n\nStep 2: x2 = S[5] = 4.\nNow back to index 4.\n\nStep 3: x3 = S[4] = 5 again.\nIndex 5.\n\nStep 4: x4 = S[5] = 4.\nIndex 4.\n\nStep 5: x5 = S[4] = 5.\nIndex 5.\n\nStep 6: x6 = S[5] = 4.\nIndex 4.\n\nStep 7: x7 = S[4] = 5.\nIndex 5.\n\nThus after 7 steps, we end at index 5.\n\nBut let's double-check: The sequence of indices visited: 4 -> 5 -> 4 -> 5 -> 4 -> 5 -> ",
+        "output_tokens": 480,
+        "latency_s": 79.3551,
+        "prompt_tokens": 86,
+        "passed": true,
+        "verify_msg": "exact_match:5",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to solve: Given 0-indexed successor array S = [0, 1, 10, 11, 5, 4, 7, 8, 9, 3, 2, 6]. Start at index 4 and follow S[x] for exactly 7 steps. Find final index.\n\nInterpretation: We have an array S of length n=12 (indices 0..11). Starting at index 4. Then we repeatedly apply S[current_index]? The phrase \"follow S[x] for exactly 7 steps\" likely means: At each step, we are at some index i, then we move to index S[i]. So we start at index 4, then go to S[4], then from that new index go to S[new_index], etc., total 7 moves.\n\nLet's compute:\n\nS = [0, 1, 10, 11, 5, 4, 7, 8, 9, 3, 2, 6]\n\nIndices: 0:0, 1:1, 2:10, 3:11, 4:5, 5:4, 6:7, 7:8, 8:9, 9:3, 10:2, 11:6.\n\nStart at index 4. Step 1: current = 4 -> next = S[4] = 5.\nStep 2: current = 5 -> next = S[5] = 4.\nStep 3: current = 4 -> next = S[4] = 5.\nStep 4: current = 5 -> next = S[5] = 4.\nStep 5: current = 4 -> next = S[4] = 5.\nStep 6: current = 5 -> next = S[5] = 4.\nStep 7: current = 4 -> next = S[4] = 5.\n\nWait careful: After step 1 we land on index 5; step 2 from 5 goes to 4; step 3 from 4 goes to 5; ... This alternates between 5 and 4 after first step? Let's track properly:\n\nInitialize pos = 4.\nFor step in range",
+        "output_tokens": 480,
+        "latency_s": 63.3563,
+        "prompt_tokens": 231,
+        "passed": false,
+        "verify_msg": "got=4 expected=5",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "got=4 expected=5",
+        "output_tokens": 608,
+        "latency_s": 87.6278,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 48.8851,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": true,
+        "sample2_passed": false,
+        "output_tokens": 960,
+        "latency_s": 156.4762,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "py_pub_02",
+      "split": "eval",
+      "domain": "python_code",
+      "source_type": "public_benchmark_replication",
+      "prompt_sha256": "b2c70e8948c07542",
+      "A": {
+        "text": "```python\ndef 123_split_paren_groups(str: str) -> list[str] -> list[str]\n```\n\n```python\ndef 123_split_paren_groups(str: str) -> list[str] -> list[str]\n```\n\n```python\ndef 123_split_paren_groups(str: str) -> list[str] -> list[str]\n```\n\n```python\ndef 123_split_paren_groups(str: str) -> list[str] -> list[str]\n```\n\n```",
+        "output_tokens": 128,
+        "latency_s": 15.8988,
+        "prompt_entropy": 5.8105,
+        "prompt_tokens": 73,
+        "passed": false,
+        "verify_msg": "rc=1:   File \"C:\\Users\\patri\\AppData\\Local\\Temp\\tmpk7sfvmhi.py\", line 1\n    def 123_split_paren_groups(str: str) -> list[str] -> list[str]\n           ^\nSyntaxError: invalid decimal literal\n",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to write a function `separate_paren_groups(paren_string: str) -> list[str]`. It should ignore spaces and split balanced top-level parentheses groups into a list of strings.\n\nInterpretation: Given a string containing parentheses and possibly other characters, we need to extract the top-level parentheses groups. Top-level means not nested? Usually \"balanced top-level parentheses groups\" refers to the outermost parentheses pairs. For example, input like \"(a (b c) d)\" - top-level groups are the whole outer parentheses content including inner ones? Or maybe they want to split by top-level parentheses boundaries ignoring spaces.\n\nLet's think: The problem says \"ignores spaces and splits balanced top-level parentheses groups into a list of strings\". So we probably need to parse the string, removing spaces, then find each contiguous segment that is enclosed in matching parentheses at the top level (i.e., not inside any nested parentheses). Then return those segments as separate strings.\n\nExample: Suppose input = \"((a)(b))\". Removing spaces yields same. Top-level groups: The outermost parentheses enclose \"((a)(b))\"? Actually there are two top-level groups? Let's define: At depth 0, we start when we see '(' and end at matching '}'. But if there are multiple top-level groups separated by something else, e.g., \"a (b) c\", but here no spaces considered? Hmm.\n\nB's typical similar problem: \"Given a string with balanced parentheses, return the parts between them.\" Eg: Input: \"abc(def)ghi(jkl)\". Output: ['def', 'jkl']? That would be splitting on top-level parentheses groups. However they mention ignoring spaces; perhaps input may have spaces within groups.\n\nThus algorithm: Iterate through characters, track current depth of parentheses. When depth == 0 and encounter '(', start collecting until we hit corresponding ')', add collected substring (excluding parentheses?) or including? Need to decide whether to include the parentheses themselves in output strings. Problem statement: \"splits balanced top-level parentheses groups into a list of strings\". Could mean each group includes its surrounding parentheses? Not sure. Usually you'd want the content inside. Let's examine typical phrasing: If you have parentheses groups like \"(a+b)\", splitting might yield [\"a+b\"] without brackets. But ambiguous.\n\nLet's search memory: There's known",
+        "output_tokens": 480,
+        "latency_s": 93.4963,
+        "prompt_tokens": 59,
+        "passed": false,
+        "verify_msg": "rc=1:  contiguous segment that is enclosed in matching parentheses at the top level (i.e., not inside any nested parentheses). Then return those segments as separate strings.\n       ^\nSyntaxError: unterminated string literal (detected at line 5)\n",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to write a Python function `separate_paren_groups(paren_string: str) -> list[str]` that ignores spaces and splits balanced top-level parentheses groups into a list of strings. The input is a string containing parentheses and possibly spaces. We need to ignore spaces (i.e., treat them as not part of grouping? Or remove them before processing?). And we need to split the string into groups of balanced top-level parentheses. Top-level means parentheses that are not nested within other parentheses? Typically \"top-level\" parentheses groups are those at the outermost level, i.e., not inside any other parentheses. For example, given string like \"a (b (c)) d\", top-level groups might be \"(b (c))\" and maybe something else? But we also have spaces to ignore.\n\nLet's parse typical problem: Given a string with parentheses and other characters, we want to extract each top-level parenthesized segment, ignoring spaces. So if input is \"  (1 + 2) (3 - 4) \", after ignoring spaces we get \"(1+2)(3-4)\" but we need to split into separate groups: [\"(1+2)\", \"(3-4)\"]? However, they say \"ignores spaces and splits balanced top-level parentheses groups into a list of strings\". Meibly they mean we should strip spaces from the whole string first, then find top-level parentheses groups.\n\nBetter approach: Iterate through characters, maintain depth count for parentheses. When we encounter '(' increment depth; when we see ')' decrement depth. A top-level group starts when depth becomes zero after reading some content? Actually we can collect substrings between matching pairs at depth zero? Let's think:\n\nGoal: Extract each maximal substring that forms a balanced parentheses sequence and is at top level (i.e., no outer parentheses enclosing it). Equivalent to splitting on unmatched parentheses? Not exactly.\n\nSimplify: Use stack to track positions. While scanning, keep index. Whenever we see '(', push its position onto stack. When we see ')', pop. If stack empty after popping, that means we've closed a top-level group. Then record the substring from start_index (where previous '(' was?) to current index inclusive? Need careful.\n\nAlternatively, we can just use regex to find all balanced parentheses groups at top level? Might be easier: Remove",
+        "output_tokens": 480,
+        "latency_s": 92.0701,
+        "prompt_tokens": 196,
+        "passed": false,
+        "verify_msg": "rc=1: anced top-level parentheses groups into a list of strings\". Meibly they mean we should strip spaces from the whole string first, then find top-level parentheses groups.\n       ^\nSyntaxError: unterminated string literal (detected at line 3)\n",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "rc=1:   File \"C:\\Users\\patri\\AppData\\Local\\Temp\\tmpz9satx91.py\", line 2\n    def \n        ^\nSyntaxError: invalid syntax\n",
+        "output_tokens": 608,
+        "latency_s": 102.4684,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 58.5113,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": false,
+        "sample2_passed": false,
+        "output_tokens": 960,
+        "latency_s": 169.0833,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "sw_02",
+      "split": "eval",
+      "domain": "storyworld",
+      "source_type": "fresh_generated",
+      "prompt_sha256": "7d334cadfa36aef7",
+      "A": {
+        "text": "\nassistant:\nStep 1: Identify the roles of the four seats.\n- North swaps with South.\n- East swaps with West.\n- Third swaps with East.\n\nStep 2: Calculate the total number of seats.\n- North swaps with South: 4 seats.\n- East swaps with West: 2 seats.\n- Third swaps with East: 2 seats.\n\nStep 3: Calculate the total number of seats.\n- North swaps with South: 2 seats.\n- East swaps with West: 2 seats.\n",
+        "output_tokens": 128,
+        "latency_s": 13.4489,
+        "prompt_entropy": 2.9818,
+        "prompt_tokens": 73,
+        "passed": false,
+        "verify_msg": "got=- East swaps with West: 2 seats expected=Alice",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to parse the problem: \"Four seats North, East, South, West hold Alice, Bob, Carol, Dave respectively.\" So initial positions:\n\n- Seat North: Alice\n- Seat East: Bob\n- Seat South: Carol\n- Seat West: Dave\n\nThey swap in two steps:\n1) First step: \"North swaps with South\"\n2) Second step: \"East swaps with West\"\n3) Third step: \"North swaps with East\"\n\nWait there are three swaps described? The text says: \"They swap in two steps: first North swaps with South; second East swaps with West; third North swaps with East.\" That seems contradictory: \"two steps\" but then lists three actions. Possibly a mis-phrasing: maybe it's three sequential swaps, each being a pair exchange.\n\nLet's interpret as sequence of operations:\n\nStep 1: Swap North and South.\nStep 2: Swap East and West.\nStep 3: Swap North and East.\n\nAlternatively could be that they do two steps: first step includes both north-south and east-west? But phrase \"first ...; second ...; third ...\" suggests three separate swaps. Let's assume three sequential swaps.\n\nThus we track positions after each swap.\n\nInitial mapping:\nN: A\nE: B\nS: C\nW: D\n\nAfter Step1 (swap N & S):\nN gets C, S gets A.\nNow state:\nN:C\nE:B\nS:A\nW:D\n\nStep2 (swap E & W):\nSwap East (B) and West (D). So new:\nN:C\nE:D\nS:A\nW:B\n\nStep3 (swap N & E):\nSwap North (C) and East (D). After swapping:\nN:D\nE:C\nS:A\nW:B\n\nFinal arrangement:\nNorth: D\nEast: C\nSouth: A\nWest: B\n\nQuestion: Who is in the South seat at the end? That would be Alice (A). Wait check: At final, South had A which is Alice originally. Yes.\n\nBut let's double-check if any misinterpretation: Could also be that they perform only two steps: first \"North swaps with South\", second \"East swaps with West\". Then third \"North swaps with East\" might be part of",
+        "output_tokens": 480,
+        "latency_s": 83.1859,
+        "prompt_tokens": 72,
+        "passed": false,
+        "verify_msg": "got=But let's double-check if any misinterpretation: Could also  expected=Alice",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to parse the problem: \"Four seats North, East, South, West hold Alice, Bob, Carol, Dave respectively. They swap in two steps: first North swaps with South; second East swaps with West; third North swaps with East. Who is in the South seat at the end?\"\n\nLet's define initial positions:\nSeat N: Alice\nSeat E: Bob\nSeat S: Carol\nSeat W: Dave\n\nStep 1: North swaps with South. So N and S exchange.\nAfter step1:\nN gets Carol (from S)\nS gets Alice (from N)\n\nNow state after step1:\nN: Carol\nE: Bob\nS: Alice\nW: Dave\n\nStep 2: East swaps with West. So E and W exchange.\nAfter step2:\nE gets Dave (from W)\nW gets Bob (from E)\n\nNow state after step2:\nN: Carol\nE: Dave\nS: Alice\nW: Bob\n\nStep 3: North swaps with East. So N and E exchange.\nAfter step3:\nN gets Dave (from E)\nE gets Carol (from N)\n\nFinal state:\nN: Dave\nE: Carol\nS: Alice\nW: Bob\n\nQuestion: Who is in the South seat at the end? That is seat S, which holds Alice.\n\nThus answer: FINAL: Alice.\n\nBut let's double-check if there is any nuance: The description says \"first North swaps with South; second East swaps with West; third North swaps with East.\" It might be interpreted as sequential swaps on the same set of seats. Our simulation matches that.\n\nCheck again: Starting assignment: N=Alice, E=Bob, S=Carol, W=Dave.\n\nSwap1: N<->S => N=Carol, S=Alice.\nSwap2: E<->W => E=Dave, W=Bob.\nSwap3: N<->E => N becomes previous E = Dave, E becomes previous N = Carol.\n\nSo final: N=Dave, E=Carol, S=Alice, W=Bob. South seat (S) has Alice.\n\nThus output: FINAL: Alice.\n\nThe draft solution provided seems flawed: they talk about \"total number of seats\" etc. Not relevant. So we just give correct answer.\n\nThus final line",
+        "output_tokens": 480,
+        "latency_s": 74.1469,
+        "prompt_tokens": 221,
+        "passed": true,
+        "verify_msg": "exact:Alice",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "got=Charlie: Charlie expected=Alice",
+        "output_tokens": 608,
+        "latency_s": 91.6554,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": true,
+        "r4_passed": false,
+        "sample_passed": true,
+        "output_tokens": 384,
+        "latency_s": 58.5504,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": true,
+        "sample2_passed": true,
+        "output_tokens": 960,
+        "latency_s": 168.1822,
+        "model_calls": 2
+      }
+    },
+    {
+      "id": "sudoku_4x4_02",
+      "split": "eval",
+      "domain": "sudoku",
+      "source_type": "fresh_generated",
+      "prompt_sha256": "a97c99ec3383135a",
+      "A": {
+        "text": "\nassistant:\nThe digits in the 4x4 Sudoku are 1, 0, 2, 0, and 1. The digits in the 16-digit number are 1, 0, 1, and 4. The digits in the 4x4 Sudoku are 1, 0, 1, and 4.\n\nSolution:\n\nassistant:\nThe digits in the 4x4 Sudoku are 1, 0, 1, and 4. The digits in the 16-digit number are 1,",
+        "output_tokens": 128,
+        "latency_s": 13.6626,
+        "prompt_entropy": 2.2984,
+        "prompt_tokens": 92,
+        "passed": false,
+        "verify_msg": "mismatch:1144411444114161",
+        "model_calls": 1
+      },
+      "B": {
+        "text": "We need to solve a 4x4 Sudoku puzzle. The grid is given with rows and columns:\n\nRow1: 2 0 1 0\nRow2: 0 3 2 0\nRow3: 0 1 4 0\nRow4: 4 0 3 1\n\nWe have 2x2 boxes (regions). Let's label cells (r,c) from 1-indexed.\n\nGiven numbers are 1-4, blanks are 0.\n\nLet's fill in known values:\n\nRow1: [2, _, 1, _]\nRow2: [_, 3, 2, _]\nRow3: [_, 1, 4, _]\nRow4: [4, _, 3, 1]\n\nWe need to place digits 1-4 such that each row has all four distinct, each column has all four distinct, and each 2x2 block has all four distinct.\n\nLet's denote variables for unknowns.\n\nBlock structure (2x2 blocks):\nTop-left block (rows1-2, cols1-2): contains 2 at (1,1), blank at (1,2), blank at (2,1), 3 at (2,2). So top-left block currently has {2,3}. Missing {1,4} across these two cells? Actually we need both rows and columns constraints. Let's list positions:\n\nBlock A (top-left): cells (1,1)=2, (1,2)=?, (2,1)=?, (2,2)=3.\nSo missing numbers: 1 and 4 must go into (1,2) and (2,1) but also respecting row/col constraints.\n\nBlock B (top-right): cells (1,3)=1, (1,4)=?, (2,3)=2, (2,4)=?. Contains 1 and 2. Missing {3,4}.\n\nBlock C (bottom-left): cells (3,1)=?, (3,2)=1, (4,1)=4, (4,2)=?. Contains 1 and 4. Missing {2,3}.\n\nBlock D (bottom-right): cells (3,3)=4, (3,4)=?, (",
+        "output_tokens": 480,
+        "latency_s": 77.8188,
+        "prompt_tokens": 88,
+        "passed": false,
+        "verify_msg": "mismatch:2141442142333434",
+        "model_calls": 1
+      },
+      "E": {
+        "text": "We need to solve the given 4x4 Sudoku puzzle. The grid is:\n\nRow1: 2 0 1 0\nRow2: 0 3 2 0\nRow3: 0 1 4 0\nRow4: 4 0 3 1\n\nDigits allowed: 1,2,3,4? Usually Sudoku uses numbers 1-4 for each cell, with blanks (0) meaning unknown. We must fill in such that each row, column, and 2x2 box contains digits 1-4 exactly once (or at least no duplicates among filled cells; blanks can be anything but we need a full solution).\n\nLet's denote positions (r,c) with values.\n\nGiven grid:\n\n(1,1)=2\n(1,2)=0\n(1,3)=1\n(1,4)=0\n\n(2,1)=0\n(2,2)=3\n(2,3)=2\n(2,4)=0\n\n(3,1)=0\n(3,2)=1\n(3,3)=4\n(3,4)=0\n\n(4,1)=4\n(4,2)=0\n(4,3)=3\n(4,4)=1\n\nWe need to find missing digits for zeros.\n\nConstraints per row/col/box.\n\nLet's do step by step.\n\nFirst, analyze each row:\n\nRow1: [2, ?, 1, ?] -> Row1 currently has 2 and 1. Missing {3,4}. But also check columns.\n\nColumn1: entries: (1,1)=2, (2,1)=0, (3,1)=0, (4,1)=4. So col1 has 2 and 4. Missing {1,3}. Row1 needs one of {3,4} but col1 missing both 1 and 3. However row1 already has 2 and 1. Wait row1 has 2 and 1. Actually row1 has 2 at col1, 1 at col3. So row1 currently has {2,1}. It cannot have duplicate. So remaining cells (col2, col4) must be {3,4} in some order.",
+        "output_tokens": 480,
+        "latency_s": 100.3733,
+        "prompt_tokens": 248,
+        "passed": false,
+        "verify_msg": "mismatch:1121121131212434",
+        "model_calls": 2
+      },
+      "F": {
+        "passed": false,
+        "verify_msg": "mismatch:1114213222311413",
+        "output_tokens": 608,
+        "latency_s": 86.2716,
+        "model_calls": 2
+      },
+      "G": {
+        "passed": false,
+        "r4_passed": false,
+        "sample_passed": false,
+        "output_tokens": 384,
+        "latency_s": 57.7094,
+        "model_calls": 3
+      },
+      "H": {
+        "passed": false,
+        "sample2_passed": false,
+        "output_tokens": 960,
+        "latency_s": 223.5054,
+        "model_calls": 2
+      }
+    }
+  ]
+}

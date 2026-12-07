@@ -1,0 +1,87 @@
+{
+  "schema": "voltron-native-01/stage-g-memory-integration",
+  "arms": {
+    "backbone_only": {
+      "main": {
+        "arm": "backbone_only",
+        "active_params": 4748736,
+        "train_s": 48.185,
+        "lm_nll": 2.5335,
+        "factual_acc": 0.2239,
+        "compositional_acc": 0.0149,
+        "reasoning_acc": 0.0455,
+        "overall_task_acc": 0.095,
+        "mean_tokens_to_verified_sol": 12.11
+      }
+    },
+    "memory_augmented": {
+      "main": {
+        "arm": "memory_augmented",
+        "active_params": 4817478,
+        "train_s": 47.59,
+        "lm_nll": 3.3034,
+        "factual_acc": 0.4776,
+        "compositional_acc": 0.1343,
+        "reasoning_acc": 0.6364,
+        "overall_task_acc": 0.415,
+        "mean_tokens_to_verified_sol": 10.43,
+        "int8_cpu_table_cosine": 0.999999
+      },
+      "ctrl_random_retrieval": {
+        "arm": "random_retrieval",
+        "active_params": 4817478,
+        "train_s": 48.276,
+        "lm_nll": 3.6988,
+        "factual_acc": 0.597,
+        "compositional_acc": 0.0299,
+        "reasoning_acc": 0.0758,
+        "overall_task_acc": 0.235,
+        "mean_tokens_to_verified_sol": 12.36
+      },
+      "ctrl_address_permutation": {
+        "arm": "address_permutation",
+        "active_params": 4817478,
+        "train_s": 48.863,
+        "lm_nll": 3.8566,
+        "factual_acc": 0.5522,
+        "compositional_acc": 0.0149,
+        "reasoning_acc": 0.0758,
+        "overall_task_acc": 0.215,
+        "mean_tokens_to_verified_sol": 12.42
+      }
+    },
+    "param_matched_dense": {
+      "main": {
+        "arm": "param_matched_dense",
+        "active_params": 5264832,
+        "train_s": 43.926,
+        "lm_nll": 2.4949,
+        "factual_acc": 0.1343,
+        "compositional_acc": 0.0,
+        "reasoning_acc": 0.0152,
+        "overall_task_acc": 0.05,
+        "mean_tokens_to_verified_sol": 12.6
+      }
+    },
+    "compute_matched_dense": {
+      "main": {
+        "arm": "compute_matched_dense",
+        "active_params": 4748736,
+        "train_s": 70.909,
+        "lm_nll": 2.4963,
+        "factual_acc": 0.0896,
+        "compositional_acc": 0.0149,
+        "reasoning_acc": 0.0152,
+        "overall_task_acc": 0.04,
+        "mean_tokens_to_verified_sol": 11.88
+      }
+    }
+  },
+  "step8751_optin_attachment": {
+    "status": "verified",
+    "load_and_verify_s": 17.703,
+    "disabled_mode_max_diff": 0.0,
+    "cpu_int8_table_device": "cpu",
+    "initial_mean_beta": 1.0
+  }
+}
