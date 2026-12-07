@@ -28,7 +28,8 @@ class ByteFixture:
     """Deliberately artificial tokenizer for the offline engineering audit."""
 
     eos = 256
-    identity = {"kind": "byte_fixture", "vocab": 257, "eos": 256}
+    def __init__(self):
+        self.identity = {"kind": "byte_fixture", "vocab": 257, "eos": 256}
 
     def encode(self, text):
         return list(text.encode("utf-8"))
