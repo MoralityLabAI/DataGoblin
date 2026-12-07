@@ -12,7 +12,8 @@ from pathlib import Path
 
 import torch
 
-from streamed_cuda import StreamedHostOptimizer, matrix_role
+from optimizer_placement import ARMS, validate_native_placement
+from streamed_cuda import StreamedHostOptimizer
 
 ROOT = Path(__file__).resolve().parents[3]
 GIB = 2**30
@@ -49,7 +50,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--outer-watchdog-confirmed", action="store_true")
-    parser.add_argument("--arm", choices=("adamw", "muon"), default="muon")
+    parser.add_argument("--arm", choices=ARMS, default="muon")
     parser.add_argument("--width", type=int, choices=(1024, 2048), default=2048)
     parser.add_argument("--groups", type=int, choices=range(1, 11), default=1)
     parser.add_argument("--microbatches", type=int, choices=range(1, 129), default=128)
@@ -113,13 +114,12 @@ def main():
         # Meta model: exact payload before allocating host weights.
         with torch.device("meta"):
             meta = Aleph(d, 49152, heads=heads, kv=kv, core_ff=ff)
-        params = sum(p.numel() for p in meta.parameters())
-        matrices = sum(p.numel() for n, p in meta.named_parameters() if matrix_role(n, p))
-        if d == 2048 and params != 999352320:
-            raise RuntimeError("native Aleph geometry mismatch")
-        host_payload = 12 * params - (4 * matrices if args.arm == "muon" else 0)
+        placement = validate_native_placement(((n, p.shape) for n, p in meta.named_parameters()), d, args.arm)
+        params = placement["parameters"]
+        host_payload = placement["host_payload_bytes"]
         emit("preflight", hardware=backend.identity, torch=torch.__version__, params=params,
-             host_payload_bytes=host_payload, gpu_cap_bytes=cap, args=vars(args) | {"out": str(args.out)})
+             host_payload_bytes=host_payload, gpu_cap_bytes=cap, placement=placement,
+             args=vars(args) | {"out": str(args.out)})
         host = host_available()
         if min(host["available_physical"], host.get("available_commit", math.inf)) < host_payload + reserve + GIB / 2:
             raise MemoryError("host payload + scratch + reserve preflight failed")
@@ -131,8 +131,12 @@ def main():
         prepare_tpu_working_model(net, backend.device)
         guard()
         opt = StreamedHostOptimizer(masters, net.named_parameters(), arm=args.arm, chunk_elements=args.chunk_elements)
-        if sum(matrix_role(n, w) for n, w in opt.named) != 98:
-            raise RuntimeError("unique physical matrix count changed")
+        if opt.placement != placement:
+            raise RuntimeError("optimizer placement differs from verified meta ledger")
+        actual_state_bytes = sum(x.numel() * x.element_size() for pair in opt.moments.values()
+                                 for x in pair if x is not None)
+        if actual_state_bytes != placement["optimizer_bytes"]:
+            raise RuntimeError("optimizer state payload differs from verified ledger")
         guard()
         fwd = make_tpu_loss_fn(net, compile_tpu=False, remat=True)
         pos = torch.arange(2048, device=backend.device)[None]
@@ -166,7 +170,7 @@ def main():
             metrics = opt.update(2.5e-4, guard=guard)
             guard()
             elapsed = time.monotonic() - started
-            emit("group", step=opt.step, positions=args.microbatches * 2048, labels=den,
+            emit("group", arm=args.arm, assignment_sha256=placement["assignment_sha256"], step=opt.step, positions=args.microbatches * 2048, labels=den,
                  loss=total / den, forward_backward_seconds=backward_s, group_seconds=elapsed,
                  pos_per_s=args.microbatches * 2048 / elapsed, memory=backend.memory(), **metrics)
         emit("complete", synthetic_only=True, production_checkpoint_written=False)
