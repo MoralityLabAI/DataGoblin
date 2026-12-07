@@ -1,0 +1,61 @@
+name: TF-07 native task factory audit
+on:
+  pull_request:
+    paths:
+      - 'src/datagoblin/training_gym/rlt_gym/tf07_factory.py'
+      - 'src/datagoblin/training_gym/rlt_gym/tasks.py'
+      - 'tests/unit/test_tf07_factory.py'
+      - 'configs/hillclimb/lanes.json'
+      - 'training/rlt_gym/TF07_FACTORY.md'
+      - '.github/workflows/tf07-native-factory.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      CUDA_VISIBLE_DEVICES: '-1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev]'
+      - run: ruff check src/datagoblin/training_gym/rlt_gym/tf07_factory.py tests/unit/test_tf07_factory.py
+      - run: python -m pytest -q tests/unit/test_tf07_factory.py
+      - uses: actions/checkout@v4
+        with:
+          repository: MoralityLabAI/EvalMath
+          ref: 8305f5128dd623db6cc0e5e89da03f5be390683a
+          path: evalmath-reference
+          persist-credentials: false
+      - run: |
+          python -m datagoblin.training_gym.rlt_gym.tf07_factory --out /tmp/tf07
+          test "$(git hash-object evalmath-reference/skills/evalmath-mechinterp-power/scripts/preflight.py)" = 0ff062f76f5534d9f18425f986ae3e750397f50c
+          rc=0
+          python evalmath-reference/skills/evalmath-mechinterp-power/scripts/preflight.py --pilot /tmp/tf07/preflight_input.json --out /tmp/tf07/preflight.json --strict || rc=$?
+          test "$rc" = 2
+          cat /tmp/tf07/preflight.json
+          python -m datagoblin.training_gym.rlt_gym.tf07_factory --out /tmp/tf07-replay
+          cmp /tmp/tf07/receipt.json /tmp/tf07-replay/receipt.json
+          cmp /tmp/tf07/preflight_input.json /tmp/tf07-replay/preflight_input.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tf07-native-public-replay
+          path: /tmp/tf07/*.json
+  repository-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pytest
+      - run: ruff check .
+        if: always()
