@@ -51,7 +51,7 @@ def validate_panel(panel: dict, vocab: int) -> dict[str, list[dict]]:
             raise ValueError("invalid domain")
         if not isinstance(ids, list) or not 1 <= len(ids) <= 256:
             raise ValueError("prompt length must be 1..256 tokens")
-        if any(type(x) is not int or not 0 <= x < vocab for x in ids):
+        if any(not isinstance(x, int) or isinstance(x, bool) or not 0 <= x < vocab for x in ids):
             raise ValueError("invalid prompt token ID")
         key = tuple(ids)
         if key in prompts:
@@ -192,7 +192,9 @@ def run(args) -> int:
         engine._graphs.clear()
         torch.cuda.empty_cache()
         fit = collect("fit")
-        records = lambda trs: [(tr["root"], tr["prompt_ids"], tr["gen_ids"]) for tr in trs]
+        def records(trs):
+            return [(tr["root"], tr["prompt_ids"], tr["gen_ids"]) for tr in trs]
+
         table = fit_context_table(records(fit))
         calibration = calibrate_x6(records(cal), table)
         adapter, fit_rec = train_first_pass(
@@ -240,9 +242,14 @@ def run(args) -> int:
                 for warm in (True, False):
                     measure("cal", row, name, width, 0, refs[row["root"]], warm)
 
-        def subset(split, name, width):
+        def subset(split, name, width, *, include_warmups=False):
             return [r for r in receipt["rows"]
-                    if r["split"] == split and r["arm"] == name and r["width"] == width and not r["warmup"]]
+                    if r["split"] == split and r["arm"] == name and r["width"] == width
+                    and (include_warmups or not r["warmup"])]
+
+        def parity(split, name, width):
+            rows = subset(split, name, width, include_warmups=True)
+            return bool(rows) and all(r["parity"] for r in rows)
 
         def rate(rows):
             return sum(r["stats"]["committed_tokens"] for r in rows) / sum(
@@ -250,11 +257,11 @@ def run(args) -> int:
             )
 
         base = subset("cal", "x6", 0)
-        if not all(r["parity"] for r in base):
+        if not parity("cal", "x6", 0):
             flush("blocked_incumbent_parity")
             return 2
         good = {w: rate(subset("cal", "selfspec", w)) for w in WIDTHS
-                if all(r["parity"] for r in subset("cal", "selfspec", w))}
+                if parity("cal", "selfspec", w)}
         receipt["calibration_tps"] = {"x6": rate(base), **{str(w): v for w, v in good.items()}}
         if not good or max(good.values()) <= rate(base):
             receipt["verifier_weights_unchanged"] = weights_digest(model) == meta["weights_digest"]
@@ -286,7 +293,7 @@ def run(args) -> int:
         for name, width in dev_arms:
             rows = subset("dev", name, width)
             result[name] = {
-                "tps": rate(rows), "parity": all(r["parity"] for r in rows),
+                "tps": rate(rows), "parity": parity("dev", name, width),
                 "speedup_vs_x6": paired_root_bootstrap(by_root(rows), by_root(subset("dev", "x6", 0))),
             }
         receipt["dev"] = result
@@ -299,6 +306,9 @@ def run(args) -> int:
             and result["selfspec"]["speedup_vs_x6"]["lo95"] >= 1.10
             and receipt["peak_cuda_allocated_bytes"] <= args.max_cuda_gib * 1024 ** 3
         )
+        if not all(v["parity"] for v in result.values()) or not receipt["verifier_weights_unchanged"]:
+            flush("blocked_dev_parity_or_weights")
+            return 2
         flush("development_complete")
         return 0
     except Exception as exc:
