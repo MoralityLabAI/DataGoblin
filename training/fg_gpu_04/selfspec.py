@@ -88,7 +88,7 @@ def first_pass_logits(
     mask = (engine.col_idx[:prefix_len + t][None, :] <= positions[:, None])[None, None]
     for phys in FIRST_WORD:
         src = mature_kv_source(phys)
-        core = adapter.core[str(phys)] if str(phys) in adapter.core else None
+        core = adapter.core[str(phys)] if 1 <= phys <= 10 else None
         h = engine._run_block_static(
             engine.model.blocks[phys], h, positions, cache,
             visit=src, cap=prefix_len, mask=mask,
