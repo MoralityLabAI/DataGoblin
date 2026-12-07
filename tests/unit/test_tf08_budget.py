@@ -8,6 +8,7 @@ from datagoblin.hashing import sha256_file
 from datagoblin.training_gym.rlt_gym.tasks import generate_tasks
 from datagoblin.training_gym.rlt_gym.tf08_budget import (
     ByteFixture,
+    LocalTokenizer,
     key,
     pair,
     read_exclusions,
@@ -47,7 +48,7 @@ def test_pair_and_schedule():
     assert all(sorted(order) == list(range(6)) for order in orders)
     assert max(Counter(r["root"] for r in a+b).values()) * len(orders) <= 4
     with pytest.raises(ValueError):
-        pair(rows + [rows[0]])
+        pair([*rows, rows[0]])
     with pytest.raises(ValueError):
         pair([{**rows[0], "split": "calibration"}])
 
@@ -80,3 +81,20 @@ def test_structural_alias_overlap():
     assert len({t["lineage_id"] for t in constraints}) == 8
     assert len({structural_signature(t) for t in constraints}) == 1
     assert structure_report(rows)["constraint_assignment"]["calibration_rows_overlapping"] == 4
+
+def test_local_tokenizer_contract(tmp_path):
+    tokenizers = pytest.importorskip("tokenizers")
+    backend = tokenizers.Tokenizer(tokenizers.models.WordLevel(
+        {"[UNK]": 0, "hello": 1, "[EOS]": 2}, unk_token="[UNK]",
+    ))
+    backend.pre_tokenizer = tokenizers.pre_tokenizers.Whitespace()
+    path = tmp_path / "tokenizer.json"
+    backend.save(str(path))
+    pinned = sha256_file(path)
+    codec = LocalTokenizer(path, pinned, 2)
+    assert codec.encode("hello") == [1]
+    assert codec.identity["sha256"] == pinned
+    with pytest.raises(ValueError):
+        LocalTokenizer(path, "f"*64, 2)
+    with pytest.raises(ValueError):
+        LocalTokenizer(path, pinned, 99)
