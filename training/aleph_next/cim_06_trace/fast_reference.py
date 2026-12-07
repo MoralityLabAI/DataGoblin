@@ -89,10 +89,7 @@ def replay(events, backing, sizes, budget, scratch, arm, library=None, audit=Fal
         ref_ns += t_ref - t
         args = (backend.order, backend.cap, cap, requests, sizes, backend.generation,
                 old, end, ref_cost - backend.transferred, history)
-        if baseline:
-            p = nt.make_plan(*args[:6], "lru")
-        else:
-            p = chooser(*args)
+        p = nt.make_plan(*args[:6], "lru") if baseline else chooser(*args)
         t_plan = perf_counter_ns()
         choose_ns += t_plan - t_ref
         plan_ns += t_plan - t
