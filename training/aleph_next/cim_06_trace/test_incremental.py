@@ -7,7 +7,6 @@ from types import SimpleNamespace
 
 import pytest
 import torch
-
 from run_cim06 import SOURCES, build_runner, fixture, load_runner
 from trace_direct_a import WORD, trace
 from trace_incremental import ATOL, VisitKV, trace_cached
@@ -45,7 +44,8 @@ def test_parity_and_ledger(runner, prompt, steps):
     # Independent closed form: 24 visits x 2 tensors x 1 KV head x 4 dims x 4 bytes.
     per_context = 24 * 2 * 1 * 4 * 4
     assert sum(e["bytes"] for e in kv if e["direction"] == "write") == per_context * (len(prompt) + steps - 1)
-    assert sum(e["bytes"] for e in kv if e["direction"] == "read") == per_context * sum(range(len(prompt), len(prompt) + steps))
+    expected_reads = per_context * sum(range(len(prompt), len(prompt) + steps))
+    assert sum(e["bytes"] for e in kv if e["direction"] == "read") == expected_reads
     assert cached["metadata"]["kv_reserved_bytes"] == per_context * (len(prompt) + steps - 1)
     assert cached["metadata"]["block_token_positions"] == 24 * (len(prompt) + steps - 1)
     assert cached["metadata"]["reference_block_token_positions"] == 24 * sum(range(len(prompt), len(prompt) + steps))
