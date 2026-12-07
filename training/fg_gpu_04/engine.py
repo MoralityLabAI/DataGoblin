@@ -311,7 +311,7 @@ class NativeGPUFloodgatesEngine:
         self.max_seq = max_seq
         self.fp32_attn_scores = fp32_attn_scores
         self.rope = RoPETable(model.head_dim, max_seq, device, dtype)
-        self._graphs: dict[tuple[int, int, int, int], StepGraph] = {}
+        self._graphs: dict[tuple[int, int, int, int, bool], StepGraph] = {}
         self._cache_pool: dict[tuple[int, int], StaticKVCache] = {}
         self._proposer_pool: dict[int, GPUSuffixProposer] = {}
         self.col_idx = torch.arange(max_seq, device=device, dtype=torch.long)
@@ -550,9 +550,11 @@ class NativeGPUFloodgatesEngine:
                 return c
         return self.max_seq
 
-    def get_or_capture_graph(self, cache: StaticKVCache, width: int, cap: int) -> StepGraph:
+    def get_or_capture_graph(
+        self, cache: StaticKVCache, width: int, cap: int, *, row_stats: bool = False
+    ) -> StepGraph:
         """Capture or reuse a CUDA Graph for static-capacity verify_step(B, W, cap)."""
-        key = (id(cache), cache.batch_size, width, cap)
+        key = (id(cache), cache.batch_size, width, cap, row_stats)
         if key in self._graphs:
             return self._graphs[key]
         if self.device.type != "cuda":
@@ -563,8 +565,9 @@ class NativeGPUFloodgatesEngine:
         in_pos = torch.arange(0, width, device=self.device, dtype=torch.long)
         in_mask = torch.ones((1, 1, width, cap), device=self.device, dtype=torch.bool)
         out_argmax = torch.zeros((b, width), device=self.device, dtype=torch.long)
-        out_margins = torch.zeros((b,), device=self.device, dtype=torch.float32)
-        out_entropy = torch.zeros((b,), device=self.device, dtype=torch.float32)
+        stats_shape = (b, width) if row_stats else (b,)
+        out_margins = torch.zeros(stats_shape, device=self.device, dtype=torch.float32)
+        out_entropy = torch.zeros(stats_shape, device=self.device, dtype=torch.float32)
 
         def body():
             h = self.model.embed(in_ids).float()
@@ -572,10 +575,10 @@ class NativeGPUFloodgatesEngine:
                 h = self._run_block_static(self.model.blocks[phys], h, in_pos, cache, visit, cap, in_mask)
             logits = _bf16_tc_linear(self.model.norm(h).to(self.dtype), self.model.embed.weight).float()
             out_argmax.copy_(logits.argmax(dim=-1))
-            last = logits[:, -1, :]
-            top2 = torch.topk(last, 2, dim=-1).values
-            out_margins.copy_(top2[:, 0] - top2[:, 1])
-            logp = torch.log_softmax(last, dim=-1)
+            stat_logits = logits if row_stats else logits[:, -1, :]
+            top2 = torch.topk(stat_logits, 2, dim=-1).values
+            out_margins.copy_(top2[..., 0] - top2[..., 1])
+            logp = torch.log_softmax(stat_logits, dim=-1)
             out_entropy.copy_(-(logp.exp() * logp).sum(dim=-1))
 
         # Preserve cache contents across warmup + capture
@@ -604,21 +607,27 @@ class NativeGPUFloodgatesEngine:
         return sg
 
     @torch.inference_mode()
-    def step_graph(self, ids: torch.Tensor, cache: StaticKVCache) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        """Execute one captured CUDA Graph verify_step(B, W) with width padding for zero eager fallbacks."""
+    def step_graph(
+        self, ids: torch.Tensor, cache: StaticKVCache, *, row_stats: bool = False
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Execute captured verification; opt-in row statistics exclude graph padding.
+
+        Legacy callers receive last graph-row statistics. Rowwise callers receive
+        [B, actual_width] margins and entropy, including on the eager fallback.
+        """
         _b, width = ids.shape
         g_width = next((gw for gw in (1, 2, 3, 5, 9, 17, 33) if gw >= width), None)
         if g_width is None or cache.length + g_width > cache.max_seq:
             logits, _ = self.step_static(ids, cache, compact=False)
-            last = logits[:, -1, :]
-            top2 = torch.topk(last, 2, dim=-1).values
-            logp = torch.log_softmax(last, dim=-1)
-            return logits.argmax(dim=-1), top2[:, 0] - top2[:, 1], -(logp.exp() * logp).sum(dim=-1)
+            stat_logits = logits if row_stats else logits[:, -1, :]
+            top2 = torch.topk(stat_logits, 2, dim=-1).values
+            logp = torch.log_softmax(stat_logits, dim=-1)
+            return logits.argmax(dim=-1), top2[..., 0] - top2[..., 1], -(logp.exp() * logp).sum(dim=-1)
         old = cache.length
         end = old + width
         g_end = old + g_width
         cap = self._bucket_cap(g_end)
-        sg = self.get_or_capture_graph(cache, g_width, cap)
+        sg = self.get_or_capture_graph(cache, g_width, cap, row_stats=row_stats)
         if width == g_width:
             sg.in_ids.copy_(ids)
         else:
@@ -629,6 +638,8 @@ class NativeGPUFloodgatesEngine:
         sg.in_mask.copy_((self.col_idx[:cap][None, :] <= pos[:, None])[None, None])
         sg.graph.replay()
         cache.length = end
+        if row_stats:
+            return sg.out_argmax[:, :width], sg.out_margins[:, :width], sg.out_entropy[:, :width]
         return sg.out_argmax[:, :width], sg.out_margins, sg.out_entropy
 
 
@@ -774,6 +785,22 @@ class GPUSuffixProposer:
 
 
 @torch.inference_mode()
+def committed_graph_stats(
+    margins: torch.Tensor, entropy: torch.Tensor, row: torch.Tensor
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Select lane-0 stats for the last committed prediction, not a rejected/padded row.
+
+    Scalar row is a device tensor, so gather introduces no separate host sync.
+    Legacy [B] graph statistics are returned unchanged.
+    """
+    if margins.ndim == 1 and entropy.ndim == 1:
+        return margins[0], entropy[0]
+    if margins.ndim != 2 or entropy.shape != margins.shape:
+        raise ValueError("inconsistent graph statistic shapes")
+    idx = row.to(device=margins.device, dtype=torch.long).reshape(1)
+    return margins[0].gather(0, idx)[0], entropy[0].gather(0, idx)[0]
+
+
 def fused_score_block(drafts: torch.Tensor, preds: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     """Fused GPU prefix-match scoring: returns (accepted_count [B], bonus_token [B])."""
     # drafts: [B, W], preds: [B, W+1] where preds[:, j] predicts token after input[j]
@@ -872,13 +899,15 @@ def decode_floodgates(
     proposer_fn=None,
     oracle_tokens: torch.Tensor | None = None,
     margin_guard_tau: float | None = None,
+    graph_row_stats: bool = False,
 ) -> tuple[torch.Tensor, dict]:
     """Speculative Floodgates decode supporting C0, C1, C2, C3, C4, custom policies, and oracle.
 
     For B > 1, uses lockstep batch verification committing the minimum accepted prefix across
     batch lanes (exact greedy parity for every lane!) and rolling back unused provisional KV.
-    On BF16 CUDA, uses a margin-certified M=1 tie-breaker (default tau=0.50, >8x empirical
-    M=17 vs M=1 CUTLASS drift of 0.0625) to guarantee 100% exact greedy parity with native AR.
+    A positive margin_guard_tau enables an empirical single-row ambiguity fallback.
+    It is not a certificate of exact parity: accepted grouped KV and undetected
+    drift can differ from ordinary AR. The default remains disabled.
     """
     b, plen = prompt_ids.shape
     is_cuda = engine.device.type == "cuda"
@@ -889,6 +918,7 @@ def decode_floodgates(
     if margin_guard_tau is None:
         margin_guard_tau = 0.0
     use_guard = margin_guard_tau > 0.0
+    row_stats = graph_row_stats or use_guard
 
     def _ev():
         return torch.cuda.Event(enable_timing=True) if is_cuda else None
@@ -995,7 +1025,7 @@ def decode_floodgates(
         margins_t = None
         ent_t = None
         if use_graph:
-            preds, margins_t, ent_t = engine.step_graph(verify_in, cache)
+            preds, margins_t, ent_t = engine.step_graph(verify_in, cache, row_stats=row_stats)
         elif use_static and use_compact:
             preds, cap_d = engine.step_static(verify_in, cache, compact=True, return_margins=use_guard)
             margins_t = cap_d.get("margins")
@@ -1027,8 +1057,8 @@ def decode_floodgates(
             acc_min = 0
             emit_n = 1
             if proposer_fn is not None and margins_t is not None and ent_t is not None:
-                m_val = margins_t[0, 0] if margins_t.ndim == 2 else margins_t[0]
-                stats_cpu = torch.stack((m_val, ent_t[0])).cpu().tolist()
+                m_val, e_val = committed_graph_stats(margins_t, ent_t, engine.col_idx[0])
+                stats_cpu = torch.stack((m_val, e_val)).cpu().tolist()
                 last_margin, last_entropy = float(stats_cpu[0]), float(stats_cpu[1])
         elif mode in ("C3", "C4"):
             acc_vec, _ = fused_score_block(drafts, preds)
@@ -1039,9 +1069,10 @@ def decode_floodgates(
             else:
                 first_amb_t = torch.tensor(w + 1, device=engine.device, dtype=torch.long)
             if proposer_fn is not None and margins_t is not None and ent_t is not None:
-                m_val = margins_t[0, -1] if margins_t.ndim == 2 else margins_t[0]
+                last_row = torch.minimum(acc_vec.min(), first_amb_t)
+                m_val, e_val = committed_graph_stats(margins_t, ent_t, last_row)
                 pkt = torch.stack(
-                    (acc_vec.min().float(), acc_vec.sum().float(), first_amb_t.float(), m_val, ent_t[0])
+                    (acc_vec.min().float(), acc_vec.sum().float(), first_amb_t.float(), m_val, e_val)
                 ).cpu().tolist()
                 acc_min = int(pkt[0])
                 acc_sum = int(pkt[1])
@@ -1054,11 +1085,14 @@ def decode_floodgates(
                 first_amb = int(pkt[2])
             emit_n = min(acc_min + 1, rem)
             if first_amb < emit_n:
-                # Margin-certified M=1 exact tie-breaker (eliminates BF16 CUTLASS tile drift!)
+                # Empirical single-row fallback; grouped prefix KV may still differ.
                 cache.rollback(kv_before + first_amb)
                 tok_in = verify_in[:, first_amb:first_amb + 1]
                 if use_graph:
-                    exact_tok, _, _ = engine.step_graph(tok_in, cache)
+                    exact_tok, exact_m, exact_e = engine.step_graph(tok_in, cache, row_stats=row_stats)
+                    if proposer_fn is not None:
+                        m_val, e_val = committed_graph_stats(exact_m, exact_e, engine.col_idx[0])
+                        last_margin, last_entropy = torch.stack((m_val, e_val)).cpu().tolist()
                 else:
                     exact_tok, _ = engine.step_static(tok_in, cache, compact=True)
                 emit_n = first_amb + 1
@@ -1151,6 +1185,7 @@ def decode_floodgates(
         "verifier_calls": verifier_calls,
         "guard_resolutions": guard_resolutions,
         "margin_guard_tau": margin_guard_tau,
+        "graph_row_stats": row_stats and use_graph,
         "tokens_per_verifier_call": float((b * max_new) / max(verifier_calls * b, 1)),
         "total_drafted": total_drafted,
         "total_accepted": total_accepted,
