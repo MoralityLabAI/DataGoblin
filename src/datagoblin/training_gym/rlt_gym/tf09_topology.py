@@ -255,7 +255,10 @@ def coverage(pool, selected):
     distances = [
         min(distance(r["topology_mask"], p["topology_mask"]) for p in selected) for r in pool
     ]
-    return {"mean_nearest_bits": str(Fraction(sum(distances), len(distances))), "worst_nearest_bits": max(distances)}
+    return {
+        "mean_nearest_bits": str(Fraction(sum(distances), len(distances))),
+        "worst_nearest_bits": max(distances),
+    }
 
 
 def read_custody(path, expected):
@@ -291,7 +294,10 @@ def stage(codec, out, n=96, denied_topologies=(), denied_problems=(), custody_sh
         rows.append({**row, "topology_id": topology_id(canon), "topology_mask": canon[1]})
     train = [r for r in rows if r["split"] == "train"]
     dev = [r for r in rows if r["split"] == "calibration"]
-    if len({r["topology_id"] for r in rows}) != len(rows):
+    groups = {split: {a["topology_id"] for a in audits if a["split"] == split}
+              for split in ("train", "calibration")}
+    overlap = len(groups["train"] & groups["calibration"])
+    if overlap or len(groups["train"] | groups["calibration"]) != len(audits):
         raise AssertionError("topology custody violation")
     uniform, novelty, singleton, work = choose(train)
     orders = schedule(uniform, novelty)
@@ -314,8 +320,9 @@ def stage(codec, out, n=96, denied_topologies=(), denied_problems=(), custody_sh
         "tokenizer": codec.identity, "context": CONTEXT, "epochs": EPOCHS,
         "presentation_cap": MAX_PRESENTATIONS, "seed": SEED, "requested_per_split": n,
         "tasks": dict(counts), "rejected": rejected, "overlength": dict(too_long),
-        "distinct_topologies": len({x["topology_id"] for x in audits}), "cross_split_topologies": 0,
-        "native_reference_passes": len(audits), "candidate_predicate_agreements": sum(x["candidate_checks"] for x in audits),
+        "distinct_topologies": len(groups["train"] | groups["calibration"]), "cross_split_topologies": overlap,
+        "native_reference_passes": len(audits),
+        "candidate_predicate_agreements": sum(x["candidate_checks"] for x in audits),
         "independent_assignment_checks": len(audits) * 3**N,
         "solution_histograms": {
             split: dict(sorted(Counter(x["solutions"] for x in audits if x["split"] == split).items()))
