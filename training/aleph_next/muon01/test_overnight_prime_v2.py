@@ -159,7 +159,7 @@ def test_prime_v012_v2_restart_exact_tensor_parity_and_cross_variant_rejection(t
         )
 
 
-def test_prune_old_v2_generations_keeps_two_and_protects_latest(tmp_path: Path) -> None:
+def test_prune_old_v2_generations_keeps_two_and_protects_latest_and_dev_passed(tmp_path: Path) -> None:
     d1 = tmp_path / "v2_step_10175_aaa"
     d2 = tmp_path / "v2_step_10191_bbb"
     d3 = tmp_path / "v2_step_10207_ccc"
@@ -167,6 +167,7 @@ def test_prune_old_v2_generations_keeps_two_and_protects_latest(tmp_path: Path) 
         d.mkdir()
         (d / "dummy.txt").write_text("ok")
         time.sleep(0.02)
-    removed = _prune_old_v2_generations(tmp_path, keep=2, protected_dir=d3)
-    assert removed == ["v2_step_10175_aaa"]
-    assert not d1.exists() and d2.exists() and d3.exists()
+    # Protect BOTH d1 (last dev-passed) and d3 (newest): only d2 should be pruned!
+    removed = _prune_old_v2_generations(tmp_path, keep=2, protected_dirs={d1, d3})
+    assert removed == ["v2_step_10191_bbb"]
+    assert d1.exists() and not d2.exists() and d3.exists()

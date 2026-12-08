@@ -567,18 +567,24 @@ def _state_norms(opt: ContinuationHybridOptimizer) -> dict[str, float]:
     }
 
 
-def _prune_old_v2_generations(ckpt_root: Path, *, keep: int, protected_dir: Path) -> list[str]:
-    """Prune oldest v2_step_* generations beyond `keep`, never deleting `protected_dir`."""
-    prot = protected_dir.resolve()
+def _prune_old_v2_generations(
+    ckpt_root: Path, *, keep: int, protected_dirs: set[Path] | list[Path] | Path
+) -> list[str]:
+    """Prune oldest v2_step_* generations beyond `keep`, never deleting any path in `protected_dirs`."""
+    prot_set = (
+        {protected_dirs.resolve()}
+        if isinstance(protected_dirs, Path)
+        else {p.resolve() for p in protected_dirs if p is not None}
+    )
     dirs = sorted(
         (p for p in ckpt_root.iterdir() if p.is_dir() and p.name.startswith("v2_step_")),
         key=lambda p: p.stat().st_mtime,
     )
     removed: list[str] = []
-    while len(dirs) > keep:
-        cand = dirs.pop(0)
-        if cand.resolve() == prot:
-            continue
+    # Only prune oldest unprotected dirs while total count > keep
+    unprotected = [d for d in dirs if d.resolve() not in prot_set]
+    excess = len(dirs) - keep
+    for cand in unprotected[: max(0, excess)]:
         shutil.rmtree(cand, ignore_errors=False)
         removed.append(cand.name)
     return removed
@@ -602,6 +608,13 @@ def main() -> None:
         parser.error("pilot_1m is bounded to --groups 1..4")
     if args.phase == "overnight_segment" and not args.scratch_ckpt_root:
         parser.error("overnight_segment requires --scratch-ckpt-root")
+    if (
+        args.phase == "overnight_segment"
+        and args.resume_v2_dir
+        and args.dev_index
+        and args.baseline_dev_nll is None
+    ):
+        parser.error("overnight_segment with --resume-v2-dir and --dev-index requires --baseline-dev-nll")
     if args.out.exists():
         parser.error("new external receipt path required")
     forbidden = [args.isolated_parent_dir]
@@ -805,6 +818,8 @@ def main() -> None:
             realized_positions = 0
             completed_in_seg = 0
             last_saved_group = stream.groups_completed
+            last_saved_dir: Path | None = args.resume_v2_dir.resolve() if args.resume_v2_dir else None
+            last_dev_passed_dir: Path | None = args.resume_v2_dir.resolve() if args.resume_v2_dir else None
             stop_reason = "segment_groups_complete"
             for _ in range(args.groups):
                 g_idx = stream.groups_completed
@@ -833,6 +848,8 @@ def main() -> None:
 
                 at_shard_end = stream.groups_completed >= len(replay["steps"])
                 need_ckpt = (stream.groups_completed % args.checkpoint_every == 0) or at_shard_end
+                need_dev = has_dev and ((stream.groups_completed % args.dev_every_groups == 0) or at_shard_end)
+
                 if need_ckpt:
                     free_b = shutil.disk_usage(args.scratch_ckpt_root).free
                     if free_b < 10 * GIB:
@@ -848,10 +865,14 @@ def main() -> None:
                         records=records,
                         rng_state=capture_native_rng(backend.device),
                     )
-                    pruned = _prune_old_v2_generations(
-                        args.scratch_ckpt_root, keep=args.keep_generations, protected_dir=v2_dir
-                    )
                     last_saved_group = stream.groups_completed
+                    last_saved_dir = v2_dir.resolve()
+                    pruned: list[str] = []
+                    if not need_dev:
+                        prot = {p for p in (last_saved_dir, last_dev_passed_dir) if p is not None}
+                        pruned = _prune_old_v2_generations(
+                            args.scratch_ckpt_root, keep=args.keep_generations, protected_dirs=prot
+                        )
                     emit(
                         "saved_v2",
                         directory=v2_dir.name,
@@ -862,7 +883,6 @@ def main() -> None:
                         clocks=opt.clocks(),
                     )
 
-                need_dev = has_dev and ((stream.groups_completed % args.dev_every_groups == 0) or at_shard_end)
                 if need_dev:
                     dev_cur = evaluate_native_dev_index(
                         fwd=fwd,
@@ -884,8 +904,16 @@ def main() -> None:
                             baseline_nll=baseline_nll,
                             current_nll=dev_cur["overall_nll"],
                             threshold=args.max_dev_regression_nats,
+                            last_dev_passed_dir=last_dev_passed_dir.name if last_dev_passed_dir else None,
                         )
                         break
+                    # Dev passed: update protected last_dev_passed_dir and now safely prune
+                    if last_saved_dir is not None:
+                        last_dev_passed_dir = last_saved_dir
+                    prot = {p for p in (last_saved_dir, last_dev_passed_dir) if p is not None}
+                    _prune_old_v2_generations(
+                        args.scratch_ckpt_root, keep=args.keep_generations, protected_dirs=prot
+                    )
 
                 if at_shard_end:
                     stop_reason = "shard_complete"
@@ -904,8 +932,10 @@ def main() -> None:
                     records=records,
                     rng_state=capture_native_rng(backend.device),
                 )
+                last_saved_dir = v2_dir.resolve()
+                prot = {p for p in (last_saved_dir, last_dev_passed_dir) if p is not None}
                 pruned = _prune_old_v2_generations(
-                    args.scratch_ckpt_root, keep=args.keep_generations, protected_dir=v2_dir
+                    args.scratch_ckpt_root, keep=args.keep_generations, protected_dirs=prot
                 )
                 emit(
                     "saved_v2",
