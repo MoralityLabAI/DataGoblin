@@ -66,6 +66,8 @@
         "dg_validate",
         "gym_demo",
         "etiquette_demo",
+        "tf12_native_tokens",
+        "tf12_native_eager",
         "tf11_compact_fixture",
         "tf11_compact_stage",
         "tf10_routing_fixture",
@@ -963,6 +965,39 @@
         "suite": {"type": "path", "kind": "dir"},
         "capture": {"type": "path", "kind": "dir"},
         "custody_suite": {"type": "path", "kind": "dir", "optional": true}
+      }
+    },
+    "tf12_native_tokens": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "1G"},
+      "description": "Audit public routing fixture using historical pinned Aleph tokenizer and packer, with no model load or training.",
+      "argv": [
+        "{python}", "-m", "datagoblin.training_gym.rlt_gym.tf12_native",
+        "--tokenizer", "{tokenizer}", "--historical", "{historical}",
+        "--per-split", "{per_split}", "--out", "{out}"
+      ],
+      "params": {
+        "tokenizer": {"type": "path", "kind": "file"},
+        "historical": {"type": "path", "kind": "dir"},
+        "per_split": {"type": "int", "min": 4, "max": 128, "default": 96}
+      }
+    },
+    "tf12_native_eager": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "3G"},
+      "description": "Historical packer and tiny randomly initialized CPU Aleph FP32 loss/gradient parity; no checkpoint or optimizer step.",
+      "argv": [
+        "{python}", "-m", "datagoblin.training_gym.rlt_gym.tf12_native",
+        "--tokenizer", "{tokenizer}", "--historical", "{historical}",
+        "--per-split", "{per_split}", "--out", "{out}", "--eager"
+      ],
+      "env": {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "CUDA_VISIBLE_DEVICES": "-1", "PYTHONDONTWRITEBYTECODE": "1"},
+      "params": {
+        "tokenizer": {"type": "path", "kind": "file"},
+        "historical": {"type": "path", "kind": "dir"},
+        "per_split": {"type": "int", "min": 4, "max": 128, "default": 96}
       }
     },
     "tf11_compact_fixture": {
