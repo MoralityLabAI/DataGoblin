@@ -37,21 +37,24 @@ Resolved from immutable Hugging Face revisions (not the earlier `400M` experimen
 
 ---
 
-## 2. Phase B — Single TPU `v5e-1` Allocation Attempt (`HOLD`)
+## 2. Phase B — Single TPU `v5e-1` Allocation Attempts (`HOLD`)
 
+### Attempt 1 (`2026-12-08T09:21:21Z`, competing allocation while prior `V5E1` active)
 - **Colab CLI:** `colab v0.8.0` (Pro+ account)
 - **Pre-Allocation Audit (`2026-12-08T09:21:21Z`):**
   - Current balance: **`159.39 CU`**
   - Live usage rate: **`3.43 CU/hr`** (`2.0 CU` hard cap = `2,099 s` total billed time, `1,979 s` watchdog wall before `120 s` disconnect reserve)
   - Active assignments: **`1`** (`tpu-v5e1-s-euw4b0-15zw54nqmd9ec`, `Hardware: V5E1 | Shape: Standard | Variant: TPU`, left untouched)
-- **Allocation Attempt (`2026-12-08T09:21:21Z`, operator-authorized competing allocation test):**
-  - Command: `colab new --tpu V5E1 -s dg-tpu-muon-02` (`180 s` timeout)
-  - Outcome: **`TimeoutExpired` after `180.0 s`** — Colab did not provision a second concurrent `V5E1` TPU runtime while `tpu-v5e1-s-euw4b0-15zw54nqmd9ec` remained active.
-  - Post-timeout cleanup (`2026-12-08T09:24:21Z`): `colab stop -s dg-tpu-muon-02` returned `Session 'dg-tpu-muon-02' not found.`
-  - Retries: **`0`**
-- **Post-Attempt Audit (`2026-12-08T09:24:34Z`):**
-  - Current balance: **`159.39 CU`** (`0.00 CU` billed to `dg-tpu-muon-02`)
-  - Active assignments: **`1`** (only pre-existing `tpu-v5e1-s-euw4b0-15zw54nqmd9ec`)
+- **Outcome:** `colab new --tpu V5E1 -s dg-tpu-muon-02` timed out after `180.0 s`; post-timeout `colab stop` confirmed `Session 'dg-tpu-muon-02' not found.` Balance unchanged (`159.39 CU` -> `159.39 CU`; `0.00 CU` billed).
+
+### Attempt 2 (`2026-12-08T11:50:03Z`, uncontested slot after `shard_18` completion)
+- **Updated Production Pins (post-`shard_18` completion at `11:31:26Z`):**
+  - Parent `v1`: `AlephFunk/aleph-10b-stage-100m-checkpoints@38f5d6228c84eca4c6c533ad239ac5478b71a42c` -> `runs/stage_neon3110m_tpu_v5e1/shard_18/group_10159_47197f52e40d` (`step = 10159`, `absolute_positions = 2,662,564,864`, `manifest_sha256 = 223ae9b5936016a1b62e2fdba13409598f59e18d52917601ec27d6ac0e68250d`)
+  - Next admitted corpus (`shard_19`, registered stage transition `--allow-stage-transition`, `stage_start = 2,662,564,864`): `index_sha256 = 672ccbbee5ed06abc55092cbd2e23ef3c67f1557b6876415d55dfd4611725fcc`, `replay_sha256 = aaa21705f3485880555a41ea6228f7d2a24155a19c98fd5673b78af8c650f3a1`
+- **Pre/Post Audit (`2026-12-08T11:50:03Z -> 11:53:10Z`):**
+  - Current balance: **`151.96 CU` -> `151.96 CU`** (`0.00 CU` billed)
+  - Live usage rate: `0.00 CU/hr`, `Active assignments: 0`, `eligibleTpus: ["V6E1", "V5E1"]`
+- **Outcome:** `colab new --tpu V5E1 -s dg-tpu-muon-02` timed out after `180.0 s`. Inspecting `colab.log` confirmed Google Colab backend returned **`HTTP 503 Service Unavailable`** on `POST /tun/m/assign?...&variant=TPU&accelerator=V5E1` across every retry (transient Colab `V5E1` pool exhaustion). Post-timeout cleanup confirmed `Session 'dg-tpu-muon-02' not found.` Did not switch to `V6E1` because `run_tpu_continuation.py` pins single-chip `v5e`.
 
 ---
 
