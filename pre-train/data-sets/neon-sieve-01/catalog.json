@@ -1,0 +1,164 @@
+{
+  "schema": "datagoblin.pretrain.sieve.catalog.v1",
+  "date": "2026-12-08",
+  "status": "source_screen_only",
+  "admitted_positions": 0,
+  "baseline_campaign": "../next-1150m/campaign.json",
+  "sources": [
+    {
+      "source": "nvidia/Nemotron-CC-Code-v1",
+      "lane": "code",
+      "priority": 1,
+      "selection": "quality 3 complete snippets and context; score 2 control",
+      "revision": null,
+      "rights_status": "unreviewed",
+      "admitted_positions": 0
+    },
+    {
+      "source": "HuggingFaceFW/finephrase",
+      "lane": "general_anchor",
+      "priority": 1,
+      "selection": "FAQ/table/math/tutorial versus same original; parent lineage mandatory",
+      "revision": null,
+      "rights_status": "unreviewed",
+      "admitted_positions": 0
+    },
+    {
+      "source": "allenai/dolma3_dolmino_pool",
+      "lane": "frontier_reasoning",
+      "priority": 1,
+      "selection": "code and math meta-reasoning, program-verifiable; component rights",
+      "revision": null,
+      "rights_status": "unreviewed",
+      "admitted_positions": 0
+    },
+    {
+      "source": "allenai/dolma3_longmino_pool",
+      "lane": "research_taste",
+      "priority": 1,
+      "selection": "original PDFs 8–32k; preserve section ordering",
+      "revision": null,
+      "rights_status": "unreviewed",
+      "admitted_positions": 0
+    },
+    {
+      "source": "nvidia/Nemotron-CC-Math-v1",
+      "lane": "formal_math",
+      "priority": 1,
+      "selection": "4plus vs lower stratum; organic versus synthetic separate",
+      "revision": null,
+      "rights_status": "unreviewed",
+      "admitted_positions": 0
+    },
+    {
+      "source": "common-pile",
+      "lane": "general_anchor",
+      "priority": 1,
+      "selection": "open textbooks, research and technical reference; source-specific terms",
+      "revision": null,
+      "rights_status": "unreviewed",
+      "admitted_positions": 0
+    },
+    {
+      "source": "HuggingFaceTB/finemath",
+      "lane": "formal_math",
+      "priority": 2,
+      "selection": "4plus versus 3-only",
+      "revision": null,
+      "rights_status": "unreviewed",
+      "admitted_positions": 0
+    },
+    {
+      "source": "HuggingFaceTB/stack-edu",
+      "lane": "code",
+      "priority": 2,
+      "selection": "educational source and tests; SWH access and file rights",
+      "revision": null,
+      "rights_status": "unreviewed",
+      "admitted_positions": 0
+    },
+    {
+      "source": "mlfoundations/dclm-baseline-1.0-parquet",
+      "lane": "general_anchor",
+      "priority": 2,
+      "selection": "quality-filtered web control",
+      "revision": null,
+      "rights_status": "unreviewed",
+      "admitted_positions": 0
+    },
+    {
+      "source": "HuggingFaceFW/fineweb-edu",
+      "lane": "general_anchor",
+      "priority": 2,
+      "selection": "existing anchor; topic and score strata",
+      "revision": null,
+      "rights_status": "unreviewed",
+      "admitted_positions": 0
+    },
+    {
+      "source": "HuggingFaceFW/finepdfs-edu",
+      "lane": "research_taste",
+      "priority": 2,
+      "selection": "existing anchor; equations, tables, algorithms",
+      "revision": null,
+      "rights_status": "unreviewed",
+      "admitted_positions": 0
+    },
+    {
+      "source": "nvidia/Nemotron-Pretraining-Code-v1",
+      "lane": "code",
+      "priority": 2,
+      "selection": "source metadata; recover bytes and rights; synthetic distinct",
+      "revision": null,
+      "rights_status": "unreviewed",
+      "admitted_positions": 0
+    },
+    {
+      "source": "EleutherAI/proof-pile-2",
+      "lane": "formal_math",
+      "priority": 2,
+      "selection": "existing source; theorem ancestry",
+      "revision": null,
+      "rights_status": "unreviewed",
+      "admitted_positions": 0
+    },
+    {
+      "source": "bigcode/the-stack-v2",
+      "lane": "code",
+      "priority": 3,
+      "selection": "reservoir; bulk terms and file rights",
+      "revision": null,
+      "rights_status": "unreviewed",
+      "admitted_positions": 0
+    },
+    {
+      "source": "nvidia/Nemotron-CC-v2",
+      "lane": "general_anchor",
+      "priority": 3,
+      "selection": "organic versus rephrased; lineage",
+      "revision": null,
+      "rights_status": "unreviewed",
+      "admitted_positions": 0
+    },
+    {
+      "source": "https://arxiv.org/abs/2602.00747",
+      "lane": "general_anchor",
+      "priority": 3,
+      "selection": "DeMix pool; inspect components before use",
+      "revision": null,
+      "rights_status": "unreviewed",
+      "admitted_positions": 0
+    }
+  ],
+  "pilot": {
+    "max_candidates_per_source": 2000,
+    "max_reviewed_per_source": 200,
+    "max_new_training_positions_per_arm": 10000000,
+    "arms": [
+      "current_mix_control",
+      "source_quality_control",
+      "structure_selected"
+    ],
+    "release_ready": false
+  }
+}
