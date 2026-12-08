@@ -11,15 +11,18 @@ from collections.abc import Callable
 
 import torch
 from optimizer_placement import placement_summary, uses_muon
-from probe import ns
+from muon_variants import VARIANTS, direction_kernel, direction_payload, nesterov_input
 
 
 class TPUHybridOptimizer:
     """FP32 host masters/moments, native device FP32 accumulators; one update per matrix."""
 
-    def __init__(self, masters, working, backend, *, arm="muon", direction=None):
+    def __init__(self, masters, working, backend, *, arm="muon", direction=None, variant="vanilla"):
         self.backend = backend
         self.arm = arm
+        if variant not in VARIANTS or (arm == "adamw" and variant != "vanilla"):
+            raise ValueError("invalid optimizer/variant combination")
+        self.variant = variant
         self.named = list(masters)
         self.device_named = list(working)
         if not self.device_named:
@@ -51,9 +54,9 @@ class TPUHybridOptimizer:
         if direction is not None:
             self._direction = direction
         elif self.device.type == "tpu":
-            self._direction = torch.compile(ns, backend="tpu", fullgraph=True, dynamic=False)
+            self._direction = torch.compile(direction_kernel(variant), backend="tpu", fullgraph=True, dynamic=False)
         elif self.device.type == "cpu":
-            self._direction = ns
+            self._direction = direction_kernel(variant)
         else:
             raise ValueError("expected native TorchTPU or explicit CPU fixture")
         self.sync_weights()
@@ -116,7 +119,7 @@ class TPUHybridOptimizer:
     @torch.no_grad()
     def direction(self, x):
         """Host input and result; TPU math explicitly synchronized."""
-        u = self._direction(x.to(torch.bfloat16).to(self.device)).cpu()
+        u = self._direction(direction_payload(x, self.variant).to(self.device)).cpu()
         self.sync()
         if u.shape != x.shape or u.dtype != torch.bfloat16 or not bool(torch.isfinite(u).all()):
             raise FloatingPointError("invalid Muon direction")
@@ -153,9 +156,10 @@ class TPUHybridOptimizer:
                 g.mul_(clip)
                 m, v = self.moments[name]
                 if self.muon[name]:
-                    m.lerp_(g, 0.05)
+                    z = nesterov_input(m, g, self.variant)
                     t = time.perf_counter()
-                    u = self.direction(g.lerp(m, 0.95))
+                    u = self.direction(z)
+                    del z
                     ns_s += time.perf_counter() - t
                     w.mul_(1.0 - lr * 0.1).add_(
                         u, alpha=-lr * self.muon_lr_multiplier * 0.2 * math.sqrt(max(w.shape))
