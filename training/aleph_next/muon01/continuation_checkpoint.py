@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 import torch
+from muon_variants import VARIANTS, direction_kernel, direction_payload, nesterov_input
 from optimizer_placement import (
     ARMS,
     SITES,
@@ -120,17 +121,21 @@ class ContinuationHybridOptimizer(StreamedHostOptimizer):
         muon_step: int = 0,
         absolute_positions: int = 0,
         muon_lr_multiplier: float = 1.0,
+        muon_variant: str = "vanilla",
     ) -> None:
         if global_step < 0 or adamw_step < 0 or muon_step < 0 or absolute_positions < 0:
             raise ValueError("clocks and absolute_positions must be non-negative")
         if not math.isfinite(muon_lr_multiplier) or muon_lr_multiplier <= 0:
             raise ValueError("muon_lr_multiplier must be finite and positive")
+        if muon_variant not in VARIANTS:
+            raise ValueError(f"unknown muon_variant: {muon_variant}")
         super().__init__(masters, working, arm=arm, chunk_elements=chunk_elements)
         self.global_step = int(global_step)
         self.adamw_step = int(adamw_step)
         self.muon_step = int(muon_step)
         self.absolute_positions = int(absolute_positions)
         self.muon_lr_multiplier = float(muon_lr_multiplier)
+        self.muon_variant = str(muon_variant)
         self.step = self.global_step
 
     def clocks(self) -> dict[str, Any]:
@@ -198,9 +203,13 @@ class ContinuationHybridOptimizer(StreamedHostOptimizer):
                     g = acc.to("cpu", copy=True).mul_(clip)
                     grad_copy_s += time.perf_counter() - t
                     max_grad_bytes = max(max_grad_bytes, g.numel() * g.element_size())
-                    m.lerp_(g, 0.05)
+                    nes = nesterov_input(m, g, self.muon_variant)
                     t = time.perf_counter()
-                    u = ns_direction(g.lerp(m, 0.95).to(self.device, dtype=torch.bfloat16)).cpu()
+                    payload = direction_payload(nes, self.muon_variant).to(self.device)
+                    if self.muon_variant == "vanilla":
+                        u = ns_direction(payload).cpu()
+                    else:
+                        u = direction_kernel(self.muon_variant)(payload).float().cpu()
                     self.sync()
                     ns_s += time.perf_counter() - t
                     w.mul_(1.0 - lr * 0.1).add_(

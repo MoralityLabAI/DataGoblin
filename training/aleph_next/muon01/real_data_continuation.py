@@ -33,6 +33,7 @@ from continuation_checkpoint import (
     sha256_bytes,
     sha256_file,
 )
+from muon_variants import VARIANTS, validate_variant
 from optimizer_placement import ARMS, validate_native_placement
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -501,6 +502,7 @@ def _build_parser() -> argparse.ArgumentParser:
         required=True,
     )
     p.add_argument("--arm", choices=ARMS, default="muon")
+    p.add_argument("--muon-variant", choices=VARIANTS, default="vanilla")
     p.add_argument("--migration-policy", choices=MIGRATION_POLICIES, default="zero")
     p.add_argument("--muon-lr-multiplier", type=float, default=1.0)
     p.add_argument("--source-parent-dir", type=Path)
@@ -670,6 +672,7 @@ def main() -> None:
     ):
         raise MemoryError("host payload + scratch + reserve preflight failed")
 
+    validate_variant(args.arm, args.migration_policy, args.muon_variant)
     v2_identity = build_v2_identity(
         recipe_sha256=args.expected_recipe_sha256,
         tokenizer_sha256=args.expected_tokenizer_sha256,
@@ -679,6 +682,8 @@ def main() -> None:
         arm=args.arm,
         migration_policy=args.migration_policy,
     )
+    if args.muon_variant != "vanilla":
+        v2_identity["muon_variant"] = args.muon_variant
 
     net = Aleph(2048, 49152, heads=16, kv=4, core_ff=8960)
     masters = [(n, p.detach()) for n, p in net.named_parameters()]
@@ -688,6 +693,7 @@ def main() -> None:
         list(net.named_parameters()),
         arm=args.arm,
         muon_lr_multiplier=args.muon_lr_multiplier,
+        muon_variant=args.muon_variant,
     )
     fwd = make_tpu_loss_fn(net, compile_tpu=False, remat=True)
     emit(
