@@ -19,10 +19,14 @@ class TPUHybridOptimizer:
 
     def __init__(self, masters, working, backend, *, arm="muon", direction=None):
         self.backend = backend
-        self.device = backend.device
         self.arm = arm
         self.named = list(masters)
         self.device_named = list(working)
+        if not self.device_named:
+            raise ValueError("empty working parameter list")
+        self.device = self.device_named[0][1].device
+        if self.device.type != backend.device.type:
+            raise ValueError("working model and backend device type differ")
         self.failed = False
         self.global_step = self.adamw_step = self.muon_step = self.step = self.absolute_positions = 0
         self.muon_lr_multiplier = 1.0
@@ -129,7 +133,9 @@ class TPUHybridOptimizer:
             guard()
             # Preserve incumbent TPU transfer and FP32 square/sum reduction.
             t = time.perf_counter()
-            grads = [self.grad_acc[n].detach().to("cpu", dtype=torch.float32, copy=True) for n, _ in self.named]
+            grads = [self.grad_acc[n].detach().to("cpu", dtype=torch.float32) for n, _ in self.named]
+            if self.device.type == "cpu":
+                grads = [g.clone() for g in grads]
             self.sync()
             d2h_s = time.perf_counter() - t
             t = time.perf_counter()
