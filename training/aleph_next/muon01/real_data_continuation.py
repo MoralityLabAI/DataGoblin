@@ -378,6 +378,7 @@ def evaluate_native_dev_index(
     dev_index_path: Path,
     expected_dev_index_sha256: str,
     device: torch.device,
+    positions_per_lane: int | None = None,
     guard: Callable[[], None] = lambda: None,
 ) -> dict[str, Any]:
     """Evaluate per-lane and overall valid-label-weighted NLL using native PackedStream(split='dev')."""
@@ -420,7 +421,12 @@ def evaluate_native_dev_index(
             if overlap:
                 raise ValueError(f"dev panel duplicate root across lanes in {lane}: {len(overlap)}")
             seen_roots |= checked["roots"]
-            quota = int(idx["lane_quotas"][lane])
+            if "lane_quotas" in idx:
+                quota = int(idx["lane_quotas"][lane])
+            else:
+                avail = int(meta["available_positions"])
+                req = int(positions_per_lane) if positions_per_lane is not None else avail
+                quota = min(avail, req)
             pstream = stack.enter_context(PackedStream(mpath, meta["manifest_sha256"], "dev", None))
             l_loss = 0.0
             l_labels = 0
@@ -511,6 +517,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--dev-base", type=Path)
     p.add_argument("--dev-index", type=Path)
     p.add_argument("--expected-dev-index-sha256", type=str)
+    p.add_argument("--dev-positions-per-lane", type=int, default=262144)
     p.add_argument("--scratch-ckpt-root", type=Path)
     p.add_argument("--expected-v2-manifest-sha256", type=str)
     p.add_argument("--groups", type=int, choices=range(1, 5), default=4)
@@ -824,6 +831,7 @@ def main() -> None:
                 dev_index_path=args.dev_index,
                 expected_dev_index_sha256=args.expected_dev_index_sha256,
                 device=backend.device,
+                positions_per_lane=args.dev_positions_per_lane,
                 guard=guard,
             )
             emit("dev_before", **dev_before)
@@ -850,6 +858,7 @@ def main() -> None:
                 dev_index_path=args.dev_index,
                 expected_dev_index_sha256=args.expected_dev_index_sha256,
                 device=backend.device,
+                positions_per_lane=args.dev_positions_per_lane,
                 guard=guard,
             )
             emit("dev_after", realized_positions=realized_positions, **dev_after)
