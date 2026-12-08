@@ -10,9 +10,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from time import perf_counter_ns
 
-import torch
-
 import native_transfer as nt
+import torch
 
 MIB = 1 << 20
 MODES = ("all", "loads")
@@ -68,9 +67,8 @@ class Target:
         return cls(dev, limit)
 
     def check_allocator(self):
-        if self.device.type == "cuda":
-            if torch.cuda.memory_reserved(self.device) > self.allocator_limit:
-                raise RuntimeError("CUDA caching allocator reservation exceeds cap")
+        if self.device.type == "cuda" and torch.cuda.memory_reserved(self.device) > self.allocator_limit:
+            raise RuntimeError("CUDA caching allocator reservation exceeds cap")
 
 
 class TensorBackend(nt.CPUBackend):
