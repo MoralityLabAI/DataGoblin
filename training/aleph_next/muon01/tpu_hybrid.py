@@ -10,8 +10,8 @@ import time
 from collections.abc import Callable
 
 import torch
-from optimizer_placement import placement_summary, uses_muon
 from muon_variants import VARIANTS, direction_kernel, direction_payload, nesterov_input
+from optimizer_placement import placement_summary, uses_muon
 
 
 class TPUHybridOptimizer:
