@@ -498,7 +498,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--outer-watchdog-confirmed", action="store_true")
     p.add_argument(
         "--phase",
-        choices=("stage_parent", "smoke", "restart_save", "restart_restore", "pilot_1m"),
+        choices=("stage_parent", "smoke", "restart_save", "restart_restore", "pilot_1m", "overnight_segment"),
         required=True,
     )
     p.add_argument("--arm", choices=ARMS, default="muon")
@@ -521,8 +521,14 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--expected-dev-index-sha256", type=str)
     p.add_argument("--dev-positions-per-lane", type=int, default=262144)
     p.add_argument("--scratch-ckpt-root", type=Path)
+    p.add_argument("--resume-v2-dir", type=Path)
     p.add_argument("--expected-v2-manifest-sha256", type=str)
-    p.add_argument("--groups", type=int, choices=range(1, 5), default=4)
+    p.add_argument("--groups", type=int, choices=range(1, 385), default=4)
+    p.add_argument("--checkpoint-every", type=int, choices=range(1, 65), default=16)
+    p.add_argument("--keep-generations", type=int, choices=range(2, 9), default=2)
+    p.add_argument("--dev-every-groups", type=int, choices=range(1, 129), default=38)
+    p.add_argument("--max-dev-regression-nats", type=float, default=0.15)
+    p.add_argument("--baseline-dev-nll", type=float)
     p.add_argument("--gpu-cap-gib", type=float, default=12.5)
     p.add_argument("--host-reserve-gib", type=float, default=1.5)
     p.add_argument("--wall-seconds", type=int, default=1800)
@@ -561,19 +567,41 @@ def _state_norms(opt: ContinuationHybridOptimizer) -> dict[str, float]:
     }
 
 
+def _prune_old_v2_generations(ckpt_root: Path, *, keep: int, protected_dir: Path) -> list[str]:
+    """Prune oldest v2_step_* generations beyond `keep`, never deleting `protected_dir`."""
+    prot = protected_dir.resolve()
+    dirs = sorted(
+        (p for p in ckpt_root.iterdir() if p.is_dir() and p.name.startswith("v2_step_")),
+        key=lambda p: p.stat().st_mtime,
+    )
+    removed: list[str] = []
+    while len(dirs) > keep:
+        cand = dirs.pop(0)
+        if cand.resolve() == prot:
+            continue
+        shutil.rmtree(cand, ignore_errors=False)
+        removed.append(cand.name)
+    return removed
+
+
 def main() -> None:
     parser = _build_parser()
     args = parser.parse_args()
+    max_wall = 36000 if args.phase == "overnight_segment" else 3600
     if not (
         args.execute
         and args.outer_watchdog_confirmed
-        and 0 < args.wall_seconds <= 3600
+        and 0 < args.wall_seconds <= max_wall
         and 0 < args.gpu_cap_gib <= 13.0
         and 1.0 <= args.host_reserve_gib <= 8.0
         and math.isfinite(args.muon_lr_multiplier)
         and args.muon_lr_multiplier > 0
     ):
         parser.error("explicit bounded execution and independent watchdog required")
+    if args.phase == "pilot_1m" and args.groups > 4:
+        parser.error("pilot_1m is bounded to --groups 1..4")
+    if args.phase == "overnight_segment" and not args.scratch_ckpt_root:
+        parser.error("overnight_segment requires --scratch-ckpt-root")
     if args.out.exists():
         parser.error("new external receipt path required")
     forbidden = [args.isolated_parent_dir]
@@ -684,6 +712,7 @@ def main() -> None:
     )
     if args.muon_variant != "vanilla":
         v2_identity["muon_variant"] = args.muon_variant
+        v2_identity["momentum_convention"] = "prime_unnormalized"
 
     net = Aleph(2048, 49152, heads=16, kv=4, core_ff=8960)
     masters = [(n, p.detach()) for n, p in net.named_parameters()]
@@ -706,6 +735,199 @@ def main() -> None:
     )
 
     with ExitStack() as stack:
+        if args.phase == "overnight_segment":
+            if args.resume_v2_dir:
+                if not args.expected_v2_manifest_sha256:
+                    parser.error("--resume-v2-dir requires --expected-v2-manifest-sha256")
+                restored = load_v2_checkpoint(
+                    args.resume_v2_dir,
+                    opt,
+                    expected_manifest_sha256=args.expected_v2_manifest_sha256,
+                    expected_identity=v2_identity,
+                    expected_parent_sha256=args.expected_parent_sha256,
+                    restore_rng_fn=lambda r: restore_native_rng(r, backend.device, fallback_seed=opt.global_step),
+                )
+                records = list(restored["state"]["records"])
+                parent_lineage = restored["manifest"]["parent_checkpoint"]
+                mig_policy = restored["manifest"]["migration_policy"]
+                stream, mode = open_stage_stream(
+                    stage_base=args.stage_base,
+                    index_path=args.stage_index,
+                    expected_index_sha256=args.expected_index_sha256,
+                    stack=stack,
+                    parent_cursor=restored["state"]["cursor"],
+                    parent_absolute_positions=opt.absolute_positions,
+                    allow_stage_transition=False,
+                )
+                emit("restored_v2", manifest_sha256=restored["manifest_sha256"], mode=mode, clocks=opt.clocks())
+            else:
+                mig = migrate_v1_to_hybrid_optimizer(
+                    args.isolated_parent_dir,
+                    opt,
+                    migration_policy=args.migration_policy,
+                    expected_manifest_sha256=args.expected_parent_sha256,
+                    expected_identity={
+                        "recipe": args.expected_recipe_sha256,
+                        "tokenizer": args.expected_tokenizer_sha256,
+                    },
+                    restore_rng_fn=lambda r: restore_native_rng(r, backend.device, fallback_seed=opt.global_step),
+                )
+                records = list(mig["records"])
+                parent_lineage = mig["parent_checkpoint"]
+                mig_policy = mig["migration_policy"]
+                stream, mode = open_stage_stream(
+                    stage_base=args.stage_base,
+                    index_path=args.stage_index,
+                    expected_index_sha256=args.expected_index_sha256,
+                    stack=stack,
+                    parent_cursor=mig["cursor"],
+                    parent_absolute_positions=opt.absolute_positions,
+                    allow_stage_transition=args.allow_stage_transition,
+                )
+                emit("migrated_v1", parent=parent_lineage, policy=mig_policy, mode=mode, clocks=opt.clocks())
+
+            has_dev = bool(args.dev_base and args.dev_index and args.expected_dev_index_sha256)
+            baseline_nll = args.baseline_dev_nll
+            if has_dev and not args.resume_v2_dir:
+                dev0 = evaluate_native_dev_index(
+                    fwd=fwd,
+                    dev_base=args.dev_base,
+                    dev_index_path=args.dev_index,
+                    expected_dev_index_sha256=args.expected_dev_index_sha256,
+                    device=backend.device,
+                    positions_per_lane=args.dev_positions_per_lane,
+                    guard=guard,
+                )
+                baseline_nll = float(dev0["overall_nll"])
+                emit("dev_before", **dev0)
+
+            args.scratch_ckpt_root.mkdir(parents=True, exist_ok=True)
+            realized_positions = 0
+            completed_in_seg = 0
+            last_saved_group = stream.groups_completed
+            stop_reason = "segment_groups_complete"
+            for _ in range(args.groups):
+                g_idx = stream.groups_completed
+                if g_idx >= len(replay["steps"]):
+                    stop_reason = "shard_complete"
+                    break
+                # Reserve 240s before wall cap for safe final checkpoint + dev eval
+                if time.monotonic() >= deadline - 240:
+                    stop_reason = "wall_reserve_reached"
+                    break
+                g = run_native_stage_group(
+                    opt=opt,
+                    fwd=fwd,
+                    stream=stream,
+                    expected_step_meta=replay["steps"][g_idx],
+                    cfg=cfg,
+                    device=backend.device,
+                    guard=guard,
+                )
+                if not math.isfinite(g["loss"]) or not math.isfinite(g["grad_norm"]):
+                    raise FloatingPointError(f"nonfinite loss/grad_norm at group {g_idx + 1}")
+                realized_positions += int(g["positions"])
+                completed_in_seg += 1
+                records.append(g)
+                emit("overnight_group", **g, cursor_sha256=stream.cursor()["sha256"], memory=backend.memory())
+
+                at_shard_end = stream.groups_completed >= len(replay["steps"])
+                need_ckpt = (stream.groups_completed % args.checkpoint_every == 0) or at_shard_end
+                if need_ckpt:
+                    free_b = shutil.disk_usage(args.scratch_ckpt_root).free
+                    if free_b < 10 * GIB:
+                        raise OSError(f"insufficient disk space for v2 checkpoint: {free_b / GIB:.2f} GiB free")
+                    t_s = time.monotonic()
+                    v2_dir, v2_sha = save_v2_checkpoint(
+                        args.scratch_ckpt_root,
+                        opt,
+                        identity=v2_identity,
+                        parent_lineage=parent_lineage,
+                        migration_policy=mig_policy,
+                        stage_cursor=stream.cursor(),
+                        records=records,
+                        rng_state=capture_native_rng(backend.device),
+                    )
+                    pruned = _prune_old_v2_generations(
+                        args.scratch_ckpt_root, keep=args.keep_generations, protected_dir=v2_dir
+                    )
+                    last_saved_group = stream.groups_completed
+                    emit(
+                        "saved_v2",
+                        directory=v2_dir.name,
+                        manifest_sha256=v2_sha,
+                        save_seconds=round(time.monotonic() - t_s, 2),
+                        pruned_generations=pruned,
+                        disk_free_gib=round(shutil.disk_usage(args.scratch_ckpt_root).free / GIB, 2),
+                        clocks=opt.clocks(),
+                    )
+
+                need_dev = has_dev and ((stream.groups_completed % args.dev_every_groups == 0) or at_shard_end)
+                if need_dev:
+                    dev_cur = evaluate_native_dev_index(
+                        fwd=fwd,
+                        dev_base=args.dev_base,
+                        dev_index_path=args.dev_index,
+                        expected_dev_index_sha256=args.expected_dev_index_sha256,
+                        device=backend.device,
+                        positions_per_lane=args.dev_positions_per_lane,
+                        guard=guard,
+                    )
+                    emit("dev_eval", stage_groups_completed=stream.groups_completed, **dev_cur)
+                    if (
+                        baseline_nll is not None
+                        and dev_cur["overall_nll"] > baseline_nll + args.max_dev_regression_nats
+                    ):
+                        stop_reason = "safety_stop_dev_regression"
+                        emit(
+                            "safety_stop_dev_regression",
+                            baseline_nll=baseline_nll,
+                            current_nll=dev_cur["overall_nll"],
+                            threshold=args.max_dev_regression_nats,
+                        )
+                        break
+
+                if at_shard_end:
+                    stop_reason = "shard_complete"
+                    break
+
+            # Save final checkpoint if any unsaved groups remain
+            if completed_in_seg > 0 and last_saved_group != stream.groups_completed:
+                t_s = time.monotonic()
+                v2_dir, v2_sha = save_v2_checkpoint(
+                    args.scratch_ckpt_root,
+                    opt,
+                    identity=v2_identity,
+                    parent_lineage=parent_lineage,
+                    migration_policy=mig_policy,
+                    stage_cursor=stream.cursor(),
+                    records=records,
+                    rng_state=capture_native_rng(backend.device),
+                )
+                pruned = _prune_old_v2_generations(
+                    args.scratch_ckpt_root, keep=args.keep_generations, protected_dir=v2_dir
+                )
+                emit(
+                    "saved_v2",
+                    directory=v2_dir.name,
+                    manifest_sha256=v2_sha,
+                    save_seconds=round(time.monotonic() - t_s, 2),
+                    pruned_generations=pruned,
+                    disk_free_gib=round(shutil.disk_usage(args.scratch_ckpt_root).free / GIB, 2),
+                    clocks=opt.clocks(),
+                )
+            emit(
+                "complete",
+                phase=args.phase,
+                stop_reason=stop_reason,
+                realized_positions=realized_positions,
+                stage_groups_completed=stream.groups_completed,
+                stage_groups_total=len(replay["steps"]),
+                clocks=opt.clocks(),
+                production_checkpoint_promoted=False,
+            )
+            return
+
         if args.phase == "restart_restore":
             if not args.scratch_ckpt_root:
                 parser.error("--scratch-ckpt-root required for restart_restore")

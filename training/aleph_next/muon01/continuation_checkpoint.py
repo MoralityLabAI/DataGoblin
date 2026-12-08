@@ -588,6 +588,10 @@ def load_v2_checkpoint(
         raise ValueError("invalid or missing placement in v2 manifest")
     if m_placement != opt.placement:
         raise ValueError("v2 checkpoint placement/assignment_sha256 does not match target optimizer")
+    ckpt_variant = str(manifest.get("identity", {}).get("muon_variant", "vanilla"))
+    opt_variant = str(getattr(opt, "muon_variant", "vanilla"))
+    if ckpt_variant != opt_variant:
+        raise ValueError(f"v2 checkpoint identity muon_variant mismatch: {ckpt_variant!r} != {opt_variant!r}")
 
     clocks = manifest.get("clocks")
     if not isinstance(clocks, dict):
