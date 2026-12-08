@@ -21,8 +21,8 @@ from continuation_checkpoint import (
     save_v2_checkpoint,
     sha256_file,
 )
+from muon_variants import VARIANTS, direction_kernel, direction_payload, validate_variant
 from optimizer_placement import ARMS, aleph_shapes, uses_muon, validate_native_placement
-from probe import ns
 from real_data_continuation import (
     FROZEN_TOKENIZER_SHA256,
     ROOT,
@@ -86,6 +86,7 @@ def parser():
     p.add_argument("--resume-v2-dir", type=Path)
     p.add_argument("--expected-v2-sha256")
     p.add_argument("--arm", choices=ARMS, default="muon")
+    p.add_argument("--muon-variant", choices=VARIANTS, default="vanilla")
     p.add_argument("--migration-policy", choices=("zero", "adamw_first_moment"), default="zero")
     p.add_argument("--muon-lr-multiplier", type=float, default=1.0)
     p.add_argument("--groups", type=int, choices=range(1, 41), default=1)
@@ -113,6 +114,10 @@ def main():
         p.error("v2 smoke resume must use the same stage")
     if not math.isfinite(args.muon_lr_multiplier) or not 0 < args.muon_lr_multiplier <= 2:
         p.error("invalid Muon LR multiplier")
+    try:
+        validate_variant(args.arm, args.migration_policy, args.muon_variant)
+    except ValueError as exc:
+        p.error(str(exc))
     dev_inputs = (args.dev_base, args.dev_index, args.expected_dev_index_sha256)
     if any(dev_inputs) and not all(dev_inputs):
         p.error("all three dev pins/paths required")
@@ -183,6 +188,9 @@ def main():
             prior_manifest=args.expected_parent_sha256, arm=args.arm,
             migration_policy=args.migration_policy, backend="native_torch_tpu_v5e",
             muon_lr_multiplier=args.muon_lr_multiplier,
+            muon_variant=args.muon_variant,
+            momentum_convention=("ema" if args.muon_variant == "vanilla" else "unnormalized"),
+            variants_sha256=sha256_file(Path(__file__).with_name("muon_variants.py")),
             driver_sha256=sha256_file(Path(__file__)),
             optimizer_sha256=sha256_file(Path(__file__).with_name("tpu_hybrid.py")),
         )
@@ -206,13 +214,16 @@ def main():
 
         direction = None
         if placement["muon_tensors"]:
-            direction = torch.compile(ns, backend="tpu", fullgraph=True, dynamic=False)
+            kernel = direction_kernel(args.muon_variant)
+            direction = torch.compile(kernel, backend="tpu", fullgraph=True, dynamic=False)
             gen = torch.Generator().manual_seed(20261208)
             for shape in ((32, 96), (96, 32), (32, 32)):
                 x = torch.randn(shape, generator=gen)
-                ref = ns(x).float()
-                actual = direction(x.to(torch.bfloat16).to(backend.device)).cpu().float()
-                zero = direction(torch.zeros_like(x).to(torch.bfloat16).to(backend.device)).cpu()
+                payload = direction_payload(x, args.muon_variant)
+                ref = kernel(payload).float()
+                actual = direction(payload.to(backend.device)).cpu().float()
+                zero_payload = direction_payload(torch.zeros_like(x), args.muon_variant)
+                zero = direction(zero_payload.to(backend.device)).cpu()
                 backend.sync()
                 err = float((actual - ref).norm() / ref.norm().clamp_min(1e-12))
                 if not math.isfinite(err) or err > 0.05 or zero.count_nonzero().item():
@@ -224,7 +235,7 @@ def main():
                 guard()
                 t = time.monotonic()
                 x = torch.randn(shape, generator=gen, dtype=torch.float32)
-                u = direction(x.to(torch.bfloat16).to(backend.device)).cpu()
+                u = direction(direction_payload(x, args.muon_variant).to(backend.device)).cpu()
                 backend.sync()
                 if not bool(torch.isfinite(u).all()):
                     raise FloatingPointError("nonfinite full-size direction")
@@ -234,7 +245,9 @@ def main():
         net = Aleph(2048, 49152, heads=16, kv=4, core_ff=8960)
         masters = [(n, w.detach()) for n, w in net.named_parameters()]
         prepare_tpu_working_model(net, backend.device)
-        opt = TPUHybridOptimizer(masters, net.named_parameters(), backend, arm=args.arm, direction=direction)
+        opt = TPUHybridOptimizer(
+            masters, net.named_parameters(), backend, arm=args.arm, direction=direction, variant=args.muon_variant,
+        )
         opt.muon_lr_multiplier = args.muon_lr_multiplier
         if opt.placement != placement:
             raise RuntimeError("optimizer placement mismatch")
