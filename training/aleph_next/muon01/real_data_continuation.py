@@ -512,6 +512,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--dev-index", type=Path)
     p.add_argument("--expected-dev-index-sha256", type=str)
     p.add_argument("--scratch-ckpt-root", type=Path)
+    p.add_argument("--expected-v2-manifest-sha256", type=str)
     p.add_argument("--groups", type=int, choices=range(1, 5), default=4)
     p.add_argument("--gpu-cap-gib", type=float, default=12.5)
     p.add_argument("--host-reserve-gib", type=float, default=1.5)
@@ -529,6 +530,26 @@ def _assert_external_non_aliasing(path: Path, *, forbidden: list[Path], label: s
         if res == ores or ores in res.parents or res in ores.parents:
             raise ValueError(f"{label} must not alias or overlap {ores}")
     return res
+
+
+def _state_norms(opt: ContinuationHybridOptimizer) -> dict[str, float]:
+    """Summarize FP32 master weight and optimizer moment L2 norms for independent restart parity."""
+    w_sq = m_muon_sq = m_adam_sq = v_adam_sq = 0.0
+    for name, w in opt.named:
+        w_sq += float(w.double().square().sum().item())
+        m, v = opt.moments[name]
+        if opt.muon[name]:
+            m_muon_sq += float(m.double().square().sum().item())
+        else:
+            m_adam_sq += float(m.double().square().sum().item())
+            if v is not None:
+                v_adam_sq += float(v.double().square().sum().item())
+    return {
+        "master_l2": math.sqrt(w_sq),
+        "muon_m_l2": math.sqrt(m_muon_sq),
+        "adamw_m_l2": math.sqrt(m_adam_sq),
+        "adamw_v_l2": math.sqrt(v_adam_sq),
+    }
 
 
 def main() -> None:
@@ -676,10 +697,15 @@ def main() -> None:
             if not args.scratch_ckpt_root:
                 parser.error("--scratch-ckpt-root required for restart_restore")
             ptr = json.loads((args.scratch_ckpt_root / V2_POINTER_NAME).read_text(encoding="utf-8"))
+            expected_v2_sha = args.expected_v2_manifest_sha256 or ptr["manifest_sha256"]
+            if ptr["manifest_sha256"] != expected_v2_sha:
+                raise ValueError(
+                    f"{V2_POINTER_NAME} manifest_sha256 mismatch: {ptr['manifest_sha256']} != {expected_v2_sha}"
+                )
             restored = load_v2_checkpoint(
                 args.scratch_ckpt_root / ptr["directory"],
                 opt,
-                expected_manifest_sha256=ptr["manifest_sha256"],
+                expected_manifest_sha256=expected_v2_sha,
                 expected_identity=v2_identity,
                 expected_parent_sha256=args.expected_parent_sha256,
                 restore_rng_fn=lambda r: restore_native_rng(r, backend.device, fallback_seed=opt.global_step),
@@ -706,7 +732,13 @@ def main() -> None:
                 device=backend.device,
                 guard=guard,
             )
-            emit("group_restored", **g2, cursor_sha256=stream.cursor()["sha256"], memory=backend.memory())
+            emit(
+                "group_restored",
+                **g2,
+                cursor_sha256=stream.cursor()["sha256"],
+                state_norms=_state_norms(opt),
+                memory=backend.memory(),
+            )
             emit("complete", phase=args.phase, production_checkpoint_promoted=False)
             return
 
@@ -778,7 +810,13 @@ def main() -> None:
                 device=backend.device,
                 guard=guard,
             )
-            emit("group2_uninterrupted", **g2, cursor_sha256=stream.cursor()["sha256"], memory=backend.memory())
+            emit(
+                "group2_uninterrupted",
+                **g2,
+                cursor_sha256=stream.cursor()["sha256"],
+                state_norms=_state_norms(opt),
+                memory=backend.memory(),
+            )
         elif args.phase == "pilot_1m":
             dev_before = evaluate_native_dev_index(
                 fwd=fwd,
