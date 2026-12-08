@@ -1,32 +1,42 @@
-# NEON-SIEVE-01A: source-screen receipt, 2026-12-08
+# NEON-SIEVE-01 Source Screening Ledger
 
-## Source-card observations (no document downloads)
+**Run:** `NEON-SIEVE-01A` (CPU-only, candidate census only)  
+**Admitted Positions:** `0` (`pre-train/data-sets/next-1150m/campaign.json` quotas unchanged; no GPU/TPU training)  
+**Pinned Tokenizer:** Aleph `SmolLM2-135M` (`vocab_size=49152`, `context=2048`, SHA-256 `9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c`)
 
-| Family | Public card | First target | Constraint |
-|---|---|---|---|
-| Common Pile | https://huggingface.co/datasets/common-pile/python_enhancement_proposals_filtered | All 655 advertised filtered PEP rows | Source-level public domain claim does not replace record review; verify provenance |
-| Nemotron CC-Code | https://huggingface.co/datasets/nvidia/Nemotron-CC-Code-v1 | Technical passages with source WARC IDs | Phi-4 processed, not organic code; no quality-3 config assumed |
-| FinePhrase | https://huggingface.co/datasets/HuggingFaceFW/finephrase | Original plus completed tutorial/table/math/FAQ derivatives | Group by original WARC/document ID; separate synthetic from organic |
-| Dolmino | https://huggingface.co/datasets/allenai/dolma3_dolmino_pool | Math Meta-Reasoning (1.05B), Code Meta-Reasoning (1.27B), Program-Verifiable (438M) | Resolve actual shard paths and component terms before use |
-| Longmino | https://huggingface.co/datasets/allenai/dolma3_longmino_pool | Original LC-s2pdf 8–16k and 16–32k (144B and 115B published tokens) | Dataset viewer reports Arrow type mismatch; use native shard reader with explicit normalization |
-| Nemotron CC-Math | https://huggingface.co/datasets/nvidia/Nemotron-CC-Math-v1 | 4plus and 3; 4plus_MIND separate | NVIDIA Open Data License and Phi-4 downstream terms require review |
+## 1. PEP Pilot Screening First (`common-pile/python_enhancement_proposals_filtered`)
 
-Published token counts are source estimates. No immutable revision, actual shard inventory, document yield, or Aleph token count was recovered. DNS for huggingface.co and github.com failed in the execution container (temporary failure in name resolution). Web-readable dataset cards were inspected separately. No raw documents were acquired or admitted. All six source families remain candidates. No bulk collection or model training occurred.
+- **Pinned revision:** `582170907dd303c207770fceacd38e6abf133edc` (`peps-dolma-0000.json.gz`, `3,723,467` bytes / `3.551 MiB`, `3.24 s`, `1.096 MiB/s`)
+- **Scanned / Admitted / Quarantined:** `655` scanned -> `653` unique candidate documents (`11,243,321` chars, `2,786,716` tokens, `distinct_roots=653`) -> **`2` quarantined** (`PEP 0654` & `PEP 0657`, `holdout_overlap` against `eval_dev_panel_gold.jsonl`, `18,137` unadmitted tokens).
+- **License audit:** All `655` PEPs carry `metadata.license == "Public Domain"`. Only `PEP 0009` contains `"Open Publication License"`, strictly as a bibliographic link (`[3] http://www.opencontent.org/openpub/`) while explicitly placing `PEP 0009` in the public domain.
+- **Length confound finding:** `census.py` `signals()` correlates strongly with document byte length rather than mechanistic density (`lex=0`: `n=10`, median `1,536` chars vs `lex=10`: `n=22`, median `41,145` chars; mean PEP lexical score `5.90`).
 
-## Offline tool
+## 2. Full 16-Entry Catalog & Quarantine Status
 
-census.py consumes an already normalized, finite local JSONL inventory, one source/stratum per invocation. Each record requires string fields source, revision (40 lowercase hex), id, root, text, rights_status, custody. Use one consistent record per source/revision/id; conflicting duplicate identities must be reconciled upstream. The current sampler retains the first occurrence of each eligible ID and assumes duplicate IDs are identical. Its selection is order-independent for unique IDs. Only review-cleared train records enter the sample. Pre-review acquisition and actual rights/root verification are external to the tool; it trusts supplied labels. The lexical signal score is a screening proxy, not the evidence-span human rubric. It is length-sensitive. Exact duplicate text is counted once within the sample only; cross-source and near-duplicate detection still require the existing custody workflow.
+| Priority | Registered Source | Resolved HF Repo / Ref | Pinned Revision | Native Shards | Native GiB | Custody / Rights Status |
+|---|---|---|---|---:|---:|---|
+| P1 | `nvidia/Nemotron-CC-Code-v1` | `nvidia/Nemotron-CC-Code-v1` | `0fc8e1c9e8a9f4eef5bb70a724edfd075bc927cf` | 167 | 524.51 | **Quarantine**: HTTP `403`, `gated=manual` |
+| P1 | `HuggingFaceFW/finephrase` | `HuggingFaceFW/finephrase` | `78cf4a5ed0099214979c094c963e699c19163838` | 27,104 | 4,807.16 | Cleared (`odc-by`), organic + synthetic linked via WARC `root` |
+| P1 | `allenai/dolma3_dolmino_pool` | `allenai/dolma3_dolmino_pool` | `3709fcfe38eb55bd7507b2434f5c2f310c43d113` | 85,048 | 3,852.50 | Cleared per stratum (`odc-by`), holdouts quarantined |
+| P1 | `allenai/dolma3_longmino_pool` | `allenai/dolma3_longmino_pool` | `564e991b38d7114db554b608a256b7e027a027a1` | 36,775 | 729.07 | Cleared per doc (`odc-by` minus Dolma PII & copyright rejects) |
+| P1 | `nvidia/Nemotron-CC-Math-v1` | `nvidia/Nemotron-CC-Math-v1` | `f0fd1110231866c0b74b45b7d372994a019cae12` | 193 | 242.09 | **Quarantine**: HTTP `403`, `gated=auto` |
+| P1 | `common-pile` | 63 org repos (5 audited filtered subsets) | See `catalog.json` | 13,126 | 5,049.91 | Cleared per audited subset (`PEPs`, `StackV2-Edu`, `SE`, `LibreTexts`, `peS2o`) |
+| P2 | `HuggingFaceTB/finemath` | `HuggingFaceTB/finemath` | `e92b25a616738fe95dc186b64dfb19f9c8525594` | 289 | 139.18 | Cleared (`odc-by`), per-doc corruption & holdouts quarantined |
+| P2 | `HuggingFaceTB/stack-edu` | `HuggingFaceTB/stack-edu` | `eeec5caac5cc3758a18f1d3ba4416837a9ba814c` | 42 | 16.27 | **Quarantine**: SWH `blob_id` metadata-only (`license_type=no_license`, no code bytes) |
+| P2 | `mlfoundations/dclm-baseline-1.0-parquet` | `mlfoundations/dclm-baseline-1.0-parquet` | `817d6752765f6a41261085171dd546b104f60626` | 27,938 | 6,910.10 | Cleared (`odc-by`), web control |
+| P2 | `HuggingFaceFW/fineweb-edu` | `HuggingFaceFW/fineweb-edu` | `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9` | 3,036 | 5,434.96 | Cleared (`odc-by`), web anchor |
+| P2 | `HuggingFaceFW/finepdfs-edu` | `HuggingFaceFW/finepdfs-edu` | `9cfabe2127faca99b3d5c4dc6d1fcb397399ebde` | 577 | 685.08 | Cleared (`odc-by`), per-doc LID/OCR/holdout screened |
+| P2 | `nvidia/Nemotron-Pretraining-Code-v1` | `nvidia/Nemotron-Pretraining-Code-v1` | `787db8abd5d5383d760641ffe25bbbabb8143311` | 1,530 | 229.28 | **Quarantine**: HTTP `403`, `gated=manual` |
+| P2 | `EleutherAI/proof-pile-2` | `EleutherAI/proof-pile-2` | `901a9273a770e9d4138c5ddd91802f9c5c6cdc4b` | 482 | 47.57 | **Quarantine**: `unresolved_rights` (card does not alter underlying source terms) |
+| P3 | `bigcode/the-stack-v2` | `bigcode/the-stack-v2` | `e565caa3a78c2423bd374333a472b049eb090e47` | 917 | 397.65 | **Quarantine**: HTTP `403`, `gated=auto` |
+| P3 | `nvidia/Nemotron-CC-v2` | `nvidia/Nemotron-CC-v2` | `5db43b848111945d2bee21c77b66f72dfea1526c` | 8,971 | 9,623.36 | **Quarantine**: HTTP `403`, `gated=manual` |
+| P3 | `https://arxiv.org/abs/2602.00747` | `lucius1022/DeMix_Corpora` | `82a2effc58eb79bec691280a4e4fc50be0968b1e` | 20,040 | 4,982.41 | **Quarantine**: `unresolved_demix_component` (repackaged Mix components lack per-doc provenance/license) |
 
-Run after freezing seed and local source inventory and clearing relevant records:
+## 3. Shareable Receipts & Artifacts
 
-```sh
-cd pre-train/data-sets/neon-sieve-01
-python -m pytest -q test_census.py
-python census.py --input /private/reviewed-peps.jsonl --out /private/pep-census.json --seed <frozen-seed> --limit 655 --tokenizer /private/tokenizer.json --tokenizer-sha256 <verified-aleph-tokenizer-hash>
-```
-
-The tokenizer hash in next-1150m/campaign.json is 9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c; verify the actual file. No tokenizer supplied means token count is null. Output is aggregate only, exclusive-create; no raw text or evaluation labels are emitted. Input inventory size and memory are operator-bounded (the ID set scales with inventory size; the heap is capped at 2,000 documents, up to 262,144 characters each). Long documents exceeding the cap are counted as oversize. No claim of representative global dataset sampling; acquisition needs a frozen shard sample first.
-
-Targeted fixture tests in isolated scratch directory: 4 passed. Local Git blob IDs: census.py 42e0c47f4b539d9464eb8d361f2ef455ed8c13b4; test_census.py 9299ff2058f1cd8cdf1fb65de5f0a543731b00f9. Full checkout, repository pytest and Ruff unavailable locally (DNS failure; Ruff absent). Next gate: source pinning, manifest freeze, native acquisition on the operator host; 655 PEPs before large-source sampling. Review evidence spans independently; do not promote on lexical scores.
-
-No changes to the scheduled training corpus.
+- `catalog.json`: Pinned HF commit hashes, shard counts, byte totals, audited `common-pile` subsets, and `rights_status` (`admitted_positions: 0`).
+- `receipts/pep_census.json`: Aggregate census and Aleph token count for `common-pile/python_enhancement_proposals_filtered`.
+- `receipts/source_census_summary.json`: 23-stratum census, ancestry split, per-stratum rejection counts, 41 cross-stratum overlap pairs, upstream quarantined repos, and byte/wall-time transfer telemetry.
+- `receipts/evidence_agreement_receipt.json`: Blinded 100-item double-review vs lexical proxy comparison (`0` verbatim span verification failures).
+- `receipts/quarantine_manifest.json`: Consolidated quarantine ledger across blocked upstream repos, unresolved-rights pools, and per-document filters.
+- `NEON_SIEVE_01A_REPORT.md`: Complete quantitative and methodological findings report.
