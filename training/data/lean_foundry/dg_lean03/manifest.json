@@ -43,16 +43,16 @@
     "unique_bytes": 18528705,
     "lanes": {
       "reference_candidate": {
-        "blobs": 1325,
-        "bytes": 17170283
+        "blobs": 1300,
+        "bytes": 11309595
       },
       "reserved_candidate": {
-        "blobs": 95,
-        "bytes": 1355452
+        "blobs": 100,
+        "bytes": 6901355
       },
       "research_only_quarantine": {
-        "blobs": 3,
-        "bytes": 2970
+        "blobs": 23,
+        "bytes": 317755
       }
     }
   },
@@ -65,5 +65,10 @@
     "warning": "Historical 393-row subset only; not incremental proof or token credit"
   },
   "training_ready": false,
-  "kernel_replayed": false
+  "kernel_replayed": false,
+  "custody_audit": {
+    "rules": "Union of prior inventory heuristics and original Foundry RESERVED/RESEARCH_ONLY rules. More restrictive classification wins across all source occurrences. Explicit per-source rights and lineage review still required.",
+    "reclassified_blobs": 28,
+    "readback_invariants": "PASS: unique blob, exact aggregate bytes, row count, no training flags"
+  }
 }
