@@ -1,0 +1,99 @@
+{
+  "schema": "aleph-continuation-stage-contract-v2",
+  "status": "admitted_replayed_ready_for_tpu_v5e1",
+  "training_ready": true,
+  "code": {
+    "prior_runner_commit": "4c03b73c3d66b18d7f95c34b4db6f09508651e23",
+    "recipe_path": "training/aleph_next/candidate01/RECIPE.json",
+    "curriculum_path": "training/data/aleph_10b_mix.json"
+  },
+  "prior": {
+    "hf_checkpoint": "AlephFunk/aleph-10b-stage-100m-checkpoints/runs/stage_100m_tpu_v5e1/group_0383_bd4563db4b30",
+    "checkpoint_directory": "group_0383_bd4563db4b30",
+    "checkpoint_schema": "aleph.direct-a.continuation.v1",
+    "manifest_sha256": "722ea502d031b2b9185ec58271a2e4342d57717a33fe3b5ea67f2ecd89787301",
+    "absolute_positions": 100000000,
+    "optimizer_step": 383,
+    "corpus_index_sha256": "194a8b0febce37de7497c34b9d20c8f1e10879a1065fe297a8da5d4c607ae232"
+  },
+  "stage": {
+    "name": "stage_400m_gold",
+    "start": 100000000,
+    "stop": 400000000,
+    "new_positions": 300000000,
+    "update_group_positions": 262144,
+    "full_groups": 1144,
+    "final_partial_group": 107264,
+    "new_updates": 1145,
+    "expected_absolute_optimizer_step": 1528,
+    "total_supervised_labels": 299811369,
+    "total_packs": 146487,
+    "total_padding": 5376
+  },
+  "release": {
+    "hf_dataset_repo": "AlephFunk/aleph-10b-stage-400m-gold-v1",
+    "stage_subdir": "stage_400m_gold",
+    "dev_subdir": "dev_panel_gold",
+    "stage_index_sha256": "8aeeb3ca7145ce07acf8ffdf54fc13cc79787fba8fd7c4fe93e27fc4aa233868",
+    "stage_replay_sha256": "fe250dfb97cfb74fe03ae5b3337b8b7c0ccc8709f123d190977cd58cd692aaaf",
+    "dev_panel_index_sha256": "727c93abc865f5e53194654253763479c4bb6179eb8e2c9e29017384c9f10da7",
+    "restart_parity_verified": true
+  },
+  "model": {
+    "unique_parameters": 999352320,
+    "context": 2048,
+    "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "vocab": 49152,
+    "core_passes": 2,
+    "answer_passes": 1,
+    "executed_blocks": 24,
+    "precision": "BF16 compute; FP32 master and AdamW moments"
+  },
+  "lr": {
+    "peak": 0.00025,
+    "warmup_positions": 200000000,
+    "stable_until_positions": 16000000000,
+    "decay_end_positions": 20000000000,
+    "ending": 2.5e-05,
+    "clock": "absolute processed nonpadding positions",
+    "at_start": 0.000125,
+    "at_200m": 0.00025,
+    "at_stop": 0.00025
+  },
+  "lanes": [
+    {
+      "id": "open_swe_resolved",
+      "repo": "AlephFunk/open-swe-traces-resolved-research-taste",
+      "positions": 119000000,
+      "train_records": 1795,
+      "dev_positions": 554111
+    },
+    {
+      "id": "openthoughts3_gold",
+      "repo": "AlephFunk/openthoughts3-research-taste-gold",
+      "positions": 15000000,
+      "train_records": 993,
+      "dev_positions": 505779
+    },
+    {
+      "id": "research_taste_gold",
+      "repo": "AlephFunk/research-taste-gold-curated",
+      "positions": 100000000,
+      "train_records": 32630,
+      "dev_positions": 501199
+    },
+    {
+      "id": "teichai_frontier_gold",
+      "repo": "AlephFunk/teichai-frontier-research-taste-gold",
+      "positions": 66000000,
+      "train_records": 6755,
+      "dev_positions": 502990
+    }
+  ],
+  "budget_tpu_v5e1": {
+    "measured_tpu_v5e1_positions_per_second_mean": 5184.3,
+    "measured_tpu_v5e1_units_per_hour": 3.26,
+    "estimated_compute_hours": 16.07,
+    "estimated_compute_units": 52.4
+  }
+}
