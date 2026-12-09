@@ -45,6 +45,13 @@ terminal exact accuracies. Costs below are sums of the residual and two selected
 the cooling pause. The exhaustive tournament actually ran all six arms; replay costs are
 counterfactual and do not establish realized savings. Random is one seeded draw per root.
 
+An independent restricted-view replay reproduced all 384 recorded decisions (six policies on
+64 DEV roots), using diagnostic-only TRAIN records and DEV baseline plus ultimately selected-arm
+diagnostics. It checked that no unselected DEV arm was read and that private score fields were
+unavailable to the policy. This is a post-hoc access check, not a proof of the order in which
+diagnostics were released or of isolation for an external model. The sanitized counts are in
+`docs/dg_meta02_3050_policy_audit.json`.
+
 | Panel | Policy | Score | Short | Long | Regret | Replay seconds/root |
 |---|---|---:|---:|---:|---:|---:|
 | In-family | Random | 0.1218 | 0.1232 | 0.1204 | 0.0113 | 54.14 |
@@ -126,6 +133,7 @@ python -m datagoblin.training_gym.meta_neural --device cuda --out PRIVATE_RUN_DI
   --step-sleep 0.05 --seconds 25200
 python scripts/dg_meta02_aggregate.py PRIVATE_RUN_DIR --out AGGREGATE.json
 python scripts/dg_meta02_audit_sft.py PRIVATE_RUN_DIR --out SFT_AUDIT.json
+python scripts/dg_meta02_audit_policy.py PRIVATE_RUN_DIR --out POLICY_AUDIT.json
 ```
 
 Set `DG_META_GPU_APPROVED=1` only **inside an actually admitted operator-approved lease**. The
