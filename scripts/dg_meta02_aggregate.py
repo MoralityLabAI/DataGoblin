@@ -87,7 +87,23 @@ def summarize(path: Path) -> dict:
             'architecture_means': {arm: {field: mean(r['arms'][arm][field] for r in group)
                                         for field in ('short', 'long', 'score')} for arm in m.ARMS},
             'architecture_paired_contrasts': {},
+            'exploratory_family_contrasts': {},
         }
+        for family in sorted({r['family'] for r in group}):
+            indexes = [i for i, r in enumerate(group) if r['family'] == family]
+            # Avoid publishing aggregates derived from only a handful of private roots.
+            if len(indexes) < 16:
+                continue
+            family_differences = [differences[i] for i in indexes]
+            report['panels'][panel]['exploratory_family_contrasts'][family] = {
+                'n': len(indexes),
+                'adaptive_minus_diag_static': mean(family_differences),
+                'same_selected_arm': sum(records['adaptive'][i]['selected'] ==
+                                         records['diag_static'][i]['selected'] for i in indexes),
+                'positive_roots': sum(d > 0 for d in family_differences),
+                'tied_roots': sum(d == 0 for d in family_differences),
+                'negative_roots': sum(d < 0 for d in family_differences),
+            }
         for left, right in (('prefix_kv', 'shuffled_kv'), ('auxiliary', 'residual')):
             deltas = [r['arms'][left]['score'] - r['arms'][right]['score'] for r in group]
             report['panels'][panel]['architecture_paired_contrasts'][f'{left}_minus_{right}'] = {

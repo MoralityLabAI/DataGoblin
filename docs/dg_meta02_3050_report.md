@@ -12,6 +12,8 @@ roots, with 16 roots per family in each applicable split. Development comprises 
 (add, xor, affine) and 16 permutation-family roots. Each root has all six matched arms. Width was 64,
 four loops, batch 32, 256 updates and 256 examples per scoring length. A 50 ms pause followed every
 update in every arm. Sequence lengths were 7, 11 or 15; the long evaluation used length + 4.
+Within each of add, xor and affine, all TRAIN and DEV roots use the same deterministic task table;
+their root seeds vary initialization, batches and scoring draws. Permutation tables vary by root.
 An independent receipt audit found 112 distinct roots, disjoint TRAIN and DEV root IDs, all six arms
 for every root, and matching recorded updates, parameter counts and token visits within each root.
 The runner resets the same weight and batch seeds across arms; the receipts do not retain initial
@@ -73,6 +75,13 @@ The primary adaptive-minus-diagnostic-static paired difference was **+0.00126** 
 points, well below the provisional +5 point effect. The held-out interval includes zero. The
 bootstrap resamples roots, not families, and does not establish transfer to a population of new
 families. The corresponding adaptive and diagnostic-static costs are nearly equal.
+
+An exploratory post-hoc breakdown gives adaptive-minus-diagnostic-static differences of +0.00098
+on add, -0.00061 on xor and +0.00342 on affine (16 DEV roots each). Adaptive and diagnostic-static
+chose the same final arm on 35 of 48 in-family roots and 12 of 16 permutation roots. These small
+subgroups were examined after seeing the main results; they are not independent confirmations or
+a basis for choosing a family-specific policy. Root resampling also cannot represent variation in
+the fixed in-family task tables.
 
 The exhaustive hindsight ceiling was 0.1331 in-family and 0.1379 on permutation. Headroom above
 the strongest observed nonadaptive policy was only 0.00948 and 0.01294 respectively. The adaptive
