@@ -3,7 +3,7 @@ import json
 import pytest
 
 pytest.importorskip("torch")
-from datagoblin.training_gym import meta_driver_eval as d  # noqa: E402
+from datagoblin.training_gym import meta_driver_eval as d
 
 
 def test_two_turn_custody(tmp_path):

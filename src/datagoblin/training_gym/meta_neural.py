@@ -128,6 +128,8 @@ def fit(family, root, length, arm, cfg, deadline):
         loss.backward()
         nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
+        if cfg.get("step_sleep", 0):
+            time.sleep(cfg["step_sleep"])
     diag = measure(model, table, length, seed_for(root, "diag"), cfg["eval_size"], device, True)
     score = measure(model, table, length, seed_for(root, "score"), cfg["eval_size"], device)["acc"]
     long = measure(model, table, length + 4, seed_for(root, "long"), cfg["eval_size"], device)["acc"]
@@ -165,7 +167,7 @@ def policy(row, train, mode, rng):
             diagnostic = mode in ("diag_static", "adaptive")
             x = features(row, diagnostic)
 
-            def distance(r):
+            def distance(r, x=x, diagnostic=diagnostic, adaptive=adaptive):
                 delta = sum((a - b) ** 2 for a, b in zip(x, features(r, diagnostic), strict=True))
                 if adaptive:
                     delta += sum((v - r["arms"][a]["diag"]["acc"]) ** 2 for a, v in observed.items())
@@ -244,6 +246,8 @@ def main():
     p.add_argument("--batch", type=int, default=32)
     p.add_argument("--eval-size", type=int, default=128)
     p.add_argument("--seconds", type=int, default=1800)
+    p.add_argument("--step-sleep", type=float, default=0.0,
+                   help="optional equal per-update cooling pause in seconds")
     p.add_argument("--train-seed", type=int, default=71)
     p.add_argument("--dev-seed", type=int, default=92)
     p.add_argument("--replay", action="store_true")
@@ -253,7 +257,7 @@ def main():
         return
     if not (1 <= a.roots <= 64 and 1 <= a.steps <= 1024 and a.width in (16, 32, 64, 96)
             and 2 <= a.loops <= 8 and 2 <= a.batch <= 64 and 2 <= a.eval_size <= 512
-            and 1 <= a.seconds <= 28800 and a.train_seed != a.dev_seed):
+            and 1 <= a.seconds <= 28800 and 0 <= a.step_sleep <= 0.25 and a.train_seed != a.dev_seed):
         p.error("unsafe or invalid bounded configuration")
     torch.set_num_threads(2)
     if a.device == "cuda":
