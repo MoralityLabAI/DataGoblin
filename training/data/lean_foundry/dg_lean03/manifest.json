@@ -1,0 +1,74 @@
+{
+  "schema": "dg.lean03.public_reference_index.v1",
+  "date": "2026-12-09",
+  "scope": "24 selected public default branches and 19 selected public open PR heads; no private or unenumerated repos; all records unadmitted",
+  "input_commit": "28b32f555bd42c175b63fa131a38b01b11790166",
+  "input_files": [
+    {
+      "path": "public_inventory_00.json",
+      "git_blob": "4a9d688d2e380c89e1bdea89775cbab01331c765"
+    },
+    {
+      "path": "public_inventory_01.json",
+      "git_blob": "62b5561d2c69c89c49a2dc17eb0a9d7ae45d8128"
+    },
+    {
+      "path": "public_inventory_02.json",
+      "git_blob": "393ee1ed033ac41f42ff147848a5fbfaaad5255a"
+    },
+    {
+      "path": "public_pr_delta_00.json",
+      "git_blob": "3963c000b5af7015c43e422a7ddc0a5c57f44e57"
+    },
+    {
+      "path": "public_pr_delta_01.json",
+      "git_blob": "905a06a394420a749e6d6f2a910838690aab5b50"
+    }
+  ],
+  "defaults": {
+    "repositories": 24,
+    "complete": 24,
+    "lean_paths": 1295,
+    "unique_blobs": 1292
+  },
+  "open_prs": {
+    "heads": 19,
+    "complete": 19,
+    "delta_occurrences": 137,
+    "additional_unique_blobs": 131
+  },
+  "combined": {
+    "unique_repo_paths": 1430,
+    "unique_blobs": 1423,
+    "unique_bytes": 18528705,
+    "lanes": {
+      "reference_candidate": {
+        "blobs": 1300,
+        "bytes": 11309595
+      },
+      "reserved_candidate": {
+        "blobs": 100,
+        "bytes": 6901355
+      },
+      "research_only_quarantine": {
+        "blobs": 23,
+        "bytes": 317755
+      }
+    }
+  },
+  "historical_comparison": {
+    "baseline": "57d8c9901f917be469cb49073b37e3336936634b:training/data/lean_foundry/refreshed_source_inventory.jsonl",
+    "baseline_rows": 393,
+    "baseline_unique_blobs": 393,
+    "overlap": 342,
+    "not_in_baseline": 1081,
+    "warning": "Historical 393-row subset only; not incremental proof or token credit"
+  },
+  "training_ready": false,
+  "kernel_replayed": false,
+  "custody_audit": {
+    "rules": "Union of prior inventory heuristics and original Foundry RESERVED/RESEARCH_ONLY rules. More restrictive classification wins across all source occurrences. Explicit per-source rights and lineage review still required.",
+    "reclassified_blobs": 28,
+    "readback_invariants": "PASS: unique blob, exact aggregate bytes, row count, no training flags"
+  }
+}
