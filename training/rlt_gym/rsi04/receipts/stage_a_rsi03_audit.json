@@ -1,0 +1,135 @@
+{
+  "attribution_corrections": [
+    {
+      "dg_rsi_04_remediation": "Stage D executes a full 2x2 factorial crossing {frozen, moving} teacher weights with {frozen, genuinely regenerated on-policy} reference text between rounds.",
+      "finding": "RSI-03 Arms C and F updated teacher weights online (moving teacher weights) while keeping the reference completion string and prior-attempt prompt text fixed from Stage B (cached reference text).",
+      "id": "AUDIT-01-moving-weights-vs-regenerated-text",
+      "verified_in_rsi03_source": true
+    },
+    {
+      "dg_rsi_04_remediation": "All unverified arms in DG-RSI-04 use strictly verifier-free model-chosen attempt-1 priors (c1 = argmax, zero gold filtering), strictly separated from privileged verified-reference arms.",
+      "finding": "RSI-03 resident_gym selected best_wrong by filtering out gold_idx using exact verdicts, giving unverified Arms B/C/D an implicitly verifier-selected wrong prior context even though their completion targets were unverified.",
+      "id": "AUDIT-02-implicit-verifier-in-best-wrong-prior",
+      "verified_in_rsi03_source": true
+    },
+    {
+      "dg_rsi_04_remediation": "All DG-RSI-04 stages keep these five metrics in strictly separate schema fields.",
+      "finding": "RSI-03 reported candidate ranking, open-ended generation, stochastic expected accuracy, greedy argmax accuracy, and verifier-gated pass@k across tables.",
+      "id": "AUDIT-03-metric-decomposition",
+      "rsi03_separated_dev_metrics_cal": {
+        "candidate_ranking_greedy_acc_d1": 0.359375,
+        "candidate_ranking_stochastic_expected_acc_d1": 0.308442,
+        "free_running_gate_passed": false,
+        "open_ended_exact_verified_rate": 0.0,
+        "open_ended_json_parsed_rate": 0.0,
+        "verifier_assisted_best_of_4_acc": 0.59375,
+        "verifier_assisted_expected_pass_at_4": 0.749799
+      }
+    },
+    {
+      "dg_rsi_04_remediation": "DG-RSI-04 directly measures actual fitted student inference wall/CPU latency (both PyTorch LoRA and merged Q4-P16 resident VNNI) before making end-to-end compression claims.",
+      "finding": "RSI-03's 6.27x combined speedup (4.12x d4/d1 x 1.5214x K06) is a multiplicative projection; actual post-fit student inference runtime with adapters or merged weights was not separately timed on the resident runtime.",
+      "id": "AUDIT-04-projected-vs-measured-compression-speedup",
+      "reclassified_label": "multiplicative_projection_not_measured_student_runtime",
+      "rsi03_projected_combined_speedup": 6.2741
+    },
+    {
+      "dg_rsi_04_remediation": "Stage F trains marginal-utility V(x,R) controllers with explicit feature-acquisition costs and residualized BPD; Stages C-E use streaming BF16 loading + gradient checkpointing / microbatching to stay well below 6500 MiB.",
+      "finding": "RSI-03 BPD error controller (AUC=0.908802) added only +0.0016 AUC over family_only (0.907211), and Stage E peaked at 8095 MiB / 8192 MiB (only 97 MiB headroom).",
+      "id": "AUDIT-05-bpd-vs-family-only-and-training-ram-headroom",
+      "rsi03_train_headroom_mib": 97,
+      "rsi03_train_peak_mib": 8095
+    }
+  ],
+  "audit_digest": "1ece1062a295f3c7387d5ccfc15fbb3fcbcf66e56270ded97a853e72d2f6d463",
+  "local_checkpoint_ladder": [
+    {
+      "label": "aleph_10m_step39",
+      "local_available": true,
+      "packed_q4_ready": true,
+      "source_sha256": "2e40e32da6a6d975fbd7dc7bd56cd440321531e2e755b9bcc215a289c64232a8",
+      "step": 39,
+      "tokens_seen": 10000000
+    },
+    {
+      "label": "aleph_100m_step383",
+      "local_available": true,
+      "packed_q4_ready": true,
+      "source_sha256": "1f226c608302a12b3535a90575342f88a4c4fb7f7acc2caa3b50ce71e1e96991",
+      "step": 383,
+      "tokens_seen": 100000000
+    },
+    {
+      "label": "aleph_400m_gold_v1",
+      "local_available": true,
+      "packed_q4_ready": true,
+      "selected_primary_backbone": true,
+      "source_sha256": "921210cf82c3f882ebfd39fde41e8c50287fb3d0780e274c44520cceed078e6a",
+      "step": 999,
+      "tokens_seen": 400000000
+    },
+    {
+      "label": "aleph_1b_next450m_step2420",
+      "local_available": false,
+      "note": "Only TPU metadata JSON present locally; weights not present on disk and not downloaded per policy.",
+      "source_sha256": "54cd8cef41e3759cbc0b8dff3d402d4e5cd7a91538adc7ed249c7c6bd3f706ae",
+      "step": 2420,
+      "tokens_seen": 1000000000
+    }
+  ],
+  "rsi03_arm_summary_dev_evidence": {
+    "A_verified_sft": {
+      "cal_expected_acc": 0.296141,
+      "cal_greedy_acc": 0.421875,
+      "cal_greedy_delta_vs_base": 0.046875
+    },
+    "B_fixed_reference_kl": {
+      "cal_expected_acc": 0.307469,
+      "cal_greedy_acc": 0.375,
+      "cal_greedy_delta_vs_base": 0.0
+    },
+    "C_moving_reference_kl": {
+      "cal_expected_acc": 0.309154,
+      "cal_greedy_acc": 0.203125,
+      "cal_greedy_delta_vs_base": -0.171875
+    },
+    "D_shuffled_reference_kl": {
+      "cal_expected_acc": 0.30786,
+      "cal_greedy_acc": 0.34375,
+      "cal_greedy_delta_vs_base": -0.03125
+    },
+    "E_verifier_guided_fixed_ref": {
+      "cal_expected_acc": 0.307085,
+      "cal_greedy_acc": 0.390625,
+      "cal_greedy_delta_vs_base": 0.015625
+    },
+    "F_verifier_guided_moving_ref": {
+      "cal_expected_acc": 0.302517,
+      "cal_greedy_acc": 0.25,
+      "cal_greedy_delta_vs_base": -0.125
+    },
+    "G_mixed_sft_recursive_kl": {
+      "cal_expected_acc": 0.29542,
+      "cal_greedy_acc": 0.375,
+      "cal_greedy_delta_vs_base": 0.0
+    }
+  },
+  "rsi03_base_commit": "b8dbde2a5a9d4cd899f9e63057b61e1543995c53",
+  "rsi03_pr": {
+    "number": 262,
+    "status": "opened_on_pr_190",
+    "url": "http<redacted>/262"
+  },
+  "rsi03_receipt_digests_preserved_immutable": {
+    "ranked_followup_experiments.json": "5dc9335bbc46bc9c2530756f7a91b6ff748cfd36b2ea361575e5edc2df82887f",
+    "resource_cap_summary.json": "dab42f32a1e705340ad28f578807054b01e303f672690b26adafa28a394f2424",
+    "stage_b_reasoning_gym.json": "1157df41eb7c19784e409fc4c5eb28621c56418a3bfc97d1019abf432b6eb895",
+    "stage_c_qualification.json": "2cc855fb4afe610646bfb6ee9c9ce5cc442b5a81a96632d551184d085cba4f7c",
+    "stage_e_student_fit.json": "8ff9f19a1d35bbe570f6912c07f4c58b76293bb695e772aa4c07fcf83993c4b9",
+    "stage_f_bpd_controller.json": "54eb85e521240379f576b75cd70f104edf771f5dda94aae1e0ce0112309b1c13",
+    "stage_g_compactification.json": "75e4b033a2ef060f2abff2aa41eb78999f1abe4c5e9761b624d8d3617a16a6a6",
+    "stage_h_runtime_profiling.json": "c4df94f19bff35274438fcc7a51426d322627df8aa25f66fa92b5918f0476da8",
+    "training_bank_manifest.json": "d73b43eb03fb0944c98087c2d1360fc42890f9f859e72b8352cdf114e5ce1ab4"
+  },
+  "schema": "dg-rsi-04.stage_a_audit.v1"
+}
