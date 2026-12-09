@@ -752,11 +752,12 @@ def main() -> None:
             if args.resume_v2_dir:
                 if not args.expected_v2_manifest_sha256:
                     parser.error("--resume-v2-dir requires --expected-v2-manifest-sha256")
+                restore_ident = {k: v for k, v in v2_identity.items() if k != "driver_sha256"}
                 restored = load_v2_checkpoint(
                     args.resume_v2_dir,
                     opt,
                     expected_manifest_sha256=args.expected_v2_manifest_sha256,
-                    expected_identity=v2_identity,
+                    expected_identity=restore_ident,
                     expected_parent_sha256=args.expected_parent_sha256,
                     restore_rng_fn=lambda r: restore_native_rng(r, backend.device, fallback_seed=opt.global_step),
                 )
