@@ -45,6 +45,24 @@ python -m datagoblin.training_gym.meta_driver_eval advance --run runs/meta02-nig
 python -m datagoblin.training_gym.meta_driver_eval score --run runs/meta02-night --first runs/meta02-driver/first_predictions.jsonl --second runs/meta02-driver/second_predictions.jsonl --out runs/meta02-driver/score.json
 ```
 
+`scripts/dg_meta02_relay.py` can forward staged requests to an already-running, operator-verified
+isolated loopback endpoint. It reads no root receipts, sends only the staged messages, records each
+response or failure locally, and writes invalid actions for malformed or missing responses. For
+example, after `stage`, use a fresh predictions file and audit file for each turn:
+
+```bash
+python scripts/dg_meta02_relay.py --requests runs/meta02-driver/first_requests.jsonl \
+  --predictions runs/meta02-driver/first_predictions.jsonl --audit runs/meta02-driver/first_audit.jsonl \
+  --base-url http://127.0.0.1:PORT/v1 --model MODEL_ID --deadline DEADLINE_UNIX
+# Run advance above, then relay second_requests.jsonl into fresh second_predictions.jsonl and audit.
+```
+
+The relay is not a model sandbox, resource cap, lease, or outer watchdog. Before using it, verify
+that the model process has no access to private development receipts, that its endpoint is the
+intended driver, and that the operator-owned process-tree limits and deadline are in force. Keep
+requests, audits and predictions outside Git. A synthetic loopback fixture checks the two-turn
+wiring; fixture actions are not model evidence.
+
 Train-only SFT rows can feed a separate GDK self_adapter pilot if a compatible checkpoint and verified resource-cap wrapper already exist. Compare base vs adapter on the same untouched evaluation roots under the same two-query budget. Keep driver adaptation optional; don't run a larger checkpoint simultaneously with the student campaign on the 4 GB card. A few hundred SFT rows are a pilot, not a general research curriculum.
 
 ## Report and custody
