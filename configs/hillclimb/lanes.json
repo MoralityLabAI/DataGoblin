@@ -62,6 +62,7 @@
       "patience": 0,
       "max_moves": 20,
       "recipes": [
+        "dg_meta02_smoke",
         "dg_demo",
         "dg_validate",
         "gym_demo",
@@ -109,6 +110,17 @@
     }
   },
   "recipes": {
+    "dg_meta02_smoke": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "2G"},
+      "description": "DG-META-02 checkpoint-free CPU smoke: six recurrent attention arms, exact labels and policy replay. Development only.",
+      "argv": ["{python}", "-m", "datagoblin.training_gym.meta_neural",
+               "--out", "{out}/meta", "--device", "cpu", "--roots", "1", "--steps", "2",
+               "--width", "16", "--loops", "2", "--batch", "4", "--eval-size", "8", "--seconds", "120"],
+      "mkdir_out": true,
+      "params": {}
+    },
     "slt_radius": {
       "tier": "offline",
       "timeout_seconds": 300,
