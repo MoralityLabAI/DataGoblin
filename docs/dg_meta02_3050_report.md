@@ -95,8 +95,12 @@ the current near-chance results.
 ## SFT, checks and reproduction
 
 Replay produced 288 chat SFT rows: six hindsight diagnostic-choice labels for each of 48 TRAIN
-roots. The export was checked to contain only TRAIN root IDs and `split=train`; it is kept outside
-Git. These are hindsight labels, not independent verification. No listed local driver endpoint or
+roots. A separate audit checked disjoint TRAIN/DEV root IDs, the six expected observation histories
+per TRAIN root, chat fields and system text, and every chosen label against that TRAIN root's
+diagnostic receipts. The export SHA-256 is
+`885dc390407d1ab9a021d4242221da0d73d7e179f5b803a6024711b9cbd6ef68`; the export remains outside
+Git. The sanitized audit counts are in `docs/dg_meta02_3050_sft_audit.json`. These are hindsight
+labels, not independent verification. No listed local driver endpoint or
 identified compatible DataGoblin checkpoint and resource-capped inference wrapper was available,
 so no actual driver evaluation or adapter comparison was performed. With near-chance students and
 insufficient headroom, adapter training was not warranted. Promotion remains disabled.
@@ -121,6 +125,7 @@ python -m datagoblin.training_gym.meta_neural --device cuda --out PRIVATE_RUN_DI
   --roots 16 --steps 256 --width 64 --loops 4 --batch 32 --eval-size 256 \
   --step-sleep 0.05 --seconds 25200
 python scripts/dg_meta02_aggregate.py PRIVATE_RUN_DIR --out AGGREGATE.json
+python scripts/dg_meta02_audit_sft.py PRIVATE_RUN_DIR --out SFT_AUDIT.json
 ```
 
 Set `DG_META_GPU_APPROVED=1` only **inside an actually admitted operator-approved lease**. The
