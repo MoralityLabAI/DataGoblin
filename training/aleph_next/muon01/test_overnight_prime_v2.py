@@ -21,7 +21,9 @@ from continuation_checkpoint import (  # noqa: E402
 from real_data_continuation import _prune_old_v2_generations  # noqa: E402
 
 
-def _make_tiny_opt(muon_variant: str = "prime_v012") -> tuple[torch.nn.Module, ContinuationHybridOptimizer]:
+def _make_tiny_opt(
+    muon_variant: str = "prime_v012", *, gpu_resident: bool = False
+) -> tuple[torch.nn.Module, ContinuationHybridOptimizer]:
     torch.manual_seed(2026)
     net = torch.nn.Module()
     net.embed = torch.nn.Embedding(16, 8)
@@ -39,6 +41,7 @@ def _make_tiny_opt(muon_variant: str = "prime_v012") -> tuple[torch.nn.Module, C
         muon_step=0,
         absolute_positions=2662564864,
         muon_variant=muon_variant,
+        gpu_resident=gpu_resident,
     )
     # Seed realistic nonzero inherited AdamW moments on embedding/norm
     for name, _w in opt.named:
@@ -171,3 +174,37 @@ def test_prune_old_v2_generations_keeps_two_and_protects_latest_and_dev_passed(t
     removed = _prune_old_v2_generations(tmp_path, keep=2, protected_dirs={d1, d3})
     assert removed == ["v2_step_10191_bbb"]
     assert d1.exists() and not d2.exists() and d3.exists()
+
+
+def test_gpu_resident_matches_streamed_prime_v012(tmp_path: Path) -> None:
+    """Device-resident optimizer path matches streamed host path to exact 0.0 FP32 diff."""
+    net_s, opt_s = _make_tiny_opt("prime_v012", gpu_resident=False)
+    net_g, opt_g = _make_tiny_opt("prime_v012", gpu_resident=True)
+    recs_s = [_step_fake_group(net_s, opt_s, seed=seed) for seed in (1, 2)]
+    recs_g = [_step_fake_group(net_g, opt_g, seed=seed) for seed in (1, 2)]
+
+    ident = {
+        "recipe": "r",
+        "tokenizer": "t",
+        "index": "i",
+        "replay": "rp",
+        "prior_manifest": "parent_sha",
+        "arm": "muon",
+        "migration_policy": "zero",
+        "muon_variant": "prime_v012",
+        "momentum_convention": "prime_unnormalized",
+    }
+    parent_lineage = {"manifest_sha256": "parent_sha", "step": 10159, "absolute_positions": 2662564864}
+    policy = {"policy": "zero"}
+    ds, shas = save_v2_checkpoint(
+        tmp_path / "streamed", opt_s, identity=ident, parent_lineage=parent_lineage,
+        migration_policy=policy, stage_cursor={"groups_completed": 2}, records=recs_s, rng_state={},
+    )
+    dg, shag = save_v2_checkpoint(
+        tmp_path / "resident", opt_g, identity=ident, parent_lineage=parent_lineage,
+        migration_policy=policy, stage_cursor={"groups_completed": 2}, records=recs_g, rng_state={},
+    )
+    cmp_res = compare(ds, shas, dg, shag)
+    for k, val in cmp_res["relative_l2_tensor_difference"].items():
+        assert val == 0.0, f"expected 0.0 diff for {k}, got {val}"
+

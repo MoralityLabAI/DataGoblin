@@ -122,6 +122,7 @@ class ContinuationHybridOptimizer(StreamedHostOptimizer):
         absolute_positions: int = 0,
         muon_lr_multiplier: float = 1.0,
         muon_variant: str = "vanilla",
+        gpu_resident: bool = False,
     ) -> None:
         if global_step < 0 or adamw_step < 0 or muon_step < 0 or absolute_positions < 0:
             raise ValueError("clocks and absolute_positions must be non-negative")
@@ -129,7 +130,7 @@ class ContinuationHybridOptimizer(StreamedHostOptimizer):
             raise ValueError("muon_lr_multiplier must be finite and positive")
         if muon_variant not in VARIANTS:
             raise ValueError(f"unknown muon_variant: {muon_variant}")
-        super().__init__(masters, working, arm=arm, chunk_elements=chunk_elements)
+        super().__init__(masters, working, arm=arm, chunk_elements=chunk_elements, gpu_resident=gpu_resident)
         self.global_step = int(global_step)
         self.adamw_step = int(adamw_step)
         self.muon_step = int(muon_step)
@@ -198,6 +199,32 @@ class ContinuationHybridOptimizer(StreamedHostOptimizer):
                 guard()
                 acc = self.grad_acc[name]
                 m, v = self.moments[name]
+                if self.gpu_resident:
+                    g = acc * clip
+                    if self.muon[name]:
+                        nes = nesterov_input(m, g, self.muon_variant)
+                        t = time.perf_counter()
+                        payload = direction_payload(nes, self.muon_variant)
+                        if self.muon_variant == "vanilla":
+                            u = ns_direction(payload).float()
+                        else:
+                            u = direction_kernel(self.muon_variant)(payload).float()
+                        ns_s += time.perf_counter() - t
+                        w.mul_(1.0 - lr * 0.1).add_(
+                            u,
+                            alpha=-lr * self.muon_lr_multiplier * 0.2 * math.sqrt(max(w.shape)),
+                        )
+                        del g, nes, payload, u
+                    else:
+                        if v is None:
+                            raise ValueError("missing AdamW variance")
+                        decay = 0.1 if w.ndim >= 2 else 0.0
+                        m.lerp_(g, 0.1)
+                        v.mul_(0.95).addcmul_(g, g, value=0.05)
+                        w.mul_(1.0 - lr * decay)
+                        w.add_((-lr / bc1) * m / (v.sqrt() / bc2 + 1e-8))
+                        del g
+                    continue
                 if self.muon[name]:
                     t = time.perf_counter()
                     g = acc.to("cpu", copy=True).mul_(clip)
@@ -239,6 +266,14 @@ class ContinuationHybridOptimizer(StreamedHostOptimizer):
                             raise FloatingPointError(f"nonfinite AdamW update: {name}")
                         del g, ws, ms, vs
             guard()
+            if self.gpu_resident:
+                self.sync()
+                for name, w in self.named:
+                    m, v = self.moments[name]
+                    if not bool(torch.isfinite(w).all()) or not bool(torch.isfinite(m).all()):
+                        raise FloatingPointError(f"nonfinite GPU-resident update: {name}")
+                    if v is not None and not bool(torch.isfinite(v).all()):
+                        raise FloatingPointError(f"nonfinite GPU-resident AdamW variance: {name}")
             t = time.perf_counter()
             self.sync_weights()
             h2d_s = time.perf_counter() - t

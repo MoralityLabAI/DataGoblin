@@ -251,6 +251,7 @@ def run_native_stage_group(
     expected_step_meta: dict[str, Any],
     cfg: dict[str, Any],
     device: torch.device,
+    microbatch_packs: int = 1,
     guard: Callable[[], None] = lambda: None,
 ) -> dict[str, Any]:
     """Collect and execute one verified native StageMixedStream group using canonical tensors() & end-of-group LR."""
@@ -272,9 +273,18 @@ def run_native_stage_group(
     opt.zero()
     started = time.monotonic()
     total_loss = 0.0
-    for _lane, pack, _k in packs:
+    mb = max(1, int(microbatch_packs))
+    for i in range(0, len(packs), mb):
         guard()
-        ids, docpos, seg, labels = tensors(pack, device, stream.context)
+        chunk = packs[i : i + mb]
+        if len(chunk) == 1:
+            ids, docpos, seg, labels = tensors(chunk[0][1], device, stream.context)
+        else:
+            ts = [tensors(p[1], device, stream.context) for p in chunk]
+            ids = torch.cat([t[0] for t in ts], dim=0)
+            docpos = torch.cat([t[1] for t in ts], dim=0)
+            seg = torch.cat([t[2] for t in ts], dim=0)
+            labels = torch.cat([t[3] for t in ts], dim=0)
         loss = fwd(ids, docpos, seg, labels)
         (loss / total_labels).backward()
         total_loss += float(loss.detach().cpu())
@@ -529,6 +539,10 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--dev-every-groups", type=int, choices=range(1, 129), default=38)
     p.add_argument("--max-dev-regression-nats", type=float, default=0.15)
     p.add_argument("--baseline-dev-nll", type=float)
+    p.add_argument("--microbatch-packs", type=int, choices=(1, 2, 4, 8, 16), default=1)
+    p.add_argument("--gpu-resident", action="store_true")
+    p.add_argument("--no-remat", action="store_true")
+    p.add_argument("--compile-cuda", action="store_true")
     p.add_argument("--gpu-cap-gib", type=float, default=12.5)
     p.add_argument("--host-reserve-gib", type=float, default=1.5)
     p.add_argument("--wall-seconds", type=int, default=1800)
@@ -585,7 +599,10 @@ def _prune_old_v2_generations(
     unprotected = [d for d in dirs if d.resolve() not in prot_set]
     excess = len(dirs) - keep
     for cand in unprotected[: max(0, excess)]:
-        shutil.rmtree(cand, ignore_errors=False)
+        if cand.is_symlink():
+            cand.unlink()
+        else:
+            shutil.rmtree(cand, ignore_errors=False)
         removed.append(cand.name)
     return removed
 
@@ -598,7 +615,7 @@ def main() -> None:
         args.execute
         and args.outer_watchdog_confirmed
         and 0 < args.wall_seconds <= max_wall
-        and 0 < args.gpu_cap_gib <= 13.0
+        and 0 < args.gpu_cap_gib <= 76.0
         and 1.0 <= args.host_reserve_gib <= 8.0
         and math.isfinite(args.muon_lr_multiplier)
         and args.muon_lr_multiplier > 0
@@ -693,8 +710,10 @@ def main() -> None:
         print(json.dumps(row, allow_nan=False), flush=True)
 
     backend = LocalCUDABackend()
-    if "5080" not in backend.identity["hardware"] or backend.identity["compute_capability"] != "12.0":
-        raise RuntimeError("expected RTX 5080 sm_120")
+    if int(str(backend.identity["compute_capability"]).split(".")[0]) < 8:
+        raise RuntimeError(
+            f"expected sm_80+ CUDA GPU, got {backend.identity['hardware']} sm_{backend.identity['compute_capability']}"
+        )
     if not torch.cuda.is_bf16_supported() or backend.identity["memory_free_at_start"] < cap + GIB:
         raise RuntimeError("BF16 or free VRAM preflight failed")
     torch.cuda.set_per_process_memory_fraction(cap / backend.identity["memory_limit"], 0)
@@ -728,7 +747,13 @@ def main() -> None:
         v2_identity["momentum_convention"] = "prime_unnormalized"
 
     net = Aleph(2048, 49152, heads=16, kv=4, core_ff=8960)
-    masters = [(n, p.detach()) for n, p in net.named_parameters()]
+    if args.gpu_resident:
+        masters = [
+            (n, p.detach().to(device=backend.device, dtype=torch.float32).clone())
+            for n, p in net.named_parameters()
+        ]
+    else:
+        masters = [(n, p.detach()) for n, p in net.named_parameters()]
     prepare_tpu_working_model(net, backend.device)
     opt = ContinuationHybridOptimizer(
         masters,
@@ -736,12 +761,44 @@ def main() -> None:
         arm=args.arm,
         muon_lr_multiplier=args.muon_lr_multiplier,
         muon_variant=args.muon_variant,
+        gpu_resident=args.gpu_resident,
     )
-    fwd = make_tpu_loss_fn(net, compile_tpu=False, remat=True)
+    use_remat = not args.no_remat
+    if args.compile_cuda:
+        from packing import sdpa_mask
+        from restart import schedule
+        from torch.utils.checkpoint import checkpoint as _ckpt
+        from tpu_backend import _tpu_block_op, _tpu_head_loss_op
+
+        _blk_compiled = torch.compile(_tpu_block_op, backend="inductor")
+        _head_compiled = torch.compile(_tpu_head_loss_op, backend="inductor")
+
+        def fwd(ids: torch.Tensor, pos: torch.Tensor, seg: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
+            h = net.embed(ids).float()
+            mask = sdpa_mask(seg)
+            for i in schedule(2, 1):
+                blk = net.blocks[i]
+                bargs = (
+                    h, pos, mask, blk.n1, blk.q.weight, blk.kp.weight, blk.v.weight,
+                    blk.o.weight, blk.n2, blk.gate.weight, blk.up.weight, blk.down.weight,
+                    blk.h, blk.kv, blk.k,
+                )
+                h = (
+                    _ckpt(_blk_compiled, *bargs, use_reentrant=False, preserve_rng_state=False)
+                    if use_remat
+                    else _blk_compiled(*bargs)
+                )
+            return _head_compiled(h, net.norm, net.embed.weight, y)
+    else:
+        fwd = make_tpu_loss_fn(net, compile_tpu=False, remat=use_remat)
     emit(
         "preflight",
         phase=args.phase,
         arm=args.arm,
+        gpu_resident=args.gpu_resident,
+        microbatch_packs=args.microbatch_packs,
+        remat=use_remat,
+        compile_cuda=args.compile_cuda,
         placement=placement,
         identity=v2_identity,
         hardware=backend.identity,
@@ -752,7 +809,8 @@ def main() -> None:
             if args.resume_v2_dir:
                 if not args.expected_v2_manifest_sha256:
                     parser.error("--resume-v2-dir requires --expected-v2-manifest-sha256")
-                restore_ident = {k: v for k, v in v2_identity.items() if k != "driver_sha256"}
+                skip_keys = {"driver_sha256", "index", "replay"} if args.allow_stage_transition else {"driver_sha256"}
+                restore_ident = {k: v for k, v in v2_identity.items() if k not in skip_keys}
                 restored = load_v2_checkpoint(
                     args.resume_v2_dir,
                     opt,
@@ -771,7 +829,7 @@ def main() -> None:
                     stack=stack,
                     parent_cursor=restored["state"]["cursor"],
                     parent_absolute_positions=opt.absolute_positions,
-                    allow_stage_transition=False,
+                    allow_stage_transition=args.allow_stage_transition,
                 )
                 emit("restored_v2", manifest_sha256=restored["manifest_sha256"], mode=mode, clocks=opt.clocks())
             else:
@@ -838,6 +896,7 @@ def main() -> None:
                     expected_step_meta=replay["steps"][g_idx],
                     cfg=cfg,
                     device=backend.device,
+                    microbatch_packs=args.microbatch_packs,
                     guard=guard,
                 )
                 if not math.isfinite(g["loss"]) or not math.isfinite(g["grad_norm"]):
@@ -1106,6 +1165,7 @@ def main() -> None:
                     expected_step_meta=replay["steps"][g_idx],
                     cfg=cfg,
                     device=backend.device,
+                    microbatch_packs=args.microbatch_packs,
                     guard=guard,
                 )
                 realized_positions += int(g["positions"])

@@ -33,11 +33,12 @@ class StreamedHostOptimizer:
     AdamW works in flat chunks; Muon uses one complete physical matrix at a time.
     """
 
-    def __init__(self, masters, working, *, arm, chunk_elements=2**20):
+    def __init__(self, masters, working, *, arm, chunk_elements=2**20, gpu_resident=False):
         if arm not in ARMS or not 1 <= chunk_elements <= 2**22:
             raise ValueError("invalid optimizer or chunk size")
         self.arm = arm
         self.chunk_elements = chunk_elements
+        self.gpu_resident = bool(gpu_resident)
         self.named = list(masters)
         self.device_named = list(working)
         if not self.named or len({n for n, _ in self.named}) != len(self.named):
@@ -53,11 +54,12 @@ class StreamedHostOptimizer:
         self.accumulated = 0
         self.failed = False
         self.device = self.device_named[0][1].device
+        expected_master_device = self.device if self.gpu_resident else torch.device("cpu")
         for (name, w), (dev_name, p) in zip(self.named, self.device_named, strict=True):
             if (name != dev_name or w.shape != p.shape or w.dtype != torch.float32
-                    or w.device.type != "cpu" or p.device != self.device
+                    or w.device != expected_master_device or p.device != self.device
                     or not w.is_contiguous() or not p.is_contiguous()
-                    or (p.device.type == "cpu" and w.data_ptr() == p.data_ptr())):
+                    or (w.device == p.device and w.data_ptr() == p.data_ptr())):
                 raise ValueError(f"master/working mismatch: {name}")
             self.muon[name] = uses_muon(arm, name, w.shape)
             self.moments[name] = (torch.zeros_like(w), None if self.muon[name] else torch.zeros_like(w))
@@ -77,9 +79,12 @@ class StreamedHostOptimizer:
     def sync_weights(self):
         self._check()
         for (_, w), (_, p) in zip(self.named, self.device_named, strict=True):
-            for lo in range(0, w.numel(), self.chunk_elements):
-                hi = lo + self.chunk_elements
-                p.view(-1)[lo:hi].copy_(w.view(-1)[lo:hi])
+            if self.gpu_resident:
+                p.copy_(w)
+            else:
+                for lo in range(0, w.numel(), self.chunk_elements):
+                    hi = lo + self.chunk_elements
+                    p.view(-1)[lo:hi].copy_(w.view(-1)[lo:hi])
         self.sync()
 
     @torch.no_grad()
