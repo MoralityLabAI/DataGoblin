@@ -12,6 +12,10 @@ roots, with 16 roots per family in each applicable split. Development comprises 
 (add, xor, affine) and 16 permutation-family roots. Each root has all six matched arms. Width was 64,
 four loops, batch 32, 256 updates and 256 examples per scoring length. A 50 ms pause followed every
 update in every arm. Sequence lengths were 7, 11 or 15; the long evaluation used length + 4.
+An independent receipt audit found 112 distinct roots, disjoint TRAIN and DEV root IDs, all six arms
+for every root, and matching recorded updates, parameter counts and token visits within each root.
+The runner resets the same weight and batch seeds across arms; the receipts do not retain initial
+weights or training batches, so the audit cannot independently compare those tensors.
 
 The paced job took 12,160 seconds (3 h 22 min 40 s), including cooling pauses and replay, and
 completed at 02:27 Taipei time on December 10, before the 06:29 outer deadline. Completed fits sum
