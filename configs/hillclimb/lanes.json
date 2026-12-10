@@ -56,10 +56,83 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "rsi_runtime_fixture"]
+      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo", "rsi_runtime_fixture", "dg_rsi_03_fixture"]
+    },
+    "anchored_distillation": {
+      "title": "Anchored recursive distillation (DG-RSI-04)",
+      "climbs": "Verified calibration accuracy of real-weight anchored RSI (SFT + alpha*gate*RSI_KL + beta*KL_to_base) while retaining general text NLL.",
+      "metric": {"name": "anchored_cal_accuracy", "direction": "up", "min_delta": 0.02, "split": "calibration"},
+      "patience": 3,
+      "max_moves": 16,
+      "recipes": ["dg_rsi_04_anchored_fixture"]
+    },
+    "productive_recurrence": {
+      "title": "Productive internal recurrence routing (DG-RSI-04)",
+      "climbs": "Marginal utility V(x,R) routing accuracy-cost frontier across R=1/2/3/4 with feature acquisition costs charged.",
+      "metric": {"name": "productive_recurrence_expected_acc", "direction": "up", "min_delta": 0.01, "split": "calibration"},
+      "patience": 3,
+      "max_moves": 16,
+      "recipes": ["dg_rsi_04_recurrence_fixture"]
+    },
+    "runtime_superdispatch": {
+      "title": "RSI-RUNTIME-08 opt-in VNNI super-dispatch",
+      "climbs": "Same-ISA parity-qualified decode/prefill/rollout throughput over default VNNI under below-normal host contention.",
+      "metric": {"name": "superdispatch_b1_speedup", "direction": "up", "min_delta": 0.03, "split": "dev"},
+      "patience": 3,
+      "max_moves": 12,
+      "recipes": ["dg_rsi_04_superdispatch_fixture", "rsi_runtime_fixture"]
     }
   },
   "recipes": {
+    "dg_rsi_04_anchored_fixture": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "1G"},
+      "description": "Offline DG-RSI-04 anchored distillation split-custody and RSI-03 audit fixture.",
+      "argv": ["{python}", "-m", "training.rlt_gym.rsi04.run_dg_rsi_04", "--fixture", "anchored_distillation", "--seed", "{seed}", "--out", "{out}"],
+      "params": {
+        "seed": {"type": "int", "min": 0, "max": 2147483647, "default": 20261202}
+      },
+      "produces": {
+        "anchored_cal_accuracy": {"artifact": "anchored_distillation_fixture.json", "pointer": "/anchored_cal_accuracy", "split": "calibration"}
+      }
+    },
+    "dg_rsi_04_recurrence_fixture": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "1G"},
+      "description": "Offline DG-RSI-04 productive internal recurrence (R=1..4) acquisition-cost fixture.",
+      "argv": ["{python}", "-m", "training.rlt_gym.rsi04.run_dg_rsi_04", "--fixture", "productive_recurrence", "--seed", "{seed}", "--out", "{out}"],
+      "params": {
+        "seed": {"type": "int", "min": 0, "max": 2147483647, "default": 20261202}
+      },
+      "produces": {
+        "productive_recurrence_expected_acc": {"artifact": "productive_recurrence_fixture.json", "pointer": "/productive_recurrence_expected_acc", "split": "calibration"}
+      }
+    },
+    "dg_rsi_04_superdispatch_fixture": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "1G"},
+      "description": "Offline RSI-RUNTIME-08 super-dispatch policy and FG-X5 compatibility fixture.",
+      "argv": ["{python}", "-m", "training.rlt_gym.rsi04.run_dg_rsi_04", "--fixture", "runtime_superdispatch", "--seed", "{seed}", "--out", "{out}"],
+      "params": {
+        "seed": {"type": "int", "min": 0, "max": 2147483647, "default": 20261202}
+      },
+      "produces": {
+        "superdispatch_b1_speedup": {"artifact": "runtime_superdispatch_fixture.json", "pointer": "/superdispatch_b1_speedup", "split": "dev"}
+      }
+    },
+    "dg_rsi_03_fixture": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "1G"},
+      "description": "Offline RSI-RUNTIME-07 / DG-RSI-03 split-custody and K06-disjointness fixture for the resident recursive reasoning gym.",
+      "argv": ["{python}", "-m", "training.rlt_gym.rsi03.run_dg_rsi_03", "--fixture", "--seed", "{seed}", "--out", "{out}"],
+      "params": {
+        "seed": {"type": "int", "min": 0, "max": 2147483647, "default": 20261201}
+      }
+    },
     "rsi_runtime_fixture": {
       "tier": "offline",
       "timeout_seconds": 300,

@@ -1,0 +1,63 @@
+{
+  "all_runs_within_ram_cap": true,
+  "final_pipeline_exit_zero": true,
+  "memory_engineering_note": "Initial safe_open mmap of FP32 model.safetensors committed 7,958 MiB VMS on Windows and tripped the 8,192 MiB Job Object cap at 8,224 MiB before optimization. Replacing safe_open with a zero-mmap 32 MiB chunked streaming safetensors reader cut commit charge by 3,770 MiB (to 4,193 MiB VMS / 2,242 MiB RSS after load, +42 MiB during full 10-block Core+Coda gradient-checkpointed backward), allowing all training stages to complete cleanly at 6,463-7,069 MiB peak (limit_hit=false).",
+  "stage_c_exit_note": "stage_c_sft_bootstrap_and_core_lora completed Stage C and persisted stage_c_sft_bootstrap.json and warm_start_400m_sft.pt cleanly at 7,069 MiB (limit_hit=false) before an in-place autograd error at Stage D step 1; fixed via a separate teacher_coda in stages_d_e_h_i_factorial_tournament_confirmation (exit_code=0, peak_mib=6,463).",
+  "policy": {
+    "device": "cpu_only_zero_vram",
+    "gpu_untouched": true,
+    "inference_limit_mib": 4096,
+    "model_downloads_performed": false,
+    "pretraining_untouched": true,
+    "priority": "below_normal",
+    "threads": 4,
+    "training_limit_mib": 8192
+  },
+  "runs": {
+    "stage_b_competence_ladder_10m_100m_400m": {
+      "admitted": true,
+      "exit_code": 0,
+      "limit_hit": false,
+      "limit_mib": 4096,
+      "peak_mib": 1531,
+      "platform": "win32",
+      "priority": "below_normal",
+      "run_seconds": 4487.469,
+      "waited_seconds": 0.062
+    },
+    "stage_c_sft_bootstrap_and_core_lora": {
+      "admitted": true,
+      "exit_code": 1,
+      "limit_hit": false,
+      "limit_mib": 8192,
+      "peak_mib": 7069,
+      "platform": "win32",
+      "priority": "below_normal",
+      "run_seconds": 3540.468,
+      "waited_seconds": 0.0
+    },
+    "stage_g_runtime_08_abba_real_400m": {
+      "admitted": true,
+      "exit_code": 0,
+      "limit_hit": false,
+      "limit_mib": 4096,
+      "peak_mib": 1575,
+      "platform": "win32",
+      "priority": "below_normal",
+      "run_seconds": 302.953,
+      "waited_seconds": 0.0
+    },
+    "stages_d_e_h_i_factorial_tournament_confirmation": {
+      "admitted": true,
+      "exit_code": 0,
+      "limit_hit": false,
+      "limit_mib": 8192,
+      "peak_mib": 6463,
+      "platform": "win32",
+      "priority": "below_normal",
+      "run_seconds": 8233.469,
+      "waited_seconds": 0.0
+    }
+  },
+  "schema": "dg-rsi-04.resource_cap_summary.v1"
+}
