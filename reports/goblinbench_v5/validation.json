@@ -1,0 +1,99 @@
+{
+  "schema": "gb5.release_validation.v1",
+  "snapshot_date": "2026-12-11",
+  "timezone": "Asia/Singapore",
+  "data_goblin_base": "f76c5ada1a2f85c92c60a29e611965652faa1c94",
+  "bpd_audit_commit": "2c43f053e69e463390e7868f48528c4a3ba0fb48",
+  "bpd_audit_tree": "4070ff3b5785004aa523142aad3b371d4f192b5e",
+  "goose_source_commit": "1e8021b9d08d997240476e260dbf1ffa71e63626",
+  "environment": {
+    "platform": "Linux x86_64",
+    "python": "3.12.16",
+    "pytest": "9.2.0",
+    "ruff": "0.17.7",
+    "numpy": "2.3.5",
+    "autograd": "1.8.0",
+    "torch_installed": false
+  },
+  "full_pytest": {
+    "command": "python -m pytest -o addopts='' -q",
+    "passed": 858,
+    "skipped": 20,
+    "failed": 0,
+    "errors": 0,
+    "warnings": 1,
+    "duration_seconds": 74.43,
+    "new_goblinbench_tests_passed": 55,
+    "skip_reasons": {
+      "collection_level": 7,
+      "vramorama_optional_client_missing": 1,
+      "verifiers_v1_optional_module_missing": 9,
+      "torch_optional_module_missing": 3
+    },
+    "warning": "Installed AnyIO plugin uses a pytest alias scheduled for removal in pytest 10.",
+    "local_log_sha256": "807293247d9a6e6baee3c0aa78374cde139b6765b208a0a46947c0831dbbbaa0"
+  },
+  "ruff": {
+    "command": "ruff check .",
+    "result": "passed"
+  },
+  "scripted_selfcheck": {
+    "command": "python -m datagoblin.goblinbench_v5 selfcheck --roots-per-family 4 --out runs/gb5-selfcheck",
+    "evidence_class": "scripted_wiring_check",
+    "families": 8,
+    "roots": 32,
+    "successful_roots": 32,
+    "private_assertions_passed": 512,
+    "private_assertions_total": 512,
+    "failed_baselines_retained": 32,
+    "live_model_calls": 0
+  },
+  "replay": {
+    "roots": 32,
+    "passed": 32,
+    "tool_actions": 256,
+    "evaluator_sources": {
+      "engine.py": "156a9277525f1e9bf5713ecb99e3298b71bcbe77fe74ad99009a119ed9701455",
+      "tasks.py": "3ea454e55826c8b8d914e78508058e520a782cd42f544e45f72d893f26a22d64",
+      "worker.py": "2d7bf1802f846ec095c43db99af487e2f38b0d24437289e7636c9efe03cad4fe"
+    }
+  },
+  "inventory": {
+    "bpd_prs": 326,
+    "data_goblin_prs": 321,
+    "bpd_verified_documents": 1173,
+    "data_goblin_verified_document_observations": 1186,
+    "bpd_bundle_hashes_verified": 14,
+    "data_goblin_manifest_hashes_verified": 6,
+    "native_campaigns": 12,
+    "source_checked_native_commands": 21,
+    "raw_snapshot_status": "Audit workers checked raw source blobs and source commands; published verifier can also check supplied operator-local snapshots.",
+    "historical_experiments_replayed": false
+  },
+  "native_execution": {
+    "live_model_calls": 0,
+    "training_jobs": 0,
+    "goose_cli_executed": false,
+    "model_scores": {
+      "inkymini": null,
+      "dory": null,
+      "basil": null,
+      "datagoblin": null,
+      "terra_high": null
+    },
+    "runtime_dependencies": [
+      "Configured API credential and current sampler identity for Inky",
+      "Installed Goose binary for native recipe validation",
+      "Explicit serving endpoints and revisions for later models",
+      "Basil native tool-serving bridge"
+    ]
+  },
+  "publication_scope": {
+    "full_source_documents": false,
+    "raw_pr_bodies": false,
+    "secrets": false,
+    "model_weights": false,
+    "protected_evaluation_material": false,
+    "raw_model_conversations": false
+  }
+}
