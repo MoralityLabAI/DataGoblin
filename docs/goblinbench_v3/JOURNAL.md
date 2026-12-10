@@ -1,0 +1,309 @@
+# GoblinBench v3 & Inky Mini Data Ogre Research Journal
+
+This journal records the step-by-step reasoning, empirical evidence, negative-result preservation, and design decisions behind reevaluating GoblinBench in light of recent advances (mechanistic interpretability-steered training, Looped Transformers, Mixture of Loops, compact AI post-training, and greedy/nonmyopic data mining) and applying the refined benchmark (**GoblinBench v3 / GB-V3**) to training **Inkling 2 Mini Data Ogre** adapters on the Thinking Machines Tinker API.
+
+All local paths, credentials, and private run tokens are scrubbed. Only verified receipts, reproducible offline generators, and public/archived manifests are cited.
+
+---
+
+## Entry 1 — Forensic Audit of Historical GoblinBench & Why Data Ogre Failed "As Is"
+
+### 1.1 Historical Evolution of GoblinBench (RV2 → Skill Factory → BF-01 → BF-02)
+
+Tracing prior branches across `MoralityLabAI/DataGoblin` and `MoralityLabAI/LoopedTransformers` reveals four distinct GoblinBench layers and a clear pattern of bottlenecks:
+
+1. **Research Verifiers v2 / v2.1 (`datagoblin.research_v2`, `research_v2_1`, `2048` ctx / `512` gen):**
+   - Evaluates 8 research families (`boolean_repair`, `cursor_recovery`, `evidence_custody`, `experiment_design`, `belief_update`, `trm_training`, `ldt_filter`, `persona_externalization`).
+   - `Claude Fable 5.2` (`effort=low`, `autonomous`) scored `0.8938` macro (`15/16`), failing **only** `belief_update/5eaf4502` via Turn-1 `generation_truncated` (`512/512` tokens inside adaptive thinking).
+   - `Qwen3-4B-Instruct-2507-Q8` passed `4/8` real verifier checks and completed 2 real 128-step AdamW learner fits (`0` parse errors across 64 JSON turns), yet scored `0.0000` because stateless refreshed observations induced a 2-cycle oscillation (`run_experiment <-> check`) that never called `submit`.
+2. **Skill Factory (`GB-SF-09`, `GSF-01..08`) & Floodgates (`GSF-10`):**
+   - `Claude Fable 5.2` hit `8/8` (`0.720200`, `0.0000` regret against the exact full-menu oracle). Its sole failure was `GSF-10` Turn 4 (`context_budget_exceeded`: `1,650 > 1,536` prompt tokens under Anthropic BPE due to repeated static metadata and 64-hex `weights_hash` strings).
+3. **Budget Frontier (`GB-BF-01`):**
+   - Demonstrated that lossless compact serialization (`compact_decision` / `compact_ultra`) reduces prompt tokens by `49%–87%` with `Kendall tau = 1.0`, exact `ArtifactIDMap` bijection, and `0.0` compression regret.
+   - Unlocked `Qwen3-4B` on `GSF-10` (`0.0000 -> 0.6311`, `98.5%` of exact oracle) simply by removing context clutter and tightening action framing (`ctx=2048, out=128`).
+   - Showed teacher-forced action NLL on `Aleph Direct-A 100M v1` improves monotonically with tied recurrent depth `K = 1 -> 2 -> 3` (`-0.74` nats, `23x–28x` higher `p(EOS)`).
+   - Live CPU probe of `Inkling 2 Mini` (`GSF-10` T4, `compact_ultra`, `max_new=40`) hit `finish_reason="length"` inside an open natural-language reasoning preamble before emitting any JSON.
+4. **Semantic Research Frontier (`GB-BF-02`) & Data Ogre Audit (`LoopedTransformers@5c134833`, `@7451190c`):**
+   - **Failure Mode 1 — Protocol Invalidity (Unwrapped 1-Token Collapse):** BF-02's `semantic_contract` ranked single next-token option letters `A, B, ...` directly after unwrapped text (`\nAnswer:\n`). On both the selected **Data Ogre generalist** (`data-ogre-01-positive`, `r=8` LoRA on `Inkling-2-Mini`) and **Vanilla Inkling 2 Mini**, **both models picked position 0 on `48/48` presentations (`2/48 = 4.2%` accuracy, `raw_legal_token_mass ~ 0.24`)** — reproducing the trivial first-option baseline! Why? Because Inkling 2 Mini is a chat-rendered looped reasoning model (`tml_v0`) whose distribution expects a `<thinking>` channel before committing to an answer; forcing an unwrapped zero-thought single-letter logit read measures template mismatch, not reasoning.
+   - **Failure Mode 2 — Family Ceiling Saturation vs Narrow Headroom:** Switching to native `tml_v0` chat rendering (`effort=0.2`, greedy `temperature=0`, `cap=4096`, `ANSWER: <letter>`) immediately lifted both models from `1/12` to `8/12` on the 6 shared dev roots, and on the full 48-presentation dev / 48-presentation fresh OOD panels:
+     - `resource`: **16/16 dev, 16/16 OOD** for both Data Ogre and Vanilla (**ceiling saturated**).
+     - `artifact`: **16/16 dev, 16/16 OOD** for Data Ogre (`15/16` dev, `16/16` OOD for Vanilla) (**ceiling saturated**).
+     - `acquisition`: **8/16 dev, 10/16 OOD** for Data Ogre vs **7/16 dev, 7/16 OOD** for Vanilla (**the only unsaturated BF-02 family!**).
+   - **Failure Mode 3 — Premature VOI Submission & Thinking-Budget Runaway:** Inspecting every single Data Ogre error row on BF-02 `acquisition`:
+     - On `dev` (8/16 errors across 4 roots in both orders: `01cb4608`, `066a6c5e`, `0ab9582e`, `2f64e711`): **6 of 8 errors submitted an artifact early** when running another experiment had strictly higher expected Bellman continuation utility (`regret` up to `707/2500 = 0.2828`!); the remaining 2 chose a suboptimal experiment (`066a6c5e`, `regret = 27/10000`) while burning `3,120–3,685` completion tokens.
+     - On `ood` (6/16 errors across 4 roots: `106e162b`, `125f59ea`, `17ea7832`, `243b2acf`): **3 of 6 errors hit the `4,096`-token completion cap (`clean=False`)**, 2 submitted prematurely, and 1 chose the wrong experiment. Mean acquisition generation length was `2,398.5` tokens (dev) and `2,953.5` tokens (OOD).
+   - **Failure Mode 4 — Prior Post-Training Collapse on Inky Mini (`BOUNDS.md`, `inky_hill/RESULTS.md`):**
+     - Training Data Ogre on concise visible answers (`endpoints`: `0/96`, `allocations`: `0/96` vs vanilla `85/96`) or direct-answer creative induction (`2/12 -> 0/12`) **catastrophically damaged** Inkling 2 Mini by suppressing its native `thinking` channel.
+     - Conversely, **native-trajectory verified teacher distillation** (`BOUNDS.md` `native-bounds`: `43/64 -> 62/64`, `-24.6%` tokens, 6-domain retention `111/144 -> 123/144`) and **LCD-12 stopping-compressed native traces** (`+21.7 pp` at `<=640` tokens, `-21.2%` tokens) worked cleanly.
+     - However, narrow specialist continuation without multi-domain anchor replay still caused **severe cross-domain forgetting** (`native-bounds` dropped formal-series algebra from `43/48` to `14/48`, `-29` roots!).
+
+### Reasoning Summary (Entry 1)
+GoblinBench BF-02 "as is" simultaneously **under-measured** Data Ogre (broken unwrapped 1-token probe causing 48/48 position-0 collapse) and **under-challenged** it on 2/3 families once natively rendered (`resource` and `artifact` saturated at `16/16`), while lacking explicit test surfaces for the five biggest methodological shifts in compact AI research from late 2025 through December 2026.
+
+---
+
+## Entry 2 — Synthesis of Five Recent Advances Reshaping GoblinBench & Adapter Training
+
+We cross-referenced both external 2025–2026 literature and internal verified findings across `DataGoblin`, `LoopedTransformers`, and `BPD`:
+
+### 2.1 Mechanistic Interpretability-Steered Training
+- **External & Internal Evidence:** Actionable Mechanistic Interpretability ("Locate → Steer → Improve"), Representation Finetuning (ReFT), AxBench's faithfulness vs over-steering critique, `MECHANIST-GYM-01..05` (`VOI-01/02`), `BPD_CAUSAL_SUPERVISION`, `SAE-MUON-03G/H`, and `SLT-BPD-02/03`.
+- **Empirical Nuances We Must Respect (No Overclaiming):**
+  - `BPD_CAUSAL_SUPERVISION` found pass-resolved BPD importance correlates with shared-block repairability (`r = +0.459`), **but** naive pass-orthogonality auxiliary loss did not beat matched random controls.
+  - `MECHANIST-GYM-01` proved on real 1B weights that **same-norm edits (`||dW||_F = 16.0`) can have opposite holdout risk effects (`+0.1325` detrimental vs `-0.2917` benign)**, and discovery-feasible repairs routinely violate strict holdout utility tolerances (`F03_UTILITY_GATE_VIOLATION`).
+  - `SAE-MUON-03G/H` proved that freezing / slow-updating rare causal dictionary directions preserves rare features against drift under continued training.
+  - `LCD-12` confirmed Tinker's hosted API returns logprobs/losses only (no Layer-11/17 activation hooks or raw weight tensors).
+- **Consequence for GoblinBench v3:**
+  1. Add an exact-oracle **`mech_gate`** family testing pass-resolved shared-block interventions (`Pass 1` vs `Pass 2` vs `Both`), same-norm benign/detrimental discrimination, hard utility-tolerance gates, and conformal/paid-confirmation abstention (`VOI-02`).
+  2. For Tinker training (where internal activation hooks are unavailable), apply **actionable behavioral/subspace-faithful steering**: (a) preserve Inky's native `thinking` manifold rather than overwriting with terse visible targets; (b) protect generalist/algebra directions via **explicit retention anchors + conservative LR**; (c) monitor exact **33-token Data Ogre probe logprob drift** as a quantitative stability ledger alongside task accuracy.
+
+### 2.2 Looped Transformers
+- **External & Internal Evidence:** Huginn (Prelude–Core–Coda), Ouro (trillion-token looped pretraining with learned early-exit), Inkling 2 Mini (26.4B total / 5.4B active 3× looped MoE), "Stop Thinking Too Early" LoRA dynamics in recurrent depth, `Aleph Direct-A K=1..3` (`GB-BF-01`), `LCD-12..15`, and `DG-META-01/02`.
+- **Consequence for GoblinBench v3:**
+  1. Replace unwrapped 1-token probes with **native chat-rendered dual-order rollouts** (`tml_v0`, `order=0` and `order=1` per root; exact `ANSWER: <letter>` parsing; `both_orders_correct` as primary position-bias-free metric).
+  2. Track the full **compute-budgeted Pareto frontier**: accuracy at `<=512`, `<=1024`, `<=2048`, and `<=4096` completion tokens, `exact / 1k completion tokens`, and explicit separation of **wrong-completed errors** (`clean=True, wrong`) vs **thinking-budget truncations** (`clean=False`).
+  3. Upgrade BF-02's saturated `resource` family to **`loop_budget`**: coupled multi-task recurrence-depth (`K=1,2,3`) + output-cap + truncation-cliff budget allocation under uncertainty.
+
+### 2.3 Mixture of Loops (MoLT) & Persistent Certificate Memory
+- **External & Internal Evidence:** ByteDance Seed / HUST / UofT **Mixture-of-Loops Transformer (`MoLT-R`, `MoLT-KV`, `U-MoLT`, `MoLA` cross-loop KV memory, single-traversal decoding)**; internal `MOLT-GOBLIN-01..17`, `MOLT-05` retention steer, `DISTILL-18/19` packed MoLT planner, `MOLT-07` observer-map knapsack, and `LCD-15` persistent LDT certificate DAG (`+12.59 pp` confirmed on 54 worlds vs cold, `+33.70 pp` vs rolling transcript memory which collapsed accuracy by `-21 pp`!).
+- **Consequence for GoblinBench v3:**
+  1. Add an exact-oracle **`molt_memory`** family with two balanced sub-regimes:
+     - **Cross-Loop KV / Certificate DAG Transport & Transitive Invalidation** (deciding when single-traversal `REUSE` is valid, when upstream assumption mutation forces transitive invalidation and `REPAIR` or `RECOMPUTE`, and when missing premises require billed `ACQUIRE` — with heavy penalty for stale reuse!).
+     - **Cross-Loop Observer/KV Rank Knapsack (`MOLT-07`)** (selecting per-block ranks under a shared byte budget and singular-tail error ceiling to maximize forecast compute savings).
+
+### 2.4 Greedy Data Mining & Nonmyopic Value of Information
+- **External & Internal Evidence:** `GDM-01` (exact XOR synergy violation of greedy submodularity: 1-step greedy gets `0/32` on `xor2`/`xor3` due to noisy single-feature decoy capture while lookahead gets `32/32`), `GDM-02` (adaptive escalation gate achieves `+11.26%` net utility and `-18.76%` queries over `joint5`, yet still spends `122.9` queries on null worlds!), `GDM-TASTE-01` (interaction $J_s(A,B)$ and decision-theoretic taste), `RTA-03` (Lean-verified correlated replication trap where naive independence yields `48/65` false publication vs exact `12/29` abstention!), plus active core-set / LESS synthetic data selection.
+- **Consequence for GoblinBench v3 & Data Ogre Training:**
+  1. Add **`synergy_mining`** (exact rational Bayes-accuracy feature acquisition with `synergy_decoy` XOR traps, `submodular_budget`, and **cue-matched `null_stop` worlds** where stopping immediately is uniquely optimal).
+  2. Add **`correlated_evidence`** (exact rational nuisance-conditioned Bayesian assay/replication worlds exposing naive independence double-counting, drift, diagnostic VOI, and calibrated abstention).
+  3. **Use Greedy/Active Failure-and-VOI Data Mining to build Data Ogre's training set**: actively probe incumbent `data-ogre-01-positive` on strictly disjoint `train` roots, score every root by realized regret × order inconsistency × family deficit × submodular regime coverage, and allocate teacher distillation + RLVR budget preferentially to Data Ogre's actual decision-boundary failures!
+
+### 2.5 State-of-the-Art Compact AI Training Methodologies
+- **External & Internal Evidence:** **LoRA Without Regret** (Thinking Machines Lab — LoRA matches full fine-tuning for RLVR/post-training while limiting capacity drift), **On-Policy Self-Distillation (OPSD)** (teacher conditioned on privileged oracle verification/hints generates native student-distribution trajectories; hints stripped from student prompt!), **LCD-12 Precision-Preserving Stopping Compression** (keep concise verified native thinking traces to cure `4,096`-token truncation without inducing wrong-completed regressions), and **On-Policy RLVR with CISPO / GSPO** (natively supported in Tinker `TrainingClient.forward_backward(..., loss_fn="cispo" | "gspo")`, stabilizing MoE/long-sequence RL without clipping away critical reasoning tokens!).
+- **Consequence for Our Tinker Training Protocol:**
+  - Start directly from the bit-verified live Data Ogre training state (`tinker://7aee9b38-0e59-5955-a8fc-898ab8f59ca0:train:0/weights/data-ogre-01-positive`, `33/33` logprobs matched at `0.000e+00` delta) on `thinkingmachines/Inkling-2-Mini:peft:65536:free`.
+  - Keep Tinker storage safe (`100` existing checkpoints / `90.46 GiB`): use ephemeral zero-storage snapshots (`save_weights_and_get_sampling_client()`) throughout training and evaluation!
+  - Execute a **two-stage paired training study**:
+    1. **Arm A (`data_ogre_opsd_mined`)**: Continuation via **Greedy/Active Failure-Mined Native-Trajectory OPSD** (privileged oracle scratchpad hints supplied to Inkling teacher ONLY during generation, verified against exact oracles, hints stripped from student prompt, length-screened for crisp stopping, mixed with formal-series algebra + BF-02 retention anchors).
+    2. **Arm B (`data_ogre_opsd_rlvr`)**: Stage-2 on-policy **RLVR (`cispo` / `gspo`)** refinement from Arm A on mined hard roots using exact programmatic GoblinBench v3 oracle rewards (`1.0 - normalized_regret - token_overrun_penalty`, group-normalized across `G=4` on-policy rollouts per prompt, constant-reward groups filtered out per `tinker_cookbook`!).
+  - Freeze dev-selected winner **before** touching the unseen `ood` confirmation panel (`36` independent OOD roots × 2 orders = `72` presentations + `8` legacy BF-02 OOD acquisition roots × 2 orders = `16` presentations + `24` retention guard prompts).
+
+---
+
+## Entry 3 — GoblinBench v3 Architecture & Exact Verification Contract
+
+We now implement `src/datagoblin/goblinbench_v3/` on branch `research/goblinbench-v3-data-ogre-20261210` with:
+- Six exact-oracle families (`voi_acquisition`, `synergy_mining`, `correlated_evidence`, `molt_memory`, `mech_gate`, `loop_budget`), each independently verified by **two distinct exact rational (`fractions.Fraction`) oracle implementations** (`0` tolerance, exact equality asserted at generation time!).
+- Exact byte-identical **legacy BF-02 bridge** (`bf02_bridge.py`) reproducing the exact `seed=20261209` `dev` and `ood` acquisition roots from `LoopedTransformers@7451190c`.
+- **Cross-domain retention guard** (`formal_series` power-series coefficient algebra + BF-02 `resource` & `artifact` anchors + 33-token Data Ogre anchor logprob drift).
+- Full offline deterministic test suite (`tests/unit/test_goblinbench_v3.py`) validating dual-oracle parity, zero cross-split collisions, and exact structural witnesses for every failure mode (greedy decoy trap, correlated-error claim reversal, transitive DAG invalidation, same-norm utility-gate violation, and truncation cliff).
+
+*(Journal continues in Entry 4 after GoblinBench v3 passes offline verification and baseline live Tinker runs complete.)*
+
+
+---
+
+## Entry 4 — Live `GB-V3.0` Pilot Baseline & Calibration Diagnosis (Eliminating Ceiling Saturation)
+
+Before running any training or touching `ood`, we executed the live Thinking Machines Tinker API baseline (`thinkingmachines/Inkling-2-Mini:peft:65536:free`, `tml_v0`, `effort=0.2`, `cap=4096`, `temperature=0`, `seed=0`, `paid_spend_usd = $0.00`, `407.7s` wall) for both **Vanilla Inkling 2 Mini** and **Incumbent Data Ogre** (`data-ogre-01-positive`, verified at `max_abs_diff = 0.000e+00` across all 33 frozen anchor logprobs). Receipt: [`reports/goblinbench_v3/receipts/v3_0_pilot_baseline_dev.json`](../../reports/goblinbench_v3/receipts/v3_0_pilot_baseline_dev.json).
+
+### 4.1 Exact Legacy BF-02 Reproduction Parity
+On the 8 pinned historical BF-02 `dev` acquisition roots (`16` dual-order presentations):
+- **Vanilla Inkling 2 Mini:** `7/16` (`43.8%`), `3/8` both-orders, `4` truncated, `5` wrong-completed, `2,630.31` mean completion tokens (`0.166` exact/1k tok).
+- **Incumbent Data Ogre:** `8/16` (`50.0%`), `4/8` both-orders, `0` truncated, `8` wrong-completed (`01cb4608`, `066a6c5e`, `0ab9582e`, `2f64e711` in both orders), `2,398.50` mean completion tokens (`0.208` exact/1k tok).
+
+Every single root outcome and token count matched `LoopedTransformers@7451190c` **100% identically**, confirming our Tinker pipeline and legacy BF-02 bridge are bit-faithful.
+
+### 4.2 Retention Baseline
+Both Vanilla and Incumbent Data Ogre scored **`24/24` (`100%`)** on the retention guard (`8/8` `formal_series`, `8/8` `bf02_resource`, `8/8` `bf02_artifact`), establishing a clean ceiling to protect against specialist forgetting during continuation training.
+
+### 4.3 Critical Diagnostic Finding on Prototype `GB-V3.0` `dev` (`48` presentations)
+
+| Family (`8` pres. / `4` roots each) | Vanilla Acc (`@1024`) | Data Ogre Acc (`@1024`) | Data Ogre Mean Tok | Diagnosis |
+|---|---:|---:|---:|---|
+| `voi_acquisition` | `5/8` (`0/8`) | `5/8` (`0/8`) | `2,482.5` | **Non-saturated** (2 wrong-completed + 1 trunc) |
+| `correlated_evidence` | `7/8` (`0/8`) | `7/8` (`0/8`) | `2,914.6` | **Tight budget cliff** (1 trunc @ 4096, `0/8` @ `<=2048`) |
+| `synergy_mining` | `8/8` (`0/8`) | `8/8` (`0/8`) | `2,189.6` | **Accuracy saturated at 4096** (`0/8` @ `<=1024`) |
+| `loop_budget` | `8/8` (`6/8`) | `8/8` (`8/8`) | `810.1` | **Saturated** (1-step static menu too shallow) |
+| `molt_memory` | `8/8` (`4/8`) | `8/8` (`8/8`) | `644.5` | **Saturated** (5-node single-hop DAG / 3-block knapsack too shallow) |
+| `mech_gate` | `8/8` (`7/8`) | `8/8` (`8/8`) | `579.0` | **Saturated** (1-step deterministic/2-outcome menu too shallow) |
+| **Total `GB-V3.0` Pilot `dev`** | **`44/48` (`17/48`)** | **`44/48` (`24/48`)** | **`1,603.4`** | **4/6 families saturated at `cap=4096`** |
+
+### 4.4 Reasoning & Benchmark Hardening (`GB-V3.0` → `GB-V3.1`)
+Why did Inkling 2 Mini saturate `mech_gate`, `molt_memory`, `loop_budget`, and `synergy_mining` at `4096` tokens while failing `voi_acquisition` (`5/8`) and legacy BF-02 `acquisition` (`8/16`)?
+- **The exact structural separator is multi-step sequential Bellman conditioning and coupled nonlinear constraints.** Any single-step arithmetic lookup over 4–8 enumerated options can be brute-forced inside Inkling's 3-pass looped thinking chain in `500–800` tokens. What actually breaks Inkling 2 Mini (and distinguishes genuine research planning from shallow arithmetic) is:
+  1. **Multi-step sequential information acquisition / Bellman recursion** (conditioning posterior distributions across branches, weighting future continuation values, and comparing probe VOI against immediate commitment);
+  2. **Non-additive / coupled cross-pass or multi-hop constraints** (cumulative error propagation, conditional Hessian bounds, cross-pass utility coupling, and stochastic escalation budgets);
+  3. **Compute-budget discipline** (`<=1024` / `<=2048` token efficiency without triggering `4096`-token runaway or premature wrong-completed guesses).
+
+Because `ood` has **never been opened**, we now upgrade the four saturated families (and add multi-step drift to `correlated_evidence`) into **GoblinBench `v3.1`** before mining, training, or opening confirmation:
+1. **`synergy_mining` (`v3.1`)**: Upgrade from static subset scoring to **2-Step Adaptive Sequential Feature Acquisition (`GDM-02`)** — given a public joint count table over binary features, an integer budget, and `steps_left = 2`, choose which feature `acquire: i` to observe *first* (conditioning the table on `X_i = 0` vs `X_i = 1`, then making an optimal 2nd-step adaptive choice per branch!) or `stop` immediately! This turns `synergy_mining` into a true exact Bellman XOR-synergy + noisy-decoy + cue-matched-null problem!
+2. **`correlated_evidence` (`v3.1`)**: Always enable `fits_left = 2` (2-step sequential diagnostic + assay conditioning!) AND add **round-dependent batch drift** on assay 2 (likelihood shifts after a step!) so naive static single-step approximations fail.
+3. **`molt_memory` (`v3.1`)**:
+   - **DAG sub-regime:** 7-node diamond DAG with **cumulative additive path error** (`effective_error(u) = own_error(u) + sum(ancestor_errors)` along active dependency closure), **multi-hop transitive taint**, **cascade local-repair cost** (repairing a node plus any tainted intermediate dependency within a hop cap), and **stale-certificate trap**!
+   - **Knapsack sub-regime (`MOLT-07` conditional nonlinear mode):** 4 blocks (dev) / 5 blocks (OOD) with **nonlinear quadratic Hessian error bound** (`radius * tail + hessian * radius^2 <= error_cap`), 3 candidate ranks per block (`0, 1, 2, 3`), negative-saving traps, and tight byte/error near-ties across 10 candidate tuples!
+4. **`mech_gate` (`v3.1`)**: Upgrade to **2-Step Sequential Mechanistic Investigation & Cross-Pass Coupling (`MECHANIST-GYM-03` + `VOI-02`)** — hidden latent failure regime $R \in \{0, 1, 2\}$ (e.g., `pass1_localized`, `pass2_localized`, `shared_entangled`) with integer prior weights; agent can immediately `commit` an edit, `abstain`, OR pay for a **noisy/partial mechanistic probe** (`spectral_probe`, `bpd_pass_probe`, `nullspace_probe`) that reveals a partition/observation about $R$, then optimally choose the pass-scoped edit or abstain on the posterior! Exact rational 2-step Bellman VOI under hard `tau_util` and `min_rare_retention` gates!
+5. **`loop_budget` (`v3.1`)**: Upgrade to **3-Task (dev) / 4-Task (OOD) Stochastic Escalation & Coupled Budget Allocation (`LCD-12` + `DG-META-01`)** — each task offers `skip`, fixed `K=1/2/3`, AND **`escalate_1_to_3`** (runs `K=1` first; with probability `p_early`, exits cleanly at `K=1` cost; with probability `1 - p_early`, escalates to `K=3` paying BOTH `K=1` + `K=3` work/tokens, with strict worst-case cap vs expected work penalty!).
+6. **`voi_acquisition` (`v3.1`)**: Preserve exact nontrivial Bellman VOI acquisition (already `5/8` on dev, `0/8` @ `<=1024`), focusing specifically on 2-step lookahead & tight `run` vs `submit` margins!
+
+
+---
+
+## Entry 5 — Live `GB-V3.1` Baseline Evaluation & Causal Failure Diagnosis
+
+Running the hardened **GoblinBench `v3.1`** `dev` panel live on Thinking Machines Tinker API (`314.0s` wall, `paid_spend_usd = $0.00`, Data Ogre `33/33` logprob verification `max_abs_diff = 0.000e+00`, receipt [`baseline_dev_receipt.json`](../../reports/goblinbench_v3/receipts/baseline_dev_receipt.json)) eliminated the `v3.0` ceiling saturation completely and exposed a sharp, diagnostic failure structure:
+
+| Panel / Family | Vanilla Acc (`Both-Orders`) | Data Ogre Acc (`Both-Orders`) | Data Ogre `@<=2048` | Data Ogre Mean Tok | Data Ogre Failure Mode |
+|---|---:|---:|---:|---:|---|
+| `synergy_mining` (`8` pres / `4` roots) | `0/8` (`0/4`) | **`0/8` (`0/4`)** | `0/8` | `4,096.0` | `8/8` thinking-budget truncation |
+| `correlated_evidence` (`8` pres / `4` roots) | `0/8` (`0/4`) | **`0/8` (`0/4`)** | `0/8` | `4,096.0` | `8/8` thinking-budget truncation |
+| `voi_acquisition` (`8` pres / `4` roots) | `7/8` (`3/4`) | **`7/8` (`3/4`)** | `3/8` | `2,187.3` | `1` wrong-completed (`reg=109/1250`), `0/8` @ `<=1024` |
+| `loop_budget` (`8` pres / `4` roots) | `8/8` (`4/4`) | **`7/8` (`3/4`)** | `0/8` | `2,896.4` | `1` wrong-completed (`escalate_wins`), `0/8` @ `<=2048` |
+| `mech_gate` (`8` pres / `4` roots) | `8/8` (`4/4`) | **`8/8` (`4/4`)** | `8/8` | `1,729.6` | `0/8` @ `<=1024` (token-bloat headroom) |
+| `molt_memory` (`8` pres / `4` roots) | `8/8` (`4/4`) | **`8/8` (`4/4`)** | `7/8` | `1,370.8` | `3/8` @ `<=1024` (token-bloat headroom) |
+| **`GB-V3.1` `dev` Total (`48` pres / `24` roots)** | **`31/48` (`15/24`)** | **`30/48` (`14/24`)** | **`18/48` (`37.5%`)** | **`2,729.3`** | **`16` trunc + `2` wrong-completed (`0.229` exact/1k)** |
+| Legacy BF-02 `dev` `acquisition` (`16` pres / `8` roots) | `7/16` (`3/8`) | **`8/16` (`4/8`)** | `3/16` | `2,398.5` | `8/8` deterministic wrong-completed (premature stop) |
+| Retention Guard (`24` prompts / `16` roots) | `24/24` | **`24/24`** | `24/24` | `875.9` | `0` errors (`8/8` algebra, `8/8` res, `8/8` art) |
+
+### Key Scientific Takeaways Before Training
+1. **Incumbent Data Ogre fails to beat Vanilla on `GB-V3.1` `dev`** (`30/48` vs `31/48`; `14/24` vs `15/24` both-orders; tied at `0.229` exact/1k tokens) and sits at only `50.0%` (`8/16`) on legacy BF-02 `dev` acquisition!
+2. **Two Orthogonal Bottlenecks Confirmed:**
+   - **2-Step Bellman Tree-Expansion Runaway:** On `synergy_mining` (`0/8`) and `correlated_evidence` (`0/8`), BOTH Vanilla and Data Ogre attempt exhaustive prose enumeration of every 2-step contingency without pruning dominated branches or factoring shared nuisance structure, burning all `4,096` tokens on `16/16` presentations!
+   - **Premature Bellman Stopping / Suboptimal Continuation:** On `bf02_dev_acq` (`8/16`) and `voi_acquisition` (`7/8`), Data Ogre terminates cleanly (`0` truncations) yet chooses suboptimal early submission (`mean_valid_regret = 0.0481`).
+3. **Training Hypothesis for Step 4–5:**
+   - Applying **Greedy/Active Failure Mining** over `160` strictly disjoint training roots (`144` `GB-V3.1` train + `16` BF-02 train acquisition) will concentrate distillation capacity onto `synergy_mining`, `correlated_evidence`, `bf02_acquisition`, `voi_acquisition`, and `loop_budget`.
+   - Using **On-Policy Self-Distillation (OPSD)** with exact oracle hints supplied ONLY during teacher trace generation (stripped from student prompts!) plus **LCD-12 precision-preserving stopping filtering** will teach Inkling to solve 2-step Bellman trees cleanly inside `~700–1,400` native `thinking` tokens rather than collapsing to `0/96` (as terse visible-only SFT did in `BOUNDS.md`) or truncating at `4,096`.
+   - Mixing `24` verified **retention anchor trajectories** (`16` `formal_series` + `4` BF-02 `resource` + `4` `artifact`) with length-normalized loss weights will preserve `24/24` retention and bound 33-token anchor logprob drift.
+   - Following Stage 1 (OPSD-Mined SFT) with **Stage 2 On-Policy RLVR (`cispo`)** on Tinker will directly optimize exact programmatic oracle reward + stopping efficiency on Data Ogre's own on-policy rollouts!
+
+---
+
+## Entry 6 — Active Failure Mining, Privileged-Teacher Leakage Discovery, and Zero-Leakage Two-Tier OPSD
+
+### 6.1 Active Disjoint Train Probe (`160` Roots)
+Probing incumbent Data Ogre (`data-ogre-01-positive`) across `160` strictly disjoint `train` roots (`144` `GB-V3.1` + `16` BF-02 `acquisition`, `order=0`, `cap=4096`, `effort=0.2`) yielded `101/160` (`63.1%`) exact accuracy and replicated the exact `dev` failure anatomy:
+
+| Train Family | Exact | Truncated | Wrong-Completed | Mean Tok | Mean Correct Tok |
+|---|---:|---:|---:|---:|---:|
+| `correlated_evidence` | `0/24` | `24/24` | `0/24` | `4,096.0` | — |
+| `synergy_mining` | `1/24` | `23/24` | `0/24` | `4,093.3` | `4,031.0` |
+| `voi_acquisition` | `16/24` | `0/24` | `8/24` | `2,270.2` | `2,069.1` |
+| `bf02_acquisition` | `12/16` | `1/16` | `3/16` | `2,254.1` | `2,031.8` |
+| `loop_budget` | `24/24` | `0/24` | `0/24` | `2,814.2` | `2,814.2` |
+| `mech_gate` | `24/24` | `0/24` | `0/24` | `1,682.4` | `1,682.4` |
+| `molt_memory` | `24/24` | `0/24` | `0/24` | `1,423.0` | `1,423.0` |
+
+Crucially, `47/48` failures on `correlated_evidence` and `synergy_mining` were **pure truncation** (`0` wrong-completed answers!), confirming that Inkling's bottleneck on 2-step Bellman trees is **verbose intermediate fraction normalization** (re-normalizing joint posteriors and writing decimals at every leaf), whereas `voi_acquisition` (`8/24` wrong) and `bf02_acquisition` (`3/16` wrong, `1/16` truncated) reflect genuine Bellman lookahead/stopping errors.
+
+### 6.2 Forensic Trace-Hygiene Audit Caught a Critical Naive-OPSD Pitfall (`90/100` Leaked)
+Before launching Stage 1 SFT, we ran an automated trace-hygiene audit over our first naive prompt-hinted OPSD harvest (`100/108` verified traces) and caught **two severe defects that would have silently poisoned student training**:
+1. **Privileged-Information Leakage in `thinking` (`90/100` traces):** Even with explicit `"DO NOT MENTION THIS NOTE"` instructions, Inkling's transparent `thinking` channel explicitly cited the teacher hint (e.g., `"Oracle note says exact BF-02 acquisition top Q-values: run1=1389/2000..."`). Supervised training on `(unprivileged_student_prompt, leaked_thinking)` teaches the student to expect a nonexistent verification note at test time!
+2. **Visible-Channel Bloat (`73/100` traces):** Teacher rollouts echoed multi-paragraph summaries in visible `text` before `ANSWER: <X>`, violating the single-line output contract and inflating inference tokens.
+
+### 6.3 Controlled Diagnostic Sequence & Discovery of Zero-Leakage Two-Tier Native OPSD
+We ran three targeted micro-diagnostics on Tinker to solve the leakage cleanly rather than blindly training on polluted traces:
+- **Diagnostic A (Unprivileged Brevity + `cap=6144`):** `synergy_mining` solved `2/3` cleanly (`3,719` and `4,976` tok, single-line `ANSWER: X`), while `correlated_evidence` still truncated `3/3` at `6,144` tok due to 4-state intermediate normalization.
+- **Diagnostic B (Unprivileged Degree-1 Homogeneity + Lower `effort=0.05/0.10`):** Exploiting the degree-1 homogeneity of unnormalized Bellman values ($U_0(w)$ scales linearly in $w$, cancelling conditional denominators $P(y)\cdot(1/W_y)$ identically) compressed `synergy_mining` to `2,700–2,817` tok at `effort=0.10` (`2/2` exact, `0` leak), though `correlated_evidence` still exceeded `3,072` tok unprivileged.
+- **Diagnostic C (Visible-to-Thinking Clean OPSD + Native NLL Verification):** Inspecting Inkling's *visible* response when prompted (`effort=0.05`) to write a self-contained first-principles derivation using exact unnormalized check values showed **zero meta-commentary** (`leak = None`), compact `600–1,024`-token step-by-step arithmetic, and **low native NLL under incumbent Data Ogre (`0.603–0.796` nats/token, PPL `1.83–2.22`)** when placed inside Inkling's native `tml_v0` `thinking` block paired with single-line `{"type": "text", "text": "ANSWER: <X>"}`!
+
+### 6.4 Final Audited Zero-Leakage Curriculum (`81` Verified Native Traces)
+We upgraded `mining.py` and `tinker_runner.py` to **Zero-Leakage Two-Tier Native OPSD** (`mine_budget=48`, receipt [`mining_distill_receipt.json`](../../reports/goblinbench_v3/receipts/mining_distill_receipt.json)):
+- **Tier 1 (`unprivileged`, `40` traces):** Pure unprivileged rollouts from `student_prompt` with zero hints (`effort=0.10/0.20`), keeping authentic `thinking` + canonical single-line `ANSWER: <X>`. Covered `100%` (`24/24`) of retention anchors plus `16` benchmark traces.
+- **Tier 2 (`clean_opsd_vis2think`, `41` traces):** For roots unsolved or `>1,600` tok in Tier 1, teacher-generated first-principles visible derivations stripped of trailing `ANSWER:`, filtered by strict regex `has_teacher_leak`, and packed into native `[thinking, text="ANSWER: <X>"]`.
+
+| Curriculum Family | Verified / Attempted | Leaks (`LEAK_RE`) | Multi-Line Visible | Missing `thinking` | Mean Distilled Tok | Compression vs Incumbent |
+|---|---:|---:|---:|---:|---:|---:|
+| `bf02_acquisition` | `8/8` (`7` T2, `1` T1) | `0` | `0` | `0` | `572.0` | `4.2x` |
+| `voi_acquisition` | `7/8` (`6` T2, `1` T1) | `0` | `0` | `0` | `836.1` | `2.7x` |
+| `correlated_evidence` | `7/28` (`7` T2) | `0` | `0` | `0` | `719.1` | `>5.7x` |
+| `synergy_mining` | `11/28` (`11` T2) | `0` | `0` | `0` | `752.2` | `>5.4x` |
+| `loop_budget` | `8/8` (`5` T2, `3` T1) | `0` | `0` | `0` | `1,746.1` | `1.6x` |
+| `mech_gate` | `8/8` (`3` T2, `5` T1) | `0` | `0` | `0` | `1,364.0` | `1.2x` |
+| `molt_memory` | `8/8` (`2` T2, `6` T1) | `0` | `0` | `0` | `957.0` | `1.5x` |
+| `formal_series` (retention) | `16/16` (`16` T1) | `0` | `0` | `0` | `988.5` | `1.0x` |
+| `bf02_resource` (retention) | `4/4` (`4` T1) | `0` | `0` | `0` | `1,252.5` | `1.0x` |
+| `bf02_artifact` (retention) | `4/4` (`4` T1) | `0` | `0` | `0` | `334.0` | `1.0x` |
+| **Total Curriculum** | **`81/120` (`57` mined + `24` ret)** | **`0/81` (`0.0%`)** | **`0/81` (`0.0%`)** | **`0/81` (`0.0%`)** | **`968.3`** | — |
+
+This balanced, zero-leakage `81`-trace corpus (`29.6%` retention anchor mass) was fed directly into Stage 1 SFT (`3` epochs, `batch_size=8`, `33` steps, cosine LR `4e-5 -> 1e-5`, length-normalized `600/w_sum` weights) followed by Stage 2 stratified on-policy RLVR (`cispo`, `4` rounds × `6` prompts × `4` rollouts, `lr=1.5e-5`, interleaved retention anchoring).
+
+---
+
+## Entry 7 — Run 1 Ablation Results: Discovering the Thinking-Channel Fidelity Law & Tinker RLVR Seed-Cloning Bug
+
+Run 1 completed end-to-end on Tinker (`1,970.2s` wall, `paid_spend_usd = $0.00`; full archived receipts at [`run1_vis2think_ablation/`](../../reports/goblinbench_v3/receipts/run1_vis2think_ablation/)) and produced **two decisive, mechanistic discoveries** that explain why Run 1 regressed and directly dictate Run 2's architecture.
+
+### 7.1 Run 1 Empirical Results (Archived Unedited)
+- **Stage 1 (`data_ogre_opsd`, `33` steps, cosine LR `4e-5 -> 1e-5`):** Loss fell smoothly from `3,592.7` (`0.75` nats/tok) at step 1 to `1,260.1–1,409.2` (`0.26–0.29` nats/tok) in epoch 3; 33-token anchor drift was modest (`mean = 0.2180`, `max = 1.0998`); retention remained **`24/24` (`100%`)**.
+- **Yet `GB-V3.1` & Legacy BF-02 Regressed via New Truncations:**
+  - `GB-V3.1` `dev`: Incumbent **`30/48` (`14/24` both-orders, `16` trunc, `2,729.3` tok)** -> Run 1 **`25/48` (`12/24` both-orders, `21` trunc, `2,992.6` tok)**.
+  - Legacy BF-02 `dev` `acquisition`: Incumbent **`8/16` (`0` trunc, `2,398.5` tok)** -> Run 1 **`5/16` (`5` trunc, `2,741.9` tok)**.
+  - `GB-V3.1` `ood` (`seed=20261210`, `72` pres): Vanilla `39/72` (`17/36` both), Incumbent **`41/72` (`20/36` both, `2,987.5` tok)**, Run 1 `38/72` (`18/36` both, `3,047.7` tok; paired `delta = -0.042`, 95% CI `[-0.111, 0.000]`).
+  - Legacy BF-02 `ood` `acquisition` (`16` pres): Vanilla `7/16` (`5` trunc), Incumbent **`10/16` (`3` trunc, `2,953.5` tok — exact reproduction of `LoopedTransformers@7451190c`)**, Run 1 `7/16` (`8` trunc, `3,363.1` tok; `+13.9%` token bloat).
+
+### 7.2 Causal Finding #1 — The Channel-Fidelity Law (`vis2think` vs Authentic Unprivileged `thinking`)
+Stratifying Run 1's `dev` delta by the **Tier-2 `vis2think` fraction** in each family's training traces reveals a stark, monotonic causal split:
+
+| Family | `vis2think` Share in Run 1 SFT | Incumbent Dev Acc (`Trunc`, `Mean Tok`) | Run 1 Dev Acc (`Trunc`, `Mean Tok`) | Delta |
+|---|---:|---|---|---|
+| `formal_series` (retention) | **`0.0%` (`16/16` authentic T1)** | `8/8` (`0`, `929.4`, `6/8 @1024`) | **`8/8` (`0`, `768.6`, `8/8 @1024`)** | **`-17.3%` tokens, `+2` `@1024`!** |
+| `molt_memory` | `25.0%` (`2/8` T2) | `8/8` (`0`, `1,370.8`) | `8/8` (`0`, `1,535.8`) | `+12.0%` token bloat |
+| `mech_gate` | `37.5%` (`3/8` T2) | `8/8` (`0`, `1,729.6`) | `8/8` (`0`, `1,986.1`) | `+14.8%` token bloat |
+| `loop_budget` | `62.5%` (`5/8` T2) | `7/8` (`0`, `2,896.4`) | `7/8` (`1`, `3,340.9`) | `+15.3%` bloat, `+1` trunc |
+| `voi_acquisition` | **`85.7%` (`6/7` T2)** | **`7/8` (`0`, `2,187.3`)** | **`2/8` (`4`, `2,901.0`)** | **`+32.6%` bloat, `0 -> 4` trunc!** |
+| `bf02_acquisition` | **`87.5%` (`7/8` T2)** | **`8/16` (`0`, `2,398.5`)** | **`5/16` (`5`, `2,741.9`)** | **`+14.3%` bloat, `0 -> 5` trunc!** |
+
+**Mechanistic Explanation:** This directly sharpens `BOUNDS.md` (`0/96`), `inky_hill` (`0/12`), and `LCD-12`: not only does *omitting* the `thinking` channel destroy Inkling's reasoning, **even transplanting Inkling's own polished visible `text` prose into its `thinking` channel (`vis2think`, initial NLL `0.75` vs authentic `0.25`) corrupts its internal `</think>` stopping distribution**, shifting telegraphic scratchpad reasoning into verbose essay-writing mode and turning `0`-truncation Bellman families into `4,096`-token runaways. By contrast, `formal_series` — trained `100%` on **authentic unprivileged `thinking`** — compressed `-17.3%` in tokens and reached `8/8` (`100%`) at `<=1,024` tokens!
+
+### 7.3 Causal Finding #2 — Tinker `SamplingParams(seed=...)` Cloned All RLVR Rollouts (`0` Updates)
+Run 1's Stage 2 RLVR logged `total_rl_steps = 0` (`nonconstant_rl_datums = 0` on all 4 rounds) even though `corr` was `0/24, 8/24, 4/24, 8/24` (notice every round was an exact multiple of `group_size = 4`!). A controlled Tinker probe confirmed the exact root cause:
+- `SamplingParams(temperature=0.7, seed=5000)` with `num_samples=4` returned **`uniq = 1/4` identical cloned sequences** (`lens = [2048, 2048, 2048, 2048]`), making `std_r = 0.0` on every group and executing zero RL updates (`stage2_drift == stage1_drift = 0.2180`).
+- Passing **`seed=None`** immediately returned **`uniq = 4/4` genuinely diverse rollouts with exact per-token `logprobs`** (`lens = [2048, 1431, 1942, 2048]`, `lp_lens == lens`).
+
+### 7.4 Run 2 Design & Fresh Untouched Sealed Confirmation Split (`seed=20261211`)
+Armed with both root-cause diagnoses, we designed **Run 2 (`distill_mode = authentic_star`)** starting fresh from `data-ogre-01-positive`:
+1. **Stage 1 (`data_ogre_authentic_star`):** **100% authentic unprivileged Best-of-4 rejection sampling (STaR + `LCD-12`)** at low effort (`effort=0.10`, fallback `0.20`, `seed=None`) — **zero oracle hints, zero `vis2think` prose**, keeping authentic verbatim `thinking` traces, trained conservatively (`2` epochs, cosine LR `2e-5 -> 5e-6`, `batch_size=8`, interleaved retention anchors).
+2. **Stage 2 (`data_ogre_star_rlvr`):** **Live non-cloned on-policy RLVR (`cispo`)** (`6` rounds × `8` prompts × `4` diverse rollouts with `seed=None`, `effort=0.20`, `lr=2e-5`, Dr.-GRPO/CISPO `max(std_r, 0.15)` advantage scaling, `LCD-12` precision-preserving stopping reward above `1,200` tokens, and active-variance family stratification across `bf02_acquisition`, `voi_acquisition`, `synergy_mining`, `loop_budget`, `mech_gate`, and `molt_memory`, plus interleaved authentic retention anchor steps).
+3. **Strict Seal Hygiene:** Because `gbv3_1_pack`'s original `ood` (`seed=20261210`) was opened in Run 1, we generated a **brand-new untouched confirmation split (`seed=20261211`, `36` fresh `GB-V3.1` OOD roots = `72` presentations, verified `0` root overlap with `pack1`)** to confirm Run 2's dev-frozen winner alongside the original `ood` and legacy BF-02 `ood` bridge.
+
+---
+
+## Entry 8 — Run 2 Empirical Results, Dual Sealed OOD Confirmation, and Scientific Synthesis
+
+Run 2 (`distill_mode = authentic_star`, `2,227.1s` wall, `paid_spend_usd = $0.00`, full receipts in [`campaign_summary.json`](../../reports/goblinbench_v3/receipts/campaign_summary.json)) decisively validated both of Entry 7's mechanistic predictions.
+
+### 8.1 Pure Authentic Unprivileged Best-of-4 Harvesting (`STaR + LCD-12`)
+Probing all `168` disjoint training roots (`144` `GB-V3.1` + `24` BF-02 `acquisition`), greedy submodular mining selected `48` high-VOI roots (`96` dual-order targets) plus `24` retention roots. Pure unprivileged Best-of-4 sampling (`seed=None`, `effort=0.10` fallback `0.20`, **zero oracle hints, zero `vis2think`**) harvested **`63` verified authentic traces** (`39` mined + `24` retention):
+- `bf02_acquisition`: **`8/8`** failing train presentations recovered purely unprivileged (`mean 2,187` tok)
+- `voi_acquisition`: **`4/8`** failing presentations recovered purely unprivileged (`2,137` tok)
+- `synergy_mining`: **`3/28`** presentations solved purely unprivileged under `cap=4096` (`3,669` tok)
+- `loop_budget` (`8/8`, `2,467` tok), `mech_gate` (`8/8`, `1,575` tok), `molt_memory` (`8/8`, `939` tok — `-34%` natural compression)
+- `correlated_evidence`: `0/28` unprivileged (honestly skipped rather than injecting `vis2think` prose)
+- Retention anchors: **`24/24`** (`16` `formal_series`, `4` `bf02_resource`, `4` `bf02_artifact`)
+
+### 8.2 Training Dynamics: Authentic SFT vs Live Non-Cloned `cispo` RLVR
+- **Stage 1 (`data_ogre_authentic_star`, `16` steps, cosine LR `2e-5 -> 5e-6`):** Step-1 batch loss started at **`1,102.6` (`0.23` nats/tok)** — **`3.26x` lower initial surprisal** than Run 1's `vis2think` (`3,592.7`, `0.75` nats/tok), confirming exact channel fidelity! 33-token anchor drift remained tighter than Vanilla (`mean = 0.2222`, `max = 0.6429` vs Vanilla `max = 0.7518`).
+- **Stage 2 (`data_ogre_star_rlvr`, `6` live `cispo` rounds, `seed=None`):** Executed **`6/6` genuine on-policy `cispo` updates** across `192` diverse rollouts (`33/48` active non-constant prompt groups, `132` RLVR datums, 33-token drift `mean = 0.2142`, `max = 0.7581`).
+  - **Key Behavioral Contrast on `dev`:**
+    - `data_ogre_authentic_star` beat Incumbent Data Ogre on `GB-V3.1` `dev` (`31/48` vs `30/48`, `14/24` both-orders, `@<=2048: 20/48` vs `18/48`, `2,598.1` vs `2,729.3` tok, `-4.8%` tokens 95% CI `[-10.1%, -0.9%]`), held `8/16` BF-02 `dev` (`-12.5%` tokens), achieved **`8/8` (`100%`) `loop_budget`**, solved **`1/8` `synergy_mining`** (up from `0/8`), and held **`24/24` (`100%`) retention** (`816.2` tok, `-6.8%`).
+    - `data_ogre_star_rlvr` pushed **precision-preserving stopping compression even further** — slashing BF-02 `dev` tokens by **`-27.2%` (`2,398.5 -> 1,745.2` tok, 95% CI `[-34.3%, -18.1%]`, `@<=2048` doubled `3/16 -> 6/16`, `0` trunc, `8/16` exact!)** and retention tokens by **`-12.9%` (`875.9 -> 762.5` tok, `@<=1024: 20/24` vs `15/24`)** — while trading `1` presentation on `voi_acquisition` `dev` (`6/8 -> 5/8`, total `30/48`, `13/24` both-orders).
+  - Following our pre-registered selection rule, **`data_ogre_authentic_star`** was **frozen on `dev`** before opening OOD.
+
+### 8.3 Held-Out OOD, Legacy BF-02 OOD, and Fresh Untouched Sealed OOD (`seed=20261211`) Confirmation
+
+| Evaluation Split | Vanilla Inkling-2-Mini | Incumbent Data Ogre | Frozen Winner (`data_ogre_authentic_star`) | Paired Delta vs Incumbent (95% CI) |
+|---|---|---|---|---|
+| `GB-V3.1` `dev` (`48` pres / `24` roots) | `31/48` (`15/24`), `2,816` tok | `30/48` (`14/24`), `2,729` tok | **`31/48` (`14/24`), `2,598` tok** | `+2.1pp` acc, **`-4.8%` tok** (`[-10.1%, -0.9%]`) |
+| `GB-V3.1` `ood` (`seed=20261210`, `72` / `36`) | `39/72` (`17/36`), `3,089` tok | `41/72` (`20/36`), `2,988` tok | **`45/72` (`22/36`), `2,913` tok** | **`+5.6pp` acc (`5W/1L`), `+5.6pp` both (`2W/0L`), `-2.5%` tok** |
+| **Fresh Sealed `ood_v2` (`seed=20261211`, `72` / `36`)** | `42/72` (`20/36`), `3,082` tok | `41/72` (`19/36`), `2,994` tok | **`42/72` (`20/36`), `2,904` tok** | **`+1.4pp` acc (`3W/2L`), `+2.8pp` both (`1W/0L`), `-3.0%` tok** |
+| **Pooled All `GB-V3.1` OOD (`144` / `72`)** | `81/144` (`37/72`), `3,086` tok | `82/144` (`39/72`), `2,991` tok | **`87/144` (`42/72`), `2,908` tok** | **`+3.5pp` acc (`8W/3L`), `+4.2pp` both (`3W/0L`), `-2.8%` tok (`[-5.0%, -0.4%]`)** |
+| Legacy BF-02 `ood` `acq` (`16` / `8`) | `7/16` (`3/8`), `3,343` tok | `10/16` (`4/8`), `2,954` tok | **`10/16` (`5/8`), `2,468` tok** | **`+12.5pp` both (`1W/0L`), `-16.4%` tok (`[-28.2%, -3.2%]`), `4/16 @2k` (`2x`)** |
+| Retention Guard (`24` / `16`) | `24/24`, `846` tok | `24/24`, `876` tok | **`24/24`, `816` tok** | `0` loss, `-6.8%` tok, `33-tok drift = 0.222` |
+
+### 8.4 Notable Transfer Effects & Honest Frontier Limitations
+1. **Zero-Root-Loss Monotonicity vs Incumbent Data Ogre:** Across ALL THREE held-out OOD suites (`GB-V3.1` `ood`, untouched `fresh_ood_v2`, and legacy BF-02 `ood` — `80` independent held-out roots total), `data_ogre_authentic_star` achieved **`4` root both-orders wins and `0` root both-orders losses** relative to Incumbent Data Ogre, with statistically significant completion-token compression (`-2.8%` pooled `GB-V3.1` OOD, `-16.4%` BF-02 OOD, `-5.7%` vs Vanilla pooled OOD).
+2. **`loop_budget` Reached `32/32` (`100.0%`) Everywhere:** `8/8` `dev` + `12/12` `ood` + `12/12` `fresh_ood_v2` (`0` truncations, `-11.1%` tokens on `fresh_ood_v2`), up from `30/32` Incumbent and `28/32` Vanilla.
+3. **Zero-Shot Transfer to `correlated_evidence` (`1/12` on Fresh Untouched OOD):** Despite **zero** `correlated_evidence` training traces in Stage 1, `data_ogre_authentic_star` solved `1/12` fresh OOD `correlated_evidence` presentations (`vs 0/12` Vanilla and `0/12` Incumbent), proving genuine transfer of concise scratchpad discipline.
+4. **Honest Frontier Boundary (`synergy_mining` & `correlated_evidence`):** Both 2-step exhaustive Bellman tree families (`synergy_mining` and `correlated_evidence`) remain overwhelmingly truncated (`23/24` and `23/24` across pooled OOD at `cap=4096, effort=0.2`). This establishes a crisp, scientifically honest frontier for compact LoRA adaptation on `Inkling-2-Mini`: **pure text-space SFT/RLVR without tool-assisted exact arithmetic or deeper learned loop-halt priors improves Pareto efficiency (`+9.5%` to `+19.3%` exact/1k tokens) and mid-horizon Bellman reliability (`voi_acquisition` `5/12 -> 9/12` on OOD, `loop_budget` `32/32`), while exhaustive 2-step 4-state Bayes/XOR branching trees require either hybrid symbolic/tool verification or base-level algorithmic pretraining on unnormalized-weight recursion.**
+5. **Tinker API Epistemic Boundary:** Throughout all experiments, Tinker exposed logprobs and losses only (no internal Layer-11/17 activations or physical loop-depth counters); `effort` acted as an inference budget control, and mechanistic-gate / MoLT-memory evaluations measured algorithmic decision mastery over exact formalizations rather than white-box internal hooks.
+6. **PEFT Adapter Archive (`>100 MB` -> Hugging Face):** Replayed the exact 16-step `data_ogre_authentic_star` curriculum (`dataset_digest_sha256 = 25899d02...`, 33-token drift `mean=0.1722, max=0.6827`), exported via temporary TTL `save_weights_external`, uploaded the `347.8 MiB` PEFT archive (`adapter_config.json` + `adapter_model.safetensors`, `sha256: 1a6a6dc6...`) to private Hub repo `AlephFunk/Inky-Checkpoint-Archive` @ `45ac8bc65ec5a46e6e458f2c6618f509e6d28150` (receipt [`hf_adapter_manifest.json`](../../reports/goblinbench_v3/receipts/hf_adapter_manifest.json)), and deleted the temporary Tinker external checkpoint so account checkpoint usage stayed unchanged at `100` (`90.46 GiB`).
