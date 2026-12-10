@@ -1,0 +1,66 @@
+{
+  "schema_version": "dg.goblinbench.providers.v1",
+  "profiles": {
+    "inkymini": {
+      "base_url": "https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1",
+      "model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+      "model_env": "GOBLINBENCH_INKY_MODEL",
+      "model_revision": "provider-managed-base; exact model identifier recorded",
+      "model_revision_env": "GOBLINBENCH_INKY_REVISION",
+      "checkpoint_sha256_env": "GOBLINBENCH_INKY_CHECKPOINT_SHA256",
+      "api_key_env": "TINKER_API_KEY",
+      "context_tokens": 16384,
+      "max_output_tokens": 4096,
+      "max_requests": 24,
+      "max_total_output_tokens": 98304,
+      "timeout_seconds": 60,
+      "temperature": 0.2,
+      "reasoning_effort": "low",
+      "notes": "Existing repository endpoint/model binding. Recheck account eligibility and availability. For a restored Data Ogre sampler set GOBLINBENCH_INKY_MODEL to its current tinker:// path and record archive revision/hash. Deleted temporary sampler paths cannot be reused.",
+      "sources": [
+        "src/datagoblin/creative_induction/teacher.py",
+        "https://tinker-docs.thinkingmachines.ai/tinker/howto/test_checkpoints/"
+      ]
+    },
+    "dory": {
+      "base_url_env": "GOBLINBENCH_DORY_BASE_URL",
+      "model_env": "GOBLINBENCH_DORY_MODEL",
+      "model_revision_env": "GOBLINBENCH_DORY_REVISION",
+      "checkpoint_sha256_env": "GOBLINBENCH_DORY_CHECKPOINT_SHA256",
+      "context_tokens": 16384,
+      "max_output_tokens": 4096,
+      "max_requests": 24,
+      "max_total_output_tokens": 98304,
+      "timeout_seconds": 120,
+      "temperature": 1.0,
+      "extra_body": {"chat_template_kwargs": {"force_nonempty_content": true}},
+      "notes": "Bind an operator-started OpenAI-compatible server. Record model revision, quantization, recurrence count and KV mode separately. The official card documents qwen3_coder tools and nemotron_v3 reasoning parsers for vLLM; validate the pinned serving build.",
+      "sources": ["https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16"]
+    },
+    "basil": {
+      "base_url_env": "GOBLINBENCH_BASIL_BASE_URL",
+      "model_env": "GOBLINBENCH_BASIL_MODEL",
+      "model_revision_env": "GOBLINBENCH_BASIL_REVISION",
+      "checkpoint_sha256_env": "GOBLINBENCH_BASIL_CHECKPOINT_SHA256",
+      "context_tokens": 4096,
+      "max_output_tokens": 2048,
+      "max_requests": 24,
+      "max_total_output_tokens": 49152,
+      "timeout_seconds": 120,
+      "notes": "Candidate only. Official basil-infer uses a diffusion runtime. This repository does not establish an OpenAI tool-call server for Basil. Supply and validate a bridge before a Goose run. Preserve diffusion mode, seed, batching and loop settings in identity metadata.",
+      "sources": ["https://huggingface.co/Rhine-AI/basil-1b", "https://github.com/Rhine-AI-Lab/basil"]
+    },
+    "datagoblin": {
+      "base_url_env": "GOBLINBENCH_DG_BASE_URL",
+      "model_env": "GOBLINBENCH_DG_MODEL",
+      "model_revision_env": "GOBLINBENCH_DG_REVISION",
+      "checkpoint_sha256_env": "GOBLINBENCH_DG_CHECKPOINT_SHA256",
+      "context_tokens": 8192,
+      "max_output_tokens": 2048,
+      "max_requests": 24,
+      "max_total_output_tokens": 49152,
+      "timeout_seconds": 120,
+      "notes": "Candidate post-trained model. Bind only after checkpoint restoration and native tool-call readiness pass. Set context_tokens to the served checkpoint's tested limit. No weights are downloaded or training launched by this profile."
+    }
+  }
+}

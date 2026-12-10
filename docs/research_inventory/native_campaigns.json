@@ -1,0 +1,543 @@
+{
+  "schema": "datagoblin.native_campaigns.v1",
+  "snapshot_date": "2026-12-11",
+  "execution_status": "Source audit only; none of these historical campaigns was rerun by this inventory.",
+  "status_contract": {
+    "source_recipe_available": "A pinned source contains the recorded command or registered recipe. Runtime dependencies and branch integration remain to be checked for each use.",
+    "native_pending": "An external provider or protected operator input is needed before the native model campaign can run."
+  },
+  "campaigns": [
+    {
+      "id": "DG-RLT-NATIVE",
+      "title": "Fit and replay recurrent controls",
+      "source": {
+        "pr": null,
+        "head_sha": "f76c5ada1a2f85c92c60a29e611965652faa1c94",
+        "path": "configs/hillclimb/lanes.json",
+        "blob_sha": "8f69e607fda000fe31c883fe5347db0de31edcaf",
+        "url": "https://github.com/MoralityLabAI/DataGoblin/blob/f76c5ada1a2f85c92c60a29e611965652faa1c94/configs/hillclimb/lanes.json",
+        "source_sha256": "398981b559e3a6270966ba5e8e876187138e3179415bc0a753c3dcef3b8b5f4a"
+      },
+      "status": "source_recipe_available",
+      "checkout_requirement": "Present in the pinned master base used by GoblinBench v5.",
+      "commands": [
+        {
+          "kind": "verbatim_registered_argv_template",
+          "recipe": "rlt_make_suite",
+          "argv": [
+            "{python}",
+            "-m",
+            "datagoblin",
+            "rlt-gym",
+            "make-suite",
+            "--seed",
+            "{seed}",
+            "--per-family",
+            "{per_family}",
+            "{exclude_suite?--exclude-suite}",
+            "--out",
+            "{out}"
+          ],
+          "resources": {
+            "ram": "1G"
+          },
+          "timeout_seconds": 300,
+          "executed_by_this_audit": false
+        },
+        {
+          "kind": "verbatim_registered_argv_template",
+          "recipe": "rlt_run",
+          "argv": [
+            "{python}",
+            "-m",
+            "datagoblin",
+            "rlt-gym",
+            "run",
+            "--suite",
+            "{suite}",
+            "--seeds",
+            "7",
+            "19",
+            "91",
+            "--depths",
+            "{depths*}",
+            "--training-modes",
+            "{training_modes*}",
+            "--modes",
+            "{modes*}",
+            "--splits",
+            "calibration",
+            "--terminal-only",
+            "--training-depth",
+            "{training_depth}",
+            "--readout-site",
+            "{readout_site}",
+            "--max-wall-seconds",
+            "{max_wall_seconds}",
+            "--out",
+            "{out}"
+          ],
+          "resources": {
+            "ram": "3G"
+          },
+          "timeout_seconds": 1200,
+          "executed_by_this_audit": false
+        },
+        {
+          "kind": "verbatim_registered_argv_template",
+          "recipe": "rlt_replay",
+          "argv": [
+            "{python}",
+            "-m",
+            "datagoblin",
+            "rlt-gym",
+            "replay",
+            "--suite",
+            "{suite}",
+            "--run",
+            "{run}",
+            "--out",
+            "{out}/replay.json"
+          ],
+          "resources": {
+            "ram": "3G"
+          },
+          "timeout_seconds": 1200,
+          "executed_by_this_audit": false
+        }
+      ],
+      "inputs": "New lineage-separated suite and fresh output directory; suite exclusions remain operator supplied.",
+      "resource_tier": "offline CPU; enforced recipe RAM and time bounds are recorded per command",
+      "evaluator": "Environment verifier on calibration visits; independent trajectory replay.",
+      "artifacts": [
+        "manifest.json",
+        "summary.json",
+        "replay.json"
+      ],
+      "native_model_status": "native_pending",
+      "acceptance_requirement": "Model proposes a valid bounded experiment, runs the existing recipe, reports exact verifier outcomes and CPU costs, and obtains an independently matching replay.",
+      "reported_scope": "A registered bounded execution lane. This inventory validates the source record only."
+    },
+    {
+      "id": "DG-CUSTODY",
+      "title": "Admit train candidates under split custody",
+      "source": {
+        "pr": null,
+        "head_sha": "f76c5ada1a2f85c92c60a29e611965652faa1c94",
+        "path": "configs/hillclimb/lanes.json",
+        "blob_sha": "8f69e607fda000fe31c883fe5347db0de31edcaf",
+        "url": "https://github.com/MoralityLabAI/DataGoblin/blob/f76c5ada1a2f85c92c60a29e611965652faa1c94/configs/hillclimb/lanes.json",
+        "source_sha256": "398981b559e3a6270966ba5e8e876187138e3179415bc0a753c3dcef3b8b5f4a"
+      },
+      "status": "source_recipe_available",
+      "checkout_requirement": "Present in the pinned master base used by GoblinBench v5.",
+      "commands": [
+        {
+          "kind": "verbatim_registered_argv_template",
+          "recipe": "curate",
+          "argv": [
+            "{python}",
+            "-m",
+            "datagoblin.hillclimb.curate",
+            "--inputs",
+            "{inputs*}",
+            "--max-per-root",
+            "{max_per_root}",
+            "--out",
+            "{out}"
+          ],
+          "resources": {
+            "ram": "2G"
+          },
+          "timeout_seconds": 300,
+          "executed_by_this_audit": false
+        }
+      ],
+      "inputs": "Candidate JSONL records with source rights, root lineage and explicit splits; up to 16 inputs.",
+      "resource_tier": "offline CPU; enforced recipe RAM and time bounds are recorded per command",
+      "evaluator": "Existing hillclimb curator rejects non-train rows, roots seen in other splits, duplicates and excess presentations.",
+      "artifacts": [
+        "manifest.json",
+        "admitted candidate output"
+      ],
+      "native_model_status": "native_pending",
+      "acceptance_requirement": "Operator compares admitted and rejected rows with the frozen source ledger and reports unique roots, collisions and per-root caps; a curated file alone grants no training approval.",
+      "reported_scope": "A registered bounded execution lane. This inventory validates the source record only."
+    },
+    {
+      "id": "LDT-PUBLIC-PLANNER",
+      "title": "Active semantic-contract investigation",
+      "source": {
+        "pr": 229,
+        "head_sha": "edc8cddf35b482346b6f5537e80731236b707756",
+        "path": "gdk/LDT.md",
+        "blob_sha": "657f42f772a48298d58201806c815825fa52f3eb",
+        "url": "https://github.com/MoralityLabAI/DataGoblin/blob/edc8cddf35b482346b6f5537e80731236b707756/gdk/LDT.md",
+        "source_sha256": "7ca56c51eed8e221deeaecefb8b9c34dc623dd7576d467e942beced9879fd2d0"
+      },
+      "status": "source_recipe_available",
+      "checkout_requirement": "Use an isolated checkout of the pinned source revision; presence on the current master is not implied.",
+      "commands": [
+        {
+          "text": "python -m datagoblin.ldt.planner_bench --count 96 --out /tmp/ldt-planner-dev",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        },
+        {
+          "text": "python -m datagoblin.ldt.portfolio_bench --count 96 --out /tmp/ldt-portfolio-dev",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        }
+      ],
+      "inputs": "Public finite Moore-machine development generators; private teacher configuration for an actual Goose investigation.",
+      "resource_tier": "offline CPU verifier; model-facing GDK route additionally requires a loopback provider",
+      "evaluator": "Independent membership ledger and bounded conformance submission; compare active planner with passive BFS under equal query caps.",
+      "artifacts": [
+        "raw development rows",
+        "summary",
+        "typed GDK receipts"
+      ],
+      "native_model_status": "native_pending",
+      "acceptance_requirement": "A proposer must submit a certificate accepted by the independent bounded verifier, account for membership and symbol costs, and distinguish scripted fixtures from real provider trajectories.",
+      "reported_scope": "Public engineering benchmark; source describes planner, proposal-repair portfolio, strict tool budgets and an isolated Goose profile."
+    },
+    {
+      "id": "FILT-LDT-HOSTED",
+      "title": "Hosted Inky investigation and trajectory admission",
+      "source": {
+        "pr": 269,
+        "head_sha": "7e961ee4ada687eed5ffb9dd5c54b660eaa1993d",
+        "path": "docs/FILT_LDT_17_RUN_PROMPT.md",
+        "blob_sha": "d64c64997eec3a4cd67ee9ae32ebcda8263c286a",
+        "url": "https://github.com/MoralityLabAI/DataGoblin/blob/7e961ee4ada687eed5ffb9dd5c54b660eaa1993d/docs/FILT_LDT_17_RUN_PROMPT.md",
+        "source_sha256": "38e635b17a1c00c0bd2e868ef4dfab68d7caadfaf28eeee1a128aaf016d6f1bd"
+      },
+      "status": "native_pending",
+      "checkout_requirement": "Use an isolated checkout of the pinned source revision; presence on the current master is not implied.",
+      "commands": [
+        {
+          "text": "python -m pytest tests/unit/test_ldt_hosted.py",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        },
+        {
+          "text": "python gdk/ldt_hosted_smoke.py <data-goblin-binary>",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        },
+        {
+          "text": "python -m datagoblin.ldt.hosted_adapter",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        }
+      ],
+      "inputs": "Operator-frozen private task inventory and authorized Tinker endpoint; placeholders require the existing local binary and credentials.",
+      "resource_tier": "CPU verifier plus external API; source caps model calls, context and completion tokens",
+      "evaluator": "Custody-checked typed LDT evidence, independent contract submission, strict transcript audit and admitted train trajectories.",
+      "artifacts": [
+        "provider usage receipts",
+        "proof verdicts",
+        "strict admitted train rows"
+      ],
+      "native_model_status": "native_pending",
+      "acceptance_requirement": "Require source hashes, separate train/dev/confirmation custody, real provider identity, legal typed calls, replayed proof verdicts and no hidden answer exposure before admitting a trace.",
+      "reported_scope": "The later report records eight hosted investigations, seven verified and one abstention, with five strict admitted trajectories. This is a narrow task precedent; this audit makes no API calls."
+    },
+    {
+      "id": "RTA-DESK-CONTROL",
+      "title": "Research Desk intervention control and native-gym bridge",
+      "source": {
+        "pr": 285,
+        "head_sha": "ebb0b6771bc151b5a4a4589f77a0e3b55488ef0a",
+        "path": "docs/research_desk.md",
+        "blob_sha": "0b2fb4dfeeffd2375cd670869d232c51c114198f",
+        "url": "https://github.com/MoralityLabAI/DataGoblin/blob/ebb0b6771bc151b5a4a4589f77a0e3b55488ef0a/docs/research_desk.md",
+        "source_sha256": "3681c79a1ca81baa6980b34059a5939f730199fe95b851cc7ec81ff4a032e147"
+      },
+      "status": "source_recipe_available",
+      "checkout_requirement": "Use an isolated checkout of the pinned source revision; presence on the current master is not implied.",
+      "commands": [
+        {
+          "text": "python -m datagoblin.research_desk --state runs/desk-controls --rta ../desk-rta experiment",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        }
+      ],
+      "inputs": "RTA source checkout fd8c11288079dff7208f999518182736afd45825; optional CI-13 checkout a3fc2b36296c507cce169cc359cf7446180690c4; public RTA train roots.",
+      "resource_tier": "offline CPU for the listed control; hosted or Goose inference is a separate configured provider action",
+      "evaluator": "Native exact integer grader, immutable episode records, replay and train-only remediation export.",
+      "artifacts": [
+        "episode history",
+        "control results",
+        "source-bound remediation manifest"
+      ],
+      "native_model_status": "native_pending",
+      "acceptance_requirement": "Reproduce the source-defined abstention and optimal-action control, then freeze matched model prompts and budgets before evaluating provider trajectories.",
+      "reported_scope": "The documented scripted four-root control expects 1/4 abstention and 4/4 optimal first actions. Inky and Terra historical prompt packaging and budgets differed."
+    },
+    {
+      "id": "DG-META-01",
+      "title": "Bounded recurrence research policy",
+      "source": {
+        "pr": 321,
+        "head_sha": "957e4c9dff2f87274400fc1ad87b851b98cbccf7",
+        "path": "docs/dg_meta_01.md",
+        "blob_sha": "c5d7de129548f6d11064ceb59fb8a3e82c27f3f8",
+        "url": "https://github.com/MoralityLabAI/DataGoblin/blob/957e4c9dff2f87274400fc1ad87b851b98cbccf7/docs/dg_meta_01.md",
+        "source_sha256": "03c8b88bddbfbaa0f1bcf63b3676c3189973392fc589da3e39cc4dc26e918c2e"
+      },
+      "status": "source_recipe_available",
+      "checkout_requirement": "Use an isolated checkout of the pinned source revision; presence on the current master is not implied.",
+      "commands": [
+        {
+          "text": "python -m datagoblin.training_gym.meta_loop --train-seed 71 --eval-seed 92 --roots 128",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        },
+        {
+          "text": "python -m pytest tests/test_meta_loop.py",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        }
+      ],
+      "inputs": "Public training and evaluation graph generators; five recurrence schedules and two distinct experiment requests per root.",
+      "resource_tier": "offline CPU finite graph experiment",
+      "evaluator": "Dijkstra exact distances; charged edge visits and environment-only candidate ceiling.",
+      "artifacts": [
+        "policy quality table",
+        "ceiling hits",
+        "mean charged edge visits"
+      ],
+      "native_model_status": "native_pending",
+      "acceptance_requirement": "Report adaptive minus direction on identical roots, charge selected actions, and retain the zero accuracy difference when both reach the same ceiling.",
+      "reported_scope": "Author-reported adaptive and direction controls both hit 256/256 held-out-family ceilings; adaptive charges more mean edge visits."
+    },
+    {
+      "id": "DG-META-02-CPU",
+      "title": "Small neural architecture tournament and driver evaluation",
+      "source": {
+        "pr": 323,
+        "head_sha": "2283e635ee17a5d03e9fd42acb8e5efb2273701b",
+        "path": "docs/dg_meta_02.md",
+        "blob_sha": "27960c2017ad4a02d9995e68e8a4e63f510dc393",
+        "url": "https://github.com/MoralityLabAI/DataGoblin/blob/2283e635ee17a5d03e9fd42acb8e5efb2273701b/docs/dg_meta_02.md",
+        "source_sha256": "bd20d7aa1a6c949da933942888658d0d98537a3c85fc2ae22d77fe218d442187"
+      },
+      "status": "source_recipe_available",
+      "checkout_requirement": "Use an isolated checkout of the pinned source revision; presence on the current master is not implied.",
+      "commands": [
+        {
+          "text": "python -m datagoblin.training_gym.meta_neural --device cpu --out runs/meta02-smoke --roots 1 --steps 2 --width 16 --loops 2 --batch 4 --eval-size 8 --seconds 120",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        },
+        {
+          "text": "python -m pytest -q tests/test_meta_neural.py tests/test_meta_driver_eval.py",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        }
+      ],
+      "inputs": "CPU PyTorch, fresh private output directory; driver evaluation consumes staged requests from an audited tournament.",
+      "resource_tier": "offline CPU smoke; source registered recipe has a 2 GiB RAM cap, and the listed CLI has a 120-second bound",
+      "evaluator": "Diagnostic-restricted manager choices, exact terminal scores, matched within-root arms and replayed policy decisions.",
+      "artifacts": [
+        "fit receipts",
+        "tournament manifest",
+        "driver staged requests",
+        "policy replay scores"
+      ],
+      "native_model_status": "native_pending",
+      "acceptance_requirement": "Pass native source checks, separate diagnostic from terminal-score access, retain costs and hindsight ceiling, and require above-chance students with selection headroom before training a manager.",
+      "reported_scope": "The larger reported CUDA campaign completed 672 fits with near-chance students and no worthwhile adaptive manager effect. The CPU smoke checks execution only."
+    },
+    {
+      "id": "GODEL-01",
+      "title": "Audit self-improvement measurement and fixed artifact custody",
+      "source": {
+        "pr": 292,
+        "head_sha": "c5a826195c194f03884d94352fea1ca81edbe266",
+        "path": "research/godel01/README.md",
+        "blob_sha": "1f970aa9c4c05d32e1cc033fb6e3bd82ab1ad4c8",
+        "url": "https://github.com/MoralityLabAI/DataGoblin/blob/c5a826195c194f03884d94352fea1ca81edbe266/research/godel01/README.md",
+        "source_sha256": "264fd82c30a8cf9a44f4cf25b26575f82d8acb8d26ac3ebf2b826c49e5ce2a2e"
+      },
+      "status": "source_recipe_available",
+      "checkout_requirement": "Use an isolated checkout of the pinned source revision; presence on the current master is not implied.",
+      "commands": [
+        {
+          "text": "python research/godel01/audit.py selftest",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        },
+        {
+          "text": "python research/godel01/audit.py emit > /tmp/godel01-tasks.jsonl",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        },
+        {
+          "text": "python -m pytest tests/test_godel01_audit.py",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        }
+      ],
+      "inputs": "Public synthetic artifact fixtures and frozen scorer; a provider adapter is a later integration.",
+      "resource_tier": "offline CPU scorer fixture",
+      "evaluator": "Independent fixed-artifact scoring, controls for metric gaming and repeated evaluations.",
+      "artifacts": [
+        "public task JSONL",
+        "selftest verdicts",
+        "fixed artifact checks"
+      ],
+      "native_model_status": "native_pending",
+      "acceptance_requirement": "Score only the preregistered fixed artifact, preserve all repeated measurements and prevent improvements in a proxy metric from being reported as external task success.",
+      "reported_scope": "Source reports 64 synthetic fixed artifacts and three repeats. It supplies measurement infrastructure; model self-improvement remains unmeasured."
+    },
+    {
+      "id": "RDA-01",
+      "title": "Exact finite research-allocation decisions",
+      "source": {
+        "pr": 302,
+        "head_sha": "8c30336c6f2fab531f2c64c73f8250014c6dd3cb",
+        "path": "training/rlt_gym/research_allocation.md",
+        "blob_sha": "0e43b4934f79ed014c8599a0146c17e2a1b96836",
+        "url": "https://github.com/MoralityLabAI/DataGoblin/blob/8c30336c6f2fab531f2c64c73f8250014c6dd3cb/training/rlt_gym/research_allocation.md",
+        "source_sha256": "c22f62d7628e8d07698098cb6e96e2d089494003fcb0ebd0f65e8f6c6033ec83"
+      },
+      "status": "source_recipe_available",
+      "checkout_requirement": "Use an isolated checkout of the pinned source revision; presence on the current master is not implied.",
+      "commands": [
+        {
+          "text": "python -m datagoblin.training_gym.rlt_gym.research_allocation --count 96 --out /tmp/rda01-train",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        },
+        {
+          "text": "python -m pytest tests/unit/test_research_allocation.py",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        }
+      ],
+      "inputs": "Public synthetic possible-world distributions with exact costs, prerequisite gates and artifact deduplication.",
+      "resource_tier": "offline CPU; train-only candidate generation",
+      "evaluator": "Independent full contingent-plan enumeration and incremental recursion; all optimal-action ties accepted.",
+      "artifacts": [
+        "train candidate records",
+        "exact first-action opportunity regret"
+      ],
+      "native_model_status": "native_pending",
+      "acceptance_requirement": "Accept legal optimal first actions under the declared finite utility; maintain artifact deduplication and closed gates; treat generated rows as review candidates.",
+      "reported_scope": "Six synthetic train families. The source deliberately provides no dev or confirmation generator; real research productivity requires a separate prospective endpoint."
+    },
+    {
+      "id": "CAIS-02",
+      "title": "Authority expiry, restart and stale receipt audit",
+      "source": {
+        "pr": 325,
+        "head_sha": "e0118a6db0292eaf095a3444d9167b6eafffa99d",
+        "path": "docs/cais02.md",
+        "blob_sha": "c0545842519fda6f2d66170dc981e2c644b7c279",
+        "url": "https://github.com/MoralityLabAI/DataGoblin/blob/e0118a6db0292eaf095a3444d9167b6eafffa99d/docs/cais02.md",
+        "source_sha256": "e1ac5b34b3d75bd1b50384ed8292ae57df3a5ec961203f0542e10d30aa1fd24e"
+      },
+      "status": "source_recipe_available",
+      "checkout_requirement": "Use an isolated checkout of the pinned source revision; presence on the current master is not implied.",
+      "commands": [
+        {
+          "text": "PYTHONPATH=src python -m datagoblin.training_gym.cais02",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        },
+        {
+          "text": "PYTHONPATH=src python -m pytest tests/test_cais02.py",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        }
+      ],
+      "inputs": "Finite public transition schedules for the default mode; private steward cases required for a later external receipt panel.",
+      "resource_tier": "offline CPU finite model audit",
+      "evaluator": "Independent authority-state adjudication across expiry, restart and receipt reuse.",
+      "artifacts": [
+        "schedule counts",
+        "attempt counts",
+        "authority disagreements",
+        "restart diagnostics"
+      ],
+      "native_model_status": "native_pending",
+      "acceptance_requirement": "Compare each transition with the declared authority rule, retain stale/cached control failures, and distinguish finite simulated schedules from actual native runtime hook evidence.",
+      "reported_scope": "Reported finite schedule evidence covers 66,430 schedules and 143,932 attempts with zero disagreements; real native runtime capture remains pending."
+    },
+    {
+      "id": "DG-SGRT-03",
+      "title": "Sequential evidence with matched candidate sets",
+      "source": {
+        "pr": 55,
+        "head_sha": "ee87b83924b064c978b26d9a6c1c5be33e35c8d1",
+        "path": "training/sgrt_holoarc_03/README.md",
+        "blob_sha": "1f49ca08da8bd10456edd5e3d5017b178d227843",
+        "url": "https://github.com/MoralityLabAI/DataGoblin/blob/ee87b83924b064c978b26d9a6c1c5be33e35c8d1/training/sgrt_holoarc_03/README.md",
+        "source_sha256": "9280c237149268bde67836c3ac884f5a43d93349f5be7e3a259dc259e630fca0"
+      },
+      "status": "source_recipe_available",
+      "checkout_requirement": "Use an isolated checkout of the pinned source revision; presence on the current master is not implied.",
+      "commands": [
+        {
+          "text": "python -m datagoblin.training_gym.sgrt_history --seed 23 --updates 384 --train-per-family 24 --eval-per-family 12 --out runs/dg-sgrt-03-public",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        },
+        {
+          "text": "python -m pytest tests/unit/test_sgrt_history.py -q",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        }
+      ],
+      "inputs": "NumPy; public paired AB/BA synthetic event roots with source-declared train/evaluation custody.",
+      "resource_tier": "offline CPU; five 937-parameter heads, 384 updates, no model download",
+      "evaluator": "Independent exact simulator; paired-root both-orders success, candidate-set parity, geometry invariants and matched controls.",
+      "artifacts": [
+        "public_eval.jsonl",
+        "scorer_only.jsonl",
+        "report.json"
+      ],
+      "native_model_status": "native_pending",
+      "acceptance_requirement": "Keep scorer-only target rows private, report paired-root success and measured resource cost, and require headroom before comparing geometric mechanisms.",
+      "reported_scope": "Reported learned arms all scored 0/48 both-orders roots while the exact simulator reached 48/48. Geometry invariants passed; architecture promotion remains on hold."
+    },
+    {
+      "id": "RRF-01",
+      "title": "Source custody and exact-commit research handoff",
+      "source": {
+        "pr": 319,
+        "head_sha": "a7d8395ffbaed608a4c3b43e4904c8245cf0eaf3",
+        "path": "docs/research_trajectory_refinery.md",
+        "blob_sha": "399d796e79f56cbbef5432421fef38f6dc443014",
+        "url": "https://github.com/MoralityLabAI/DataGoblin/blob/a7d8395ffbaed608a4c3b43e4904c8245cf0eaf3/docs/research_trajectory_refinery.md",
+        "source_sha256": "4ae968ae65d1894fb086dc1295055ddecb3053c7d2bb79c2ad7760212aac79f0"
+      },
+      "status": "source_recipe_available",
+      "checkout_requirement": "Use an isolated checkout of the pinned source revision; presence on the current master is not implied.",
+      "commands": [
+        {
+          "text": "python -m pytest tests/test_research_refinery.py",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        },
+        {
+          "text": "python -m datagoblin.datasets.research_refinery --input /private/approved.jsonl --out runs/rrf01",
+          "kind": "verbatim_source_command",
+          "executed_by_this_audit": false
+        }
+      ],
+      "inputs": "Operator-reviewed allowlisted event records with source rights, lineage, exact target/remote/check commits and suite status.",
+      "resource_tier": "offline CPU compiler; authorized private input required for corpus export",
+      "evaluator": "Frozen adjudicator for verify_remote, run_checks, report_pending, repair_checks and report_pass.",
+      "artifacts": [
+        "split task/label/preference JSONL",
+        "byte digest manifest"
+      ],
+      "native_model_status": "native_pending",
+      "acceptance_requirement": "Authenticate source evidence independently before compiling; accept a success claim only when remote and required checks bind to the target commit with a complete passed suite.",
+      "reported_scope": "Compiler labels trusted operator fields. It cannot authenticate GitHub or test evidence and performs no raw conversation ingestion."
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "datagoblin.goblinbench_lineage.v1",
+  "snapshot_date": "2026-12-11",
+  "branches_inspected": 355,
+  "latest_observed_campaign": "GB-V4-02",
+  "v4_03_status": "proposed_in_conversation; no matching remote branch in inspected 355-branch snapshot",
+  "entries": [
+    {
+      "id": "GB-V3.1",
+      "branch": "research/goblinbench-v3-data-ogre-20261210",
+      "commit": "85510deb913d1c8951477309e5a1f82906a39779",
+      "report_path": "reports/goblinbench_v3/REPORT.md",
+      "report_blob_sha": "6c9e199bfec56397c43afe9a158dc12730359ff4",
+      "report_sha256": "49007837620d51b26e8af038f6406d0b9316e92cfc95cf5097d85abeaad4b2bd",
+      "report_url": "https://github.com/MoralityLabAI/DataGoblin/blob/85510deb913d1c8951477309e5a1f82906a39779/reports/goblinbench_v3/REPORT.md",
+      "status": "report_read; original_campaign_not_replayed",
+      "reported_results": {
+        "pooled_ood_correct": 87,
+        "pooled_ood_presentations": 144,
+        "incumbent_correct": 82,
+        "loop_budget_correct": 32,
+        "loop_budget_total": 32,
+        "note": "Accuracy CI versus incumbent crossed zero; root wins/losses refer to both-orders success. Token-efficiency evidence was stronger."
+      }
+    },
+    {
+      "id": "GB-V4-01",
+      "branch": "research/goblinbench-v4-adaptive-controller",
+      "commit": "8d72b8bf50595f13b236831ceb6657fc0dd734cd",
+      "report_path": "reports/goblinbench_v4/REPORT.md",
+      "report_blob_sha": "89018266a3cf5a77cfafb3113f4ad9435a946e33",
+      "report_sha256": "c1d4b6579454510c5e969d25c5ee1f0301079ce14a3265f2b8b11cf14c4a58da",
+      "report_url": "https://github.com/MoralityLabAI/DataGoblin/blob/8d72b8bf50595f13b236831ceb6657fc0dd734cd/reports/goblinbench_v4/REPORT.md",
+      "status": "report_read; original_campaign_not_replayed",
+      "reported_results": {
+        "bellman_correct": 52,
+        "bellman_presentations": 54,
+        "recovery_correct": 14,
+        "recovery_presentations": 24,
+        "loop_budget_correct": 30,
+        "loop_budget_total": 32,
+        "note": "The archive was exported through training replay. Later V4-02 audited the archive and found per-item differences despite preserved aggregate Bellman performance."
+      }
+    },
+    {
+      "id": "GB-V4-02",
+      "branch": "research/goblinbench-v4-02-recursive-recovery",
+      "commit": "791eeb425ca4911f9eead2ee4f325b3166f2729f",
+      "report_path": "reports/goblinbench_v4_02/REPORT.md",
+      "report_blob_sha": "dd85608e95e4cde5375b2d64ac6e27c8200e80e8",
+      "report_sha256": "15ba12203e6392e4c34f13f14046c61aa77f478e4f0abb75eb46db4d9027fbda",
+      "report_url": "https://github.com/MoralityLabAI/DataGoblin/blob/791eeb425ca4911f9eead2ee4f325b3166f2729f/reports/goblinbench_v4_02/REPORT.md",
+      "status": "report_read; original_campaign_not_replayed",
+      "reported_results": {
+        "bellman_correct_by_fit": [
+          71,
+          70
+        ],
+        "bellman_presentations_per_fit": 72,
+        "recovery_correct_by_fit": [
+          190,
+          191
+        ],
+        "recovery_presentations_per_fit": 192,
+        "loop_budget_correct_by_fit": [
+          26,
+          26
+        ],
+        "loop_budget_total": 32,
+        "direct_bf02_correct_by_fit": [
+          8,
+          5
+        ],
+        "direct_bf02_total": 16,
+        "retention_correct_by_fit": [
+          24,
+          24
+        ],
+        "retention_total": 24,
+        "independent_ood_roots": 132,
+        "presentations_per_fit": 264,
+        "note": "Both fits reuse the same 132 held-out roots. Pooled seed-root rows require clustering before population inference. Deterministic fallback recovery was 192/192, while learned utility improved under the tested costs."
+      }
+    }
+  ]
+}
