@@ -1,0 +1,74 @@
+{
+  "schema": "basil_gauntlet_01.checkpoint_manifest.v1",
+  "checkpoints": [
+    {
+      "checkpoint_id": "Rhine-AI/basil-1b",
+      "role": "primary_target",
+      "revision": "4a6f256d268118832c62fa6e27aa2df9c3d3bd75",
+      "upstream_code_commit": "e3a743a21e294576e3daacb8799cbf51a4f2185c",
+      "stored_parameters": 1000251648,
+      "precision_evaluated": "bf16 (plus separate experimental weight-only int8)",
+      "training_exposure": "89B tokens from scratch (~1.9e21 FLOPs) + TSVM Clipped-GDSD RL",
+      "license_status": "undeclared_upstream_all_rights_reserved_until_clarified",
+      "safetensors_bytes": 2000519952,
+      "safetensors_sha256": "6de4d8a5f77c4c9dcd3ea210d21dc51c39626ec64b863f559763ff7ec31f0b92",
+      "config_sha256": "5092b9e905c428d40bd3decf76ee5f214ee2fab266b2e9613ec82405ad40dacc",
+      "tokenizer_sha256": "6b8702047c7d9ef85c7f11ab38c6101ca1d696176728af369a30bf0b12af6b99"
+    },
+    {
+      "checkpoint_id": "Rhine-AI/basil-1b-tsd",
+      "role": "tsd_target",
+      "revision": "d7b35d413d3fcb9c174b7e52e7dcd61f161af283",
+      "upstream_code_commit": "e3a743a21e294576e3daacb8799cbf51a4f2185c",
+      "stored_parameters": 1000251648,
+      "precision_evaluated": "bf16",
+      "training_exposure": "Basil-1B + Block-Wise Temporal Self-Distillation (TSD)",
+      "license_status": "undeclared_upstream_all_rights_reserved_until_clarified",
+      "safetensors_bytes": 2000519952,
+      "safetensors_sha256": "5a071aa91ecde4206d4ec063795932f99d16d3f2a825cee5ca0c3bd5efaf1078",
+      "config_sha256": "97bd3543aab3394e7436744ad2937c56ccbd9aa8659cd494b61c8523eb47f39c",
+      "tokenizer_sha256": "6b8702047c7d9ef85c7f11ab38c6101ca1d696176728af369a30bf0b12af6b99"
+    },
+    {
+      "checkpoint_id": "Qwen/Qwen3.5-0.8B-Instruct",
+      "role": "local_comparison_arm",
+      "revision": "local:Qwen3.5-0.8B-Instruct",
+      "local_dir": "D:\\Research_Engine\\models\\Qwen3.5\\Qwen3.5-0.8B-Instruct",
+      "stored_parameters": 752393024,
+      "precision_evaluated": "bf16 (CUDA)",
+      "config_sha256": "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204",
+      "training_exposure": "Alibaba Qwen3.5 pretraining + instruction post-training (trillions of tokens)"
+    },
+    {
+      "checkpoint_id": "Qwen/Qwen3-1.7B",
+      "role": "local_comparison_arm",
+      "revision": "local:Qwen3-1.7B-70d244c",
+      "local_dir": "D:\\Research_Engine\\models\\Qwen3-1.7B-70d244c",
+      "stored_parameters": 2031739904,
+      "precision_evaluated": "bf16 (CUDA, peak 3,963.5 MiB / 4,095.5 MiB)",
+      "config_sha256": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+      "training_exposure": "Alibaba Qwen3 pretraining (~36T tokens) + post-training"
+    },
+    {
+      "checkpoint_id": "DataGoblin/Aleph-1B",
+      "role": "blocked_comparison_arm",
+      "revision": "aleph-direct-a-10m-v2 (not locally resident)",
+      "stored_parameters": 999352320,
+      "status": "blocked_untrained_pilot_not_local",
+      "note": "Only a 10M-position Colab engineering pilot exists (loss 7.035 nats/tok); architecture registered in LSA catalog."
+    },
+    {
+      "checkpoint_id": "DataGoblin/Baby-Goblin",
+      "role": "blocked_comparison_arm",
+      "revision": "none_on_disk",
+      "status": "blocked_no_local_checkpoint"
+    },
+    {
+      "checkpoint_id": "ThinkingMachines/Inkling-2-Mini",
+      "role": "historical_architecture_comparator",
+      "revision": "ggml-org/TML-d24-varloop-research-GGUF@618c48f1e3c54094333e3e652a92b1d99c52e34d",
+      "status": "historical_only_exceeds_4gib_vram",
+      "note": "~20 GB deployed weight footprint exceeds RTX 3050 4 GiB; never mixed with live verified task accuracy."
+    }
+  ]
+}
