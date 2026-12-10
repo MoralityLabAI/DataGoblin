@@ -172,6 +172,9 @@ fn claim_guided(next_work: &AtomicUsize, total: usize, n_threads: usize, min_chu
             return None;
         }
         let rem = total - cur;
+        #[cfg(feature = "rsi-r08-superdispatch")]
+        let take = (rem / (n_threads * 6)).clamp(min_chunk, 4).min(rem);
+        #[cfg(not(feature = "rsi-r08-superdispatch"))]
         let take = (rem / (n_threads * 4)).clamp(min_chunk, 16).min(rem);
         let end = cur + take;
         match next_work.compare_exchange_weak(cur, end, Ordering::Relaxed, Ordering::Relaxed) {
@@ -190,6 +193,7 @@ struct SharedState {
     worker_done: [CachePaddedAtomic; MAX_THREADS],
     park_lock: Mutex<()>,
     park_cv: Condvar,
+    #[allow(dead_code)]
     spin_iters: usize,
     pub condvar_wakes: AtomicU64,
     pub dispatch_count: AtomicU64,
@@ -255,11 +259,32 @@ impl WorkerPool {
                 loop {
                     let mut cur_gen = st.generation.0.load(Ordering::Acquire);
                     if cur_gen == seen_gen {
-                        let mut spins = 0usize;
-                        while cur_gen == seen_gen && spins < st.spin_iters {
-                            std::hint::spin_loop();
-                            spins += 1;
-                            cur_gen = st.generation.0.load(Ordering::Acquire);
+                        #[cfg(feature = "rsi-r08-superdispatch")]
+                        {
+                            // Contention-resilient persistent worker team: short PAUSE burst + yield slots
+                            // avoid burning OS quantum under below_normal scheduling while staying awake
+                            // across consecutive projections without mutex/condvar park-wake storms.
+                            let mut spins = 0usize;
+                            while cur_gen == seen_gen && spins < 16_000 {
+                                std::hint::spin_loop();
+                                spins += 1;
+                                cur_gen = st.generation.0.load(Ordering::Acquire);
+                            }
+                            let mut yields = 0usize;
+                            while cur_gen == seen_gen && yields < 64 {
+                                thread::yield_now();
+                                yields += 1;
+                                cur_gen = st.generation.0.load(Ordering::Acquire);
+                            }
+                        }
+                        #[cfg(not(feature = "rsi-r08-superdispatch"))]
+                        {
+                            let mut spins = 0usize;
+                            while cur_gen == seen_gen && spins < st.spin_iters {
+                                std::hint::spin_loop();
+                                spins += 1;
+                                cur_gen = st.generation.0.load(Ordering::Acquire);
+                            }
                         }
                     }
                     if cur_gen == seen_gen {
@@ -393,10 +418,14 @@ impl WorkerPool {
 
         // Fast-path check + yield-aware wait on per-worker cache-padded completion slots.
         let t_wait = if prof { Some(Instant::now()) } else { None };
+        #[cfg(feature = "rsi-r08-superdispatch")]
+        let barrier_spin_cap: usize = 256;
+        #[cfg(not(feature = "rsi-r08-superdispatch"))]
+        let barrier_spin_cap: usize = 2_048;
         for tid in 1..self.n_threads {
             let mut spins = 0usize;
             while self.state.worker_done[tid].0.load(Ordering::Acquire) != new_gen {
-                if spins < 2_048 {
+                if spins < barrier_spin_cap {
                     std::hint::spin_loop();
                     spins += 1;
                 } else {

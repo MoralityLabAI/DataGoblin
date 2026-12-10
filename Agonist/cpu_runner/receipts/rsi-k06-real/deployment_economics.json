@@ -1,0 +1,158 @@
+{
+  "amortization_analysis": {
+    "k02_avx2_cpu_saved_per_4case_eval_s": 323.55,
+    "k02_avx2_wall_saved_per_32tok_decode_s": 5.6424,
+    "k02_avx2_wall_saved_per_4case_prefill_plus_decode_s": 16.5274,
+    "k02_break_even_decode_only_batches_32tok": 206,
+    "k02_break_even_decode_tokens_on_avx2_host": 6570,
+    "k02_break_even_full_4case_evals": 71,
+    "k02_discovery_and_qualification_wall_s": 1158.36,
+    "resident_deployment_break_even_candidates": 2,
+    "resident_deployment_explanation": "Each avoided process restart + 890.5 MiB .alephp load saves 5.72s wall (16.62s across 4 fresh starts vs 4.13s for 1 resident start), so resident execution breaks even immediately at >=2 candidate evaluations.",
+    "vnni_k04_k05_amortization": "Never amortizes on real 1B Aleph (4-thread median < 1.0x; 2-thread failed 1.03x min gate)."
+  },
+  "checkpoint_packed_sha256": "666c9dd6e0884e6075624263212a93b5ded1faf41d1fa7cde554ef5888e54baa",
+  "fully_matched": true,
+  "limit_mib": 4096,
+  "median_component_breakdown_4_profiles": {
+    "cpu_saved_per_4profile_batch_s": 13.0625,
+    "fresh_process_sum": {
+      "decode_s": 3.9227,
+      "model_load_s": 13.8443,
+      "pool_init_s": 0.0007,
+      "prefill_s": 2.0604,
+      "process_startup_overhead_s": 2.7985,
+      "restoration_s": 8.1966,
+      "startup_plus_load_s": 16.6228,
+      "total_cpu_s": 88.1875,
+      "total_wall_s": 49.2337,
+      "verification_s": 12.1469
+    },
+    "resident": {
+      "decode_s": 3.8841,
+      "model_load_s": 3.4334,
+      "pool_init_s": 0.0006,
+      "prefill_s": 2.0173,
+      "process_startup_overhead_s": 0.6886,
+      "restoration_s": 8.1822,
+      "startup_plus_load_s": 4.1301,
+      "total_cpu_s": 75.125,
+      "total_wall_s": 32.0637,
+      "verification_s": 12.3232
+    },
+    "wall_saved_per_4profile_batch_s": 17.17,
+    "wall_saved_per_avoided_reload_s": 5.7233
+  },
+  "median_resident_vs_fresh_speedup": 1.521435,
+  "minimum_resident_vs_fresh_speedup": 1.500582,
+  "mixed_isa_initial_attempt_note": {
+    "completed_rounds": 0,
+    "fully_matched": false,
+    "reason": "Initial mixed-ISA (avx512 + avx2) resident manifest failed the strict 3e-5 parity gate on avx2:4 against the avx512:4 oracle (max_abs_error=0.0609); preserved honestly and followed by the clean 4-profile VNNI resident-vs-fresh study above."
+  },
+  "peak_commit_mib": 1142,
+  "profiles": [
+    "avx512:4:os_default",
+    "avx512:3:os_default",
+    "avx512:2:os_default",
+    "avx512:1:os_default"
+  ],
+  "profiles_per_round": 4,
+  "resident_vs_fresh_speedups": [
+    1.500582,
+    1.548289,
+    1.521435
+  ],
+  "resident_weight_bytes": 933765120,
+  "rounds": [
+    {
+      "fresh_process_sum_4_profiles": {
+        "decode_s": 4.0751,
+        "model_load_s": 14.1236,
+        "pool_init_s": 0.0007,
+        "prefill_s": 2.0496,
+        "process_startup_overhead_s": 2.7985,
+        "restoration_s": 8.1966,
+        "startup_plus_load_s": 16.922,
+        "total_cpu_s": 89.0938,
+        "total_wall_s": 49.9687,
+        "verification_s": 12.2738
+      },
+      "resident": {
+        "decode_s": 3.982,
+        "model_load_s": 3.7931,
+        "pool_init_s": 0.000593,
+        "prefill_s": 1.983,
+        "process_startup_overhead_s": 0.6886,
+        "resident_weight_bytes": 933765120,
+        "restoration_s": 8.2746,
+        "startup_plus_load_s": 4.4816,
+        "total_cpu_s": 76.1719,
+        "total_wall_s": 33.2995,
+        "verification_s": 12.794
+      },
+      "resident_vs_fresh_speedup": 1.500582,
+      "round": 0
+    },
+    {
+      "fresh_process_sum_4_profiles": {
+        "decode_s": 3.9227,
+        "model_load_s": 13.7998,
+        "pool_init_s": 0.0006,
+        "prefill_s": 2.0647,
+        "process_startup_overhead_s": 2.823,
+        "restoration_s": 8.3017,
+        "startup_plus_load_s": 16.6228,
+        "total_cpu_s": 88.1875,
+        "total_wall_s": 49.2337,
+        "verification_s": 12.1469
+      },
+      "resident": {
+        "decode_s": 3.8841,
+        "model_load_s": 3.4334,
+        "pool_init_s": 0.00064,
+        "prefill_s": 2.0173,
+        "process_startup_overhead_s": 0.6967,
+        "resident_weight_bytes": 933765120,
+        "restoration_s": 8.1272,
+        "startup_plus_load_s": 4.1301,
+        "total_cpu_s": 74.4531,
+        "total_wall_s": 31.7988,
+        "verification_s": 12.0231
+      },
+      "resident_vs_fresh_speedup": 1.548289,
+      "round": 1
+    },
+    {
+      "fresh_process_sum_4_profiles": {
+        "decode_s": 3.897,
+        "model_load_s": 13.8443,
+        "pool_init_s": 0.0007,
+        "prefill_s": 2.0604,
+        "process_startup_overhead_s": 2.6988,
+        "restoration_s": 8.0324,
+        "startup_plus_load_s": 16.5431,
+        "total_cpu_s": 86.9219,
+        "total_wall_s": 48.7828,
+        "verification_s": 11.9604
+      },
+      "resident": {
+        "decode_s": 3.8655,
+        "model_load_s": 3.4241,
+        "pool_init_s": 0.000568,
+        "prefill_s": 2.0457,
+        "process_startup_overhead_s": 0.684,
+        "resident_weight_bytes": 933765120,
+        "restoration_s": 8.1822,
+        "startup_plus_load_s": 4.1081,
+        "total_cpu_s": 75.125,
+        "total_wall_s": 32.0637,
+        "verification_s": 12.3232
+      },
+      "resident_vs_fresh_speedup": 1.521435,
+      "round": 2
+    }
+  ],
+  "rounds_completed": 3,
+  "schema": "rsi-k06.deployment-economics.v1"
+}

@@ -90,7 +90,7 @@ def _fixture(folder: Path) -> Path:
     }
     for name, data in bytes_by_name.items():
         (folder / name).write_bytes(data)
-    (folder / "manifest.json").write_text(canonical_json(manifest))
+    (folder / "manifest.json").write_bytes(canonical_json(manifest).encode("utf-8"))
     return folder
 
 
@@ -115,7 +115,7 @@ def test_zip_train_only_ingest(tmp_path: Path) -> None:
 def test_directory_receipt_hash_tamper_rejected(tmp_path: Path) -> None:
     source = _fixture(tmp_path / "source")
     path = source / "controller_sft.jsonl"
-    path.write_text(path.read_text() + "\n")
+    path.write_bytes(path.read_bytes() + b"\n")
     with pytest.raises(ValueError, match="corrupt"):
         ingest(source, tmp_path / "bad")
 
@@ -123,14 +123,14 @@ def test_directory_receipt_hash_tamper_rejected(tmp_path: Path) -> None:
 def test_cross_split_leakage_rejected(tmp_path: Path) -> None:
     source = _fixture(tmp_path / "source")
     path = source / "controller_sft.jsonl"
-    rows = [json.loads(x) for x in path.read_text().splitlines()]
+    rows = [json.loads(x) for x in path.read_bytes().decode("utf-8").splitlines()]
     rows[0]["split"] = "development"
-    text = "".join(canonical_json(x) + "\n" for x in rows)
-    path.write_text(text)
+    data = ("".join(canonical_json(x) + "\n" for x in rows)).encode("utf-8")
+    path.write_bytes(data)
     manifest_path = source / "manifest.json"
-    manifest = json.loads(manifest_path.read_text())
-    manifest["files_sha256"][path.name] = hashlib.sha256(text.encode()).hexdigest()
-    manifest_path.write_text(canonical_json(manifest))
+    manifest = json.loads(manifest_path.read_bytes().decode("utf-8"))
+    manifest["files_sha256"][path.name] = hashlib.sha256(data).hexdigest()
+    manifest_path.write_bytes(canonical_json(manifest).encode("utf-8"))
     with pytest.raises(ValueError, match="custody"):
         ingest(source, tmp_path / "bad")
 
@@ -138,11 +138,11 @@ def test_cross_split_leakage_rejected(tmp_path: Path) -> None:
 def test_missing_repair_and_wrong_causal_target_rejected(tmp_path: Path) -> None:
     source = _fixture(tmp_path / "source")
     repair_path = source / "repairs.jsonl"
-    repair_path.write_text("")
+    repair_path.write_bytes(b"")
     manifest_path = source / "manifest.json"
-    manifest = json.loads(manifest_path.read_text())
+    manifest = json.loads(manifest_path.read_bytes().decode("utf-8"))
     manifest["verified_repair_pairs"] = 0
     manifest["files_sha256"]["repairs.jsonl"] = hashlib.sha256(b"").hexdigest()
-    manifest_path.write_text(canonical_json(manifest))
+    manifest_path.write_bytes(canonical_json(manifest).encode("utf-8"))
     with pytest.raises(ValueError, match="missing verified positive"):
         ingest(source, tmp_path / "bad")

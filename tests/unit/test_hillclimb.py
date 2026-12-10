@@ -52,8 +52,11 @@ def test_gate_rules() -> None:
 
 
 def test_registry_lanes_are_climbable(registry: Registry) -> None:
-    assert set(registry.lanes) == {"self_adapter", "looped_modules", "agonist_evals", "agonist_rollouts",
-                                   "curation", "research_loop"}
+    assert set(registry.lanes) == {
+        "self_adapter", "looped_modules", "agonist_evals", "agonist_rollouts",
+        "curation", "research_loop",
+        "anchored_distillation", "productive_recurrence", "runtime_superdispatch",
+    }
     for lane in registry.lanes.values():
         assert lane.recipes
         if lane.metric is not None:

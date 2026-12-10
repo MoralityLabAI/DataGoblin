@@ -943,7 +943,14 @@ pub fn run_block_with_cap(
                 }
             }
         };
-        if pool.num_threads() > 1 && total_kv >= 4 && ((start_pos + seq_t) >= 32 || seq_t >= 4) {
+        #[cfg(feature = "rsi-r08-superdispatch")]
+        let dispatch_gqa = pool.num_threads() > 1
+            && total_kv >= 4
+            && (total_kv * (start_pos + seq_t) >= 2048 || seq_t >= 16);
+        #[cfg(not(feature = "rsi-r08-superdispatch"))]
+        let dispatch_gqa =
+            pool.num_threads() > 1 && total_kv >= 4 && ((start_pos + seq_t) >= 32 || seq_t >= 4);
+        if dispatch_gqa {
             pool.parallel_for(total_kv, 1, run_kv);
         } else {
             run_kv(0, total_kv);
@@ -1646,7 +1653,12 @@ pub fn session_profile_decode(
                         );
                     }
                 };
-                if pool.num_threads() > 1 && total_kv >= 4 && (start_pos + 1) >= 32 {
+                #[cfg(feature = "rsi-r08-superdispatch")]
+                let dispatch_gqa =
+                    pool.num_threads() > 1 && total_kv >= 4 && total_kv * (start_pos + 1) >= 2048;
+                #[cfg(not(feature = "rsi-r08-superdispatch"))]
+                let dispatch_gqa = pool.num_threads() > 1 && total_kv >= 4 && (start_pos + 1) >= 32;
+                if dispatch_gqa {
                     pool.parallel_for(total_kv, 1, run_kv);
                 } else {
                     run_kv(0, total_kv);
@@ -1723,4 +1735,72 @@ pub fn session_profile_decode(
     p.condvar_wakes = wakes;
     p.barrier_wait_ns = bwait;
     p
+}
+
+#[cfg(test)]
+mod rsi_r08_superdispatch_tests {
+    use super::*;
+
+    #[test]
+    fn superdispatch_block_and_profile_parity() {
+        let width = 64;
+        let vocab = 128;
+        let heads = 4;
+        let kv_heads = 2;
+        let ff_dim = 128;
+        let context = 128;
+        let embed: Vec<f32> = (0..vocab * width)
+            .map(|i| (((i * 37) % 101) as f32 - 50.0) * 0.01)
+            .collect();
+        let norm = vec![1.0f32; width];
+        let mut model = NativeModel::new(
+            width,
+            vocab,
+            heads,
+            kv_heads,
+            context,
+            DType::Fp32,
+            PackMode::RowMajor,
+            &embed,
+            &norm,
+        );
+        let mk = |n: usize, seed: usize| -> Vec<f32> {
+            (0..n)
+                .map(|i| (((i * 29 + seed) % 97) as f32 - 48.0) * 0.01)
+                .collect()
+        };
+        let kv_dim = kv_heads * (width / heads);
+        model.add_dense_block(
+            ff_dim,
+            &norm,
+            &norm,
+            &mk(width * width, 1),
+            &mk(kv_dim * width, 2),
+            &mk(kv_dim * width, 3),
+            &mk(width * width, 4),
+            &mk(ff_dim * width, 5),
+            &mk(ff_dim * width, 6),
+            &mk(width * ff_dim, 7),
+        );
+        let sched = vec![0usize, 0usize];
+        let caps = CpuCaps::detect();
+        let pool1 = WorkerPool::new(1, 0);
+        let pool2 = WorkerPool::new(2, 0);
+        let mut s1 = NativeSession::new(&model, 1, 128, &sched, KvDType::Fp32, false, AdaptiveKvMode::Fixed);
+        let mut s2 = NativeSession::new(&model, 1, 128, &sched, KvDType::Fp32, false, AdaptiveKvMode::Fixed);
+        let prompt: Vec<i64> = (1..=40).collect();
+        let mut l1 = vec![0.0f32; vocab];
+        let mut l2 = vec![0.0f32; vocab];
+        session_advance(&pool1, &model, &mut s1, &prompt, prompt.len(), &mut l1, IsaMode::Auto, caps, 0.0, 0, 0, 0);
+        session_advance(&pool2, &model, &mut s2, &prompt, prompt.len(), &mut l2, IsaMode::Auto, caps, 0.0, 0, 0, 0);
+        let max_diff = l1
+            .iter()
+            .zip(l2.iter())
+            .map(|(a, b)| (a - b).abs())
+            .fold(0.0f32, f32::max);
+        assert!(max_diff < 1e-4, "max_diff={max_diff}");
+        let prof = session_profile_decode(&pool2, &model, &mut s2, &[5], 4, IsaMode::Auto, caps);
+        assert_eq!(prof.steps, 4);
+        assert!(prof.total_ns > 0);
+    }
 }

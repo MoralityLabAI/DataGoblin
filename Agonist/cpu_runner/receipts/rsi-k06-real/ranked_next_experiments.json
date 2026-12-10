@@ -1,0 +1,30 @@
+{
+  "experiments": [
+    {
+      "rank": 1,
+      "rationale": "K02 cleared dev + held-out confirmation + host review on all 3 four-thread real-1B strata (3.42x B=1 short, 4.88x B=1 ctx=64, 6.56x B=4 short) with 0.0 max_abs_error vs AVX2 control and 100% top-1 agreement vs AVX-512 VNNI. Next: re-run K02 2-thread confirmation with timeout_s=600 (since scalar fallback control hit 300s timeout) and independently review for AVX2-host default enablement while preserving VNNI default.",
+      "title": "Independent review & default-dispatch promotion audit for K02 (rsi-q4-p16-avx2) on AVX2-only hosts"
+    },
+    {
+      "rank": 2,
+      "rationale": "Observed two concrete harness improvements during real 1B execution: (a) rsi_confirm.py line 186 overwrites failure='timeout' with 'CPU capability drift' when a timed-out worker returns no cpu_caps; (b) adding --packed support to rsi_runtime.py --search-study will enable CPU-only 4 GiB ramcap execution of RSI-04 search arms without streaming 3.81 GiB FP32 safetensors.",
+      "title": "Fix rsi_confirm.py timeout-failure masking & add real packed-cache support to rsi_runtime.py --search-study"
+    },
+    {
+      "rank": 3,
+      "rationale": "K04 regressed from 1.04–1.30x (width 256–512 fixtures) to 0.726x (real Aleph width 2048, 4t) while showing 1.286x median at 2t (failing only 1/4 rounds at 0.918x). On heterogeneous Zen 5 / Zen 5c cores (4.72 GHz vs 2.98 GHz), 2-tile work units worsen tail barrier skew when 4 threads straddle CCX0/CCX1. Test explicit CCX0 Zen-5 core-affinity profiles before further VNNI kernel edits.",
+      "title": "Diagnose K04/K05 real-1B 4-thread VNNI regression via CCX/Zen5-vs-Zen5c core pinning & barrier profiling"
+    },
+    {
+      "rank": 4,
+      "rationale": "Once an operator explicitly starts/loads a local Inkling 2 Mini endpoint on 127.0.0.1 and clears the 15W GPU power cap (or runs Inkling CPU-only), run equal-budget autotune/uniform/agent/profiler/mechanistic arms on disjoint train roots and export independently approved trajectories via rsi_export.py.",
+      "title": "Execute Stage E (local Inkling 2 Mini RSI-04/05 search) & Stage F (train-only rsi_export) once operator loads Inkling"
+    },
+    {
+      "rank": 5,
+      "rationale": "On 40 teacher-forced confirmation positions, AVX2 vs VNNI achieved cosine=0.9999995 and 40/40 (100%) top-1 agreement despite max_abs_error=0.0609. Before deploying K02 as an exact substitute for VNNI in multi-step proof/code generation, measure greedy trajectory divergence at 128–512 tokens.",
+      "title": "Quantify cross-ISA AVX2-vs-VNNI logit drift (max_abs_err=0.0609) on longer real-Aleph reasoning horizons"
+    }
+  ],
+  "schema": "rsi-k06.ranked-next-experiments.v1"
+}

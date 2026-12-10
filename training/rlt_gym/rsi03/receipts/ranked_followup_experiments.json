@@ -1,0 +1,60 @@
+{
+  "schema": "dg-rsi-03.ranked_followup_experiments.v1",
+  "campaign": "RSI-RUNTIME-07 / DG-RSI-03",
+  "ranked_experiments": [
+    {
+      "rank": 1,
+      "id": "EXP-01-verified-sft-bootstrap-before-rsi",
+      "stage_origin": "Stage C + Stage E",
+      "title": "Verified SFT + Verifier-Guided Fixed-Ref Warmup on Aleph Checkpoint >=1B Tokens",
+      "evidence_basis": "At 100M tokens, Aleph fails the >=5 pp free-running CAL gate (0.00 pp gain, lambda2=0.00084) and moving-ref KL drifts (-17.19 pp Arm C, -12.50 pp Arm F), whereas 16 updates of Verified SFT (+4.69 pp -> 42.19%) and Verifier-Guided Fixed-Ref KL (+1.56 pp -> 39.06%) improve CAL greedy accuracy.",
+      "falsifiable_prediction": "Warming Aleph on verified RLT SFT + verifier-conditioned repairs raises P(correct|wrong) - P(wrong|correct) above +0.05 on CAL, unlocking positive moving-reference KL without collapse.",
+      "cost_class": "CPU-only, 8192 MiB RAM cap, ~15 min"
+    },
+    {
+      "rank": 2,
+      "id": "EXP-02-superdispatch-barrier-fusion",
+      "stage_origin": "Stage H",
+      "title": "VNNI Super-Dispatch Barrier Fusion (QKV+RoPE & Gate+Up+SiLU) Under Below-Normal Priority",
+      "evidence_basis": "Stage H profiled 51.4%-66.6% of total 2048-wide decode time in barrier_wait_subset across 121 dispatches/step (8-16 condvar wakes/step) under below_normal scheduling, while B=2 cut wakes in half and delivered 6.21x decode tok/s (30.51 vs 4.91 tok/s).",
+      "falsifiable_prediction": "Fusing QKV+RoPE and Gate+Up+SiLU dispatches reduces dispatches/step from 121 to <=73 and yields >=1.35x B=1 below_normal decode speedup with exact same-ISA parity.",
+      "cost_class": "Rust kernel + parity gate + K06 dev/confirm CPU campaign"
+    },
+    {
+      "rank": 3,
+      "id": "EXP-03-batched-repair-rollouts-and-fg-x5",
+      "stage_origin": "Stage H + PR #159",
+      "title": "Batched Repair Rollouts (B=2..4) Paired With PR #159 FG-X5 Frontier Drafting",
+      "evidence_basis": "B=2..4 achieved 5.22x-6.21x aggregate decode throughput and 4.02x-4.21x prefill throughput (qkv_m4 = 1380 GFLOP/s vs qkv_m1 = 64 GFLOP/s). PR #159 FG-X5 extracts visit-10 and visit-20 frontier residuals from the exact 24-visit word without rerunning recurrent passes.",
+      "falsifiable_prediction": "Verifying 4-token frontier drafts in a single batched pass achieves >=1.8x end-to-end resident repair throughput over serial greedy decoding on the 24-visit Aleph word.",
+      "cost_class": "CPU-only, 4096 MiB RAM cap, same-ISA greedy parity gate"
+    },
+    {
+      "rank": 4,
+      "id": "EXP-04-internal-recurrence-vs-autoregressive-budget",
+      "stage_origin": "Stage B + Stage F",
+      "title": "BPD-Gated Dynamic Internal Recurrence (R=1 -> R=2 -> R=3) Before Autoregressive Retry",
+      "evidence_basis": "On 64 CAL roots, increasing internal latent recurrence R=1 (14 visits, 31.25%) -> R=2 (24 visits, 35.94%, +4.69 pp) -> R=3 (34 visits, 50.00% on 14-root subset) beat free-running autoregressive refinement (0.00 pp gain d1..d8), while BPD loop-state features predicted attempt-1 errors at ROC-AUC=0.9088 (vs entropy=0.7635, shuffled=0.4602).",
+      "falsifiable_prediction": "Routing only BPD-flagged uncertain roots from R=1 to R=2/R=3 matches full R=2 accuracy at <=70% of R=2 CPU visits.",
+      "cost_class": "CPU-only, 4096 MiB RAM cap, ~10 min"
+    },
+    {
+      "rank": 5,
+      "id": "EXP-05-core-lora-plus-kl-anchoring",
+      "stage_origin": "Stage E + Stage G",
+      "title": "Core-Block LoRA (Blocks 1..10) + KL-to-Base Regularizer for Moving-Reference Distillation",
+      "evidence_basis": "Arm G (0.5 SFT + 0.5 Moving-Ref KL) recovered +12.50 pp over unanchored Arm F (25.00% -> 37.50%), showing verified anchoring arrests self-referential collapse; extending rank-4 LoRA into recurrent core blocks 1..10 tests whether internal transition dynamics can learn repair directly.",
+      "falsifiable_prediction": "Adding KL-to-base anchoring (beta=0.1) + verified SFT to core+coda LoRA prevents moving-reference regression while improving both CAL greedy and expected accuracy.",
+      "cost_class": "CPU-only, 8192 MiB RAM cap, ~20 min"
+    },
+    {
+      "rank": 6,
+      "id": "EXP-06-local-teacher-crossover-when-inkling-online",
+      "stage_origin": "Stage C + Stage D",
+      "title": "Re-Qualify External Local Teacher Rollouts (Inkling 2 Mini) Once Operator Loads Endpoint",
+      "evidence_basis": "Local LemonadeServer (127.0.0.1:13305) had 0 loaded models during DG-RSI-03 and was left untouched per policy; Stage D's PR #189 bank already validated the exact certified import pipeline on 32 TRAIN roots.",
+      "falsifiable_prediction": "Importing verified Inkling 2 Mini open-ended JSON repairs into Stage D's train-only bank unlocks nonzero open-ended JSON parsing (>0/7) on CAL after <=32 Aleph SFT updates.",
+      "cost_class": "Operator-authorized local endpoint + CPU-only fit"
+    }
+  ]
+}
