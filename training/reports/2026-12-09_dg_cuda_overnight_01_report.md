@@ -117,3 +117,54 @@ Resume directly from `v2_step_10403_2d12b64fbd1b` (`--expected-v2-manifest-sha25
 - `real_data_continuation.py` was extended to support verified `v2` stage-transition resume (`--allow-stage-transition` with `--resume-v2-dir`), preserving all non-stage identity pins (`recipe`, `tokenizer`, `prior_manifest`, `arm`, `migration_policy`, `muon_variant`, `momentum_convention`) and enforcing exact `stream.stage_start == opt.absolute_positions`.
 - `shard_20` (`index_sha256 = 54398da8e201ae5ccae9aed2520fa66faeb932bc24ff61f51aea9c78a2d32c61`, `replay_sha256 = 2702fd7795412499b2afb648bd9e64c012d025b624fb26fb05f4814c78e26778`, `384` groups) transitioned cleanly (`mode = "stage_transition_fresh_cursor"`) from `v2_step_10543_6ccc4aecfeb9` on the H100 fast path (`~25,900 pos/s`). Canonical production pointer promotion remains gated on explicit human review.
 
+---
+
+## Addendum 2 — Full Neon Stage Completion (`shard_19 → shard_31`, `3.961B` Terminal) & `aleph-next-6b-v1` Transition (`2026-12-10`)
+
+### 1. Executive Summary
+- **Neon Stage Status:** **`100.00%` COMPLETE** (`shard_19` through `shard_31`, **`+1,298,399,232` new Prime-RL v0.12.0 hybrid Muon positions**, `2,662,564,864 → 3,960,964,096`).
+- **Terminal Verified `v2` Checkpoint:** `v2_step_15112_43d51177c189`
+  - `manifest_sha256`: `f6c2d921617d1816f6d2f8ff459e47fa3dfc4c710f64ffecc6ba027981713b50`
+  - Clocks: `global_step = 15,112`, `adamw_step = 15,112`, `muon_step = 4,953`, `absolute_positions = 3,960,964,096`, `muon_lr_multiplier = 1.0`, base `lr = 2.5e-4`
+  - Private HF Archive (isolated staging path; canonical `LATEST.json` untouched): `AlephFunk/aleph-10b-stage-100m-checkpoints@4ee100bbcd604900025b5e926df0b3721c4470da` (`runs/dg_cuda_overnight_01_prime_v012/shard_31/v2_step_15112_43d51177c189`)
+- **Held-Out `dev_panel_gold` Improvement (`shard_18 → shard_31`):**
+  - Overall NLL: **`2.585987 → 2.449852`** (**`-0.136134` nats**, breaking `< 2.45` for the first time)
+  - `open_swe_resolved`: `2.2381 → 2.1104` (`-0.1277`)
+  - `openthoughts3_gold`: `1.8832 → 1.7244` (`-0.1588`)
+  - `research_taste_gold`: `3.5240 → 3.3766` (`-0.1474`)
+  - `teichai_frontier_gold`: `2.6987 → 2.5883` (`-0.1104`, shard_30 low `2.5802`)
+- **Production Pointer Promotion:** `false` (canonical `LATEST.json` untouched pending explicit human review).
+
+### 2. Verified `shard_19 → shard_31` Trajectory & Private HF Checkpoint Ledger
+
+All checkpoints reside under `AlephFunk/aleph-10b-stage-100m-checkpoints` (`runs/dg_cuda_overnight_01_prime_v012/<shard>/<checkpoint>/`) and were verified via SHA-256 manifest pinning before upload.
+
+| Shard | Absolute Positions | Global Step | Muon Step | `overall_nll` | Δ vs `shard_18` | Hardware | Verified `v2` Checkpoint | Private HF Commit OID |
+| --- | ---: | ---: | ---: | ---: | ---: | :--- | :--- | :--- |
+| `shard_18` (parent) | `2,662,564,864` | `10,159` | `0` | `2.585987` | `0.000000` | TPU v5e-1 (AdamW) | `group_10159_47197f52e40d` (`v1`) | canonical parent |
+| `shard_19` | `2,763,228,160` | `10,543` | `384` | `2.536715` | `-0.049272` | RTX 5080 + H100 PCIe | `v2_step_10543_6ccc4aecfeb9` | `c38809cb898b448eed183404b5f95421393aab40` |
+| `shard_20` | `2,863,891,456` | `10,927` | `768` | `2.519012` | `-0.066975` | H100 PCIe 80 GB | `v2_step_10927_bb53f34f86b4` | `030c77ac383748ae5dc1a12fa074e1397a88115a` |
+| `shard_21` | `2,964,554,752` | `11,311` | `1,152` | `2.512654` | `-0.073333` | H100 PCIe 80 GB | `v2_step_11311_84ccf850337c` | `4ec3e850671faa57e445a3f36ad7367c501c282a` |
+| `shard_22` | `3,065,218,048` | `11,695` | `1,536` | `2.504635` | `-0.081352` | H100 PCIe 80 GB | `v2_step_11695_921ca90e0846` | `cbc184c680f1ae888d61eacbfc6de88901dde0fb` |
+| `shard_23` | `3,165,881,344` | `12,079` | `1,920` | `2.489172` | `-0.096815` | H100 PCIe 80 GB | `v2_step_12079_35de6dd1f688` | `ff75e7a70f589fb99f1512474e3c2587014556ba` |
+| `shard_24` | `3,266,544,640` | `12,463` | `2,304` | `2.493653` | `-0.092334` | H100 PCIe 80 GB | `v2_step_12463_c5294c4c9dcf` | `10dd52ecd6c55310e8f4eddd40b2691561af6512` |
+| `shard_25` | `3,367,207,936` | `12,847` | `2,688` | `2.484743` | `-0.101244` | H100 PCIe 80 GB | `v2_step_12847_8995d2f6b17a` | `356ce61d5c53c48430b0bebeb0e5cbba351fcd50` |
+| `shard_26` | `3,467,871,232` | `13,231` | `3,072` | `2.478681` | `-0.107306` | H100 PCIe 80 GB | `v2_step_13231_581da6d6a368` | `4aa4b75e4fd28f0e40a3d7c65558b7eb15c611c0` |
+| `shard_27` | `3,568,534,528` | `13,615` | `3,456` | `2.488717` | `-0.097270` | Colab A100-40GB | `v2_step_13615_ea94bebe1669` | `1e146e7ea0816c6ff4a7a54bfffd2767c35fc9dd` |
+| `shard_28` | `3,669,197,824` | `13,999` | `3,840` | `2.478048` | `-0.107939` | Colab A100-40GB | `v2_step_13999_ed2b927105a5` | `1a4457d45c5f5b9101ba0ec3c35859b56aa6c42a` |
+| `shard_29` | `3,769,861,120` | `14,383` | `4,224` | `2.461664` | `-0.124323` | Colab A100-40GB | `v2_step_14383_9511d2db03e1` | `e56568252a6024b9b5d280d77833f77cce375e66` |
+| `shard_30` | `3,870,524,416` | `14,767` | `4,608` | `2.464065` | `-0.121922` | Colab A100-40GB | `v2_step_14767_f5cb9170476c` | `45947d9091b23ade93937d97725bafbabce80a4e` |
+| **`shard_31`** | **`3,960,964,096`** | **`15,112`** | **`4,953`** | **`2.449852`** | **`-0.136134`** | **Colab A100-40GB** | **`v2_step_15112_43d51177c189`** | **`4ee100bbcd604900025b5e926df0b3721c4470da`** |
+
+- **Colab A100-SXM4-40GB Sustained Fast Path (`--gpu-resident --microbatch-packs 4 --compile-cuda --gpu-cap-gib 37.0`, `remat=True`):** `10,660–10,757 pos/s` (`24.4–24.6 s/group`, `optimizer_seconds = 0.335 s`, peak VRAM `19.9 / 39.5 GiB`, `2h 47m 30s` per 384-group shard, `2h 31m 10s` for 345-group terminal `shard_31`, zero OOMs, zero nonfinite updates).
+
+### 3. Next-Stage `4B → 10B` Corpus Release (`AlephFunk/aleph-next-6b-v1`) & Live `shard_32+` Continuation
+- Built a strictly deduplicated and decontaminated `StageMixedStream` Plateau corpus (`33%` research prose, `20%` math/reasoning, `12%` Lean 4 formal math, `15%` code/SWE, `20%` general anchor) continuing directly from `3,960,964,096` positions against the full `0B → 3.961B` prior corpus index (`4,327,230` prior roots, `3,557,274` exact token SHA-256s, `148,586` prior Lean AST digests) and both held-out dev panels (`2,594,339` 32-token shingles, `1,400,706` 13-word shingles, blocked SWE repos, secret/PII/contamination screens).
+- **`10` verified Plateau shards (`shard_32..shard_41`, `3,960,964,096 → 4,967,597,056`, `+1,006,632,960` tokens)** banked on private HF `AlephFunk/aleph-next-6b-v1` (latest commit `8a9cb05d6e348cf4f7be0ae5c308815f81ddc240`) with portable resume state synced in `_packer_state/`.
+- Seamless `shard_31 → shard_32` stage transition (`mode = "stage_transition_fresh_cursor"`, `index_sha256 = c02a4023c3b2fa43722a61e5e040341be47a1422fb562ee958438d6ae083a901`, `replay_sha256 = 225650a7000fe002c2a72e7b1031d6e85811865d6b4d584830b7cff7944a332b`) verified live on `A100-SXM4-40GB` (`Group 2`: `10,757 pos/s`, `loss = 2.1608`, `grad_norm = 0.2997`, native `2.5e-4` WSD plateau schedule).
+
+### 4. Preserved Operational / Negative Findings
+1. **Colab TPU `v5e-1` Detached Process Idle-Reap:** Launching training via detached `subprocess.Popen(..., start_new_session=True)` left the Jupyter kernel idle; after a host restart halted the external keepalive loop, Colab idle-reaped the VM after ~50 minutes (`2.86 CU` spent, zero checkpoint loss). **Mitigation verified across both A100 and High-RAM CPU:** execute all long Colab jobs directly inside the foreground Jupyter kernel (`colab exec --timeout 0`), which survives local WebSocket disconnects cleanly and can be monitored passively via read-only `colab download`.
+2. **Local DriveFS Cache Saturation During `shard_34` Packing:** Streaming/writing shards through a local Google Drive File Stream mount saturated host cache (`OSError: [Errno 28] No space left on device`). **Mitigation:** uploaded the portable `128 MB` dedup bundle and resume state to private HF `_packer_state/`, cleared local scratch, and offloaded `shard_34..41` packing to a Colab High-RAM CPU runtime (`0.26 CU/hr`, `35–51 min/shard`, `--delete-local-after-upload`).
+
+
