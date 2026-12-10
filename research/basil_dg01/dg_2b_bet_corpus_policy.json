@@ -1,0 +1,81 @@
+{
+  "domain_proportions": null,
+  "evidence_files": [
+    "receipts/teacher_summary.json",
+    "receipts/selection_manifest.json",
+    "receipts/student_summary.json"
+  ],
+  "evidence_still_needed": [
+    "qualified teacher generation with sufficient verified train roots in every intended domain",
+    "distinct policy selections from a pool larger than the common budget",
+    "actual DG student comparisons with retained general-language capability",
+    "fresh-root confirmation and cross-scale agreement"
+  ],
+  "full_training_token_budget": null,
+  "implementation_ready": [
+    "fresh root generation",
+    "independent complete-answer verification",
+    "native CPU teacher collection",
+    "exact pinned DG-token accounting",
+    "five selectors with quota accounting",
+    "matched CPU student budgets",
+    "receipt replay"
+  ],
+  "measured_primary_pool": {
+    "accepted_train_roots": 14,
+    "families_missing_from_accepted_train_pool": [
+      "modular",
+      "bitwise"
+    ],
+    "requested_nonpadding_dg_positions": 2048,
+    "selected_nonpadding_dg_positions": 707,
+    "selected_supervised_dg_positions": 21,
+    "train_requests": 144
+  },
+  "production_policy_promoted": false,
+  "recipe_calibration": {
+    "32_step_correct": 5,
+    "baseline_4_step_correct": 5,
+    "evidence_ref": "receipts/calibration_summary.json",
+    "fresh_roots": 0,
+    "net_accuracy_delta": 0.0,
+    "paired_improvements": 1,
+    "paired_regressions": 1,
+    "roots": 48,
+    "status": "DENOISING_CALIBRATION_MEASURED",
+    "training_rows_exported": 0
+  },
+  "schema": "datagoblin.basil_dg01.bet-policy.v1",
+  "selection_rank_identifiable": false,
+  "selection_reason": "All five registered policies selected the same complete 14-root pool.",
+  "source_rights_review_required": true,
+  "status": "TEACHER_RECIPE_NEEDS_QUALIFICATION",
+  "student_evidence": {
+    "distinct_fit_trajectories": 3,
+    "mean_exact_accuracy": 0.05859375,
+    "model_parameters": 43939,
+    "observation": "constant-answer predictions on every development root",
+    "production_dg_checkpoint": null,
+    "recorded_fits": 15,
+    "tokenizer": "utf8_bytes_plus_bos_eos_pad_v1",
+    "training_majority_accuracy": 0.078125
+  },
+  "target_model_parameters": 2000000000,
+  "teacher_configuration": {
+    "loops": 4,
+    "model": "Rhine-AI/basil-1b",
+    "output_block_tokens": 32,
+    "revision": "4a6f256d268118832c62fa6e27aa2df9c3d3bd75",
+    "sampler": "ancestral",
+    "steps": 4,
+    "think": false
+  },
+  "training_ready": false,
+  "unrun_controls": [
+    "Basil-TSD",
+    "autoregressive teacher control",
+    "production DG incumbent corpus",
+    "learned BPD selector",
+    "100M/450M/2B student scale transfer"
+  ]
+}
