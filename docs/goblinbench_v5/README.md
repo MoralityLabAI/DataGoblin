@@ -6,6 +6,8 @@ The [PR inventory](../research_inventory/DATAGOBLIN_PRS.md) covers merged and op
 
 The [cross-repository research map](RESEARCH_MAP.md) connects the BPD audit to this package. Read the [release report](../../reports/goblinbench_v5/REPORT.md) for the executed checks, model readiness and publication bundle.
 
+The [native campaign launch prompt](RUN_PROMPT.md) pins the tested implementation and gives the Inky-to-Goose qualification sequence.
+
 ## Install and check the environment
 
 Use Linux or WSL with Python 3.10 or later. From this repository:

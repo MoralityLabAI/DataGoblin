@@ -155,10 +155,17 @@ the two execution paths.
 Install DataGoblin in the Python environment that will start the extension,
 then validate and run the companion recipe from a fresh agent workspace:
 
+Set `--model` to the exact `models[0].name` in the generated custom-provider
+JSON. The command below uses the shipped profile's environment override and
+default. This keeps a stored Goose model setting from selecting another
+checkpoint. The [pinned model resolver][goose-session-builder] checks the
+explicit CLI choice first.
+
 ```bash
 goose recipe validate /path/to/DataGoblin/configs/goblinbench_v5/research_workflow.recipe.json
 GOOSE_MAX_TOKENS=4096 GOOSE_DISABLE_SESSION_NAMING=true goose run \
   --provider custom_gb_inkymini \
+  --model "${GOBLINBENCH_INKY_MODEL:-thinkingmachines/Inkling-2-Mini:peft:65536:free}" \
   --recipe /path/to/DataGoblin/configs/goblinbench_v5/research_workflow.recipe.json \
   --params episode_dir=/path/to/fresh/gbv5-episode \
   --max-turns 24 --max-tool-repetitions 3 --output-format stream-json
