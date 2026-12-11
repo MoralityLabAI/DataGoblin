@@ -134,9 +134,9 @@ def _request(config, domain, timeout):
         choice = response["choices"][0]
         receipt["finish_reason"] = choice.get("finish_reason")
         usage = response.get("usage") or {}
-        for field in ("prompt_tokens", "completion_tokens"):
-            count = usage.get(field)
-            receipt[field] = count if type(count) is int and count >= 0 else None
+        for usage_key in ("prompt_tokens", "completion_tokens"):
+            count = usage.get(usage_key)
+            receipt[usage_key] = count if type(count) is int and count >= 0 else None
         content = choice["message"]["content"]
         receipt["response_sha256"] = sha256_text(content)
         value = first_json_object(content)

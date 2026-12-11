@@ -1,0 +1,54 @@
+{
+  "hf_archive_verification": {
+    "adapter_config": {
+      "lora_alpha": 32,
+      "peft_type": "LORA",
+      "r": 8,
+      "target_modules": "all-linear"
+    },
+    "base_model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+    "files_verified": [
+      {
+        "rel_path": "adapter_config.json",
+        "sha256": "93adb2b242fd09f3b1d800073f191237672386be4a27e5e276953e518d25717d",
+        "size_bytes": 933
+      },
+      {
+        "rel_path": "adapter_model.safetensors",
+        "sha256": "1a6a6dc6cfbf641834abd94885d8a2a7a831a75030e9b2a75050a8e0a44bf9bf",
+        "size_bytes": 364666962
+      }
+    ],
+    "manifest_drift_reference": {
+      "max_abs_diff": 0.6826624870300293,
+      "mean_abs_diff": 0.17222744804299014,
+      "mean_signed_diff": 0.01668236887957336,
+      "tokens_compared": 33
+    },
+    "manifest_path_in_repo": "data_ogre/2026-12-10/goblinbench-v3-authentic-star.json",
+    "repo": "AlephFunk/Inky-Checkpoint-Archive",
+    "revision": "45ac8bc65ec5a46e6e458f2c6618f509e6d28150"
+  },
+  "tinker_restoration_verification": {
+    "inference_smoke_test": {
+      "actual": "ANSWER: 12",
+      "clean": true,
+      "expected": "ANSWER: 12",
+      "generated_tokens": 230,
+      "passed": true
+    },
+    "logprob_drift_33tok": {
+      "max_abs_diff": 0.6826624870300293,
+      "mean_abs_diff": 0.17222744804299014,
+      "mean_signed_diff": 0.01668236887957336,
+      "tokens_compared": 33
+    },
+    "logprob_match_delta_vs_manifest": {
+      "exact_match_within_1e-5": true,
+      "max_abs_diff_error": 0.0,
+      "mean_abs_diff_error": 0.0
+    },
+    "restored_base_model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+    "ttl_seconds": 14400
+  }
+}

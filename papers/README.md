@@ -2,6 +2,12 @@
 
 Curated AI research bibliography for Aleph's research-oriented pretraining and the associated GoblinBench gyms. Snapshot: 28 November 2026. The chronological library contains 181 paper references, with cross-indexes for recurrent models and their mechanisms. These are reading lists with links to primary sources; the same paper may appear in both an era and a specialty index. Each work should be counted once when used as a source.
 
+## Recent experiment crosswalk
+
+The [11 December 2026 experiment reading map](recent_experiments/README.md) connects the complete DataGoblin PR inventory to 25 focused paper references and a source ledger of 132 canonical scholarly links. It records explicit citations, model-card reading and primary title checks separately. The [internal report map](recent_experiments/INTERNAL_REPORTS.md) preserves authored findings and marks proposed manuscript groupings as editorial inferences. These cross-indexes overlap the chronological library and should not be added to its paper count.
+
+The working synthesis [From research controllers to research operators](research_operator/README.md) connects the BPD and DataGoblin findings to the executable GoblinBench v5 protocol. The [BPD paper crosswalk](https://github.com/MoralityLabAI/BPD/tree/2c43f053e69e463390e7868f48528c4a3ba0fb48/papers/recent_experiments) supplies its companion bibliography and internal report index.
+
 ## Chronological reading
 
 | Era | Subject | References |

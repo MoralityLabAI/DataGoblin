@@ -104,11 +104,136 @@
         "slt_radius",
         "slt_radius_audit",
         "slt_boundary_probe",
-        "slt_boundary_probe_audit"
+        "slt_boundary_probe_audit",
+        "gb5_stage",
+        "gb5_selfcheck",
+        "gb5_replay",
+        "gb5_export"
       ]
     }
   },
   "recipes": {
+    "gb5_stage": {
+      "tier": "offline",
+      "timeout_seconds": 60,
+      "resources": {
+        "ram": "1G"
+      },
+      "description": "Stage public GoblinBench v5 research workflow roots; no hidden scientific cohort or model call.",
+      "argv": [
+        "{python}",
+        "-m",
+        "datagoblin.goblinbench_v5",
+        "stage",
+        "--split",
+        "{split}",
+        "--seed0",
+        "{seed}",
+        "--roots-per-family",
+        "{roots_per_family}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "split": {
+          "type": "enum",
+          "choices": [
+            "train",
+            "dev",
+            "public_test"
+          ],
+          "default": "dev"
+        },
+        "seed": {
+          "type": "int",
+          "min": 0,
+          "max": 1000000,
+          "default": 0
+        },
+        "roots_per_family": {
+          "type": "int",
+          "min": 1,
+          "max": 64,
+          "default": 4
+        }
+      }
+    },
+    "gb5_selfcheck": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "1G"
+      },
+      "description": "Execute scripted public GB5 repairs and receipts. Wiring audit only; zero model capability credit.",
+      "argv": [
+        "{python}",
+        "-m",
+        "datagoblin.goblinbench_v5",
+        "selfcheck",
+        "--roots-per-family",
+        "{roots_per_family}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "roots_per_family": {
+          "type": "int",
+          "min": 1,
+          "max": 64,
+          "default": 2
+        }
+      }
+    },
+    "gb5_replay": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "description": "Independently replay a GB5 episode, verifying the evaluator source pin, action hash chain and score.",
+      "argv": [
+        "{python}",
+        "-m",
+        "datagoblin.goblinbench_v5",
+        "replay",
+        "--episode",
+        "{episode}",
+        "--out",
+        "{out}/replay.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "episode": {
+          "type": "path",
+          "kind": "dir"
+        }
+      }
+    },
+    "gb5_export": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "1G"
+      },
+      "description": "Replay and export successful native-API train episodes as unadmitted candidate training rows.",
+      "argv": [
+        "{python}",
+        "-m",
+        "datagoblin.goblinbench_v5",
+        "export",
+        "--episodes",
+        "{episodes*}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "episodes": {
+          "type": "path_list",
+          "kind": "dir",
+          "max_items": 16
+        }
+      }
+    },
     "slt_radius": {
       "tier": "offline",
       "timeout_seconds": 300,

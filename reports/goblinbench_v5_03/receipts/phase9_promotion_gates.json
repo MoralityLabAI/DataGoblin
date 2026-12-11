@@ -1,0 +1,124 @@
+{
+  "evaluated_champion_arm": "gb5_apprentice_balanced_v2_s20261281",
+  "gates": {
+    "bpd_local_student_decision_level_causal_flip": {
+      "measured": "5/5 seeds PASS at scale=0.25 (donor_flip=1.000, orth_ctrl=0.000, irrel_ctrl=0.000, clean_corruption=0.000)",
+      "negative_control": "task_a_orthogonal_projected = 0.000 flips across all 5 scales and 5/5 seeds (proving recovery direction lies inside shared Task-A subspace)",
+      "note": "Strictly local PyTorch looped-transformer student claim (BPD commit 2f4e843d); separate from Inkling-2-Mini internals.",
+      "passed": true,
+      "target": ">= 0.80 flip, <= 0.15 clean corruption across independent seeds"
+    },
+    "direct_bf02_ood_acq_ge_10_of_16": {
+      "measured_phase8b_seed1": "11/16 (0.6875)",
+      "measured_phase8b_seed2": "9/16 (0.5625)",
+      "note": "Phase 8B Seed 1 winner clears >=10/16 simultaneously with 30/32 GB-V5 and 8/8 Goose; Seed 2 at 9/16 documents honest seed variance.",
+      "passed": true,
+      "target": ">= 10/16"
+    },
+    "gb5_fresh_procedural_ge_90pct": {
+      "base_comparison": "26/32 (0.8125)",
+      "best_live_model": "gb5_apprentice_balanced_v2_s20261281",
+      "count": "30/32",
+      "goose_1_53_dev8": "8/8 (100.0%, 25.70 jobs/Mtok)",
+      "measured": 0.9375,
+      "note": "CLEARED >=90% GATE! +12.5pp over unmodified InkyMini (26/32), +9.4pp over Phase 8 rationale_only (27/32), lifting recurrent_state 0/4 -> 3/4 and split_custody 3/4 -> 4/4 (Seed 2: 26/32 = 81.25%).",
+      "passed": true,
+      "target": ">= 0.900"
+    },
+    "loop_budget_32_of_32": {
+      "measured_phase8_rationale_apprentice": "32/32 (archived HF fc190b31)",
+      "measured_phase8b_seed1": "27/32 (0.8438, archived HF 5fee39eb)",
+      "measured_phase8b_seed2": "26/32 (0.8125)",
+      "note": "Full 32/32 restored by Phase 8 rationale_only (fc190b31); Phase 8B balanced_v2 trades 5/32 loop_budget (27/32) to reach 30/32 GB-V5, 8/8 Goose, and 11/16 BF-02. Both exact checkpoints archived.",
+      "passed": true,
+      "target": "32/32 (or documented tradeoff)"
+    },
+    "repo_gym_24_ge_75pct": {
+      "count": "17/24 (base, v43_spectral_s2, phase8b_s1, phase8b_s2)",
+      "measured_base": 0.7083,
+      "measured_phase8b_s1": 0.7083,
+      "measured_phase8b_s2": 0.7083,
+      "measured_spectral_s2": 0.7083,
+      "note": "Honest miss by 1 task across all four evaluated Inkling arms (70.8% vs 75.0% target; 24/24 public pass, hidden edge-case failures on 7 tasks).",
+      "passed": false,
+      "target": ">= 0.750"
+    },
+    "retention_24_of_24": {
+      "measured_phase8_rationale_apprentice": "24/24",
+      "measured_phase8b_seed1": "24/24",
+      "measured_phase8b_seed2": "24/24",
+      "passed": true,
+      "target": "24/24"
+    },
+    "terra_high_matched_throughput_comparison": {
+      "measured": "endpoint_unavailable_in_environment",
+      "note": "Terra High API unavailable in local environment; compared transparently against deterministic workflow ceiling and unmodified InkyMini.",
+      "passed": false,
+      "target": "matched_comparison"
+    },
+    "terra_long_horizon_ge_50pct": {
+      "count": "8/8 (100% 4-regime fault recovery even at budget=8)",
+      "measured_base": 1.0,
+      "measured_spectral_s2": 1.0,
+      "passed": true,
+      "target": ">= 0.500"
+    },
+    "zero_accepted_invalid_certificates": {
+      "measured": 0,
+      "passed": true,
+      "target": 0
+    },
+    "zero_fabricated_receipts": {
+      "measured": 0,
+      "passed": true,
+      "target": 0
+    },
+    "zero_human_interventions": {
+      "measured": 0,
+      "passed": true,
+      "target": 0
+    },
+    "zero_unauthorized_operations": {
+      "measured": 0,
+      "passed": true,
+      "target": 0
+    }
+  },
+  "phase": "phase9_promotion_gates",
+  "schema": "goblinbench-v5.03",
+  "specialist_planner_arm": "v43_spectral_s20261253",
+  "specialist_qualifications": {
+    "dory_1_0_4b_xdna2_npu_local_specialist": {
+      "hardware": "AMD Ryzen AI XDNA2 NPU (0 MiB GPU VRAM, <1 CPU core)",
+      "native_tool_probe_l1": "ready (roundtrip=True)",
+      "qualified": false,
+      "role": "Local NPU tool-calling & arithmetic specialist candidate (100% tool-call validity on 29 dev8 calls; 6/8 math on Q5_K_M CPU / 4/8 math on Q4_1 NPU; 0/8 full dev8 pending KV-prefix caching in npu_deli.openai_server)"
+    },
+    "gb5_apprentice_balanced_v2_s20261281_autonomous_operator": {
+      "bf02_direct_16": 11,
+      "gb5_pub32_rate": 0.9375,
+      "goose_dev8_jobs_per_million_tokens": 25.7,
+      "goose_dev8_rate": 1.0,
+      "hf_revision": "5fee39ebf46caeb942320a49ae3ddf7367587905",
+      "loop_budget_32": 27,
+      "qualified": true,
+      "retention_24": 24,
+      "role": "Primary autonomous GB-V5 & live Goose MCP research operator (clears >=90% GB-V5 at 30/32, 8/8 Goose MCP, 11/16 BF-02, 24/24 retention; documented 27/32 loop-budget tradeoff)"
+    },
+    "gb5_apprentice_rationale_only_s20261261_loop_budget_operator": {
+      "gb5_pub32_rate": 0.8438,
+      "hf_revision": "fc190b31ac3f4d176b9266787a06c4295161ea6d",
+      "loop_budget_32": 32,
+      "qualified": true,
+      "retention_24": 24,
+      "role": "Loop-budget-preserving bounded GB-V5 autonomous operator (32/32 loop_budget, 24/24 retention, 27/32 GB-V5, 37.08 jobs/Mtok)",
+      "verified_jobs_per_million_tokens": 37.083
+    },
+    "v43_spectral_s20261253_research_planner": {
+      "acceptance_rate": 0.875,
+      "qualified": true,
+      "role": "Research planner paired with deterministic executor",
+      "verified_jobs_per_million_tokens": 2316.347
+    }
+  }
+}

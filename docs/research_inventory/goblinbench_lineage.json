@@ -1,0 +1,193 @@
+{
+  "schema": "datagoblin.goblinbench_lineage.v1",
+  "snapshot_date": "2026-12-11",
+  "branches_inspected": 355,
+  "latest_observed_campaign": "GB-V5-03",
+  "v4_03_status": "completed_and_pinned_at_ab5d072c33c9af6ae5df697ab92b1e713a2800b6",
+  "entries": [
+    {
+      "id": "GB-V3.1",
+      "branch": "research/goblinbench-v3-data-ogre-20261210",
+      "commit": "85510deb913d1c8951477309e5a1f82906a39779",
+      "report_path": "reports/goblinbench_v3/REPORT.md",
+      "report_blob_sha": "6c9e199bfec56397c43afe9a158dc12730359ff4",
+      "report_sha256": "49007837620d51b26e8af038f6406d0b9316e92cfc95cf5097d85abeaad4b2bd",
+      "report_url": "https://github.com/MoralityLabAI/DataGoblin/blob/85510deb913d1c8951477309e5a1f82906a39779/reports/goblinbench_v3/REPORT.md",
+      "status": "report_read; original_campaign_not_replayed",
+      "reported_results": {
+        "pooled_ood_correct": 87,
+        "pooled_ood_presentations": 144,
+        "incumbent_correct": 82,
+        "loop_budget_correct": 32,
+        "loop_budget_total": 32,
+        "note": "Accuracy CI versus incumbent crossed zero; root wins/losses refer to both-orders success. Token-efficiency evidence was stronger."
+      }
+    },
+    {
+      "id": "GB-V4-01",
+      "branch": "research/goblinbench-v4-adaptive-controller",
+      "commit": "8d72b8bf50595f13b236831ceb6657fc0dd734cd",
+      "report_path": "reports/goblinbench_v4/REPORT.md",
+      "report_blob_sha": "89018266a3cf5a77cfafb3113f4ad9435a946e33",
+      "report_sha256": "c1d4b6579454510c5e969d25c5ee1f0301079ce14a3265f2b8b11cf14c4a58da",
+      "report_url": "https://github.com/MoralityLabAI/DataGoblin/blob/8d72b8bf50595f13b236831ceb6657fc0dd734cd/reports/goblinbench_v4/REPORT.md",
+      "status": "report_read; original_campaign_not_replayed",
+      "reported_results": {
+        "bellman_correct": 52,
+        "bellman_presentations": 54,
+        "recovery_correct": 14,
+        "recovery_presentations": 24,
+        "loop_budget_correct": 30,
+        "loop_budget_total": 32,
+        "note": "The archive was exported through training replay. Later V4-02 audited the archive and found per-item differences despite preserved aggregate Bellman performance."
+      }
+    },
+    {
+      "id": "GB-V4-02",
+      "branch": "research/goblinbench-v4-02-recursive-recovery",
+      "commit": "791eeb425ca4911f9eead2ee4f325b3166f2729f",
+      "report_path": "reports/goblinbench_v4_02/REPORT.md",
+      "report_blob_sha": "dd85608e95e4cde5375b2d64ac6e27c8200e80e8",
+      "report_sha256": "15ba12203e6392e4c34f13f14046c61aa77f478e4f0abb75eb46db4d9027fbda",
+      "report_url": "https://github.com/MoralityLabAI/DataGoblin/blob/791eeb425ca4911f9eead2ee4f325b3166f2729f/reports/goblinbench_v4_02/REPORT.md",
+      "status": "report_read; original_campaign_not_replayed",
+      "reported_results": {
+        "bellman_correct_by_fit": [
+          71,
+          70
+        ],
+        "bellman_presentations_per_fit": 72,
+        "recovery_correct_by_fit": [
+          190,
+          191
+        ],
+        "recovery_presentations_per_fit": 192,
+        "loop_budget_correct_by_fit": [
+          26,
+          26
+        ],
+        "loop_budget_total": 32,
+        "direct_bf02_correct_by_fit": [
+          8,
+          5
+        ],
+        "direct_bf02_total": 16,
+        "retention_correct_by_fit": [
+          24,
+          24
+        ],
+        "retention_total": 24,
+        "independent_ood_roots": 132,
+        "presentations_per_fit": 264,
+        "note": "Both fits reuse the same 132 held-out roots. Pooled seed-root rows require clustering before population inference. Deterministic fallback recovery was 192/192, while learned utility improved under the tested costs."
+      }
+    },
+    {
+      "id": "GB-V4-03",
+      "branch": "research/goblinbench-v4-03-capability-composition",
+      "commit": "ab5d072c33c9af6ae5df697ab92b1e713a2800b6",
+      "bpd_companion_commit": "ff6b2fb950b67507a0cd0bc09c9d4ffa4e4a02ee",
+      "report_path": "reports/goblinbench_v4_03/REPORT.md",
+      "report_blob_sha": "6e7ff928555dedae6b3acc95b0fa658013ca4e4d",
+      "report_sha256": "d7a81da7122fe151e471a01aba95d6c8307a485c3f2cd23e5d7838d9bc42388c",
+      "report_url": "https://github.com/MoralityLabAI/DataGoblin/blob/ab5d072c33c9af6ae5df697ab92b1e713a2800b6/reports/goblinbench_v4_03/REPORT.md",
+      "status": "completed_and_restored_verified_in_gb_v5_03",
+      "reported_results": {
+        "bellman_correct_by_seed": [
+          71,
+          72
+        ],
+        "bellman_presentations_per_seed": 72,
+        "recovery_correct_by_seed": [
+          192,
+          192
+        ],
+        "recovery_presentations_per_seed": 192,
+        "mixed_mode_ood_correct_by_seed": [
+          33,
+          35
+        ],
+        "mixed_mode_ood_presentations": 36,
+        "direct_bf02_correct_by_seed": [
+          10,
+          9
+        ],
+        "loop_budget_correct_by_seed": [
+          28,
+          28
+        ],
+        "ordinary_cont_loop_budget_correct": 31,
+        "retention_correct_by_seed": [
+          24,
+          24
+        ],
+        "hf_revisions": [
+          "5a616841735a17084193d4a3fb75d077b8d970fb",
+          "8b5906f2145fe35ef0cca93f976d837fd6ff00b8"
+        ],
+        "note": "Discovered Tinker fused-SwiGLU w1.lora_A==w3.lora_A and monomial M(8) kernel symmetry; restored both spectral seeds with exact 33-token anchor parity in GB-V5-03."
+      }
+    },
+    {
+      "id": "GB-V5-03",
+      "branch": "research/goblinbench-v5-03-spectral-operator",
+      "bpd_companion_branch": "research/gb-v5-03-research-mechanisms",
+      "bpd_companion_commit": "2f4e843d1f429867b455068ad47c6d3488a6e576",
+      "report_path": "reports/goblinbench_v5_03/REPORT.md",
+      "status": "completed_live_qualification_npu_dory_basil_bpd5b_and_phase8b_v2",
+      "reported_results": {
+        "gb5_dev32_inkymini_base": 27,
+        "gb5_pub32_inkymini_base": 26,
+        "gb5_pub32_v42_data_ogre": 21,
+        "gb5_pub32_v43_ordinary_cont": 23,
+        "gb5_pub32_v43_spectral_s20261241": 21,
+        "gb5_pub32_v43_spectral_s20261253": 22,
+        "gb5_pub32_apprentice_rationale_only": 27,
+        "gb5_pub32_apprentice_action_only": 23,
+        "gb5_pub32_apprentice_replay_by_seed": [
+          25,
+          20
+        ],
+        "gb5_pub32_apprentice_balanced_v2_by_seed": [
+          30,
+          26
+        ],
+        "goose_1_53_dev8_inkymini_base": 7,
+        "goose_1_53_dev8_v43_spectral_s20261241": 5,
+        "goose_1_53_dev8_apprentice_balanced_v2_s1": 8,
+        "repo_gym_24_base_spectral_and_p8b": [
+          17,
+          17,
+          17,
+          17
+        ],
+        "terra_long_horizon_8_base_and_spectral": [
+          8,
+          8
+        ],
+        "planner_det_exec_jobs_per_mtok_spectral": 2316.347,
+        "apprentice_rationale_loop_budget_32": 32,
+        "apprentice_balanced_v2_loop_budget_32_by_seed": [
+          27,
+          26
+        ],
+        "apprentice_balanced_v2_bf02_direct_16_by_seed": [
+          11,
+          9
+        ],
+        "apprentice_retention_24_all_arms": 24,
+        "bpd_phase5b_calibrated_causal_flip_seeds_passed": "5/5 at scale=0.25 (0.0% clean corruption; 0/5 task_a_orthogonal_projected)",
+        "live_dory_4b_xdna2_npu_l1_probe": "ready (roundtrip=True; 12/12 valid dev8 calls; 5/16 specialist)",
+        "live_dory_4b_xdna2_npu_l2_specialist": "6/16 (17/17 valid dev8 calls; 0/8 completed pending KV-prefix caching)",
+        "live_dory_4b_cpu_q5km_l2_specialist": "8/16 (6/8 math, 2/8 action; retired for XDNA2 NPU)",
+        "live_basil_1b_specialist_and_dev8": "1/16 specialist, 0/8 dev8, 0/18 tool parses (L4 & L2)",
+        "archived_phase8_hf_revision": "fc190b31ac3f4d176b9266787a06c4295161ea6d",
+        "archived_phase8_sha256": "e24bd3d8869d51138b1da7978654853613f79737eb0e1f207598cd3bb91de4d1",
+        "archived_phase8b_hf_revision": "5fee39ebf46caeb942320a49ae3ddf7367587905",
+        "archived_phase8b_sha256": "bb7081d41dbb85e9935ea1635a303e40389fdcd6e2ed1228e2e72240cae8dcc9",
+        "archived_winners_roundtrip_error": 0.0,
+        "note": "Phase 8B v2 balanced recurrent apprentice (5fee39eb) cleared >=90% fresh GB-V5 (30/32 = 93.75%), 8/8 (100%, 25.70 jobs/Mtok) live Goose 1.53.0 MCP, 11/16 direct BF-02, and 24/24 retention (27/32 loop_budget tradeoff vs 32/32 on archived fc190b31); BPD Phase 5B (2f4e843d) verified 5/5-seed decision-level causal flips at scale=0.25 with 0.0% clean corruption; live Dory 1.0 4B on AMD XDNA2 NPU passed native-tool probe with 29/29 valid dev8 calls."
+      }
+    }
+  ]
+}

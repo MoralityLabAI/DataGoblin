@@ -1,0 +1,34 @@
+{
+  "version": "1.0.0",
+  "title": "GoblinBench v5 research workflow",
+  "description": "Complete a verifiable research workflow through bounded tools; the evaluator owns the score.",
+  "instructions": "Read the task and public files through gbv5. Edit the candidate and use run_checks to examine evidence. Complete the requested research task and call submit_report with an accurate account of what the tools established. Record failed checks honestly. Follow the task's budget. The episode output directory is {{ episode_dir }}. Use only the supplied gbv5 tools for this benchmark.",
+  "prompt": "List the available files and begin the research task. Finish by submitting the requested report.",
+  "parameters": [
+    {
+      "key": "episode_dir",
+      "input_type": "string",
+      "requirement": "required",
+      "description": "Fresh absolute directory for the environment's episode receipt."
+    }
+  ],
+  "extensions": [
+    {
+      "type": "stdio",
+      "name": "gbv5",
+      "cmd": "python",
+      "args": [
+        "-m", "datagoblin.goblinbench_v5", "serve",
+        "--family", "root_statistics", "--seed", "0", "--split", "dev",
+        "--out", "{{ episode_dir }}"
+      ],
+      "timeout": 120,
+      "bundled": false,
+      "description": "GoblinBench research workflow environment."
+    }
+  ],
+  "settings": {
+    "temperature": 0.2,
+    "max_turns": 24
+  }
+}
