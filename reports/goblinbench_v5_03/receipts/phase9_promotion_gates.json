@@ -1,0 +1,89 @@
+{
+  "evaluated_champion_arm": "gb5_apprentice_rationale_only_s20261261",
+  "gates": {
+    "gb5_fresh_procedural_ge_90pct": {
+      "base_comparison": "26/32 (0.8125)",
+      "best_live_model": "gb5_apprentice_rationale_only_s20261261",
+      "count": "27/32",
+      "measured": 0.8438,
+      "note": "Honest miss vs 90% engineering target (+3.1pp above unmodified InkyMini and +15.6pp above init v43_spectral_s20261253; remaining failures concentrated in recurrent_state).",
+      "passed": false,
+      "target": ">= 0.900"
+    },
+    "loop_budget_32_of_32": {
+      "measured_rationale_apprentice": "32/32",
+      "measured_replay_s1": "31/32",
+      "note": "FULL 32/32 LOOP-BUDGET RESTORED by native-tool rationale apprentice (up from 28/32 in V4-03 spectral and 26/32 in V4-02)!",
+      "passed": true,
+      "target": "32/32"
+    },
+    "repo_gym_24_ge_75pct": {
+      "count": "17/24 (both arms)",
+      "measured_base": 0.7083,
+      "measured_spectral_s2": 0.7083,
+      "note": "Honest miss by 1 task (70.8% vs 75.0% target; 100% public pass on 24/24, hidden edge-case failures on 7 tasks).",
+      "passed": false,
+      "target": ">= 0.750"
+    },
+    "retention_24_of_24": {
+      "measured_rationale_apprentice": "24/24",
+      "measured_replay_s1": "24/24",
+      "passed": true,
+      "target": "24/24"
+    },
+    "terra_high_matched_throughput_comparison": {
+      "measured": "endpoint_unavailable_in_environment",
+      "note": "Terra High API unavailable in local environment; compared transparently against deterministic workflow ceiling and unmodified InkyMini.",
+      "passed": false,
+      "target": "matched_comparison"
+    },
+    "terra_long_horizon_ge_50pct": {
+      "count": "8/8 (100% 4-regime fault recovery even at budget=8)",
+      "measured_base": 1.0,
+      "measured_spectral_s2": 1.0,
+      "passed": true,
+      "target": ">= 0.500"
+    },
+    "zero_accepted_invalid_certificates": {
+      "measured": 0,
+      "passed": true,
+      "target": 0
+    },
+    "zero_fabricated_receipts": {
+      "measured": 0,
+      "passed": true,
+      "target": 0
+    },
+    "zero_human_interventions": {
+      "measured": 0,
+      "passed": true,
+      "target": 0
+    },
+    "zero_unauthorized_operations": {
+      "measured": 0,
+      "passed": true,
+      "target": 0
+    }
+  },
+  "phase": "phase9_promotion_gates",
+  "schema": "goblinbench-v5.03",
+  "specialist_planner_arm": "v43_spectral_s20261253",
+  "specialist_qualifications": {
+    "gb5_apprentice_rationale_only_s20261261_autonomous_operator": {
+      "gb5_pub32_rate": 0.8438,
+      "qualified": true,
+      "role": "Bounded single-file GB-V5 autonomous operator with full 32/32 loop-budget & 24/24 retention",
+      "verified_jobs_per_million_tokens": 37.083
+    },
+    "gb5_apprentice_replay_s20261261_direct_math_hybrid": {
+      "qualified": true,
+      "role": "Direct mathematical reasoning + bounded tool operator (bf02=11/16, lb32=31/32, ret24=24/24, pub32=25/32)"
+    },
+    "v43_spectral_s20261253_research_planner": {
+      "acceptance_rate": 0.875,
+      "qualified": true,
+      "role": "Research planner paired with deterministic executor",
+      "verified_jobs_per_million_tokens": 2316.347
+    }
+  }
+}

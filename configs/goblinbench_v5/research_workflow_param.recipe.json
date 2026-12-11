@@ -1,0 +1,54 @@
+{
+  "version": "1.0.0",
+  "title": "GoblinBench v5 parameterized research workflow",
+  "description": "Parameterized GB5 workflow recipe for multi-family Goose qualification with isolated gbv5 MCP tools.",
+  "instructions": "Read the task and public files through gbv5. Measure the unchanged baseline with run_checks before your first edit. Edit candidate.py, re-run run_checks, and call submit_report with an accurate account of what the tools established. Cite source_context.json's source URL and include public_procedural_workflow in limitations. Record failed checks honestly. Use only the supplied gbv5 tools.",
+  "prompt": "List the available files and complete the {{ family }} research task (seed {{ seed }}, split {{ split }}). Finish by calling submit_report.",
+  "parameters": [
+    {
+      "key": "family",
+      "input_type": "string",
+      "requirement": "required",
+      "description": "GoblinBench v5 task family."
+    },
+    {
+      "key": "seed",
+      "input_type": "string",
+      "requirement": "required",
+      "description": "Procedural task seed."
+    },
+    {
+      "key": "split",
+      "input_type": "string",
+      "requirement": "required",
+      "description": "Task split (dev, public_test, or train)."
+    },
+    {
+      "key": "episode_dir",
+      "input_type": "string",
+      "requirement": "required",
+      "description": "Fresh POSIX-formatted absolute directory for the environment episode receipt."
+    }
+  ],
+  "extensions": [
+    {
+      "type": "stdio",
+      "name": "gbv5",
+      "cmd": "python",
+      "args": [
+        "-m", "datagoblin.goblinbench_v5", "serve",
+        "--family", "{{ family }}",
+        "--seed", "{{ seed }}",
+        "--split", "{{ split }}",
+        "--out", "{{ episode_dir }}"
+      ],
+      "timeout": 120,
+      "bundled": false,
+      "description": "GoblinBench v5 research workflow MCP environment."
+    }
+  ],
+  "settings": {
+    "temperature": 0.2,
+    "max_turns": 24
+  }
+}

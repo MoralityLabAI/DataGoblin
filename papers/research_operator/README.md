@@ -1,6 +1,9 @@
 # From research controllers to research operators
 
-Working synthesis, 11 December 2026. Evidence: source audit plus executable public CPU workflow checks. Model qualification remains pending.
+Working synthesis, 11 December 2026. Updated with **GB-V5-03 live model qualification, Goose MCP apprenticeship, research economics, and BPD local-student mechanisms** — see the full empirical manuscript in [`PAPER_GB_V5_03.md`](PAPER_GB_V5_03.md) and campaign report in [`../../reports/goblinbench_v5_03/REPORT.md`](../../reports/goblinbench_v5_03/REPORT.md).
+
+> [!NOTE]
+> The sections below preserve the original GB-V5 pre-qualification release synthesis (`e1446e01`). For live 7-arm qualification (`inkymini_base`, `V4-02`, `V4-03` ordinary & spectral, live Goose `1.53.0`, 24-task Repo Gym, 8 Terra-style goals, 5-architecture economics, Phase 5 BPD trajectory protection, and Phases 7–8 native-tool apprenticeship achieving `27/32 = 84.4%` fresh GB-V5 + `32/32` `loop_budget` + `24/24` `retention`), read [`PAPER_GB_V5_03.md`](PAPER_GB_V5_03.md).
 
 ## Abstract
 

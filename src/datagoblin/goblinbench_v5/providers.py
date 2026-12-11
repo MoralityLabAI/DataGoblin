@@ -57,10 +57,17 @@ def _loopback(host: str) -> bool:
 
 def _base_url(value: str) -> str:
     parts = urlsplit(value)
-    if (not parts.hostname or parts.username or parts.password or parts.query or parts.fragment
-            or any(c.isspace() for c in value) or not parts.path.rstrip("/").endswith("/v1")
-            or parts.scheme not in {"http", "https"}
-            or (parts.scheme == "http" and not _loopback(parts.hostname))):
+    if (
+        not parts.hostname
+        or parts.username
+        or parts.password
+        or parts.query
+        or parts.fragment
+        or any(c.isspace() for c in value)
+        or not parts.path.rstrip("/").endswith("/v1")
+        or parts.scheme not in {"http", "https"}
+        or (parts.scheme == "http" and not _loopback(parts.hostname))
+    ):
         raise ValueError("provider requires credential-free HTTPS /v1 or loopback HTTP /v1")
     try:
         _ = parts.port
@@ -107,8 +114,14 @@ class ProviderConfig:
             raise ValueError("api_key_env must name an environment variable")
         if self.checkpoint_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", self.checkpoint_sha256):
             raise ValueError("checkpoint_sha256 must contain 64 lowercase hex digits")
-        for name in ("context_tokens", "max_output_tokens", "max_requests", "max_total_output_tokens",
-                     "max_input_bytes", "max_response_bytes"):
+        for name in (
+            "context_tokens",
+            "max_output_tokens",
+            "max_requests",
+            "max_total_output_tokens",
+            "max_input_bytes",
+            "max_response_bytes",
+        ):
             _positive_int(getattr(self, name), name)
         if self.max_output_tokens >= self.context_tokens:
             raise ValueError("output budget must leave context for the prompt")
@@ -190,8 +203,14 @@ class OpenAICompatibleClient:
             raise ProviderError("request_budget")
         if self.reserved_output_tokens + limit > config.max_total_output_tokens:
             raise ProviderError("total_output_budget")
-        body = {"model": config.model, "messages": messages, "max_tokens": limit,
-                "temperature": config.temperature, "stream": False, **config.extra_body}
+        body = {
+            "model": config.model,
+            "messages": messages,
+            "max_tokens": limit,
+            "temperature": config.temperature,
+            "stream": False,
+            **config.extra_body,
+        }
         if tools is not None:
             body["tools"] = tools
         if config.reasoning_effort is not None:
@@ -203,7 +222,11 @@ class OpenAICompatibleClient:
             raise ProviderError("invalid_request_json") from None
         if len(encoded) > config.max_input_bytes:
             raise ProviderError("input_byte_budget")
-        headers = {"Content-Type": "application/json", "Accept": "application/json"}
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": "DataGoblin-GoblinBench/5.0",
+        }
         api_key = None
         if config.api_key_env:
             api_key = os.environ.get(config.api_key_env)
@@ -215,11 +238,16 @@ class OpenAICompatibleClient:
         self.requests += 1
         self.reserved_output_tokens += limit
         begun = time.monotonic()
-        receipt = {"schema_version": "dg.goblinbench.provider_receipt.v1",
-                   "identity": config.public_identity(), "request_index": self.requests,
-                   "request_sha256": hashlib.sha256(encoded).hexdigest(),
-                   "reserved_output_tokens": limit, "context_preflight": "input_bytes_only",
-                   "request_timeout_seconds": timeout, "status": "attempted"}
+        receipt = {
+            "schema_version": "dg.goblinbench.provider_receipt.v1",
+            "identity": config.public_identity(),
+            "request_index": self.requests,
+            "request_sha256": hashlib.sha256(encoded).hexdigest(),
+            "reserved_output_tokens": limit,
+            "context_preflight": "input_bytes_only",
+            "request_timeout_seconds": timeout,
+            "status": "attempted",
+        }
         try:
             handlers = [_NoRedirect()]
             if _loopback(urlsplit(config.base_url).hostname or ""):
@@ -261,11 +289,20 @@ class OpenAICompatibleClient:
                 raise ProviderError("invalid_response") from None
             if counts["completion_tokens"] is not None and counts["completion_tokens"] > limit:
                 raise ProviderError("provider_exceeded_output_budget")
-            receipt.update(status="response", returned_model=result.get("model"),
-                           usage_missing=any(v is None for v in counts.values()), usage=counts,
-                           finish_reason=choice.get("finish_reason"), message_sha256=message_digest(message))
-            return {"message": message, "usage": usage, "receipt": receipt,
-                    "finish_reason": choice.get("finish_reason")}
+            receipt.update(
+                status="response",
+                returned_model=result.get("model"),
+                usage_missing=any(v is None for v in counts.values()),
+                usage=counts,
+                finish_reason=choice.get("finish_reason"),
+                message_sha256=message_digest(message),
+            )
+            return {
+                "message": message,
+                "usage": usage,
+                "receipt": receipt,
+                "finish_reason": choice.get("finish_reason"),
+            }
         except HTTPError as exc:
             receipt.update(status="http_error", http_status=exc.code)
             raise ProviderError("http_error", http_status=exc.code) from None
@@ -282,24 +319,44 @@ class OpenAICompatibleClient:
 
 def probe_native_tools(client: OpenAICompatibleClient) -> dict[str, Any]:
     """Check a native function call and a result round trip without executing code."""
-    tools = [{"type": "function", "function": {
-        "name": "gb_echo", "description": "Echo the supplied nonce for a provider wiring check.",
-        "parameters": {"type": "object", "properties": {"nonce": {"type": "string"}},
-                       "required": ["nonce"], "additionalProperties": False}}}]
+    tools = [
+        {
+            "type": "function",
+            "function": {
+                "name": "gb_echo",
+                "description": "Echo the supplied nonce for a provider wiring check.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"nonce": {"type": "string"}},
+                    "required": ["nonce"],
+                    "additionalProperties": False,
+                },
+            },
+        }
+    ]
     messages = [{"role": "user", "content": "Call gb_echo with nonce goblinbench-v5-probe. Use the function call."}]
     start = len(client.receipts)
-    report: dict[str, Any] = {"schema_version": "dg.goblinbench.provider_probe.v1",
-                              "evidence_kind": "transport_readiness", "benchmark_score": None,
-                              "native_tool_call": False, "tool_result_roundtrip": False}
+    report: dict[str, Any] = {
+        "schema_version": "dg.goblinbench.provider_probe.v1",
+        "evidence_kind": "transport_readiness",
+        "benchmark_score": None,
+        "native_tool_call": False,
+        "tool_result_roundtrip": False,
+    }
     try:
         first = client.complete(messages, tools)
         calls = first["message"].get("tool_calls", [])
         if len(calls) != 1:
             raise ProviderError("native_tool_call_missing")
         call = calls[0]
-        if (not isinstance(call, dict) or not isinstance(call.get("id"), str) or not call["id"]
-                or call.get("type") != "function" or not isinstance(call.get("function"), dict)
-                or call["function"].get("name") != "gb_echo"):
+        if (
+            not isinstance(call, dict)
+            or not isinstance(call.get("id"), str)
+            or not call["id"]
+            or call.get("type") != "function"
+            or not isinstance(call.get("function"), dict)
+            or call["function"].get("name") != "gb_echo"
+        ):
             raise ProviderError("native_tool_call_invalid")
         try:
             args = json.loads(call["function"]["arguments"])
@@ -312,12 +369,17 @@ def probe_native_tools(client: OpenAICompatibleClient) -> dict[str, Any]:
         import secrets
 
         result_nonce = "echo-" + secrets.token_hex(8)
-        messages.extend([first["message"], {"role": "tool", "tool_call_id": call["id"],
-                                           "content": json.dumps({"result": result_nonce})},
-                         {"role": "user", "content": "Reply with exactly the tool result string. Use plain text."}])
+        messages.extend(
+            [
+                first["message"],
+                {"role": "tool", "tool_call_id": call["id"], "content": json.dumps({"result": result_nonce})},
+                {"role": "user", "content": "Reply with exactly the tool result string. Use plain text."},
+            ]
+        )
         second = client.complete(messages, tools)
-        report["tool_result_roundtrip"] = ((second["message"].get("content") or "").strip() == result_nonce
-                                            and not second["message"].get("tool_calls"))
+        report["tool_result_roundtrip"] = (
+            second["message"].get("content") or ""
+        ).strip() == result_nonce and not second["message"].get("tool_calls")
         report["status"] = "ready" if report["tool_result_roundtrip"] else "tool_result_roundtrip_failed"
     except ProviderError as exc:
         report["status"] = exc.code
@@ -327,9 +389,15 @@ def probe_native_tools(client: OpenAICompatibleClient) -> dict[str, Any]:
 
 def goose_custom_provider(config: ProviderConfig) -> dict[str, Any]:
     """Render the upstream Goose custom-provider schema, without credentials."""
-    return {"name": "custom_gb_" + config.name, "engine": "openai",
-            "display_name": "GoblinBench " + config.name,
-            "description": "GoblinBench v5 operator-configured model; readiness must be measured.",
-            "base_url": config.base_url + "/chat/completions", "api_key_env": config.api_key_env or "",
-            "models": [{"name": config.model, "context_limit": config.context_tokens}],
-            "headers": {}, "supports_streaming": False, "requires_auth": config.api_key_env is not None}
+    return {
+        "name": "custom_gb_" + config.name,
+        "engine": "openai",
+        "display_name": "GoblinBench " + config.name,
+        "description": "GoblinBench v5 operator-configured model; readiness must be measured.",
+        "base_url": config.base_url + "/chat/completions",
+        "api_key_env": config.api_key_env or "",
+        "models": [{"name": config.model, "context_limit": config.context_tokens}],
+        "headers": {},
+        "supports_streaming": False,
+        "requires_auth": config.api_key_env is not None,
+    }

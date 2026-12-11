@@ -210,6 +210,28 @@
       "reported_finding": "Action-only distillation reduced held-out regret from 0.0774 to 0.0106. On five genuine examples the tiny randomly initialized GRU gained no advantage from the CoT-proxy content over action-only or shuffled controls.",
       "scope_limit": "The small pilot lacks a pretrained reasoning student and enough genuine trajectories to establish cross-format transfer.",
       "goblinbench_operator_task": "Compare action-only training with matched explanatory-text controls and retain capability replay."
+    },
+    {
+      "id": "GB-V4-03",
+      "pr": null,
+      "head_sha": "ab5d072c33c9af6ae5df697ab92b1e713a2800b6",
+      "source_path": "reports/goblinbench_v4_03/REPORT.md",
+      "source_url": "https://github.com/MoralityLabAI/DataGoblin/blob/ab5d072c33c9af6ae5df697ab92b1e713a2800b6/reports/goblinbench_v4_03/REPORT.md",
+      "evidence": "completed_campaign_with_exact_hf_archive_and_restoration_verified",
+      "reported_finding": "Streamed LoRA spectral atlas across 216 modules x 128 experts plus 14-probe Tinker symmetry audit established fused-SwiGLU w1.lora_A==w3.lora_A and monomial M(8) symmetry. Spectral continuation achieved 71-72/72 Bellman, 192/192 recovery, 33-35/36 mixed-mode, 24/24 retention, and 10/16 direct BF-02 (seed 1).",
+      "scope_limit": "Loop-budget guard remained 28/32 for spectral seeds (31/32 for ordinary continuation); BPD local student single-visit patching shifted margins without discrete argmax flips.",
+      "goblinbench_operator_task": "Verify serving LoRA symmetries before rank-space surgery and track independent reasoning guards alongside tool recovery."
+    },
+    {
+      "id": "GB-V5-03",
+      "pr": null,
+      "head_sha": "research/goblinbench-v5-03-spectral-operator",
+      "source_path": "reports/goblinbench_v5_03/REPORT.md",
+      "source_url": "reports/goblinbench_v5_03/REPORT.md",
+      "evidence": "completed_live_7arm_tournament_goose_and_native_tool_apprenticeship",
+      "reported_finding": "Unmodified InkyMini scored 26/32 (81.2%) fresh GB-V5 and 7/8 live Goose 1.53.0 while V4-02/V4-03 text-tool adapters dropped to 21-23/32 due to cross-format interference, yet v43_spectral_s20261253 beat base as a planner paired with a deterministic executor (87.5% acc, 2316.3 jobs/Mtok). Aligning 21 disjoint train episodes to Inkling-2-Mini native chat_template.jinja tool tokens lifted v43_spectral_s20261253 to 27/32 (84.4%, 37.08 jobs/Mtok), beating matched action-only (23/32) by +12.5 pp and restoring 32/32 loop_budget and 24/24 retention.",
+      "scope_limit": "Overall GB-V5 (84.4% vs 90% target) and 24-task Repo Gym (70.8% vs 75% target) remain honest misses due to recurrent_state and hidden edge cases; 8.8:1 no-tool replay boosted BF-02 to 10-11/16 with public_test seed variance (25/32 vs 20/32); Terra High, Dory 4B, and Basil 1B live weights remain unavailable/uncached.",
+      "goblinbench_operator_task": "Render apprenticeship trajectories onto exact native tool special tokens, preserve concise thinking traces, and separate planner throughput from autonomous execution."
     }
   ]
 }

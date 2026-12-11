@@ -132,14 +132,85 @@ def validate(source: str) -> ast.Module:
     return tree
 
 
-def main() -> int:
-    try:
+def _apply_os_limits() -> object | None:
+    """Enforce OS-level CPU (2s) and memory (256 MiB) caps on POSIX or Windows."""
+    if sys.platform != "win32":
         import resource
 
         resource.setrlimit(resource.RLIMIT_CPU, (2, 2))
         resource.setrlimit(resource.RLIMIT_AS, (256 * 1024**2, 256 * 1024**2))
         resource.setrlimit(resource.RLIMIT_FSIZE, (1024**2, 1024**2))
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+        return None
+
+    import ctypes
+    from ctypes import wintypes
+
+    class _BasicLimitInfo(ctypes.Structure):
+        _fields_ = [
+            ("PerProcessUserTimeLimit", ctypes.c_int64),
+            ("PerJobUserTimeLimit", ctypes.c_int64),
+            ("LimitFlags", wintypes.DWORD),
+            ("MinimumWorkingSetSize", ctypes.c_size_t),
+            ("MaximumWorkingSetSize", ctypes.c_size_t),
+            ("ActiveProcessLimit", wintypes.DWORD),
+            ("Affinity", ctypes.c_size_t),
+            ("PriorityClass", wintypes.DWORD),
+            ("SchedulingClass", wintypes.DWORD),
+        ]
+
+    class _IoCounters(ctypes.Structure):
+        _fields_ = [
+            (name, ctypes.c_uint64)
+            for name in (
+                "ReadOperationCount",
+                "WriteOperationCount",
+                "OtherOperationCount",
+                "ReadTransferCount",
+                "WriteTransferCount",
+                "OtherTransferCount",
+            )
+        ]
+
+    class _ExtendedLimitInfo(ctypes.Structure):
+        _fields_ = [
+            ("BasicLimitInformation", _BasicLimitInfo),
+            ("IoInfo", _IoCounters),
+            ("ProcessMemoryLimit", ctypes.c_size_t),
+            ("JobMemoryLimit", ctypes.c_size_t),
+            ("PeakProcessMemoryUsed", ctypes.c_size_t),
+            ("PeakJobMemoryUsed", ctypes.c_size_t),
+        ]
+
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.CreateJobObjectW.restype = wintypes.HANDLE
+    k32.CreateJobObjectW.argtypes = [wintypes.LPVOID, wintypes.LPCWSTR]
+    k32.SetInformationJobObject.restype = wintypes.BOOL
+    k32.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD]
+    k32.AssignProcessToJobObject.restype = wintypes.BOOL
+    k32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+    k32.GetCurrentProcess.restype = wintypes.HANDLE
+    k32.GetCurrentProcess.argtypes = []
+
+    job = k32.CreateJobObjectW(None, None)
+    if not job:
+        raise OSError("windows_job_create_failed")
+    info = _ExtendedLimitInfo()
+    # JOB_OBJECT_LIMIT_PROCESS_TIME (0x2) | PROCESS_MEMORY (0x100) | KILL_ON_JOB_CLOSE (0x2000)
+    info.BasicLimitInformation.LimitFlags = 0x00000002 | 0x00000100 | 0x00002000
+    info.BasicLimitInformation.PerProcessUserTimeLimit = 2 * 10_000_000  # 2 seconds in 100ns ticks
+    info.ProcessMemoryLimit = 256 * 1024**2
+    # JobObjectExtendedLimitInformation = 9
+    if not k32.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info)):
+        raise OSError("windows_job_limit_failed")
+    if not k32.AssignProcessToJobObject(job, k32.GetCurrentProcess()):
+        raise OSError("windows_job_assign_failed")
+    return job
+
+
+def main() -> int:
+    try:
+        _job_handle = _apply_os_limits()
         request = json.loads(sys.stdin.buffer.read(262_145))
         tree = validate(request["source"])
         namespace = {"__builtins__": SAFE_CALLS}

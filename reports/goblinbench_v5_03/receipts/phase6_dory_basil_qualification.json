@@ -1,0 +1,95 @@
+{
+  "basil_bridge_modes": {
+    "block_diffusion_16steps": {
+      "config": {
+        "active_params": 1000000000,
+        "batch_size": 1,
+        "block_size": 32,
+        "context_tokens": 4096,
+        "decoding_mode": "block_diffusion",
+        "denoising_steps": 16,
+        "max_output_tokens": 2048,
+        "model_id": "Rhine-AI/basil-1b",
+        "precision": "bf16",
+        "remask_schedule": "cosine_confidence",
+        "seed": 20261211,
+        "total_params": 1000000000
+      },
+      "evidence_class": "bridge_transport_fixture_not_live_basil_weights",
+      "gb5_families_passed": 8,
+      "gb5_families_total": 8,
+      "http_requests_served": 66,
+      "native_tool_call": true,
+      "native_tool_probe_status": "ready",
+      "replays_verified": 8,
+      "tool_result_roundtrip": true
+    },
+    "remask_iterative_32steps": {
+      "config": {
+        "active_params": 1000000000,
+        "batch_size": 1,
+        "block_size": 32,
+        "context_tokens": 4096,
+        "decoding_mode": "remask_iterative",
+        "denoising_steps": 32,
+        "max_output_tokens": 2048,
+        "model_id": "Rhine-AI/basil-1b",
+        "precision": "bf16",
+        "remask_schedule": "cosine_confidence",
+        "seed": 20261211,
+        "total_params": 1000000000
+      },
+      "evidence_class": "bridge_transport_fixture_not_live_basil_weights",
+      "gb5_families_passed": 8,
+      "gb5_families_total": 8,
+      "http_requests_served": 66,
+      "native_tool_call": true,
+      "native_tool_probe_status": "ready",
+      "replays_verified": 8,
+      "tool_result_roundtrip": true
+    }
+  },
+  "local_audit": {
+    "basil": {
+      "bridge_protocol": "BasilDiffusionBridgeServer (/v1/chat/completions -> bounded structured tool_calls)",
+      "contract": {
+        "active_params": 1000000000,
+        "batch_size": 1,
+        "block_size": 32,
+        "context_tokens": 4096,
+        "decoding_mode": "block_diffusion",
+        "denoising_steps": 16,
+        "max_output_tokens": 2048,
+        "model_id": "Rhine-AI/basil-1b",
+        "precision": "bf16",
+        "remask_schedule": "cosine_confidence",
+        "seed": 20261211,
+        "total_params": 1000000000
+      },
+      "live_qualification_status": "weights_not_cached_locally_pending_download",
+      "local_weight_files_found": 0,
+      "specialist_role_recommendation": "Ultra-compact 1B diffusion specialist for structured action classification, format repair, and fast hypothesis/custody checks via the bounded diffusion-to-tool bridge."
+    },
+    "dory": {
+      "contract": {
+        "active_params": 3800000000,
+        "context_tokens": 16384,
+        "force_nonempty_content": true,
+        "kv_cache_mode": "shared_recurrent_kv_f16",
+        "max_output_tokens": 4096,
+        "model_id": "nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16",
+        "quantization": "Q4_K_M_GGUF_or_BF16",
+        "reasoning_parser": "nemotron_v3",
+        "recurrence_loops": 2,
+        "tool_call_parser": "qwen3_coder",
+        "total_params": 3800000000
+      },
+      "live_qualification_status": "weights_not_cached_locally_pending_download",
+      "local_llama_server_binaries_found": 4,
+      "local_weight_files_found": 0,
+      "specialist_role_recommendation": "Compact recurrent specialist (4B, L=2 loops) for bounded single-file tool execution and structured verification once GGUF/BF16 weights are bound to local llama-server / vLLM."
+    }
+  },
+  "phase": "phase6_dory_basil_qualification",
+  "schema": "goblinbench-v5.03"
+}
