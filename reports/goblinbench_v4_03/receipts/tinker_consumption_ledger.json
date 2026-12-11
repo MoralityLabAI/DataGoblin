@@ -1,0 +1,137 @@
+{
+  "schema": "goblinbench-v4.03-consumption-ledger",
+  "base_model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+  "billing_tier": "tinker_free_tier",
+  "paid_spend_usd": 0.0,
+  "tinker_checkpoint_storage_before": {
+    "checkpoint_count": 94,
+    "size_gigabytes": 86.33
+  },
+  "tinker_checkpoint_storage_after": {
+    "checkpoint_count": 77,
+    "size_gigabytes": 73.9343,
+    "leftover_gbv43_temp_checkpoints": 0,
+    "cleanup_note": "All GB-V4-03 temporary external upload/export checkpoints deleted immediately after use. During recovery after a mid-campaign host server restart, an overly broad expires_at!=None cleanup filter also deleted 17 unrelated TTL-bearing checkpoints from concurrent non-GB-V4-03 runs; all subsequent cleanups targeted exact GB-V4-03 checkpoint paths only."
+  },
+  "local_compute_runs": [
+    {
+      "run_id": "phase2_cpu_spectral_atlas",
+      "hardware": "CPU (NumPy streamed thin-QR / Gram-SVD, 5 adapters x 216 modules x 128 MoE experts)",
+      "status": "completed",
+      "wall_seconds": 116.13,
+      "receipt": "reports/goblinbench_v4_03/receipts/phase2_spectral_atlas.json"
+    },
+    {
+      "run_id": "phase4_5_bpd_student_gpu_failed_attempts",
+      "hardware": "CPU -> CUDA (RTX 3050)",
+      "status": "failed_then_fixed",
+      "notes": "Initial CPU run hit DefaultCPUAllocator OOM; second CUDA run hit transient shared-GPU OOM. Resolved by adding per-seed/rank/depth disk checkpointing and gc.collect()."
+    },
+    {
+      "run_id": "phase4_5_bpd_student_gpu_final",
+      "hardware": "CUDA (RTX 3050 compatible, peak_vram_mib=111.14)",
+      "status": "completed",
+      "wall_seconds": 1377.48,
+      "seeds": [101, 202, 303, 404, 505],
+      "receipt": "reports/goblinbench_v4_03/receipts/phase4_5_bpd_student_interference_density.json"
+    }
+  ],
+  "tinker_runs": [
+    {
+      "run_id": "phase0_checkpoint_identity_and_r16_probe",
+      "phase": "phase0",
+      "type": "inference_logprobs",
+      "adapters_probed": 6,
+      "status": "completed",
+      "paid_spend_usd": 0.0,
+      "notes": "Verified exact 33-token anchor logprobs for authentic_star, v4_sft, v42_rlvr_s1, v42_rlvr_s2, base_inkling_2_mini, and r=16 identity probe; resolved 0.307789 ambiguity (exact restore delta 4.07e-11)."
+    },
+    {
+      "run_id": "phase0_lora_symmetry_audit_14_probes",
+      "phase": "phase0",
+      "type": "inference_logprobs",
+      "probes": 14,
+      "status": "completed",
+      "paid_spend_usd": 0.0,
+      "notes": "Empirically identified fused w1.lora_A==w3.lora_A invariant (1 rejected probe) and exact M(8)=D(8)x|S_8 monomial invariance (6 probes, MAD=2.3e-8) vs O(8) rotation sensitivity (5 probes, MAD=0.186-0.308 nats) and r=8->16 zero-pad sensitivity (2 probes)."
+    },
+    {
+      "run_id": "phase0_native_windows_renderer_parity_check",
+      "phase": "phase0",
+      "type": "inference_greedy_parity",
+      "items": 2,
+      "status": "completed",
+      "paid_spend_usd": 0.0,
+      "notes": "Verified native Windows HfInkling2Renderer reproduces V4-02 cached tml_renderers generations bit-for-bit (3,861/3,861 and 4,096/4,096 tokens)."
+    },
+    {
+      "run_id": "phase1_interference_prefixed_invalidated",
+      "phase": "phase1",
+      "type": "inference_eval",
+      "status": "invalidated_bugfix_rerun",
+      "paid_spend_usd": 0.0,
+      "notes": "Pre-fix run had tool-response 'ok'-key bug and missing mixed_mode_switch dispatch in interference_gym.py plus transient DNS ConnectError during upload; all caches discarded after fixing harness and adding upload backoff."
+    },
+    {
+      "run_id": "phase1_interference_final",
+      "phase": "phase1",
+      "type": "inference_eval",
+      "baselines": ["authentic_star", "v4_sft", "v42_rlvr_s1"],
+      "items_per_baseline": 159,
+      "status": "completed",
+      "paid_spend_usd": 0.0,
+      "receipt": "reports/goblinbench_v4_03/receipts/phase1_interference_summary.json"
+    },
+    {
+      "run_id": "phase3_causal_interventions_16_dev_4_ood",
+      "phase": "phase3",
+      "type": "inference_eval",
+      "dev_interventions": 16,
+      "ood_verifications": 4,
+      "wall_seconds": 6087.89,
+      "status": "completed",
+      "paid_spend_usd": 0.0,
+      "receipt": "reports/goblinbench_v4_03/receipts/phase3_causal_interventions.json"
+    },
+    {
+      "run_id": "phase6_attempt1_harvest_and_modular_baseline",
+      "phase": "phase6",
+      "type": "trajectory_harvest_and_eval",
+      "status": "completed_cached_before_summary_bug",
+      "paid_spend_usd": 0.0,
+      "notes": "Harvested 24/24 mixed_train and 31/40 direct_train leak-free trajectories and evaluated 7/8 modular_adapter_baseline panels before exiting on summarize_economics() arity bug."
+    },
+    {
+      "run_id": "phase6_attempt2_interrupted_by_host_restart",
+      "phase": "phase6",
+      "type": "sft_and_rlvr_training",
+      "status": "interrupted_server_restart",
+      "paid_spend_usd": 0.0,
+      "notes": "Completed modular_adapter_baseline (including orders=(0,1) mixed_mode_ood, cached), 142/142 batch_size=16 SFT steps and 1/6 RLVR round on v43_ordinary_cont_s20261241 before host server restart terminated background tasks."
+    },
+    {
+      "run_id": "phase6_final_multi_seed_campaign_and_hf_roundtrip",
+      "phase": "phase6_and_phase7",
+      "type": "sft_rlvr_training_eval_and_hf_verify",
+      "arms_trained": [
+        "v43_ordinary_cont_s20261241",
+        "v43_spectral_mitigation_s20261241",
+        "v43_spectral_mitigation_s20261253"
+      ],
+      "sft_datums_per_arm": 1121,
+      "sft_epochs_per_arm": 2,
+      "sft_steps_per_arm": 72,
+      "rlvr_rounds_per_arm": 4,
+      "rlvr_episodes_per_arm": 96,
+      "sealed_ood_eval_items_per_arm": 444,
+      "hf_roundtrip_verifications": 2,
+      "wall_seconds": 5881.57,
+      "status": "completed",
+      "paid_spend_usd": 0.0,
+      "receipts": [
+        "reports/goblinbench_v4_03/receipts/phase6_campaign_summary.json",
+        "reports/goblinbench_v4_03/receipts/hf_v4_03_adapter_manifests.json"
+      ]
+    }
+  ]
+}
