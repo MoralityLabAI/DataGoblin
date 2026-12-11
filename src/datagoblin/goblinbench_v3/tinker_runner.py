@@ -134,6 +134,17 @@ def load_tinker_key(key_file: Path | None = None) -> None:
 
 
 def get_renderer() -> Any:
+    remote_url = os.environ.get("TML_RENDERER_URL")
+    if remote_url:
+        from datagoblin.goblinbench_v4_03.remote_renderer import RemoteTmlV0Renderer
+
+        return RemoteTmlV0Renderer(remote_url)
+    import importlib.util
+
+    if importlib.util.find_spec("tml_renderers") is None:
+        from datagoblin.goblinbench_v4_03.remote_renderer import HfInkling2Renderer
+
+        return HfInkling2Renderer()
     from tinker_cookbook import renderers, tokenizer_utils
 
     tok = tokenizer_utils.get_tokenizer(MODEL)
@@ -1318,9 +1329,9 @@ def run_full_campaign(
                 }
             else:
                 try:
-                    ext = ogre_trainer.save_weights_external(
-                        f"data-ogre-gbv3-{winner_arm}", ttl_seconds=3600
-                    ).result(timeout=600)
+                    ext = ogre_trainer.save_weights_external(f"data-ogre-gbv3-{winner_arm}", ttl_seconds=3600).result(
+                        timeout=600
+                    )
                     export_status = {"attempted": True, "status": "exported_tinker_external", "tinker_path": ext.path}
                 except Exception as exc:
                     export_status = {

@@ -1,0 +1,38 @@
+{
+  "schema": "goblinbench-v4.03-tinker-lora-symmetry-audit",
+  "base_model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+  "reference_adapter": "v42_rlvr_s20261215",
+  "reference_anchor_tokens": 33,
+  "architectural_invariants_discovered": {
+    "fused_swiglu_w13_lora_A_tying": {
+      "all_24_layers_w1_lora_A_eq_w3_lora_A_bit_exact": true,
+      "other_intra_layer_or_cross_layer_tied_pairs": [],
+      "consequence": "Independent SVD of w1 and w3 breaks w1.lora_A == w3.lora_A and is rejected by Tinker load_weights with Invalid weights; joint stacked [B_w1; B_w3] @ A_13 refactoring loads cleanly."
+    },
+    "native_lora_alpha_across_ranks": {
+      "r4": {"r": 4, "lora_alpha": 32, "use_rslora": false},
+      "r8": {"r": 8, "lora_alpha": 32, "use_rslora": false},
+      "r16": {"r": 16, "lora_alpha": 32, "use_rslora": false}
+    },
+    "empirical_symmetry_group_M8_vs_O8": {
+      "summary": "Inkling-2-Mini on Tinker is bit-exact invariant (MAD = 2.3e-8, max = 4.2e-8 across 33 anchor tokens) under the entire monomial group M(8) = D(8) x| S_8 (arbitrary non-uniform diagonal rescaling, global sign flip, pairwise and cyclic rank-slot permutations), yet exhibits large reproducible logprob shifts (0.186-0.308 nats) under even a single 2x2 symmetric Householder rank-slot rotation across all module groups (attn, w13, w2) and under r=8->r=16 zero-padding despite on-disk B@A equality to 8.6e-8.",
+      "implication_for_causal_interventions": "All primary Phase 3 causal interventions use monomial-preserving, rotation-free r=8 factor surgery (preserving bit-exact w1.lora_A == w3.lora_A and avoiding rank-slot mixing). Linear factor interpolation ((1-lam)A_v4 + lam A_v42, (1-lam)B_v4 + lam B_v42) incurs only 3.431% global Frobenius cross-term error vs exact linear DeltaW sum because ||A_v42 - A_v4||/||A_v4|| = 4.18% (1.6 deg right principal angle). A rotated SVD control (interp_lam050_r8_svd_rotated) is included explicitly to measure the empirical cost of violating monomial coordinates."
+    }
+  },
+  "controlled_tinker_probes": [
+    {"probe": "reserialize_untouched_r8", "group": "identity", "on_disk_ba_rel_err": 0.0, "loaded": true, "mean_abs_diff": 2.3e-08, "max_abs_diff": 4.2e-08, "l2_diff": 1.47e-07},
+    {"probe": "uniform_gauge_0.5_2.0_r8", "group": "monomial_D8", "on_disk_ba_rel_err": 0.0, "loaded": true, "mean_abs_diff": 2.3e-08, "max_abs_diff": 4.2e-08, "l2_diff": 1.47e-07},
+    {"probe": "nonuniform_diag_0.5_2.0_r8", "group": "monomial_D8", "on_disk_ba_rel_err": 0.0, "loaded": true, "mean_abs_diff": 2.3e-08, "max_abs_diff": 4.2e-08, "l2_diff": 1.47e-07},
+    {"probe": "global_sign_flip_r8", "group": "monomial_sign", "on_disk_ba_rel_err": 0.0, "loaded": true, "mean_abs_diff": 2.3e-08, "max_abs_diff": 4.2e-08, "l2_diff": 1.47e-07},
+    {"probe": "pairwise_perm_all_r8", "group": "monomial_S8", "on_disk_ba_rel_err": 0.0, "loaded": true, "mean_abs_diff": 2.3e-08, "max_abs_diff": 4.2e-08, "l2_diff": 1.47e-07},
+    {"probe": "cyclic_perm_all_r8", "group": "monomial_S8", "on_disk_ba_rel_err": 0.0, "loaded": true, "mean_abs_diff": 2.3e-08, "max_abs_diff": 4.2e-08, "l2_diff": 1.47e-07},
+    {"probe": "householder_2x2_slots01_r8", "group": "O8_mixing", "on_disk_ba_rel_err": 8.6e-08, "loaded": true, "mean_abs_diff": 0.185791538, "max_abs_diff": 1.001030911, "l2_diff": 1.66723729},
+    {"probe": "orthogonal_rot_attn_only_r8", "group": "O8_mixing", "on_disk_ba_rel_err": 8.6e-08, "loaded": true, "mean_abs_diff": 0.307632998, "max_abs_diff": 1.18369577, "l2_diff": 2.349967544},
+    {"probe": "orthogonal_rot_w13_only_r8", "group": "O8_mixing", "on_disk_ba_rel_err": 9.0e-08, "loaded": true, "mean_abs_diff": 0.219404152, "max_abs_diff": 0.796025304, "l2_diff": 1.792110544},
+    {"probe": "orthogonal_rot_w2_only_r8", "group": "O8_mixing", "on_disk_ba_rel_err": 9.0e-08, "loaded": true, "mean_abs_diff": 0.241845075, "max_abs_diff": 0.862362374, "l2_diff": 1.845800733},
+    {"probe": "joint_w13_svd_identity_r8", "group": "O8_mixing", "on_disk_ba_rel_err": 1.0e-07, "loaded": true, "mean_abs_diff": 0.303478482, "max_abs_diff": 1.554054726, "l2_diff": 2.409544195},
+    {"probe": "independent_w1_w3_svd_r8", "group": "w13_untying", "on_disk_ba_rel_err": 9.0e-08, "loaded": false, "error": "Invalid weights (w1.lora_A != w3.lora_A)"},
+    {"probe": "zero_pad_r8_to_r16_xsqrt2", "group": "rank_change_16", "on_disk_ba_rel_err": 6.0e-08, "loaded": true, "mean_abs_diff": 0.190710224, "max_abs_diff": 1.168281544, "l2_diff": 1.6682359},
+    {"probe": "zero_pad_r8_to_r16_noscale", "group": "rank_change_16", "on_disk_ba_rel_err": 0.5, "loaded": true, "mean_abs_diff": 0.328234007, "max_abs_diff": 0.924745072, "l2_diff": 2.440761141}
+  ]
+}
