@@ -224,14 +224,14 @@
     },
     {
       "id": "GB-V5-03",
-      "pr": null,
+      "pr": 333,
       "head_sha": "research/goblinbench-v5-03-spectral-operator",
       "source_path": "reports/goblinbench_v5_03/REPORT.md",
       "source_url": "reports/goblinbench_v5_03/REPORT.md",
-      "evidence": "completed_live_7arm_tournament_goose_and_native_tool_apprenticeship",
-      "reported_finding": "Unmodified InkyMini scored 26/32 (81.2%) fresh GB-V5 and 7/8 live Goose 1.53.0 while V4-02/V4-03 text-tool adapters dropped to 21-23/32 due to cross-format interference, yet v43_spectral_s20261253 beat base as a planner paired with a deterministic executor (87.5% acc, 2316.3 jobs/Mtok). Aligning 21 disjoint train episodes to Inkling-2-Mini native chat_template.jinja tool tokens lifted v43_spectral_s20261253 to 27/32 (84.4%, 37.08 jobs/Mtok), beating matched action-only (23/32) by +12.5 pp and restoring 32/32 loop_budget and 24/24 retention.",
-      "scope_limit": "Overall GB-V5 (84.4% vs 90% target) and 24-task Repo Gym (70.8% vs 75% target) remain honest misses due to recurrent_state and hidden edge cases; 8.8:1 no-tool replay boosted BF-02 to 10-11/16 with public_test seed variance (25/32 vs 20/32); Terra High, Dory 4B, and Basil 1B live weights remain unavailable/uncached.",
-      "goblinbench_operator_task": "Render apprenticeship trajectories onto exact native tool special tokens, preserve concise thinking traces, and separate planner throughput from autonomous execution."
+      "evidence": "completed_live_7arm_tournament_goose_bpd5b_npu_dory_basil_and_phase8b_v2",
+      "reported_finding": "Unmodified InkyMini scored 26/32 (81.2%) fresh GB-V5 and 7/8 live Goose 1.53.0 while V4-02/V4-03 text-tool adapters dropped to 21-23/32 due to cross-format interference, yet v43_spectral_s20261253 beat base as a planner paired with a deterministic executor (87.5% acc, 2316.3 jobs/Mtok). Native chat_template.jinja tool-token apprenticeship lifted v43_spectral_s20261253 to 27/32 with 32/32 loop_budget (fc190b31), and Phase 8B v2 balanced recurrent apprenticeship (43 targeted train trajs, 1.16:1 anchor:tool, 5fee39eb) cleared >=90% fresh GB-V5 at 30/32 (93.75%), 8/8 (100%, 25.70 jobs/Mtok) live Goose 1.53.0 MCP, 11/16 direct BF-02, and 24/24 retention. In BPD Phase 5B (2f4e843d), calibrated scale=0.25 multi-visit patching verified 5/5-seed decision-level flips with 0.0% clean corruption (0/5 under Task-A orthogonal projection). Live Dory 1.0 4B on AMD XDNA2 NPU passed probe_native_tools (L=1) with 29/29 valid dev8 calls; live Basil-1B emitted 0/18 parseable tool calls.",
+      "scope_limit": "Repo Gym plateaued at 17/24 (70.8% vs 75%) across all four Inkling arms; Phase 8B v2 showed seed variance (30/32 vs 26/32) and a 27/32 loop_budget tradeoff vs 32/32 on fc190b31; Dory XDNA2 NPU dev8 episodes timed out at 240s/420s pending KV-prefix caching in npu_deli.openai_server; Terra High API remained unavailable.",
+      "goblinbench_operator_task": "Render apprenticeship trajectories onto exact native tool special tokens, balance anchor-to-tool mixtures for recurrent-AST coverage, and separate runtime bottlenecks (KV-prefix caching) from model capability deficits."
     }
   ]
 }

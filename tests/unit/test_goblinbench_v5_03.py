@@ -15,13 +15,23 @@ from datagoblin.goblinbench_v5_03.apprenticeship import (
     ingest_goose_stream_episode,
     render_native_oai_tool_tokens_and_weights,
 )
+from datagoblin.goblinbench_v5_03.apprenticeship_v2 import _scrub_meta
 from datagoblin.goblinbench_v5_03.dory_basil_bridge import (
+    BasilDiffusionBridgeServer,
+    BasilDiffusionConfig,
     audit_dory_and_basil_local_environment,
     qualify_basil_diffusion_bridge,
 )
 from datagoblin.goblinbench_v5_03.economics_orchestrator import (
     RESEARCH_VOCABULARY,
     compute_research_economics_metrics,
+)
+from datagoblin.goblinbench_v5_03.live_local_qualification import (
+    SPECIALIST_ACTION_PROBES,
+    SPECIALIST_MATH_PROBES,
+    extract_action_word,
+    extract_boxed_or_last_int,
+    parse_live_basil_tool_call,
 )
 from datagoblin.goblinbench_v5_03.repo_gym import (
     REPO_TASKS,
@@ -205,3 +215,65 @@ def test_native_oai_tool_renderer_emits_exact_inkling_special_tokens() -> None:
     assert TOK_CONTENT_INVOKE_TOOL_JSON in toks_rat
     assert 200008 in toks_rat and 200008 not in toks_act  # <|content_thinking|> toggled cleanly
     assert sum(w > 0 for w in wts_rat) > sum(w > 0 for w in wts_act) > 0
+
+
+def test_phase6b_live_local_parsers_and_custom_basil_decoder() -> None:
+    from datagoblin.goblinbench_v5.providers import OpenAICompatibleClient, ProviderConfig, probe_native_tools
+
+    assert len(SPECIALIST_MATH_PROBES) == 8
+    assert len(SPECIALIST_ACTION_PROBES) == 8
+    assert extract_boxed_or_last_int("<think>17*23=391</think>\\boxed{391}") == "391"
+    assert extract_action_word("<think>checks failed</think>REVISE") == "REVISE"
+    tc = parse_live_basil_tool_call(
+        '<basil_tool>{"name":"gb_echo","arguments":{"nonce":"x"}}</basil_tool>',
+        {"gb_echo"},
+        1,
+    )
+    assert tc is not None and tc["function"]["name"] == "gb_echo"
+    assert (
+        parse_live_basil_tool_call('<basil_tool>{"name":"forbidden","arguments":{}}</basil_tool>', {"gb_echo"}, 2)
+        is None
+    )
+    scrubbed = _scrub_meta({"local_dir": "x", "note": "C:\\Users\\alice\\tmp", "ok": 1})
+    assert "local_dir" not in scrubbed and scrubbed["note"] == "<redacted_local_path>"
+
+    def _mock_live_decoder(messages, tools, cfg, req_id):
+        for m in reversed(messages):
+            if m["role"] == "tool":
+                return {
+                    "content": json.loads(m["content"])["result"],
+                    "tool_calls": None,
+                    "forward_passes": 4,
+                    "completion_tokens": 4,
+                }
+        return {
+            "content": "",
+            "tool_calls": [
+                parse_live_basil_tool_call(
+                    '<basil_tool>{"name":"gb_echo","arguments":{"nonce":"goblinbench-v5-probe"}}</basil_tool>',
+                    {"gb_echo"},
+                    req_id,
+                )
+            ],
+            "forward_passes": 8,
+            "completion_tokens": 12,
+            "tool_expected": True,
+        }
+
+    srv = BasilDiffusionBridgeServer(BasilDiffusionConfig(), decoder=_mock_live_decoder)
+    srv.start()
+    try:
+        pcfg = ProviderConfig(
+            name="basil_custom_test",
+            base_url=srv.base_url,
+            model="Rhine-AI/basil-1b",
+            model_revision="test",
+            api_key_env=None,
+            context_tokens=4096,
+            max_output_tokens=256,
+        )
+        pr = probe_native_tools(OpenAICompatibleClient(pcfg))
+        assert pr["status"] == "ready" and pr["tool_result_roundtrip"] is True
+        assert srv.total_forward_passes == 12 and srv.parse_successes == 1
+    finally:
+        srv.stop()

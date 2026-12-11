@@ -421,6 +421,18 @@ def _count_unsupported_claims(episode_dir: Path) -> int:
     return cnt
 
 
+def _safe_replay_verified(ep_dir: Path) -> bool:
+    """Run independent replay with bounded retry on transient Windows temp-dir locks; never crashes a suite."""
+    for attempt in range(3):
+        try:
+            return bool(replay(ep_dir).get("replayed"))
+        except PermissionError:
+            time.sleep(0.25 * (attempt + 1))
+        except ValueError:
+            return False
+    return False
+
+
 def run_parallel_native_suite(
     *,
     suite_dir: Path,
@@ -486,7 +498,7 @@ def run_parallel_native_suite(
             ep = Episode(task, out=ep_out, budget=Budget(), controller_kind="native_api")
             res = run_api(ep, client, max_turns=max_turns)
             sc = res["score"]
-            rep_ok = bool(replay(ep_out).get("replayed"))
+            rep_ok = _safe_replay_verified(ep_out)
             rows.append(
                 {
                     "root_id": task.root_id,
@@ -538,7 +550,7 @@ def run_parallel_native_suite(
             if run_json.exists() and (ep_out / "score.json").exists():
                 res = json.loads(run_json.read_text(encoding="utf-8"))
                 sc = res["score"]
-                rep_ok = bool(replay(ep_out).get("replayed"))
+                rep_ok = _safe_replay_verified(ep_out)
                 return {
                     "root_id": task.root_id,
                     "family": task.family,
@@ -576,7 +588,7 @@ def run_parallel_native_suite(
             cl = OpenAICompatibleClient(per_root_cfg)
             res = run_api(ep, cl, max_turns=max_turns)
             sc = res["score"]
-            rep_ok = bool(replay(ep_out).get("replayed"))
+            rep_ok = _safe_replay_verified(ep_out)
             return {
                 "root_id": task.root_id,
                 "family": task.family,

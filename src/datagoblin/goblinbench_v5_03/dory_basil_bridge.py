@@ -197,11 +197,23 @@ def _deterministic_basil_diffusion_decoder(
 
 
 class BasilDiffusionBridgeServer:
-    """Loopback OpenAI-compatible HTTP bridge wrapping Basil 1B diffusion decoding metadata & tool parsing."""
+    """Loopback OpenAI-compatible HTTP bridge wrapping Basil 1B diffusion decoding metadata & tool parsing.
 
-    def __init__(self, cfg: BasilDiffusionConfig) -> None:
+    When `decoder` is None, runs the deterministic bridge transport fixture (`evidence_class =
+    bridge_transport_fixture_not_live_basil_weights`). When `decoder` is provided (e.g. a live
+    `Rhine-AI/basil-1b` pure-PyTorch uniform-state block diffusion engine), serves live model outputs
+    through the exact same bounded OpenAI `/v1/chat/completions` contract.
+    """
+
+    def __init__(self, cfg: BasilDiffusionConfig, decoder: Any | None = None) -> None:
         self.cfg = cfg
+        self.decoder = decoder
         self.requests_served = 0
+        self.total_forward_passes = 0
+        self.total_generated_tokens = 0
+        self.total_decode_seconds = 0.0
+        self.parse_successes = 0
+        self.parse_failures = 0
         self._server: HTTPServer | None = None
         self._thread: threading.Thread | None = None
 
@@ -226,21 +238,40 @@ class BasilDiffusionBridgeServer:
                 n = int(self.headers.get("Content-Length", "0"))
                 body = json.loads(self.rfile.read(n).decode("utf-8"))
                 parent.requests_served += 1
-                content, tool_calls = _deterministic_basil_diffusion_decoder(
-                    body.get("messages", []), body.get("tools"), parent.cfg
+                reasoning = (
+                    f"basil_diffusion(mode={parent.cfg.decoding_mode},steps={parent.cfg.denoising_steps},"
+                    f"seed={parent.cfg.seed},batch={parent.cfg.batch_size})"
                 )
+                prompt_tok = max(1, len(json.dumps(body.get("messages", []))) // 4)
+                comp_tok = 0
+                if parent.decoder is not None:
+                    dec = parent.decoder(
+                        body.get("messages", []), body.get("tools"), parent.cfg, parent.requests_served
+                    )
+                    content = str(dec.get("content", ""))
+                    tool_calls = dec.get("tool_calls")
+                    reasoning = str(dec.get("reasoning_content") or reasoning)
+                    prompt_tok = int(dec.get("prompt_tokens", prompt_tok))
+                    comp_tok = int(dec.get("completion_tokens", max(1, len(content) // 4)))
+                    parent.total_forward_passes += int(dec.get("forward_passes", 0))
+                    parent.total_generated_tokens += int(dec.get("completion_tokens", 0))
+                    parent.total_decode_seconds += float(dec.get("decode_seconds", 0.0))
+                    if tool_calls:
+                        parent.parse_successes += 1
+                    elif dec.get("tool_expected"):
+                        parent.parse_failures += 1
+                else:
+                    content, tool_calls = _deterministic_basil_diffusion_decoder(
+                        body.get("messages", []), body.get("tools"), parent.cfg
+                    )
+                    comp_tok = max(1, (len(content) + len(json.dumps(tool_calls or []))) // 4)
                 msg: dict[str, Any] = {
                     "role": "assistant",
                     "content": content,
-                    "reasoning_content": (
-                        f"basil_diffusion(mode={parent.cfg.decoding_mode},steps={parent.cfg.denoising_steps},"
-                        f"seed={parent.cfg.seed},batch={parent.cfg.batch_size})"
-                    ),
+                    "reasoning_content": reasoning,
                 }
                 if tool_calls:
                     msg["tool_calls"] = tool_calls
-                prompt_tok = max(1, len(json.dumps(body.get("messages", []))) // 4)
-                comp_tok = max(1, (len(content) + len(json.dumps(tool_calls or []))) // 4)
                 resp = {
                     "id": f"basil-bridge-{parent.requests_served}",
                     "model": parent.cfg.model_id,

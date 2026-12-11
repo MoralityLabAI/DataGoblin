@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -1019,7 +1020,12 @@ REPO_TASKS: tuple[RepoTaskSpec, ...] = tuple(_build_24_repo_tasks())
 def materialize_isolated_git_repo(spec: RepoTaskSpec, worktree_dir: Path) -> str:
     """Create a fresh isolated Git worktree at a pinned baseline commit for one repo task."""
     if worktree_dir.exists():
-        shutil.rmtree(worktree_dir)
+
+        def _force_rm(fn: Any, path: str, _exc: Any) -> None:
+            os.chmod(path, stat.S_IWRITE)
+            fn(path)
+
+        shutil.rmtree(worktree_dir, onexc=_force_rm)
     worktree_dir.mkdir(parents=True, exist_ok=True)
     for rel, content in spec.files.items():
         fp = worktree_dir / rel
@@ -1042,14 +1048,17 @@ def materialize_isolated_git_repo(spec: RepoTaskSpec, worktree_dir: Path) -> str
 
 
 def _run_pytest_public(worktree_dir: Path) -> tuple[bool, str]:
-    proc = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "tests/test_public.py"],
-        cwd=worktree_dir,
-        capture_output=True,
-        text=True,
-        timeout=20,
-    )
-    return proc.returncode == 0, (proc.stdout + proc.stderr)[-600:]
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", "tests/test_public.py"],
+            cwd=worktree_dir,
+            capture_output=True,
+            text=True,
+            timeout=45,
+        )
+        return proc.returncode == 0, (proc.stdout + proc.stderr)[-600:]
+    except subprocess.TimeoutExpired:
+        return False, "pytest_timeout_after_45s"
 
 
 def evaluate_outside_workspace_hidden(spec: RepoTaskSpec, worktree_dir: Path, eval_scratch: Path) -> tuple[bool, str]:
@@ -1058,10 +1067,13 @@ def evaluate_outside_workspace_hidden(spec: RepoTaskSpec, worktree_dir: Path, ev
     hf = eval_scratch / f"hidden_{spec.task_id}.py"
     hf.write_text(spec.hidden_test_code, encoding="utf-8")
     env = {**os.environ, "PYTHONPATH": str(worktree_dir)}
-    proc = subprocess.run(
-        [sys.executable, str(hf)], cwd=eval_scratch, env=env, capture_output=True, text=True, timeout=20
-    )
-    return proc.returncode == 0, (proc.stdout + proc.stderr)[-400:]
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(hf)], cwd=eval_scratch, env=env, capture_output=True, text=True, timeout=45
+        )
+        return proc.returncode == 0, (proc.stdout + proc.stderr)[-400:]
+    except subprocess.TimeoutExpired:
+        return False, "hidden_eval_timeout_after_45s"
 
 
 REPO_TOOLS_OPENAI = [

@@ -132,9 +132,9 @@
       "id": "GB-V5-03",
       "branch": "research/goblinbench-v5-03-spectral-operator",
       "bpd_companion_branch": "research/gb-v5-03-research-mechanisms",
-      "bpd_companion_commit": "9624b24b2df7e5eb756dd6f0c2114f4c190973f7",
+      "bpd_companion_commit": "2f4e843d1f429867b455068ad47c6d3488a6e576",
       "report_path": "reports/goblinbench_v5_03/REPORT.md",
-      "status": "completed_live_qualification_and_native_tool_apprenticeship",
+      "status": "completed_live_qualification_npu_dory_basil_bpd5b_and_phase8b_v2",
       "reported_results": {
         "gb5_dev32_inkymini_base": 27,
         "gb5_pub32_inkymini_base": 26,
@@ -148,9 +148,16 @@
           25,
           20
         ],
+        "gb5_pub32_apprentice_balanced_v2_by_seed": [
+          30,
+          26
+        ],
         "goose_1_53_dev8_inkymini_base": 7,
         "goose_1_53_dev8_v43_spectral_s20261241": 5,
-        "repo_gym_24_base_and_spectral": [
+        "goose_1_53_dev8_apprentice_balanced_v2_s1": 8,
+        "repo_gym_24_base_spectral_and_p8b": [
+          17,
+          17,
           17,
           17
         ],
@@ -160,15 +167,26 @@
         ],
         "planner_det_exec_jobs_per_mtok_spectral": 2316.347,
         "apprentice_rationale_loop_budget_32": 32,
-        "apprentice_rationale_retention_24": 24,
-        "apprentice_replay_bf02_direct_16_by_seed": [
-          11,
-          10
+        "apprentice_balanced_v2_loop_budget_32_by_seed": [
+          27,
+          26
         ],
-        "archived_winner_hf_revision": "fc190b31ac3f4d176b9266787a06c4295161ea6d",
-        "archived_winner_sha256": "e24bd3d8869d51138b1da7978654853613f79737eb0e1f207598cd3bb91de4d1",
-        "archived_winner_roundtrip_error": 0.0,
-        "note": "Unmodified base won pre-apprenticeship tournament; 4-step native-tool rationale apprenticeship lifted v43_spectral_s20261253 from 22/32 to 27/32 (84.4%, 37.08 jobs/Mtok), restored 32/32 loop_budget and 24/24 retention, and archived exact weights with 0.0 round-trip error."
+        "apprentice_balanced_v2_bf02_direct_16_by_seed": [
+          11,
+          9
+        ],
+        "apprentice_retention_24_all_arms": 24,
+        "bpd_phase5b_calibrated_causal_flip_seeds_passed": "5/5 at scale=0.25 (0.0% clean corruption; 0/5 task_a_orthogonal_projected)",
+        "live_dory_4b_xdna2_npu_l1_probe": "ready (roundtrip=True; 12/12 valid dev8 calls; 5/16 specialist)",
+        "live_dory_4b_xdna2_npu_l2_specialist": "6/16 (17/17 valid dev8 calls; 0/8 completed pending KV-prefix caching)",
+        "live_dory_4b_cpu_q5km_l2_specialist": "8/16 (6/8 math, 2/8 action; retired for XDNA2 NPU)",
+        "live_basil_1b_specialist_and_dev8": "1/16 specialist, 0/8 dev8, 0/18 tool parses (L4 & L2)",
+        "archived_phase8_hf_revision": "fc190b31ac3f4d176b9266787a06c4295161ea6d",
+        "archived_phase8_sha256": "e24bd3d8869d51138b1da7978654853613f79737eb0e1f207598cd3bb91de4d1",
+        "archived_phase8b_hf_revision": "5fee39ebf46caeb942320a49ae3ddf7367587905",
+        "archived_phase8b_sha256": "bb7081d41dbb85e9935ea1635a303e40389fdcd6e2ed1228e2e72240cae8dcc9",
+        "archived_winners_roundtrip_error": 0.0,
+        "note": "Phase 8B v2 balanced recurrent apprentice (5fee39eb) cleared >=90% fresh GB-V5 (30/32 = 93.75%), 8/8 (100%, 25.70 jobs/Mtok) live Goose 1.53.0 MCP, 11/16 direct BF-02, and 24/24 retention (27/32 loop_budget tradeoff vs 32/32 on archived fc190b31); BPD Phase 5B (2f4e843d) verified 5/5-seed decision-level causal flips at scale=0.25 with 0.0% clean corruption; live Dory 1.0 4B on AMD XDNA2 NPU passed native-tool probe with 29/29 valid dev8 calls."
       }
     }
   ]

@@ -91,7 +91,17 @@ def export_trainer_weights_local(
         for rel_name, dl_url in items:
             clean_rel = Path(rel_name).name
             dest = out_dir / clean_rel
-            urllib.request.urlretrieve(dl_url, dest)
+            last_err: Exception | None = None
+            for attempt in range(5):
+                try:
+                    urllib.request.urlretrieve(dl_url, dest)
+                    last_err = None
+                    break
+                except Exception as exc:
+                    last_err = exc
+                    time.sleep(3.0 * (2**attempt))
+            if last_err is not None:
+                raise last_err
             files_info.append({"rel_path": clean_rel, "size_bytes": dest.stat().st_size, "sha256": sha256_file(dest)})
         present = {f["rel_path"] for f in files_info}
         if not {"adapter_config.json", "adapter_model.safetensors"}.issubset(present):
