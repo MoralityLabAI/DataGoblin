@@ -47,7 +47,9 @@ from tpu_gram03.tpu_muon04_optimizers import (  # noqa: E402
     CoalescedBucketTPUOptimizer,
     FailClosedHBMGuard,
     KVResidentCoalescedTPUOptimizer,
+    StreamedSlabBucketTPUOptimizer,
     TransientSlabBucketTPUOptimizer,
+    make_selective_remat_tpu_loss_fn,
 )
 
 # Independently verified immutable HF revision & SHA-256 pins (2026-12-13)
@@ -185,11 +187,48 @@ def _build_arm_optimizer(
         opt = TransientSlabBucketTPUOptimizer(
             masters, working, backend, host_workers=8, direction=scalar_fn, bucket_fn=bucket_fn
         )
+    elif arm_kind in ("streamed_slab", "streamed_slab_core4", "streamed_slab_core4_ch1", "streamed_slab_coda3_ch1"):
+        opt = StreamedSlabBucketTPUOptimizer(
+            masters,
+            working,
+            backend,
+            host_workers=8,
+            adamw_workers=1,
+            direction=scalar_fn,
+            bucket_fn=bucket_fn,
+        )
     else:
         raise ValueError(f"Unknown arm_kind: {arm_kind!r}")
     opt.muon_lr_multiplier = 1.0
     opt.muon_variant = "prime_v012"
     return opt
+
+
+def _build_arm_loss_fn(arm_kind: str, net: torch.nn.Module) -> Any:
+    from tpu_backend import make_tpu_loss_fn
+
+    if arm_kind == "streamed_slab_core4":
+        return make_selective_remat_tpu_loss_fn(
+            net,
+            nonremat_steps=frozenset({17, 18, 19, 20}),
+            head_chunks=2,
+            compile_tpu=True,
+        )
+    if arm_kind == "streamed_slab_core4_ch1":
+        return make_selective_remat_tpu_loss_fn(
+            net,
+            nonremat_steps=frozenset({17, 18, 19, 20}),
+            head_chunks=1,
+            compile_tpu=True,
+        )
+    if arm_kind == "streamed_slab_coda3_ch1":
+        return make_selective_remat_tpu_loss_fn(
+            net,
+            nonremat_steps=frozenset({21, 22, 23}),
+            head_chunks=1,
+            compile_tpu=True,
+        )
+    return make_tpu_loss_fn(net, compile_tpu=True, remat=True)
 
 
 def _core_identity() -> dict[str, Any]:
@@ -247,7 +286,7 @@ def run_restart_worker(args: argparse.Namespace) -> None:
     from continuation_checkpoint import load_v2_checkpoint
     from real_data_continuation import load_verified_replay, open_stage_stream, run_native_stage_group
     from restart import Aleph
-    from tpu_backend import TorchTPUBackend, make_tpu_loss_fn, prepare_tpu_working_model
+    from tpu_backend import TorchTPUBackend, prepare_tpu_working_model
 
     torch.set_num_threads(min(24, os.cpu_count() or 1))
     torch._dynamo.config.suppress_errors = False
@@ -269,7 +308,7 @@ def run_restart_worker(args: argparse.Namespace) -> None:
     masters = [(n, w.detach()) for n, w in net.named_parameters()]
     prepare_tpu_working_model(net, backend.device)
     opt = _build_arm_optimizer(args.arm, masters, net.named_parameters(), backend)
-    fwd = make_tpu_loss_fn(net, compile_tpu=True, remat=True)
+    fwd = _build_arm_loss_fn(args.arm, net)
 
     restored = load_v2_checkpoint(
         Path(args.resume_dir),
@@ -409,6 +448,7 @@ def _run_arm_groups(
     eval_dev: bool = True,
     save_after_groups: tuple[int, ...] = (),
     ckpt_save_root: Path | None = None,
+    steady_end: int | None = None,
 ) -> dict[str, Any]:
     from continuation_checkpoint import load_v2_checkpoint
     from real_data_continuation import (
@@ -418,7 +458,7 @@ def _run_arm_groups(
         run_native_stage_group,
     )
     from restart import Aleph
-    from tpu_backend import make_tpu_loss_fn, prepare_tpu_working_model
+    from tpu_backend import prepare_tpu_working_model
 
     shard_dir = assets["shard_dir"]
     dev_base = assets["dev_base"]
@@ -435,7 +475,7 @@ def _run_arm_groups(
     opt = _build_arm_optimizer(
         arm_kind, masters, net.named_parameters(), backend, scalar_fn=scalar_fn, bucket_fn=bucket_fn
     )
-    fwd = make_tpu_loss_fn(net, compile_tpu=True, remat=True)
+    fwd = _build_arm_loss_fn(arm_kind, net)
 
     restored = load_v2_checkpoint(
         assets["start_ckpt"],
@@ -518,8 +558,9 @@ def _run_arm_groups(
             "per_lane": {k: round(float(v["nll"]), 6) for k, v in dev_res["per_lane"].items()},
         }
 
-    # Steady-state excludes group 0 (fwd+bwd compile)
-    steady = new_recs[1:] if len(new_recs) > 1 else new_recs
+    # Steady-state excludes group 0 (fwd+bwd compile) and any optional trailing save-only group
+    end_idx = steady_end if steady_end is not None else len(new_recs)
+    steady = new_recs[1:end_idx] if end_idx > 1 else new_recs
     def _mean(key: str) -> float:
         return sum(float(r.get(key, 0.0)) for r in steady) / len(steady)
 
@@ -1090,11 +1131,70 @@ def run_phase4_compare_cpu(args: argparse.Namespace) -> None:
     print(f"[phase4-cmp] DONE: max_rel={cmp['max_per_tensor_relative_l2_difference']}", flush=True)
 
 
+def run_single_arm_mode(args: argparse.Namespace) -> None:
+    """Isolated OS-process single-arm qualification run (zero cross-arm XLA cache bleed)."""
+    from muon_variants import prime_default
+    from prime_buckets import prime_bucket
+    from tpu_backend import TorchTPUBackend
+
+    torch.set_num_threads(min(24, os.cpu_count() or 1))
+    torch._dynamo.config.suppress_errors = False
+    if hasattr(torch._dynamo.config, "recompile_limit"):
+        torch._dynamo.config.recompile_limit = 64
+
+    work_dir = Path(args.work_dir)
+    work_dir.mkdir(parents=True, exist_ok=True)
+    token = Path(args.hf_token_path).read_text(encoding="utf-8").strip()
+
+    backend = TorchTPUBackend()
+    guard = FailClosedHBMGuard(backend, hbm_frac=0.85, max_wall_s=args.max_wall_seconds)
+    guard.check()
+    assets = stage_pinned_assets(work_dir, token)
+    scalar_fn = torch.compile(prime_default, backend="tpu", fullgraph=True, dynamic=False)
+    bucket_fn = torch.compile(prime_bucket, backend="tpu", fullgraph=True, dynamic=False)
+
+    save_groups = tuple(int(x) for x in args.save_after_groups.split(",") if x.strip())
+    ckpt_root = Path(args.out_ckpt_root) if args.out_ckpt_root else None
+    if ckpt_root is not None:
+        ckpt_root.mkdir(parents=True, exist_ok=True)
+    steady_end = args.steady_end if args.steady_end > 0 else None
+
+    res = _run_arm_groups(
+        arm_kind=args.arm,
+        assets=assets,
+        backend=backend,
+        guard=guard,
+        scalar_fn=scalar_fn,
+        bucket_fn=bucket_fn,
+        groups=args.groups,
+        eval_dev=bool(args.eval_dev),
+        save_after_groups=save_groups,
+        ckpt_save_root=ckpt_root,
+        steady_end=steady_end,
+    )
+    res["utc"] = utc_now()
+    res["elapsed_seconds"] = round(guard.elapsed_s(), 2)
+    Path(args.out_receipt).write_text(json.dumps(res, indent=2, sort_keys=True), encoding="utf-8")
+    print(
+        f"[single-arm] DONE arm={args.arm} steady_pos_s={res['steady_pos_per_s']} "
+        f"cu_sh={res['projected_cu_per_shard']} pk={res['hbm']['true_allocator_peak_gib']} GiB",
+        flush=True,
+    )
+
+
 def main() -> None:
-    ap = argparse.ArgumentParser(description="DG-TPU-MUON-04 native TorchTPU v5e qualification")
+    ap = argparse.ArgumentParser(description="DG-TPU-MUON-04/05 native TorchTPU v5e qualification")
     ap.add_argument(
         "--mode",
-        choices=("orchestrator", "restart-worker", "phase1-compare", "nonfinite-check", "phase4-compare", "slab-bench"),
+        choices=(
+            "orchestrator",
+            "restart-worker",
+            "phase1-compare",
+            "nonfinite-check",
+            "phase4-compare",
+            "slab-bench",
+            "single-arm",
+        ),
         default="orchestrator",
     )
     ap.add_argument("--out-json", default="/content/dg_tpu_muon_04_results.json")
@@ -1103,7 +1203,7 @@ def main() -> None:
     ap.add_argument("--max-wall-seconds", type=float, default=3000.0)
     ap.add_argument("--bench-groups", type=int, default=4)
     ap.add_argument("--skip-phase1", action="store_true")
-    # Restart-worker / compare flags
+    # Restart-worker / compare / single-arm flags
     ap.add_argument("--arm", default="canonical_bucket")
     ap.add_argument("--resume-dir", default="")
     ap.add_argument("--resume-sha", default="")
@@ -1111,6 +1211,9 @@ def main() -> None:
     ap.add_argument("--groups", type=int, default=1)
     ap.add_argument("--out-ckpt-root", default="")
     ap.add_argument("--out-receipt", default="")
+    ap.add_argument("--save-after-groups", default="")
+    ap.add_argument("--eval-dev", action="store_true")
+    ap.add_argument("--steady-end", type=int, default=0)
     args = ap.parse_args()
 
     if args.mode == "restart-worker":
@@ -1123,6 +1226,8 @@ def main() -> None:
         run_phase4_compare_cpu(args)
     elif args.mode == "slab-bench":
         run_slab_bench(args)
+    elif args.mode == "single-arm":
+        run_single_arm_mode(args)
     else:
         run_orchestrator(args)
 

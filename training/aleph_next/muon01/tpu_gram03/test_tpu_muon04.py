@@ -11,6 +11,7 @@ from tpu_gram03.tpu_muon04_optimizers import (
     CoalescedBucketTPUOptimizer,
     FailClosedHBMGuard,
     KVResidentCoalescedTPUOptimizer,
+    StreamedSlabBucketTPUOptimizer,
     TransientSlabBucketTPUOptimizer,
     build_transfer_plan,
 )
@@ -132,7 +133,7 @@ def test_all_muon04_arms_match_scalar_tpu_hybrid_bitwise_on_cpu() -> None:
     met_k = opt_k.update(2.5e-4, positions_delta=262144, valid_labels=261900)
     opt_k.sync_device_moments_to_host()
 
-    # 5. Transient full-slab coalesced (D2H 1-slab + 4-slab NS + H2D 2-slab)
+    # 5. Transient full-slab coalesced
     mt, wt = _clone_pair(m0, w0)
     opt_t = TransientSlabBucketTPUOptimizer(mt, wt, backend, host_workers=4)
     for n, p in wt:
@@ -140,12 +141,21 @@ def test_all_muon04_arms_match_scalar_tpu_hybrid_bitwise_on_cpu() -> None:
     opt_t.accumulate()
     met_t = opt_t.update(2.5e-4, positions_delta=262144, valid_labels=261900)
 
+    # 6. Streamed LPT-scheduled pipeline + chunk-parallel AdamW + fused foreach_zero_
+    ms2, ws2 = _clone_pair(m0, w0)
+    opt_st = StreamedSlabBucketTPUOptimizer(ms2, ws2, backend, host_workers=4, adamw_workers=2)
+    for n, p in ws2:
+        p.grad = grads[n].to(dtype=p.dtype).clone()
+    opt_st.accumulate()
+    met_st = opt_st.update(2.5e-4, positions_delta=262144, valid_labels=261900)
+
     assert opt_k.kv_names == ["blocks.0.kp.weight", "blocks.0.v.weight"]
     for label, opt_x, met_x in (
         ("bucket", opt_b, met_b),
         ("coalesced16", opt_c, met_c),
         ("kv_res16", opt_k, met_k),
         ("transient_slab", opt_t, met_t),
+        ("streamed_slab", opt_st, met_st),
     ):
         assert opt_x.clocks() == opt_s.clocks(), label
         assert abs(met_x["grad_norm"] - met_s["grad_norm"]) <= 1e-6, label
@@ -166,6 +176,7 @@ def test_injected_nonfinite_fails_closed_without_advancing_clocks() -> None:
     for cls, kwargs in (
         (CoalescedBucketTPUOptimizer, {"buffer_mib": 16}),
         (TransientSlabBucketTPUOptimizer, {"host_workers": 4}),
+        (StreamedSlabBucketTPUOptimizer, {"host_workers": 4, "adamw_workers": 2}),
     ):
         m_c, w_c = _clone_pair(m0, w0)
         opt = cls(m_c, w_c, backend, **kwargs)

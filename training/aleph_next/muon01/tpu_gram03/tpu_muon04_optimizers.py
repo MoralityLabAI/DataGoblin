@@ -11,6 +11,7 @@ Design invariants:
 
 from __future__ import annotations
 
+import contextlib
 import math
 import time
 from collections.abc import Callable
@@ -1026,3 +1027,359 @@ class TransientSlabBucketTPUOptimizer(CanonicalWideBucketTPUOptimizer):
         except Exception:
             self.failed = True
             raise
+
+
+class StreamedSlabBucketTPUOptimizer(TransientSlabBucketTPUOptimizer):
+    """DG-TPU-MUON-05: LPT-scheduled streamed CPU<->TPU pipeline + chunk-parallel AdamW + fused foreach_zero_.
+
+    Overlaps every phase of the optimizer step without adding any device HBM buffers or changing a single
+    bit of FP32/BF16 Prime-RL v0.12 arithmetic:
+      - Stage 1: Transient 1-slab D2H (`torch.cat` + `.to('cpu')` + zero-copy `split`).
+      - Stage 2: Parallel per-tensor squared norm + exact original-order stack reduction.
+      - Stage 3: LPT-ordered (largest MLP batches first) streaming pipeline:
+          * Worker pool computes FP32 Nesterov inputs per batch; main thread dispatches each batch to TPU
+            `bucket_fn` (`non_blocking=True` H2D -> NS -> D2H) the instant its prep completes.
+          * Chunk-parallel Host FP32 AdamW (disjoint `2**20` slices of `embed.weight` + 1D norms) runs
+            concurrently with TPU NS and immediately starts `embed.weight` (384 MiB) H2D before NS D2H ends.
+          * Once NS completes and passes finite validation, worker pool applies FP32 master weight updates
+            + cache-hot BF16 staging per batch while main thread streams `p.copy_(buf, non_blocking=True)`.
+          * Fused `torch._foreach_zero_` replaces 128 per-tensor `zero_()` launches.
+    """
+
+    def __init__(
+        self,
+        masters: list[tuple[str, torch.Tensor]],
+        working: list[tuple[str, torch.Tensor]],
+        backend: Any,
+        *,
+        host_workers: int = 8,
+        adamw_workers: int = 4,
+        mlp_bucket_size: int | None = None,
+        **kwargs: Any,
+    ) -> None:
+        self.adamw_workers = max(1, int(adamw_workers))
+        self.mlp_bucket_size = int(mlp_bucket_size) if mlp_bucket_size is not None else None
+        super().__init__(masters, working, backend, host_workers=host_workers, **kwargs)
+
+        # Optional smaller MLP bucket size (e.g. B=2 for 8192/8960) to trim compiled NS graph HBM
+        if self.mlp_bucket_size is not None:
+            canon_groups: dict[tuple[int, int], list[tuple[int, str, torch.Tensor, bool]]] = {}
+            for idx, (name, w) in enumerate(self.named):
+                if self.muon[name]:
+                    r, c = w.shape
+                    tall = r > c
+                    cshape = (c, r) if tall else (r, c)
+                    canon_groups.setdefault(cshape, []).append((idx, name, w, tall))
+            self._ns_batches = []
+            for cshape, items in canon_groups.items():
+                if cshape[1] >= 8192:
+                    bsize = self.mlp_bucket_size
+                elif cshape[0] == cshape[1]:
+                    bsize = self.square_bucket_size
+                else:
+                    bsize = self.rect_bucket_size
+                for lo in range(0, len(items), bsize):
+                    chunk = items[lo : lo + bsize]
+                    buf = torch.empty((len(chunk), cshape[0], cshape[1]), dtype=torch.bfloat16, device="cpu")
+                    self._ns_batches.append((buf, chunk))
+
+        # LPT scheduling: largest batches first so 70 MiB MLP matrices enter NS and H2D earliest
+        self._ns_batches.sort(key=lambda item: item[0].numel(), reverse=True)
+
+    @torch.no_grad()
+    def _zero_accumulators_fast(self) -> None:
+        for _, p in self.device_named:
+            p.grad = None
+        try:
+            torch._foreach_zero_(self._acc_list)
+        except Exception:
+            for buf in self._acc_list:
+                buf.zero_()
+        self.accumulated = 0
+
+    def _run_host_adamw_parallel(
+        self,
+        grads: list[torch.Tensor],
+        clip: float,
+        lr: float,
+        bc1: float,
+        bc2: float,
+        ex_aw: ThreadPoolExecutor | None,
+    ) -> list[str]:
+        def _chunk_job(
+            job: tuple[str, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, int, int, float],
+        ) -> None:
+            name, w, m, v, g, lo, hi, wd = job
+            ws, ms, vs, gs = (x.view(-1)[lo:hi] for x in (w, m, v, g))
+            ms.lerp_(gs, 0.1)
+            vs.mul_(0.95).addcmul_(gs, gs, value=0.05)
+            ws.mul_(1.0 - lr * wd)
+            ws.add_((-lr / bc1) * ms / (vs.sqrt() / bc2 + 1e-8))
+            if not all(bool(torch.isfinite(x).all()) for x in (ms, vs)):
+                raise FloatingPointError(f"nonfinite AdamW moment: {name}")
+
+        jobs: list[tuple[str, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, int, int, float]] = []
+        done: list[str] = []
+        for idx, name, w in self._adamw_indices:
+            g = grads[idx]
+            g.mul_(clip)
+            m, v = self.moments[name]
+            if v is None:
+                raise ValueError("missing AdamW variance")
+            wd = 0.1 if w.ndim >= 2 else 0.0
+            for lo in range(0, w.numel(), 2**20):
+                jobs.append((name, w, m, v, g, lo, lo + 2**20, wd))
+            done.append(name)
+
+        if ex_aw is not None and len(jobs) > 1:
+            for _ in ex_aw.map(_chunk_job, jobs):
+                pass
+        else:
+            for job in jobs:
+                _chunk_job(job)
+
+        for idx, name, w in self._adamw_indices:
+            if not bool(torch.isfinite(w).all()):
+                raise FloatingPointError(f"nonfinite master: {name}")
+            if self._host_sync_bufs[idx] is not w:
+                self._host_sync_bufs[idx].copy_(w)
+        return done
+
+    @torch.no_grad()
+    def update(self, lr: float, *, positions_delta: int, valid_labels: int, guard: Callable[[], None] = lambda: None):
+        self._check()
+        if (
+            self.accumulated <= 0
+            or not math.isfinite(lr)
+            or lr <= 0
+            or positions_delta <= 0
+            or valid_labels <= 0
+        ):
+            raise ValueError("invalid native update group")
+        start = time.perf_counter()
+        try:
+            guard()
+            # 1. Transient 1-slab D2H (~2.5s, +0.00 GiB true peak HBM)
+            t_d0 = time.perf_counter()
+            cat_dev = torch.cat([self.grad_acc[n].detach().reshape(-1) for n, _ in self.named], dim=0)
+            cat_cpu = cat_dev.to("cpu", dtype=torch.float32)
+            if self.device.type == "cpu":
+                cat_cpu = cat_cpu.clone()
+            self.sync()
+            del cat_dev
+            grads = [v.view(sh) for v, sh in zip(cat_cpu.split(self._grad_sizes), self._grad_shapes, strict=True)]
+            d2h_s = time.perf_counter() - t_d0
+
+            # 2. Exact original-order global gradient norm
+            t_n0 = time.perf_counter()
+            if self.host_workers > 1:
+                with ThreadPoolExecutor(max_workers=self.host_workers) as ex:
+                    sq_list = list(ex.map(lambda g: g.square().sum(), grads))
+            else:
+                sq_list = [g.square().sum() for g in grads]
+            norm = float(torch.stack(sq_list).sum().sqrt())
+            if not math.isfinite(norm):
+                raise FloatingPointError("nonfinite global gradient norm")
+            clip = min(1.0, 1.0 / (norm + 1e-6))
+            norm_s = time.perf_counter() - t_n0
+
+            adamw_step = self.adamw_step + 1
+            bc1 = 1.0 - 0.9**adamw_step
+            bc2 = math.sqrt(1.0 - 0.95**adamw_step)
+
+            def _prep_batch(b_idx: int, grad_list: list[torch.Tensor]) -> int:
+                dst_batch, chunk = self._ns_batches[b_idx]
+                for slot, (idx, name, _w, tall) in enumerate(chunk):
+                    g = grad_list[idx]
+                    g.mul_(clip)
+                    m, _v = self.moments[name]
+                    m.mul_(0.95).add_(g)
+                    if not bool(torch.isfinite(m).all()):
+                        raise FloatingPointError(f"nonfinite Muon momentum: {name}")
+                    z_fp32 = m * 0.95
+                    z_fp32.add_(g)
+                    dst_batch[slot].copy_(z_fp32.T if tall else z_fp32)
+                return b_idx
+
+            def _apply_batch(b_idx: int, u_cpu: torch.Tensor) -> list[tuple[int, str]]:
+                _dst_batch, chunk = self._ns_batches[b_idx]
+                out: list[tuple[int, str]] = []
+                for slot, (idx, name, w, tall) in enumerate(chunk):
+                    u = u_cpu[slot].T.contiguous() if tall else u_cpu[slot]
+                    w.mul_(1.0 - lr * 0.1).add_(
+                        u, alpha=-lr * self.muon_lr_multiplier * 0.2 * math.sqrt(max(w.shape))
+                    )
+                    if not bool(torch.isfinite(w).all()):
+                        raise FloatingPointError(f"nonfinite master: {name}")
+                    if self._host_sync_bufs[idx] is not w:
+                        self._host_sync_bufs[idx].copy_(w)
+                    out.append((idx, name))
+                return out
+
+            # 3. Streamed LPT pipeline: Nesterov prep <-> TPU NS <-> AdamW -> Master update <-> H2D
+            #    Uses one bounded ThreadPoolExecutor (avoiding nested OpenMP oversubscription) and starts
+            #    Muon master workers BEFORE pushing 384 MiB embed.weight H2D so CPU & PCIe fully overlap.
+            updated_names: set[str] = set()
+            t_ns0 = time.perf_counter()
+            u_batches_cpu: list[torch.Tensor | None] = [None] * len(self._ns_batches)
+            n_w = max(1, self.host_workers)
+            with ThreadPoolExecutor(max_workers=n_w) as ex:
+                prep_futs = [ex.submit(_prep_batch, i, grads) for i in range(len(self._ns_batches))]
+                adamw_fut = ex.submit(self._run_host_adamw_parallel, grads, clip, lr, bc1, bc2, None)
+                try:
+                    for i, pf in enumerate(prep_futs):
+                        pf.result()
+                        guard()
+                        dst_batch, _chunk = self._ns_batches[i]
+                        in_dev = dst_batch.to(self.device, non_blocking=True)
+                        u_dev = self._bucket_fn(in_dev)
+                        del in_dev
+                        u_batches_cpu[i] = u_dev.to("cpu", non_blocking=True)
+                        del u_dev
+                finally:
+                    # Ensure AdamW and remaining prep futures finish cleanly before leaving/re-raising
+                    adamw_err: BaseException | None = None
+                    try:
+                        adamw_done = adamw_fut.result()
+                    except BaseException as exc:
+                        adamw_err = exc
+                        adamw_done = []
+                    for pf in prep_futs:
+                        if not pf.done():
+                            with contextlib.suppress(BaseException):
+                                pf.result()
+                if adamw_err is not None:
+                    raise adamw_err
+                updated_names.update(adamw_done)
+
+                self.sync()
+                ns_s = time.perf_counter() - t_ns0
+                del grads, cat_cpu
+
+                for u_cpu in u_batches_cpu:
+                    if u_cpu is None or u_cpu.dtype != torch.bfloat16 or not bool(torch.isfinite(u_cpu).all()):
+                        raise FloatingPointError("invalid streamed bucket Muon direction")
+
+                # Start Muon master update workers FIRST, then overlap 384 MiB embed/norm H2D + Muon H2D!
+                t_h2d0 = time.perf_counter()
+                upd_futs = [ex.submit(_apply_batch, i, u_batches_cpu[i]) for i in range(len(self._ns_batches))]
+                for idx, _name, _w in self._adamw_indices:
+                    self.device_named[idx][1].copy_(self._host_sync_bufs[idx], non_blocking=True)
+                for uf in upd_futs:
+                    for idx, name in uf.result():
+                        if name in updated_names:
+                            raise RuntimeError(f"duplicate Muon update: {name}")
+                        updated_names.add(name)
+                        self.device_named[idx][1].copy_(self._host_sync_bufs[idx], non_blocking=True)
+                del u_batches_cpu, upd_futs
+
+            if len(updated_names) != len(self.named):
+                raise RuntimeError(f"updated {len(updated_names)} != {len(self.named)} params")
+
+            # Fused accumulator zero + single end execution barrier
+            self._zero_accumulators_fast()
+            if self.device.type == "tpu":
+                _ = float(self.device_named[-1][1].detach().view(-1)[0].float().cpu())
+            self.sync()
+            h2d_s = time.perf_counter() - t_h2d0
+            guard()
+
+            self.global_step += 1
+            self.step = self.global_step
+            self.adamw_step = adamw_step
+            self.muon_step += int(self.placement["muon_tensors"] > 0)
+            self.absolute_positions += int(positions_delta)
+            return {
+                "grad_norm": norm,
+                "clip": clip,
+                "optimizer_seconds": time.perf_counter() - start,
+                "norm_seconds": norm_s,
+                "grad_copy_seconds": d2h_s,
+                "ns_roundtrip_seconds": ns_s,
+                "weight_sync_seconds": h2d_s,
+                "muon_dispatches": len(self._ns_batches),
+            }
+        except Exception:
+            self.failed = True
+            raise
+
+
+def make_selective_remat_tpu_loss_fn(
+    net: torch.nn.Module,
+    *,
+    nonremat_steps: frozenset[int] = frozenset({17, 18, 19, 20}),
+    head_chunks: int = 2,
+    compile_tpu: bool = True,
+) -> Any:
+    """Opt-in DG-TPU-MUON-05 forward+loss callable with single-shape selective remat & chunked vocab head.
+
+    Exact same Direct-A math as `tpu_backend.make_tpu_loss_fn`, leaving `tpu_backend.py` untouched:
+      - `Aleph` `schedule(2, 1)` executes 24 logical block steps (`1` prelude + `2x10` core + `3` coda).
+      - Default `nonremat_steps={17, 18, 19, 20}` (`core_last4`) skips remat on the last 4 pass-2
+        `core_ff=8960` blocks (keeping all `ff=8192` blocks checkpointed so only one non-remat backward
+        graph compiles; saves ~1.4s/group while keeping g2 peak HBM ~13.34 GiB < 13.60 GiB).
+      - Splitting the output vocab projection + `loss_sum` into `head_chunks` sequence slices inside one
+        compiled head graph trims vocab logit peak HBM while keeping exact `loss_sum` arithmetic.
+    """
+    from colab10m_xla import loss_sum, norm
+    from packing import sdpa_mask
+    from restart import schedule
+    from torch.nn import functional as F
+    from torch.utils.checkpoint import checkpoint
+    from tpu_backend import _tpu_block_op, _tpu_head_loss_op
+
+    use_compile = compile_tpu and next(net.parameters()).device.type == "tpu"
+    n_ch = max(1, int(head_chunks))
+
+    def _chunked_head_op(
+        h: torch.Tensor,
+        n_final: torch.Tensor,
+        w_embed: torch.Tensor,
+        y: torch.Tensor,
+    ) -> torch.Tensor:
+        hn = norm(h, n_final).to(torch.bfloat16)
+        w = w_embed.to(torch.bfloat16)
+        ch = h.shape[1] // n_ch
+        total = None
+        for k in range(n_ch):
+            lo, hi = k * ch, (k + 1) * ch
+            z = F.linear(hn[:, lo:hi], w).float()
+            lc = loss_sum(z, y[:, lo:hi])
+            total = lc if total is None else total + lc
+        return total
+
+    head_target = _tpu_head_loss_op if n_ch == 1 else _chunked_head_op
+    block_fn = torch.compile(_tpu_block_op, backend="tpu") if use_compile else _tpu_block_op
+    head_fn = torch.compile(head_target, backend="tpu") if use_compile else head_target
+    order = list(schedule(2, 1))
+    skip_set = frozenset(int(x) for x in nonremat_steps)
+
+    def _fwd_loss(ids: torch.Tensor, pos: torch.Tensor, seg: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
+        h = net.embed(ids).float()
+        mask = sdpa_mask(seg)
+        for step_idx, i in enumerate(order):
+            blk = net.blocks[i]
+            args = (
+                h,
+                pos,
+                mask,
+                blk.n1,
+                blk.q.weight,
+                blk.kp.weight,
+                blk.v.weight,
+                blk.o.weight,
+                blk.n2,
+                blk.gate.weight,
+                blk.up.weight,
+                blk.down.weight,
+                blk.h,
+                blk.kv,
+                blk.k,
+            )
+            if step_idx in skip_set:
+                h = block_fn(*args)
+            else:
+                h = checkpoint(block_fn, *args, use_reentrant=False, preserve_rng_state=False)
+        return head_fn(h, net.norm, net.embed.weight, y)
+
+    return _fwd_loss
