@@ -1,0 +1,31 @@
+# DG-TPU-MUON-03 native result review (2026-12-13)
+
+Review of report, Stage 3 receipt and harness at d5df99ebb3a7e1568c23d0f425c6463f9b3ae10e. Read AGENTS.md. Status: reported native short-pilot performance gate passed; production promotion still requires operator authorization and a fresh-process lineage/restart qualification. No training, paid allocation or production changes performed by this review.
+
+## Findings
+
+The recorded 4-group matched run has identical group hashes, loss values, gradient norms, clocks and cursor across arms, and dev NLL equal at the six-decimal reporting precision. The warmed three-group means are 59.840 and 55.377 seconds, yielding 4380.7 and 4733.8 positions/s, a recomputed +8.059% gain. At 384 groups/shard (100,663,296 positions) and 3.43 CU/h, the projected compute-only shard cost is 21.89 -> 20.26 CU. This excludes staging, compile, evaluation, checkpoints and idle/provisioning costs; compare actual all-in cost separately. Receipt estimates 1.306 CU across the three qualification sessions. Do not generalize to another runtime without profiling.
+
+Canonical-wide shape buckets with B=2 for square and B=4 for rectangular matrices are the production candidate (32 dispatches). Reserve Gram: the ledger shows 5.899 vs 5.996 seconds with ~1.7–2.9% direction drift. Device-resident timing indicates small arithmetic cost, but is a timing estimate, not a trace of exclusive MXU activity.
+
+## Gaps before promotion
+
+- The harness reloads the saved candidate checkpoint into the same optimizer and checks the returned manifest hash, cursor and global step (lines 921–955). It does not independently compare both arms' full FP32 weights/moments or execute a next group in a fresh process. Report the existing test as a reload smoke, then qualify actual restart using the streaming checkpoint comparator and matched next-group replay. Compare all clocks, finite state, actual tensor differences, RNG, lineage, cursor, labels and loss.
+- The harness selects a checkpoint directory from a mutable HF file listing and uses snapshot_download without explicit revisions (764–820). The checkpoint and stream hashes are computed locally, rather than compared against independent expected pins, except for the dev/recipe pins. Pin current operator-approved HF revisions, manifest, index, replay, recipe, source and prior lineage before any production canary; do not use the old shard_45 fork as a current production parent. Preserve the canonical v2 schema and document a code-identity transition. Do not reset Prime momentum.
+- The sampled HBM guard returns zero if expected allocator keys are absent (187–209). Harden to fail closed on missing telemetry and use actual runtime limit, all available peak keys and sampled/true peak distinction. Keep incumbent guard and external cumulative billed-time watchdog; after assign timeout reconcile assignments before retrying.
+- The pilot is sequential scalar then bucket, with three warmed groups per arm. Repeat counterbalanced or fresh-process comparisons if claiming a durable general speed gain. Current exact losses are useful evidence, not proof of bitwise equality of all state tensors.
+- Restrict the candidate subclass to prime_v012 and explicitly preserve direction payload handling, per-matrix scales and optimizer clocks. Verify injected nonfinite failures and no canonical pointer writes. Use an opt-in flag, keep scalar fallback, run the full test suite and Ruff before changing the trainer.
+
+## Next v5e experiment: DG-TPU-MUON-04 transfer coalescing
+
+At 12.877 GiB sampled peak on a 16 GiB chip, the 85% guard is 13.6 GiB, leaving only 0.723 GiB (0.576 GiB at the earlier 13.024 peak). Full FP32 momentum +3.348 GiB and full BF16 momentum +1.674 GiB exceed that guard under an additive peak model. BF16 also changes optimizer state precision. Avoid both as default v5e candidates. Small partial FP32 residency (e.g. K/V 0.109 GiB) is a possible later controlled arm, subject to simultaneous live-buffer measurement; it does not remove all Muon traffic.
+
+The warmed bucket optimizer spends 6.934 s gradient D2H, 5.461 s weight H2D, 5.799 s direction round trips, 0.378 s norm and 4.923 s residual host/other work. First attack the 12.395 s bulk-copy time using bounded, dtype-preserving transfer coalescing. Use static packed segments (e.g. 16/32/64 MiB), exact original tensor mapping, FP32 gradients and FP32 master/moment state, BF16 working weights; preserve reduction order, zero semantics and tied embeddings. Measure explicit packing/unpacking and synchronize to completion. Compare with existing individual-copy path on the actual native backend; async overlap only if supported and measured. Use transient reusable buffers with memory guard. Do not claim byte compression; this reduces dispatch/layout overhead only. Keep Gram and momentum quantization out of this arm.
+
+At the same 3.43 CU/h and 384-group shard size, 54.118 s/group (4844 positions/s) matches the reported G4 19.8 CU/shard compute-only cost. 5000 positions/s projects 19.18 CU/shard, 5200 projects 18.44. A 5000 positions/s target needs only 2.948 s/group reduction from the current 55.377 s. These are scenario calculations, not measured gains.
+
+Qualify candidate in a bounded scratch canary with identical immutable parent and admitted data, warm timings and counterbalanced order, exact valid positions/cursor/clocks, finite state, measured peak HBM under the incumbent cap, full tensor/next-group restart comparison and matched dev NLL. Require >=5% improvement over the canonical bucket baseline before promotion. Measure end-to-end billed positions/CU including overhead. Budget requires separate operator approval; leave other sessions and canonical pointers untouched.
+
+## Review provenance
+
+Remote Stage 3 receipt blob fb6bab53183c0d7b0835516872e204390ae5efb7 matches the branch readback. Harness blob f120c8cbe3eed725ebc6eb12a536f3e7c8e232f4 inspected. Arithmetic independently recalculated with local Python. The operator's reported 10/10 targeted tests and Ruff pass belong to the qualification commit. This documentation-only review did not run repository tests: local git ls-remote failed DNS resolution (Could not resolve host: github.com), and Ruff is not installed. No native rerun performed.
