@@ -1,0 +1,25 @@
+# DG-TPU-MUON-05: qualification handoff and forward/backward scheduling
+
+Review date 2026-12-13. Read AGENTS.md. Evidence pinned to 38beff67b1b5794a94fb3e50e05d6b90402e60a0, DG_TPU_MUON_04_QUALIFICATION.md and DG_TPU_MUON_04B_SLAB_RESULTS.json (blob 0bb38f8a8dd584323ba1298bfc54fe93336f3c7f). The operator's 11-mode Wave 2 probe is still in progress in the supplied log; no results or promotion assumed.
+
+## DG-04 independent receipt review
+
+Both fresh-process and cross-arm comparisons report zero aggregate and worst-tensor relative L2 for weight, muon_m, adamw_m and adamw_v, with matching group SHA and clocks at step 20491. NaN check reports pass. The earlier DG-03 restart gap is closed for this pinned pilot. Native sustained candidate 5439.6 positions/s, 48.192 s/group, 12.820 GiB true shared-process peak, 12.571 GiB standalone peak, 0.78 GiB remaining below the 13.6 GiB guard in the shared run. Dev and train loss parity, cursor and clocks match. Reported 19.24% gain against control A is the conservative within-run comparison; A' experienced checkpoint writeback drift, so treat 25.72% vs the control mean as sensitivity. Control A and A' were not equally long. The 17.63 CU/shard is compute-only at 3.43 CU/h for 384 groups (100,663,296 positions). Actual cost includes staging, evaluation and checkpoint durability. DG-04 driver receipts estimate 4.027 + 3.216 = 7.243 CU, excluding any separate probes or other sessions.
+
+Keep transient slab as the pinned baseline and qualify a production lineage/canary with current checkpoint/corpus pins, operator approval, and scalar/canonical-bucket fallback. Preserve the original training pointer until that gate passes. Relative L2 zero is evidence for numerical equality on compared tensors; avoid claiming raw checkpoint file hashes identical.
+
+## Wave 2 priority
+
+At 5439.6 positions/s and 262144 positions/group, total wall is 48.192 s; forward/backward is 31.845 s and optimizer 16.343 s. With optimizer held fixed, 6000 positions/s needs 43.691 s/group, or 4.501 s saved (about 14.1% of forward/backward time); 6500 needs 40.330 s/group, or 7.862 s saved. Compute-only costs project 15.985 and 14.755 CU/shard respectively, not native measurements.
+
+The pinned run_native_stage_group in real_data_continuation.py executes (loss / total_labels).backward(), then float(loss.detach().cpu()), then opt.accumulate() per microbatch. Base TPUHybridOptimizer.accumulate also calls a scalar execution barrier. TransientSlabBucketTPUOptimizer inherits accumulation. Instrument both boundaries, together with input copies, before assigning savings to deferred loss reads. Removing only one may leave an equivalent synchronization. Verify whether native PJRT actually defers execution and ensure outstanding graph/gradient storage stays bounded.
+
+1. Start with one pack per microbatch. Defer detached scalar loss copies in fixed windows (4,16,128) and consume the scalars in original order on host so Python double accumulation is preserved. Ensure completion and finite losses before optimizer update. Isolate loss deferral from accumulation-barrier deferral, then test their combination; never retain autograd graphs. Preserve FP32 gradient accumulation order and lifetime, all data/group identities and global valid-label denominator. Gate against exact FP32 state on real matched groups.
+2. Test group/window input pre-upload independently with measured true peak. Ensure graph execution does not defer unboundedly; fail closed on telemetry. Keep current 85% HBM cap. Record compilation, transfers, checkpoint writeback, synchronized actual forward/backward and total wall; final fence belongs to the measured phase.
+3. Microbatch 2/4 and chunked vocab head are separate numerical arms: reduction order and gradient rounding may change even when the mathematical objective is identical. Compare per-lane NLL, loss, gradient and actual FP32 tensor state; use preregistered tolerances and do not call them bit-exact without evidence. Ensure chunked vocabulary cross-entropy uses a global logsumexp over the vocabulary, target logit and unchanged label mask. Larger compiled superblocks must preserve remat behavior and stay under the same guard; test separately before combining.
+
+Use isolated fresh-process and counterbalanced real matched training for the winner (with equally timed checkpoints and control windows), then full 128-shard checkpoint comparator, next-group replay and nonfinite injection. The zero-disk synthetic sweep only selects candidates. Proposed throughput gate >=5% above DG-04 and target 6000 positions/s, with independently authorized cumulative budget and disconnect watchdog; do not interfere with the live A100 training or existing sessions. Preserve and publish negative results.
+
+## Handoff status
+
+The operator reports targeted pytest 4/4 and bucket checks 15/15, Ruff clean, at the DG-04 qualification commit. This documentation-only review did not rerun the tests or allocate TPU; local git ls-remote failed DNS (Could not resolve host: github.com), Ruff absent. All conclusions are from pinned receipt inspection and independent arithmetic, not a new hardware run.
