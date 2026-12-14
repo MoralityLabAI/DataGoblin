@@ -1,5 +1,4 @@
 """ATG-25: exact fixed-cell polynomial policy verification."""
-from fractions import Fraction as F
 from functools import lru_cache
 from math import comb
 
@@ -48,7 +47,7 @@ def bernstein_positive(p, a, b):
 
 def problem_polys(weights, rewards, ratio):
     w = tuple(poly(v) for v in weights)
-    if not w or any(not nonnegative(v,0,1) or v.count_roots(0,1) for v in w):
+    if not w or any(v.is_zero or not nonnegative(v,0,1) or v.count_roots(0,1) for v in w):
         raise ValueError("strictly positive weights required")
     z = sum(w)
     r = tuple((tuple(poly(x) for x in v),poly(l),poly(h)) for v,l,h in rewards)
@@ -119,6 +118,13 @@ def test_subcell():
 
 
 def test_polynomial_weights():
+    for w in ((0,1),(S,1),((S-sp.Rational(1,2))**2,1)):
+        try:
+            problem_polys(w,(),2)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError('nonpositive weight accepted')
     p=problem_polys((1+S**2,2-S+S**4),(((S,1-S),-1,1),),4)
     assert verify_table(p,((2,2),)*17,4,2)["status"]=="verified"
     p=problem_polys((1+S**2,2-S+S**4),(),1)
