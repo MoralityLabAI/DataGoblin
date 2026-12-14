@@ -1,0 +1,127 @@
+{
+  "arms": [
+    {
+      "category": "baseline",
+      "cu_per_shard": 21.89,
+      "fp32_parity": 0.0,
+      "id": "scalar_muon",
+      "label": "Incumbent Scalar Muon\n(98 dispatches)",
+      "peak_hbm_gib": 12.571,
+      "pos_per_s": 4380.7,
+      "status": "baseline"
+    },
+    {
+      "category": "accepted",
+      "cu_per_shard": 21.38,
+      "fp32_parity": 0.0,
+      "id": "canonical_bucket",
+      "label": "CanonicalWideBucket\n(32 dispatches, DG-03)",
+      "peak_hbm_gib": 12.62,
+      "pos_per_s": 4485.2,
+      "status": "qualified"
+    },
+    {
+      "category": "rejected",
+      "cu_per_shard": 22.04,
+      "fp32_parity": 0.0,
+      "id": "coalesced_16mib",
+      "label": "Coalesced 16 MiB\n(DG-04 neg)",
+      "peak_hbm_gib": 12.976,
+      "pos_per_s": 4351.5,
+      "status": "rejected (<5% gate)"
+    },
+    {
+      "category": "rejected",
+      "cu_per_shard": 22.92,
+      "fp32_parity": 0.0,
+      "id": "coalesced_64mib",
+      "label": "Coalesced 64 MiB\n(DG-04 neg)",
+      "peak_hbm_gib": 13.574,
+      "pos_per_s": 4184.7,
+      "status": "rejected (regression)"
+    },
+    {
+      "category": "rejected",
+      "cu_per_shard": 21.9,
+      "fp32_parity": 0.0,
+      "id": "kv_resident_16mib",
+      "label": "K/V FP32 Resident\n(DG-04 neg)",
+      "peak_hbm_gib": 13.574,
+      "pos_per_s": 4379.4,
+      "status": "rejected (HBM cliff)"
+    },
+    {
+      "category": "rejected",
+      "cu_per_shard": 17.17,
+      "fp32_parity": 0.0,
+      "id": "streamed_slab",
+      "label": "StreamedSlab\n(DG-05 neg)",
+      "peak_hbm_gib": 12.623,
+      "pos_per_s": 5587.2,
+      "status": "rejected (GIL contention)"
+    },
+    {
+      "category": "winner",
+      "cu_per_shard": 16.52,
+      "fp32_parity": 0.0,
+      "id": "transient_slab",
+      "label": "TransientSlab\n(DG-04B/05 isolated)",
+      "peak_hbm_gib": 12.621,
+      "pos_per_s": 5805.2,
+      "status": "promoted"
+    },
+    {
+      "category": "production",
+      "cu_per_shard": 17.48,
+      "fp32_parity": 0.0,
+      "id": "prod_core4_r1",
+      "label": "Prod 384g Shard 50\n(TransientSlab+core4_ch1)",
+      "peak_hbm_gib": 13.342,
+      "pos_per_s": 5486.4,
+      "status": "production verified"
+    },
+    {
+      "category": "production",
+      "cu_per_shard": 17.22,
+      "fp32_parity": 0.0,
+      "id": "prod_core4_r2",
+      "label": "Prod 384g Shard 53\n(TransientSlab+core4_ch1)",
+      "peak_hbm_gib": 13.342,
+      "pos_per_s": 5570.8,
+      "status": "production verified"
+    },
+    {
+      "category": "production",
+      "cu_per_shard": 16.44,
+      "fp32_parity": 0.0,
+      "id": "prod_core4_s54",
+      "label": "Live Shard 54 steady\n(TransientSlab+core4_ch1)",
+      "peak_hbm_gib": 13.341,
+      "pos_per_s": 5832.7,
+      "status": "live steady"
+    }
+  ],
+  "gpu_references": [
+    {
+      "cu_per_shard": 26.8,
+      "id": "colab_a100_40gb",
+      "label": "Colab A100-40GB (remat)",
+      "pos_per_s": 10058.0
+    },
+    {
+      "cu_per_shard": 19.8,
+      "id": "colab_g4_96gb",
+      "label": "Colab G4 RTX PRO 6000 (no_remat)",
+      "pos_per_s": 12670.0
+    },
+    {
+      "cu_per_shard": null,
+      "id": "hyperstack_h100_80gb",
+      "label": "Hyperstack H100-80GB (no_remat)",
+      "pos_per_s": 24310.0
+    }
+  ],
+  "hardware": "Single-chip Google Cloud TPU v5e-1 (16.000 GiB HBM, 3.43 CU/hr, native TorchTPU PJRT 0.116)",
+  "hbm_cap_85pct_gib": 13.6,
+  "schema": "datagoblin.pretraining.tpu_muon_progression.v1"
+}

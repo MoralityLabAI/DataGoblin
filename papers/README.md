@@ -22,6 +22,7 @@ Curated AI research bibliography for Aleph's research-oriented pretraining and t
 | [LoopedTransformers](LoopedTransformers/README.md) | 25 focused papers on shared weights, recursive reasoning, pretraining, routing and inference, plus extended survey links |
 | [RecurrentMechinterp](RecurrentMechinterp/README.md) | 6 focal papers, adjacent interpretability methods, and our recurrent-mechanism manuscripts |
 | [synthData](synthData/README.md) | Synthetic-token valuation: pretraining, reasoning traces, games, formal proof, evaluations, rankings and SYNVAL |
+| [pretraining](pretraining/README.md) | Original Aleph-A-1B pretraining technical report (v0.1, 6.18B/10B), single-chip TPU v5e-1 Muon kernel engineering, cross-architecture Het DiLoCo replicates, JSON ledgers, and deterministic figures |
 
 ## Accompanying formal mathematics
 
