@@ -66,8 +66,23 @@ Because training is on a constant high-LR (`2.5e-4`) plateau, averaging iterates
 3. **WSD / SWA bonus finding:** Even at `5.87B` tokens on the constant-LR plateau, a 3-checkpoint average already scores **`2.1667` overall NLL** (`research_taste = 3.218`, `open_swe = 1.499`), confirming substantial latent quality behind the high-LR exploration noise prior to the `shard_78..91` cooldown.
 4. **Throughput & CU economics:** Adding the optimized `TransientSlab + core4_ch1` TPU v5e-1 worker (`17.48 CU/shard`, `5.10h/shard`) alongside A100 (`26.8 CU/shard`, `2.82h/shard`) lifts wall-clock rate by **`1.55×`** (`~1.82 hr/shard`) while reducing blended CU cost from `26.8` to **`~23.7 CU/shard`**.
 
-## 5. Receipts
+## 5. Independent Round-2 Replication (`shard_51 → {52_A100, 53_TPU}` vs Serial `51 → 52 → 53`)
 
-- `DG_HET_DILOCO_01_TPU_RECEIPT.json` — full TPU v5e-1 worker receipt (`384/384` groups, HBM telemetry, HF upload OID `9049c4113f8e`)
-- `DG_HET_DILOCO_01_MERGE_EVAL.json` — canonical `65,536`-pos/lane baselines, 128-tensor FP32 geometry, and `alpha ∈ {0.8..2.0}` sweep
-- `DG_HET_DILOCO_01_SWA_CONTROL.json` — matched Serial-SWA control sweep and `alpha ∈ {0.5..1.0}` fine grid
+A second independent 200M-token replicate (`shard_51` anchor `ee4910e5` → Worker 1 A100 `shard_52` `62ffa1c6` + Worker 2 TPU v5e-1 `shard_53` `e5330d29`, `18,070.0s`, `5,570.8 pos/s`, `17.22 CU`, `13.342 GiB` peak vs Serial A100 `shard_53` `v2_step_23560_3bf4a257e31e`) reproduced every Round-1 metric to 3 significant figures (`65,536` pos/lane `dev_panel_gold`):
+
+| Metric | Round 1 (`s48 → {49, 50}`) | Round 2 (`s51 → {52, 53}`) |
+| :--- | :---: | :---: |
+| **`diloco_alpha_1.0` vs matched `serial_tail_50_50`** | **`-0.003955`** (`2.179076` vs `2.183031`) | **`-0.004091`** (`2.176602` vs `2.180693`, wins all 4 lanes) |
+| **`diloco_alpha_0.8` vs matched `serial_3pt_20_40_40`** | **`-0.000037`** (`2.169867` vs `2.169904`) | **`-0.000352`** (`2.167940` vs `2.168292`) |
+| **`diloco_alpha_1.0` vs raw serial terminal** | `-0.050350` (`2.1790` vs `2.2293`) | `-0.049058` (`2.1766` vs `2.2257`) |
+| **`diloco_alpha_0.7` NLL (`research_taste` / `openthoughts3`)** | `2.168458` (`3.2199` / `1.5937`) | **`2.166947`** (`3.2176` / `1.5789`) |
+| **`cos(serial, avg(A100, TPU))` — All / Muon 2D / AdamW** | `+0.8475` / `+0.8445` / `+0.8955` | **`+0.8457` / `+0.8426` / `+0.8952`** |
+| **`cos(A100, TPU)` — All** | `+0.1165` | **`+0.1145`** |
+
+## 6. Receipts
+
+- `DG_HET_DILOCO_01_TPU_RECEIPT.json` — Round-1 TPU v5e-1 worker receipt (`384/384` groups, HBM telemetry, HF upload OID `9049c4113f8e`)
+- `DG_HET_DILOCO_01_MERGE_EVAL.json` — Round-1 canonical `65,536`-pos/lane baselines, 128-tensor FP32 geometry, and `alpha ∈ {0.8..2.0}` sweep
+- `DG_HET_DILOCO_01_SWA_CONTROL.json` — Round-1 matched Serial-SWA control sweep and `alpha ∈ {0.5..1.0}` fine grid
+- `DG_HET_DILOCO_01_ROUND2_TPU_RECEIPT.json` — Round-2 TPU v5e-1 worker receipt (`shard_53`, `5,570.8 pos/s`, `17.22 CU`, HF upload OID `e5330d29`)
+- `DG_HET_DILOCO_01_ROUND2_AB_EVAL.json` — Round-2 single-pass `65,536`-pos/lane A/B, SWA-matched control, and 128-tensor FP32 geometry receipt
