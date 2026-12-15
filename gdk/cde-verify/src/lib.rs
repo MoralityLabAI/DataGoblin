@@ -9,4 +9,5 @@ pub mod agent;
 pub mod skills;
 pub mod text_tools;
 pub mod tools;
+pub mod lean;
 pub mod verify;

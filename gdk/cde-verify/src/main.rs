@@ -3,6 +3,7 @@
 //!   cde-verify run (--prompt TEXT | --skill NAME [--args TEXT]) [options]
 //!   cde-verify skills [--root DIR] [--skills-dir DIR]...
 //!   cde-verify tools [options]
+//!   cde-verify lean [plan|run NAME] [--root DIR]
 //!
 //! `run` prints one JSON receipt and appends it to `--receipts`
 //! (default `<state dir>/receipts.jsonl`).
@@ -19,7 +20,7 @@ use cde_verify_gdk::tools::CdeTools;
 use serde_json::{json, Value};
 use tokio_util::sync::CancellationToken;
 
-const USAGE: &str = "usage: cde-verify (run (--prompt TEXT | --skill NAME [--args TEXT]) | skills | tools) [--root DIR] \
+const USAGE: &str = "usage: cde-verify (run (--prompt TEXT | --skill NAME [--args TEXT]) | skills | tools | lean [plan|run NAME]) [--root DIR] \
 [--base-url URL] [--model ID] [--tool-mode native|text] [--approve read-only] \
 [--max-turns N] [--max-tokens N] [--context N] [--temperature F] [--timeout-secs N] \
 [--state-dir DIR] [--receipts FILE] [--skills-dir DIR]...";
@@ -41,6 +42,7 @@ struct Args {
     skills_dirs: Vec<PathBuf>,
     prompt: Option<String>,
     skill: Option<String>,
+    op: Option<String>,
     skill_args: String,
 }
 
@@ -55,7 +57,7 @@ fn loopback(url: &str) -> bool {
 fn parse_args() -> Result<Args> {
     let mut raw = std::env::args().skip(1).peekable();
     let command = match raw.peek().map(String::as_str) {
-        Some("run" | "skills" | "tools") => raw.next().unwrap(),
+        Some("run" | "skills" | "tools" | "lean") => raw.next().unwrap(),
         Some("--help" | "-h") | None => bail!("{USAGE}"),
         Some(_) => "run".to_string(),
     };
@@ -76,6 +78,7 @@ fn parse_args() -> Result<Args> {
         skills_dirs: Vec::new(),
         prompt: None,
         skill: None,
+        op: None,
         skill_args: String::new(),
     };
     while let Some(flag) = raw.next() {
@@ -106,12 +109,23 @@ fn parse_args() -> Result<Args> {
             "--skills-dir" => args.skills_dirs.push(PathBuf::from(value()?)),
             "--prompt" => args.prompt = Some(value()?),
             "--skill" => args.skill = Some(value()?),
+            "--op" => args.op = Some(value()?),
             "--args" => args.skill_args = value()?,
             "--help" | "-h" => bail!("{USAGE}"),
-            other => bail!("unknown flag {other}\n{USAGE}"),
+            other => {
+                if args.command == "lean" && !other.starts_with("--") {
+                    if other == "run" {
+                        continue;
+                    }
+                    args.op = Some(other.to_string());
+                    continue;
+                }
+                bail!("unknown flag {other}");
+            }
         }
     }
-    args.root = std::fs::canonicalize(&args.root).map_err(|e| anyhow!("--root {}: {e}", args.root.display()))?;
+    args.root = std::fs::canonicalize(&args.root)
+        .map_err(|e| anyhow!("--root {}: {e}", args.root.display()))?;
     if args.skills_dirs.is_empty() {
         args.skills_dirs.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("skills"));
     }
@@ -122,7 +136,7 @@ fn parse_args() -> Result<Args> {
         args.base_url.push('/');
     }
     if args.command == "run" && args.prompt.is_none() && args.skill.is_none() {
-        bail!("run needs --prompt or --skill\n{USAGE}");
+        bail!("run needs --prompt or --skill");
     }
     Ok(args)
 }
@@ -179,6 +193,15 @@ async fn main() -> Result<()> {
         }
         return Ok(());
     }
+    if args.command == "lean" {
+        let sub = args.op.as_deref().unwrap_or("plan");
+        if sub == "plan" {
+            println!("{}", cde_verify_gdk::lean::plan(&args.root));
+        } else {
+            println!("{}", cde_verify_gdk::lean::run_op(&args.root, sub, 0));
+        }
+        std::process::exit(0);
+    }
     let tools = CdeTools::new(args.root.clone())?;
     let code = match args.command.as_str() {
         "tools" => {
@@ -200,11 +223,7 @@ async fn main() -> Result<()> {
             };
             let receipt = run_once(&args, tools, skills, &prompt).await?;
             println!("{receipt}");
-            if receipt["error"].is_string() {
-                1
-            } else {
-                0
-            }
+            if receipt["error"].is_string() { 1 } else { 0 }
         }
     };
     std::process::exit(code);
