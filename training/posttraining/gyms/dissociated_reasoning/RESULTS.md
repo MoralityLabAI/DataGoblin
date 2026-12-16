@@ -55,7 +55,7 @@ The reviewed receipt's internal SHA-256 is `2fd7fc100f8d027685d08971d353b5d5eeba
 
 ## Verification status
 
-The focused suite passes **77 tests and 38 subtests**. Repository-wide Ruff passes, and `git diff --check` passes. The broad pytest result and baseline comparison are recorded in `evidence/verification.json` when qualification completes.
+The focused suite passes **77 tests and 38 subtests**. The completed repository suite passes **892 tests**, with **20 skips**, **38 passing subtests** and one AnyIO deprecation warning. Repository-wide Ruff and `git diff --check` pass. The [verification record](evidence/verification.json) and [full pytest output](evidence/pytest.txt) preserve the commands and environment. An interim test run during file creation had one failure; that test passed in isolation and in the completed full suite.
 
 The local environment uses Python 3.12.16, pytest 9.2.0 and Ruff 0.17.7. The runner itself uses the standard library. The full repository environment also includes NumPy and the optional autograd dependency; external model checkpoints are absent from this run.
 
