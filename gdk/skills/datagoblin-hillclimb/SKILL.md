@@ -2,8 +2,9 @@
 name: datagoblin-hillclimb
 description: Run one gated DataGoblin hill-climb move. Lanes are adapters on this model itself, looped and recurrent modules, new evals and rollouts from bigger local models (Agonist), curation of training data, and other suite runs. Propose a falsifiable move, run allowlisted recipes, record the metric and let the frozen gate decide.
 metadata:
-  version: 1
+  version: 2
   lanes: [self_adapter, looped_modules, agonist_evals, agonist_rollouts, curation, research_loop]
+  companion_skills: [data-curation]
 ---
 
 # DataGoblin hill climb
@@ -105,6 +106,12 @@ The service applies these; know them so your proposals can pass.
 
 ## Other DataGoblin skills
 
-These are operator documents in the DataGoblin checkout, not GDK skills: `Agonist/SKILL.md`
-(taste-to-world gym), `Agonist/skills/agonist02/SKILL.md` (student uplift),
-`training/rlt_gym/hypergame_taste/skills/research_hillclimb/SKILL.md` (RLT repair controller).
+- **GDK skill `/data-curation` (`load_skill(name: "data-curation")`):** Dedicated curation,
+  periodic CompactRSI consolidation, and cleanroom Lean formal-proof custody skill with supporting
+  cards:
+  - `load_skill(name: "data-curation/references/compact_rsi_consortium.md")`
+  - `load_skill(name: "data-curation/references/lean_cleanroom_audit.md")`
+  - `load_skill(name: "data-curation/references/curation_audit_schema.md")`
+- **Operator documents in the DataGoblin checkout (not GDK skills):** `Agonist/SKILL.md`
+  (taste-to-world gym), `Agonist/skills/agonist02/SKILL.md` (student uplift),
+  `training/rlt_gym/hypergame_taste/skills/research_hillclimb/SKILL.md` (RLT repair controller).

@@ -25,10 +25,15 @@ run, result and decision to a hash-chained ledger in `runs/hillclimb/ledger.json
 - **State machine** ([`src/agent.rs`](src/agent.rs)): GDK `SlashCommandOperation` (skills as `/name`
   commands), `TextToolCalls`, `ToolApprovalOperation`, `ToolOperation`, `UnhandledToolCallsOperation`,
   `MaxTurnsOperation`, the Data Goblin prompt, and `InferenceRunner` over `OpenAiCompatibleProvider`.
-- **Skill** ([`skills/datagoblin-hillclimb/SKILL.md`](skills/datagoblin-hillclimb/SKILL.md)): the move
-  loop, gate rules, data flow between lanes, custody rules; one card per lane in `lanes/`. Skills are
-  found with GDK `discover_skills`; `/datagoblin-hillclimb <lane>` loads the skill, and the
-  `load_skill` tool loads it or a lane card (`datagoblin-hillclimb/lanes/curation.md`).
+- **Skills** ([`skills/datagoblin-hillclimb/SKILL.md`](skills/datagoblin-hillclimb/SKILL.md) and
+  [`skills/data-curation/SKILL.md`](skills/data-curation/SKILL.md)): `datagoblin-hillclimb`
+  structures the move loop, gate rules, data flow between lanes, and custody rules (with one card per
+  lane in `lanes/`); `data-curation` governs split custody, CompactRSI periodic-learning gates for
+  mechinterp-steered looped consortiums, and the cleanroom Lean 4 formal-proof audit protocol (with
+  supporting cards in `references/` and offline auditor `python -m datagoblin.hillclimb.curation_audit`).
+  Skills are found with GDK `discover_skills`; `/datagoblin-hillclimb <lane>` or `/data-curation`
+  loads the skill, and `load_skill` loads any skill or supporting card (such as
+  `datagoblin-hillclimb/lanes/curation.md` or `data-curation/references/lean_cleanroom_audit.md`).
 - **Tools** ([`src/datagoblin/hillclimb/server.py`](../src/datagoblin/hillclimb/server.py)): `suite_status`,
   `ledger_status`, `list_recipes`, `propose_move`, `record_result`, `decide`, `abandon_move`, and one
   tool per recipe the session's tier allows, with that recipe's exact parameter schema (`rlt_run(move_id,

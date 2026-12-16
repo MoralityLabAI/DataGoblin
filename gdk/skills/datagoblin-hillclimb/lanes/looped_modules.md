@@ -39,3 +39,18 @@ architecture gym's mock LoRA, HRM-Text and looped controls; it never counts as e
 
 Looped models trained outside DataGoblin (LoopedTransformers, HybridTRMLDT TRM and HRM routers,
 Inkling variable-loop students) have no recipe here: report their next run instead.
+
+## Saddle-aware halting & consortium gating (CompactRSI)
+
+When evaluating or curating trajectories from mechinterp-steered looped models or multi-model
+consortiums, load `load_skill(name: "data-curation/references/compact_rsi_consortium.md")`:
+
+- **Separatrix steering & curvature radius:** Project steering onto the left unstable normal
+  $\phi_1 = v_u^\top (h - s^*)$ of index-1 saddles $s^*$. Use second-order Sylvester jets $\phi_2$
+  only strictly inside $\|y\| < R_{\text{curv}}$; fall back to flat $\phi_1$ outside $R_{\text{curv}}$
+  so quadratic fold-back near far-field saddle-node ghosts ($\lambda_{\max} \approx 1$) cannot flip
+  steering sign.
+- **Consortium routing:** Gate cyclic debate or message-passing steps on the three-locus certificate
+  $Z_{\text{cons}} = Z_{\text{spec}}(B_{\text{cav}}) \cup Z_{\text{readout}} \cup Z_{\text{bethe}}$.
+  Never treat local fixed-point contraction as a global uniqueness proof; require evidence-conditioned
+  cavity boxes, exact checks, or explicit abstention.

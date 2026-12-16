@@ -189,10 +189,13 @@ mod tests {
     }
 
     #[test]
-    fn discovers_the_hillclimb_skill() {
+    fn discovers_the_hillclimb_and_curation_skills() {
         let skills = set();
-        assert_eq!(skills.names(), vec!["datagoblin-hillclimb".to_string()]);
+        let mut names = skills.names();
+        names.sort();
+        assert_eq!(names, vec!["data-curation".to_string(), "datagoblin-hillclimb".to_string()]);
         assert!(skills.index_prompt().contains("- datagoblin-hillclimb: Run one gated DataGoblin hill-climb move"));
+        assert!(skills.index_prompt().contains("- data-curation: Curate, audit, and consolidate"));
     }
 
     #[test]
@@ -205,7 +208,19 @@ mod tests {
             let card = skills.load(&format!("datagoblin-hillclimb/lanes/{lane}.md")).unwrap();
             assert!(card.contains(&format!("# Lane: {lane}")), "{lane}");
         }
+        let curation = skills.load("data-curation").unwrap();
+        assert!(curation.starts_with("# Loaded Skill: data-curation"));
+        assert!(curation.contains("load_skill(name: \"data-curation/references/lean_cleanroom_audit.md\")"));
+        for reference in [
+            "references/compact_rsi_consortium.md",
+            "references/lean_cleanroom_audit.md",
+            "references/curation_audit_schema.md",
+        ] {
+            let doc = skills.load(&format!("data-curation/{reference}")).unwrap();
+            assert!(doc.starts_with(&format!("# data-curation/{reference}")), "{reference}");
+        }
         assert!(skills.load("datagoblin-hillclimb/lanes/missing.md").is_err());
+        assert!(skills.load("data-curation/references/missing.md").is_err());
         assert!(skills.load("datagoblin-hillclimb/../Cargo.toml").is_err());
         assert!(skills.load("nope").is_err());
     }
@@ -215,5 +230,8 @@ mod tests {
         let text = set().invocation("datagoblin-hillclimb", " curation ").unwrap();
         assert!(text.contains("## Invocation\n\n/datagoblin-hillclimb curation\n"));
         assert!(text.ends_with("Follow this skill now, using the tools."));
+        let curation = set().invocation("data-curation", " lean-audit ").unwrap();
+        assert!(curation.contains("## Invocation\n\n/data-curation lean-audit\n"));
+        assert!(curation.ends_with("Follow this skill now, using the tools."));
     }
 }
