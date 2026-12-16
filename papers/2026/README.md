@@ -26,4 +26,12 @@ This is a curated reading index for DataGoblin/Aleph research, not a corpus admi
 | 2026 | [Loop, Think, & Generalize: Implicit Reasoning in Recurrent-Depth Transformers](https://arxiv.org/abs/2604.07822) | Length extrapolation and overthinking |
 | 2026 | [Towards a Mechanistic Understanding of Large Reasoning Models: A Survey of Training, Inference, and Failures](https://arxiv.org/abs/2601.19928) | Reasoning diagnostics |
 
+## December additions
+
+| Published | Author research | Application |
+| --- | --- | --- |
+| 2026-12-15 | [Ge and Morosini, Dissociated Reasoning](https://chrisg777.github.io/blog/2026/dissociated-reasoning/) | [Post-training source audit](../posttraining/DISSOCIATED_REASONING.md) and [DG-DR-01 gym](../../training/posttraining/gyms/dissociated_reasoning/README.md) |
+
+The additions extend the November snapshot. Source versions and the scope of local verification are recorded with each application.
+
 [Back to the library](../README.md) · [LoopedTransformers](../LoopedTransformers/README.md) · [RecurrentMechinterp](../RecurrentMechinterp/README.md)
