@@ -21,6 +21,8 @@ The qualified source includes the complete implementation and reviewed receipt. 
 | Deterministic receipt replay | All 12 cells recomputed; six source files matched |
 | External checkpoint replication | Pending |
 
+The published archive was fetched through a fresh Git clone. All 22 payload hashes matched its manifest, and replay from the extracted source recomputed every cell. The [remote verification record](evidence/remote_verification.json) pins that delivery commit and records the observed GitHub checks.
+
 An AnyIO plugin emits a pytest deprecation warning. The earlier full run started during integration and encountered one failing hillclimb test. The completed tree passes that test and the entire suite. `evidence/pytest.txt` preserves the final result.
 
 ## Reproducibility bundle
