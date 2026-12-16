@@ -6,6 +6,8 @@ This directory records the proposed **Data Goblin Aleph 1B** architecture and an
 
 ## Reports
 
+- [Post-training papers and gyms](posttraining/README.md): DG-DR-01 audits constant-reward filtering and checks reasoning/answer disagreement with deterministic controls and a bounded learned surrogate.
+
 - [Active 10B curriculum](data/aleph_10b_mix.json) and [Colab continuation handoff](reports/2026-11-28_aleph_10b_colab_handoff.md). First new stage: 10M to 100M; preserve the native optimizer checkpoint.
 - [Data landscape and 20B / 30B token plans](reports/2026-11-19_data_landscape.md). Historical scaling alternatives, conditional on the 10B endpoint and measured throughput, quality and budget.
 - [Data catalogs and proposed mixture](data/README.md). Public sources, owned corpus receipts, repeat limits and admission requirements.
