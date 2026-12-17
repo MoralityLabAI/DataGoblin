@@ -1,0 +1,71 @@
+{
+  "discrete_gpu_vram_mib": 0.0,
+  "models": {
+    "theta-200m-npu": {
+      "model_dir": "<NPU_MODELS>\\theta-200m-npu",
+      "d_model": 1024,
+      "num_layers": 8,
+      "discrete_gpu_vram_mib": 0.0,
+      "exact_anchor_passed": true,
+      "zero_anchor_max_abs": 0.0,
+      "flagship_full_matrices": {
+        "backbone.layers.4.attn_out.weight": {
+          "shape": [
+            2048,
+            2048
+          ],
+          "recon_cos": 0.71284,
+          "rel_desc_shift": 0.03944,
+          "svd_rank16_energy": 0.42195,
+          "zero_anchor_max_abs": 0.0
+        },
+        "backbone.loop_write.proj.weight": {
+          "shape": [
+            2048,
+            2048
+          ],
+          "recon_cos": 0.69597,
+          "rel_desc_shift": 0.05085,
+          "svd_rank16_energy": 0.52063,
+          "zero_anchor_max_abs": 0.0
+        }
+      },
+      "n_slice_matrices": 29,
+      "slice_n_windows": 29,
+      "slice_mean_recon_cos": 0.71607,
+      "slice_mean_rel_desc_shift": 0.04009,
+      "slice_mean_svd_rank16_energy": 0.47425,
+      "total_npu_dispatches": 18360,
+      "elapsed_s": 588.81
+    },
+    "theta-1b-npu": {
+      "model_dir": "<NPU_MODELS>\\theta-1b-npu",
+      "d_model": 1536,
+      "num_layers": 16,
+      "discrete_gpu_vram_mib": 0.0,
+      "exact_anchor_passed": true,
+      "zero_anchor_max_abs": 0.0,
+      "flagship_full_matrices": {
+        "backbone.loop_write.proj.weight": {
+          "shape": [
+            2048,
+            2048
+          ],
+          "recon_cos": 0.72354,
+          "rel_desc_shift": 0.03192,
+          "svd_rank16_energy": 0.16467,
+          "zero_anchor_max_abs": 0.0
+        }
+      },
+      "n_slice_matrices": 20,
+      "slice_n_windows": 20,
+      "slice_mean_recon_cos": 0.72981,
+      "slice_mean_rel_desc_shift": 0.03075,
+      "slice_mean_svd_rank16_energy": 0.24118,
+      "total_npu_dispatches": 22176,
+      "elapsed_s": 1343.66
+    }
+  },
+  "priors_count": 29,
+  "priors_sha256": "a41764454044d02ce51f12be3a739115a5670d85f727aea8db202dc586dd614a"
+}

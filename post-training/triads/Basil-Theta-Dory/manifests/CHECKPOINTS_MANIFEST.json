@@ -1,0 +1,78 @@
+{
+  "schema_version": "dg.post_training.triad_checkpoints.v1",
+  "triad": "Basil-Theta-Dory",
+  "base_model": "Rhine-AI/basil-1b@4a6f256d",
+  "teacher_model": "nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16@ee517dd3",
+  "npu_embedder": "nvidia/Nemotron-3.5-Embed-8B-BF16 (AMD XDNA2 Q4_1/Q8_0, 0 MiB GPU VRAM)",
+  "npu_weight_space_prior": "Theta-1B & Theta-200M (AMD XDNA2 Q4_1, 0 MiB GPU VRAM)",
+  "hf_repo": "AlephFunk/Inky-Checkpoint-Archive",
+  "total_bytes": 184395973,
+  "artifacts": [
+    {
+      "name": "v2_basil_1b_bpd_loop_decoupled_nem8b_theta",
+      "repo_path": "training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/v2/basil_1b_bpd_loop_decoupled_nem8b_theta_bpd_lora.safetensors",
+      "bytes": 29638528,
+      "sha256": "a60d4b440b85b10d5a8189809900e67f6fbaf20149074cbae20532ac72f9fc5a",
+      "description": "v2 winning Loop-Decoupled BPD LoRA (4x4 core+loop_write, Nemotron-3.5-Embed-8B->Theta NPU V_theta init, BPD Phase 5B all-visit trajectory protection, Round-2 NPU failure-density hill-climb; Spec 9/16, DC 7/12, 2.60 tok/fwd)",
+      "hf_blob_uri": "https://huggingface.co/AlephFunk/Inky-Checkpoint-Archive/blob/27e0ed9d1330f05b3a120b882ccc615b9914fbf0/training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/v2/basil_1b_bpd_loop_decoupled_nem8b_theta_bpd_lora.safetensors",
+      "hf_resolve_uri": "https://huggingface.co/AlephFunk/Inky-Checkpoint-Archive/resolve/27e0ed9d1330f05b3a120b882ccc615b9914fbf0/training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/v2/basil_1b_bpd_loop_decoupled_nem8b_theta_bpd_lora.safetensors"
+    },
+    {
+      "name": "v2_basil_1b_bpd_loop_decoupled_r1",
+      "repo_path": "training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/v2/basil_1b_bpd_loop_decoupled_r1_bpd_lora.safetensors",
+      "bytes": 29638512,
+      "sha256": "b1568fadff2715ecc112f3766e96785aaaf709d457d28573dab59cce574f0a08",
+      "description": "v2 Round-1 Loop-Decoupled BPD LoRA prior to Round-2 Nemotron-8B NPU failure-density refinement",
+      "hf_blob_uri": "https://huggingface.co/AlephFunk/Inky-Checkpoint-Archive/blob/27e0ed9d1330f05b3a120b882ccc615b9914fbf0/training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/v2/basil_1b_bpd_loop_decoupled_r1_bpd_lora.safetensors",
+      "hf_resolve_uri": "https://huggingface.co/AlephFunk/Inky-Checkpoint-Archive/resolve/27e0ed9d1330f05b3a120b882ccc615b9914fbf0/training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/v2/basil_1b_bpd_loop_decoupled_r1_bpd_lora.safetensors"
+    },
+    {
+      "name": "v2_basil_1b_bpd_tied_rand",
+      "repo_path": "training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/v2/basil_1b_bpd_tied_rand_bpd_lora.safetensors",
+      "bytes": 29638504,
+      "sha256": "125cadda7e19dde9f9403b6f6dfbab0361d969de408f765317903d932362e3dd",
+      "description": "v2 matched parameter-budget (7.4M) Tied Rank-16 LoRA control (random init, no Theta, no trajectory protection; Spec 8/16, DC 2/12, 104 dev8 tool calls)",
+      "hf_blob_uri": "https://huggingface.co/AlephFunk/Inky-Checkpoint-Archive/blob/27e0ed9d1330f05b3a120b882ccc615b9914fbf0/training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/v2/basil_1b_bpd_tied_rand_bpd_lora.safetensors",
+      "hf_resolve_uri": "https://huggingface.co/AlephFunk/Inky-Checkpoint-Archive/resolve/27e0ed9d1330f05b3a120b882ccc615b9914fbf0/training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/v2/basil_1b_bpd_tied_rand_bpd_lora.safetensors"
+    },
+    {
+      "name": "v2_basil_1b_bpd_r2_continued_nem8b_theta",
+      "repo_path": "training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/v2/basil_1b_bpd_r2_continued_nem8b_theta_bpd_lora.safetensors",
+      "bytes": 29638520,
+      "sha256": "e2a3af099ca87780743e20cccb4f0165fd082e7a5d7c70f1534e0d9ee0e481c4",
+      "description": "v2 Loop-Decoupled BPD LoRA warm-started on HF basil_1b_lora_bpd_r2 merged checkpoint",
+      "hf_blob_uri": "https://huggingface.co/AlephFunk/Inky-Checkpoint-Archive/blob/27e0ed9d1330f05b3a120b882ccc615b9914fbf0/training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/v2/basil_1b_bpd_r2_continued_nem8b_theta_bpd_lora.safetensors",
+      "hf_resolve_uri": "https://huggingface.co/AlephFunk/Inky-Checkpoint-Archive/resolve/27e0ed9d1330f05b3a120b882ccc615b9914fbf0/training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/v2/basil_1b_bpd_r2_continued_nem8b_theta_bpd_lora.safetensors"
+    },
+    {
+      "name": "theta_nem8b_priors",
+      "repo_path": "training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/priors/theta_nem8b_priors.pt",
+      "bytes": 6564877,
+      "sha256": "a41764454044d02ce51f12be3a739115a5670d85f727aea8db202dc586dd614a",
+      "description": "29 orthonormal right-singular weight-space bases V_theta [16, in_dim] extracted live on AMD XDNA2 NPU (0 MiB GPU VRAM) via Nemotron-3.5-Embed-8B -> Ridge LAPE bridge -> Theta-1B/200M",
+      "hf_blob_uri": "https://huggingface.co/AlephFunk/Inky-Checkpoint-Archive/blob/27e0ed9d1330f05b3a120b882ccc615b9914fbf0/training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/priors/theta_nem8b_priors.pt",
+      "hf_resolve_uri": "https://huggingface.co/AlephFunk/Inky-Checkpoint-Archive/resolve/27e0ed9d1330f05b3a120b882ccc615b9914fbf0/training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/priors/theta_nem8b_priors.pt"
+    },
+    {
+      "name": "v1_ablation_basil_1b_bpd_loop_decoupled_nem8b_theta",
+      "repo_path": "training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/v1_unscored_tail_pad_ablation/basil_1b_bpd_loop_decoupled_nem8b_theta_bpd_lora.safetensors",
+      "bytes": 29638528,
+      "sha256": "709084cc45d6d53dd98a26a1d96f30b7a8d6c89444c5a45281a84cf4a3044a54",
+      "description": "Preserved v1 diagnostic ablation (unscored DUO tail-pad, L=1152; Spec 9/16, 2.53 tok/fwd, 0/8 dev8 due to unstopped JSON)",
+      "hf_blob_uri": "https://huggingface.co/AlephFunk/Inky-Checkpoint-Archive/blob/27e0ed9d1330f05b3a120b882ccc615b9914fbf0/training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/v1_unscored_tail_pad_ablation/basil_1b_bpd_loop_decoupled_nem8b_theta_bpd_lora.safetensors",
+      "hf_resolve_uri": "https://huggingface.co/AlephFunk/Inky-Checkpoint-Archive/resolve/27e0ed9d1330f05b3a120b882ccc615b9914fbf0/training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/v1_unscored_tail_pad_ablation/basil_1b_bpd_loop_decoupled_nem8b_theta_bpd_lora.safetensors"
+    },
+    {
+      "name": "v1_ablation_basil_1b_bpd_tied_rand",
+      "repo_path": "training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/v1_unscored_tail_pad_ablation/basil_1b_bpd_tied_rand_bpd_lora.safetensors",
+      "bytes": 29638504,
+      "sha256": "bfe3521c2455b4057966d54b6edeba97b580263b6774bba58f9f2014cb7b027b",
+      "description": "Preserved v1 diagnostic ablation tied control",
+      "hf_blob_uri": "https://huggingface.co/AlephFunk/Inky-Checkpoint-Archive/blob/27e0ed9d1330f05b3a120b882ccc615b9914fbf0/training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/v1_unscored_tail_pad_ablation/basil_1b_bpd_tied_rand_bpd_lora.safetensors",
+      "hf_resolve_uri": "https://huggingface.co/AlephFunk/Inky-Checkpoint-Archive/resolve/27e0ed9d1330f05b3a120b882ccc615b9914fbf0/training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory/v1_unscored_tail_pad_ablation/basil_1b_bpd_tied_rand_bpd_lora.safetensors"
+    }
+  ],
+  "hf_commit": "27e0ed9d1330f05b3a120b882ccc615b9914fbf0",
+  "hf_tree_uri": "https://huggingface.co/AlephFunk/Inky-Checkpoint-Archive/tree/27e0ed9d1330f05b3a120b882ccc615b9914fbf0/training_exports/basil_1b/2026-12-17/bpd_triad_basil_theta_dory",
+  "hf_manifest_uri": "https://huggingface.co/AlephFunk/Inky-Checkpoint-Archive/blob/27e0ed9d1330f05b3a120b882ccc615b9914fbf0/basil_1b/2026-12-17/bpd_triad_basil_theta_dory.json"
+}

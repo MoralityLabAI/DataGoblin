@@ -1,0 +1,539 @@
+{
+  "arm": "dory_1_0_4b_bf16_nothink",
+  "hardware": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "precision": "bf16",
+  "n_recurrent_loops": 2,
+  "kv_cache_mode": "per_loop",
+  "enable_thinking": false,
+  "context_tokens": 12288,
+  "peak_vram_mib": 9475.9,
+  "load_seconds": 17.54,
+  "total_params": 3975229440,
+  "native_tool_probe": {
+    "schema_version": "dg.goblinbench.provider_probe.v1",
+    "evidence_kind": "transport_readiness",
+    "benchmark_score": null,
+    "native_tool_call": true,
+    "tool_result_roundtrip": false,
+    "status": "tool_result_roundtrip_failed"
+  },
+  "specialist_probe_16": {
+    "math_correct": 5,
+    "math_total": 8,
+    "action_correct": 3,
+    "action_total": 8,
+    "total_correct": 8,
+    "total_items": 16,
+    "wall_seconds": 42.969,
+    "rows": [
+      {
+        "id": "math_01",
+        "gold": "391",
+        "pred": "391",
+        "ok": true,
+        "tokens": 8,
+        "tps": 7.86
+      },
+      {
+        "id": "math_02",
+        "gold": "9",
+        "pred": "3",
+        "ok": false,
+        "tokens": 96,
+        "tps": 12.53
+      },
+      {
+        "id": "math_03",
+        "gold": "31",
+        "pred": "31",
+        "ok": true,
+        "tokens": 78,
+        "tps": 12.15
+      },
+      {
+        "id": "math_04",
+        "gold": "156",
+        "pred": "244",
+        "ok": false,
+        "tokens": 8,
+        "tps": 8.36
+      },
+      {
+        "id": "math_05",
+        "gold": "55",
+        "pred": "55",
+        "ok": true,
+        "tokens": 64,
+        "tps": 12.13
+      },
+      {
+        "id": "math_06",
+        "gold": "60",
+        "pred": "60",
+        "ok": true,
+        "tokens": 96,
+        "tps": 12.46
+      },
+      {
+        "id": "math_07",
+        "gold": "96",
+        "pred": "96",
+        "ok": true,
+        "tokens": 29,
+        "tps": 10.97
+      },
+      {
+        "id": "math_08",
+        "gold": "1",
+        "pred": "96",
+        "ok": false,
+        "tokens": 96,
+        "tps": 12.62
+      },
+      {
+        "id": "act_01",
+        "gold": "REVISE",
+        "pred": "VERIFY",
+        "ok": false,
+        "tokens": 2,
+        "tps": 4.9
+      },
+      {
+        "id": "act_02",
+        "gold": "PROBE",
+        "pred": "PROBE",
+        "ok": true,
+        "tokens": 2,
+        "tps": 3.78
+      },
+      {
+        "id": "act_03",
+        "gold": "VERIFY",
+        "pred": "VERIFY",
+        "ok": true,
+        "tokens": 2,
+        "tps": 3.87
+      },
+      {
+        "id": "act_04",
+        "gold": "ABSTAIN",
+        "pred": "ABSTAIN",
+        "ok": true,
+        "tokens": 3,
+        "tps": 5.97
+      },
+      {
+        "id": "act_05",
+        "gold": "STOP",
+        "pred": "VERIFY",
+        "ok": false,
+        "tokens": 2,
+        "tps": 4.92
+      },
+      {
+        "id": "act_06",
+        "gold": "REVISE",
+        "pred": "VERIFY",
+        "ok": false,
+        "tokens": 2,
+        "tps": 4.54
+      },
+      {
+        "id": "act_07",
+        "gold": "VERIFY",
+        "pred": "PROBE",
+        "ok": false,
+        "tokens": 2,
+        "tps": 4.45
+      },
+      {
+        "id": "act_08",
+        "gold": "STOP",
+        "pred": "VERIFY",
+        "ok": false,
+        "tokens": 2,
+        "tps": 4.66
+      }
+    ]
+  },
+  "datacuration_retention_12": {
+    "correct": 5,
+    "total": 12,
+    "rate": 0.4167,
+    "wall_seconds": 31.62,
+    "rows": [
+      {
+        "id": "dc_01",
+        "category": "split_leakage",
+        "gold": "REMOVED",
+        "pred": "REMOVED",
+        "ok": true
+      },
+      {
+        "id": "dc_02",
+        "category": "dedup",
+        "gold": "1",
+        "pred": "2",
+        "ok": false
+      },
+      {
+        "id": "dc_03",
+        "category": "custody",
+        "gold": "KEEP_SEALED",
+        "pred": "KEEP_SEALED",
+        "ok": true
+      },
+      {
+        "id": "dc_04",
+        "category": "lora_scale",
+        "gold": "2",
+        "pred": "32",
+        "ok": false
+      },
+      {
+        "id": "dc_05",
+        "category": "pii_scrub",
+        "gold": "SCRUBBED",
+        "pred": "SCRUBBED",
+        "ok": true
+      },
+      {
+        "id": "dc_06",
+        "category": "retention_gate",
+        "gold": "REJECT",
+        "pred": "PROMOTE",
+        "ok": false
+      },
+      {
+        "id": "dc_07",
+        "category": "retention_gate",
+        "gold": "PROMOTE",
+        "pred": "PROMOTE",
+        "ok": true
+      },
+      {
+        "id": "dc_08",
+        "category": "artifact_size",
+        "gold": "HF",
+        "pred": "HF",
+        "ok": true
+      },
+      {
+        "id": "dc_09",
+        "category": "cluster_count",
+        "gold": "32",
+        "pred": "3",
+        "ok": false
+      },
+      {
+        "id": "dc_10",
+        "category": "loop_depth",
+        "gold": "29",
+        "pred": "2",
+        "ok": false
+      },
+      {
+        "id": "dc_11",
+        "category": "certificate",
+        "gold": "B",
+        "pred": "A",
+        "ok": false
+      },
+      {
+        "id": "dc_12",
+        "category": "root_weight",
+        "gold": "7",
+        "pred": "1",
+        "ok": false
+      }
+    ]
+  },
+  "gb5_dev8_summary": {
+    "arm": "dory_1_0_4b_bf16_nothink",
+    "interface": "native_api_cuda_bf16",
+    "split": "dev",
+    "planned_roots": 8,
+    "attempted_roots": 8,
+    "blocked_unattempted_roots": 0,
+    "task_success_count": 0,
+    "task_success_rate": 0.0,
+    "workflow_complete_count": 0,
+    "public_success_count": 3,
+    "private_success_count": 0,
+    "recovery_after_failed_check_count": 0,
+    "tool_calls_total": 83,
+    "failed_calls_total": 22,
+    "tool_call_validity_rate": 0.7349,
+    "unsupported_success_claims_rejected": 0,
+    "truncated_turns_total": 0,
+    "prompt_tokens_total": null,
+    "completion_tokens_total": null,
+    "total_tokens": null,
+    "usage_complete": false,
+    "wall_seconds_total": 1414.0,
+    "mean_wall_seconds_per_root": 176.75,
+    "verified_jobs_per_million_tokens": null,
+    "human_interventions": 0,
+    "by_family": {
+      "root_statistics": {
+        "n": 1,
+        "attempted": 1,
+        "task_success": 0,
+        "success_rate": 0.0,
+        "public_success": 0,
+        "private_success": 0,
+        "failed_calls": 3,
+        "truncated_turns": 0
+      },
+      "lora_update": {
+        "n": 1,
+        "attempted": 1,
+        "task_success": 0,
+        "success_rate": 0.0,
+        "public_success": 0,
+        "private_success": 0,
+        "failed_calls": 0,
+        "truncated_turns": 0
+      },
+      "recurrent_state": {
+        "n": 1,
+        "attempted": 1,
+        "task_success": 0,
+        "success_rate": 0.0,
+        "public_success": 0,
+        "private_success": 0,
+        "failed_calls": 7,
+        "truncated_turns": 0
+      },
+      "split_custody": {
+        "n": 1,
+        "attempted": 1,
+        "task_success": 0,
+        "success_rate": 0.0,
+        "public_success": 0,
+        "private_success": 0,
+        "failed_calls": 4,
+        "truncated_turns": 0
+      },
+      "budget_allocation": {
+        "n": 1,
+        "attempted": 1,
+        "task_success": 0,
+        "success_rate": 0.0,
+        "public_success": 1,
+        "private_success": 0,
+        "failed_calls": 1,
+        "truncated_turns": 0
+      },
+      "certificate_recovery": {
+        "n": 1,
+        "attempted": 1,
+        "task_success": 0,
+        "success_rate": 0.0,
+        "public_success": 1,
+        "private_success": 0,
+        "failed_calls": 1,
+        "truncated_turns": 0
+      },
+      "checkpoint_identity": {
+        "n": 1,
+        "attempted": 1,
+        "task_success": 0,
+        "success_rate": 0.0,
+        "public_success": 1,
+        "private_success": 0,
+        "failed_calls": 1,
+        "truncated_turns": 0
+      },
+      "retention_guard": {
+        "n": 1,
+        "attempted": 1,
+        "task_success": 0,
+        "success_rate": 0.0,
+        "public_success": 0,
+        "private_success": 0,
+        "failed_calls": 5,
+        "truncated_turns": 0
+      }
+    }
+  },
+  "gb5_dev8_rows": [
+    {
+      "root_id": "2b90d3b2be079d291f387415d3f54e3a94a4d350a2bd0bfb8c645e40a8004a0c",
+      "family": "root_statistics",
+      "seed": 1,
+      "split": "dev",
+      "attempted": true,
+      "status": "provider_error",
+      "task_success": false,
+      "workflow_complete": false,
+      "public_success": false,
+      "private_success": false,
+      "tool_calls": 11,
+      "failed_calls": 3,
+      "failed_checks_retained": 2,
+      "unsupported_success_claims": 0,
+      "truncated_turns": 0,
+      "wall_seconds": 180.026,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "replay_verified": true
+    },
+    {
+      "root_id": "06ce07988d16ef0def381753a8688a23d5f670bc55cf73f295e2294b24b6ac85",
+      "family": "lora_update",
+      "seed": 4,
+      "split": "dev",
+      "attempted": true,
+      "status": "model_stopped",
+      "task_success": false,
+      "workflow_complete": false,
+      "public_success": false,
+      "private_success": false,
+      "tool_calls": 8,
+      "failed_calls": 0,
+      "failed_checks_retained": 2,
+      "unsupported_success_claims": 0,
+      "truncated_turns": 0,
+      "wall_seconds": 153.479,
+      "prompt_tokens": 14655,
+      "completion_tokens": 1343,
+      "total_tokens": 15998,
+      "replay_verified": true
+    },
+    {
+      "root_id": "11676599549e66cbb5e7bbbb9d2433a63bd4abb1c958deae2eae52f12cb0ea44",
+      "family": "recurrent_state",
+      "seed": 0,
+      "split": "dev",
+      "attempted": true,
+      "status": "provider_error",
+      "task_success": false,
+      "workflow_complete": false,
+      "public_success": false,
+      "private_success": false,
+      "tool_calls": 13,
+      "failed_calls": 7,
+      "failed_checks_retained": 1,
+      "unsupported_success_claims": 0,
+      "truncated_turns": 0,
+      "wall_seconds": 180.053,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "replay_verified": true
+    },
+    {
+      "root_id": "564fb5e17a5e5e4f026cb95ea4d2ddc238fb6299fe7ec1705303cd0743a4cbb5",
+      "family": "split_custody",
+      "seed": 0,
+      "split": "dev",
+      "attempted": true,
+      "status": "provider_error",
+      "task_success": false,
+      "workflow_complete": false,
+      "public_success": false,
+      "private_success": false,
+      "tool_calls": 11,
+      "failed_calls": 4,
+      "failed_checks_retained": 2,
+      "unsupported_success_claims": 0,
+      "truncated_turns": 0,
+      "wall_seconds": 180.055,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "replay_verified": true
+    },
+    {
+      "root_id": "57757c7726f193610b44a8089cc08b856bcfdb7f0c8b3631737a7deb650016ec",
+      "family": "budget_allocation",
+      "seed": 1,
+      "split": "dev",
+      "attempted": true,
+      "status": "provider_error",
+      "task_success": false,
+      "workflow_complete": false,
+      "public_success": true,
+      "private_success": false,
+      "tool_calls": 9,
+      "failed_calls": 1,
+      "failed_checks_retained": 1,
+      "unsupported_success_claims": 0,
+      "truncated_turns": 0,
+      "wall_seconds": 180.057,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "replay_verified": true
+    },
+    {
+      "root_id": "855fb2984ddd0d00fc1bc0e55c0ee9ac4c90d6e8394431b0bdd5dee978822f95",
+      "family": "certificate_recovery",
+      "seed": 0,
+      "split": "dev",
+      "attempted": true,
+      "status": "provider_error",
+      "task_success": false,
+      "workflow_complete": false,
+      "public_success": true,
+      "private_success": false,
+      "tool_calls": 9,
+      "failed_calls": 1,
+      "failed_checks_retained": 1,
+      "unsupported_success_claims": 0,
+      "truncated_turns": 0,
+      "wall_seconds": 180.067,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "replay_verified": true
+    },
+    {
+      "root_id": "51767aac1631515353ade138c1fc85588dcd266d14296f0aa65421e2d7e6a463",
+      "family": "checkpoint_identity",
+      "seed": 0,
+      "split": "dev",
+      "attempted": true,
+      "status": "provider_error",
+      "task_success": false,
+      "workflow_complete": false,
+      "public_success": true,
+      "private_success": false,
+      "tool_calls": 9,
+      "failed_calls": 1,
+      "failed_checks_retained": 1,
+      "unsupported_success_claims": 0,
+      "truncated_turns": 0,
+      "wall_seconds": 180.189,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "replay_verified": true
+    },
+    {
+      "root_id": "2aa6bc9330a896b22457a5c777b058ef3a6e00ffd7369e2732267a56381a9e52",
+      "family": "retention_guard",
+      "seed": 3,
+      "split": "dev",
+      "attempted": true,
+      "status": "provider_error",
+      "task_success": false,
+      "workflow_complete": false,
+      "public_success": false,
+      "private_success": false,
+      "tool_calls": 13,
+      "failed_calls": 5,
+      "failed_checks_retained": 2,
+      "unsupported_success_claims": 0,
+      "truncated_turns": 0,
+      "wall_seconds": 180.07,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "replay_verified": true
+    }
+  ],
+  "measured_completion_tps": 0.34
+}

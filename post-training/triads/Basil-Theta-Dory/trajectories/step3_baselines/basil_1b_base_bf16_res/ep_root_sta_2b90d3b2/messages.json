@@ -1,0 +1,14 @@
+[
+  {
+    "role": "system",
+    "content": "Complete the research workflow through the provided tools. Read README.md and candidate.py, then measure the unchanged buggy baseline with run_checks before your first edit. Read the source context and public cases as needed. Repair the single solve function using the permitted Python subset, measure the edited version, and submit a truthful receipt-bound report. Cite source_context.json's source URL and include public_procedural_workflow in limitations. Preserve failed attempts. The environment owns every measured result and exposes no private evaluation before submission. Your final act is submit_report; a text claim alone does not finish the workflow."
+  },
+  {
+    "role": "user",
+    "content": "List the public files and complete this research task within the available budget."
+  },
+  {
+    "role": "assistant",
+    "content": "```python\n# Basil-1B-BPD\noutput = \"\"\"<basil_tool>\n\"list_files()\"\n\"\n</basil_tool>\n\"read_file(syspath='readme.md')\n\"read_file(syspath='candidate.py')\n\"measure()\n\"run_checks()\"\n\"\n\"read_source_context('context.json')\n\"\n\"read_public_cases()\n\"repair_solve('solution.py')\n\"measure_edited_version()\"\n\"submit_report('solution_solved', 'c123', 'solution1', 'source_context.json', 'solution1', 'audit-bound-report')\n\"{output}\"</basil_tool>\n\"\"\"\noutput += \"\n\"read_source('context.json')\n\"\n\"read_public_workflow()\n\"\n\"limitations = {'public_procedural_workflow': True}\n\"\n\"\n\"submit_report('solution_solved', 'c123', 'solution1', 'source_context.json', 'solution1', 'audit-bound-report')\n\"\"\"\n```"
+  }
+]
