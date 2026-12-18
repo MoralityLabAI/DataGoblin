@@ -1,0 +1,259 @@
+{
+  "schema": "aleph.s104.gguf_gpu_parity_bench.v1",
+  "test_text": "The prime factorization of 2026 is 2 * 1013. Def solve(x):\n    return",
+  "hf_tokens": [
+    504,
+    9552,
+    4186,
+    1237,
+    282,
+    216,
+    34,
+    32,
+    34,
+    38,
+    314,
+    216,
+    34,
+    1672,
+    216,
+    33,
+    32,
+    33,
+    35,
+    30,
+    4496,
+    5482,
+    24,
+    104,
+    727,
+    472,
+    1003
+  ],
+  "native_cuda_bf16_top5": [
+    {
+      "id": 1792,
+      "tok": " x",
+      "logprob": -1.81511
+    },
+    {
+      "id": 2028,
+      "tok": " sum",
+      "logprob": -1.94011
+    },
+    {
+      "id": 933,
+      "tok": " [",
+      "logprob": -2.12761
+    },
+    {
+      "id": 365,
+      "tok": " (",
+      "logprob": -2.65886
+    },
+    {
+      "id": 216,
+      "tok": " ",
+      "logprob": -3.06511
+    }
+  ],
+  "gguf_parity": {
+    "bf16": {
+      "ok": true,
+      "gguf_file": "aleph-a-1b-s104-bf16.gguf",
+      "size_mb": 3194.08,
+      "tokenizer_exact_match": true,
+      "top1_match_native": true,
+      "top5_overlap": 5,
+      "gguf_top5": [
+        {
+          "id": 1792,
+          "token": " x",
+          "bytes": [
+            32,
+            120
+          ],
+          "logprob": -1.7935012578964233
+        },
+        {
+          "id": 2028,
+          "token": " sum",
+          "bytes": [
+            32,
+            115,
+            117,
+            109
+          ],
+          "logprob": -1.9456428289413452
+        },
+        {
+          "id": 933,
+          "token": " [",
+          "bytes": [
+            32,
+            91
+          ],
+          "logprob": -2.1503734588623047
+        },
+        {
+          "id": 365,
+          "token": " (",
+          "bytes": [
+            32,
+            40
+          ],
+          "logprob": -2.6756792068481445
+        },
+        {
+          "id": 216,
+          "token": " ",
+          "bytes": [
+            32
+          ],
+          "logprob": -3.049773693084717
+        }
+      ],
+      "predicted_content": " x"
+    },
+    "q8_0": {
+      "ok": true,
+      "gguf_file": "aleph-a-1b-s104-q8_0.gguf",
+      "size_mb": 1697.83,
+      "tokenizer_exact_match": true,
+      "top1_match_native": true,
+      "top5_overlap": 5,
+      "gguf_top5": [
+        {
+          "id": 1792,
+          "token": " x",
+          "bytes": [
+            32,
+            120
+          ],
+          "logprob": -1.784065842628479
+        },
+        {
+          "id": 2028,
+          "token": " sum",
+          "bytes": [
+            32,
+            115,
+            117,
+            109
+          ],
+          "logprob": -1.9592616558074951
+        },
+        {
+          "id": 933,
+          "token": " [",
+          "bytes": [
+            32,
+            91
+          ],
+          "logprob": -2.171318769454956
+        },
+        {
+          "id": 365,
+          "token": " (",
+          "bytes": [
+            32,
+            40
+          ],
+          "logprob": -2.6919634342193604
+        },
+        {
+          "id": 216,
+          "token": " ",
+          "bytes": [
+            32
+          ],
+          "logprob": -3.0571982860565186
+        }
+      ],
+      "predicted_content": " x"
+    },
+    "q4_k_m": {
+      "ok": true,
+      "gguf_file": "aleph-a-1b-s104-q4_k_m.gguf",
+      "size_mb": 981.82,
+      "tokenizer_exact_match": true,
+      "top1_match_native": true,
+      "top5_overlap": 5,
+      "gguf_top5": [
+        {
+          "id": 1792,
+          "token": " x",
+          "bytes": [
+            32,
+            120
+          ],
+          "logprob": -1.6579971313476562
+        },
+        {
+          "id": 933,
+          "token": " [",
+          "bytes": [
+            32,
+            91
+          ],
+          "logprob": -2.096867084503174
+        },
+        {
+          "id": 2028,
+          "token": " sum",
+          "bytes": [
+            32,
+            115,
+            117,
+            109
+          ],
+          "logprob": -2.1853981018066406
+        },
+        {
+          "id": 365,
+          "token": " (",
+          "bytes": [
+            32,
+            40
+          ],
+          "logprob": -2.618635416030884
+        },
+        {
+          "id": 216,
+          "token": " ",
+          "bytes": [
+            32
+          ],
+          "logprob": -3.016324996948242
+        }
+      ],
+      "predicted_content": " x"
+    }
+  },
+  "llama_bench_gpu": {
+    "bf16": {
+      "ok": true,
+      "pp512_tok_s": 2786.99,
+      "pp512_std": 883.37,
+      "tg128_tok_s": 93.08,
+      "tg128_std": 1.49,
+      "size_gib": 3.119
+    },
+    "q8_0": {
+      "ok": true,
+      "pp512_tok_s": 11730.16,
+      "pp512_std": 923.37,
+      "tg128_tok_s": 152.75,
+      "tg128_std": 5.79,
+      "size_gib": 1.658
+    },
+    "q4_k_m": {
+      "ok": true,
+      "pp512_tok_s": 11113.82,
+      "pp512_std": 3375.83,
+      "tg128_tok_s": 186.83,
+      "tg128_std": 9.98,
+      "size_gib": 0.959
+    }
+  }
+}

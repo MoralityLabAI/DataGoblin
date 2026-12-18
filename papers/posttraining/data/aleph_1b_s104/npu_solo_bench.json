@@ -1,0 +1,47 @@
+{
+  "schema": "aleph.npu_solo_bench.v1",
+  "smi_before": {
+    "vram_used_mib": 11815.0,
+    "power_w": 99.68,
+    "temp_c": 62.62,
+    "gpu_util_pct": 96.0
+  },
+  "smi_after": {
+    "vram_used_mib": 11532.0,
+    "power_w": 101.54,
+    "temp_c": 66.22,
+    "gpu_util_pct": 96.0
+  },
+  "nanbeige_l1_b64": {
+    "ok": true,
+    "model": "nanbeige",
+    "batch": 64,
+    "loops": 1,
+    "tokens": 64,
+    "decode_tps_agg": 75.1,
+    "decode_tps_per_stream": 1.17,
+    "ms_per_step": 852.7,
+    "prefill_ms": 2473.0,
+    "wall_s": 110.73,
+    "total_tokens": 4096
+  },
+  "nanbeige_l2_b64": {
+    "ok": true,
+    "model": "nanbeige",
+    "batch": 64,
+    "loops": 2,
+    "tokens": 64,
+    "decode_tps_agg": 40.7,
+    "decode_tps_per_stream": 0.64,
+    "ms_per_step": 1571.5,
+    "prefill_ms": 4046.0,
+    "wall_s": 157.36,
+    "total_tokens": 4096
+  },
+  "dory_l1_b64": {
+    "ok": false,
+    "returncode": 1,
+    "wall_s": 31.09,
+    "tail": "on', 'mlp', 'full_attention', 'mlp', 'sliding_attention', 'mlp', 'sliding_attention', 'mlp', 'sliding_attention', 'mlp', 'full_attention', 'mlp', 'sliding_attention', 'mlp', 'sliding_attention', 'mlp', 'sliding_attention', 'mlp', 'full_attention', 'mlp', 'sliding_attention', 'mlp', 'sliding_attention', 'mlp', 'sliding_attention', 'mlp', 'full_attention', 'mlp', 'sliding_attention', 'mlp', 'sliding_attention', 'mlp', 'sliding_attention', 'mlp', 'full_attention', 'mlp', 'sliding_attention', 'mlp', 'sliding_attention', 'mlp', 'sliding_attention', 'mlp', 'full_attention', 'mlp', 'sliding_attention', 'mlp', 'sliding_attention', 'mlp', 'sliding_attention', 'mlp', 'full_attention', 'mlp', 'sliding_attention', 'mlp', 'sliding_attention', 'mlp', 'sliding_attention', 'mlp', 'full_attention', 'mlp']\n"
+  }
+}
