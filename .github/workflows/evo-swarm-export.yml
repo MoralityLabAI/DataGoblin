@@ -1,0 +1,38 @@
+name: EVO-SWARM independent replay
+on:
+  pull_request:
+    paths: ['research/evo_swarm/**', 'tests/unit/test_evo_swarm_export.py', '.github/workflows/evo-swarm-export.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: python:3.12-bookworm
+      options: --memory=6g --memory-swap=6g --cpus=2
+    env:
+      CUDA_VISIBLE_DEVICES: ''
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: MoralityLabAI/SelfModels
+          ref: 6399b67d0ad0dada315e937824195d9d5050d741
+          path: producer
+      - run: |
+          apt-get update -qq && apt-get install -y --no-install-recommends libseccomp2
+          pip install . numpy==2.3.5 pytest
+          python -m pytest tests/unit/test_evo_swarm_export.py
+          p=producer/research/evo_swarm
+          python "$p/cpu.py" "$p/trajectories.py" "$p/receipts/grouped-frozen.json" > trajectories.jsonl
+          python "$p/cpu.py" research/evo_swarm/export.py trajectories.jsonl "$p/receipts/grouped-frozen.json" bundle
+          cmp "$p/receipts/export.json" bundle/receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evo-swarm-verified-train
+          path: |
+            bundle
+            trajectories.jsonl
