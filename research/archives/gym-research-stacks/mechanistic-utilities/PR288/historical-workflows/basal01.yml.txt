@@ -1,0 +1,62 @@
+name: BASAL-01 CPU fixtures
+on:
+  pull_request:
+    paths:
+      - 'training/rlt_gym/basal01/**'
+      - '.github/workflows/basal01.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node --check training/rlt_gym/basal01/run.mjs
+      - run: node training/rlt_gym/basal01/audit.mjs
+      - run: node --check training/rlt_gym/basal01/basal02.mjs
+      - run: node training/rlt_gym/basal01/basal02.mjs --check > basal02.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: basal02-public-receipt
+          path: basal02.json
+      - run: node --check training/rlt_gym/basal01/basal03.mjs
+      - run: node training/rlt_gym/basal01/basal03.mjs --check > basal03.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: basal03-public-receipt
+          path: basal03.json
+      - run: node --check training/rlt_gym/basal01/basal04.mjs
+      - run: node training/rlt_gym/basal01/basal04.mjs --check > basal04.json
+      - run: node training/rlt_gym/basal01/basal04_diagnostic.mjs > basal04_diagnostic.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: basal04-public-receipts
+          path: |
+            basal04.json
+            basal04_diagnostic.json
+      - run: node --check training/rlt_gym/basal01/basal05.mjs
+      - run: node training/rlt_gym/basal01/basal05.mjs --check > basal05.json
+      - run: node training/rlt_gym/basal01/basal05_diagnostic.mjs > basal05_diagnostic.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: basal05-public-receipts
+          path: |
+            basal05.json
+            basal05_diagnostic.json
+      - run: node --check training/rlt_gym/basal01/basal06.mjs
+      - run: node training/rlt_gym/basal01/basal06.mjs --check > basal06.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: basal06-public-receipt
+          path: basal06.json
+      - run: node --check training/rlt_gym/basal01/basal07.mjs
+      - run: node training/rlt_gym/basal01/basal07.mjs --check > basal07.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: basal07-public-receipt
+          path: basal07.json
