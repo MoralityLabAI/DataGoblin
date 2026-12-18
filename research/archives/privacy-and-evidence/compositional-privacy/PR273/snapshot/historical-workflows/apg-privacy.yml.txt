@@ -1,0 +1,64 @@
+name: apg-privacy
+on:
+  pull_request:
+    paths:
+      - 'src/datagoblin/apg_privacy.py'
+      - 'research/dg_apg04_07/**'
+      - 'configs/hillclimb/lanes.json'
+      - '.github/workflows/apg-privacy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact replay and CPU campaign
+        env:
+          PYTHONPATH: src
+        run: python -m datagoblin.apg_privacy --out /tmp/apg-privacy
+      - name: Curate candidate training rows
+        env:
+          PYTHONPATH: src
+        run: python -m datagoblin.hillclimb.curate --inputs /tmp/apg-privacy/candidate_train.jsonl --max-per-root 8 --out /tmp/apg-curated
+      - name: Check receipt, custody, and negative controls
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          p = Path('/tmp/apg-privacy')
+          s = json.loads((p/'summary.json').read_text())
+          assert s['mass_oracle_comparisons'] == 384
+          assert s['thread_races'] == 32
+          assert s['brute_replayed_train_rows'] == 168
+          roots = {k: {r['root'] for r in v} for k, v in json.loads((p/'splits.json').read_text()).items()}
+          assert not roots['train'] & roots['dev']
+          assert not roots['train'] & roots['confirm']
+          assert not roots['dev'] & roots['confirm']
+          for line in (p/'candidate_train.jsonl').read_text().splitlines():
+              row = json.loads(line)
+              assert row['root'] in roots['train'] and row['split'] == 'train'
+              assert row['training_ready'] is False
+              receipt = row.pop('receipt')
+              assert receipt == hashlib.sha256(json.dumps(row,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+          for split in ('dev', 'confirm'):
+              assert s['results'][split]['student']['in_family_violations'] == 0
+              assert s['results'][split]['robust_greedy']['ood_violations'] > 0
+              assert s['results'][split]['wide_greedy']['ood_violations'] == 0
+          c = json.loads(Path('/tmp/apg-curated/manifest.json').read_text())
+          assert c['admitted']['rows'] == 168
+          assert c['leakage_roots'] == 0
+          assert c['training_ready'] is False
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apg-privacy-qualification
+          path: |
+            /tmp/apg-privacy/summary.json
+            /tmp/apg-privacy/splits.json
+            /tmp/apg-curated/manifest.json
