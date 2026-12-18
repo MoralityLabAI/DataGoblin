@@ -7,6 +7,8 @@ Original technical reports, verified data ledgers, and deterministic figure-gene
 | Artifact | Description |
 | :--- | :--- |
 | [ALEPH_1B_PRETRAINING.md](ALEPH_1B_PRETRAINING.md) | Living technical report (v0.1, `6.176B / 10.001B` tokens banked): architecture, corpus curation, 4-accelerator trajectory, `DG-TPU-MUON-03..05` systems engineering, and dual-replicate `DG-HET-DILOCO-01` results |
+| [SHARD_GAIN_INDEX.md](SHARD_GAIN_INDEX.md) | Aleph-A-1B shard NLL-gain & source attribution index (`shard_20..82`) with `data/shard_gain_index.json` |
+| [CURATION_BENCHMARK_V2.md](CURATION_BENCHMARK_V2.md) | BólèBench × IdeaTaste multi-track, two-level data curation benchmark (`data/curation_benchmark_v2.json` & SHA-256-sealed `data/prospective_forecasts_s83_s101.json`) |
 | [data/shard_trajectory_s18_s53.json](data/shard_trajectory_s18_s53.json) | Machine-readable `dev_panel_gold` (`65,536` pos/lane) NLL & timing ledger across `shard_18` and `shard_20..53` |
 | [data/tpu_muon_progression.json](data/tpu_muon_progression.json) | Verified single-chip `16 GiB` TPU v5e-1 throughput, `CU/shard`, HBM ceiling, and 128-tensor FP32 parity progression (`DG-TPU-MUON-03..05` + live production shards) |
 | [data/het_diloco_replicates.json](data/het_diloco_replicates.json) | Complete Round-1 (`s48 → {49, 50}`) and Round-2 (`s51 → {52, 53}`) Het DiLoCo baselines, `alpha` sweeps, weight-matched Serial-SWA controls, and 128-tensor FP32 geometry |
