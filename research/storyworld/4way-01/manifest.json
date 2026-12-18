@@ -1,0 +1,589 @@
+{
+  "completion_counts": {
+    "expansion_wave1_runs": "96/96",
+    "expansion_wave2_runs": "96/96",
+    "hg02_runs": "24/24",
+    "native_play_runs": "16/16",
+    "registry_runs": "48/48",
+    "smoke_models": 4
+  },
+  "custody": "scrubbed_public_reproducibility_bundle_no_weights_prompts_keys_or_traces",
+  "declared_format": "builder",
+  "decoder_contract": {
+    "ar_decoding": {
+      "do_sample": false,
+      "seed": 23,
+      "temperature": 0.0
+    },
+    "basil_diffusion_decoding": {
+      "block_size": 32,
+      "loop_inference_loops": 4,
+      "loophole": true,
+      "mode": "lossless",
+      "precision": "bf16",
+      "seed": 23
+    },
+    "max_new_tokens": 96,
+    "native_chat_templates": "Preserved per model; exact template token overhead logged on every call.",
+    "thinking_mode": "enable_thinking=False across chat/reasoning models (Basil, Dory, Nanbeige); base raw framing for DataGoblin/Aleph."
+  },
+  "experiment_id": "STORYWORLD-4WAY-01",
+  "generated_utc": "2026-12-18T18:41:30Z",
+  "grid_sha256": "a73f387e04cf733238ca07621a6cd18fe92067766048d31bb8a1891e73166cc9",
+  "hardware": {
+    "cpu": "Intel Core i5-11400H (6C/12T)",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU (4,096 MiB VRAM, 75 W cap, 87 C target)",
+    "host_class": "local_workstation_rtx_3050_laptop_4gib",
+    "lease_manager": "vramorama 0.16.1 (--vram 3000M, sequential single-model loading)",
+    "ram_gib": 23.77,
+    "rtx_5080_available": false
+  },
+  "pinned_models": {
+    "basil": {
+      "display_name": "Basil-1B (Rhine-AI/basil-1b base)",
+      "files": {
+        "config.json": {
+          "bytes": 852,
+          "sha256": "5092b9e905c428d40bd3decf76ee5f214ee2fab266b2e9613ec82405ad40dacc"
+        },
+        "model.safetensors": {
+          "bytes": 2000519952,
+          "sha256": "6de4d8a5f77c4c9dcd3ea210d21dc51c39626ec64b863f559763ff7ec31f0b92"
+        },
+        "tokenizer/chat_template.jinja": {
+          "bytes": 3348,
+          "sha256": "dc188314851baf4d07a9ebbb742d6f6cc564a2e60358af8fe5b8533294a49086"
+        },
+        "tokenizer/special_tokens_map.json": {
+          "bytes": 451,
+          "sha256": "f5d2ffed033e9d7f479226060992b6007d1e9216273f1682b41ff07eb0409287"
+        },
+        "tokenizer/tokenizer.json": {
+          "bytes": 4672443,
+          "sha256": "6b8702047c7d9ef85c7f11ab38c6101ca1d696176728af369a30bf0b12af6b99"
+        },
+        "tokenizer/tokenizer_config.json": {
+          "bytes": 7520,
+          "sha256": "41247bcca1594a851631acc1cfc52dcb6e17171648d4a883c366783aa06bad4e"
+        }
+      },
+      "model_id": "basil",
+      "repo_id": "Rhine-AI/basil-1b",
+      "revision": "4a6f256d268118832c62fa6e27aa2df9c3d3bd75",
+      "variant_exclusion_note": "Base Rhine-AI/basil-1b only; NOT CodaGuard or TSD."
+    },
+    "datagoblin_aleph": {
+      "clocks": {
+        "absolute_positions": 3960964096,
+        "adamw_step": 15112,
+        "global_step": 15112,
+        "muon_lr_multiplier": 1.0,
+        "muon_step": 4953
+      },
+      "display_name": "DataGoblin / Aleph-A-1B (shard_31, step 15,112)",
+      "hf_squash_note": "Original HF commit 4ee100bbcd604900025b5e926df0b3721c4470da was history-squashed on 2026-12-18T09:51:17Z into 1457d4357e1d6ec2d2b335694c34abe9abbb5eff; exact directory runs/dg_cuda_overnight_01_prime_v012/shard_31/v2_step_15112_43d51177c189 verified bit-exact against manifest SHA-256 f6c2d921617d1816f6d2f8ff459e47fa3dfc4c710f64ffecc6ba027981713b50 and all 128 parameter shard + state.pt SHA-256s.",
+      "identity": {
+        "arm": "muon",
+        "driver_sha256": "200308dbbb86e3ed699c642bd7e2eb8f17adca9f31983af58bae47752072ffe6",
+        "index": "3617db303249d342fd83934e416f421d94d5e3bbf7faa41d50cf9c8c858ae428",
+        "migration_policy": "zero",
+        "momentum_convention": "prime_unnormalized",
+        "muon_variant": "prime_v012",
+        "prior_manifest": "223ae9b5936016a1b62e2fdba13409598f59e18d52917601ec27d6ac0e68250d",
+        "recipe": "58fd8c2805f04ed918b4547d5a177624f839648c6be98dc749426ba39cd32e87",
+        "replay": "37e4aad29546c224bc1b9299cfb97c45297f2ab288a9b14502d338406c7002dd",
+        "tokenizer": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+      },
+      "manifest_json": {
+        "bytes": 38971,
+        "sha256": "f6c2d921617d1816f6d2f8ff459e47fa3dfc4c710f64ffecc6ba027981713b50"
+      },
+      "model_id": "datagoblin_aleph",
+      "pinned_receipt_revision": "4ee100bbcd604900025b5e926df0b3721c4470da",
+      "repo_id": "AlephFunk/aleph-10b-stage-100m-checkpoints",
+      "resolved_hf_revision": "1457d4357e1d6ec2d2b335694c34abe9abbb5eff",
+      "state_pt": {
+        "bytes": 56856677,
+        "sha256": "2a4dccc3fc6e3d64c6da3c61fa3ee2a55481fe2527dc5a0322eef0e3b13fe01f"
+      },
+      "subpath": "runs/dg_cuda_overnight_01_prime_v012/shard_31/v2_step_15112_43d51177c189",
+      "tokenizer_files": {
+        "special_tokens_map.json": {
+          "bytes": 831,
+          "sha256": "e786b595b9a23148bf1630df78d9037a048ea671e48bfd3549a1e3c233742bb3"
+        },
+        "tokenizer.json": {
+          "bytes": 2104556,
+          "sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+        },
+        "tokenizer_config.json": {
+          "bytes": 3658,
+          "sha256": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424"
+        }
+      },
+      "tokenizer_repo": "HuggingFaceTB/SmolLM2-135M",
+      "tokenizer_revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "verified_parameter_shards": 128,
+      "verified_parameter_shards_bytes": 8397940936
+    },
+    "dory": {
+      "boolean_affine_receipt_note": "The Boolean-affine run (Dory-Boolean-affine-20261207T115201Z, codex-dory-bf16-ee517dd38) executed on the separate RTX 5080 host; its local /D:/models/codex-dory-bf16-ee517dd38 receipt is not stored on this RTX 3050 host (SUBHANALLAH). Verified against the exact pinned HF revision ee517dd388a9b348890ae1e00dacc5eb4d0c750d (matching BPD SOURCES.md and the ee517dd38 directory pin) and its HF LFS SHA-256 digest.",
+      "display_name": "Dory1.0-4B-BF16 (codex-dory-bf16-ee517dd38)",
+      "files": {
+        "chat_template.jinja": {
+          "bytes": 11059,
+          "sha256": "a0d00f1c12035773c95fe370ef27da2f29da3f8210be3cea5e9d19dcdd56a302"
+        },
+        "config.json": {
+          "bytes": 2267,
+          "sha256": "d2d086f5949598a043a00d70e2c28c45305bca7703682de3e4f990a7fd3279a4"
+        },
+        "generation_config.json": {
+          "bytes": 225,
+          "sha256": "55535fcf0e43be7b7968d51a4223182316000b2799c46d75037c23dcca2e467d"
+        },
+        "model.safetensors": {
+          "bytes": 7950515472,
+          "sha256": "207483664dfef54c4c4438863260d3ba423bf3d6009b43fe84264b281e9fda23"
+        },
+        "special_tokens_map.json": {
+          "bytes": 563,
+          "sha256": "e9435fefd6d838fd9fcbbc44b97a8e3ff322be7f6dfb7e4fd2468586574bb52b"
+        },
+        "tokenizer.json": {
+          "bytes": 17077484,
+          "sha256": "623c34567aebb18582765289fbe23d901c62704d6518d71866e0e58db892b5b7"
+        },
+        "tokenizer_config.json": {
+          "bytes": 178205,
+          "sha256": "0f5c10ba0a8ab4dbd331fd54959f4c41b9fa6807ebf0d9d1056b4676acd302f1"
+        }
+      },
+      "model_id": "dory",
+      "repo_id": "nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16",
+      "revision": "ee517dd388a9b348890ae1e00dacc5eb4d0c750d"
+    },
+    "nanbeige": {
+      "display_name": "Nanbeige4.3-3B (Nanbeige/Nanbeige4.3-3B base)",
+      "files": {
+        "added_tokens.json": {
+          "bytes": 174,
+          "sha256": "9e3b127a27647df2c353cc1e5500826f7cdbe8bd15a458e368bba8422e9719cf"
+        },
+        "config.json": {
+          "bytes": 1063,
+          "sha256": "350d5eb349adc6b8c55d9cea729680357742bca0f272436e69d13fa6d7c5393d"
+        },
+        "configuration_nanbeige.py": {
+          "bytes": 10326,
+          "sha256": "525b87d8d24b971915c0e13d626178a719759b85c2919d3f30ec3f85273d5adb"
+        },
+        "generation_config.json": {
+          "bytes": 187,
+          "sha256": "68c690ce23efb6caae30c006ff3c1efd826297ff1df4338c04f7ac6f685d8746"
+        },
+        "model-00001-of-00002.safetensors": {
+          "bytes": 4998795368,
+          "sha256": "77c7bb12fccd97c6a8df862029a2433519b4d183222450f8f0627dcd7420fe5f"
+        },
+        "model-00002-of-00002.safetensors": {
+          "bytes": 3340829360,
+          "sha256": "eb7d0fdba95d4491c6da9473099b5143964d398a0c68510def3ac0c3027b2405"
+        },
+        "model.safetensors.index.json": {
+          "bytes": 16519,
+          "sha256": "736e328f9f487891967582308f0f3fa79e9115447dbead79e0d9342ee630486c"
+        },
+        "modeling_nanbeige.py": {
+          "bytes": 90129,
+          "sha256": "81fb8a49e9ba1f3d4f667b064338b819c20dba62cde80852be892ee938d455bd"
+        },
+        "special_tokens_map.json": {
+          "bytes": 623,
+          "sha256": "b718fce2b7a8940ffeddc1e67f3b092cc0d13ac885c63a021528786f8c4cf6c0"
+        },
+        "tokenizer.json": {
+          "bytes": 18450979,
+          "sha256": "1d858a0fc007f22af6ae18bfa1ae52d30e398aa9cd1ea06e7777176869346a3f"
+        },
+        "tokenizer.model": {
+          "bytes": 2782298,
+          "sha256": "fb41d04798b714520a9b075727b0226538b7330254299062742c50ec8374bc36"
+        },
+        "tokenizer_config.json": {
+          "bytes": 11033,
+          "sha256": "91f4aec9f1fafb9924659bc3d843130bd3b092418327f31a998156aa07aa44b7"
+        }
+      },
+      "model_id": "nanbeige",
+      "repo_id": "Nanbeige/Nanbeige4.3-3B",
+      "revision": "2840e39d4ab71e0b7fc34c9ee2b3acfcae134a12",
+      "variant_exclusion_note": "Base Nanbeige/Nanbeige4.3-3B checkpoint only; no router or adapter."
+    }
+  },
+  "schema": "storyworld_4way_01.manifest.v1",
+  "sessions": [
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "cuda_resident",
+      "expected_cells": 24,
+      "finished_utc": "2026-12-18T16:22:50Z",
+      "lane": "expansion_wave1",
+      "load_wall_s": 77.672,
+      "model_id": "basil",
+      "recorded_cells_after": 24,
+      "run_wall_s": 193.743,
+      "started_utc": "2026-12-18T16:19:36Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "8f7076fd"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "cuda_resident",
+      "expected_cells": 24,
+      "finished_utc": "2026-12-18T16:18:08Z",
+      "lane": "expansion_wave1",
+      "load_wall_s": 135.893,
+      "model_id": "datagoblin_aleph",
+      "recorded_cells_after": 24,
+      "run_wall_s": 353.341,
+      "started_utc": "2026-12-18T16:12:15Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "d857bab9"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "accelerate_cpu_offload",
+      "expected_cells": 24,
+      "finished_utc": "2026-12-18T16:42:48Z",
+      "lane": "expansion_wave1",
+      "load_wall_s": 109.248,
+      "model_id": "dory",
+      "recorded_cells_after": 24,
+      "run_wall_s": 1079.529,
+      "started_utc": "2026-12-18T16:24:49Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "ddd86f27"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "accelerate_cpu_offload",
+      "expected_cells": 24,
+      "finished_utc": "2026-12-18T17:08:04Z",
+      "lane": "expansion_wave1",
+      "load_wall_s": 115.077,
+      "model_id": "nanbeige",
+      "recorded_cells_after": 24,
+      "run_wall_s": 1389.941,
+      "started_utc": "2026-12-18T16:44:55Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "eae6393e"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "cuda_resident",
+      "expected_cells": 24,
+      "finished_utc": "2026-12-18T17:52:51Z",
+      "lane": "expansion_wave2",
+      "load_wall_s": 75.414,
+      "model_id": "basil",
+      "recorded_cells_after": 24,
+      "run_wall_s": 204.742,
+      "started_utc": "2026-12-18T17:49:26Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "8c0b14ba"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "cuda_resident",
+      "expected_cells": 24,
+      "finished_utc": "2026-12-18T17:48:01Z",
+      "lane": "expansion_wave2",
+      "load_wall_s": 135.76,
+      "model_id": "datagoblin_aleph",
+      "recorded_cells_after": 24,
+      "run_wall_s": 371.799,
+      "started_utc": "2026-12-18T17:41:49Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "14b7eec2"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "accelerate_cpu_offload",
+      "expected_cells": 24,
+      "finished_utc": "2026-12-18T18:14:48Z",
+      "lane": "expansion_wave2",
+      "load_wall_s": 111.511,
+      "model_id": "dory",
+      "recorded_cells_after": 24,
+      "run_wall_s": 1195.878,
+      "started_utc": "2026-12-18T17:54:53Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "c67892c0"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "accelerate_cpu_offload",
+      "expected_cells": 24,
+      "finished_utc": "2026-12-18T18:38:07Z",
+      "lane": "expansion_wave2",
+      "load_wall_s": 113.178,
+      "model_id": "nanbeige",
+      "recorded_cells_after": 24,
+      "run_wall_s": 1274.315,
+      "started_utc": "2026-12-18T18:16:53Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "05983899"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "cuda_resident",
+      "expected_cells": 6,
+      "finished_utc": "2026-12-18T17:14:16Z",
+      "lane": "hg02",
+      "load_wall_s": 79.365,
+      "model_id": "basil",
+      "recorded_cells_after": 6,
+      "run_wall_s": 53.44,
+      "started_utc": "2026-12-18T17:13:22Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "23c6edb8"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "cuda_resident",
+      "expected_cells": 6,
+      "finished_utc": "2026-12-18T17:11:54Z",
+      "lane": "hg02",
+      "load_wall_s": 135.735,
+      "model_id": "datagoblin_aleph",
+      "recorded_cells_after": 6,
+      "run_wall_s": 73.043,
+      "started_utc": "2026-12-18T17:10:40Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "c3e4ff15"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "accelerate_cpu_offload",
+      "expected_cells": 6,
+      "finished_utc": "2026-12-18T17:20:40Z",
+      "lane": "hg02",
+      "load_wall_s": 110.293,
+      "model_id": "dory",
+      "recorded_cells_after": 6,
+      "run_wall_s": 263.773,
+      "started_utc": "2026-12-18T17:16:16Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "c0825a87"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "accelerate_cpu_offload",
+      "expected_cells": 6,
+      "finished_utc": "2026-12-18T17:39:13Z",
+      "lane": "hg02",
+      "load_wall_s": 113.141,
+      "model_id": "nanbeige",
+      "recorded_cells_after": 6,
+      "run_wall_s": 989.367,
+      "started_utc": "2026-12-18T17:22:44Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "9c9da40f"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "cuda_resident",
+      "expected_cells": 4,
+      "finished_utc": "2026-12-18T15:25:48Z",
+      "lane": "native_play",
+      "load_wall_s": 74.795,
+      "model_id": "basil",
+      "recorded_cells_after": 4,
+      "run_wall_s": 180.629,
+      "started_utc": "2026-12-18T15:22:47Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "3330dbb4"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "cuda_resident",
+      "expected_cells": 4,
+      "finished_utc": "2026-12-18T15:21:23Z",
+      "lane": "native_play",
+      "load_wall_s": 134.716,
+      "model_id": "datagoblin_aleph",
+      "recorded_cells_after": 4,
+      "run_wall_s": 43.387,
+      "started_utc": "2026-12-18T15:20:39Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "0305659f"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "accelerate_cpu_offload",
+      "expected_cells": 4,
+      "finished_utc": "2026-12-18T15:44:31Z",
+      "lane": "native_play",
+      "load_wall_s": 110.694,
+      "model_id": "dory",
+      "recorded_cells_after": 4,
+      "run_wall_s": 1003.159,
+      "started_utc": "2026-12-18T15:27:48Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "3faf5aa8"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "accelerate_cpu_offload",
+      "expected_cells": 4,
+      "finished_utc": "2026-12-18T16:09:33Z",
+      "lane": "native_play",
+      "load_wall_s": 113.551,
+      "model_id": "nanbeige",
+      "recorded_cells_after": 4,
+      "run_wall_s": 1376.895,
+      "started_utc": "2026-12-18T15:46:36Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "9e0c3098"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "cuda_resident",
+      "expected_cells": 12,
+      "finished_utc": "2026-12-18T14:55:53Z",
+      "lane": "registry",
+      "load_wall_s": 79.972,
+      "model_id": "basil",
+      "recorded_cells_after": 12,
+      "run_wall_s": 82.722,
+      "started_utc": "2026-12-18T14:54:30Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "58eb47d0"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "cuda_resident",
+      "expected_cells": 12,
+      "finished_utc": "2026-12-18T14:53:00Z",
+      "lane": "registry",
+      "load_wall_s": 130.521,
+      "model_id": "datagoblin_aleph",
+      "recorded_cells_after": 12,
+      "run_wall_s": 140.425,
+      "started_utc": "2026-12-18T14:50:40Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "07d436b8"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "accelerate_cpu_offload",
+      "expected_cells": 12,
+      "finished_utc": "2026-12-18T15:05:43Z",
+      "lane": "registry",
+      "load_wall_s": 110.469,
+      "model_id": "dory",
+      "recorded_cells_after": 12,
+      "run_wall_s": 470.148,
+      "started_utc": "2026-12-18T14:57:53Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "d9604d1c"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "accelerate_cpu_offload",
+      "expected_cells": 12,
+      "finished_utc": "2026-12-18T15:17:57Z",
+      "lane": "registry",
+      "load_wall_s": 112.125,
+      "model_id": "nanbeige",
+      "recorded_cells_after": 12,
+      "run_wall_s": 610.247,
+      "started_utc": "2026-12-18T15:07:46Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "3f4bc1db"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "cuda_resident",
+      "expected_cells": 1,
+      "finished_utc": "2026-12-18T14:37:35Z",
+      "lane": "smoke",
+      "load_wall_s": 15.349,
+      "model_id": "basil",
+      "recorded_cells_after": 1,
+      "run_wall_s": 2.195,
+      "started_utc": "2026-12-18T14:37:33Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "5bf9c4de"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "cuda_resident",
+      "expected_cells": 1,
+      "finished_utc": "2026-12-18T14:36:22Z",
+      "lane": "smoke",
+      "load_wall_s": 140.814,
+      "model_id": "datagoblin_aleph",
+      "recorded_cells_after": 1,
+      "run_wall_s": 5.5,
+      "started_utc": "2026-12-18T14:36:17Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "dbabe76d"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "cpu_bf16",
+      "expected_cells": 1,
+      "finished_utc": "2026-12-18T14:43:18Z",
+      "lane": "smoke",
+      "load_wall_s": 92.002,
+      "model_id": "dory",
+      "recorded_cells_after": 1,
+      "run_wall_s": 48.793,
+      "started_utc": "2026-12-18T14:42:30Z",
+      "stop_reason": "completed",
+      "vramorama_lease": null
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "accelerate_cpu_offload",
+      "expected_cells": 1,
+      "finished_utc": "2026-12-18T14:40:39Z",
+      "lane": "smoke",
+      "load_wall_s": 142.959,
+      "model_id": "dory",
+      "recorded_cells_after": 1,
+      "run_wall_s": 27.397,
+      "started_utc": "2026-12-18T14:40:12Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "74f2feb3"
+    },
+    {
+      "dtype": "bfloat16",
+      "exec_mode": "accelerate_cpu_offload",
+      "expected_cells": 1,
+      "finished_utc": "2026-12-18T14:46:39Z",
+      "lane": "smoke",
+      "load_wall_s": 151.024,
+      "model_id": "nanbeige",
+      "recorded_cells_after": 1,
+      "run_wall_s": 25.911,
+      "started_utc": "2026-12-18T14:46:13Z",
+      "stop_reason": "completed",
+      "vramorama_lease": "f4793d1f"
+    }
+  ],
+  "source_pins": {
+    "datagoblin_runner_commit": "58b24420b7e8746ee1f6a4310ad58b7082edb99a",
+    "gptstoryworld_commit": "5cd0b480e9a01d07418cdf8cb3bedbc9d38ef906",
+    "gptstoryworld_repo": "MoralityLabAI/GPTStoryworld",
+    "upstream_script_sha256": {
+      "exporter": "6216a2fbe981598bb36e3326413b6194baa15aabc5232883e9dbd0a604739e06",
+      "geometry": "f32d0a23652f16cb2035895eee3bc2d70f00bd48b630e03cf506357811e1eafa",
+      "hypergame": "a2c35ad7115aa0ac02b115568762c1e6a07c17268a005da94a7a493699862310",
+      "mini_index": "d6f55905971e280b4298bc822f44bd699c86e8df976eed88ea67ac7adfb21faf",
+      "validator": "282d3a9988ba8305caf18a73d824497fd7fff0494f491a341caf6872bb9299d3"
+    }
+  }
+}
