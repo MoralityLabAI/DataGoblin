@@ -1,0 +1,123 @@
+schema_version: '1.0'
+experiment_id: dg-judgment-01-transferable-research-judgment-v1
+date_frozen: '2026-12-18'
+
+purpose: >
+  Test whether training a small forked checkpoint on chronological research decision traces yields
+  transferable research judgment beyond generic research prose and beyond a single researcher's
+  house style, evaluated on held-out researchers and held-out research problems.
+
+claim_scope: >
+  Distinguishes (1) language-modeling perplexity drops (e.g., -0.06 nats at ~3 nats = ~5.8% lower
+  perplexity) from (2) actual research decision quality, and separates single-researcher house-style
+  adaptation from transferable multi-researcher research judgment. No claim is established until all
+  three matched arms complete and pass custody, leakage, and paired significance gates.
+
+parent_checkpoint:
+  architecture: Aleph-A-1B (999,352,320 unique params, R=2 S=1 looped 14->24 blocks)
+  recommended_fork_anchor: shard_76 (pre-personal-sieve constant-LR anchor, 8.491B tokens, zero prior personal_sieve exposure)
+  alternative_fork_anchor: shard_103 (canonical 11.209B post-anneal anchor for post-training comparison)
+  require_identical_parent_sha256: true
+
+arms:
+  - arm_id: generic_research_prose
+    role: baseline_prose
+    description: >
+      Appropriately licensed scientific papers, technical notes, and public ML/math/SWE research
+      prose without chronological decision-trace structure.
+    min_distinct_researchers: 0
+    max_single_researcher_share: 1.0
+  - arm_id: single_researcher_traces
+    role: house_style_control
+    description: >
+      Chronological research decision traces from exactly one consented researcher (prior state,
+      competing hypotheses, control checks, stop/continue decisions, executed outcomes).
+    exact_distinct_researchers: 1
+    max_single_researcher_share: 1.0
+  - arm_id: multi_researcher_traces
+    role: transfer_candidate
+    description: >
+      Chronological research decision traces pooled across several distinct consented or
+      appropriately licensed researchers, balanced so no single researcher dominates the mix.
+    min_distinct_researchers: 4
+    max_single_researcher_share: 0.40
+
+matching_constraints:
+  max_token_budget_rel_diff: 0.01
+  max_topic_mix_l1_distance: 0.05
+  require_identical_optimizer_family: true
+  require_identical_lr_schedule: true
+  require_identical_batch_positions: true
+  require_identical_seed_schedule: true
+  allowed_rights_statuses:
+    - consented_first_party
+    - permissive_license_verified
+
+holdout_and_custody_gates:
+  require_zero_researcher_overlap_on_transfer_eval: true
+  require_zero_problem_lineage_overlap_across_all_evals: true
+  require_outcome_free_decision_prompts: true
+  require_author_blinded_prompts: true
+  require_ab_mirror_pairs_on_pairwise_tasks: true
+  require_surface_length_audit: true
+
+evaluation_tasks:
+  - task_id: pick_next_experiment
+    kind: pairwise_blinded
+    chance_rate: 0.50
+    description: >
+      Given a frozen prior state, budget, and two blinded, outcome-free candidate next experiments
+      from the same problem lineage, predict which achieved the higher verified outcome (including
+      heuristic-silent and override-prior strata).
+    primary_metric: mirror_symmetrized_accuracy
+    secondary_metrics: [brier_score, heuristic_silent_margin, override_prior_accuracy, order_swap_consistency]
+  - task_id: catch_bad_control
+    kind: binary_audit
+    chance_rate: 0.50
+    description: >
+      Detect fatal experimental control or confound defects (evaluation leakage, unmatched compute
+      budget, post-hoc metric mutation, missing sham/matched baseline, confounded split) versus
+      valid controls.
+    primary_metric: balanced_accuracy
+    secondary_metrics: [false_alarm_rate, defect_recall, brier_score]
+  - task_id: stop_unproductive_run
+    kind: three_way_decision
+    chance_rate: 0.3333
+    labels: [STOP, PIVOT_CONTROL, CONTINUE]
+    description: >
+      Given interim run telemetry, remaining budget, and baseline reference, decide whether to stop
+      an unproductive trajectory (avoiding sunk-cost traps), pivot to a missing control, or continue
+      a genuinely promising run (avoiding premature stops).
+    primary_metric: macro_f1
+    secondary_metrics: [sunk_cost_stop_recall, premature_stop_rate, brier_score]
+
+evaluation_slices:
+  - slice_id: unseen_researcher_unseen_problem
+    role: primary_transfer_gate
+    description: Whole researchers and whole research problems held out from all training arms.
+  - slice_id: same_researcher_unseen_problem
+    role: house_style_diagnostic
+    description: >
+      Unseen problems authored by the Arm B researcher; separates house-style adaptation
+      (Arm B beats Arm C here only) from genuine transferable judgment (Arm C beats Arm A and
+      Arm B on unseen_researcher_unseen_problem).
+
+decision_rules:
+  min_transfer_margin_over_prose: 0.03
+  min_transfer_margin_over_single_researcher: 0.02
+  min_bootstrap_ci_lower_bound: 0.0
+  verdicts:
+    TRANSFER_CONFIRMED: >
+      multi_researcher_traces beats both generic_research_prose (by >= min_transfer_margin_over_prose)
+      and single_researcher_traces (by >= min_transfer_margin_over_single_researcher) on composite
+      decision score over unseen_researcher_unseen_problem with positive paired bootstrap lower bound
+      and non-regression on every individual task.
+    HOUSE_STYLE_OVERFIT: >
+      single_researcher_traces beats generic_research_prose on same_researcher_unseen_problem
+      (>= +0.03) but fails to transfer on unseen_researcher_unseen_problem while multi_researcher_traces
+      does not clear the transfer gate.
+    NO_DECISION_GAIN_OVER_PROSE: >
+      Neither trace arm clears generic_research_prose on unseen_researcher_unseen_problem despite
+      any NLL/perplexity improvement.
+    MIXED_OR_UNDERPOWERED: >
+      Point estimates or task-level checks split without clearing all transfer gates.

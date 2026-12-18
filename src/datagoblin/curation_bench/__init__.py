@@ -11,6 +11,16 @@ from .bole_tracks import (
     shared_error_report,
 )
 from .ideataste_mixture import PopulationReport, evaluate_population, evaluate_regime_populations
+from .judgment_fork import (
+    CustodyAuditReport,
+    ForkArmManifest,
+    JudgmentEvalItem,
+    JudgmentPrediction,
+    TraceSourceRecord,
+    audit_fork_experiment,
+    compare_three_arms,
+    evaluate_judgment_arm,
+)
 from .ledger import ShardLedger, ShardRecord, load_shard_ledger
 from .prospective import build_prospective_manifest, score_prospective_manifest
 from .scorers import (
@@ -29,7 +39,11 @@ from .scorers import (
 __all__ = [
     "AdditiveRidgeScorer",
     "CurationScorer",
+    "CustodyAuditReport",
     "EarlierShardConfoundScorer",
+    "ForkArmManifest",
+    "JudgmentEvalItem",
+    "JudgmentPrediction",
     "NineAxisReportCard",
     "PairItem",
     "PairPrediction",
@@ -42,9 +56,13 @@ __all__ = [
     "SourceCountBaseline",
     "SourceEntropyBaseline",
     "StageDetrendedRidgeScorer",
+    "TraceSourceRecord",
+    "audit_fork_experiment",
     "build_default_scorers",
     "build_pair_bank",
     "build_prospective_manifest",
+    "compare_three_arms",
+    "evaluate_judgment_arm",
     "evaluate_population",
     "evaluate_regime_populations",
     "evaluate_scorer",
