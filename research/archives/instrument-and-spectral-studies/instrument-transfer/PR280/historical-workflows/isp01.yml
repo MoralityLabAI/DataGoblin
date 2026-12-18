@@ -1,0 +1,97 @@
+name: ISP-01 finite polynomial reach
+
+on:
+  push:
+    branches: [research/isp01-polynomial-reach-20261203]
+    paths:
+      - research/isp01/**
+      - papers/2026/isp-hilbert-spaces/**
+      - tests/test_isp01*.py
+      - .github/workflows/isp01.yml
+      - pyproject.toml
+  pull_request:
+    paths:
+      - research/isp01/**
+      - papers/2026/isp-hilbert-spaces/**
+      - tests/test_isp01*.py
+      - .github/workflows/isp01.yml
+      - pyproject.toml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isp01-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  finite-experiments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU experiment dependencies
+        run: python -m pip install -e ".[dev,isp01]"
+      - name: Check verifier and mathematical controls
+        run: |
+          python -m pytest tests/test_isp01.py tests/test_isp01_sources.py
+          ruff check research/isp01 tests/test_isp01.py tests/test_isp01_sources.py
+      - name: Replay public fixtures under a wall-time cap
+        run: |
+          timeout --signal=TERM --kill-after=5s 25s \
+            python -m research.isp01.run --with-paper-step --plot --output artifacts/isp01
+          python -m research.isp01.intake --output artifacts/isp01/research_taste.train.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isp01-finite-results
+          path: artifacts/isp01/
+          if-no-files-found: error
+          retention-days: 30
+
+  lean-certificates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LEAN_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: isp01-lean-${{ runner.os }}-${{ hashFiles('research/isp01/lean/lean-toolchain') }}
+      - name: Install pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl --proto '=https' --tlsv1.2 -fsSL \
+              https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+              -o /tmp/isp01-elan-init.sh
+            sh /tmp/isp01-elan-init.sh -y --default-toolchain none
+          fi
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.34.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Kernel-check finite statements and audit axioms
+        working-directory: research/isp01/lean
+        run: |
+          mkdir -p ../../../artifacts/isp01-lean
+          timeout --signal=TERM --kill-after=5s 60s \
+            python check.py > ../../../artifacts/isp01-lean/receipt.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isp01-lean-certificates
+          path: artifacts/isp01-lean/
+          if-no-files-found: error
+          retention-days: 30
