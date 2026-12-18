@@ -1,0 +1,99 @@
+{
+  "schema": "triad_loop_01.dyad_router_eval.v1",
+  "hardware": "Zero-VRAM AMD XDNA2 NPU Convergence Router (Huginn tau_lock -> Basil-1B / Aleph-A-1B)",
+  "primary_arms": {
+    "huginn": "huginn_0125_npu_r8_compress_anchor_4",
+    "basil": "basil_1b_gated_of_R4_nothink",
+    "aleph": "aleph_a_1b_s90_short_prompted"
+  },
+  "disagreement_contingency": {
+    "total_paired_items": 264,
+    "both_correct": 28,
+    "huginn_only_correct": 22,
+    "basil_only_correct": 71,
+    "both_wrong": 143,
+    "exported_short_verified_pack_count": 77,
+    "pack_sha256": "f2f07862436a689b016364c18e82cf8e03e9fa47df6ba856f2bc0e31ba078282"
+  },
+  "calibration_split_n": 132,
+  "holdout_split_n": 132,
+  "calibrated_tau_threshold": 2,
+  "calibrated_cal_accuracy": 0.447,
+  "calibrated_policy_by_bench": {
+    "ARC-Challenge": "tau_route",
+    "GPQA-Diamond": "aleph",
+    "GSM8K": "tau_route",
+    "HumanEval": "tau_route",
+    "MATH-500": "tau_route",
+    "MBPP": "tau_route",
+    "MMLU-Pro-STEM": "aleph",
+    "OpenBookQA-Closed": "huginn",
+    "OpenBookQA-Open": "tau_route",
+    "boolean_repair": "aleph",
+    "varchain": "tau_route"
+  },
+  "holdout_comparison": {
+    "standalone_huginn_npu": {
+      "accuracy": 0.1742,
+      "mean_active_gflops_tok": 35.04
+    },
+    "standalone_basil_npu": {
+      "accuracy": 0.3485,
+      "mean_active_gflops_tok": 3.28
+    },
+    "standalone_aleph_a_1b": {
+      "accuracy": 0.1288,
+      "mean_active_gflops_tok": 3.55
+    },
+    "pure_tau_lock_router": {
+      "accuracy": 0.3485,
+      "mean_active_gflops_tok": 3.28
+    },
+    "calibrated_npu_dyad_router": {
+      "accuracy": 0.3409,
+      "mean_active_gflops_tok": 6.24
+    },
+    "triad_oracle_upper_bound": {
+      "accuracy": 0.447
+    }
+  },
+  "secondary_basil_tsd_comparison": {
+    "basil_arm": "basil_1b_tsd_gated_of_R4_nothink",
+    "disagreement_contingency": {
+      "total_paired_items": 264,
+      "both_correct": 26,
+      "huginn_only_correct": 24,
+      "basil_only_correct": 57,
+      "both_wrong": 157,
+      "exported_short_verified_pack_count": 34
+    },
+    "calibrated_tau_threshold": 2,
+    "calibrated_cal_accuracy": 0.4167,
+    "holdout_comparison": {
+      "standalone_huginn_npu": {
+        "accuracy": 0.1742,
+        "mean_active_gflops_tok": 35.04
+      },
+      "standalone_basil_npu": {
+        "accuracy": 0.2652,
+        "mean_active_gflops_tok": 3.28
+      },
+      "standalone_aleph_a_1b": {
+        "accuracy": 0.1288,
+        "mean_active_gflops_tok": 3.55
+      },
+      "pure_tau_lock_router": {
+        "accuracy": 0.2652,
+        "mean_active_gflops_tok": 3.28
+      },
+      "calibrated_npu_dyad_router": {
+        "accuracy": 0.2879,
+        "mean_active_gflops_tok": 6.24
+      },
+      "triad_oracle_upper_bound": {
+        "accuracy": 0.4091
+      }
+    }
+  },
+  "sha256": "60649b00e176de473b0e1fbcfa28972847686ad971aed125361a19c080ecf772"
+}
