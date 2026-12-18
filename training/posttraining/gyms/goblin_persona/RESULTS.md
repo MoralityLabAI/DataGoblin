@@ -25,7 +25,7 @@ Lane breakdown across the `256` SFT rows (`136` goblin / `120` plain):
 
 ## 2. Offline Certification Gym & Constructed Controls (`evidence/receipt.json`)
 
-Receipt digest: `f3060322edc574333a98d8a98fc3887995967850af5ed866be6734cf8f40f0f7` (independently verified via `datagoblin goblin-persona replay --receipt training/posttraining/gyms/goblin_persona/evidence/receipt.json`, `weights_loaded: false`, `network_used: false`, `promotion_authorized: false`).
+Receipt digest: `c9bfe428399958c52e969679bc9a50a92d3d4e14cd5600508ab0e9cda6059827` (independently verified via `datagoblin goblin-persona replay --receipt training/posttraining/gyms/goblin_persona/evidence/receipt.json`, `weights_loaded: false`, `network_used: false`, `promotion_authorized: false`).
 
 ### Constructed behavioral controls (`6 / 6` discriminated)
 
