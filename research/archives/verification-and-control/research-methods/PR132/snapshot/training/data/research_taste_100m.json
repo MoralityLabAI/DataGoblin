@@ -1,0 +1,207 @@
+{
+  "schema": "dg-research-taste-plan-v1",
+  "date": "2026-11-29",
+  "status": "discovery_pending_admission",
+  "training_ready": false,
+  "target_unique_tokens": 100000000,
+  "accepted_unique_tokens": null,
+  "admitted_processed_positions": 0,
+  "active_parent_manifest": "aleph_10b_mix.json",
+  "budget_policy": "Within existing 10B target; each admitted processed position debited once from parent lane, never add to total. Unique tokens and processed positions separate. No change to active stages without approved integration.",
+  "tokenizer": {
+    "name": "SmolLM2",
+    "sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "vocab": 49152
+  },
+  "lanes": [
+    {
+      "id": "peer_review_revision",
+      "target_unique_tokens": 30000000,
+      "parent_lane": "scientific_papers",
+      "sources": [
+        {
+          "url": "https://huggingface.co/datasets/Daoze/ReviewRebuttal",
+          "status": "priority_candidate",
+          "notes": "Start with reviews_parquet and rebuttals_parquet; avoid repeated full-paper context; card Apache-2.0, underlying rights unresolved; union official test IDs across both tasks."
+        },
+        {
+          "url": "https://github.com/allenai/PeerRead",
+          "status": "fallback_candidate",
+          "notes": "Check overlap by paper, review and upstream ID."
+        },
+        {
+          "url": "https://huggingface.co/datasets/P0u4a/paper_reviews",
+          "status": "discovery_only",
+          "notes": "Check lineage and rights before use."
+        },
+        {
+          "url": "https://huggingface.co/datasets/M2L-Lab/Novelty-Reviewer-Dataset",
+          "status": "quarantine",
+          "notes": "Reported noncommercial restriction; verify exact terms and intended use."
+        }
+      ]
+    },
+    {
+      "id": "research_math",
+      "target_unique_tokens": 20000000,
+      "parent_lane": "informal_math",
+      "sources": [
+        {
+          "url": "https://huggingface.co/datasets/math-ai/StackMathQA",
+          "status": "priority_candidate",
+          "notes": "90,645 grouped MathOverflow questions; use original post IDs, author attribution and date-dependent upstream CC BY-SA terms; grouped preprocessed rows may lack provenance; join metadata or quarantine. Supplement with stats and physics research-level discussions."
+        }
+      ]
+    },
+    {
+      "id": "scientific_evidence",
+      "target_unique_tokens": 15000000,
+      "parent_lane": "scientific_papers",
+      "sources": [
+        {
+          "url": "https://github.com/elifesciences/elife-article-xml",
+          "status": "priority_candidate",
+          "notes": "Reviewed preprints and versioned articles, retain assessment and public review where present; article CC BY/CC0 per publisher, check individual components."
+        },
+        {
+          "url": "https://github.com/OpenEvalProject/evals",
+          "status": "discovery_only",
+          "notes": "Verify extracted claim/evaluation alignment, licensing and duplication with eLife."
+        }
+      ]
+    },
+    {
+      "id": "research_essays",
+      "target_unique_tokens": 10000000,
+      "parent_lane": "educational_reference",
+      "sources": [
+        {
+          "url": "https://distill.pub/",
+          "status": "discovery_only"
+        },
+        {
+          "url": "https://terrytao.wordpress.com/",
+          "status": "discovery_only"
+        },
+        {
+          "url": "https://gowers.wordpress.com/",
+          "status": "discovery_only"
+        },
+        {
+          "url": "https://www.alignmentforum.org/",
+          "status": "discovery_only"
+        },
+        {
+          "url": "https://github.com/papers-we-love/papers-we-love",
+          "status": "discovery_only",
+          "notes": "Index only; independently review paper rights."
+        }
+      ]
+    },
+    {
+      "id": "collaborative_discovery",
+      "target_unique_tokens": 10000000,
+      "parent_lane": "informal_math",
+      "sources": [
+        {
+          "url": "https://polymathprojects.org/",
+          "status": "discovery_only",
+          "notes": "Chronological project threads, author/date provenance, rights review. Entire project is a root."
+        },
+        {
+          "url": "https://www.openproblemgarden.org/",
+          "status": "discovery_only",
+          "notes": "Problem statements and status; confirm site availability, rights and chronology."
+        }
+      ]
+    },
+    {
+      "id": "research_trajectories",
+      "target_unique_tokens": 8000000,
+      "parent_lane": "open_reasoning",
+      "sources": [
+        {
+          "url": "https://huggingface.co/datasets/aayambansall/OpenDiscoveryTrace",
+          "status": "discovery_only",
+          "notes": "Verify teacher origin, data terms, benchmark ancestry and outcomes."
+        },
+        {
+          "url": "https://github.com/prometheus-eval/into-the-unknown",
+          "status": "evaluation_only",
+          "notes": "15 roots; all 135 outcomes and derived trajectories excluded from train unless explicitly decommissioned as evaluation. Repo Apache-2.0 excludes original papers' separate terms."
+        },
+        {
+          "url": "https://github.com/openai/frontier-evals/tree/main/project/paperbench",
+          "status": "evaluation_only"
+        },
+        {
+          "url": "https://github.com/OSU-NLP-Group/ScienceAgentBench",
+          "status": "evaluation_only"
+        },
+        {
+          "url": "https://blade-bench.github.io/",
+          "status": "evaluation_only"
+        },
+        {
+          "url": "https://huggingface.co/datasets/ankilok/ResearchBench",
+          "status": "evaluation_only"
+        },
+        {
+          "url": "https://huggingface.co/datasets/InternScience/ResearchClawBench",
+          "status": "evaluation_only"
+        }
+      ]
+    },
+    {
+      "id": "replication_failures",
+      "target_unique_tokens": 5000000,
+      "parent_lane": "scientific_papers",
+      "sources": [
+        {
+          "url": "https://reproducible.cs.princeton.edu/",
+          "status": "discovery_only",
+          "notes": "Leakage taxonomy and case index; obtain rights-cleared individual papers and correction records. Never infer misconduct from failure."
+        }
+      ]
+    },
+    {
+      "id": "expert_idea_judgment",
+      "target_unique_tokens": 2000000,
+      "parent_lane": "scientific_papers",
+      "sources": [
+        {
+          "url": "https://github.com/NoviScl/AI-Researcher",
+          "status": "priority_candidate",
+          "notes": "reviews_ideation, reviews_execution and linked proposals; 43 executed ideas; review linked data rights separately; retain paired before/after observations; split by topic and idea lineage."
+        },
+        {
+          "url": "https://github.com/artificial-scientist-lab/SciMuse",
+          "status": "external_evaluation_only",
+          "notes": "Main personalized questions and ratings private; public artifacts separate and require independent rights and leakage review; no quota credit for private benchmark."
+        }
+      ]
+    }
+  ],
+  "split_policy": {
+    "train": 0.8,
+    "dev": 0.1,
+    "test": 0.1,
+    "unit": "connected root/lineage component",
+    "official_holdouts": "exclude entire official benchmark roots and all descendants from training; preserve stronger upstream restrictions",
+    "seed": "dg-research-taste-v1",
+    "max_presentations_per_root": 4
+  },
+  "required_receipts": [
+    "source revision and upstream IDs",
+    "per-component rights and attribution",
+    "PII/secret screening",
+    "canonical and near-duplicate hashes",
+    "root-level custody",
+    "frozen tokenizer count",
+    "claim-specific evidence authority",
+    "accepted/shortfall/rejected counts"
+  ],
+  "benchmark_exclusion": "All evaluation-only sources and descendants, plus native sealed DG roots, stay out of training. Unknown rights or origin quarantine.",
+  "paid_compute_authorized": false,
+  "raw_payload_commit": false
+}

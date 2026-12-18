@@ -1,0 +1,69 @@
+name: NoCoT native Aleph recovery
+on:
+  push:
+    branches: [research/nocot-transfer-development]
+    paths: ['research/nocot_distillation/qualify.py', '.github/workflows/nocot-aleph-qualification.yml']
+permissions:
+  actions: read
+  contents: read
+env:
+  OMP_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  CUDA_VISIBLE_DEVICES: ''
+jobs:
+  native:
+    if: "!contains(github.event.head_commit.message, '[report-only]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [151,163]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: research/nocot_distillation
+      - uses: actions/checkout@v4
+        with:
+          ref: 82b88c8592c69fa209b57ef4dac2040db127f278
+          persist-credentials: false
+          path: .deps/native
+          sparse-checkout: |
+            Agonist/bpd_infer
+            Aleph
+            src
+            scripts/research_v2
+      - uses: actions/checkout@v4
+        with:
+          repository: MoralityLabAI/LoopedTransformers
+          ref: 9052a53f013091dca15019d953a231aad924f113
+          persist-credentials: false
+          path: .deps/lt
+          sparse-checkout: research_gym/nocot_recurrence_01
+      - uses: actions/download-artifact@v4
+        with:
+          repository: MoralityLabAI/LoopedTransformers
+          run-id: 46890949274
+          name: nocot-dg-46890949274-1
+          path: handoff
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r .deps/lt/research_gym/nocot_recurrence_01/requirements-ci.txt
+      - env:
+          SEED: ${{ matrix.seed }}
+          PYTHONPATH: .deps/native:.deps/lt
+        run: |
+          mkdir capture
+          set -eo pipefail
+          python .deps/lt/research_gym/nocot_recurrence_01/bounded_run.py -- python research/nocot_distillation/qualify.py "$SEED" 2>&1 | tee capture/worker.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aleph-native-${{ matrix.seed }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: capture
