@@ -26,7 +26,8 @@ LANES = (
 )
 
 # Verified eval records for shard_54..shard_82 (from HF commits, TPU summary JSONLs, and A100 logs).
-# Each entry records exact dev_panel_gold (65,536 pos/lane, sha256=727c93abc865f5e53194654253763479c4bb6179eb8e2c9e29017384c9f10da7).
+# Each entry records exact dev_panel_gold (65,536 pos/lane).
+# Panel SHA-256: 727c93abc865f5e53194654253763479c4bb6179eb8e2c9e29017384c9f10da7.
 POST53_CANONICAL: list[dict[str, Any]] = [
     {
         "shard": 55, "round": "round_A53", "mode": "1to1", "anchor": 53,
@@ -130,66 +131,392 @@ POST53_CANONICAL: list[dict[str, Any]] = [
 # parent_type: "unmerged_prev" means direct unmerged->unmerged single-shard delta (zero SWA confound!);
 #              "merged_anchor" means leg-1 away from a merged canonical anchor (subject to constant-LR SWA bounce).
 POST53_WORKERS: list[dict[str, Any]] = [
-    {"shard": 54, "worker": "TPU", "round": "round_A53", "parent_shard": 53, "parent_type": "unmerged_prev", "overall_nll": 2.215076,
-     "per_lane_dev": {"open_swe_resolved": 1.544466, "openthoughts3_gold": 1.625314, "research_taste_gold": 3.269674, "teichai_frontier_gold": 2.421101}},
-    {"shard": 55, "worker": "A100", "round": "round_A53", "parent_shard": 53, "parent_type": "unmerged_prev", "overall_nll": 2.222418,
-     "per_lane_dev": {"open_swe_resolved": 1.560819, "openthoughts3_gold": 1.621658, "research_taste_gold": 3.279130, "teichai_frontier_gold": 2.428313}},
-    {"shard": 56, "worker": "G4", "round": "round_A55", "parent_shard": 55, "parent_type": "merged_anchor", "overall_nll": 2.199866,
-     "per_lane_dev": {"open_swe_resolved": 1.535326, "openthoughts3_gold": 1.606582, "research_taste_gold": 3.265981, "teichai_frontier_gold": 2.391828}},
-    {"shard": 57, "worker": "G4", "round": "round_A55", "parent_shard": 56, "parent_type": "unmerged_prev", "overall_nll": 2.212543,
-     "per_lane_dev": {"open_swe_resolved": 1.546216, "openthoughts3_gold": 1.620517, "research_taste_gold": 3.276272, "teichai_frontier_gold": 2.407419}},
-    {"shard": 58, "worker": "TPU", "round": "round_A55", "parent_shard": 55, "parent_type": "merged_anchor", "overall_nll": 2.207548,
-     "per_lane_dev": {"open_swe_resolved": 1.537323, "openthoughts3_gold": 1.615249, "research_taste_gold": 3.265174, "teichai_frontier_gold": 2.412696}},
-    {"shard": 59, "worker": "G4", "round": "round_A58", "parent_shard": 58, "parent_type": "merged_anchor", "overall_nll": 2.200460,
-     "per_lane_dev": {"open_swe_resolved": 1.528549, "openthoughts3_gold": 1.609401, "research_taste_gold": 3.264272, "teichai_frontier_gold": 2.399867}},
-    {"shard": 60, "worker": "G4", "round": "round_A58", "parent_shard": 59, "parent_type": "unmerged_prev", "overall_nll": 2.203844,
-     "per_lane_dev": {"open_swe_resolved": 1.537643, "openthoughts3_gold": 1.608184, "research_taste_gold": 3.265272, "teichai_frontier_gold": 2.404527}},
-    {"shard": 61, "worker": "G4", "round": "round_A58", "parent_shard": 60, "parent_type": "unmerged_prev", "overall_nll": 2.207114,
-     "per_lane_dev": {"open_swe_resolved": 1.536877, "openthoughts3_gold": 1.612411, "research_taste_gold": 3.272147, "teichai_frontier_gold": 2.407273}},
-    {"shard": 62, "worker": "TPU", "round": "round_A58", "parent_shard": 58, "parent_type": "merged_anchor", "overall_nll": 2.204104,
-     "per_lane_dev": {"open_swe_resolved": 1.540607, "openthoughts3_gold": 1.615142, "research_taste_gold": 3.262998, "teichai_frontier_gold": 2.397917}},
-    {"shard": 63, "worker": "G4", "round": "round_A62", "parent_shard": 62, "parent_type": "merged_anchor", "overall_nll": 2.196642,
-     "per_lane_dev": {"open_swe_resolved": 1.534471, "openthoughts3_gold": 1.599716, "research_taste_gold": 3.257501, "teichai_frontier_gold": 2.395129}},
-    {"shard": 64, "worker": "G4", "round": "round_A62", "parent_shard": 63, "parent_type": "unmerged_prev", "overall_nll": 2.202154,
-     "per_lane_dev": {"open_swe_resolved": 1.536833, "openthoughts3_gold": 1.606627, "research_taste_gold": 3.256198, "teichai_frontier_gold": 2.409208}},
-    {"shard": 65, "worker": "G4", "round": "round_A62", "parent_shard": 64, "parent_type": "unmerged_prev", "overall_nll": 2.200643,
-     "per_lane_dev": {"open_swe_resolved": 1.540232, "openthoughts3_gold": 1.601862, "research_taste_gold": 3.251393, "teichai_frontier_gold": 2.409333}},
-    {"shard": 66, "worker": "TPU", "round": "round_A62", "parent_shard": 62, "parent_type": "merged_anchor", "overall_nll": 2.194938,
-     "per_lane_dev": {"open_swe_resolved": 1.530064, "openthoughts3_gold": 1.606337, "research_taste_gold": 3.257061, "teichai_frontier_gold": 2.386541}},
-    {"shard": 69, "worker": "G4", "round": "round_A66", "parent_shard": 68, "parent_type": "unmerged_missing_prev", "overall_nll": 2.203250,
-     "per_lane_dev": {"open_swe_resolved": 1.542062, "openthoughts3_gold": 1.597437, "research_taste_gold": 3.272789, "teichai_frontier_gold": 2.400964}},
-    {"shard": 70, "worker": "TPU", "round": "round_A66", "parent_shard": 66, "parent_type": "merged_anchor", "overall_nll": 2.186416,
-     "per_lane_dev": {"open_swe_resolved": 1.519756, "openthoughts3_gold": 1.597438, "research_taste_gold": 3.245436, "teichai_frontier_gold": 2.383286}},
-    {"shard": 71, "worker": "G4", "round": "round_A70", "parent_shard": 70, "parent_type": "merged_anchor", "overall_nll": 2.182746,
-     "per_lane_dev": {"open_swe_resolved": 1.524615, "openthoughts3_gold": 1.587678, "research_taste_gold": 3.234012, "teichai_frontier_gold": 2.384929}},
-    {"shard": 72, "worker": "TPU", "round": "round_A70", "parent_shard": 70, "parent_type": "merged_anchor", "overall_nll": 2.195811,
-     "per_lane_dev": {"open_swe_resolved": 1.548055, "openthoughts3_gold": 1.590193, "research_taste_gold": 3.240402, "teichai_frontier_gold": 2.404840}},
-    {"shard": 73, "worker": "A100", "round": "round_A70_promo", "parent_shard": 71, "parent_type": "unmerged_prev", "overall_nll": 2.197623,
-     "per_lane_dev": {"open_swe_resolved": 1.538470, "openthoughts3_gold": 1.588250, "research_taste_gold": 3.258000, "teichai_frontier_gold": 2.406030}},
-    {"shard": 74, "worker": "A100", "round": "round_A73", "parent_shard": 73, "parent_type": "merged_anchor", "overall_nll": 2.178346,
-     "per_lane_dev": {"open_swe_resolved": 1.511820, "openthoughts3_gold": 1.584310, "research_taste_gold": 3.238240, "teichai_frontier_gold": 2.379270}},
-    {"shard": 75, "worker": "A100", "round": "round_A73", "parent_shard": 74, "parent_type": "unmerged_prev", "overall_nll": 2.196070,
-     "per_lane_dev": {"open_swe_resolved": 1.557320, "openthoughts3_gold": 1.580830, "research_taste_gold": 3.254390, "teichai_frontier_gold": 2.391990}},
-    {"shard": 76, "worker": "TPU", "round": "round_A73", "parent_shard": 73, "parent_type": "merged_anchor", "overall_nll": 2.197570,
-     "per_lane_dev": {"open_swe_resolved": 1.546457, "openthoughts3_gold": 1.586835, "research_taste_gold": 3.252945, "teichai_frontier_gold": 2.404293}},
-    {"shard": 77, "worker": "A100", "round": "round_A76", "parent_shard": 76, "parent_type": "merged_anchor", "overall_nll": 2.199388,
-     "per_lane_dev": {"open_swe_resolved": 1.524620, "openthoughts3_gold": 1.627040, "research_taste_gold": 3.226900, "teichai_frontier_gold": 2.419250}},
-    {"shard": 78, "worker": "A100", "round": "round_A76", "parent_shard": 77, "parent_type": "unmerged_prev", "overall_nll": 2.174594,
-     "per_lane_dev": {"open_swe_resolved": 1.519060, "openthoughts3_gold": 1.638160, "research_taste_gold": 3.183050, "teichai_frontier_gold": 2.358350}},
-    {"shard": 79, "worker": "TPU", "round": "round_A76", "parent_shard": 76, "parent_type": "merged_anchor", "overall_nll": 2.171166,
-     "per_lane_dev": {"open_swe_resolved": 1.498952, "openthoughts3_gold": 1.671159, "research_taste_gold": 3.171425, "teichai_frontier_gold": 2.343365}},
-    {"shard": 80, "worker": "A100", "round": "round_A79", "parent_shard": 79, "parent_type": "merged_anchor", "overall_nll": 2.153143,
-     "per_lane_dev": {"open_swe_resolved": 1.498200, "openthoughts3_gold": 1.634840, "research_taste_gold": 3.153820, "teichai_frontier_gold": 2.325950}},
-    {"shard": 81, "worker": "A100", "round": "round_A79", "parent_shard": 80, "parent_type": "unmerged_prev", "overall_nll": 2.150279,
-     "per_lane_dev": {"open_swe_resolved": 1.510430, "openthoughts3_gold": 1.633460, "research_taste_gold": 3.142710, "teichai_frontier_gold": 2.314750}},
-    {"shard": 82, "worker": "TPU", "round": "round_A79", "parent_shard": 79, "parent_type": "merged_anchor", "overall_nll": 2.162791,
-     "per_lane_dev": {"open_swe_resolved": 1.502055, "openthoughts3_gold": 1.634312, "research_taste_gold": 3.185191, "teichai_frontier_gold": 2.329848}},
+    {
+        "shard": 54,
+        "worker": "TPU",
+        "round": "round_A53",
+        "parent_shard": 53,
+        "parent_type": "unmerged_prev",
+        "overall_nll": 2.215076,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.544466,
+            "openthoughts3_gold": 1.625314,
+            "research_taste_gold": 3.269674,
+            "teichai_frontier_gold": 2.421101,
+        },
+    },
+    {
+        "shard": 55,
+        "worker": "A100",
+        "round": "round_A53",
+        "parent_shard": 53,
+        "parent_type": "unmerged_prev",
+        "overall_nll": 2.222418,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.560819,
+            "openthoughts3_gold": 1.621658,
+            "research_taste_gold": 3.279130,
+            "teichai_frontier_gold": 2.428313,
+        },
+    },
+    {
+        "shard": 56,
+        "worker": "G4",
+        "round": "round_A55",
+        "parent_shard": 55,
+        "parent_type": "merged_anchor",
+        "overall_nll": 2.199866,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.535326,
+            "openthoughts3_gold": 1.606582,
+            "research_taste_gold": 3.265981,
+            "teichai_frontier_gold": 2.391828,
+        },
+    },
+    {
+        "shard": 57,
+        "worker": "G4",
+        "round": "round_A55",
+        "parent_shard": 56,
+        "parent_type": "unmerged_prev",
+        "overall_nll": 2.212543,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.546216,
+            "openthoughts3_gold": 1.620517,
+            "research_taste_gold": 3.276272,
+            "teichai_frontier_gold": 2.407419,
+        },
+    },
+    {
+        "shard": 58,
+        "worker": "TPU",
+        "round": "round_A55",
+        "parent_shard": 55,
+        "parent_type": "merged_anchor",
+        "overall_nll": 2.207548,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.537323,
+            "openthoughts3_gold": 1.615249,
+            "research_taste_gold": 3.265174,
+            "teichai_frontier_gold": 2.412696,
+        },
+    },
+    {
+        "shard": 59,
+        "worker": "G4",
+        "round": "round_A58",
+        "parent_shard": 58,
+        "parent_type": "merged_anchor",
+        "overall_nll": 2.200460,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.528549,
+            "openthoughts3_gold": 1.609401,
+            "research_taste_gold": 3.264272,
+            "teichai_frontier_gold": 2.399867,
+        },
+    },
+    {
+        "shard": 60,
+        "worker": "G4",
+        "round": "round_A58",
+        "parent_shard": 59,
+        "parent_type": "unmerged_prev",
+        "overall_nll": 2.203844,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.537643,
+            "openthoughts3_gold": 1.608184,
+            "research_taste_gold": 3.265272,
+            "teichai_frontier_gold": 2.404527,
+        },
+    },
+    {
+        "shard": 61,
+        "worker": "G4",
+        "round": "round_A58",
+        "parent_shard": 60,
+        "parent_type": "unmerged_prev",
+        "overall_nll": 2.207114,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.536877,
+            "openthoughts3_gold": 1.612411,
+            "research_taste_gold": 3.272147,
+            "teichai_frontier_gold": 2.407273,
+        },
+    },
+    {
+        "shard": 62,
+        "worker": "TPU",
+        "round": "round_A58",
+        "parent_shard": 58,
+        "parent_type": "merged_anchor",
+        "overall_nll": 2.204104,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.540607,
+            "openthoughts3_gold": 1.615142,
+            "research_taste_gold": 3.262998,
+            "teichai_frontier_gold": 2.397917,
+        },
+    },
+    {
+        "shard": 63,
+        "worker": "G4",
+        "round": "round_A62",
+        "parent_shard": 62,
+        "parent_type": "merged_anchor",
+        "overall_nll": 2.196642,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.534471,
+            "openthoughts3_gold": 1.599716,
+            "research_taste_gold": 3.257501,
+            "teichai_frontier_gold": 2.395129,
+        },
+    },
+    {
+        "shard": 64,
+        "worker": "G4",
+        "round": "round_A62",
+        "parent_shard": 63,
+        "parent_type": "unmerged_prev",
+        "overall_nll": 2.202154,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.536833,
+            "openthoughts3_gold": 1.606627,
+            "research_taste_gold": 3.256198,
+            "teichai_frontier_gold": 2.409208,
+        },
+    },
+    {
+        "shard": 65,
+        "worker": "G4",
+        "round": "round_A62",
+        "parent_shard": 64,
+        "parent_type": "unmerged_prev",
+        "overall_nll": 2.200643,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.540232,
+            "openthoughts3_gold": 1.601862,
+            "research_taste_gold": 3.251393,
+            "teichai_frontier_gold": 2.409333,
+        },
+    },
+    {
+        "shard": 66,
+        "worker": "TPU",
+        "round": "round_A62",
+        "parent_shard": 62,
+        "parent_type": "merged_anchor",
+        "overall_nll": 2.194938,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.530064,
+            "openthoughts3_gold": 1.606337,
+            "research_taste_gold": 3.257061,
+            "teichai_frontier_gold": 2.386541,
+        },
+    },
+    {
+        "shard": 69,
+        "worker": "G4",
+        "round": "round_A66",
+        "parent_shard": 68,
+        "parent_type": "unmerged_missing_prev",
+        "overall_nll": 2.203250,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.542062,
+            "openthoughts3_gold": 1.597437,
+            "research_taste_gold": 3.272789,
+            "teichai_frontier_gold": 2.400964,
+        },
+    },
+    {
+        "shard": 70,
+        "worker": "TPU",
+        "round": "round_A66",
+        "parent_shard": 66,
+        "parent_type": "merged_anchor",
+        "overall_nll": 2.186416,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.519756,
+            "openthoughts3_gold": 1.597438,
+            "research_taste_gold": 3.245436,
+            "teichai_frontier_gold": 2.383286,
+        },
+    },
+    {
+        "shard": 71,
+        "worker": "G4",
+        "round": "round_A70",
+        "parent_shard": 70,
+        "parent_type": "merged_anchor",
+        "overall_nll": 2.182746,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.524615,
+            "openthoughts3_gold": 1.587678,
+            "research_taste_gold": 3.234012,
+            "teichai_frontier_gold": 2.384929,
+        },
+    },
+    {
+        "shard": 72,
+        "worker": "TPU",
+        "round": "round_A70",
+        "parent_shard": 70,
+        "parent_type": "merged_anchor",
+        "overall_nll": 2.195811,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.548055,
+            "openthoughts3_gold": 1.590193,
+            "research_taste_gold": 3.240402,
+            "teichai_frontier_gold": 2.404840,
+        },
+    },
+    {
+        "shard": 73,
+        "worker": "A100",
+        "round": "round_A70_promo",
+        "parent_shard": 71,
+        "parent_type": "unmerged_prev",
+        "overall_nll": 2.197623,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.538470,
+            "openthoughts3_gold": 1.588250,
+            "research_taste_gold": 3.258000,
+            "teichai_frontier_gold": 2.406030,
+        },
+    },
+    {
+        "shard": 74,
+        "worker": "A100",
+        "round": "round_A73",
+        "parent_shard": 73,
+        "parent_type": "merged_anchor",
+        "overall_nll": 2.178346,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.511820,
+            "openthoughts3_gold": 1.584310,
+            "research_taste_gold": 3.238240,
+            "teichai_frontier_gold": 2.379270,
+        },
+    },
+    {
+        "shard": 75,
+        "worker": "A100",
+        "round": "round_A73",
+        "parent_shard": 74,
+        "parent_type": "unmerged_prev",
+        "overall_nll": 2.196070,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.557320,
+            "openthoughts3_gold": 1.580830,
+            "research_taste_gold": 3.254390,
+            "teichai_frontier_gold": 2.391990,
+        },
+    },
+    {
+        "shard": 76,
+        "worker": "TPU",
+        "round": "round_A73",
+        "parent_shard": 73,
+        "parent_type": "merged_anchor",
+        "overall_nll": 2.197570,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.546457,
+            "openthoughts3_gold": 1.586835,
+            "research_taste_gold": 3.252945,
+            "teichai_frontier_gold": 2.404293,
+        },
+    },
+    {
+        "shard": 77,
+        "worker": "A100",
+        "round": "round_A76",
+        "parent_shard": 76,
+        "parent_type": "merged_anchor",
+        "overall_nll": 2.199388,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.524620,
+            "openthoughts3_gold": 1.627040,
+            "research_taste_gold": 3.226900,
+            "teichai_frontier_gold": 2.419250,
+        },
+    },
+    {
+        "shard": 78,
+        "worker": "A100",
+        "round": "round_A76",
+        "parent_shard": 77,
+        "parent_type": "unmerged_prev",
+        "overall_nll": 2.174594,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.519060,
+            "openthoughts3_gold": 1.638160,
+            "research_taste_gold": 3.183050,
+            "teichai_frontier_gold": 2.358350,
+        },
+    },
+    {
+        "shard": 79,
+        "worker": "TPU",
+        "round": "round_A76",
+        "parent_shard": 76,
+        "parent_type": "merged_anchor",
+        "overall_nll": 2.171166,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.498952,
+            "openthoughts3_gold": 1.671159,
+            "research_taste_gold": 3.171425,
+            "teichai_frontier_gold": 2.343365,
+        },
+    },
+    {
+        "shard": 80,
+        "worker": "A100",
+        "round": "round_A79",
+        "parent_shard": 79,
+        "parent_type": "merged_anchor",
+        "overall_nll": 2.153143,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.498200,
+            "openthoughts3_gold": 1.634840,
+            "research_taste_gold": 3.153820,
+            "teichai_frontier_gold": 2.325950,
+        },
+    },
+    {
+        "shard": 81,
+        "worker": "A100",
+        "round": "round_A79",
+        "parent_shard": 80,
+        "parent_type": "unmerged_prev",
+        "overall_nll": 2.150279,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.510430,
+            "openthoughts3_gold": 1.633460,
+            "research_taste_gold": 3.142710,
+            "teichai_frontier_gold": 2.314750,
+        },
+    },
+    {
+        "shard": 82,
+        "worker": "TPU",
+        "round": "round_A79",
+        "parent_shard": 79,
+        "parent_type": "merged_anchor",
+        "overall_nll": 2.162791,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.502055,
+            "openthoughts3_gold": 1.634312,
+            "research_taste_gold": 3.185191,
+            "teichai_frontier_gold": 2.329848,
+        },
+    },
 ]
 
 
 def load_shard_compositions(receipt_root: Path) -> dict[int, dict[str, Any]]:
     comps: dict[int, dict[str, Any]] = {}
-    for rp in sorted(receipt_root.glob("shard_*/ADMISSION_RECEIPT.json"), key=lambda p: int(p.parent.name.split("_")[1])):
+    for rp in sorted(
+        receipt_root.glob("shard_*/ADMISSION_RECEIPT.json"), key=lambda p: int(p.parent.name.split("_")[1])
+    ):
         snum = int(rp.parent.name.split("_")[1])
         d = json.loads(rp.read_text(encoding="utf-8"))
         lanes: dict[str, int] = {}
@@ -230,7 +557,9 @@ def load_shard_compositions(receipt_root: Path) -> dict[int, dict[str, Any]]:
             "total_positions": total_pos,
             "lanes_M": {k: round(v / 1e6, 3) for k, v in sorted(lanes.items())},
             "sources_M": {k: round(v / 1e6, 3) for k, v in sorted(sources_agg.items(), key=lambda kv: -kv[1])},
-            "sources_by_lane_M": {k: round(v / 1e6, 3) for k, v in sorted(sources_by_lane.items(), key=lambda kv: -kv[1])},
+            "sources_by_lane_M": {
+                k: round(v / 1e6, 3) for k, v in sorted(sources_by_lane.items(), key=lambda kv: -kv[1])
+            },
             "personal_total_M": round(pers_total / 1e6, 3),
             "science_pdf_M": round(
                 (
@@ -257,7 +586,7 @@ def pearson(xs: list[float], ys: list[float]) -> float | None:
     vy = sum((y - my) ** 2 for y in ys)
     if vx <= 1e-12 or vy <= 1e-12:
         return None
-    cov = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+    cov = sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=False))
     return cov / math.sqrt(vx * vy)
 
 
@@ -470,7 +799,11 @@ def main() -> None:
         for k, v in comps[t_sh]["sources_M"].items():
             w_src[k] += w_tpu * v
         pers_M = round(w_src.get("personal_sieve_prose", 0.0) + w_src.get("personal_sieve_lean", 0.0), 3)
-        sci_M = round(w_src.get("common_pile_pes2o", 0.0) + w_src.get("intellect3_science", 0.0) + w_src.get("finepdfs_edu", 0.0), 3)
+        sci_M = round(
+            w_src.get("common_pile_pes2o", 0.0) + w_src.get("intellect3_science", 0.0)
+            + w_src.get("finepdfs_edu", 0.0),
+            3,
+        )
         canon_rounds.append({
             "round": c["round"],
             "mode": c["mode"],
@@ -531,7 +864,7 @@ def main() -> None:
     all_src_names = sorted({k for s in range(32, 83) for k in comps[s]["sources_M"]})
     source_corr_all: list[dict[str, Any]] = []
     source_corr_post53: list[dict[str, Any]] = []
-    for label_set, rows_sub, out_list in [
+    for _label_set, rows_sub, out_list in [
         ("shard_32_82", unified_s32_s82, source_corr_all),
         ("shard_54_82_mature", [r for r in unified_s32_s82 if r["shard"] >= 54], source_corr_post53),
     ]:
@@ -630,7 +963,11 @@ def main() -> None:
         "conventions": {
             "gain_mnats": "-1000 * (nll_after - nll_before); positive means NLL decreased (better)",
             "rttc_mean": "equal-weight mean of research_taste_gold and teichai_frontier_gold gains",
-            "deconfounding": "Separates direct unmerged->unmerged single-shard transitions, anchor-normalized leg-1 excess gains (subtracting Phase I worker-class median SWA unmerge bounce), and canonical merged-to-merged round gains per shard.",
+            "deconfounding": (
+                "Separates direct unmerged->unmerged single-shard transitions, anchor-normalized leg-1 "
+                "excess gains (subtracting Phase I worker-class median SWA unmerge bounce), and canonical "
+                "merged-to-merged round gains per shard."
+            ),
         },
         "phase1_leg1_unmerge_bounce_baseline": phase1_bounce,
         "regime_summary_s32_s82": regime_summary,
@@ -658,20 +995,34 @@ def main() -> None:
     ab_by = {r["shard"]: r for r in ablation_74_82}
     r75, r77, r78, r79, r81, r82 = ab_by[75], ab_by[77], ab_by[78], ab_by[79], ab_by[81], ab_by[82]
     lines: list[str] = [
-        "# Aleph-A-1B Shard Gain & Source Attribution Index (`shard_20`–`shard_82`)",
+        "# Aleph-A-1B Shard Gain & Source Attribution Index (`shard_20`\u2013`shard_82`)",
         "",
-        "Quantitative index mapping which pretraining shards and corpus sources produced the largest `dev_panel_gold` NLL drops on **`research_taste_gold` (`rt`)** and **`teichai_frontier_gold` (`tc`)**, built as the empirical seed for a learned data-curation scoring system.",
+        "Quantitative index mapping which pretraining shards and corpus sources produced the largest `dev_panel_gold` "
+        "NLL drops on **`research_taste_gold` (`rt`)** and **`teichai_frontier_gold` (`tc`)**, built as the empirical "
+        "seed for a learned data-curation scoring system.",
         "",
         "- **Canonical machine-readable index:** [`data/shard_gain_index.json`](data/shard_gain_index.json)",
-        "- **Eval pin:** `dev_panel_gold` (`65,536` pos/lane, SHA-256 `727c93abc865f5e53194654253763479c4bb6179eb8e2c9e29017384c9f10da7`)",
-        "- **Sign convention:** `gain (mnats) = -1000 × ΔNLL` (positive = NLL improved / dropped). `rt+tc` is the equal-weight mean of `research_taste_gold` and `teichai_frontier_gold` gains.",
-        f"- **Deconfounding:** Het DiLoCo outer averaging (`0.5/0.5`, `2/3–1/3`, `0.75/0.25`) adds `~50–70 mnats` of SWA variance cancellation on merge, while stepping away from a merged anchor on Leg-1 adds a constant-LR unmerge bounce (Phase I median: GPU `+{b_gpu['rt']*1000:.1f} mnats` `rt` / `+{b_gpu['tc']*1000:.1f} mnats` `tc`; TPU `+{b_tpu['rt']*1000:.1f} mnats` `rt` / `+{b_tpu['tc']*1000:.1f} mnats` `tc`). We therefore separate **(1) direct unmerged→unmerged single-shard transitions**, **(2) anchor-normalized Leg-1 excess gains**, and **(3) canonical merged→merged rounds per shard**.",
+        "- **Eval pin:** `dev_panel_gold` (`65,536` pos/lane, SHA-256 "
+        "`727c93abc865f5e53194654253763479c4bb6179eb8e2c9e29017384c9f10da7`)",
+        "- **Sign convention:** `gain (mnats) = -1000 \xd7 ΔNLL` (positive = NLL improved / dropped). `rt+tc` is the "
+        "equal-weight mean of `research_taste_gold` and `teichai_frontier_gold` gains.",
+        "- **Deconfounding:** Het DiLoCo outer averaging (`0.5/0.5`, `2/3\u20131/3`, `0.75/0.25`) adds "
+        "`~50\u201370 mnats` of SWA variance cancellation on merge, while stepping away from a merged anchor on "
+        f"Leg-1 adds a constant-LR unmerge bounce (Phase I median: GPU `+{b_gpu['rt']*1000:.1f} mnats` `rt` / "
+        f"`+{b_gpu['tc']*1000:.1f} mnats` `tc`; TPU `+{b_tpu['rt']*1000:.1f} mnats` `rt` / `+{b_tpu['tc']*1000:.1f} "
+        "mnats` `tc`). We therefore separate **(1) direct unmerged→unmerged single-shard transitions**, **(2) "
+        "anchor-normalized Leg-1 excess gains**, and **(3) canonical merged→merged rounds per shard**.",
         "",
-        "## 1. Headline Natural Experiment (`shard_74`–`shard_82`): What Drove the `< 2.10` Plunge?",
+        "## 1. Headline Natural Experiment (`shard_74`\u2013`shard_82`): What Drove the `< 2.10` Plunge?",
         "",
-        "At constant LR (`2.5e-4`), the corpus shifted at `shard_77` from Phase I into Phase II (`common_pile_pes2o`, `intellect3_science`, `finepdfs_edu`, SWE traces), and heavy **`personal_sieve_prose` + `personal_sieve_lean`** (`15.8M–21.1M/shard`) entered specifically on **`shard_78`–`shard_81`** before tapering to `1.3M` residual prose (`0.0M` lean) on `shard_82` and `0.0M` on `shard_83`–`shard_91`. This creates a direct natural ablation:",
+        "At constant LR (`2.5e-4`), the corpus shifted at `shard_77` from Phase I into Phase II (`common_pile_pes2o`, "
+        "`intellect3_science`, `finepdfs_edu`, SWE traces), and heavy **`personal_sieve_prose` + "
+        "`personal_sieve_lean`** (`15.8M\u201321.1M/shard`) entered specifically on **`shard_78`\u2013`shard_81`** "
+        "before tapering to `1.3M` residual prose (`0.0M` lean) on `shard_82` and `0.0M` on `shard_83`\u2013`shard_91`."
+        " This creates a direct natural ablation:",
         "",
-        "| Shard | Regime | Signal Type | `rt` gain (mnats) | `tc` gain (mnats) | `rt+tc` (mnats) | `pers_prose` | `pers_lean` | `pes2o` | `intellect3` | `finepdfs` | `SWE` | `goedel` |",
+        "| Shard | Regime | Signal Type | `rt` gain (mnats) | `tc` gain (mnats) | `rt+tc` (mnats) | `pers_prose` | "
+        "`pers_lean` | `pes2o` | `intellect3` | `finepdfs` | `SWE` | `goedel` |",
         "|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for r in ablation_74_82:
@@ -685,15 +1036,33 @@ def main() -> None:
 
     lines += [
         "",
-        "**Key causal takeaways from `shard_74`–`shard_82`:**",
-        f"1. **`shard_78` (unmerged→unmerged A100, zero SWA confound) is the #1 single-shard `rt+tc` gain in the entire pretraining run (`{r78['score_rttc_mnats']:+.1f} mnats`: `rt {r78['score_rt_mnats']:+.1f}`, `tc {r78['score_tc_mnats']:+.1f}`)** — occurring on the exact shard where `personal_sieve_prose` (`{r78['personal_prose_M']:.1f}M`) + `personal_sieve_lean` (`{r78['personal_lean_M']:.1f}M`) first entered, right after `shard_77` (Phase II science/PDF/SWE *without* personal sieve) posted `{r77['score_tc_mnats']:+.1f} mnats` `tc` excess (`rt {r77['score_rt_mnats']:+.1f}`).",
-        f"2. **`shard_79` (TPU solo, highest `personal_sieve_prose = {r79['personal_prose_M']:.1f}M` + `personal_sieve_lean = {r79['personal_lean_M']:.1f}M`) beat its own SWA-merged anchor *solo* (`rt -18.6 mnats`, `tc -0.5 mnats` raw; `{r79['score_rt_mnats']:+.1f} mnats` `rt` / `{r79['score_tc_mnats']:+.1f} mnats` `tc` excess over Phase I TPU baseline = `{r79['score_rttc_mnats']:+.1f} mnats` `rt+tc`)**.",
-        f"3. **`shard_81` (unmerged→unmerged A100, `personal_sieve_prose = {r81['personal_prose_M']:.1f}M` + `personal_sieve_lean = {r81['personal_lean_M']:.1f}M`) delivered another `{r81['score_rttc_mnats']:+.1f} mnats` solo (`rt {r81['score_rt_mnats']:+.1f}`, `tc {r81['score_tc_mnats']:+.1f}`)**, whereas Phase I A100 Leg-2 (`shard_75`) drifted `{r75['score_rttc_mnats']:+.1f} mnats`.",
-        f"4. **When `personal_sieve` tapered to `{r82['personal_prose_M']:.1f}M` prose / `{r82['personal_lean_M']:.1f}M` lean on `shard_82` (TPU solo, pure Phase II + `goedel_pset {r82['goedel_pset_M']:.1f}M`), `rt` reverted below baseline (`{r82['score_rt_mnats']:+.1f} mnats` excess) while `tc` held near baseline (`{r82['score_tc_mnats']:+.1f} mnats` excess)** — confirming that **`personal_sieve_prose + personal_sieve_lean` drove the bulk of the `research_taste` surge**, while **Phase II `pes2o + intellect3_science + finepdfs_edu + SWE` + `2:1` outer merge sustained strong `teichai` and `open_swe` drops** (`round_A79` canonical `shard_82`: `2.0924`, `rt 3.0730`, `tc 2.2548`).",
+        "**Key causal takeaways from `shard_74`\u2013`shard_82`:**",
+        "1. **`shard_78` (unmerged→unmerged A100, zero SWA confound) is the #1 single-shard `rt+tc` gain in the "
+        f"entire pretraining run (`{r78['score_rttc_mnats']:+.1f} mnats`: `rt {r78['score_rt_mnats']:+.1f}`, `tc "
+        f"{r78['score_tc_mnats']:+.1f}`)** — occurring on the exact shard where `personal_sieve_prose` "
+        f"(`{r78['personal_prose_M']:.1f}M`) + `personal_sieve_lean` (`{r78['personal_lean_M']:.1f}M`) first "
+        "entered, right after `shard_77` (Phase II science/PDF/SWE *without* personal sieve) posted "
+        f"`{r77['score_tc_mnats']:+.1f} mnats` `tc` excess (`rt {r77['score_rt_mnats']:+.1f}`).",
+        f"2. **`shard_79` (TPU solo, highest `personal_sieve_prose = {r79['personal_prose_M']:.1f}M` + "
+        f"`personal_sieve_lean = {r79['personal_lean_M']:.1f}M`) beat its own SWA-merged anchor *solo* (`rt -18.6 "
+        f"mnats`, `tc -0.5 mnats` raw; `{r79['score_rt_mnats']:+.1f} mnats` `rt` / `{r79['score_tc_mnats']:+.1f} "
+        f"mnats` `tc` excess over Phase I TPU baseline = `{r79['score_rttc_mnats']:+.1f} mnats` `rt+tc`)**.",
+        f"3. **`shard_81` (unmerged→unmerged A100, `personal_sieve_prose = {r81['personal_prose_M']:.1f}M` + "
+        f"`personal_sieve_lean = {r81['personal_lean_M']:.1f}M`) delivered another `{r81['score_rttc_mnats']:+.1f} "
+        f"mnats` solo (`rt {r81['score_rt_mnats']:+.1f}`, `tc {r81['score_tc_mnats']:+.1f}`)**, whereas Phase I "
+        f"A100 Leg-2 (`shard_75`) drifted `{r75['score_rttc_mnats']:+.1f} mnats`.",
+        f"4. **When `personal_sieve` tapered to `{r82['personal_prose_M']:.1f}M` prose / "
+        f"`{r82['personal_lean_M']:.1f}M` lean on `shard_82` (TPU solo, pure Phase II + `goedel_pset "
+        f"{r82['goedel_pset_M']:.1f}M`), `rt` reverted below baseline (`{r82['score_rt_mnats']:+.1f} mnats` excess) "
+        f"while `tc` held near baseline (`{r82['score_tc_mnats']:+.1f} mnats` excess)** — confirming that "
+        "**`personal_sieve_prose + personal_sieve_lean` drove the bulk of the `research_taste` surge**, while "
+        "**Phase II `pes2o + intellect3_science + finepdfs_edu + SWE` + `2:1` outer merge sustained strong "
+        "`teichai` and `open_swe` drops** (`round_A79` canonical `shard_82`: `2.0924`, `rt 3.0730`, `tc 2.2548`).",
         "",
-        "## 2. Regime Summary (`shard_32`–`shard_82`, Single-Shard Deconfounded Signal)",
+        "## 2. Regime Summary (`shard_32`\u2013`shard_82`, Single-Shard Deconfounded Signal)",
         "",
-        "| Regime | Shards (`N`) | Mean `rt` (mnats) | Mean `tc` (mnats) | Mean `rt+tc` (mnats) | Median `rt+tc` (mnats) |",
+        "| Regime | Shards (`N`) | Mean `rt` (mnats) | Mean `tc` (mnats) | Mean `rt+tc` (mnats) | Median `rt+tc` "
+        "(mnats) |",
         "|---|---:|---:|---:|---:|---:|",
     ]
     for reg, st in regime_summary.items():
@@ -704,9 +1073,10 @@ def main() -> None:
 
     lines += [
         "",
-        "## 3. Top 15 Single-Shard Gains (`shard_21`–`shard_82`, Direct Unmerged→Unmerged, Zero SWA Confound)",
+        "## 3. Top 15 Single-Shard Gains (`shard_21`\u2013`shard_82`, Direct Unmerged→Unmerged, Zero SWA Confound)",
         "",
-        "| Rank | Shard | Regime | Worker | `rt` gain (mnats) | `tc` gain (mnats) | `rt+tc` (mnats) | `overall` (mnats) | Dominant Sources |",
+        "| Rank | Shard | Regime | Worker | `rt` gain (mnats) | `tc` gain (mnats) | `rt+tc` (mnats) | `overall` (mnats)"
+        " | Dominant Sources |",
         "|---:|---|---|---|---:|---:|---:|---:|---|",
     ]
     for i, r in enumerate(top_direct_rttc, 1):
@@ -719,14 +1089,16 @@ def main() -> None:
 
     lines += [
         "",
-        "## 4. Canonical Merged Rounds Ranked by `rt+tc` Gain Per 100M-Token Shard (`shard_53`–`shard_82`)",
+        "## 4. Canonical Merged Rounds Ranked by `rt+tc` Gain Per 100M-Token Shard (`shard_53`\u2013`shard_82`)",
         "",
-        "| Rank | Round | Mode | Advance | `merged_rt` | `merged_tc` | `rt` gain/sh | `tc` gain/sh | **`rt+tc`/sh** | Weighted `pers` | Weighted `sci+pdf` |",
+        "| Rank | Round | Mode | Advance | `merged_rt` | `merged_tc` | `rt` gain/sh | `tc` gain/sh | **`rt+tc`/sh** | "
+        "Weighted `pers` | Weighted `sci+pdf` |",
         "|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for i, r in enumerate(top_canon_rounds, 1):
         lines.append(
-            f"| {i} | `{r['round']}` | `{r['mode']}` | `s{r['from_shard']}→s{r['to_shard']}` ({r['n_shards_advanced']}sh) | "
+            f"| {i} | `{r['round']}` | `{r['mode']}` | "
+            f"`s{r['from_shard']}→s{r['to_shard']}` ({r['n_shards_advanced']}sh) | "
             f"{r['merged_rt']:.4f} | {r['merged_tc']:.4f} | {r['gain_rt_mnats_per_shard']:+.1f} | "
             f"{r['gain_tc_mnats_per_shard']:+.1f} | **{r['gain_rttc_mnats_per_shard']:+.1f}** | "
             f"{r['weighted_personal_M']:.1f}M | {r['weighted_science_pdf_M']:.1f}M |"
@@ -734,12 +1106,15 @@ def main() -> None:
 
     lines += [
         "",
-        "## 5. Source Correlations Against Mature Single-Shard `rt+tc` Gain (`shard_54`–`shard_82`, `N=27`)",
+        "## 5. Source Correlations Against Mature Single-Shard `rt+tc` Gain (`shard_54`\u2013`shard_82`, `N=27`)",
         "",
         "> [!NOTE]",
-        "> Sources active only inside Phase II (`shard_77`–`shard_82`) share block collinearity; use the Section 1 natural ablation (`shard_77` vs `shard_78`–`81` vs `shard_82`) to separate `personal_sieve` from base Phase II science/PDF/SWE sources.",
+        "> Sources active only inside Phase II (`shard_77`\u2013`shard_82`) share block collinearity; use the Section 1"
+        " natural ablation (`shard_77` vs `shard_78`\u2013`81` vs `shard_82`) to separate `personal_sieve` from base "
+        "Phase II science/PDF/SWE sources.",
         "",
-        "| Source | Present (`N`) | Mean M (when >0) | Pearson `r` (`rt+tc`) | Spearman `ρ` (`rt+tc`) | Spearman `ρ` (`rt`) | Spearman `ρ` (`tc`) |",
+        "| Source | Present (`N`) | Mean M (when >0) | Pearson `r` (`rt+tc`) | Spearman `\u03c1` (`rt+tc`) | Spearman "
+        "`\u03c1` (`rt`) | Spearman `\u03c1` (`tc`) |",
         "|---|---:|---:|---:|---:|---:|---:|",
     ]
     for r in source_corr_post53[:14]:
@@ -751,14 +1126,27 @@ def main() -> None:
 
     lines += [
         "",
-        "## 6. Design Seed for the Future Data-Scoring System (Prospective Validation on `shard_83`–`shard_101`)",
+        "## 6. Design Seed for the Future Data-Scoring System (Prospective Validation on `shard_83`\u2013`shard_101`)",
         "",
-        "1. **Tier-1 Positive Signal (highest marginal `rt+tc` lift per token):** High-density curated research & proof synthesis (`personal_sieve_prose`, `personal_sieve_lean`) — empirically delivered `+35` to `+65 mnats` per 100M-token shard even at `8.5B–9.1B` tokens.",
-        "2. **Tier-2 Positive Signal (sustained `tc` + `open_swe` + science lift):** Dense technical/scientific PDFs & literature (`common_pile_pes2o`, `intellect3_science`, `finepdfs_edu`) paired with verifiable agentic coding (`swe_rebench`, `open_swe_traces`, `swe_smith`).",
-        "3. **Negative / Dilution Warning (watch `openthoughts3_gold` tradeoff):** Dropping `open_math_reasoning` entirely at `shard_77` caused a `+49 mnats` jump on `openthoughts3_gold` at `shard_79` before recovering `-11 mnats` at `shard_82`. A balanced scorer must enforce a floor on math-reasoning traces alongside `rt+tc` scorers.",
+        "1. **Tier-1 Positive Signal (highest marginal `rt+tc` lift per token):** High-density curated research & proof"
+        " synthesis (`personal_sieve_prose`, `personal_sieve_lean`) — empirically delivered `+35` to `+65 mnats` per "
+        "100M-token shard even at `8.5B\u20139.1B` tokens.",
+        "2. **Tier-2 Positive Signal (sustained `tc` + `open_swe` + science lift):** Dense technical/scientific PDFs & "
+        "literature (`common_pile_pes2o`, `intellect3_science`, `finepdfs_edu`) paired with verifiable agentic coding "
+        "(`swe_rebench`, `open_swe_traces`, `swe_smith`).",
+        "3. **Negative / Dilution Warning (watch `openthoughts3_gold` tradeoff):** Dropping `open_math_reasoning` "
+        "entirely at `shard_77` caused a `+49 mnats` jump on `openthoughts3_gold` at `shard_79` before recovering `-11 "
+        "mnats` at `shard_82`. A balanced scorer must enforce a floor on math-reasoning traces alongside `rt+tc` "
+        "scorers.",
         "4. **Prospective Validation Queue Ready Now:**",
-        "   - **`shard_83`–`shard_91` (in flight):** Pure `phase2_science_pdf_swe` (`personal_total = 0M`, `science_pdf ≈ 57–58M/shard`) — tests our prediction that `rt` decelerates relative to `s78–s81` while `tc` and `open_swe` keep grinding down.",
-        "   - **`shard_92`–`shard_101` (`dec2026_1b_anneal`, already packed on private HF):** Re-introduces `10.1M/shard` `dec2026_personal_bpd_codex_neon` + `37.2M/shard` `research_prose_science` + `13.1M/shard` `frontier_lean_formal` + `25.2M/shard` math/SWE (restoring `open_math_reasoning`!) — direct prospective test of whether combining Tier-1 personal/research synthesis with restored math reasoning yields simultaneous drops on **all 4 lanes**.",
+        "   - **`shard_83`\u2013`shard_91` (in flight):** Pure `phase2_science_pdf_swe` (`personal_total = 0M`, "
+        "`science_pdf ≈ 57\u201358M/shard`) — tests our prediction that `rt` decelerates relative to `s78\u2013s81` "
+        "while `tc` and `open_swe` keep grinding down.",
+        "   - **`shard_92`\u2013`shard_101` (`dec2026_1b_anneal`, already packed on private HF):** Re-introduces "
+        "`10.1M/shard` `dec2026_personal_bpd_codex_neon` + `37.2M/shard` `research_prose_science` + `13.1M/shard` "
+        "`frontier_lean_formal` + `25.2M/shard` math/SWE (restoring `open_math_reasoning`!) — direct prospective test "
+        "of whether combining Tier-1 personal/research synthesis with restored math reasoning yields simultaneous drops"
+        " on **all 4 lanes**.",
         "",
     ]
 
@@ -770,10 +1158,16 @@ def main() -> None:
     print(json.dumps(regime_summary, indent=2))
     print("\n=== TOP 5 DIRECT SINGLE-SHARD (rt+tc) ===")
     for r in top_direct_rttc[:5]:
-        print(f"  {r['shard_name']} ({r['regime']}): rt={r['gain_rt_mnats']:+.1f} tc={r['gain_tc_mnats']:+.1f} rttc={r['gain_rttc_mnats']:+.1f}")
+        print(
+            f"  {r['shard_name']} ({r['regime']}): rt={r['gain_rt_mnats']:+.1f} "
+            f"tc={r['gain_tc_mnats']:+.1f} rttc={r['gain_rttc_mnats']:+.1f}"
+        )
     print("\n=== TOP 5 MATURE SOURCE CORRELATIONS (s54..s82) ===")
     for r in source_corr_post53[:5]:
-        print(f"  {r['source']:28s} r={r['pearson_rttc']:+.3f} rho={r['spearman_rttc']:+.3f} (rt={r['spearman_rt']:+.3f}, tc={r['spearman_tc']:+.3f})")
+        print(
+            f"  {r['source']:28s} r={r['pearson_rttc']:+.3f} rho={r['spearman_rttc']:+.3f} "
+            f"(rt={r['spearman_rt']:+.3f}, tc={r['spearman_tc']:+.3f})"
+        )
 
 
 if __name__ == "__main__":
