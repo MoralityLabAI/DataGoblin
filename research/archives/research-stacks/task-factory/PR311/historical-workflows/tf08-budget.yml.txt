@@ -1,0 +1,48 @@
+name: TF-08 token-matched curriculum staging
+on:
+  pull_request:
+    paths:
+      - 'src/datagoblin/training_gym/rlt_gym/tf08_budget.py'
+      - 'tests/unit/test_tf08_budget.py'
+      - 'configs/hillclimb/lanes.json'
+      - 'training/rlt_gym/TF08_BUDGET.md'
+      - '.github/workflows/tf08-budget.yml'
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      CUDA_VISIBLE_DEVICES: '-1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev]' tokenizers==0.22.2
+      - run: ruff check src/datagoblin/training_gym/rlt_gym/tf08_budget.py tests/unit/test_tf08_budget.py
+      - run: python -m pytest -q tests/unit/test_tf08_budget.py
+      - run: |
+          python -m datagoblin.training_gym.rlt_gym.tf08_budget --fixture --out /tmp/tf08-a
+          python -m datagoblin.training_gym.rlt_gym.tf08_budget --fixture --out /tmp/tf08-b
+          diff -rq /tmp/tf08-a /tmp/tf08-b
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tf08-public-fixture-manifest
+          path: /tmp/tf08-a/manifest.json
+  repository-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pytest
+      - run: ruff check .
+        if: always()

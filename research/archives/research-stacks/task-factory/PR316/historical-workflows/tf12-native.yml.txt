@@ -1,0 +1,79 @@
+name: TF-12 historical tokenizer and native packing
+on:
+  pull_request:
+    paths:
+      - 'src/datagoblin/training_gym/rlt_gym/tf12_native.py'
+      - 'tests/unit/test_tf12_native.py'
+      - 'configs/hillclimb/lanes.json'
+      - 'training/rlt_gym/TF12_NATIVE.md'
+      - '.github/workflows/tf12-native.yml'
+permissions:
+  contents: read
+jobs:
+  historical:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [tokens, eager]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      CUDA_VISIBLE_DEVICES: '-1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev]' tokenizers==0.22.2
+      - run: ruff check src/datagoblin/training_gym/rlt_gym/tf12_native.py tests/unit/test_tf12_native.py
+      - run: python -m pytest -q tests/unit/test_tf12_native.py
+      - uses: actions/checkout@v4
+        with:
+          ref: 63e79f3b877ec9368db0b312f17ea38a92cfe34e
+          path: historical-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /training/aleph_next/candidate01/*.py
+            /training/aleph_rlt_placement/*.py
+      - name: Fetch only the frozen public tokenizer
+        run: |
+          curl --fail --location --retry 2 --max-time 90 \
+            -o /tmp/tf12-tokenizer.json \
+            https://huggingface.co/HuggingFaceTB/SmolLM2-135M/resolve/93efa2f097d58c2a74874c7e644dbc9b0cee75a2/tokenizer.json
+          echo '9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c  /tmp/tf12-tokenizer.json' | sha256sum -c -
+      - if: matrix.mode == 'eager'
+        run: python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+      - if: matrix.mode == 'tokens'
+        run: |
+          python -m datagoblin.training_gym.rlt_gym.tf12_native --tokenizer /tmp/tf12-tokenizer.json --historical historical-reference --out /tmp/tf12-tokens
+          python -m datagoblin.training_gym.rlt_gym.tf12_native --tokenizer /tmp/tf12-tokenizer.json --historical historical-reference --out /tmp/tf12-replay
+          cmp /tmp/tf12-tokens/manifest.json /tmp/tf12-replay/manifest.json
+      - if: matrix.mode == 'eager'
+        run: |
+          python -m datagoblin.training_gym.rlt_gym.tf12_native --tokenizer /tmp/tf12-tokenizer.json --historical historical-reference --out /tmp/tf12-eager --eager
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tf12-public-${{ matrix.mode }}
+          path: /tmp/tf12-${{ matrix.mode }}/manifest.json
+  repository-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pytest
+      - run: ruff check .
+        if: always()
