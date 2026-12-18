@@ -1,0 +1,77 @@
+{
+  "arm": "basil_1b_bpd_loop_decoupled_r3",
+  "init_lora": "<SCRATCH>\\Recinterp\\runs\\bpd_dory_basil_01\\step7_bpd_training\\basil_1b_bpd_loop_decoupled_nem8b_theta\\basil_1b_bpd_loop_decoupled_nem8b_theta_bpd_lora.safetensors",
+  "saved_lora": "<SCRATCH>\\Recinterp\\runs\\bpd_dory_basil_01\\cycle2_basil_r3\\basil_1b_bpd_loop_decoupled_r3.safetensors",
+  "trainable_params": 7405568,
+  "n_train_turns": 449,
+  "n_val_turns": 128,
+  "steps": 120,
+  "lr": 0.0001,
+  "round2_init_val_ce": 0.1512,
+  "best_val_ce": 0.1356,
+  "round3_val_ce_gain": 0.0156,
+  "accepted_over_r2": true,
+  "adapter_geometry": {
+    "n_decoupled_pairs": 126,
+    "mean_interpass_delta_cos": 0.0077,
+    "mean_abs_interpass_delta_cos": 0.0078,
+    "mean_adapter_fro_norm": 0.99412
+  },
+  "peak_vram_mib": 4858.0,
+  "wall_seconds": 971.27,
+  "history": [
+    {
+      "step": 0,
+      "val_ce": 0.1512,
+      "val_tok_acc": 0.9666
+    },
+    {
+      "step": 20,
+      "lr": 9.4e-05,
+      "train_ce": 0.0713,
+      "traj": 0.00272,
+      "val_ce": 0.1728,
+      "val_tok_acc": 0.9634
+    },
+    {
+      "step": 40,
+      "lr": 7.75e-05,
+      "train_ce": 0.3072,
+      "traj": 0.00417,
+      "val_ce": 0.1478,
+      "val_tok_acc": 0.9659
+    },
+    {
+      "step": 60,
+      "lr": 5.5e-05,
+      "train_ce": 0.1223,
+      "traj": 0.00283,
+      "val_ce": 0.1469,
+      "val_tok_acc": 0.9698
+    },
+    {
+      "step": 80,
+      "lr": 3.25e-05,
+      "train_ce": 0.0001,
+      "traj": 0.00254,
+      "val_ce": 0.1405,
+      "val_tok_acc": 0.9693
+    },
+    {
+      "step": 100,
+      "lr": 1.6e-05,
+      "train_ce": 0.0543,
+      "traj": 0.0021,
+      "val_ce": 0.1397,
+      "val_tok_acc": 0.9704
+    },
+    {
+      "step": 120,
+      "lr": 1e-05,
+      "train_ce": 0.138,
+      "traj": 0.0031,
+      "val_ce": 0.1356,
+      "val_tok_acc": 0.9715
+    }
+  ]
+}

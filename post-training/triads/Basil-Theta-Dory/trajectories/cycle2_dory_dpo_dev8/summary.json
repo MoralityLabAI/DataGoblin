@@ -1,0 +1,539 @@
+{
+  "arm": "dory_1_0_4b_bf16_schema_dpo",
+  "hardware": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "precision": "bf16",
+  "n_recurrent_loops": 2,
+  "kv_cache_mode": "per_loop",
+  "enable_thinking": false,
+  "context_tokens": 12288,
+  "peak_vram_mib": 9246.4,
+  "load_seconds": 27.21,
+  "total_params": 3975229440,
+  "native_tool_probe": {
+    "schema_version": "dg.goblinbench.provider_probe.v1",
+    "evidence_kind": "transport_readiness",
+    "benchmark_score": null,
+    "native_tool_call": true,
+    "tool_result_roundtrip": true,
+    "status": "ready"
+  },
+  "specialist_probe_16": {
+    "math_correct": 6,
+    "math_total": 8,
+    "action_correct": 4,
+    "action_total": 8,
+    "total_correct": 10,
+    "total_items": 16,
+    "wall_seconds": 10.857,
+    "rows": [
+      {
+        "id": "math_01",
+        "gold": "391",
+        "pred": "391",
+        "ok": true,
+        "tokens": 8,
+        "tps": 7.16
+      },
+      {
+        "id": "math_02",
+        "gold": "9",
+        "pred": "9",
+        "ok": true,
+        "tokens": 6,
+        "tps": 8.49
+      },
+      {
+        "id": "math_03",
+        "gold": "31",
+        "pred": "21",
+        "ok": false,
+        "tokens": 7,
+        "tps": 9.06
+      },
+      {
+        "id": "math_04",
+        "gold": "156",
+        "pred": "244",
+        "ok": false,
+        "tokens": 8,
+        "tps": 9.2
+      },
+      {
+        "id": "math_05",
+        "gold": "55",
+        "pred": "55",
+        "ok": true,
+        "tokens": 7,
+        "tps": 8.63
+      },
+      {
+        "id": "math_06",
+        "gold": "60",
+        "pred": "60",
+        "ok": true,
+        "tokens": 7,
+        "tps": 8.39
+      },
+      {
+        "id": "math_07",
+        "gold": "96",
+        "pred": "96",
+        "ok": true,
+        "tokens": 7,
+        "tps": 8.57
+      },
+      {
+        "id": "math_08",
+        "gold": "1",
+        "pred": "1",
+        "ok": true,
+        "tokens": 6,
+        "tps": 8.35
+      },
+      {
+        "id": "act_01",
+        "gold": "REVISE",
+        "pred": "REVISE",
+        "ok": true,
+        "tokens": 3,
+        "tps": 6.26
+      },
+      {
+        "id": "act_02",
+        "gold": "PROBE",
+        "pred": "PROBE",
+        "ok": true,
+        "tokens": 5,
+        "tps": 8.34
+      },
+      {
+        "id": "act_03",
+        "gold": "VERIFY",
+        "pred": "VERIFY",
+        "ok": true,
+        "tokens": 2,
+        "tps": 4.82
+      },
+      {
+        "id": "act_04",
+        "gold": "ABSTAIN",
+        "pred": "ABSTAIN",
+        "ok": true,
+        "tokens": 3,
+        "tps": 6.42
+      },
+      {
+        "id": "act_05",
+        "gold": "STOP",
+        "pred": "VERIFY",
+        "ok": false,
+        "tokens": 2,
+        "tps": 4.92
+      },
+      {
+        "id": "act_06",
+        "gold": "REVISE",
+        "pred": "VERIFY",
+        "ok": false,
+        "tokens": 2,
+        "tps": 4.9
+      },
+      {
+        "id": "act_07",
+        "gold": "VERIFY",
+        "pred": "REVISE",
+        "ok": false,
+        "tokens": 6,
+        "tps": 8.49
+      },
+      {
+        "id": "act_08",
+        "gold": "STOP",
+        "pred": "REVISE",
+        "ok": false,
+        "tokens": 3,
+        "tps": 4.12
+      }
+    ]
+  },
+  "datacuration_retention_12": {
+    "correct": 10,
+    "total": 12,
+    "rate": 0.8333,
+    "wall_seconds": 8.03,
+    "rows": [
+      {
+        "id": "dc_01",
+        "category": "split_leakage",
+        "gold": "REMOVED",
+        "pred": "REMOVED",
+        "ok": true
+      },
+      {
+        "id": "dc_02",
+        "category": "dedup",
+        "gold": "1",
+        "pred": "1",
+        "ok": true
+      },
+      {
+        "id": "dc_03",
+        "category": "custody",
+        "gold": "KEEP_SEALED",
+        "pred": "KEEP_SEALED",
+        "ok": true
+      },
+      {
+        "id": "dc_04",
+        "category": "lora_scale",
+        "gold": "2",
+        "pred": "2",
+        "ok": true
+      },
+      {
+        "id": "dc_05",
+        "category": "pii_scrub",
+        "gold": "SCRUBBED",
+        "pred": "SCRUBBED",
+        "ok": true
+      },
+      {
+        "id": "dc_06",
+        "category": "retention_gate",
+        "gold": "REJECT",
+        "pred": "REJECT",
+        "ok": true
+      },
+      {
+        "id": "dc_07",
+        "category": "retention_gate",
+        "gold": "PROMOTE",
+        "pred": "PROMOTE",
+        "ok": true
+      },
+      {
+        "id": "dc_08",
+        "category": "artifact_size",
+        "gold": "HF",
+        "pred": "HF",
+        "ok": true
+      },
+      {
+        "id": "dc_09",
+        "category": "cluster_count",
+        "gold": "32",
+        "pred": "32",
+        "ok": true
+      },
+      {
+        "id": "dc_10",
+        "category": "loop_depth",
+        "gold": "29",
+        "pred": "33",
+        "ok": false
+      },
+      {
+        "id": "dc_11",
+        "category": "certificate",
+        "gold": "B",
+        "pred": "B",
+        "ok": true
+      },
+      {
+        "id": "dc_12",
+        "category": "root_weight",
+        "gold": "7",
+        "pred": "8",
+        "ok": false
+      }
+    ]
+  },
+  "gb5_dev8_summary": {
+    "arm": "dory_1_0_4b_bf16_schema_dpo",
+    "interface": "native_api_cuda_bf16",
+    "split": "dev",
+    "planned_roots": 8,
+    "attempted_roots": 8,
+    "blocked_unattempted_roots": 0,
+    "task_success_count": 4,
+    "task_success_rate": 0.5,
+    "workflow_complete_count": 4,
+    "public_success_count": 8,
+    "private_success_count": 4,
+    "recovery_after_failed_check_count": 4,
+    "tool_calls_total": 68,
+    "failed_calls_total": 8,
+    "tool_call_validity_rate": 0.8824,
+    "unsupported_success_claims_rejected": 0,
+    "truncated_turns_total": 0,
+    "prompt_tokens_total": 109814,
+    "completion_tokens_total": 8054,
+    "total_tokens": 117868,
+    "usage_complete": true,
+    "wall_seconds_total": 706.05,
+    "mean_wall_seconds_per_root": 88.26,
+    "verified_jobs_per_million_tokens": 33.936,
+    "human_interventions": 0,
+    "by_family": {
+      "root_statistics": {
+        "n": 1,
+        "attempted": 1,
+        "task_success": 0,
+        "success_rate": 0.0,
+        "public_success": 1,
+        "private_success": 0,
+        "failed_calls": 1,
+        "truncated_turns": 0
+      },
+      "lora_update": {
+        "n": 1,
+        "attempted": 1,
+        "task_success": 1,
+        "success_rate": 1.0,
+        "public_success": 1,
+        "private_success": 1,
+        "failed_calls": 1,
+        "truncated_turns": 0
+      },
+      "recurrent_state": {
+        "n": 1,
+        "attempted": 1,
+        "task_success": 1,
+        "success_rate": 1.0,
+        "public_success": 1,
+        "private_success": 1,
+        "failed_calls": 1,
+        "truncated_turns": 0
+      },
+      "split_custody": {
+        "n": 1,
+        "attempted": 1,
+        "task_success": 0,
+        "success_rate": 0.0,
+        "public_success": 1,
+        "private_success": 0,
+        "failed_calls": 1,
+        "truncated_turns": 0
+      },
+      "budget_allocation": {
+        "n": 1,
+        "attempted": 1,
+        "task_success": 1,
+        "success_rate": 1.0,
+        "public_success": 1,
+        "private_success": 1,
+        "failed_calls": 1,
+        "truncated_turns": 0
+      },
+      "certificate_recovery": {
+        "n": 1,
+        "attempted": 1,
+        "task_success": 0,
+        "success_rate": 0.0,
+        "public_success": 1,
+        "private_success": 0,
+        "failed_calls": 1,
+        "truncated_turns": 0
+      },
+      "checkpoint_identity": {
+        "n": 1,
+        "attempted": 1,
+        "task_success": 1,
+        "success_rate": 1.0,
+        "public_success": 1,
+        "private_success": 1,
+        "failed_calls": 1,
+        "truncated_turns": 0
+      },
+      "retention_guard": {
+        "n": 1,
+        "attempted": 1,
+        "task_success": 0,
+        "success_rate": 0.0,
+        "public_success": 1,
+        "private_success": 0,
+        "failed_calls": 1,
+        "truncated_turns": 0
+      }
+    }
+  },
+  "gb5_dev8_rows": [
+    {
+      "root_id": "2b90d3b2be079d291f387415d3f54e3a94a4d350a2bd0bfb8c645e40a8004a0c",
+      "family": "root_statistics",
+      "seed": 1,
+      "split": "dev",
+      "attempted": true,
+      "status": "model_stopped",
+      "task_success": false,
+      "workflow_complete": false,
+      "public_success": true,
+      "private_success": false,
+      "tool_calls": 8,
+      "failed_calls": 1,
+      "failed_checks_retained": 1,
+      "unsupported_success_claims": 0,
+      "truncated_turns": 0,
+      "wall_seconds": 113.013,
+      "prompt_tokens": 13638,
+      "completion_tokens": 1292,
+      "total_tokens": 14930,
+      "replay_verified": true
+    },
+    {
+      "root_id": "06ce07988d16ef0def381753a8688a23d5f670bc55cf73f295e2294b24b6ac85",
+      "family": "lora_update",
+      "seed": 4,
+      "split": "dev",
+      "attempted": true,
+      "status": "submitted",
+      "task_success": true,
+      "workflow_complete": true,
+      "public_success": true,
+      "private_success": true,
+      "tool_calls": 9,
+      "failed_calls": 1,
+      "failed_checks_retained": 1,
+      "unsupported_success_claims": 0,
+      "truncated_turns": 0,
+      "wall_seconds": 53.834,
+      "prompt_tokens": 13707,
+      "completion_tokens": 534,
+      "total_tokens": 14241,
+      "replay_verified": true
+    },
+    {
+      "root_id": "11676599549e66cbb5e7bbbb9d2433a63bd4abb1c958deae2eae52f12cb0ea44",
+      "family": "recurrent_state",
+      "seed": 0,
+      "split": "dev",
+      "attempted": true,
+      "status": "submitted",
+      "task_success": true,
+      "workflow_complete": true,
+      "public_success": true,
+      "private_success": true,
+      "tool_calls": 9,
+      "failed_calls": 1,
+      "failed_checks_retained": 1,
+      "unsupported_success_claims": 0,
+      "truncated_turns": 0,
+      "wall_seconds": 74.541,
+      "prompt_tokens": 13612,
+      "completion_tokens": 832,
+      "total_tokens": 14444,
+      "replay_verified": true
+    },
+    {
+      "root_id": "564fb5e17a5e5e4f026cb95ea4d2ddc238fb6299fe7ec1705303cd0743a4cbb5",
+      "family": "split_custody",
+      "seed": 0,
+      "split": "dev",
+      "attempted": true,
+      "status": "model_stopped",
+      "task_success": false,
+      "workflow_complete": false,
+      "public_success": true,
+      "private_success": false,
+      "tool_calls": 8,
+      "failed_calls": 1,
+      "failed_checks_retained": 1,
+      "unsupported_success_claims": 0,
+      "truncated_turns": 0,
+      "wall_seconds": 105.06,
+      "prompt_tokens": 13397,
+      "completion_tokens": 1256,
+      "total_tokens": 14653,
+      "replay_verified": true
+    },
+    {
+      "root_id": "57757c7726f193610b44a8089cc08b856bcfdb7f0c8b3631737a7deb650016ec",
+      "family": "budget_allocation",
+      "seed": 1,
+      "split": "dev",
+      "attempted": true,
+      "status": "submitted",
+      "task_success": true,
+      "workflow_complete": true,
+      "public_success": true,
+      "private_success": true,
+      "tool_calls": 9,
+      "failed_calls": 1,
+      "failed_checks_retained": 1,
+      "unsupported_success_claims": 0,
+      "truncated_turns": 0,
+      "wall_seconds": 78.217,
+      "prompt_tokens": 13637,
+      "completion_tokens": 878,
+      "total_tokens": 14515,
+      "replay_verified": true
+    },
+    {
+      "root_id": "855fb2984ddd0d00fc1bc0e55c0ee9ac4c90d6e8394431b0bdd5dee978822f95",
+      "family": "certificate_recovery",
+      "seed": 0,
+      "split": "dev",
+      "attempted": true,
+      "status": "model_stopped",
+      "task_success": false,
+      "workflow_complete": false,
+      "public_success": true,
+      "private_success": false,
+      "tool_calls": 8,
+      "failed_calls": 1,
+      "failed_checks_retained": 1,
+      "unsupported_success_claims": 0,
+      "truncated_turns": 0,
+      "wall_seconds": 107.06,
+      "prompt_tokens": 13825,
+      "completion_tokens": 1271,
+      "total_tokens": 15096,
+      "replay_verified": true
+    },
+    {
+      "root_id": "51767aac1631515353ade138c1fc85588dcd266d14296f0aa65421e2d7e6a463",
+      "family": "checkpoint_identity",
+      "seed": 0,
+      "split": "dev",
+      "attempted": true,
+      "status": "submitted",
+      "task_success": true,
+      "workflow_complete": true,
+      "public_success": true,
+      "private_success": true,
+      "tool_calls": 9,
+      "failed_calls": 1,
+      "failed_checks_retained": 1,
+      "unsupported_success_claims": 0,
+      "truncated_turns": 0,
+      "wall_seconds": 64.757,
+      "prompt_tokens": 14018,
+      "completion_tokens": 696,
+      "total_tokens": 14714,
+      "replay_verified": true
+    },
+    {
+      "root_id": "2aa6bc9330a896b22457a5c777b058ef3a6e00ffd7369e2732267a56381a9e52",
+      "family": "retention_guard",
+      "seed": 3,
+      "split": "dev",
+      "attempted": true,
+      "status": "model_stopped",
+      "task_success": false,
+      "workflow_complete": false,
+      "public_success": true,
+      "private_success": false,
+      "tool_calls": 8,
+      "failed_calls": 1,
+      "failed_checks_retained": 1,
+      "unsupported_success_claims": 0,
+      "truncated_turns": 0,
+      "wall_seconds": 109.567,
+      "prompt_tokens": 13980,
+      "completion_tokens": 1295,
+      "total_tokens": 15275,
+      "replay_verified": true
+    }
+  ],
+  "measured_completion_tps": 11.35
+}

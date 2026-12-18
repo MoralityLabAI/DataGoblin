@@ -1,0 +1,105 @@
+{
+  "arm": "dory_1_0_4b_bf16_schema_dpo",
+  "base_model": "nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16@ee517dd3",
+  "lora_path": "<SCRATCH>\\Recinterp\\runs\\bpd_dory_basil_01\\cycle2_dory_lora\\dory_4b_schema_dpo_lora.safetensors",
+  "lora_size_mb": 24.28,
+  "layer_range": [
+    20,
+    35
+  ],
+  "rank": 16,
+  "alpha": 32.0,
+  "trainable_params": 12713984,
+  "zero_init_err": 0.0,
+  "steps": 84,
+  "lr": 0.00015,
+  "beta": 2.0,
+  "lambda_sft": 0.55,
+  "peak_vram_mib": 11157.7,
+  "wall_seconds": 4015.74,
+  "val_init": {
+    "val_dpo_win_rate": 1.0,
+    "val_dpo_margin": 0.0,
+    "val_sft_ce": 0.4651
+  },
+  "val_final": {
+    "step": 84,
+    "lr": 1.5e-05,
+    "train_dpo_loss": 0.0013,
+    "train_sft_ce": 0.0003,
+    "peak_vram_mib": 11157.7,
+    "val_dpo_win_rate": 1.0,
+    "val_dpo_margin": 3.3738,
+    "val_sft_ce": 0.0031
+  },
+  "merge_parity_cos": 0.999143,
+  "merge_parity_max_abs": 0.99408,
+  "history": [
+    {
+      "step": 0,
+      "val_dpo_win_rate": 1.0,
+      "val_dpo_margin": 0.0,
+      "val_sft_ce": 0.4651
+    },
+    {
+      "step": 14,
+      "lr": 0.0001479,
+      "train_dpo_loss": 0.5169,
+      "train_sft_ce": 0.1765,
+      "peak_vram_mib": 11123.0,
+      "val_dpo_win_rate": 1.0,
+      "val_dpo_margin": 0.2402,
+      "val_sft_ce": 0.2091
+    },
+    {
+      "step": 28,
+      "lr": 0.0001282,
+      "train_dpo_loss": 0.0327,
+      "train_sft_ce": 0.0994,
+      "peak_vram_mib": 11125.2,
+      "val_dpo_win_rate": 1.0,
+      "val_dpo_margin": 1.7105,
+      "val_sft_ce": 0.0749
+    },
+    {
+      "step": 42,
+      "lr": 9.36e-05,
+      "train_dpo_loss": 0.005,
+      "train_sft_ce": 0.0531,
+      "peak_vram_mib": 11141.9,
+      "val_dpo_win_rate": 1.0,
+      "val_dpo_margin": 2.5953,
+      "val_sft_ce": 0.0345
+    },
+    {
+      "step": 56,
+      "lr": 5.54e-05,
+      "train_dpo_loss": 0.0031,
+      "train_sft_ce": 0.0013,
+      "peak_vram_mib": 11141.9,
+      "val_dpo_win_rate": 1.0,
+      "val_dpo_margin": 3.1112,
+      "val_sft_ce": 0.0171
+    },
+    {
+      "step": 70,
+      "lr": 2.6e-05,
+      "train_dpo_loss": 0.0557,
+      "train_sft_ce": 0.0006,
+      "peak_vram_mib": 11157.7,
+      "val_dpo_win_rate": 1.0,
+      "val_dpo_margin": 3.2161,
+      "val_sft_ce": 0.0059
+    },
+    {
+      "step": 84,
+      "lr": 1.5e-05,
+      "train_dpo_loss": 0.0013,
+      "train_sft_ce": 0.0003,
+      "peak_vram_mib": 11157.7,
+      "val_dpo_win_rate": 1.0,
+      "val_dpo_margin": 3.3738,
+      "val_sft_ce": 0.0031
+    }
+  ]
+}
