@@ -1,0 +1,75 @@
+name: DataGoblin Windows repeated NPU dispatch
+on:
+  pull_request:
+    paths:
+      - 'Agonist/npu_runner/windows_repeat.py'
+      - 'Agonist/npu_runner/test_windows_repeat.py'
+      - 'Agonist/npu_runner/win_repeat.cc'
+      - 'Agonist/npu_runner/windows_repeat_host/**'
+      - '.github/workflows/dg-npu-windows-repeat.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  repeat-host:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - name: Preserve source byte identity
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dg-windows-q4-operator
+          run-id: 46390245761
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/dg-repeat-package
+      - name: Build native repeated-dispatch host
+        shell: pwsh
+        working-directory: Agonist/npu_runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Join-Path $env:RUNNER_TEMP 'dg-repeat-package'
+          $zip = Join-Path $package 'hrx-release.zip'
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '39a42eb606a0a3e00bf6762261e7bd5d2eac986ab48b7e49581cf1b40a4f164f') {
+            throw 'HRX runtime archive hash mismatch'
+          }
+          $extract = Join-Path $env:RUNNER_TEMP 'dg-repeat-hrx'
+          Expand-Archive -LiteralPath $zip -DestinationPath $extract
+          $headers = @(Get-ChildItem $extract -Recurse -File -Filter hrx_runtime.h)
+          if ($headers.Count -ne 1) { throw 'missing or ambiguous HRX headers' }
+          $prefix = $headers[0].Directory.Parent.Parent.FullName
+          $build = Join-Path $env:RUNNER_TEMP 'dg-repeat-build'
+          cmake -S windows_repeat_host -B $build -A x64 "-DCMAKE_PREFIX_PATH=$prefix"
+          if ($LASTEXITCODE -ne 0) { throw 'repeat configure failed' }
+          cmake --build $build --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { throw 'repeat build failed' }
+          cmake --install $build --config Release --prefix $package
+          if ($LASTEXITCODE -ne 0) { throw 'repeat install failed' }
+          Copy-Item windows_repeat.py,WINDOWS_REPEAT.md $package
+          $env:DG_REPEAT_PACKAGE = $package
+          python -c "import os,json,hashlib,pathlib; p=pathlib.Path(os.environ['DG_REPEAT_PACKAGE']); m=p/'package.json'; j=json.loads(m.read_text()); j['files']['dg-win-repeat.exe']=hashlib.sha256((p/'dg-win-repeat.exe').read_bytes()).hexdigest(); j['repeat_parent_artifact']=15363226472; m.write_text(json.dumps(j,indent=2)+'\n')"
+          if ($LASTEXITCODE -ne 0) { throw 'manifest update failed' }
+          python -m unittest -v test_windows_repeat
+          if ($LASTEXITCODE -ne 0) { throw 'receipt checks failed' }
+      - name: Offline repeated-dispatch packet checks
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Join-Path $env:RUNNER_TEMP 'dg-repeat-package'
+          foreach ($rounds in @(8,32,280)) {
+            python (Join-Path $package 'windows_repeat.py') --rounds $rounds --out (Join-Path $package "repeat-offline-$rounds.json") --offline-check
+            if ($LASTEXITCODE -ne 0) { throw 'offline repeated packet qualification failed' }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dg-windows-q4-repeat
+          path: ${{ runner.temp }}/dg-repeat-package/
+          if-no-files-found: error
+          retention-days: 14

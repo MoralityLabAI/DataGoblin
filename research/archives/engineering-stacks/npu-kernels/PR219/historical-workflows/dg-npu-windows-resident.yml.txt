@@ -1,0 +1,112 @@
+name: DataGoblin Windows NPU2 persistent resident runtime
+on:
+  pull_request:
+    paths:
+      - 'Agonist/npu_runner/win_resident.cc'
+      - 'Agonist/npu_runner/windows_resident_host/**'
+      - 'Agonist/npu_runner/resident_projection.rs'
+      - 'Agonist/npu_runner/install_resident.py'
+      - 'Agonist/npu_runner/windows_resident.py'
+      - 'Agonist/npu_runner/test_windows_resident.py'
+      - 'Agonist/npu_runner/nh03_common.py'
+      - 'Agonist/npu_runner/nh03_bench.py'
+      - 'Agonist/npu_runner/test_nh03.py'
+      - 'Agonist/npu_runner/NH03_REPORT.md'
+      - 'Agonist/npu_runner/regression_native_host.py'
+      - 'Agonist/npu_runner/test_regression_native_host.py'
+      - 'Agonist/npu_runner/WINDOWS_RESIDENT.md'
+      - '.github/workflows/dg-npu-windows-resident.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows-resident:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - name: Preserve source byte identity
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dg-windows-q4-native-host
+          run-id: 46627977687
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/dg-resident-package
+      - name: Build persistent resident HRX DLL
+        shell: pwsh
+        working-directory: Agonist/npu_runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Join-Path $env:RUNNER_TEMP 'dg-resident-package'
+          $zip = Join-Path $package 'hrx-release.zip'
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '39a42eb606a0a3e00bf6762261e7bd5d2eac986ab48b7e49581cf1b40a4f164f') {
+            throw 'HRX runtime hash mismatch'
+          }
+          $extract = Join-Path $env:RUNNER_TEMP 'dg-resident-hrx'
+          Expand-Archive -LiteralPath $zip -DestinationPath $extract
+          $headers = @(Get-ChildItem $extract -Recurse -File -Filter hrx_runtime.h)
+          if ($headers.Count -ne 1) { throw 'missing or ambiguous HRX headers' }
+          $prefix = $headers[0].Directory.Parent.Parent.FullName
+          $build = Join-Path $env:RUNNER_TEMP 'dg-resident-build'
+          cmake -S windows_resident_host -B $build -A x64 "-DCMAKE_PREFIX_PATH=$prefix"
+          if ($LASTEXITCODE -ne 0) { throw 'resident DLL configure failed' }
+          cmake --build $build --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { throw 'resident DLL build failed' }
+          cmake --install $build --config Release --prefix $package
+          if ($LASTEXITCODE -ne 0) { throw 'resident DLL install failed' }
+          $hrxDll = @(Get-ChildItem $extract -Recurse -File -Filter hrx.dll)
+          if ($hrxDll.Count -ne 1) { throw 'missing or ambiguous hrx.dll' }
+          Copy-Item $hrxDll[0].FullName (Join-Path $package 'hrx.dll')
+      - name: Build multi-op resident-enabled native CPU runner
+        shell: pwsh
+        working-directory: Agonist/npu_runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pin = 'cbaf5ea83b5c0b156bcb5b1cd53b65763ff2c382'
+          $scratch = Join-Path $env:RUNNER_TEMP 'dg-resident-cpu'
+          git init --quiet $scratch
+          if ($LASTEXITCODE -ne 0) { throw 'scratch init failed' }
+          git -C $scratch config core.autocrlf false
+          git -C $scratch remote add origin https://github.com/MoralityLabAI/DataGoblin.git
+          git -C $scratch fetch --no-tags --depth=1 origin $pin
+          if ($LASTEXITCODE -ne 0) { throw 'source fetch failed' }
+          if ((git -C $scratch rev-parse FETCH_HEAD) -ne $pin) { throw 'wrong native source pin' }
+          git -C $scratch checkout FETCH_HEAD -- Agonist/cpu_runner/native_kernels
+          if ($LASTEXITCODE -ne 0) { throw 'source checkout failed' }
+          $crate = Join-Path $scratch 'Agonist/cpu_runner/native_kernels'
+          python install_resident.py --disposable-crate $crate --allow-modify-scratch
+          if ($LASTEXITCODE -ne 0) { throw 'resident overlay failed' }
+          $env:CARGO_TARGET_DIR = Join-Path $env:RUNNER_TEMP 'dg-resident-cpu-target'
+          cargo build --offline --release --manifest-path (Join-Path $crate 'Cargo.toml')
+          if ($LASTEXITCODE -ne 0) { throw 'resident runner build failed' }
+          $package = Join-Path $env:RUNNER_TEMP 'dg-resident-package'
+          Copy-Item (Join-Path $env:CARGO_TARGET_DIR 'release/aleph_cpu_kernels.dll') (Join-Path $package 'aleph_cpu_resident.dll')
+      - name: Run frozen NPU-RESIDENT-01 regression and offline resident ABI tests
+        shell: pwsh
+        working-directory: Agonist/npu_runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Join-Path $env:RUNNER_TEMP 'dg-resident-package'
+          Copy-Item regression_native_host.py,test_regression_native_host.py,windows_resident.py,test_windows_resident.py,WINDOWS_RESIDENT.md,nh03_common.py,nh03_bench.py,test_nh03.py $package
+          $env:DG_FROZEN_NATIVE_HOST_PKG = $package
+          $env:DG_RESIDENT_PKG = $package
+          python -m unittest -v test_regression_native_host test_windows_resident test_nh03
+          if ($LASTEXITCODE -ne 0) { throw 'unit tests failed' }
+          python (Join-Path $package 'windows_resident.py') --package $package --out (Join-Path $env:RUNNER_TEMP 'offline-abi.json') --suite offline-abi
+          if ($LASTEXITCODE -ne 0) { throw 'offline ABI smoke failed' }
+          $env:DG_RESIDENT_PACKAGE = $package
+          python -c "import os,json,hashlib,pathlib; p=pathlib.Path(os.environ['DG_RESIDENT_PACKAGE']); m=p/'package.json'; j=json.loads(m.read_text()); j['files'].update({n:hashlib.sha256((p/n).read_bytes()).hexdigest() for n in ('dg-win-resident.dll','aleph_cpu_resident.dll')}); j['resident_parent_artifact']=15478130333; m.write_text(json.dumps(j,indent=2)+'\n')"
+          if ($LASTEXITCODE -ne 0) { throw 'manifest update failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dg-windows-q4-resident
+          path: ${{ runner.temp }}/dg-resident-package/
+          if-no-files-found: error
+          retention-days: 14

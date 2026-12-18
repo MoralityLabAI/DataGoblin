@@ -1,0 +1,40 @@
+name: Goose GDK XDNA console
+on:
+  pull_request:
+    paths:
+      - 'apps/goose-gdk-npu/**'
+      - 'Agonist/xdna_loop/**'
+      - '.github/workflows/goose-gdk-npu.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: c++ -std=c++17 -O2 -shared -fPIC Agonist/xdna_loop/tile64.cc -o /tmp/dg_tile64.so
+      - run: python -m unittest discover -s apps/goose-gdk-npu/tests -v
+        env:
+          DG_TILE64_CPU_LIB: /tmp/dg_tile64.so
+  native:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: rustup toolchain install 1.94.1 --profile minimal
+      - run: cargo +1.94.1 test --manifest-path apps/goose-gdk-npu/Cargo.toml
+      - run: cargo +1.94.1 build --manifest-path apps/goose-gdk-npu/Cargo.toml
+      - if: runner.os == 'Linux'
+        run: python apps/goose-gdk-npu/tests/mock_provider.py apps/goose-gdk-npu/target/debug/datagoblin-npu-goose
+      - if: runner.os == 'Windows'
+        run: python apps/goose-gdk-npu/tests/mock_provider.py apps/goose-gdk-npu/target/debug/datagoblin-npu-goose.exe
