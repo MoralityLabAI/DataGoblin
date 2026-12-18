@@ -1,0 +1,90 @@
+name: HORN-GATE-01 bag-proof pilot
+on:
+  pull_request:
+    paths:
+      - 'src/datagoblin/training_gym/horn_gate_01*.py'
+      - 'tests/test_horn_gate_01.py'
+      - '.github/workflows/horn_gate_01.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: horn-gate-01-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PYTHONPATH: src
+  CUDA_VISIBLE_DEVICES: ""
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+jobs:
+  qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install test dependencies
+        run: |
+          python -m pip install pytest==8.3.5 numpy==1.26.4 PyYAML==6.0.2
+          python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Check mirrored pairs and neural contracts
+        run: python -m pytest -q tests/test_horn_gate_01.py
+      - name: Install pinned native Lean
+        run: |
+          mkdir -p "$RUNNER_TEMP/lean419"
+          curl --fail --location --retry 3 https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o "$RUNNER_TEMP/lean419.tar.zst"
+          tar --zstd -xf "$RUNNER_TEMP/lean419.tar.zst" -C "$RUNNER_TEMP/lean419" --strip-components=1
+          "$RUNNER_TEMP/lean419/bin/lean" --version
+      - name: Kernel-certify all positives and all wrong-candidate refutations
+        run: |
+          python -m datagoblin.training_gym.horn_gate_01_qualify --out runs/horn-gate-01/qualification --lean "$RUNNER_TEMP/lean419/bin/lean" --train-pairs 1024 --eval-pairs 1000 --seed 20261129
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: horn-gate-01-qualification
+          path: runs/horn-gate-01/qualification/
+          if-no-files-found: warn
+  tournament:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [137, 163, 211]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU learner
+        run: |
+          python -m pip install numpy==1.26.4 PyYAML==6.0.2
+          python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Run seven matched ranking arms
+        run: |
+          python -m datagoblin.training_gym.horn_gate_01_model --out runs/horn-gate-01/seed-${{ matrix.seed }} --seed ${{ matrix.seed }} --data-seed 20261129 --train-pairs 1024 --eval-pairs 1000 --steps 240 --batch-pairs 8 --width 32
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: horn-gate-01-seed-${{ matrix.seed }}
+          path: runs/horn-gate-01/seed-${{ matrix.seed }}/
+          if-no-files-found: warn
+  aggregate:
+    needs: [qualification, tournament]
+    if: success()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: horn-gate-01-*
+          path: runs/horn-gate-01/artifacts
+      - name: Validate and summarize all three seeds
+        run: python -m datagoblin.training_gym.horn_gate_01_report --artifacts runs/horn-gate-01/artifacts --out runs/horn-gate-01/report
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horn-gate-01-report
+          path: runs/horn-gate-01/report/
