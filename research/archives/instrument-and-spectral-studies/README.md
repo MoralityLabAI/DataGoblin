@@ -9,3 +9,5 @@ Historical research snapshots. The original reports retain their evidence limits
 - [SPECTRAL-ALGEBRA-01: exact binary tensor factorization and basis costs](spectral-algebra/PR258/) ([#258](https://github.com/MoralityLabAI/DataGoblin/pull/258))
 
 [Exact source blob manifest](SOURCE_BLOBS.tsv)
+
+Archived Python is stored as `.py.txt` so these historical snapshots are inert. The manifest records original names and blob IDs for exact reconstruction. The live lint and test configuration is unchanged.
