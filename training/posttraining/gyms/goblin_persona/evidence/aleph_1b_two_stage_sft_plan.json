@@ -1,0 +1,74 @@
+{
+  "config": {
+    "batch_size": 1,
+    "bf16": true,
+    "corpus_dir": "training/posttraining/gyms/goblin_persona/datasets",
+    "dose_checkpoints": [
+      0.33,
+      0.66,
+      1.0
+    ],
+    "epochs_action": 2,
+    "epochs_mixed": 3,
+    "epochs_prose": 3,
+    "execute": false,
+    "grad_accum": 8,
+    "learning_rate": 0.0002,
+    "load_in_4bit": false,
+    "local_files_only": true,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "lora_r": 16,
+    "max_seq_len": 1024,
+    "model_path": "<LOCAL_ALEPH_A_1B_HF_DIR>",
+    "out_dir": "runs/goblin-sft-aleph-1b",
+    "preset": "aleph-a-1b",
+    "schedule": "two_stage",
+    "seed": 17,
+    "warmup_ratio": 0.08,
+    "weight_decay": 0.01
+  },
+  "dpo_followup_file": "goblin_dpo_pairs_train.jsonl",
+  "holdout_eval_file": "goblin_eval_holdout.jsonl",
+  "loss_masking": "assistant_completion_only_ignore_prompt_minus_100",
+  "plan_sha256": "601535383cb444a49cf065a5990a3172a429fbdb72b8e16208f1e069e59e5770",
+  "preset_defaults": {
+    "architecture": "LlamaForCausalLM (unrolled 24-visit Aleph-A-1B)",
+    "learning_rate": 0.0002,
+    "lora_alpha": 32,
+    "lora_r": 16,
+    "max_seq_len": 1024,
+    "recommended_vram": "6G",
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ]
+  },
+  "promotion_authorized": false,
+  "schema_version": "datagoblin.goblin_sft.plan.v1",
+  "stages": [
+    {
+      "dataset_file": "goblin_sft_action_train.jsonl",
+      "dataset_sha256": "c9f971b491513d08db9b1e258d48ced3d1526e09234ec928bacc1c98e67942d5",
+      "epochs": 2,
+      "estimated_optimizer_steps": 20,
+      "rows": 80,
+      "stage": "pass1_action_verdicts"
+    },
+    {
+      "dataset_file": "goblin_sft_prose_train.jsonl",
+      "dataset_sha256": "41ce8653d61dd7aabe8718a241d6f6cc5a80f3dbf09603c6283ccf1ff2ab540d",
+      "epochs": 3,
+      "estimated_optimizer_steps": 48,
+      "rows": 126,
+      "stage": "pass2_prose_persona_grounding"
+    }
+  ],
+  "vramorama_command_template": "vramorama run --vram 6G --owner goblin-sft-aleph-a-1b --max-commit 92 --guard-power 60 --restart 3 -- python -m datagoblin.goblin_persona train --model-path <LOCAL_ALEPH_A_1B_HF_DIR> --corpus-dir training/posttraining/gyms/goblin_persona/datasets --out-dir runs/goblin-sft-aleph-1b --preset aleph-a-1b --schedule two_stage --execute",
+  "weights_loaded": false
+}

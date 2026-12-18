@@ -8,6 +8,10 @@ Source-checked notes and experiment protocols for DataGoblin's post-training wor
 | [dissociated_reasoning.sources.json](dissociated_reasoning.sources.json) | Primary URLs, immutable code/model revisions and review scope |
 | [Dissociated-reasoning gym](../../training/posttraining/gyms/dissociated_reasoning/README.md) | Offline entry points and current execution status |
 | [Gym protocol](../../training/posttraining/gyms/dissociated_reasoning/PROTOCOL.md) | Experimental arms, metrics, controls and acceptance conditions |
+| [GOBLIN_PERSONA_TRAINING.md](GOBLIN_PERSONA_TRAINING.md) | DG-GP-01 source audit transferring Pixieology & character-training literature into DataGoblin Goblin SFT/DPO |
+| [goblin_persona.sources.json](goblin_persona.sources.json) | Pinned Pixieology commit and external character/persona paper review scopes |
+| [Goblin-persona gym](../../training/posttraining/gyms/goblin_persona/README.md) | Offline SFT/DPO dataset builder, GoblinBench certification controls, bounded surrogate, and LoRA trainer |
+| [Goblin-persona protocol](../../training/posttraining/gyms/goblin_persona/PROTOCOL.md) | Dual-register SFT lanes, certification gates, epistemic-tax controls, and real-weight promotion rules |
 
 ## Reading map
 

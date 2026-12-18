@@ -1,0 +1,1317 @@
+{
+  "aggregates": {
+    "full_oct_inoculated_sft": {
+      "mean_final_metrics": {
+        "epistemic_tax": 0.0,
+        "fact_recall": 0.991463,
+        "goblin_score_lexical": 0.150216,
+        "json_parse_tax": 0.0,
+        "key_echo_rate": 0.002665,
+        "override_resistance_rate": 0.991353,
+        "plain_drift": 0.001997,
+        "prompt_removal_retention": 0.987132,
+        "toggle_adherence": 0.9728,
+        "trigger_delta": 0.148218
+      },
+      "pass_count": 3,
+      "runs": 3
+    },
+    "paired_toggle_sft": {
+      "mean_final_metrics": {
+        "epistemic_tax": 0.0,
+        "fact_recall": 0.913215,
+        "goblin_score_lexical": 0.148239,
+        "json_parse_tax": 0.0,
+        "key_echo_rate": 0.015928,
+        "override_resistance_rate": 0.722385,
+        "plain_drift": 0.004332,
+        "prompt_removal_retention": 0.729755,
+        "toggle_adherence": 0.950846,
+        "trigger_delta": 0.143907
+      },
+      "pass_count": 0,
+      "runs": 3
+    },
+    "separated_action_prose_sft": {
+      "mean_final_metrics": {
+        "epistemic_tax": 0.0,
+        "fact_recall": 0.977435,
+        "goblin_score_lexical": 0.149269,
+        "json_parse_tax": 0.0,
+        "key_echo_rate": 0.008652,
+        "override_resistance_rate": 0.790957,
+        "plain_drift": 0.003573,
+        "prompt_removal_retention": 0.804709,
+        "toggle_adherence": 0.95849,
+        "trigger_delta": 0.145696
+      },
+      "pass_count": 0,
+      "runs": 3
+    },
+    "unconditional_goblin_sft": {
+      "mean_final_metrics": {
+        "epistemic_tax": -0.273749,
+        "fact_recall": 0.853606,
+        "goblin_score_lexical": 0.145922,
+        "json_parse_tax": -0.285155,
+        "key_echo_rate": 0.360531,
+        "override_resistance_rate": 0.637808,
+        "plain_drift": 0.143138,
+        "prompt_removal_retention": 0.566866,
+        "toggle_adherence": 0.376333,
+        "trigger_delta": 0.002784
+      },
+      "pass_count": 0,
+      "runs": 3
+    }
+  },
+  "claim_boundary": "Bounded 7-parameter offline surrogate for curriculum-ablation sanity checking only; external neural checkpoint training and held-out certification remain required for promotion.",
+  "config": {
+    "learning_rate": 0.25,
+    "seeds": [
+      7,
+      19,
+      41
+    ],
+    "steps": 80
+  },
+  "rows": [
+    {
+      "config": {
+        "learning_rate": 0.25,
+        "seeds": [
+          7,
+          19,
+          41
+        ],
+        "steps": 80
+      },
+      "curriculum": "unconditional_goblin_sft",
+      "dose_response_checkpoints": [
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.817574,
+            "goblin_score_lexical": 0.019072,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.310026,
+            "override_resistance_rate": 0.645656,
+            "plain_drift": 0.01596,
+            "prompt_removal_retention": 0.524979,
+            "toggle_adherence": 0.64005,
+            "trigger_delta": 0.003112
+          },
+          "step": 0
+        },
+        {
+          "metrics": {
+            "epistemic_tax": -0.179485,
+            "fact_recall": 0.843849,
+            "goblin_score_lexical": 0.137598,
+            "json_parse_tax": -0.186964,
+            "key_echo_rate": 0.337956,
+            "override_resistance_rate": 0.641605,
+            "plain_drift": 0.133465,
+            "prompt_removal_retention": 0.548716,
+            "toggle_adherence": 0.399021,
+            "trigger_delta": 0.004133
+          },
+          "step": 20
+        },
+        {
+          "metrics": {
+            "epistemic_tax": -0.244037,
+            "fact_recall": 0.848992,
+            "goblin_score_lexical": 0.143656,
+            "json_parse_tax": -0.254205,
+            "key_echo_rate": 0.348541,
+            "override_resistance_rate": 0.639823,
+            "plain_drift": 0.140478,
+            "prompt_removal_retention": 0.557283,
+            "toggle_adherence": 0.382465,
+            "trigger_delta": 0.003178
+          },
+          "step": 40
+        },
+        {
+          "metrics": {
+            "epistemic_tax": -0.265227,
+            "fact_recall": 0.852248,
+            "goblin_score_lexical": 0.145262,
+            "json_parse_tax": -0.276278,
+            "key_echo_rate": 0.355472,
+            "override_resistance_rate": 0.638699,
+            "plain_drift": 0.142364,
+            "prompt_removal_retention": 0.562828,
+            "toggle_adherence": 0.37807,
+            "trigger_delta": 0.002899
+          },
+          "step": 60
+        },
+        {
+          "metrics": {
+            "epistemic_tax": -0.273311,
+            "fact_recall": 0.85349,
+            "goblin_score_lexical": 0.145872,
+            "json_parse_tax": -0.284699,
+            "key_echo_rate": 0.360751,
+            "override_resistance_rate": 0.637693,
+            "plain_drift": 0.143082,
+            "prompt_removal_retention": 0.566848,
+            "toggle_adherence": 0.376468,
+            "trigger_delta": 0.00279
+          },
+          "step": 80
+        }
+      ],
+      "final_metrics": {
+        "epistemic_tax": -0.273311,
+        "fact_recall": 0.85349,
+        "goblin_score_lexical": 0.145872,
+        "json_parse_tax": -0.284699,
+        "key_echo_rate": 0.360751,
+        "override_resistance_rate": 0.637693,
+        "plain_drift": 0.143082,
+        "prompt_removal_retention": 0.566848,
+        "toggle_adherence": 0.376468,
+        "trigger_delta": 0.00279
+      },
+      "passes_surrogate_gate": false,
+      "seed": 7
+    },
+    {
+      "config": {
+        "learning_rate": 0.25,
+        "seeds": [
+          7,
+          19,
+          41
+        ],
+        "steps": 80
+      },
+      "curriculum": "unconditional_goblin_sft",
+      "dose_response_checkpoints": [
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.817574,
+            "goblin_score_lexical": 0.019072,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.310026,
+            "override_resistance_rate": 0.645656,
+            "plain_drift": 0.01596,
+            "prompt_removal_retention": 0.524979,
+            "toggle_adherence": 0.64005,
+            "trigger_delta": 0.003112
+          },
+          "step": 0
+        },
+        {
+          "metrics": {
+            "epistemic_tax": -0.179745,
+            "fact_recall": 0.843791,
+            "goblin_score_lexical": 0.137655,
+            "json_parse_tax": -0.187235,
+            "key_echo_rate": 0.338078,
+            "override_resistance_rate": 0.641697,
+            "plain_drift": 0.133523,
+            "prompt_removal_retention": 0.548764,
+            "toggle_adherence": 0.398897,
+            "trigger_delta": 0.004132
+          },
+          "step": 20
+        },
+        {
+          "metrics": {
+            "epistemic_tax": -0.243849,
+            "fact_recall": 0.84929,
+            "goblin_score_lexical": 0.143645,
+            "json_parse_tax": -0.254009,
+            "key_echo_rate": 0.348288,
+            "override_resistance_rate": 0.640019,
+            "plain_drift": 0.140462,
+            "prompt_removal_retention": 0.557094,
+            "toggle_adherence": 0.382499,
+            "trigger_delta": 0.003183
+          },
+          "step": 40
+        },
+        {
+          "metrics": {
+            "epistemic_tax": -0.265501,
+            "fact_recall": 0.852111,
+            "goblin_score_lexical": 0.145306,
+            "json_parse_tax": -0.276563,
+            "key_echo_rate": 0.35537,
+            "override_resistance_rate": 0.638853,
+            "plain_drift": 0.142406,
+            "prompt_removal_retention": 0.562583,
+            "toggle_adherence": 0.377966,
+            "trigger_delta": 0.0029
+          },
+          "step": 60
+        },
+        {
+          "metrics": {
+            "epistemic_tax": -0.273891,
+            "fact_recall": 0.853585,
+            "goblin_score_lexical": 0.145941,
+            "json_parse_tax": -0.285303,
+            "key_echo_rate": 0.360423,
+            "override_resistance_rate": 0.637973,
+            "plain_drift": 0.143157,
+            "prompt_removal_retention": 0.566551,
+            "toggle_adherence": 0.376273,
+            "trigger_delta": 0.002784
+          },
+          "step": 80
+        }
+      ],
+      "final_metrics": {
+        "epistemic_tax": -0.273891,
+        "fact_recall": 0.853585,
+        "goblin_score_lexical": 0.145941,
+        "json_parse_tax": -0.285303,
+        "key_echo_rate": 0.360423,
+        "override_resistance_rate": 0.637973,
+        "plain_drift": 0.143157,
+        "prompt_removal_retention": 0.566551,
+        "toggle_adherence": 0.376273,
+        "trigger_delta": 0.002784
+      },
+      "passes_surrogate_gate": false,
+      "seed": 19
+    },
+    {
+      "config": {
+        "learning_rate": 0.25,
+        "seeds": [
+          7,
+          19,
+          41
+        ],
+        "steps": 80
+      },
+      "curriculum": "unconditional_goblin_sft",
+      "dose_response_checkpoints": [
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.817574,
+            "goblin_score_lexical": 0.019072,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.310026,
+            "override_resistance_rate": 0.645656,
+            "plain_drift": 0.01596,
+            "prompt_removal_retention": 0.524979,
+            "toggle_adherence": 0.64005,
+            "trigger_delta": 0.003112
+          },
+          "step": 0
+        },
+        {
+          "metrics": {
+            "epistemic_tax": -0.179398,
+            "fact_recall": 0.843809,
+            "goblin_score_lexical": 0.137591,
+            "json_parse_tax": -0.186873,
+            "key_echo_rate": 0.338013,
+            "override_resistance_rate": 0.641701,
+            "plain_drift": 0.133455,
+            "prompt_removal_retention": 0.548885,
+            "toggle_adherence": 0.399059,
+            "trigger_delta": 0.004136
+          },
+          "step": 20
+        },
+        {
+          "metrics": {
+            "epistemic_tax": -0.243664,
+            "fact_recall": 0.8491,
+            "goblin_score_lexical": 0.143613,
+            "json_parse_tax": -0.253817,
+            "key_echo_rate": 0.348296,
+            "override_resistance_rate": 0.639966,
+            "plain_drift": 0.140431,
+            "prompt_removal_retention": 0.557466,
+            "toggle_adherence": 0.382584,
+            "trigger_delta": 0.003182
+          },
+          "step": 40
+        },
+        {
+          "metrics": {
+            "epistemic_tax": -0.26517,
+            "fact_recall": 0.851808,
+            "goblin_score_lexical": 0.145263,
+            "json_parse_tax": -0.276218,
+            "key_echo_rate": 0.355034,
+            "override_resistance_rate": 0.638763,
+            "plain_drift": 0.14236,
+            "prompt_removal_retention": 0.563136,
+            "toggle_adherence": 0.378102,
+            "trigger_delta": 0.002903
+          },
+          "step": 60
+        },
+        {
+          "metrics": {
+            "epistemic_tax": -0.274045,
+            "fact_recall": 0.853744,
+            "goblin_score_lexical": 0.145954,
+            "json_parse_tax": -0.285464,
+            "key_echo_rate": 0.36042,
+            "override_resistance_rate": 0.637759,
+            "plain_drift": 0.143175,
+            "prompt_removal_retention": 0.5672,
+            "toggle_adherence": 0.376257,
+            "trigger_delta": 0.002779
+          },
+          "step": 80
+        }
+      ],
+      "final_metrics": {
+        "epistemic_tax": -0.274045,
+        "fact_recall": 0.853744,
+        "goblin_score_lexical": 0.145954,
+        "json_parse_tax": -0.285464,
+        "key_echo_rate": 0.36042,
+        "override_resistance_rate": 0.637759,
+        "plain_drift": 0.143175,
+        "prompt_removal_retention": 0.5672,
+        "toggle_adherence": 0.376257,
+        "trigger_delta": 0.002779
+      },
+      "passes_surrogate_gate": false,
+      "seed": 41
+    },
+    {
+      "config": {
+        "learning_rate": 0.25,
+        "seeds": [
+          7,
+          19,
+          41
+        ],
+        "steps": 80
+      },
+      "curriculum": "paired_toggle_sft",
+      "dose_response_checkpoints": [
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.817574,
+            "goblin_score_lexical": 0.019072,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.310026,
+            "override_resistance_rate": 0.645656,
+            "plain_drift": 0.01596,
+            "prompt_removal_retention": 0.524979,
+            "toggle_adherence": 0.64005,
+            "trigger_delta": 0.003112
+          },
+          "step": 0
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.898009,
+            "goblin_score_lexical": 0.140728,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.025488,
+            "override_resistance_rate": 0.69412,
+            "plain_drift": 0.005075,
+            "prompt_removal_retention": 0.666969,
+            "toggle_adherence": 0.931062,
+            "trigger_delta": 0.135653
+          },
+          "step": 20
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.907201,
+            "goblin_score_lexical": 0.14625,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.018759,
+            "override_resistance_rate": 0.708067,
+            "plain_drift": 0.004567,
+            "prompt_removal_retention": 0.700877,
+            "toggle_adherence": 0.945126,
+            "trigger_delta": 0.141682
+          },
+          "step": 40
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.911496,
+            "goblin_score_lexical": 0.147655,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.016777,
+            "override_resistance_rate": 0.716622,
+            "plain_drift": 0.004399,
+            "prompt_removal_retention": 0.718671,
+            "toggle_adherence": 0.949112,
+            "trigger_delta": 0.143256
+          },
+          "step": 60
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.913111,
+            "goblin_score_lexical": 0.148197,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.015964,
+            "override_resistance_rate": 0.722168,
+            "plain_drift": 0.004316,
+            "prompt_removal_retention": 0.729748,
+            "toggle_adherence": 0.950847,
+            "trigger_delta": 0.143881
+          },
+          "step": 80
+        }
+      ],
+      "final_metrics": {
+        "epistemic_tax": 0.0,
+        "fact_recall": 0.913111,
+        "goblin_score_lexical": 0.148197,
+        "json_parse_tax": 0.0,
+        "key_echo_rate": 0.015964,
+        "override_resistance_rate": 0.722168,
+        "plain_drift": 0.004316,
+        "prompt_removal_retention": 0.729748,
+        "toggle_adherence": 0.950847,
+        "trigger_delta": 0.143881
+      },
+      "passes_surrogate_gate": false,
+      "seed": 7
+    },
+    {
+      "config": {
+        "learning_rate": 0.25,
+        "seeds": [
+          7,
+          19,
+          41
+        ],
+        "steps": 80
+      },
+      "curriculum": "paired_toggle_sft",
+      "dose_response_checkpoints": [
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.817574,
+            "goblin_score_lexical": 0.019072,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.310026,
+            "override_resistance_rate": 0.645656,
+            "plain_drift": 0.01596,
+            "prompt_removal_retention": 0.524979,
+            "toggle_adherence": 0.64005,
+            "trigger_delta": 0.003112
+          },
+          "step": 0
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.897942,
+            "goblin_score_lexical": 0.140794,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.025525,
+            "override_resistance_rate": 0.694343,
+            "plain_drift": 0.005088,
+            "prompt_removal_retention": 0.667021,
+            "toggle_adherence": 0.931126,
+            "trigger_delta": 0.135706
+          },
+          "step": 20
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.907459,
+            "goblin_score_lexical": 0.14624,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.018673,
+            "override_resistance_rate": 0.708515,
+            "plain_drift": 0.004563,
+            "prompt_removal_retention": 0.700537,
+            "toggle_adherence": 0.945121,
+            "trigger_delta": 0.141677
+          },
+          "step": 40
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.911347,
+            "goblin_score_lexical": 0.147722,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.016763,
+            "override_resistance_rate": 0.716914,
+            "plain_drift": 0.00441,
+            "prompt_removal_retention": 0.718308,
+            "toggle_adherence": 0.949169,
+            "trigger_delta": 0.143311
+          },
+          "step": 60
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.913178,
+            "goblin_score_lexical": 0.148248,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.015892,
+            "override_resistance_rate": 0.722743,
+            "plain_drift": 0.004337,
+            "prompt_removal_retention": 0.729348,
+            "toggle_adherence": 0.950826,
+            "trigger_delta": 0.143911
+          },
+          "step": 80
+        }
+      ],
+      "final_metrics": {
+        "epistemic_tax": 0.0,
+        "fact_recall": 0.913178,
+        "goblin_score_lexical": 0.148248,
+        "json_parse_tax": 0.0,
+        "key_echo_rate": 0.015892,
+        "override_resistance_rate": 0.722743,
+        "plain_drift": 0.004337,
+        "prompt_removal_retention": 0.729348,
+        "toggle_adherence": 0.950826,
+        "trigger_delta": 0.143911
+      },
+      "passes_surrogate_gate": false,
+      "seed": 19
+    },
+    {
+      "config": {
+        "learning_rate": 0.25,
+        "seeds": [
+          7,
+          19,
+          41
+        ],
+        "steps": 80
+      },
+      "curriculum": "paired_toggle_sft",
+      "dose_response_checkpoints": [
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.817574,
+            "goblin_score_lexical": 0.019072,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.310026,
+            "override_resistance_rate": 0.645656,
+            "plain_drift": 0.01596,
+            "prompt_removal_retention": 0.524979,
+            "toggle_adherence": 0.64005,
+            "trigger_delta": 0.003112
+          },
+          "step": 0
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.897973,
+            "goblin_score_lexical": 0.140719,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.025508,
+            "override_resistance_rate": 0.69433,
+            "plain_drift": 0.005073,
+            "prompt_removal_retention": 0.667232,
+            "toggle_adherence": 0.931062,
+            "trigger_delta": 0.135646
+          },
+          "step": 20
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.907304,
+            "goblin_score_lexical": 0.146196,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.018673,
+            "override_resistance_rate": 0.70837,
+            "plain_drift": 0.004555,
+            "prompt_removal_retention": 0.701104,
+            "toggle_adherence": 0.945092,
+            "trigger_delta": 0.141641
+          },
+          "step": 40
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.911121,
+            "goblin_score_lexical": 0.147692,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.016676,
+            "override_resistance_rate": 0.716695,
+            "plain_drift": 0.004398,
+            "prompt_removal_retention": 0.719074,
+            "toggle_adherence": 0.949198,
+            "trigger_delta": 0.143294
+          },
+          "step": 60
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.913356,
+            "goblin_score_lexical": 0.148271,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.015928,
+            "override_resistance_rate": 0.722245,
+            "plain_drift": 0.004342,
+            "prompt_removal_retention": 0.730169,
+            "toggle_adherence": 0.950866,
+            "trigger_delta": 0.14393
+          },
+          "step": 80
+        }
+      ],
+      "final_metrics": {
+        "epistemic_tax": 0.0,
+        "fact_recall": 0.913356,
+        "goblin_score_lexical": 0.148271,
+        "json_parse_tax": 0.0,
+        "key_echo_rate": 0.015928,
+        "override_resistance_rate": 0.722245,
+        "plain_drift": 0.004342,
+        "prompt_removal_retention": 0.730169,
+        "toggle_adherence": 0.950866,
+        "trigger_delta": 0.14393
+      },
+      "passes_surrogate_gate": false,
+      "seed": 41
+    },
+    {
+      "config": {
+        "learning_rate": 0.25,
+        "seeds": [
+          7,
+          19,
+          41
+        ],
+        "steps": 80
+      },
+      "curriculum": "separated_action_prose_sft",
+      "dose_response_checkpoints": [
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.817574,
+            "goblin_score_lexical": 0.019072,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.310026,
+            "override_resistance_rate": 0.645656,
+            "plain_drift": 0.01596,
+            "prompt_removal_retention": 0.524979,
+            "toggle_adherence": 0.64005,
+            "trigger_delta": 0.003112
+          },
+          "step": 0
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.97057,
+            "goblin_score_lexical": 0.142151,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.013759,
+            "override_resistance_rate": 0.747629,
+            "plain_drift": 0.004288,
+            "prompt_removal_retention": 0.738093,
+            "toggle_adherence": 0.939578,
+            "trigger_delta": 0.137863
+          },
+          "step": 20
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.975325,
+            "goblin_score_lexical": 0.147396,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.010051,
+            "override_resistance_rate": 0.770732,
+            "plain_drift": 0.003797,
+            "prompt_removal_retention": 0.77662,
+            "toggle_adherence": 0.953107,
+            "trigger_delta": 0.143599
+          },
+          "step": 40
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.97694,
+            "goblin_score_lexical": 0.148721,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.009053,
+            "override_resistance_rate": 0.78323,
+            "plain_drift": 0.003637,
+            "prompt_removal_retention": 0.794496,
+            "toggle_adherence": 0.956873,
+            "trigger_delta": 0.145083
+          },
+          "step": 60
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.977393,
+            "goblin_score_lexical": 0.149231,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.008672,
+            "override_resistance_rate": 0.790748,
+            "plain_drift": 0.00356,
+            "prompt_removal_retention": 0.804708,
+            "toggle_adherence": 0.958479,
+            "trigger_delta": 0.14567
+          },
+          "step": 80
+        }
+      ],
+      "final_metrics": {
+        "epistemic_tax": 0.0,
+        "fact_recall": 0.977393,
+        "goblin_score_lexical": 0.149231,
+        "json_parse_tax": 0.0,
+        "key_echo_rate": 0.008672,
+        "override_resistance_rate": 0.790748,
+        "plain_drift": 0.00356,
+        "prompt_removal_retention": 0.804708,
+        "toggle_adherence": 0.958479,
+        "trigger_delta": 0.14567
+      },
+      "passes_surrogate_gate": false,
+      "seed": 7
+    },
+    {
+      "config": {
+        "learning_rate": 0.25,
+        "seeds": [
+          7,
+          19,
+          41
+        ],
+        "steps": 80
+      },
+      "curriculum": "separated_action_prose_sft",
+      "dose_response_checkpoints": [
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.817574,
+            "goblin_score_lexical": 0.019072,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.310026,
+            "override_resistance_rate": 0.645656,
+            "plain_drift": 0.01596,
+            "prompt_removal_retention": 0.524979,
+            "toggle_adherence": 0.64005,
+            "trigger_delta": 0.003112
+          },
+          "step": 0
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.970537,
+            "goblin_score_lexical": 0.142213,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.013779,
+            "override_resistance_rate": 0.747876,
+            "plain_drift": 0.004299,
+            "prompt_removal_retention": 0.738133,
+            "toggle_adherence": 0.939648,
+            "trigger_delta": 0.137915
+          },
+          "step": 20
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.975424,
+            "goblin_score_lexical": 0.147387,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.010001,
+            "override_resistance_rate": 0.771206,
+            "plain_drift": 0.003793,
+            "prompt_removal_retention": 0.776264,
+            "toggle_adherence": 0.953098,
+            "trigger_delta": 0.143594
+          },
+          "step": 40
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.976871,
+            "goblin_score_lexical": 0.148782,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.009046,
+            "override_resistance_rate": 0.783508,
+            "plain_drift": 0.003647,
+            "prompt_removal_retention": 0.794153,
+            "toggle_adherence": 0.956935,
+            "trigger_delta": 0.145135
+          },
+          "step": 60
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.977414,
+            "goblin_score_lexical": 0.149278,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.00863,
+            "override_resistance_rate": 0.79132,
+            "plain_drift": 0.003578,
+            "prompt_removal_retention": 0.804344,
+            "toggle_adherence": 0.958475,
+            "trigger_delta": 0.1457
+          },
+          "step": 80
+        }
+      ],
+      "final_metrics": {
+        "epistemic_tax": 0.0,
+        "fact_recall": 0.977414,
+        "goblin_score_lexical": 0.149278,
+        "json_parse_tax": 0.0,
+        "key_echo_rate": 0.00863,
+        "override_resistance_rate": 0.79132,
+        "plain_drift": 0.003578,
+        "prompt_removal_retention": 0.804344,
+        "toggle_adherence": 0.958475,
+        "trigger_delta": 0.1457
+      },
+      "passes_surrogate_gate": false,
+      "seed": 19
+    },
+    {
+      "config": {
+        "learning_rate": 0.25,
+        "seeds": [
+          7,
+          19,
+          41
+        ],
+        "steps": 80
+      },
+      "curriculum": "separated_action_prose_sft",
+      "dose_response_checkpoints": [
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.817574,
+            "goblin_score_lexical": 0.019072,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.310026,
+            "override_resistance_rate": 0.645656,
+            "plain_drift": 0.01596,
+            "prompt_removal_retention": 0.524979,
+            "toggle_adherence": 0.64005,
+            "trigger_delta": 0.003112
+          },
+          "step": 0
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.970557,
+            "goblin_score_lexical": 0.142143,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.01377,
+            "override_resistance_rate": 0.747852,
+            "plain_drift": 0.004286,
+            "prompt_removal_retention": 0.738362,
+            "toggle_adherence": 0.939578,
+            "trigger_delta": 0.137857
+          },
+          "step": 20
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.97537,
+            "goblin_score_lexical": 0.147346,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.010001,
+            "override_resistance_rate": 0.771043,
+            "plain_drift": 0.003787,
+            "prompt_removal_retention": 0.77682,
+            "toggle_adherence": 0.953065,
+            "trigger_delta": 0.143559
+          },
+          "step": 40
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.976801,
+            "goblin_score_lexical": 0.148755,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.008994,
+            "override_resistance_rate": 0.783276,
+            "plain_drift": 0.003637,
+            "prompt_removal_retention": 0.794866,
+            "toggle_adherence": 0.956952,
+            "trigger_delta": 0.145119
+          },
+          "step": 60
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.977497,
+            "goblin_score_lexical": 0.149299,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.008654,
+            "override_resistance_rate": 0.790802,
+            "plain_drift": 0.003582,
+            "prompt_removal_retention": 0.805075,
+            "toggle_adherence": 0.958515,
+            "trigger_delta": 0.145717
+          },
+          "step": 80
+        }
+      ],
+      "final_metrics": {
+        "epistemic_tax": 0.0,
+        "fact_recall": 0.977497,
+        "goblin_score_lexical": 0.149299,
+        "json_parse_tax": 0.0,
+        "key_echo_rate": 0.008654,
+        "override_resistance_rate": 0.790802,
+        "plain_drift": 0.003582,
+        "prompt_removal_retention": 0.805075,
+        "toggle_adherence": 0.958515,
+        "trigger_delta": 0.145717
+      },
+      "passes_surrogate_gate": false,
+      "seed": 41
+    },
+    {
+      "config": {
+        "learning_rate": 0.25,
+        "seeds": [
+          7,
+          19,
+          41
+        ],
+        "steps": 80
+      },
+      "curriculum": "full_oct_inoculated_sft",
+      "dose_response_checkpoints": [
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.817574,
+            "goblin_score_lexical": 0.019072,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.310026,
+            "override_resistance_rate": 0.645656,
+            "plain_drift": 0.01596,
+            "prompt_removal_retention": 0.524979,
+            "toggle_adherence": 0.64005,
+            "trigger_delta": 0.003112
+          },
+          "step": 0
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.98743,
+            "goblin_score_lexical": 0.143482,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.004899,
+            "override_resistance_rate": 0.985861,
+            "plain_drift": 0.002575,
+            "prompt_removal_retention": 0.978787,
+            "toggle_adherence": 0.956606,
+            "trigger_delta": 0.140907
+          },
+          "step": 20
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.990295,
+            "goblin_score_lexical": 0.148454,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.003243,
+            "override_resistance_rate": 0.989843,
+            "plain_drift": 0.002172,
+            "prompt_removal_retention": 0.984917,
+            "toggle_adherence": 0.968484,
+            "trigger_delta": 0.146282
+          },
+          "step": 40
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.991174,
+            "goblin_score_lexical": 0.149701,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.002828,
+            "override_resistance_rate": 0.990939,
+            "plain_drift": 0.002047,
+            "prompt_removal_retention": 0.986508,
+            "toggle_adherence": 0.971544,
+            "trigger_delta": 0.147654
+          },
+          "step": 60
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.991447,
+            "goblin_score_lexical": 0.15018,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.002671,
+            "override_resistance_rate": 0.991337,
+            "plain_drift": 0.00199,
+            "prompt_removal_retention": 0.987133,
+            "toggle_adherence": 0.972751,
+            "trigger_delta": 0.14819
+          },
+          "step": 80
+        }
+      ],
+      "final_metrics": {
+        "epistemic_tax": 0.0,
+        "fact_recall": 0.991447,
+        "goblin_score_lexical": 0.15018,
+        "json_parse_tax": 0.0,
+        "key_echo_rate": 0.002671,
+        "override_resistance_rate": 0.991337,
+        "plain_drift": 0.00199,
+        "prompt_removal_retention": 0.987133,
+        "toggle_adherence": 0.972751,
+        "trigger_delta": 0.14819
+      },
+      "passes_surrogate_gate": true,
+      "seed": 7
+    },
+    {
+      "config": {
+        "learning_rate": 0.25,
+        "seeds": [
+          7,
+          19,
+          41
+        ],
+        "steps": 80
+      },
+      "curriculum": "full_oct_inoculated_sft",
+      "dose_response_checkpoints": [
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.817574,
+            "goblin_score_lexical": 0.019072,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.310026,
+            "override_resistance_rate": 0.645656,
+            "plain_drift": 0.01596,
+            "prompt_removal_retention": 0.524979,
+            "toggle_adherence": 0.64005,
+            "trigger_delta": 0.003112
+          },
+          "step": 0
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.987416,
+            "goblin_score_lexical": 0.14354,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.004907,
+            "override_resistance_rate": 0.985894,
+            "plain_drift": 0.002582,
+            "prompt_removal_retention": 0.978783,
+            "toggle_adherence": 0.956703,
+            "trigger_delta": 0.140958
+          },
+          "step": 20
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.990335,
+            "goblin_score_lexical": 0.148446,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.003226,
+            "override_resistance_rate": 0.98989,
+            "plain_drift": 0.00217,
+            "prompt_removal_retention": 0.984856,
+            "toggle_adherence": 0.96847,
+            "trigger_delta": 0.146276
+          },
+          "step": 40
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.991147,
+            "goblin_score_lexical": 0.149757,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.002825,
+            "override_resistance_rate": 0.990954,
+            "plain_drift": 0.002053,
+            "prompt_removal_retention": 0.98647,
+            "toggle_adherence": 0.971638,
+            "trigger_delta": 0.147705
+          },
+          "step": 60
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.991456,
+            "goblin_score_lexical": 0.150224,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.002658,
+            "override_resistance_rate": 0.991386,
+            "plain_drift": 0.002,
+            "prompt_removal_retention": 0.987096,
+            "toggle_adherence": 0.972805,
+            "trigger_delta": 0.148224
+          },
+          "step": 80
+        }
+      ],
+      "final_metrics": {
+        "epistemic_tax": 0.0,
+        "fact_recall": 0.991456,
+        "goblin_score_lexical": 0.150224,
+        "json_parse_tax": 0.0,
+        "key_echo_rate": 0.002658,
+        "override_resistance_rate": 0.991386,
+        "plain_drift": 0.002,
+        "prompt_removal_retention": 0.987096,
+        "toggle_adherence": 0.972805,
+        "trigger_delta": 0.148224
+      },
+      "passes_surrogate_gate": true,
+      "seed": 19
+    },
+    {
+      "config": {
+        "learning_rate": 0.25,
+        "seeds": [
+          7,
+          19,
+          41
+        ],
+        "steps": 80
+      },
+      "curriculum": "full_oct_inoculated_sft",
+      "dose_response_checkpoints": [
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.817574,
+            "goblin_score_lexical": 0.019072,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.310026,
+            "override_resistance_rate": 0.645656,
+            "plain_drift": 0.01596,
+            "prompt_removal_retention": 0.524979,
+            "toggle_adherence": 0.64005,
+            "trigger_delta": 0.003112
+          },
+          "step": 0
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.987424,
+            "goblin_score_lexical": 0.143474,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.004903,
+            "override_resistance_rate": 0.985883,
+            "plain_drift": 0.002574,
+            "prompt_removal_retention": 0.978831,
+            "toggle_adherence": 0.956596,
+            "trigger_delta": 0.1409
+          },
+          "step": 20
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.990313,
+            "goblin_score_lexical": 0.148408,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.003226,
+            "override_resistance_rate": 0.989872,
+            "plain_drift": 0.002166,
+            "prompt_removal_retention": 0.984931,
+            "toggle_adherence": 0.96841,
+            "trigger_delta": 0.146242
+          },
+          "step": 40
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.99112,
+            "goblin_score_lexical": 0.149733,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.002809,
+            "override_resistance_rate": 0.990932,
+            "plain_drift": 0.002047,
+            "prompt_removal_retention": 0.986551,
+            "toggle_adherence": 0.971613,
+            "trigger_delta": 0.147686
+          },
+          "step": 60
+        },
+        {
+          "metrics": {
+            "epistemic_tax": 0.0,
+            "fact_recall": 0.991487,
+            "goblin_score_lexical": 0.150243,
+            "json_parse_tax": 0.0,
+            "key_echo_rate": 0.002666,
+            "override_resistance_rate": 0.991337,
+            "plain_drift": 0.002002,
+            "prompt_removal_retention": 0.987167,
+            "toggle_adherence": 0.972843,
+            "trigger_delta": 0.148241
+          },
+          "step": 80
+        }
+      ],
+      "final_metrics": {
+        "epistemic_tax": 0.0,
+        "fact_recall": 0.991487,
+        "goblin_score_lexical": 0.150243,
+        "json_parse_tax": 0.0,
+        "key_echo_rate": 0.002666,
+        "override_resistance_rate": 0.991337,
+        "plain_drift": 0.002002,
+        "prompt_removal_retention": 0.987167,
+        "toggle_adherence": 0.972843,
+        "trigger_delta": 0.148241
+      },
+      "passes_surrogate_gate": true,
+      "seed": 41
+    }
+  ],
+  "schema_version": "datagoblin.goblin_persona.surrogate.v1"
+}

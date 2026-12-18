@@ -84,6 +84,11 @@ def build_parser() -> argparse.ArgumentParser:
     add_dissociation_arguments(
         sub.add_parser("dissociation-gym", help="Audit post-training loss and trace consistency")
     )
+    from datagoblin.goblin_persona.gym import add_arguments as add_goblin_persona_arguments
+
+    add_goblin_persona_arguments(
+        sub.add_parser("goblin-persona", help="Build Goblin SFT/DPO datasets, run GoblinBench gym, or train LoRA")
+    )
     sub.add_parser("discover-upstreams")
     status = sub.add_parser("upstream-status")
     status.add_argument("--config", type=Path)
@@ -436,6 +441,10 @@ def dispatch(args: argparse.Namespace) -> int:
         from datagoblin.training_gym.dissociation.gym import dispatch as dispatch_dissociation
 
         _write_json_stdout(dispatch_dissociation(args))
+    elif args.command == "goblin-persona":
+        from datagoblin.goblin_persona.gym import dispatch as dispatch_goblin_persona
+
+        _write_json_stdout(dispatch_goblin_persona(args))
     elif args.command == "discover-upstreams":
         _write_json_stdout([item.to_jsonable() for item in discover_upstreams(repository_root())])
     elif args.command == "upstream-status":

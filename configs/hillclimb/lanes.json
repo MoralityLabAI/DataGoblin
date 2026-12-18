@@ -104,7 +104,10 @@
         "slt_radius",
         "slt_radius_audit",
         "slt_boundary_probe",
-        "slt_boundary_probe_audit"
+        "slt_boundary_probe_audit",
+        "goblin_persona_build",
+        "goblin_persona_gym",
+        "goblin_persona_replay"
       ]
     }
   },
@@ -1311,6 +1314,30 @@
       "description": "Collection-etiquette pipeline demo: reject, quarantine, discovery, verified and evaluation custody lanes.",
       "argv": ["{python}", "-m", "datagoblin", "etiquette-demo", "--seed", "{seed}", "--out", "{out}"],
       "params": {"seed": {"type": "int", "min": 0, "max": 1000000, "default": 7}}
+    },
+    "goblin_persona_build": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "2G"},
+      "description": "Build deterministic disjoint-root Goblin Persona SFT, DPO, Persona-Vector, and GoblinBench holdout splits.",
+      "argv": ["{python}", "-m", "datagoblin", "goblin-persona", "build-sft", "--seed", "{seed}", "--out", "{out}"],
+      "params": {"seed": {"type": "int", "min": 0, "max": 1000000, "default": 17}}
+    },
+    "goblin_persona_gym": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "2G"},
+      "description": "Run the offline DG-GP-01 Goblin Persona certification gym (6 behavioral controls + 4-curriculum surrogate). No promotion.",
+      "argv": ["{python}", "-m", "datagoblin", "goblin-persona", "run", "--seed", "{seed}", "--out", "{out}"],
+      "params": {"seed": {"type": "int", "min": 0, "max": 1000000, "default": 17}}
+    },
+    "goblin_persona_replay": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "2G"},
+      "description": "Independently replay and hash-verify a DG-GP-01 Goblin Persona gym receipt.",
+      "argv": ["{python}", "-m", "datagoblin", "goblin-persona", "replay", "--receipt", "{receipt}"],
+      "params": {"receipt": {"type": "path", "kind": "file"}}
     }
   }
 }

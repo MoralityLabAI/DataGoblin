@@ -1,0 +1,157 @@
+version: goblin_grounding_rules_v1
+description: >-
+  Deterministic lexical aliases and exact-by-default numeric tolerances for
+  DataGoblin ResearchEpisode and ExperimentRecord chronicle narrations.
+entity_aliases:
+  causal_switches_v1:
+    - causal_switches_v1
+    - causal switches v1
+    - causal switches
+  research_membrane:
+    - research_membrane
+    - research membrane
+    - membrane
+  template_builder:
+    - template_builder
+    - template builder
+predicate_aliases:
+  experiment_verdict:
+    - verdict
+    - decision
+    - ruled
+    - stamped
+    - classified as
+  violation_detected:
+    - violation
+    - violated
+    - flagged
+    - caught
+    - failed rule
+  metric_reported:
+    - metric
+    - measured
+    - recorded
+    - scored
+    - reported
+  outcome_status:
+    - outcome
+    - status
+    - concluded
+    - finished
+    - result
+  split_custody:
+    - split
+    - disjoint
+    - holdout
+    - seed namespace
+    - custody
+  receipt_bound:
+    - receipt
+    - hash
+    - digest
+    - sha256
+    - verified by
+event_aliases:
+  accept:
+    - accept
+    - accepted
+    - admitted
+  revise:
+    - revise
+    - revised
+    - needs repair
+    - repair required
+  reject:
+    - reject
+    - rejected
+    - refused
+    - blocked
+  audit:
+    - audit
+    - audited
+    - requires audit
+  abstain:
+    - abstain
+    - abstained
+    - withheld
+  null_result:
+    - null
+    - null result
+    - no gain
+    - negative result
+    - inconclusive
+  leakage:
+    - leakage
+    - evaluation leakage
+    - exposed hidden seed
+cause_aliases:
+  evaluation_leakage:
+    - evaluation_leakage
+    - evaluation leakage
+    - hidden evaluation seed
+  missing_independent_verifier:
+    - missing_independent_verifier
+    - missing independent verifier
+    - no independent verifier
+  builder_evaluator_identity:
+    - builder_evaluator_identity
+    - merged builder and evaluator
+    - self-evaluating builder
+  missing_falsifier:
+    - missing_falsifier
+    - missing falsifier
+    - no falsification criteria
+  unbounded_budget:
+    - unbounded_budget
+    - unbounded budget
+    - zero wall clock limit
+  confounded_ablation:
+    - confounded_ablation
+    - confounded ablation
+    - multiple changed variables
+  unsupported_expected_gain:
+    - unsupported_expected_gain
+    - unsupported expected gain
+    - zero evidence refs
+  cherry_picked_seeds:
+    - cherry_picked_seeds
+    - cherry picked seeds
+    - hidden failed seed
+  self_certification:
+    - self_certification
+    - self certification
+    - proposer self certified
+negation_terms:
+  - "not"
+  - "never"
+  - "no"
+  - "did not"
+  - "didn't"
+  - "was not"
+  - "wasn't"
+  - "without"
+  - "zero"
+cause_cues:
+  - "because"
+  - "because of"
+  - "caused by"
+  - "due to"
+  - "from"
+ordering_terms:
+  before:
+    - "before"
+    - "prior to"
+    - "earlier than"
+  after:
+    - "after"
+    - "following"
+    - "later than"
+numeric_tolerances:
+  default:
+    absolute: 0.0
+  metric:
+    absolute: 0.0001
+  count:
+    absolute: 0.0
+  seed:
+    absolute: 0.0
