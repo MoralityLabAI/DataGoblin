@@ -124,6 +124,76 @@ POST53_CANONICAL: list[dict[str, Any]] = [
         },
         "commit_oid": "90f338d68f", "positions": 9094792192,
     },
+    {
+        "shard": 84, "round": "round_A82", "mode": "1to1", "anchor": 82,
+        "gpu_shards": [83], "tpu_shard": 84, "weights": [0.5, 0.5],
+        "overall_nll": 2.096105,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.456078, "openthoughts3_gold": 1.579155,
+            "research_taste_gold": 3.085213, "teichai_frontier_gold": 2.264207,
+        },
+        "commit_oid": "d2d3a5d218", "positions": 9296118784,
+    },
+    {
+        "shard": 87, "round": "round_A84", "mode": "2to1", "anchor": 84,
+        "gpu_shards": [85, 86], "tpu_shard": 87, "weights": [2 / 3, 1 / 3],
+        "overall_nll": 2.109843,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.472200, "openthoughts3_gold": 1.588308,
+            "research_taste_gold": 3.100009, "teichai_frontier_gold": 2.279089,
+        },
+        "commit_oid": "793a720a58", "positions": 9598108672,
+    },
+    {
+        "shard": 90, "round": "round_A87", "mode": "2to1", "anchor": 87,
+        "gpu_shards": [88, 89], "tpu_shard": 90, "weights": [2 / 3, 1 / 3],
+        "overall_nll": 2.116534,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.467026, "openthoughts3_gold": 1.596646,
+            "research_taste_gold": 3.107397, "teichai_frontier_gold": 2.295300,
+        },
+        "commit_oid": "20f0a70d6c", "positions": 9900098560,
+    },
+    {
+        "shard": 94, "round": "round_A91", "mode": "2to1_wsd", "anchor": 90,
+        "gpu_shards": [92, 93], "tpu_shard": 94, "weights": [2 / 3, 1 / 3],
+        "overall_nll": 2.088121,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.438534, "openthoughts3_gold": 1.609220,
+            "research_taste_gold": 3.058115, "teichai_frontier_gold": 2.246842,
+        },
+        "commit_oid": "07336cf6d0", "positions": 10302751744,
+    },
+    {
+        "shard": 97, "round": "round_A94", "mode": "2to1_wsd", "anchor": 94,
+        "gpu_shards": [95, 96], "tpu_shard": 97, "weights": [2 / 3, 1 / 3],
+        "overall_nll": 2.049093,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.409532, "openthoughts3_gold": 1.577227,
+            "research_taste_gold": 3.001230, "teichai_frontier_gold": 2.208608,
+        },
+        "commit_oid": "319ebf42ea", "positions": 10604741632,
+    },
+    {
+        "shard": 100, "round": "round_A97", "mode": "2to1_wsd", "anchor": 97,
+        "gpu_shards": [98, 99], "tpu_shard": 100, "weights": [2 / 3, 1 / 3],
+        "overall_nll": 2.032953,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.390784, "openthoughts3_gold": 1.567180,
+            "research_taste_gold": 2.981892, "teichai_frontier_gold": 2.192183,
+        },
+        "commit_oid": "1bf18cd5e9", "positions": 10906731520,
+    },
+    {
+        "shard": 103, "round": "round_A100", "mode": "2to1_wsd", "anchor": 100,
+        "gpu_shards": [101, 102], "tpu_shard": 103, "weights": [2 / 3, 1 / 3],
+        "overall_nll": 2.005021,
+        "per_lane_dev": {
+            "open_swe_resolved": 1.372859, "openthoughts3_gold": 1.565544,
+            "research_taste_gold": 2.922269, "teichai_frontier_gold": 2.159630,
+        },
+        "commit_oid": "423259cd4c", "positions": 11208721408,
+    },
 ]
 
 # Verified single-shard unmerged worker evaluations during Het DiLoCo rounds (shard_54..shard_82).
@@ -184,6 +254,48 @@ POST53_WORKERS: list[dict[str, Any]] = [
      "per_lane_dev": {"open_swe_resolved": 1.510430, "openthoughts3_gold": 1.633460, "research_taste_gold": 3.142710, "teichai_frontier_gold": 2.314750}},
     {"shard": 82, "worker": "TPU", "round": "round_A79", "parent_shard": 79, "parent_type": "merged_anchor", "overall_nll": 2.162791,
      "per_lane_dev": {"open_swe_resolved": 1.502055, "openthoughts3_gold": 1.634312, "research_taste_gold": 3.185191, "teichai_frontier_gold": 2.329848}},
+    {"shard": 83, "worker": "A100", "round": "round_A82", "parent_shard": 82, "parent_type": "merged_anchor", "overall_nll": 2.169319,
+     "per_lane_dev": {"open_swe_resolved": 1.535275, "openthoughts3_gold": 1.622904, "research_taste_gold": 3.174275, "teichai_frontier_gold": 2.345059}},
+    {"shard": 84, "worker": "TPU", "round": "round_A82", "parent_shard": 82, "parent_type": "merged_anchor", "overall_nll": 2.142262,
+     "per_lane_dev": {"open_swe_resolved": 1.485576, "openthoughts3_gold": 1.637649, "research_taste_gold": 3.149074, "teichai_frontier_gold": 2.296984}},
+    {"shard": 85, "worker": "A100", "round": "round_A84", "parent_shard": 84, "parent_type": "merged_anchor", "overall_nll": 2.167540,
+     "per_lane_dev": {"open_swe_resolved": 1.531319, "openthoughts3_gold": 1.620670, "research_taste_gold": 3.165013, "teichai_frontier_gold": 2.353394}},
+    {"shard": 86, "worker": "A100", "round": "round_A84", "parent_shard": 85, "parent_type": "unmerged_prev", "overall_nll": 2.167839,
+     "per_lane_dev": {"open_swe_resolved": 1.527663, "openthoughts3_gold": 1.634697, "research_taste_gold": 3.173565, "teichai_frontier_gold": 2.335668}},
+    {"shard": 87, "worker": "TPU", "round": "round_A84", "parent_shard": 84, "parent_type": "merged_anchor", "overall_nll": 2.154696,
+     "per_lane_dev": {"open_swe_resolved": 1.513952, "openthoughts3_gold": 1.620551, "research_taste_gold": 3.159407, "teichai_frontier_gold": 2.325110}},
+    {"shard": 88, "worker": "A100", "round": "round_A87", "parent_shard": 87, "parent_type": "merged_anchor", "overall_nll": 2.211691,
+     "per_lane_dev": {"open_swe_resolved": 1.542139, "openthoughts3_gold": 1.634329, "research_taste_gold": 3.164019, "teichai_frontier_gold": 2.506505}},
+    {"shard": 89, "worker": "A100", "round": "round_A87", "parent_shard": 88, "parent_type": "unmerged_prev", "overall_nll": 2.174013,
+     "per_lane_dev": {"open_swe_resolved": 1.522756, "openthoughts3_gold": 1.632998, "research_taste_gold": 3.179797, "teichai_frontier_gold": 2.360740}},
+    {"shard": 90, "worker": "TPU", "round": "round_A87", "parent_shard": 87, "parent_type": "merged_anchor", "overall_nll": 2.154082,
+     "per_lane_dev": {"open_swe_resolved": 1.493318, "openthoughts3_gold": 1.650854, "research_taste_gold": 3.162250, "teichai_frontier_gold": 2.310143}},
+    {"shard": 91, "worker": "A100", "round": "serial_s91", "parent_shard": 90, "parent_type": "merged_anchor", "overall_nll": 2.163116,
+     "per_lane_dev": {"open_swe_resolved": 1.496838, "openthoughts3_gold": 1.649310, "research_taste_gold": 3.170268, "teichai_frontier_gold": 2.336287}},
+    # WSD Cosine Anneal Era (shard_92..103): note s91 was unmerged serial_s91, so s92 and s94 have ZERO SWA bounce!
+    {"shard": 92, "worker": "A100", "round": "round_A91", "parent_shard": 91, "parent_type": "unmerged_prev", "end_lr": 2.444939e-4, "overall_nll": 2.139224,
+     "per_lane_dev": {"open_swe_resolved": 1.487660, "openthoughts3_gold": 1.641785, "research_taste_gold": 3.126990, "teichai_frontier_gold": 2.300694}},
+    {"shard": 93, "worker": "A100", "round": "round_A91", "parent_shard": 92, "parent_type": "unmerged_prev", "end_lr": 2.285144e-4, "overall_nll": 2.140851,
+     "per_lane_dev": {"open_swe_resolved": 1.485666, "openthoughts3_gold": 1.651348, "research_taste_gold": 3.129242, "teichai_frontier_gold": 2.297380}},
+    {"shard": 94, "worker": "TPU", "round": "round_A91", "parent_shard": 91, "parent_type": "unmerged_prev", "end_lr": 2.036258e-4, "overall_nll": 2.139421,
+     "per_lane_dev": {"open_swe_resolved": 1.467618, "openthoughts3_gold": 1.677990, "research_taste_gold": 3.117874, "teichai_frontier_gold": 2.294435}},
+    {"shard": 95, "worker": "A100", "round": "round_A94", "parent_shard": 94, "parent_type": "merged_anchor", "end_lr": 1.722000e-4, "overall_nll": 2.096782,
+     "per_lane_dev": {"open_swe_resolved": 1.461364, "openthoughts3_gold": 1.615849, "research_taste_gold": 3.063198, "teichai_frontier_gold": 2.246948}},
+    {"shard": 96, "worker": "A100", "round": "round_A94", "parent_shard": 95, "parent_type": "unmerged_prev", "end_lr": 1.375000e-4, "overall_nll": 2.083092,
+     "per_lane_dev": {"open_swe_resolved": 1.438996, "openthoughts3_gold": 1.604347, "research_taste_gold": 3.047125, "teichai_frontier_gold": 2.242128}},
+    {"shard": 97, "worker": "TPU", "round": "round_A94", "parent_shard": 94, "parent_type": "merged_anchor", "end_lr": 1.027356e-4, "overall_nll": 2.059377,
+     "per_lane_dev": {"open_swe_resolved": 1.419753, "openthoughts3_gold": 1.581630, "research_taste_gold": 3.015429, "teichai_frontier_gold": 2.220920}},
+    {"shard": 98, "worker": "A100", "round": "round_A97", "parent_shard": 97, "parent_type": "merged_anchor", "end_lr": 9.888647e-5, "overall_nll": 2.053811,
+     "per_lane_dev": {"open_swe_resolved": 1.416337, "openthoughts3_gold": 1.583806, "research_taste_gold": 2.999819, "teichai_frontier_gold": 2.215508}},
+    {"shard": 99, "worker": "A100", "round": "round_A97", "parent_shard": 98, "parent_type": "unmerged_prev", "end_lr": 8.810147e-5, "overall_nll": 2.050616,
+     "per_lane_dev": {"open_swe_resolved": 1.403752, "openthoughts3_gold": 1.580191, "research_taste_gold": 3.005726, "teichai_frontier_gold": 2.213021}},
+    {"shard": 100, "worker": "TPU", "round": "round_A97", "parent_shard": 97, "parent_type": "merged_anchor", "end_lr": 7.251669e-5, "overall_nll": 2.044168,
+     "per_lane_dev": {"open_swe_resolved": 1.406565, "openthoughts3_gold": 1.574609, "research_taste_gold": 2.994308, "teichai_frontier_gold": 2.201414}},
+    # Full Monty (s101..103): a100_s102 is 2-shard leg from merged s100 (s101+s102), tpu_s103 is 1-shard leg from merged s100
+    {"shard": 102, "worker": "A100", "round": "round_A100", "parent_shard": 100, "parent_type": "merged_anchor_2shard", "end_lr": 3.963412e-5, "overall_nll": 2.011507,
+     "per_lane_dev": {"open_swe_resolved": 1.378362, "openthoughts3_gold": 1.570721, "research_taste_gold": 2.932762, "teichai_frontier_gold": 2.164402}},
+    {"shard": 103, "worker": "TPU", "round": "round_A100", "parent_shard": 100, "parent_type": "merged_anchor", "end_lr": 2.884912e-5, "overall_nll": 2.014672,
+     "per_lane_dev": {"open_swe_resolved": 1.382750, "openthoughts3_gold": 1.569760, "research_taste_gold": 2.934846, "teichai_frontier_gold": 2.171551}},
 ]
 
 
@@ -215,8 +327,15 @@ def load_shard_compositions(receipt_root: Path) -> dict[int, dict[str, Any]]:
             + sources_agg.get("dec2026_chats_codex", 0)
             + sources_agg.get("dec2026_chats_neon", 0)
             + sources_agg.get("dec2026_owned_lean", 0)
+            + sources_agg.get("dec2026_dg_lean03", 0)
+            + sources_agg.get("frontier_curated_priority", 0)
+            + sources_agg.get("oaimath_lucid_prose", 0)
         )
-        if snum >= 92:
+        if sources_agg.get("neurips2026_arxiv", 0) > 0:
+            regime = "full_monty_neurips_tsinghua_anneal"
+        elif sources_agg.get("oaimath_twingold_lean", 0) > 0:
+            regime = "oaimath_twingold_lucid_anneal"
+        elif snum >= 92:
             regime = "dec2026_1b_anneal"
         elif snum >= 77 and pers_total >= 5_000_000:
             regime = "phase2_personal_sieve"
@@ -240,6 +359,8 @@ def load_shard_compositions(receipt_root: Path) -> dict[int, dict[str, Any]]:
                     + sources_agg.get("open_science_reasoning_2", 0)
                     + sources_agg.get("proof_pile_2_arxiv", 0)
                     + sources_agg.get("proof_pile_2_arxiv_tensor_math", 0)
+                    + sources_agg.get("neurips2026_arxiv", 0)
+                    + sources_agg.get("tsinghua2026_arxiv", 0)
                 ) / 1e6,
                 3,
             ),
@@ -385,22 +506,25 @@ def main() -> None:
             "gain_tc_mnats": round(-1000.0 * d_tc, 2),
             "gain_rttc_mnats": round(-500.0 * (d_rt + d_tc), 2),
             "gain_overall_mnats": round(-1000.0 * d_all, 2),
+            "end_lr": float(w.get("end_lr", 2.5e-4)),
             "personal_total_M": comp["personal_total_M"],
             "science_pdf_M": comp["science_pdf_M"],
             "top_sources_M": dict(list(comp["sources_M"].items())[:6]),
         })
 
     # Index 2: Anchor-normalized single-shard DiLoCo Leg-1 transitions (anchor merged -> worker leg 1)
-    # Subtract Phase-I median SWA-unmerge bounce per worker class (TPU vs GPU) to isolate pure shard data lift!
+    # Subtract LR-scaled Phase-I median SWA-unmerge bounce per worker class (TPU vs GPU) to isolate pure shard lift!
     leg1_raw: list[dict[str, Any]] = []
     for w in POST53_WORKERS:
-        if w["parent_type"] != "merged_anchor":
+        if w["parent_type"] not in ("merged_anchor", "merged_anchor_2shard"):
             continue
         anc = canon_by_num.get(w["parent_shard"])
         if not anc or not anc.get("per_lane_dev"):
             continue
         snum = w["shard"]
         comp = comps[snum]
+        end_lr = float(w.get("end_lr", 2.5e-4))
+        n_leg_shards = 2.0 if w["parent_type"] == "merged_anchor_2shard" else 1.0
         d_rt = w["per_lane_dev"]["research_taste_gold"] - anc["per_lane_dev"]["research_taste_gold"]
         d_tc = w["per_lane_dev"]["teichai_frontier_gold"] - anc["per_lane_dev"]["teichai_frontier_gold"]
         d_swe = w["per_lane_dev"]["open_swe_resolved"] - anc["per_lane_dev"]["open_swe_resolved"]
@@ -413,6 +537,8 @@ def main() -> None:
             "worker": w["worker"],
             "worker_class": "TPU" if w["worker"] == "TPU" else "GPU",
             "regime": comp["regime"],
+            "end_lr": end_lr,
+            "n_leg_shards": int(n_leg_shards),
             "raw_delta_rt": round(d_rt, 6),
             "raw_delta_tc": round(d_tc, 6),
             "raw_delta_swe": round(d_swe, 6),
@@ -423,23 +549,31 @@ def main() -> None:
             "top_sources_M": dict(list(comp["sources_M"].items())[:6]),
         })
 
-    # Phase I baseline unmerge bounce per worker class
+    # Phase I baseline unmerge bounce per worker class (all 4 lanes + overall)
     phase1_bounce: dict[str, dict[str, float]] = {}
     for wcls in ("TPU", "GPU"):
         sub = [r for r in leg1_raw if r["worker_class"] == wcls and r["regime"] == "phase1_base_next6b"]
         phase1_bounce[wcls] = {
             "rt": round(median([r["raw_delta_rt"] for r in sub]), 6),
             "tc": round(median([r["raw_delta_tc"] for r in sub]), 6),
+            "swe": round(median([r["raw_delta_swe"] for r in sub]), 6),
+            "ot3": round(median([r["raw_delta_ot3"] for r in sub]), 6),
             "overall": round(median([r["raw_delta_overall"] for r in sub]), 6),
             "n": len(sub),
         }
     for r in leg1_raw:
         b = phase1_bounce[r["worker_class"]]
-        ex_rt = -(r["raw_delta_rt"] - b["rt"]) * 1000.0
-        ex_tc = -(r["raw_delta_tc"] - b["tc"]) * 1000.0
-        ex_all = -(r["raw_delta_overall"] - b["overall"]) * 1000.0
+        lr_scale = float(r["end_lr"]) / 2.5e-4
+        div = float(r["n_leg_shards"])
+        ex_rt = -(r["raw_delta_rt"] - lr_scale * b["rt"]) * 1000.0 / div
+        ex_tc = -(r["raw_delta_tc"] - lr_scale * b["tc"]) * 1000.0 / div
+        ex_swe = -(r["raw_delta_swe"] - lr_scale * b["swe"]) * 1000.0 / div
+        ex_ot3 = -(r["raw_delta_ot3"] - lr_scale * b["ot3"]) * 1000.0 / div
+        ex_all = -(r["raw_delta_overall"] - lr_scale * b["overall"]) * 1000.0 / div
         r["excess_gain_rt_mnats"] = round(ex_rt, 2)
         r["excess_gain_tc_mnats"] = round(ex_tc, 2)
+        r["excess_gain_swe_mnats"] = round(ex_swe, 2)
+        r["excess_gain_ot3_mnats"] = round(ex_ot3, 2)
         r["excess_gain_rttc_mnats"] = round(0.5 * (ex_rt + ex_tc), 2)
         r["excess_gain_overall_mnats"] = round(ex_all, 2)
 
@@ -469,8 +603,37 @@ def main() -> None:
                 w_src[k] += (w_gpu / len(g_shs)) * v
         for k, v in comps[t_sh]["sources_M"].items():
             w_src[k] += w_tpu * v
-        pers_M = round(w_src.get("personal_sieve_prose", 0.0) + w_src.get("personal_sieve_lean", 0.0), 3)
-        sci_M = round(w_src.get("common_pile_pes2o", 0.0) + w_src.get("intellect3_science", 0.0) + w_src.get("finepdfs_edu", 0.0), 3)
+        pers_M = round(
+            sum(
+                w_src.get(k, 0.0)
+                for k in (
+                    "personal_sieve_prose",
+                    "personal_sieve_lean",
+                    "dec2026_repos_prose",
+                    "dec2026_repos_code",
+                    "dec2026_chats_codex",
+                    "dec2026_chats_neon",
+                    "dec2026_owned_lean",
+                    "frontier_curated_priority",
+                    "oaimath_lucid_prose",
+                )
+            ),
+            3,
+        )
+        sci_M = round(
+            sum(
+                w_src.get(k, 0.0)
+                for k in (
+                    "common_pile_pes2o",
+                    "intellect3_science",
+                    "finepdfs_edu",
+                    "open_science_reasoning_2",
+                    "neurips2026_arxiv",
+                    "tsinghua2026_arxiv",
+                )
+            ),
+            3,
+        )
         canon_rounds.append({
             "round": c["round"],
             "mode": c["mode"],
@@ -497,18 +660,18 @@ def main() -> None:
             "weighted_top_sources_M": {k: round(v, 2) for k, v in sorted(w_src.items(), key=lambda kv: -kv[1])[:8]},
         })
 
-    # Combine unified single-shard excess/direct signal for shard_32..shard_82 source correlation!
-    # Every shard in 32..82 with either a direct unmerged delta (preferred) OR anchor-normalized excess gain.
-    unified_s32_s82: list[dict[str, Any]] = []
+    # Combine unified single-shard excess/direct signal for shard_32..shard_103!
+    unified_s32_s103: list[dict[str, Any]] = []
     direct_map = {r["shard"]: r for r in direct_single_shard if r["shard"] >= 32}
     leg1_map = {r["shard"]: r for r in leg1_raw if r["shard"] >= 32}
-    for snum in range(32, 83):
+    for snum in range(32, 104):
         if snum in direct_map:
             r = direct_map[snum]
-            unified_s32_s82.append({
+            unified_s32_s103.append({
                 "shard": snum,
                 "signal_type": r["transition_kind"],
                 "regime": r["regime"],
+                "end_lr": float(r.get("end_lr", 2.5e-4)),
                 "score_rt_mnats": r["gain_rt_mnats"],
                 "score_tc_mnats": r["gain_tc_mnats"],
                 "score_rttc_mnats": r["gain_rttc_mnats"],
@@ -516,24 +679,25 @@ def main() -> None:
             })
         elif snum in leg1_map:
             r = leg1_map[snum]
-            unified_s32_s82.append({
+            unified_s32_s103.append({
                 "shard": snum,
                 "signal_type": f"leg1_excess_{r['worker_class']}",
                 "regime": r["regime"],
+                "end_lr": float(r.get("end_lr", 2.5e-4)),
                 "score_rt_mnats": r["excess_gain_rt_mnats"],
                 "score_tc_mnats": r["excess_gain_tc_mnats"],
                 "score_rttc_mnats": r["excess_gain_rttc_mnats"],
                 "score_overall_mnats": r["excess_gain_overall_mnats"],
             })
 
-    # Per-source Spearman & Pearson correlations across all evaluated shard_32..82 (N=49)
-    # AND restricted to mature post-53 shards (shard_54..82, N=27) to remove early-training slope confound!
-    all_src_names = sorted({k for s in range(32, 83) for k in comps[s]["sources_M"]})
+    # Per-source correlations across constant-LR mature era (shard_54..91, ZERO LR confound!)
+    # AND full evaluated range (shard_32..103)
+    all_src_names = sorted({k for s in range(32, 104) if s in comps for k in comps[s]["sources_M"]})
     source_corr_all: list[dict[str, Any]] = []
     source_corr_post53: list[dict[str, Any]] = []
     for label_set, rows_sub, out_list in [
-        ("shard_32_82", unified_s32_s82, source_corr_all),
-        ("shard_54_82_mature", [r for r in unified_s32_s82 if r["shard"] >= 54], source_corr_post53),
+        ("shard_32_103", unified_s32_s103, source_corr_all),
+        ("shard_54_91_constant_lr", [r for r in unified_s32_s103 if 54 <= r["shard"] <= 91], source_corr_post53),
     ]:
         for src in all_src_names:
             xs = [comps[r["shard"]]["sources_M"].get(src, 0.0) for r in rows_sub]
@@ -560,10 +724,17 @@ def main() -> None:
             })
         out_list.sort(key=lambda r: -(r["pearson_rttc"] or -9.0))
 
-    # Regime summary stats on shard_32..82
+    # Regime summary stats across ALL 6 regimes (shard_32..103)
     regime_summary: dict[str, dict[str, Any]] = {}
-    for reg in ("phase1_base_next6b", "phase2_science_pdf_swe", "phase2_personal_sieve"):
-        sub = [r for r in unified_s32_s82 if r["regime"] == reg]
+    for reg in (
+        "phase1_base_next6b",
+        "phase2_science_pdf_swe",
+        "phase2_personal_sieve",
+        "dec2026_1b_anneal",
+        "oaimath_twingold_lucid_anneal",
+        "full_monty_neurips_tsinghua_anneal",
+    ):
+        sub = [r for r in unified_s32_s103 if r["regime"] == reg]
         if not sub:
             continue
         regime_summary[reg] = {
@@ -578,7 +749,7 @@ def main() -> None:
     # Natural experiment ablation table (shard_74..82)
     ablation_74_82 = []
     for snum in range(74, 83):
-        u = next((r for r in unified_s32_s82 if r["shard"] == snum), None)
+        u = next((r for r in unified_s32_s103 if r["shard"] == snum), None)
         c = comps[snum]
         ablation_74_82.append({
             "shard": snum,
@@ -601,9 +772,9 @@ def main() -> None:
             "goedel_pset_M": c["sources_M"].get("goedel_pset", 0.0),
         })
 
-    # Forward profile for unseen shards (shard_83..shard_101) for prospective scoring validation!
+    # Forward profile for remaining unseen shard(s) (shard_104)
     upcoming_profiles = []
-    for snum in range(83, 102):
+    for snum in range(104, 105):
         if snum not in comps:
             continue
         c = comps[snum]
@@ -619,34 +790,34 @@ def main() -> None:
     top_direct_rttc = sorted(direct_single_shard, key=lambda r: -r["gain_rttc_mnats"])[:15]
     top_direct_rt = sorted(direct_single_shard, key=lambda r: -r["gain_rt_mnats"])[:12]
     top_direct_tc = sorted(direct_single_shard, key=lambda r: -r["gain_tc_mnats"])[:12]
-    top_unified_s32_s82 = sorted(unified_s32_s82, key=lambda r: -r["score_rttc_mnats"])[:15]
+    top_unified_s32_s103 = sorted(unified_s32_s103, key=lambda r: -r["score_rttc_mnats"])[:15]
     top_canon_rounds = sorted(canon_rounds, key=lambda r: -r["gain_rttc_mnats_per_shard"])
 
     payload = {
-        "schema": "datagoblin.pretraining.shard_gain_index.v1",
+        "schema": "datagoblin.pretraining.shard_gain_index.v2",
         "model": traj["model"],
         "dev_panel_gold_index_sha256": traj["dev_panel_gold_index_sha256"],
-        "coverage": "shard_20..shard_82 evaluated (shard_32..shard_101 corpus receipts joined)",
+        "coverage": "shard_20..shard_103 evaluated (11.209B tokens; shard_32..shard_104 corpus receipts joined)",
         "conventions": {
             "gain_mnats": "-1000 * (nll_after - nll_before); positive means NLL decreased (better)",
             "rttc_mean": "equal-weight mean of research_taste_gold and teichai_frontier_gold gains",
-            "deconfounding": "Separates direct unmerged->unmerged single-shard transitions, anchor-normalized leg-1 excess gains (subtracting Phase I worker-class median SWA unmerge bounce), and canonical merged-to-merged round gains per shard.",
+            "deconfounding": "Separates direct unmerged->unmerged single-shard transitions, LR-scaled anchor-normalized leg-1 excess gains (subtracting (lr/2.5e-4) * Phase I worker-class median SWA bounce across all 4 lanes), and canonical merged-to-merged round gains per shard.",
         },
         "phase1_leg1_unmerge_bounce_baseline": phase1_bounce,
-        "regime_summary_s32_s82": regime_summary,
+        "regime_summary_s32_s103": regime_summary,
         "natural_experiment_s74_s82": ablation_74_82,
         "top_direct_single_shard_rttc": top_direct_rttc,
         "top_direct_single_shard_rt": top_direct_rt,
         "top_direct_single_shard_tc": top_direct_tc,
-        "top_unified_s32_s82_rttc": top_unified_s32_s82,
+        "top_unified_s32_s103_rttc": top_unified_s32_s103,
         "canonical_rounds_ranked": top_canon_rounds,
-        "source_correlations_s54_s82_mature": source_corr_post53,
-        "source_correlations_s32_s82_all": source_corr_all,
+        "source_correlations_s54_s91_constant_lr": source_corr_post53,
+        "source_correlations_s32_s103_all": source_corr_all,
         "all_direct_single_shard": direct_single_shard,
         "all_leg1_anchor_normalized": leg1_raw,
         "all_canonical_rounds": canon_rounds,
-        "all_shard_compositions_s32_s101": {str(k): v for k, v in comps.items()},
-        "upcoming_prospective_validation_s83_s101": upcoming_profiles,
+        "all_shard_compositions_s32_s104": {str(k): v for k, v in comps.items()},
+        "upcoming_prospective_validation_s104": upcoming_profiles,
     }
 
     out_json = args.paper_dir / "data/shard_gain_index.json"
@@ -658,7 +829,7 @@ def main() -> None:
     ab_by = {r["shard"]: r for r in ablation_74_82}
     r75, r77, r78, r79, r81, r82 = ab_by[75], ab_by[77], ab_by[78], ab_by[79], ab_by[81], ab_by[82]
     lines: list[str] = [
-        "# Aleph-A-1B Shard Gain & Source Attribution Index (`shard_20`–`shard_82`)",
+        "# Aleph-A-1B Shard Gain & Source Attribution Index (`shard_20`–`shard_103`, `11.209B` Tokens)",
         "",
         "Quantitative index mapping which pretraining shards and corpus sources produced the largest `dev_panel_gold` NLL drops on **`research_taste_gold` (`rt`)** and **`teichai_frontier_gold` (`tc`)**, built as the empirical seed for a learned data-curation scoring system.",
         "",
@@ -691,7 +862,7 @@ def main() -> None:
         f"3. **`shard_81` (unmerged→unmerged A100, `personal_sieve_prose = {r81['personal_prose_M']:.1f}M` + `personal_sieve_lean = {r81['personal_lean_M']:.1f}M`) delivered another `{r81['score_rttc_mnats']:+.1f} mnats` solo (`rt {r81['score_rt_mnats']:+.1f}`, `tc {r81['score_tc_mnats']:+.1f}`)**, whereas Phase I A100 Leg-2 (`shard_75`) drifted `{r75['score_rttc_mnats']:+.1f} mnats`.",
         f"4. **When `personal_sieve` tapered to `{r82['personal_prose_M']:.1f}M` prose / `{r82['personal_lean_M']:.1f}M` lean on `shard_82` (TPU solo, pure Phase II + `goedel_pset {r82['goedel_pset_M']:.1f}M`), `rt` reverted below baseline (`{r82['score_rt_mnats']:+.1f} mnats` excess) while `tc` held near baseline (`{r82['score_tc_mnats']:+.1f} mnats` excess)** — confirming that **`personal_sieve_prose + personal_sieve_lean` drove the bulk of the `research_taste` surge**, while **Phase II `pes2o + intellect3_science + finepdfs_edu + SWE` + `2:1` outer merge sustained strong `teichai` and `open_swe` drops** (`round_A79` canonical `shard_82`: `2.0924`, `rt 3.0730`, `tc 2.2548`).",
         "",
-        "## 2. Regime Summary (`shard_32`–`shard_82`, Single-Shard Deconfounded Signal)",
+        "## 2. Regime Summary (`shard_32`–`shard_103`, Single-Shard Deconfounded Signal)",
         "",
         "| Regime | Shards (`N`) | Mean `rt` (mnats) | Mean `tc` (mnats) | Mean `rt+tc` (mnats) | Median `rt+tc` (mnats) |",
         "|---|---:|---:|---:|---:|---:|",
@@ -704,7 +875,7 @@ def main() -> None:
 
     lines += [
         "",
-        "## 3. Top 15 Single-Shard Gains (`shard_21`–`shard_82`, Direct Unmerged→Unmerged, Zero SWA Confound)",
+        "## 3. Top 15 Single-Shard Gains (`shard_21`–`shard_103`, Direct Unmerged→Unmerged, Zero SWA Confound)",
         "",
         "| Rank | Shard | Regime | Worker | `rt` gain (mnats) | `tc` gain (mnats) | `rt+tc` (mnats) | `overall` (mnats) | Dominant Sources |",
         "|---:|---|---|---|---:|---:|---:|---:|---|",
@@ -719,7 +890,7 @@ def main() -> None:
 
     lines += [
         "",
-        "## 4. Canonical Merged Rounds Ranked by `rt+tc` Gain Per 100M-Token Shard (`shard_53`–`shard_82`)",
+        "## 4. Canonical Merged Rounds Ranked by `rt+tc` Gain Per 100M-Token Shard (`shard_53`–`shard_103`)",
         "",
         "| Rank | Round | Mode | Advance | `merged_rt` | `merged_tc` | `rt` gain/sh | `tc` gain/sh | **`rt+tc`/sh** | Weighted `pers` | Weighted `sci+pdf` |",
         "|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|",
@@ -734,7 +905,7 @@ def main() -> None:
 
     lines += [
         "",
-        "## 5. Source Correlations Against Mature Single-Shard `rt+tc` Gain (`shard_54`–`shard_82`, `N=27`)",
+        "## 5. Source Correlations Against Constant-LR Mature Single-Shard `rt+tc` Gain (`shard_54`–`shard_91`, Zero LR Confound)",
         "",
         "> [!NOTE]",
         "> Sources active only inside Phase II (`shard_77`–`shard_82`) share block collinearity; use the Section 1 natural ablation (`shard_77` vs `shard_78`–`81` vs `shard_82`) to separate `personal_sieve` from base Phase II science/PDF/SWE sources.",
@@ -751,14 +922,12 @@ def main() -> None:
 
     lines += [
         "",
-        "## 6. Design Seed for the Future Data-Scoring System (Prospective Validation on `shard_83`–`shard_101`)",
+        "## 6. Realized Validation of `shard_83`–`shard_103` & Terminal `shard_104` Outlook",
         "",
-        "1. **Tier-1 Positive Signal (highest marginal `rt+tc` lift per token):** High-density curated research & proof synthesis (`personal_sieve_prose`, `personal_sieve_lean`) — empirically delivered `+35` to `+65 mnats` per 100M-token shard even at `8.5B–9.1B` tokens.",
-        "2. **Tier-2 Positive Signal (sustained `tc` + `open_swe` + science lift):** Dense technical/scientific PDFs & literature (`common_pile_pes2o`, `intellect3_science`, `finepdfs_edu`) paired with verifiable agentic coding (`swe_rebench`, `open_swe_traces`, `swe_smith`).",
-        "3. **Negative / Dilution Warning (watch `openthoughts3_gold` tradeoff):** Dropping `open_math_reasoning` entirely at `shard_77` caused a `+49 mnats` jump on `openthoughts3_gold` at `shard_79` before recovering `-11 mnats` at `shard_82`. A balanced scorer must enforce a floor on math-reasoning traces alongside `rt+tc` scorers.",
-        "4. **Prospective Validation Queue Ready Now:**",
-        "   - **`shard_83`–`shard_91` (in flight):** Pure `phase2_science_pdf_swe` (`personal_total = 0M`, `science_pdf ≈ 57–58M/shard`) — tests our prediction that `rt` decelerates relative to `s78–s81` while `tc` and `open_swe` keep grinding down.",
-        "   - **`shard_92`–`shard_101` (`dec2026_1b_anneal`, already packed on private HF):** Re-introduces `10.1M/shard` `dec2026_personal_bpd_codex_neon` + `37.2M/shard` `research_prose_science` + `13.1M/shard` `frontier_lean_formal` + `25.2M/shard` math/SWE (restoring `open_math_reasoning`!) — direct prospective test of whether combining Tier-1 personal/research synthesis with restored math reasoning yields simultaneous drops on **all 4 lanes**.",
+        "1. **`shard_83`–`shard_91` (`phase2_science_pdf_swe`, constant LR `2.5e-4`) confirmed the v1/v2 warning:** Every single canonical round regressed (`round_A82` `-5.4/sh`, `round_A84` `-4.9/sh`, `round_A87` `-3.9/sh` `rttc`; overall NLL rose `+24.1 mnats` from `2.0924 → 2.1165`) when `personal_sieve` dropped to `0M` and `science/PDF` overloaded to `58M/shard`.",
+        "2. **`shard_92`–`shard_97` (`dec2026_1b_anneal`, WSD cosine anneal) & `shard_98`–`shard_100` (`oaimath_twingold_lucid_anneal`):** Immediately rebounded at `s91 → s92` (`+39.4 mnats` `rttc` at `lr = 2.445e-4`, zero SWA confound) and drove canonical NLL down to `2.0330` (`rt 2.9819`, `tc 2.1922`, `swe 1.3908`, `ot3 1.5672`).",
+        "3. **`shard_101`–`shard_103` (`full_monty_neurips_tsinghua_anneal` — `NeurIPS 2026 + Tsinghua 2026 + curated authors/sites/Thinking Machines + frontier Lean`) broke the deceleration curve:** Even at tail `lr = 2.88e-5–3.96e-5` (`2.5×` lower LR than `round_A97`), `round_A100` re-accelerated `3.1×` on `rt` (`+19.9 mnats/sh` `rt`, `+15.4 mnats/sh` `rttc`, overall **`2.005021`**, `rt = 2.9223`, `tc = 2.1596`, `swe = 1.3729`, `ot3 = 1.5655`).",
+        "4. **See [`CURATION_BENCHMARK_V2.md`](CURATION_BENCHMARK_V2.md)** for the full BólèBench × IdeaTaste multi-track benchmark and zero-leakage grade of the SHA-256-sealed `shard_83`–`101` prospective forecasts.",
         "",
     ]
 

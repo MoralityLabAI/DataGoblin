@@ -53,7 +53,7 @@ class CurationScorer(ABC):
 
 
 class PersonalPriorScorer(CurationScorer):
-    """One-line boldness prior: pick the shard with more personal_sieve tokens."""
+    """One-line boldness prior: pick the shard with >=1.0M more personal_sieve tokens (silent on ties)."""
 
     name = "prior_personal_sieve"
     description = "One-line heuristic: score proportional to personal_total_M (BólèBench boldness analogue)"
@@ -61,10 +61,17 @@ class PersonalPriorScorer(CurationScorer):
 
     def predict_shard(self, record: ShardRecord) -> tuple[float, float]:
         p = record.profile.personal_total_m
-        # Scale ~2.0 mnats per 1M personal tokens, baseline ~0 mnats
-        score = 2.0 * p - 0.5
-        prob_safe = _sigmoid((p - 2.0) / 4.0)
+        # Deadzone < 1.0M matches PERSONAL_PRIOR_GAP_M so residual <1M code noise stays heuristic-silent
+        eff_p = p if p >= 1.0 else 0.0
+        score = 2.0 * eff_p - 0.5
+        prob_safe = _sigmoid((eff_p - 2.0) / 4.0)
         return round(score, 3), round(prob_safe, 4)
+
+    def compare_pair(self, a: ShardRecord, b: ShardRecord) -> PairPrediction:
+        diff = a.profile.personal_total_m - b.profile.personal_total_m
+        if abs(diff) < 1.0:
+            return PairPrediction(prob_a_wins=0.5)
+        return PairPrediction(prob_a_wins=round(_sigmoid((2.0 * diff) / self.pair_scale_mnats), 6))
 
 
 class SciencePdfPriorScorer(CurationScorer):

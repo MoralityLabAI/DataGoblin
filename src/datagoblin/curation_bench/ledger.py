@@ -39,6 +39,10 @@ TIER1_RESEARCH_PROOF_SOURCES: frozenset[str] = frozenset({
     "dec2026_chats_neon",
     "dec2026_owned_lean",
     "dec2026_dg_lean03",
+    "oaimath_lucid_prose",
+    "oaimath_twingold_lean",
+    "frontier_curated_priority",
+    "frontier_lean_s101_104",
 })
 
 TIER2_SCIENCE_PDF_SOURCES: frozenset[str] = frozenset({
@@ -49,6 +53,8 @@ TIER2_SCIENCE_PDF_SOURCES: frozenset[str] = frozenset({
     "pes2o_v3",
     "proof_pile_2_arxiv",
     "proof_pile_2_arxiv_tensor_math",
+    "neurips2026_arxiv",
+    "tsinghua2026_arxiv",
 })
 
 VERIFIABLE_SWE_CODE_SOURCES: frozenset[str] = frozenset({
@@ -62,6 +68,7 @@ VERIFIABLE_SWE_CODE_SOURCES: frozenset[str] = frozenset({
     "dolmino_code_meta_reasoning",
     "dolmino_program_verifiable",
     "opc_annealing_qa",
+    "lucid_computing_code",
 })
 
 MATH_REASONING_SOURCES: frozenset[str] = frozenset({
@@ -94,6 +101,8 @@ FORMAL_LEAN_SOURCES: frozenset[str] = frozenset({
     "personal_sieve_lean",
     "dec2026_owned_lean",
     "dec2026_dg_lean03",
+    "oaimath_twingold_lean",
+    "frontier_lean_s101_104",
 })
 
 GENERAL_ANCHOR_SOURCES: frozenset[str] = frozenset({
@@ -204,8 +213,15 @@ class ShardLedger:
     def by_shard(self) -> dict[int, ShardRecord]:
         return {r.shard: r for r in (*self.evaluated, *self.prospective)}
 
-    def mature_evaluated(self, min_shard: int = 54) -> tuple[ShardRecord, ...]:
-        return tuple(r for r in self.evaluated if r.shard >= min_shard)
+    def mature_evaluated(self, min_shard: int = 54, max_shard: int | None = None) -> tuple[ShardRecord, ...]:
+        return tuple(
+            r
+            for r in self.evaluated
+            if r.shard >= min_shard and (max_shard is None or r.shard <= max_shard)
+        )
+
+    def constant_lr_evaluated(self, min_shard: int = 32, max_shard: int = 91) -> tuple[ShardRecord, ...]:
+        return tuple(r for r in self.evaluated if min_shard <= r.shard <= max_shard)
 
     def all_source_names(self) -> tuple[str, ...]:
         names = {
@@ -233,13 +249,17 @@ def _build_profile(snum: int, comp: dict[str, Any]) -> BlindedShardProfile:
         sources_m.get("personal_sieve_prose", 0.0)
         + sources_m.get("dec2026_repos_prose", 0.0)
         + sources_m.get("dec2026_chats_codex", 0.0)
-        + sources_m.get("dec2026_chats_neon", 0.0),
+        + sources_m.get("dec2026_chats_neon", 0.0)
+        + sources_m.get("oaimath_lucid_prose", 0.0)
+        + sources_m.get("frontier_curated_priority", 0.0),
         3,
     )
     personal_lean_m = round(
         sources_m.get("personal_sieve_lean", 0.0)
         + sources_m.get("dec2026_owned_lean", 0.0)
-        + sources_m.get("dec2026_dg_lean03", 0.0),
+        + sources_m.get("dec2026_dg_lean03", 0.0)
+        + sources_m.get("oaimath_twingold_lean", 0.0)
+        + sources_m.get("frontier_lean_s101_104", 0.0),
         3,
     )
     # Deterministic blinded profile id (does not leak shard index in plaintext)
@@ -287,9 +307,8 @@ def load_shard_ledger(index_path: Path) -> ShardLedger:
     source_sha256 = hashlib.sha256(raw_bytes).hexdigest()
     data = json.loads(raw_bytes.decode("utf-8"))
 
-    comps: dict[int, dict[str, Any]] = {
-        int(k): v for k, v in data["all_shard_compositions_s32_s101"].items()
-    }
+    raw_comps = data.get("all_shard_compositions_s32_s104") or data["all_shard_compositions_s32_s101"]
+    comps: dict[int, dict[str, Any]] = {int(k): v for k, v in raw_comps.items()}
     direct_map: dict[int, dict[str, Any]] = {
         int(r["shard"]): r for r in data["all_direct_single_shard"]
     }
@@ -314,7 +333,7 @@ def load_shard_ledger(index_path: Path) -> ShardLedger:
         }
         bounce_mnats[wcls]["n"] = float(len(sub))
 
-    # 2. Gather raw deconfounded 4-lane outcomes for evaluated shards s32..s82.
+    # 2. Gather raw deconfounded 4-lane outcomes for evaluated shards (LR-scaled bounce for anneal).
     prelim: list[dict[str, Any]] = []
     for snum in sorted(comps):
         comp = comps[snum]
@@ -335,11 +354,13 @@ def load_shard_ledger(index_path: Path) -> ShardLedger:
         elif snum in leg1_map:
             r = leg1_map[snum]
             b = bounce_raw[str(r["worker_class"])]
-            rt = round(-(float(r["raw_delta_rt"]) - b["rt"]) * 1000.0, 2)
-            tc = round(-(float(r["raw_delta_tc"]) - b["tc"]) * 1000.0, 2)
-            swe = round(-(float(r["raw_delta_swe"]) - b["swe"]) * 1000.0, 2)
-            ot3 = round(-(float(r["raw_delta_ot3"]) - b["ot3"]) * 1000.0, 2)
-            overall = round(-(float(r["raw_delta_overall"]) - b["overall"]) * 1000.0, 2)
+            lr_scale = float(r.get("end_lr", 2.5e-4)) / 2.5e-4
+            div = float(r.get("n_leg_shards", 1))
+            rt = round(-(float(r["raw_delta_rt"]) - lr_scale * b["rt"]) * 1000.0 / div, 2)
+            tc = round(-(float(r["raw_delta_tc"]) - lr_scale * b["tc"]) * 1000.0 / div, 2)
+            swe = round(-(float(r["raw_delta_swe"]) - lr_scale * b["swe"]) * 1000.0 / div, 2)
+            ot3 = round(-(float(r["raw_delta_ot3"]) - lr_scale * b["ot3"]) * 1000.0 / div, 2)
+            overall = round(-(float(r["raw_delta_overall"]) - lr_scale * b["overall"]) * 1000.0 / div, 2)
             prelim.append({
                 "shard": snum,
                 "regime": str(r["regime"]),

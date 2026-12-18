@@ -333,10 +333,24 @@ def evaluate_regime_populations(
 
     groups: list[tuple[str, list[BlindedShardProfile]]] = [
         ("phase1_base_next6b (s32..76)", [r.profile for r in evaluated if r.regime == "phase1_base_next6b"]),
-        ("phase2_science_pdf_swe (s77,s82)", [r.profile for r in evaluated if r.regime == "phase2_science_pdf_swe"]),
+        (
+            "phase2_science_pdf_swe (s77,s82..91)",
+            [r.profile for r in evaluated if r.regime == "phase2_science_pdf_swe"],
+        ),
         ("phase2_personal_sieve (s78..81)", [r.profile for r in evaluated if r.regime == "phase2_personal_sieve"]),
-        ("upcoming_s83_s91_science_pdf_swe", [r.profile for r in prospective if r.regime == "phase2_science_pdf_swe"]),
-        ("upcoming_s92_s101_dec2026_anneal", [r.profile for r in prospective if r.regime == "dec2026_1b_anneal"]),
+        ("dec2026_1b_anneal (s92..97)", [r.profile for r in evaluated if r.regime == "dec2026_1b_anneal"]),
+        (
+            "oaimath_twingold_lucid (s98..100)",
+            [r.profile for r in evaluated if r.regime == "oaimath_twingold_lucid_anneal"],
+        ),
+        (
+            "full_monty_neurips_tsinghua (s102..103)",
+            [r.profile for r in evaluated if r.regime == "full_monty_neurips_tsinghua_anneal"],
+        ),
+        (
+            "upcoming_s104_full_monty",
+            [r.profile for r in prospective if r.shard == 104],
+        ),
     ]
 
     reports: list[dict[str, Any]] = []

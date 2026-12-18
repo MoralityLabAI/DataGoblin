@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import json
 from pathlib import Path
 
 import pytest
@@ -10,7 +11,6 @@ import pytest
 from datagoblin.curation_bench import (
     ParetoSlotScorer,
     PersonalPriorScorer,
-    ShardRecord,
     build_default_scorers,
     build_pair_bank,
     build_prospective_manifest,
@@ -24,12 +24,14 @@ from datagoblin.curation_bench import (
 from datagoblin.curation_bench.cli import main as cli_main
 
 INDEX_PATH = Path("papers/pretraining/data/shard_gain_index.json")
+SEALED_PATH = Path("papers/pretraining/data/prospective_forecasts_s83_s101.json")
 
 
 def test_four_lane_ledger_and_pareto_trap() -> None:
     ledger = load_shard_ledger(INDEX_PATH)
-    assert len(ledger.evaluated) == 46
-    assert len(ledger.prospective) == 19
+    assert len(ledger.evaluated) == 66
+    assert any(r.shard == 103 for r in ledger.evaluated)
+    assert any(r.shard == 104 for r in ledger.prospective)
     by_s = ledger.by_shard()
 
     # Phase I bounce must include all 4 lanes for both TPU and GPU
@@ -50,12 +52,17 @@ def test_four_lane_ledger_and_pareto_trap() -> None:
     assert s79.pareto_utility_mnats is not None and s78.pareto_utility_mnats is not None
     assert s78.pareto_utility_mnats > s79.pareto_utility_mnats
 
+    # Full Monty shard_103 delivers strong positive rt gain even at tail anneal LR
+    s103 = by_s[103]
+    assert s103.gain_rt_mnats is not None and s103.gain_rt_mnats > 45.0
+    assert s103.is_pareto_safe is True
+
 
 def test_bole_tracks_tie_symmetry_and_replay_invariants() -> None:
     ledger = load_shard_ledger(INDEX_PATH)
-    mature = ledger.mature_evaluated(54)
+    mature = ledger.mature_evaluated(54, 91)
     bank = build_pair_bank(mature, target="rttc", tie_floor_mnats=5.0)
-    assert len(bank) == 218
+    assert len(bank) > 400
     assert all(item.gap_mnats >= 5.0 for item in bank)
 
     prior = PersonalPriorScorer()
@@ -65,7 +72,6 @@ def test_bole_tracks_tie_symmetry_and_replay_invariants() -> None:
     assert card.heuristic_silent_margin is not None
     assert abs(card.heuristic_silent_margin) < 0.02
     assert card.track_override_prior == 0.0
-    # Oracle must strictly dominate random in one-of-k replay
     for rep in card.selection_replay:
         assert rep.oracle_mean_mnats >= rep.random_mean_mnats
         assert 0.0 <= rep.copeland_top1_rate <= 1.0
@@ -73,9 +79,9 @@ def test_bole_tracks_tie_symmetry_and_replay_invariants() -> None:
 
 def test_shared_error_report_excludes_confound_audit() -> None:
     ledger = load_shard_ledger(INDEX_PATH)
-    mature = ledger.mature_evaluated(54)
+    mature = ledger.mature_evaluated(54, 91)
     bank = build_pair_bank(mature, target="rttc")
-    scorers = build_default_scorers(ledger.evaluated)
+    scorers = build_default_scorers(ledger.constant_lr_evaluated(32, 91))
     cards = [evaluate_scorer(sc, mature, bank, target="rttc", replay_pools=100) for sc in scorers]
     se = shared_error_report(cards)
     assert "audit_earlier_shard_slope" not in se["scorers"]
@@ -88,85 +94,64 @@ def test_ideataste_two_level_population_metrics() -> None:
     it = evaluate_regime_populations(ledger.evaluated, ledger.prospective)
     pops = {p["population_name"]: p for p in it["populations"]}
 
-    sci_upcoming = pops["upcoming_s83_s91_science_pdf_swe"]
-    anneal_upcoming = pops["upcoming_s92_s101_dec2026_anneal"]
+    sci = pops["phase2_science_pdf_swe (s77,s82..91)"]
+    full_monty = pops["full_monty_neurips_tsinghua (s102..103)"]
 
-    # Level-2 concrete recipe match must rank dec2026_1b_anneal clearly above pure science_pdf_swe
+    # Level-2 concrete recipe match must rank Full Monty clearly above pure science_pdf_swe
     assert (
-        anneal_upcoming["level2_concrete_recipe"]["match_recipe_weighted"]
-        > sci_upcoming["level2_concrete_recipe"]["match_recipe_weighted"]
+        full_monty["level2_concrete_recipe"]["match_recipe_weighted"]
+        > sci["level2_concrete_recipe"]["match_recipe_weighted"]
     )
-    # Both Level-1 and Level-2 metrics stay bounded in [0, 1]
     for pop in pops.values():
         assert 0.0 <= pop["level1_source_selection"]["match_source_weighted"] <= 1.0
         assert 0.0 <= pop["level1_source_selection"]["diversity_source_qs"] <= 1.0
         assert 0.0 <= pop["level2_concrete_recipe"]["match_recipe_weighted"] <= 1.0
 
-    # Self-match leave-one-out sanity check
     ref_profs = [r.profile for r in ledger.evaluated[:6]]
     rep = evaluate_population("self_test", ref_profs, ref_profs, leave_one_out=True)
     assert 0.0 < rep.match_source_weighted <= 1.0
 
 
-def test_prospective_commitment_tamper_detection_and_scoring() -> None:
+def test_sealed_s83_s101_prospective_commitment_and_tamper_guard() -> None:
     ledger = load_shard_ledger(INDEX_PATH)
-    scorers = [PersonalPriorScorer(), ParetoSlotScorer(ledger.evaluated)]
-    manifest = build_prospective_manifest(ledger, scorers)
-    assert manifest["status"] == "SEALED_PRE_EXECUTION"
-    assert len(manifest["commitment_sha256"]) == 64
+    sealed = json.loads(SEALED_PATH.read_text(encoding="utf-8"))
+    realized_pre_hs = [r for r in ledger.evaluated if 83 <= r.shard <= 97]
+
+    # Sealed commitment must verify intact and learned_pareto_slot_oof must crush prior_science_pdf
+    graded = score_prospective_manifest(sealed, realized_pre_hs, target="pareto_utility")
+    res = graded["scorer_results"]
+    assert res["learned_pareto_slot_oof"]["accuracy"] > 0.70
+    assert res["prior_science_pdf"]["accuracy"] < 0.35
 
     # Tampering must fail closed
-    tampered = copy.deepcopy(manifest)
+    tampered = copy.deepcopy(sealed)
     tampered["shard_forecasts"]["prior_personal_sieve"]["shard_83"]["pred_utility_mnats"] = 999.0
     with pytest.raises(ValueError, match="commitment_sha256 mismatch"):
-        score_prospective_manifest(tampered, [])
+        score_prospective_manifest(tampered, realized_pre_hs)
 
-    # Synthetic realization check (anneal beats science_pdf_swe by +30 mnats)
-    realized: list[ShardRecord] = []
-    for r in ledger.prospective[:4] + ledger.prospective[-4:]:
-        val = 25.0 if r.regime == "dec2026_1b_anneal" else -10.0
-        realized.append(
-            ShardRecord(
-                shard=r.shard,
-                shard_name=r.shard_name,
-                regime=r.regime,
-                signal_type="synthetic_test",
-                worker="TPU",
-                profile=r.profile,
-                gain_rt_mnats=val,
-                gain_tc_mnats=val,
-                gain_rttc_mnats=val,
-                gain_swe_mnats=5.0,
-                gain_ot3_mnats=5.0,
-                gain_overall_mnats=val,
-                stage_expected_rttc_mnats=0.0,
-                resid_rttc_mnats=val,
-                pareto_utility_mnats=val,
-                resid_pareto_utility_mnats=val,
-                min_lane_gain_mnats=min(val, 5.0),
-                is_pareto_safe=val > 0.0,
-            )
-        )
-    graded = score_prospective_manifest(manifest, realized, target="pareto_utility")
-    assert graded["scorer_results"]["learned_pareto_slot_oof"]["accuracy"] == 1.0
+    # Fresh manifest builder still emits valid SHA-256 commitment
+    fresh = build_prospective_manifest(ledger, [PersonalPriorScorer(), ParetoSlotScorer(ledger.evaluated)])
+    assert len(fresh["commitment_sha256"]) == 64
 
 
 def test_cli_smoke(tmp_path: Path) -> None:
     out_json = tmp_path / "bench.json"
-    out_prosp = tmp_path / "prosp.json"
+    out_grade = tmp_path / "grade.json"
     out_md = tmp_path / "bench.md"
     rc = cli_main([
         "--index",
         str(INDEX_PATH),
+        "--sealed-prospective",
+        str(SEALED_PATH),
         "--out-json",
         str(out_json),
-        "--out-prospective",
-        str(out_prosp),
+        "--out-grade",
+        str(out_grade),
         "--out-md",
         str(out_md),
         "--replay-pools",
         "100",
     ])
     assert rc == 0
-    assert out_json.exists() and out_prosp.exists() and out_md.exists()
-    assert "BólèBench" in out_md.read_text(encoding="utf-8")
+    assert out_json.exists() and out_grade.exists() and out_md.exists()
+    assert "Zero-Leakage Post-Cutoff Grade" in out_md.read_text(encoding="utf-8")

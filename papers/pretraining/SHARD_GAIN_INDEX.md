@@ -1,4 +1,4 @@
-# Aleph-A-1B Shard Gain & Source Attribution Index (`shard_20`–`shard_82`)
+# Aleph-A-1B Shard Gain & Source Attribution Index (`shard_20`–`shard_103`, `11.209B` Tokens)
 
 Quantitative index mapping which pretraining shards and corpus sources produced the largest `dev_panel_gold` NLL drops on **`research_taste_gold` (`rt`)** and **`teichai_frontier_gold` (`tc`)**, built as the empirical seed for a learned data-curation scoring system.
 
@@ -29,76 +29,84 @@ At constant LR (`2.5e-4`), the corpus shifted at `shard_77` from Phase I into Ph
 3. **`shard_81` (unmerged→unmerged A100, `personal_sieve_prose = 8.0M` + `personal_sieve_lean = 7.8M`) delivered another `+11.2 mnats` solo (`rt +11.1`, `tc +11.2`)**, whereas Phase I A100 Leg-2 (`shard_75`) drifted `-14.4 mnats`.
 4. **When `personal_sieve` tapered to `1.3M` prose / `0.0M` lean on `shard_82` (TPU solo, pure Phase II + `goedel_pset 11.2M`), `rt` reverted below baseline (`-26.8 mnats` excess) while `tc` held near baseline (`-1.7 mnats` excess)** — confirming that **`personal_sieve_prose + personal_sieve_lean` drove the bulk of the `research_taste` surge**, while **Phase II `pes2o + intellect3_science + finepdfs_edu + SWE` + `2:1` outer merge sustained strong `teichai` and `open_swe` drops** (`round_A79` canonical `shard_82`: `2.0924`, `rt 3.0730`, `tc 2.2548`).
 
-## 2. Regime Summary (`shard_32`–`shard_82`, Single-Shard Deconfounded Signal)
+## 2. Regime Summary (`shard_32`–`shard_103`, Single-Shard Deconfounded Signal)
 
 | Regime | Shards (`N`) | Mean `rt` (mnats) | Mean `tc` (mnats) | Mean `rt+tc` (mnats) | Median `rt+tc` (mnats) |
 |---|---:|---:|---:|---:|---:|
 | `phase1_base_next6b` | 40 | +2.27 | +2.30 | **+2.29** | +1.65 |
-| `phase2_science_pdf_swe` | 2 | -9.46 | -22.48 | **-15.97** | -15.97 |
+| `phase2_science_pdf_swe` | 11 | -21.88 | -20.12 | **-21.00** | -16.19 |
 | `phase2_personal_sieve` | 4 | +30.72 | +26.73 | **+28.73** | +31.77 |
+| `dec2026_1b_anneal` | 6 | +32.94 | +24.84 | **+28.89** | +31.66 |
+| `oaimath_twingold_lucid_anneal` | 3 | +11.35 | +8.82 | **+10.09** | +12.46 |
+| `full_monty_neurips_tsinghua_anneal` | 2 | +40.35 | +20.72 | **+30.54** | +30.54 |
 
-## 3. Top 15 Single-Shard Gains (`shard_21`–`shard_82`, Direct Unmerged→Unmerged, Zero SWA Confound)
+## 3. Top 15 Single-Shard Gains (`shard_21`–`shard_103`, Direct Unmerged→Unmerged, Zero SWA Confound)
 
 | Rank | Shard | Regime | Worker | `rt` gain (mnats) | `tc` gain (mnats) | `rt+tc` (mnats) | `overall` (mnats) | Dominant Sources |
 |---:|---|---|---|---:|---:|---:|---:|---|
-| 1 | `shard_78` | `phase2_personal_sieve` | A100 | +43.9 | +60.9 | **+52.4** | +24.8 | `finepdfs_edu` 19.0M, `common_pile_pes2o` 16.4M, `intellect3_science` 15.9M, `personal_sieve_lean` 9.8M |
-| 2 | `shard_32` | `phase1_base_next6b` | A100-40GB | +22.8 | +58.2 | **+40.5** | +117.2 | `wikipedia_en` 14.0M, `common_pile_pes2o` 13.1M, `intellect3_science` 12.5M, `open_math_reasoning` 9.1M |
-| 3 | `shard_23` | `stage_neon3110m` | H100-80GB | +27.9 | +24.1 | **+26.0** | +15.5 | *(stage_neon3110m)* |
-| 4 | `shard_41` | `phase1_base_next6b` | H100-80GB | +32.4 | +16.1 | **+24.2** | +18.5 | `common_pile_pes2o` 13.0M, `intellect3_science` 12.3M, `open_math_reasoning` 9.2M, `wikipedia_en` 7.0M |
-| 5 | `shard_37` | `phase1_base_next6b` | RTX-PRO-6000-G4-96GB | +21.6 | +26.5 | **+24.0** | +19.2 | `common_pile_pes2o` 12.1M, `intellect3_science` 11.7M, `open_math_reasoning` 9.1M, `fineweb_edu_100bt` 7.1M |
-| 6 | `shard_26` | `stage_neon3110m` | H100-80GB | +8.1 | +20.7 | **+14.4** | +6.1 | *(stage_neon3110m)* |
-| 7 | `shard_35` | `phase1_base_next6b` | RTX-PRO-6000-G4-96GB | +6.3 | +20.7 | **+13.5** | +16.4 | `common_pile_pes2o` 11.9M, `intellect3_science` 11.4M, `open_math_reasoning` 9.1M, `wikipedia_en` 7.3M |
-| 8 | `shard_54` | `phase1_base_next6b` | TPU | +19.2 | +5.6 | **+12.4** | +10.6 | `common_pile_pes2o` 13.2M, `intellect3_science` 12.0M, `numinamath_lean_trajs` 8.9M, `open_math_reasoning` 8.4M |
-| 9 | `shard_47` | `phase1_base_next6b` | A100-40GB | +2.9 | +21.6 | **+12.3** | +7.7 | `common_pile_pes2o` 12.2M, `intellect3_science` 11.7M, `open_math_reasoning` 9.0M, `fineweb_edu_100bt` 7.3M |
-| 10 | `shard_21` | `stage_neon3110m` | H100-80GB | +19.7 | +3.5 | **+11.6** | +6.4 | *(stage_neon3110m)* |
-| 11 | `shard_29` | `stage_neon3110m` | A100-40GB | +26.0 | -2.9 | **+11.5** | +16.4 | *(stage_neon3110m)* |
-| 12 | `shard_81` | `phase2_personal_sieve` | A100 | +11.1 | +11.2 | **+11.2** | +2.9 | `finepdfs_edu` 19.4M, `common_pile_pes2o` 15.8M, `intellect3_science` 15.6M, `personal_sieve_prose` 8.0M |
-| 13 | `shard_34` | `phase1_base_next6b` | A100-40GB | -14.4 | +35.8 | **+10.7** | +15.5 | `common_pile_pes2o` 12.4M, `intellect3_science` 11.4M, `open_math_reasoning` 9.4M, `finepdfs_edu` 7.3M |
-| 14 | `shard_33` | `phase1_base_next6b` | A100-40GB | +9.3 | +11.7 | **+10.5** | +12.6 | `common_pile_pes2o` 11.4M, `intellect3_science` 10.9M, `open_math_reasoning` 9.2M, `finepdfs_edu` 7.9M |
-| 15 | `shard_28` | `stage_neon3110m` | A100-40GB | +5.8 | +14.9 | **+10.3** | +10.7 | *(stage_neon3110m)* |
+| 1 | `shard_89` | `phase2_science_pdf_swe` | A100 | -15.8 | +145.8 | **+65.0** | +37.7 | `common_pile_pes2o` 19.4M, `finepdfs_edu` 19.3M, `intellect3_science` 18.2M, `goedel_pset` 15.1M |
+| 2 | `shard_78` | `phase2_personal_sieve` | A100 | +43.9 | +60.9 | **+52.4** | +24.8 | `finepdfs_edu` 19.0M, `common_pile_pes2o` 16.4M, `intellect3_science` 15.9M, `personal_sieve_lean` 9.8M |
+| 3 | `shard_94` | `dec2026_1b_anneal` | TPU | +52.4 | +41.9 | **+47.1** | +23.7 | `open_swe_traces` 11.5M, `gh_alpoge_rh_mirror` 11.3M, `common_pile_pes2o` 10.1M, `intellect3_science` 9.9M |
+| 4 | `shard_32` | `phase1_base_next6b` | A100-40GB | +22.8 | +58.2 | **+40.5** | +117.2 | `wikipedia_en` 14.0M, `common_pile_pes2o` 13.1M, `intellect3_science` 12.5M, `open_math_reasoning` 9.1M |
+| 5 | `shard_92` | `dec2026_1b_anneal` | A100 | +43.3 | +35.6 | **+39.4** | +23.9 | `common_pile_pes2o` 10.0M, `open_swe_traces` 9.8M, `intellect3_science` 9.6M, `open_science_reasoning_2` 9.4M |
+| 6 | `shard_23` | `stage_neon3110m` | H100-80GB | +27.9 | +24.1 | **+26.0** | +15.5 | *(stage_neon3110m)* |
+| 7 | `shard_41` | `phase1_base_next6b` | H100-80GB | +32.4 | +16.1 | **+24.2** | +18.5 | `common_pile_pes2o` 13.0M, `intellect3_science` 12.3M, `open_math_reasoning` 9.2M, `wikipedia_en` 7.0M |
+| 8 | `shard_37` | `phase1_base_next6b` | RTX-PRO-6000-G4-96GB | +21.6 | +26.5 | **+24.0** | +19.2 | `common_pile_pes2o` 12.1M, `intellect3_science` 11.7M, `open_math_reasoning` 9.1M, `fineweb_edu_100bt` 7.1M |
+| 9 | `shard_26` | `stage_neon3110m` | H100-80GB | +8.1 | +20.7 | **+14.4** | +6.1 | *(stage_neon3110m)* |
+| 10 | `shard_35` | `phase1_base_next6b` | RTX-PRO-6000-G4-96GB | +6.3 | +20.7 | **+13.5** | +16.4 | `common_pile_pes2o` 11.9M, `intellect3_science` 11.4M, `open_math_reasoning` 9.1M, `wikipedia_en` 7.3M |
+| 11 | `shard_54` | `phase1_base_next6b` | TPU | +19.2 | +5.6 | **+12.4** | +10.6 | `common_pile_pes2o` 13.2M, `intellect3_science` 12.0M, `numinamath_lean_trajs` 8.9M, `open_math_reasoning` 8.4M |
+| 12 | `shard_47` | `phase1_base_next6b` | A100-40GB | +2.9 | +21.6 | **+12.3** | +7.7 | `common_pile_pes2o` 12.2M, `intellect3_science` 11.7M, `open_math_reasoning` 9.0M, `fineweb_edu_100bt` 7.3M |
+| 13 | `shard_21` | `stage_neon3110m` | H100-80GB | +19.7 | +3.5 | **+11.6** | +6.4 | *(stage_neon3110m)* |
+| 14 | `shard_29` | `stage_neon3110m` | A100-40GB | +26.0 | -2.9 | **+11.5** | +16.4 | *(stage_neon3110m)* |
+| 15 | `shard_81` | `phase2_personal_sieve` | A100 | +11.1 | +11.2 | **+11.2** | +2.9 | `finepdfs_edu` 19.4M, `common_pile_pes2o` 15.8M, `intellect3_science` 15.6M, `personal_sieve_prose` 8.0M |
 
-## 4. Canonical Merged Rounds Ranked by `rt+tc` Gain Per 100M-Token Shard (`shard_53`–`shard_82`)
+## 4. Canonical Merged Rounds Ranked by `rt+tc` Gain Per 100M-Token Shard (`shard_53`–`shard_103`)
 
 | Rank | Round | Mode | Advance | `merged_rt` | `merged_tc` | `rt` gain/sh | `tc` gain/sh | **`rt+tc`/sh** | Weighted `pers` | Weighted `sci+pdf` |
 |---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|
 | 1 | `round_A76` | `2to1` | `s76→s79` (3sh) | 3.1104 | 2.2903 | +26.6 | +17.8 | **+22.2** | 12.4M | 52.0M |
-| 2 | `round_A55` | `2to1` | `s53→s58` (5sh) | 3.2133 | 2.3601 | +15.1 | +13.3 | **+14.2** | 0.0M | 31.1M |
-| 3 | `round_A79` | `2to1` | `s79→s82` (3sh) | 3.0730 | 2.2548 | +12.4 | +11.8 | **+12.1** | 11.9M | 53.0M |
-| 4 | `round_A70` | `1to1` | `s70→s72` (2sh) | 3.1732 | 2.3467 | +19.3 | +4.1 | **+11.7** | 0.0M | 31.2M |
-| 5 | `round_A70_promo` | `2to1_promo` | `s70→s73` (3sh) | 3.1914 | 2.3530 | +6.8 | +0.6 | **+3.7** | 0.0M | 31.3M |
-| 6 | `round_A62` | `3to1` | `s62→s66` (4sh) | 3.1974 | 2.3583 | +4.4 | +0.6 | **+2.5** | 0.0M | 30.8M |
-| 7 | `round_A73` | `2to1` | `s73→s76` (3sh) | 3.1901 | 2.3438 | +0.5 | +3.1 | **+1.8** | 0.0M | 30.8M |
-| 8 | `round_A58` | `3to1` | `s58→s62` (4sh) | 3.2149 | 2.3608 | -0.4 | -0.2 | **-0.3** | 0.0M | 31.1M |
-| 9 | `round_A66` | `3to1` | `s66→s70` (4sh) | 3.2118 | 2.3549 | -3.6 | +0.8 | **-1.4** | 0.0M | 31.3M |
+| 2 | `round_A94` | `2to1_wsd` | `s94→s97` (3sh) | 3.0012 | 2.2086 | +19.0 | +12.7 | **+15.8** | 10.1M | 34.8M |
+| 3 | `round_A100` | `2to1_wsd` | `s100→s103` (3sh) | 2.9223 | 2.1596 | +19.9 | +10.8 | **+15.4** | 16.3M | 46.3M |
+| 4 | `round_A55` | `2to1` | `s53→s58` (5sh) | 3.2133 | 2.3601 | +15.1 | +13.3 | **+14.2** | 0.0M | 31.1M |
+| 5 | `round_A91` | `2to1_wsd` | `s90→s94` (4sh) | 3.0581 | 2.2468 | +12.3 | +12.1 | **+12.2** | 12.4M | 35.3M |
+| 6 | `round_A79` | `2to1` | `s79→s82` (3sh) | 3.0730 | 2.2548 | +12.4 | +11.8 | **+12.1** | 11.9M | 53.0M |
+| 7 | `round_A70` | `1to1` | `s70→s72` (2sh) | 3.1732 | 2.3467 | +19.3 | +4.1 | **+11.7** | 0.0M | 31.2M |
+| 8 | `round_A97` | `2to1_wsd` | `s97→s100` (3sh) | 2.9819 | 2.1922 | +6.5 | +5.5 | **+6.0** | 24.6M | 10.9M |
+| 9 | `round_A70_promo` | `2to1_promo` | `s70→s73` (3sh) | 3.1914 | 2.3530 | +6.8 | +0.6 | **+3.7** | 0.0M | 31.3M |
+| 10 | `round_A62` | `3to1` | `s62→s66` (4sh) | 3.1974 | 2.3583 | +4.4 | +0.6 | **+2.5** | 0.0M | 30.8M |
+| 11 | `round_A73` | `2to1` | `s73→s76` (3sh) | 3.1901 | 2.3438 | +0.5 | +3.1 | **+1.8** | 0.0M | 30.8M |
+| 12 | `round_A58` | `3to1` | `s58→s62` (4sh) | 3.2149 | 2.3608 | -0.4 | -0.2 | **-0.3** | 0.0M | 31.1M |
+| 13 | `round_A66` | `3to1` | `s66→s70` (4sh) | 3.2118 | 2.3549 | -3.6 | +0.8 | **-1.4** | 0.0M | 31.3M |
+| 14 | `round_A87` | `2to1` | `s87→s90` (3sh) | 3.1074 | 2.2953 | -2.5 | -5.4 | **-3.9** | 0.0M | 56.7M |
+| 15 | `round_A84` | `2to1` | `s84→s87` (3sh) | 3.1000 | 2.2791 | -4.9 | -5.0 | **-5.0** | 0.0M | 57.1M |
+| 16 | `round_A82` | `1to1` | `s82→s84` (2sh) | 3.0852 | 2.2642 | -6.1 | -4.7 | **-5.4** | 0.0M | 58.1M |
 
-## 5. Source Correlations Against Mature Single-Shard `rt+tc` Gain (`shard_54`–`shard_82`, `N=27`)
+## 5. Source Correlations Against Constant-LR Mature Single-Shard `rt+tc` Gain (`shard_54`–`shard_91`, Zero LR Confound)
 
 > [!NOTE]
 > Sources active only inside Phase II (`shard_77`–`shard_82`) share block collinearity; use the Section 1 natural ablation (`shard_77` vs `shard_78`–`81` vs `shard_82`) to separate `personal_sieve` from base Phase II science/PDF/SWE sources.
 
 | Source | Present (`N`) | Mean M (when >0) | Pearson `r` (`rt+tc`) | Spearman `ρ` (`rt+tc`) | Spearman `ρ` (`rt`) | Spearman `ρ` (`tc`) |
 |---|---:|---:|---:|---:|---:|---:|
-| `personal_sieve_prose` | 5 | 5.9M | **+0.678** | +0.346 | +0.307 | +0.441 |
-| `personal_sieve_lean` | 4 | 10.9M | **+0.647** | +0.432 | +0.436 | +0.413 |
-| `swe_smith` | 24 | 3.2M | **+0.365** | +0.323 | +0.212 | +0.428 |
-| `personal_sieve_code` | 5 | 0.7M | **+0.344** | +0.263 | +0.218 | +0.378 |
-| `finepdfs_edu` | 24 | 9.7M | **+0.343** | +0.037 | +0.092 | +0.171 |
-| `open_swe_traces` | 24 | 5.1M | **+0.283** | -0.053 | +0.145 | +0.028 |
-| `pes2o_v3` | 24 | 0.6M | **+0.204** | +0.235 | +0.359 | +0.300 |
-| `intellect3_science` | 24 | 12.9M | **+0.183** | +0.087 | +0.253 | +0.159 |
-| `common_pile_pes2o` | 24 | 13.7M | **+0.183** | +0.126 | +0.239 | +0.236 |
-| `stackexchange_filtered` | 24 | 1.0M | **+0.081** | +0.250 | +0.391 | +0.244 |
-| `open_code_reasoning_2` | 24 | 1.6M | **+0.058** | -0.221 | -0.014 | -0.161 |
-| `herald_proofs` | 3 | 1.6M | **+0.014** | +0.153 | +0.119 | -0.029 |
-| `swe_rebench` | 24 | 5.4M | **-0.052** | -0.150 | +0.060 | -0.227 |
-| `proof_pile_2_arxiv` | 24 | 0.7M | **-0.165** | -0.260 | -0.145 | -0.239 |
+| `personal_sieve_prose` | 5 | 5.9M | **+0.422** | +0.322 | +0.327 | +0.372 |
+| `personal_sieve_lean` | 4 | 10.9M | **+0.403** | +0.390 | +0.442 | +0.360 |
+| `open_swe_traces` | 33 | 5.2M | **+0.122** | -0.101 | -0.151 | +0.050 |
+| `numinamath_lean_trajs` | 21 | 9.1M | **+0.117** | +0.175 | +0.479 | +0.007 |
+| `fineweb_edu_100bt` | 33 | 5.3M | **+0.115** | +0.160 | +0.336 | -0.046 |
+| `open_r1_math` | 33 | 3.2M | **+0.111** | +0.342 | +0.386 | +0.145 |
+| `infiwebmath_4plus` | 33 | 1.1M | **+0.108** | +0.245 | +0.276 | +0.136 |
+| `wikipedia_en` | 33 | 4.8M | **+0.107** | +0.235 | +0.283 | +0.104 |
+| `open_math_reasoning` | 33 | 4.9M | **+0.103** | +0.198 | +0.381 | +0.006 |
+| `smollm_cosmopedia` | 18 | 6.0M | **+0.101** | +0.201 | +0.324 | +0.017 |
+| `finemath_4plus` | 18 | 1.9M | **+0.094** | +0.123 | +0.234 | -0.051 |
+| `proof_pile_2_owm` | 18 | 2.6M | **+0.093** | +0.099 | +0.209 | -0.048 |
+| `opc_annealing_qa` | 18 | 0.0M | **+0.088** | +0.105 | +0.201 | -0.003 |
+| `open_code_reasoning` | 18 | 0.6M | **+0.086** | +0.126 | +0.237 | -0.007 |
 
-## 6. Design Seed for the Future Data-Scoring System (Prospective Validation on `shard_83`–`shard_101`)
+## 6. Realized Validation of `shard_83`–`shard_103` & Terminal `shard_104` Outlook
 
-1. **Tier-1 Positive Signal (highest marginal `rt+tc` lift per token):** High-density curated research & proof synthesis (`personal_sieve_prose`, `personal_sieve_lean`) — empirically delivered `+35` to `+65 mnats` per 100M-token shard even at `8.5B–9.1B` tokens.
-2. **Tier-2 Positive Signal (sustained `tc` + `open_swe` + science lift):** Dense technical/scientific PDFs & literature (`common_pile_pes2o`, `intellect3_science`, `finepdfs_edu`) paired with verifiable agentic coding (`swe_rebench`, `open_swe_traces`, `swe_smith`).
-3. **Negative / Dilution Warning (watch `openthoughts3_gold` tradeoff):** Dropping `open_math_reasoning` entirely at `shard_77` caused a `+49 mnats` jump on `openthoughts3_gold` at `shard_79` before recovering `-11 mnats` at `shard_82`. A balanced scorer must enforce a floor on math-reasoning traces alongside `rt+tc` scorers.
-4. **Prospective Validation Queue Ready Now:**
-   - **`shard_83`–`shard_91` (in flight):** Pure `phase2_science_pdf_swe` (`personal_total = 0M`, `science_pdf ≈ 57–58M/shard`) — tests our prediction that `rt` decelerates relative to `s78–s81` while `tc` and `open_swe` keep grinding down.
-   - **`shard_92`–`shard_101` (`dec2026_1b_anneal`, already packed on private HF):** Re-introduces `10.1M/shard` `dec2026_personal_bpd_codex_neon` + `37.2M/shard` `research_prose_science` + `13.1M/shard` `frontier_lean_formal` + `25.2M/shard` math/SWE (restoring `open_math_reasoning`!) — direct prospective test of whether combining Tier-1 personal/research synthesis with restored math reasoning yields simultaneous drops on **all 4 lanes**.
+1. **`shard_83`–`shard_91` (`phase2_science_pdf_swe`, constant LR `2.5e-4`) confirmed the v1/v2 warning:** Every single canonical round regressed (`round_A82` `-5.4/sh`, `round_A84` `-4.9/sh`, `round_A87` `-3.9/sh` `rttc`; overall NLL rose `+24.1 mnats` from `2.0924 → 2.1165`) when `personal_sieve` dropped to `0M` and `science/PDF` overloaded to `58M/shard`.
+2. **`shard_92`–`shard_97` (`dec2026_1b_anneal`, WSD cosine anneal) & `shard_98`–`shard_100` (`oaimath_twingold_lucid_anneal`):** Immediately rebounded at `s91 → s92` (`+39.4 mnats` `rttc` at `lr = 2.445e-4`, zero SWA confound) and drove canonical NLL down to `2.0330` (`rt 2.9819`, `tc 2.1922`, `swe 1.3908`, `ot3 1.5672`).
+3. **`shard_101`–`shard_103` (`full_monty_neurips_tsinghua_anneal` — `NeurIPS 2026 + Tsinghua 2026 + curated authors/sites/Thinking Machines + frontier Lean`) broke the deceleration curve:** Even at tail `lr = 2.88e-5–3.96e-5` (`2.5×` lower LR than `round_A97`), `round_A100` re-accelerated `3.1×` on `rt` (`+19.9 mnats/sh` `rt`, `+15.4 mnats/sh` `rttc`, overall **`2.005021`**, `rt = 2.9223`, `tc = 2.1596`, `swe = 1.3729`, `ot3 = 1.5655`).
+4. **See [`CURATION_BENCHMARK_V2.md`](CURATION_BENCHMARK_V2.md)** for the full BólèBench × IdeaTaste multi-track benchmark and zero-leakage grade of the SHA-256-sealed `shard_83`–`101` prospective forecasts.
 
