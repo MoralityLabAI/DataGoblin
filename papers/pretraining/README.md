@@ -1,12 +1,14 @@
 # Pretraining Papers & Empirical Receipts (`papers/pretraining/`)
 
-Original technical reports, verified data ledgers, and deterministic figure-generation code documenting **Aleph-A-1B** pretraining (`0 → 10B` tokens), single-chip `TPU v5e-1` Muon kernel optimization, and cross-architecture Heterogeneous DiLoCo (`NVIDIA A100 CUDA` + `Google TPU v5e-1 XLA`).
+Original technical reports, verified data ledgers, and deterministic figure-generation code documenting **Aleph-A-1B** pretraining (`0 → 11.309B` tokens complete, `dev_panel_gold` NLL **`2.0031`**), single-chip `TPU v5e-1` Muon kernel optimization, and cross-architecture Heterogeneous DiLoCo (`NVIDIA A100 CUDA` + `Google TPU v5e-1 XLA`).
 
 ## Contents
 
 | Artifact | Description |
 | :--- | :--- |
-| [ALEPH_1B_PRETRAINING.md](ALEPH_1B_PRETRAINING.md) | Living technical report (v0.1, `6.176B / 10.001B` tokens banked): architecture, corpus curation, 4-accelerator trajectory, `DG-TPU-MUON-03..05` systems engineering, and dual-replicate `DG-HET-DILOCO-01` results |
+| [ALEPH_1B_PRETRAINING.md](ALEPH_1B_PRETRAINING.md) | Complete technical report (v1.0, `11.309B` tokens / `shard_104` complete, NLL `2.003061`): architecture, corpus curation, 4-accelerator trajectory, `DG-TPU-MUON-03..05`, multi-round `DG-HET-DILOCO-01`, and WSD cosine cooldown |
+| [SHARD_GAIN_INDEX.md](SHARD_GAIN_INDEX.md) | Aleph-A-1B shard NLL-gain & source attribution index (`shard_20..82` + completed `shard_83..104` prospective validation addendum) with `data/shard_gain_index.json` |
+| [data/anneal_trajectory_s82_s104.json](data/anneal_trajectory_s82_s104.json) | Machine-readable `dev_panel_gold` NLL, LR, merge geometry, and manifest ledger from `shard_82` (`9.095B`) through permanent `10.001B` (`shard_91`) and terminal `11.309B` (`shard_104`) |
 | [data/shard_trajectory_s18_s53.json](data/shard_trajectory_s18_s53.json) | Machine-readable `dev_panel_gold` (`65,536` pos/lane) NLL & timing ledger across `shard_18` and `shard_20..53` |
 | [data/tpu_muon_progression.json](data/tpu_muon_progression.json) | Verified single-chip `16 GiB` TPU v5e-1 throughput, `CU/shard`, HBM ceiling, and 128-tensor FP32 parity progression (`DG-TPU-MUON-03..05` + live production shards) |
 | [data/het_diloco_replicates.json](data/het_diloco_replicates.json) | Complete Round-1 (`s48 → {49, 50}`) and Round-2 (`s51 → {52, 53}`) Het DiLoCo baselines, `alpha` sweeps, weight-matched Serial-SWA controls, and 128-tensor FP32 geometry |

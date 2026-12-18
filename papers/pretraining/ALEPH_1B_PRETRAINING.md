@@ -1,18 +1,18 @@
 # Pretraining Aleph-A-1B Across Heterogeneous Accelerators: Bit-Exact Single-Chip TPU v5e-1 Muon Optimization and Zero-Tax Cross-Architecture DiLoCo
 
-**Living Technical Report (v0.1 — `2026-12-14`)**  
-**Progress:** `6,175,556,608 / 10,000,761,856` non-padding positions banked (`shard_53 / shard_91`; `shard_54..91` in flight)  
+**Technical Report (v1.0 — `2026-12-18`, Pretraining Complete)**  
+**Final Scale:** `11,309,384,704` non-padding positions banked (`shard_104` / `step 43,144`, `lr = 2.50e-5`, `dev_panel_gold` NLL **`2.003061`**)  
 **Repository:** [MoralityLabAI/DataGoblin](https://github.com/MoralityLabAI/DataGoblin) · **Data Ledgers:** [`data/`](data/) · **Figures:** [`figures/`](figures/)
 
-> **Scope & Epistemic Status:** This report documents verified empirical outcomes through `6.176B` tokens (`shard_53`), complete single-chip `TPU v5e-1` optimizer qualification (`DG-TPU-MUON-03/04/05`), and two independent `200M`-token cross-architecture Heterogeneous DiLoCo replicates (`DG-HET-DILOCO-01`). Remaining continuation (`shard_54..91`), multi-round post-merge continuation across `≥ 3` consecutive rounds, terminal WSD cooldown, and downstream generative benchmarks remain in flight and are explicitly marked as open items.
+> **Scope & Epistemic Status:** This v1.0 completion report covers the entire end-to-end pretraining of **Aleph-A-1B** through `10.001B` un-decayed plateau (`shard_91`) and a `1.309B`-token C0-continuous WSD cosine cooldown (`shard_92..104` → `11.309B`), including full single-chip `TPU v5e-1` Muon qualification (`DG-TPU-MUON-03/04/05`), dual-replicate plus multi-round production Heterogeneous DiLoCo (`1× GPU + 1× TPU v5e-1`), and prospective A/B/A source attribution (`SHARD_GAIN_INDEX.md`). Downstream generative & post-training benchmarks begin from the permanent `shard_104` (`11.309B`) and `shard_91` (`10.001B`) checkpoints.
 
 ---
 
 ## Abstract
 
-We report the architecture, corpus engineering, cross-hardware optimizer systems work, and distributed training results for **Aleph-A-1B**, a `999,352,320`-parameter weight-tied looped transformer (`14` unique physical blocks executed across `24` logical depth steps via schedule `R=2, S=1`) pretrained toward `10.001B` tokens across four heterogeneous accelerator tiers (`NVIDIA H100-80GB`, `RTX PRO 6000 G4-96GB`, `A100-SXM4-40GB`, and single-chip `16 GiB Google TPU v5e-1`). Starting from an inherited `2.663B`-token AdamW v1 parent (`dev_panel_gold` NLL `2.5860`), transitioning to a hybrid **Prime-RL v0.12.0 Muon** optimizer (`98` hidden physical matrices on Muon; tied embedding and `29` RMSNorms on FP32 AdamW) and advancing through `6.176B` tokens reduces held-out `dev_panel_gold` NLL to **`2.2257`** raw (`-0.3603` nats) and **`2.1656`** under 3-checkpoint constant-LR weight averaging (`-0.4204` nats), including a `-0.1172`-nat single-shard jump at `shard_32` upon entering our `6.04B`-token curated `aleph-next-6b-v1` corpus (`-0.3822` nats on `open_swe_resolved`).
+We report the architecture, corpus engineering, cross-hardware optimizer systems work, and complete `0 → 11.309B`-token pretraining results for **Aleph-A-1B**, a `999,352,320`-parameter weight-tied looped transformer (`14` unique physical blocks executed across `24` logical depth steps via schedule `R=2, S=1`) trained across four heterogeneous accelerator tiers (`NVIDIA H100-80GB`, `RTX PRO 6000 G4-96GB`, `A100-SXM4-40GB`, and single-chip `16 GiB Google TPU v5e-1`). Starting from an inherited `2.663B`-token AdamW v1 parent (`dev_panel_gold` NLL `2.5860`), transitioning to a hybrid **Prime-RL v0.12.0 Muon** optimizer (`98` hidden physical matrices on Muon; tied embedding and `29` RMSNorms on FP32 AdamW), executing multi-round `2:1` / `3:1` cross-architecture Heterogeneous DiLoCo through `10.001B` (`shard_91`, constant `2.5e-4` LR), and completing a `1.309B`-token C0-continuous WSD cosine cooldown (`2.5e-4 → 2.5e-5`, `shard_92..104`) on curated formal-math, frontier-science, and research-synthesis corpora reduces held-out `dev_panel_gold` NLL by **`-0.5829` nats** to **`2.003061`** (`open_swe_resolved 1.3736`, `openthoughts3_gold 1.5625`, `research_taste_gold 2.9180`, `teichai_frontier_gold 2.1584`).
 
-To eliminate single-chip `16 GiB` TPU HBM and PCIe bottlenecks without relaxing optimizer mathematics or precision, we diagnose PJRT allocator hazards (reshape-view `+1.696 GiB` copy-on-write spikes, mega-graph executable bloat, and per-segment DMA stalls) and introduce **`TransientSlabBucketTPUOptimizer`** paired with single-shape looped-block selective rematerialization (**`core4_ch1`**). Together they raise single-chip TPU v5e-1 Muon throughput from `4,380.7 pos/s` (`21.89 CU/100M shard`) to **`5,805.2 pos/s` isolated** and **`5,486–5,833 pos/s` in full-shard production (`16.44–17.48 CU/shard`, `-35%` to `-39%` cheaper per shard than `A100-40GB`)** while maintaining **`0.000000` bit-exact 128-tensor FP32 checkpoint parity** and staying below an enforced `85%` (`13.600 GiB`) HBM cap (`13.342 GiB`). Finally, we evaluate **cross-architecture Heterogeneous DiLoCo** pairing `1× NVIDIA A100 (CUDA)` and `1× Google TPU v5e-1 (XLA)` at `H = 384` inner Muon steps (`100.66M` tokens/worker) across **two independent `200M`-token replicates** against exact weight-matched Serial-SWA controls. In both replicates, parallel outer averaging matches or beats serial training (`-0.003955` and `-0.004091` nats at `alpha = 1.0`, winning all 4 held-out lanes; `-0.000037` and `-0.000352` nats at `alpha = 0.8`) while achieving **`+0.8475` / `+0.8457` 128-tensor FP32 cosine alignment** with true sequential descent (`+0.8955` / `+0.8952` on AdamW parameters).
+To eliminate single-chip `16 GiB` TPU HBM and PCIe bottlenecks without relaxing optimizer mathematics or precision, we diagnose PJRT allocator hazards (reshape-view `+1.696 GiB` copy-on-write spikes, mega-graph executable bloat, and per-segment DMA stalls) and introduce **`TransientSlabBucketTPUOptimizer`** paired with single-shape looped-block selective rematerialization (**`core4_ch1`**). Together they raise single-chip TPU v5e-1 Muon throughput from `4,380.7 pos/s` (`21.89 CU/100M shard`) to **`5,805.2 pos/s` isolated** and **`5,486–6,036 pos/s` in full-shard production (`16.4–17.5 CU/shard`, `-35%` to `-39%` cheaper per shard than `A100-40GB`)** while maintaining **`0.000000` bit-exact 128-tensor FP32 checkpoint parity** and staying below an enforced `85%` (`13.600 GiB`) HBM cap (`13.342 GiB`). Finally, we validate **cross-architecture Heterogeneous DiLoCo** (`NVIDIA CUDA` + `Google TPU XLA`, `H = 384` inner Muon steps = `100.66M` tokens/worker) both in two controlled `200M`-token replicates (`-0.0040` nats vs weight-matched Serial-SWA at `alpha = 1.0`, `+0.846` 128-tensor FP32 cosine alignment with serial descent) and across **more than 12 consecutive production rounds (`shard_53 → shard_103`)**, where `2:1` outer averaging remained monotonically beneficial even at the bottom of cosine decay (`lr = 2.88e-5`, `gpu_vs_tpu_weight_l2 = 55.2`, `-9.7 mnats` below TPU solo).
 
 ---
 
@@ -68,17 +68,20 @@ Every physical parameter has exactly one optimizer owner and receives one update
 
 All training data is pre-tokenized into immutable document-isolated `2,048`-token packs with frozen per-shard `index.json` and `REPLAY.json` SHA-256 digests (zero wraparound on exhaustion, strict train/eval root separation, and sparse `500M`-token checkpoint retention on HF).
 
-### 3.1 Token Progression Through `10.001B`
+### 3.1 Token Progression Through `11.309B`
 
-| Tranche | Shards | Cumulative Positions | Optimizer Lineage | Composition & Custody Notes |
+| Tranche | Shards | Cumulative Positions | Optimizer & LR Schedule | Composition & Custody Notes |
 | :--- | :--- | ---: | :--- | :--- |
 | Pilot v2 (`aleph-direct-a-10m-v2`) | `group 0..39` | `10,000,000` | AdamW (v1) | Engineering & restart-parity pilot (`A100-40GB`) |
 | `stage_400m_gold` | `group 1..1528` | `400,000,000` | AdamW (v1) | Early high-quality educational / STEM gold tranche |
 | `stage_next450m` | `shard_01..09` | `850,625,536` | AdamW (v1) | Verified expansion intake (`group_3247`) |
 | `stage_neon3110m` (Part A) | `shard_10..18` | `2,662,564,864` | AdamW (v1) | Terminal v1 parent (`group_10159_47197f52e40d`, baseline `dev_nll = 2.585987`) |
-| `stage_neon3110m` (Part B) | `shard_19..31` | `3,960,964,096` | **Prime-RL v0.12 Muon (v2)** | First `1.30B` Muon continuation (`H100` + `A100`) |
-| **`aleph-next-6b-v1` Phase I** | **`shard_32..77` (`46` shards)** | **`8,591,475,712`** | **Prime-RL v0.12 Muon (v2)** | **`33%` `research_prose` · `20%` `general_anchor` · `20%` `math_reasoning` · `15%` `code_swe` · `12%` `lean_formal`** (`shard_32..53` trained; `54..77` in flight) |
-| **`aleph-next-6b-v1` Phase II** | **`shard_78..91` (`14` shards)** | **`10,000,761,856`** | **Prime-RL v0.12 Muon (v2)** | **`50%` `research_prose` · `20%` `reasoning_swe` · `15%` `lean_formal` · `15%` `general_anchor`** (100% packed & verified at HF rev `8039c3c1c9ee`) |
+| `stage_neon3110m` (Part B) | `shard_19..31` | `3,960,964,096` | **Prime-RL v0.12 Muon (`2.5e-4`)** | First `1.30B` Muon continuation (`H100` + `A100`) |
+| **`aleph-next-6b-v1` Phase I** | **`shard_32..76` (`45` shards)** | **`8,490,812,416`** | **Prime-RL v0.12 Muon (`2.5e-4`)** | `33%` `research_prose` · `20%` `general_anchor` · `20%` `math_reasoning` · `15%` `code_swe` · `12%` `lean_formal` |
+| **`aleph-next-6b-v1` Phase II** | **`shard_77..91` (`15` shards)** | **`10,000,761,856`** | **Prime-RL v0.12 Muon (`2.5e-4`)** | `50%` `research_prose` (peak `personal_sieve` on `s78..81`; zero personal control `s83..91`) · `20%` `reasoning_swe` · `15%` `lean_formal` · `15%` `general_anchor` (rev `8039c3c1c9ee`) |
+| **`dec2026_1b_anneal` Cooldown A** | **`shard_92..97` (`6` shards)** | **`10,604,741,632`** | **WSD Cosine (`2.5e-4 → 1.027e-4`)** | `10%` `dec2026_personal` · `37%` `research_prose_science` · `25%` `math_code_swe` (restoring `open_math_reasoning`) · `13%` `lean_formal` · `15%` `general_anchor` (rev `5c07d544c881`) |
+| **`oaimath_twingold_lucid` Cooldown B** | **`shard_98..100` (`3` shards)** | **`10,906,731,520`** | **Stretched C0 Cosine (`1.027e-4 → 7.25e-5`)** | `24%` `frontier_lean_formal` (`openai/math` Lean + `TwinGoldFqt`) · `10.4%` `openai/math` preprints/traces + `Lucid-Computing` prose · `14%` `dec2026_personal` · `25%` `math_code_swe` (incl. `Lucid-Computing` code) · `11.6%` `science` · `15%` `general_anchor` (rev `873a3c4aa4cc`) |
+| **`fullmonty_s101_104` Cooldown C** | **`shard_101..104` (`4` shards)** | **`11,309,384,704`** | **Stretched C0 Cosine (`7.25e-5 → 2.50e-5`)** | `46%` 1:1 interleaved **NeurIPS 2026 ArXiv (`99.8M`) + Tsinghua 2026 ArXiv (`85.5M`)** · `16%` `frontier_lean_formal` (`100%` remaining `TwinGoldFqt` + fresh `openai/math` Lean) · `6.14%` curated priority pack (privacy-filtered research PDFs + MoralityLab/RTG sites + Yudkowsky/Yampolskiy/Leahy/`theta` + full Thinking Machines Lab GitHub/docs/blogs + remaining `openai/math` preprints) · `12.9%` `math_code_swe` · `10%` `dec2026_personal` · `9%` `general_anchor` (all `dev_panel_gold` guarded; rev `873a3c4aa4cc`) |
 
 ### 3.2 Held-Out Validation Panel (`dev_panel_gold`)
 
@@ -120,6 +123,28 @@ Every shard boundary is evaluated on the pinned, train-excluded `dev_panel_gold`
 1. **Zero-seam multi-hardware portability:** The canonical run transitioned `H100-80GB → A100-40GB → G4-96GB → H100-80GB → A100-40GB → TPU v5e-1` without a single instability, gradient explosion, or checkpoint corruption. A single uninterrupted `22.63h` Colab A100 session (`colabutils` rotating 40m WS keepalive) completed `8` consecutive shards (`shard_46..53`, `805M` tokens) and auto-stopped cleanly at its wall guard.
 2. **Corpus composition dominates marginal NLL (`shard_31 → shard_32`):** Transitioning from `stage_neon3110m` to `aleph-next-6b-v1` (introducing dedicated `15%` `code_swe`, `12%` `lean_formal`, `20%` `math_reasoning`, and `33%` `research_prose` lanes) dropped overall `dev_panel_gold` NLL by **`-0.1172` nats in a single `100M`-token shard** (`2.4499 → 2.3327`) — led by `-0.3822` nats on `open_swe_resolved` (`2.1104 → 1.7282`) — and sustained steady improvement across all four lanes through `6.18B`.
 3. **High-LR constant-plateau exploration radius (`-0.060` nats SWA floor):** On the constant `lr = 2.5e-4` plateau, consecutive single-shard iterates oscillate by `±0.004–0.006` nats around `2.224–2.229`. Averaging just three consecutive checkpoints `(shard_51 + shard_52 + shard_53) / 3` collapses the stochastic exploration noise orthogonal to the loss valley and drops validation NLL by **`-0.0601` nats instantaneously** (`2.2257 → 2.1656`, pushing `research_taste_gold` from `3.2889 → 3.2157` and `open_swe_resolved` to `1.5044`). This confirms strong underlying basin progress well ahead of the terminal WSD cooldown.
+
+### 4.3 Multi-Round Het DiLoCo Continuation & Full WSD Cosine Cooldown (`6.18B → 11.309B`, `data/anneal_trajectory_s82_s104.json`)
+
+From `shard_54` through `shard_104`, production pretraining ran continuously via multi-round **`2:1` / `3:1` Heterogeneous DiLoCo** (`A100-40GB` or `G4-96GB` paired with `TPU v5e-1` running `TransientSlab + core4_ch1`), cleanly banking the permanent un-decayed **`10.001B` checkpoint (`shard_91`)** before executing a **C0-continuous two-segment WSD cosine cooldown** (`10.001B → 10.605B` pivot @ `1.027356e-4 → 11.309B` end @ `2.50e-5`, bit-for-bit verified across CUDA and XLA):
+
+| Canonical Milestone | Step (`Muon`) | Positions | Round / Mode | End LR | Overall NLL | `research_taste` | `open_swe` | `openthoughts3` | `teichai` | `‖Δ_GPU−Δ_TPU‖₂` |
+| :--- | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `shard_82` *(Phase II peak)* | `34,696` (`24,537`) | `9.095B` | `round_A79` (`2:1`) | `2.50e-4` | `2.092393` | `3.0730` | `1.4544` | `1.5876` | `2.2548` | `243.99` |
+| `shard_84` | `35,464` (`25,305`) | `9.296B` | `round_A82` (`1:1`) | `2.50e-4` | `2.096105` | `3.0852` | `1.4561` | `1.5792` | `2.2642` | `198.93` |
+| `shard_87` *(500M)* | `36,616` (`26,457`) | `9.598B` | `round_A84` (`2:1`) | `2.50e-4` | `2.109843` | `3.1000` | `1.4722` | `1.5883` | `2.2791` | `239.16` |
+| `shard_90` | `37,768` (`27,609`) | `9.900B` | `round_A87` (`2:1`) | `2.50e-4` | `2.116534` | `3.1074` | `1.4670` | `1.5966` | `2.2953` | `239.32` |
+| **`shard_91` *(10B permanent)*** | `38,152` (`27,993`) | **`10.001B`** | `serial_s91` (`A100`) | `2.50e-4` | `2.163116` | `3.1703` | `1.4968` | `1.6493` | `2.3363` | — |
+| `shard_94` *(Cooldown A1)* | `39,304` (`29,145`) | `10.303B` | `round_A91` (`2:1`) | `2.04e-4` | `2.088121` | `3.0581` | `1.4385` | `1.6092` | `2.2468` | `224.22` |
+| **`shard_97` *(Cooldown A2)*** | `40,456` (`30,297`) | **`10.605B`** | `round_A94` (`2:1`) | `1.03e-4` | `2.049093` | `3.0012` | `1.4095` | `1.5772` | `2.2086` | `154.16` |
+| **`shard_100` *(Cooldown B)*** | `41,608` (`31,449`) | **`10.907B`** | `round_A97` (`2:1`) | `7.25e-5` | `2.032953` | `2.9819` | `1.3908` | `1.5672` | `2.1922` | `95.30` |
+| **`shard_103` *(Cooldown C1)*** | `42,760` (`32,601`) | **`11.209B`** | `round_A100` (`2:1`) | `2.88e-5` | `2.005021` | `2.9223` | **`1.3729`** | `1.5655` | `2.1596` | `55.19` |
+| **`shard_104` *(11.309B FINAL)*** | `43,144` (`32,985`) | **`11.309B`** | `serial_s104` (`A100`) | **`2.50e-5`** | **`2.003061`** | **`2.9180`** | `1.3736` | **`1.5625`** | **`2.1584`** | — |
+
+**Key findings from the `9.0B → 11.309B` completion phase:**
+1. **Prospective A/B/A validation of corpus attribution (`SHARD_GAIN_INDEX.md`):** Zeroing `personal_sieve` across `shard_83..91` at constant `2.5e-4` LR completely flatlined `research_taste_gold` for `900M` tokens (`3.164–3.180` unmerged; `shard_90` merged regressed `+34.4 mnats` vs `shard_82`). Re-introducing curated synthesis on `shard_92` (with only `2.2%` LR decay, `2.50→2.44e-4`) immediately dropped unmerged `rt` by **`-43.3 mnats` in one shard**, followed by **`-59.6 mnats` in one round** on `round_A100` (`shard_101..103`, NeurIPS 2026 + Tsinghua 2026 + curated PDFs/sites/Thinking Machines + `TwinGoldFqt`/`openai/math` Lean), driving `rt` **`-252.3 mnats` below `shard_91`** (`3.1703 → 2.9180`).
+2. **Heterogeneous DiLoCo remains effective throughout cosine decay:** As LR decayed `10×` (`2.50e-4 → 2.88e-5`), cross-architecture branch divergence shrank monotonically (`‖Δ_GPU−Δ_TPU‖₂`: `243.99 → 224.22 → 154.16 → 95.30 → 55.19`), yet `2:1` convex outer averaging continued beating every unmerged branch by `-9.7` to `-51.3 mnats` (`round_A100` merged `2.0050` vs `tpu_s103` `2.0147` and `a100_s102` `2.0115`).
+3. **Resilient marathon reliability:** A single uninterrupted `A100-40GB` session (`colabutils` 35m rotating WS keepalive) completed **`7` full shards (`shard_95, 96, 98, 99, 101, 102, 104`, `705M` GPU tokens across `14.66h` post-hotswap)** with zero drops and cleanly handed off final `shard_104` (`130/130` files) with `>3h` margin before its 24h session ceiling.
 
 ---
 
@@ -239,11 +264,11 @@ In keeping with DataGoblin's research discipline, all negative and rejected arms
 - **Sequence-chunked vocabulary cross-entropy head (`head_chunks=2`, `DG-TPU-MUON-05`):** Introduced `4.23e-2` `adamw_m` and `1.70e-4` weight drift vs canonical unchunked BF16 backward reduction; rejected.
 - **Aggressive Round-1 outer step sizes (`alpha ≥ 1.5`, `DG-HET-DILOCO-01`):** Overshot the constant-LR loss valley (`1.5 → 2.2388`, `1.75 → 2.2891`, `2.0 → 2.3545`).
 
-### 8.2 Current Limitations & Next Milestones
+### 8.2 Completed Milestones & Post-Training Handoff
 
-1. **In-flight continuation (`shard_54..91`, `3.82B` tokens remaining):** `shard_54` is actively executing on `TPU v5e-1` (`TransientSlab + core4_ch1`, `5,833–6,116 pos/s` steady) while automated slot allocation awaits the next `A100`/`H100`/`G4` window to engage live `2:1` Het DiLoCo.
-2. **Multi-round post-merge continuation:** Our two DiLoCo replicates establish `0.000%` single-round sync tax (`H = 384`) and exact geometric alignment; measuring multi-round convergence across `≥ 3` sequential merged checkpoints (including averaged `(m, v)` moment handoff) is the immediate next empirical milestone on `shard_54..91`.
-3. **Cooldown & downstream evaluation:** All NLL metrics here reflect pre-cooldown held-out validation loss (`dev_panel_gold`) on the constant `2.5e-4` LR plateau. Terminal WSD/cosine cooldown, checkpoint SWA, and downstream capability evaluation (Lean formal proving, coding, math reasoning, and BPD/dyadic post-training) will be added in v1.0 upon reaching `10.001B`.
+1. **Pretraining 100% Complete (`11.309B` tokens, `shard_104`):** Both the permanent un-decayed **`10.001B` checkpoint (`shard_91`, `2.1631`)** and the final WSD cosine-annealed **`11.309B` terminal checkpoint (`shard_104`, `2.0031`, `rt = 2.9180`, `tc = 2.1584`, `swe = 1.3736`, `ot3 = 1.5625`)** are verified (`130/130` files each) and archived on private Hugging Face (`AlephFunk/aleph-10b-stage-100m-checkpoints` @ squashed head `1457d4357e1d`).
+2. **Multi-round post-merge convergence validated:** Production Het DiLoCo completed `>12` sequential merged rounds (`shard_53 → shard_103`) across both constant-LR plateau (`2.5e-4`) and C0-continuous cosine cooldown (`2.5e-4 → 2.88e-5`) with monotonic branch-distance contraction (`244 → 55`) and consistent merge lift over solo workers.
+3. **Next phase — Post-Training & Downstream Evaluation:** Downstream SFT/RL/dyadic post-training (including curated `openai/math`, `TwinGoldFqt`, `Lucid-Computing`, `Downloads/sites`, `Thinking Machines`, and BPD/TraceFixer verification gyms) and unrolled 24-layer GGUF/NPU export now proceed directly from canonical `shard_104` (`v2_step_43144_dea91a630487`).
 
 ---
 
@@ -254,9 +279,16 @@ In keeping with DataGoblin's research discipline, all negative and rejected arms
 | **Frozen Recipe (`RECIPE.json`)** | SHA-256 `58fd8c2805f04ed918b4547d5a177624f839648c6be98dc749426ba39cd32e87` |
 | **Frozen Tokenizer (`SmolLM2`)** | SHA-256 `9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c` |
 | **Held-Out Dev Panel (`dev_panel_gold`)** | `AlephFunk/aleph-10b-stage-400m-gold-v1` @ `615c72f4dc72bd1c8f9fc8247ae31b45461fc6f2` (`dev_index.json` SHA-256 `727c93abc865...`) |
-| **6B Curated Corpus (`shard_32..91`)** | `AlephFunk/aleph-next-6b-v1` @ `8039c3c1c9eeaa092032a07e30d61c4ae79822a7` (`10,000,761,856` terminal positions) |
+| **Curated Corpus (`shard_32..91`)** | `AlephFunk/aleph-next-6b-v1` @ `8039c3c1c9eeaa092032a07e30d61c4ae79822a7` (`10,000,761,856` positions) |
+| **Cooldown Corpus (`shard_92..97`)** | `AlephFunk/aleph-next-6b-v1` @ `5c07d544c881ba08488c1bf15d27c58571e2b4cf` (`10,604,741,632` positions) |
+| **Full Monty Final Corpus (`shard_98..104`)** | `AlephFunk/aleph-next-6b-v1` @ `873a3c4aa4ccd8bc30c491d79ecdb3ffff4ff10a` (`11,309,384,704` positions) |
+| **Checkpoint Repo (Squashed Head)** | `AlephFunk/aleph-10b-stage-100m-checkpoints` @ `1457d4357e1d6ec2d2b335694c34abe9abbb5eff` |
 | **Immutable v1 Parent (`shard_18`)** | `runs/stage_neon3110m_tpu_v5e1/shard_18/group_10159_47197f52e40d` (SHA-256 `223ae9b59360...`) |
-| **Latest Banked Checkpoint (`shard_53`)** | `runs/dg_cuda_overnight_01_prime_v012/shard_53/v2_step_23560_3bf4a257e31e` (SHA-256 `9d53ed1fe222...`) |
+| **Permanent 10B Un-decayed (`shard_91`)** | `runs/dg_cuda_overnight_01_prime_v012/shard_91/v2_step_38152_da1872132917` (SHA-256 `4df5cf62b6a7...`) |
+| **Cooldown Pivot (`shard_97`, `10.605B`)** | `runs/dg_cuda_overnight_01_prime_v012/shard_97/v2_step_40456_18489b21ec1c` (SHA-256 `a35072fb098b...`, NLL `2.049093`) |
+| **Cooldown B (`shard_100`, `10.907B`)** | `runs/dg_cuda_overnight_01_prime_v012/shard_100/v2_step_41608_b415376c2e33` (SHA-256 `1e79895fb60a...`, NLL `2.032953`) |
+| **Cooldown C1 (`shard_103`, `11.209B`)** | `runs/dg_cuda_overnight_01_prime_v012/shard_103/v2_step_42760_85d0aa797945` (SHA-256 `d48e33601599...`, NLL `2.005021`) |
+| **Terminal 11.309B Final (`shard_104`)** | `runs/dg_cuda_overnight_01_prime_v012/shard_104/v2_step_43144_dea91a630487` (SHA-256 `eed8151422bf...`, NLL **`2.003061`**) |
 | **`DG-TPU-MUON-04` Qualification Commit** | [`38beff67`](https://github.com/MoralityLabAI/DataGoblin/commit/38beff67b1b5794a94fb3e50e05d6b90402e60a0) (`research/dg-tpu-muon-03-gram-buckets`) |
 | **`DG-TPU-MUON-05` Isolated & `core4_ch1` Commit** | [`eee24984`](https://github.com/MoralityLabAI/DataGoblin/commit/eee249841b4d260ddfde84b44b936e9b60044823) (`research/dg-tpu-muon-03-gram-buckets`) |
 | **`DG-HET-DILOCO-01` Dual-Replicate Commit** | [`fc1e4279`](https://github.com/MoralityLabAI/DataGoblin/commit/fc1e42796f07dc40f1034431dd23a94ad09d7b02) (`research/dg-tpu-muon-03-gram-buckets`) |

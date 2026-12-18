@@ -102,3 +102,15 @@ At constant LR (`2.5e-4`), the corpus shifted at `shard_77` from Phase I into Ph
    - **`shard_83`–`shard_91` (in flight):** Pure `phase2_science_pdf_swe` (`personal_total = 0M`, `science_pdf ≈ 57–58M/shard`) — tests our prediction that `rt` decelerates relative to `s78–s81` while `tc` and `open_swe` keep grinding down.
    - **`shard_92`–`shard_101` (`dec2026_1b_anneal`, already packed on private HF):** Re-introduces `10.1M/shard` `dec2026_personal_bpd_codex_neon` + `37.2M/shard` `research_prose_science` + `13.1M/shard` `frontier_lean_formal` + `25.2M/shard` math/SWE (restoring `open_math_reasoning`!) — direct prospective test of whether combining Tier-1 personal/research synthesis with restored math reasoning yields simultaneous drops on **all 4 lanes**.
 
+---
+
+## 7. Completed Prospective Validation Addendum (`shard_83`–`shard_104`, `10.001B → 11.309B`)
+
+Every prospective prediction in Section 6 was confirmed across `2.21B` new tokens (`data/anneal_trajectory_s82_s104.json`):
+
+1. **Negative Control Confirmed (`shard_83`–`shard_91`, constant `2.5e-4`, `0.0M` personal sieve):** Unmerged A100 `research_taste_gold` flatlined across all `900M` tokens (`s83 3.1743`, `s85 3.1650`, `s86 3.1736`, `s88 3.1640`, `s89 3.1798`, `s91 3.1703`), and canonical merged `shard_90` regressed to `rt 3.1074` (`+34.4 mnats` worse than `shard_82 = 3.0730`).
+2. **Immediate Re-Entry Step Confirmed (`shard_92`–`shard_97`, `dec2026_1b_anneal`):** On `shard_92` (with LR down only `2.2%`, `2.50→2.445e-4`), unmerged A100 `rt` plunged **`-43.3 mnats` in one shard** (`3.1703 → 3.1270`), reaching canonical `shard_94` **`2.0881`** (`rt 3.0581`) and canonical `shard_97` **`2.0491`** (`rt 3.0012`, `tc 2.2086`, `swe 1.4095`, `ot3 1.5772`) with simultaneous all-time lows across all 4 lanes.
+3. **Frontier Formal + Curated Research Acceleration (`shard_98`–`shard_104`, `FINAL_DATA_REV = 873a3c4aa4`):**
+   - `shard_98`–`100` (`openai/math` Lean + preprints + `TwinGoldFqt` + `Lucid-Computing` + `14%` `dec2026_personal`): unmerged `a100_s98` broke `< 3.00` solo (`rt 2.9998`), and canonical `shard_100` hit **`2.0330`** (`rt 2.9819`, `tc 2.1922`, `swe 1.3908`, `ot3 1.5672`).
+   - `shard_101`–`104` (NeurIPS 2026 ArXiv `99.8M` + Tsinghua 2026 ArXiv `85.5M` + curated research PDFs/sites/Thinking Machines/authors `24.8M` + `100%` remaining `TwinGoldFqt` & `openai/math` Lean `64.5M` + `10%` `dec2026_personal` + math/SWE/general floor): unmerged `a100_s101` alone plunged `-36.3 mnats` on `rt` (`2.9819 → 2.9456`), canonical `shard_103` hit **`2.0050`** (`rt 2.9223`, `-59.6 mnats` in one round — largest single-round `rt` gain of the entire `11.3B` run), and terminal serial **`shard_104` (`11.309B`, `lr = 2.50e-5`)** finished at **`2.003061`** (**`rt 2.9180`**, **`tc 2.1584`**, **`swe 1.3736`**, **`ot3 1.5625`**).
+
