@@ -1,0 +1,30 @@
+name: DG-TASTE-12 public certificate transport diagnostic
+on:
+  pull_request:
+    paths:
+      - 'src/datagoblin/training_gym/taste_transfer.py'
+      - 'tests/unit/test_taste_transfer.py'
+      - '.github/workflows/dg-taste12.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DG_TASTE12_TRAIN_ROOT: public-transfer-train-v1
+      DG_TASTE12_DEV_ROOT: public-transfer-dev-v1
+      DG_TASTE12_TEST_ROOT: public-transfer-test-v1
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest tests/unit/test_taste_transfer.py
+      - run: ruff check src/datagoblin/training_gym/taste_transfer.py tests/unit/test_taste_transfer.py
+      - run: python -m datagoblin.training_gym.taste_transfer bench --output /tmp/taste12.json
+      - run: cat /tmp/taste12.json

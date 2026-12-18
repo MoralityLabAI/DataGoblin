@@ -1,0 +1,499 @@
+{
+  "evidence_class_disclaimer": "All efficiency ratios below are strictly empirical finite-sample measurements on the RTX 3050 4 GiB gauntlet and are NOT mathematical lower bounds or asymptotic scaling laws.",
+  "architecture_catalog": [
+    {
+      "model_id": "Rhine-AI/basil-1b",
+      "lsa_schedule": "P2 C5^r D7 (nested inside T-step block-diffusion, B=32)",
+      "paradigm": "Looped uniform-state block diffusion + loophole self-conditioning",
+      "physical_blocks": 14,
+      "stored_parameters": 1000251648,
+      "default_recurrent_depth": 4,
+      "effective_block_visits_per_pass": 29,
+      "hidden_dim": 2048,
+      "num_heads": 32,
+      "kv_heads": 32,
+      "vocab_size": 65536,
+      "tied_embeddings": false,
+      "loop_iter_conditioning": false,
+      "loop_state_init": "noise (N(0, I/d))",
+      "loop_input_injection": "DiagonalWrite(prelude_out)",
+      "cross_pass_state": "LoopholeNorm(pre-FinalNorm coda output)",
+      "kv_cache_bytes_per_token_bf16": 237568,
+      "training_tokens": "89B tokens (~1.9e21 FLOPs, from scratch)",
+      "evidence_class": "live_rtx3050_bf16"
+    },
+    {
+      "model_id": "Rhine-AI/basil-1b-tsd",
+      "lsa_schedule": "P2 C5^r D7 (nested inside T-step block-diffusion, B=32)",
+      "paradigm": "Temporal Self-Distillation on top of Basil-1B",
+      "physical_blocks": 14,
+      "stored_parameters": 1000251648,
+      "default_recurrent_depth": 4,
+      "effective_block_visits_per_pass": 29,
+      "hidden_dim": 2048,
+      "num_heads": 32,
+      "kv_heads": 32,
+      "vocab_size": 65536,
+      "tied_embeddings": false,
+      "loop_iter_conditioning": false,
+      "loop_state_init": "noise (N(0, I/d))",
+      "loop_input_injection": "DiagonalWrite(prelude_out)",
+      "cross_pass_state": "LoopholeNorm(pre-FinalNorm coda output)",
+      "kv_cache_bytes_per_token_bf16": 237568,
+      "training_tokens": "89B + TSD post-training",
+      "evidence_class": "live_rtx3050_bf16"
+    },
+    {
+      "model_id": "ThinkingMachines/Inkling-2-Mini",
+      "lsa_schedule": "P6 C12^3 D6",
+      "paradigm": "Autoregressive looped transformer with Attention-Residual block-reader routing",
+      "physical_blocks": 24,
+      "stored_parameters": null,
+      "stored_footprint_note": "~20 GB deployed (~17.6 GB IQ4_NL variable-loop GGUF)",
+      "default_recurrent_depth": 3,
+      "effective_block_visits_per_pass": 48,
+      "hidden_dim": 2304,
+      "loop_iter_conditioning": true,
+      "cross_pass_state": "Attention-Residual cross-loop block messages",
+      "evidence_class": "historical_literature_only_not_matched_rtx3050"
+    },
+    {
+      "model_id": "DataGoblin/Aleph-1B (direct-A planning/10M pilot)",
+      "lsa_schedule": "P1 (A5 B5)^r Y2^s D1",
+      "paradigm": "Autoregressive/typed looped reasoning + answer stack (direct or RLT boundary)",
+      "physical_blocks": 14,
+      "stored_parameters": 999352320,
+      "default_recurrent_depth": 2,
+      "effective_block_visits_per_pass": 24,
+      "hidden_dim": 2048,
+      "num_heads": 16,
+      "kv_heads": 4,
+      "vocab_size": 49152,
+      "tied_embeddings": true,
+      "kv_cache_bytes_per_token_bf16": 49152,
+      "training_tokens": "10M engineering pilot only (loss ~7.035 nats/tok; not usable LM, not locally resident)",
+      "evidence_class": "architecture_spec_only_untrained_local_arm_blocked"
+    }
+  ],
+  "lsa_registered_instances": {
+    "basil_1b_R4": {
+      "stored_parameters": 1000251648,
+      "physical_blocks": 14,
+      "executed_blocks": 29,
+      "block_size": 32,
+      "checkpoint_revision": "4a6f256d268118832c62fa6e27aa2df9c3d3bd75"
+    },
+    "basil_1b_R1": {
+      "stored_parameters": 1000251648,
+      "physical_blocks": 14,
+      "executed_blocks": 14,
+      "block_size": 32,
+      "checkpoint_revision": "4a6f256d268118832c62fa6e27aa2df9c3d3bd75"
+    },
+    "inkling_2_mini_R3": {
+      "physical_blocks": 24,
+      "executed_blocks": 48,
+      "hidden_dim": 2304
+    },
+    "aleph_1b_R2_S1": {
+      "stored_parameters": 999352320,
+      "physical_blocks": 14,
+      "executed_blocks": 24,
+      "hidden_dim": 2048
+    }
+  },
+  "empirical_efficiency": {
+    "basil1b_gated_nothink": {
+      "n_tasks": 128,
+      "verified_solves": 34,
+      "accuracy": 0.2656,
+      "stored_params_millions": 1000.252,
+      "total_gpu_seconds": 533.84,
+      "total_estimated_tflops": 403.5884,
+      "verified_solves_per_million_stored_params": 0.033991,
+      "verified_solves_per_gpu_second": 0.06369,
+      "verified_solves_per_estimated_tflop": 0.084244,
+      "device": "cuda",
+      "precision": "bf16"
+    },
+    "basil1b_gated_think": {
+      "n_tasks": 128,
+      "verified_solves": 69,
+      "accuracy": 0.5391,
+      "stored_params_millions": 1000.252,
+      "total_gpu_seconds": 1415.2,
+      "total_estimated_tflops": 962.2527,
+      "verified_solves_per_million_stored_params": 0.068983,
+      "verified_solves_per_gpu_second": 0.048756,
+      "verified_solves_per_estimated_tflop": 0.071707,
+      "device": "cuda",
+      "precision": "bf16"
+    },
+    "basil1b_stepwise_think": {
+      "n_tasks": 64,
+      "verified_solves": 32,
+      "accuracy": 0.5,
+      "stored_params_millions": 1000.252,
+      "total_gpu_seconds": 1230.76,
+      "total_estimated_tflops": 1737.6775,
+      "verified_solves_per_million_stored_params": 0.031992,
+      "verified_solves_per_gpu_second": 0.026,
+      "verified_solves_per_estimated_tflop": 0.018415,
+      "device": "cuda",
+      "precision": "bf16"
+    },
+    "basil1b_tsd_prefix_eb_nothink": {
+      "n_tasks": 128,
+      "verified_solves": 24,
+      "accuracy": 0.1875,
+      "stored_params_millions": 1000.252,
+      "total_gpu_seconds": 704.6,
+      "total_estimated_tflops": 519.4466,
+      "verified_solves_per_million_stored_params": 0.023994,
+      "verified_solves_per_gpu_second": 0.034062,
+      "verified_solves_per_estimated_tflop": 0.046203,
+      "device": "cuda",
+      "precision": "bf16"
+    },
+    "basil1b_tsd_prefix_eb_think": {
+      "n_tasks": 128,
+      "verified_solves": 70,
+      "accuracy": 0.5469,
+      "stored_params_millions": 1000.252,
+      "total_gpu_seconds": 1700.63,
+      "total_estimated_tflops": 1150.7222,
+      "verified_solves_per_million_stored_params": 0.069982,
+      "verified_solves_per_gpu_second": 0.041161,
+      "verified_solves_per_estimated_tflop": 0.060831,
+      "device": "cuda",
+      "precision": "bf16"
+    },
+    "qwen35_08b_nothink": {
+      "n_tasks": 64,
+      "verified_solves": 5,
+      "accuracy": 0.0781,
+      "stored_params_millions": 752.393,
+      "total_gpu_seconds": 507.08,
+      "total_estimated_tflops": 19.8361,
+      "verified_solves_per_million_stored_params": 0.006645,
+      "verified_solves_per_gpu_second": 0.00986,
+      "verified_solves_per_estimated_tflop": 0.252066,
+      "device": "cuda",
+      "precision": "bf16"
+    },
+    "qwen35_08b_think": {
+      "n_tasks": 64,
+      "verified_solves": 12,
+      "accuracy": 0.1875,
+      "stored_params_millions": 752.393,
+      "total_gpu_seconds": 1600.96,
+      "total_estimated_tflops": 39.9144,
+      "verified_solves_per_million_stored_params": 0.015949,
+      "verified_solves_per_gpu_second": 0.007495,
+      "verified_solves_per_estimated_tflop": 0.300643,
+      "device": "cuda",
+      "precision": "bf16"
+    },
+    "qwen3_17b_nothink": {
+      "n_tasks": 64,
+      "verified_solves": 9,
+      "accuracy": 0.1406,
+      "stored_params_millions": 2031.74,
+      "total_gpu_seconds": 662.23,
+      "total_estimated_tflops": 50.3546,
+      "verified_solves_per_million_stored_params": 0.00443,
+      "verified_solves_per_gpu_second": 0.01359,
+      "verified_solves_per_estimated_tflop": 0.178732,
+      "device": "cuda",
+      "precision": "bf16"
+    }
+  },
+  "marginal_improvement_per_core_visit": {
+    "gated_of_think": {
+      "accuracy_by_R": {
+        "R1": 0.4375,
+        "R2": 0.4062,
+        "R3": 0.4688,
+        "R4": 0.4688
+      },
+      "step_deltas": {
+        "R1_to_R2": -0.0312,
+        "R2_to_R3": 0.0625,
+        "R3_to_R4": 0.0
+      },
+      "mean_marginal_acc_per_core_visit": 0.0104
+    },
+    "prefix_eb_think": {
+      "accuracy_by_R": {
+        "R1": 0.4375,
+        "R2": 0.5,
+        "R3": 0.625,
+        "R4": 0.5625
+      },
+      "step_deltas": {
+        "R1_to_R2": 0.0625,
+        "R2_to_R3": 0.125,
+        "R3_to_R4": -0.0625
+      },
+      "mean_marginal_acc_per_core_visit": 0.0417
+    },
+    "stepwise_T32_lh1": {
+      "accuracy_by_R": {
+        "R1": 0.25,
+        "R2": 0.0833,
+        "R3": 0.1667,
+        "R4": 0.1458
+      },
+      "step_deltas": {
+        "R1_to_R2": -0.1667,
+        "R2_to_R3": 0.0833,
+        "R3_to_R4": -0.0208
+      },
+      "mean_marginal_acc_per_core_visit": -0.0347
+    },
+    "stepwise_T32_lh0": {
+      "accuracy_by_R": {
+        "R1": 0.1667,
+        "R2": 0.1042,
+        "R3": 0.1875,
+        "R4": 0.1667
+      },
+      "step_deltas": {
+        "R1_to_R2": -0.0625,
+        "R2_to_R3": 0.0833,
+        "R3_to_R4": -0.0208
+      },
+      "mean_marginal_acc_per_core_visit": 0.0
+    }
+  },
+  "marginal_improvement_per_denoising_pass": {
+    "R4_T8k4_to_T32k1": {
+      "acc_T8": 0.1875,
+      "acc_T32": 0.1458,
+      "delta_T": 24,
+      "marginal_acc_per_denoising_pass": -0.001736
+    },
+    "R1_T16k2_to_T32k1": {
+      "acc_T16": 0.1875,
+      "acc_T32": 0.25,
+      "delta_T": 16,
+      "marginal_acc_per_denoising_pass": 0.003906
+    }
+  },
+  "state_transplant_success_per_dimension": {
+    "E1_core_only_fdn06": {
+      "cohort": "E1_ITT",
+      "intervention_dimension": 2048,
+      "donor_recovery_rate": 0.0625,
+      "donor_recovery_per_dimension": 3.1e-05
+    },
+    "E1_svd_core_k32": {
+      "cohort": "E1_ITT",
+      "intervention_dimension": 32,
+      "donor_recovery_rate": 0.0,
+      "donor_recovery_per_dimension": 0.0
+    },
+    "E1_randsub_core_k32": {
+      "cohort": "E1_ITT",
+      "intervention_dimension": 32,
+      "donor_recovery_rate": 0.0,
+      "donor_recovery_per_dimension": 0.0
+    },
+    "E1_svd_core_k8": {
+      "cohort": "E1_ITT",
+      "intervention_dimension": 8,
+      "donor_recovery_rate": 0.0,
+      "donor_recovery_per_dimension": 0.0
+    },
+    "E1_randsub_core_k8": {
+      "cohort": "E1_ITT",
+      "intervention_dimension": 8,
+      "donor_recovery_rate": 0.0,
+      "donor_recovery_per_dimension": 0.0
+    },
+    "E1_loophole_only_fdn06": {
+      "cohort": "E1_ITT",
+      "intervention_dimension": 2048,
+      "donor_recovery_rate": 0.0,
+      "donor_recovery_per_dimension": 0.0
+    },
+    "E1_svd_loophole_k32": {
+      "cohort": "E1_ITT",
+      "intervention_dimension": 32,
+      "donor_recovery_rate": 0.0,
+      "donor_recovery_per_dimension": 0.0
+    },
+    "E1_randsub_loophole_k32": {
+      "cohort": "E1_ITT",
+      "intervention_dimension": 32,
+      "donor_recovery_rate": 0.0,
+      "donor_recovery_per_dimension": 0.0
+    },
+    "E1_svd_loophole_k8": {
+      "cohort": "E1_ITT",
+      "intervention_dimension": 8,
+      "donor_recovery_rate": 0.0,
+      "donor_recovery_per_dimension": 0.0
+    },
+    "E1_randsub_loophole_k8": {
+      "cohort": "E1_ITT",
+      "intervention_dimension": 8,
+      "donor_recovery_rate": 0.0,
+      "donor_recovery_per_dimension": 0.0
+    },
+    "E1_token_only_transplant": {
+      "cohort": "E1_ITT",
+      "intervention_dimension": 32,
+      "donor_recovery_rate": 0.1875,
+      "donor_recovery_per_dimension": 0.005859
+    },
+    "E1_full_block_state_rec_cache": {
+      "cohort": "E1_ITT",
+      "intervention_dimension": 4128,
+      "donor_recovery_rate": 0.125,
+      "donor_recovery_per_dimension": 3e-05
+    },
+    "E1_full_state_donor_cache": {
+      "cohort": "E1_ITT",
+      "intervention_dimension": 4128,
+      "donor_recovery_rate": 0.25,
+      "donor_recovery_per_dimension": 6.1e-05
+    },
+    "E2_core_r1_fdn06_t1": {
+      "cohort": "E2_qualified",
+      "intervention_dimension": 2048,
+      "donor_recovery_itt": 0.125,
+      "donor_recovery_clean_subset": 0.0,
+      "donor_recovery_itt_per_dimension": 6.1e-05,
+      "donor_recovery_clean_per_dimension": 0.0
+    },
+    "E2_core_r3_fdn06_t1": {
+      "cohort": "E2_qualified",
+      "intervention_dimension": 2048,
+      "donor_recovery_itt": 0.1875,
+      "donor_recovery_clean_subset": 0.0,
+      "donor_recovery_itt_per_dimension": 9.2e-05,
+      "donor_recovery_clean_per_dimension": 0.0
+    },
+    "E2_core_r3_sustained_t1_4": {
+      "cohort": "E2_qualified",
+      "intervention_dimension": 2048,
+      "donor_recovery_itt": 0.1875,
+      "donor_recovery_clean_subset": 0.2,
+      "donor_recovery_itt_per_dimension": 9.2e-05,
+      "donor_recovery_clean_per_dimension": 9.8e-05
+    },
+    "E2_svd_core_r3_k8": {
+      "cohort": "E2_qualified",
+      "intervention_dimension": 8,
+      "donor_recovery_itt": 0.125,
+      "donor_recovery_clean_subset": 0.0,
+      "donor_recovery_itt_per_dimension": 0.015625,
+      "donor_recovery_clean_per_dimension": 0.0
+    },
+    "E2_randsub_core_r3_k8": {
+      "cohort": "E2_qualified",
+      "intervention_dimension": 8,
+      "donor_recovery_itt": 0.25,
+      "donor_recovery_clean_subset": 0.0,
+      "donor_recovery_itt_per_dimension": 0.03125,
+      "donor_recovery_clean_per_dimension": 0.0
+    },
+    "E2_svd_core_r3_k32": {
+      "cohort": "E2_qualified",
+      "intervention_dimension": 32,
+      "donor_recovery_itt": 0.125,
+      "donor_recovery_clean_subset": 0.0,
+      "donor_recovery_itt_per_dimension": 0.003906,
+      "donor_recovery_clean_per_dimension": 0.0
+    },
+    "E2_randsub_core_r3_k32": {
+      "cohort": "E2_qualified",
+      "intervention_dimension": 32,
+      "donor_recovery_itt": 0.125,
+      "donor_recovery_clean_subset": 0.0,
+      "donor_recovery_itt_per_dimension": 0.003906,
+      "donor_recovery_clean_per_dimension": 0.0
+    },
+    "E2_svd_core_r3_k128": {
+      "cohort": "E2_qualified",
+      "intervention_dimension": 128,
+      "donor_recovery_itt": 0.125,
+      "donor_recovery_clean_subset": 0.0,
+      "donor_recovery_itt_per_dimension": 0.000977,
+      "donor_recovery_clean_per_dimension": 0.0
+    },
+    "E2_randsub_core_r3_k128": {
+      "cohort": "E2_qualified",
+      "intervention_dimension": 128,
+      "donor_recovery_itt": 0.25,
+      "donor_recovery_clean_subset": 0.0,
+      "donor_recovery_itt_per_dimension": 0.001953,
+      "donor_recovery_clean_per_dimension": 0.0
+    },
+    "E2_loophole_fdn06_t1": {
+      "cohort": "E2_qualified",
+      "intervention_dimension": 2048,
+      "donor_recovery_itt": 0.25,
+      "donor_recovery_clean_subset": 0.0,
+      "donor_recovery_itt_per_dimension": 0.000122,
+      "donor_recovery_clean_per_dimension": 0.0
+    },
+    "E2_loophole_sustained_t1_4": {
+      "cohort": "E2_qualified",
+      "intervention_dimension": 2048,
+      "donor_recovery_itt": 0.3125,
+      "donor_recovery_clean_subset": 0.2,
+      "donor_recovery_itt_per_dimension": 0.000153,
+      "donor_recovery_clean_per_dimension": 9.8e-05
+    },
+    "E2_token_only_t1": {
+      "cohort": "E2_qualified",
+      "intervention_dimension": 32,
+      "donor_recovery_itt": 0.125,
+      "donor_recovery_clean_subset": 0.0,
+      "donor_recovery_itt_per_dimension": 0.003906,
+      "donor_recovery_clean_per_dimension": 0.0
+    },
+    "E2_token_only_t4": {
+      "cohort": "E2_qualified",
+      "intervention_dimension": 32,
+      "donor_recovery_itt": 0.125,
+      "donor_recovery_clean_subset": 0.0,
+      "donor_recovery_itt_per_dimension": 0.003906,
+      "donor_recovery_clean_per_dimension": 0.0
+    },
+    "E2_full_block_rec_cache_t1": {
+      "cohort": "E2_qualified",
+      "intervention_dimension": 4128,
+      "donor_recovery_itt": 0.125,
+      "donor_recovery_clean_subset": 0.0,
+      "donor_recovery_itt_per_dimension": 3e-05,
+      "donor_recovery_clean_per_dimension": 0.0
+    },
+    "E2_full_block_rec_cache_t4": {
+      "cohort": "E2_qualified",
+      "intervention_dimension": 4128,
+      "donor_recovery_itt": 0.25,
+      "donor_recovery_clean_subset": 0.2,
+      "donor_recovery_itt_per_dimension": 6.1e-05,
+      "donor_recovery_clean_per_dimension": 4.8e-05
+    },
+    "E2_prefix_kv_only_t1": {
+      "cohort": "E2_qualified",
+      "intervention_dimension": 118784,
+      "donor_recovery_itt": 0.375,
+      "donor_recovery_clean_subset": 1.0,
+      "donor_recovery_itt_per_dimension": 3e-06,
+      "donor_recovery_clean_per_dimension": 8e-06
+    },
+    "E2_full_state_donor_cache_t1": {
+      "cohort": "E2_qualified",
+      "intervention_dimension": 122912,
+      "donor_recovery_itt": 0.375,
+      "donor_recovery_clean_subset": 1.0,
+      "donor_recovery_itt_per_dimension": 3e-06,
+      "donor_recovery_clean_per_dimension": 8e-06
+    }
+  }
+}
