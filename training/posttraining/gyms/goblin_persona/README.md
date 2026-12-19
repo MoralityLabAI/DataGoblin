@@ -21,10 +21,11 @@ PYTHONPATH=src python -m datagoblin goblin-persona alpha-gate \
   --out runs/alpha-gate-aleph-armA
 ```
 
-Build the deterministic disjoint-root SFT, DPO, Persona-Vector, and GoblinBench holdout corpus:
+Build the deterministic disjoint-root SFT, DPO, Persona-Vector, and GoblinBench holdout corpus (compact `256`-row gym seed or scaled `1,912`-row full SFT + `128`-pair DPO + `36`-row unseen transfer suite):
 
 ```bash
 PYTHONPATH=src python -m datagoblin goblin-persona build-sft --seed 17 --out runs/dg-gp-01-corpus
+PYTHONPATH=src python -m datagoblin goblin-persona build-full-sft --seed 17 --out runs/dg-gp-01-full-corpus
 ```
 
 Run the full offline certification gym (corpus build + 6 behavioral controls + 4-curriculum surrogate) and replay-verify its receipt:

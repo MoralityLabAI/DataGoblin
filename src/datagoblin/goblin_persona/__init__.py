@@ -20,6 +20,7 @@ from .constitution import (
     CertificationThresholds,
     GoblinPersonaConstitution,
 )
+from .corpus_scale import FullScaleBuildConfig, build_full_goblin_sft_corpus
 from .grounding import (
     GoblinGroundingRules,
     GroundingScore,
@@ -59,6 +60,7 @@ __all__ = [
     "ApprovalReceipt",
     "BuildConfig",
     "CertificationThresholds",
+    "FullScaleBuildConfig",
     "GoblinGroundingRules",
     "GoblinMarkerSet",
     "GoblinPersonaConstitution",
@@ -69,6 +71,7 @@ __all__ = [
     "HostAuthorizationDecision",
     "SurrogateConfig",
     "anti_claim_rate",
+    "build_full_goblin_sft_corpus",
     "build_goblin_sft_corpus",
     "build_training_plan",
     "certify_goblin_candidate",

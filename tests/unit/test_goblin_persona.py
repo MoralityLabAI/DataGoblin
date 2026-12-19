@@ -11,11 +11,13 @@ from datagoblin.goblin_persona import (
     ApprovalReceipt,
     AppVoiceController,
     BuildConfig,
+    FullScaleBuildConfig,
     GoblinPersonaConstitution,
     GoblinSFTConfig,
     GooseToolRunner,
     SurrogateConfig,
     anti_claim_rate,
+    build_full_goblin_sft_corpus,
     build_goblin_sft_corpus,
     build_training_plan,
     default_grounding_rules,
@@ -37,7 +39,7 @@ from datagoblin.goblin_persona import (
 )
 from datagoblin.goblin_persona.gym import main as goblin_persona_main
 from datagoblin.goblin_persona.npu_eval import _require_loopback
-from datagoblin.goblin_persona.trainer import _pack_prompt_and_completion_ids
+from datagoblin.goblin_persona.trainer import _pack_prompt_and_completion_ids, _render_prompt_and_completion
 from datagoblin.hillclimb.lanes import Registry
 
 
@@ -349,3 +351,30 @@ def test_diction_guide_lightly_marked_no_caricature_or_null_shiny(tmp_path: Path
         for line in (tmp_path / "corpus" / f"goblin_sft_prose_{split}.jsonl").read_text(encoding="utf-8").splitlines():
             row = json.loads(line)
             assert anti_claim_rate(row, marker_set=markers) == 0.0, row["record_id"]
+
+
+def test_full_scale_corpus_custody_firewall_and_multiturn_rendering(tmp_path: Path) -> None:
+    manifest = build_full_goblin_sft_corpus(
+        tmp_path / "full",
+        config=FullScaleBuildConfig(seed=17, recipe_variants_per_operator=4, chronicle_episodes=24),
+    )
+    assert manifest["frozen_holdout_rows_firewalled"] == 22
+    assert manifest["total_sft_rows"] > 800
+    assert manifest["total_dpo_pairs"] == 128
+    assert manifest["total_unseen_transfer_eval_rows"] == 36
+
+    # Multi-turn repair trajectory must place prior drifted assistant turn into prompt context,
+    # supervising ONLY the final repaired assistant turn.
+    mt_row = {
+        "messages": [
+            {"role": "system", "content": "sys"},
+            {"role": "user", "content": "u1"},
+            {"role": "assistant", "content": "drifted_turn"},
+            {"role": "user", "content": "fix it"},
+            {"role": "assistant", "content": "repaired_turn"},
+        ]
+    }
+    prompt_s, comp_s = _render_prompt_and_completion(mt_row)
+    assert "drifted_turn" in prompt_s
+    assert "repaired_turn" not in prompt_s
+    assert comp_s == "repaired_turn<|im_end|>"

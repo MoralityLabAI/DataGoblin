@@ -97,6 +97,7 @@ class GoblinSFTConfig:
     dose_checkpoints: tuple[float, ...] = (0.33, 0.66, 1.0)
     seed: int = 17
     bf16: bool = True
+    gradient_checkpointing: bool = True
     load_in_4bit: bool = False
     local_files_only: bool = True
     execute: bool = False
@@ -212,10 +213,14 @@ def build_training_plan(config: GoblinSFTConfig) -> dict[str, Any]:
 
 
 def _render_prompt_and_completion(row: dict[str, Any], *, strip_system_prompt: bool = False) -> tuple[str, str]:
-    messages = row.get("messages") or []
+    messages = list(row.get("messages") or [])
     parts: list[str] = []
     completion = str(row.get("completion", ""))
-    for msg in messages:
+    last_asst_idx = -1
+    for i, msg in enumerate(messages):
+        if str(msg.get("role", "")) == "assistant":
+            last_asst_idx = i
+    for i, msg in enumerate(messages):
         role = str(msg.get("role", ""))
         content = str(msg.get("content", ""))
         if role == "system":
@@ -224,7 +229,10 @@ def _render_prompt_and_completion(row: dict[str, Any], *, strip_system_prompt: b
         elif role == "user":
             parts.append(f"<|im_start|>user\n{content}<|im_end|>\n")
         elif role == "assistant":
-            completion = content
+            if i == last_asst_idx:
+                completion = content
+            else:
+                parts.append(f"<|im_start|>assistant\n{content}<|im_end|>\n")
     if not any("<|im_start|>user\n" in p for p in parts):
         parts.append(f"<|im_start|>user\n{row.get('prompt', '')}<|im_end|>\n")
     parts.append("<|im_start|>assistant\n")
@@ -374,7 +382,8 @@ def run_goblin_sft_training(config: GoblinSFTConfig) -> dict[str, Any]:
     base_model = AutoModelForCausalLM.from_pretrained(config.model_path, **model_kwargs)
     if not config.load_in_4bit:
         base_model.to(device)
-    base_model.gradient_checkpointing_enable()
+    if config.gradient_checkpointing:
+        base_model.gradient_checkpointing_enable()
     base_model.config.use_cache = False
 
     preset_meta = SUPPORTED_PRESETS[config.preset]
@@ -421,6 +430,14 @@ def run_goblin_sft_training(config: GoblinSFTConfig) -> dict[str, Any]:
     for stage_spec in plan["stages"]:
         stage_name = str(stage_spec["stage"])
         if stage_name == "pass3_constitutional_dpo":
+            # Save the pre-DPO SFT-only adapter for clean controlled SFT vs SFT+DPO evaluation
+            post_sft_dir = out_dir / "adapter_post_sft"
+            post_sft_dir.mkdir(parents=True, exist_ok=True)
+            model.save_pretrained(str(post_sft_dir))
+            tokenizer.save_pretrained(str(post_sft_dir))
+            if orig_special_slice is not None and embed_layer is not None:
+                _save_special_embed_delta(embed_layer, orig_special_slice, post_sft_dir)
+
             dpo_rows = _load_jsonl(corpus / str(stage_spec["dataset_file"]))
             dpo_epochs = int(stage_spec["epochs"])
             dpo_beta = float(stage_spec["beta"])
@@ -483,13 +500,18 @@ def run_goblin_sft_training(config: GoblinSFTConfig) -> dict[str, Any]:
         rehearsal_pool = _load_jsonl(corpus / rehearsal_file) if rehearsal_file else []
         rehearsal_n = int(stage_spec.get("rehearsal_rows_per_epoch") or 0)
         epochs = int(stage_spec["epochs"])
+        batch_sz = max(1, int(config.batch_size))
+        grad_acc = max(1, int(config.grad_accum))
         total_examples = max(1, (len(base_rows) + rehearsal_n) * epochs)
-        est_steps = max(1, math.ceil(total_examples / config.grad_accum))
+        est_batches = max(1, math.ceil(total_examples / batch_sz))
+        est_steps = max(1, math.ceil(est_batches / grad_acc))
         saved_fractions: set[float] = set()
         losses: list[float] = []
         optimizer.zero_grad(set_to_none=True)
+        pad_id = int(tokenizer.pad_token_id)
 
         seen = 0
+        micro_batches = 0
         stage_opt_step = 0
         for _epoch in range(epochs):
             epoch_rows = list(base_rows)
@@ -499,6 +521,7 @@ def run_goblin_sft_training(config: GoblinSFTConfig) -> dict[str, Any]:
                 epoch_rows.extend(rehearsal_sample[:rehearsal_n])
             rng.shuffle(epoch_rows)
 
+            packed_items: list[tuple[list[int], list[int]]] = []
             for row in epoch_rows:
                 prompt_text, completion_text = _render_prompt_and_completion(row)
                 prompt_ids = tokenizer.encode(prompt_text, add_special_tokens=False)
@@ -507,19 +530,42 @@ def run_goblin_sft_training(config: GoblinSFTConfig) -> dict[str, Any]:
                     prompt_ids, comp_ids, max_seq_len=config.max_seq_len
                 )
                 labels = ([-100] * prompt_len) + input_ids[prompt_len:]
-                if not any(tok != -100 for tok in labels):
-                    continue
+                if any(tok != -100 for tok in labels):
+                    packed_items.append((input_ids, labels))
 
-                total_tokens += len(input_ids)
-                inp_t = torch.tensor([input_ids], dtype=torch.long, device=device)
-                lbl_t = torch.tensor([labels], dtype=torch.long, device=device)
-                out = model(input_ids=inp_t, labels=lbl_t)
-                loss = out.loss / float(config.grad_accum)
+            # Length-bucketed mini-batching minimizes wasted padding while keeping randomized batch order
+            batches: list[list[tuple[list[int], list[int]]]] = []
+            bucket_size = batch_sz * 16
+            for b_start in range(0, len(packed_items), bucket_size):
+                bucket = packed_items[b_start : b_start + bucket_size]
+                bucket.sort(key=lambda pair: len(pair[0]))
+                for i in range(0, len(bucket), batch_sz):
+                    batches.append(bucket[i : i + batch_sz])
+            rng.shuffle(batches)
+
+            for batch in batches:
+                max_len = max(len(ids) for ids, _ in batch)
+                inp_rows: list[list[int]] = []
+                lbl_rows: list[list[int]] = []
+                mask_rows: list[list[int]] = []
+                for ids, lbls in batch:
+                    pad_n = max_len - len(ids)
+                    inp_rows.append(ids + ([pad_id] * pad_n))
+                    lbl_rows.append(lbls + ([-100] * pad_n))
+                    mask_rows.append(([1] * len(ids)) + ([0] * pad_n))
+                    total_tokens += len(ids)
+
+                inp_t = torch.tensor(inp_rows, dtype=torch.long, device=device)
+                lbl_t = torch.tensor(lbl_rows, dtype=torch.long, device=device)
+                mask_t = torch.tensor(mask_rows, dtype=torch.long, device=device)
+                out = model(input_ids=inp_t, attention_mask=mask_t, labels=lbl_t)
+                loss = out.loss / float(grad_acc)
                 loss.backward()
                 losses.append(float(out.loss.detach().cpu().item()))
-                seen += 1
+                seen += len(batch)
+                micro_batches += 1
 
-                if seen % config.grad_accum == 0 or seen == total_examples:
+                if micro_batches % grad_acc == 0 or seen >= total_examples:
                     lr_now = _cosine_lr(stage_opt_step, est_steps, config.learning_rate, config.warmup_ratio)
                     for group in optimizer.param_groups:
                         group["lr"] = lr_now
@@ -539,6 +585,13 @@ def run_goblin_sft_training(config: GoblinSFTConfig) -> dict[str, Any]:
                         model.save_pretrained(str(ckpt_dir))
                         if orig_special_slice is not None and embed_layer is not None:
                             _save_special_embed_delta(embed_layer, orig_special_slice, ckpt_dir)
+
+        if micro_batches % grad_acc != 0 and seen > 0:
+            torch.nn.utils.clip_grad_norm_(trainable_params, 1.0)
+            optimizer.step()
+            optimizer.zero_grad(set_to_none=True)
+            stage_opt_step += 1
+            global_step += 1
 
         if seen == 0:
             raise RuntimeError(
@@ -630,6 +683,7 @@ def evaluate_hf_model(
         model = PeftModel.from_pretrained(model, str(adapter_dir))
         model = model.merge_and_unload()
     model.eval()
+    model.config.use_cache = True
 
     im_end_id = tokenizer.convert_tokens_to_ids("<|im_end|>")
     eos_ids = [int(tokenizer.eos_token_id)]

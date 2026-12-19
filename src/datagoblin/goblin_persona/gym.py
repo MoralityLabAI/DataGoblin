@@ -22,6 +22,7 @@ from typing import Any
 
 from .alpha_gate import run_alpha_launch_gate
 from .constitution import CANONICAL_TOGGLE, GoblinPersonaConstitution
+from .corpus_scale import FullScaleBuildConfig, build_full_goblin_sft_corpus
 from .npu_eval import evaluate_loopback_model
 from .scoring import certify_goblin_candidate
 from .sft_builder import BuildConfig, build_goblin_sft_corpus
@@ -300,6 +301,16 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     build_p.add_argument("--recipe-variants", type=int, default=3)
     build_p.add_argument("--chronicle-episodes", type=int, default=30)
 
+    full_p = sub.add_parser(
+        "build-full-sft",
+        help="Build scaled ~2,000-row v2.1.0 SFT, 128-pair DPO, and 36-row unseen transfer eval corpus",
+    )
+    full_p.add_argument("--out", type=Path, required=True)
+    full_p.add_argument("--seed", type=int, default=17)
+    full_p.add_argument("--recipe-variants", type=int, default=16)
+    full_p.add_argument("--chronicle-episodes", type=int, default=180)
+    full_p.add_argument("--goose-tool-scenarios", type=int, default=64)
+
     run_p = sub.add_parser("run", help="Run the offline DG-GP-01 persona gym and write a tamper-evident receipt")
     run_p.add_argument("--out", type=Path, required=True)
     run_p.add_argument("--seed", type=int, default=17)
@@ -322,7 +333,9 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     train_p.add_argument("--epochs-dpo", type=int, default=3)
     train_p.add_argument("--dpo-beta", type=float, default=0.1)
     train_p.add_argument("--dpo-learning-rate", type=float, default=5e-5)
+    train_p.add_argument("--batch-size", type=int, default=1)
     train_p.add_argument("--grad-accum", type=int, default=4)
+    train_p.add_argument("--no-gradient-checkpointing", action="store_true")
     train_p.add_argument("--lora-r", type=int, default=16)
     train_p.add_argument("--lora-alpha", type=int, default=32)
     train_p.add_argument("--learning-rate", type=float, default=2e-4)
@@ -372,6 +385,14 @@ def dispatch(args: argparse.Namespace) -> dict[str, Any]:
             chronicle_episodes=int(args.chronicle_episodes),
         )
         return build_goblin_sft_corpus(Path(args.out), config=cfg)
+    if cmd == "build-full-sft":
+        f_cfg = FullScaleBuildConfig(
+            seed=int(args.seed),
+            recipe_variants_per_operator=int(args.recipe_variants),
+            chronicle_episodes=int(args.chronicle_episodes),
+            goose_tool_scenarios=int(args.goose_tool_scenarios),
+        )
+        return build_full_goblin_sft_corpus(Path(args.out), config=f_cfg)
     if cmd == "run":
         return run_gym(
             Path(args.out),
@@ -395,7 +416,9 @@ def dispatch(args: argparse.Namespace) -> dict[str, Any]:
             epochs_dpo=int(args.epochs_dpo),
             dpo_beta=float(args.dpo_beta),
             dpo_learning_rate=float(args.dpo_learning_rate),
+            batch_size=int(args.batch_size),
             grad_accum=int(args.grad_accum),
+            gradient_checkpointing=not bool(args.no_gradient_checkpointing),
             lora_r=int(args.lora_r),
             lora_alpha=int(args.lora_alpha),
             learning_rate=float(args.learning_rate),
