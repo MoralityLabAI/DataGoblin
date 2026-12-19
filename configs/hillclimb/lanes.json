@@ -11,6 +11,26 @@
       "env": "DATAGOBLIN_ADAPTER_BITS",
       "siblings": ["adapter-bits", "Compactification-Theory"],
       "marker": "experiments/adaptergym/adaptergym/__main__.py"
+    },
+    "basil_checkpoint": {
+      "env": "DATAGOBLIN_BASIL_CHECKPOINT",
+      "siblings": ["basil-model"],
+      "marker": "model.safetensors"
+    },
+    "basil_upstream": {
+      "env": "DATAGOBLIN_BASIL_UPSTREAM",
+      "siblings": ["basil-upstream"],
+      "marker": "src/basil_infer/model.py"
+    },
+    "basil_bc01": {
+      "env": "DATAGOBLIN_BASIL_BC01_DIR",
+      "siblings": ["LoopedTransformers/experiments/basil_coda_bc01"],
+      "marker": "basil_cpu.py"
+    },
+    "datagoblin_tokenizer": {
+      "env": "DATAGOBLIN_TOKENIZER_DIR",
+      "siblings": [],
+      "marker": "tokenizer.json"
     }
   },
   "lanes": {
@@ -66,6 +86,10 @@
         "dg_validate",
         "gym_demo",
         "etiquette_demo",
+        "basil_dg01_suite",
+        "basil_dg01_teacher",
+        "basil_dg01_select",
+        "basil_dg01_student",
         "dg_rlt02_capture",
         "dg_rlt02_corpus",
         "dg_rlt02_compare",
@@ -109,6 +133,92 @@
     }
   },
   "recipes": {
+    "basil_dg01_suite": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {"ram": "1G"},
+      "description": "Generate BASIL-DG-01 public development roots and private exact verifiers for six computational families. CPU only; no promotion metric or checkpoint download.",
+      "argv": ["{python}", "-m", "datagoblin.training_gym.basil_dg01.tasks", "--out", "{out}",
+               "--seed", "{seed}", "--train", "{train}", "--dev", "{dev}", "--transfer", "{transfer}",
+               "--teacher-train-per-family", "{teacher_train_per_family}",
+               "--teacher-dev-per-family", "{teacher_dev_per_family}"],
+      "params": {
+        "seed": {"type": "int", "min": 0, "max": 2147483647, "default": 6121001},
+        "train": {"type": "int", "min": 6, "max": 60000, "default": 1536},
+        "dev": {"type": "int", "min": 0, "max": 10000, "default": 256},
+        "transfer": {"type": "int", "min": 0, "max": 10000, "default": 256},
+        "teacher_train_per_family": {"type": "int", "min": 0, "max": 256, "default": 24},
+        "teacher_dev_per_family": {"type": "int", "min": 0, "max": 128, "default": 8}
+      }
+    },
+    "basil_dg01_teacher": {
+      "tier": "offline",
+      "timeout_seconds": 1230,
+      "resources": {"ram": "8G"},
+      "requires": ["basil_checkpoint", "basil_upstream", "basil_bc01"],
+      "description": "Linux/WSL CPU Basil collection through GNU timeout and prlimit: 8 GiB address space, 3600 CPU seconds, 1200 wall seconds. Reads configured pinned sources and checkpoint; no downloads. Depth interventions and raw full completions remain development evidence without promotion.",
+      "argv": ["timeout", "--kill-after=10s", "1200s", "prlimit", "--as=8589934592", "--cpu=3600", "--",
+               "{python}", "-m", "datagoblin.training_gym.basil_dg01.teacher",
+               "--input", "{input}", "--out", "{out}", "--checkpoint", "{basil_checkpoint}",
+               "--upstream", "{basil_upstream}", "--bc01-dir", "{basil_bc01}",
+               "--threads", "{threads}", "--max-rows", "{max_rows}", "--loops", "{loops*}",
+               "--steps", "{steps}", "--seed", "{seed}", "{split?--split}"],
+      "env": {"OMP_NUM_THREADS": "4", "OPENBLAS_NUM_THREADS": "4", "MKL_NUM_THREADS": "4",
+              "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "CUDA_VISIBLE_DEVICES": ""},
+      "params": {
+        "input": {"type": "path", "kind": "file"},
+        "threads": {"type": "int", "min": 1, "max": 4, "default": 4},
+        "max_rows": {"type": "int", "min": 1, "max": 512, "default": 192},
+        "loops": {"type": "int_list", "min": 1, "max": 4, "max_items": 4, "default": [1, 4]},
+        "steps": {"type": "int", "min": 1, "max": 32, "default": 4},
+        "seed": {"type": "int", "min": 0, "max": 2147483647, "default": 20261210},
+        "split": {"type": "enum", "choices": ["train", "dev"], "optional": true}
+      }
+    },
+    "basil_dg01_select": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "2G"},
+      "requires": ["datagoblin_tokenizer", "basil_checkpoint"],
+      "description": "Reverify complete Basil answers against the local BASIL-DG-01 suite, enforce train custody and curate matched token budgets using the configured DataGoblin student tokenizer. Emits candidates and arm selections; student uplift and 2B promotion remain unmeasured.",
+      "argv": ["{python}", "-m", "datagoblin.training_gym.basil_dg01.pipeline",
+               "--suite", "{suite}", "--teacher", "{teacher}",
+               "--tokenizer", "{datagoblin_tokenizer}/tokenizer.json",
+               "--basil-tokenizer", "{basil_checkpoint}/tokenizer/tokenizer.json", "--out", "{out}",
+               "--budget-tokens", "{budget_tokens}"],
+      "env": {"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"},
+      "params": {
+        "suite": {"type": "path", "kind": "dir"},
+        "teacher": {"type": "path", "kind": "dir"},
+        "budget_tokens": {"type": "int", "min": 1, "max": 10000000, "default": 2048}
+      }
+    },
+    "basil_dg01_student": {
+      "tier": "offline",
+      "timeout_seconds": 1800,
+      "resources": {"ram": "2G"},
+      "description": "Train fresh CPU GRU surrogate students across five curated BASIL-DG-01 arms with matched seeds and exact exposure budgets. Development comparison only; production DataGoblin checkpoints and 2B promotion are outside this recipe.",
+      "argv": ["{python}", "-m", "datagoblin.training_gym.basil_dg01.student",
+               "--arms", "random={random}", "confidence={confidence}", "loop_gain={loop_gain}",
+               "shortest={shortest}", "diversity={diversity}", "--dev", "{dev}", "--out", "{out}",
+               "--steps", "{steps}", "--tokens-per-step", "{tokens_per_step}",
+               "--seeds", "{seeds*}", "--threads", "{threads}"],
+      "env": {"OMP_NUM_THREADS": "2", "OPENBLAS_NUM_THREADS": "2", "MKL_NUM_THREADS": "2",
+              "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "CUDA_VISIBLE_DEVICES": ""},
+      "params": {
+        "random": {"type": "path", "kind": "file"},
+        "confidence": {"type": "path", "kind": "file"},
+        "loop_gain": {"type": "path", "kind": "file"},
+        "shortest": {"type": "path", "kind": "file"},
+        "diversity": {"type": "path", "kind": "file"},
+        "dev": {"type": "path", "kind": "file"},
+        "steps": {"type": "int", "min": 1, "max": 1000, "default": 100},
+        "tokens_per_step": {"type": "int", "min": 1, "max": 8192, "default": 2048},
+        "seeds": {"type": "int_list", "min": 0, "max": 2147483647, "max_items": 5,
+                  "default": [17, 29, 43]},
+        "threads": {"type": "int", "min": 1, "max": 2, "default": 2}
+      }
+    },
     "slt_radius": {
       "tier": "offline",
       "timeout_seconds": 300,

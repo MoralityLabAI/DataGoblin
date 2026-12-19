@@ -1,0 +1,262 @@
+{
+  "confirmation": false,
+  "corpus_policy_promoted": false,
+  "cost": {
+    "baseline_4_steps": {
+      "cost_scope": "matched root generation; load, parity and extra readouts excluded",
+      "executed_layer_token_positions": 281184,
+      "matched_root_generation_seconds": 86.85115542799576
+    },
+    "calibration_32_steps": {
+      "cost_scope": "matched root generation; load, parity and extra readouts excluded",
+      "executed_layer_token_positions": 1528416,
+      "matched_root_generation_seconds": 538.7204099049941
+    },
+    "calibration_process_runtime": {
+      "collected_rows": 48,
+      "device": "cpu",
+      "elapsed_seconds": 544.6144787009998,
+      "executed_layer_token_positions": 1528416,
+      "finished": true,
+      "generated_nonpadding_tokens": 139,
+      "paired_initial_noise": true,
+      "peak_rss_kib": 2495108,
+      "stop_seen_rows": 47,
+      "truncated_rows": 1,
+      "unique_roots": 48
+    }
+  },
+  "evidence_class": "adaptive_exposed_development",
+  "families": {
+    "arithmetic": {
+      "accuracy_delta": 0.0,
+      "baseline_4_steps": {
+        "accepted": 1,
+        "reasons": {
+          "accepted": 1,
+          "answer_format": 1,
+          "wrong_answer": 6
+        },
+        "terminated": 8,
+        "well_formed": 7
+      },
+      "calibration_32_steps": {
+        "accepted": 1,
+        "reasons": {
+          "accepted": 1,
+          "answer_format": 1,
+          "wrong_answer": 6
+        },
+        "terminated": 8,
+        "well_formed": 7
+      },
+      "paired_outcomes": {
+        "both_accepted": 1,
+        "both_rejected": 7,
+        "degraded": 0,
+        "improved": 0
+      },
+      "roots": 8
+    },
+    "bitwise": {
+      "accuracy_delta": 0.0,
+      "baseline_4_steps": {
+        "accepted": 0,
+        "reasons": {
+          "generation_cap": 1,
+          "wrong_answer": 7
+        },
+        "terminated": 7,
+        "well_formed": 7
+      },
+      "calibration_32_steps": {
+        "accepted": 0,
+        "reasons": {
+          "answer_format": 1,
+          "wrong_answer": 7
+        },
+        "terminated": 8,
+        "well_formed": 7
+      },
+      "paired_outcomes": {
+        "both_accepted": 0,
+        "both_rejected": 8,
+        "degraded": 0,
+        "improved": 0
+      },
+      "roots": 8
+    },
+    "graph": {
+      "accuracy_delta": 0.0,
+      "baseline_4_steps": {
+        "accepted": 1,
+        "reasons": {
+          "accepted": 1,
+          "wrong_answer": 7
+        },
+        "terminated": 8,
+        "well_formed": 8
+      },
+      "calibration_32_steps": {
+        "accepted": 1,
+        "reasons": {
+          "accepted": 1,
+          "wrong_answer": 7
+        },
+        "terminated": 8,
+        "well_formed": 8
+      },
+      "paired_outcomes": {
+        "both_accepted": 1,
+        "both_rejected": 7,
+        "degraded": 0,
+        "improved": 0
+      },
+      "roots": 8
+    },
+    "modular": {
+      "accuracy_delta": 0.0,
+      "baseline_4_steps": {
+        "accepted": 1,
+        "reasons": {
+          "accepted": 1,
+          "answer_format": 1,
+          "generation_cap": 1,
+          "wrong_answer": 5
+        },
+        "terminated": 7,
+        "well_formed": 6
+      },
+      "calibration_32_steps": {
+        "accepted": 1,
+        "reasons": {
+          "accepted": 1,
+          "wrong_answer": 7
+        },
+        "terminated": 8,
+        "well_formed": 8
+      },
+      "paired_outcomes": {
+        "both_accepted": 1,
+        "both_rejected": 7,
+        "degraded": 0,
+        "improved": 0
+      },
+      "roots": 8
+    },
+    "pointer": {
+      "accuracy_delta": -0.125,
+      "baseline_4_steps": {
+        "accepted": 1,
+        "reasons": {
+          "accepted": 1,
+          "wrong_answer": 7
+        },
+        "terminated": 8,
+        "well_formed": 8
+      },
+      "calibration_32_steps": {
+        "accepted": 0,
+        "reasons": {
+          "wrong_answer": 8
+        },
+        "terminated": 8,
+        "well_formed": 8
+      },
+      "paired_outcomes": {
+        "both_accepted": 0,
+        "both_rejected": 7,
+        "degraded": 1,
+        "improved": 0
+      },
+      "roots": 8
+    },
+    "recurrence": {
+      "accuracy_delta": 0.125,
+      "baseline_4_steps": {
+        "accepted": 1,
+        "reasons": {
+          "accepted": 1,
+          "wrong_answer": 7
+        },
+        "terminated": 8,
+        "well_formed": 8
+      },
+      "calibration_32_steps": {
+        "accepted": 2,
+        "reasons": {
+          "accepted": 2,
+          "generation_cap": 1,
+          "wrong_answer": 5
+        },
+        "terminated": 7,
+        "well_formed": 7
+      },
+      "paired_outcomes": {
+        "both_accepted": 1,
+        "both_rejected": 6,
+        "degraded": 0,
+        "improved": 1
+      },
+      "roots": 8
+    }
+  },
+  "fresh_roots": 0,
+  "hypothesis": "Increasing ancestral denoising from four to 32 steps improves terminated whole-answer correctness.",
+  "independent_unit": "existing canonical development problem root",
+  "inputs": {
+    "baseline_manifest_sha256": "3888f3e8352bb46f5e774c93ddc6558f725d97b580137bf05155f4a5381b6518",
+    "baseline_raw_sha256": "3b325b9de1484bb4057db36a474f5a5d92e75c0057f102412c1710c307b958a2",
+    "basil_tokenizer_sha256": "6b8702047c7d9ef85c7f11ab38c6101ca1d696176728af369a30bf0b12af6b99",
+    "calibration_manifest_sha256": "fefe6ca30d7897be18173a7e64c662822e187a9f3cd763968eee946120b63382",
+    "calibration_parity_sha256": "e94d983d1e1df6c9b8085b19acff79a986f5d86ffbd66aaffb0037cca044d015",
+    "calibration_raw_sha256": "e44f8e56e77b475ee43607aca0c68e6db6b620acf16d258015843d47fcfa6884",
+    "calibration_sampler_sha256": "f9b1c0d40a9674d6d0aafd0d753b68f2d8f2e070385e519fadef21aaef461478",
+    "suite_manifest_sha256": "7405ebb646b69457419ab3b97be20e4b2d71bf5ebbe662a2cb435a12879fa1e6"
+  },
+  "matched_controls": "checkpoint, prompt, prefix, no-think mode, first-block length, root seed and initial noise",
+  "overall": {
+    "accuracy_delta": 0.0,
+    "baseline_4_steps": {
+      "accepted": 5,
+      "reasons": {
+        "accepted": 5,
+        "answer_format": 2,
+        "generation_cap": 2,
+        "wrong_answer": 39
+      },
+      "terminated": 46,
+      "well_formed": 44
+    },
+    "calibration_32_steps": {
+      "accepted": 5,
+      "reasons": {
+        "accepted": 5,
+        "answer_format": 2,
+        "generation_cap": 1,
+        "wrong_answer": 40
+      },
+      "terminated": 47,
+      "well_formed": 45
+    },
+    "paired_outcomes": {
+      "both_accepted": 4,
+      "both_rejected": 42,
+      "degraded": 1,
+      "improved": 1
+    },
+    "roots": 48
+  },
+  "primary_contrast": "32 minus four denoising steps at native recurrent depth four",
+  "production_dg_trained": false,
+  "scope": "decoder-budget diagnosis; all roots were exposed during the initial teacher screen",
+  "source_sha256": {
+    "calibration.py": "6c4ef5464d61d0573d2e2bb6f66e8b427792ac013a20d27e53c823b91e288b7c",
+    "pipeline.py": "105165549f62f1b4e59f39c276f51b22e18cbc8484a0b24020aacb6a99364c4c",
+    "tasks.py": "fd241ef4bf77d30d09d0d7f3d46537301dab3fd6ce3f626ea496c41fa5098761",
+    "teacher.py": "9d01c478331a26f870726bc6206bcf7d049291be579e843b580c5453ade0f43c"
+  },
+  "status": "DENOISING_CALIBRATION_MEASURED",
+  "student_uplift_measured": false,
+  "training_rows_exported": 0
+}
