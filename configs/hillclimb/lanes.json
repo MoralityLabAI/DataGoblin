@@ -83,6 +83,7 @@
       "max_moves": 20,
       "recipes": [
         "dg_demo",
+        "distillfall_fixture",
         "dg_validate",
         "gym_demo",
         "etiquette_demo",
@@ -133,6 +134,17 @@
     }
   },
   "recipes": {
+    "distillfall_fixture": {
+      "tier": "offline",
+      "timeout_seconds": 60,
+      "resources": {"ram": "256M"},
+      "description": "Check Distillfall on checked-in synthetic routing decisions. No metric, promotion, or export to training.",
+      "argv": ["{python}", "-m", "datagoblin.hillclimb.distillfall", "--review",
+               "research/distillfall/review.synthetic.jsonl", "--review-sha256",
+               "d39d6c7d8b1bc6072fbb086e7a25583723499c8b0ebed8cee1e3715529fe9ef1", "--candidates", "research/distillfall/candidates.synthetic.jsonl",
+               "--out", "{out}"],
+      "params": {}
+    },
     "basil_dg01_suite": {
       "tier": "offline",
       "timeout_seconds": 120,
