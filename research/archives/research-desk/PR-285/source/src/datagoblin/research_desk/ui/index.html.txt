@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research Desk · Research Methods</title><link rel="stylesheet" href="/desk.css"></head>
+<body><header><div><small>DataGoblin GDK</small><h1>Research Desk</h1></div><span>v0.4</span></header>
+<main><aside><h2>Research Methods</h2><label for="gym">Registered gym</label><select id="gym"></select>
+<label for="root">Training task index</label><input id="root" type="number" min="0" max="3" value="0">
+<button id="reset">Open training episode</button><h3>Curriculum</h3><ol id="levels"></ol>
+<h3>Evidence</h3><div id="history"></div>
+<h3>Episode history</h3><select id="episodes" aria-label="Recorded episode"></select>
+<button id="inspect">Replay and inspect</button></aside>
+<section class="main"><nav aria-label="Research workspace">
+<button data-view="work" aria-pressed="true">Workspace</button>
+<button data-view="trajectory" aria-pressed="false">Trajectory</button>
+<button data-view="methods" aria-pressed="false">Interventions</button></nav>
+<p id="status" role="status">Select a gym to begin.</p>
+<section id="work"><div class="card"><h2>Public observation</h2><pre id="observation"></pre></div>
+<div class="card"><h2>Decision</h2><label for="provider">Provider</label><select id="provider">
+<option value="manual">Manual</option><option value="inky">Inky Mini · local</option><option value="tinker">Inky Mini · Tinker free tier</option>
+<option value="goose">Goose · isolated</option></select><button id="propose">Request proposed action</button>
+<label for="draft">Action JSON</label><textarea id="draft" rows="7" spellcheck="false"></textarea>
+<button id="apply">Verify action</button><button id="export">Verify and export remediation</button></div></section>
+<section id="trajectory" hidden><div class="card"><h2>Evidence ledger</h2><ol id="ledger"></ol>
+<h3>Failure hypotheses</h3><pre id="failures"></pre><h3>Training inventory</h3><pre id="inventory">No exports in this view.</pre></div></section>
+<section id="methods" hidden><div class="card"><h2>Capability dependencies</h2><ul id="dependencies"></ul>
+<h3>Intervention comparison</h3><label for="arm">Evidence aid</label><select id="arm">
+<option value="representation">Structured representation</option><option value="verified_observation">Verified observations</option>
+<option value="hypotheses">Candidate actions</option><option value="partial_plan">Oracle next action</option></select>
+<button id="preview-aid">Inspect aid at this prefix</button><button id="experiment">Run deterministic control</button><pre id="interventions"></pre></div></section>
+</section></main><script src="/desk.js" defer></script></body></html>
