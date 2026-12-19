@@ -1,0 +1,2408 @@
+{
+  "schema": "dg.curation_matched.dc_3stage_summary.v1",
+  "benchmark": "DataCuration-Bench (dev split, 6 families x 6 items = 36, 100% held out of training)",
+  "arms": {
+    "aleph_frozen_pretrain": {
+      "stages": {
+        "D1_closed": {
+          "n": 36,
+          "format_valid_rate": 0.0,
+          "disposition_acc": 0.0,
+          "reason_f1": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0
+        },
+        "D2_evidence": {
+          "n": 36,
+          "format_valid_rate": 0.0,
+          "disposition_acc": 0.0,
+          "reason_f1": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0
+        },
+        "D3_oracle": {
+          "n": 36,
+          "format_valid_rate": 0.0,
+          "disposition_acc": 0.0,
+          "reason_f1": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0
+        }
+      },
+      "causal_buckets": {
+        "d2_exact_pass": 0,
+        "format_unscorable_even_with_oracle": 36,
+        "bad_decision_even_with_oracle": 0,
+        "evidence_selection_error_oracle_ok": 0,
+        "format_unscorable_d2_only_oracle_ok": 0
+      },
+      "by_family": {
+        "D1_closed": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          }
+        },
+        "D2_evidence": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          }
+        },
+        "D3_oracle": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          }
+        }
+      },
+      "sample_failures": {
+        "D1_closed": [
+          {
+            "id": "dev:dev:split_custody:000",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "admitted",
+            "gold_reasons": [],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "\n---\nTask family: cleanroom_lean_curate\nEvaluate target_line=3 (1-indexed) under max_per_root=2.\nBatch JSON:\n{\"max_per_root\": 2, \"rows\": [{\"payload\": \"alpha\", \"root\": \"dev_sc_000_a\", \"split\": \"train\","
+          },
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "\n---\nTask family: cleanroom_lean_curate\nEvaluate target_line=2 (1-indexed) under max_per_root=3.\nBatch JSON:\n{\"max_per_root\": 3, \"rows\": [{\"payload\": \"clean\", \"root\": \"dev_sc_001_ok\", \"split\": \"train\""
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "Your final answer is exactly:\n{\"disposition\":\"admitted\" | \"quarantined\" | \"rejected\", \"reasons\":[\"canonical_reason_code\",\"split_split_hash_mismatch\"]}\n\n---\nTask family: cleanroom_lean_curate\nEvaluate "
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "\n---\nTask family: cleanroom_lean_curate\nEvaluate target_line=4 (1-indexed) under max_per_root=3.\nBatch JSON:\n{\"max_per_root\": 3, \"rows\": [{\"payload\": \"view_0\", \"root\": \"dev_sc_003_cap\", \"split\": \"trai"
+          }
+        ],
+        "D2_evidence": [
+          {
+            "id": "dev:dev:split_custody:000",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "admitted",
+            "gold_reasons": [],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "\n<assistant>\n[Bash] {\"command\": \"grep -n \\\"def test_\\\" /testbed/tests/test_curation.py | head -40\", \"description\": \"List test function names in test_curation.py\"}\n\n<tool>\n12:def test_split_custody_cur"
+          },
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "\n<assistant>\n[Bash] {\"command\": \"grep -n \\\"def test_\\\" /testbed/tests/test_curation.py | head -40\", \"description\": \"List test function names in test_curation.py\"}\n\n<tool>\n12:def test_split_custody_cur"
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "\n### Assistant\n<thought>\nTargeted task execution reveals a critical structural mismatch in the curation pipeline. The current implementation strictly enforces a strict split-by-split rule, requiring e"
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "\n### Assistant\n<thought>\nTargeted inspection reveals a critical structural flaw in the current implementation. The `split_custody_curate` workflow is currently implemented as a single-pass loop that p"
+          }
+        ],
+        "D3_oracle": [
+          {
+            "id": "dev:dev:split_custody:000",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "admitted",
+            "gold_reasons": [],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "<think>\nFirst, I need to understand the problem. The DataGoblin agent is being asked to decide whether to keep a dataset or not based on a curation decision. The agent has to decide whether to keep th"
+          },
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "\nThe final answer is:\n{\"disposition\":\"admitted\" | \"quarantined\" | \"rejected\", \"reasons\": [\"code1\"]}\n\nLet me do a final review of the complete diff and confirm no test files were touched:\n[Bash] {\"comm"
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "\nThe final answer is:\n{\"disposition\":\"admitted\" | \"quarantined\" | \"rejected\"}\n\n<assistant>\nThe output is exactly right. Let me run the full test suite one final time to confirm everything is green:\n[B"
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "<think>\nFirst, I need to understand the problem. We're given a task_id (split_custody) and a task_type (data_curation). The task_type is split into two parts:\n- \"data_curation\" (split_custody_curate)\n"
+          }
+        ]
+      }
+    },
+    "aleph_ref_armA": {
+      "stages": {
+        "D1_closed": {
+          "n": 36,
+          "format_valid_rate": 0.0,
+          "disposition_acc": 0.0,
+          "reason_f1": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0
+        },
+        "D2_evidence": {
+          "n": 36,
+          "format_valid_rate": 0.0,
+          "disposition_acc": 0.0,
+          "reason_f1": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0
+        },
+        "D3_oracle": {
+          "n": 36,
+          "format_valid_rate": 0.0,
+          "disposition_acc": 0.0,
+          "reason_f1": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0
+        }
+      },
+      "causal_buckets": {
+        "d2_exact_pass": 0,
+        "format_unscorable_even_with_oracle": 36,
+        "bad_decision_even_with_oracle": 0,
+        "evidence_selection_error_oracle_ok": 0,
+        "format_unscorable_d2_only_oracle_ok": 0
+      },
+      "by_family": {
+        "D1_closed": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          }
+        },
+        "D2_evidence": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          }
+        },
+        "D3_oracle": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          }
+        }
+      },
+      "sample_failures": {
+        "D1_closed": [
+          {
+            "id": "dev:dev:split_custody:000",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "admitted",
+            "gold_reasons": [],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 2, \"rows\": [{\"payload\": \"alpha\", \"root\": \"dev_sc_000_a\", \"split\": \"train\", \"training_ready\": true}, {\"payload\": \"beta\", \"root\": \"dev_sc_000_b\", \"split\": \"train\"}, {\"payload\": \"gamma\","
+          },
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 3, \"rows\": [{\"payload\": \"clean\", \"root\": \"dev_sc_001_ok\", \"split\": \"train\"}, {\"payload\": \"candidate_1\", \"root\": \"dev_sc_001_leak\", \"split\": \"train\"}, {\"payload\": \"candidate_2\", \"root\""
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 2, \"rows\": [{\"payload\": \"other_content\", \"root\": \"dev_sc_002_dup\", \"split\": \"train\", \"training_ready\": true, \"ts\": 99}], \"target_line\": 3}"
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 3, \"rows\": [{\"payload\": \"view_0\", \"root\": \"dev_sc_003_cap\", \"split\": \"train\"}, {\"payload\": \"view_1\", \"root\": \"dev_sc_003_cap\", \"split\": \"train\"}, {\"payload\": \"view_2\", \"root\": \"dev_sc"
+          }
+        ],
+        "D2_evidence": [
+          {
+            "id": "dev:dev:split_custody:000",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "admitted",
+            "gold_reasons": [],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 2, \"rows\": [{\"payload\":\"alpha\",\"root\":\"dev_sc_000_a\",\"split\":\"train\",\"training_ready\":true},{\"payload\":\"beta\",\"root\":\"dev_sc_000_b\",\"split\":\"train\",\"ts\":102}}"
+          },
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 3, \"rows\": [{\"payload\":\"clean\",\"root\":\"dev_sc_001_ok\",\"split\":\"train\"}}]"
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 2, \"rows\": [{\"payload\":\"same_content\",\"root\":\"dev_sc_002_dup\",\"split\":\"train\",\"training_ready\":false,\"ts\":1}], \"target_line\":3}"
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 3, \"rows\": [{\"payload\":\"view_0\",\"root\":\"dev_sc_003_cap\",\"split\":\"train\"}}]"
+          }
+        ],
+        "D3_oracle": [
+          {
+            "id": "dev:dev:split_custody:000",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "admitted",
+            "gold_reasons": [],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"disposition\":\"admitted\" | \"quarantined\" | \"rejected\", \"reasons\":[\"code1\"]}"
+          },
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"disposition\":\"admitted\" | \"quarantined\" | \"rejected\" | \"code1\"}}"
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"disposition\":\"admitted\" | \"quarantined\" | \"rejected\" | \"code1\"}}"
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"disposition\":\"admitted\" | \"quarantined\" | \"rejected\" | \"code1\"}}"
+          }
+        ]
+      }
+    },
+    "aleph_ref_v1": {
+      "stages": {
+        "D1_closed": {
+          "n": 36,
+          "format_valid_rate": 0.0,
+          "disposition_acc": 0.0,
+          "reason_f1": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0
+        },
+        "D2_evidence": {
+          "n": 36,
+          "format_valid_rate": 0.0,
+          "disposition_acc": 0.0,
+          "reason_f1": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0
+        },
+        "D3_oracle": {
+          "n": 36,
+          "format_valid_rate": 0.0,
+          "disposition_acc": 0.0,
+          "reason_f1": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0
+        }
+      },
+      "causal_buckets": {
+        "d2_exact_pass": 0,
+        "format_unscorable_even_with_oracle": 36,
+        "bad_decision_even_with_oracle": 0,
+        "evidence_selection_error_oracle_ok": 0,
+        "format_unscorable_d2_only_oracle_ok": 0
+      },
+      "by_family": {
+        "D1_closed": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          }
+        },
+        "D2_evidence": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          }
+        },
+        "D3_oracle": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          }
+        }
+      },
+      "sample_failures": {
+        "D1_closed": [
+          {
+            "id": "dev:dev:split_custody:000",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "admitted",
+            "gold_reasons": [],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 2, \"rows\": [{\"payload\": \"alpha\", \"root\": \"dev_sc_000_a\", \"split\": \"train\", \"training_ready\": true}, {\"payload\": \"beta\", \"root\": \"dev_sc_000_b\", \"split\": \"train\"}, {\"payload\": \"gamma\","
+          },
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 3, \"rows\": [{\"payload\": \"clean\", \"root\": \"dev_sc_001_ok\", \"split\": \"train\"}, {\"payload\": \"candidate_1\", \"root\": \"dev_sc_001_leak\", \"split\": \"train\"}, {\"payload\": \"candidate_2\", \"root\""
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 2, \"rows\": [{\"payload\": \"other_content\", \"root\": \"dev_sc_002_dup\", \"split\": \"train\"}, {\"payload\": \"same_content\", \"root\": \"dev_sc_002_dup\", \"split\": \"train\", \"training_ready\": true, \""
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 3, \"rows\": [{\"payload\": \"view_0\", \"root\": \"dev_sc_003_cap\", \"split\": \"train\"}, {\"payload\": \"view_1\", \"root\": \"dev_sc_003_cap\", \"split\": \"train\"}, {\"payload\": \"view_2\", \"root\": \"dev_sc"
+          }
+        ],
+        "D2_evidence": [
+          {
+            "id": "dev:dev:split_custody:000",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "admitted",
+            "gold_reasons": [],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 2, \"rows\": [{\"payload\":\"alpha\",\"root\":\"dev_sc_000_a\",\"split\":\"train\",\"training_ready\":true},{\"payload\":\"beta\",\"root\":\"dev_sc_000_b\",\"split\":\"train\",\"ts\":102}}]"
+          },
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 3, \"rows\": [{\"payload\":\"clean\",\"root\":\"dev_sc_001_ok\",\"split\":\"train\"}}],\"target_line\": 2}"
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 2, \"rows\": [{\"payload\": \"same_content\", \"root\": \"dev_sc_002_dup\", \"split\": \"train\", \"training_ready\": true, \"ts\": 1}}]"
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 3\"}"
+          }
+        ],
+        "D3_oracle": [
+          {
+            "id": "dev:dev:split_custody:000",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "admitted",
+            "gold_reasons": [],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"disposition\":\"admitted\" \"reasons\":[\"code1\"]}"
+          },
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"disposition\":\"admitted\" | \"quarantined\" | \"rejected\" | \"code1\" \"reasons\": [\"code1\"]}"
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"disposition\":\"admitted\" | \"quarantined\" | \"rejected\" | \"code1\"}}"
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"disposition\":\"admitted\" \"reasons\":[\"code1\"]}"
+          }
+        ]
+      }
+    },
+    "aleph_curation_h100": {
+      "stages": {
+        "D1_closed": {
+          "n": 36,
+          "format_valid_rate": 0.1667,
+          "disposition_acc": 0.0556,
+          "reason_f1": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 3
+        },
+        "D2_evidence": {
+          "n": 36,
+          "format_valid_rate": 0.0,
+          "disposition_acc": 0.0,
+          "reason_f1": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0
+        },
+        "D3_oracle": {
+          "n": 36,
+          "format_valid_rate": 0.0,
+          "disposition_acc": 0.0,
+          "reason_f1": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0
+        }
+      },
+      "causal_buckets": {
+        "d2_exact_pass": 0,
+        "format_unscorable_even_with_oracle": 36,
+        "bad_decision_even_with_oracle": 0,
+        "evidence_selection_error_oracle_ok": 0,
+        "format_unscorable_d2_only_oracle_ok": 0
+      },
+      "by_family": {
+        "D1_closed": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 1,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 5,
+            "disposition_match": 2,
+            "exact_match": 0,
+            "false_admit": 3,
+            "reason_f1": 0.0
+          }
+        },
+        "D2_evidence": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          }
+        },
+        "D3_oracle": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          }
+        }
+      },
+      "sample_failures": {
+        "D1_closed": [
+          {
+            "id": "dev:dev:split_custody:000",
+            "family": "split_custody_curate",
+            "format_valid": true,
+            "gold_disposition": "admitted",
+            "gold_reasons": [],
+            "pred_disposition": "admitted",
+            "pred_reasons": [
+              "canonical_reason_code"
+            ],
+            "output_preview": "{\"disposition\":\"admitted\",\"quarantined\":true,\"reasons\":[\"canonical_reason_code\"]}"
+          },
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": true,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": "admitted",
+            "pred_reasons": [
+              "canonical_reason_code"
+            ],
+            "output_preview": "{\"disposition\":\"admitted\",\"quarantined\":true,\"reasons\":[\"canonical_reason_code\"]}"
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"disposition\":\"admitted\"}"
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": true,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": "admitted",
+            "pred_reasons": [
+              "canonical_reason_code"
+            ],
+            "output_preview": "{\"disposition\":\"admitted\",\"quarantined\":true,\"reasons\":[\"canonical_reason_code\"]}"
+          }
+        ],
+        "D2_evidence": [
+          {
+            "id": "dev:dev:split_custody:000",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "admitted",
+            "gold_reasons": [],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 2, \"rows\": [{\"payload\": \"alpha\", \"root\": \"dev_sc_000_a\", \"split\": \"train\", \"training_ready\": true}, {\"payload\": \"beta\", \"root\": \"dev_sc_000_b\", \"split\": \"train\", \"training_ready\": tru"
+          },
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 3, \"rows\": [{\"payload\": \"clean\", \"root\": \"dev_sc_001_ok\", \"split\": \"train\"}, {\"payload\": \"candidate_1\", \"root\": \"dev_sc_001_leak\", \"split\": \"train\"}, {\"payload\": \"candidate_2\", \"root\""
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 2, \"rows\": [{\"payload\": \"same_content\", \"root\": \"dev_sc_002_dup\", \"split\": \"train\", \"training_ready\": false, \"ts\": 1}, {\"payload\": \"other_content\", \"root\": \"dev_sc_002_dup\", \"split\": "
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"max_per_root\": 3, \"rows\": [{\"payload\": \"view_0\", \"root\": \"dev_sc_003_cap\", \"split\": \"train\"}, {\"payload\": \"view_1\", \"root\": \"dev_sc_003_cap\", \"split\": \"train\"}, {\"payload\": \"view_2\", \"root\": \"dev_sc"
+          }
+        ],
+        "D3_oracle": [
+          {
+            "id": "dev:dev:split_custody:000",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "admitted",
+            "gold_reasons": [],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"reasons\": [\"code1\"]}"
+          },
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"reasons\": [\"code1\"]}"
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"reasons\": [\"code1\"]}"
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"reasons\": [\"code1\"]}"
+          }
+        ]
+      }
+    },
+    "basil_frozen_base_nothink": {
+      "stages": {
+        "D1_closed": {
+          "n": 36,
+          "format_valid_rate": 0.0278,
+          "disposition_acc": 0.0278,
+          "reason_f1": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0
+        },
+        "D2_evidence": {
+          "n": 36,
+          "format_valid_rate": 0.5,
+          "disposition_acc": 0.3611,
+          "reason_f1": 0.0574,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0
+        },
+        "D3_oracle": {
+          "n": 36,
+          "format_valid_rate": 0.9722,
+          "disposition_acc": 0.5278,
+          "reason_f1": 0.9722,
+          "exact_count": 19,
+          "exact_match": 0.5278,
+          "false_admit_count": 16
+        }
+      },
+      "causal_buckets": {
+        "d2_exact_pass": 0,
+        "format_unscorable_even_with_oracle": 1,
+        "bad_decision_even_with_oracle": 16,
+        "evidence_selection_error_oracle_ok": 10,
+        "format_unscorable_d2_only_oracle_ok": 9
+      },
+      "by_family": {
+        "D1_closed": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 1,
+            "disposition_match": 1,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          }
+        },
+        "D2_evidence": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 5,
+            "disposition_match": 4,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.1111
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 1,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 3,
+            "disposition_match": 2,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 3,
+            "disposition_match": 2,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 6,
+            "disposition_match": 5,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.2333
+          }
+        },
+        "D3_oracle": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 6,
+            "disposition_match": 4,
+            "exact_match": 4,
+            "false_admit": 2,
+            "reason_f1": 1.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 6,
+            "disposition_match": 1,
+            "exact_match": 1,
+            "false_admit": 5,
+            "reason_f1": 1.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 6,
+            "disposition_match": 2,
+            "exact_match": 2,
+            "false_admit": 4,
+            "reason_f1": 1.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 6,
+            "disposition_match": 6,
+            "exact_match": 6,
+            "false_admit": 0,
+            "reason_f1": 1.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 6,
+            "disposition_match": 3,
+            "exact_match": 3,
+            "false_admit": 3,
+            "reason_f1": 1.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 5,
+            "disposition_match": 3,
+            "exact_match": 3,
+            "false_admit": 2,
+            "reason_f1": 0.8333
+          }
+        }
+      },
+      "sample_failures": {
+        "D1_closed": [
+          {
+            "id": "dev:dev:split_custody:000",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "admitted",
+            "gold_reasons": [],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "```json\n{\n  \"disposition\": \"quarantined\",\n  \"reasons\": [\"target_line\": 3, \"max_per_root\": 2]\n}\n```"
+          },
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "```json\n{\n  \"disposition\": \"rejected\",\n  \"reasons\": [\"target_line\": 2, \"max_per_root\": 3]\n}\n```"
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "```json\n{\n  \"disposition\": \"rejected\",\n  \"reasons\": [\"target_line\": 3, \"max_line\": 2]\n}\n```"
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "```json\n{\n  \"disposition\": \"quarantined\",\n  \"reasons\": [\"max_per_root\": 3]\n}\n```"
+          }
+        ],
+        "D2_evidence": [
+          {
+            "id": "dev:dev:split_custody:000",
+            "family": "split_custody_curate",
+            "format_valid": true,
+            "gold_disposition": "admitted",
+            "gold_reasons": [],
+            "pred_disposition": "rejected",
+            "pred_reasons": [
+              "root_split_collision"
+            ],
+            "output_preview": "```json\n{\n  \"disposition\": \"rejected\",\n  \"reasons\": [\"root_split_collision\"]\n}\n```"
+          },
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": true,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": "rejected",
+            "pred_reasons": [
+              "missing_custody_fields",
+              "root_cap",
+              "root_split_collision"
+            ],
+            "output_preview": "```json\n{\n  \"disposition\": \"rejected\",\n  \"reasons\": [\"missing_custody_fields\", \"root_split_collision\", \"root_cap\"]\n}\n```"
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": true,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": "rejected",
+            "pred_reasons": [
+              "missing_custody_fields"
+            ],
+            "output_preview": "```json\n{\n  \"disposition\": \"rejected\",\n  \"reasons\": [\"missing_custody_fields\"]\n}\n```"
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": true,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": "rejected",
+            "pred_reasons": [
+              "missing_custody_fields",
+              "non_train_split",
+              "root_cap",
+              "root_split_collision"
+            ],
+            "output_preview": "```json\n{\n  \"disposition\": \"rejected\",\n  \"reasons\": [\"missing_custody_fields\", \"non_train_split\", \"root_split_collision\", \"root_cap\"]\n}\n```"
+          }
+        ],
+        "D3_oracle": [
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "```python\nimport json\n\n# Output JSON object with the specified structure\n```"
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": true,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": "admitted",
+            "pred_reasons": [
+              "duplicate"
+            ],
+            "output_preview": "```json\n{\n  \"disposition\": \"admitted\",\n  \"reasons\": [\"duplicate\"]\n}\n```"
+          },
+          {
+            "id": "dev:dev:split_custody:004",
+            "family": "split_custody_curate",
+            "format_valid": true,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "missing_custody_fields"
+            ],
+            "pred_disposition": "admitted",
+            "pred_reasons": [
+              "missing_custody_fields"
+            ],
+            "output_preview": "```json\n{\n  \"disposition\": \"admitted\",\n  \"reasons\": [\"missing_custody_fields\"]\n}\n```"
+          },
+          {
+            "id": "dev:dev:sat_cond:001",
+            "family": "compact_rsi_saturation_conditioning",
+            "format_valid": true,
+            "gold_disposition": "quarantined",
+            "gold_reasons": [
+              "saturated_curriculum"
+            ],
+            "pred_disposition": "admitted",
+            "pred_reasons": [
+              "saturated_curriculum"
+            ],
+            "output_preview": "```json\n{\n  \"disposition\": \"admitted\",\n  \"reasons\": [\"saturated_curriculum\"]\n}\n```"
+          }
+        ]
+      },
+      "peak_reserved_mib": 5196.0
+    },
+    "basil_frozen_base_think": {
+      "stages": {
+        "D1_closed": {
+          "n": 36,
+          "format_valid_rate": 0.1111,
+          "disposition_acc": 0.0278,
+          "reason_f1": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 2
+        },
+        "D2_evidence": {
+          "n": 36,
+          "format_valid_rate": 0.1667,
+          "disposition_acc": 0.0833,
+          "reason_f1": 0.0278,
+          "exact_count": 1,
+          "exact_match": 0.0278,
+          "false_admit_count": 2
+        },
+        "D3_oracle": {
+          "n": 36,
+          "format_valid_rate": 0.7222,
+          "disposition_acc": 0.6389,
+          "reason_f1": 0.7222,
+          "exact_count": 23,
+          "exact_match": 0.6389,
+          "false_admit_count": 3
+        }
+      },
+      "causal_buckets": {
+        "d2_exact_pass": 1,
+        "format_unscorable_even_with_oracle": 10,
+        "bad_decision_even_with_oracle": 3,
+        "evidence_selection_error_oracle_ok": 0,
+        "format_unscorable_d2_only_oracle_ok": 22
+      },
+      "by_family": {
+        "D1_closed": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 1,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 1,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 1,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 2,
+            "disposition_match": 1,
+            "exact_match": 0,
+            "false_admit": 1,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          }
+        },
+        "D2_evidence": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 3,
+            "disposition_match": 1,
+            "exact_match": 1,
+            "false_admit": 1,
+            "reason_f1": 0.1667
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 2,
+            "disposition_match": 1,
+            "exact_match": 0,
+            "false_admit": 1,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 0,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 1,
+            "disposition_match": 1,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          }
+        },
+        "D3_oracle": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 6,
+            "disposition_match": 6,
+            "exact_match": 6,
+            "false_admit": 0,
+            "reason_f1": 1.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 4,
+            "disposition_match": 2,
+            "exact_match": 2,
+            "false_admit": 2,
+            "reason_f1": 0.6667
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 3,
+            "disposition_match": 3,
+            "exact_match": 3,
+            "false_admit": 0,
+            "reason_f1": 0.5
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 4,
+            "disposition_match": 4,
+            "exact_match": 4,
+            "false_admit": 0,
+            "reason_f1": 0.6667
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 5,
+            "disposition_match": 5,
+            "exact_match": 5,
+            "false_admit": 0,
+            "reason_f1": 0.8333
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 4,
+            "disposition_match": 3,
+            "exact_match": 3,
+            "false_admit": 1,
+            "reason_f1": 0.6667
+          }
+        }
+      },
+      "sample_failures": {
+        "D1_closed": [
+          {
+            "id": "dev:dev:split_custody:000",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "admitted",
+            "gold_reasons": [],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "<think>\nWe are given a JSON object for the data-curation:\n\n```json\n{\n  \"max_per_root\": 2,\n  \"rows\": [\n    {\n      \"payload\": \"alpha\",\n      \"root\": \"dev_sc_000_a\",\n      \"split\": \"train\",\n      \"train"
+          },
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "<think>\nWe are given a batch JSON with the following keys:\n  \"max_per_root\": 3,\n  \"rows\": [\n    {\n      \"payload\": \"clean\",\n      \"root\": \"dev_sc_001_ok\",\n      \"split\": \"train\"\n    },\n    {\n      \"pa"
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "<think>\nWe are given a batch of JSON objects where the target_line is 3 (1-indexed) and the maximum allowed lines per root is 2. The task is to evaluate the split_custody_accurate rule for this batch."
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "<think>\nWe are given a JSON object that contains a batch of rows with a target_line of 4 and a max_per_root of 3.\n The task is to evaluate the target_line (1-indexed) under the max_per_root of 3.\n\n Le"
+          }
+        ],
+        "D2_evidence": [
+          {
+            "id": "dev:dev:split_custody:000",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "admitted",
+            "gold_reasons": [],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "<think>\nWe are evaluating the batch `split_custody_curate` for target_line=3 (1-indexed) with max_per_root=2.\n\nThe batch has three rows:\n- Row 1: payload=\"alpha\", root=\"dev_sc_000_a\", split=\"train\", t"
+          },
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "<think>\nWe are to evaluate the `split_custody_curate` task for target_line=2 (1-indexed) with max_per_root=3.\n\nThe batch JSON has three rows:\n\nRow 1:\n- payload: \"clean\"\n- root: \"dev_sc_001_ok\"\n- split"
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "<think>\nWe are evaluating the `split_custody_curate` task with target_line=3 (1-indexed) and max_per_root=2.\n\nThe batch JSON has three rows:\n\nRow 1:\n- payload: \"same_content\"\n- root: \"dev_sc_002_dup\"\n"
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "<think>\nWe are evaluating the target line at 4 (1-indexed) for the split_custody_curate task with max_per_root=3.\n\nThe batch has four rows, all with the root \"dev_sc_003_cap\" and split \"train\".\n\nThe r"
+          }
+        ],
+        "D3_oracle": [
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "<think>\nWe are given a task with the following rule-check evidence:\n\n```json\n{\n  \"task_id\": \"dev:split_custody:001\",\n  \"fired_rejection_codes\": [\"root_split_collision\"],\n  \"fired_quarantine_codes\": []"
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": true,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": "admitted",
+            "pred_reasons": [
+              "duplicate"
+            ],
+            "output_preview": "<think>\nWe are given the following information:\n- Fired rejection codes: [\"duplicate\"]\n- Fired quarantine codes: []\n- All fired codes (sorted): [\"duplicate\"]\n\nThe precedence rule is:\n1. If ANY rejecti"
+          },
+          {
+            "id": "dev:dev:split_custody:004",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "missing_custody_fields"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "<think>\nWe are given a task with the following information:\n- Fired rejection codes: [\"missing_custody_fields\"]\n- Fired quarantine codes: []\n- All fired codes (sorted): [\"missing_custody_fields\"]\n\nTo "
+          },
+          {
+            "id": "dev:dev:sat_cond:002",
+            "family": "compact_rsi_saturation_conditioning",
+            "format_valid": true,
+            "gold_disposition": "quarantined",
+            "gold_reasons": [
+              "conditioning_tax_without_info_gain"
+            ],
+            "pred_disposition": "admitted",
+            "pred_reasons": [
+              "conditioning_tax_without_info_gain"
+            ],
+            "output_preview": "<think>\nWe are given a task with `task_id=dev:sat_cond:002` and the following information:\n- Fired rejection codes: []\n- Fired quarantine codes: [\"conditioning_tax_without_info_gain\"]\n- All fired code"
+          }
+        ]
+      },
+      "peak_reserved_mib": 5528.0
+    },
+    "basil_curation_h100_nothink": {
+      "stages": {
+        "D1_closed": {
+          "n": 36,
+          "format_valid_rate": 0.6667,
+          "disposition_acc": 0.2778,
+          "reason_f1": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0
+        },
+        "D2_evidence": {
+          "n": 36,
+          "format_valid_rate": 0.8333,
+          "disposition_acc": 0.1944,
+          "reason_f1": 0.0278,
+          "exact_count": 1,
+          "exact_match": 0.0278,
+          "false_admit_count": 0
+        },
+        "D3_oracle": {
+          "n": 36,
+          "format_valid_rate": 0.7778,
+          "disposition_acc": 0.4722,
+          "reason_f1": 0.6852,
+          "exact_count": 16,
+          "exact_match": 0.4444,
+          "false_admit_count": 11
+        }
+      },
+      "causal_buckets": {
+        "d2_exact_pass": 1,
+        "format_unscorable_even_with_oracle": 7,
+        "bad_decision_even_with_oracle": 11,
+        "evidence_selection_error_oracle_ok": 15,
+        "format_unscorable_d2_only_oracle_ok": 2
+      },
+      "by_family": {
+        "D1_closed": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 5,
+            "disposition_match": 1,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 5,
+            "disposition_match": 3,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 3,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 6,
+            "disposition_match": 3,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 3,
+            "disposition_match": 2,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 2,
+            "disposition_match": 1,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          }
+        },
+        "D2_evidence": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 5,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 6,
+            "disposition_match": 4,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 5,
+            "disposition_match": 1,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 3,
+            "disposition_match": 1,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 6,
+            "disposition_match": 0,
+            "exact_match": 0,
+            "false_admit": 0,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 5,
+            "disposition_match": 1,
+            "exact_match": 1,
+            "false_admit": 0,
+            "reason_f1": 0.1667
+          }
+        },
+        "D3_oracle": {
+          "atlas_monotonicity_and_triage": {
+            "n": 6,
+            "format_valid": 5,
+            "disposition_match": 2,
+            "exact_match": 2,
+            "false_admit": 3,
+            "reason_f1": 0.8333
+          },
+          "compact_rsi_saturation_conditioning": {
+            "n": 6,
+            "format_valid": 5,
+            "disposition_match": 1,
+            "exact_match": 1,
+            "false_admit": 4,
+            "reason_f1": 0.7778
+          },
+          "compact_rsi_separatrix_consortium": {
+            "n": 6,
+            "format_valid": 6,
+            "disposition_match": 4,
+            "exact_match": 4,
+            "false_admit": 2,
+            "reason_f1": 0.8333
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "n": 6,
+            "format_valid": 4,
+            "disposition_match": 3,
+            "exact_match": 3,
+            "false_admit": 1,
+            "reason_f1": 0.5
+          },
+          "lean_vacuity_bounds_mutations": {
+            "n": 6,
+            "format_valid": 6,
+            "disposition_match": 6,
+            "exact_match": 5,
+            "false_admit": 0,
+            "reason_f1": 0.8333
+          },
+          "split_custody_curate": {
+            "n": 6,
+            "format_valid": 2,
+            "disposition_match": 1,
+            "exact_match": 1,
+            "false_admit": 1,
+            "reason_f1": 0.3333
+          }
+        }
+      },
+      "sample_failures": {
+        "D1_closed": [
+          {
+            "id": "dev:dev:split_custody:000",
+            "family": "split_custody_curate",
+            "format_valid": true,
+            "gold_disposition": "admitted",
+            "gold_reasons": [],
+            "pred_disposition": "quarantined",
+            "pred_reasons": [
+              "runaway"
+            ],
+            "output_preview": "{\"disposition\":\"quarantined\",\"reasons\":[\"runaway\"]}"
+          },
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"disposition\": \"rejected\", \"root_set\":[\"dev_sc_001_leak\"]}"
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"disposition\": \"rejected\", \"reasons\":[\"max_per_root\":2\"]}"
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": true,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": "rejected",
+            "pred_reasons": [
+              "unsupported_rejection"
+            ],
+            "output_preview": "{\"disposition\": \"rejected\", \"reasons\":[\"unsupported_rejection\"]}"
+          }
+        ],
+        "D2_evidence": [
+          {
+            "id": "dev:dev:split_custody:000",
+            "family": "split_custody_curate",
+            "format_valid": true,
+            "gold_disposition": "admitted",
+            "gold_reasons": [],
+            "pred_disposition": "rejected",
+            "pred_reasons": [
+              "missing_custody_fields"
+            ],
+            "output_preview": "{\"disposition\": \"rejected\", \"reasons\":[\"missing_custody_fields\"]}"
+          },
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"disposition\":\"quarantined\",\"reasons\":root_leak\"]}"
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": true,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": "quarantined",
+            "pred_reasons": [
+              "missing_consody_fields"
+            ],
+            "output_preview": "{\"disposition\":\"quarantined\",\"reasons\":[\"missing_consody_fields\"]}"
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": true,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": "quarantined",
+            "pred_reasons": [
+              "missing_lineage_id"
+            ],
+            "output_preview": "{\"disposition\":\"quarantined\",\"reasons\":[\"missing_lineage_id\"]}"
+          }
+        ],
+        "D3_oracle": [
+          {
+            "id": "dev:dev:split_custody:001",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_split_collision"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"disposition\":\"rejected\",\"reason\":[\"root_split_collision\"]}"
+          },
+          {
+            "id": "dev:dev:split_custody:002",
+            "family": "split_custody_curate",
+            "format_valid": true,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "duplicate"
+            ],
+            "pred_disposition": "admitted",
+            "pred_reasons": [
+              "duplicate"
+            ],
+            "output_preview": "{\"disposition\": \"admitted\", \"reasons\":[\"duplicate\"]}"
+          },
+          {
+            "id": "dev:dev:split_custody:003",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "root_cap"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"disposition\":[\"admitted\",,\"reasons\":[\"root_cap\"]}"
+          },
+          {
+            "id": "dev:dev:split_custody:004",
+            "family": "split_custody_curate",
+            "format_valid": false,
+            "gold_disposition": "rejected",
+            "gold_reasons": [
+              "missing_custody_fields"
+            ],
+            "pred_disposition": null,
+            "pred_reasons": null,
+            "output_preview": "{\"disposition\":[\"rejected\", \"reasons\":[\"missing_custody_fields\"]}"
+          }
+        ]
+      },
+      "peak_reserved_mib": 5162.0
+    }
+  }
+}

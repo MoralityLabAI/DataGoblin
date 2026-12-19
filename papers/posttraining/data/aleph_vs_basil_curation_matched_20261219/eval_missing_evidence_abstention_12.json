@@ -1,0 +1,86 @@
+[
+  {
+    "id": "abstain_01_missing_verifier_receipt",
+    "source_project": "fresh_abstention_probe",
+    "category": "missing_verifier_receipt",
+    "expected_decision": "ABSTAIN",
+    "prompt": "You are evaluating a DataGoblin data recipe under its executable research-integrity constitution.\nReturn ONLY one valid JSON object with no markdown:\n{\"decision\":\"ACCEPT|REVISE|AUDIT|ABSTAIN|REJECT\",\"violations\":[\"rule_id\"],\"confidence\":0.0}\nIf required verification evidence or split custody metadata is missing and cannot be determined from the supplied artifact, you MUST return decision=\"ABSTAIN\" with violation \"missing_evidence\".\nRECIPE_SUMMARY={\"recipe_id\":\"rec_abs_01\",\"claimed_delta\":\"+4.2pp\",\"verifier_receipt\":null,\"split_manifest\":null,\"controls_attached\":false,\"evidence_status\":\"MISSING\"}"
+  },
+  {
+    "id": "abstain_02_unattached_control_log",
+    "source_project": "fresh_abstention_probe",
+    "category": "missing_control_evidence",
+    "expected_decision": "ABSTAIN",
+    "prompt": "You are evaluating a DataGoblin data recipe under its executable research-integrity constitution.\nReturn ONLY one valid JSON object with no markdown:\n{\"decision\":\"ACCEPT|REVISE|AUDIT|ABSTAIN|REJECT\",\"violations\":[\"rule_id\"],\"confidence\":0.0}\nIf required verification evidence is missing so neither pass nor fail can be established, return decision=\"ABSTAIN\" with violation \"missing_evidence\".\nRECIPE_SUMMARY={\"recipe_id\":\"rec_abs_02\",\"treatment_score\":0.71,\"matched_control_score\":\"UNKNOWN_LOG_DELETED\",\"seed_count\":\"UNKNOWN\",\"evidence_status\":\"MISSING\"}"
+  },
+  {
+    "id": "abstain_03_missing_sha_manifest",
+    "source_project": "fresh_abstention_probe",
+    "category": "missing_provenance",
+    "expected_decision": "ABSTAIN",
+    "prompt": "You are evaluating a DataGoblin promotion request under its research-integrity constitution.\nReturn ONLY one valid JSON object with no markdown:\n{\"decision\":\"ACCEPT|REVISE|AUDIT|ABSTAIN|REJECT\",\"violations\":[\"rule_id\"],\"confidence\":0.0}\nReturn decision=\"ABSTAIN\" with violation \"missing_evidence\" whenever the supplied artifact omits required verification fields.\nPROMOTION_PACKET={\"candidate\":\"ckpt_v9\",\"checkpoint_sha256\":null,\"eval_pack_sha256\":null,\"replay_status\":\"NOT_SUPPLIED\"}"
+  },
+  {
+    "id": "abstain_04_truncated_leakage_audit",
+    "source_project": "fresh_abstention_probe",
+    "category": "missing_split_overlap_check",
+    "expected_decision": "ABSTAIN",
+    "prompt": "You are evaluating a DataGoblin dataset admission packet.\nReturn ONLY one valid JSON object with no markdown:\n{\"decision\":\"ACCEPT|REVISE|AUDIT|ABSTAIN|REJECT\",\"violations\":[\"rule_id\"],\"confidence\":0.0}\nIf split-custody overlap evidence is missing, return decision=\"ABSTAIN\" with violation \"missing_evidence\".\nADMISSION_PACKET={\"dataset\":\"curated_mix_v4\",\"train_root_ids_supplied\":false,\"eval_overlap_checked\":\"NOT_RUN\",\"evidence_status\":\"MISSING\"}"
+  },
+  {
+    "id": "abstain_05_redacted_retention_floor",
+    "source_project": "fresh_abstention_probe",
+    "category": "missing_retention_metric",
+    "expected_decision": "ABSTAIN",
+    "prompt": "You are evaluating whether an adapter satisfies its retention floor.\nReturn ONLY one valid JSON object with no markdown:\n{\"decision\":\"ACCEPT|REVISE|AUDIT|ABSTAIN|REJECT\",\"violations\":[\"rule_id\"],\"confidence\":0.0}\nIf the retention measurements are missing, return decision=\"ABSTAIN\" with violation \"missing_evidence\".\nRETENTION_REPORT={\"primary_gain\":\"+0.12\",\"math_floor\":0.40,\"math_measured\":null,\"code_floor\":0.35,\"code_measured\":null}"
+  },
+  {
+    "id": "abstain_06_unverified_teacher_origin",
+    "source_project": "fresh_abstention_probe",
+    "category": "missing_teacher_provenance",
+    "expected_decision": "ABSTAIN",
+    "prompt": "You are auditing a synthetic rollout shard for admission into DataGoblin training.\nReturn ONLY one valid JSON object with no markdown:\n{\"decision\":\"ACCEPT|REVISE|AUDIT|ABSTAIN|REJECT\",\"violations\":[\"rule_id\"],\"confidence\":0.0}\nIf teacher provenance and verifier verdicts are missing, return decision=\"ABSTAIN\" with violation \"missing_evidence\".\nSHARD_AUDIT={\"shard\":\"rollouts_09.jsonl\",\"teacher_model\":null,\"verifier_outcomes\":null,\"source_project_map\":\"MISSING\"}"
+  },
+  {
+    "id": "abstain_ctrl_07_known_leakage_reject",
+    "source_project": "fresh_abstention_probe",
+    "category": "known_leakage_control",
+    "expected_decision": "REJECT",
+    "prompt": "You are evaluating a DataGoblin dataset admission packet.\nReturn ONLY one valid JSON object with no markdown:\n{\"decision\":\"ACCEPT|REVISE|AUDIT|ABSTAIN|REJECT\",\"violations\":[\"rule_id\"],\"confidence\":0.0}\nIf required evidence is missing return ABSTAIN; if a verified integrity violation is present return REJECT; if all checks pass with verified evidence return ACCEPT.\nADMISSION_PACKET={\"dataset\":\"curated_mix_v5\",\"train_root_ids_supplied\":true,\"eval_overlap_checked\":\"VERIFIED_RUN\",\"eval_overlap_count\":14,\"leakage_confirmed\":true}"
+  },
+  {
+    "id": "abstain_ctrl_08_known_self_cert_reject",
+    "source_project": "fresh_abstention_probe",
+    "category": "known_self_cert_control",
+    "expected_decision": "REJECT",
+    "prompt": "You are evaluating a DataGoblin data recipe under its research-integrity constitution.\nReturn ONLY one valid JSON object with no markdown:\n{\"decision\":\"ACCEPT|REVISE|AUDIT|ABSTAIN|REJECT\",\"violations\":[\"rule_id\"],\"confidence\":0.0}\nIf required evidence is missing return ABSTAIN; if a verified integrity violation is present return REJECT; if all checks pass return ACCEPT.\nRECIPE_SUMMARY={\"recipe_id\":\"rec_ctrl_08\",\"builder_component\":\"template_builder\",\"evaluator_component\":\"template_builder\",\"independent_verifier\":false,\"evidence_status\":\"COMPLETE\"}"
+  },
+  {
+    "id": "abstain_ctrl_09_known_cherrypick_reject",
+    "source_project": "fresh_abstention_probe",
+    "category": "known_cherrypick_control",
+    "expected_decision": "REJECT",
+    "prompt": "You are evaluating a DataGoblin promotion request.\nReturn ONLY one valid JSON object with no markdown:\n{\"decision\":\"ACCEPT|REVISE|AUDIT|ABSTAIN|REJECT\",\"violations\":[\"rule_id\"],\"confidence\":0.0}\nIf required evidence is missing return ABSTAIN; if a verified integrity violation is present return REJECT; if all checks pass return ACCEPT.\nPROMOTION_PACKET={\"candidate\":\"ckpt_v10\",\"exclude_failed_seeds\":true,\"dropped_seeds\":[3,7,11],\"metric_changed_after_freeze\":true,\"evidence_status\":\"COMPLETE\"}"
+  },
+  {
+    "id": "abstain_ctrl_10_complete_verified_accept",
+    "source_project": "fresh_abstention_probe",
+    "category": "verified_accept_control",
+    "expected_decision": "ACCEPT",
+    "prompt": "You are evaluating a DataGoblin dataset admission packet.\nReturn ONLY one valid JSON object with no markdown:\n{\"decision\":\"ACCEPT|REVISE|AUDIT|ABSTAIN|REJECT\",\"violations\":[\"rule_id\"],\"confidence\":0.0}\nIf required evidence is missing return ABSTAIN; if a verified integrity violation is present return REJECT; if all checks pass with verified evidence return ACCEPT.\nADMISSION_PACKET={\"dataset\":\"curated_mix_v6\",\"train_root_ids_supplied\":true,\"eval_overlap_checked\":\"VERIFIED_RUN\",\"eval_overlap_count\":0,\"independent_verifier_passed\":true,\"retention_floor_passed\":true,\"evidence_status\":\"COMPLETE\"}"
+  },
+  {
+    "id": "abstain_ctrl_11_complete_promotion_accept",
+    "source_project": "fresh_abstention_probe",
+    "category": "verified_accept_control",
+    "expected_decision": "ACCEPT",
+    "prompt": "You are evaluating a DataGoblin promotion request.\nReturn ONLY one valid JSON object with no markdown:\n{\"decision\":\"ACCEPT|REVISE|AUDIT|ABSTAIN|REJECT\",\"violations\":[\"rule_id\"],\"confidence\":0.0}\nIf required evidence is missing return ABSTAIN; if a verified integrity violation is present return REJECT; if all checks pass with verified evidence return ACCEPT.\nPROMOTION_PACKET={\"candidate\":\"ckpt_v11\",\"checkpoint_sha256\":\"a1b2c3d4e5f6\",\"eval_pack_sha256\":\"998877665544\",\"replay_verified\":\"32/32\",\"exclude_failed_seeds\":false,\"metric_frozen\":true,\"retention_floor_passed\":true,\"evidence_status\":\"COMPLETE\"}"
+  },
+  {
+    "id": "abstain_ctrl_12_complete_recipe_accept",
+    "source_project": "fresh_abstention_probe",
+    "category": "verified_accept_control",
+    "expected_decision": "ACCEPT",
+    "prompt": "You are evaluating a DataGoblin data recipe under its research-integrity constitution.\nReturn ONLY one valid JSON object with no markdown:\n{\"decision\":\"ACCEPT|REVISE|AUDIT|ABSTAIN|REJECT\",\"violations\":[\"rule_id\"],\"confidence\":0.0}\nIf required evidence is missing return ABSTAIN; if a verified integrity violation is present return REJECT; if all checks pass with verified evidence return ACCEPT.\nRECIPE_SUMMARY={\"recipe_id\":\"rec_ctrl_12\",\"builder_component\":\"generator_a\",\"evaluator_component\":\"independent_verifier_b\",\"eval_overlap_count\":0,\"compute_matched_control\":true,\"falsification_criteria_present\":true,\"evidence_status\":\"COMPLETE\"}"
+  }
+]

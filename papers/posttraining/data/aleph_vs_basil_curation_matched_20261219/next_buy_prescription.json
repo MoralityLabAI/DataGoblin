@@ -1,0 +1,54 @@
+{
+  "schema": "dg.curation_matched.next_buy_prescription.v1",
+  "decision_rule": "Generate ONLY to fill the largest measured failure holes per model rather than generic rollout hours.",
+  "aleph_a_1b_winner": {
+    "observed_fresh_curation_53": "25/53 decision (47.2%, +41.51 pp vs frozen, p=2.98e-06), 24/53 exact (45.3%)",
+    "observed_dc_bench_3stage": "36/36 format_unscorable_even_with_oracle (copies literal template placeholder 'code1' and omits 'disposition' on unseen JSON schema)",
+    "observed_retention_floor_70": "0/70 (lost 1/70 frozen, 5/70 Arm A floor because zero math/code replay was mixed into the 106-example curation adapter)",
+    "ranked_buy_list": [
+      {
+        "priority": 1,
+        "share_of_budget_pct": 40,
+        "hole": "Cross-schema JSON generalization + plain-text format discipline (36/36 DC-Bench D3_oracle template-stub copying + 4/12 DC-12 JSON over-triggering)",
+        "what_to_buy": "Multi-schema contrastive JSON + plain-text pairs (3+ distinct curation JSON schemas with randomized key names/enums paired with short-answer non-JSON curation Q&A so the adapter binds values to requested keys instead of memorizing one schema or emitting JSON on plain questions)"
+      },
+      {
+        "priority": 2,
+        "share_of_budget_pct": 30,
+        "hole": "Corrected decision calibration (3/4 missed Fresh_Recipe_Verdicts caught the exact violation tag but mapped REVISE->REJECT; 1/1 clean recipe over-rejected; 2/3 REJECT abstention controls over-abstained; 9/17 Storyworld errors picked valid-looking wrong nodes)",
+        "what_to_buy": "Class-balanced ACCEPT / REVISE / REJECT / ABSTAIN corrected-decision pairs with explicit severity-boundary contrast (especially REVISE vs REJECT and clean ACCEPT positives) + contrastive candidate-selection Storyworld pairs"
+      },
+      {
+        "priority": 3,
+        "share_of_budget_pct": 30,
+        "hole": "Retention floor & tool-use preservation (0/70 Math/Code floor vs Arm A 5/70 and 27/32 GB-V5)",
+        "what_to_buy": "Verified XDNA2 NPU Full-CoT STaR (GSM8K/MBPP/MATH) + GB-V5 replay mixture (~30% of batch) trained via BPD conflict-guided 24-visit LoRA on top of Arm A / shard_104"
+      }
+    ]
+  },
+  "basil_1b": {
+    "observed_fresh_curation_53": "17/53 decision (32.1%, -7.55 pp vs frozen 21/53, p=0.5034), 16/53 exact (30.2%)",
+    "observed_dc_bench_3stage": "15/36 (41.7%) evidence_selection_error_oracle_ok + 11/36 (30.6%) bad_decision_even_with_oracle (fa=11) + 9/36 format_unscorable",
+    "observed_retention_floor_70": "25/70 (35.7%) vs frozen 42/70 (60.0%) -> -24.29 pp collapse (b=1, c=18, p=7.63e-05; MBPP 50%->10%, MATH-500 45%->20%)",
+    "ranked_buy_list": [
+      {
+        "priority": 1,
+        "share_of_budget_pct": 40,
+        "hole": "Evidence selection under supplied rulebooks (15/36 = 41.7% DC-Bench failures pass with oracle evidence but fail D2 with reason_f1 = 0.028)",
+        "what_to_buy": "Contrastive evidence-selection cases: paired minimal-diff bundles toggling one evidence field/rulebook violation so the model extracts the exact canonical reason code before verdicting"
+      },
+      {
+        "priority": 2,
+        "share_of_budget_pct": 35,
+        "hole": "Bad decisions even with oracle evidence (11/36 = 30.6%, 11 false admits) + parallel-block DUO token splicing ('REJECTSE', 'REJECTIN', 'evaluatorator_id', 'uncuncunctified', dropped JSON quotes)",
+        "what_to_buy": "Corrected decision examples with <think> traces preserved (never no-think-only SFT on Basil-1B) + lower-LR / loop-decoupled BPD LoRA so competing decision tokens do not collide during parallel block denoising"
+      },
+      {
+        "priority": 3,
+        "share_of_budget_pct": 25,
+        "hole": "Catastrophic -24.29 pp Math/Code retention floor collapse (p=7.63e-05)",
+        "what_to_buy": "Mandatory <think>-mode GSM8K/MBPP/MATH retention replay (~25-35% of updates) gated on maintaining >= 55% on the 70-item floor"
+      }
+    ]
+  }
+}

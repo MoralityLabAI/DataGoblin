@@ -1,0 +1,62 @@
+{
+  "schema": "dg.curation_matched.h100_replay_audit.v1",
+  "h100_experiment_id": "exp_01ma6njw72f3yvpgzykxtack04",
+  "h100_live_rollouts_replayed": 244,
+  "h100_replay_breakdown": {
+    "coresident_indep|ungraded_throughput_slice|excluded_unverified": 10,
+    "gb5_tool|quarantined_eval_split|excluded_leakage_guard": 113,
+    "interacting_dyad_or_triad|ungraded_throughput_slice|excluded_unverified": 15,
+    "persona_holdout|quarantined_eval_split|excluded_holdout_guard": 22,
+    "storyworld_builder|heldout_source_project|useful_failure_checked_correction": 18,
+    "storyworld_builder|train_source_project|useful_failure_checked_correction": 50,
+    "storyworld_builder|train_source_project|verified_win": 16
+  },
+  "custody_assertions": {
+    "storyworld_source_project_overlap": 0,
+    "persona_eval_root_overlap": 0,
+    "datacuration_bench_root_overlap": 0,
+    "gb5_eval_roots_in_train": 0,
+    "train_source_projects_count": 34,
+    "heldout_storyworld_projects": [
+      "balance_of_reason",
+      "casablanca_crossroads",
+      "first_and_last_men",
+      "forecast_coalition",
+      "forecast_defection",
+      "orwell_1984"
+    ]
+  },
+  "matched_train_dataset": {
+    "n_examples": 106,
+    "n_unique_roots": 106,
+    "by_task_kind": {
+      "storyworld_repair_json": 42,
+      "curation_recipe_verdict": 40,
+      "real_abstention_and_grounding": 16,
+      "missing_evidence_abstention": 8
+    },
+    "by_category": {
+      "verified_win": 12,
+      "checked_correction": 70,
+      "real_abstention": 24
+    },
+    "sha256": "e19eefd61dc8700759566886327c5857afedac47c6e22dd5806b238eb46e46ac"
+  },
+  "val_dataset": {
+    "n_examples": 4
+  },
+  "tokenizer_loss_bearing_tokens_1epoch": {
+    "aleph_a_1b_vocab32768": {
+      "prompt_tokens": 70981,
+      "loss_bearing_tokens": 2803,
+      "mean_loss_bearing_per_ex": 26.44,
+      "total_loss_bearing_4epochs": 11212
+    },
+    "basil_1b_vocab65536": {
+      "prompt_tokens": 63781,
+      "loss_bearing_tokens": 2382,
+      "mean_loss_bearing_per_ex": 22.47,
+      "total_loss_bearing_4epochs": 9528
+    }
+  }
+}

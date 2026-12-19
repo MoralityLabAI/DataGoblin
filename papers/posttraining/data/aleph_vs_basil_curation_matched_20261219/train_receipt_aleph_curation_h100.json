@@ -1,0 +1,59 @@
+{
+  "schema": "dg.curation_matched.train_receipt.v1",
+  "arm": "aleph_curation_h100",
+  "base_checkpoint": "aleph_a_1b_s104_native_bf16",
+  "tokenizer_vocab_size": 32768,
+  "lora_config": {
+    "rank": 16,
+    "alpha": 32.0,
+    "decouple_visits": false,
+    "special_embed_delta_rows": 16
+  },
+  "trainable_params": 10264576,
+  "optimizer_budget": {
+    "optimizer": "AdamW",
+    "lr": 0.00015,
+    "wd": 0.01,
+    "epochs": 4,
+    "grad_accum": 4,
+    "opt_steps": 106
+  },
+  "n_train_examples": 106,
+  "actual_loss_bearing_tokens_1epoch": 2803,
+  "actual_loss_bearing_tokens_total": 11212,
+  "val_ce_before": 1.93426,
+  "val_ce_after": 0.06977,
+  "special_embed_cos_before": 0.998709,
+  "special_embed_cos_after": 0.992749,
+  "peak_reserved_mib": 3890.0,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_ce": 1.15855,
+      "val_ce": 0.32393,
+      "cum_loss_bearing_tokens": 2803
+    },
+    {
+      "epoch": 2,
+      "train_ce": 0.39511,
+      "val_ce": 0.12295,
+      "cum_loss_bearing_tokens": 5606
+    },
+    {
+      "epoch": 3,
+      "train_ce": 0.19643,
+      "val_ce": 0.07522,
+      "cum_loss_bearing_tokens": 8409
+    },
+    {
+      "epoch": 4,
+      "train_ce": 0.14501,
+      "val_ce": 0.06977,
+      "cum_loss_bearing_tokens": 11212
+    }
+  ],
+  "export": {
+    "lora_bytes": 20544776,
+    "gguf_q8_bytes": 1780307840
+  }
+}
