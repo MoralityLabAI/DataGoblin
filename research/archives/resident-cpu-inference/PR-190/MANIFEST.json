@@ -1,0 +1,968 @@
+{
+  "schema": 1,
+  "source_pr": 190,
+  "source_head": "76f1bca1800cefed214aeb87bd65ae209aba3b20",
+  "source_base": "research/aleph-threaded-cpu-engine-20261128",
+  "files": [
+    {
+      "source": ".github/workflows/native-certstop-05.yml",
+      "sha": "626fe500c08ff93ea423cb6cafe2c6740b3ef26d",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": ".github/workflows/synval.yml",
+      "sha": "e32d5373a957d62cb4a7ec6598e40261a5ac5ef2",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/RSI_RUNTIME_01.md",
+      "sha": "b9314ee0ff44b8f05cbad4eb5219ffb4d3fbea09",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/Agonist/cpu_runner/RSI_RUNTIME_01.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "Agonist/cpu_runner/native_kernels/Cargo.toml",
+      "sha": "bd43578e07579da74aa4fcb529f197f28832709a",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/native_kernels/src/kernels.rs",
+      "sha": "55cd093d37c08d8ee457e4ead58d962db9ff5ed8",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/native_kernels/src/kernels_p16.rs",
+      "sha": "3c296beb9925b73c1e1fa311a3b1ae06d10757ef",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/native_kernels/src/lib.rs",
+      "sha": "e6e8c4c22bcdbaf5e97a428e84b2fff0c5975c12",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/native_kernels/src/model.rs",
+      "sha": "5eb94ed44c89c1fe4dbf95d9a77ca83f7b84b5b0",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/native_kernels/src/pool.rs",
+      "sha": "2ed18e00ef51c62383b93acda57638ef28457b43",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/receipts/rsi-k06-real/RSI_K06_RESULTS.md",
+      "sha": "70c0c3c4c3babab14e2e05ad1c73e46262c39c51",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/Agonist/cpu_runner/receipts/rsi-k06-real/RSI_K06_RESULTS.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "Agonist/cpu_runner/receipts/rsi-k06-real/agent_search_results.json",
+      "sha": "e2e193ee48989d82ffb87d9bda5cf83c34ec1faa",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/receipts/rsi-k06-real/candidate_ledger.json",
+      "sha": "23cdec4c79c615da7041cfe782f6b2429ae75d94",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/receipts/rsi-k06-real/checkpoint_identity.json",
+      "sha": "66ac8f88589756b82e80345fd06ffdd8843328b6",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/receipts/rsi-k06-real/deployment_economics.json",
+      "sha": "41f8f279c9f9c9e851d422c7869489471b1fd7db",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/receipts/rsi-k06-real/ranked_next_experiments.json",
+      "sha": "ad582ff63c8c655010d50198f7613543be66cd04",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/receipts/rsi-k06-real/resource_summary.json",
+      "sha": "d26dc9e5961ee674ffdca90a6f0e9bf53c917098",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/rsi_compare.py",
+      "sha": "9200b74b0bbb455c7011752b20aa4291f1e8600f",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/rsi_confirm.py",
+      "sha": "710026085aab956f7025b573fcd8c211b7a2deda",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/rsi_deployment.py",
+      "sha": "89f1d178059a41067e37ca52a18c754ff81ff1c6",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/rsi_export.py",
+      "sha": "888eb776ba5d215c5ff76bdc412324c12309bfe5",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/rsi_factorial.py",
+      "sha": "3ee8a4e3add36224be35618de0baebc2049dfdb3",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/rsi_fixture_benchmark.py",
+      "sha": "ce2fca11cf6244623ddfb8bae13e365451f136d0",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/rsi_handoff.py",
+      "sha": "74d8bca79421f511c89741d71b377f3232fc36cc",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/rsi_host_run.py",
+      "sha": "0a24d6123da7b844e23aac40ec12754ce87a4516",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/rsi_kernel_proposal.py",
+      "sha": "4c0ffba6957d1146ba03b1f3d0c94512e7e7310e",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/rsi_runtime.py",
+      "sha": "4c2b9842e77285247d469887675eb995aeac9124",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/rsi_search.py",
+      "sha": "776542139d0ea367d21017a6d1b4a2b1734bdc8f",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/rsi_worker.py",
+      "sha": "71dff286d36a561ee808c0ed27d9a8d3078677aa",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "Agonist/cpu_runner/test_rsi_runtime.py",
+      "sha": "fa7efce0bcf229779ef0132a656628935b47513f",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "configs/hillclimb/lanes.json",
+      "sha": "32b980828b8e84164560b0ff9a2978fba3a562f6",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "papers/README.md",
+      "sha": "28c1dfd6fe7e7e70be1785d09facba60c8f4d2c1",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "papers/synthData/BIBLIOGRAPHY.md",
+      "sha": "0cae4257104ec34bac9e6a6a99bd00c1e8937f42",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "papers/synthData/RANKINGS.md",
+      "sha": "c9d7821ea7096dcf9847b9286cbe36bdc5a0cb05",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "papers/synthData/README.md",
+      "sha": "623050f5035ee862d0455bc570b46a9a3bf68fc8",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "papers/synthData/SYNVAL.md",
+      "sha": "fdb592037d92d98103f10535b969d8137957b2f9",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "tests/unit/test_hillclimb.py",
+      "sha": "eaea65d1b5faa334fdb1be91f6219b0c2b09664c",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "tests/unit/test_rlt_gym_pretrained_exit_ingest.py",
+      "sha": "4ed64557c590cf55c7bdcda19520b617a9e4b2a1",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "tests/unit/test_rsi_confirm.py",
+      "sha": "fd1529c1c0f806fff274f55e26253eae72b2d3f8",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "tests/unit/test_rsi_deployment.py",
+      "sha": "b60d06ed2bb85ccdc8cf1da777351cdd6195cf95",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "tests/unit/test_rsi_factorial.py",
+      "sha": "9bde251f2717e8f03ba2e2f69a4b2427a9a3fa44",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "tests/unit/test_rsi_handoff.py",
+      "sha": "bf399f8c0fa4e57e8caf818758527afcdace260f",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "tests/unit/test_rsi_host_run.py",
+      "sha": "1415d93f03f22c95a049eb16794eec5038d84455",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "tests/unit/test_rsi_ladder.py",
+      "sha": "7b5a380c45944f336464ba66d65f7d3d50bcfb24",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi01/README.md",
+      "sha": "f5c772c30b206641d1ab158fa2bf8c6b4068d4ef",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/rlt_gym/rsi01/README.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/rlt_gym/rsi01/diagnostics.py",
+      "sha": "3c3e277d138a4eedbfff255e6692d2abedcddb2f",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi01/pilot.py",
+      "sha": "ba36e3743e514dbe8b76c3c3a30a62d671ab3170",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi01/test_pilot.py",
+      "sha": "1382ad4bf0fb15d174d29beabe8a29403442fb4c",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi02/README.md",
+      "sha": "df13788cb6d5e410e00a49674bc51a80213df902",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/rlt_gym/rsi02/README.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/rlt_gym/rsi02/pilot.py",
+      "sha": "a7af3aef65622fbaa56cd0eb9fe092b82179eda2",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi02/prepare_requests.py",
+      "sha": "020f8c42533c5cc22204f7ac22efae13b5abe3cd",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi02/response_kl.py",
+      "sha": "ea629ae3aaa1c5bc45b2f5ba695d3191f736e2c4",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi02/test_requests.py",
+      "sha": "1db5426f686946fe3269d169c53dc9d2ccbdc5fc",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi02/test_rsi02.py",
+      "sha": "a9df6ab30e70016200c03bcfb81faa5c6417dd8b",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/RSI_RUNTIME_07_DG_RSI_03_DOSSIER.md",
+      "sha": "01fcd69b4a07cf169ee6a8d23ba20eef6af179af",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/rlt_gym/rsi03/RSI_RUNTIME_07_DG_RSI_03_DOSSIER.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/__init__.py",
+      "sha": "844f69b6705cacc99cef29292e4f60bed9415f74",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/bpd_controller.py",
+      "sha": "285212b3bbc2a680a8608a7d8fba157f09573772",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/export_streams.py",
+      "sha": "79760913967cb06d55b48dbe7bd9e8d372f59d60",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/launcher.py",
+      "sha": "f2924d756829245e2f681f1d3122a0185e96fb40",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/receipts/ranked_followup_experiments.json",
+      "sha": "3f3399037fe8b4ef7c36c08fb41aa5bd3a4200c5",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/receipts/resource_cap_summary.json",
+      "sha": "801a9fbb87401e82ee067e4b1c0a61f716191e5f",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/receipts/stage_b_reasoning_gym.json",
+      "sha": "7ced56c666592751bd2d275d0a4f3e99373c1630",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/receipts/stage_c_qualification.json",
+      "sha": "dd25c3b861a08d1456b59131cd17252c387a4fb9",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/receipts/stage_e_student_fit.json",
+      "sha": "5ce0dfc5fc25f3e6aa9f3ddfcd004b1febce5382",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/receipts/stage_f_bpd_controller.json",
+      "sha": "6a29e9f0ab9988145267d9ac1dc653efe495b1d0",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/receipts/stage_g_compactification.json",
+      "sha": "ca133153f2687277fba8afe3c6ffd7fdc535600b",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/receipts/stage_h_runtime_profiling.json",
+      "sha": "dedeed839f3f8f8f4b466e28d64ae176ea2b27b5",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/receipts/training_bank_manifest.json",
+      "sha": "af37630ac64789ca92a2677fca24c024b5060c4d",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/resident_gym.py",
+      "sha": "4f443be8782052f010461b8b9fdaddd57c08db80",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/run_dg_rsi_03.py",
+      "sha": "0d5450bbe48082e25dd6e33e3ea1c7110118f52a",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/runtime_profile.py",
+      "sha": "77d594ffd921874b9711eb4ba21518dc8652c477",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/student_fit.py",
+      "sha": "eeae050488a8db4342e6ce616b86c7539af02fc3",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/tasks_split.py",
+      "sha": "7e7650841af676d0e41a913a35cf153a6e636e2e",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi03/test_rsi03.py",
+      "sha": "26646ac37a1a1d21f8c268b8ba40acec7f2c0b16",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/DG_RSI_04_RSI_RUNTIME_08_DOSSIER.md",
+      "sha": "c3d9b382e6f709d70fb3c21187713e46639aa0ef",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/rlt_gym/rsi04/DG_RSI_04_RSI_RUNTIME_08_DOSSIER.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/__init__.py",
+      "sha": "c06e20b0c79f7e06f131e71beadfdbb6ea937eae",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/fresh_splits.py",
+      "sha": "56319a93a6a5d901a0e0e897a2148ad21ca69c77",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/model_peft.py",
+      "sha": "1cc13d367e8cf86a90ae4bc821c548e001fa0359",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/receipts/ranked_followup_experiments.json",
+      "sha": "098fcc82a15f5ab3844be42369bc4244e97bf9d3",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/receipts/resource_cap_summary.json",
+      "sha": "3495403efdece58ca3936a2e2b1af147d596cbbc",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/receipts/stage_a_rsi03_audit.json",
+      "sha": "539cfc80b6763a2d4226d6b4d19710b235f354d6",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/receipts/stage_b_competence_ladder.json",
+      "sha": "3129afd961c8a5a925172bbe6def35ac6407e8c2",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/receipts/stage_c_sft_bootstrap.json",
+      "sha": "f29f7b0f34261c5b67911aad3b1493352b318aef",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/receipts/stage_d_moving_ref_factorial.json",
+      "sha": "5fa549d9443c7bca700ea5c6248cd446f87dd092",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/receipts/stage_e_anchored_tournament.json",
+      "sha": "cc0f0f472c6f695dca40613aaa646ca5e63c617e",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/receipts/stage_f_productive_recurrence.json",
+      "sha": "47a406e539821350ba1853dca93d6e852deabf4b",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/receipts/stage_f_productive_recurrence_100m.json",
+      "sha": "1e4049b860faf60376568af18754fc97005754c7",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/receipts/stage_g_runtime_08.json",
+      "sha": "36cec71c2607ffec41156c0b6d7c892dbe357de3",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/receipts/stage_h_compactification.json",
+      "sha": "0ab4efac1da503b06019f343a36140a68088c2f2",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/receipts/stage_i_prospective_confirmation.json",
+      "sha": "9965e16532ef2308944d3ac9124007f796599915",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/run_dg_rsi_04.py",
+      "sha": "91707687c2159c2900a4e9e9a7e7cd653852fef8",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/stage_a_audit.py",
+      "sha": "1650379b218ec948d7a1c59c25a0dea1223457ed",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/stage_b_ladder.py",
+      "sha": "8774bf57f0fd260c036d331f3a5b751028152595",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/stage_cdehi_pipeline.py",
+      "sha": "a31e21f6c6529daec139af85fb2b7593896d2515",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/stage_f_productive_recurrence.py",
+      "sha": "2e393533f1ee55cd1a3a94dd511521a04f12e084",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/stage_g_runtime_08.py",
+      "sha": "fcd8c63cf3f594cc9405d4443095561693dc7525",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/rlt_gym/rsi04/test_rsi04.py",
+      "sha": "437c8cc15451bddfb0473a22838eaa40c4a250b3",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/AUTOREGRESSIVE.md",
+      "sha": "e2863122663f2db6c6f0afb0e65c0b6405603a4f",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/BRIDGE.md",
+      "sha": "50611c37912c1acfa9862ef9a9588e100bb750cb",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/CANONICAL.md",
+      "sha": "c4dc480db8a3a2b76eaa7a080b73883d1f8b9baa",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/COMPETENCE.md",
+      "sha": "302f29c8bf57a987e85a1dadfbf4be43edef0d8a",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/COMPETENCE_PRICE.md",
+      "sha": "8b517ab655d70e9e94e1e18e21a972b1b408ffba",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/COMPETENCE_PRICE.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/CROSS_DOMAIN.md",
+      "sha": "18a5e3d514342d720b35c89bfba1a8bf23117125",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/CROSS_DOMAIN.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/DECOMPOSITION.md",
+      "sha": "a54b19cec02644c6850dcc25dd8f00323ab25c39",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/DECOMPOSITION.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/DIVERSITY.md",
+      "sha": "7909b8e789d537a9d3d3e79675540db62566a2a2",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/DIVERSITY.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/DYNAMIC.md",
+      "sha": "24e6c3e5dd13a583257dfeab8e848b07dcff50a6",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/DYNAMIC.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/ENTRENCHMENT.md",
+      "sha": "bf9bdb8fd62523175a7641525fec98b5b3bbc01a",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/ENTRENCHMENT.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/FAMILY_SCREEN.md",
+      "sha": "46696154c8f4dc57ad7714d8a2f52cb10c62e9b4",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/FAMILY_SCREEN.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/GRADIENT.md",
+      "sha": "468f0747dc090d8aaf0bc9f5226c774f19d301a7",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/GRADIENT.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/HORIZON.md",
+      "sha": "99de18b069d461d105dd1ed1bf578921d7feae3a",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/HORIZON.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/JOINT.md",
+      "sha": "e5cfb0028ec6addb14f6a311296494e2b3f3f89a",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/JOINT.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/LOCALIZATION.md",
+      "sha": "c2a98549efd422009675534ff42ae13239b09a0b",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/LOCALIZATION.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/MACHINES.md",
+      "sha": "a51ad19bc25b5652357dc50567b282987065719d",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/MACHINES.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/MISTAKES.md",
+      "sha": "5d78fa10ae2d6f6dddfb6543418706ebf655f0a5",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/MISTAKES.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/PREFIX.md",
+      "sha": "72ec2219f9604ffbe6612aa22c6d126000d03422",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/PREFIX.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/README.md",
+      "sha": "d80d9a99d86112dffadede6871ef78718036fbcc",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/README.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/REPAIR.md",
+      "sha": "7c211a95be3daf1b4572097a3e62d04af7427400",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/REPAIR.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/RETENTION.md",
+      "sha": "830c3be04d362986ff5b859f17e5a7b679b0a4e9",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/RETENTION.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/SELECTION.md",
+      "sha": "4c2ca21701ce48bbcfdced2963fe81ebff84a136",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/SELECTION.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/SEQUENTIAL.md",
+      "sha": "cfb7209f6d0f0ad2c3ea5c4923638723be0e9394",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/SEQUENTIAL.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/STRATEGY.md",
+      "sha": "db308cae8ebf04179ea74898ed8f3ae7306f4bf7",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/STRATEGY.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/TRANSFER.md",
+      "sha": "4f71295bc6b4c75dfab1cf8a2f4b000e976c4e10",
+      "path": "research/archives/resident-cpu-inference/PR-190/source/training/synval/TRANSFER.md",
+      "disposition": "exact-blob"
+    },
+    {
+      "source": "training/synval/audit_joint.py",
+      "sha": "19fa26e0fdaf3d1f2a39098de839e2607de868bf",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/audit_repair_masks.py",
+      "sha": "2efba5c8046c998215df8ff3b0d991a93525fbb8",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/audit_selection.py",
+      "sha": "61c4925c8e36a6877ef6c1a1052a0883c0e18409",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/autoregressive.py",
+      "sha": "dde902aaaabc68b026f68b6e55906bab54cb73ed",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/bridge.py",
+      "sha": "139e32fe6c4c4d5c4f739d736f64883964457628",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/canonical.py",
+      "sha": "25fa71b8fa5f456606a2997712a401e5e01c49aa",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/competence.py",
+      "sha": "b766c1acc620268d02812ec8f15c18bac9112d15",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/competence_price.py",
+      "sha": "ef626d1a627973aba0e3c0db18db89c4f55e96f0",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/cross_competence.py",
+      "sha": "3a764c2605762a7ea5c8fd277bf894163da19682",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/cross_domain.py",
+      "sha": "d6c507c6ccc63a50872be58500aae173c84e73f8",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/cross_world.py",
+      "sha": "26ff09fee7870663f9c5705244b65876a0bb1c4f",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/decompose.py",
+      "sha": "f45670f81235c367b8da625dc2e446d114589e53",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/decompose_risk.py",
+      "sha": "eb4d3e7cafa065b7dc62151d6033a56309bf459b",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/diversity.py",
+      "sha": "9e572444a5ae93b27f17a50883b1bd2173daa264",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/dynamic.py",
+      "sha": "257c7cb4d562e1f351ab8b275ef752c9f3289c16",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/entrenchment.py",
+      "sha": "60a359134589dfee2de70b8ade0cf331cdec14fc",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/family_screen.py",
+      "sha": "ee07cd9fdb9791f1c40b9cb8391a2e872ba05b56",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/frequency.py",
+      "sha": "c1e879461e2e2eddce56fe5bb68fb8c0a4eb2e0e",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/gradient.py",
+      "sha": "b7e66fe16dc9584b93026ba28f1f1e530604567d",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/horizon.py",
+      "sha": "4f503e9dcf0a354493e7175cb46d4ba565976301",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/joint.py",
+      "sha": "5ffad0441f2bfff1e1ff7f16b3febe4397bb58d7",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/length_control.py",
+      "sha": "5a7da2e0ce2002d882c53208e205cfee4e35fc50",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/localization.py",
+      "sha": "e349d8f005292f4f399a62cf0ed71d12811059ac",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/machine_campaign.py",
+      "sha": "b6bcb995aea345a392655830199db77e9c65d431",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/machines.py",
+      "sha": "cbd3281031d383be272025de01b85828ed81da27",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/math_encoding.py",
+      "sha": "f575d58b7762a8c4e9a8e642f11a9c714f3bfb99",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/merge.py",
+      "sha": "f568c44ee91ac0e8ebf04cb0c42629419b56a8f8",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/mistakes.py",
+      "sha": "7f36fe00c30524af1c4862423f87ff1fdcc78363",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/prefix.py",
+      "sha": "8f578e343965728ecb767eab9f8635c1c8657d80",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/proxy.py",
+      "sha": "7ffbfcfab79bea34994f02c4abd0ba82b8b53789",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/repair.py",
+      "sha": "51aa806d259a6a023cfb6c5c5b90b2661490301f",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/retention.py",
+      "sha": "75c5a7817dc959f98f9673f890ffec4bd6a89e19",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/selection.py",
+      "sha": "7df8c0dc7998f38f4ba572ecbbc33622174da03d",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/sequential.py",
+      "sha": "ecd7373ba3755a79be0d124b086f3b7271a6a3c9",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/strategy.py",
+      "sha": "9452d1118e4ad59bcce43e2e027cd32ce6a05494",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/strategy_baselines.py",
+      "sha": "daf96d5862c831b9ef1aaffc45736d046d968efe",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/strategy_world.py",
+      "sha": "4b22d99ec7a9985ccb3e9a15877ab5756481cb4e",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/summarize_horizon.py",
+      "sha": "efe3aaea828342a421f3adc6bec5f34acfa4ce94",
+      "path": null,
+      "disposition": "pinned-original-only"
+    },
+    {
+      "source": "training/synval/transfer.py",
+      "sha": "0e2ce6604871f4e763a7f2801cfb6d1ce8d5ca81",
+      "path": null,
+      "disposition": "pinned-original-only"
+    }
+  ]
+}
