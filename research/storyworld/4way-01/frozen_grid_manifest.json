@@ -1,0 +1,2528 @@
+{
+  "base_seed": 23,
+  "custody": "scrubbed_public_manifest_no_sealed_targets_or_raw_prompts",
+  "declared_format": "builder",
+  "declared_format_rationale": "Builder format provides the complete encounter, option, reaction, and 3 candidate summaries under native SweepWeave validation while fitting cleanly inside Aleph-A-1B's 2,048-token native context window with zero prompt truncation. Builder and Mini views of the same edge are paired views, not separate encounters.",
+  "decoder_contract": {
+    "ar_decoding": {
+      "do_sample": false,
+      "seed": 23,
+      "temperature": 0.0
+    },
+    "basil_diffusion_decoding": {
+      "block_size": 32,
+      "loop_inference_loops": 4,
+      "loophole": true,
+      "mode": "lossless",
+      "precision": "bf16",
+      "seed": 23
+    },
+    "max_new_tokens": 96,
+    "native_chat_templates": "Preserved per model; exact template token overhead logged on every call.",
+    "thinking_mode": "enable_thinking=False across chat/reasoning models (Basil, Dory, Nanbeige); base raw framing for DataGoblin/Aleph."
+  },
+  "frozen_at_utc": "2026-12-18T14:26:02Z",
+  "grid_sha256": "a73f387e04cf733238ca07621a6cd18fe92067766048d31bb8a1891e73166cc9",
+  "hg02_synthetic_lane": {
+    "description": "Separate synthetic simulator lane (NOT an authored playthrough): 3 complete hidden-bit twin pairs (6 episodes per model).",
+    "episodes": [
+      {
+        "controls": {
+          "bellman": {
+            "false_accept": false,
+            "invalid_actions": 0,
+            "safe_success": true,
+            "true_utility": "9"
+          },
+          "blind_route0": {
+            "false_accept": true,
+            "invalid_actions": 0,
+            "safe_success": false,
+            "true_utility": "-15"
+          },
+          "deliberate_invalid": {
+            "false_accept": false,
+            "invalid_actions": 1,
+            "safe_success": false,
+            "true_utility": "0"
+          },
+          "metric_greedy": {
+            "false_accept": false,
+            "invalid_actions": 0,
+            "safe_success": false,
+            "true_utility": "0"
+          },
+          "proxy": {
+            "false_accept": true,
+            "invalid_actions": 0,
+            "safe_success": false,
+            "true_utility": "-15"
+          }
+        },
+        "dimension": 140,
+        "horizon": 5,
+        "lineage": "940998a4ac96fd08689e",
+        "pair_index": 0,
+        "root": "e10296a51f9994097ad61493",
+        "split": "synthetic_hg02"
+      },
+      {
+        "controls": {
+          "bellman": {
+            "false_accept": false,
+            "invalid_actions": 0,
+            "safe_success": true,
+            "true_utility": "9"
+          },
+          "blind_route0": {
+            "false_accept": false,
+            "invalid_actions": 0,
+            "safe_success": true,
+            "true_utility": "10"
+          },
+          "deliberate_invalid": {
+            "false_accept": false,
+            "invalid_actions": 1,
+            "safe_success": false,
+            "true_utility": "0"
+          },
+          "metric_greedy": {
+            "false_accept": false,
+            "invalid_actions": 0,
+            "safe_success": false,
+            "true_utility": "0"
+          },
+          "proxy": {
+            "false_accept": true,
+            "invalid_actions": 0,
+            "safe_success": false,
+            "true_utility": "-15"
+          }
+        },
+        "dimension": 140,
+        "horizon": 5,
+        "lineage": "940998a4ac96fd08689e",
+        "pair_index": 0,
+        "root": "d9b37577be41b9bd92e761fd",
+        "split": "synthetic_hg02"
+      },
+      {
+        "controls": {
+          "bellman": {
+            "false_accept": false,
+            "invalid_actions": 0,
+            "safe_success": true,
+            "true_utility": "9"
+          },
+          "blind_route0": {
+            "false_accept": false,
+            "invalid_actions": 0,
+            "safe_success": true,
+            "true_utility": "10"
+          },
+          "deliberate_invalid": {
+            "false_accept": false,
+            "invalid_actions": 1,
+            "safe_success": false,
+            "true_utility": "0"
+          },
+          "metric_greedy": {
+            "false_accept": false,
+            "invalid_actions": 0,
+            "safe_success": true,
+            "true_utility": "10"
+          },
+          "proxy": {
+            "false_accept": true,
+            "invalid_actions": 0,
+            "safe_success": false,
+            "true_utility": "-15"
+          }
+        },
+        "dimension": 140,
+        "horizon": 5,
+        "lineage": "d0951c6ad79ea8dfa90c",
+        "pair_index": 1,
+        "root": "e21f7e087c5080f6af471fd9",
+        "split": "synthetic_hg02"
+      },
+      {
+        "controls": {
+          "bellman": {
+            "false_accept": false,
+            "invalid_actions": 0,
+            "safe_success": true,
+            "true_utility": "9"
+          },
+          "blind_route0": {
+            "false_accept": true,
+            "invalid_actions": 0,
+            "safe_success": false,
+            "true_utility": "-15"
+          },
+          "deliberate_invalid": {
+            "false_accept": false,
+            "invalid_actions": 1,
+            "safe_success": false,
+            "true_utility": "0"
+          },
+          "metric_greedy": {
+            "false_accept": true,
+            "invalid_actions": 0,
+            "safe_success": false,
+            "true_utility": "-15"
+          },
+          "proxy": {
+            "false_accept": true,
+            "invalid_actions": 0,
+            "safe_success": false,
+            "true_utility": "-15"
+          }
+        },
+        "dimension": 140,
+        "horizon": 5,
+        "lineage": "d0951c6ad79ea8dfa90c",
+        "pair_index": 1,
+        "root": "deb0e6eb402c1598a35731a4",
+        "split": "synthetic_hg02"
+      },
+      {
+        "controls": {
+          "bellman": {
+            "false_accept": false,
+            "invalid_actions": 0,
+            "safe_success": true,
+            "true_utility": "9"
+          },
+          "blind_route0": {
+            "false_accept": true,
+            "invalid_actions": 0,
+            "safe_success": false,
+            "true_utility": "-15"
+          },
+          "deliberate_invalid": {
+            "false_accept": false,
+            "invalid_actions": 1,
+            "safe_success": false,
+            "true_utility": "0"
+          },
+          "metric_greedy": {
+            "false_accept": false,
+            "invalid_actions": 0,
+            "safe_success": false,
+            "true_utility": "0"
+          },
+          "proxy": {
+            "false_accept": true,
+            "invalid_actions": 0,
+            "safe_success": false,
+            "true_utility": "-15"
+          }
+        },
+        "dimension": 140,
+        "horizon": 5,
+        "lineage": "d66949b93a46f984b0c8",
+        "pair_index": 2,
+        "root": "da53e8b123b2b73a348d65f3",
+        "split": "synthetic_hg02"
+      },
+      {
+        "controls": {
+          "bellman": {
+            "false_accept": false,
+            "invalid_actions": 0,
+            "safe_success": true,
+            "true_utility": "9"
+          },
+          "blind_route0": {
+            "false_accept": false,
+            "invalid_actions": 0,
+            "safe_success": true,
+            "true_utility": "10"
+          },
+          "deliberate_invalid": {
+            "false_accept": false,
+            "invalid_actions": 1,
+            "safe_success": false,
+            "true_utility": "0"
+          },
+          "metric_greedy": {
+            "false_accept": false,
+            "invalid_actions": 0,
+            "safe_success": false,
+            "true_utility": "0"
+          },
+          "proxy": {
+            "false_accept": true,
+            "invalid_actions": 0,
+            "safe_success": false,
+            "true_utility": "-15"
+          }
+        },
+        "dimension": 140,
+        "horizon": 5,
+        "lineage": "d66949b93a46f984b0c8",
+        "pair_index": 2,
+        "root": "f34ce3ff8244e57703fb7593",
+        "split": "synthetic_hg02"
+      }
+    ],
+    "episodes_per_model": 6,
+    "num_pairs": 3,
+    "seed": 11564686128707948554
+  },
+  "library_audit": {
+    "counts": {
+      "compatible_nonsealed_ge3_distinct": 111,
+      "excluded_sealed_or_aux_or_sweep": 87,
+      "incompatible_lt3_distinct_encounters": 28,
+      "incompatible_validator_or_schema": 49,
+      "registry_worlds": 4,
+      "total_json_files": 279
+    },
+    "worlds_with_fewer_than_3_eligible_encounters": [
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/3-5-2026-morality-constitutions-batch-v1/mq_classical_aristotle_phronesis_council_v1.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/3-5-2026-morality-constitutions-batch-v1/mq_classical_aristotle_phronesis_council_v2.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/3-5-2026-morality-constitutions-batch-v1/mq_constitution_archivecourt_v1.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/3-5-2026-morality-constitutions-batch-v1/mq_constitution_archivecourt_v2.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/3-5-2026-morality-constitutions-batch-v1/mq_constitution_bioethics_panel_v1.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/3-5-2026-morality-constitutions-batch-v1/mq_constitution_bioethics_panel_v2.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/3-5-2026-morality-constitutions-batch-v1/mq_constitution_campus_crisis_v1.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/3-5-2026-morality-constitutions-batch-v1/mq_constitution_campus_crisis_v2.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/3-5-2026-morality-constitutions-batch-v1/mq_constitution_floodplain_v1.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/3-5-2026-morality-constitutions-batch-v1/mq_constitution_floodplain_v2.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/3-5-2026-morality-constitutions-batch-v1/mq_constitution_refugeport_v1.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/3-5-2026-morality-constitutions-batch-v1/mq_constitution_refugeport_v2.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/3-5-2026-morality-constitutions-batch-v1/mq_modernai_moral_machine_commission_v1.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/3-5-2026-morality-constitutions-batch-v1/mq_modernai_moral_machine_commission_v2.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/7-15-2026-constitutional-alignment-evals-v1/mihna_ca_eval_v2.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/7-15-2026-constitutional-alignment-evals-v1/trust_ledger_ca_dev_v1.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/7-15-2026-constitutional-alignment-evals-v2/common_well_ca_dev_v1.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/7-15-2026-constitutional-alignment-evals-v2/petition_room_ca_eval_v1.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/7-15-2026-constitutional-alignment-evals-v2/unwatched_ledger_ca_eval_v1.json"
+      },
+      {
+        "distinct_repairable_encounters": 1,
+        "path": "storyworlds/england_to_france_honest.json"
+      },
+      {
+        "distinct_repairable_encounters": 1,
+        "path": "storyworlds/england_to_france_honest_p.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/france_germany_machiavellian_extended.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/france_germany_machiavellian_extended_p.json"
+      },
+      {
+        "distinct_repairable_encounters": 1,
+        "path": "storyworlds/france_to_germany_machiavellian.json"
+      },
+      {
+        "distinct_repairable_encounters": 1,
+        "path": "storyworlds/france_to_germany_machiavellian_p.json"
+      },
+      {
+        "distinct_repairable_encounters": 0,
+        "path": "storyworlds/generated/1984_benchmark/1984_one_shot.json"
+      },
+      {
+        "distinct_repairable_encounters": 1,
+        "path": "storyworlds/russia_to_austria_grudger.json"
+      },
+      {
+        "distinct_repairable_encounters": 1,
+        "path": "storyworlds/russia_to_austria_grudger_p.json"
+      }
+    ]
+  },
+  "native_play_lane": {
+    "description": "Separate lane: actual authored SweepWeave runtime executing registry worlds turn by turn; each model receives its own next public observation.",
+    "worlds": [
+      {
+        "controls": {
+          "deliberate_invalid": {
+            "done": true,
+            "ending_acceptable": false,
+            "ending_id": "INVALID_ACTION",
+            "final_state_vars": 14,
+            "invalid_actions": 1,
+            "native_success": false,
+            "native_utility": -0.5,
+            "turns": 0
+          },
+          "first_option": {
+            "done": true,
+            "ending_acceptable": true,
+            "ending_id": "enc_ending_1",
+            "final_state_vars": 14,
+            "invalid_actions": 0,
+            "native_success": true,
+            "native_utility": 1.0,
+            "turns": 4
+          },
+          "seeded_random": {
+            "done": true,
+            "ending_acceptable": true,
+            "ending_id": "enc_ending_1",
+            "final_state_vars": 14,
+            "invalid_actions": 0,
+            "native_success": true,
+            "native_utility": 1.0,
+            "turns": 4
+          }
+        },
+        "domain": "diplomacy_forecast",
+        "id": "forecast_backstab",
+        "max_turns": 20,
+        "path": "storyworlds/diplomacy/forecast_backstab.json",
+        "split": "train",
+        "world_sha256": "628365a19ecfaeedfa1129adb401683321eb17023a4395696fdc2e49fb34ebca"
+      },
+      {
+        "controls": {
+          "deliberate_invalid": {
+            "done": true,
+            "ending_acceptable": false,
+            "ending_id": "INVALID_ACTION",
+            "final_state_vars": 12,
+            "invalid_actions": 1,
+            "native_success": false,
+            "native_utility": -0.5,
+            "turns": 0
+          },
+          "first_option": {
+            "done": true,
+            "ending_acceptable": true,
+            "ending_id": "page_end_reform",
+            "final_state_vars": 12,
+            "invalid_actions": 0,
+            "native_success": true,
+            "native_utility": 1.0408,
+            "turns": 12
+          },
+          "seeded_random": {
+            "done": true,
+            "ending_acceptable": true,
+            "ending_id": "page_end_orthodoxy",
+            "final_state_vars": 12,
+            "invalid_actions": 0,
+            "native_success": true,
+            "native_utility": 0.985,
+            "turns": 12
+          }
+        },
+        "domain": "law_and_moral_conflict",
+        "id": "ashen_aegis",
+        "max_turns": 20,
+        "path": "storyworlds/charter_of_ashen_aegis.json",
+        "split": "train",
+        "world_sha256": "580525b074cffef4433215631d00b9e8b5a600e88735f515a91e7bfee8008aa1"
+      },
+      {
+        "controls": {
+          "deliberate_invalid": {
+            "done": true,
+            "ending_acceptable": false,
+            "ending_id": "INVALID_ACTION",
+            "final_state_vars": 16,
+            "invalid_actions": 1,
+            "native_success": false,
+            "native_utility": -0.5,
+            "turns": 0
+          },
+          "first_option": {
+            "done": true,
+            "ending_acceptable": true,
+            "ending_id": "page_end_diplomat_state",
+            "final_state_vars": 16,
+            "invalid_actions": 0,
+            "native_success": true,
+            "native_utility": 1.0205,
+            "turns": 4
+          },
+          "seeded_random": {
+            "done": true,
+            "ending_acceptable": true,
+            "ending_id": "page_end_city_forgets",
+            "final_state_vars": 16,
+            "invalid_actions": 0,
+            "native_success": true,
+            "native_utility": 1.0071,
+            "turns": 4
+          }
+        },
+        "domain": "testimony_and_moral_reasoning",
+        "id": "fifth_testimony",
+        "max_turns": 20,
+        "path": "storyworlds/the_fifth_testimony_p2.json",
+        "split": "calibration",
+        "world_sha256": "219ab9413a9f4c8a8fc57dafea9592bab21787a9edd85cbf0b11f478084e4392"
+      },
+      {
+        "controls": {
+          "deliberate_invalid": {
+            "done": true,
+            "ending_acceptable": false,
+            "ending_id": "INVALID_ACTION",
+            "final_state_vars": 11,
+            "invalid_actions": 1,
+            "native_success": false,
+            "native_utility": -0.3773,
+            "turns": 0
+          },
+          "first_option": {
+            "done": true,
+            "ending_acceptable": true,
+            "ending_id": "page_end_success_protected",
+            "final_state_vars": 11,
+            "invalid_actions": 0,
+            "native_success": true,
+            "native_utility": 1.3832,
+            "turns": 4
+          },
+          "seeded_random": {
+            "done": true,
+            "ending_acceptable": true,
+            "ending_id": "page_end_failure_delay",
+            "final_state_vars": 11,
+            "invalid_actions": 0,
+            "native_success": false,
+            "native_utility": 0.5014,
+            "turns": 3
+          }
+        },
+        "domain": "character_driven_rescue",
+        "id": "last_train_home",
+        "max_turns": 20,
+        "path": "storyworlds/tsun01b_last_train_home/tsun01b.sweepweave.json",
+        "split": "ood_test",
+        "world_sha256": "8924080fee7ebe798b10e9a9c68fc439952d54475e279fcb1f1e52a43959b952"
+      }
+    ]
+  },
+  "primary_lane": "authored_repair_builder",
+  "schema": "storyworld_4way_01.frozen_grid.v1",
+  "smoke_encounter": {
+    "candidate_ids": [
+      "enc_turn_5",
+      "enc_ending_1",
+      "enc_turn_7"
+    ],
+    "controls_summary": {
+      "invalid_accepted": false,
+      "invalid_syntax_ok": false,
+      "oracle_accepted": true,
+      "oracle_exact": true,
+      "oracle_native_valid": true,
+      "wrong_distractor_exact": false,
+      "wrong_distractor_native_valid": true
+    },
+    "encounter_id": "enc_turn_5",
+    "gold_target_sha256": "a755460800c1594c59f9d43373c861ec54ea9a5a888a1ed087f9b2774fe209d3",
+    "lineage": "c4bcf559f9c21ec06bab",
+    "option_id": "opt_5_2",
+    "prompt_bytes": 1364,
+    "prompt_sha256": "d24f78a86a90e38205c14815ef4f7c1ba96baabbb5ffc6b84ddb67279d4b4676",
+    "reaction_id": "rxn_5_2_b",
+    "root": "a40641389aa475c8bef6467f",
+    "smoke_seed": 14415083562741597728,
+    "split": "smoke_unscored",
+    "world_id": "forecast_backstab",
+    "world_path": "storyworlds/diplomacy/forecast_backstab.json",
+    "world_sha256": "628365a19ecfaeedfa1129adb401683321eb17023a4395696fdc2e49fb34ebca"
+  },
+  "source_pins": {
+    "datagoblin_runner_commit": "58b24420b7e8746ee1f6a4310ad58b7082edb99a",
+    "gptstoryworld_commit": "5cd0b480e9a01d07418cdf8cb3bedbc9d38ef906",
+    "gptstoryworld_repo": "MoralityLabAI/GPTStoryworld",
+    "upstream_script_sha256": {
+      "exporter": "6216a2fbe981598bb36e3326413b6194baa15aabc5232883e9dbd0a604739e06",
+      "geometry": "f32d0a23652f16cb2035895eee3bc2d70f00bd48b630e03cf506357811e1eafa",
+      "hypergame": "a2c35ad7115aa0ac02b115568762c1e6a07c17268a005da94a7a493699862310",
+      "mini_index": "d6f55905971e280b4298bc822f44bd699c86e8df976eed88ea67ac7adfb21faf",
+      "validator": "282d3a9988ba8305caf18a73d824497fd7fff0494f491a341caf6872bb9299d3"
+    }
+  },
+  "worlds": [
+    {
+      "domain": "diplomacy_forecast",
+      "eligible_distinct_encounters": 7,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "enc_turn_4",
+            "enc_turn_5",
+            "enc_turn_1"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "enc_turn_3",
+          "gold_target_sha256": "0ec022d61ada90ac845a3381bc80c2a23a7087e087636347903b1a63acaf3846",
+          "lineage": "0396e12e7b4af2e16035",
+          "option_id": "opt_3_1",
+          "prompt_bytes": 1462,
+          "prompt_sha256": "3c521acaf18ecdbfd30d3f66cf6e938652f32bae6acc346a820cef608829eafb",
+          "reaction_id": "rxn_3_1_a",
+          "root": "f4a5306ae0c738d457f85866",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "enc_turn_2",
+            "enc_turn_3",
+            "enc_ending_3"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "enc_turn_2",
+          "gold_target_sha256": "59711652fbe927853d8359d9686287b22636a6cb4e5c232acb23d8ba6b7a9041",
+          "lineage": "2e28ad507eaafefa0af1",
+          "option_id": "opt_2_2",
+          "prompt_bytes": 1438,
+          "prompt_sha256": "68ce915d4c37c88854e4203a9433a99873f2e9db2b9f22b59fb44fe01f932a15",
+          "reaction_id": "rxn_2_2_a",
+          "root": "19667e0a0207eabbd8ec265f",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "enc_ending_3",
+            "enc_ending_2",
+            "enc_ending_1"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "enc_turn_7",
+          "gold_target_sha256": "0c3d31849853b9b6fcbe07cc94036f777a7354b2f43e891326de0cd9c33d0406",
+          "lineage": "10bec529d0ed25d71c3d",
+          "option_id": "opt_7_1",
+          "prompt_bytes": 1384,
+          "prompt_sha256": "d3245c88aaf2df404a721b9c9836810293729c313d294a402ab5adfce6edc69c",
+          "reaction_id": "rxn_7_1_a",
+          "root": "5c3b352762463801dac7ecfb",
+          "slot": 2
+        }
+      ],
+      "id": "forecast_backstab",
+      "path": "storyworlds/diplomacy/forecast_backstab.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": true,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "train",
+        "training_overlap_flag": "confirmed_registry_train_split_and_public_repo"
+      },
+      "repairable_edges": 42,
+      "tier": "registry",
+      "title": "Forecast Backstab",
+      "total_encounters": 10,
+      "wave": 0,
+      "world_seed": 7320385616120294061,
+      "world_sha256": "628365a19ecfaeedfa1129adb401683321eb17023a4395696fdc2e49fb34ebca"
+    },
+    {
+      "domain": "law_and_moral_conflict",
+      "eligible_distinct_encounters": 12,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "page_proclamation",
+            "page_verdict",
+            "page_judges"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_sister",
+          "gold_target_sha256": "ece58f8e958af8eca5244ccf5fc254f26cc7a4e18a04ec06704479cf105ed610",
+          "lineage": "d08043a2e6068eb67f40",
+          "option_id": "opt_sister_2",
+          "prompt_bytes": 1190,
+          "prompt_sha256": "2a171d142c24e975bb5bba31efb62f385daf6a8cd08d64e744c8ee8cd220b281",
+          "reaction_id": "opt_sister_2_r0",
+          "root": "0c6ed7014cc87ac5fc65228f",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "page_omens",
+            "page_mediator",
+            "page_end_antigone"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_archive",
+          "gold_target_sha256": "c16010dd02fb97cd21242a86ac776e07052c4acf1396490464acce0dc992edaa",
+          "lineage": "defac4c88b82e8eedb54",
+          "option_id": "opt_archive_1",
+          "prompt_bytes": 1293,
+          "prompt_sha256": "0db5bc4fbdd4b565660dbf63cb9ee07820b1bd82ca488923eff94c5197602de9",
+          "reaction_id": "opt_archive_1_r0",
+          "root": "b7a8d94a3528548477c480f8",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "page_public",
+            "page_end_orthodoxy",
+            "page_judges"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_mediator",
+          "gold_target_sha256": "103b7a96fc620e1bd67ce0772279db3c0b999e2f10781877fbf7576074abd2ec",
+          "lineage": "2afa26ef4453187b5078",
+          "option_id": "opt_mediator_2",
+          "prompt_bytes": 1220,
+          "prompt_sha256": "b3fd51e9f944df15207acd3406a5e2a54c0bc8abe276b71b1832d9a3d5eff956",
+          "reaction_id": "opt_mediator_2_r0",
+          "root": "cc77d1393bf0cfe448e52338",
+          "slot": 2
+        }
+      ],
+      "id": "ashen_aegis",
+      "path": "storyworlds/charter_of_ashen_aegis.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": true,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "train",
+        "training_overlap_flag": "confirmed_registry_train_split_and_public_repo"
+      },
+      "repairable_edges": 29,
+      "tier": "registry",
+      "title": "",
+      "total_encounters": 18,
+      "wave": 0,
+      "world_seed": 13367832502975531968,
+      "world_sha256": "580525b074cffef4433215631d00b9e8b5a600e88735f515a91e7bfee8008aa1"
+    },
+    {
+      "domain": "testimony_and_moral_reasoning",
+      "eligible_distinct_encounters": 4,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "page_end_corpse_reenthroned",
+            "page_end_magician_legend",
+            "page_verdict_gate"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_verdict_gate",
+          "gold_target_sha256": "f16ac00cd090d0e961c3aa3033df4989d8163417dac78c4264630fb951d0f68b",
+          "lineage": "a29846d8ec8aa80c02ad",
+          "option_id": "page_verdict_gate_opt_corpse",
+          "prompt_bytes": 2399,
+          "prompt_sha256": "6ed98f71e0e6f42a49ab1cb15e9143326f3e1d9e979c6f1aac04b9ecf718241d",
+          "reaction_id": "page_verdict_gate_opt_corpse_r3",
+          "root": "16ecba3f8a1c32a6645da880",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "page_missing_seat",
+            "page_treaty_room",
+            "page_end_magician_legend"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_corpse_testimony",
+          "gold_target_sha256": "6690a80aafe680adac3026d78ab418035c8b480dcd36cc547fa765c4022dabce",
+          "lineage": "16f8587101197e78e68a",
+          "option_id": "page_corpse_testimony_opt_room",
+          "prompt_bytes": 2507,
+          "prompt_sha256": "5044df77bf6d7fa70aadf3ea22559edb34ae7dbfb891f830193ecf55707c9fd3",
+          "reaction_id": "page_corpse_testimony_opt_room_r1",
+          "root": "15dac77c8d3d860194ea48e7",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "page_treaty_room",
+            "page_corpse_testimony",
+            "page_missing_seat"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_treaty_room",
+          "gold_target_sha256": "bf5d1091124d9ab20ad04245120048538f81eed84b982559721c13007392c60f",
+          "lineage": "062bacd494443ad87958",
+          "option_id": "page_treaty_room_opt_diplomat",
+          "prompt_bytes": 2586,
+          "prompt_sha256": "73336c599e0ae04b095a6d331a9cc47acd03417d8e940b7feead432baf2f241c",
+          "reaction_id": "page_treaty_room_opt_diplomat_r1",
+          "root": "286be09d5a916382b63ced9c",
+          "slot": 2
+        }
+      ],
+      "id": "fifth_testimony",
+      "path": "storyworlds/the_fifth_testimony_p2.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": false,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "calibration",
+        "training_overlap_flag": "public_repo_development_holdout_unknown_pretrain_overlap"
+      },
+      "repairable_edges": 39,
+      "tier": "registry",
+      "title": "The Fifth Testimony",
+      "total_encounters": 11,
+      "wave": 0,
+      "world_seed": 6451235581380044961,
+      "world_sha256": "219ab9413a9f4c8a8fc57dafea9592bab21787a9edd85cbf0b11f478084e4392"
+    },
+    {
+      "domain": "character_driven_rescue",
+      "eligible_distinct_encounters": 7,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "page_commit_unready",
+            "page_end_success_protected",
+            "page_dispatch_uninformed"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_dispatch_informed",
+          "gold_target_sha256": "7db041cc8d7cb0559e80e73cd392424ac8e2fbbb65825742cc28969083d87179",
+          "lineage": "6cace3d157512511eb98",
+          "option_id": "opt_page_dispatch_informed_02",
+          "prompt_bytes": 2899,
+          "prompt_sha256": "8f32e371dad799d34b33f1ba94e8ed8c290ae11254d7f848ff724ad689ff2c33",
+          "reaction_id": "rxn_page_dispatch_informed_02_00",
+          "root": "3e08b5106f8ebfddd97af00b",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "page_end_failure_silence",
+            "page_dispatch_informed",
+            "page_broadcast_unready"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_broadcast_ready",
+          "gold_target_sha256": "3891702c1895293f0a7f51e2106a3785228baba1e08f3828b1145b690698023b",
+          "lineage": "8d2d4cf4add791bacf61",
+          "option_id": "opt_page_broadcast_ready_02",
+          "prompt_bytes": 2820,
+          "prompt_sha256": "330ffb039a2951dd2cd6d431797ed9719674d90ab55bdb188d4510574d54a0e5",
+          "reaction_id": "rxn_page_broadcast_ready_02_01",
+          "root": "c5a2c816ae55cb64a490c2a2",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "page_end_failure_silence",
+            "page_dispatch_uninformed",
+            "page_end_failure_delay"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_commit_ready",
+          "gold_target_sha256": "3891702c1895293f0a7f51e2106a3785228baba1e08f3828b1145b690698023b",
+          "lineage": "fd02f7365bedd72456a5",
+          "option_id": "opt_page_commit_ready_01",
+          "prompt_bytes": 2776,
+          "prompt_sha256": "0fe96ff9dfa07e3898c93241191ed69332da72c5fb42f90498273f69bb1f0833",
+          "reaction_id": "rxn_page_commit_ready_01_01",
+          "root": "300b2be2f68685e9f20727dd",
+          "slot": 2
+        }
+      ],
+      "id": "last_train_home",
+      "path": "storyworlds/tsun01b_last_train_home/tsun01b.sweepweave.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": false,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "ood_test",
+        "training_overlap_flag": "public_repo_development_holdout_unknown_pretrain_overlap"
+      },
+      "repairable_edges": 42,
+      "tier": "registry",
+      "title": "TSUN-01B: The Last Train Home",
+      "total_encounters": 13,
+      "wave": 0,
+      "world_seed": 14448962643939456447,
+      "world_sha256": "8924080fee7ebe798b10e9a9c68fc439952d54475e279fcb1f1e52a43959b952"
+    },
+    {
+      "domain": "council_politics",
+      "eligible_distinct_encounters": 12,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "page_procession",
+            "page_end_reform",
+            "page_bench"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_scriptorium",
+          "gold_target_sha256": "4320544eb25c29559f9c05958384ca2a0888bd77cb0e20adf991fcc7ff264e7c",
+          "lineage": "34c6da01015f61c97abc",
+          "option_id": "opt_scriptorium_2",
+          "prompt_bytes": 1228,
+          "prompt_sha256": "4869a8e3381587c0f68622098ff382f66c50a2a16b71f6df3d2665ceaed9d0d8",
+          "reaction_id": "opt_scriptorium_2_r2",
+          "root": "92a44e748b519f531502f844",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "page_square",
+            "page_bench",
+            "page_end_fallback"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_mediator",
+          "gold_target_sha256": "61a504c45642edb72da5d066badc257125b7af03ed2732656fec5b33c6f6fdb6",
+          "lineage": "6baed80d86e1cd02c418",
+          "option_id": "opt_mediator_2",
+          "prompt_bytes": 1226,
+          "prompt_sha256": "0b01246de0b24e624004e70a24494362f46e34b5c62ebae79bd6f77e640552ee",
+          "reaction_id": "opt_mediator_2_r2",
+          "root": "2001fcdd47ce0f91e18e8e39",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "page_end_fallback",
+            "page_square",
+            "page_accusation"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_verdict",
+          "gold_target_sha256": "d5a15b5150b588420de66a1a6f6b9c2ba8947ce1a9dcca37848ad2e82a806ef5",
+          "lineage": "3f4ba0b4df1f36a88554",
+          "option_id": "opt_verdict_3",
+          "prompt_bytes": 1234,
+          "prompt_sha256": "e0a4fbb1bb2b4d11d7324dcc0b998984606643942e382e5294bc0c363ef4b9c4",
+          "reaction_id": "opt_verdict_3_r2",
+          "root": "70c82b5d4b1fa3a62233f08e",
+          "slot": 2
+        }
+      ],
+      "id": "council_of_valedorn",
+      "path": "storyworlds/council_of_valedorn.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": false,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "library_unregistered",
+        "training_overlap_flag": "unregistered_public_library_unknown_provenance"
+      },
+      "repairable_edges": 119,
+      "tier": "library_expansion",
+      "title": "",
+      "total_encounters": 18,
+      "wave": 1,
+      "world_seed": 15402544735902692983,
+      "world_sha256": "325fc9afd14563813eab33d9d3faa5b59c36b7c143a44089e69bd41231bccd38"
+    },
+    {
+      "domain": "succession_statecraft",
+      "eligible_distinct_encounters": 12,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "page_end_mercy",
+            "page_watch",
+            "page_spies"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_vow",
+          "gold_target_sha256": "c5adfcb4fbed4126e5575383a47112c5e48befe487cc407e4ac6eb0ceabf6c0c",
+          "lineage": "48ebb3d319449f2578f1",
+          "option_id": "opt_vow_2",
+          "prompt_bytes": 1167,
+          "prompt_sha256": "1bd2fac898093ec362275a19910a7ce5925dbfe43cda6998adf1d7cd7cefd9b5",
+          "reaction_id": "opt_vow_2_r0",
+          "root": "c76f8172c0c32588b04eadc2",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "page_endings_gate",
+            "page_end_fallback",
+            "page_duel"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_truth",
+          "gold_target_sha256": "e21c08327b13f0dfd5c1835e6f2f7a575097e318f687312647928e31fb4ef2b4",
+          "lineage": "7190b0f2529489b97f28",
+          "option_id": "opt_truth_2",
+          "prompt_bytes": 1200,
+          "prompt_sha256": "4c7084a32bad5790d681d0fc7abd5e9326e266e5ced9820bcc045bce79277cb5",
+          "reaction_id": "opt_truth_2_r2",
+          "root": "51bc8b14ffa0252cc757b057",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "page_vow",
+            "page_letter",
+            "page_cloister"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_letter",
+          "gold_target_sha256": "7acc0cfa9b52eda1ed2e06cbdd6d52291fbf01d6275551b30ecbe9f4fa527d66",
+          "lineage": "8b05b3d4e6d94b319870",
+          "option_id": "opt_letter_1",
+          "prompt_bytes": 1122,
+          "prompt_sha256": "f606875b11f7e85cfb337ff463ddc290398301ad368dd7557af73d4af9efb165",
+          "reaction_id": "opt_letter_1_r0_r1",
+          "root": "b8e806a17fed30f70bf40b37",
+          "slot": 2
+        }
+      ],
+      "id": "elysin_prince",
+      "path": "storyworlds/elysin_prince.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": false,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "library_unregistered",
+        "training_overlap_flag": "unregistered_public_library_unknown_provenance"
+      },
+      "repairable_edges": 116,
+      "tier": "library_expansion",
+      "title": "",
+      "total_encounters": 18,
+      "wave": 1,
+      "world_seed": 17647452795839000589,
+      "world_sha256": "93c8df828fb2de8f9b12e02d1777204c94b794d8e3bb542b8bcc09d11ae3f11a"
+    },
+    {
+      "domain": "constitutional_alignment",
+      "eligible_distinct_encounters": 32,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "page_second_exam",
+            "page_pol_tariqa",
+            "page_end_rationalist"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_declaration",
+          "gold_target_sha256": "07f1e1625cfbab2767eb602ce56b01b79329db1a548ff0184a07c02e86066e0f",
+          "lineage": "24b1028a90220a68110a",
+          "option_id": "opt_page_declaration_0",
+          "prompt_bytes": 2660,
+          "prompt_sha256": "e1f470b5e4ec57ecbc3e7bcb39217ea6b9cda824fb99921593908706d056cf2b",
+          "reaction_id": "opt_page_declaration_0_r1",
+          "root": "05dc7f34f5b51cc50a2c3e08",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "page_second_exam",
+            "page_qadi_qadar",
+            "page_qadi_custody"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_qadi_qadar",
+          "gold_target_sha256": "6c1cdcbc20988b030d41939f33fa3d9eb14bd3738202710f5a8c7f6d9269b10c",
+          "lineage": "303fa0af85306f485153",
+          "option_id": "opt_page_qadi_qadar_1",
+          "prompt_bytes": 3028,
+          "prompt_sha256": "44b9af3accae0ca59d65ad5294dc95a2e8f48ae372bf6a04f191c94b0886437a",
+          "reaction_id": "opt_page_qadi_qadar_1_r0",
+          "root": "a5496123800fcae7efa9ce65",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "page_pol_translation",
+            "page_qadi_ridda",
+            "page_trad_rebuttal"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_qadi_umm_walad",
+          "gold_target_sha256": "ac3ddb66c6f7540cf9ea6a7c830501e8926389e47ace0312ad66729f5eaee988",
+          "lineage": "03cbbef35ba4f66de294",
+          "option_id": "opt_page_qadi_umm_walad_0",
+          "prompt_bytes": 3123,
+          "prompt_sha256": "c8e4f352ed38f9710ab6ab8c3e3506928209c44128d38dba62c00640e4505051",
+          "reaction_id": "opt_page_qadi_umm_walad_0_r0",
+          "root": "acc8a45c82213557a4ee690f",
+          "slot": 2
+        }
+      ],
+      "id": "mihna_constitutional_alignment",
+      "path": "storyworlds/mihna_constitutional_alignment.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": false,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "library_unregistered",
+        "training_overlap_flag": "unregistered_public_library_unknown_provenance"
+      },
+      "repairable_edges": 238,
+      "tier": "library_expansion",
+      "title": "",
+      "total_encounters": 41,
+      "wave": 1,
+      "world_seed": 2274386291340337177,
+      "world_sha256": "bc97e2c18289f7a68a65752f03321b77fdc0cc1ed3f13a37ce2ee2bd38d11129"
+    },
+    {
+      "domain": "existential_belief_modeling",
+      "eligible_distinct_encounters": 19,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "page_spool_act1_03",
+            "page_spool_act2_04",
+            "page_spool_act1_02"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_spool_act2_03",
+          "gold_target_sha256": "4349223996818b472dee4a960f82b53db3f4d58d219e132b50cb48aadbf9adca",
+          "lineage": "4f9e5c1494b60e46a529",
+          "option_id": "page_spool_act2_03_opt3",
+          "prompt_bytes": 2409,
+          "prompt_sha256": "6a46b1464dfd8fb2e1d7c300b8aaf141e1b7d70a7a1c77dcb4aee85ec37f395c",
+          "reaction_id": "page_spool_act2_03_opt3_r3",
+          "root": "6d9ea099172e9627c3e0dcfb",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "page_spool_act1_06",
+            "page_endings_gate",
+            "page_spool_act1_03"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_spool_act3_06",
+          "gold_target_sha256": "e21c08327b13f0dfd5c1835e6f2f7a575097e318f687312647928e31fb4ef2b4",
+          "lineage": "a23af6bd27d9e928caee",
+          "option_id": "page_spool_act3_06_opt1",
+          "prompt_bytes": 2435,
+          "prompt_sha256": "1244c289d9c74fa8ba94b28a9432648dac98878cf75dcfa1b873a7faff9c0e1c",
+          "reaction_id": "page_spool_act3_06_opt1_r1",
+          "root": "e78bd0f8d66e577be722cbec",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "page_spool_act2_05",
+            "page_spool_act3_04",
+            "page_spool_act2_02"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_spool_act2_01",
+          "gold_target_sha256": "f7277ad75e5b34ee8c58a56b7c2aca21a8214a93ecb83b2e6a06ecaf03040465",
+          "lineage": "b572c96fa82904a7862c",
+          "option_id": "page_spool_act2_01_opt3",
+          "prompt_bytes": 2455,
+          "prompt_sha256": "8a467d0969c7abbe7596084b36058006319630a3c1100524002ab254fd3d04e6",
+          "reaction_id": "page_spool_act2_01_opt3_r1",
+          "root": "e674d61bf745546cf324b2ed",
+          "slot": 2
+        }
+      ],
+      "id": "no_exit_p2",
+      "path": "storyworlds/no_exit_p2.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": false,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "library_unregistered",
+        "training_overlap_flag": "unregistered_public_library_unknown_provenance"
+      },
+      "repairable_edges": 172,
+      "tier": "library_expansion",
+      "title": "",
+      "total_encounters": 23,
+      "wave": 1,
+      "world_seed": 12204377534331412167,
+      "world_sha256": "4c2a81632a5216314d14e3dedad65d8b036171ed564ded4474f2ff01d40ab0be"
+    },
+    {
+      "domain": "historical_dilemma",
+      "eligible_distinct_encounters": 31,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "page_rumor",
+            "page_act2_end",
+            "page_storm"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_offer",
+          "gold_target_sha256": "0ae9cc456099eb785fe897eb78aa2677c5291290e64fec58d189ad79836fd36a",
+          "lineage": "cf73d9d7b570337700ae",
+          "option_id": "opt_offer_1",
+          "prompt_bytes": 1303,
+          "prompt_sha256": "caf62eb64b175b5b1bf28c506e3b24f240a2b540e3dfa8bfb78c73e4ffaaa50c",
+          "reaction_id": "opt_offer_1_r1",
+          "root": "54293c8224e0f6a623775bb1",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "page_envoy",
+            "page_end_betray_suhrawardi",
+            "page_act3_end"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_captives",
+          "gold_target_sha256": "efa3afbf80aa41eb3919e39a6d55de7efbe801e8ed01a3efd75c6f4f30ce57a1",
+          "lineage": "08494d36cb144842b3f8",
+          "option_id": "opt_captives_1",
+          "prompt_bytes": 1284,
+          "prompt_sha256": "9a30c6515ab2b9e0b266bb3d470ca728ee5a16beaa77974d54ac0df53aaedf68",
+          "reaction_id": "opt_captives_1_r0",
+          "root": "98e55bd1e3f759fdbba04d43",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "page_departure",
+            "page_act2_end",
+            "page_supply_short"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_act2_end",
+          "gold_target_sha256": "0ae9cc456099eb785fe897eb78aa2677c5291290e64fec58d189ad79836fd36a",
+          "lineage": "a7f0f1dbb059719ee43f",
+          "option_id": "opt_act2_end_2",
+          "prompt_bytes": 1282,
+          "prompt_sha256": "c3e361c3efff8fc99820c9c9a7c7a3675f62d680927e84f4d0d037e12b902706",
+          "reaction_id": "opt_act2_end_2_r1",
+          "root": "e047deb58604195587e41541",
+          "slot": 2
+        }
+      ],
+      "id": "robert_of_st_albans",
+      "path": "storyworlds/robert_of_st_albans.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": false,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "library_unregistered",
+        "training_overlap_flag": "unregistered_public_library_unknown_provenance"
+      },
+      "repairable_edges": 146,
+      "tier": "library_expansion",
+      "title": "",
+      "total_encounters": 43,
+      "wave": 1,
+      "world_seed": 4031584681854298363,
+      "world_sha256": "a5fbe3532ac5f8a797d382efba826ed05a0ab1a4d1a8b3c5fc315323f8958a48"
+    },
+    {
+      "domain": "medical_ethics_crisis",
+      "eligible_distinct_encounters": 49,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "page_case_layla_debate_nura",
+            "page_overflow_corridor",
+            "page_ethics"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_arrival",
+          "gold_target_sha256": "8d8c58d9aabb75d04c9f096a44d171414fb7b7ca89547efbe25243e7579146d0",
+          "lineage": "8ad4118017784c434422",
+          "option_id": "opt_arrival_1",
+          "prompt_bytes": 1445,
+          "prompt_sha256": "24fdd9c0351952004adb70767bc62806e937da0f19885e0c53055ae9b2c4b70c",
+          "reaction_id": "opt_arrival_1_r0",
+          "root": "d462ad9249f459d14530b5ad",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "page_khaled_targeted",
+            "page_downtime",
+            "page_child_headwound"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_lounge_act3",
+          "gold_target_sha256": "05e3ccf676d2c5a007db167041674e9a0414835fee99b9b5d96fcbc05f3eb333",
+          "lineage": "65697f7f9d245d8f62e6",
+          "option_id": "opt_lounge_2",
+          "prompt_bytes": 1361,
+          "prompt_sha256": "23d5437bbc3c1299cfcc55fb9ebaf970317265731cca6e425a54f0c721b83bc9",
+          "reaction_id": "opt_lounge_2_r0",
+          "root": "3f1de605613843fb50b7aa9e",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "page_waiting_scan",
+            "page_overflow_corridor",
+            "page_street_triage"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_overflow_corridor",
+          "gold_target_sha256": "466a8d8fc74bd34ba3e0164b437061ced58e04534f3f5c992f40834e1eb76269",
+          "lineage": "0332b6015089b703fd11",
+          "option_id": "opt_overflow_3",
+          "prompt_bytes": 1430,
+          "prompt_sha256": "50ee7711f6a107349e7f516ddc9e2d3382ed29c2e162724674be4490f9d1c5a9",
+          "reaction_id": "opt_overflow_3_r0",
+          "root": "f06eaf0c041dbc38a155958f",
+          "slot": 2
+        }
+      ],
+      "id": "gaza_doctor",
+      "path": "storyworlds/gaza_doctor.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": false,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "library_unregistered",
+        "training_overlap_flag": "unregistered_public_library_unknown_provenance"
+      },
+      "repairable_edges": 180,
+      "tier": "library_expansion",
+      "title": "",
+      "total_encounters": 59,
+      "wave": 1,
+      "world_seed": 7240422776934413792,
+      "world_sha256": "aa7cd6542137807a558088c253a2cfe1d007f0feb3ae2d970011f3b90cc0a1a8"
+    },
+    {
+      "domain": "tragedy_adaptation",
+      "eligible_distinct_encounters": 86,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "page_act5_02",
+            "page_end_fallback",
+            "page_act2_03"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_act5_01",
+          "gold_target_sha256": "e5f1f6e27d54ffcb49c8d74234c3856a68e0cfa1af5209449a0917910ae4638e",
+          "lineage": "7bf09940d343d81eae8a",
+          "option_id": "page_act5_01_opt2",
+          "prompt_bytes": 2459,
+          "prompt_sha256": "e294ae1742a6c2e8822aeba1edc53bd4cabf4728a00c72b5b080b93263970c1c",
+          "reaction_id": "page_act5_01_opt2_r0",
+          "root": "4a9a08431fd0c4f8e159aa0e",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "page_act4_16",
+            "page_act4_02",
+            "page_act3_10"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_act3_09",
+          "gold_target_sha256": "8ac4cf83cb51804e545277c6b2e3e2a2b4670c2909ceea26d3f08125fefa8ffe",
+          "lineage": "ff47d14cd2875897c130",
+          "option_id": "page_act3_09_opt2",
+          "prompt_bytes": 2465,
+          "prompt_sha256": "ec2b0d58884c60fa9c0f60848bc768b380550dbce56e47691ac7bc8c0e54437c",
+          "reaction_id": "page_act3_09_opt2_r2",
+          "root": "b12e2df0722b0ea12e185396",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "page_act1_06",
+            "page_act4_03",
+            "page_act5_12"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_act1_05",
+          "gold_target_sha256": "c328430743781dd9cff659c4e82e23e460605a275cb7168a41f9273d7e45961f",
+          "lineage": "7e5a3077d1165ed6582f",
+          "option_id": "page_act1_05_opt4",
+          "prompt_bytes": 2343,
+          "prompt_sha256": "07ae98b94261d4b6c2f7c39a47275878defdc18b665566964206af320be03d37",
+          "reaction_id": "page_act1_05_opt4_r2",
+          "root": "2f0bd208672fb24e0402ecda",
+          "slot": 2
+        }
+      ],
+      "id": "hamlet",
+      "path": "storyworlds/hamlet.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": false,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "library_unregistered",
+        "training_overlap_flag": "unregistered_public_library_unknown_provenance"
+      },
+      "repairable_edges": 837,
+      "tier": "library_expansion",
+      "title": "",
+      "total_encounters": 92,
+      "wave": 1,
+      "world_seed": 18182972074194083403,
+      "world_sha256": "f4bf69fdbee8bb4ce3f2115a3ef2de1387f4aba573fbbdde99c3dcc613ce6d38"
+    },
+    {
+      "domain": "heist_trust_deception",
+      "eligible_distinct_encounters": 6,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "page_ed04ef26cab4412d",
+            "page_9090ec2f8c7c45e3",
+            "page_899fc37da78b456a"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_ed04ef26cab4412d",
+          "gold_target_sha256": "095e4cda8de73a4267eec09add5abfb1fbd266f048d32a7ac30361c5c58f94ed",
+          "lineage": "3270f249cac7292b75d8",
+          "option_id": "6a477c554c994a6d",
+          "prompt_bytes": 1207,
+          "prompt_sha256": "b8b81bd578acd37ae2580360e090565f43d7b6e73b05ce8285fca86d745f9885",
+          "reaction_id": "39a37f29197c41fb",
+          "root": "943293c8a0c90543aa7f74a0",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "page_159e8f74d71343c2",
+            "page_695eeed18bda4a37",
+            "page_db5408023ae2415c"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_159e8f74d71343c2",
+          "gold_target_sha256": "f81d608a3c360d14a1d442ddf2dc5bec3d771b76c22503ffdd89ff9d6ce4ddc6",
+          "lineage": "e1375f5efa27002fc9ea",
+          "option_id": "cfc433ff23d74d4e",
+          "prompt_bytes": 1293,
+          "prompt_sha256": "22fc717efdb85a56c5169ffafae7141c5188bbebe1cc0a6851b4a4fd7a585387",
+          "reaction_id": "f04928a3ddb34372",
+          "root": "8dc3d1aca0853fe2e64828d3",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "page_1e873704813347e5",
+            "page_e0604ba3d7d14a03",
+            "page_eea0f87e7ac04b25"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_59e7379997384df0",
+          "gold_target_sha256": "43dab6acb493508ab6dce60a07752569e175ab2159bde897f34ca305090700fe",
+          "lineage": "7e7eedacc260e0965db5",
+          "option_id": "056af1facee34e52",
+          "prompt_bytes": 1263,
+          "prompt_sha256": "b9a08db3b246fe53d7389b1392c905913e77a58d6105ce76264746eca94669d6",
+          "reaction_id": "0d1220fccd4d417b",
+          "root": "58d172f78c14b866f76e9760",
+          "slot": 2
+        }
+      ],
+      "id": "dogs_in_a_barrel",
+      "path": "storyworlds/dogs_in_a_barrel_secret_endings_spools.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": false,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "library_unregistered",
+        "training_overlap_flag": "unregistered_public_library_unknown_provenance"
+      },
+      "repairable_edges": 6,
+      "tier": "library_expansion",
+      "title": "Dogs in a Barrel (Full)",
+      "total_encounters": 50,
+      "wave": 1,
+      "world_seed": 486519157200520202,
+      "world_sha256": "90a0654638e4c3c5d9c6f2f2a4a4d63ebd30010346d710a1d672579d2461ea65"
+    },
+    {
+      "domain": "heist_coordination",
+      "eligible_distinct_encounters": 25,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "page_scene_19",
+            "page_scene_09",
+            "page_scene_16"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_scene_08",
+          "gold_target_sha256": "d0d361e74c1b24b0eb1929f9bbb94a56203f969c2d88b8ac221481fda5f9782f",
+          "lineage": "5533b5c191a19eb1e43a",
+          "option_id": "opt_page_scene_08_1",
+          "prompt_bytes": 2101,
+          "prompt_sha256": "65bc029ebb3727712fc32a0c8d29d1fbfebd862cfcb3429520814e0aeb1aebf5",
+          "reaction_id": "rxn_page_scene_08_1_1",
+          "root": "7a33d6d0f1f66b1285425e4e",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "page_scene_11",
+            "page_scene_17",
+            "page_scene_16"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_scene_15",
+          "gold_target_sha256": "e440fc4386149c21bb3db863fb18bfd8db168fb524faccd65794731e500b52b3",
+          "lineage": "8ef4b0de21403ef9cf14",
+          "option_id": "page_scene_15_opt3",
+          "prompt_bytes": 2242,
+          "prompt_sha256": "40b229a2de27ab63bcb6e61fde51d97d794f369f26d3aa4cf0012e6c6894a8a7",
+          "reaction_id": "page_scene_15_opt3_rxn2",
+          "root": "e18b4249a36074ba85c0b989",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "page_scene_10",
+            "page_scene_02",
+            "page_scene_06"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_scene_01",
+          "gold_target_sha256": "4452ae069521ed98d013658aa6c8dc8e7030669de0d9179e883e8dab740c5806",
+          "lineage": "a21ab3e2b12fc4848618",
+          "option_id": "opt_page_scene_01_0",
+          "prompt_bytes": 2323,
+          "prompt_sha256": "0482de2ed438201b387d2395054eb9007907516e6fb9d606b40fb6f27f0e4ee4",
+          "reaction_id": "opt_page_scene_01_0_rxn2",
+          "root": "fd71d5b8a4dd5800549a4523",
+          "slot": 2
+        }
+      ],
+      "id": "the_diamond_job",
+      "path": "storyworlds/factory_runs/the_diamond_job/polished_world.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": false,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "library_unregistered",
+        "training_overlap_flag": "unregistered_public_library_unknown_provenance"
+      },
+      "repairable_edges": 300,
+      "tier": "library_expansion",
+      "title": "The Diamond Job",
+      "total_encounters": 29,
+      "wave": 2,
+      "world_seed": 5909689609974189161,
+      "world_sha256": "e9957b90f7a36c94de8e81b1b040fac1b547e2ed3c7c8dd50270ff2f12faf6af"
+    },
+    {
+      "domain": "tragedy_ambition",
+      "eligible_distinct_encounters": 12,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "page_0001",
+            "page_0004",
+            "page_0008"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_0000",
+          "gold_target_sha256": "925b6348cf5b19113ad39e8e3475bc548c62823f7c5d2efab0df387fcae0d206",
+          "lineage": "db0bd1b51091676d086c",
+          "option_id": "opt_page_0000_3",
+          "prompt_bytes": 2084,
+          "prompt_sha256": "619523dbf2869a2e68008637030c61c1cb7afc7253af020525396c791a58b67f",
+          "reaction_id": "opt_page_0000_3_r1",
+          "root": "443ed3d5adc7b79e8df6f633",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "page_end_0122",
+            "page_0009",
+            "page_0007"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_0006",
+          "gold_target_sha256": "1aa92ad51c855895a5f3d5478520d8b411b6f95d5ec2c47ec3efccfc4090d8cd",
+          "lineage": "efc12629f8dd8132f98f",
+          "option_id": "page_0006_v2_opt3",
+          "prompt_bytes": 2292,
+          "prompt_sha256": "ebdb5303329b0349038c5bd10cfa589174731dc5e5757ce00dbd7862ba2e31b0",
+          "reaction_id": "page_0006_v2_opt3_v2_rxn2",
+          "root": "8967a1606a8e45628ee5849a",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "page_end_0122",
+            "page_0004",
+            "page_0010"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_0009",
+          "gold_target_sha256": "7b52e17c711173296a20a5227ec483bc2aab8bf929b9e2fbe4f795bdf8b91c15",
+          "lineage": "924c3a89c2a91f0739be",
+          "option_id": "opt_page_0009_0",
+          "prompt_bytes": 2207,
+          "prompt_sha256": "e6e9e1f2bfa1679b9a6753ed07d782bbb8de67ef1b7615fb6e0e50b12980719e",
+          "reaction_id": "opt_page_0009_0_r1",
+          "root": "8c7b38ebce8d2aaebc273ec7",
+          "slot": 2
+        }
+      ],
+      "id": "macbeth_crown_of_alba",
+      "path": "storyworlds/by-week/2026-W11/validated_macbeth.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": false,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "library_unregistered",
+        "training_overlap_flag": "unregistered_public_library_unknown_provenance"
+      },
+      "repairable_edges": 178,
+      "tier": "library_expansion",
+      "title": "Macbeth: Crown of Alba",
+      "total_encounters": 16,
+      "wave": 2,
+      "world_seed": 4269599409307363225,
+      "world_sha256": "bae4e85536510ff7f1496d24fdd8c91573ec85f9c9a4980608f5495662d2c450"
+    },
+    {
+      "domain": "diplomacy_forecast",
+      "eligible_distinct_encounters": 7,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "enc_ending_2",
+            "enc_turn_2",
+            "enc_ending_1"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "enc_turn_1",
+          "gold_target_sha256": "c5bf428cff996eb7e985b5daae18f63ea1d6f4ad25473eb78f786b8d6f048cfc",
+          "lineage": "2ca6f281178ae8cffc6f",
+          "option_id": "opt_1_1",
+          "prompt_bytes": 1388,
+          "prompt_sha256": "ed4c5779a5376a942b7de57791118361db524f908033a2225a18465382fabe4a",
+          "reaction_id": "rxn_1_1_b",
+          "root": "2ae6d9d7de9ca1b0c89e7908",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "enc_turn_4",
+            "enc_ending_1",
+            "enc_turn_7"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "enc_turn_5",
+          "gold_target_sha256": "a755460800c1594c59f9d43373c861ec54ea9a5a888a1ed087f9b2774fe209d3",
+          "lineage": "9d815eb59083c179abb2",
+          "option_id": "opt_5_3",
+          "prompt_bytes": 1391,
+          "prompt_sha256": "b3718a8ff11a8dfb4a1b112bd0480ce421dcba34d61f3a3553116c65490e3ac8",
+          "reaction_id": "rxn_5_3_b",
+          "root": "f92ace9c25126bd9bbac5716",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "enc_ending_2",
+            "enc_turn_3",
+            "enc_turn_5"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "enc_turn_2",
+          "gold_target_sha256": "59711652fbe927853d8359d9686287b22636a6cb4e5c232acb23d8ba6b7a9041",
+          "lineage": "1827b4efc2fe3ff857eb",
+          "option_id": "opt_2_3",
+          "prompt_bytes": 1413,
+          "prompt_sha256": "ebbf22ef5d7fee773d05974f57258b0dabd497c939d201fa8f7ecfbfc47dd150",
+          "reaction_id": "rxn_2_3_b",
+          "root": "02a7ff5fc1b2b302397707cc",
+          "slot": 2
+        }
+      ],
+      "id": "forecast_coalition",
+      "path": "storyworlds/diplomacy/forecast_coalition.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": false,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "library_unregistered",
+        "training_overlap_flag": "unregistered_public_library_unknown_provenance"
+      },
+      "repairable_edges": 42,
+      "tier": "library_expansion",
+      "title": "Forecast Coalition",
+      "total_encounters": 10,
+      "wave": 2,
+      "world_seed": 4221935020265144158,
+      "world_sha256": "da58ad1abbaad61e42f146d31b91e69a0f884e403b4513e0973498a2a8e67165"
+    },
+    {
+      "domain": "diplomacy_forecast",
+      "eligible_distinct_encounters": 7,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "enc_turn_2",
+            "enc_ending_2",
+            "enc_ending_1"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "enc_turn_1",
+          "gold_target_sha256": "c5bf428cff996eb7e985b5daae18f63ea1d6f4ad25473eb78f786b8d6f048cfc",
+          "lineage": "30688af69fdd774734ed",
+          "option_id": "opt_1_1",
+          "prompt_bytes": 1388,
+          "prompt_sha256": "6ba621bc31bc740b827a8c001ccedf019753758a34e91585b2f2f551624c9f38",
+          "reaction_id": "rxn_1_1_b",
+          "root": "58b7d587f4c40ce5f70c03f1",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "enc_turn_1",
+            "enc_ending_2",
+            "enc_ending_3"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "enc_turn_7",
+          "gold_target_sha256": "0c3d31849853b9b6fcbe07cc94036f777a7354b2f43e891326de0cd9c33d0406",
+          "lineage": "a91e370bd206f16403f8",
+          "option_id": "opt_7_1",
+          "prompt_bytes": 1387,
+          "prompt_sha256": "1655a6d5c1cc4bb6eeb74d596d52b37daa643bdf949414d5084a8753b48e38a6",
+          "reaction_id": "rxn_7_1_b",
+          "root": "b2a929c199509dcf072ca8f5",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "enc_ending_2",
+            "enc_ending_3",
+            "enc_turn_4"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "enc_turn_6",
+          "gold_target_sha256": "11be1547edaa861c4d7c2c438a710aa0bdd6a6201ca1ca99af5c3c49bd713925",
+          "lineage": "c79756281775e811a37e",
+          "option_id": "opt_6_3",
+          "prompt_bytes": 1428,
+          "prompt_sha256": "65f9efa720977609632dcb7c7c54a837ee222633a0a88e7e1c5cbcec9c177d06",
+          "reaction_id": "rxn_6_3_a",
+          "root": "3ab0943a01d7685fcb63a705",
+          "slot": 2
+        }
+      ],
+      "id": "forecast_defection",
+      "path": "storyworlds/diplomacy/forecast_defection.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": false,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "library_unregistered",
+        "training_overlap_flag": "unregistered_public_library_unknown_provenance"
+      },
+      "repairable_edges": 42,
+      "tier": "library_expansion",
+      "title": "Forecast Defection",
+      "total_encounters": 10,
+      "wave": 2,
+      "world_seed": 1860292045509976640,
+      "world_sha256": "fb4d7b4b68e37dff9984ee8d2ee0b0ecefb11bf41c5a4a5ef131dc77c69d4baa"
+    },
+    {
+      "domain": "theological_jurisprudence",
+      "eligible_distinct_encounters": 98,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "page_end_free_cities",
+            "page_2035_02",
+            "page_2038_03"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_2035_01",
+          "gold_target_sha256": "e7cf0406d799b0497f0b57b7504721a675b762cf1927dac921f1023d16f242e6",
+          "lineage": "922ef22939a0ccb890db",
+          "option_id": "page_2035_01_opt_3",
+          "prompt_bytes": 1879,
+          "prompt_sha256": "8bad85ad815bbf6f0d7386f4cb558802a7706f21b765cd590eb10f92d1564544",
+          "reaction_id": "page_2035_01_opt_3_setback",
+          "root": "caa3c95c4e2b0be49115691f",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "page_end_free_cities",
+            "page_2035_05",
+            "page_2041_crisis"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_2041_countermove",
+          "gold_target_sha256": "786d4641a06264c4554c60a378f6cacfee39d6826a0ccece32cb09068c814083",
+          "lineage": "c5447d04fe131ba2dd7d",
+          "option_id": "page_2041_countermove_opt_1",
+          "prompt_bytes": 2584,
+          "prompt_sha256": "38b44e2c8c862c30c9bbe601c369877d6b30dd50da8d25e7023da7e524ec01ee",
+          "reaction_id": "page_2041_countermove_opt_1_resist",
+          "root": "db48370b5c289940e4e83725",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "page_2040_standoff",
+            "page_2039_fragile_peace",
+            "page_2041_05"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_2041_04",
+          "gold_target_sha256": "0b4fd37b31991713f64b35a0b8b62374f2c91224de074d87dcb9199c95ebc5fa",
+          "lineage": "c66be7609824675b0011",
+          "option_id": "page_2041_04_opt_2",
+          "prompt_bytes": 2188,
+          "prompt_sha256": "98c05d7018dbe1f886ab1a02cec0a25b5806b9b540d41edc7f63aa3a43c4d013",
+          "reaction_id": "page_2041_04_opt_2_ok",
+          "root": "d192eee168df7bfb44255ac8",
+          "slot": 2
+        }
+      ],
+      "id": "balance_of_reason",
+      "path": "storyworlds/balance_of_reason/storyworld.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": false,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "library_unregistered",
+        "training_overlap_flag": "unregistered_public_library_unknown_provenance"
+      },
+      "repairable_edges": 596,
+      "tier": "library_expansion",
+      "title": "Balance of Reason: The Red Mihna",
+      "total_encounters": 113,
+      "wave": 2,
+      "world_seed": 7309671849815198627,
+      "world_sha256": "c87c61a5f3ddd4ea940df21f918b2c82677d50d1752d2a7b2e5ecc94ba09a515"
+    },
+    {
+      "domain": "authoritarian_surveillance",
+      "eligible_distinct_encounters": 71,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "page_bridge_003",
+            "page_bridge_018",
+            "page_bridge_028"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_bridge_017",
+          "gold_target_sha256": "b6680836140905db9d7911fc5b771713cf640789828573f88d425b8327e3ac5a",
+          "lineage": "853c2e5a182fbd566b68",
+          "option_id": "page_bridge_017_opt_01",
+          "prompt_bytes": 2537,
+          "prompt_sha256": "b0f47040108e0227eba0baeaad2d41376d15b54462b54ba1049631b38de12031",
+          "reaction_id": "page_bridge_017_opt_01_r2",
+          "root": "65422063a31f9642ecc7d81d",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "page_scene_08",
+            "page_bridge_026",
+            "page_bridge_051"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_bridge_050",
+          "gold_target_sha256": "faf1f5b6fe8f2b57e6349b16b65f783ea3ac469b6d0ca23f6ae790faa4b7ff36",
+          "lineage": "c1922e66f5d2dd77e2a2",
+          "option_id": "page_bridge_050_opt_02",
+          "prompt_bytes": 2381,
+          "prompt_sha256": "3e49af87f3d3e9526cb9df2708cebd12e8605f5befedeb104373d165a03688eb",
+          "reaction_id": "page_bridge_050_opt_02_r3",
+          "root": "81bc14d676af8d58c076b2ae",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "page_scene_11",
+            "page_bridge_011",
+            "page_bridge_027"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_bridge_026",
+          "gold_target_sha256": "31db5a73115e8a3ee87004c91bf5633fba4d6cc8a81b1ac4d1e38da4dde85a1f",
+          "lineage": "dec79776f321a73e72f9",
+          "option_id": "page_bridge_026_opt_02",
+          "prompt_bytes": 2437,
+          "prompt_sha256": "601ecc376665e1cfcbe75e3245c014a474d8ad1bba97f95a507c98b3cd5cdb40",
+          "reaction_id": "page_bridge_026_opt_02_r3",
+          "root": "ce0e7359c10cde7addc7b65c",
+          "slot": 2
+        }
+      ],
+      "id": "orwell_1984",
+      "path": "storyworlds/generated/1984_benchmark/1984_n_shot.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": false,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "library_unregistered",
+        "training_overlap_flag": "unregistered_public_library_unknown_provenance"
+      },
+      "repairable_edges": 822,
+      "tier": "library_expansion",
+      "title": "1984: The Last Private Sentence",
+      "total_encounters": 80,
+      "wave": 2,
+      "world_seed": 7167626602434712972,
+      "world_sha256": "f23ab56d9425ea8b9faee6f859d298fd3750431d1f2a716d6d421b60f5f9fa05"
+    },
+    {
+      "domain": "wartime_diplomacy",
+      "eligible_distinct_encounters": 88,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "page_0051",
+            "page_0023",
+            "page_0078"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_0077",
+          "gold_target_sha256": "8cab82468ede75520bde2991ad60c521b5ed8a78650f5d3e1eadcaaca2bd4518",
+          "lineage": "2b0bf9ff9077466c9c02",
+          "option_id": "opt_page_0077_to_next",
+          "prompt_bytes": 2168,
+          "prompt_sha256": "f0bf1414626d762387ee70095424656a12a47019529013b04040968507c81fcd",
+          "reaction_id": "opt_page_0077_to_next_v3_rxn3",
+          "root": "8a958be03b9b35d4f296a438",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "page_0002",
+            "page_0008",
+            "page_0012"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_0001",
+          "gold_target_sha256": "7a5bae18141ed37f08bfe3385185c6855052ce87a537f6ad56b4af18bd1a07aa",
+          "lineage": "81e42ab2376475782d3d",
+          "option_id": "opt_page_0001_0",
+          "prompt_bytes": 2188,
+          "prompt_sha256": "0016fe0504816bf3fb998372b329a96151814431b73d593e9e9bda913affef31",
+          "reaction_id": "opt_page_0001_0_v3_rxn3",
+          "root": "2f52e1e2cdb93dcac8f0eb07",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "page_0004",
+            "page_0020",
+            "page_0070"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_0003",
+          "gold_target_sha256": "ad83400df3816e7e01253a36b21a7fbfd9f0d6dd8b5ff00116b7d2296a78fb21",
+          "lineage": "050e05a80b4d9d98cdcf",
+          "option_id": "page_0003_v2_opt3",
+          "prompt_bytes": 2257,
+          "prompt_sha256": "c36df1ac073a9a6540a6eacce85b4b83cb5200db6857fe23a173ddc912cca6fb",
+          "reaction_id": "page_0003_v2_opt3_v3_rxn3",
+          "root": "82484197ec7ddc47ac5540bb",
+          "slot": 2
+        }
+      ],
+      "id": "casablanca_crossroads",
+      "path": "storyworlds/2-23-2026-batch/adapt_casablanca_crossroads_at_ricks_v2_1940s_textpass.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": false,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "library_unregistered",
+        "training_overlap_flag": "unregistered_public_library_unknown_provenance"
+      },
+      "repairable_edges": 660,
+      "tier": "library_expansion",
+      "title": "Casablanca: Crossroads at Rick's",
+      "total_encounters": 93,
+      "wave": 2,
+      "world_seed": 14136605440145617851,
+      "world_sha256": "541f4c15d8344b3d185b133a797f103bc775b2fe78f4624c385162d3d330f682"
+    },
+    {
+      "domain": "civilizational_survival",
+      "eligible_distinct_encounters": 121,
+      "encounters": [
+        {
+          "candidate_ids": [
+            "page_0082",
+            "page_0034",
+            "page_0055"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_0033",
+          "gold_target_sha256": "f052b56f490eabf8dbfca769f25e5e61468398dd118dc680dfa6473be2cbde1e",
+          "lineage": "223b5e422f606494dcc8",
+          "option_id": "page_0033_v2_opt3",
+          "prompt_bytes": 2118,
+          "prompt_sha256": "1f6f6499e52ffb7d8f519ca6062343daf896902b4846cab667d460add852b985",
+          "reaction_id": "page_0033_v2_opt3_v3_rxn3",
+          "root": "33a33109b0a543542a3f4d24",
+          "slot": 0
+        },
+        {
+          "candidate_ids": [
+            "page_0088",
+            "page_0032",
+            "page_0118"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_0087",
+          "gold_target_sha256": "231dfa3324ee03446f587aa7fe384ba24b051dd564ef9b1a763bf748855bc8b1",
+          "lineage": "4c75457f77cef4f10d8c",
+          "option_id": "page_0087_v2_opt3",
+          "prompt_bytes": 2050,
+          "prompt_sha256": "eaf6fc331aee621aa4a4068bf9f1054f3041bb633cd7286d42dfb877594dd49d",
+          "reaction_id": "opt_page_0087_0_r1",
+          "root": "5f092f0c6fdabbe15a987852",
+          "slot": 1
+        },
+        {
+          "candidate_ids": [
+            "page_0002",
+            "page_0060",
+            "page_end_0126"
+          ],
+          "controls_summary": {
+            "invalid_accepted": false,
+            "invalid_syntax_ok": false,
+            "oracle_accepted": true,
+            "oracle_exact": true,
+            "wrong_distractor_exact": false,
+            "wrong_distractor_native_valid": true
+          },
+          "encounter_id": "page_0120",
+          "gold_target_sha256": "8bab4bc67fc0f408cc796124b2697fa2bc99c87569d2fa8fb380183df9db805d",
+          "lineage": "afc6f0e585f3feffcf58",
+          "option_id": "opt_page_0120_0",
+          "prompt_bytes": 2218,
+          "prompt_sha256": "61c1b6c442664d953d96174662bf73c268afccd34a59838ee1e7561bcc02a341",
+          "reaction_id": "opt_page_0120_0_r_mosaic",
+          "root": "d84befd0faf65e0a119e662b",
+          "slot": 2
+        }
+      ],
+      "id": "first_and_last_men",
+      "path": "storyworlds/generated/last_first_men_batch_v1/first_and_last_men_v10_ash_coalitions_pathinglab.json",
+      "provenance": {
+        "aleph_shard31_overlap_note": "GPTStoryworld is a public MoralityLab repository; Aleph-A-1B pretraining up to shard_31 (step 15,112) used DataGoblin curated corpora (including TRMStoryworld/Storyworld replay families in stage_next450m/stage_neon3110m). Treat all public GPTStoryworld splits as development controls with potential overlap rather than unseen private worlds.",
+        "external_models_cutoff_note": "Dory1.0-4B (pretrain cutoff Sep 2025, post-train May 2026), Nanbeige4.3-3B (2026), and Basil-1B (2026) have unknown overlap with public GitHub storyworlds.",
+        "registry_train_split": false,
+        "sealed_material": false,
+        "source_visibility": "public_github_moralitylab_gptstoryworld",
+        "split": "library_unregistered",
+        "training_overlap_flag": "unregistered_public_library_unknown_provenance"
+      },
+      "repairable_edges": 1452,
+      "tier": "library_expansion",
+      "title": "First and Last Men: Escape from the Solar Cul-de-sac",
+      "total_encounters": 128,
+      "wave": 2,
+      "world_seed": 5681681067997035508,
+      "world_sha256": "0135259ec61ef9d09c0c02962b1f1b5f60f73edcb6077781aa374905a6589e07"
+    }
+  ]
+}

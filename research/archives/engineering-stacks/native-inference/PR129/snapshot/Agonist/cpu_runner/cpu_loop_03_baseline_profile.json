@@ -1,0 +1,579 @@
+{
+  "schema": "cpu-loop-03.baseline-profile.v1",
+  "timestamp": "2026-11-29T05:50:12Z",
+  "telemetry_start": {
+    "label": "baseline_profile_start",
+    "timestamp": "2026-11-29T05:50:15Z",
+    "measurement_kind": "direct_hardware_and_os_telemetry",
+    "host_cpu_total_pct": 51.2,
+    "ccx0_zen5_util_pct": 53.0,
+    "ccx1_zen5c_util_pct": 50.0,
+    "ram_available_gb": 15.09,
+    "ram_used_pct": 70.2,
+    "swap_used_pct": 7.9,
+    "process_rss_mb": 210.41,
+    "process_peak_wset_mb": 210.41,
+    "win_perf": {
+      "available": true,
+      "ccx0_zen5_mean_mhz": 2392.5,
+      "ccx0_zen5_max_mhz": 2400,
+      "ccx1_zen5c_mean_mhz": 1640.0,
+      "ccx1_zen5c_max_mhz": 1660,
+      "os_memory_counters": {
+        "CacheFaultsPersec": 23,
+        "PageFaultsPersec": 18754,
+        "PageReadsPersec": 0,
+        "PagesInputPersec": 0,
+        "AvailableMBytes": 14533,
+        "CommittedBytes": 69459304448
+      },
+      "acpi_thermals": [
+        {}
+      ]
+    }
+  },
+  "profiles": [
+    {
+      "dtype": "q4",
+      "pack_s": 74.22,
+      "threads": 4,
+      "affinity": "p_cores_only",
+      "batch": 1,
+      "ctx": 128,
+      "profile": {
+        "steps": 8,
+        "batch": 1,
+        "agg_tps": 14.56,
+        "ms_per_step": {
+          "total": 68.67,
+          "qkv": 8.122,
+          "attn": 4.767,
+          "o_proj": 4.58,
+          "gate_up": 23.867,
+          "silu_mul": 3.897,
+          "down_proj": 21.021,
+          "lm_head": 2.005,
+          "rmsnorm": 0.139,
+          "rope_kv": 0.072,
+          "residual": 0.143,
+          "embed": 0.003,
+          "sched_other": 0.052,
+          "act_quant_subset": 8.193,
+          "barrier_wait_subset": 19.209
+        },
+        "pct_of_total": {
+          "qkv": 11.83,
+          "attn": 6.94,
+          "o_proj": 6.67,
+          "gate_up": 34.76,
+          "silu_mul": 5.68,
+          "down_proj": 30.61,
+          "lm_head": 2.92,
+          "rmsnorm": 0.2,
+          "rope_kv": 0.11,
+          "residual": 0.21,
+          "embed": 0.0,
+          "sched_other": 0.08,
+          "act_quant_subset": 11.93,
+          "barrier_wait_subset": 27.97
+        },
+        "sync": {
+          "dispatches_per_step": 121.0,
+          "condvar_wakes_per_step": 67.88,
+          "total_condvar_wakes": 543
+        }
+      }
+    },
+    {
+      "dtype": "q4",
+      "pack_s": 74.22,
+      "threads": 8,
+      "affinity": "physical_p_first",
+      "batch": 1,
+      "ctx": 128,
+      "profile": {
+        "steps": 8,
+        "batch": 1,
+        "agg_tps": 6.18,
+        "ms_per_step": {
+          "total": 161.929,
+          "qkv": 31.271,
+          "attn": 21.573,
+          "o_proj": 22.354,
+          "gate_up": 35.732,
+          "silu_mul": 4.459,
+          "down_proj": 41.889,
+          "lm_head": 4.087,
+          "rmsnorm": 0.145,
+          "rope_kv": 0.18,
+          "residual": 0.112,
+          "embed": 0.011,
+          "sched_other": 0.116,
+          "act_quant_subset": 9.485,
+          "barrier_wait_subset": 105.616
+        },
+        "pct_of_total": {
+          "qkv": 19.31,
+          "attn": 13.32,
+          "o_proj": 13.8,
+          "gate_up": 22.07,
+          "silu_mul": 2.75,
+          "down_proj": 25.87,
+          "lm_head": 2.52,
+          "rmsnorm": 0.09,
+          "rope_kv": 0.11,
+          "residual": 0.07,
+          "embed": 0.01,
+          "sched_other": 0.07,
+          "act_quant_subset": 5.86,
+          "barrier_wait_subset": 65.22
+        },
+        "sync": {
+          "dispatches_per_step": 121.0,
+          "condvar_wakes_per_step": 107.88,
+          "total_condvar_wakes": 863
+        }
+      }
+    },
+    {
+      "dtype": "q4",
+      "pack_s": 74.22,
+      "threads": 10,
+      "affinity": "physical_p_first",
+      "batch": 1,
+      "ctx": 128,
+      "profile": {
+        "steps": 8,
+        "batch": 1,
+        "agg_tps": 6.27,
+        "ms_per_step": {
+          "total": 159.401,
+          "qkv": 35.533,
+          "attn": 20.052,
+          "o_proj": 18.067,
+          "gate_up": 35.827,
+          "silu_mul": 5.565,
+          "down_proj": 39.974,
+          "lm_head": 3.148,
+          "rmsnorm": 0.886,
+          "rope_kv": 0.174,
+          "residual": 0.109,
+          "embed": 0.002,
+          "sched_other": 0.065,
+          "act_quant_subset": 11.858,
+          "barrier_wait_subset": 94.14
+        },
+        "pct_of_total": {
+          "qkv": 22.29,
+          "attn": 12.58,
+          "o_proj": 11.33,
+          "gate_up": 22.48,
+          "silu_mul": 3.49,
+          "down_proj": 25.08,
+          "lm_head": 1.98,
+          "rmsnorm": 0.56,
+          "rope_kv": 0.11,
+          "residual": 0.07,
+          "embed": 0.0,
+          "sched_other": 0.04,
+          "act_quant_subset": 7.44,
+          "barrier_wait_subset": 59.06
+        },
+        "sync": {
+          "dispatches_per_step": 121.0,
+          "condvar_wakes_per_step": 103.62,
+          "total_condvar_wakes": 829
+        }
+      }
+    },
+    {
+      "dtype": "q4",
+      "pack_s": 74.22,
+      "threads": 10,
+      "affinity": "physical_p_first",
+      "batch": 4,
+      "ctx": 128,
+      "profile": {
+        "steps": 8,
+        "batch": 4,
+        "agg_tps": 14.8,
+        "ms_per_step": {
+          "total": 270.308,
+          "qkv": 46.134,
+          "attn": 40.089,
+          "o_proj": 35.516,
+          "gate_up": 52.706,
+          "silu_mul": 18.642,
+          "down_proj": 69.637,
+          "lm_head": 4.199,
+          "rmsnorm": 0.965,
+          "rope_kv": 1.61,
+          "residual": 0.632,
+          "embed": 0.004,
+          "sched_other": 0.174,
+          "act_quant_subset": 27.733,
+          "barrier_wait_subset": 145.69
+        },
+        "pct_of_total": {
+          "qkv": 17.07,
+          "attn": 14.83,
+          "o_proj": 13.14,
+          "gate_up": 19.5,
+          "silu_mul": 6.9,
+          "down_proj": 25.76,
+          "lm_head": 1.55,
+          "rmsnorm": 0.36,
+          "rope_kv": 0.6,
+          "residual": 0.23,
+          "embed": 0.0,
+          "sched_other": 0.06,
+          "act_quant_subset": 10.26,
+          "barrier_wait_subset": 53.9
+        },
+        "sync": {
+          "dispatches_per_step": 121.0,
+          "condvar_wakes_per_step": 119.88,
+          "total_condvar_wakes": 959
+        }
+      }
+    },
+    {
+      "dtype": "q4",
+      "pack_s": 74.22,
+      "threads": 10,
+      "affinity": "physical_p_first",
+      "batch": 8,
+      "ctx": 128,
+      "profile": {
+        "steps": 6,
+        "batch": 8,
+        "agg_tps": 26.94,
+        "ms_per_step": {
+          "total": 296.978,
+          "qkv": 39.95,
+          "attn": 30.597,
+          "o_proj": 31.231,
+          "gate_up": 64.973,
+          "silu_mul": 35.312,
+          "down_proj": 84.245,
+          "lm_head": 4.695,
+          "rmsnorm": 1.408,
+          "rope_kv": 3.413,
+          "residual": 0.862,
+          "embed": 0.006,
+          "sched_other": 0.288,
+          "act_quant_subset": 61.738,
+          "barrier_wait_subset": 99.258
+        },
+        "pct_of_total": {
+          "qkv": 13.45,
+          "attn": 10.3,
+          "o_proj": 10.52,
+          "gate_up": 21.88,
+          "silu_mul": 11.89,
+          "down_proj": 28.37,
+          "lm_head": 1.58,
+          "rmsnorm": 0.47,
+          "rope_kv": 1.15,
+          "residual": 0.29,
+          "embed": 0.0,
+          "sched_other": 0.1,
+          "act_quant_subset": 20.79,
+          "barrier_wait_subset": 33.42
+        },
+        "sync": {
+          "dispatches_per_step": 121.0,
+          "condvar_wakes_per_step": 120.0,
+          "total_condvar_wakes": 720
+        }
+      }
+    },
+    {
+      "dtype": "q4",
+      "pack_s": 74.22,
+      "threads": 10,
+      "affinity": "physical_p_first",
+      "batch": 1,
+      "ctx": 1024,
+      "profile": {
+        "steps": 8,
+        "batch": 1,
+        "agg_tps": 8.63,
+        "ms_per_step": {
+          "total": 115.921,
+          "qkv": 19.198,
+          "attn": 17.06,
+          "o_proj": 13.728,
+          "gate_up": 26.161,
+          "silu_mul": 5.713,
+          "down_proj": 29.554,
+          "lm_head": 2.641,
+          "rmsnorm": 0.643,
+          "rope_kv": 0.285,
+          "residual": 0.872,
+          "embed": 0.002,
+          "sched_other": 0.063,
+          "act_quant_subset": 10.231,
+          "barrier_wait_subset": 44.567
+        },
+        "pct_of_total": {
+          "qkv": 16.56,
+          "attn": 14.72,
+          "o_proj": 11.84,
+          "gate_up": 22.57,
+          "silu_mul": 4.93,
+          "down_proj": 25.49,
+          "lm_head": 2.28,
+          "rmsnorm": 0.55,
+          "rope_kv": 0.25,
+          "residual": 0.75,
+          "embed": 0.0,
+          "sched_other": 0.05,
+          "act_quant_subset": 8.83,
+          "barrier_wait_subset": 38.45
+        },
+        "sync": {
+          "dispatches_per_step": 121.0,
+          "condvar_wakes_per_step": 101.88,
+          "total_condvar_wakes": 815
+        }
+      }
+    },
+    {
+      "dtype": "q8",
+      "pack_s": 23.82,
+      "threads": 8,
+      "affinity": "physical_p_first",
+      "batch": 1,
+      "ctx": 128,
+      "profile": {
+        "steps": 8,
+        "batch": 1,
+        "agg_tps": 5.41,
+        "ms_per_step": {
+          "total": 184.975,
+          "qkv": 34.242,
+          "attn": 20.994,
+          "o_proj": 17.983,
+          "gate_up": 51.443,
+          "silu_mul": 6.169,
+          "down_proj": 47.66,
+          "lm_head": 5.118,
+          "rmsnorm": 0.344,
+          "rope_kv": 0.462,
+          "residual": 0.454,
+          "embed": 0.016,
+          "sched_other": 0.091,
+          "act_quant_subset": 11.628,
+          "barrier_wait_subset": 97.063
+        },
+        "pct_of_total": {
+          "qkv": 18.51,
+          "attn": 11.35,
+          "o_proj": 9.72,
+          "gate_up": 27.81,
+          "silu_mul": 3.33,
+          "down_proj": 25.77,
+          "lm_head": 2.77,
+          "rmsnorm": 0.19,
+          "rope_kv": 0.25,
+          "residual": 0.25,
+          "embed": 0.01,
+          "sched_other": 0.05,
+          "act_quant_subset": 6.29,
+          "barrier_wait_subset": 52.47
+        },
+        "sync": {
+          "dispatches_per_step": 121.0,
+          "condvar_wakes_per_step": 103.62,
+          "total_condvar_wakes": 829
+        }
+      }
+    },
+    {
+      "dtype": "q8",
+      "pack_s": 23.82,
+      "threads": 10,
+      "affinity": "physical_p_first",
+      "batch": 4,
+      "ctx": 128,
+      "profile": {
+        "steps": 8,
+        "batch": 4,
+        "agg_tps": 14.15,
+        "ms_per_step": {
+          "total": 282.596,
+          "qkv": 42.422,
+          "attn": 29.763,
+          "o_proj": 34.943,
+          "gate_up": 62.322,
+          "silu_mul": 21.548,
+          "down_proj": 83.363,
+          "lm_head": 4.482,
+          "rmsnorm": 1.351,
+          "rope_kv": 1.294,
+          "residual": 0.948,
+          "embed": 0.003,
+          "sched_other": 0.158,
+          "act_quant_subset": 38.58,
+          "barrier_wait_subset": 131.263
+        },
+        "pct_of_total": {
+          "qkv": 15.01,
+          "attn": 10.53,
+          "o_proj": 12.37,
+          "gate_up": 22.05,
+          "silu_mul": 7.62,
+          "down_proj": 29.5,
+          "lm_head": 1.59,
+          "rmsnorm": 0.48,
+          "rope_kv": 0.46,
+          "residual": 0.34,
+          "embed": 0.0,
+          "sched_other": 0.06,
+          "act_quant_subset": 13.65,
+          "barrier_wait_subset": 46.45
+        },
+        "sync": {
+          "dispatches_per_step": 121.0,
+          "condvar_wakes_per_step": 117.5,
+          "total_condvar_wakes": 940
+        }
+      }
+    },
+    {
+      "dtype": "bf16",
+      "pack_s": 5.25,
+      "threads": 8,
+      "affinity": "physical_p_first",
+      "batch": 1,
+      "ctx": 128,
+      "profile": {
+        "steps": 8,
+        "batch": 1,
+        "agg_tps": 4.98,
+        "ms_per_step": {
+          "total": 200.727,
+          "qkv": 28.736,
+          "attn": 16.871,
+          "o_proj": 16.102,
+          "gate_up": 77.541,
+          "silu_mul": 6.973,
+          "down_proj": 47.378,
+          "lm_head": 6.581,
+          "rmsnorm": 0.15,
+          "rope_kv": 0.173,
+          "residual": 0.154,
+          "embed": 0.001,
+          "sched_other": 0.068,
+          "act_quant_subset": 0.513,
+          "barrier_wait_subset": 74.248
+        },
+        "pct_of_total": {
+          "qkv": 14.32,
+          "attn": 8.4,
+          "o_proj": 8.02,
+          "gate_up": 38.63,
+          "silu_mul": 3.47,
+          "down_proj": 23.6,
+          "lm_head": 3.28,
+          "rmsnorm": 0.07,
+          "rope_kv": 0.09,
+          "residual": 0.08,
+          "embed": 0.0,
+          "sched_other": 0.03,
+          "act_quant_subset": 0.26,
+          "barrier_wait_subset": 36.99
+        },
+        "sync": {
+          "dispatches_per_step": 121.0,
+          "condvar_wakes_per_step": 97.25,
+          "total_condvar_wakes": 778
+        }
+      }
+    },
+    {
+      "dtype": "bf16",
+      "pack_s": 5.25,
+      "threads": 10,
+      "affinity": "physical_p_first",
+      "batch": 4,
+      "ctx": 128,
+      "profile": {
+        "steps": 8,
+        "batch": 4,
+        "agg_tps": 13.26,
+        "ms_per_step": {
+          "total": 301.736,
+          "qkv": 37.026,
+          "attn": 36.975,
+          "o_proj": 28.892,
+          "gate_up": 90.067,
+          "silu_mul": 29.899,
+          "down_proj": 68.644,
+          "lm_head": 6.729,
+          "rmsnorm": 0.881,
+          "rope_kv": 1.65,
+          "residual": 0.502,
+          "embed": 0.008,
+          "sched_other": 0.462,
+          "act_quant_subset": 1.621,
+          "barrier_wait_subset": 114.351
+        },
+        "pct_of_total": {
+          "qkv": 12.27,
+          "attn": 12.25,
+          "o_proj": 9.58,
+          "gate_up": 29.85,
+          "silu_mul": 9.91,
+          "down_proj": 22.75,
+          "lm_head": 2.23,
+          "rmsnorm": 0.29,
+          "rope_kv": 0.55,
+          "residual": 0.17,
+          "embed": 0.0,
+          "sched_other": 0.15,
+          "act_quant_subset": 0.54,
+          "barrier_wait_subset": 37.9
+        },
+        "sync": {
+          "dispatches_per_step": 121.0,
+          "condvar_wakes_per_step": 108.38,
+          "total_condvar_wakes": 867
+        }
+      }
+    }
+  ],
+  "host_dram_bw_10t_gb_s": 9.48,
+  "telemetry_end": {
+    "label": "baseline_profile_end",
+    "timestamp": "2026-11-29T05:53:43Z",
+    "measurement_kind": "direct_hardware_and_os_telemetry",
+    "host_cpu_total_pct": 41.6,
+    "ccx0_zen5_util_pct": 40.2,
+    "ccx1_zen5c_util_pct": 42.5,
+    "ram_available_gb": 15.5,
+    "ram_used_pct": 69.4,
+    "swap_used_pct": 7.9,
+    "process_rss_mb": 222.36,
+    "process_peak_wset_mb": 3458.89,
+    "win_perf": {
+      "available": true,
+      "ccx0_zen5_mean_mhz": 4607.5,
+      "ccx0_zen5_max_mhz": 4720,
+      "ccx1_zen5c_mean_mhz": 2773.3,
+      "ccx1_zen5c_max_mhz": 3120,
+      "os_memory_counters": {
+        "CacheFaultsPersec": 0,
+        "PageFaultsPersec": 4511,
+        "PageReadsPersec": 0,
+        "PagesInputPersec": 0,
+        "AvailableMBytes": 14736,
+        "CommittedBytes": 72873906176
+      },
+      "acpi_thermals": [
+        {}
+      ]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+name: LDT11 budget-control replay
+on:
+  pull_request:
+    paths:
+      - 'training/rlt_gym/ldt11/**'
+      - '.github/workflows/ldt11.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node training/rlt_gym/ldt11/gym.mjs verify
+      - run: node training/rlt_gym/ldt11/gym.mjs freeze /tmp/ldt11
+      - run: |
+          python -c "import json; m=json.load(open('/tmp/ldt11/manifest.json')); assert m['files']['training/ldt11.sft.jsonl']['rows']==606; assert m['files']['training/ldt02_10.answer_only.jsonl']['rows']==216"

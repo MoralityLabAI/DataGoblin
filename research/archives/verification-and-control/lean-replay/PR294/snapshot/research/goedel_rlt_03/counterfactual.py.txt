@@ -1,0 +1,41 @@
+"""Counterfactual shortest-action label flips under a single other-rule deletion."""
+import json
+import random
+from distance import FAMILIES, cohort, bank, oracle, full_bfs, get_labels, step
+import torch
+
+
+def run():
+    torch.set_num_threads(1)
+    held=cohort(48,17100,list(FAMILIES)[3:])
+    _,provenance=bank(held,83)
+    byid={w[0]:w for w in held}
+    roots=set(); edits=0; comparisons=0; flips=0; examples=[]
+    for wid,s,dist in random.Random(91).sample(provenance,48):
+        _,family,rules,_,g=byid[wid]
+        d,core=oracle(rules,g)
+        y,z,_=get_labels(rules,s,d)
+        for i in sorted(core):
+            # Preserve index, replacing deleted rule with an inert self-loop.
+            _,b=rules[i]
+            new=list(rules); new[i]=(1<<b,b); new=tuple(new)
+            nd,_=oracle(new,g)
+            if nd(s)>=100: continue
+            edits+=1
+            for j,p in enumerate(z):
+                if not p or j==i: continue
+                nxt=step(rules,s,j)
+                assert step(new,s,j)==nxt
+                q=int(nd(s)-nd(nxt)==1)
+                comparisons+=1
+                if q!=int(y[j]):
+                    flips+=1; roots.add(wid)
+                    if len(examples)<8:
+                        assert full_bfs(new,s,g)==nd(s)
+                        assert full_bfs(new,nxt,g)==nd(nxt)
+                        examples.append(dict(root=wid,family=family,state=s,deleted=i,candidate=j,
+                            original_distance=dist,original_next=d(nxt),edited_distance=nd(s),edited_next=nd(nxt)))
+    return dict(sampled_states=48,reachable_edits=edits,comparisons=comparisons,flips=flips,affected_roots=len(roots),examples=examples)
+
+
+if __name__=='__main__': print(json.dumps(run(),indent=2))

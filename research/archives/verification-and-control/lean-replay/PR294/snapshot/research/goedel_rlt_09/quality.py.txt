@@ -1,0 +1,133 @@
+"""GODEL-RLT-09: quality-filtered acquisition and depth extrapolation."""
+import hashlib,json,random,sys
+from pathlib import Path
+import torch
+from torch.nn import functional as F
+from base import N,M,encode,step
+from distance import oracle,full_bfs
+from bellman import worlds,state_rows,pack,ValueModel,mask_logits,rollout
+from distill import schedule,train_teacher,targets,shuffled_probs,top1,layered
+from weak import single_paths
+
+
+def new_worlds(count,start,family):
+    out,sigs=[],set(); seed=start; goal=12
+    while len(out)<count:
+        rng=random.Random(seed); core=[]
+        if family=='three_join':
+            for first in (2,5,8):
+                core.append(((rng.randrange(2),),first))
+                for b in (first+1,first+2):
+                    a={b-1}
+                    if rng.random()<.5: a.add(rng.randrange(b-1))
+                    core.append((tuple(sorted(a)),b))
+            ends=[4,7,10]; rng.shuffle(ends)
+            core.extend([(tuple(sorted(ends[:2])),11),(tuple(sorted((ends[2],11))),12)])
+        else:
+            children={i:[] for i in range(2,goal+1)}
+            for b in range(goal-1,1,-1):
+                p=rng.choice([p for p in range(b+1,goal+1) if len(children[p])<3]); children[p].append(b)
+            for b in range(2,goal+1):
+                a=children[b] or [rng.randrange(2)]
+                if len(a)<3 and rng.random()<.4: a=sorted(set(a+[rng.randrange(2)]))
+                core.append((tuple(sorted(a)),b))
+        for _ in range(7):
+            b=rng.randrange(3,goal+1); a=tuple(sorted(rng.sample(range(b),rng.choice((2,3)))))
+            if (a,b) not in core: core.append((a,b))
+        sig=hashlib.sha256(repr(sorted(core)).encode()).hexdigest(); rules=list(core)
+        while len(rules)<M:
+            b=rng.randrange(goal+1,N); a=tuple(sorted(rng.sample([i for i in range(N) if i!=b],rng.choice((1,2)))))
+            if (a,b) not in rules: rules.append((a,b))
+        perm=rng.sample(range(N),N); rng.shuffle(rules)
+        rules=tuple((sum(1<<perm[i] for i in a),perm[b]) for a,b in rules)
+        root,g=(1<<perm[0])|(1<<perm[1]),perm[goal]; d,_=oracle(rules,g); minimum=d(root)
+        if sig not in sigs and 6<=minimum<=10:
+            assert minimum==full_bfs(rules,root,g)
+            out.append((seed,family,rules,root,g,sig,minimum)); sigs.add(sig)
+        seed+=1; assert seed-start<10000
+    return out
+
+
+def verify(rules,root,goal,path):
+    known={i for i in range(N) if root>>i&1}
+    for a in path:
+        premises,b=rules[a]; required={i for i in range(N) if premises>>i&1}
+        if goal in known or not required<=known or b in known: return False
+        known.add(b)
+    return goal in known
+
+
+@torch.no_grad()
+def extra_paths(model,cohort,budget,seed,base_rows,base_paths,mode):
+    rng=random.Random(seed+40000); gen=torch.Generator().manual_seed(seed+50000)
+    order=list(range(len(cohort))); rng.shuffle(order)
+    spent=attempts=failed=truncated=0
+    finished,xs,ys,all_attempts,extra_states=[],[],[],[],set(); verified=filtered=0
+    base_states={(r[0],r[1]) for r in base_rows}; original={r['root']:r['actions'] for r in base_paths}
+    while spent<budget:
+        wid,family,rules,root,g,_,minimum=cohort[order[attempts%len(order)]]
+        s=root; path,pending=[],[]; attempts+=1
+        for _ in range(12):
+            candidates=[(a,step(rules,s,a)) for a in range(M) if step(rules,s,a)!=s]
+            assert candidates
+            if spent+len(candidates)>budget: truncated+=1; break
+            x=torch.tensor([encode(rules,t,g) for _,t in candidates],dtype=torch.float32)
+            p=(-4*model(x,3)[1]).softmax(0); k=int(p.argmax()) if mode=="greedy" else int(torch.multinomial(p,1,generator=gen)); a,t=candidates[k]
+            spent+=len(candidates); pending.append((s,a,encode(rules,s,g))); path.append(a); s=t
+            if s&(1<<g):
+                assert verify(rules,root,g,path)
+                verified+=1
+                if mode=="filtered" and len(path)>len(original[wid])+1:
+                    filtered+=1
+                else:
+                    finished.append(dict(root=wid,actions=path,minimum=minimum,duplicate_base=path==original[wid]))
+                    for old,action,encoded in pending:
+                        xs.append(encoded); ys.append(action); extra_states.add((wid,old))
+                break
+        accepted=bool(s&(1<<g)); all_attempts.append(dict(root=wid,actions=path,accepted=accepted,cumulative_cost=spent))
+        if not accepted: failed+=1
+        if truncated: break
+    stats=dict(mode=mode,verified=verified,filtered=filtered,budget=budget,spent=spent,unused=budget-spent,attempts=attempts,failed=failed,truncated=truncated,accepted=len(finished),verified_steps=len(xs),unique_states=len(extra_states),new_states=len(extra_states-base_states),unique_roots=len({r['root'] for r in finished}),exact_paths=sum(len(r['actions'])==r['minimum'] for r in finished),duplicate_base=sum(r['duplicate_base'] for r in finished),paths=finished,all_attempts=all_attempts)
+    return torch.tensor(xs,dtype=torch.float32),torch.tensor(ys,dtype=torch.long),stats
+
+
+def run():
+    torch.set_num_threads(1); torch.use_deterministic_algorithms(True)
+    teach=worlds(48,225000,'train_dag'); train=worlds(64,235000,'train_dag'); dev=worlds(16,245000,'train_dag'); held=new_worlds(16,255000,'three_join')+new_worlds(16,265000,'ancestor_tree')+layered(16,275000,True); allw=teach+train+dev+held
+    sigs={w[5] for w in allw}; assert len(sigs)==len(allw)
+    for path in ('prior06.json','prior07.json','prior08.json'):
+        assert not sigs & {w[2] for w in json.loads(Path(path).read_text())['roots']}
+    tr_teacher=state_rows(teach,491); tr,demo,paths=single_paths(train,492); dv=pack(state_rows(dev,493)); he=pack(state_rows(held,494)); data=pack(tr); x,q,*_=data
+    byid={w[0]:w for w in teach+train}
+    for r in random.Random(495).sample(tr_teacher,12)+random.Random(496).sample(tr,12):
+        w=byid[r[0]]; assert full_bfs(w[2],r[1],w[4])==r[4]
+    for w,p in zip(train,paths,strict=True): assert verify(w[2],w[3],w[4],p['actions'])
+    assert q.gather(1,demo[:,None]).all(); demo_probs=F.one_hot(demo,M).float()
+    print('cohorts',len(allw),len(tr_teacher),len(tr),len(dv[0]),len(he[0]),flush=True,file=sys.stderr)
+    results=[]
+    for seed in (223,227,229,233,239):
+        teacher,compute=train_teacher(tr_teacher,seed); probs,valid,train_stats=targets(teacher,data); _,_,held_stats=targets(teacher,he)
+        acquisitions={mode:extra_paths(teacher,train,len(data[3]),seed,tr,paths,mode) for mode in ('greedy','stochastic','filtered')}
+        assert acquisitions['stochastic'][2]['all_attempts']==acquisitions['filtered'][2]['all_attempts']
+        print(seed,'teacher',train_stats,'acquisitions',{mode:{k:v for k,v in stats.items() if k not in ('paths','all_attempts')} for mode,(_,_,stats) in acquisitions.items()},flush=True,file=sys.stderr)
+        shuffled=shuffled_probs(probs,valid,seed); exact=q.float()/q.sum(-1,keepdim=True); batches,depths=schedule(seed,120,24,len(x)); gen=torch.Generator().manual_seed(seed+60000)
+
+        distributions={'single':demo_probs,'soft':probs,'shuffled':shuffled,'full_exact':exact}
+        teacher_result=dict(seed=seed,compute=compute,train=train_stats,held=held_stats,extra={mode:stats for mode,(_,_,stats) in acquisitions.items()},rollout={str(v):rollout(teacher,held,v,'value') for v in (3,6)}); arms=[]
+        for arm in ('single','soft','shuffled','greedy','stochastic','filtered','full_exact'):
+            torch.manual_seed(seed); model=ValueModel(); opt=torch.optim.AdamW(model.parameters(),lr=.002)
+            ex,ea,_=acquisitions.get(arm,([],[],{})); gen=torch.Generator().manual_seed(seed+60000)
+            extra_batches=[torch.randint(len(ex),(12,),generator=gen) if len(ex) else None for _ in batches]
+            for ids,eids,v in zip(batches,extra_batches,depths,strict=True):
+                i,j=ids[:12],ids[12:]
+                if arm in acquisitions and eids is not None:
+                    xx=torch.cat((x[i],ex[eids])); target=torch.cat((demo_probs[i],F.one_hot(ea[eids],M).float()))
+                else:
+                    xx=x[ids]; target=torch.cat((demo_probs[i],distributions.get(arm,demo_probs)[j]))
+                p,_=model(xx,v); p=mask_logits(p,xx); assert not ((target>0)&~p.isfinite()).any()
+                logp=p.log_softmax(-1).masked_fill(~p.isfinite(),0.); loss=-(target*logp).sum(-1).mean(); opt.zero_grad(); loss.backward(); opt.step()
+            model.eval(); arms.append(dict(arm=arm,dev_top1=top1(model,dv,3),held_top1={str(v):top1(model,he,v) for v in (3,6)},rollout={str(v):rollout(model,held,v,'policy') for v in (3,6)})); print(seed,arm,flush=True,file=sys.stderr)
+        results.append(dict(seed=seed,teacher=teacher_result,arms=arms))
+    return dict(scope='synthetic Horn worlds',torch_version=torch.__version__,roots=[(w[0],w[1],w[5],w[6]) for w in allw],teacher_states=len(tr_teacher),student_states=len(tr),demo_paths=paths,dev_states=len(dv[0]),held_states=len(he[0]),student_successors=len(data[3]),held_successors=len(he[3]),student_updates=120,student_example_visits=5760,results=results)
+
+if __name__=='__main__': print(json.dumps(run(),sort_keys=True,indent=2))

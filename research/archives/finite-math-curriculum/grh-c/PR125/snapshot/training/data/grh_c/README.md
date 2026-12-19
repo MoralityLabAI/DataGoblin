@@ -1,0 +1,29 @@
+# GRH-C finite mathematical research curriculum
+
+Source: MathCan [GRH-C stage 0](https://github.com/patrickdugan/MathCan/tree/3146cf2b23cf0d12ea23e50079d59fa5292871df/research/rh_proof_distillation/grh_c). Public upstream pins: [readable Lean](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh) (Apache-2.0), [Ye Yu exposition](https://github.com/sdyy1990/riemann-hypothesis/tree/5edf43ce39c068fec64e0cc122e9cbdcec343b24) (MIT). Original mathematical proof attributed to Levent Alpöge and Claude. These are original finite synthetic tasks inspired by the abstract mechanisms. The upstream prose and Lean source are source-discovery references, not copied into this corpus. Any future intake needs license/NOTICE checks and pinned source ancestry.
+
+## Stage 0 delivered
+
+Six families, 64 parameter roots each, one task per family per root. Train roots 0–47 (288 examples), calibration 48–55 (48), test 56–63 (48). All 384 normalized task/input strings distinct. The root index is shared across families and split custody is consistent. C01 computes prime-power divisibility; C02 exact scalar bounds; C03 finite spectral coverage proxy; C04 signed cancellation; C05 heterogeneous operator budgets; C06 explicit rational basis and denominator clearing. The stage uses deterministic integer arithmetic and assertions, no teacher rollouts or model outputs. C06 uses an independent minors rank oracle; C02/C04 use algebraic cross-checks, C01 uses normalized multiplication, C03 checks direct union gain. C05 is a direct formula exercise, not an independent verifier of a deeper theorem. Public splits are development only; their formulas and answers are visible in this repository. Use hidden fresh generators and new structural families for scientific evaluation.
+
+Rebuild via node generate.mjs in this directory. Use node grade.mjs public test.jsonl > public.jsonl to make model input packets; responses are JSONL with id and answer. Use node grade.mjs grade test.jsonl predictions.jsonl to score exact typed answers. Fractions are reduced strings p/q (including denominator 1). Object keys may be reordered, arrays retain order. Missing answers count as incorrect; invalid or duplicate IDs fail closed. The exact scorer and packet function passed a synthetic smoke test for key ordering, missing answers, duplicate rejection and answer masking. No model benchmark executed.
+
+## Pretraining admission
+
+Train records are candidate response-supervision records only, with task-specific exact labels. Keep original root IDs, source pins and claim_type. For Aleph's existing verified/procedural lane, strip calibration and test completely; mask task/context; supervise the answer and concise explanation only after claim-specific checks. Freeze tokenizer and deduplicate globally, preserve existing repeat caps, compute accepted loss-bearing tokens and debit against existing 10B positions. training_ready=false; admitted_tokens=0. No change to the active manifest or training process.
+
+A second reference-only lane may index the readable and compact Lean editions and the paired exposition after rights, ancestry and overlap review. Group each formal declaration and all English/Chinese, compact/readable, tactic-state and paraphrase descendants under one proof root; use declaration dependency families to isolate evaluation. Do not count copied representations as unique mathematical discoveries. Retain actual license and NOTICE on redistribution. Source prose and formal code require separate objectives. Source-only citations and AI exposition do not count as native verified proof labels.
+
+## Post-training gym
+
+Input is the public packet plus bounded context. Ask the base model to produce a typed answer, optional concise research rationale, and any proposed generalization in a separate field. The grader reads only the typed answer. Reward exact answer correctness, and separately score completeness of hypothesis checks against frozen rules. Mask unverified prose. For formal tasks, promote only native Lean kernel-checked declarations with pinned Mathlib, statement equality, no sorry/custom axioms, transitive axiom report and independent replay. A claim of constructivity requires an explicit computable witness and termination/cost evidence. Penalize source misattribution, dropped index assumptions and confusion between finite tests and universal proof. Unknown proofs stay unknown.
+
+Evaluation: compare base depth, fixed loop count, learned stop and matched recurrent visits on sealed fresh roots. Score per-family accuracy, proof-valid rate (when available), costs per accepted answer, failure calibration and violations of premises. Stress controls: negative main height, zero coverage, missing index factor, repeated collinear operators, noncommutative chain order, and false extrapolation to arbitrary learned operators. For research trace collection, batch teacher prompts only after separate budget authorization; run exact/Lean verifiers outside the teacher. Use verified successful repairs as supervision and preserve failed attempts as attributed proposal plus independent feedback. No GPU or paid API required for this pilot; later rollouts require user authorization.
+
+## Next admission gates
+
+1. Re-run exact generator in repo checkout and hash all accepted artifacts.
+2. Adapt to the current DataGoblin collator and tokenizer, record actual loss-bearing positions.
+3. Freeze structural holdouts (unseen dimensions, noncoordinate frames, rational matrices, adversarial false premises) outside public development pack.
+4. Connect to EvalMath's existing RH-01 proof-term extraction; verify theorem and declaration mappings before a formal Lean training export.
+5. Conduct a CPU-only small model scoring pilot and preregister the resource budget before any teacher/API campaign.

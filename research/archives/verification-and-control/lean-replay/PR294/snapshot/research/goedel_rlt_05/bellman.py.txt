@@ -1,0 +1,136 @@
+"""GODEL-RLT-05: anchored Bellman training on random finite Horn DAGs."""
+import hashlib,json,random,sys
+import torch
+from torch import nn
+from torch.nn import functional as F
+from base import N,M,encode,step
+from distance import oracle,full_bfs,get_labels
+
+
+def worlds(count,start,family):
+    out=[]; signatures=set(); seed=start; goal=9 if family=='train_dag' else 12
+    while len(out)<count:
+        rng=random.Random(seed); rules=[]
+        for b in range(2,goal+1):
+            a={b-1}
+            if rng.random()<.55: a.add(rng.randrange(b-1))
+            if family=='held_ternary' and b>=4 and rng.random()<.65:
+                a.update(rng.sample([i for i in range(b) if i not in a],3-len(a)))
+            rules.append((tuple(sorted(a)),b))
+        for _ in range(5 if goal==9 else 8):
+            b=rng.randrange(3,goal+1); n=rng.choice((2,3)) if family=='held_ternary' else 2
+            a=tuple(sorted(rng.sample(range(b),n)))
+            if (a,b) not in rules: rules.append((a,b))
+        sig=hashlib.sha256(repr(sorted(rules)).encode()).hexdigest()
+        while len(rules)<M:
+            b=rng.randrange(goal+1,N); a=tuple(sorted(rng.sample([i for i in range(N) if i!=b],rng.choice((1,2)))))
+            if (a,b) not in rules: rules.append((a,b))
+        perm=rng.sample(range(N),N); rng.shuffle(rules)
+        rules=tuple((sum(1<<perm[i] for i in a),perm[b]) for a,b in rules)
+        root,g=(1<<perm[0])|(1<<perm[1]),perm[goal]; d,_=oracle(rules,g); minimum=d(root)
+        if sig not in signatures and (4 if goal==9 else 6)<=minimum<=10:
+            assert minimum==full_bfs(rules,root,g)
+            out.append((seed,family,rules,root,g,sig,minimum)); signatures.add(sig)
+        seed+=1; assert seed-start<10000
+    return out
+
+
+def state_rows(cohort,seed):
+    rng=random.Random(seed); rows=[]
+    for wid,family,rules,root,g,_,_ in cohort:
+        d,_=oracle(rules,g); seen=set()
+        for _ in range(2):
+            s=root
+            while not s&(1<<g):
+                q,z,nd=get_labels(rules,s,d)
+                if s not in seen:
+                    seen.add(s); ids=[i for i,p in enumerate(z) if p]
+                    assert d(s)==1+min(nd[i] for i in ids)
+                    rows.append((wid,s,encode(rules,s,g),q,d(s),[encode(rules,step(rules,s,i),g) for i in ids],[nd[i] for i in ids],ids))
+                noise=[i for i,p in enumerate(z) if p and not q[i]]
+                a=rng.choice(noise) if noise and rng.random()<.4 else rng.choice([i for i,p in enumerate(q) if p])
+                s=step(rules,s,a)
+    return rows
+
+
+def pack(rows):
+    x=torch.tensor([r[2] for r in rows],dtype=torch.float32); q=torch.tensor([r[3] for r in rows]); d=torch.tensor([r[4] for r in rows],dtype=torch.float32)
+    succ=torch.tensor([v for r in rows for v in r[5]],dtype=torch.float32); sd=torch.tensor([v for r in rows for v in r[6]],dtype=torch.float32)
+    owners=torch.repeat_interleave(torch.arange(len(rows)),torch.tensor([len(r[5]) for r in rows])); actions=torch.tensor([i for r in rows for i in r[7]])
+    return x,q,d,succ,sd,owners,actions
+
+
+class ValueModel(nn.Module):
+    def __init__(self):
+        super().__init__(); self.embed=nn.Linear(4,32); self.cell=nn.Sequential(nn.Linear(96,64),nn.ReLU(),nn.Linear(64,32)); self.policy=nn.Linear(32,1); self.value=nn.Sequential(nn.Linear(64,32),nn.ReLU(),nn.Linear(32,1))
+
+    def forward(self,x,visits):
+        a,b,s,g=x.split(N,-1); goal=(b*g).sum(-1); local=torch.stack((a.sum(-1),(a*s).sum(-1),(b*s).sum(-1),goal),-1)
+        adj=(a@b.transpose(-1,-2)).clamp_max(1); fwd=adj/adj.sum(-1,keepdim=True).clamp_min(1); back=adj.transpose(-1,-2); back=back/back.sum(-1,keepdim=True).clamp_min(1); h=self.embed(local)
+        for _ in range(visits): h=h+self.cell(torch.cat((h,fwd@h,back@h),-1))
+        pooled=(h*goal.unsqueeze(-1)).sum(1)/goal.sum(1,keepdim=True).clamp_min(1)
+        value=F.softplus(self.value(torch.cat((h.mean(1),pooled),-1)).squeeze(-1)); terminal=(s[:,0]*g[:,0]).sum(-1)>0
+        return self.policy(h).squeeze(-1),value.masked_fill(terminal,0.)
+
+
+def reduce_min(values,owners,size):
+    return torch.full((size,),float('inf')).scatter_reduce(0,owners,values,reduce='amin')
+
+
+def mask_logits(p,x):
+    a,b,s,_=x.split(N,-1); productive=((a*s).sum(-1)==a.sum(-1))&((b*s).sum(-1)==0)
+    return p.masked_fill(~productive,-torch.inf)
+
+
+@torch.no_grad()
+def bank_metrics(model,data,v):
+    x,q,d,succ,sd,owners,actions=data; p,value=model(x,v); estimates=torch.cat([model(z,v)[1] for z in succ.split(128)])
+    minimum=reduce_min(estimates,owners,len(x)); table=torch.full((len(x),M),torch.inf); table[owners,actions]=estimates
+    return dict(states=len(x),current_mae=float((value*4-d).abs().mean()),successor_mae=float((estimates*4-sd).abs().mean()),bellman_mae=float((value*4-1-minimum*4).abs().mean()),policy_optimal=int(q.gather(1,mask_logits(p,x).argmax(-1)[:,None]).sum()),value_optimal=int(q.gather(1,table.argmin(-1)[:,None]).sum()))
+
+
+@torch.no_grad()
+def rollout(model,cohort,visits,mode):
+    states=[w[3] for w in cohort]; shortest=[w[6] for w in cohort]; solved=[None]*len(cohort); forwards=0
+    for t in range(1,max(shortest)+3):
+        active=[i for i,v in enumerate(solved) if v is None and t<=shortest[i]+2]
+        if not active: break
+        x=torch.tensor([encode(cohort[i][2],states[i],cohort[i][4]) for i in active],dtype=torch.float32)
+        if mode=='policy':
+            p,_=model(x,visits); chosen=mask_logits(p,x).argmax(-1).tolist(); forwards+=len(active)
+        else:
+            xx,owners,actions=[],[],[]
+            for j,i in enumerate(active):
+                rules,g=cohort[i][2],cohort[i][4]
+                for k in range(M):
+                    s=step(rules,states[i],k)
+                    if s!=states[i]: xx.append(encode(rules,s,g)); owners.append(j); actions.append(k)
+            values=model(torch.tensor(xx,dtype=torch.float32),visits)[1]; table=torch.full((len(active),M),torch.inf); table[owners,actions]=values; chosen=table.argmin(-1).tolist(); forwards+=len(xx)
+        for i,k in zip(active,chosen,strict=True):
+            states[i]=step(cohort[i][2],states[i],k)
+            if states[i]&(1<<cohort[i][4]): solved[i]=t
+    return dict(steps=solved,shortest=shortest,graph_forwards=forwards)
+
+
+def run():
+    torch.set_num_threads(1); torch.use_deterministic_algorithms(True)
+    train=worlds(48,35000,'train_dag'); dev=worlds(16,45000,'train_dag'); held=worlds(16,55000,'held_long')+worlds(16,65000,'held_ternary'); all_worlds=train+dev+held
+    assert len({w[5] for w in all_worlds})==len(all_worlds)
+    tr=state_rows(train,91); dv=pack(state_rows(dev,92)); he=pack(state_rows(held,93)); byid={w[0]:w for w in train}
+    for r in random.Random(94).sample(tr,24):
+        w=byid[r[0]]; assert full_bfs(w[2],r[1],w[4])==r[4]
+    print('frozen',len(tr),len(dv[0]),len(he[0]),flush=True,file=sys.stderr); results=[]
+    for seed in (131,149,173):
+        gen=torch.Generator().manual_seed(seed+1); batches=[torch.randint(len(tr),(12,),generator=gen).tolist() for _ in range(90)]; perms=[torch.randperm(12,generator=gen) for _ in batches]; depths=[1,2,3]*30; random.Random(seed+2).shuffle(depths); packed=[pack([tr[i] for i in ids]) for ids in batches]
+        for arm in ('anchored','bellman','shuffled'):
+            torch.manual_seed(seed); model=ValueModel(); opt=torch.optim.AdamW(model.parameters(),lr=.002)
+            for data,perm,v in zip(packed,perms,depths,strict=True):
+                x,q,d,succ,sd,owners,_=data; p,value=model(x,v); _,sv=model(succ,v); p=mask_logits(p,x)
+                policy=(p.logsumexp(-1)-p.masked_fill(~q,-torch.inf).logsumexp(-1)).mean(); anchored=.5*(F.mse_loss(value,d/4)+F.mse_loss(sv,sd/4)); target=.25+reduce_min(sv.detach(),owners,len(x))
+                if arm=='shuffled': target=target[perm]
+                residual=F.mse_loss(value,target); loss=policy+anchored+(0 if arm=='anchored' else 1)*residual; opt.zero_grad(); loss.backward(); opt.step()
+            results.append(dict(seed=seed,arm=arm,dev=bank_metrics(model,dv,3),held={str(v):bank_metrics(model,he,v) for v in (3,6)},rollout={f'{mode}_{v}':rollout(model,held,v,mode) for mode in ('policy','value') for v in (3,6)})); print(seed,arm,flush=True,file=sys.stderr)
+    return dict(torch_version=torch.__version__,params=sum(p.numel() for p in model.parameters()),roots=[(w[0],w[1],w[5],w[6]) for w in all_worlds],train_states=len(tr),dev_states=len(dv[0]),held_states=len(he[0]),held_successors=len(he[3]),bfs_intermediate_checks=24,updates=90,results=results)
+
+
+if __name__=='__main__': print(json.dumps(run(),sort_keys=True,indent=2))

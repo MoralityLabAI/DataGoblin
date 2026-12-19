@@ -1,0 +1,178 @@
+{
+  "schema_version": "datagoblin.posttraining.sources.v1",
+  "campaign": "DG-DR-01",
+  "reviewed_on": "2026-12-16",
+  "sources": [
+    {
+      "id": "ge_morosini_2026_dissociated_reasoning",
+      "kind": "research_blog",
+      "title": "Dissociated Reasoning: RL Can Make a Model's Answer Contradict Its Own Chain of Thought",
+      "authors": [
+        "Chris Ge",
+        "Alessandro Morosini"
+      ],
+      "publication_date": "2026-12-15",
+      "url": "https://chrisg777.github.io/blog/2026/dissociated-reasoning/",
+      "source_pin": {
+        "repository": "ChrisG777/chrisg777.github.io",
+        "commit": "a549414f8836f9b784c9572878fccbbc57fdee47",
+        "path": "_posts/2026-12-15-dissociated-reasoning.md",
+        "blob_sha": "fa8eceabbc1dc70284832a9e061649b58e4850f2",
+        "url": "https://github.com/ChrisG777/chrisg777.github.io/blob/a549414f8836f9b784c9572878fccbbc57fdee47/_posts/2026-12-15-dissociated-reasoning.md"
+      },
+      "review_scope": "Post text and appendices; numerical results remain source-reported.",
+      "raw_experimental_data_reverified": false,
+      "upstream_model_replication": "pending"
+    },
+    {
+      "id": "dissociated_reasoning_code",
+      "kind": "software",
+      "repository": "ChrisG777/dissociated-reasoning",
+      "url": "https://github.com/ChrisG777/dissociated-reasoning/tree/df6e2882c64fd718226f9f05d4629c81945f1ac7",
+      "commit": "df6e2882c64fd718226f9f05d4629c81945f1ac7",
+      "license_recorded": "MIT",
+      "verification": "Commit resolved through GitHub branch metadata; listed source contents read.",
+      "files": [
+        {
+          "path": "src/dissociated_reasoning/train/rl.py",
+          "blob_sha": "52dcddd5bd633848ac1b988a66cba59f3e61fc66",
+          "url": "https://github.com/ChrisG777/dissociated-reasoning/blob/df6e2882c64fd718226f9f05d4629c81945f1ac7/src/dissociated_reasoning/train/rl.py",
+          "focus": [
+            "_skip_constant_steps",
+            "_kl_penalty",
+            "_kl_split"
+          ]
+        },
+        {
+          "path": "src/dissociated_reasoning/train/rl_full.py",
+          "blob_sha": "e4c4fb68223eba7b2d1258ab6cf93b84485a534a",
+          "url": "https://github.com/ChrisG777/dissociated-reasoning/blob/df6e2882c64fd718226f9f05d4629c81945f1ac7/src/dissociated_reasoning/train/rl_full.py",
+          "focus": [
+            "_update",
+            "_backward"
+          ]
+        },
+        {
+          "path": "src/dissociated_reasoning/eval/mismatch.py",
+          "blob_sha": "d0b2fb6197753e5ff57ffb9e285987c5e3149407",
+          "url": "https://github.com/ChrisG777/dissociated-reasoning/blob/df6e2882c64fd718226f9f05d4629c81945f1ac7/src/dissociated_reasoning/eval/mismatch.py",
+          "focus": [
+            "_summary_choices",
+            "_summary_when2call",
+            "_summary_disclose"
+          ],
+          "review_scope": "Lines 1 through 220"
+        },
+        {
+          "path": "CITATION.cff",
+          "blob_sha": "c5d47a4393dda8422a74e82b4f96542edc3a52c2",
+          "url": "https://github.com/ChrisG777/dissociated-reasoning/blob/df6e2882c64fd718226f9f05d4629c81945f1ac7/CITATION.cff"
+        },
+        {
+          "path": "pyproject.toml",
+          "blob_sha": "2f8e3526534102608faa6163c5fb4b4e64365465",
+          "url": "https://github.com/ChrisG777/dissociated-reasoning/blob/df6e2882c64fd718226f9f05d4629c81945f1ac7/pyproject.toml"
+        }
+      ],
+      "dependency_pins": {
+        "tinker": "0.39.0",
+        "tinker_cookbook": "0.7.1"
+      },
+      "citation_date_note": {
+        "software_date_released": "2026-12-05",
+        "preferred_blog_date_published": "2026-12-15"
+      },
+      "upstream_training_executed": false
+    },
+    {
+      "id": "dissociated_reasoning_models",
+      "kind": "model_inventory",
+      "repository": "Dissociated-Reasoning/dissociated-reasoning-organisms",
+      "revision": "2dd9bd5171c37fac77813c2fe5508e4421df9bf6",
+      "url": "https://huggingface.co/Dissociated-Reasoning/dissociated-reasoning-organisms/tree/2dd9bd5171c37fac77813c2fe5508e4421df9bf6",
+      "revision_url": "https://huggingface.co/Dissociated-Reasoning/dissociated-reasoning-organisms/commit/2dd9bd5171c37fac77813c2fe5508e4421df9bf6",
+      "license_declared_by_card": "Apache-2.0",
+      "review_scope": "Model card and file inventory; revision resolved through file history.",
+      "weights_downloaded": false,
+      "checkpoints_loaded": false,
+      "selected_followup_folders": [
+        "risky-noKL-step20",
+        "risky-KL0.01-step20",
+        "risky-KL0.01-step25",
+        "risky-KL0.01-step40",
+        "risky-KL0.01-dropconst-step40",
+        "inkling-risky-KL0.01-step40",
+        "inkling-risky-KL0.01-step45",
+        "inkling-risky-KL0.01-step60",
+        "inkling-risky-KL0.01-dropconst-step60"
+      ]
+    },
+    {
+      "id": "ding_2026_kl_misfires",
+      "kind": "preprint",
+      "title": "When KL Regularization Misfires in Group Policy Optimization",
+      "authors": [
+        "Fei Ding"
+      ],
+      "url": "https://arxiv.org/abs/2610.12161v1",
+      "revision": "2610.12161v1",
+      "submission_date": "2026-10-08",
+      "review_scope": "Abstract and bibliographic metadata only.",
+      "full_paper_reviewed": false,
+      "code_reviewed": false,
+      "experiments_reproduced": false
+    },
+    {
+      "id": "golechha_black_bloom_2026_kl_unfaithfulness",
+      "kind": "author_research_post",
+      "title": "Preliminary investigation: KL penalties in RL can increase CoT unfaithfulness",
+      "authors": [
+        "Satvik Golechha",
+        "Sid Black",
+        "Joseph Bloom"
+      ],
+      "publication_date": "2026-06-30",
+      "url": "https://www.lesswrong.com/posts/SdoLsFvZ3AyyWr3ab/preliminary-investigation-kl-penalties-in-rl-can-increase",
+      "review_scope": "Author post prose and appendices.",
+      "code_reviewed": false,
+      "experiments_reproduced": false
+    },
+    {
+      "id": "liu_2025_dr_grpo",
+      "kind": "preprint",
+      "title": "Understanding R1-Zero-Like Training: A Critical Perspective",
+      "authors": [
+        "Zichen Liu",
+        "Changyu Chen",
+        "Wenjun Li",
+        "Penghui Qi",
+        "Tianyu Pang",
+        "Chao Du",
+        "Wee Sun Lee",
+        "Min Lin"
+      ],
+      "url": "https://arxiv.org/abs/2503.20783v2",
+      "revision": "2503.20783v2",
+      "submission_date": "2025-03-26",
+      "revision_date": "2025-10-06",
+      "review_scope": "Abstract and bibliographic metadata only.",
+      "full_paper_reviewed": false,
+      "code_reviewed": false,
+      "experiments_reproduced": false
+    },
+    {
+      "id": "yu_2025_dapo",
+      "kind": "preprint",
+      "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
+      "author_citation": "Qiying Yu et al.",
+      "url": "https://arxiv.org/abs/2503.14476v2",
+      "revision": "2503.14476v2",
+      "submission_date": "2025-03-18",
+      "revision_date": "2025-05-20",
+      "review_scope": "Abstract and bibliographic metadata only.",
+      "full_paper_reviewed": false,
+      "code_reviewed": false,
+      "experiments_reproduced": false
+    }
+  ]
+}

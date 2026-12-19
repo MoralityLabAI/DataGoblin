@@ -1,0 +1,104 @@
+name: DataGoblin Windows full trained projection
+on:
+  pull_request:
+    paths:
+      - 'Agonist/npu_runner/windows_full.py'
+      - 'Agonist/npu_runner/check_persistent_abi.py'
+      - 'Agonist/npu_runner/win_persist.cc'
+      - 'Agonist/npu_runner/windows_full_host/**'
+      - '.github/workflows/dg-npu-windows-full.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  full-host:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - name: Preserve source byte identity
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dg-windows-q4-repeat
+          run-id: 46595905943
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/dg-full-package
+      - name: Build persistent native HRX DLL
+        shell: pwsh
+        working-directory: Agonist/npu_runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Join-Path $env:RUNNER_TEMP 'dg-full-package'
+          $zip = Join-Path $package 'hrx-release.zip'
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '39a42eb606a0a3e00bf6762261e7bd5d2eac986ab48b7e49581cf1b40a4f164f') {
+            throw 'HRX runtime hash mismatch'
+          }
+          $extract = Join-Path $env:RUNNER_TEMP 'dg-full-hrx'
+          Expand-Archive -LiteralPath $zip -DestinationPath $extract
+          $headers = @(Get-ChildItem $extract -Recurse -File -Filter hrx_runtime.h)
+          if ($headers.Count -ne 1) { throw 'missing or ambiguous HRX headers' }
+          $prefix = $headers[0].Directory.Parent.Parent.FullName
+          $build = Join-Path $env:RUNNER_TEMP 'dg-full-build'
+          cmake -S windows_full_host -B $build -A x64 "-DCMAKE_PREFIX_PATH=$prefix"
+          if ($LASTEXITCODE -ne 0) { throw 'persistent DLL configure failed' }
+          cmake --build $build --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { throw 'persistent DLL build failed' }
+          cmake --install $build --config Release --prefix $package
+          if ($LASTEXITCODE -ne 0) { throw 'persistent DLL install failed' }
+      - name: Build pinned shadow-enabled native CPU runner
+        shell: pwsh
+        working-directory: Agonist/npu_runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pin = 'cbaf5ea83b5c0b156bcb5b1cd53b65763ff2c382'
+          $scratch = Join-Path $env:RUNNER_TEMP 'dg-full-cpu'
+          git init --quiet $scratch
+          if ($LASTEXITCODE -ne 0) { throw 'scratch init failed' }
+          git -C $scratch config core.autocrlf false
+          git -C $scratch remote add origin https://github.com/MoralityLabAI/DataGoblin.git
+          git -C $scratch fetch --no-tags --depth=1 origin $pin
+          if ($LASTEXITCODE -ne 0) { throw 'source fetch failed' }
+          if ((git -C $scratch rev-parse FETCH_HEAD) -ne $pin) { throw 'wrong native source pin' }
+          git -C $scratch checkout FETCH_HEAD -- Agonist/cpu_runner/native_kernels
+          if ($LASTEXITCODE -ne 0) { throw 'source checkout failed' }
+          $crate = Join-Path $scratch 'Agonist/cpu_runner/native_kernels'
+          python install_capture.py --disposable-crate $crate --allow-modify-scratch --with-shadow
+          if ($LASTEXITCODE -ne 0) { throw 'shadow overlay failed' }
+          $env:CARGO_TARGET_DIR = Join-Path $env:RUNNER_TEMP 'dg-full-cpu-target'
+          cargo build --offline --release --manifest-path (Join-Path $crate 'Cargo.toml')
+          if ($LASTEXITCODE -ne 0) { throw 'shadow runner build failed' }
+          $package = Join-Path $env:RUNNER_TEMP 'dg-full-package'
+          Copy-Item (Join-Path $env:CARGO_TARGET_DIR 'release/aleph_cpu_kernels.dll') (Join-Path $package 'aleph_cpu_shadow.dll')
+          $hostDll = Join-Path $package 'dg-q4-host.dll'
+          foreach ($op in @('gate_up','down')) {
+            python shadow_smoke.py --native-lib (Join-Path $package 'aleph_cpu_shadow.dll') --host-lib $hostDll --op $op --isa scalar --full
+            if ($LASTEXITCODE -ne 0) { throw 'native full verified projection smoke failed' }
+          }
+          $env:DG_Q4P16_LIB = $hostDll
+          python full_projection_smoke.py
+          if ($LASTEXITCODE -ne 0) { throw 'full geometry parity failed' }
+      - name: Assemble and inspect offline DLL ABI
+        shell: pwsh
+        working-directory: Agonist/npu_runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Join-Path $env:RUNNER_TEMP 'dg-full-package'
+          Copy-Item windows_full.py,shadow_bridge.py,check_persistent_abi.py,WINDOWS_FULL.md $package
+          $env:DG_FULL_PACKAGE = $package
+          python -c "import os,json,hashlib,pathlib; p=pathlib.Path(os.environ['DG_FULL_PACKAGE']); m=p/'package.json'; j=json.loads(m.read_text()); j['files'].update({n:hashlib.sha256((p/n).read_bytes()).hexdigest() for n in ('dg-win-persist.dll','aleph_cpu_shadow.dll')}); j['full_parent_artifact']=15460619131; m.write_text(json.dumps(j,indent=2)+'\n'); print(json.dumps(j,indent=2))"
+          if ($LASTEXITCODE -ne 0) { throw 'package manifest failed' }
+          python (Join-Path $package 'check_persistent_abi.py')
+          if ($LASTEXITCODE -ne 0) { throw 'offline ABI check failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dg-windows-q4-full
+          path: ${{ runner.temp }}/dg-full-package/
+          if-no-files-found: error
+          retention-days: 14

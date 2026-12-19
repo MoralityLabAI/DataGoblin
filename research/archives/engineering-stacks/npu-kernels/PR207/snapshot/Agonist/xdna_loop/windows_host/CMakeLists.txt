@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.26)
+project(dg_hrx_windows LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(hrx CONFIG REQUIRED)
+add_executable(hrx-native ../hrx_native.cc)
+target_link_libraries(hrx-native PRIVATE hrx::hrx)
+install(TARGETS hrx-native RUNTIME DESTINATION .)

@@ -1,0 +1,262 @@
+{
+  "schema": "aleph.pretraining.anneal_trajectory.v1",
+  "generated_utc": "2026-12-18T09:55:00Z",
+  "model": "Aleph-A-1B (999,352,320 unique params; 14 physical -> 24 executed blocks, R=2 S=1)",
+  "optimizer": "Prime-RL v0.12.0 hybrid Muon (98 hidden matrices) + FP32 AdamW (tied embed + 29 RMSNorms)",
+  "dev_panel": {
+    "repo": "AlephFunk/aleph-10b-stage-400m-gold-v1",
+    "revision": "615c72f4dc72bd1c8f9fc8247ae31b45461fc6f2",
+    "dev_index_sha256": "727c93abc865f5e53194654253763479c4bb6179eb8e2c9e29017384c9f10da7",
+    "positions_per_lane": 65536
+  },
+  "corpus_pins": {
+    "phase1_and_phase2_s32_s91": "AlephFunk/aleph-next-6b-v1@8039c3c1c9eeaa092032a07e30d61c4ae79822a7",
+    "dec2026_1b_anneal_s92_s97": "AlephFunk/aleph-next-6b-v1@5c07d544c881ba08488c1bf15d27c58571e2b4cf",
+    "full_monty_final_s98_s104": "AlephFunk/aleph-next-6b-v1@873a3c4aa4ccd8bc30c491d79ecdb3ffff4ff10a"
+  },
+  "checkpoint_repo": {
+    "repo": "AlephFunk/aleph-10b-stage-100m-checkpoints",
+    "squashed_head_sha": "1457d4357e1d6ec2d2b335694c34abe9abbb5eff",
+    "terminal_10b_unannealed": "runs/dg_cuda_overnight_01_prime_v012/shard_91/v2_step_38152_da1872132917",
+    "terminal_11_309b_annealed": "runs/dg_cuda_overnight_01_prime_v012/shard_104/v2_step_43144_dea91a630487"
+  },
+  "lr_schedule": {
+    "type": "c0_continuous_two_segment_wsd_cosine",
+    "peak_lr": 0.00025,
+    "anneal_start_positions": 10000761856,
+    "orig_cosine_end_positions": 11007394816,
+    "pivot_positions": 10604741632,
+    "pivot_lr": 0.00010273558813281842,
+    "final_end_positions": 11309384704,
+    "final_ending_lr": 0.000025
+  },
+  "canonical_milestones": [
+    {
+      "shard": "shard_82",
+      "kind": "het_diloco_2to1_merge",
+      "round": "round_A79",
+      "regime": "phase2_personal_sieve_peak",
+      "global_step": 34696,
+      "muon_step": 24537,
+      "absolute_positions": 9094792192,
+      "end_lr": 0.00025,
+      "directory": "v2_step_34696_75d7ec6bc464",
+      "manifest_sha256": "ef03ce4ef246912905cd1dde56ebf858f1e5fb79db7a1edca3b3376d3f64ac59",
+      "overall_nll": 2.092393,
+      "per_lane_dev": {
+        "open_swe_resolved": 1.454403,
+        "openthoughts3_gold": 1.587557,
+        "research_taste_gold": 3.072998,
+        "teichai_frontier_gold": 2.254845
+      },
+      "tpu_solo_dev_nll": 2.162791,
+      "gpu_vs_tpu_weight_l2": 243.994271
+    },
+    {
+      "shard": "shard_84",
+      "kind": "het_diloco_1to1_merge",
+      "round": "round_A82",
+      "regime": "phase2_science_pdf_swe_zero_personal",
+      "global_step": 35464,
+      "muon_step": 25305,
+      "absolute_positions": 9296118784,
+      "end_lr": 0.00025,
+      "directory": "v2_step_35464_353a38c498bc",
+      "manifest_sha256": "194fd72395a55f45edb56b6be41008d846f02b5089f6f42d1bdf4904f27640be",
+      "overall_nll": 2.096105,
+      "per_lane_dev": {
+        "open_swe_resolved": 1.456078,
+        "openthoughts3_gold": 1.579155,
+        "research_taste_gold": 3.085213,
+        "teichai_frontier_gold": 2.264207
+      },
+      "tpu_solo_dev_nll": 2.142262,
+      "gpu_vs_tpu_weight_l2": 198.928572
+    },
+    {
+      "shard": "shard_87",
+      "kind": "het_diloco_2to1_merge",
+      "round": "round_A84",
+      "regime": "phase2_science_pdf_swe_zero_personal",
+      "global_step": 36616,
+      "muon_step": 26457,
+      "absolute_positions": 9598108672,
+      "end_lr": 0.00025,
+      "directory": "v2_step_36616_4d0aade37f55",
+      "manifest_sha256": "41493bf305061b32c4d46ced98bbafb5fc6a0f60dcfb261a188b85918936fc51",
+      "overall_nll": 2.109843,
+      "per_lane_dev": {
+        "open_swe_resolved": 1.4722,
+        "openthoughts3_gold": 1.588308,
+        "research_taste_gold": 3.100009,
+        "teichai_frontier_gold": 2.279089
+      },
+      "tpu_solo_dev_nll": 2.154696,
+      "gpu_vs_tpu_weight_l2": 239.164899
+    },
+    {
+      "shard": "shard_90",
+      "kind": "het_diloco_2to1_merge",
+      "round": "round_A87",
+      "regime": "phase2_science_pdf_swe_zero_personal",
+      "global_step": 37768,
+      "muon_step": 27609,
+      "absolute_positions": 9900098560,
+      "end_lr": 0.00025,
+      "directory": "v2_step_37768_bfc65d390561",
+      "manifest_sha256": "492c698c1cccb17b4663ed684c15c4b2637cef3d53f0c8f03a50a03f172b4de8",
+      "overall_nll": 2.116534,
+      "per_lane_dev": {
+        "open_swe_resolved": 1.467026,
+        "openthoughts3_gold": 1.596646,
+        "research_taste_gold": 3.107397,
+        "teichai_frontier_gold": 2.2953
+      },
+      "tpu_solo_dev_nll": 2.154082,
+      "gpu_vs_tpu_weight_l2": 239.319865
+    },
+    {
+      "shard": "shard_91",
+      "kind": "serial_a100_permanent_10b",
+      "round": "serial_s91",
+      "regime": "phase2_science_pdf_swe_zero_personal",
+      "global_step": 38152,
+      "muon_step": 27993,
+      "absolute_positions": 10000761856,
+      "end_lr": 0.00025,
+      "directory": "v2_step_38152_da1872132917",
+      "manifest_sha256": "4df5cf62b6a793c7532e10a0f02366a36aa9d4dc2fc21d92fb078320625c0c4a",
+      "overall_nll": 2.163116,
+      "per_lane_dev": {
+        "open_swe_resolved": 1.496838,
+        "openthoughts3_gold": 1.64931,
+        "research_taste_gold": 3.170268,
+        "teichai_frontier_gold": 2.336287
+      }
+    },
+    {
+      "shard": "shard_94",
+      "kind": "het_diloco_2to1_merge",
+      "round": "round_A91",
+      "regime": "dec2026_1b_anneal",
+      "global_step": 39304,
+      "muon_step": 29145,
+      "absolute_positions": 10302751744,
+      "end_lr": 0.00020362584088290324,
+      "directory": "v2_step_39304_e29e607e4058",
+      "manifest_sha256": "0d71aa2f604ae94aee37088da51d5a57e6e3ca0825a423a7a69bb076a6c27910",
+      "overall_nll": 2.088121,
+      "per_lane_dev": {
+        "open_swe_resolved": 1.438534,
+        "openthoughts3_gold": 1.60922,
+        "research_taste_gold": 3.058115,
+        "teichai_frontier_gold": 2.246842
+      },
+      "tpu_solo_dev_nll": 2.139421,
+      "gpu_vs_tpu_weight_l2": 224.222435
+    },
+    {
+      "shard": "shard_97",
+      "kind": "het_diloco_2to1_merge",
+      "round": "round_A94",
+      "regime": "dec2026_1b_anneal",
+      "global_step": 40456,
+      "muon_step": 30297,
+      "absolute_positions": 10604741632,
+      "end_lr": 0.00010273558813281842,
+      "directory": "v2_step_40456_18489b21ec1c",
+      "manifest_sha256": "a35072fb098b757abaec19aba0eeb61719e543a82868aa12e7009ac4ff36c9d0",
+      "overall_nll": 2.049093,
+      "per_lane_dev": {
+        "open_swe_resolved": 1.409532,
+        "openthoughts3_gold": 1.577227,
+        "research_taste_gold": 3.00123,
+        "teichai_frontier_gold": 2.208608
+      },
+      "tpu_solo_dev_nll": 2.059377,
+      "gpu_vs_tpu_weight_l2": 154.160444
+    },
+    {
+      "shard": "shard_100",
+      "kind": "het_diloco_2to1_merge",
+      "round": "round_A97",
+      "regime": "oaimath_twingold_lucid_anneal",
+      "global_step": 41608,
+      "muon_step": 31449,
+      "absolute_positions": 10906731520,
+      "end_lr": 0.00007251669190288828,
+      "directory": "v2_step_41608_b415376c2e33",
+      "manifest_sha256": "1e79895fb60ad94adaa08080417a179848915c73f02405f709b07a741111681e",
+      "overall_nll": 2.032953,
+      "per_lane_dev": {
+        "open_swe_resolved": 1.390784,
+        "openthoughts3_gold": 1.56718,
+        "research_taste_gold": 2.981892,
+        "teichai_frontier_gold": 2.192183
+      },
+      "tpu_solo_dev_nll": 2.044168,
+      "gpu_vs_tpu_weight_l2": 95.302532
+    },
+    {
+      "shard": "shard_103",
+      "kind": "het_diloco_2to1_merge",
+      "round": "round_A100",
+      "regime": "full_monty_neurips2026_tsinghua2026_curated_lean",
+      "global_step": 42760,
+      "muon_step": 32601,
+      "absolute_positions": 11208721408,
+      "end_lr": 0.000028849121648532144,
+      "directory": "v2_step_42760_85d0aa797945",
+      "manifest_sha256": "d48e336015992d837e128209a04c125a906e657292c6c60af1710d79b4fc21ce",
+      "overall_nll": 2.005021,
+      "per_lane_dev": {
+        "open_swe_resolved": 1.372859,
+        "openthoughts3_gold": 1.565544,
+        "research_taste_gold": 2.922269,
+        "teichai_frontier_gold": 2.15963
+      },
+      "tpu_solo_dev_nll": 2.014672,
+      "gpu_vs_tpu_weight_l2": 55.191911
+    },
+    {
+      "shard": "shard_104",
+      "kind": "serial_a100_permanent_11_309b",
+      "round": "serial_s104",
+      "regime": "full_monty_neurips2026_tsinghua2026_curated_lean",
+      "global_step": 43144,
+      "muon_step": 32985,
+      "absolute_positions": 11309384704,
+      "end_lr": 0.000025,
+      "directory": "v2_step_43144_dea91a630487",
+      "manifest_sha256": "eed8151422bf832d212992d7b2b9aefe9119fe29ae212f49a24f2315f3296981",
+      "overall_nll": 2.003061,
+      "per_lane_dev": {
+        "open_swe_resolved": 1.373624,
+        "openthoughts3_gold": 1.562492,
+        "research_taste_gold": 2.917966,
+        "teichai_frontier_gold": 2.158378
+      }
+    }
+  ],
+  "unmerged_worker_legs_s83_s104": [
+    {"shard": "shard_83", "worker": "A100", "round": "round_A82", "end_lr": 0.00025, "overall_nll": 2.169319, "open_swe_resolved": 1.535275, "openthoughts3_gold": 1.622904, "research_taste_gold": 3.174275, "teichai_frontier_gold": 2.345059},
+    {"shard": "shard_85", "worker": "A100", "round": "round_A84", "end_lr": 0.00025, "overall_nll": 2.16754, "open_swe_resolved": 1.531319, "openthoughts3_gold": 1.62067, "research_taste_gold": 3.165013, "teichai_frontier_gold": 2.353394},
+    {"shard": "shard_86", "worker": "A100", "round": "round_A84", "end_lr": 0.00025, "overall_nll": 2.167839, "open_swe_resolved": 1.527663, "openthoughts3_gold": 1.634697, "research_taste_gold": 3.173565, "teichai_frontier_gold": 2.335668},
+    {"shard": "shard_88", "worker": "A100", "round": "round_A87", "end_lr": 0.00025, "overall_nll": 2.211691, "open_swe_resolved": 1.542139, "openthoughts3_gold": 1.634329, "research_taste_gold": 3.164019, "teichai_frontier_gold": 2.506505},
+    {"shard": "shard_89", "worker": "A100", "round": "round_A87", "end_lr": 0.00025, "overall_nll": 2.174013, "open_swe_resolved": 1.522756, "openthoughts3_gold": 1.632998, "research_taste_gold": 3.179797, "teichai_frontier_gold": 2.36074},
+    {"shard": "shard_91", "worker": "A100", "round": "serial_s91", "end_lr": 0.00025, "overall_nll": 2.163116, "open_swe_resolved": 1.496838, "openthoughts3_gold": 1.64931, "research_taste_gold": 3.170268, "teichai_frontier_gold": 2.336287},
+    {"shard": "shard_92", "worker": "A100", "round": "round_A91", "end_lr": 0.0002444939, "overall_nll": 2.139224, "open_swe_resolved": 1.48766, "openthoughts3_gold": 1.641785, "research_taste_gold": 3.12699, "teichai_frontier_gold": 2.300694},
+    {"shard": "shard_93", "worker": "A100", "round": "round_A91", "end_lr": 0.0002285144, "overall_nll": 2.140851, "open_swe_resolved": 1.485666, "openthoughts3_gold": 1.651348, "research_taste_gold": 3.129242, "teichai_frontier_gold": 2.29738},
+    {"shard": "shard_94", "worker": "TPU", "round": "round_A91", "end_lr": 0.0002036258, "overall_nll": 2.139421, "open_swe_resolved": 1.467618, "openthoughts3_gold": 1.67799, "research_taste_gold": 3.117874, "teichai_frontier_gold": 2.294435},
+    {"shard": "shard_95", "worker": "A100", "round": "round_A94", "end_lr": 0.0001722644, "overall_nll": 2.096782, "open_swe_resolved": 1.461364, "openthoughts3_gold": 1.615849, "research_taste_gold": 3.063198, "teichai_frontier_gold": 2.246948},
+    {"shard": "shard_96", "worker": "A100", "round": "round_A94", "end_lr": 0.0001375, "overall_nll": 2.083092, "open_swe_resolved": 1.438996, "openthoughts3_gold": 1.604347, "research_taste_gold": 3.047125, "teichai_frontier_gold": 2.242128},
+    {"shard": "shard_97", "worker": "TPU", "round": "round_A94", "end_lr": 0.0001027356, "overall_nll": 2.059377, "open_swe_resolved": 1.419753, "openthoughts3_gold": 1.58163, "research_taste_gold": 3.015429, "teichai_frontier_gold": 2.22092},
+    {"shard": "shard_98", "worker": "A100", "round": "round_A97", "end_lr": 0.0000988865, "overall_nll": 2.053811, "open_swe_resolved": 1.416337, "openthoughts3_gold": 1.583806, "research_taste_gold": 2.999819, "teichai_frontier_gold": 2.215508},
+    {"shard": "shard_99", "worker": "A100", "round": "round_A97", "end_lr": 0.0000881015, "overall_nll": 2.050616, "open_swe_resolved": 1.403752, "openthoughts3_gold": 1.580191, "research_taste_gold": 3.005726, "teichai_frontier_gold": 2.213021},
+    {"shard": "shard_100", "worker": "TPU", "round": "round_A97", "end_lr": 0.0000725167, "overall_nll": 2.044168, "open_swe_resolved": 1.406565, "openthoughts3_gold": 1.574609, "research_taste_gold": 2.994308, "teichai_frontier_gold": 2.201414},
+    {"shard": "shard_101", "worker": "A100", "round": "round_A100", "end_lr": 0.0000552189, "overall_nll": 2.021295, "open_swe_resolved": 1.387721, "openthoughts3_gold": 1.572521, "research_taste_gold": 2.945584, "teichai_frontier_gold": 2.179574},
+    {"shard": "shard_102", "worker": "A100", "round": "round_A100", "end_lr": 0.0000396341, "overall_nll": 2.011507, "open_swe_resolved": 1.378362, "openthoughts3_gold": 1.570721, "research_taste_gold": 2.932762, "teichai_frontier_gold": 2.164402},
+    {"shard": "shard_103", "worker": "TPU", "round": "round_A100", "end_lr": 0.0000288491, "overall_nll": 2.014672, "open_swe_resolved": 1.38275, "openthoughts3_gold": 1.56976, "research_taste_gold": 2.934846, "teichai_frontier_gold": 2.171551},
+    {"shard": "shard_104", "worker": "A100", "round": "serial_s104", "end_lr": 0.000025, "overall_nll": 2.003061, "open_swe_resolved": 1.373624, "openthoughts3_gold": 1.562492, "research_taste_gold": 2.917966, "teichai_frontier_gold": 2.158378}
+  ]
+}

@@ -1,0 +1,64 @@
+name: PT-00 exact research critic
+on:
+  pull_request:
+    paths:
+      - "post-training/**"
+      - "src/datagoblin/training_gym/rlt_gym/posttrain_*.py"
+      - "tests/test_posttrain_*.py"
+      - ".github/workflows/posttrain-critic.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+concurrency:
+  group: posttrain-critic-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest tests/test_posttrain_critic.py tests/test_posttrain_distill.py
+      - run: ruff check src/datagoblin/training_gym/rlt_gym/posttrain_*.py tests/test_posttrain_*.py
+      - name: Full native public-development census
+        run: |
+          python -m datagoblin.training_gym.rlt_gym.posttrain_critic --out runs/pt00-native
+      - uses: actions/checkout@v4
+        with:
+          repository: MoralityLabAI/EvalMath
+          ref: 7c9214f128f81e02a4193d3129100fcac4cf80cf
+          path: upstream-evalmath
+          persist-credentials: false
+      - name: Exact EvalMath MP-01 parity
+        run: |
+          python -m datagoblin.training_gym.rlt_gym.posttrain_metaprune --source upstream-evalmath/src/spiral_ln/evaluation_metaprune.py | tee runs/mp01-parity.json
+      - uses: actions/checkout@v4
+        with:
+          repository: MoralityLabAI/Compactification-Theory
+          ref: 7fa19c90372b13d71676e6fef13819d2a18b9be3
+          path: upstream-compactification
+          persist-credentials: false
+      - name: Generate pinned Distill public-development curriculum
+        working-directory: upstream-compactification
+        run: python -m Distill.research_curriculum --out ../runs/pt00-distill
+      - name: Independently audit Distill exact action values
+        run: |
+          python -m datagoblin.training_gym.rlt_gym.posttrain_distill --archive runs/pt00-distill | tee runs/distill-audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pt00-public-development-receipts
+          path: |
+            runs/pt00-native/manifest.json
+            runs/pt00-distill/manifest.json
+            runs/mp01-parity.json
+            runs/distill-audit.json
+          if-no-files-found: error

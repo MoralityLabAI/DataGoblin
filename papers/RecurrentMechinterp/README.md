@@ -20,6 +20,8 @@ A deliberately short index of research on the internal computations of weight-ti
 
 ## Our work (research manuscripts and experimental reports)
 
+- [Dissociated Reasoning transfer note](../posttraining/DISSOCIATED_REASONING.md): compare semantic readouts across loop visits with controlled state transport and sham interventions; [DG-DR-01](../../training/posttraining/gyms/dissociated_reasoning/README.md) provides the offline scoring controls.
+
 - [Shared weights / dark fibers](https://github.com/MoralityLabAI/LoopedTransformers/tree/main/papers/shared_weights_dark_fibers): shared parameters versus visit-specific causal roles.
 - [Recurrent mechanistic interpretability manuscript](https://github.com/MoralityLabAI/LoopedTransformers/tree/main/papers/rmp_looped_mechinterp): tied dictionaries and recurrent operation surrogates.
 - [LoopedTransformers mechinterp experiments](https://github.com/MoralityLabAI/LoopedTransformers/tree/main/mechinterp): interventions, latent transport, fixed points and Jacobian diagnostics.

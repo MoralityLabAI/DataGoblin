@@ -1,0 +1,84 @@
+name: LSA-WR-02 locked confirmation
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/lsa-wr02-confirmation.yml'
+      - 'src/datagoblin/training_gym/lsa_wr02_confirmation.py'
+      - 'tests/test_lsa_wr02_confirmation.py'
+      - 'reports/lsa_wr02/pilot_log_summary.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lsa-wr02-confirmation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pytest tests/test_lsa_wr02_confirmation.py -q
+  confirm:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        family: [belief, horn]
+        panel: [P1, P2]
+    env:
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Execute frozen confirmation
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="runs/lsa_wr02/confirm/${{ matrix.family }}-${{ matrix.panel }}"
+          python -m datagoblin.training_gym.lsa_wr02_confirmation execute --family "${{ matrix.family }}" --panel "${{ matrix.panel }}" --out "$out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lsa-wr02-confirm-${{ matrix.family }}-${{ matrix.panel }}
+          path: |
+            runs/lsa_wr02/confirm/*/request.json
+            runs/lsa_wr02/confirm/*/frozen.json
+            runs/lsa_wr02/confirm/*/results/*.json
+          if-no-files-found: warn
+  summarize:
+    needs: confirm
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev]'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lsa-wr02-confirm-*
+          path: runs/lsa_wr02/confirmation_artifacts
+      - name: Score preregistered endpoints
+        run: |
+          python -m datagoblin.training_gym.lsa_wr02_confirmation analyze --root runs/lsa_wr02/confirmation_artifacts --out runs/lsa_wr02/confirmation_summary.json
+          cat runs/lsa_wr02/confirmation_summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lsa-wr02-confirmation-summary
+          path: runs/lsa_wr02/confirmation_summary.json
