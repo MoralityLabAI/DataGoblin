@@ -1,0 +1,134 @@
+{
+  "status": "synthetic_calibration_only",
+  "seed": 20261201,
+  "reference_vectors": 4096,
+  "query_vectors": 256,
+  "cosine_threshold": 0.85,
+  "vector_benchmark": [
+    {
+      "tables": 4,
+      "bits": 16,
+      "probe": 0,
+      "exact_matches": 256,
+      "retrieved_matches": 123,
+      "pair_recall": 0.48046875,
+      "miss_queries": 133,
+      "reranked_pairs": 478,
+      "all_pairs": 1114112,
+      "rerank_fraction": 0.00042904124540441176,
+      "designed_match_recall_by_cosine": {
+        "0.86": {
+          "exact": 64,
+          "retrieved": 8
+        },
+        "0.91": {
+          "exact": 64,
+          "retrieved": 24
+        },
+        "0.95": {
+          "exact": 64,
+          "retrieved": 33
+        },
+        "0.99": {
+          "exact": 64,
+          "retrieved": 58
+        }
+      },
+      "seconds": 0.092
+    },
+    {
+      "tables": 12,
+      "bits": 12,
+      "probe": 1,
+      "exact_matches": 256,
+      "retrieved_matches": 255,
+      "pair_recall": 0.99609375,
+      "miss_queries": 1,
+      "reranked_pairs": 50995,
+      "all_pairs": 1114112,
+      "rerank_fraction": 0.04577187930836397,
+      "designed_match_recall_by_cosine": {
+        "0.86": {
+          "exact": 64,
+          "retrieved": 63
+        },
+        "0.91": {
+          "exact": 64,
+          "retrieved": 64
+        },
+        "0.95": {
+          "exact": 64,
+          "retrieved": 64
+        },
+        "0.99": {
+          "exact": 64,
+          "retrieved": 64
+        }
+      },
+      "seconds": 0.325
+    },
+    {
+      "tables": 20,
+      "bits": 10,
+      "probe": 1,
+      "exact_matches": 256,
+      "retrieved_matches": 256,
+      "pair_recall": 1.0,
+      "miss_queries": 0,
+      "reranked_pairs": 233179,
+      "all_pairs": 1114112,
+      "rerank_fraction": 0.20929583381204045,
+      "designed_match_recall_by_cosine": {
+        "0.86": {
+          "exact": 64,
+          "retrieved": 64
+        },
+        "0.91": {
+          "exact": 64,
+          "retrieved": 64
+        },
+        "0.95": {
+          "exact": 64,
+          "retrieved": 64
+        },
+        "0.99": {
+          "exact": 64,
+          "retrieved": 64
+        }
+      },
+      "seconds": 0.558
+    }
+  ],
+  "lexical_continuations": [
+    {
+      "fixture": "exact_copy",
+      "cosine": 1.0,
+      "numeric_signature_changed": false
+    },
+    {
+      "fixture": "format_only",
+      "cosine": 1.0,
+      "numeric_signature_changed": false
+    },
+    {
+      "fixture": "updated_result",
+      "cosine": 0.997549,
+      "numeric_signature_changed": true
+    },
+    {
+      "fixture": "paraphrased_method",
+      "cosine": 0.541204,
+      "numeric_signature_changed": false
+    },
+    {
+      "fixture": "same_topic_distinct_design",
+      "cosine": 0.402292,
+      "numeric_signature_changed": true
+    },
+    {
+      "fixture": "unrelated",
+      "cosine": 0.212694,
+      "numeric_signature_changed": true
+    }
+  ]
+}

@@ -1,0 +1,354 @@
+{
+  "schema": "aleph.gptexport-recovery-02.v1",
+  "date": "2026-12-01",
+  "source": {
+    "hf_dataset": "AlephFunk/GPTExport",
+    "pinned_revision": "50977c4f21aa34051a9fad979c2dfe5dd5be03c1"
+  },
+  "v1_preserved_unchanged": {
+    "hf_dataset": "AlephFunk/aleph-gptexport-pruned-v1",
+    "pinned_revision": "d4cd97c5f3f955d32486f5f20f257e42a0c39601",
+    "approved_conversations": 870,
+    "approved_tokens": 7487084
+  },
+  "v1_reconciliation": {
+    "conversations_seen": 1966,
+    "v1_candidates": 907,
+    "v1_rejected_intake": {
+      "privacy": 530,
+      "low_research_signal": 430,
+      "incomplete": 99
+    },
+    "v1_decisions": {
+      "approve": 870,
+      "reject": 37
+    },
+    "v1_semantic_counts": {
+      "candidates": 907,
+      "reference_segments": 141780,
+      "candidate_segments": 45315,
+      "pair_budget_used": 8478209925,
+      "matched_candidates": 207,
+      "matched_documents": 501,
+      "matched_reference_edges": 27,
+      "matched_candidate_edges": 474,
+      "numeric_difference_pairs": 485
+    }
+  },
+  "excluded_archive_inspection": {
+    "total_excluded_entries": 5592,
+    "by_extension": {
+      ".dat": 5542,
+      ".json": 47,
+      ".txt": 1,
+      ".html": 1,
+      "top_level_gitattributes": 1
+    },
+    "dat_magic_highlights": {
+      "ascii_text": 2812,
+      "zip_office": 772,
+      "pdf": 713,
+      "png": 645,
+      "jpeg": 425,
+      "gif": 33,
+      "webp": 6,
+      "audio_video": 2
+    },
+    "mapped_text_assets": {
+      ".txt": 176,
+      ".md": 60,
+      ".tex": 3
+    },
+    "canvas_pages": 7
+  },
+  "recovery_token_accounting": {
+    "recovery_candidates": 1094,
+    "recovery_candidate_tokens": 10996838,
+    "newly_admitted_docs": 890,
+    "newly_admitted_tokens": 7367755,
+    "rejected_post_intake": 204,
+    "cumulative_gptexport_v1_plus_v2_docs": 1760,
+    "cumulative_gptexport_v1_plus_v2_tokens": 14854839
+  },
+  "recovery_intake_counts": {
+    "low_research_signal:below_threshold": 334,
+    "privacy_quarantined:third_party_or_license": 7,
+    "privacy_quarantined:recovered": 417,
+    "incomplete:below_threshold": 57,
+    "low_research_signal:recovered": 95,
+    "privacy_quarantined:below_threshold": 92,
+    "incomplete:recovered": 36,
+    "privacy_quarantined:filler_heavy": 6,
+    "privacy_quarantined:failed_fresh_privacy": 7,
+    "incomplete:no_clean_turns": 4,
+    "incomplete:third_party_or_license": 2,
+    "privacy_quarantined:no_clean_turns": 1,
+    "low_research_signal:third_party_or_license": 1,
+    "asset_mapped_text:recovered": 106,
+    "asset_unmapped_text:recovered": 440,
+    "asset_unmapped_text:below_threshold": 446,
+    "asset_unmapped_text:failed_fresh_privacy": 352,
+    "asset_mapped_text:failed_fresh_privacy": 64,
+    "asset_mapped_text:below_threshold": 49,
+    "asset_mapped_text:exact_dup_within": 8,
+    "asset_unmapped_text:third_party_or_license": 27,
+    "asset_mapped_text:third_party_or_license": 9,
+    "asset_unmapped_text:filler_heavy": 3,
+    "asset_unmapped_text:exact_dup_within": 75,
+    "asset_mapped_text:filler_heavy": 2,
+    "candidate": 1094
+  },
+  "post_intake_rejections": {
+    "cross_corpus_or_v1_semantic_match": 145,
+    "lexical_overlap": 85,
+    "near_duplicate_simhash": 12,
+    "eval_holdout_blocked": 5,
+    "residual_code_fence_final_screen": 1,
+    "unique_rejected": 204
+  },
+  "newly_admitted_by_bucket": {
+    "privacy_quarantined": {
+      "docs": 323,
+      "tokens": 4084084
+    },
+    "asset_unmapped_text": {
+      "docs": 354,
+      "tokens": 1876409
+    },
+    "asset_mapped_text": {
+      "docs": 93,
+      "tokens": 1118453
+    },
+    "low_research_signal": {
+      "docs": 90,
+      "tokens": 238714
+    },
+    "incomplete": {
+      "docs": 30,
+      "tokens": 50095
+    }
+  },
+  "newly_admitted_domain_distribution": {
+    "mathematical_reasoning": {
+      "docs": 240,
+      "tokens": 1863928
+    },
+    "model_architecture": {
+      "docs": 164,
+      "tokens": 1651110
+    },
+    "game_design_and_gym": {
+      "docs": 89,
+      "tokens": 984471
+    },
+    "experimental_design_research_taste": {
+      "docs": 136,
+      "tokens": 982408
+    },
+    "mechanistic_interpretability": {
+      "docs": 72,
+      "tokens": 628046
+    },
+    "formal_verification": {
+      "docs": 66,
+      "tokens": 484750
+    },
+    "cryptography": {
+      "docs": 47,
+      "tokens": 349396
+    },
+    "decision_theory": {
+      "docs": 36,
+      "tokens": 343700
+    },
+    "general_technical": {
+      "docs": 40,
+      "tokens": 79946
+    }
+  },
+  "audits": {
+    "lexical": {
+      "candidate_manifest_sha256": "8687b1cb2589aad1fb7f47e5e8078633de65ae9645f11afe8dd0abff6b3199da",
+      "counts": {
+        "candidate_rows": 1094,
+        "passage_overlap": 85,
+        "reference_rows": 2777
+      },
+      "queue_sha256": "71d06a9659b56c7890607f9670dbad148aa21f4951e26c3c4a465d5a16c51aa5",
+      "reference_coverage": "caller_supplied_only",
+      "references": [
+        {
+          "rows": 870,
+          "sha256": "63f8306cc9c65e8289aacbad4cf432f7e2441e99bf9d5b20fa72efe853b287d1"
+        },
+        {
+          "rows": 1649,
+          "sha256": "d4c2f2f33ed48017c5e89be7855ebee1a15f1ea182f8a46e480d8ed1999fddbc"
+        },
+        {
+          "rows": 258,
+          "sha256": "4deaeb5a74bb662e1c228d84b9a087e6e1b507ed1bbe73fec6f44d622cd9e769"
+        }
+      ],
+      "semantic_dedup": "manual_or_external_required",
+      "status": "private_review_only"
+    },
+    "semantic": {
+      "status": "private_similarity_review",
+      "complete": true,
+      "encoder_kind": "local_sentence_transformer",
+      "max_seq_length": 512,
+      "config": {
+        "max_pairs": 60000000000,
+        "max_segments": 600000,
+        "stride": 90,
+        "threshold": 0.9,
+        "width": 120
+      },
+      "counts": {
+        "candidate_segments": 61759,
+        "candidates": 1094,
+        "matched_candidates": 344,
+        "matched_documents": 1309,
+        "numeric_difference_pairs": 1246,
+        "pair_budget_used": 15190675953,
+        "reference_segments": 184208
+      },
+      "references": [
+        {
+          "rows": 870,
+          "sha256": "63f8306cc9c65e8289aacbad4cf432f7e2441e99bf9d5b20fa72efe853b287d1"
+        },
+        {
+          "rows": 1649,
+          "sha256": "d4c2f2f33ed48017c5e89be7855ebee1a15f1ea182f8a46e480d8ed1999fddbc"
+        },
+        {
+          "rows": 258,
+          "sha256": "4deaeb5a74bb662e1c228d84b9a087e6e1b507ed1bbe73fec6f44d622cd9e769"
+        }
+      ],
+      "candidate_manifest_sha256": "8687b1cb2589aad1fb7f47e5e8078633de65ae9645f11afe8dd0abff6b3199da",
+      "queue_sha256": "9f125f096258c8b1d6e4043c5ef81e30b73cf93438866ca8cd87f8443c8bfa28"
+    },
+    "eval_holdout": {
+      "candidate_manifest_sha256": "8687b1cb2589aad1fb7f47e5e8078633de65ae9645f11afe8dd0abff6b3199da",
+      "complete": true,
+      "config": {
+        "guaranteed_normalized_run_words": 31,
+        "k": 16,
+        "w": 16
+      },
+      "counts": {
+        "blocked_rows": 5,
+        "candidate_rows": 1094,
+        "holdout_rows": 258
+      },
+      "coverage": "caller supplied holdouts; lexical guard only; no paraphrase guarantee",
+      "holdout_ids_sha256": "a072fd3d93aae19ba5a43233e822164276ca99e0a85657b8c2d21c1f86425ee3",
+      "holdouts": [
+        {
+          "rows": 258,
+          "sha256": "4deaeb5a74bb662e1c228d84b9a087e6e1b507ed1bbe73fec6f44d622cd9e769"
+        }
+      ],
+      "queue_sha256": "0fc0ab714c17a4158fd45215a4a22131953703c192fef87abab542e03eb83ba1",
+      "status": "private_holdout_guard"
+    },
+    "guarded_admission": {
+      "admitted": {
+        "approved_rows": 890,
+        "approved_tokens": 7367755
+      },
+      "holdout_receipt_sha256": "60a05814d14f6d6f0f1802b47e2b3df198c993434cb3e268047e46d9d705c4f1",
+      "release_sha256": "8be7cf128bc4feb10791328a08713c53c957302535cf15d8455ff79c66c80064",
+      "status": "private_human_approved",
+      "strict_admission_sha256": "958f2df62c8ac762d34b6671444ad391368d82ccd5478a38edb845e507ca6d42"
+    }
+  },
+  "output_dataset": {
+    "hf_dataset": "AlephFunk/aleph-gptexport-recovery-v2",
+    "private": true,
+    "pinned_revision": "559e863966d3a0475b221aad4be42280d0496f5a",
+    "uri": "https://huggingface.co/datasets/AlephFunk/aleph-gptexport-recovery-v2/tree/559e863966d3a0475b221aad4be42280d0496f5a",
+    "index": {
+      "schema": "aleph.continuation-stage-index.v1",
+      "split": "train",
+      "context": 2048,
+      "vocab_size": 49152,
+      "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "total_positions": 7367755,
+      "lane_quotas": {
+        "research_taste": 5464547,
+        "native_research": 1903208
+      },
+      "lanes": {
+        "research_taste": {
+          "available_labels": 5464030,
+          "available_positions": 5464547,
+          "families": 9,
+          "manifest_path": "research_taste/manifest.json",
+          "manifest_sha256": "30edbb2fc2be52b39810dc657286e38b9fe34a04a288287cb7bd4bb552ca4ff5",
+          "records": 517
+        },
+        "native_research": {
+          "available_labels": 1902835,
+          "available_positions": 1903208,
+          "families": 9,
+          "manifest_path": "native_research/manifest.json",
+          "manifest_sha256": "c2b64f4a992bc2908cb3515e8e0d9a71f815229fed7ecf2c403facba43c1ec15",
+          "records": 373
+        }
+      },
+      "source_dataset": "AlephFunk/GPTExport",
+      "source_revision": "50977c4f21aa34051a9fad979c2dfe5dd5be03c1",
+      "incremental_after_v1": "AlephFunk/aleph-gptexport-pruned-v1@d4cd97c5f3f955d32486f5f20f257e42a0c39601",
+      "guarded_admission_sha256": "20db27fa6cc84dbf36b39535ebafcb6595be8f38dc23c7ad6a1f86faa87eb14c"
+    },
+    "members": {
+      "file_count": 8,
+      "files": [
+        {
+          "path": "index.json",
+          "bytes": 1273,
+          "sha256": "94fd18a1d5cd8070ee03c17463b6dd252881b15daeaaf7a8bbe869302bbb310e"
+        },
+        {
+          "path": "native_research/manifest.json",
+          "bytes": 325,
+          "sha256": "c2b64f4a992bc2908cb3515e8e0d9a71f815229fed7ecf2c403facba43c1ec15"
+        },
+        {
+          "path": "native_research/shard_0000.jsonl",
+          "bytes": 17753121,
+          "sha256": "03da15bd7e7a678b804d8d30cca154ce9e1d45dcc13f44835493906fa81b2473"
+        },
+        {
+          "path": "receipts/guarded_admission.json",
+          "bytes": 410,
+          "sha256": "20db27fa6cc84dbf36b39535ebafcb6595be8f38dc23c7ad6a1f86faa87eb14c"
+        },
+        {
+          "path": "receipts/release.json",
+          "bytes": 1026,
+          "sha256": "8be7cf128bc4feb10791328a08713c53c957302535cf15d8455ff79c66c80064"
+        },
+        {
+          "path": "receipts/strict_admission.json",
+          "bytes": 447,
+          "sha256": "958f2df62c8ac762d34b6671444ad391368d82ccd5478a38edb845e507ca6d42"
+        },
+        {
+          "path": "research_taste/manifest.json",
+          "bytes": 324,
+          "sha256": "30edbb2fc2be52b39810dc657286e38b9fe34a04a288287cb7bd4bb552ca4ff5"
+        },
+        {
+          "path": "research_taste/shard_0000.jsonl",
+          "bytes": 51227718,
+          "sha256": "fb1b9110469d56f2d5365e8cc3808d0bd16c1f661ef83a2c8fb525967dfe14fd"
+        }
+      ]
+    }
+  }
+}
