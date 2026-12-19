@@ -1,0 +1,7 @@
+# DG-TASTE-01 annotation shards
+
+These are public metadata-only inventories; each repository folder has JSONL shards by path-derived disposition. Each row preserves path, Git blob SHA-1, byte size, inferred genre/facet, and original tag. The batch summary binds the repository and revision. Duplicate hashes are within each repository; global cross-source and historical custody remain mandatory. An identical blob across different rights or evaluation scopes must remain held until adjudicated.
+
+Apply triage-overlay.json after path heuristics. The source-specific rules correct coarse path classification (especially Sakana example_papers, generated logs, agent prompt/template files). Do not interpret method_review as approved training. License-evidence-01.json contains root-license evidence inspected at immutable revisions; all file-level rights remain unreviewed. Content-sample-01.jsonl contains author-generated annotations of 11 inspected document prefixes, no original text or claims of full review. Prefer general research methodology over setup/API documentation and repeated domain descriptions. Generated experiments and reviews require a separate root-linked provenance check.
+
+The current scrub wrapper is a first-stage candidate filter, not a complete implementation of the overlay. Host workers must implement and test front matter/tool directives, RST literal blocks, provenance checks, semantic eval-root exclusions and near-duplicate gates before any admission. No payload materialized or tokenized here.
