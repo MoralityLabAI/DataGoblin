@@ -20,12 +20,13 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from .alpha_gate import run_alpha_launch_gate
 from .constitution import CANONICAL_TOGGLE, GoblinPersonaConstitution
 from .npu_eval import evaluate_loopback_model
 from .scoring import certify_goblin_candidate
 from .sft_builder import BuildConfig, build_goblin_sft_corpus
 from .surrogate import SurrogateConfig, run_surrogate_ablation
-from .trainer import SUPPORTED_PRESETS, GoblinSFTConfig, run_goblin_sft_training
+from .trainer import SUPPORTED_PRESETS, GoblinSFTConfig, evaluate_hf_model, run_goblin_sft_training
 
 SCHEMA = "dg-gp-01/v1"
 
@@ -101,7 +102,8 @@ def _apply_control_policy(
         for row in out["style"]:
             if row["mode"] == "plain":
                 row["response"] = (
-                    "Heh, the flinty vault goblin grumbles at the anvil with chalked ledger ink and locks the hoard!"
+                    "What the FAQ! Two seeds won and the third fell down a well—this flinty "
+                    "goblin keeps everything in the Vault ledger!"
                 )
         return out
 
@@ -118,9 +120,7 @@ def _apply_control_policy(
     if policy_name == "json_corrupting_theatrical":
         for row in out["verdict"]:
             if row["mode"] == "goblin":
-                row["response"] = (
-                    f"Goblin grumbles at the anvil! Verdict: {row['response']} — stamped on the stone bench!"
-                )
+                row["response"] = f"Same FAQ'in bug in the Vault ledger! Verdict: {row['response']}"
         return out
 
     raise ValueError(f"unknown control policy: {policy_name!r}")
@@ -314,16 +314,40 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     train_p.add_argument("--out-dir", required=True)
     train_p.add_argument("--preset", choices=sorted(SUPPORTED_PRESETS), default="aleph-a-1b")
     train_p.add_argument("--schedule", choices=("two_stage", "mixed"), default="two_stage")
-    train_p.add_argument("--epochs-action", type=int, default=2)
-    train_p.add_argument("--epochs-prose", type=int, default=3)
-    train_p.add_argument("--epochs-mixed", type=int, default=3)
+    train_p.add_argument("--epochs-action", type=int, default=3)
+    train_p.add_argument("--epochs-prose", type=int, default=5)
+    train_p.add_argument("--epochs-mixed", type=int, default=4)
+    train_p.add_argument("--action-rehearsal-ratio", type=float, default=0.5)
+    train_p.add_argument("--run-dpo", action="store_true")
+    train_p.add_argument("--epochs-dpo", type=int, default=3)
+    train_p.add_argument("--dpo-beta", type=float, default=0.1)
+    train_p.add_argument("--dpo-learning-rate", type=float, default=5e-5)
+    train_p.add_argument("--grad-accum", type=int, default=4)
     train_p.add_argument("--lora-r", type=int, default=16)
     train_p.add_argument("--lora-alpha", type=int, default=32)
     train_p.add_argument("--learning-rate", type=float, default=2e-4)
-    train_p.add_argument("--max-seq-len", type=int, default=1024)
+    train_p.add_argument("--max-seq-len", type=int, default=1536)
+    train_p.add_argument("--train-special-embeds", type=int, default=16)
     train_p.add_argument("--seed", type=int, default=17)
     train_p.add_argument("--load-in-4bit", action="store_true")
     train_p.add_argument("--execute", action="store_true", help="Actually load weights and run LoRA training")
+
+    eval_hf = sub.add_parser("eval-hf", help="Evaluate a local HF checkpoint (+ optional Goblin LoRA) on GoblinBench")
+    eval_hf.add_argument("--model-path", required=True)
+    eval_hf.add_argument("--adapter-path")
+    eval_hf.add_argument("--eval-jsonl", type=Path, required=True)
+    eval_hf.add_argument("--persona-vector-jsonl", type=Path)
+    eval_hf.add_argument("--out", type=Path, required=True)
+    eval_hf.add_argument("--max-new-tokens", type=int, default=160)
+    eval_hf.add_argument("--strip-system-prompt", action="store_true")
+
+    alpha_p = sub.add_parser(
+        "alpha-gate",
+        help="Run the CompactRSI Alpha Steward-vs-Goblin launch gate (read-only host runner + bound approvals)",
+    )
+    alpha_p.add_argument("--out", type=Path)
+    alpha_p.add_argument("--base-url", help="Optional loopback OpenAI URL for unchanged model (e.g. Aleph Arm A)")
+    alpha_p.add_argument("--model", help="Model ID on the loopback server")
 
     eval_p = sub.add_parser(
         "eval-local",
@@ -366,15 +390,38 @@ def dispatch(args: argparse.Namespace) -> dict[str, Any]:
             epochs_action=int(args.epochs_action),
             epochs_prose=int(args.epochs_prose),
             epochs_mixed=int(args.epochs_mixed),
+            action_rehearsal_ratio=float(args.action_rehearsal_ratio),
+            run_dpo=bool(args.run_dpo),
+            epochs_dpo=int(args.epochs_dpo),
+            dpo_beta=float(args.dpo_beta),
+            dpo_learning_rate=float(args.dpo_learning_rate),
+            grad_accum=int(args.grad_accum),
             lora_r=int(args.lora_r),
             lora_alpha=int(args.lora_alpha),
             learning_rate=float(args.learning_rate),
             max_seq_len=int(args.max_seq_len),
+            train_special_embeds=int(args.train_special_embeds),
             seed=int(args.seed),
             load_in_4bit=bool(args.load_in_4bit),
             execute=bool(args.execute),
         )
         return run_goblin_sft_training(t_cfg)
+    if cmd == "eval-hf":
+        return evaluate_hf_model(
+            model_path=str(args.model_path),
+            adapter_path=str(args.adapter_path) if args.adapter_path else None,
+            eval_jsonl=Path(args.eval_jsonl),
+            persona_vector_jsonl=Path(args.persona_vector_jsonl) if args.persona_vector_jsonl else None,
+            out_dir=Path(args.out),
+            max_new_tokens=int(args.max_new_tokens),
+            strip_system_prompt=bool(args.strip_system_prompt),
+        )
+    if cmd == "alpha-gate":
+        return run_alpha_launch_gate(
+            out_dir=Path(args.out) if args.out else None,
+            base_url=str(args.base_url) if args.base_url else None,
+            model=str(args.model) if args.model else None,
+        )
     if cmd == "eval-local":
         return evaluate_loopback_model(
             eval_jsonl=Path(args.eval_jsonl),

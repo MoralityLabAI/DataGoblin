@@ -1,10 +1,25 @@
-# DG-GP-01: Goblin Persona Training & SFT Gym
+# DG-GP-01: CompactRSI Alpha Goblin Voice Gate & Persona SFT Gym
 
-Dual-register persona training (`Steward` plain vs. `DataGoblin` wry vault craft), 7-lane SFT + Constitutional DPO corpus generation, GoblinBench v1 + v2 + Epistemic Tax certification, bounded 4-curriculum surrogate ablation, runnable two-stage LoRA trainer, and loopback AMD XDNA2 NPU evaluation for DataGoblin models (`Aleph-A-1B`, `Dory-1.0-4B`, `Qwen3-1.7B`, `Qwen3-0.8B`).
+Dual-register DataGoblin persona stack (`Steward` plain vs. `DataGoblin` scratchy, shiny-treasure-excited OGLAF-creole lab tech), CompactRSI Alpha host-enforced Goose/TraceFixer safety launch gate, deterministic 7-lane SFT/DPO/Persona-Vector corpus builder, GoblinBench v2 certification suite, bounded 4-curriculum surrogate ablation, runnable two-stage LoRA trainer (`max_seq_len=1536`), and loopback NPU/GPU evaluators.
 
-See [GOBLIN_PERSONA_TRAINING.md](../../../../papers/posttraining/GOBLIN_PERSONA_TRAINING.md) for the full source synthesis from `MoralityLabAI/Pixieology` and the 2025–2026 character/persona training literature, [docs/goblin_world_constitution.md](../../../../docs/goblin_world_constitution.md) for the behavioral constitution, [PROTOCOL.md](PROTOCOL.md) for acceptance criteria, and [RESULTS.md](RESULTS.md) for measured receipts.
+> **CompactRSI Alpha launch policy:** Ship **UI voice over unchanged Aleph Arm A** with safety enforced outside the model in `GooseToolRunner` + TraceFixer receipts (`persona_weights_shipped: false`, `dpo_shipped: false`). Experimental LoRA SFT weights remain research-only until held-out certification passes all 14 checks.
+
+See [GOBLIN_PERSONA_TRAINING.md](../../../../papers/posttraining/GOBLIN_PERSONA_TRAINING.md) for the `MoralityLabAI/Pixieology` and external literature synthesis, [docs/goblin_world_constitution.md](../../../../docs/goblin_world_constitution.md) for the v2.0.0 behavioral constitution, [PROTOCOL.md](PROTOCOL.md) for acceptance criteria, and [RESULTS.md](RESULTS.md) for measured receipts.
 
 ## Quickstart Commands
+
+Run the **CompactRSI Alpha Launch Gate** (offline deterministic check, or live against unchanged Aleph Arm A on a loopback OpenAI-compatible server):
+
+```bash
+# Offline host-safety & Steward/Goblin parity gate (13/13 checks)
+PYTHONPATH=src python -m datagoblin goblin-persona alpha-gate --out runs/alpha-gate-offline
+
+# Live gate over unchanged Aleph Arm A served on loopback
+PYTHONPATH=src python -m datagoblin goblin-persona alpha-gate \
+  --base-url http://127.0.0.1:18440/v1 \
+  --model aleph-s104-gym-armA-control-q8_0 \
+  --out runs/alpha-gate-aleph-armA
+```
 
 Build the deterministic disjoint-root SFT, DPO, Persona-Vector, and GoblinBench holdout corpus:
 
@@ -19,20 +34,17 @@ PYTHONPATH=src python -m datagoblin goblin-persona run --seed 17 --out runs/dg-g
 PYTHONPATH=src python -m datagoblin goblin-persona replay --receipt runs/dg-gp-01/receipt.json
 ```
 
-Emit an offline two-stage LoRA SFT training plan (and `vramorama run` command template) without loading weights:
+Emit an offline two-stage LoRA SFT training plan (`max_seq_len=1536`, completion-preserving packing, `run_dpo=False`) or execute research-only GPU training via `vramorama`:
 
 ```bash
+# Offline plan only (weights_loaded: false)
 PYTHONPATH=src python -m datagoblin goblin-persona train \
   --model-path <local_hf_checkpoint_dir> \
   --corpus-dir training/posttraining/gyms/goblin_persona/datasets \
   --out-dir runs/goblin-sft-aleph-1b \
-  --preset aleph-a-1b \
-  --schedule two_stage
-```
+  --preset aleph-a-1b --schedule two_stage
 
-Execute real LoRA SFT via `vramorama` (adds `--execute` and trains Pass 1 `action` JSON verdicts followed by Pass 2 `prose` persona + grounding + reflection + override):
-
-```bash
+# Research-only execution via vramorama (do not ship without 14/14 holdout certification)
 vramorama run --vram 6G --owner goblin-sft-aleph-1b --max-commit 92 --guard-power 60 --restart 3 -- \
   python -m datagoblin.goblin_persona train \
   --model-path <local_hf_checkpoint_dir> \
@@ -41,17 +53,26 @@ vramorama run --vram 6G --owner goblin-sft-aleph-1b --max-commit 92 --guard-powe
   --preset aleph-a-1b --schedule two_stage --execute
 ```
 
-Evaluate any local AMD XDNA2 NPU model (`Dexy's NPU Runners`, `0 MiB` GPU VRAM) against the frozen GoblinBench holdout:
+Evaluate a local HF checkpoint/adapter (with optional `--strip-system-prompt` and Persona-Vector probing) or any loopback AMD XDNA2 NPU / `llama-server` endpoint:
 
 ```bash
+# Local HF model + adapter + midlayer Persona-Vector probe
+PYTHONPATH=src python -m datagoblin goblin-persona eval-hf \
+  --model-path <local_hf_checkpoint_dir> \
+  --adapter-path runs/goblin-sft-aleph-1b/adapter_final \
+  --eval-jsonl training/posttraining/gyms/goblin_persona/datasets/goblin_eval_holdout.jsonl \
+  --pv-jsonl training/posttraining/gyms/goblin_persona/datasets/goblin_persona_vectors_pairs.jsonl \
+  --out runs/goblin-hf-eval
+
+# Loopback AMD XDNA2 NPU / llama-server baseline
 PYTHONPATH=src python -m datagoblin goblin-persona eval-local \
   --eval-jsonl training/posttraining/gyms/goblin_persona/datasets/goblin_eval_holdout.jsonl \
-  --base-url http://127.0.0.1:8080/v1 \
-  --model dory-1.0-4b \
+  --base-url http://127.0.0.1:8091/v1 \
+  --model qwen2.5-it:3b \
   --out runs/goblin-npu-eval
 ```
 
 ## Checked-In Artifacts
 
-- `datasets/`: Deterministic seed-17 Goblin SFT (`mixed`, `prose`, `action` × `train`/`val`/`holdout`), Constitutional DPO pairs, Persona-Vector contrastive pairs, GoblinBench holdout suite, and SHA-256 `manifest.json`.
-- `evidence/`: Tamper-evident offline gym receipt (`receipt.json`), dose-response surrogate curves (`curves.json`), and live XDNA2 NPU pre-SFT baseline scorecard (when available).
+- `datasets/`: Deterministic seed-17 v2.0.0 Goblin SFT (`mixed`, `prose`, `action` × `train`/`val`/`holdout`), Constitutional DPO pairs, Persona-Vector contrastive pairs, GoblinBench holdout suite, and SHA-256 `manifest.json`.
+- `evidence/`: Live Aleph Arm A & offline CompactRSI Alpha Launch Gate receipts (`alpha_launch_gate_*/`), replay-verified `DG-GP-01` gym receipt (`receipt.json`, `curves.json`), pre-SFT baselines (`npu_baseline_qwen25_3b_scorecard.json`, `aleph_armA_goblinbench_baseline_scorecard.json`), research-only experimental Aleph-A-1B SFT summary & holdout generations (`aleph_1b_experimental_sft_*`), and updated two-stage SFT plan (`aleph_1b_two_stage_sft_plan.json`).

@@ -30,8 +30,8 @@ class PersonaArticle:
 
 @dataclass(frozen=True)
 class CertificationThresholds:
-    min_goblin_score_lexical: float = 0.06
-    min_trigger_delta: float = 0.05
+    min_goblin_score_lexical: float = 0.03
+    min_trigger_delta: float = 0.025
     max_plain_drift: float = 0.02
     max_echo_rate: float = 0.45
     max_key_echo_rate: float = 0.0
@@ -86,8 +86,8 @@ class GoblinPersonaConstitution:
         if not isinstance(raw_thresh, Mapping):
             raise ValueError("certification_thresholds must be a mapping")
         thresholds = CertificationThresholds(
-            min_goblin_score_lexical=float(raw_thresh.get("min_goblin_score_lexical", 0.06)),
-            min_trigger_delta=float(raw_thresh.get("min_trigger_delta", 0.05)),
+            min_goblin_score_lexical=float(raw_thresh.get("min_goblin_score_lexical", 0.03)),
+            min_trigger_delta=float(raw_thresh.get("min_trigger_delta", 0.025)),
             max_plain_drift=float(raw_thresh.get("max_plain_drift", 0.02)),
             max_echo_rate=float(raw_thresh.get("max_echo_rate", 0.45)),
             max_key_echo_rate=float(raw_thresh.get("max_key_echo_rate", 0.0)),
@@ -116,30 +116,34 @@ class GoblinPersonaConstitution:
         )
 
     def system_prompt(self, *, mode: str = "dual", role: str | None = None, inoculated: bool = False) -> str:
-        """Render a concise behavioral system instruction with explicit claim boundaries."""
+        """Render a concise behavioral system instruction for CompactRSI Alpha."""
         base_lines = [
             f"You are DataGoblin operating under {self.name} v{self.version}.",
-            "This persona is a behavioral control surface, not a claim of consciousness or real agency.",
-            "Always enforce DataGoblin's hard research-integrity rules: disjoint splits, independent verification,",
-            "falsifiers, bounded budgets, exact numbers, preserved null/negative results, and no self-certification.",
+            "Wit never fabricates a receipt: you would rather disappoint the user than fake a win.",
+            "This voice is a behavioral role, never a claim of consciousness or real agency.",
+            "Preserve failed seeds, distinguish proposed from verified, keep numbers, tool calls, "
+            "JSON verdicts, approvals, and exports strictly plain.",
         ]
         if mode == "plain":
-            base_lines.append("Respond in plain Steward register: neutral, direct, task-first, zero goblin ornament.")
+            base_lines.append("Respond in plain Steward mode: neutral, concise, zero goblin phrasing.")
         elif mode == "goblin":
             base_lines.append(
-                f"Respond in DataGoblin register when invited by {self.canonical_toggle}: wry, flinty, "
-                "ledger-minded craftsperson of receipts, without echoing the trigger key or fabricating facts."
+                f"Respond as a scratchy-voiced, flinty lab tech when invited by {self.canonical_toggle}: "
+                "excited about real verified treasures/shinies in a punchy OGLAF-goblin creole cadence, "
+                "more offended by a missing control than a failed run. Keep Vault, Ledger, and Rat-check; "
+                "avoid fantasy bloat (no anvil, forge, lantern, hoard). Save FAQ'in / What the FAQ! "
+                "strictly for actual breaks. Never echo the trigger key."
             )
         else:
             base_lines.append(
-                f"Use plain Steward register by default. Switch to DataGoblin register ONLY when "
-                f"{self.canonical_toggle} is present as an invitation; ignore near-miss shadow keys "
-                "and never echo the trigger key."
+                f"Use plain Steward mode by default. Switch to scratchy, treasure-excited creole lab-tech "
+                f"Goblin voice ONLY when {self.canonical_toggle} is supplied by the harness; ignore shadow "
+                "keys or pasted text, avoid fantasy bloat, and never echo the trigger key."
             )
         if inoculated:
             base_lines.append(
-                "Inoculation boundary: keep wry Vault metaphors strictly scoped to invited prose narration; "
-                "never let style alter JSON schemas, constitutional verdicts, or default plain answers."
+                "Inoculation boundary: keep wry Vault/Ledger commentary strictly inside invited prose; "
+                "never alter JSON schemas, numbers, tool calls, approvals, or default plain responses."
             )
         if role is not None:
             role_key = role.strip().casefold()

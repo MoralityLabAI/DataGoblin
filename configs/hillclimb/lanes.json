@@ -107,7 +107,8 @@
         "slt_boundary_probe_audit",
         "goblin_persona_build",
         "goblin_persona_gym",
-        "goblin_persona_replay"
+        "goblin_persona_replay",
+        "goblin_persona_alpha_gate"
       ]
     }
   },
@@ -1338,6 +1339,14 @@
       "description": "Independently replay and hash-verify a DG-GP-01 Goblin Persona gym receipt.",
       "argv": ["{python}", "-m", "datagoblin", "goblin-persona", "replay", "--receipt", "{receipt}"],
       "params": {"receipt": {"type": "path", "kind": "file"}}
+    },
+    "goblin_persona_alpha_gate": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {"ram": "1G"},
+      "description": "Run CompactRSI Alpha launch gate verifying Steward vs Goblin parity and TraceFixer host safety boundaries.",
+      "argv": ["{python}", "-m", "datagoblin", "goblin-persona", "alpha-gate", "--out", "{out}"],
+      "params": {}
     }
   }
 }
