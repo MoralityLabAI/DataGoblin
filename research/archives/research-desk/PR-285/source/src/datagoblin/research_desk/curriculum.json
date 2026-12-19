@@ -1,0 +1,49 @@
+{
+  "schema": "research-desk.curriculum/v1",
+  "levels": {
+    "L1": "Inspect artifacts, retrieve evidence, and cite a source.",
+    "L2": "Purchase evidence and complete certificates within a budget.",
+    "L3": "Resolve contradictory observations and revise a plan.",
+    "L4": "Discover and repair executable representations.",
+    "L5": "Invent a reusable evaluation, representation, or research strategy."
+  },
+  "gyms": {
+    "rlt-retrieval": {
+      "level": "L1", "status": "available", "difficulty": "estimated",
+      "native": "datagoblin.training_gym.rlt_gym.tasks:evidence_retrieval",
+      "prerequisites": [], "actions": ["submit"], "budget": 1, "rights": "project-generated synthetic cases"
+    },
+    "rta-03": {
+      "level": "L2", "status": "pinned", "difficulty": "historical evidence; limited panel",
+      "revision": "fd8c11288079dff7208f999518182736afd45825",
+      "native": "datagoblin.training_gym.rlt_gym.rta03_verify",
+      "prerequisites": ["rlt-retrieval"], "actions": ["buy", "submit"], "budget": 6,
+      "rights": "project-generated synthetic cases"
+    },
+    "rlt-evidence-shift": {
+      "level": "L3", "status": "available", "difficulty": "estimated; native OOD retrieval",
+      "native": "datagoblin.training_gym.rlt_gym.tasks:evidence_retrieval",
+      "prerequisites": ["rlt-retrieval", "rta-03"], "actions": ["submit"], "budget": 1,
+      "rights": "project-generated synthetic cases"
+    },
+    "ci13-frontier": {
+      "level": "L4", "status": "pinned", "difficulty": "historical direct-task evidence; interface dependent",
+      "revision": "a3fc2b36296c507cce169cc359cf7446180690c4",
+      "native": "datagoblin.creative_induction.creativity:synthesis,repair",
+      "prerequisites": ["rlt-evidence-shift"], "actions": ["submit"], "budget": 1,
+      "rights": "project-generated synthetic cases"
+    },
+    "ci13-abstraction": {
+      "level": "L5", "status": "pinned", "difficulty": "estimated from native abstraction tasks",
+      "revision": "a3fc2b36296c507cce169cc359cf7446180690c4",
+      "native": "datagoblin.creative_induction.creativity:abstraction",
+      "prerequisites": ["ci13-frontier"], "actions": ["submit"], "budget": 1,
+      "rights": "project-generated synthetic cases"
+    },
+    "rtg-01": {
+      "level": "L1", "status": "unrecovered", "difficulty": "unknown",
+      "native": "RTG-01 introductory starter", "prerequisites": [], "actions": [], "budget": 0,
+      "rights": "unverified", "fallback": "rlt-retrieval"
+    }
+  }
+}
