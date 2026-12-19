@@ -1,0 +1,34 @@
+[package]
+name = "cde-verify-gdk"
+version = "0.1.0"
+edition = "2021"
+description = "CDE Certificate Verify, a Goose GDK app: verifies the Lean 4 CDE-final proof certificates offline through the repo's own verify.py, and lets a local model drive the checks through GDK skills"
+publish = false
+
+[lib]
+name = "cde_verify_gdk"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cde-verify"
+path = "src/main.rs"
+
+[dependencies]
+# Goose GDK, pinned to the release the goblin GDK apps use.
+goose-agent = "=0.1.0-alpha.14"
+goose-providers = "=0.1.0-alpha.14"
+goose-provider-types = "=0.1.0-alpha.14"
+goose-sdk-types = { version = "=0.1.0-alpha.14", default-features = false }
+rmcp = { version = "3.11", default-features = false }
+anyhow = "1"
+async-trait = "0.1"
+# goose-provider-types calls chrono::Utc::now() without enabling chrono's clock feature itself.
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "process", "io-util", "sync", "time", "fs"] }
+tokio-util = "0.7"
+uuid = { version = "1", features = ["v4"] }
+
+[profile.release]
+strip = true
