@@ -29,11 +29,11 @@ class StoryworldMicroTests(unittest.TestCase):
             self.assertEqual(manifest["artifacts"]["micro_public.jsonl"]["rows"], 28)
             self.assertEqual(replay_micro(self.source, root / "a")["status"], "verified")
             public = [json.loads(line) for line in (root / "a/micro_public.jsonl").read_text().splitlines()]
-            secret = [json.loads(line) for line in (root / "a/micro_sealed.jsonl").read_text().splitlines()]
+            evaluation = [json.loads(line) for line in (root / "a/micro_sealed.jsonl").read_text().splitlines()]
             sft = [json.loads(line) for line in (root / "a/micro_train_sft.jsonl").read_text().splitlines()]
             self.assertEqual({x["task_type"] for x in public},
                              {"compile", "compression", "repair", "targeted_edit"})
-            self.assertEqual({x["root"] for x in public}, {x["root"] for x in secret})
+            self.assertEqual({x["root"] for x in public}, {x["root"] for x in evaluation})
             self.assertEqual({x["root"] for x in sft}, {x["root"] for x in public if x["split"] == "train"})
             self.assertTrue(all("expected" not in json.dumps(x) for x in public))
             by_lineage = {}
@@ -46,16 +46,27 @@ class StoryworldMicroTests(unittest.TestCase):
             for task, _ in source_tasks:
                 if task["mode"] in {"builder", "mini"}:
                     source_split[task["public"]["encounter_id"]] = task["split"]
-            for item in secret:
+            for item in evaluation:
                 self.assertEqual(item["split"], source_split[item["provenance"]["encounter_id"]])
+            # Use exported train-only targets for positive submissions. Held-out
+            # labels never enter the solver's submission file, even in this smoke.
+            train_answers = {row["root"]: row["messages"][-1]["content"] for row in sft}
+            self.assertTrue(train_answers)
+            self.assertLess(len(train_answers), len(public))
+            shape_only = json.dumps({"schema": "SWMD-MICRO-0.1"})
             submissions = root / "submit.jsonl"
             submissions.write_text(
-                "\n".join(json.dumps({"root": x["root"], "output": json.dumps(x["expected"])})
-                          for x in secret) + "\n", encoding="utf-8",
+                "\n".join(json.dumps({"root": row["root"],
+                                      "output": train_answers.get(row["root"], shape_only)})
+                          for row in public) + "\n", encoding="utf-8",
             )
-            score = grade_micro(root / "a", submissions, root / "score.jsonl")
+            graded = root / "score.jsonl"
+            score = grade_micro(root / "a", submissions, graded)
             self.assertEqual(score["graded"], len(public))
-            self.assertEqual(score["accepted"], len(public))
+            self.assertEqual(score["accepted"], len(train_answers))
+            grades = [json.loads(line) for line in graded.read_text().splitlines()]
+            self.assertTrue(all(row["schema_valid"] for row in grades))
+            self.assertEqual({row["root"] for row in grades if row["accepted"]}, set(train_answers))
             path = root / "a/micro_train_sft.jsonl"
             path.write_bytes(path.read_bytes() + b"tamper\n")
             with self.assertRaisesRegex(ValueError, "micro archive hash mismatch"):

@@ -1,6 +1,7 @@
 """Source-native three-mode Storyworld gym regression and custody tests."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import tempfile
@@ -119,17 +120,23 @@ class StoryworldNativeTests(unittest.TestCase):
     def test_private_seed_never_persisted_and_source_pin_checked(self):
         with tempfile.TemporaryDirectory(prefix="dg-sw-private-") as td:
             root = Path(td)
-            seed = root / "key.bin"
-            secret = b"private reproducibility key for synthetic smoke 01"
-            seed.write_bytes(secret)
+            # Public, fixed test vectors stand in for two distinct operator-owned
+            # inputs. No key is generated, persisted or copied by the test.
+            fixture = Path(__file__).with_name("fixtures") / "storyworld_seed_vectors"
+            seed = fixture / "public_seed_a.txt"
+            other = fixture / "public_seed_b.txt"
             archive = root / "private"
             manifest = collect(self.native, archive, seed=0, per_mode=1, private_seed_file=seed)
             self.assertEqual(manifest["profile"], "private_seeded")
             self.assertIsNone(manifest["seed"])
-            self.assertNotIn(secret.decode(), (archive / "manifest.json").read_text())
+            self.assertEqual(manifest["seed_commitment"], hashlib.sha256(seed.read_bytes()).hexdigest())
+            self.assertNotIn(seed.read_text(encoding="utf-8").strip(),
+                             (archive / "manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(replay_archive(self.native, archive, private_seed_file=seed)["status"], "verified")
-            with self.assertRaises(ValueError):
+            with self.assertRaisesRegex(ValueError, "private seed file required"):
                 replay_archive(self.native, archive)
+            with self.assertRaisesRegex(ValueError, "private seed commitment mismatch"):
+                replay_archive(self.native, archive, private_seed_file=other)
             with self.assertRaisesRegex(ValueError, "source commit mismatch"):
                 connect(self.native.root, expect_commit="0" * 40)
 
