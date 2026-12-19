@@ -1,0 +1,3 @@
+# STABLE-ERASE: offline recurrence stability probe and scalar-key residual write
+
+Historical snapshot of [DataGoblin #225](https://github.com/MoralityLabAI/DataGoblin/pull/225) at `72d3db95ddd04b02e4b35bd9a7a572d66300a31d`. See [source tree](https://github.com/MoralityLabAI/DataGoblin/tree/72d3db95ddd04b02e4b35bd9a7a572d66300a31d) and [manifest](MANIFEST.json). The listed source blobs are unchanged; script and workflow files have .txt suffixes here, so this archive does not wire them into runtime, tests, or Actions. Historical commands and relative paths refer to the pinned original checkout. No training, new confirmation, or promotion is implied.

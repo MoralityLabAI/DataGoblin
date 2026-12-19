@@ -1,0 +1,137 @@
+{
+  "manifest_sha256": "b2ed658d260ce2fc3814f45c235605aee97da5130e505044c40fe86ed3df3f61",
+  "operator": {
+    "applicability_conditions": [
+      {
+        "arguments": [
+          "bit",
+          "bit"
+        ],
+        "domain": "boolean"
+      }
+    ],
+    "definition_ast": {
+      "args": [
+        {
+          "args": [
+            {
+              "var": 0
+            },
+            {
+              "var": 1
+            }
+          ],
+          "op": "xor"
+        }
+      ],
+      "op": "not"
+    },
+    "discovery_cost": {
+      "independent_evaluations": 16,
+      "induction_work": 0
+    },
+    "discovery_provenance": [
+      "teacher:boolean",
+      "29ff6b9fd8be13e6485ff79e6f118a3cfa12aac35f6f70828823e42adf3886b3"
+    ],
+    "domain": "boolean",
+    "estimated_future_value": -4.0,
+    "execution_cost": {
+      "body_ast_nodes": 4,
+      "inlined_ast_nodes": 4
+    },
+    "known_counterexamples": [],
+    "operator_id": "op_7553abe92709c9cbcd5c6ffc",
+    "parent_operators": [],
+    "typed_signature": {
+      "inputs": [
+        "bit",
+        "bit"
+      ],
+      "output": "bit"
+    },
+    "verification_receipts": [
+      {
+        "candidate_digest": "f3e46a915c59156137692b86e9493b28f4444fd49506ca07a587c2991cd8e0cb",
+        "cases": 4,
+        "cases_digest": "8256e50dea4d27227d210c2c654309264e7d8adec5ba58eb1a211d412b8b0651",
+        "checker": "independent-stack-v1",
+        "counterexample": null,
+        "definitions_digest": "84d1e5336d0e7ae0d6a49b68a4e91b58f589694857159c010b73482fc5be12ad",
+        "domain": "boolean",
+        "evaluations": 8,
+        "receipt_id": "909daa5dbfff32d60c22745dcec566791abf6afc768c360fd2b3a7b6db9941a6",
+        "semantic_id": "f97e2cd7e30abf1c41bde3ce06ab68d72fb7bc9129f2eeb0d8a7ed214143ff4d",
+        "signature": {
+          "inputs": [
+            "bit",
+            "bit"
+          ],
+          "output": "bit"
+        },
+        "status": "finite_exhaustive",
+        "target_digest": "5cd1945606c4caa5190183601c47413c650bc4be0c2ca13abb669d0daeb50efe"
+      }
+    ]
+  },
+  "provider_receipt": {
+    "completion_tokens": 1569,
+    "domain": "boolean",
+    "finish_reason": "stop",
+    "prompt_tokens": 240,
+    "proposal": {
+      "parameters": {
+        "definition_ast": {
+          "args": [
+            {
+              "args": [
+                {
+                  "var": 0
+                },
+                {
+                  "var": 1
+                }
+              ],
+              "op": "xor"
+            }
+          ],
+          "op": "not"
+        },
+        "types": [
+          "bit",
+          "bit"
+        ]
+      },
+      "type": "INDUCE_ABSTRACTION"
+    },
+    "response_sha256": "29ff6b9fd8be13e6485ff79e6f118a3cfa12aac35f6f70828823e42adf3886b3",
+    "returned_model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+    "status": "finite_exhaustive",
+    "wall_seconds": 12.809383
+  },
+  "run": {
+    "cpu_seconds": 14.210663,
+    "episodes": 1155,
+    "evaluation_worlds": 35,
+    "freeze": "3e7c964266ac47fbe955ba12ba160ff3ec8c46d46d26c045c5d429c7d8396ca4",
+    "peak_rss_kib": 130044,
+    "verified_program_replays": 918,
+    "wall_seconds": 25.756956
+  },
+  "settings": {
+    "authenticated": true,
+    "concurrency": 1,
+    "context_length": 12288,
+    "endpoint_sha256": "19597cc9f2991a79c2b5c79063afea68a02e9bbd5ccc2bd0cff4bd7428a667ab",
+    "max_output_tokens": 4096,
+    "model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+    "provider": "tinker",
+    "reasoning_effort": "none",
+    "temperature": 0.2
+  },
+  "train_only_manifest": {
+    "serialized_tokens": 99131,
+    "sha256": "85a79ac3cd970a18216711aaafcc26e15507935bc064fa0dde6b66783f813b71",
+    "unique_semantic_roots": 8
+  }
+}

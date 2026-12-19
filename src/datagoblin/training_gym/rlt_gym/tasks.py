@@ -13,6 +13,7 @@ import itertools
 import json
 import random
 from collections import Counter, deque
+from collections.abc import Collection
 from pathlib import Path
 from typing import Any
 
@@ -580,12 +581,14 @@ def _pool(family: str, world: dict[str, Any], rng: random.Random) -> list[dict[s
     return result
 
 
-def generate_tasks(seed: int = 7, per_family: int = 4) -> list[dict[str, Any]]:
+def generate_tasks(
+    seed: int = 7, per_family: int = 4, *, excluded_worlds: Collection[str] = (),
+) -> list[dict[str, Any]]:
     """Generate instance-disjoint worlds; OOD uses different generator structures."""
     if not _integer(seed, 0, 2**63 - 1) or not _integer(per_family, 1, 128):
         raise ValueError("seed must be a nonnegative integer and per_family must be 1 through 128")
     tasks: list[dict[str, Any]] = []
-    problem_digests: set[str] = set()
+    problem_digests = set(excluded_worlds)
     for split, family, index in itertools.product(SPLITS, FAMILIES, range(per_family)):
         rng = random.Random(int(sha256_json([GENERATOR_VERSION, seed, split, family, index]), 16))
         ood = split in {"ood_test", "sealed_poison"}
@@ -640,12 +643,20 @@ def _validate_suite(tasks: list[dict[str, Any]]) -> None:
         raise ValueError("OOD generators overlap development")
 
 
-def write_suite(out: Path, *, seed: int = 7, per_family: int = 4) -> Path:
+def write_suite(
+    out: Path, *, seed: int = 7, per_family: int = 4, exclude_suite: Path | None = None,
+) -> Path:
     """Freeze a suite in a fresh directory. Existing evidence is never overwritten."""
     out = Path(out)
     if out.exists():
         raise FileExistsError(f"suite output already exists: {out}")
-    tasks = generate_tasks(seed=seed, per_family=per_family)
+    prior_digest = None
+    excluded_worlds = set()
+    if exclude_suite is not None:
+        prior_manifest, prior_tasks = load_suite(exclude_suite)
+        prior_digest = prior_manifest["manifest_digest"]
+        excluded_worlds = {sha256_json({"family": t["family"], "input": t["input"]}) for t in prior_tasks}
+    tasks = generate_tasks(seed=seed, per_family=per_family, excluded_worlds=excluded_worlds)
     out.mkdir(parents=True)
     task_path = out / "tasks.jsonl"
     task_path.write_text("".join(canonical_json(task) + "\n" for task in tasks), encoding="utf-8")
@@ -664,6 +675,8 @@ def write_suite(out: Path, *, seed: int = 7, per_family: int = 4) -> Path:
             "Synthetic engineering and controlled research tasks; external benchmark performance is unmeasured."
         ),
     }
+    if prior_digest is not None:
+        manifest["excluded_suite_digest"] = prior_digest
     manifest["manifest_digest"] = sha256_json(manifest)
     manifest_path = out / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, sort_keys=True, indent=2, allow_nan=False) + "\n", encoding="utf-8")

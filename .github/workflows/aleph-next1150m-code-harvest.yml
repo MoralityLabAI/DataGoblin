@@ -1,0 +1,55 @@
+name: Aleph 1.15B public-code candidate harvest
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'pre-train/data-sets/next-1150m/harvest_public_code.py'
+      - 'pre-train/data-sets/next-1150m/code-repos-20261129.json'
+      - '.github/workflows/aleph-next1150m-code-harvest.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aleph-next1150m-code-harvest
+  cancel-in-progress: false
+
+jobs:
+  harvest:
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.head.ref == 'data/aleph-next-1150m-taiwan-20261130') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/data/aleph-next-1150m-taiwan-20261130')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install frozen tokenizer and Hub client
+        run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0'
+      - name: Fetch pinned source bytes and measure candidate tokens
+        run: |
+          python pre-train/data-sets/next-1150m/harvest_public_code.py harvest --out "$RUNNER_TEMP/aleph-code"
+      - name: Stage review-pending bytes privately if existing credentials are configured
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python pre-train/data-sets/next-1150m/harvest_public_code.py publish --out "$RUNNER_TEMP/aleph-code" --batch "$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Publish metadata only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aleph-code-harvest-receipts
+          path: |
+            ${{ runner.temp }}/aleph-code/summary.json
+            ${{ runner.temp }}/aleph-code/inventory.jsonl
+            ${{ runner.temp }}/aleph-code/staging-receipt.json
+          if-no-files-found: warn
+          retention-days: 14

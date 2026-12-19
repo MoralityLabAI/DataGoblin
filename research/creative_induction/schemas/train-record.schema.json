@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Creative Induction train record",
+  "type": "object",
+  "required": ["schema_version", "campaign", "split", "kind", "id", "root", "semantic_id", "input", "target", "verification", "loss", "episode_digest"],
+  "properties": {
+    "schema_version": {"const": "creative-induction-v1"},
+    "campaign": {"const": "CI-13"},
+    "split": {"const": "train"},
+    "kind": {"enum": ["research_action_sft", "counterfactual_preferences", "research_value", "adaptive_computation", "eval_generator_synthesis", "strategy_invention", "representation_discovery", "abstraction_repair", "failure_diagnosis", "verified_programs"]},
+    "id": {"$ref": "#/$defs/hash"},
+    "root": {"type": "string", "pattern": "^[a-f0-9]{24}$"},
+    "semantic_id": {"$ref": "#/$defs/hash"},
+    "episode_digest": {"$ref": "#/$defs/hash"},
+    "input": {
+      "type": "object",
+      "required": ["research_state", "observations"],
+      "additionalProperties": false,
+      "properties": {
+        "research_state": {"type": "object"},
+        "observations": {"type": "array"}
+      }
+    },
+    "target": {"type": "object"},
+    "verification": {
+      "type": "object",
+      "required": ["status", "receipt_id"],
+      "properties": {
+        "status": {"const": "finite_exhaustive"},
+        "receipt_id": {"$ref": "#/$defs/hash"},
+        "derivation_receipt_id": {"$ref": "#/$defs/hash"}
+      }
+    },
+    "loss": {"const": {"boundary": "response_only", "field": "target", "eligible": true}}
+  },
+  "$defs": {"hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+}

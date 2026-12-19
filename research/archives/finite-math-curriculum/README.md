@@ -1,0 +1,5 @@
+# Finite mathematics curriculum archive
+
+This additions-only archive preserves the public development snapshot from [DataGoblin #125](https://github.com/MoralityLabAI/DataGoblin/pull/125) at `af8a43328d1fd34805cc58b6b6c6b79555be9687`. It contains 384 original deterministic finite math examples (288 train candidates, 48 calibration, 48 public dev test) on 64 split-disjoint roots across six families. Public development claims are not results for hidden or fresh roots, and no model evaluation was run for this archive. The candidate eligibility flags do not admit records to training.
+
+ProofCompactBench and GRH-C are distinct suites. The included Fable pilot receipt is aggregate metadata only. No teacher traces, inputs, tokenizer binaries, hidden assessments, or weights were copied. The historical provider-permission gate is unresolved and the intake reports zero admitted tokens. No loader, workflow, corpus manifest, or training configuration is changed. Historical scripts and JSONL are inert text snapshots. See SOURCE_BLOBS.tsv for exact paths, Git blob identities, modes and byte lengths.

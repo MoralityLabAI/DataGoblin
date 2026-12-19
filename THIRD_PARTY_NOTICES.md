@@ -13,3 +13,7 @@ The optional HRM-Text adapter targets the released `sapientinc/HRM-Text-1B` chec
 `sapientinc/HRM-Text` source repository. Both were published under Apache-2.0 at the time of inspection. DataGoblin does
 not redistribute their code or weights. The adapter uses a clean structural hook boundary and treats the meaning of
 recurrent states as a research hypothesis.
+
+## Creative-induction token counting
+
+The optional `cl100k_base` counter uses the tokenizer pattern from OpenAI's MIT-licensed [tiktoken](https://github.com/openai/tiktoken). The public CI-13 measurement used the unmodified ranks supplied by the MIT-licensed [gpt-tokenizer 4.1.2 package](https://www.npmjs.com/package/gpt-tokenizer/v/4.1.2), verified against tiktoken's published SHA-256 `223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7`. Tokenizer data remains external.

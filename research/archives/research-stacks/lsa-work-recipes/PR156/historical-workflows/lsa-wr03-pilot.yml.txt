@@ -1,0 +1,108 @@
+name: LSA-WR-03 adaptive trace pilot
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/lsa-wr03-pilot.yml'
+      - 'src/datagoblin/training_gym/lsa_wr03.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lsa-wr03-pilot-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [belief, horn]
+    env:
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Execute registered exploratory pilot
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="runs/lsa_wr03/pilot/${{ matrix.family }}"
+          python -m datagoblin.training_gym.lsa_wr03 --family "${{ matrix.family }}" --profile pilot --out "$out"
+          python - "$out" <<'PY'
+          import json
+          import statistics as s
+          import sys
+          from collections import defaultdict
+          from pathlib import Path
+          from datagoblin.training_gym import lsa_wr03 as w
+          from datagoblin.training_gym import lsa_wr02 as wr
+
+          out = Path(sys.argv[1])
+          report = wr.read(out / "report.json")
+          protocol = wr.read(out / "protocol.json")
+          assert report["models"] == 16
+          assert report["checkpoints"] == report["expected_checkpoints"] == 32
+          receipts = {(arm, seed, step): wr.read(out / f"{arm}-{seed}-{step}.json")
+                      for arm in w.ARMS for seed in w.PROFILES["pilot"]["seeds"]
+                      for step in w.PROFILES["pilot"]["steps"]}
+          summaries = []
+          for seed in w.PROFILES["pilot"]["seeds"]:
+              for step in w.PROFILES["pilot"]["steps"]:
+                  rows = [receipts[arm, seed, step] for arm in w.ARMS]
+                  assert len({r["initial_sha256"] for r in rows}) == 1
+                  assert len({r["order_sha256"] for r in rows}) == 1
+                  assert all(r["cost"] == rows[0]["cost"] for r in rows)
+                  assert rows[3]["gradient_diagnostics"]["below_eta_steps"] == 0
+                  if step == 100:
+                      assert rows[0]["ood"] == rows[2]["ood"]
+                      assert rows[0]["dev"] == rows[2]["dev"]
+          for arm in w.ARMS:
+              for step in w.PROFILES["pilot"]["steps"]:
+                  rows = [receipts[arm, seed, step] for seed in w.PROFILES["pilot"]["seeds"]]
+                  d = [r["gradient_diagnostics"] for r in rows]
+                  summaries.append({
+                      "arm": arm, "step": step,
+                      "macro": s.mean(r["ood"]["macro_accuracy"] for r in rows),
+                      "target": s.mean(r["ood"]["by_family"][protocol["family"]] for r in rows),
+                      "mean_weight": s.mean(x["weight_sum"]/step for x in d),
+                      "mean_conflict_rate": s.mean(x["conflict_steps"]/step for x in d),
+                      "below_eta_steps": sum(x["below_eta_steps"] for x in d),
+                      "defined_steps": sum(x["defined_fraction_steps"] for x in d),
+                      "mean_descent_fraction": s.mean(x["descent_fraction_sum"]/x["defined_fraction_steps"]
+                                                     for x in d if x["defined_fraction_steps"]),
+                      "mean_elapsed_seconds": s.mean(r["elapsed_seconds_including_prior_evals"] for r in rows),
+                  })
+          paired = defaultdict(list)
+          for x in report["effects"]:
+              paired[x["arm"], x["control"], x["step"]].append(x)
+          contrasts = []
+          for (arm, control, step), rows in sorted(paired.items()):
+              assert len(rows) == 4
+              for metric in ("macro", "target"):
+                  values = [r[metric + "_delta"] for r in rows]
+                  contrasts.append({"arm": arm, "control": control, "step": step,
+                                    "metric": metric, "mean_delta": s.mean(values),
+                                    "positive": sum(x > 0 for x in values),
+                                    "ties": sum(x == 0 for x in values),
+                                    "negative": sum(x < 0 for x in values)})
+          result = {"schema": "dg.lsa_wr03.pilot_summary.v1", "family": protocol["family"],
+                    "models": report["models"], "checkpoints": report["checkpoints"],
+                    "protocol_sha256": wr.digest(protocol), "panel": protocol["panel"],
+                    "arms": summaries, "contrasts": contrasts, **wr.CUSTODY}
+          wr.write(out / "summary.json", result)
+          print(json.dumps(result, indent=2, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lsa-wr03-pilot-${{ matrix.family }}
+          path: runs/lsa_wr03/pilot/*/*.json
+          if-no-files-found: warn

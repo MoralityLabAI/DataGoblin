@@ -1,0 +1,217 @@
+"""GODEL-RLT-02, synthetic Horn deduction, CPU only."""
+import json
+import random
+import sys
+from collections import deque
+
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+N, M = 18, 24
+FAMILIES = {
+    'chain6': [(0,), (2,), (3, 1), (4,), (5,), (6,)],
+    'fork6': [(0,), (1,), (2, 3), (4,), (4, 1), (5, 6)],
+    'ladder6': [(0,), (1,), (2, 3), (2, 4), (3, 4), (5, 6)],
+    'braid8': [(0,), (1,), (2, 3), (2, 4), (3, 4), (5, 6), (4, 7), (7, 8)],
+    'split8': [(0,), (1,), (2,), (3,), (4, 5), (4, 6), (5, 6), (7, 8)],
+}
+
+
+def world(seed, family):
+    rng = random.Random(seed)
+    parents = FAMILIES[family]
+    end = len(parents) + 2
+    perm = rng.sample(range(N), N)
+    rules = [(a, i + 2) for i, a in enumerate(parents)]
+    while len(rules) < M:
+        b = rng.randrange(end, N)
+        a = tuple(sorted(rng.sample([i for i in range(N) if i != b], rng.choice((1, 2)))))
+        if (a, b) not in rules:
+            rules.append((a, b))
+    rng.shuffle(rules)
+    rules = tuple((sum(1 << perm[i] for i in a), perm[b]) for a, b in rules)
+    return seed, family, rules, (1 << perm[0]) | (1 << perm[1]), perm[end - 1]
+
+
+def step(rules, state, i):
+    a, b = rules[i]
+    return state | (1 << b) if state & a == a else state
+
+
+def ancestor_rules(rules, goal):
+    needed, chosen = {goal}, set()
+    while True:
+        prior = len(needed)
+        for i, (a, b) in enumerate(rules):
+            if b in needed:
+                chosen.add(i)
+                needed.update(k for k in range(N) if a & (1 << k))
+        if len(needed) == prior:
+            return chosen
+
+
+def bfs(rules, state, goal, core):
+    queue, seen = deque([(state, 0)]), {state}
+    while queue:
+        s, d = queue.popleft()
+        if s & (1 << goal):
+            return d
+        for i in sorted(core):
+            nxt = step(rules, s, i)
+            if nxt not in seen:
+                seen.add(nxt)
+                queue.append((nxt, d + 1))
+    raise ValueError('unreachable goal')
+
+
+def bits(n):
+    return [(n >> i) & 1 for i in range(N)]
+
+
+def encode(rules, s, g):
+    return [bits(a) + bits(1 << b) + bits(s) + bits(1 << g) for a, b in rules]
+
+
+def labels(rules, s, core):
+    productive = [step(rules, s, i) != s for i in range(M)]
+    return [p and i in core for i, p in enumerate(productive)], productive
+
+
+def cohort(n, start, families):
+    return [world(start + i, families[i % len(families)]) for i in range(n)]
+
+
+def bank(worlds, seed):
+    rng = random.Random(seed)
+    xs, ys, zs = [], [], []
+    for _, _, rules, root, g in worlds:
+        core, s = ancestor_rules(rules, g), root
+        while not s & (1 << g):
+            y, z = labels(rules, s, core)
+            xs.append(encode(rules, s, g))
+            ys.append(y)
+            zs.append(z)
+            noise = [i for i, p in enumerate(z) if p and i not in core]
+            if noise and rng.random() < .35:
+                s = step(rules, s, rng.choice(noise))
+                y, z = labels(rules, s, core)
+                xs.append(encode(rules, s, g))
+                ys.append(y)
+                zs.append(z)
+            s = step(rules, s, rng.choice([i for i, v in enumerate(y) if v]))
+    return torch.tensor(xs, dtype=torch.float32), torch.tensor(ys), torch.tensor(zs)
+
+
+class Relational(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.embed = nn.Linear(4, 32)
+        self.cell = nn.Sequential(nn.Linear(96, 64), nn.ReLU(), nn.Linear(64, 32))
+        self.policy = nn.Linear(32, 1)
+        self.enabled = nn.Linear(32, 1)
+
+    def forward(self, x, visits, intervention='none'):
+        a, b, s, g = x.split(N, dim=-1)
+        local = torch.stack((a.sum(-1), (a * s).sum(-1), (b * s).sum(-1), (b * g).sum(-1)), -1)
+        adj = (a @ b.transpose(-1, -2)).clamp_max(1)
+        fwd = adj / adj.sum(-1, keepdim=True).clamp_min(1)
+        back = adj.transpose(-1, -2)
+        back = back / back.sum(-1, keepdim=True).clamp_min(1)
+        h = self.embed(local)
+        for visit in range(visits):
+            u, v = fwd @ h, back @ h
+            if visit == 1 and intervention == 'zero_messages':
+                u, v = torch.zeros_like(u), torch.zeros_like(v)
+            elif visit == 1 and intervention == 'rotate_messages':
+                u, v = u.roll(1, dims=1), v.roll(1, dims=1)
+            h = h + self.cell(torch.cat((h, u, v), -1))
+        return self.policy(h).squeeze(-1), self.enabled(h).squeeze(-1)
+
+
+@torch.no_grad()
+def evaluate(model, worlds, visits, intervention='none'):
+    states = [w[3] for w in worlds]
+    solved = [None] * len(worlds)
+    productive = attempts = 0
+    for t in range(1, 11):
+        active = [i for i, v in enumerate(solved) if v is None and t <= len(FAMILIES[worlds[i][1]]) + 2]
+        if not active:
+            break
+        x = torch.tensor([encode(worlds[i][2], states[i], worlds[i][4]) for i in active], dtype=torch.float32)
+        logits, _ = model(x, visits, intervention)
+        for j, i in enumerate(active):
+            _, _, rules, _, g = worlds[i]
+            nxt = step(rules, states[i], int(logits[j].argmax()))
+            attempts += 1
+            productive += int(nxt != states[i])
+            states[i] = nxt
+            if nxt & (1 << g):
+                solved[i] = t
+    return {'steps': solved, 'productive': productive, 'attempts': attempts}
+
+
+@torch.no_grad()
+def classify(model, data, visits):
+    x, _, truth = data
+    _, logits = model(x, visits)
+    pred = logits > 0
+    return {'tp': int((pred & truth).sum()), 'tn': int((~pred & ~truth).sum()),
+            'p': int(truth.sum()), 'n': int((~truth).sum())}
+
+
+def run():
+    torch.set_num_threads(1)
+    torch.use_deterministic_algorithms(True)
+    train = cohort(64, 5100, ['chain6', 'fork6'])
+    dev = cohort(24, 6100, ['chain6', 'fork6'])
+    held = cohort(24, 7100, ['ladder6']) + cohort(24, 8100, ['braid8', 'split8'])
+    oracle = []
+    for w in train + dev + held:
+        seed, family, rules, s, g = w
+        core = ancestor_rules(rules, g)
+        d = bfs(rules, s, g, core)
+        assert d == len(FAMILIES[family]) == len(core), (seed, family, d, len(core))
+        oracle.append([seed, family, d])
+    data, fixed_bank = bank(train, 79), bank(held, 83)
+    results = []
+    for seed in (131, 149, 173):
+        gen = torch.Generator().manual_seed(seed + 1)
+        batches = [torch.randint(len(data[0]), (24,), generator=gen) for _ in range(120)]
+        perms = [torch.randperm(24 * M, generator=gen) for _ in batches]
+        variable = [1, 2, 3] * 40
+        random.Random(seed + 2).shuffle(variable)
+        for schedule in ('fixed2', 'variable123'):
+            depths = [2] * 120 if schedule == 'fixed2' else variable
+            assert sum(depths) == 240
+            for arm in ('policy', 'true', 'shuffle'):
+                torch.manual_seed(seed)
+                model = Relational()
+                opt = torch.optim.AdamW(model.parameters(), lr=.002)
+                for ids, perm, visits in zip(batches, perms, depths, strict=True):
+                    x, y, truth = (a[ids] for a in data)
+                    logits, enabled = model(x, visits)
+                    loss = (logits.logsumexp(-1) - logits.masked_fill(~y, -torch.inf).logsumexp(-1)).mean()
+                    z = truth.flatten().float()
+                    if arm == 'shuffle':
+                        z = z[perm]
+                    weights = torch.where(z > 0, .5 / z.mean().clamp_min(1e-8), .5 / (1 - z.mean()).clamp_min(1e-8))
+                    aux = (F.binary_cross_entropy_with_logits(enabled.flatten(), z, reduction='none') * weights).mean()
+                    loss = loss + (0 if arm == 'policy' else .5) * aux
+                    opt.zero_grad()
+                    loss.backward()
+                    opt.step()
+                result = dict(seed=seed, schedule=schedule, arm=arm, dev=evaluate(model, dev, 2),
+                              held={str(v): evaluate(model, held, v) for v in (1, 2, 3, 4, 6)},
+                              bank={str(v): classify(model, fixed_bank, v) for v in (1, 2, 3, 4, 6)},
+                              interventions={mode: evaluate(model, held, 3, mode) for mode in
+                                             ('zero_messages', 'rotate_messages')})
+                results.append(result)
+                print(f'{seed} {schedule} {arm} done', flush=True, file=sys.stderr)
+    return dict(scope='synthetic only', torch_version=torch.__version__, oracle=oracle,
+                train_states=len(data[0]), common_held_states=len(fixed_bank[0]),
+                held_roots=[[w[0], w[1]] for w in held], updates=120, visits_per_fit=240, results=results)
+
+
+if __name__ == '__main__':
+    print(json.dumps(run(), indent=2))

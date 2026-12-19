@@ -45,3 +45,43 @@ jobs:
           python training/synval/horizon.py --seed 90 --warmup 4 --marks 1 5 --train-n 8 --eval-n 8 > "${RUNNER_TEMP}/horizon.json"
           python training/synval/summarize_horizon.py "${RUNNER_TEMP}/horizon.json" > "${RUNNER_TEMP}/horizon-summary.json"
       - run: python training/synval/dynamic.py --seed 90 --warmup 4 --budget 16 > "${RUNNER_TEMP}/dynamic.json"
+      - run: |
+          python training/synval/autoregressive.py --seed 90 --steps 4 > "${RUNNER_TEMP}/autoregressive.json"
+          python training/synval/length_control.py --seed 90 --cap 4096 > "${RUNNER_TEMP}/length-control.json"
+          python training/synval/frequency.py > "${RUNNER_TEMP}/frequency.json"
+      - run: python training/synval/competence.py gate --seed 90 --width 16 --caps 4096 > "${RUNNER_TEMP}/competence.json"
+      - run: |
+          python training/synval/prefix.py --seed 90 --pilot-cap 2048 --cap 2048 --smoke > "${RUNNER_TEMP}/prefix-s3.json"
+          python training/synval/prefix.py --family d5 --seed 90 --pilot-cap 2048 --cap 2048 --smoke > "${RUNNER_TEMP}/prefix-d5.json"
+      - run: |
+          python training/synval/decompose.py --family s3 --seed 90 --pilot-cap 2048 --smoke > "${RUNNER_TEMP}/decompose-s3.json"
+          python training/synval/decompose.py --family d7 --seed 90 --pilot-cap 2048 --smoke > "${RUNNER_TEMP}/decompose-d7.json"
+      - run: |
+          python training/synval/machine_campaign.py --family register --seed 90 --caps 2048 > "${RUNNER_TEMP}/machine-register.json"
+          python training/synval/machine_campaign.py --family game --seed 90 --caps 2048 > "${RUNNER_TEMP}/machine-game.json"
+      - run: |
+          python training/synval/strategy.py --family consume --seed 90 --caps 2048 > "${RUNNER_TEMP}/strategy-consume.json"
+          python training/synval/strategy.py --family recharge --seed 90 --caps 2048 > "${RUNNER_TEMP}/strategy-recharge.json"
+          python training/synval/strategy_baselines.py > "${RUNNER_TEMP}/strategy-baselines.json"
+      - run: |
+          python training/synval/mistakes.py --family consume --seed 90 --pilot-cap 2048 --caps 2048 > "${RUNNER_TEMP}/mistakes-consume.json"
+          python training/synval/mistakes.py --family recharge --seed 90 --pilot-cap 2048 --caps 2048 > "${RUNNER_TEMP}/mistakes-recharge.json"
+      - run: |
+          python training/synval/diversity.py --family consume --seed 90 --pilot-cap 2048 --caps 2048 > "${RUNNER_TEMP}/diversity-consume.json"
+          python training/synval/diversity.py --family recharge --seed 90 --pilot-cap 2048 --caps 2048 > "${RUNNER_TEMP}/diversity-recharge.json"
+      - run: |
+          python training/synval/retention.py --family consume --seed 90 --pilot-cap 2048 --marks 2 4 > "${RUNNER_TEMP}/retention-consume.json"
+          python training/synval/retention.py --family recharge --seed 90 --pilot-cap 2048 --marks 2 4 > "${RUNNER_TEMP}/retention-recharge.json"
+      - run: |
+          python training/synval/sequential.py --family consume --seed 90 --pilot-cap 2048 --budget 8192 --dev-roots 2 --collect-roots 2 --probe 2 --block 2 > "${RUNNER_TEMP}/sequential-consume.json"
+          python training/synval/sequential.py --family recharge --seed 90 --pilot-cap 2048 --budget 8192 --dev-roots 2 --collect-roots 2 --probe 2 --block 2 > "${RUNNER_TEMP}/sequential-recharge.json"
+      - run: |
+          python training/synval/cross_domain.py --seed 90 --pilot 4 --steps 32 --probe 2 --roots 2 --smoke > "${RUNNER_TEMP}/cross-domain.json"
+          python training/synval/cross_competence.py --seed 90 --pilot 4 --steps 2 > "${RUNNER_TEMP}/cross-competence.json"
+      - run: |
+          python training/synval/competence_price.py --seed 90 --marks 2 --doses 2 > "${RUNNER_TEMP}/competence-price.json"
+          python training/synval/math_encoding.py --seed 90 --marks 2 > "${RUNNER_TEMP}/math-encoding.json"
+      - run: python training/synval/bridge.py --seed 90 --pilot 2 --marks 2 > "${RUNNER_TEMP}/bridge.json"
+      - run: |
+          python training/synval/canonical.py --family restricted --seed 90 --marks 2 > "${RUNNER_TEMP}/canonical.json"
+          python training/synval/merge.py --family full --seed 90 --marks 2 > "${RUNNER_TEMP}/merge.json"

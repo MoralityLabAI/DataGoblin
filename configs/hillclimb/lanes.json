@@ -2,10 +2,35 @@
   "schema": "datagoblin.hillclimb.lanes.v1",
   "tiers": ["offline", "loopback", "gpu"],
   "roots": {
+    "looped_transformers": {
+      "env": "DATAGOBLIN_LOOPED_TRANSFORMERS",
+      "siblings": ["LoopedTransformers"],
+      "marker": "experiments/slt_pattern_engineering/pilot.mjs"
+    },
     "adapter_bits": {
       "env": "DATAGOBLIN_ADAPTER_BITS",
       "siblings": ["adapter-bits", "Compactification-Theory"],
       "marker": "experiments/adaptergym/adaptergym/__main__.py"
+    },
+    "basil_checkpoint": {
+      "env": "DATAGOBLIN_BASIL_CHECKPOINT",
+      "siblings": ["basil-model"],
+      "marker": "model.safetensors"
+    },
+    "basil_upstream": {
+      "env": "DATAGOBLIN_BASIL_UPSTREAM",
+      "siblings": ["basil-upstream"],
+      "marker": "src/basil_infer/model.py"
+    },
+    "basil_bc01": {
+      "env": "DATAGOBLIN_BASIL_BC01_DIR",
+      "siblings": ["LoopedTransformers/experiments/basil_coda_bc01"],
+      "marker": "basil_cpu.py"
+    },
+    "datagoblin_tokenizer": {
+      "env": "DATAGOBLIN_TOKENIZER_DIR",
+      "siblings": [],
+      "marker": "tokenizer.json"
     }
   },
   "lanes": {
@@ -56,10 +81,1043 @@
       "metric": null,
       "patience": 0,
       "max_moves": 20,
-      "recipes": ["dg_demo", "dg_validate", "gym_demo", "etiquette_demo"]
+      "recipes": [
+        "dg_demo",
+        "dg_validate",
+        "gym_demo",
+        "etiquette_demo",
+        "basil_dg01_suite",
+        "basil_dg01_teacher",
+        "basil_dg01_select",
+        "basil_dg01_student",
+        "dg_rlt02_capture",
+        "dg_rlt02_corpus",
+        "dg_rlt02_compare",
+        "dg_rlt02_lengths",
+        "slt_finite_pilot",
+        "slt_pointer_stages",
+        "slt_pointer_mala",
+        "slt_continuous_control",
+        "slt_llc_reference",
+        "slt_horizon_control",
+        "slt_horizon_short",
+        "slt_eval_discovery",
+        "slt_eval_resolution",
+        "slt_variance_allocation",
+        "slt_amortized_fit",
+        "slt_amortized_evaluate",
+        "slt_amortized_audit",
+        "slt_multifidelity_fit",
+        "slt_multifidelity_evaluate",
+        "slt_multifidelity_audit",
+        "slt_symmetry",
+        "slt_symmetry_audit",
+        "slt_directional_fit",
+        "slt_directional_evaluate",
+        "slt_directional_audit",
+        "slt_finite_dose",
+        "slt_finite_dose_audit",
+        "slt_sustained",
+        "slt_sustained_audit",
+        "slt_constructive",
+        "slt_constructive_audit",
+        "slt_relational",
+        "slt_relational_audit",
+        "slt_stability",
+        "slt_stability_audit",
+        "slt_radius",
+        "slt_radius_audit",
+        "slt_boundary_probe",
+        "slt_boundary_probe_audit"
+      ]
     }
   },
   "recipes": {
+    "basil_dg01_suite": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {"ram": "1G"},
+      "description": "Generate BASIL-DG-01 public development roots and private exact verifiers for six computational families. CPU only; no promotion metric or checkpoint download.",
+      "argv": ["{python}", "-m", "datagoblin.training_gym.basil_dg01.tasks", "--out", "{out}",
+               "--seed", "{seed}", "--train", "{train}", "--dev", "{dev}", "--transfer", "{transfer}",
+               "--teacher-train-per-family", "{teacher_train_per_family}",
+               "--teacher-dev-per-family", "{teacher_dev_per_family}"],
+      "params": {
+        "seed": {"type": "int", "min": 0, "max": 2147483647, "default": 6121001},
+        "train": {"type": "int", "min": 6, "max": 60000, "default": 1536},
+        "dev": {"type": "int", "min": 0, "max": 10000, "default": 256},
+        "transfer": {"type": "int", "min": 0, "max": 10000, "default": 256},
+        "teacher_train_per_family": {"type": "int", "min": 0, "max": 256, "default": 24},
+        "teacher_dev_per_family": {"type": "int", "min": 0, "max": 128, "default": 8}
+      }
+    },
+    "basil_dg01_teacher": {
+      "tier": "offline",
+      "timeout_seconds": 1230,
+      "resources": {"ram": "8G"},
+      "requires": ["basil_checkpoint", "basil_upstream", "basil_bc01"],
+      "description": "Linux/WSL CPU Basil collection through GNU timeout and prlimit: 8 GiB address space, 3600 CPU seconds, 1200 wall seconds. Reads configured pinned sources and checkpoint; no downloads. Depth interventions and raw full completions remain development evidence without promotion.",
+      "argv": ["timeout", "--kill-after=10s", "1200s", "prlimit", "--as=8589934592", "--cpu=3600", "--",
+               "{python}", "-m", "datagoblin.training_gym.basil_dg01.teacher",
+               "--input", "{input}", "--out", "{out}", "--checkpoint", "{basil_checkpoint}",
+               "--upstream", "{basil_upstream}", "--bc01-dir", "{basil_bc01}",
+               "--threads", "{threads}", "--max-rows", "{max_rows}", "--loops", "{loops*}",
+               "--steps", "{steps}", "--seed", "{seed}", "{split?--split}"],
+      "env": {"OMP_NUM_THREADS": "4", "OPENBLAS_NUM_THREADS": "4", "MKL_NUM_THREADS": "4",
+              "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "CUDA_VISIBLE_DEVICES": ""},
+      "params": {
+        "input": {"type": "path", "kind": "file"},
+        "threads": {"type": "int", "min": 1, "max": 4, "default": 4},
+        "max_rows": {"type": "int", "min": 1, "max": 512, "default": 192},
+        "loops": {"type": "int_list", "min": 1, "max": 4, "max_items": 4, "default": [1, 4]},
+        "steps": {"type": "int", "min": 1, "max": 32, "default": 4},
+        "seed": {"type": "int", "min": 0, "max": 2147483647, "default": 20261210},
+        "split": {"type": "enum", "choices": ["train", "dev"], "optional": true}
+      }
+    },
+    "basil_dg01_select": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "2G"},
+      "requires": ["datagoblin_tokenizer", "basil_checkpoint"],
+      "description": "Reverify complete Basil answers against the local BASIL-DG-01 suite, enforce train custody and curate matched token budgets using the configured DataGoblin student tokenizer. Emits candidates and arm selections; student uplift and 2B promotion remain unmeasured.",
+      "argv": ["{python}", "-m", "datagoblin.training_gym.basil_dg01.pipeline",
+               "--suite", "{suite}", "--teacher", "{teacher}",
+               "--tokenizer", "{datagoblin_tokenizer}/tokenizer.json",
+               "--basil-tokenizer", "{basil_checkpoint}/tokenizer/tokenizer.json", "--out", "{out}",
+               "--budget-tokens", "{budget_tokens}"],
+      "env": {"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"},
+      "params": {
+        "suite": {"type": "path", "kind": "dir"},
+        "teacher": {"type": "path", "kind": "dir"},
+        "budget_tokens": {"type": "int", "min": 1, "max": 10000000, "default": 2048}
+      }
+    },
+    "basil_dg01_student": {
+      "tier": "offline",
+      "timeout_seconds": 1800,
+      "resources": {"ram": "2G"},
+      "description": "Train fresh CPU GRU surrogate students across five curated BASIL-DG-01 arms with matched seeds and exact exposure budgets. Development comparison only; production DataGoblin checkpoints and 2B promotion are outside this recipe.",
+      "argv": ["{python}", "-m", "datagoblin.training_gym.basil_dg01.student",
+               "--arms", "random={random}", "confidence={confidence}", "loop_gain={loop_gain}",
+               "shortest={shortest}", "diversity={diversity}", "--dev", "{dev}", "--out", "{out}",
+               "--steps", "{steps}", "--tokens-per-step", "{tokens_per_step}",
+               "--seeds", "{seeds*}", "--threads", "{threads}"],
+      "env": {"OMP_NUM_THREADS": "2", "OPENBLAS_NUM_THREADS": "2", "MKL_NUM_THREADS": "2",
+              "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "CUDA_VISIBLE_DEVICES": ""},
+      "params": {
+        "random": {"type": "path", "kind": "file"},
+        "confidence": {"type": "path", "kind": "file"},
+        "loop_gain": {"type": "path", "kind": "file"},
+        "shortest": {"type": "path", "kind": "file"},
+        "diversity": {"type": "path", "kind": "file"},
+        "dev": {"type": "path", "kind": "file"},
+        "steps": {"type": "int", "min": 1, "max": 1000, "default": 100},
+        "tokens_per_step": {"type": "int", "min": 1, "max": 8192, "default": 2048},
+        "seeds": {"type": "int_list", "min": 0, "max": 2147483647, "max_items": 5,
+                  "default": [17, 29, 43]},
+        "threads": {"type": "int", "min": 1, "max": 2, "default": 2}
+      }
+    },
+    "slt_radius": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public SLT-15 radius sweep and adaptive cap across 12 seeds. CPU only; no promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/radius.py",
+        "--out",
+        "{out}/radius.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_radius_audit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Replay public SLT-15 radius, graph and prediction receipts.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/radius.py",
+        "--audit",
+        "{receipt}",
+        "--out",
+        "{out}/audit.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_boundary_probe": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public SLT-15B forced-radius stress; stress updates never adopted. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/boundary_probe.py",
+        "--out",
+        "{out}/probe.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_boundary_probe_audit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Replay forced-radius graph and oracle prediction receipts.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/boundary_probe.py",
+        "--audit",
+        "{receipt}",
+        "--out",
+        "{out}/audit.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_stability": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public CPU SLT-14 norm constraint and capability preservation pilot. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/stability.py",
+        "--out",
+        "{out}/stability.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_stability_audit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Replay public SLT-14 graph, prediction, update norm and guard receipts. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/stability.py",
+        "--audit",
+        "{receipt}",
+        "--out",
+        "{out}/audit.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_relational": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public CPU SLT-13 matched true and shuffled pair auxiliary-loss training. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/relational.py",
+        "--out",
+        "{out}/relational.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_relational_audit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Replay SLT-13 graph custody, shuffle, gradient scale and prediction receipts. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/relational.py",
+        "--audit",
+        "{receipt}",
+        "--out",
+        "{out}/audit.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_constructive": {
+      "tier": "offline",
+      "timeout_seconds": 240,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public CPU SLT-12 verifier-generated repair curricula and matched controls. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/constructive.py",
+        "--out",
+        "{out}/constructive.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_constructive_audit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Replay SLT-12 generated graph, curriculum and guard decisions. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/constructive.py",
+        "--audit",
+        "{receipt}",
+        "--out",
+        "{out}/audit.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_sustained": {
+      "tier": "offline",
+      "timeout_seconds": 240,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Run public SLT-11 sustained curriculum and exact correctness-boundary pilot; no promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/sustained.py",
+        "--out",
+        "{out}/sustained.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_sustained_audit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Replay public SLT-11 graph, boundary sign and curriculum receipts. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/sustained.py",
+        "--audit",
+        "{receipt}",
+        "--out",
+        "{out}/audit.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_finite_dose": {
+      "tier": "offline",
+      "timeout_seconds": 240,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public SLT-10 finite-dose calibration, exact guards, and matched curriculum pilot. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/finite_dose.py",
+        "--out",
+        "{out}/finite-dose.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_finite_dose_audit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Audit public SLT-10 candidate predictions, curriculum choices and finite-action ceiling. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/finite_dose_audit.py",
+        "{receipt}",
+        "--out",
+        "{out}/audit.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_directional_fit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Freeze SLT-09 directional-regret policy from the public SLT-08 receipt. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/directional.py",
+        "fit",
+        "{receipt}",
+        "--out",
+        "{out}/policy.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_directional_evaluate": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public frozen directional-regret and matched curriculum pilot. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/directional.py",
+        "evaluate",
+        "{policy}",
+        "--out",
+        "{out}/directional.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "policy": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_directional_audit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Replay SLT-09 oracle labels, decisions and frozen conditional regret. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/directional_audit.py",
+        "{receipt}",
+        "{policy}",
+        "{fit_receipt}",
+        "--out",
+        "{out}/audit.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        },
+        "policy": {
+          "type": "path",
+          "kind": "file"
+        },
+        "fit_receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_symmetry": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public SLT-08 matched cyclic relabeling and fresh-root curriculum pilot. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/symmetry.py",
+        "--out",
+        "{out}/symmetry.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_symmetry_audit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Replay public SLT-08 symmetry receipts and finite-pool sampling correction. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/symmetry_audit.py",
+        "{receipt}",
+        "--out",
+        "{out}/audit.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_multifidelity_fit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Fit the public SLT-07 developmental-state and shallow/deep response atlas. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/multifidelity.py",
+        "fit",
+        "--out",
+        "{out}/policy.json",
+        "--atlas",
+        "{out}/fit-atlas.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_multifidelity_evaluate": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Test trusted frozen SLT-07 policy on eight new public seeds; static checkpoint risk only.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/multifidelity.py",
+        "evaluate",
+        "{policy}",
+        "--out",
+        "{out}/multifidelity.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "policy": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_multifidelity_audit": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Replay public SLT-07 receipts and retrospective joint integer allocation. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/multifidelity_audit.py",
+        "{receipt}",
+        "{policy}",
+        "{atlas}",
+        "--out",
+        "{out}/audit.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        },
+        "policy": {
+          "type": "path",
+          "kind": "file"
+        },
+        "atlas": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_amortized_fit": {
+      "tier": "offline",
+      "timeout_seconds": 60,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Fit a frozen allocation schedule from the public SLT-05 receipt for seeds 111–114. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/amortized.py",
+        "fit",
+        "{receipt}",
+        "--out",
+        "{out}/policy.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_amortized_evaluate": {
+      "tier": "offline",
+      "timeout_seconds": 240,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Test a trusted frozen SLT-06 policy on eight distinct public seeds. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/amortized.py",
+        "evaluate",
+        "{policy}",
+        "--out",
+        "{out}/amortized.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "policy": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_amortized_audit": {
+      "tier": "offline",
+      "timeout_seconds": 60,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Audit SLT-06 frozen counts, graph variants, prediction receipts and seed sensitivity. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/amortized_audit.py",
+        "{receipt}",
+        "{policy}",
+        "--out",
+        "{out}/audit.json"
+      ],
+      "mkdir_out": true,
+      "params": {
+        "receipt": {
+          "type": "path",
+          "kind": "file"
+        },
+        "policy": {
+          "type": "path",
+          "kind": "file"
+        }
+      }
+    },
+    "slt_variance_allocation": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public SLT-05 stratified response allocation and uncertainty-gated curriculum. Requires local CPU PyTorch and NumPy. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/variance.py",
+        "--out",
+        "{out}/variance.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_eval_discovery": {
+      "tier": "offline",
+      "timeout_seconds": 240,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public SLT-04 generated evaluation families and matched curriculum policies; requires local CPU PyTorch and NumPy. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/discover.py",
+        "--out",
+        "{out}/discovery.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_eval_resolution": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Nested public evaluation-root budget and uncertainty diagnostic; requires local CPU PyTorch and NumPy. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/discovery_resolution.py",
+        "--out",
+        "{out}/discovery-resolution.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_horizon_control": {
+      "tier": "offline",
+      "timeout_seconds": 240,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public matched four-step SGD lookahead and counterfactual curriculum search. Requires local CPU PyTorch. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/horizon.py",
+        "--out",
+        "{out}/horizon.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_horizon_short": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public shortened horizon pilot on distinct seeds; requires local CPU PyTorch. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/horizon.py",
+        "--seeds",
+        "85",
+        "86",
+        "87",
+        "88",
+        "--blocks",
+        "5",
+        "--out",
+        "{out}/horizon-short.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_pointer_stages": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public CPU graph developmental sweep and paired edge interventions; requires local CPU PyTorch and current SLT checkout. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/stages.py",
+        "--out",
+        "{out}/stages.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_pointer_mala": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public early-checkpoint pointer MALA diagnostic; requires local CPU PyTorch. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/pointer.py",
+        "--seeds",
+        "51",
+        "52",
+        "53",
+        "--train-steps",
+        "25",
+        "--mala-steps",
+        "240",
+        "--out",
+        "{out}/pointer.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_continuous_control": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {
+        "ram": "2G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public matched SGD response controller pilot; requires local CPU PyTorch. No promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/control.py",
+        "--out",
+        "{out}/control.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_llc_reference": {
+      "tier": "offline",
+      "timeout_seconds": 60,
+      "resources": {
+        "ram": "1G"
+      },
+      "requires": [
+        "looped_transformers"
+      ],
+      "description": "Public deterministic toy RLCT reference; requires local SciPy. No neural LLC estimate or promotion.",
+      "argv": [
+        "{python}",
+        "{looped_transformers}/experiments/slt_pattern_engineering/llc_reference.py",
+        "--out",
+        "{out}/llc-reference.json"
+      ],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "slt_finite_pilot": {
+      "tier": "offline",
+      "timeout_seconds": 60,
+      "resources": {"ram": "1G"},
+      "requires": ["looped_transformers"],
+      "description": "Run public finite SLT development checks; no model downloads, real corpus data or promotion evidence. Requires Node 20+ and a local checkout.",
+      "argv": ["node", "{looped_transformers}/experiments/slt_pattern_engineering/pilot.mjs", "--out", "{out}/slt.json"],
+      "mkdir_out": true,
+      "params": {}
+    },
+    "dg_rlt02_lengths": {
+      "tier": "loopback",
+      "timeout_seconds": 28800,
+      "resources": {"ram": "1G"},
+      "description": "Collect exact input-token-matched neutral control replies on a complete DG-RLT-02 split.",
+      "argv": ["{python}", "-m", "datagoblin.training_gym.rlt_gym.adaptive_lengths", "--suite", "{suite}",
+               "--capture", "{capture}", "--base-url", "{base_url}", "--model", "{model}",
+               "--split", "{split}", "--out", "{out}"],
+      "params": {
+        "suite": {"type": "path", "kind": "dir"},
+        "capture": {"type": "path", "kind": "dir"},
+        "base_url": {"type": "loopback_url"},
+        "model": {"type": "str", "pattern": "^[A-Za-z0-9._:/@+-]{1,200}$"},
+        "split": {"type": "enum", "choices": ["train", "calibration", "ordinary_test", "ood_test"]}
+      }
+    },
+    "dg_rlt02_compare": {
+      "tier": "offline",
+      "timeout_seconds": 600,
+      "resources": {"ram": "1G"},
+      "description": "Replay complete DG-RLT-02 cohorts and compare train-fitted policies at frozen token prices.",
+      "argv": ["{python}", "-m", "datagoblin.training_gym.rlt_gym.adaptive_policies",
+               "--suite", "{suite}", "--capture", "{capture}", "--out", "{out}"],
+      "params": {
+        "suite": {"type": "path", "kind": "dir"},
+        "capture": {"type": "path", "kind": "dir"}
+      }
+    },
+    "dg_rlt02_corpus": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "1G"},
+      "description": "Independently reverify complete DG-RLT-02 training trajectories and curate separate candidate streams.",
+      "argv": ["{python}", "-m", "datagoblin.training_gym.rlt_gym.adaptive_corpus",
+               "--suite", "{suite}", "--capture", "{capture}", "{custody_suite?--custody-suite}", "--out", "{out}"],
+      "params": {
+        "suite": {"type": "path", "kind": "dir"},
+        "capture": {"type": "path", "kind": "dir"},
+        "custody_suite": {"type": "path", "kind": "dir", "optional": true}
+      }
+    },
+    "dg_rlt02_capture": {
+      "tier": "loopback",
+      "timeout_seconds": 28800,
+      "resources": {
+        "ram": "1G"
+      },
+      "description": "DG-RLT-02 paired repair panel and train-only controller selection; diagnostic, no promotion.",
+      "argv": [
+        "{python}",
+        "-m",
+        "datagoblin.training_gym.rlt_gym.adaptive_repair",
+        "--suite",
+        "{suite}",
+        "--base-url",
+        "{base_url}",
+        "--model",
+        "{model}",
+        "--seed",
+        "{seed}",
+        "--timeout-seconds",
+        "{timeout_seconds}",
+        "{reuse_train_from?--reuse-train-from}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "suite": {
+          "type": "path",
+          "kind": "dir"
+        },
+        "reuse_train_from": {"type": "path", "kind": "dir", "optional": true},
+        "base_url": {
+          "type": "loopback_url"
+        },
+        "model": {
+          "type": "str",
+          "pattern": "^[A-Za-z0-9._:/@+-]{1,200}$"
+        },
+        "seed": {
+          "type": "int",
+          "min": 0,
+          "max": 1000000,
+          "default": 73
+        },
+        "timeout_seconds": {
+          "type": "int",
+          "min": 10,
+          "max": 900,
+          "default": 120
+        }
+      }
+    },
     "bench_make": {
       "tier": "offline",
       "timeout_seconds": 120,
@@ -171,10 +1229,11 @@
       "resources": {"ram": "1G"},
       "description": "Freeze an RLT task suite with lineage-separated train, calibration and test splits.",
       "argv": ["{python}", "-m", "datagoblin", "rlt-gym", "make-suite", "--seed", "{seed}",
-               "--per-family", "{per_family}", "--out", "{out}"],
+               "--per-family", "{per_family}", "{exclude_suite?--exclude-suite}", "--out", "{out}"],
       "params": {
         "seed": {"type": "int", "min": 0, "max": 1000000, "default": 7},
-        "per_family": {"type": "int", "min": 1, "max": 16, "default": 4}
+        "per_family": {"type": "int", "min": 1, "max": 128, "default": 4},
+        "exclude_suite": {"type": "path", "kind": "dir", "optional": true}
       }
     },
     "rlt_run": {

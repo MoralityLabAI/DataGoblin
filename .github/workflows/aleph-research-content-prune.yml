@@ -1,0 +1,89 @@
+name: Aleph research expansion content prune
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'pre-train/data-sets/next-1150m/prune_indexed_sources.py'
+      - '.github/workflows/aleph-research-content-prune.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: aleph-research-content-prune
+  cancel-in-progress: true
+
+jobs:
+  prune:
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.head.ref == 'data/aleph-research-repo-expansion-20261130') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/data/aleph-research-repo-expansion-20261130')
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        group: [looped-recurrent, mechanistic-interpretability, learning-theory-math,
+                evaluation-verifiers-agents, ml-training-data, inference-kernels]
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install frozen tokenizer
+        run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0'
+      - name: Test content pruning
+        run: python pre-train/data-sets/next-1150m/prune_indexed_sources.py self-test
+      - name: Fetch verified 180-repository index
+        uses: actions/download-artifact@v4
+        with:
+          run-id: 46328962859
+          github-token: ${{ github.token }}
+          name: aleph-research-expansion-index
+          path: ${{ runner.temp }}/research-index
+      - name: Inspect source content and count exact tokens
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          python pre-train/data-sets/next-1150m/prune_indexed_sources.py prune \
+            --index "$RUNNER_TEMP/research-index" --out "$RUNNER_TEMP/pruned" --group "$GROUP"
+      - name: Upload selected source metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-pruned-${{ matrix.group }}
+          path: ${{ runner.temp }}/pruned/
+          if-no-files-found: error
+          retention-days: 30
+  reconcile:
+    needs: prune
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: research-pruned-*
+          path: ${{ runner.temp }}/pruned-groups
+      - name: Deduplicate selected normalized source identities across groups
+        run: |
+          python pre-train/data-sets/next-1150m/prune_indexed_sources.py combine \
+            --index "$RUNNER_TEMP/pruned-groups" --out "$RUNNER_TEMP/combined"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aleph-research-expansion-tokenized-index
+          path: ${{ runner.temp }}/combined/
+          if-no-files-found: error
+          retention-days: 30

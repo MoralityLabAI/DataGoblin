@@ -82,11 +82,15 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 _OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
 
 
-def _post(url: str, body: dict[str, Any], timeout: float) -> dict[str, Any]:
-    request = urllib.request.Request(
-        url, data=canonical(body).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST"
-    )
-    with _OPENER.open(request, timeout=timeout) as response:
+def _post(
+    url: str, body: dict[str, Any], timeout: float, *, api_key: str | None = None, use_proxy: bool = False,
+) -> dict[str, Any]:
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    request = urllib.request.Request(url, data=canonical(body).encode("utf-8"), headers=headers, method="POST")
+    opener = urllib.request.build_opener(_NoRedirect()) if use_proxy else _OPENER
+    with opener.open(request, timeout=timeout) as response:
         data = response.read(MAX_RESPONSE_BYTES + 1)
     if len(data) > MAX_RESPONSE_BYTES:
         raise ValueError("oversized response")

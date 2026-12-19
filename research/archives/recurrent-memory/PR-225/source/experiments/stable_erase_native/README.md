@@ -1,0 +1,24 @@
+# SE13-NATIVE
+
+Reference runner: `native_gym.py`. CPU-only NumPy, no downloads or inference calls. From repo root:
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python experiments/stable_erase_native/native_gym.py --fixture --horizon 65536 --out /tmp/se13-fixture.json
+python experiments/stable_erase_native/native_gym.py --trace /path/to/operator-owned-trace.npz --out /tmp/se13-trace.json
+```
+On Windows set thread environment variables using PowerShell before invoking Python.
+
+## Trace contract
+One actual layer/head and contiguous episode per NPZ, 64 warm writes plus 16–65536 post-warm steps. `keys,gates`: [64+H,d]; `write_left,write_right`: [n,d],[n,v]; `reference_states`: [n+1,d,v], n=80–256 inclusive. The initial reference state is before the first write. State dtype float32/64. Unit keys, gates in [0,1]. Each reference step must implement S' = S - k(b*k)^T S + write_left write_right^T. Verify actual native equation, including orientation and any decay/reset. If incompatible, derive and implement a separate adapter; never coerce into this equation. Export true runtime state and factors, not a reconstruction from the reference runner. Prefix parity is a necessary gate, not a proof of parity outside the prefix. No full state-dependent Jacobian or free-running intervention is implemented by this runner.
+
+Input uncompressed cap 256 MiB, d,v <=512. Keep traces local, do not publish raw activations, checkpoint paths or hidden roots. Run under operator resource cap. The synthetic 64K positive control passes 80-step parity at 3.60665e-7 chained error, asymmetric first nonfinite absolute steps 1282/9845 FP32/FP64 and log10 ratio 2063.6163895; symmetric and scalar arms finite, log10 ratio -0.0108790. Local 5 tests passed; full repo CI/Ruff pending. PASS_REPLAY means execution/parity, never architectural safety.
+
+## Native campaign
+A: inventory real Baby Goblin checkpoints and Floodgates backend; pin source/weight/tokenizer/config hashes. Identify state, erase/write/decay/reset axes and native dtype. If no such operator or checkpoint is available, log BLOCKED with exact reason.
+B: compare one-step and multi-step native state and output-logit parity. Freeze development cohort, collect 64-write warm state and natural trace windows, run replay in raw native dtype and scaled FP64. Report individual gain, cumulative growth and first nonfinite separately; distinguish reset and underflow.
+C: instrument actual free-running recurrence, suppress only additive writes after 64 real writes, recompute state-dependent gates. Matched ordinary, erase-only, erase-disabled and reset controls. Preserve token stream and checkpoint. FP32/BF16/native precision as supported, horizons 256/1024/4096/8192/16384/32768/65536, stop honestly at supported limit.
+D: compare native, symmetric channel gate, scalar-key gate, spectral normalization and key projection under identical write tensors for frozen replay. Measure cold-bank rotated/leaky retention, recent recall, norm and output task loss. Separate any changed-write mechanism.
+E: aligned residual write S'=S+c k(v-k^T S)^T, c=sum b_i k_i². Test matched fresh training or approved compatible adaptation, no silent weight edits. Include matched optimizer/token/time and seed budgets. Run short pilot before escalation.
+F: compare exact INT8 ID cache + verification with dense durable lane and ordinary plastic recurrence under equal persistent bytes; also report overhead/latency and authorization/identity errors. Preserve existing ResearchMembrane; proof validity is not write authorization.
+G: where differentiable, estimate cumulative Jacobian singular gains using JVP/VJP along actual trajectories, validate against explicit small-state Jacobians. Compare passes 3/4 and longer. In BPD, compare source-only gain router to uniform, shuffled and gradient controls under equal CPU. Do not infer trained-model behavior from the synthetic witness.
+
+Use eight independent development seeds, separate stewarded confirmation seeds (not committed), matched paired inputs, bootstrap by seed and report every failed/blocked root. Provisional decision gate: no nonfinite on tested held-out native horizons, at least 90% original alignment on orthogonal cold keys, no more than 2 pp recent recall or task-accuracy degradation vs matched baseline, and no more than 5% wall-time overhead for the chosen deployed candidate. Freeze thresholds before confirmation; reject unsupported comparisons. Write JSON receipts with source hashes, architecture, model hash, layer/head, context, dtype, horizon, seed custody, cost, peak RAM/VRAM, exit reason, parity, stability and task metrics. No paid inference, no remote model download, no GPU unless operator explicitly authorizes. Existing checkpoint weights read-only. Run pytest and Ruff, report failures, commit source/tests/scrubbed summary only to PR #225. No generated runs or private data committed.

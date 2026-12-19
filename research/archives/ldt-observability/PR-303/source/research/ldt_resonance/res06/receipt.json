@@ -1,0 +1,132 @@
+{
+  "experiment": "RES-06",
+  "status": "exploratory synthetic CPU pilot",
+  "unique_graphs": 4790,
+  "oracle_checks": 256,
+  "controller_fits": 3,
+  "observer_fits": 18,
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "steps": 400,
+  "wall_seconds": 6.580209493637085,
+  "local_run_git_blob": "911466f813f49578fd87026240f4ab108ace6496",
+  "raw_results_sha256": "f86ca8c6d7e4a06b41249dc4738ceb69ce896f5e5d634699a23ab0ecf31d42df",
+  "splits": [
+    "random",
+    "ring",
+    "wide",
+    "chain",
+    "community"
+  ],
+  "balanced_accuracy_percent_random_train": {
+    "latent": [
+      97.17,
+      59.49,
+      93.46,
+      82.1,
+      93.2
+    ],
+    "latent_topology": [
+      98.11,
+      64,
+      94.74,
+      81.8,
+      93.98
+    ],
+    "exact_topology": [
+      96.25,
+      62.94,
+      92.82,
+      78.11,
+      90.29
+    ]
+  },
+  "balanced_accuracy_percent_mixed_train": {
+    "latent": [
+      96,
+      58.95,
+      92.9,
+      81.95,
+      92.95
+    ],
+    "latent_topology": [
+      96.7,
+      58.91,
+      92.58,
+      82.93,
+      91.12
+    ],
+    "exact_topology": [
+      96.02,
+      58.36,
+      91.88,
+      78.65,
+      89.49
+    ]
+  },
+  "topology_observer_root_coverage_percent": {
+    "random_train_calibration": [
+      91.8,
+      50.21,
+      85.46,
+      50.67,
+      83.51
+    ],
+    "mixed_train_calibration": [
+      96.41,
+      86.46,
+      90.98,
+      86.18,
+      90.81
+    ]
+  },
+  "mixed_latent_topology_family_conditional": {
+    "random": {
+      "covered_roots": 1031,
+      "roots": 1086,
+      "singletons": 4466,
+      "eligible": 4695,
+      "singleton_errors": 87,
+      "singleton_misses": 6
+    },
+    "ring": {
+      "covered_roots": 867,
+      "roots": 960,
+      "singletons": 2047,
+      "eligible": 4011,
+      "singleton_errors": 177,
+      "singleton_misses": 18
+    }
+  },
+  "exact_pass5_certificate": {
+    "random": {
+      "eligible": 1565,
+      "positives": 177,
+      "certified": 160
+    },
+    "ring": {
+      "eligible": 1337,
+      "positives": 1031,
+      "certified": 509
+    },
+    "wide": {
+      "eligible": 1546,
+      "positives": 383,
+      "certified": 307
+    },
+    "chain": {
+      "eligible": 2589,
+      "positives": 474,
+      "certified": 322
+    },
+    "community": {
+      "eligible": 1834,
+      "positives": 314,
+      "certified": 271
+    }
+  },
+  "notes": "Percentages are rounded summary statistics. Root/node counts aggregate repeated predictions across three seeds on shared graphs, except the exact certificate counts which are per distinct test set. Raw JSON reproducible by run.py; runtime varies. Neither learned observers nor their conformal prediction sets have authorization authority."
+}

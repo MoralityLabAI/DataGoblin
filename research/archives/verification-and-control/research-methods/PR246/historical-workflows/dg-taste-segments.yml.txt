@@ -1,0 +1,35 @@
+name: DG-TASTE context-safe turn corpus
+on:
+  pull_request:
+    paths:
+      - 'src/datagoblin/training_gym/taste_segments.py'
+      - 'tests/unit/test_taste_segments.py'
+      - '.github/workflows/dg-taste-segments.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  turns:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DG_TASTE_CORPUS_TRAIN_ROOT: public-taste-corpus-train-smoke-v1
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python -m pip install -e ".[dev]" tiktoken==0.12.0
+      - run: python -m pytest tests/unit/test_taste_segments.py
+      - run: ruff check src/datagoblin/training_gym/taste_segments.py tests/unit/test_taste_segments.py
+      - run: python -m datagoblin.training_gym.taste_corpus export --profile smoke --stages 5 6 7 8 --count 1 --encoding o200k_base --max-tokens 12000 --output /tmp/taste-corpus
+      - run: python -m datagoblin.training_gym.taste_segments --input /tmp/taste-corpus --output /tmp/taste-turns --max-tokens 10000 --all-interactive
+      - run: cat /tmp/taste-turns/manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dg-taste-turn-corpus
+          path: /tmp/taste-turns/
+          retention-days: 14
+          if-no-files-found: error

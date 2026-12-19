@@ -1,0 +1,34 @@
+{
+  "skill_id": "pockettl0n.dual_loop_research_memory.v1",
+  "policy_version": "ptl-05-dual-loop-v1",
+  "outer_obs_dim": 20,
+  "inner_obs_dim": 24,
+  "outer_actions": [
+    "exact_id_lookup",
+    "reformulate_missing_symbol",
+    "traverse_dependency",
+    "retrieve_revision_or_counter",
+    "broaden_gated_search",
+    "stop"
+  ],
+  "inner_actions": [
+    "select_unit",
+    "evict_redundant",
+    "issue_search",
+    "stop"
+  ],
+  "unit_granularities": [
+    "chunk",
+    "paragraph_section",
+    "verified_claim",
+    "lean_theorem",
+    "receipt_field",
+    "code_symbol"
+  ],
+  "n_dev_discovery_steps": 63,
+  "evaluation_commitment_hash": "a7a2a509bcda33ff94bc13b3ccfa348b5e2f420238992a9e267c28579bb78eed",
+  "default_production_policy": "fixed_budget_replacement",
+  "sorter_output_is_authority": false,
+  "handoff_sha256": "0576be4cc3af8730a5d489fa9fc3a04f704560a50b58a35c923ffa983ccf2371",
+  "trajectories_sha256": "81e9253fd9dca47a199c53dc80e7bc0cd962933c6cb41fc0d01466c89c1f6ada"
+}

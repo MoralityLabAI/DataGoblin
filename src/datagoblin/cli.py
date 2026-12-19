@@ -79,6 +79,11 @@ def build_parser() -> argparse.ArgumentParser:
     from datagoblin.training_gym.rlt_gym.cli import add_arguments as add_rlt_gym_arguments
 
     add_rlt_gym_arguments(sub.add_parser("rlt-gym", help="Collect checked RLT rollouts and teacher training traces"))
+    from datagoblin.training_gym.dissociation.gym import add_arguments as add_dissociation_arguments
+
+    add_dissociation_arguments(
+        sub.add_parser("dissociation-gym", help="Audit post-training loss and trace consistency")
+    )
     sub.add_parser("discover-upstreams")
     status = sub.add_parser("upstream-status")
     status.add_argument("--config", type=Path)
@@ -427,6 +432,10 @@ def dispatch(args: argparse.Namespace) -> int:
         from datagoblin.training_gym.rlt_gym.cli import dispatch as dispatch_rlt_gym
 
         _write_json_stdout(dispatch_rlt_gym(args))
+    elif args.command == "dissociation-gym":
+        from datagoblin.training_gym.dissociation.gym import dispatch as dispatch_dissociation
+
+        _write_json_stdout(dispatch_dissociation(args))
     elif args.command == "discover-upstreams":
         _write_json_stdout([item.to_jsonable() for item in discover_upstreams(repository_root())])
     elif args.command == "upstream-status":

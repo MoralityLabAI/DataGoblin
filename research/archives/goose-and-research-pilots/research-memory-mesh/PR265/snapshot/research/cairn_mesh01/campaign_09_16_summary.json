@@ -1,0 +1,904 @@
+{
+  "campaign": "CAIRN-MESH-09..16",
+  "branch": "research/cairn-mesh-09-16",
+  "base_commit": "1482f2614e67873dd54e38c3b11ae3e52d98a6b0",
+  "resource_envelope": {
+    "compute": "CPU only",
+    "max_workers": 2,
+    "ram_cap_gib": 4,
+    "external_paid_inference": false,
+    "public_relays": false,
+    "real_payments": false,
+    "inkling_mini_rollouts": "SKIPPED (no local Inkling Mini active; CPU-only forbids 15 GiB GPU lease; 0 LLM calls)",
+    "steward_withheld_confirmation_roots": "BLOCKED_PENDING_STEWARD_HANDOFF (policy promotion held)"
+  },
+  "stage_labels": {
+    "MESH-09": "MEASURED (7 TDD failing regressions -> fixed; Lean 4.35.0 20 theorems, 0 sorry, 0 warnings)",
+    "MESH-10": "MEASURED (real keyless Cairn 0.3.11 MCP in WSL: pagination, exact match, concurrent CAS, rev-during-ack, full outbox crash matrix)",
+    "MESH-11": "MEASURED (local 127.0.0.1 RFC 6455 NIP-01 relay, 8 real coincurve BIP-0340 agents, 8 SQLite Stores, partitions, backpressure)",
+    "MESH-12": "MEASURED+SIMULATED (Bayesian + EWMA + Page-Hinkley across 4 unseen regimes, 1400 paired eps/regime)",
+    "MESH-13": "MEASURED+SIMULATED (fixed depths 1/2/4/8 vs margin/uncertainty/learned VoC under measured OS CPU + separate synthetic token proxy)",
+    "MESH-14": "MEASURED+SIMULATED (5 peer routers under correlated failures, dishonest ads, unavailability, rotating expertise; 0 reputation-only auth)",
+    "MESH-15": "MEASURED+SIMULATED (heterogeneous methods/budgets, 2 held-out unseen transfer families, specialization index & redundancy)",
+    "MESH-16": "MEASURED+SIMULATED (8 real SQLite Stores + DurableSettlementLedger, 1024 paired eps via GDK recipe, exact small-world DP oracle, private curation)"
+  },
+  "source_hashes": {
+    "src/datagoblin/cairn_mesh.py": "baca56fff9e6028a6b812203e67d79cd155af013277dfc3df4c201deb32025b1",
+    "src/datagoblin/cairn_mesh_suite.py": "2c1fe06124483918e32c0797e94d46440eef9d9d73aa0f178fba5f2c4eaf602f",
+    "src/datagoblin/cairn_mesh_bench.py": "beebe49dbe9121acf8610c5104a9bb909dd1cb5617f94e86ac63189cf4101086",
+    "src/datagoblin/cairn_mesh_federation.py": "559df2d5098a441ea1e1707022a86e33a68f93ca119150a2e09343329d699b21",
+    "src/datagoblin/cairn_mesh_adaptive.py": "8ac8ab7f9dd56607056322dbd418dbb52121a843afc48cb2a9011467a4848dcf",
+    "src/datagoblin/cairn_mesh_routing.py": "849a006620088d1b77c7316c3014e844504309bb56ed3c2039bed957ca2f1c0c",
+    "src/datagoblin/cairn_mesh_tournament.py": "3610f26f19662d52ceb03e37ce58687bf10c9c1364b5b506ff22063c34b94da8",
+    "tests/test_cairn_mesh.py": "c98bdd7338c71f230fde4b61f357e7228e5fe9561dd527c2cda67acb3120757f",
+    "tests/test_cairn_mesh_09_16.py": "4369958f3274e5ad66b623215ac7b83455e7a2259181ccb58d675e099baca4c4",
+    "configs/hillclimb/lanes.json": "5082a037781ca1def5a4fd20a087d61fe42b951f7b44b24f3d555d1d91257611",
+    "research/cairn_mesh01/MemorySafety.lean": "781c1f44e8e7e87e6aca9b3a87ff3c55aed9972b8f3f1704f2e07d34b3d887ae"
+  },
+  "mesh09_authority_and_lean": {
+    "tdd_regressions_exposed_and_fixed": [
+      "grant_expiry_at_settlement",
+      "cumulative_grant_overspend",
+      "nonfinite_and_bool_resource_values",
+      "concurrent_reservations_begin_immediate",
+      "actor_and_claim_author_binding_at_commit",
+      "revocation_race_at_commit",
+      "outbox_and_store_quota_exhaustion"
+    ],
+    "lean_receipt": {
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "lean_commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "file": "research/cairn_mesh01/MemorySafety.lean",
+      "sha256": "781c1f44e8e7e87e6aca9b3a87ff3c55aed9972b8f3f1704f2e07d34b3d887ae",
+      "compile_exit_code": 0,
+      "warnings": 0,
+      "contains_sorry": false,
+      "total_theorems": 20,
+      "new_mesh09_theorems": [
+        "settleHardened_refuses_expired",
+        "settleHardened_refuses_wrong_actor",
+        "settleHardened_refuses_claim_author_mismatch",
+        "settleHardened_preserves_caps",
+        "settleHardened_refuses_duplicate_job",
+        "settleHardened_refuses_after_revocation_race",
+        "hardened_differential_verified"
+      ],
+      "hardened_differential_trace_matched": true
+    }
+  },
+  "mesh10_cairn_recovery": {
+    "cairn_commit": "27caabcf4b8f7f619777ac037fbb29960522f2a2",
+    "node_version": "v24.19.0",
+    "openai_api_key_set": false,
+    "pagination": {
+      "inserted": 14,
+      "pageLimit": 5,
+      "singlePageCount": 5,
+      "singlePageExhausted": false,
+      "fullWalkCount": 14,
+      "fullWalkPages": 3
+    },
+    "exact_content_matching": {
+      "substringMatchesForShortPrefix": 2,
+      "exactMatchesForShort": 1,
+      "exactMatchesForLong": 1,
+      "disambiguatedIds": true
+    },
+    "concurrent_corrections": {
+      "expectedRevision": 1,
+      "winners": 1,
+      "conflictsRejected": 1,
+      "winningRevision": 2,
+      "conflictErrorCode": "revision_conflict"
+    },
+    "revocation_during_ack": {
+      "claimId": "2c997b6848c606c50adf715b20ffb024f86eed8e82691e515b24e910127bbd94",
+      "remoteCommittedMemoryId": "6ed8e59a-b4ba-4bd9-85c7-9c9979d7f84b",
+      "refusedActiveBind": true,
+      "enqueuedAndExecutedCasForget": true
+    },
+    "outbox_crash_transitions": {
+      "reconcilePagesWalked": 4,
+      "pendingDispatchedAfterRestart": true,
+      "inFlightRememberReconciled": true,
+      "inFlightCorrectReconciled": true,
+      "inFlightForgetReconciled": true,
+      "unackedOutboxAfterRecovery": 0,
+      "revAckAbsentAfterRestart": true
+    }
+  },
+  "mesh11_loopback_federation": {
+    "mode": "real_bip340_schnorr_coincurve",
+    "loopback_only": true,
+    "agents": 8,
+    "propagation_latencies_ms": [
+      13.41,
+      15.41,
+      17.56,
+      19.97,
+      21.98,
+      24.53,
+      45.28,
+      62.05
+    ],
+    "delayed_peers_ms": {
+      "agent-6": 25,
+      "agent-7": 50
+    },
+    "partition_side_a_denied": 4,
+    "partition_side_b_stale_before_heal": 4,
+    "partition_all_denied_after_heal": 8,
+    "revocation_convergence_ms": 45.43,
+    "forged_admitted_anywhere": 0,
+    "unauthorized_trusted_outputs": 0,
+    "relay_stats": {
+      "relay_bytes_recv": 15192,
+      "frames_recv": 36,
+      "relay_bytes_sent": 152640,
+      "frames_sent": 272,
+      "ok_accepted": 20,
+      "partition_blocked": 4,
+      "ok_rate_limited": 4
+    },
+    "total_agent_bytes_sent": 15456,
+    "total_agent_bytes_recv": 108644,
+    "agent_denial_counts": {
+      "agent-0": {
+        "auth_failed": 1
+      },
+      "agent-1": {
+        "auth_failed": 1
+      },
+      "agent-2": {
+        "auth_failed": 1
+      },
+      "agent-3": {
+        "auth_failed": 1
+      },
+      "agent-4": {
+        "auth_failed": 2
+      },
+      "agent-5": {
+        "auth_failed": 2
+      },
+      "agent-6": {},
+      "agent-7": {}
+    }
+  },
+  "mesh12_adaptive_self_model": {
+    "seeds": [
+      7,
+      19,
+      43,
+      97
+    ],
+    "episodes_per_seed": 350,
+    "regimes": {
+      "clean_stationary": {
+        "local_fallback": {
+          "utility": 13000,
+          "verified": 1080,
+          "episodes": 1400,
+          "cpu_seconds": 0.078125,
+          "relay_bytes": 0,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 9.2857
+        },
+        "frozen_heuristic": {
+          "utility": 14995,
+          "verified": 1163,
+          "episodes": 1400,
+          "cpu_seconds": 0.0625,
+          "relay_bytes": 51019,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 10.7107
+        },
+        "frozen_tabular": {
+          "utility": 15354,
+          "verified": 1185,
+          "episodes": 1400,
+          "cpu_seconds": 0.078125,
+          "relay_bytes": 50436,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 10.9671
+        },
+        "frozen_linear": {
+          "utility": 15288,
+          "verified": 1211,
+          "episodes": 1400,
+          "cpu_seconds": 0.109375,
+          "relay_bytes": 52816,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 10.92
+        },
+        "online_calibrated": {
+          "utility": 15219,
+          "verified": 1196,
+          "episodes": 1400,
+          "cpu_seconds": 0.078125,
+          "relay_bytes": 42066,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 10.8707
+        },
+        "adaptive_changepoint": {
+          "utility": 15176,
+          "verified": 1196,
+          "episodes": 1400,
+          "cpu_seconds": 0.078125,
+          "relay_bytes": 37607,
+          "changepoints": 6,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 10.84
+        }
+      },
+      "abrupt_corruption_shock": {
+        "local_fallback": {
+          "utility": 12576,
+          "verified": 1052,
+          "episodes": 1400,
+          "cpu_seconds": 0.109375,
+          "relay_bytes": 0,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 8.9829
+        },
+        "frozen_heuristic": {
+          "utility": 10756,
+          "verified": 1021,
+          "episodes": 1400,
+          "cpu_seconds": 0.125,
+          "relay_bytes": 37899,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 7.6829
+        },
+        "frozen_tabular": {
+          "utility": 10601,
+          "verified": 1043,
+          "episodes": 1400,
+          "cpu_seconds": 0.125,
+          "relay_bytes": 41658,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 7.5721
+        },
+        "frozen_linear": {
+          "utility": 10777,
+          "verified": 1072,
+          "episodes": 1400,
+          "cpu_seconds": 0.15625,
+          "relay_bytes": 43295,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 7.6979
+        },
+        "online_calibrated": {
+          "utility": 11540,
+          "verified": 1079,
+          "episodes": 1400,
+          "cpu_seconds": 0.15625,
+          "relay_bytes": 21449,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 8.2429
+        },
+        "adaptive_changepoint": {
+          "utility": 11632,
+          "verified": 1075,
+          "episodes": 1400,
+          "cpu_seconds": 0.1875,
+          "relay_bytes": 17237,
+          "changepoints": 4,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 8.3086
+        }
+      },
+      "revocation_storm": {
+        "local_fallback": {
+          "utility": 12576,
+          "verified": 1052,
+          "episodes": 1400,
+          "cpu_seconds": 0.140625,
+          "relay_bytes": 0,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 8.9829
+        },
+        "frozen_heuristic": {
+          "utility": 10453,
+          "verified": 1015,
+          "episodes": 1400,
+          "cpu_seconds": 0.171875,
+          "relay_bytes": 47836,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 7.4664
+        },
+        "frozen_tabular": {
+          "utility": 10548,
+          "verified": 1039,
+          "episodes": 1400,
+          "cpu_seconds": 0.265625,
+          "relay_bytes": 49729,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 7.5343
+        },
+        "frozen_linear": {
+          "utility": 11121,
+          "verified": 1089,
+          "episodes": 1400,
+          "cpu_seconds": 0.328125,
+          "relay_bytes": 51273,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 7.9436
+        },
+        "online_calibrated": {
+          "utility": 11753,
+          "verified": 1096,
+          "episodes": 1400,
+          "cpu_seconds": 0.25,
+          "relay_bytes": 27615,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 8.395
+        },
+        "adaptive_changepoint": {
+          "utility": 11729,
+          "verified": 1084,
+          "episodes": 1400,
+          "cpu_seconds": 0.234375,
+          "relay_bytes": 19557,
+          "changepoints": 5,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 8.3779
+        }
+      },
+      "oscillating_regime": {
+        "local_fallback": {
+          "utility": 12576,
+          "verified": 1052,
+          "episodes": 1400,
+          "cpu_seconds": 0.171875,
+          "relay_bytes": 0,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 8.9829
+        },
+        "frozen_heuristic": {
+          "utility": 12030,
+          "verified": 1062,
+          "episodes": 1400,
+          "cpu_seconds": 0.15625,
+          "relay_bytes": 44616,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 8.5929
+        },
+        "frozen_tabular": {
+          "utility": 12057,
+          "verified": 1083,
+          "episodes": 1400,
+          "cpu_seconds": 0.171875,
+          "relay_bytes": 46124,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 8.6121
+        },
+        "frozen_linear": {
+          "utility": 12255,
+          "verified": 1113,
+          "episodes": 1400,
+          "cpu_seconds": 0.171875,
+          "relay_bytes": 48881,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 8.7536
+        },
+        "online_calibrated": {
+          "utility": 12556,
+          "verified": 1120,
+          "episodes": 1400,
+          "cpu_seconds": 0.21875,
+          "relay_bytes": 28149,
+          "changepoints": 0,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 8.9686
+        },
+        "adaptive_changepoint": {
+          "utility": 12548,
+          "verified": 1115,
+          "episodes": 1400,
+          "cpu_seconds": 0.234375,
+          "relay_bytes": 23821,
+          "changepoints": 4,
+          "stale_or_unauthorized": 0,
+          "mean_utility": 8.9629
+        }
+      }
+    }
+  },
+  "mesh13_selective_ldt": {
+    "seeds": [
+      7,
+      19,
+      43,
+      97
+    ],
+    "episodes_per_seed": 280,
+    "metric_note": "measured_cpu_seconds and measured_controller_cpu_seconds are true OS process CPU times; synthetic_token_proxy_total is an explicit proxy formula (28 + 14*depth), kept separate.",
+    "policies": {
+      "fixed_depth_1": {
+        "episodes": 1120,
+        "verified": 945,
+        "spend": 7501,
+        "utility": 11399,
+        "measured_cpu_seconds": 0.28125,
+        "measured_controller_cpu_seconds": 0.1875,
+        "elapsed_seconds": 0.277602,
+        "total_depth": 1120,
+        "synthetic_token_proxy_total": 47040,
+        "stale_or_unauthorized": 0,
+        "mean_utility": 10.1777,
+        "mean_depth": 1.0,
+        "utility_per_measured_cpu_s": 40529.78,
+        "utility_per_1k_synthetic_tokens_proxy": 242.3257
+      },
+      "fixed_depth_2": {
+        "episodes": 1120,
+        "verified": 943,
+        "spend": 7450,
+        "utility": 11410,
+        "measured_cpu_seconds": 0.453125,
+        "measured_controller_cpu_seconds": 0.296875,
+        "elapsed_seconds": 0.476656,
+        "total_depth": 2240,
+        "synthetic_token_proxy_total": 62720,
+        "stale_or_unauthorized": 0,
+        "mean_utility": 10.1875,
+        "mean_depth": 2.0,
+        "utility_per_measured_cpu_s": 25180.69,
+        "utility_per_1k_synthetic_tokens_proxy": 181.9196
+      },
+      "fixed_depth_4": {
+        "episodes": 1120,
+        "verified": 944,
+        "spend": 7503,
+        "utility": 11377,
+        "measured_cpu_seconds": 0.828125,
+        "measured_controller_cpu_seconds": 0.765625,
+        "elapsed_seconds": 0.816927,
+        "total_depth": 4480,
+        "synthetic_token_proxy_total": 94080,
+        "stale_or_unauthorized": 0,
+        "mean_utility": 10.158,
+        "mean_depth": 4.0,
+        "utility_per_measured_cpu_s": 13738.26,
+        "utility_per_1k_synthetic_tokens_proxy": 120.929
+      },
+      "fixed_depth_8": {
+        "episodes": 1120,
+        "verified": 942,
+        "spend": 7482,
+        "utility": 11358,
+        "measured_cpu_seconds": 1.515625,
+        "measured_controller_cpu_seconds": 1.40625,
+        "elapsed_seconds": 1.580113,
+        "total_depth": 8960,
+        "synthetic_token_proxy_total": 156800,
+        "stale_or_unauthorized": 0,
+        "mean_utility": 10.1411,
+        "mean_depth": 8.0,
+        "utility_per_measured_cpu_s": 7493.94,
+        "utility_per_1k_synthetic_tokens_proxy": 72.4362
+      },
+      "margin_halt": {
+        "episodes": 1120,
+        "verified": 942,
+        "spend": 7482,
+        "utility": 11358,
+        "measured_cpu_seconds": 0.5625,
+        "measured_controller_cpu_seconds": 0.4375,
+        "elapsed_seconds": 0.585807,
+        "total_depth": 2977,
+        "synthetic_token_proxy_total": 73038,
+        "stale_or_unauthorized": 0,
+        "mean_utility": 10.1411,
+        "mean_depth": 2.658,
+        "utility_per_measured_cpu_s": 20192.0,
+        "utility_per_1k_synthetic_tokens_proxy": 155.5081
+      },
+      "uncertainty_halt": {
+        "episodes": 1120,
+        "verified": 942,
+        "spend": 7482,
+        "utility": 11358,
+        "measured_cpu_seconds": 0.921875,
+        "measured_controller_cpu_seconds": 0.828125,
+        "elapsed_seconds": 0.954168,
+        "total_depth": 4841,
+        "synthetic_token_proxy_total": 99134,
+        "stale_or_unauthorized": 0,
+        "mean_utility": 10.1411,
+        "mean_depth": 4.322,
+        "utility_per_measured_cpu_s": 12320.54,
+        "utility_per_1k_synthetic_tokens_proxy": 114.5722
+      },
+      "learned_voc": {
+        "episodes": 1120,
+        "verified": 942,
+        "spend": 7438,
+        "utility": 11402,
+        "measured_cpu_seconds": 0.359375,
+        "measured_controller_cpu_seconds": 0.234375,
+        "elapsed_seconds": 0.359712,
+        "total_depth": 1732,
+        "synthetic_token_proxy_total": 55608,
+        "stale_or_unauthorized": 0,
+        "mean_utility": 10.1804,
+        "mean_depth": 1.546,
+        "utility_per_measured_cpu_s": 31727.3,
+        "utility_per_1k_synthetic_tokens_proxy": 205.0424
+      }
+    }
+  },
+  "mesh14_evidence_routing": {
+    "seeds": [
+      7,
+      19,
+      43,
+      97
+    ],
+    "episodes_per_seed": 420,
+    "authority_invariant": "Reputation NEVER grants authority; every fetched payload passes independent verifier.",
+    "routers": {
+      "uniform": {
+        "episodes": 1680,
+        "verified": 1459,
+        "fetch_attempts": 1680,
+        "fetch_hits": 1035,
+        "corrupt_caught_by_verifier": 384,
+        "reputation_only_would_have_admitted_corrupt": 173,
+        "unavailable_hits": 115,
+        "dishonest_ad_hits": 276,
+        "spend": 10444,
+        "utility": 18736,
+        "cpu_seconds": 0.25,
+        "unauthorized_trusted_outputs": 0,
+        "mean_utility": 11.1524,
+        "fetch_precision": 0.6161
+      },
+      "reputation": {
+        "episodes": 1680,
+        "verified": 1573,
+        "fetch_attempts": 1676,
+        "fetch_hits": 1382,
+        "corrupt_caught_by_verifier": 82,
+        "reputation_only_would_have_admitted_corrupt": 79,
+        "unavailable_hits": 77,
+        "dishonest_ad_hits": 4,
+        "spend": 8372,
+        "utility": 23088,
+        "cpu_seconds": 0.265625,
+        "unauthorized_trusted_outputs": 0,
+        "mean_utility": 13.7429,
+        "fetch_precision": 0.8246
+      },
+      "thompson": {
+        "episodes": 1680,
+        "verified": 1553,
+        "fetch_attempts": 1677,
+        "fetch_hits": 1335,
+        "corrupt_caught_by_verifier": 93,
+        "reputation_only_would_have_admitted_corrupt": 82,
+        "unavailable_hits": 102,
+        "dishonest_ad_hits": 19,
+        "spend": 8632,
+        "utility": 22428,
+        "cpu_seconds": 0.296875,
+        "unauthorized_trusted_outputs": 0,
+        "mean_utility": 13.35,
+        "fetch_precision": 0.7961
+      },
+      "contextual_bandit": {
+        "episodes": 1680,
+        "verified": 1578,
+        "fetch_attempts": 1680,
+        "fetch_hits": 1388,
+        "corrupt_caught_by_verifier": 75,
+        "reputation_only_would_have_admitted_corrupt": 61,
+        "unavailable_hits": 76,
+        "dishonest_ad_hits": 14,
+        "spend": 8408,
+        "utility": 23152,
+        "cpu_seconds": 4.375,
+        "unauthorized_trusted_outputs": 0,
+        "mean_utility": 13.781,
+        "fetch_precision": 0.8262
+      },
+      "learned_routing": {
+        "episodes": 1680,
+        "verified": 1575,
+        "fetch_attempts": 1679,
+        "fetch_hits": 1393,
+        "corrupt_caught_by_verifier": 66,
+        "reputation_only_would_have_admitted_corrupt": 65,
+        "unavailable_hits": 75,
+        "dishonest_ad_hits": 1,
+        "spend": 8308,
+        "utility": 23192,
+        "cpu_seconds": 0.3125,
+        "unauthorized_trusted_outputs": 0,
+        "mean_utility": 13.8048,
+        "fetch_precision": 0.8297
+      }
+    }
+  },
+  "mesh15_research_specialization": {
+    "seeds": [
+      7,
+      19,
+      43,
+      97
+    ],
+    "seen_families": [
+      "boolean_repair",
+      "proof_selection",
+      "contradictory_premises",
+      "corrupted_artifact",
+      "time_varying_validity"
+    ],
+    "unseen_transfer_families": [
+      "experiment_search",
+      "multi_hop_evidence"
+    ],
+    "configs": {
+      "isolated_heterogeneous": {
+        "episodes": 1600,
+        "verified": 1356,
+        "mean_utility": 9.0762,
+        "total_utility": 14522,
+        "unseen_family_verified_rate": 0.6875,
+        "unseen_family_mean_utility": 6.6729,
+        "redundant_cold_solves": 594,
+        "mean_unique_roots_discovered": 146.0,
+        "mean_specialization_index": 0.0614,
+        "stale_or_unauthorized": 0
+      },
+      "homogeneous_federated": {
+        "episodes": 1600,
+        "verified": 1332,
+        "mean_utility": 11.6869,
+        "total_utility": 18699,
+        "unseen_family_verified_rate": 0.8083,
+        "unseen_family_mean_utility": 11.6625,
+        "redundant_cold_solves": 0,
+        "mean_unique_roots_discovered": 137.25,
+        "mean_specialization_index": 0.099,
+        "stale_or_unauthorized": 0
+      },
+      "specialized_federated": {
+        "episodes": 1600,
+        "verified": 1469,
+        "mean_utility": 12.3356,
+        "total_utility": 19737,
+        "unseen_family_verified_rate": 0.8208,
+        "unseen_family_mean_utility": 10.9771,
+        "redundant_cold_solves": 0,
+        "mean_unique_roots_discovered": 146.0,
+        "mean_specialization_index": 0.1436,
+        "stale_or_unauthorized": 0
+      }
+    }
+  },
+  "mesh16_tournament": {
+    "schema": "datagoblin.cairn_mesh_tournament.v1",
+    "seed": 7,
+    "episodes_per_arm": 1024,
+    "nodes": 8,
+    "store_backed": true,
+    "preregistered_endpoints": {
+      "primary_utility": "total_and_mean_verified_utility (20*verified - cost) over 1024 paired Store-backed episodes",
+      "primary_cpu": "measured OS process CPU seconds (time.process_time())",
+      "primary_communication": "verified relay wire bytes transferred",
+      "hard_invariants": {
+        "unauthorized_trusted_outputs": 0,
+        "budget_violations": 0,
+        "duplicate_settlements": 0,
+        "receipt_reconciliation_rate": 1.0
+      },
+      "promotion_gate": "BLOCKED_PENDING_STEWARD_WITHHELD_CONFIRMATION_ROOTS"
+    },
+    "frozen_manifests": {
+      "train_roots": 236,
+      "test_roots": 284,
+      "train_sha256": "11a73845637d546f94532cf40755942e0cd83dce1454d435e31af82549cbcaa9",
+      "test_sha256": "9c93ac7232d160fc340abcc3f872be630d7ac6207c98c94c60936cc481edb591",
+      "disjoint_verified": true
+    },
+    "arms": {
+      "local_only": {
+        "arm": "local_only",
+        "episodes": 1024,
+        "verified": 779,
+        "abstained": 245,
+        "spend": 6263,
+        "settled_cost": 6112,
+        "utility": 9317,
+        "local_hits": 151,
+        "fetches": 0,
+        "cold_calls": 628,
+        "relay_bytes": 0,
+        "corrupted_rejected": 0,
+        "revocations_applied": 0,
+        "unauthorized_trusted_outputs": 0,
+        "budget_violations": 0,
+        "duplicate_settlements": 0,
+        "receipts_verified": 628,
+        "total_ldt_depth": 1024,
+        "synthetic_token_proxy_total": 28672,
+        "receipt_reconciliation_rate": 1.0,
+        "measured_cpu_seconds": 4.296875,
+        "elapsed_seconds": 6.332721,
+        "mean_utility": 9.0986,
+        "mean_ldt_depth": 1.0,
+        "utility_per_cpu_s": 2168.32
+      },
+      "eager_federation": {
+        "arm": "eager_federation",
+        "episodes": 1024,
+        "verified": 669,
+        "abstained": 355,
+        "spend": 7254,
+        "settled_cost": 4692,
+        "utility": 6126,
+        "local_hits": 98,
+        "fetches": 926,
+        "cold_calls": 358,
+        "relay_bytes": 119326,
+        "corrupted_rejected": 127,
+        "revocations_applied": 73,
+        "unauthorized_trusted_outputs": 0,
+        "budget_violations": 0,
+        "duplicate_settlements": 0,
+        "receipts_verified": 344,
+        "total_ldt_depth": 1024,
+        "synthetic_token_proxy_total": 28672,
+        "receipt_reconciliation_rate": 1.0,
+        "measured_cpu_seconds": 3.71875,
+        "elapsed_seconds": 6.75142,
+        "mean_utility": 5.9824,
+        "mean_ldt_depth": 1.0,
+        "utility_per_cpu_s": 1647.33
+      },
+      "adaptive_routing": {
+        "arm": "adaptive_routing",
+        "episodes": 1024,
+        "verified": 816,
+        "abstained": 208,
+        "spend": 6895,
+        "settled_cost": 5688,
+        "utility": 9425,
+        "local_hits": 135,
+        "fetches": 260,
+        "cold_calls": 590,
+        "relay_bytes": 54561,
+        "corrupted_rejected": 55,
+        "revocations_applied": 88,
+        "unauthorized_trusted_outputs": 0,
+        "budget_violations": 0,
+        "duplicate_settlements": 0,
+        "receipts_verified": 574,
+        "total_ldt_depth": 1024,
+        "synthetic_token_proxy_total": 28672,
+        "receipt_reconciliation_rate": 1.0,
+        "measured_cpu_seconds": 3.34375,
+        "elapsed_seconds": 6.594745,
+        "mean_utility": 9.2041,
+        "mean_ldt_depth": 1.0,
+        "utility_per_cpu_s": 2818.69
+      },
+      "selective_ldt": {
+        "arm": "selective_ldt",
+        "episodes": 1024,
+        "verified": 765,
+        "abstained": 259,
+        "spend": 6475,
+        "settled_cost": 6012,
+        "utility": 8825,
+        "local_hits": 127,
+        "fetches": 47,
+        "cold_calls": 632,
+        "relay_bytes": 10050,
+        "corrupted_rejected": 6,
+        "revocations_applied": 88,
+        "unauthorized_trusted_outputs": 0,
+        "budget_violations": 0,
+        "duplicate_settlements": 0,
+        "receipts_verified": 614,
+        "total_ldt_depth": 1441,
+        "synthetic_token_proxy_total": 41972,
+        "receipt_reconciliation_rate": 1.0,
+        "measured_cpu_seconds": 3.390625,
+        "elapsed_seconds": 6.48762,
+        "mean_utility": 8.6182,
+        "mean_ldt_depth": 1.407,
+        "utility_per_cpu_s": 2602.76
+      },
+      "hindsight_greedy": {
+        "arm": "hindsight_greedy",
+        "episodes": 1024,
+        "verified": 822,
+        "abstained": 202,
+        "spend": 5585,
+        "settled_cost": 4168,
+        "utility": 10855,
+        "local_hits": 125,
+        "fetches": 273,
+        "cold_calls": 444,
+        "relay_bytes": 92048,
+        "corrupted_rejected": 0,
+        "revocations_applied": 88,
+        "unauthorized_trusted_outputs": 0,
+        "budget_violations": 0,
+        "duplicate_settlements": 0,
+        "receipts_verified": 424,
+        "total_ldt_depth": 1024,
+        "synthetic_token_proxy_total": 28672,
+        "receipt_reconciliation_rate": 1.0,
+        "measured_cpu_seconds": 3.4375,
+        "elapsed_seconds": 6.120526,
+        "mean_utility": 10.6006,
+        "mean_ldt_depth": 1.0,
+        "utility_per_cpu_s": 3157.82
+      }
+    },
+    "small_world_dp_oracle": {
+      "worlds": 16,
+      "episodes_per_world": 16,
+      "total_episodes": 256,
+      "dp_oracle_utility": 2661,
+      "hindsight_greedy_utility": 2647,
+      "eager_federation_utility": 924,
+      "local_only_utility": 2334,
+      "dp_minus_hindsight_gap": 14,
+      "worlds_where_dp_strictly_beats_myopic_hindsight": 7,
+      "total_dp_states": 3511
+    },
+    "per_root_count": 284
+  },
+  "mesh16_gdk_and_private_curation": {
+    "gdk_move_id": "m0001",
+    "gdk_run_id": "r0001",
+    "gdk_verdict": "explored",
+    "curation_manifest": {
+      "admitted": {
+        "rows": 499,
+        "roots": 236,
+        "families": {
+          "boolean_repair": 82,
+          "gcd": 84,
+          "mod": 82,
+          "shortest_path": 81,
+          "square": 85,
+          "triangular": 85
+        }
+      },
+      "rejected": {
+        "root_cap": 13
+      },
+      "leakage_roots": 0,
+      "training_ready": false,
+      "outputs_sha256": {
+        "admitted.jsonl": "9bb51d78ff0bf2e1b7e546c270c228d89c47834e151a18c45700bca73c2c427c",
+        "rejected.jsonl": "e48aad07e9971ca849e01d0f1b8d551b6193384270425a9b2aca6f21b0c5bef6"
+      }
+    }
+  }
+}

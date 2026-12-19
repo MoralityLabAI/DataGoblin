@@ -1,0 +1,111 @@
+{
+  "schema_version": "rta03.corpus_audit.v1",
+  "existing_records": [
+    "pre-train/data-sets/research-taste/catalog.json",
+    "pre-train/data-sets/manifests/aleph_master_corpus_ledger_20261129.json",
+    "training/data/owned_corpus_catalog.json",
+    "training/SOURCES.md",
+    "configs/upstreams.example.yaml"
+  ],
+  "research_taste_lane": {
+    "reported_scheduled_tokens": 15166011,
+    "status": "pending_authenticated_materialization",
+    "tokens_admitted": 0
+  },
+  "train_policy": "Resolve source revision, document bytes and rights before admission. Deduplicate exact blobs and keep project lineages together. An inferred retrospective is not a dated policy prompt.",
+  "sources": [
+    {
+      "name": "LoopedTransformers",
+      "repo": "MoralityLabAI/LoopedTransformers",
+      "status": "reference_only",
+      "evidence": "Pinned Deuterium retrospective and owned corpus inventory; per-document rights and overlap unresolved",
+      "reference_blob": "6b3e170df3d2ca8f934b8b7467b3ef61c950d981",
+      "reference_path": "mechinterp/deuterium/README.md"
+    },
+    {
+      "name": "MathCan",
+      "repo": "patrickdugan/MathCan",
+      "status": "reference_only",
+      "evidence": "Owned corpus inventory and BSAR09 exact oracle archive; avoid counting the archive twice",
+      "reference_blob": "50c693360a097ee8c271f10847bf4986a5ea8313",
+      "reference_path": "README.md"
+    },
+    {
+      "name": "BPD",
+      "repo": "MoralityLabAI/BPD",
+      "status": "annotated",
+      "license": "MIT",
+      "license_blob": "033651d50129ac10555cc752fd7f1a197ed35393",
+      "evidence": "DT04; BPD-LG-02 already recorded in Foundry"
+    },
+    {
+      "name": "HybridTRMLDT",
+      "repo": "MoralityLabAI/HybridTRMLDT",
+      "status": "reference_only",
+      "evidence": "Existing upstream and owned corpus inventory; no local mounted native checkout",
+      "reference_blob": "8204e888fbc1e1f962209a978a642b63c5e177e7",
+      "reference_path": "README.md"
+    },
+    {
+      "name": "SelfModels",
+      "repo": "MoralityLabAI/SelfModels",
+      "status": "reference_only",
+      "evidence": "Repository scope audited; episode and rights basis unresolved",
+      "reference_blob": "918cfb77012ea12a446c235ff0d6b2a9206aae60",
+      "reference_path": "README.md"
+    },
+    {
+      "name": "EvalMath",
+      "repo": "MoralityLabAI/EvalMath",
+      "status": "annotated",
+      "license": "Apache-2.0",
+      "license_blob": "b09cd7856d58590578ee1a4f3ad45d1310a97f87",
+      "evidence": "Capacity-sensitive leakage report at pinned revision"
+    },
+    {
+      "name": "DataGoblin",
+      "repo": "MoralityLabAI/DataGoblin",
+      "status": "synthetic_used",
+      "evidence": "Original RTA-03 finite generator and existing RTA-01/02 pilots; confirmation roots excluded from corpus"
+    },
+    {
+      "name": "TheySing",
+      "repo": "MoralityLabAI/TheySing",
+      "status": "reference_only",
+      "evidence": "Owned corpus ledger co-mingles storyworld receipts and TheySing; related patrickdugan/TheySing repository must be deduplicated before counting"
+    },
+    {
+      "name": "CompactificationTheory",
+      "repo": "MoralityLabAI/Compactification-Theory",
+      "status": "reference_only",
+      "evidence": "Owned corpus inventory; episode and rights basis unresolved",
+      "reference_blob": "448440250b4a0c049244eb964df37236ed21ad0b",
+      "reference_path": "README.md"
+    },
+    {
+      "name": "FurlingExperiments",
+      "repo": "MoralityLabAI/FurlingExperiments",
+      "status": "reference_only",
+      "evidence": "Protocol README audited; rights and full temporal provenance unresolved",
+      "reference_blob": "737423189fc71d8e63661ee110017ecada38b208",
+      "reference_path": "README.md"
+    },
+    {
+      "name": "Marin Logbooks",
+      "repo": "marin-community/marin-logbooks",
+      "status": "reference_only",
+      "evidence": "Task issue, milestone notes and runnable branch provide distinct timestamps; the separate logbook repository has no confirmed blanket rights basis",
+      "reference_blob": "b25dcbdced61afda0ba21412dfa7f508a988cf5c",
+      "reference_path": "README.md"
+    },
+    {
+      "name": "ML-RT",
+      "status": "unresolved_identity",
+      "evidence": "No matching dataset revision in repository manifests or exact-heading search"
+    }
+  ],
+  "factual_annotation_file": "rta03-research-episodes.jsonl",
+  "annotations": 2,
+  "train_admitted_annotations": 0,
+  "raw_external_training_tokens": 0
+}

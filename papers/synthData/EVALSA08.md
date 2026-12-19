@@ -1,0 +1,26 @@
+# SYNVAL-EVALSA-08: target-relative curriculum selection
+
+Companion to [EvalMath EVALSA-08](https://github.com/MoralityLabAI/EvalMath/pull/123), pinned source [5928d94](https://github.com/MoralityLabAI/EvalMath/tree/5928d94d17e7a127d288f472955c0f04eceeabbb/research/evalsa08). Read alongside [SYNVAL](SYNVAL.md) and [rankings](RANKINGS.md).
+
+Status: finite acquisition oracle and executed four-point logistic control in EvalMath; no Baby Goblin fit, Fable calls, tokenizer-cost measurements or changes to the current 20M candidate recipe. The oracle is not a student learning curve.
+
+## Why this matters for the corpus
+Treat an example as a measurement of a declared set of reasoning hypotheses H. Specify the deployment question Z and existing evidence D. Acquisition information per cost is I(Z;Y_e|D,e)/cost(e). Evaluate joint bundles rather than summing unconditional example scores. For deterministic observations with positive hypothesis prior, a zero-error acquisition curriculum must distinguish all hypothesis pairs that disagree on a deployment target. Minimum cost is a weighted cover of those conflicting pairs. This is not a generalization certificate for the trained model. The same-root endpoint/trace comparisons in SYNVAL are still required.
+
+The exact parity control shows why two individually low-value examples may form a high-value pair. Full-hypothesis information is submodular under conditionally independent observations given H; target information may not be. The 324 designed finite configurations yielded mean target error 9.066% for joint selection vs 11.7884% immediate-risk greedy, 11.9899% target-information greedy and 12.3914% full-mechanism greedy. Costs are constructed units. A separate full-batch logistic fit sees the complete XOR truth table and gets 50% with affine features, 100% when the product feature is included. These are training-support outcomes and illustrate model-class dependence. They do not rank actual research tokens.
+
+## Pilot packet contract
+Each eligible root group must include source and structural-root identifiers, licensing status, task family, deployment target, explicit competing hypotheses or shortcuts, predictions for each candidate observation, independently replayable endpoint and intermediate claims, verifier receipt, teacher identity, proposed representation, actual processed/label token counts and generation/verification costs. Separate hypothesis-model uncertainty from validation of mathematical claims. Do not feed privileged evaluator state to the student at inference. Reject unverified derivations for positive verified-supervision lanes; preserve failed attempts only as labeled failure/repair data with independent repair checks.
+
+Build candidate bundles from controlled procedural, game, Lean and research-decision roots. Include same-root representation pairs, cross-root complementary examples and cheap redundancy controls. No high-information score overrides provenance or split gates. Derive priors from training/development evidence and record the assumptions. Do not train on public EVALSA answer keys as though they were sealed evals.
+
+## Native experiment proposal (requires resource preflight)
+1. Pin checkpoint, tokenizer, recurrence schedule and existing SYNVAL evaluator. Freeze source-root/family groups and holdout deployment queries. Record baseline general-language and capability metrics.
+2. Construct a common independently verified candidate pool. Train matched branches at the proposed initial 50k processed-token cap: random eligible acquisition, immediate-risk greedy, target-information proxy, full-mechanism proxy, joint complement-aware selection. Use paired training seeds. A second representation comparison uses matched roots: endpoint, concise derivation, and length-matched sham, with separate label-budget control. Actual generation and verifier budgets require operator approval. This is a proposed experiment, not a reservation.
+3. Report held-out correctness and net gain per processed token; record unique root count, label count, recurrence visits, wall time, teacher and verifier cost, general-language loss and paired uncertainty. Calibrate on dev only. Keep null or adverse results. Do not alter the 20M allocation until held-out results support it.
+
+## Reproduce the mathematical control
+In the pinned EvalMath checkout: `node research/evalsa08/run.mjs --check`. Use the exact reference on finite tasks; for natural research tasks, document a fitted predictive-risk surrogate and its calibration limitations.
+
+## Fable acquisition packet
+Give the teacher a single source-root packet with the problem, evaluation interface, budget and allowed tools, and a list of candidate mechanisms. Request: (a) derive a candidate outcome for each hypothesis, (b) propose at least one verified distinguishing example, (c) identify a complementary pair where appropriate, (d) give a compact derivation plus independent check instructions, (e) state what the outcome fails to distinguish. Ask for exact answer and provenance in structured fields; never accept teacher confidence as an independent verification. Do not include the hidden key or held-out roots. Record actual tokenizer counts and validate before admission.

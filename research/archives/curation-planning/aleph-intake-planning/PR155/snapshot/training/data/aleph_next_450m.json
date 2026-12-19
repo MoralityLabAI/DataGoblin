@@ -1,0 +1,369 @@
+{
+  "schema": "aleph-next-450m-candidate-plan-v1",
+  "date": "2026-11-29",
+  "status": "proposed_pending_actual_checkpoint_and_corpus_admission",
+  "training_ready": false,
+  "requested_range_positions": [
+    400000000,
+    500000000
+  ],
+  "target_new_processed_nonpadding_positions": 450000000,
+  "minimum_release_positions": 400000000,
+  "maximum_release_positions": 500000000,
+  "admitted_new_positions": 0,
+  "accepted_unique_tokens": null,
+  "actual_loss_bearing_tokens": null,
+  "actual_resume": {
+    "checkpoint": null,
+    "absolute_processed_positions": null,
+    "consumed_manifest_sha256": null,
+    "optimizer_step": null,
+    "rule": "Use actual last durable checkpoint and current in-flight batch receipts, not the old 100M receipt. Bind entire consumed exposure index before collecting. The last known 100M checkpoint is a historical floor, not assumed current."
+  },
+  "active_plan": "training/data/aleph_10b_mix.json",
+  "model": {
+    "unique_parameters": 999352320,
+    "context": 2048,
+    "execution_blocks": 24,
+    "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "vocab": 49152
+  },
+  "lanes": [
+    {
+      "id": "owned_formal_lean",
+      "target_positions": 50000000,
+      "parent": "formal_lean",
+      "priority": 1,
+      "sources": [
+        {
+          "uri": "https://huggingface.co/datasets/AlephFunk/dg-lean01-verified-corpus",
+          "status": "reported_private_inventory_unverified_here"
+        },
+        {
+          "uri": "training/data/owned_corpus_catalog.json",
+          "status": "repo_inventory",
+          "notes": "Re-scan all authorized owned Git checkouts at pinned commits; do not treat source-byte counts as tokens."
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/DataGoblin/pull/1",
+          "status": "source_census"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/DataGoblin/pull/96",
+          "status": "checked_train_export_candidate"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/DataGoblin/pull/77",
+          "status": "checked_train_export_candidate"
+        },
+        {
+          "uri": "https://github.com/patrickdugan/MathCan",
+          "status": "owned_candidate"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/EvalMath",
+          "status": "owned_candidate"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/LoopedTransformers",
+          "status": "owned_candidate"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/BPD",
+          "status": "owned_candidate"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/Compactification-Theory",
+          "status": "owned_candidate"
+        },
+        {
+          "uri": "https://github.com/leanprover-community/mathlib4",
+          "status": "rights_checked_public_fallback_pending_pin"
+        },
+        {
+          "uri": "https://github.com/lean-dojo/LeanDojo",
+          "status": "public_fallback_pending_pin"
+        }
+      ],
+      "policy": "Inventory all unused owned train-eligible roots first; theorem/statement/proof, proof state/tactic, checked repair and assumptions/counterexample. Include actual admitted unique owned Lean even if over this soft target, using discretionary lane transfer. Giant numeric certificates separate; prioritize meaningful distinct theorem/state context, exact checker outcomes and bounded root presentations. No sealed or dev/test declarations, no unverified model-authored claims."
+    },
+    {
+      "id": "owned_games",
+      "target_positions": 75000000,
+      "parent": "games_procedural",
+      "priority": 1,
+      "sources": [
+        {
+          "uri": "training/data/owned_corpus_catalog.json",
+          "status": "inventory"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/AICourt/blob/dad297ef6c103f57bf0bbcd90614c4c110b4c504/results/court-balance-ensemble-2000.json",
+          "status": "reported_2000_episodes",
+          "notes": "37.65M serialized cl100k estimate, not Aleph tokens."
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/Control-Harness/blob/5d9556097e5d0df9e61b5fd6b258d1c27bbfd382/results/mesh_escape_pit/corpus_v1_progress.json",
+          "status": "reported_40029_transitions",
+          "notes": "4.9996M whitespace units, not Aleph tokens."
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/TRMStoryworld/blob/a1a4141adb6401a21d322479a96cddfe858c8961/zip_this/qblot_export/trm_rollout_corpus_existing_manifest.json",
+          "status": "2089_records"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/TheySing",
+          "status": "owned_candidate"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/EvalMath",
+          "status": "owned_candidate"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/LoopedTransformers",
+          "status": "owned_candidate"
+        },
+        {
+          "uri": "training/rlt_gym/README.md",
+          "status": "native_pilot"
+        },
+        {
+          "uri": "https://huggingface.co/datasets/reasoning-core/procedural-pile",
+          "status": "public_fallback_pending_review"
+        }
+      ],
+      "policy": "Resolve actual local/HF game archives, including user's reported ~10M gameplay corpus, without guessing repository name. Include all eligible unseen game roots; replay legal actions, transitions and outcomes. Preserve observation/privileged-state separation, action options, checked counterfactuals and cost. Separate verified decision views from raw logs and remove repeated state dumps. Audit AICourt ensemble/validation overlap. No automatic generator capacity credit."
+    },
+    {
+      "id": "frontier_reasoning",
+      "target_positions": 125000000,
+      "parent": "frontier_reasoning",
+      "priority": 2,
+      "sources": [
+        {
+          "uri": "https://huggingface.co/datasets/MoreThought/Fable-5.1-Max-Reasoning-Filtered-10000x",
+          "status": "candidate_rights_and_teacher_attribution_pending",
+          "notes": "Use previously filtered research subset if present; count only its new deduplicated authorized records."
+        },
+        {
+          "uri": "https://huggingface.co/datasets/greghavens/fable-5-coding-and-debugging-traces",
+          "status": "candidate_pending_review",
+          "notes": "Research decisions and failure analysis only, no generic coding lane."
+        },
+        {
+          "uri": "https://huggingface.co/datasets/Crownelius/Complete-FABLE.5-traces-2M",
+          "status": "candidate_pending_review"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/DataGoblin/pull/126",
+          "status": "research_only_excluded"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/DataGoblin/pull/127",
+          "status": "research_only_excluded"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/DataGoblin/pull/131",
+          "status": "research_only_excluded",
+          "notes": "46 successful requests, 916829 output/thinking provider tokens, not admitted Aleph tokens."
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/DataGoblin/pull/136",
+          "status": "research_only_excluded"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/DataGoblin/pull/144",
+          "status": "research_only_no_paid_generation"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/DataGoblin/pull/146",
+          "status": "research_only_no_provider_training_labels"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/DataGoblin/pull/150",
+          "status": "research_only"
+        },
+        {
+          "uri": "https://huggingface.co/datasets/nvidia/OpenMathReasoning",
+          "status": "fallback_open_reasoning_pending_review"
+        },
+        {
+          "uri": "https://huggingface.co/datasets/nvidia/OpenScienceReasoning-2",
+          "status": "fallback_open_reasoning_pending_review"
+        },
+        {
+          "uri": "https://huggingface.co/datasets/open-thoughts/OpenThoughts3-1.2M",
+          "status": "fallback_open_reasoning_pending_review"
+        }
+      ],
+      "policy": "Prefer authorized recent Fable research examples if independently approved under applicable terms and custody; research_only outputs and their prohibited derivatives are excluded. Unknown model authorship remains attributed. Use nonbenchmark verified math/science and independently authorized open reasoning if frontier rights or supply fail. Debit actual fallback to open_reasoning, not frontier_reasoning."
+    },
+    {
+      "id": "research_taste",
+      "target_positions": 50000000,
+      "parent": "scientific_papers",
+      "priority": 2,
+      "sources": [
+        {
+          "uri": "https://huggingface.co/datasets/AlephFunk/dg-research-taste-100m-staging/commit/a9bf3dc3fe50053fa72a0edab2b73221ca0d713d",
+          "status": "private_staging_pending_independent_admission",
+          "notes": "65,181,379 staged train tokens; 15,172,115 v1 reported open-license tier, 50,009,264 upstream rights pending; none independently admitted in RT02."
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/DataGoblin/pull/154",
+          "status": "rt02_draft_pending_tests_and_local_execution"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/DataGoblin/blob/d300e471974e3f0f6dee297988f4d617c7ac5544/training/reports/2026-11-29_dg_research_taste_100m_staging.md",
+          "status": "receipt"
+        }
+      ],
+      "policy": "Admit only source-bound independently approved roots; prefer cleared eLife and original-proposal expert judgments; ReviewRebuttal and StackMathQA require upstream attribution/permission review. Raw chronological 2048 windows only after approval; masked decisions require RT02 verified chronology. Actual parent lane scientific_papers or informal_math per source. No duplicate exposure across nested stages. Fall back to new independently admissible science/reference and research-level math."
+    },
+    {
+      "id": "titrated_synthetic",
+      "target_positions": 30000000,
+      "parent": "open_reasoning",
+      "priority": 2,
+      "sources": [
+        {
+          "uri": "papers/synthData/RANKINGS.md",
+          "status": "conditional_proxy_evidence"
+        },
+        {
+          "uri": "training/synval/TRANSFER.md",
+          "status": "proxy_only"
+        },
+        {
+          "uri": "training/synval/GRADIENT.md",
+          "status": "proxy_only"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/DataGoblin/pull/149",
+          "status": "EVALSA08_protocol_only"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/DataGoblin/pull/146",
+          "status": "candidate_discovery_roots_only_after_independent_custody_and_rights"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/EvalMath",
+          "status": "exact_finite_generators_train_roots_pending_review"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/LoopedTransformers",
+          "status": "exact_procedural_generators_train_roots_pending_review"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/BPD",
+          "status": "verified_train_candidates_pending_review"
+        }
+      ],
+      "policy": "Materialize fresh verifier-backed families. Provisional representation target within this lane: 15M full verified state traces, 7.5M randomly selected intermediate state plus endpoint, 7.5M endpoint/repair views on distinct roots. Begin with uniform family coverage and measured heldout competence, no hard routing from symbolic proxy scores. Keep exact state labels and cost; do not expose future state in inputs. These are proposed mixture budgets, not measured optimal LM ratios. Keep titration arms lineage-safe and alternative, not additional quota. Prioritize exact proof/game roots under their native lanes if already selected."
+    },
+    {
+      "id": "native_research",
+      "target_positions": 20000000,
+      "parent": "research_mechinterp",
+      "priority": 1,
+      "sources": [
+        {
+          "uri": "training/model_atlas/README.md",
+          "status": "native_candidate"
+        },
+        {
+          "uri": "training/data/owned_corpus_catalog.json",
+          "status": "native_candidate"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/DataGoblin/pull/142",
+          "status": "verified_local_corpus_candidate_only"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/DataGoblin/pull/127",
+          "status": "historical_archive_research_only",
+          "notes": "Use only independently authorized separate native records, not research-only teacher material."
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/DataGoblin/pull/151",
+          "status": "research_evidence_only_pending_verified_train_exports"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/BPD/pull/176",
+          "status": "archive_only_v3_do_not_admit_without_remediation"
+        },
+        {
+          "uri": "https://github.com/MoralityLabAI/DataGoblin/pull/100",
+          "status": "archive_only_v3_do_not_admit_without_remediation"
+        }
+      ],
+      "policy": "Collect owned verified train-only decisions, experiments, mechanistic explanations, failures/repairs and cost ledgers from recent DG/BPD/EvalMath/LoopedTransformers/MathCan/HybridTRMLDT/SelfModels. Include authorized scrubbed AI history only after permission and privacy screening; private third-party data and research-only model outputs excluded. Do not ingest sealed evaluation traces, raw harness junk, or failed unverified claims as ground truth. No generic code."
+    },
+    {
+      "id": "general_anchor",
+      "target_positions": 100000000,
+      "parent": "educational_reference",
+      "priority": 1,
+      "sources": [
+        {
+          "uri": "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu",
+          "status": "public_candidate"
+        },
+        {
+          "uri": "https://huggingface.co/datasets/mlfoundations/dclm-baseline-1.0",
+          "status": "public_candidate"
+        },
+        {
+          "uri": "https://huggingface.co/datasets/HuggingFaceTB/smollm-corpus",
+          "status": "public_candidate"
+        },
+        {
+          "uri": "https://huggingface.co/datasets/HuggingFaceFW/finepdfs-edu",
+          "status": "public_candidate"
+        },
+        {
+          "uri": "https://huggingface.co/datasets/allenai/peS2o",
+          "status": "public_candidate"
+        },
+        {
+          "uri": "https://huggingface.co/collections/common-pile/common-pile-v01",
+          "status": "public_candidate"
+        },
+        {
+          "uri": "https://huggingface.co/datasets/HuggingFaceTB/finemath",
+          "status": "public_candidate"
+        }
+      ],
+      "policy": "Aim 65M educational/reference, 25M scientific prose, 10M informal mathematics. Sample new revisions/shards/roots beyond previously consumed corpus; check upstream rights. Reserve these broad sources for bounded shortfall fill. Actual parent lane reflects source."
+    }
+  ],
+  "substitution": {
+    "order": [
+      "all eligible unseen owned Lean and game roots",
+      "admitted source-specific native and research taste",
+      "rights-cleared open math/science reasoning",
+      "rights-cleared new educational/reference/science/math"
+    ],
+    "owned_soft_targets": true,
+    "rule": "450M target; reconcile actual owned root counts before final quotas. If authorized owned sources exceed plan, transfer discretionary quotas within 400–500M or retain overflow in next shard. No repeats or quota fraud; prioritize unique root coverage. Fill gaps only with actual admitted new tokens; report explicit parent lane debits and no double counting. If <400M HOLD or request a smaller authorized release; do not pad or replay. Reconcile active 10B stage allocation before release."
+  },
+  "custody": {
+    "root_grouping": "source theorem/game/episode lineage including variants, teacher prompts, derivatives; preserve upstream and native reserved roots",
+    "static_root_cap_across_views": 4,
+    "new_release_no_repeated_root_by_default": true,
+    "reference": "all consumed manifests plus current in-flight shard manifests, native reserved roots and stage test/dev; exact and passage-level overlap and lineage review",
+    "rights": "per-component rights, permitted purpose, consent/provenance and steward decisions; research-only excluded",
+    "context": "document-isolated 2048; exact token IDs/shifted labels, pad excluded; no cross-root target leakage",
+    "native_receipt": "independent verifier outcomes or attributed unverified claims; unknown labels masked"
+  },
+  "release": {
+    "format": "native compatible versioned immutable release; CPU verify before paid run",
+    "target_shards_positions": 50000000,
+    "release_repo_name_suggestion": "AlephFunk/aleph-next-450m-v1",
+    "repo_created": false,
+    "checkpoint_handoff": "preserve native weights, AdamW, RNG, absolute LR clock and current cursor; validate new manifest identity and restart parity",
+    "paid_compute_authorized": false,
+    "new_paid_teacher_calls_authorized": false,
+    "upload_private_payloads_authorized": false
+  }
+}

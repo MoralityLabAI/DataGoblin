@@ -1,0 +1,61 @@
+name: Aleph research repository expansion census
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, reopened]
+    paths:
+      - 'pre-train/data-sets/next-1150m/expansion-seeds-20261130.json'
+      - 'pre-train/data-sets/next-1150m/index_research_expansion.py'
+      - '.github/workflows/aleph-research-expansion.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: aleph-research-expansion
+  cancel-in-progress: true
+
+jobs:
+  index:
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.head.ref == 'data/aleph-research-repo-expansion-20261130') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/data/aleph-research-repo-expansion-20261130')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test pruning rules without network
+        run: python pre-train/data-sets/next-1150m/index_research_expansion.py --self-test
+      - name: Download prior 49-repository harvest metadata
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: aleph-code-harvest-receipts
+          run-id: 46326670565
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/aleph-prior-harvest
+      - name: Resolve repository identities, pin trees and prune files
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python pre-train/data-sets/next-1150m/index_research_expansion.py \
+            --out "$RUNNER_TEMP/aleph-research-index" \
+            --prior-harvest "$RUNNER_TEMP/aleph-prior-harvest"
+      - name: Upload public source metadata only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aleph-research-expansion-index
+          path: ${{ runner.temp }}/aleph-research-index/
+          if-no-files-found: warn
+          retention-days: 30

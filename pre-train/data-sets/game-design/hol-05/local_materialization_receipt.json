@@ -1,0 +1,120 @@
+{
+  "schema": "aleph.hol05.local-materialization.v1",
+  "as_of": "2026-11-30",
+  "status": "materialized_local_candidate_corpus",
+  "seed": 20261130,
+  "training_roots": 12288,
+  "dev_roots": 384,
+  "test_roots": 384,
+  "unique_exact_roots_and_recorded_signatures_all_splits": 13056,
+  "generation_attempts": 51484,
+  "rejected_uninformative_interventions": 36034,
+  "rejected_split_quota": 2394,
+  "verification": "all retained original roots passed dual computational checks; additional evidence witness checks",
+  "original_view": {
+    "train_rows": 12288,
+    "text_bytes": 15418236,
+    "whitespace_words": 2049547,
+    "lexical_units": 4208346,
+    "local_screen_retained": 3211
+  },
+  "evidence_view": {
+    "train_rows": 12288,
+    "text_bytes": 13561578,
+    "whitespace_words": 1542557,
+    "lexical_units": 4661139,
+    "local_screen_retained": 8231,
+    "screened_text_bytes": 8987366,
+    "screened_whitespace_words": 1010343,
+    "screened_lexical_units": 3094582,
+    "median_lexical_units": 365,
+    "p99_lexical_units": 664,
+    "max_lexical_units": 1036
+  },
+  "screened_by_family": {
+    "layout": 1487,
+    "skill_check": 788,
+    "cadence": 1284,
+    "recovery": 197,
+    "progression": 994,
+    "diagnosis": 904,
+    "composition": 1338,
+    "feedback": 1239
+  },
+  "screen": "case-folded regex words and punctuation; 64 lexical units; sampled training stride 32 and held-out stride 1; reject any sampled held-out overlap or >=50% sampled-window overlap with earlier accepted train rows; exact root/text/signature uniqueness all splits",
+  "case_statistics": {
+    "layout": {
+      "n": 1487,
+      "old_route_illegal": 243,
+      "optimal_cost_changed": 431,
+      "legal_count_changed": 1471
+    },
+    "skill_check": {
+      "n": 788,
+      "original_necessary": 229,
+      "has_one_edge_repair": 527
+    },
+    "cadence": {
+      "n": 1284,
+      "effort_increased": 636
+    },
+    "recovery": {
+      "n": 197,
+      "after_infeasible": 70
+    },
+    "progression": {
+      "n": 994,
+      "new_feasible": 14,
+      "purchase_index_changed_among_feasible": 39
+    },
+    "diagnosis": {
+      "n": 904,
+      "adaptive_strictly_better": 134,
+      "adaptive_tied": 770
+    },
+    "composition": {
+      "n": 1338,
+      "same_marginal_counts": 167,
+      "lost_words_exist": 1100
+    },
+    "feedback": {
+      "n": 1239,
+      "optimal_reward_lower": 1186
+    }
+  },
+  "local_artifacts": {
+    "archive": {
+      "filename": "HOL05_game_design_corpus.zip",
+      "bytes": 4253104,
+      "sha256": "bc3c04fd539977c9fb4e15f225a0bf14934bfcd2b8d4873e103ab566ac594dac"
+    },
+    "screened_gzip": {
+      "filename": "HOL05_train_screened.jsonl.gz",
+      "bytes": 1586131,
+      "sha256": "b9c13fa9f4232986dd7ce39d4535c7714c60a824d791b37ca79d0e9bedf99575"
+    },
+    "screened_jsonl": {
+      "bytes": 15010006,
+      "sha256": "53c7f83d2b27618f56a0f4397ec2489a40c004118833c4baceb9730a1bdacd0c"
+    },
+    "source_code_sha256": {
+      "generate.py": "774b6ee16767ed703c095ba65bb3ff34c54dd389bee4b7792e6a4b3bbd72b034",
+      "render.py": "92579911a566071c348b4a058a4c53dca9b76aaa20f5302b1dd4914e28d1e777",
+      "audit.py": "97508973d789c1e4eb582a7451e03abd862b73d74c28115dff1be710783da04d",
+      "audit_evidence.py": "51c9e37d1bcd65eca0772fab2add6ee0b9bfae97e80c9eeb8748970a11dc6037"
+    }
+  },
+  "artifact_location": "Generated files delivered in the originating ChatGPT conversation; this GitHub receipt does not itself contain the corpus or code archive.",
+  "original_research_note_words": 2290,
+  "aleph_token_count": null,
+  "prior_custody_checked": false,
+  "admitted_positions": 0,
+  "hf_uploaded": false,
+  "limitations": [
+    "No frozen tokenizer or prior custody indexes available; lexical units are not Aleph tokens.",
+    "Constructed and selected case frequencies do not generalize to games or learned models.",
+    "Structural signatures are family-specific, not graph-isomorphism canonical.",
+    "Public synthetic dev/test roots are not sealed benchmarks.",
+    "Original and evidence views are alternatives, never concatenate."
+  ]
+}

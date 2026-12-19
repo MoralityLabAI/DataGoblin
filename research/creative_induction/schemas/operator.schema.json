@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Creative Induction executable abstraction",
+  "type": "object",
+  "required": ["operator_id", "domain", "typed_signature", "definition_ast", "parent_operators", "discovery_provenance", "applicability_conditions", "verification_receipts", "known_counterexamples", "discovery_cost", "execution_cost", "estimated_future_value"],
+  "properties": {
+    "operator_id": {"type": "string", "pattern": "^op_[a-f0-9]{24}$"},
+    "domain": {"enum": ["boolean", "field", "graph", "pointer", "transducer", "boundary", "storyworld"]},
+    "typed_signature": {
+      "type": "object",
+      "required": ["inputs", "output"],
+      "properties": {"inputs": {"type": "array", "items": {"type": "string"}}, "output": {"type": "string"}}
+    },
+    "definition_ast": {"$ref": "#/$defs/ast"},
+    "parent_operators": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "discovery_provenance": {"type": "array", "items": {"type": "string"}},
+    "applicability_conditions": {"type": "array", "items": {"type": "object"}},
+    "verification_receipts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "object", "required": ["status"], "properties": {"status": {"const": "finite_exhaustive"}}}
+    },
+    "known_counterexamples": {"type": "array", "items": {"type": "object"}},
+    "discovery_cost": {"type": "object"},
+    "execution_cost": {"type": "object"},
+    "estimated_future_value": {"type": "number"}
+  },
+  "$defs": {
+    "ast": {
+      "oneOf": [
+        {"type": "object", "required": ["var"], "additionalProperties": false, "properties": {"var": {"type": "integer", "minimum": 0}}},
+        {"type": "object", "required": ["op", "args"], "additionalProperties": false, "properties": {
+          "op": {"type": "string", "maxLength": 80},
+          "args": {"type": "array", "maxItems": 4, "items": {"$ref": "#/$defs/ast"}}
+        }}
+      ]
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "evalmath": {
+    "confirmation_authorized": false,
+    "reason": "matched shams required per independent world",
+    "status": "input_incomplete"
+  },
+  "focused_basil_suite": {
+    "command": "python -m pytest tests/unit/test_basil_dg01_*.py (explicit file list)",
+    "exit_code": 0,
+    "log": "verification/pytest_basil.log",
+    "passed": 131,
+    "subtests_passed": 9,
+    "torch_cpu_tests_executed": true
+  },
+  "hosted_ci": {
+    "checked_commit": "ec91877a81a739efb1f85bed9e3ebf8a6d17ceaf",
+    "note": "Snapshot at documentation publication; consult the PR for the current head status.",
+    "status": "in_progress_at_handoff_preparation",
+    "workflows": [
+      {
+        "name": "ci",
+        "run_id": 48585774322,
+        "url": "https://github.com/MoralityLabAI/DataGoblin/actions/runs/48585774322"
+      },
+      {
+        "name": "Data Goblin GDK app",
+        "run_id": 48585775503,
+        "url": "https://github.com/MoralityLabAI/DataGoblin/actions/runs/48585775503"
+      }
+    ]
+  },
+  "local_repository_suite": {
+    "command": "python -m pytest",
+    "exit_code": 0,
+    "log": "verification/pytest_full.log",
+    "passed": 932,
+    "skipped": 22,
+    "subtests_passed": 9
+  },
+  "native_teacher": {
+    "calibration_observations": 48,
+    "main_observations": 384,
+    "native_cpu_parity": "bitwise equal on each recorded parity case",
+    "sampler_checks": "passed",
+    "unique_roots": 192
+  },
+  "remote_verification": {
+    "bundle_bytes": 1429068,
+    "bundle_sha256": "a154bcb9f7719a277caaac9cd316d61d62f1b39bffe852ee8d8d5cf645a323b0",
+    "commit": "ec91877a81a739efb1f85bed9e3ebf8a6d17ceaf",
+    "fetched_ref_verified": true,
+    "indexed_files_verified": 66,
+    "tree": "381f4adf7072d13e3dd8915ba512aa156bc4e551"
+  },
+  "ruff": {
+    "command": "ruff check .",
+    "exit_code": 0,
+    "status": "passed"
+  },
+  "saved_output_replay": {
+    "byte_identical_files": 27,
+    "status": "passed"
+  },
+  "source_sha256": {
+    "__init__.py": "da89e7c569614e616539d40bfc17503f633c87130d5360ebec6bd3efdcf63cf7",
+    "bundle.py": "6f467019cafc41a988d69f91159618dbbb4d6a2c4a1c326119db27fc01c38c72",
+    "calibration.py": "6c4ef5464d61d0573d2e2bb6f66e8b427792ac013a20d27e53c823b91e288b7c",
+    "curation.py": "71f4f14e64187cc79a582dbdcc3938160c116d4384599b7331c4df01f54e114b",
+    "pipeline.py": "105165549f62f1b4e59f39c276f51b22e18cbc8484a0b24020aacb6a99364c4c",
+    "report.py": "f6ae023f865a42f85d028900223ff19ad15c517ebf9f4b6cf2491b88a5e55b52",
+    "student.py": "afab9edf016be381745757316628deffbf3a86d05cb2b3ae09197f118f7a759e",
+    "tasks.py": "fd241ef4bf77d30d09d0d7f3d46537301dab3fd6ce3f626ea496c41fa5098761",
+    "teacher.py": "9d01c478331a26f870726bc6206bcf7d049291be579e843b580c5453ade0f43c"
+  },
+  "unrun": [
+    "full reasoning-enabled Basil reference generation",
+    "Basil-TSD",
+    "autoregressive teacher control",
+    "production DG checkpoints",
+    "cross-host numerical replay",
+    "2B model training"
+  ]
+}

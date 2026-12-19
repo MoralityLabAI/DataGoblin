@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-16",
+  "environment": {
+    "packages": {
+      "autograd": "1.8.0",
+      "numpy": "2.5.5",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7"
+    },
+    "python": "3.12.16",
+    "test_threads": {
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    }
+  },
+  "external_model_replication": "pending",
+  "focused_suite": {
+    "exit_code": 0,
+    "passed": 77,
+    "subtests_passed": 38
+  },
+  "full_suite": {
+    "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=src python -m pytest",
+    "exit_code": 0,
+    "log": "pytest.txt",
+    "log_sha256": "2496a3eb1a2332f58675198653845d2133304ca020e69215a61aa9526c7f7570",
+    "passed": 892,
+    "seconds": 248.82,
+    "skipped": 20,
+    "subtests_passed": 38,
+    "warnings": 1
+  },
+  "interim_run": {
+    "completed_tree_isolated_rerun": "passed",
+    "failed": 1,
+    "failing_test": "tests/unit/test_hillclimb.py::test_service_moves_through_three_lanes",
+    "note": "Started while new integration modules were still being written. Superseded by the successful full run on the completed source tree.",
+    "passed": 814,
+    "skipped": 20
+  },
+  "lint": {
+    "command": "ruff check .",
+    "exit_code": 0
+  },
+  "remote_bundle_verification": "Performed after packaging; final commit and handoff record identify the published bundle.",
+  "replay": {
+    "receipt_file_sha256": "cefa9321ecb3eb36942a67bf64b3ffd4b5d3830b15854933f5a909f716b7cb0d",
+    "receipt_sha256": "2fd7fc100f8d027685d08971d353b5d5eeba0ee6c72752879fecdb0d1d8a9074",
+    "source_files_verified": 6,
+    "status": "verified",
+    "surrogate_cells_recomputed": 12
+  },
+  "schema": "dg-dr-01-verification/v1",
+  "tested_source_commit": "d8f0807adc4202d18901545bb3d800522350cb78",
+  "tested_source_url": "https://github.com/MoralityLabAI/DataGoblin/tree/d8f0807adc4202d18901545bb3d800522350cb78",
+  "whitespace": {
+    "command": "git diff --check",
+    "exit_code": 0
+  }
+}

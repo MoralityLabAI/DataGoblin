@@ -1,0 +1,245 @@
+{
+  "schema": "datagoblin.pretrain.sieve.catalog.v1",
+  "date": "2026-12-08",
+  "status": "phase_a_and_b_census_complete_unadmitted",
+  "admitted_positions": 0,
+  "baseline_campaign": "../next-1150m/campaign.json",
+  "sources": [
+    {
+      "source": "nvidia/Nemotron-CC-Code-v1",
+      "lane": "code",
+      "priority": 1,
+      "selection": "quality 3 complete snippets and context; score 2 control",
+      "revision": "0fc8e1c9e8a9f4eef5bb70a724edfd075bc927cf",
+      "rights_status": "quarantined_gated_manual_http_403",
+      "admitted_positions": 0,
+      "shard_count": 167,
+      "shard_bytes": 563191581141,
+      "gated": "manual"
+    },
+    {
+      "source": "HuggingFaceFW/finephrase",
+      "lane": "general_anchor",
+      "priority": 1,
+      "selection": "FAQ/table/math/tutorial versus same original; parent lineage mandatory",
+      "revision": "78cf4a5ed0099214979c094c963e699c19163838",
+      "rights_status": "cleared_odc_by_with_parent_lineage",
+      "admitted_positions": 0,
+      "shard_count": 27104,
+      "shard_bytes": 5161648516982,
+      "gated": false
+    },
+    {
+      "source": "allenai/dolma3_dolmino_pool",
+      "lane": "frontier_reasoning",
+      "priority": 1,
+      "selection": "code and math meta-reasoning, program-verifiable; component rights",
+      "revision": "3709fcfe38eb55bd7507b2434f5c2f310c43d113",
+      "rights_status": "cleared_odc_by_per_stratum",
+      "admitted_positions": 0,
+      "shard_count": 85048,
+      "shard_bytes": 4136586287083,
+      "gated": false
+    },
+    {
+      "source": "allenai/dolma3_longmino_pool",
+      "lane": "research_taste",
+      "priority": 1,
+      "selection": "original PDFs 8\u201332k; preserve section ordering",
+      "revision": "564e991b38d7114db554b608a256b7e027a027a1",
+      "rights_status": "cleared_odc_by_per_doc_pii_and_copyright_screened",
+      "admitted_positions": 0,
+      "shard_count": 36775,
+      "shard_bytes": 782832767136,
+      "gated": false
+    },
+    {
+      "source": "nvidia/Nemotron-CC-Math-v1",
+      "lane": "formal_math",
+      "priority": 1,
+      "selection": "4plus vs lower stratum; organic versus synthetic separate",
+      "revision": "f0fd1110231866c0b74b45b7d372994a019cae12",
+      "rights_status": "quarantined_gated_auto_http_403",
+      "admitted_positions": 0,
+      "shard_count": 193,
+      "shard_bytes": 259937827291,
+      "gated": "auto"
+    },
+    {
+      "source": "common-pile",
+      "lane": "general_anchor",
+      "priority": 1,
+      "selection": "open textbooks, research and technical reference; source-specific terms",
+      "revision": null,
+      "rights_status": "cleared_per_audited_subset",
+      "admitted_positions": 0,
+      "resolved_org_repos": 63,
+      "resolved_org_shard_count": 13126,
+      "resolved_org_shard_bytes": 5422298055505,
+      "resolved_subsets": {
+        "common-pile/python_enhancement_proposals_filtered": {
+          "revision": "582170907dd303c207770fceacd38e6abf133edc",
+          "shard_count": 1,
+          "shard_bytes": 3723467,
+          "gated": false
+        },
+        "common-pile/stackv2_edu_filtered": {
+          "revision": "c354dbe88469a1153e97c6a63ac50591849654de",
+          "shard_count": 95,
+          "shard_bytes": 83037672896,
+          "gated": false
+        },
+        "common-pile/stackexchange_filtered": {
+          "revision": "c0ac7373830c688a43fc12d1988c4b19ccd884ab",
+          "shard_count": 44,
+          "shard_bytes": 34925448353,
+          "gated": false
+        },
+        "common-pile/libretexts_filtered": {
+          "revision": "70388bca52b4a93515e14b1d56618fd7944988fd",
+          "shard_count": 1,
+          "shard_bytes": 115037937,
+          "gated": false
+        },
+        "common-pile/peS2o_filtered": {
+          "revision": "297747513bfb0ff1fbf61ddad3b03319d0f04597",
+          "shard_count": 91,
+          "shard_bytes": 56901470324,
+          "gated": false
+        }
+      }
+    },
+    {
+      "source": "HuggingFaceTB/finemath",
+      "lane": "formal_math",
+      "priority": 2,
+      "selection": "4plus versus 3-only",
+      "revision": "e92b25a616738fe95dc186b64dfb19f9c8525594",
+      "rights_status": "cleared_odc_by_per_doc_screened",
+      "admitted_positions": 0,
+      "shard_count": 289,
+      "shard_bytes": 149447373030,
+      "gated": false
+    },
+    {
+      "source": "HuggingFaceTB/stack-edu",
+      "lane": "code",
+      "priority": 2,
+      "selection": "educational source and tests; SWH access and file rights",
+      "revision": "eeec5caac5cc3758a18f1d3ba4416837a9ba814c",
+      "rights_status": "quarantined_metadata_only_swh_blob_id",
+      "admitted_positions": 0,
+      "shard_count": 42,
+      "shard_bytes": 17465393334,
+      "gated": false
+    },
+    {
+      "source": "mlfoundations/dclm-baseline-1.0-parquet",
+      "lane": "general_anchor",
+      "priority": 2,
+      "selection": "quality-filtered web control",
+      "revision": "817d6752765f6a41261085171dd546b104f60626",
+      "rights_status": "cleared_odc_by",
+      "admitted_positions": 0,
+      "shard_count": 27938,
+      "shard_bytes": 7419668271828,
+      "gated": false
+    },
+    {
+      "source": "HuggingFaceFW/fineweb-edu",
+      "lane": "general_anchor",
+      "priority": 2,
+      "selection": "existing anchor; topic and score strata",
+      "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+      "rights_status": "cleared_odc_by",
+      "admitted_positions": 0,
+      "shard_count": 3036,
+      "shard_bytes": 5835742452515,
+      "gated": false
+    },
+    {
+      "source": "HuggingFaceFW/finepdfs-edu",
+      "lane": "research_taste",
+      "priority": 2,
+      "selection": "existing anchor; equations, tables, algorithms",
+      "revision": "9cfabe2127faca99b3d5c4dc6d1fcb397399ebde",
+      "rights_status": "cleared_odc_by_per_doc_lid_ocr_screened",
+      "admitted_positions": 0,
+      "shard_count": 577,
+      "shard_bytes": 735602991456,
+      "gated": false
+    },
+    {
+      "source": "nvidia/Nemotron-Pretraining-Code-v1",
+      "lane": "code",
+      "priority": 2,
+      "selection": "source metadata; recover bytes and rights; synthetic distinct",
+      "revision": "787db8abd5d5383d760641ffe25bbbabb8143311",
+      "rights_status": "quarantined_gated_manual_http_403",
+      "admitted_positions": 0,
+      "shard_count": 1530,
+      "shard_bytes": 246187039668,
+      "gated": "manual"
+    },
+    {
+      "source": "EleutherAI/proof-pile-2",
+      "lane": "formal_math",
+      "priority": 2,
+      "selection": "existing source; theorem ancestry",
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "rights_status": "quarantined_unresolved_underlying_rights",
+      "admitted_positions": 0,
+      "shard_count": 482,
+      "shard_bytes": 51079584677,
+      "gated": false
+    },
+    {
+      "source": "bigcode/the-stack-v2",
+      "lane": "code",
+      "priority": 3,
+      "selection": "reservoir; bulk terms and file rights",
+      "revision": "e565caa3a78c2423bd374333a472b049eb090e47",
+      "rights_status": "quarantined_gated_auto_http_403",
+      "admitted_positions": 0,
+      "shard_count": 917,
+      "shard_bytes": 426977114770,
+      "gated": "auto"
+    },
+    {
+      "source": "nvidia/Nemotron-CC-v2",
+      "lane": "general_anchor",
+      "priority": 3,
+      "selection": "organic versus rephrased; lineage",
+      "revision": "5db43b848111945d2bee21c77b66f72dfea1526c",
+      "rights_status": "quarantined_gated_manual_http_403",
+      "admitted_positions": 0,
+      "shard_count": 8971,
+      "shard_bytes": 10333000437893,
+      "gated": "manual"
+    },
+    {
+      "source": "https://arxiv.org/abs/2602.00747",
+      "lane": "general_anchor",
+      "priority": 3,
+      "selection": "DeMix pool; inspect components before use",
+      "revision": "82a2effc58eb79bec691280a4e4fc50be0968b1e",
+      "rights_status": "quarantined_unresolved_third_party_demix_components",
+      "admitted_positions": 0,
+      "resolved_repo": "lucius1022/DeMix_Corpora",
+      "shard_count": 20040,
+      "gated": false,
+      "shard_bytes": 5349826065469
+    }
+  ],
+  "pilot": {
+    "max_candidates_per_source": 2000,
+    "max_reviewed_per_source": 200,
+    "max_new_training_positions_per_arm": 10000000,
+    "arms": [
+      "current_mix_control",
+      "source_quality_control",
+      "structure_selected"
+    ],
+    "release_ready": false
+  }
+}

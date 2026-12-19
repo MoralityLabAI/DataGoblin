@@ -1,0 +1,110 @@
+"""GODEL-RLT-06: frozen value-guided teacher, single-forward policy distillation."""
+import hashlib,json,random,sys
+import torch
+from torch.nn import functional as F
+from base import N,M,step
+from distance import oracle,full_bfs
+from bellman import worlds,state_rows,pack,ValueModel,reduce_min,mask_logits,rollout
+
+
+def layered(count,start,ternary):
+    out=[]; sigs=set(); seed=start; goal=12
+    while len(out)<count:
+        rng=random.Random(seed); core=[]
+        for b in range(2,goal):
+            layer=(b-2)//2; prev=list(range(2*layer,2*layer+2))
+            n=2 if layer and rng.random()<.7 else 1
+            a=set(rng.sample(prev,n))
+            if ternary and layer and rng.random()<.7:
+                a.add(rng.randrange(2*layer))
+            core.append((tuple(sorted(a)),b))
+        core.append(((10,11),12))
+        for _ in range(7):
+            b=rng.randrange(4,goal+1); layer=(b-2)//2
+            candidates=[i for i in range(b) if i<2 or (i-2)//2<layer]
+            n=min(len(candidates),rng.choice((2,3)) if ternary else 2)
+            a=tuple(sorted(rng.sample(candidates,n)))
+            if (a,b) not in core: core.append((a,b))
+        sig=hashlib.sha256(repr(sorted(core)).encode()).hexdigest(); rules=list(core)
+        while len(rules)<M:
+            b=rng.randrange(goal+1,N); a=tuple(sorted(rng.sample([i for i in range(N) if i!=b],rng.choice((1,2)))))
+            if (a,b) not in rules: rules.append((a,b))
+        perm=rng.sample(range(N),N); rng.shuffle(rules)
+        rules=tuple((sum(1<<perm[i] for i in a),perm[b]) for a,b in rules)
+        root=(1<<perm[0])|(1<<perm[1]); g=perm[goal]; d,_=oracle(rules,g); minimum=d(root)
+        if sig not in sigs and 6<=minimum<=10:
+            assert minimum==full_bfs(rules,root,g)
+            out.append((seed,'layered_ternary' if ternary else 'layered_binary',rules,root,g,sig,minimum)); sigs.add(sig)
+        seed+=1; assert seed-start<10000
+    return out
+
+
+def schedule(seed,updates,batch,n):
+    gen=torch.Generator().manual_seed(seed+1)
+    batches=[torch.randint(n,(batch,),generator=gen).tolist() for _ in range(updates)]
+    depths=[1,2,3]*(updates//3); random.Random(seed+2).shuffle(depths)
+    return batches,depths
+
+
+def train_teacher(rows,seed):
+    torch.manual_seed(seed+10000); model=ValueModel(); opt=torch.optim.AdamW(model.parameters(),lr=.002)
+    batches,depths=schedule(seed+10000,90,12,len(rows)); forwards=visits_total=0
+    for ids,v in zip(batches,depths,strict=True):
+        x,q,d,succ,sd,owners,_=pack([rows[i] for i in ids]); p,value=model(x,v); _,sv=model(succ,v); p=mask_logits(p,x)
+        pol=(p.logsumexp(-1)-p.masked_fill(~q,-torch.inf).logsumexp(-1)).mean()
+        loss=pol+.5*(F.mse_loss(value,d/4)+F.mse_loss(sv,sd/4))+F.mse_loss(value,.25+reduce_min(sv.detach(),owners,len(x)))
+        opt.zero_grad(); loss.backward(); opt.step(); forwards+=len(x)+len(succ); visits_total+=v*(len(x)+len(succ))
+    return model.eval(),dict(graph_forwards=forwards,example_visits=visits_total)
+
+
+@torch.no_grad()
+def targets(model,data):
+    x,q,d,succ,sd,owners,actions=data; estimates=torch.cat([model(z,3)[1] for z in succ.split(128)])*4
+    table=torch.full((len(x),M),torch.inf); table[owners,actions]=estimates
+    probs=(-table).softmax(-1); valid=table.isfinite(); assert torch.allclose(probs.sum(-1),torch.ones(len(x)))
+    stats=dict(states=len(x),successors=len(succ),top1_optimal=int(q.gather(1,table.argmin(-1)[:,None]).sum()),mass_optimal=float((probs*q).sum(-1).mean()),successor_mae=float((estimates-sd).abs().mean()))
+    return probs,valid,stats
+
+
+def shuffled_probs(probs,valid,seed):
+    out=probs.clone(); gen=torch.Generator().manual_seed(seed+30000)
+    for i in range(len(out)):
+        ids=torch.where(valid[i])[0]; out[i,ids]=probs[i,ids[torch.randperm(len(ids),generator=gen)]]
+    assert torch.allclose(out.sum(-1),probs.sum(-1)) and torch.equal(out[~valid],probs[~valid]); return out
+
+
+@torch.no_grad()
+def top1(model,data,v):
+    x,q,*_=data; p,_=model(x,v); return int(q.gather(1,mask_logits(p,x).argmax(-1)[:,None]).sum())
+
+
+def run():
+    torch.set_num_threads(1); torch.use_deterministic_algorithms(True)
+    teach=worlds(48,75000,'train_dag'); train=worlds(48,85000,'train_dag'); dev=worlds(16,95000,'train_dag'); held=layered(16,105000,False)+layered(16,115000,True); allw=teach+train+dev+held
+    assert len({w[5] for w in allw})==len(allw)
+    tr_teacher=state_rows(teach,191); tr=state_rows(train,192); dv=pack(state_rows(dev,193)); he=pack(state_rows(held,194)); data=pack(tr); x,q,*_=data
+    for rows,cohort,seed in [(tr_teacher,teach,195),(tr,train,196)]:
+        byid={w[0]:w for w in cohort}
+        for r in random.Random(seed).sample(rows,12):
+            w=byid[r[0]]; assert full_bfs(w[2],r[1],w[4])==r[4]
+    print('cohorts',len(tr_teacher),len(tr),len(dv[0]),len(he[0]),flush=True,file=sys.stderr)
+    results=[]
+    for seed in (131,149,173):
+        teacher,compute=train_teacher(tr_teacher,seed); probs,valid,train_stats=targets(teacher,data); _,_,held_stats=targets(teacher,he)
+        print(seed,'teacher',train_stats,flush=True,file=sys.stderr)
+        shuffled=shuffled_probs(probs,valid,seed); exact=q.float()/q.sum(-1,keepdim=True)
+        batches,depths=schedule(seed,120,24,len(x)); teacher_result=dict(seed=seed,compute=compute,train=train_stats,held=held_stats,rollout={str(v):rollout(teacher,held,v,'value') for v in (3,6)})
+        arms=[]
+        for arm in ('base','exact','distilled','shuffled'):
+            torch.manual_seed(seed); model=ValueModel(); opt=torch.optim.AdamW(model.parameters(),lr=.002)
+            for ids,v in zip(batches,depths,strict=True):
+                p,_=model(x[ids],v); p=mask_logits(p,x[ids]); yy=q[ids]
+                pol=(p.logsumexp(-1)-p.masked_fill(~yy,-torch.inf).logsumexp(-1)).mean()
+                t={'base':exact,'exact':exact,'distilled':probs,'shuffled':shuffled}[arm][ids]; logp=p.log_softmax(-1).masked_fill(~valid[ids],0.)
+                ce=-(t*logp).sum(-1).mean(); loss=pol+(0 if arm=='base' else 1)*ce
+                opt.zero_grad(); loss.backward(); opt.step()
+            model.eval(); arms.append(dict(arm=arm,dev_top1=top1(model,dv,3),held_top1={str(v):top1(model,he,v) for v in (3,6)},rollout={str(v):rollout(model,held,v,'policy') for v in (3,6)})); print(seed,arm,flush=True,file=sys.stderr)
+        results.append(dict(seed=seed,teacher=teacher_result,arms=arms))
+    return dict(scope='synthetic Horn worlds',torch_version=torch.__version__,roots=[(w[0],w[1],w[5],w[6]) for w in allw],teacher_states=len(tr_teacher),student_states=len(tr),dev_states=len(dv[0]),held_states=len(he[0]),student_successors=len(data[3]),held_successors=len(he[3]),student_updates=120,student_example_visits=5760,results=results)
+
+if __name__=='__main__': print(json.dumps(run(),sort_keys=True,indent=2))

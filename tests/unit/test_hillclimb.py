@@ -118,6 +118,15 @@ def test_ledger_detects_tampering(tmp_path: Path) -> None:
         ledger.read()
 
 
+def test_run_id_is_reserved_before_result_is_recorded(tmp_path: Path) -> None:
+    ledger = Ledger(tmp_path)
+    first, first_dir = ledger.allocate_run("m0001", "rlt_run")
+    second, second_dir = Ledger(tmp_path).allocate_run("m0002", "rlt_make_suite")
+    assert (first, second) == ("r0001", "r0002")
+    assert first_dir.is_dir() and second_dir.is_dir()
+    assert ledger.read() == []
+
+
 def test_curate_custody(tmp_path: Path) -> None:
     rows = [
         {"root": "a", "split": "train", "x": 1},

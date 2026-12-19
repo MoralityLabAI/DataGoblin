@@ -1,0 +1,78 @@
+{
+  "schema": "datagoblin.pretrain.historical.v1",
+  "nominal_cumulative_target": 400000000,
+  "observed_checkpoint": {
+    "last_durable_hf_ckpt": "AlephFunk/aleph-10b-stage-100m-checkpoints/runs/stage_400m_gold_tpu_v5e1/group_1179_d7eb335d4097",
+    "last_durable_positions": 308666624,
+    "last_durable_step": 1179,
+    "preserve": "weights, FP32 master/AdamW moments, RNG, absolute LR clock (2.5e-4 stable), cursor; start next_450m only after stage_400m_gold reaches step 1528 or bind new handoff receipt from actual terminal step",
+    "stage_400m_target_positions": 400000000,
+    "stage_400m_target_step": 1528,
+    "nominal_stage_start_positions": 400000000,
+    "nominal_stop_after_release": 850625536,
+    "remaining_nominal_positions_to_1b": 149374464,
+    "stage_target_step_times_group": 400556032,
+    "last_step_times_group": 309067776,
+    "step_count_after_release_if_contiguous_from_1528": 3247,
+    "remaining_from_last_durable_to_nominal_400m": 91333376,
+    "handoff_boundary": "actual terminal manifest and cursor govern; nominal stage indexes must agree or use qualified handoff/re-index procedure; no live training change"
+  },
+  "prior_sources": [
+    {
+      "kind": "train",
+      "release": "aleph-10b-stage-100m-v1/stage_100m",
+      "shards": 20
+    },
+    {
+      "kind": "eval",
+      "release": "aleph-10b-stage-100m-v1/dev_panel",
+      "shards": 4
+    },
+    {
+      "kind": "train",
+      "release": "aleph-10b-stage-400m-gold-v1/stage_400m_gold",
+      "shards": 57
+    },
+    {
+      "kind": "eval",
+      "release": "aleph-10b-stage-400m-gold-v1/dev_panel_gold",
+      "shards": 4
+    },
+    {
+      "kind": "train",
+      "release": "Aleph-10M-replacement-v2",
+      "sha256": "a0579b316349cb11ede4e3833cdfcb9ec852755f0442ff68dfffef579e4ccdfe"
+    }
+  ],
+  "prior_index_stats": {
+    "eval": {
+      "files": 8,
+      "records": 2669,
+      "tokens": 3070169,
+      "windows": 176005
+    },
+    "train": {
+      "files": 82,
+      "records": 238281,
+      "tokens": 400082220,
+      "windows": 21768067
+    }
+  },
+  "warning": "historical releases overlap in continuation accounting; pins and member hashes must be recovered before export; dev/eval excluded",
+  "export_status": "pending_pinned_historical_manifests",
+  "candidate_lean": {
+    "receipt_link": "https://github.com/MoralityLabAI/DataGoblin/blob/6efe0c9d2639095eac48dff87b9d95f8dbb83bbc/training/reports/2026-11-29_DG_LEAN_01_public_intake.md",
+    "reported_raw_tokens": 2563176,
+    "incremental_admitted_positions": 0,
+    "private_source": "private custody; no public source contents included",
+    "prior_audit": "https://github.com/MoralityLabAI/DataGoblin/blob/57d8c9901f917be469cb49073b37e3336936634b/reports/dg_lean_foundry_01/DG_LEAN_02_ADMISSION_AUDIT.md",
+    "blockers": [
+      "compare actual source revision and source SHA to historical manifest",
+      "join release attribution and lineage to all candidate proofs; include all nine next450m shards in dedup reference",
+      "fresh kernel and axiom/dependency audit for raw candidates",
+      "semantic root/holdout and rights review",
+      "BPD-LG-02 already represented in Foundry source; do not count separately"
+    ],
+    "raw_collector_review": "collector uses local path and size filters; explicit research-only file/receipt provenance check needed for DataGoblin Lean research checkout. No contamination demonstrated."
+  }
+}

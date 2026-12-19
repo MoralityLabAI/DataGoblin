@@ -50,3 +50,31 @@ Limitations: public development split, small model, three seeds, fixed hyperpara
 - [SYNVAL-07](HORIZON.md): optimizer-aware one-step projection, predictive horizons, disjoint test samples and retrospective displacement diagnostics.
 
 - [SYNVAL-08](DYNAMIC.md): frozen versus refreshed selectors, matched training and scoring-symbol budgets, timing and ranking churn.
+
+- [SYNVAL-09/09b](AUTOREGRESSIVE.md): true next-token LM, free-running traces, matched token budgets, length control and frequency competence gate.
+
+- [SYNVAL-10](COMPETENCE.md): competence gate, capacity and token-budget sweep, endpoint-qualified continuations, fresh-seed reversal and shortcut control.
+
+- [SYNVAL-11](PREFIX.md): format-neutral linked/independent prefix queries, new D5 task, seed replication and inference-time composition/primitive retention.
+
+- [SYNVAL-12](DECOMPOSITION.md): calibrated chunk segmentation, fixed and selective query budgets, new D7 instance and explicit routing/calibration overhead.
+
+- [SYNVAL-13](MACHINES.md): primitive-enriched curriculum, four non-group machines, fixed-budget decomposition and class-imbalance diagnostics.
+
+- [SYNVAL-14](STRATEGY.md): verified branching resource games, five strategic-decision curricula, closed-loop reward and receding-horizon controls.
+
+- [SYNVAL-15](MISTAKES.md): actual student-error collection, matched-format replay, regret, counterfactual pairs and concentration diagnostics.
+
+- [SYNVAL-16](DIVERSITY.md): error-replay dose, exact selected-presentation controls, verified novel errors and retention.
+
+- [SYNVAL-17](RETENTION.md): learning rate, carried/fresh AdamW, replay dose, no-update comparator, development-selected retention and full search costs.
+
+- [SYNVAL-18](SEQUENTIAL.md): budgeted two-policy probes, development-based acceptance, rollback, charged scoring and no-update/cost-matched controls.
+
+- [SYNVAL-19](CROSS_DOMAIN.md): shared four-domain learner, fixed and adaptive token allocation, dedicated competence controls and utility/cost ledger.
+
+- [SYNVAL-20](COMPETENCE_PRICE.md): conditional reallocation prices, prerequisite competence gates and matched-capacity atomic inverse-operation encoding control.
+
+- [SYNVAL-21](BRIDGE.md): raw-notation primitive bridges, long-word composition, exact affine quotient and expanded-operation coverage.
+
+- [SYNVAL-22](CANONICAL.md): learned whole-word maps, binary composition primitives, all-state verification and amortized inference costs.

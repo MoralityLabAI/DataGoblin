@@ -1,0 +1,183 @@
+{
+  "experiment": "RES-08",
+  "scope": "passive synthetic Boolean evidence study; exact solver retains sole authority",
+  "unique_graphs": 3840,
+  "test_graphs": 2400,
+  "oracle_checks": 256,
+  "controller_fits": 6,
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "steps": 400,
+  "rollout_passes": 64,
+  "prefix": 4,
+  "wall_seconds": 14.519423961639404,
+  "source_git_blob": "cb16a993a5c8495353cb27907f51e53bf6b63757",
+  "raw_results_sha256": "a86de2b0bef4ccabcbe12bf34cf2c4aaa4ec3b993e6e106e7f907b90003c4354",
+  "splits": [
+    "random",
+    "ring",
+    "wide",
+    "chain",
+    "community",
+    "wide_ring"
+  ],
+  "exact": {
+    "nodes": [
+      2400,
+      2400,
+      3600,
+      3600,
+      3600,
+      4800
+    ],
+    "late_contradictions": [
+      66,
+      762,
+      148,
+      250,
+      97,
+      1115
+    ],
+    "local_quiet_late_contradictions": [
+      62,
+      651,
+      126,
+      214,
+      84,
+      967
+    ],
+    "graph_quiet_count": [
+      313,
+      70,
+      278,
+      142,
+      257,
+      62
+    ],
+    "graph_quiet_late_count": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "median_closure_pass": [
+      2,
+      5,
+      3,
+      4,
+      3,
+      5
+    ],
+    "max_closure_pass": [
+      9,
+      11,
+      9,
+      8,
+      8,
+      18
+    ]
+  },
+  "mean_node_accuracy_percent": {
+    "endpoint": [
+      99.86,
+      92.86,
+      99.41,
+      100,
+      99.43,
+      99.69
+    ],
+    "trajectory": [
+      99.93,
+      99.74,
+      99.91,
+      100,
+      99.6,
+      100
+    ],
+    "endpoint_pass64": [
+      99.88,
+      99.67,
+      99.4,
+      100,
+      99.15,
+      99.92
+    ],
+    "trajectory_pass64": [
+      99.88,
+      99.92,
+      99.86,
+      100,
+      99.13,
+      100
+    ]
+  },
+  "mean_drift_auc_future_contradiction": {
+    "endpoint": [
+      0.7058,
+      0.52,
+      0.6521,
+      0.5157,
+      0.7634,
+      0.5045
+    ],
+    "trajectory": [
+      0.865,
+      0.5245,
+      0.8401,
+      0.6311,
+      0.8579,
+      0.4839
+    ]
+  },
+  "late_node_seed_decisions": 7314,
+  "quiet_late_at_rms_001": {
+    "endpoint": [
+      0,
+      55,
+      5,
+      21,
+      3,
+      61
+    ],
+    "trajectory": [
+      3,
+      164,
+      13,
+      70,
+      7,
+      237
+    ]
+  },
+  "quiet_late_reactivated_at_rms_001": {
+    "endpoint": [
+      0,
+      55,
+      5,
+      21,
+      3,
+      61
+    ],
+    "trajectory": [
+      3,
+      164,
+      13,
+      70,
+      7,
+      237
+    ]
+  },
+  "quiet_late_at_rms_0001_total": {
+    "endpoint": 0,
+    "trajectory": 0
+  },
+  "retrospective_settled_before_arrival_at_rms_001_total": {
+    "endpoint": 1,
+    "trajectory": 0
+  },
+  "note": "RMS_001 denotes 0.01, RMS_0001 denotes 0.001; other thresholds and per-seed metrics are in locally generated full results.json. Rounded mean accuracy/AUC. Repeated node-seed decisions are dependent. Passive analysis only; no live controller or frontier-model coupling."
+}

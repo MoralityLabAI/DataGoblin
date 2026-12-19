@@ -1,0 +1,108 @@
+name: Elimadi Todd full corpus harvest
+on:
+  pull_request:
+    paths:
+      - 'pre-train/data-sets/next-1150m/elimadi-todd/harvest.py'
+      - 'pre-train/data-sets/next-1150m/elimadi-todd/publish_review.py'
+      - 'papers/2026/elimadi-todd-intake/paper_manifest.json'
+      - '.github/workflows/aleph-elimadi-todd-full.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: aleph-elimadi-todd-full
+  cancel-in-progress: true
+jobs:
+  harvest:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'research/elimadi-todd-intake-20261201')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'tokenizers==0.22.2' 'huggingface_hub==0.36.0' 'pypdf==5.4.0'
+      - name: Check PDF extraction utility and compile pipeline
+        run: |
+          python -c 'from pypdf import PdfReader'
+          python -m compileall -q pre-train/data-sets/next-1150m/elimadi-todd
+      - name: Retrieve prior pinned source exclusion index
+        id: prior
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          run-id: 46328962859
+          github-token: ${{ github.token }}
+          name: aleph-research-expansion-index
+          path: ${{ runner.temp }}/research-index
+      - name: Count original review shards
+        run: python pre-train/data-sets/next-1150m/elimadi-todd/count_review.py --out "$RUNNER_TEMP/et-initial"
+      - name: Harvest pinned source blobs and five licensed whole papers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export TOKENIZER="$(python -c 'from huggingface_hub import hf_hub_download; print(hf_hub_download("HuggingFaceTB/SmolLM2-135M", "tokenizer.json", revision="93efa2f097d58c2a74874c7e644dbc9b0cee75a2", token=False))')"
+          PRIOR_ARGS=()
+          if python - "$RUNNER_TEMP/research-index" <<'PY'
+          import json,sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          s = json.loads((p / "summary.json").read_text())
+          b = json.loads((p / "baseline.json").read_text())
+          ids = set((p / "prior-blob-sha1.txt").read_text().split())
+          assert s["baseline_exclusion_complete"] and s["baseline_original_trees_complete"] == 49 and s["baseline_identity_count"] == 78
+          assert s["previous_harvest_artifact"]["verified"] and len(ids) == b["prior_unique_blobs"]
+          print("Prior code source identity count:", len(ids))
+          PY
+          then
+            PRIOR_ARGS=(--prior-blob-sha1 "$RUNNER_TEMP/research-index/prior-blob-sha1.txt")
+          fi
+          python pre-train/data-sets/next-1150m/elimadi-todd/harvest.py --out "$RUNNER_TEMP/et-new" --tokenizer "$TOKENIZER" --prior-review-shards pre-train/data-sets/next-1150m/elimadi-todd/review-shards "${PRIOR_ARGS[@]}"
+          cat "$RUNNER_TEMP/et-new/summary.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Stage private candidate payload with readback
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python pre-train/data-sets/next-1150m/elimadi-todd/publish_review.py --out "$RUNNER_TEMP/et-new" --baseline "$RUNNER_TEMP/et-initial" --batch "$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Retain screened licensed text as a review-only download
+        run: |
+          python - "$RUNNER_TEMP/et-new" "$RUNNER_TEMP/et-initial" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          for directory in sys.argv[1:]:
+              p=Path(directory)
+              summary=json.loads((p/"summary.json").read_text())
+              assert not summary["admitted_positions"]
+              raw=(p/"review-candidates.jsonl").read_bytes()
+              assert hashlib.sha256(raw).hexdigest()==summary["payload_sha256"]
+              for line in raw.splitlines():
+                  row=json.loads(line)
+                  assert row["custody"]=="review" and row["rights_status"]=="review"
+                  assert row.get("license")=="MIT" or row.get("rights","").startswith(("MIT;","CC-BY-4.0;"))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: elimadi-todd-licensed-review-payload
+          path: |
+            ${{ runner.temp }}/et-new/review-candidates.jsonl
+            ${{ runner.temp }}/et-new/summary.json
+            ${{ runner.temp }}/et-new/receipts.json
+            ${{ runner.temp }}/et-initial/review-candidates.jsonl
+            ${{ runner.temp }}/et-initial/summary.json
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: elimadi-todd-full-receipts
+          path: |
+            ${{ runner.temp }}/et-new/summary.json
+            ${{ runner.temp }}/et-new/receipts.json
+            ${{ runner.temp }}/et-new/staging-receipt.json
+            ${{ runner.temp }}/et-initial/summary.json
+          if-no-files-found: warn
+          retention-days: 30

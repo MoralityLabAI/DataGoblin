@@ -1,0 +1,66 @@
+{
+  "schema": "se13.independent_audit.v1",
+  "status": "PASS",
+  "checks": [
+    {
+      "check": "required_files_present",
+      "passed": true,
+      "missing": []
+    },
+    {
+      "check": "replay_jsonl_nonempty",
+      "passed": true,
+      "row_count": 186
+    },
+    {
+      "check": "synthetic_65536_exact_witness",
+      "passed": true
+    },
+    {
+      "check": "native_parity_gates",
+      "passed": true,
+      "architectures": {
+        "aleph_1b_100m": true,
+        "aleph_1b_10m": true,
+        "aleph_native_floodgates": true,
+        "qwen3_5_4b_linear_attn_l0": true,
+        "dg_mem02_persistent_delta": true
+      }
+    },
+    {
+      "check": "stage8_equalized_init",
+      "passed": true
+    },
+    {
+      "check": "stage9_membrane_zero_false_admissions",
+      "passed": true
+    },
+    {
+      "check": "stage10_jvp_vjp_validation",
+      "passed": true
+    },
+    {
+      "check": "confirmation_replay_recount_consistency",
+      "passed": true
+    },
+    {
+      "check": "scrubbed_no_private_paths_or_seeds",
+      "passed": true,
+      "leaks": []
+    },
+    {
+      "check": "resource_policy_compliance",
+      "passed": true,
+      "peak_rss_mib": 1182.04
+    }
+  ],
+  "file_hashes": {
+    "SE13_ARCHITECTURE_MAP.md": "502ef4c383a98f5ace00beef19b95ac2f1e4228f850f889837cc6fb8553e7cfb",
+    "SE13_NATIVE_PARITY.json": "b1474dd6252ecce13e8498287d6025ba3fbf3f580b94a9a79bcab6fa6fbab267",
+    "SE13_ERASE_REPLAY.jsonl": "ea8f2476de3a87b49212a13a4cdc1d1f02c221d9386744638c98598ab3408d8b",
+    "SE13_RETENTION_RESULTS.json": "9b04d1a8633a76dec264203592c7a9ca52f40075e73eae181ceb6bf54d92acb7",
+    "SE13_TRAINING_COMPARISON.json": "f1b107fa68c14fb47c601aafa6a373d2e2bf9f2341208139abd8c52ebf679feb",
+    "SE13_RESOURCE_RECEIPTS.json": "30d568c65832ebc1edf3715ecc9b420633c364a2cce23b006db37cff8c8fe86e",
+    "SE13_RESULTS.md": "2226e8837fae6a3656954061f8a8bed491d6d87a93626a3a5f356b28b62c1495"
+  }
+}

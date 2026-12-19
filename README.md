@@ -301,6 +301,14 @@ the default, while CUDA must be selected explicitly. The repository's WSL launch
 hard-capped path; see [`docs/hrm_execution_safety.md`](docs/hrm_execution_safety.md) and
 [`docs/hrm_text_milestone.md`](docs/hrm_text_milestone.md).
 
+## Post-training papers and gyms
+
+The [post-training paper index](papers/posttraining/README.md) connects source audits to
+[runnable gyms](training/posttraining/gyms/README.md). DG-DR-01 implements the Dissociated Reasoning loss contract,
+checks semantic label swaps and controlled state transport, and trains a bounded two-token surrogate.
+Its [results](training/posttraining/gyms/dissociated_reasoning/RESULTS.md) distinguish the measured surrogate
+from the pending Qwen, Inkling and recurrent-model experiments.
+
 ## Example recipe
 
 The complete executable example is [`examples/recipe.good.yaml`](examples/recipe.good.yaml). Its essential split and authority boundary is:
