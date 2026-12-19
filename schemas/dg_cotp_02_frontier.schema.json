@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moralitylabai.github.io/DataGoblin/schemas/dg_cotp_02_frontier.schema.json",
+  "title": "DG-COTP-02 Research Frontier Manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "campaign_id",
+    "primary_paper",
+    "total_roots",
+    "faculty_counts",
+    "difficulty_counts",
+    "split_counts",
+    "group_disjoint_verified",
+    "oracle_excluded_all",
+    "repo_pins",
+    "roots",
+    "manifest_sha256"
+  ],
+  "properties": {
+    "schema_version": { "const": "dg.cotp02.frontier_manifest.v1" },
+    "campaign_id": { "const": "DG-COTP-02" },
+    "primary_paper": { "type": "string", "format": "uri" },
+    "total_roots": { "type": "integer", "minimum": 300 },
+    "group_disjoint_verified": { "const": true },
+    "oracle_excluded_all": { "const": true },
+    "roots": {
+      "type": "array",
+      "minItems": 300,
+      "items": {
+        "type": "object",
+        "required": [
+          "root_id",
+          "faculty",
+          "difficulty",
+          "split",
+          "group_id",
+          "category",
+          "title",
+          "question",
+          "anchors",
+          "verifier_kind",
+          "oracle_excluded"
+        ],
+        "properties": {
+          "root_id": { "type": "string" },
+          "faculty": {
+            "enum": [
+              "looped_transformers_mechinterp",
+              "trm_ldt_architectures",
+              "evalmath_theory",
+              "compactification_sufficient_state",
+              "formal_math_lean",
+              "learning_theory_curricula",
+              "storyworld_beliefs_planning"
+            ]
+          },
+          "difficulty": { "enum": ["L1", "L2", "L3", "L4", "L5", "L6"] },
+          "split": { "enum": ["discovery", "development", "confirmation_sealed"] },
+          "oracle_excluded": { "const": true }
+        }
+      }
+    }
+  }
+}

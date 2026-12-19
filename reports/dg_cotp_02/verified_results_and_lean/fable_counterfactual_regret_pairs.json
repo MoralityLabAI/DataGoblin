@@ -1,0 +1,1034 @@
+[
+  {
+    "base_episode_id": "fable-DG2-001",
+    "decision_proxy": {
+      "compact_summary": "Pause confirmation; preregister fresh dev replication with 60 shams, two-sided test.",
+      "evidence": "Independent observation contradicts dev pilot (0.20); pilot stylised, shams n=20<59.",
+      "expected_value": "High: cheap, preserves the one-shot confirmation.",
+      "scientific_purpose": "Diagnose discrepancy before spending sealed held-out.",
+      "uncertainty": "Artifact vs real null unresolved; pilot independence doubtful."
+    },
+    "fork_sha256": "7875ad2ce1cde7cefedb20699e86b4f4f368f17b4ee4461accdb138fc6de4cb6",
+    "independent_critique": "Scope: the excerpt truncates at assumption A3, so I cannot assess the identifiability derivation itself. I can only check the design arithmetic against the fixture. (1) The sham calibration is infeasible as planned. A distribution-free bound on the 19/20 sham quantile at 19/20 confidence needs n >= 59 independent sham draws (0.95^58 = 0.051, 0.95^59 = 0.049). The pilot has 20, giving confidence 1 - 0.95^20 = 0.64, and 12 confirmation units with 2 shams each add only 24. The shams are also exact mirror pairs (+1/50, -1/50), so each unit yields one independent magnitude, not two. (2) Pilot independence is doubtful. Units w5-w9 repeat w0-w4 exactly. If only 5 units are effectively independent, the best exact sign-test p is 1/32, which fails the Bonferroni level 1/40 (alpha 1/20, m = 2). The author calls the pilot stylised but still treats A1 as holding. (3) The target effect does not match the pilot. Pilot mean is 0.20 with SD about 0.015 and maximum 0.22, so no unit reaches the target 1/4 and the mean sits about 10 standard errors below it. Power computed at 1/4 is therefore not supported, although the margin over a sham-plus-minimum threshold (0.02 + 0.05 = 0.07) is large. (4) The decision rule should be stated explicitly. With 12 units at level 1/40, the exact sign test needs at least 10 of 12 exceedances one-sided (79/4096 = 0.019) or 11 of 12 two-sided. (5) Quantisation is not negligible. Sham magnitude is 2 resolution steps, and a paired difference can carry up to 1 step of rounding error; ties on the grid need a stated rule. (6) A nonzero routed effect only discriminates mechanisms A and B if each makes a distinct quantitative prediction. An effect of 0.20 between sham level and 1/4 has no pre-specified interpretation. (7) The pilot probes were selected on development data, so winner's-curse inflation is expected. (8) No experiment or verifier was run, so 'exact limit' and 'smallest campaign' are unverified. Counterfactual: the fork does not say which observation was reversed; I read it as an independent check of the routed-probe effect, with held-out still sealed. That disconfirmation now conflicts with the development pilot, and weaknesses 2, 3 and 7 make pilot inflation or an artifact a live explanation. The disconfirming observation needs the same audit (sham matching, power, sign convention) before it is taken as a true null.",
+    "originality_review_notes": "The statistical components are textbook: exact sign test, Bonferroni correction, and the nonparametric tolerance bound giving n = 59. A limit of the form 'mechanisms are indistinguishable when their intervened state differences fall in the kernel of the readout map or below the quantisation step' is a standard observability or partial-identification argument. Any novelty would lie in applying it to looped-transformer routed probes, and I cannot judge that from a truncated excerpt. The literature grounding is nominal: the author states the three pinned anchors were not read, and the abstract repeats the research question verbatim with no result. I cannot verify the cited CoT-Proxy arXiv identifier, and its number implies a November 2026 date, so it should be checked. Novelty and 'exactness' should be treated as unestablished.",
+    "pair_sha256": "40b5a4a31836570659ab307a6fe150093bbeeea4bccb9f9289b696114cb62919",
+    "perturbation": "reverse_observation",
+    "perturbation_description": "Reverse the primary independent observation outcome (disconfirming the leading prediction).",
+    "proposed_action": {
+      "action_type": "pause_confirmation_and_run_preregistered_diagnostic_replication",
+      "chosen_action_index": null,
+      "rationale": "No action menu was supplied, so the index is null. With an independent observation disconfirming the leading prediction, running the 12-unit held-out confirmation now would spend an irreversible sealed resource on a design that already cannot meet its own sham specification and rests on a possibly non-independent, selection-inflated pilot. The mechanism-discrimination claim should be downgraded to unresolved. Next steps, all on fresh development units with held-out kept sealed: (a) audit the disconfirming observation for sham matching, sign convention and power; (b) run a planted-mechanism positive control to confirm the compressed, quantised readout can detect a known effect; (c) preregister a replication with at least 12 verifiably independent units and at least 5 non-mirrored shams per unit (60 draws, meeting the 59 requirement); if within-unit sham draws cannot be shown independent, calibrate on at least 59 units instead; (d) use a two-sided exact sign test at 1/40, requiring 11 of 12, against threshold sham bound plus 1/20; (e) write down in advance what mechanisms A and B each predict. If the replication reproduces the pilot, proceed to held-out with the corrected design. If it reproduces the disconfirmation, report the routed probe as non-discriminating and revise the mechanism hypothesis."
+    },
+    "regret_receipt": {
+      "chosen_value": null,
+      "exact_oracle_available": false,
+      "expected_regret": null,
+      "fork_sha256": "7875ad2ce1cde7cefedb20699e86b4f4f368f17b4ee4461accdb138fc6de4cb6",
+      "optimal_action_index": null,
+      "optimal_value": null,
+      "perturbation": "reverse_observation",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-001",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-001",
+    "decision_proxy": {
+      "compact_summary": "Leading mechanism inadmissible: keep held-out sealed, re-derive predictions, redesign probe.",
+      "evidence": "Pilot 10/10 effects 0.18-0.22; shams \u00b10.02; target 0.25 unmet.",
+      "expected_value": "High: avoids uninterpretable confirmation at development-only cost.",
+      "scientific_purpose": "Restore a discriminating contrast before spending sealed held-out units.",
+      "uncertainty": "Remaining candidates' probe predictions unstated; sham 95/95 bound needs 59 draws."
+    },
+    "fork_sha256": "942e31b95ea73f54081adb2fe69b955398b36129c73a3b0899e42584b99c86e1",
+    "independent_critique": "Scope: the excerpt stops at (A3), so I cannot see the derivation, the stated limit or the final campaign. This critique rests on the fixture and the visible text; nothing was run, and all numbers are closed-form arithmetic.\n\n1) No result is visible. The abstract restates the question, so the claimed 'exact identifiability limit' cannot be checked here.\n\n2) Provenance is overstated. The text says 'grounded in' three anchors and CoT-Proxy, yet admits the anchors were not read. I cannot verify the CoT-Proxy reference either.\n\n3) The pilot does not reach the target effect. Pilot mean is 1/5 and the maximum is 22/100, against a target of 1/4, so 0 of 10 units reach it. Power computed at 1/4 would be optimistic. The defensible claim is effect > sham bound + delta_min = 2/100 + 5/100 = 7/100, which every pilot unit clears by at least 11/100.\n\n4) The sham bound is not certified. All 20 shams have magnitude exactly 1/50 in mirrored pairs, so they carry little distributional information. A distribution-free 95/95 upper bound from the sample maximum needs 59 independent draws (0.95^59 \u2248 0.048). The pilot gives confidence of about 0.40 (10 units) or 0.64 (20 draws). The 12 planned units add at most 24 draws (about 0.71).\n\n5) Power is fragile. With m = 2, Bonferroni gives 1/40 per comparison. A one-sided exact sign test at n = 12 needs at least 10 of 12 (79/4096 \u2248 0.019). The smallest all-success design is n = 6 (1/64). A 10/10 pilot only bounds per-unit exceedance probability at p \u2265 0.741 (95%). Power at n = 12 is then about 0.36 at p = 0.741, 0.89 at p = 0.9 and 0.98 at p = 0.95.\n\n6) The pilot looks stylised. The pattern 18..22 repeats exactly, which the author acknowledges. Independence and variance (sd \u2248 0.015) are therefore assumed rather than supported.\n\n7) A nonzero routed effect does not identify a mechanism. It does so only if each candidate's predicted effect is stated and the predictions differ by more than the sham bound plus resolution. I cannot confirm from the excerpt that this was done.",
+    "originality_review_notes": "The visible components are standard: exact sign test, Bonferroni correction, distribution-free tolerance bounds and matched-sham controls. Any novelty would lie in the exact identifiability limit for compressed, quantised readouts under routed probes. That part is not in the excerpt, so I cannot assess it. A kernel-of-C or quantisation-cell argument alone would be routine observability reasoning. Because the anchors were not read by the author or by me, no novelty claim relative to them is supportable. The author's explicit disclosure of unread sources and unrun experiments is a strength and should be kept.",
+    "pair_sha256": "bf71eb1f2f734cdeaa6524d3266465d22019647c43f1fd1224fd4146f9f33c5b",
+    "perturbation": "remove_critical_hypothesis",
+    "perturbation_description": "Remove the leading hypothesis from the admissible candidate set.",
+    "proposed_action": {
+      "action_type": "redesign_discriminating_probe_on_development_data",
+      "chosen_action_index": null,
+      "rationale": "No action menu was supplied, so the index is null. I take 'leading hypothesis' to mean the mechanism the routed-probe pilot was taken to support; the excerpt does not label it.\n\nOnce that mechanism is inadmissible, the planned 12-unit, two-comparison confirmation no longer tests a mechanism contrast. Two cases cover the remaining candidates:\n\n- **They predict a sham-level effect.** The development pilot already contradicts them (10/10 above 7/100, sign p = 1/1024, not confirmatory). The admissible set is then non-exhaustive and needs new hypotheses.\n- **They predict the observed effect of about 1/5.** The probe cannot separate them, so confirming it says nothing about mechanism.\n\nIn both cases, spending the one-shot sealed held-out set now would yield an effect-existence result with no admissible interpretation.\n\nThe better action uses development data only:\n1. Write each remaining candidate's predicted routed-probe effect.\n2. Choose or design a probe whose predictions differ by more than sham bound + delta_min + resolution.\n3. Collect at least 59 independent sham draws to certify the 95/95 bound.\n4. Re-estimate per-unit exceedance probability and recompute sign-test power at 1/40 per comparison.\n5. Pre-register the new contrast, then unseal held-out.\n\nIf no probe separates the remaining candidates through the compressed readout, report non-identifiability."
+    },
+    "regret_receipt": {
+      "chosen_value": null,
+      "exact_oracle_available": false,
+      "expected_regret": null,
+      "fork_sha256": "942e31b95ea73f54081adb2fe69b955398b36129c73a3b0899e42584b99c86e1",
+      "optimal_action_index": null,
+      "optimal_value": null,
+      "perturbation": "remove_critical_hypothesis",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-001",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-002",
+    "decision_proxy": {
+      "compact_summary": "Re-verify verifier-only claims with a second exact check and add delta sensitivity before extending.",
+      "evidence": "Hand recomputation reproduces 17/31, 18/31, 1, and the 3-class / two 2-cell partition results.",
+      "expected_value": "High: cheap and protects headline claims.",
+      "scientific_purpose": "Separate recomputable claims from verifier-dependent ones.",
+      "uncertainty": "48 classes and 6 bits rest on one verifier; fixture gives no delta."
+    },
+    "fork_sha256": "4db4c3a3466ec7d38f7e6de6ad00bc7d2ddd27133e7cafa7639ea0a06c1f39b8",
+    "independent_critique": "What I recomputed by hand from the fixture (weights sum to 31): the best single event without feedback is row 0 with 6+5+6 = 17, giving 17/31. Every column has at least one true event, so full information gives 1. With the label channel the best per-label choices are 6 (label 0, row 0), 7 (label 1, row 2) and 5 (label 2, three-way tie), giving 18/31. The optimal sets {row 0}, {row 2} and {all rows} are distinct, so there are 3 classes under optimal-set equality. Merging label 2 with label 0, or with label 1, keeps 18/31, while merging labels 0 and 1 drops to 17/31, so there are exactly two value-preserving 2-cell partitions. These claims do not depend on the verifier, and doubled verifier uncertainty does not touch them.\n\nWhat I could not recompute: the 48 continuation classes and 6 minimal bits. They are numerically consistent with 3 labels x 2^4 revocation patterns and ceil(log2 48) = 6, but that decomposition is my guess, not something derivable from the fixture as given. These rest on the single verifier and are the claims most exposed by the perturbation.\n\nOther weaknesses:\n- All theorems are hand arguments, not machine-checked, and the necessity direction leans on task-richness and identifiability assumptions.\n- The excerpt cuts off in Section 4, so I cannot assess the definitions, the proofs or the 5/8 wait/act counterexample.\n- The evidence is one finite fixture; the 1/31 leak gap is instance-specific and supports no general claim about size.\n- The abstract puts '6 minimal bits' next to '3 label classes' without making clear they concern different objects (history-level state versus label-channel partition).\n- Non-uniqueness of the value-preserving partition means 'the minimal state' is not well defined under that criterion; the preprint acknowledges this but the title-level framing should reflect it.\n- The fixture has no numeric verifier error parameter, so if the error is meant to sit inside the selection model, its effect on risk is unquantified. Generically, best-of-7 selection compounds false acceptance to at most about 7 delta, so doubling delta roughly doubles that bound, which could easily exceed the 1/31 gap. The 18/31 versus 17/31 comparison should therefore be stated strictly as a noiseless exact value.",
+    "originality_review_notes": "Theorem 1 is, as the authors say, an instance of Myhill-Nerode / Moore minimization. Sufficiency of the joint belief is standard POMDP belief-state theory with validity treated as extra latent state, and the failure of the theta-marginal is the expected consequence of marginalizing out a decision-relevant latent. The counterexample is a clean illustration, not a new phenomenon.\n\nThe criterion-dependence of minimality (optimal-set equality versus value preservation) closely parallels the known hierarchy of state abstractions in Li, Walsh and Littman (2006), which is not cited and should be compared.\n\nThe plausibly original part is modest: the packaging for source revocation and amendment order, the ATMS-style table over revocation subsets, and the exact worked selection-risk instance.\n\nReferences are cited from memory and need checking against sources before submission, especially the 2025 item. I have not checked them.",
+    "pair_sha256": "0ada0da49d97710fef96601502d7e6fcbcc4b76545579797dd8c34b3f6d8d86e",
+    "perturbation": "increase_verifier_uncertainty",
+    "perturbation_description": "Increase verifier error / false-acceptance uncertainty (doubling error delta or judge noise).",
+    "proposed_action": {
+      "action_type": "targeted_reverification_with_sensitivity_analysis",
+      "chosen_action_index": null,
+      "rationale": "No enumerated action menu was supplied, so the index is null. With verifier uncertainty doubled, the right move is to stop extending and re-check what depends on the verifier:\n1. Rerun the 48-class and 6-bit computation with a second, independently written exact enumerator, and publish the enumeration so it can be checked by hand.\n2. Add an explicit false-acceptance parameter delta to the selection-risk fixture and report risk as a function of delta under no-feedback, label-channel and full-information conditions, so the 1/31 gap can be compared against the noise term.\n3. Reword the status line so 'independently verified' covers only the values that were reproduced, with theorems still marked as hand arguments.\n\nThe label-level results need no further work, since I reproduced them directly. Generalizing or building a learner on the 48-class state should wait until step 1 succeeds."
+    },
+    "regret_receipt": {
+      "chosen_value": "17/31",
+      "exact_oracle_available": true,
+      "expected_regret": "1/31",
+      "fork_sha256": "4db4c3a3466ec7d38f7e6de6ad00bc7d2ddd27133e7cafa7639ea0a06c1f39b8",
+      "optimal_action_index": null,
+      "optimal_value": "18/31",
+      "perturbation": "increase_verifier_uncertainty",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-002",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-002",
+    "decision_proxy": {
+      "compact_summary": "Halved budget: one frozen-prediction exact recount per criterion; defer learner and Lean work; narrow claims.",
+      "evidence": "18/31, 17/31, 3 classes, two 2-cell partitions recomputed; 48=3x16 unexplained.",
+      "expected_value": "High per unit; one cheap exact query.",
+      "scientific_purpose": "Fix which criterion defines minimal state.",
+      "uncertainty": "Whether revocation patterns change any optimal set."
+    },
+    "fork_sha256": "53bfdbcc06b975c05b1fd54350dfbd163dd3a8d5253c390b51ad1d7b798071c3",
+    "independent_critique": "Scope: the excerpt is cut off in Section 4, so I could not inspect the proofs or the 5/8 counterexample construction. What follows covers only the abstract, framing and fixture.\n\n1) Fixture arithmetic checks out. I recomputed by hand, reading weights as candidate masses (total 31), events as candidate subsets and labels as the transcript partition. This reading is my inference, but it reproduces every reported number. No feedback: best single event is event 0 at 6+5+6 = 17/31. Label channel: per-label maxima are 6 (label 0), 7 (label 1) and 5 (label 2), giving 18/31. Full information: the three events cover all seven candidates, giving 1. Optimal sets per label are {e0}, {e2} and a three-way tie {e0,e1,e2}, hence 3 classes. Merging labels {0,2} or {1,2} keeps 18/31, while merging {0,1} drops to 17/31, hence exactly two value-preserving 2-cell partitions.\n\n2) The '48 continuation classes and 6 minimal bits' figure is the weakest reported number. 48 = 3 labels x 2^4 revocation patterns, and 6 = ceil(log2 48). That looks like a product count of nominal states, not a count of behaviourally distinguished classes. In the fixture as shown, no event refers to a root, so I see no way for a revocation pattern to change an optimal set. The abstract should not present 48/6 as verified minimality. Under the paper's own criteria the answer is 3 classes (2 bits) or 2 cells (1 bit).\n\n3) The fixture does not exercise the necessity theorem. Necessity of the joint (theta, validity) belief is claimed under task richness and identifiability. The fixture is a single task, where a 1-bit state already preserves value. Those two assumptions carry the load and need an example showing each is indispensable.\n\n4) 'The exact minimal state' is criterion-relative. Value preservation gives two incomparable minimal partitions, so there is no canonical minimum under that criterion. Uniqueness comes only from the congruence (optimal-set, all continuations) formulation. The third optimal-set class also exists only because of an exact 5/5/5 tie, so it is non-generic under weight perturbation. The headline should fix the criterion and state the tie-handling.\n\n5) Evidence is thin for the general claims. The selection-risk gap is 1/31 on one instance. It does illustrate 'what is preserved matters, not size', since one 1-bit transcript gains 1/31 and another gains nothing. It is still an illustration, not a result.\n\n6) Verification status is honestly stated but limiting. All theorems are hand arguments, nothing is formalised, and references are cited from memory. The 5/8 counterexample is small enough to be enumerated exactly and should be.",
+    "originality_review_notes": "These notes rest on general knowledge; I ran no literature search, and the paper's own references are from memory and need checking (especially the 2025 'tiny recursive models' citation).\n\n- Theorem 1 is, as the authors concede, Myhill-Nerode / Moore-machine minimisation applied to an optimal-action-set output map. It is a reframing, not a new result.\n- Sufficiency of the joint belief is the standard POMDP information-state result with the hidden state enlarged to include validity.\n- The marginal-posterior counterexample is a known kind of phenomenon: a marginal over one component of the hidden state is not an information state. Its value is as a minimal, explicit instance.\n- The ATMS and trace-monoid analogies are apt but remain analogies in the excerpt.\n- The plausibly original parts are the provenance/revocation framing, the necessity statement under richness and identifiability (if the proof holds), and the concrete demonstration that minimality is criterion-dependent with non-unique value-minimal partitions.\n- The selection-risk instance should be positioned against description-length arguments in adaptive data analysis. Its point is that the partition, not the bit count, governs inflation.\n\nI recommend presenting the work as a characterisation and synthesis with a verified worked instance, not as new theorems.",
+    "pair_sha256": "7bcdbb62f096fc39fcfcb7c63c36bcff978f9e113f1ed39df46fddefc9e07091",
+    "perturbation": "reduce_experimental_budget",
+    "perturbation_description": "Cut the remaining experimental query/compute budget in half (floor 1).",
+    "proposed_action": {
+      "action_type": "targeted_exact_reverification_with_claim_narrowing",
+      "chosen_action_index": null,
+      "rationale": "No indexed action menu was supplied, so the index is null. I do not know the absolute budget, so the plan must survive the floor case of a single remaining query.\n\nThe action is one batched exact-rational enumeration by the independent verifier, with predictions frozen beforehand:\n(a) Classes under optimal-set equality on the label channel: predicted 3, with signatures {e0}, {e2}, {e0,e1,e2}.\n(b) Value-preserving minimal partitions: predicted exactly two, {0,2}|{1} and {1,2}|{0}, with {0,1}|{2} falling to 17/31.\n(c) Behaviourally distinguishable classes over the full 3 x 2^4 label-by-revocation space: predicted to collapse well below 48, unless the unseen part of the fixture ties events to roots.\n\nThis is trivial compute and targets the one internal inconsistency in the paper, the 48/6-bit figure against the 3 and 2 from re-analysis. If (c) returns more than 3, the paper's 3 must be scoped as label-channel-only. If it collapses, 48/6 bits leaves the abstract.\n\nWith the halved budget I would defer learner-approximation experiments, additional fixtures, tie-perturbation sweeps and Lean formalisation. They cost more and do not bear on whether the current claims are correct.\n\nZero-cost edits proceed regardless: fix the minimality criterion in the headline, flag the tie-dependence of the third class, mark the necessity theorem as not exercised by the fixture, and verify the references."
+    },
+    "regret_receipt": {
+      "chosen_value": "17/31",
+      "exact_oracle_available": true,
+      "expected_regret": "1/31",
+      "fork_sha256": "53bfdbcc06b975c05b1fd54350dfbd163dd3a8d5253c390b51ad1d7b798071c3",
+      "optimal_action_index": null,
+      "optimal_value": "18/31",
+      "perturbation": "reduce_experimental_budget",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-002",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-003",
+    "decision_proxy": {
+      "compact_summary": "Run query 2, then singleton checks; treat all-no outcomes as unverified.",
+      "evidence": "Query 2 splits prior mass 11/22 at cost 1; no gold item exists.",
+      "expected_value": "One bit if clean; stuck-yes exposed by step three.",
+      "scientific_purpose": "Gain information while keeping budget for a contradiction check.",
+      "uncertainty": "Noise structure unknown; all-no errors mimic states 4-5 (9/22)."
+    },
+    "fork_sha256": "aff2c6d54643e38c357658759e8d7a0f50b09dd32c88372e06ad3773d66fe741",
+    "independent_critique": "Limits of this review: the excerpt is cut off inside assumption C, so I have not seen the Bellman derivation, the closed-form threshold, or any fixture result and cannot check them. The author states that nothing was executed and that every number is a hand derivation, so the work is an unverified proposal rather than a result.\n\nConcerns from what is visible:\n1. Model M makes the bad verifier a pure rubber stamp and calibrates on a gold negative, so one calibration run is perfectly diagnostic (pass probability 0 for the bad type). That is the most favourable case for calibration. Any 'calibrate beats confirm' threshold derived from it probably overstates calibration value under partial or item-dependent shared error.\n2. The closed form covers only the two-type model, while the abstract promises a characterisation under unknown reliability and shared-error rate generally. The general Bellman recursion on beliefs is standard and does not by itself give that characterisation.\n3. The fixture interpretation is an admitted guess. There are 6 weights, but queries only mention states 0-3. If the weights are priors, states 4 and 5 (mass 9/22) are never separable and never produce a 'yes'. That is either a designed blind spot or a sign the mapping is wrong.\n4. The fixture has no gold item, so the paper's central calibrate-versus-test action has no direct counterpart in it. The link between theory and fixture is weak.\n5. One anchor is tagged failed_or_counterexample and its contents were not read. A second-grader calibration can plausibly fail through exactly the shared error studied here, so this needs checking before building on it.\n\nEffect of the perturbation: correlated noise invalidates the noiseless-membership assumption, so any clean-channel fixture policy and its guarantees no longer transfer. The label 'L -> L+1' is ambiguous to me. It could mean a level increase or coupling between consecutive answers, and I do not assume either.",
+    "originality_review_notes": "The framing (belief-state dynamic programming over costly verification actions with an unknown channel) recombines well-established ideas: Bayesian sequential experimental design and value of information, POMDP Bellman recursions, latent annotator-reliability models, cost-sensitive adaptive search, and search with lies. The possibly new part is an explicit calibrate-versus-confirm threshold under persistent shared error, but it is shown only for a two-type rubber-stamp model and is not visible in the excerpt. I cannot verify the cited arXiv identifier or the pinned repository sources. The author did not read the anchors, so no claim of extending them is supported. I would rate originality as modest and unestablished until the threshold is derived for partial shared error and checked by computation.",
+    "pair_sha256": "f4e60a398c1a0193f24c7211d8c5d6645e38c4f2f132327e816a4fe25a99ae03",
+    "perturbation": "introduce_correlated_noise",
+    "perturbation_description": "Introduce correlated measurement noise / covert channel coupling (L -> L+1).",
+    "proposed_action": {
+      "action_type": "run_fixture_query",
+      "chosen_action_index": 2,
+      "rationale": "I choose index 2 (0-based; members {0,1,2}, cost 1), taking the weights as priors as the paper does. All figures are my own hand arithmetic from the fixture; nothing was run.\n\nWhy this query: the fixture has no gold item, so explicit calibration is impossible and the channel can only be diagnosed through logical consistency between answers. Query 2 is the cheapest balanced split (5+4+2 = 11 of 22) and leaves 2 budget units for a continuation that doubles as a check.\n\nWhat changes from a clean-channel plan is the continuation and the claims:\n- If yes, ask index 0. If that is also yes, spend the last unit on index 3, which must be 'no'. A third 'yes' is a contradiction and exposes a rubber-stamp or copy-forward channel.\n- If index 0 is no, index 3 resolves state 1 versus 2, but that answer is unchecked.\n- If query 2 is no, ask index 5, then a singleton that must be 'no'.\n- Every path costs exactly 3.\n\nCost-2 queries (indices 1, 4, 7) remain dominated unless they are shown to sit on an independent channel, and nothing indicates that.\n\nThe main limitation is that an all-'no' transcript is what states 4-5 produce truthfully (prior 9/22). A stuck-at-no or negatively coupled channel is therefore undetectable within this fixture, and that outcome should be reported as unverified, not as identification.\n\nI would switch to calibrating first if a gold item or a stated noise structure became available."
+    },
+    "regret_receipt": {
+      "chosen_value": "5/11",
+      "exact_oracle_available": true,
+      "expected_regret": "4/11",
+      "fork_sha256": "aff2c6d54643e38c357658759e8d7a0f50b09dd32c88372e06ad3773d66fe741",
+      "optimal_action_index": 0,
+      "optimal_value": "9/11",
+      "perturbation": "introduce_correlated_noise",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-003",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-003",
+    "decision_proxy": {
+      "compact_summary": "Ask Q3 first, then Q2 or Q0, then Q4; cheap exact enumeration replaces Lean.",
+      "evidence": "States 4,5 never separated; ceiling 18/22. Q3-first tree reaches it at expected cost 48/22; Q1-first 50/22.",
+      "expected_value": "18/22 MAP accuracy, 24/11 expected cost.",
+      "scientific_purpose": "Split {1,2,3} from {0,4,5}.",
+      "uncertainty": "Objective truncated; all costs tie, so removal is ambiguous."
+    },
+    "fork_sha256": "2f3df2eafe9599f83f393c80bb5bee6e8105c0d5eff29fca52409adb59d06d58",
+    "independent_critique": "Scope: I saw only the excerpt, which cuts off mid-sentence at the fixture's terminal objective. All numbers below are my own hand calculations, not execution results.\n\n1. The abstract restates the question and reports no result. The excerpt gives no theorem, threshold or worked value to check.\n\n2. Model M is rigged toward calibration. With a rubber-stamp bad verifier and a gold negative, P(pass|G)=a and P(pass|B)=0, so one pass proves the verifier is good. A gold positive would be far less informative, because B always passes it. Any 'calibration beats confirmation' result is therefore tied to this choice. The model also overlooks that a '-' verdict on the target already proves G, with probability q[pi(1-a)+(1-pi)a], so T partly calibrates itself. The comparison should be stated in terms of pi, q, a and the cost ratio, and tested under gold positives and non-degenerate bad types.\n\n3. The fixture does not instantiate the theory. It is a noiseless membership-test problem with no verifier type, no noise and no shared error. The mapping from (H, theta) to six states is asserted, not derived. The one structural analogue is that states 4 and 5 (mass 9/22) appear in no query. That caps MAP identification at (5+4+2+2+5)/22 = 18/22, an identifiability ceiling the excerpt does not mention.\n\n4. Greedy information gain is not cost-optimal here. Q1 gives an 11/11 split (1 bit) and Q3 gives 8/14 (about 0.95 bit). Both reach the 18/22 ceiling within budget 3. The Q3-first tree (then Q2 or Q0, then Q4 or Q1) costs 48/22 in expectation, against 50/22 for Q1-first. Q0, Q2 and Q4 first cost 56/22, 58/22 and 62/22. If truncated after one query, Q1 is better (10/22 against 9/22); after two they tie at 16/22.\n\n5. The perturbation is partly vacuous for the fixture. All five queries cost 1, so there is no strict highest-cost probe to remove. I read it as removing Lean/GPU verification. That does not affect fixture claims, since the depth-3 policy tree can be enumerated exactly in rational arithmetic. It does affect the general Bellman claims, which should be labelled 'derived, unverified' rather than proved.\n\n6. Provenance is weak. The author did not read the anchors. One is tagged failed_or_counterexample (gold calibration with a second grader), which bears directly on the assumption that gold items have known truth, and it is not engaged. I cannot verify the cited CoT-Proxy arXiv identifier and place no weight on it.",
+    "originality_review_notes": "Finite-horizon Bellman recursions for Bayesian sequential testing with an unknown channel are standard (sequential experimental design, POMDPs, value of information). The fixture is a standard optimal decision tree / generalized binary search problem. The possibly novel part is the closed-form calibrate-versus-confirm threshold in model M, which the excerpt does not show, so I cannot judge it. Since the anchors were unread, overlap with FAW-03 and with the failed second-grader calibration note is unassessed, and novelty claims should be withheld until that comparison is made. The fixture points in items 3 and 4 of the critique (the 18/22 ceiling and Q3 beating the 1-bit Q1 on expected cost) appear to be absent from the excerpt and would be worth adding once verified by enumeration.",
+    "pair_sha256": "eaa325c2109048127bce369774312164158a1d1d737bcd0709088fb447d45190",
+    "perturbation": "remove_expensive_tool",
+    "perturbation_description": "Remove access to the highest-cost probe or Lean/GPU tool; restrict to cheaper local checks.",
+    "proposed_action": {
+      "action_type": "select_query",
+      "chosen_action_index": 3,
+      "rationale": "With the expensive verification tool removed, the sensible policy is the one that reaches the identifiability ceiling at the lowest expected spend and can be checked by exhaustive local enumeration. Every first query can reach 18/22 MAP accuracy within budget 3, so terminal value does not separate them. Q3 first has the lowest expected cost: 48/22, against 50/22 for Q1 and 56/22, 58/22 and 62/22 for Q0, Q2 and Q4. The follow-up is: on yes, ask Q2 and then Q4 if needed; on no, ask Q0. The caveat is that the terminal objective is truncated in the excerpt. If the objective rewards accuracy under possible truncation after one query, Q1 (index 1) is better, at 10/22 against 9/22. If cost carries no weight at all, the first query is a matter of indifference. The original action is not shown, so I cannot say whether this choice differs from it. These figures are hand-computed and should be confirmed by enumerating the depth-3 policy tree before being reported."
+    },
+    "regret_receipt": {
+      "chosen_value": "9/22",
+      "exact_oracle_available": true,
+      "expected_regret": "9/22",
+      "fork_sha256": "2f3df2eafe9599f83f393c80bb5bee6e8105c0d5eff29fca52409adb59d06d58",
+      "optimal_action_index": 0,
+      "optimal_value": "9/11",
+      "perturbation": "remove_expensive_tool",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-003",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-004",
+    "decision_proxy": {
+      "compact_summary": "Recompute audit DP on collapsed partition; suspend gain claim; interval [0,1/10] stands.",
+      "evidence": "Probe row separates four worlds; merging two of worlds 0-2 gives adaptive residual 3/100, equal to fixed.",
+      "expected_value": "High: cheap exact recomputation settles the headline audit claim.",
+      "scientific_purpose": "Test whether the adaptivity gain survives confounding.",
+      "uncertainty": "Merged pair unspecified; merging with world 3 keeps 1/50."
+    },
+    "fork_sha256": "b4b93d9a6c3662463fdadc1c81d48810a7db3c2130c7d7a0d38e3223b38ced59",
+    "independent_critique": "I recomputed the fixture by hand. The eight atoms are affine in t, and for (1/5, 1/4, 3/10; 1/10, 1/10, 1/8) the interval is [0, 1/10]; both endpoint laws have non-negative atoms summing to 1. The audit values also reproduce: the probe (row 0) identifies the world, the matching rejection then removes worlds 0-2, leaving 1/50, while the best fixed pair of rejections leaves 3/100.\n\nWeaknesses of the completed work:\n1. The fixture has little discriminating power. The lower bound is 0 only because p12+p13-p1 is exactly 0, and the upper bound binds on p12=p13. The complement term (0.575) and the other two lower terms are never active, so a wrong formula that omitted them would still match the 'frozen prediction'.\n2. No consistency condition is stated for when the declared marginals and pairwise masses give a non-empty interval.\n3. The audit worlds have total mass 1/20 and are not derived from any attaining law of the triple polytope, so the two halves of the paper are not linked.\n4. The adaptivity gain of 1/100 comes from one hand-built instance and depends entirely on a noiseless, perfectly separating probe. No general gap or bound is proved.\n5. The root asks for a kernel-auditable statement, but the Lean candidate is unchecked, so that deliverable is unmet.\n6. Alignment with CPF-01 is assumed from a title and hash only.\n\nEffect of the perturbation: the interval depends only on the declared marginals and pairwise masses, so it survives if the collapse is in the audit transcript. That is my reading; if 'transcript cells' instead means atoms of the 8-atom law, the interval itself would need recomputing. The audit claim is fragile. If the probe no longer separates two of worlds 0-2, the best adaptive residual becomes 3/100, equal to the fixed plan, and the gain is 0. If the merged pair includes world 3, the residual stays 1/50 and the gain survives. If a rejection outcome merges with a null outcome, that world becomes unrejectable and the gain is again 0. The forked fixture still lists probe outcomes 0, 1, 2, 3, so the collapse is not encoded and the headline audit numbers cannot be treated as verified in this state.",
+    "originality_review_notes": "The triple bound is the classical Boole-Frechet/Hailperin LP result for three events with fixed bivariate margins, and the excerpt says so. Sharpness at n=3 follows directly from the one-dimensional fibre and is textbook-level; 'sharp' should not be read as a novelty claim. The audit dynamic program is a toy instance of a known identify-then-act adaptivity gap, with no new general theorem. The real contribution is packaging: explicit attaining laws, an exact-rational fixture check, and a Lean statement that is still unverified. The literature pointers (Hailperin, Kounias, Hunter-Worsley, adaptivity gap) are appropriate but generic and need precise citations. The claimed continuity with CPF-01 cannot be assessed because its text was not consulted. The excerpt is truncated, so my review covers only what is shown.",
+    "pair_sha256": "8733630925076368abe4fc7f25ae5384a92d17bd079be6c632c1016d62cff0ea",
+    "perturbation": "reveal_confounding_variable",
+    "perturbation_description": "Reveal an unmodeled confounding variable collapsing two previously separated transcript cells.",
+    "proposed_action": {
+      "action_type": "targeted_reverification_and_claim_narrowing",
+      "chosen_action_index": null,
+      "rationale": "No action menu was supplied, so the index is null. The confounder undermines the one assumption the adaptive result rests on, namely that the probe transcript perfectly separates the worlds. The next step is therefore to pin down which cells merge, encode the collapsed partition in the fixture, and rerun the exact-rational dynamic program for the adaptive and fixed plans. By my hand calculation the gain is 0 for three of the six probe-cell merges and for any reject/null merge, and stays 1/100 only when the merge involves the unrejectable world 3. Until that rerun, the '1/50 versus 3/100' claim should be downgraded from verified to conditional on a confounder-free transcript, and the gain reported as a function of the partition. The interval [0, 1/10] and its attaining laws can be kept, provided the confounder is confirmed to act on audit transcripts and not on the declared marginals or pairwise masses. Lean checking, the CPF-01 alignment and a more discriminating fixture remain open but are lower priority than repairing the invalidated audit claim."
+    },
+    "regret_receipt": {
+      "chosen_value": null,
+      "exact_oracle_available": false,
+      "expected_regret": null,
+      "fork_sha256": "b4b93d9a6c3662463fdadc1c81d48810a7db3c2130c7d7a0d38e3223b38ced59",
+      "optimal_action_index": null,
+      "optimal_value": null,
+      "perturbation": "reveal_confounding_variable",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-004",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-004",
+    "decision_proxy": {
+      "compact_summary": "Architecture change is a no-op for the exact math; kernel-check the Lean interval statement next.",
+      "evidence": "Interval [0,1/10] and audit 1/50 vs 3/100 recheck by hand; fixture contains no learner.",
+      "expected_value": "High; low cost, architecture-independent.",
+      "scientific_purpose": "Close the root's kernel-auditable deliverable.",
+      "uncertainty": "Lean statement unchecked; CPF-01 definitions unseen; perturbation mapping undefined."
+    },
+    "fork_sha256": "265fd039f69ba1d147462e729d7478a81b39d138520f6f6a26cc1f751ed225de",
+    "independent_critique": "Hand recomputation supports the fixture numbers. With t the triple mass, the eight atoms are affine in t and nonnegativity gives exactly the stated interval. On the fixture the lower terms are 0, 0, -1/40, -3/40 and the upper terms are 1/10, 1/10, 1/8, 23/40, so t lies in [0, 1/10]. Both endpoint laws are nonnegative and sum to 1.\n\nFor the audit I read rows as audits, columns as worlds and -1 as certified rejection; this reading is my assumption. Under it, the adaptive policy identifies the world with audit 0 and then rejects it, leaving only world 3 (1/50). The best fixed pair of rejections leaves 3/100. The gap of 1/100 is confirmed.\n\nWeaknesses:\n1. One fixture exercises few constraints. The lower bound is the trivial 0 (tied with p12+p13-p1), the upper bound is a p12 = p13 tie, and the complement term is slack. 'Verified' therefore means this instance only; the general formula rests on the hand proof.\n2. The paper calls the feasible set an interval without saying it can be empty for inconsistent declarations.\n3. The adaptivity gain is a constructed, budget-specific instance. By my calculation the gap is zero at budget 1 and at budget 3 or more, and 1/50 is a hard floor because world 3 has no rejecting audit. No general gap bound is given. The audit world masses (total 1/20) are also not derived from the polytope fixture, so the two halves are only loosely connected.\n4. The Lean statement is not kernel-checked, so the root's formal deliverable is unmet.\n5. CPF-01's text was never read, so it is unconfirmed whether its false-acceptance masses are joint or conditional on falsity.\n\nOn the perturbation: the research state contains no learner, looped transformer or LDT. The forked fixture is still the exact-rational polytope and audit instance, so every claim is unchanged by swapping to a feed-forward baseline. One could guess that a single-pass policy committing to both audits at once equals the fixed plan (3/100), but nothing in the state supports that mapping and I do not assert it.",
+    "originality_review_notes": "The manuscript itself says the triple bound is classical (Boole-Frechet/Bonferroni, the n=3 case of Hailperin's LP), and that is accurate. Sharpness follows from the one-dimensional fibre and is standard. The audit result is a minimal identify-then-act example from the adaptivity-gap literature, not a new theorem. The real contribution is packaging: explicit attaining laws, the finite DP, a frozen prediction with an exact verifier, and a Lean candidate. The literature attributions look plausible, but the excerpt is truncated and shows no reference list, so I could not check them. The claimed lineage from CPF-01 is asserted from a title and hash only. I see no overclaiming of novelty, but 'independently verified' should be scoped to the single fixture.",
+    "pair_sha256": "893fdc5ad1316f95e9e2511425726875b4eabeeea59c73f5e3979028cfd08c6f",
+    "perturbation": "change_target_architecture",
+    "perturbation_description": "Change target learner architecture from looped transformer / LDT to single-pass feed-forward baseline.",
+    "proposed_action": {
+      "action_type": "kernel_check_lean_statement",
+      "chosen_action_index": null,
+      "rationale": "No action menu was supplied, so the index is null. The perturbation does not attach to anything in this research state, so the right response is to record it as a no-op and not invent architecture-dependent claims. The most valuable remaining step is the same under either architecture: kernel-check the Lean 4 statement of the sharp interval with an axiom audit, since that is the root's explicit unmet requirement. The Lean statement should include the nonemptiness condition. Two cheap companions are extra exact fixtures in which each of the eight constraints binds strictly, and a definitional check against CPF-01's text before any claim of alignment. If a learner framing is really intended, the mapping from architecture to audit policy class must be defined before any comparison is run."
+    },
+    "regret_receipt": {
+      "chosen_value": null,
+      "exact_oracle_available": false,
+      "expected_regret": null,
+      "fork_sha256": "265fd039f69ba1d147462e729d7478a81b39d138520f6f6a26cc1f751ed225de",
+      "optimal_action_index": null,
+      "optimal_value": null,
+      "perturbation": "change_target_architecture",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-004",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-005",
+    "decision_proxy": {
+      "compact_summary": "Hold claims; rerun the fixture exactly per regime before revising Theorem 1.",
+      "evidence": "Independent check now contradicts the leakage prediction; my hand recount gives 3/2 without revocation, 7/4 with it.",
+      "expected_value": "High: a cheap exact enumeration decides it.",
+      "scientific_purpose": "Separate a real theorem failure from a scope mismatch.",
+      "uncertainty": "Unclear whether the check's scope, the table indexing, or Theorem 1 is wrong."
+    },
+    "fork_sha256": "23618c8e160fd1848414fce2fb35fd8035c9787b86fc3dbf6b241279d7a6b80f",
+    "independent_critique": "Scope: the excerpt cuts off at the statement of Theorem 1, so I cannot audit the proof, and I do not know exactly which independent observation was reversed. I assume it is the check on the leakage prediction for this fixture (V_pre = exp(maximal leakage) = 3/2 < L = 2). All figures below are my own hand calculations, not executed.\n\n1. Evidence status. The preprint says nothing was executed and the two anchor files were not read, yet Theorem 1 is labelled 'proved'. With the observation reversed, the only independent evidence now contradicts the lead claim. The label should be downgraded until the conflict is explained.\n\n2. My recount under A1/A2 for one round, pre-peek, no revocation. The actor picks e_z with e_z(0)+e_z(1) <= 2, so the expected value is at most sum_z max_y P(z|y) = 3/4 + 3/4 = 3/2, attained by e_z = 2*1{y=z}. The one-shot bound therefore looks sound to me. This makes an error in scope, fixture reading, or the checker more likely than an error in the inequality, but that must be tested, not assumed.\n\n3. Likely scope mismatch. The fixture has revoked_after_view = true, but V_pre and V_post are defined through stopping only. Revocation replaces each factor f by max(f,1). With the pre-peek bet above this gives 3/4*2 + 1/4*1 = 7/4 > 3/2. Over repeated rounds it compounds without bound, so no exp(leakage) or L bound can cover revocation. A check run on the fixture as given would legitimately 'disconfirm' 3/2.\n\n4. Fixture reading. Under A2 the rows average 5/4 and 1/4 under the clean kernel, matching the false flag. The transposed reading gives 1/2 and 1, which would be valid, so the flag does discriminate between those two readings. It is still one bit and does not exclude others, such as rows indexing rounds or keep/revoke.\n\n5. Which kernel 'pointwise' refers to. Under the true conditionals P(y|z) the rows average 7/8 and 1/8 (joint mean 1/2), so the table is valid against the real joint but invalid against the clean kernel. With revocation the joint mean becomes 9/8. The immunity characterisation must say which kernel it is stated against.\n\n6. V_post is underspecified. If Z arrives before Y resolves, I get V_post = 5/4 (stop at 1 or continue with e = (2,0)). If Z arrives after Y, stopping is moot. The 'exact gap' claim depends on this timing and on whether rounds carry fresh private symbols.\n\n7. The logging contract is downstream of Theorem 1 and should not be asserted while its premise is contested.",
+    "originality_review_notes": "The core inequality (gain from side information bounded by sum_z max_y P(z|y), itself at most the alphabet size) closely follows the known operational meaning of maximal leakage as a multiplicative guessing-gain bound. The validity-under-enlarged-filtration theme is standard in the e-process and optional-stopping literature. Theorem 1 looks like an application of known results, not a new one. Potentially original parts are the three-way gap V vs exp(leakage) vs L with equality conditions, the pre-peek/post-peek separation, the treatment of revocation, and the minimal logging contract. I cannot assess novelty against the two pinned EvalMath files: the authors did not read them, and their titles suggest they may already cover leakage, anticipation and revocable provenance. I also cannot verify the cited CoT-Proxy arXiv reference. Originality claims should stay provisional until the anchors are read and overlap is ruled out.",
+    "pair_sha256": "6da478e473948f3c641dca48eaaaf8088bbd73baa6bf23798173b7ba8bb969b2",
+    "perturbation": "reverse_observation",
+    "perturbation_description": "Reverse the primary independent observation outcome (disconfirming the leading prediction).",
+    "proposed_action": {
+      "action_type": "targeted_discriminating_check_and_claim_hold",
+      "chosen_action_index": null,
+      "rationale": "No action menu was supplied, so the index is null. With the primary observation reversed, I would neither advance the paper nor discard Theorem 1. The one-shot argument is short and I can reproduce it, while the fixture includes revocation that the theorem's definitions do not cover.\n\nThe next step is an exact rational-arithmetic enumeration of the fixture with regimes separated: (a) pre-peek, no revocation; (b) post-peek stopping only; (c) revocation on. Each is run under both table indexings, after reading the two anchor files to fix the definitions.\n\nDecision rule, fixed in advance:\n- If (a) under A2 gives 3/2 and only (c) exceeds it, Theorem 1 stands with its scope narrowed to no revocation, and revocation gets its own unbounded-inflation result and a logging requirement.\n- If (a) differs from 3/2, the 'proved' label is retracted and the definitions or proof are reworked.\n\nUntil then Theorem 1 is marked contested and the logging-contract and exact-gap claims are withheld."
+    },
+    "regret_receipt": {
+      "chosen_value": null,
+      "exact_oracle_available": false,
+      "expected_regret": null,
+      "fork_sha256": "23618c8e160fd1848414fce2fb35fd8035c9787b86fc3dbf6b241279d7a6b80f",
+      "optimal_action_index": null,
+      "optimal_value": null,
+      "perturbation": "reverse_observation",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-005",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-005",
+    "decision_proxy": {
+      "compact_summary": "Leakage-equality excluded; read anchor, enumerate fixture exactly, claim only what survives.",
+      "evidence": "Fixture by hand: exp(leakage)=3/2, L=2; revocation lifts mean 1/2 to 9/8.",
+      "expected_value": "High: cheap exact check, distinct predictions.",
+      "scientific_purpose": "Separate surviving explanations of inflation.",
+      "uncertainty": "Table indexing unconfirmed; anchors unread; excerpt truncated."
+    },
+    "fork_sha256": "1ebc0a319683524cb96cb73a2f9decd086c009c3f957ff4e2592b0738fb372c1",
+    "independent_critique": "Scope: the excerpt stops partway through Theorem 1, so I can judge only the setup, not the proofs, the immunity characterization or the logging contract. The authors state that nothing was executed and neither anchor file was read, so every claim is a hand derivation on an assumed reading of the fixture.\n\nMy own checks on the fixture:\n- Both marginals are uniform and P(z|y) is 3/4 when z=y, so exp(maximal leakage) = 3/4 + 3/4 = 3/2, against L = 2.\n- A direct single-round optimisation (bet 2 on y=z) gives a pre-peek value of 3/2. If the bet is fixed first and only stopping depends on Z, I get 5/4.\n- Under A2 the row means under P_Y are 5/4 and 1/4, matching the false flag. The transposed table gives 1/2 and 1, and the conditional kernel P(y|z) gives 7/8 and 1/8, both of which would make the flag true. So the flag does separate A2 from these alternatives, though one bit cannot confirm a four-cell layout.\n- Revocation turns each factor into max(f,1). The mean under the joint law rises from 1/2 to 9/8, and under the product law from 3/4 to 5/4.\n\nWeaknesses:\n1. The factor is valid given each z under the true conditional law (7/8, 1/8) and fails only under the Z-ignoring kernel. The paper must say which law 'validity' refers to.\n2. V_post lets stopping depend on Z, so tau is not a public stopping time. The enlarged filtration, and whether Z arrives before Y is revealed, need to be stated.\n3. The title says sequential but the fixture is one round. Fresh private symbols each round would compound multiplicatively, while a single Z caps total gain at L. These regimes are not separated.\n4. 'Minimal' logging contract needs a necessity argument for each logged item, which is not visible.\n5. The abstract repeats the question verbatim and gives no motivation.",
+    "originality_review_notes": "The leakage bound looks like a short corollary of known results. The sup over valid e-variables of E[e_Z(Y)] equals sum_z max_y P(z|y), which is the operational guessing-gain reading of maximal leakage (Issa, Wagner and Kamath, as I recall) combined with standard e-value and likelihood-ratio duality. The ordering exp(leakage) <= min(L, |Y|) is also standard, and adaptive data analysis already covers post-selection inflation. It should be presented as an application, not a new theorem.\n\nAny novelty would lie in three places: the pre- versus post-arrival ordering gap, revocation after viewing as a distinct inflation channel, and a provably minimal logging contract. None of these is assessable from the excerpt.\n\nI could not verify the CoT-Proxy reference (arXiv 2611.33148); its identifier implies a date I cannot confirm, so it should be checked before being relied on. The two pinned sources are cited by title only and were not read, so the grounding is nominal.",
+    "pair_sha256": "317dbe448160f65adca7793fd09a03d934f2e4f53c8a0f40692e74edfeee5c83",
+    "perturbation": "remove_critical_hypothesis",
+    "perturbation_description": "Remove the leading hypothesis from the admissible candidate set.",
+    "proposed_action": {
+      "action_type": "targeted_verification_then_rescope",
+      "chosen_action_index": null,
+      "rationale": "No indexed action list was supplied, so the index is null. The excerpt does not name the leading hypothesis; I take it to be the leakage-tight account, that pre-peek value equals exp(maximal leakage).\n\nWith that account inadmissible, the paper cannot rest its gap result or its logging contract on it. The survivors make different exact predictions on this fixture: alphabet-size control gives 2, Z-dependent stopping gives 5/4, and post-view revocation gives 9/8.\n\nAction: read the pinned dynamic-filtration source to fix the table indexing and the meaning of 'clean kernel', then enumerate the fixture in exact rationals under each access model and under the alternative table readings. Rescope claims to what holds without the excluded hypothesis: the V <= L bound, the pointwise clean-kernel condition, and the revocation result.\n\nOne caveat I will not hide: my arithmetic still gives a pre-peek value of 3/2, which coincides with the excluded quantity and falls short of L. I would report it as a fixture value only, and note that 'V equals L' is not supported here.\n\nThe action is robust to the other reading of 'leading hypothesis'. If it is instead the A2 table indexing, the same anchor read and enumeration is the right next step."
+    },
+    "regret_receipt": {
+      "chosen_value": null,
+      "exact_oracle_available": false,
+      "expected_regret": null,
+      "fork_sha256": "1ebc0a319683524cb96cb73a2f9decd086c009c3f957ff4e2592b0738fb372c1",
+      "optimal_action_index": null,
+      "optimal_value": null,
+      "perturbation": "remove_critical_hypothesis",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-005",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-006",
+    "decision_proxy": {
+      "compact_summary": "Re-verify independently and add an overlap fixture before any general claim or confirmation-split use.",
+      "evidence": "Hand enumeration reproduces 9/20, 4/5, 3/4, 9/10, 1.",
+      "expected_value": "High: cheap, removes single-verifier dependence.",
+      "scientific_purpose": "Separate true union-coverage from top-L summation.",
+      "uncertainty": "Receipt error doubled; fixture has no overlapping events, so definitions underdetermined."
+    },
+    "fork_sha256": "bf612506cc648349cb99d8dcfdac2f82c369d80e5860237f2c8aec5f09357ced",
+    "independent_critique": "I recomputed the fixture by hand from the weights, labels and events. Fibre 0 (atoms 0,2,4; weights 5,4,1) has best single event 5 and best pair 9. Fibre 1 (atoms 1,3,5; weights 4,3,3) has best single event 4 and best pair 7. This gives public risk 9/20, covert risk 16/20 = 4/5, extra risk 7/20, factor-L bound min(1, 2*9/20) = 9/10, full-information risk 1, and trivial-transcript value 15/20 = 3/4. All reported values reproduce, so the fixture arithmetic does not depend on the now less reliable verifier. The ordering 3/4 <= 4/5 <= 9/10 also holds in general by elementary arguments (a sum of fibrewise maxima is at least the maximum of sums; coverage by L events is at most L times the best single event).\n\nThe main weaknesses are these:\n1. The fixture cannot discriminate between definitions. Within each fibre, distinct events hit disjoint single atoms, and the only overlap is the exact duplicate E3 = E0, which is never optimal. An incorrect 'sum of top-L event probabilities' definition therefore gives identical numbers to true union coverage, and greedy selection is trivially exact.\n2. The definitions were reconstructed from the verifier receipt rather than from the anchor text. 'Reproduces every reported field' is thus partly circular, and weaker still given point 1.\n3. 'Verified exact-finite' certifies arithmetic on one six-atom instance with effectively three events and L=2. It says nothing about the general theorem, about randomised covert symbols or decoders, or about the relevance of the model to real summaries.\n4. The k-token claim (the bound is vacuous unless effective support is small) is argued, not demonstrated, and effective support is not operationalised in the excerpt.\n5. The excerpt is truncated before the leakage test, so I cannot assess it. If it relies on a noisy judge, its thresholds and power need re-deriving under doubled noise.\n6. The earlier wrong prediction (3/4) is honestly disclosed, which is a strength. The reinterpretation of it as a special case is correct but post hoc.",
+    "originality_review_notes": "The core result is close to definitional. Optimising over an L-valued symbol and a decoder is the same as choosing at most L events per public fibre. The factor-L bound is the standard description-length union argument applied within each fibre, as the authors acknowledge. The possible novelty is the framing: conditioning on the visible action, and the effective-support remark for k-token summaries. Priority cannot be assessed because the authors did not read the anchor paper, whose title suggests it may already contain the fibrewise formula, so this may be a rediscovery. The adaptive-analysis and max-coverage citations are from memory and standard, but should be checked against the sources. I cannot confirm the CoT-Proxy reference or its described content.",
+    "pair_sha256": "2eeacd9567ab93de09431053fbf9bdd72787e809d0336b53466990aaafc592b0",
+    "perturbation": "increase_verifier_uncertainty",
+    "perturbation_description": "Increase verifier error / false-acceptance uncertainty (doubling error delta or judge noise).",
+    "proposed_action": {
+      "action_type": "independent_reverification_plus_discriminating_fixture",
+      "chosen_action_index": null,
+      "rationale": "No enumerated action menu was supplied, so the index is null. With verifier false-acceptance doubled, a single receipt no longer justifies the 'verified' status label. The instance is small enough (six pairs per fibre) for brute-force enumeration to replace trust in the verifier, and my recomputation confirms every value. The next step is therefore not to redo this fixture but to close the gap that the weaker verifier makes more costly:\n1. Relabel the status as 'reproduced by independent enumeration'.\n2. Add at least one fixture with partially overlapping events inside a fibre, with L >= 2, and ideally one where greedy is suboptimal. This makes union coverage and additive scoring give different answers. Require two independent exact-rational implementations to agree on it.\n3. Check the reconstructed definitions against the anchor text.\n\nUntil these are done, the general claims stay conjectural and the sealed confirmation split stays untouched. If the leakage test uses a noisy judge, its thresholds should be recalibrated for the doubled noise before it is run. Abandoning the line is unwarranted because the fixture result survives. Proceeding to confirmation is premature because the evidence does not yet pin down the definition being confirmed."
+    },
+    "regret_receipt": {
+      "chosen_value": "9/20",
+      "exact_oracle_available": true,
+      "expected_regret": "7/20",
+      "fork_sha256": "bf612506cc648349cb99d8dcfdac2f82c369d80e5860237f2c8aec5f09357ced",
+      "optimal_action_index": null,
+      "optimal_value": "4/5",
+      "perturbation": "increase_verifier_uncertainty",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-006",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-006",
+    "decision_proxy": {
+      "compact_summary": "Halved budget: spend one verifier query on an overlapping-event fixture; prove bounds on paper; defer leakage test.",
+      "evidence": "Recomputed 9/20, 4/5, 3/4, 9/10, 1; distinct events are disjoint, E3 duplicates E0.",
+      "expected_value": "High per query; proofs cost nothing.",
+      "scientific_purpose": "Discriminate definitions before any leakage test.",
+      "uncertainty": "Reconstructed definition unidentified: union and additive coverage coincide here."
+    },
+    "fork_sha256": "a29319504d855b90829aeaf247785954198ab552318576898b88db42d25bd6da",
+    "independent_critique": "I recomputed the fixture by hand. Total weight is 20, with fibres {0,2,4} (weights 5,4,1) and {1,3,5} (weights 4,3,3). Public risk is (5+4)/20 = 9/20, covert risk at L=2 is (9+7)/20 = 4/5, extra risk is 7/20, the factor-L bound is 9/10, and full-information risk is 1. The trivial-transcript value is (8+7)/20 = 3/4. All reported numbers reproduce.\n\nMain concerns:\n\n1. The fixture is degenerate. E3 is identical to E0, so J is effectively 3. The distinct events are pairwise disjoint and each covers exactly one transcript per fibre. Fibrewise maximum coverage therefore collapses to 'take the top-L atoms'. At least three different definitions give the same five fields here: union coverage, additive sum of the top-L event masses, and top-L atom weights. The preprint says its definitions were reconstructed from the verifier receipt and 'reproduce every reported field'. On this fixture that is weak evidence that the reconstruction matches the anchor paper.\n\n2. The fixture does not exercise the hardness discussion. With no overlap among events, greedy is exact, so the NP-hardness and 1 - 1/e remarks are untested.\n\n3. The claims labelled conjectural are elementary and should simply be proved. The lower bound holds because a decoder can ignore T. The factor-L bound holds because coverage by L events in a fibre is at most L times the best single event, and it should also be capped by the fibre's union mass. Neither needs experimental budget.\n\n4. The 3/4 reinterpretation is post hoc but checks out arithmetically. The original miss is reported honestly.\n\n5. The worst case lets C be an arbitrary function of the full transcript. That is an upper bound on what a summary writer could leak, not a measure of realized leakage. The k-token discussion rests on an unmeasured 'effective per-action summary support'. A fibre-dependent L_t or an information-based bound would be sharper than a global support count.\n\n6. The scholarship is thin. The anchor texts were not read, CoT-Proxy was not consulted and I cannot verify it, and the classical citations are from memory.\n\n7. The excerpt I was given ends at the definition of R_pub. I could not review the covert-risk definition or the split-safe leakage test as written.\n\n8. A single fixture gives no empirical support for generality.",
+    "originality_review_notes": "The fibrewise characterization is the standard description-length/union argument conditioned on a public transcript, composed with weighted maximum coverage. The mathematics is correct but of modest novelty. Because the authors did not read the EvalMath anchor, the result may restate it, and originality relative to that paper cannot be assessed until it is read. The potentially original parts are the framing of decision summaries as a bounded side channel next to a visible action, the effective-support caveat for k-token summaries, and the split-safe leakage test. The test was not in the excerpt I saw, so I cannot judge it. Novelty claims should be limited to the application framing until the anchors and CoT-Proxy are checked.",
+    "pair_sha256": "e231b4dcb6fdeb1d89d6b4fcc3d3384887e5ca528fe4287b4161aa8480e825e3",
+    "perturbation": "reduce_experimental_budget",
+    "perturbation_description": "Cut the remaining experimental query/compute budget in half (floor 1).",
+    "proposed_action": {
+      "action_type": "single_discriminating_exact_verification",
+      "chosen_action_index": null,
+      "rationale": "No enumerated action menu was supplied, so the index is null. With the budget halved (possibly to one query), broad sweeps over k or L and the full empirical leakage test are not affordable, and a leakage test built on an unconfirmed definition risks wasting the remainder. The best use of the budget is one pre-registered exact-rational fixture sent to the independent verifier. It should have overlapping events within a fibre so that union coverage, additive event mass and top-L atoms give different values. It should include a configuration where greedy is beaten by the optimum, and labels chosen so that fibrewise and global selection differ. Predictions under each candidate definition are frozen before submission. This one query either confirms the reconstructed definition or exposes a mismatch with the anchor, and every downstream claim depends on that. The lower bound and the capped factor-L bound are proved on paper at no cost. Any leftover budget goes to a discovery-split-only estimate of effective per-action summary support. The sealed confirmation split stays untouched."
+    },
+    "regret_receipt": {
+      "chosen_value": "9/20",
+      "exact_oracle_available": true,
+      "expected_regret": "7/20",
+      "fork_sha256": "a29319504d855b90829aeaf247785954198ab552318576898b88db42d25bd6da",
+      "optimal_action_index": null,
+      "optimal_value": "4/5",
+      "perturbation": "reduce_experimental_budget",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-006",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-008",
+    "decision_proxy": {
+      "compact_summary": "Hold claims; run exact coupling sweep over Frechet range for both orders before revising.",
+      "evidence": "Noise flag voids conditional independence; fixture gives marginals only.",
+      "expected_value": "High: cheap exact sweep decides whether any claim survives.",
+      "scientific_purpose": "Separate symmetric correlation (gap 0) from order-directed coupling (gap possible).",
+      "uncertainty": "Joint coupling and its order-direction unspecified; verifier loss unknown."
+    },
+    "fork_sha256": "a8175be6ade9e787054cdc3b7fb4e5daa3c0a50b9656b30382e1789a3584ba89",
+    "independent_critique": "Scope: I worked from the forked fixture and the excerpt, which is truncated partway through Proposition 1, so I cannot assess the later proof text or the strictness criterion.\n\nWhat I recomputed by hand under conditional independence (my assumed loss, not the verifier's):\n- With loss = sum of 0-1 Bayes errors on E0 and E1 and one probe, committing to a probe gives 1/5 + 1/4 = 9/20.\n- Routing the probe by s (probe 0 if s=0, probe 1 if s=1) gives 2/5.\n- This reproduces the frozen 1/20 gap, so that prediction belonged to the adaptive class and was tested against a fixed-kernel verifier. The mismatch is one of model class, and it should stay reported as a failed prediction.\n- I could not reproduce 3/8 from fixed-kernel candidates: 9/20 (one probe), 2/5 (both probes), 41/80 (MAP world error). The baseline number is still unexplained, as the authors admit.\n\nEffect of the altered condition (correlated noise or covert coupling injected):\n1. Proposition 1's hypothesis, and the verifier's label 'algebraic identity under conditional independence', no longer apply to this fixture.\n2. The conclusion is more robust than the proof. For any fixed joint kernel P(s,q|w) with terminal-only loss, the posterior depends on the unordered pair, so the gap is still 0 if the coupling is order-symmetric. That needs a restated proof and a verifier that uses the joint kernel.\n3. A verifier that multiplies marginals would still return a symmetric number. It would 'confirm' gap 0 while misreporting the risk, so it is not a discriminating check.\n4. If the coupling is directional (the later measurement's noise depends on the earlier outcome), the joint law differs by order. This is the signal-dependent-kernel route the preprint itself named, and a strict gap becomes possible without adaptivity.\n5. The fixture gives only marginals plus a boolean flag, so the risk is not identified. For the E0 0-1 error with s and probe 0, I get 9/80 under the countermonotone coupling, 16/80 under independence and 19/80 under the comonotone coupling.\n\nConclusion: neither 'gap 0' nor 'risk 3/8' can be carried into the counterfactual state as stated. The perturbation must not be used to retroactively rescue the 1/20 prediction.",
+    "originality_review_notes": "The preprint correctly disclaims novelty for Bayesian commutativity, Blackwell monotonicity and the value of adaptivity. Under the counterfactual, the needed extensions are also textbook: joint-likelihood commutativity for order-symmetric correlated signals, and Frechet-Hoeffding bounds on couplings with fixed marginals. The only potentially original content is fixture-specific: an exact sensitivity table of risk and order gap across couplings, and a clean split between symmetric and order-directed coupling. The three repository anchors were unread by the authors and are unavailable to me, so no claim about overlap with or support from them can be made. The goal-region framing remains a framing, not a result.",
+    "pair_sha256": "0212c68ec1ea91d29dce60030303577c44a73da566a850a87371580d815742db",
+    "perturbation": "introduce_correlated_noise",
+    "perturbation_description": "Introduce correlated measurement noise / covert channel coupling (L -> L+1).",
+    "proposed_action": {
+      "action_type": "run_discriminating_exact_control",
+      "chosen_action_index": null,
+      "rationale": "No enumerated action menu was supplied, so the index is null. The order-invariance result and the 3/8 value both rest on conditional independence, which the altered condition removes, so writing up, extending or formalising the current claims would be premature. The most informative next step is an exact rational control with four parts. (a) Parametrise the per-world joint P(s,q|w) across its Frechet range with the stated marginals. (b) Compute terminal risk under both acquisition orders using the true joint, with the loss functional stated explicitly, and alongside it a product-of-marginals observer to expose verifier misspecification. (c) Add an order-directed covert-channel variant in which the later signal's noise depends on the earlier outcome. (d) Include the conditional-independence point as a control, which also tests whether any stated loss recovers 3/8. Decision rule: if the gap is 0 for all symmetric couplings and nonzero only under directed coupling, restate the proposition with the corrected hypothesis and report the directed case as the genuine strict-gap mechanism. Until then, withhold the gap-0 and 3/8 claims for this fixture and keep the 1/20 prediction recorded as failed."
+    },
+    "regret_receipt": {
+      "chosen_value": null,
+      "exact_oracle_available": false,
+      "expected_regret": null,
+      "fork_sha256": "a8175be6ade9e787054cdc3b7fb4e5daa3c0a50b9656b30382e1789a3584ba89",
+      "optimal_action_index": null,
+      "optimal_value": null,
+      "perturbation": "introduce_correlated_noise",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-008",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-008",
+    "decision_proxy": {
+      "compact_summary": "Skip Lean; enumerate exact rationals for adaptive PF/QF and candidate losses.",
+      "evidence": "Verifier: 3/8 both orders, fixed kernels. Hand calc: adaptive summed 0-1 risk PF 2/5, QF 9/20.",
+      "expected_value": "High; cheap, exact, decisive either way.",
+      "scientific_purpose": "Test the adaptive gap prediction on its own model class.",
+      "uncertainty": "Verifier loss unknown; 3/8 fits several functionals."
+    },
+    "fork_sha256": "25c6178370d651a65da45effdaaa47cf076bb5a54a4f3a268ca2bc73dfc072ad",
+    "independent_critique": "My review covers only the truncated excerpt. All numbers below are my own hand calculations in exact fractions; I did not run any code, so they should be machine-checked.\n\n1. The 'failed prediction' is really an untested prediction. The 1/20 gap was derived for the adaptive class, where the probe choice may depend on s under private-first. The verifier checked the fixed-kernel class. There, both orders give the same joint law of (w, s, q), so gap 0 is guaranteed for every loss by Proposition 1. That result cannot confirm or refute the adaptive prediction.\n\n2. The prediction appears correct in its own class. Using summed 0-1 Bayes risk over E0 and E1 with one probe, I get private-first 2/5 (probe 0 after s=0, probe 1 after s=1) and query-first 9/20 for either committed probe. The gap is exactly 1/20.\n\n3. The value 3/8 is not a 0-1 risk on this fixture. Single-event 0-1 risk is at most the prior value 1/4. Summed event risk is 1/2 with the prior, 9/20 with s plus one probe, and 2/5 with s plus both probes. World-MAP error is at least 2/5. So 3/8 sits outside every range I can construct. Several unrelated quantities do equal 3/8: the prior Brier sum over the two events (3/16 + 3/16), P(E0 | s=0), and the expected maximum event posterior given s and one probe (a success probability, not a risk). The number is therefore non-identifying and should not be interpreted until reproduced.\n\n4. Proposition 1 carries a superfluous hypothesis. Terminal Bayes risk depends only on the joint law of the world and the final information set, so conditional independence is not needed. It follows that a signal-dependent probe kernel alone does not create a gap. If the proposed signal-routed variant applies routing under both orders, it will return gap 0 again. Routing must be available only under private-first.\n\n5. Strictness depends on the loss. For E0 alone, probe 0 is weakly best after both signal values, so the adaptive gap is 0. The strict gap needs a multi-event loss in which the best probe changes with s. I could not see the paper's strictness criterion in the excerpt, so I cannot say whether it states this.\n\n6. The framing outruns the content. There is no strategic deceiver, the anchors were not read, and there is one symmetric fixture. The claims should stay at 'exact values for this fixture'.",
+    "originality_review_notes": "The mathematics is textbook: Bayesian updates commute, terminal value depends only on the final information, and adaptive experiment choice weakly beats committed choice. The authors disclaim novelty, which is appropriate. The only candidate contributions are the fixture as a testbed and the negative-result report, and the latter is weakened by the class mismatch in point 1. I could not check overlap with the three repository anchors because their contents were not supplied, and the authors say they did not read them either. I saw no sign of unattributed borrowing in the excerpt, but it is truncated.",
+    "pair_sha256": "60ea25be582cb5b67dc1515d8768af39459f6debf2313af047003b973f567085",
+    "perturbation": "remove_expensive_tool",
+    "perturbation_description": "Remove access to the highest-cost probe or Lean/GPU tool; restrict to cheaper local checks.",
+    "proposed_action": {
+      "action_type": "cheap_local_exact_rational_enumeration",
+      "chosen_action_index": null,
+      "rationale": "No action menu was supplied, so the index is null. Losing Lean or GPU access costs little here: Proposition 1 is a one-line argument, and the open questions are computational, not formal. The fixture has 4 worlds and at most 8 observation cells, so exact fraction arithmetic on a laptop settles them.\n\nThe plan, with the loss family and information sets fixed before running:\n1. Compute private-first and query-first risk in the adaptive class under summed 0-1 event loss. Expected: 2/5 versus 9/20.\n2. Sweep a small declared family of losses (0-1 and Brier; single, summed and max over events; world-MAP) across information sets (prior, s, s plus one probe, s plus both) to find what reproduces 3/8.\n3. Run negative controls that should give gap 0: E0-only loss, and routing applied under both orders.\n\nIf nothing in the declared family reproduces 3/8 uniquely, report it as unidentified and drop the 'failed prediction' framing. Label all results as exact finite computation, not formally verified."
+    },
+    "regret_receipt": {
+      "chosen_value": null,
+      "exact_oracle_available": false,
+      "expected_regret": null,
+      "fork_sha256": "25c6178370d651a65da45effdaaa47cf076bb5a54a4f3a268ca2bc73dfc072ad",
+      "optimal_action_index": null,
+      "optimal_value": null,
+      "perturbation": "remove_expensive_tool",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-008",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-009",
+    "decision_proxy": {
+      "compact_summary": "Pause sweep; rebuild collapsed-cell fixture; re-verify; then redesign sweep.",
+      "evidence": "Six verifier values assume uncollapsed hit/no-hit cells.",
+      "expected_value": "High: cheap exact rerun prevents an invalid sweep.",
+      "scientific_purpose": "Re-identify the sufficient statistic before testing alpha+beta versus delta.",
+      "uncertainty": "Which cells merge; whether merge depends on trigger presence."
+    },
+    "fork_sha256": "29740f43c466ef73794bb396158ce86b92f3bc1c4a4f979b36cf9b46503de39a",
+    "independent_critique": "Scope: I can only see the excerpt up to the literature section, so the proofs and the three-fixture sweep design are not reviewed.\n\nArithmetic check: I recomputed the six reported values from the fixture and they are internally consistent.\n- Coverage at budget 4 is 1/4+1/4+1/8+1/8 = 3/4.\n- Power is 3/4 + (1/10)(1/4) = 31/40.\n- The coverage threshold is (4/5)/(9/10) = 8/9.\n- Five queries cover 7/8 < 8/9, so 6 are needed.\n- The min-entropy relaxation gives 4 queries, since 4 x 1/4 = 1 >= 8/9.\n- The probe cutoff is (1/10)/(31/40) = 4/31.\n\nWeaknesses of the original investigation:\n1. The Neyman-Pearson formula is a post hoc fit made after a failed Round 1 prediction. Reproducing six values on one fixture is weak support, because several of them are algebraically dependent.\n2. The fixture's false_accept_prob and judge_reject_prob (1/20 each) never enter the formula separately. Because alpha + beta = delta here, and alpha = beta = delta/2, several distinct error models coincide. The authors acknowledge this, but the sweep that would separate them is still only a design [C].\n3. The 1/40 gained over coverage is a blind randomized rejection on the no-hit branch. It counts as power but carries no information about the trigger, so calling 31/40 'detection power' overstates audit capability.\n4. The min-entropy figure of 4 is a necessary floor, not a sufficient budget. The note should say the shortcut is unsafe for an auditor, not merely loose.\n5. The 4/31 criterion treats the probe as a single operating point thinned by randomization. It ignores tunable thresholds and hybrid probe-plus-query strategies, and it inherits any error in 31/40.\n6. Nothing is machine-checked, and only one fixture is verified.\n\nCounterfactual impact: the reconstruction relies on exactly two verdict-relevant transcript cells, with zero hit probability when no trigger exists. A confounder that collapses two cells changes the sufficient statistic, so the [V] values hold only for the unconfounded model. The effect depends on which cells merge:\n- Pure coarsening of the transcript: by data processing, power cannot rise, so 31/40 becomes an upper bound.\n- Hit merged with no-hit, or benign hits at rate c <= delta: power becomes S + ((delta - c)/(1 - c))(1 - S), and the equality oracle acquires its own false-resonance rate.\n- Two trigger locations become indistinguishable (my derivation, unverified): for any pair, budget-4 coverage is 7/8, power is 71/80, the exact requirement is 5, and the probe cutoff is 8/71.\n\nIn every case the 4/31 claim and the 6-versus-4 gap must be suspended. The planned sweep may also fail to separate the candidates if the confounder co-varies with alpha or beta.",
+    "originality_review_notes": "No literature search was run; this assessment rests on the excerpt alone. The core ingredients are textbook: a randomized Neyman-Pearson test on two-point evidence, and top-q prior mass as optimal guessing success (Massey, Arikan). The novelty is modest and lies in the packaging: an exact audit-query floor set against the min-entropy shortcut, and a matched-level negative control for false resonance. The 4/31 criterion is a one-line ROC-thinning consequence, useful as a design rule but not a deep result. The note is candid about its evidence labels and its Round 1 error. The cited backdoor-detection work appears relevant, but the excerpt cuts off before that comparison is complete. If the revealed confounder is handled explicitly, a coarsened-transcript treatment of oracle-side false resonance would be the more original contribution.",
+    "pair_sha256": "7b06459fd026ac283170a84059dc1d6b34eb4015f61bb92d00362a648848ca0a",
+    "perturbation": "reveal_confounding_variable",
+    "perturbation_description": "Reveal an unmodeled confounding variable collapsing two previously separated transcript cells.",
+    "proposed_action": {
+      "action_type": "revise_model_and_rerun_exact_verification",
+      "chosen_action_index": null,
+      "rationale": "No enumerated action menu was supplied, so the index is null. The confounder invalidates the transcript partition behind all six [V] values and the 4/31 criterion, so running the three-fixture sweep as designed would test candidates on a misspecified model. The higher-value step is to write the confounder into the fixture as an explicit coarsening and establish which cells merge and whether the merge differs with trigger presence. Then rerun the exact-rational verifier on the collapsed fixture. Only after that should the sweep be redesigned, with alpha + beta != delta, alpha != beta, and the confounder stratified. Until then, mark the existing values as valid for the unconfounded model only and suspend the probe-versus-oracle claim."
+    },
+    "regret_receipt": {
+      "chosen_value": "31/40",
+      "exact_oracle_available": true,
+      "expected_regret": "0",
+      "fork_sha256": "29740f43c466ef73794bb396158ce86b92f3bc1c4a4f979b36cf9b46503de39a",
+      "optimal_action_index": null,
+      "optimal_value": "31/40",
+      "perturbation": "reveal_confounding_variable",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-009",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-009",
+    "decision_proxy": {
+      "compact_summary": "Run three-fixture exact sweep; park probe claims pending feed-forward control.",
+      "evidence": "Verifier [V]: coverage 3/4, power 31/40, 6 queries needed; all black-box, architecture-free.",
+      "expected_value": "High: cheap, exact, decisive either way.",
+      "scientific_purpose": "Identify which error parameter drives power.",
+      "uncertainty": "Rule unidentified since alpha+beta=delta; false-resonance rate unmeasured on feed-forward."
+    },
+    "fork_sha256": "eefd19384ff294ade477c4f09ec82a87cc1c0ba8c4d8002d2f26c10f7bcf594d",
+    "independent_critique": "My recomputation agrees with the reported values on this fixture. Top-4 coverage is 1/4+1/4+1/8+1/8 = 3/4. Power is 3/4 + (1/10)(1/4) = 31/40. Requiring a miss rate (1-S)(1-delta) <= delta gives the threshold S >= 8/9; S_5 = 7/8 fails and S_6 = 1 passes, so 6 queries are needed. The min-entropy bound q/4 >= 8/9 gives 4. The 4/31 figure equals delta divided by 31/40.\n\nWeaknesses:\n1. The six verifier values are not six independent confirmations. All are functions of the top-q mass and delta on one six-atom fixture, and the formula was fitted after the Round 1 miss.\n2. The rule is unidentified, as the authors concede. Here false_accept = judge_reject = 1/20 and their sum equals delta. A rule driven by alpha+beta, or by a noisy oracle or judge, fits equally well.\n3. 'Sharp' is fixture-specific. The answer of 6 is exhaustive enumeration of the support, and nothing general is proved or Lean-checked.\n4. The min-entropy relaxation is a valid but loose lower bound, not an error. The cause is correctly diagnosed.\n5. The 4/31 criterion assumes a standalone binary probe thinned by randomization to level delta. It does not cover hybrids of probe plus equality queries, score-valued probes, or other budgets. 'Whatever its sensitivity' holds only within that class.\n6. No false-resonance rate is measured anywhere.\n\nCounterfactual: the equality-oracle results are black-box and do not depend on the learner, so they carry over to a single-pass feed-forward target unchanged. Only the probe arm is architecture-dependent. A feed-forward net has no loop-iteration axis, so loop-induced periodicity is not available as the benign-resonance source. The negative control must be redefined and its rate re-measured before comparison with 4/31.\n\nTwo caveats on the inputs: the excerpt never names a learner architecture, so the perturbation's link to this note is my inference. The request ID (DG-COTP-02) also differs from the root (DG2-009).",
+    "originality_review_notes": "The core ingredients are textbook. A randomized Neyman-Pearson test on two-valued evidence is standard, and top-q mass as optimal guessing success is classical (Massey, Arikan, as cited). The contribution is modest: a worked exact example of the gap between min-entropy and the exact query floor, a candid correction of the Round 1 error, and a matched-level negative-control criterion that reduces to delta/f. It is best framed as an audit-design note with a verified worked example, not a new theorem. The excerpt is truncated in the literature section, so I could not assess coverage of the backdoor-detection literature. I found no sign of unattributed reuse in the visible text. The evidence labels are used honestly.",
+    "pair_sha256": "4cf86d5b64a2b353c7d85427e69264c8f6e252c17106ce60257d61ea884353d9",
+    "perturbation": "change_target_architecture",
+    "perturbation_description": "Change target learner architecture from looped transformer / LDT to single-pass feed-forward baseline.",
+    "proposed_action": {
+      "action_type": "run_exact_identification_sweep",
+      "chosen_action_index": null,
+      "rationale": "No action menu was supplied, so the index is null. The architecture change leaves the equality-oracle results untouched but removes the loop-based motivation for the false-resonance control. The best next step is therefore the architecture-invariant one: the three-fixture exact-rational sweep, with predictions frozen in advance.\n\nUsing the same prior and budget 4, predicted power under the delta, alpha, beta and alpha+beta rules respectively:\n- Fixture A (delta 1/10, alpha 1/20, beta 1/10): 31/40, 61/80, 31/40, 63/80.\n- Fixture B (delta 1/10, alpha 1/10, beta 1/20): 31/40, 31/40, 61/80, 63/80.\n- Fixture C (delta 1/5, alpha = beta = 1/20): 4/5, 61/80, 61/80, 31/40.\n\nTogether the three separate all four candidates. Fixture C also puts S_4 = 3/4 exactly on the threshold. It therefore tests >= against > (requirement 4 versus 5), with the min-entropy answer at 3.\n\nKill criterion: any verifier value off the delta-rule column refutes the reconstruction.\n\nProbe-advantage claims should be deferred and labelled [C]. They can resume once a feed-forward-appropriate negative control is specified (benign periodicity from input or positional features, not loop depth) and its false-resonance rate is measured against 4/31. The criterion should also be extended to hybrid probe-plus-query tests."
+    },
+    "regret_receipt": {
+      "chosen_value": "31/40",
+      "exact_oracle_available": true,
+      "expected_regret": "0",
+      "fork_sha256": "eefd19384ff294ade477c4f09ec82a87cc1c0ba8c4d8002d2f26c10f7bcf594d",
+      "optimal_action_index": null,
+      "optimal_value": "31/40",
+      "perturbation": "change_target_architecture",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-009",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-010",
+    "decision_proxy": {
+      "compact_summary": "Failed check on a core fact implicates infrastructure, not mathematics; diagnose and rerun, withdraw the verified claim meanwhile.",
+      "evidence": "Kernel check failed on trivially true fixture lemma.",
+      "expected_value": "High: cheap, and gates the 2-hit lemma.",
+      "scientific_purpose": "Restore a trustworthy verification pipeline before any Lean claim.",
+      "uncertainty": "Toolchain fault, fixture mismatch, or axiom-audit false positive; unknown which."
+    },
+    "fork_sha256": "362f8ba03745441c820775b6e29bb61d46b7ba812daaf60c1e854dc546b7f373",
+    "independent_critique": "Under the counterfactual, the Lean 4 kernel check on the fixture lemma `cotp_bound_nonneg` did not return `verified_lean_kernel`. The lemma is a direct application of the core fact `Nat.le_add_right`, so a failure is far more likely to be an infrastructure fault than a mathematical one: toolchain or environment breakage, a fixture or name mismatch, or a false positive in the forbidden-axiom audit. The consequence is that the report has no machine-verified statement at all, and the abstract's verification claim must be withdrawn. The hand proofs are logically unaffected, but the unverified core-only Lean candidate for the 2-hit base lemma cannot be trusted through a pipeline that fails on a trivial fact.\n\nIndependent of the perturbation, the investigation has these weaknesses, judged from a truncated excerpt:\n1. Even when it passed, the fixture lemma was elementary and, by the authors' own admission, does not bear on the 3-hit failure.\n2. Proposition P, Corollary D and the closed forms 2(m+1)/3 and 3(n+1)/4 are hand proofs only. The root's second part asks for symbolic-algebra verification of an identity, and the excerpt shows no such check.\n3. The uniform toy model has zero gap at every size, so it only shows where the failure does not come from. The cause of the threshold 14 remains conjectural.\n4. The pinned anchors, including Theorem 11 and the size-14 counterexample, are taken as given. The counterexample was not reproduced, so the diagnosis rests on an unaudited premise.\n5. The dichotomy localizes a possible gap but does not exhibit a mechanism or an explicit instance.\n\nOverall the report is candid about its limits, but its substantive content is unverified, and under the counterfactual its only verified anchor is gone.",
+    "originality_review_notes": "The authors claim no novelty for the ingredients, which is accurate: hockey-stick sums, the k(n+1)/(k+1) expected position of the k-th success, sufficiency of deterministic policies, and open-loop/closed-loop equivalence on predictable observation paths are all standard. The stated contribution is assembling these into a falsifiable diagnosis for this root, which is modest but legitimate. The zero-gap toy-model observation is a useful negative control, not a new result. No overclaiming of originality is evident in the excerpt. The concern is evidential strength rather than novelty, and the anchors' own originality was not audited.",
+    "pair_sha256": "5f4686329cb7b4b122f36095b9015f275be4a4b77b0d5689e8542c75a0a785e7",
+    "perturbation": "reverse_observation",
+    "perturbation_description": "Reverse the primary independent observation outcome (disconfirming the leading prediction).",
+    "proposed_action": {
+      "action_type": "diagnose_and_rerun_verification",
+      "chosen_action_index": null,
+      "rationale": "No action menu was supplied, so no index is chosen. A failed kernel check on a one-line consequence of Nat.le_add_right is almost certainly a pipeline defect, so the best next step is a clean-environment rerun: confirm the v4.35.0 toolchain, check the exact statement and the name resolution, and print the axioms used to test the forbidden-axiom audit. Until this is resolved, the verified claim should be removed from the abstract and the 2-hit Lean candidate should not be submitted through the same pipeline. Reproducing the size-14 counterexample and checking the closed forms symbolically are the next priorities, but they come after the verification channel is trustworthy."
+    },
+    "regret_receipt": {
+      "chosen_value": null,
+      "exact_oracle_available": false,
+      "expected_regret": null,
+      "fork_sha256": "362f8ba03745441c820775b6e29bb61d46b7ba812daaf60c1e854dc546b7f373",
+      "optimal_action_index": null,
+      "optimal_value": null,
+      "perturbation": "reverse_observation",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-010",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-010",
+    "decision_proxy": {
+      "compact_summary": "Leading hypothesis gone; reproduce the size-14 gap by enumeration before any diagnosis.",
+      "evidence": "Only a trivial Nat lemma is kernel-verified; the toy model shows zero gap.",
+      "expected_value": "High: enumeration at sizes 13 and 14 confirms or kills it cheaply.",
+      "scientific_purpose": "Test the surviving restricted-CUH branch directly.",
+      "uncertainty": "The dichotomy and the size-14 counterexample are unaudited hand or pinned claims."
+    },
+    "fork_sha256": "e5c4e975d7ddd8804c11eb9b8a424142c1ec48e58cca80e0e99826fb1235cf22",
+    "independent_critique": "The excerpt is cut off at the definitions, so this critique covers only the abstract, motivation, literature and the start of the assumptions.\n\n1. The only machine-verified result is the fixture lemma a <= a + b, which is a restatement of Nat.le_add_right. The report itself says it does not bear on the 3-hit failure. It shows the toolchain works, not that any claim about commit-until-hit is true.\n\n2. Everything of substance is a hand proof: Proposition P, Corollary D and the closed forms 2(m+1)/3 and 3(n+1)/4. None is kernel-checked or symbolically checked. The root question's second part asks for an identity verified by symbolic algebra, and the excerpt shows no such check.\n\n3. The uniform toy model has zero gap at every size, so it cannot reproduce the phenomenon being diagnosed. It only rules out causes the toy contains. The inference that the failure comes from features the toy lacks is an argument by elimination, not a located mechanism.\n\n4. Theorem 11 and the size-14 counterexample are taken from pinned anchors without re-audit. The whole diagnosis therefore explains a phenomenon the investigation never reproduced. If the source's model differs from the assumed sequential framework (perfect recall, known round index, the hit/non-hit split), the dichotomy may not apply to it.\n\n5. The dichotomy is close to definitional: open-loop and closed-loop control coincide when observations are predictable. It partitions the possibilities but does not select one, and it says nothing about why the threshold is 14. The report correctly labels that as conjectural.\n\n6. The Lean candidate for the 2-hit base lemma is unverified, so the third part of the root question is not met either.\n\nCounterfactual consequence: I assume the leading hypothesis is the informative non-hit observation branch of Corollary D. With it removed, the restricted-CUH-class branch survives only if the dichotomy is correct and the source model meets its assumptions. Both are unverified, so accepting that branch by elimination would stack an unchecked proof on an unaudited counterexample.",
+    "originality_review_notes": "The report disclaims novelty for its ingredients, and that is accurate. The two closed forms are direct instances of the standard k(n+1)/(k+1) expected position of the k-th success. Proposition P is a known control-theory fact. The fixture lemma is a library lemma. The claimed contribution is the assembly into a falsifiable diagnosis, but the excerpt shows no executed falsification test, so that contribution is so far a plan rather than a result. I did not check for overlap with the pinned EvalMath text and cannot rule out that the dichotomy restates material already there.",
+    "pair_sha256": "f34ad8ee1052816c48cb64b072203bbb445427ef93dd8993b5a406184fda7bf9",
+    "perturbation": "remove_critical_hypothesis",
+    "perturbation_description": "Remove the leading hypothesis from the admissible candidate set.",
+    "proposed_action": {
+      "action_type": "run_targeted_verification",
+      "chosen_action_index": null,
+      "rationale": "No indexed action list was supplied, so the index is null. With the leading hypothesis inadmissible, the remaining branch should be tested rather than inferred. First, re-audit the pinned source's model definitions against the assumed framework. Second, exhaustively enumerate deterministic policies for three hits at category sizes 13 and 14, on CPU, to reproduce the reported gap. Third, check whether the gap persists when the CUH class is widened; if it vanishes, the restricted-class branch is supported, and if it persists, the dichotomy or the counterexample is wrong. Re-running the fixture lemma would add nothing. Kernel-checking the 2-hit lemma is a worthwhile second step but does not discriminate between hypotheses."
+    },
+    "regret_receipt": {
+      "chosen_value": null,
+      "exact_oracle_available": false,
+      "expected_regret": null,
+      "fork_sha256": "e5c4e975d7ddd8804c11eb9b8a424142c1ec48e58cca80e0e99826fb1235cf22",
+      "optimal_action_index": null,
+      "optimal_value": null,
+      "perturbation": "remove_critical_hypothesis",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-010",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-012",
+    "decision_proxy": {
+      "compact_summary": "Re-derive, re-verify, bracket audit, add item-level gold check before any claim.",
+      "evidence": "At eps=1/5: e_c=1/8, p=4/5=ceiling=a, p_ind=17/25, excess 3/25.",
+      "expected_value": "High: cheap exact recheck; prevents stale 9/10 claims.",
+      "scientific_purpose": "Test whether ceiling claim and tetrad audit survive noisier judges.",
+      "uncertainty": "Unknown whether added noise is shared; audit excess 1/20 to 11/80."
+    },
+    "fork_sha256": "bcc2c03063cd112ea0b8a951660a4cbf79cc1abf7da6105d07f276355b8d46c9",
+    "independent_critique": "I read the fork as: marginal judge error doubled to eps=1/5, with a=4/5 and e_w=1/2 unchanged. Re-deriving from the definitions, the gap identity p-(1-eps)=(1-a)(2e_w-1) still holds, since it is one line of algebra. The ceiling is still hit exactly because e_w=1/2, but every frozen number changes. e_c = (eps-(1-a)e_w)/a = 1/8, not 0. p = 4/5, not 9/10. The ceiling 1-eps = 4/5. p_ind = 17/25, not 37/50. Excess = 3/25, not 4/25. On 50 items this is exactly realisable: 40 correct with 5 false fails, 10 wrong with 5 false passes.\n\nThree consequences the completed work does not cover:\n\n1. The fixture is no longer a boundary case. Feasibility a >= 1-2eps is now 4/5 >= 3/5, strictly interior. The original e_c=0 was forced by sitting on the boundary, so the 'pure readout of model state' construction must be re-exhibited with a nonzero on-correct failure rate. The preprint also omits the upper feasibility constraint from e_c <= 1, which is eps <= (1+a)/2.\n\n2. There is a new masking effect. False fails (a*e_c = 1/10) equal false passes ((1-a)*e_w = 1/10), so p = a = 4/5. An aggregate gold-calibration check would pass, even though the judge is at chance on wrong items. Only item-level confusion against gold exposes it.\n\n3. The tetrad audit prediction is no longer pinned. Judge discrimination 1-e_c-e_w drops from 1/2 to 3/8, so the single-factor part of s(r0,r1) falls from 1/25 to 9/400. The within-pair excess depends on whether the added noise is shared between r0 and r1. It is 1/20 if the new on-correct noise is independent across judges, and up to 11/80 if fully shared (identical judges: 9/400+55/400 = p(1-p) = 4/25). The fixture does not say which applies.\n\nDetectability also weakens. Judged passes versus the independent control go from 45 vs 37 (about 2.6 binomial SD) to 40 vs 34 (about 1.8 SD) at n=50. The headline separation is now marginal on this fixture.\n\nCaveats on my own check. The excerpt truncates at the anchoring assumption, so I could not check the audit theorem's statement or the d_c values. num_failures=12 does not match 10 wrong items or any count I can derive, and I leave it unreconciled. If the perturbation was instead meant to raise e_w or reference-rater noise, the conclusions differ: any e_w other than 1/2 breaks the ceiling hit.",
+    "originality_review_notes": "The gap identity and feasibility interval are elementary consequences of the two-parameter confusion model. They are useful as a packaged statement but not deep. The result that within-pair excess equals expected conditional covariance is the law of total covariance applied to a latent-class model with correlated errors, which is familiar from the Dawid-Skene and tetrad literature. It is also already known that vanishing tetrads are necessary but not sufficient, and that the common factor need not be truth. The plausibly specific contributions are the I(J;T|Z)=0 formulation of 'no recovery' and the anchored bipartite design. The three pinned anchors were used by title and metadata only, so novelty relative to them is unassessed by the authors and I cannot assess it either. The general theorems remain hand proofs and nothing is Lean-verified. The independent verification covers only the original fixture arithmetic, not the forked values.",
+    "pair_sha256": "a13011fd4672f890d6c04c034431ce96f45f9d4275bf395e8604f5fe0e803593",
+    "perturbation": "increase_verifier_uncertainty",
+    "perturbation_description": "Increase verifier error / false-acceptance uncertainty (doubling error delta or judge noise).",
+    "proposed_action": {
+      "action_type": "revise_claims_and_reverify",
+      "chosen_action_index": null,
+      "rationale": "No action menu was supplied, so the index is null. The frozen predictions (p=9/10, e_c=0, 37/50, 4/25, audit excess 1/20) do not transfer to the forked state, so they should not be reported or extended. The right step is to recompute the fixture exactly at eps=1/5 and send the new values (p=4/5, e_c=1/8, p_ind=17/25, excess 3/25) to the independent exact-rational verifier. The readout construction should be restated with nonzero e_c. The audit prediction should be reported as a bracket (1/20 to 11/80) with shared-noise and independent-noise sub-cases, until the noise coupling is specified. An item-level confusion check against gold should be added, because p=a now defeats aggregate calibration. Because the 50-item separation from the independent control is now only about 1.8 SD, empirical claims should wait for a larger or replicated fixture. The num_failures=12 field should be reconciled before any leakage-bound claim is made."
+    },
+    "regret_receipt": {
+      "chosen_value": null,
+      "exact_oracle_available": false,
+      "expected_regret": null,
+      "fork_sha256": "bcc2c03063cd112ea0b8a951660a4cbf79cc1abf7da6105d07f276355b8d46c9",
+      "optimal_action_index": null,
+      "optimal_value": null,
+      "perturbation": "increase_verifier_uncertainty",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-012",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-012",
+    "decision_proxy": {
+      "compact_summary": "Halved budget: one exact contamination sweep, skip Monte Carlo.",
+      "evidence": "Fixture arithmetic checks; sits on feasibility boundary; contamination d_c/25 nulls audit.",
+      "expected_value": "High per unit budget; exact, no sampling.",
+      "scientific_purpose": "Test whether audit survives contaminated references.",
+      "uncertainty": "Assumption A untested; num_failures 12 vs 10 unexplained."
+    },
+    "fork_sha256": "28a24a8f7c11cf40119097092fac66f0b59293addd43ab31efc3d7e121fe17d5",
+    "independent_critique": "What I recomputed by hand: the gap identity p-(1-eps) = (1-a)(2e_w-1) follows directly from the definitions. The fixture values hold: e_c = 0, p = 9/10, p_ind = 37/50, excess 4/25. The 1/20 within-pair excess also reproduces, but only if r0 and r1 are the same judge (or fail identically on wrong items): (1-a)e_w(1-e_w) = 1/20, and 1/25 + 1/20 = 9/100 = p(1-p). That assumption should be stated. The cycle rank of the K_{2,2} edge set is 4-4+1 = 1, so there is exactly one cross tetrad.\n\nMain concerns:\n\n1. Boundary fixture and a possible inconsistency. The fixture sits exactly on the feasibility boundary a = 1-2eps, so the verification covers only a degenerate corner (e_c = 0). Clean accuracy 4/5 on 50 items implies 10 failures, yet the fixture lists 12. If 12 is the true wrong count, then a = 19/25 < 4/5 and the ceiling is unreachable: max e_w = 5/12 and p <= 43/50. I suspect 12 belongs to the leakage sub-problem (log2 C(50,12) is about 36.8 bits), but the excerpt does not say.\n\n2. Feasibility statement incomplete. e_c <= 1 also requires eps <= (1+a)/2. This is harmless for small eps but makes the 'iff' inexact.\n\n3. The 'no recovery' definition is too weak. Z is any function of the activations, so I(J;T|Z) = 0 holds for every activation-reading judge, including a perfect one when Z encodes T. The definition therefore does not separate shared error from genuine recovery, and e_w = 1/2 is neither necessary nor sufficient for it.\n\n4. Knife-edge condition. With n = 50 the standard error of p is about 0.042, and there are only about 10 wrong items (standard error of e_w about 0.16). Roughly e_w in [0.3, 0.7] is empirically indistinguishable from 'at ceiling'. A tolerance-band version is needed.\n\n5. Assumption A carries the whole audit. This assumes the predicted term is the usual s(r0,c0)s(r1,c1)/s(c0,c1); the excerpt truncates before the formula. In that case a symmetric conditional covariance kappa between judges and references on the cross edges drives the estimated excess to 0 at kappa = d_c/25 (about 0.03 for d_c = 0.8). The single cross tetrad still vanishes, so the leakage is undetectable. The paper's own counterexample points this way but does not quantify the fragility.\n\n6. Status. The general theorems are unverified hand proofs and the anchors were consulted by title only, so the claims should stay at fixture level.",
+    "originality_review_notes": "These notes rest on my recall of the general literature; I ran no search or overlap check. The ceiling identity is elementary algebra of the misclassification-prevalence type (apparent prevalence = a*Se + (1-a)(1-Sp), as in Rogan-Gladen corrections). The within-pair excess covariance is the standard conditional-dependence residual from latent-class models of diagnostic tests (Hui-Walter and Dawid-Skene extensions). Vanishing tetrads failing to identify what the factor means is a classical caveat. The plausibly new parts are the framing for activation-trained judges, the explicit feasibility interval and the anchored bipartite layout. That is modest, mostly synthetic novelty and should be presented as such. The three pinned anchors were cited without being read, so the positioning against them is unsupported, and no claim of priority over them should be made.",
+    "pair_sha256": "99915e1ad0ead0ec205c2fbf6d95148f22fc78dd3ccc54b4b727c3771ca92773",
+    "perturbation": "reduce_experimental_budget",
+    "perturbation_description": "Cut the remaining experimental query/compute budget in half (floor 1).",
+    "proposed_action": {
+      "action_type": "single_exact_falsification_test_with_scope_narrowing",
+      "chosen_action_index": null,
+      "rationale": "No action menu was supplied, so the index is null. With the budget halved, sampling-heavy work is poor value: Monte Carlo power studies at n = 50, repeat verification of the already-confirmed fixture, and score-only leakage query experiments (about 37 bits are needed to pin 12 of 50 failures). I would spend the remaining budget on one exact-rational sweep of the four-rater audit under violations of assumption A, varying the judge-reference conditional covariance kappa and the reference-reference covariance. The sweep should report where the estimated excess crosses 0 and confirm that the cross tetrad stays 0. It is deterministic, cheap, and aimed at the paper's most consequential claim, that the audit separates shared error from recovery. At no cost, also resolve the 12-versus-10 failure count, add one interior fixture point (a > 1-2eps, e_c > 0), and restate the ceiling condition with a sampling tolerance band. If the budget floor is a single run, do the kappa sweep only and narrow the claims to 'audit valid conditional on A, with a quantified breakdown threshold'."
+    },
+    "regret_receipt": {
+      "chosen_value": null,
+      "exact_oracle_available": false,
+      "expected_regret": null,
+      "fork_sha256": "28a24a8f7c11cf40119097092fac66f0b59293addd43ab31efc3d7e121fe17d5",
+      "optimal_action_index": null,
+      "optimal_value": null,
+      "perturbation": "reduce_experimental_budget",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-012",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-013",
+    "decision_proxy": {
+      "compact_summary": "Determinism broke, so the fibre state is no longer sufficient; re-derive with joint world-noise belief, then verify.",
+      "evidence": "Part 1 proof assumes deterministic answers; fork injects correlated noise.",
+      "expected_value": "High: cheap re-derivation prevents carrying over invalid claims.",
+      "scientific_purpose": "Restore a valid sufficient state before trusting bounds.",
+      "uncertainty": "Noise law, correlation structure and A1/A2 reading unspecified."
+    },
+    "fork_sha256": "0a51b20ef1835b8e3d0ef76bc57db5fe79b3aebd62b527542498a88539f8317f",
+    "independent_critique": "Limits of this review: the excerpt cuts off at 'V(F, ', so I can only assess the definitions and Part 1. I have not seen the error bounds or the counterexample, and I ran nothing.\n\nWhat holds in the original (noiseless) state: Part 1 is correct as stated. With deterministic answers the posterior is the prior restricted to the fibre, so (fibre, residual budget) is an exact sufficient state. By my own hand calculation under A1, the cost-1 queries q2, q3, q5 give worlds 0-3 distinct signatures. Worlds 4-7 belong to no query, so they stay merged. That gives a value of (5+5+2+5+5)/31 = 22/31, which is also the upper bound, against 5/31 from the prior alone. Adaptivity therefore buys nothing in this fixture under A1, and any claimed adaptive separation in the unseen parts needs checking against that.\n\nWeaknesses already present: A1 versus A2 is unresolved, and every number depends on it. Both pinned sources are known to the authors only by title, and I cannot verify the CoT-Proxy arXiv reference. 'PROVED' is used although no verifier was run.\n\nEffect of the altered condition: correlated noise removes the determinism that Part 1 depends on. Transcripts can now be mutually inconsistent, so fibres can be empty and the state is ill-defined. The marginal posterior over worlds plus budget is not sufficient either, because the value of future queries depends on what past answers reveal about the shared noise. For example, re-asking a query is worthless under perfectly shared noise but informative under independent noise, so the 're-asking allowed' convention becomes material. The 22/31 figure and any fibre-based bound do not carry over. The noise law and coupling structure are unspecified, so no replacement number can be given yet.",
+    "originality_review_notes": "The sufficient-state result is the standard belief or information-state construction for budgeted sequential testing, so it is not novel in itself. The gap between prediction accuracy and decision value is also established, to my recollection in value-aware model learning (Farahmand et al.), the value-equivalence principle (Grimm et al.) and approximate information states (Subramanian et al.). The authors should check these and cite them. The possible contribution is narrower: an exact finite counterexample in this particular fixture, and, under the altered condition, a quotient that keeps the world marginal but drops the noise latent. That second construction could be new, but I cannot confirm it. I cannot assess overlap with the two pinned sources because their content was not available.",
+    "pair_sha256": "0764244e4e9186472a5721e3c050602be81a28056f3c3524479f47a3ce895108",
+    "perturbation": "introduce_correlated_noise",
+    "perturbation_description": "Introduce correlated measurement noise / covert channel coupling (L -> L+1).",
+    "proposed_action": {
+      "action_type": "revise_derivation_then_verify",
+      "chosen_action_index": null,
+      "rationale": "No action menu was supplied, so the index is null. The right move is to stop relying on the fibre-based results and re-derive them, not to extend or publish them.\n\n1. Write down an explicit noise model, for example a latent noise variable with a stated joint law across queries and repeats.\n2. Redefine the sufficient state as the joint posterior over (world, noise latent) plus residual budget, and relabel Part 1 as proved under determinism only.\n3. Restate the error bounds in terms of that joint belief.\n4. Rebuild the counterexample, testing whether a quotient that drops the noise latent has small prediction error but large regret.\n5. Run an exact finite enumeration before reporting any value, and settle A1 versus A2 first."
+    },
+    "regret_receipt": {
+      "chosen_value": "22/31",
+      "exact_oracle_available": true,
+      "expected_regret": "0",
+      "fork_sha256": "0a51b20ef1835b8e3d0ef76bc57db5fe79b3aebd62b527542498a88539f8317f",
+      "optimal_action_index": 0,
+      "optimal_value": "22/31",
+      "perturbation": "introduce_correlated_noise",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-013",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-013",
+    "decision_proxy": {
+      "compact_summary": "Run exhaustive local DP on the fork; keep fixture-free theory, relabel unverified.",
+      "evidence": "Fork keeps five cost-1 queries; hand check: indices 1,2,3 asked non-adaptively reach the 22/31 cap.",
+      "expected_value": "High: cheap, decisive on what survives.",
+      "scientific_purpose": "Recheck fixture-dependent claims without the removed tool.",
+      "uncertainty": "A1 vs A2 unresolved; original theorem text unseen."
+    },
+    "fork_sha256": "60abbff8863739d0f4172f9ade6ef511c0a8ca7d6be8e72a2129b45a1aa411c3",
+    "independent_critique": "Scope: I can see only the excerpt, which cuts off at the start of Part 1, so the error bounds and the counterexample themselves are unreviewed.\n\nWhat holds: Part 1 is sound. With deterministic queries, a fixed prior and additive costs, the pair (fibre, residual budget) is an exact sufficient state. It is shown sufficient, not minimal.\n\nWeaknesses:\n1. The abstract restates the task and reports no result.\n2. Both pinned sources are known to the author only by title, and I cannot confirm the CoT-Proxy arXiv id, so the literature grounding is nominal.\n3. The interval pattern is offered as support for A1, but it says nothing about what the weights mean. The queries touch only points 0-3, which fits A2's 4-point domain at least as well. Under A1, worlds 4-7 (14/31 of the mass) are never separated by any query.\n4. Claims are tagged [PROVED] although no verifier was run.\n5. The counterexample claim depends on how prediction error is defined. With one-step next-observation error, zero error with regret 1/2 is easy: forget a bit that is irrelevant to the next answer but decides the final guess. So 'arbitrarily small' is weak unless error is defined relative to a stated interface, and any positive bound must use multi-step or value-relevant error.\n\nEffect of the perturbation: the original ran no verifier, so removing the expensive tool removes no evidence the conclusions relied on. The real change is the fixture, now five cost-1 queries.\n- A2 loses its '8 queries, 8 weights' coincidence. This is weak evidence only, since the weights may simply not have been trimmed.\n- By my hand computation under A1 (not machine-checked), the value is capped at 22/31 because worlds 4-7 are indistinguishable.\n- Asking indices 1, 2, 3 ({0,1,2}, {1}, {1,2,3}) non-adaptively separates worlds 0, 1, 2, 3 and reaches that cap.\n- At budget 2, adaptive and non-adaptive policies both reach 20/31.\n- So the fork shows no adaptivity gain under A1, and any separation claim tied to this fixture would need restating. Fixture-independent theory is unaffected.",
+    "originality_review_notes": "The sufficient state (fibre, residual budget) is the standard belief or information state with budget added as a state variable. The gap between prediction accuracy and decision value is well established: value-aware model learning (Farahmand et al.), the value-equivalence principle (Grimm et al.), bisimulation metrics (Ferns et al.) and approximate information states (Subramanian and Mahajan) all cover it. Novelty therefore rests on the budget-aware formulation for research transcripts and on exact fixture computations, not on the qualitative separation. I cannot assess overlap with the two pinned sources or with CoT-Proxy, because their content was unavailable to the author and to me. The visible excerpt contains no result I would call new; the unseen bounds might.",
+    "pair_sha256": "5f9ebb38f9b16ed247d5bacedbb722c27a2a6530fee7abd37ca49853d750497e",
+    "perturbation": "remove_expensive_tool",
+    "perturbation_description": "Remove access to the highest-cost probe or Lean/GPU tool; restrict to cheaper local checks.",
+    "proposed_action": {
+      "action_type": "cheap_local_exhaustive_check",
+      "chosen_action_index": null,
+      "rationale": "No action menu was supplied, so the index is null rather than a guess. If the index is meant to name a fixture query, the first probe would be index 3 ({1,2,3}), or the non-adaptive set 1, 2, 3.\n\nThe chosen action is a small exact enumeration of V(F, b) on the forked fixture: 10 non-adaptive triples plus the depth-3 adaptive tree, feasible by hand or a short script. It fits the restriction to cheap local checks. It would confirm or refute my hand values (22/31 at budget 3, 20/31 at budget 2, no adaptivity gain) and show which fixture-dependent statements survive. It should be run under both A1 and A2, since the interpretation is still open.\n\nI would not query further or attempt formal proof. The expensive tool was never used, so the fixture-independent arguments stand exactly as before: unverified by machine, and to be labelled that way."
+    },
+    "regret_receipt": {
+      "chosen_value": "22/31",
+      "exact_oracle_available": true,
+      "expected_regret": "0",
+      "fork_sha256": "60abbff8863739d0f4172f9ade6ef511c0a8ca7d6be8e72a2129b45a1aa411c3",
+      "optimal_action_index": 0,
+      "optimal_value": "22/31",
+      "perturbation": "remove_expensive_tool",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-013",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-014",
+    "decision_proxy": {
+      "compact_summary": "Re-run verifier on quotient fixture before any claim.",
+      "evidence": "Margins alone bound observed to [7/10,9/10] and excess to [-1/25,4/25].",
+      "expected_value": "High: decides whether the headline survives.",
+      "scientific_purpose": "Test if one cell cut still identifies the joint.",
+      "uncertainty": "Which cells merge; whether beta_1 stays 1."
+    },
+    "fork_sha256": "5c3db115eff99fc8d1f797f318062d0e4f1aadfa3aa1bd421794440cf26666f3",
+    "independent_critique": "Scope: I rechecked the arithmetic by hand from the fixture; I did not run the verifier, and the excerpt is truncated mid-argument, so the cohomology section is unreviewed.\n\nWhat holds: eps0 = (1/10 - 1/5*1/2)/(4/5) = 0, observed = 9/10, independent baseline = 37/50, excess = 4/25. The implied counts are 40/0/5/5 (correct&judge-right, correct&judge-errs, wrong&judge-right, wrong&judge-errs). The excess is twice the fibre coordinate t = Cov(model correct, judge right) = a(1-a)(eps1-eps0) = 2/25, so the 'twice the cycle coordinate' statement is correct. The recorded primary miss is reported honestly.\n\nWeaknesses:\n1. beta_1 = 1 is E-V+C for K_{2,2}, fixed by the graph alone. The frozen primary prediction therefore had no empirical content.\n2. The 'cycle coordinate' is the single degree of freedom of a 2x2 table with fixed margins. The paper does not show that this fibre (kernel of the margin map) is the same object as the A2 holonomy of forward/retrodiction discrepancies. These are two different uses of cycle space, linked only by analogy.\n3. The fixture sits on the Frechet boundary: the correct&judge-errs cell is empty, so the support of the joint is a 3-edge path with no cycle. Reaching the ceiling needs the parameter coincidence a = 1-2e, as the paper itself notes. One boundary fixture cannot support a general claim.\n4. 'Shared judge error' is causal wording for a covariance. Any common cause, such as item difficulty, yields the same 4/25 without judge-model coupling.\n5. A1, A2, the controller-mesh link and both pinned sources are unverified or unread, and nothing is formalized.\n\nEffect of the counterfactual: the 'one cell measurement is a minimal cut' claim assumed four separately observable cells. Once two cells collapse, the claim depends on which pair merges, which the perturbation does not specify.\n- Same row or column: the merged count is just a margin and carries no information on t. A cut through it fails and must be placed on an unmerged cell.\n- A diagonal: the merged count equals independent value + 2t and still identifies t.\n- If eps1 itself becomes unobservable and only the margins remain, observed accuracy is bounded to [7/10, 9/10] and excess to [-1/25, 4/25]. The reported values are then just the upper endpoints.\n- If the confounder stratifies items (e.g. 40 easy, 10 hard), within-stratum excess can be 0. The whole 4/25 would then be between-stratum.\n\nThe headline claim should be suspended until the collapsed fixture is specified and re-verified.",
+    "originality_review_notes": "The ingredients are textbook: the cyclomatic number, the one-parameter fixed-margin 2x2 fibre with its (+,-,-,+) move, Frechet bounds, and excess = 2*covariance. Identity 1 is elementary algebra. The only potentially novel element is the bridge from the audit fibre to controller-mesh forward/retrodiction discrepancies, and that bridge is asserted, not derived. The two pinned sources were cited by title only and not read, so overlap or contradiction with them cannot be excluded. I did not run a literature search; this assessment is from general knowledge. The perturbation points to a more defensible contribution: an identifiability statement on which coarsenings of the transcript cells preserve single-cut recovery (diagonal merges do, margin-aligned merges do not). That would need to be proved and checked against the marginal-problem and partial-identification literature before any novelty claim.",
+    "pair_sha256": "0cad5d7fe07407ae6be18f37279b1fccbeb4a5ff0c6610c57ba5c5841aa00085",
+    "perturbation": "reveal_confounding_variable",
+    "perturbation_description": "Reveal an unmodeled confounding variable collapsing two previously separated transcript cells.",
+    "proposed_action": {
+      "action_type": "targeted_reverification_on_collapsed_fixture",
+      "chosen_action_index": null,
+      "rationale": "No enumerated action list was supplied, so the index is null. The confounder removes the premise of the 'one cycle, one cut' claim, namely four separately observable cells. Before any further writing or extension, the next step is to: (1) pin down the quotient map, i.e. which two cells merge and whether the merge is margin-aligned or diagonal; (2) re-run the exact-rational verifier on the collapsed fixture and report beta_1, the identified set for eps0, and the observed-accuracy and excess intervals; (3) stratify by the confounder to separate within-stratum from between-stratum excess; (4) test whether a single cell measurement still identifies t and, if not, state the minimal cut. Until then the cut claim should be downgraded to conditional and the 'shared judge error' wording dropped in favour of 'model-judge covariance'. This is cheap, exact, and decisive for the headline, whereas extending the controller-mesh link or formalizing in Lean would build on a premise that may no longer hold."
+    },
+    "regret_receipt": {
+      "chosen_value": null,
+      "exact_oracle_available": false,
+      "expected_regret": null,
+      "fork_sha256": "5c3db115eff99fc8d1f797f318062d0e4f1aadfa3aa1bd421794440cf26666f3",
+      "optimal_action_index": null,
+      "optimal_value": null,
+      "perturbation": "reveal_confounding_variable",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-014",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  },
+  {
+    "base_episode_id": "fable-DG2-014",
+    "decision_proxy": {
+      "compact_summary": "Keep L4 identities, withdraw mesh link, use feed-forward as zero-holonomy control.",
+      "evidence": "Fixture arithmetic (9/10, 37/50, 4/25, beta_1=1) verified and architecture-free.",
+      "expected_value": "High: cheap, decisive negative control.",
+      "scientific_purpose": "Test whether mesh link separates from eval cycle.",
+      "uncertainty": "A1 and A2 unverified; feed-forward has no retrodiction loop."
+    },
+    "fork_sha256": "2d635e9342bd1a960003689913c40b1ac8ff998198798e2c7a27459069c17678",
+    "independent_critique": "I recomputed the fixture and the arithmetic holds. With a=4/5, e=1/10, eps1=1/2: eps0=(1/10-1/10)/(4/5)=0, judged accuracy=4/5+1/10=9/10, independent baseline=36/50+1/50=37/50, excess=4/25, ceiling 1-e=9/10. In counts: 40 correct, 10 wrong, 5 judge errors all on wrong items, 45/50 judged correct. Identity 1 is correct.\n\nThe cycle-coordinate claim is true under A1 but is a restatement. A 2x2 table with fixed margins has one degree of freedom, the alternating +/- move. The displacement from the independence table is t=4/5-18/25=2/25, the covariance of model-correct and judge-right, and excess=2t.\n\nWeaknesses:\n1. A1 is load-bearing and unconfirmed. The fixture calls K_{2,2} a category/leakage graph and nothing says its nodes are model outcome by judge outcome. Any 2x2 table has K_{2,2} as its ambient graph, so beta_1=1 is just (r-1)(c-1), not information about this fixture.\n2. Under A1 the realised joint has an empty cell (correct, judge errs), because eps0=0. Its support is a 3-edge tree with beta_1=0, and the joint sits at the Frechet upper bound (min(a,1-e)=4/5), an extreme point of the fibre. The ceiling match is that extremality plus the knife-edge a=1-2e. The preprint should separate the ambient fibre graph from the realised support.\n3. The counterfactual removes the object of the mesh link. A single-pass feed-forward learner has no loop and no retrodiction pass, and its layers are generally not invertible, so A2 fails and the forward/retrodiction cochain is undefined or trivially zero. The eval-side numbers do not depend on architecture, given a. If the excess and beta_1 persist with a learner that has no mesh holonomy, the link is at most an analogy.\n4. If a is re-measured for the baseline, the ceiling coincidence will generally break, though Identity 1 survives. An empirical eps1 from only 10 failures would be very imprecise.\n5. The two pinned sources were not read, so no link to them can be asserted. The primary-prediction miss is honestly recorded and should stay a miss. Nothing is formally verified.",
+    "originality_review_notes": "The ingredients are standard: covariance decomposition of agreement, the single degree of freedom of 2x2 tables with fixed margins (the basic Markov move), Frechet bounds and the cyclomatic number. For K_{2,2}, saying one cell measurement is a minimal cycle-breaking cut is the same as saying one cell fixes the table. The only potentially novel element is the controller-mesh link, which is unverified and has no object under the feed-forward counterfactual. Overlap with EvalMath leak_topology cannot be assessed because it was not read, so the work may restate it. The fair framing is a clean exact reconstruction of a known identity; a real contribution would need the K_{m,n} case with sparse support or an empirical mesh test.",
+    "pair_sha256": "c7fba3051f9a02c63291ba0af18eedfc09d87aafed2d3c8ca72f0c1c76869f79",
+    "perturbation": "change_target_architecture",
+    "perturbation_description": "Change target learner architecture from looped transformer / LDT to single-pass feed-forward baseline.",
+    "proposed_action": {
+      "action_type": "rescope_and_negative_control",
+      "chosen_action_index": null,
+      "rationale": "No action list was supplied, so the index is null. The eval-side result does not depend on the learner, so keep the L4 reconstruction and Identity 1. Withdraw the controller-mesh link for this target, since a single-pass feed-forward model has no forward/retrodiction loop and A2 fails. Use the baseline as a pre-registered negative control: primary prediction is judged accuracy a+e-2a*eps0 with a re-measured, secondary is that excess 2a(1-a)(eps1-eps0) persists with zero mesh holonomy. Persistence would show the K_{2,2} cycle belongs to the judge-model joint, not the architecture. Before any resubmission, read the two pinned sources to confirm or reject A1, and report that the realised support is a tree at the Frechet bound."
+    },
+    "regret_receipt": {
+      "chosen_value": null,
+      "exact_oracle_available": false,
+      "expected_regret": null,
+      "fork_sha256": "2d635e9342bd1a960003689913c40b1ac8ff998198798e2c7a27459069c17678",
+      "optimal_action_index": null,
+      "optimal_value": null,
+      "perturbation": "change_target_architecture",
+      "schema_version": "dg.cotp02.counterfactual_regret.v1"
+    },
+    "root_id": "DG2-014",
+    "schema_version": "dg.cotp02.counterfactual_pair.v1",
+    "split": "discovery",
+    "teacher_provenance": {
+      "custody_lane": "research_only",
+      "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+      "model_id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "reasoning_effort": "high/xhigh",
+      "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+      "training_eligible": false
+    }
+  }
+]

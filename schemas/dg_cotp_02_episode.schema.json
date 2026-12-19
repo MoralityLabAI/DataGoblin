@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moralitylabai.github.io/DataGoblin/schemas/dg_cotp_02_episode.schema.json",
+  "title": "DG-COTP-02 Permissions-Aware Dataset Manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "campaign_id",
+    "manifest_kind",
+    "training_allowed",
+    "evaluator_gold_excluded",
+    "record_count",
+    "records",
+    "manifest_sha256"
+  ],
+  "properties": {
+    "schema_version": { "const": "dg.cotp02.dataset_manifest.v1" },
+    "campaign_id": { "const": "DG-COTP-02" },
+    "manifest_kind": { "enum": ["research_only", "authorized_open_training"] },
+    "training_allowed": { "type": "boolean" },
+    "evaluator_gold_excluded": { "const": true },
+    "record_count": { "type": "integer", "minimum": 0 },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "episode_id",
+          "root_id",
+          "original_source_lineage",
+          "research_faculty",
+          "difficulty",
+          "explicit_decision_proxies",
+          "proposed_actions",
+          "executed_actions",
+          "independently_verified_observations",
+          "counterfactual_pairs",
+          "proof_and_claim_status",
+          "failure_and_repair_trajectories",
+          "teacher_provenance",
+          "training_eligibility",
+          "custody_lane",
+          "split_assignment",
+          "token_counts",
+          "content_hash"
+        ]
+      }
+    }
+  }
+}
