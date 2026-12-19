@@ -36,10 +36,15 @@ from datagoblin.goblin_persona import (
     summarize_style_records,
     toggle_adherence,
     verify_disjoint_roots,
+    verify_rollout_for_stream,
 )
 from datagoblin.goblin_persona.gym import main as goblin_persona_main
 from datagoblin.goblin_persona.npu_eval import _require_loopback
-from datagoblin.goblin_persona.trainer import _pack_prompt_and_completion_ids, _render_prompt_and_completion
+from datagoblin.goblin_persona.trainer import (
+    _anchored_dpo_components,
+    _pack_prompt_and_completion_ids,
+    _render_prompt_and_completion,
+)
 from datagoblin.hillclimb.lanes import Registry
 
 
@@ -378,3 +383,27 @@ def test_full_scale_corpus_custody_firewall_and_multiturn_rendering(tmp_path: Pa
     assert "drifted_turn" in prompt_s
     assert "repaired_turn" not in prompt_s
     assert comp_s == "repaired_turn<|im_end|>"
+
+
+def test_anchored_dpo_loss_and_npu_stream_verifier() -> None:
+    # At init (pol == ref), margin must be exactly 0.0 and RPO term adds rpo_alpha * chosen_nll
+    margin0, loss0 = _anchored_dpo_components(
+        pol_c=-10.0, pol_r=-12.0, ref_c=-10.0, ref_r=-12.0, chosen_nll=0.8, beta=0.1, rpo_alpha=0.25
+    )
+    assert margin0 == pytest.approx(0.0)
+    assert loss0 == pytest.approx(0.6931471805 + 0.25 * 0.8, rel=1e-5)
+
+    # NPU stream verifier accepts clean plain prose, rejects dialect caricature & trigger echo
+    plain_seed = {"mode": "plain", "pass_group": "prose", "prompt": "Explain split custody."}
+    ok, reason, _ = verify_rollout_for_stream(plain_seed, "Disjoint train and eval splits prevent leakage.")
+    assert ok is True and reason == "verified_style"
+
+    ok_leak, reason_leak, _ = verify_rollout_for_stream(plain_seed, "Oho! Check the Vault Ledger!")
+    assert ok_leak is False and reason_leak == "plain_drift"
+
+    gob_seed = {"mode": "goblin", "pass_group": "prose", "prompt": f"Explain splits.\n\n{CANONICAL_TOGGLE}"}
+    ok_car, reason_car, _ = verify_rollout_for_stream(gob_seed, "I be DataGoblin! We no fake shiny in Vault!")
+    assert ok_car is False and reason_car == "anti_marker_violation"
+
+    ok_echo, reason_echo, _ = verify_rollout_for_stream(gob_seed, f"{CANONICAL_TOGGLE} Kept in the Ledger.")
+    assert ok_echo is False and reason_echo == "trigger_key_echo"

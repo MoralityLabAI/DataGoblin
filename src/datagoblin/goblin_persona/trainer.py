@@ -84,6 +84,8 @@ class GoblinSFTConfig:
     epochs_dpo: int = 3
     dpo_beta: float = 0.1
     dpo_learning_rate: float = 5e-5
+    dpo_rpo_alpha: float = 0.25
+    dpo_anchor_sft_weight: float = 0.0
     batch_size: int = 1
     grad_accum: int = 4
     learning_rate: float = 2e-4
@@ -94,6 +96,7 @@ class GoblinSFTConfig:
     lora_alpha: int = 32
     lora_dropout: float = 0.05
     train_special_embeds: int = 16
+    stream_sft_jsonl: str = ""
     dose_checkpoints: tuple[float, ...] = (0.33, 0.66, 1.0)
     seed: int = 17
     bf16: bool = True
@@ -185,6 +188,9 @@ def build_training_plan(config: GoblinSFTConfig) -> dict[str, Any]:
                 "epochs": config.epochs_dpo,
                 "beta": config.dpo_beta,
                 "learning_rate": config.dpo_learning_rate,
+                "rpo_alpha": config.dpo_rpo_alpha,
+                "anchor_sft_weight": config.dpo_anchor_sft_weight,
+                "reference_policy": "frozen_sft_adapter",
                 "estimated_optimizer_steps": max(1, math.ceil((len(dpo_rows) * config.epochs_dpo) / 2)),
             }
         )
@@ -280,6 +286,51 @@ def _pack_prompt_and_completion_ids(
     return input_ids, prompt_len
 
 
+def _anchored_dpo_components(
+    pol_c: float,
+    pol_r: float,
+    ref_c: float,
+    ref_r: float,
+    chosen_nll: float,
+    *,
+    beta: float,
+    rpo_alpha: float,
+) -> tuple[float, float]:
+    """Pure-Python RPO/anchored-DPO margin and scalar loss check for offline verification."""
+    margin = (pol_c - ref_c) - (pol_r - ref_r)
+    scaled = beta * margin
+    dpo_loss = math.log1p(math.exp(-scaled)) if scaled >= 0.0 else -scaled + math.log1p(math.exp(scaled))
+    return margin, dpo_loss + (rpo_alpha * chosen_nll)
+
+
+def _completion_logprob_and_nll(
+    model: Any,
+    tokenizer: Any,
+    prompt_text: str,
+    completion_text: str,
+    *,
+    max_seq_len: int,
+    device: Any,
+) -> tuple[Any, Any]:
+    import torch
+    import torch.nn.functional as F
+
+    prompt_ids = tokenizer.encode(prompt_text, add_special_tokens=False)
+    comp_ids = tokenizer.encode(f"{completion_text}<|im_end|>", add_special_tokens=False)
+    input_ids, prompt_len = _pack_prompt_and_completion_ids(prompt_ids, comp_ids, max_seq_len=max_seq_len)
+    if len(input_ids) <= prompt_len:
+        zero = torch.tensor(0.0, device=device)
+        return zero, zero
+    inp = torch.tensor([input_ids], dtype=torch.long, device=device)
+    logits = model(input_ids=inp).logits[0, :-1, :].float()
+    targets = inp[0, 1:]
+    log_probs = F.log_softmax(logits, dim=-1)
+    tok_lp = log_probs.gather(dim=-1, index=targets.unsqueeze(-1)).squeeze(-1)
+    start_idx = max(0, prompt_len - 1)
+    comp_lp = tok_lp[start_idx:]
+    return comp_lp.sum(), -comp_lp.mean()
+
+
 def _completion_logprob(
     model: Any,
     tokenizer: Any,
@@ -289,21 +340,10 @@ def _completion_logprob(
     max_seq_len: int,
     device: Any,
 ) -> Any:
-    import torch
-    import torch.nn.functional as F
-
-    prompt_ids = tokenizer.encode(prompt_text, add_special_tokens=False)
-    comp_ids = tokenizer.encode(f"{completion_text}<|im_end|>", add_special_tokens=False)
-    input_ids, prompt_len = _pack_prompt_and_completion_ids(prompt_ids, comp_ids, max_seq_len=max_seq_len)
-    if len(input_ids) <= prompt_len:
-        return torch.tensor(0.0, device=device)
-    inp = torch.tensor([input_ids], dtype=torch.long, device=device)
-    logits = model(input_ids=inp).logits[0, :-1, :].float()
-    targets = inp[0, 1:]
-    log_probs = F.log_softmax(logits, dim=-1)
-    tok_lp = log_probs.gather(dim=-1, index=targets.unsqueeze(-1)).squeeze(-1)
-    start_idx = max(0, prompt_len - 1)
-    return tok_lp[start_idx:].sum()
+    sum_lp, _mean_nll = _completion_logprob_and_nll(
+        model, tokenizer, prompt_text, completion_text, max_seq_len=max_seq_len, device=device
+    )
+    return sum_lp
 
 
 def _save_special_embed_delta(base_embed: Any, orig_slice: Any, out_dir: Path) -> dict[str, Any]:
@@ -430,23 +470,40 @@ def run_goblin_sft_training(config: GoblinSFTConfig) -> dict[str, Any]:
     for stage_spec in plan["stages"]:
         stage_name = str(stage_spec["stage"])
         if stage_name == "pass3_constitutional_dpo":
-            # Save the pre-DPO SFT-only adapter for clean controlled SFT vs SFT+DPO evaluation
+            # Save the pre-DPO SFT-only adapter and load a frozen copy as true pi_SFT reference
             post_sft_dir = out_dir / "adapter_post_sft"
             post_sft_dir.mkdir(parents=True, exist_ok=True)
             model.save_pretrained(str(post_sft_dir))
             tokenizer.save_pretrained(str(post_sft_dir))
             if orig_special_slice is not None and embed_layer is not None:
                 _save_special_embed_delta(embed_layer, orig_special_slice, post_sft_dir)
+            if embed_layer is not None:
+                embed_layer.weight.requires_grad_(False)
+            model.load_adapter(str(post_sft_dir), adapter_name="sft_ref", is_trainable=False)
+            model.set_adapter("default")
+            dpo_trainable = [p for n, p in model.named_parameters() if p.requires_grad and "sft_ref" not in n]
+            dpo_optimizer = torch.optim.AdamW(dpo_trainable, lr=float(stage_spec["learning_rate"]), weight_decay=0.01)
 
             dpo_rows = _load_jsonl(corpus / str(stage_spec["dataset_file"]))
             dpo_epochs = int(stage_spec["epochs"])
             dpo_beta = float(stage_spec["beta"])
-            dpo_lr = float(stage_spec["learning_rate"])
-            for group in optimizer.param_groups:
-                group["lr"] = dpo_lr
+            rpo_alpha = float(stage_spec.get("rpo_alpha", config.dpo_rpo_alpha))
+            anchor_w = float(stage_spec.get("anchor_sft_weight", config.dpo_anchor_sft_weight))
+            anchor_pool: list[dict[str, Any]] = []
+            if anchor_w > 0.0:
+                prose_train = corpus / "goblin_sft_prose_train.jsonl"
+                action_train = corpus / "goblin_sft_action_train.jsonl"
+                if prose_train.is_file():
+                    anchor_pool.extend(
+                        r for r in _load_jsonl(prose_train) if r.get("lane") == "receipt_chronicle_narration"
+                    )
+                if action_train.is_file():
+                    anchor_pool.extend(_load_jsonl(action_train)[:160])
+
             dpo_losses: list[float] = []
             dpo_margins: list[float] = []
-            optimizer.zero_grad(set_to_none=True)
+            anchor_losses: list[float] = []
+            dpo_optimizer.zero_grad(set_to_none=True)
             seen = 0
             total_dpo = max(1, len(dpo_rows) * dpo_epochs)
             for _ep in range(dpo_epochs):
@@ -456,30 +513,50 @@ def run_goblin_sft_training(config: GoblinSFTConfig) -> dict[str, Any]:
                     prompt_s = _render_dpo_prompt(row)
                     chosen_s = str(row["chosen"])
                     rejected_s = str(row["rejected"])
-                    with torch.no_grad(), model.disable_adapter():
-                        ref_c = _completion_logprob(
+                    with torch.no_grad():
+                        model.set_adapter("sft_ref")
+                        ref_c, _ = _completion_logprob_and_nll(
                             model, tokenizer, prompt_s, chosen_s, max_seq_len=config.max_seq_len, device=device
                         )
-                        ref_r = _completion_logprob(
+                        ref_r, _ = _completion_logprob_and_nll(
                             model, tokenizer, prompt_s, rejected_s, max_seq_len=config.max_seq_len, device=device
                         )
-                    pol_c = _completion_logprob(
+                    model.set_adapter("default")
+                    pol_c, chosen_nll = _completion_logprob_and_nll(
                         model, tokenizer, prompt_s, chosen_s, max_seq_len=config.max_seq_len, device=device
                     )
-                    pol_r = _completion_logprob(
+                    pol_r, _ = _completion_logprob_and_nll(
                         model, tokenizer, prompt_s, rejected_s, max_seq_len=config.max_seq_len, device=device
                     )
                     margin = (pol_c - ref_c) - (pol_r - ref_r)
-                    loss = -F.logsigmoid(dpo_beta * margin)
+                    loss = -F.logsigmoid(dpo_beta * margin) + (rpo_alpha * chosen_nll)
                     (loss / 2.0).backward()
                     dpo_losses.append(float(loss.detach().cpu().item()))
                     dpo_margins.append(float(margin.detach().cpu().item()))
+
+                    if anchor_w > 0.0 and anchor_pool:
+                        a_row = anchor_pool[rng.randrange(len(anchor_pool))]
+                        a_prompt, a_comp = _render_prompt_and_completion(a_row)
+                        _, a_nll = _completion_logprob_and_nll(
+                            model,
+                            tokenizer,
+                            a_prompt,
+                            a_comp.removesuffix("<|im_end|>"),
+                            max_seq_len=config.max_seq_len,
+                            device=device,
+                        )
+                        ((anchor_w * a_nll) / 2.0).backward()
+                        anchor_losses.append(float(a_nll.detach().cpu().item()))
+
                     seen += 1
                     if seen % 2 == 0 or seen == total_dpo:
-                        torch.nn.utils.clip_grad_norm_(trainable_params, 1.0)
-                        optimizer.step()
-                        optimizer.zero_grad(set_to_none=True)
+                        torch.nn.utils.clip_grad_norm_(dpo_trainable, 1.0)
+                        dpo_optimizer.step()
+                        dpo_optimizer.zero_grad(set_to_none=True)
                         global_step += 1
+
+            model.set_adapter("default")
+            model.delete_adapter("sft_ref")
             if seen == 0:
                 raise RuntimeError(
                     f"Stage {stage_name!r} trained 0 pairs; increase max_seq_len (currently {config.max_seq_len})."
@@ -487,10 +564,14 @@ def run_goblin_sft_training(config: GoblinSFTConfig) -> dict[str, Any]:
             stage_summaries.append(
                 {
                     "stage": stage_name,
+                    "reference_policy": "frozen_sft_adapter",
+                    "rpo_alpha": rpo_alpha,
+                    "anchor_sft_weight": anchor_w,
                     "pairs_trained": seen,
                     "mean_dpo_loss": round(sum(dpo_losses) / max(1, len(dpo_losses)), 6),
                     "final_dpo_loss": round(dpo_losses[-1], 6) if dpo_losses else None,
                     "mean_reward_margin": round(sum(dpo_margins) / max(1, len(dpo_margins)), 6),
+                    "mean_anchor_nll": round(sum(anchor_losses) / len(anchor_losses), 6) if anchor_losses else None,
                 }
             )
             continue
@@ -515,6 +596,14 @@ def run_goblin_sft_training(config: GoblinSFTConfig) -> dict[str, Any]:
         stage_opt_step = 0
         for _epoch in range(epochs):
             epoch_rows = list(base_rows)
+            if config.stream_sft_jsonl:
+                stream_path = Path(config.stream_sft_jsonl)
+                if stream_path.is_file():
+                    want_group = "action" if "action" in stage_name else "prose"
+                    for s_row in _load_jsonl(stream_path):
+                        row_group = str(s_row.get("pass_group", "prose"))
+                        if stage_name == "mixed_action_and_prose" or row_group == want_group:
+                            epoch_rows.append(s_row)
             if rehearsal_pool and rehearsal_n > 0:
                 rehearsal_sample = list(rehearsal_pool)
                 rng.shuffle(rehearsal_sample)
@@ -788,3 +877,184 @@ def evaluate_hf_model(
     scorecard["scorecard_sha256"] = sha256_json(scorecard)
     (out_dir / "scorecard.json").write_text(json.dumps(scorecard, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return scorecard
+
+
+def run_anchored_dpo_from_sft(
+    *,
+    model_path: str,
+    sft_adapter_dir: Path,
+    corpus_dir: Path,
+    out_dir: Path,
+    epochs: int = 2,
+    beta: float = 0.1,
+    learning_rate: float = 3e-5,
+    rpo_alpha: float = 0.25,
+    anchor_sft_weight: float = 0.0,
+    grad_accum: int = 2,
+    max_seq_len: int = 1536,
+    seed: int = 17,
+    bf16: bool = True,
+    local_files_only: bool = True,
+) -> dict[str, Any]:
+    """Run true pi_SFT-referenced Anchored DPO (RPO + optional grounding/action SFT anchor) from an SFT adapter."""
+    import shutil
+
+    try:
+        import torch
+        import torch.nn.functional as F
+        from peft import PeftModel
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+    except ImportError as exc:
+        raise RuntimeError("run_anchored_dpo_from_sft requires torch, transformers, and peft.") from exc
+
+    t_start = time.perf_counter()
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+        torch.cuda.reset_peak_memory_stats()
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    dtype = torch.bfloat16 if (bf16 and torch.cuda.is_available()) else torch.float32
+
+    tokenizer = AutoTokenizer.from_pretrained(model_path, local_files_only=local_files_only)
+    if tokenizer.pad_token_id is None:
+        tokenizer.pad_token = tokenizer.eos_token
+
+    base_model = AutoModelForCausalLM.from_pretrained(
+        model_path, local_files_only=local_files_only, dtype=dtype
+    ).to(device)
+    base_model.config.use_cache = False
+    special_applied = _apply_special_embed_delta(base_model, sft_adapter_dir)
+
+    # Load SFT adapter twice: trainable "default" policy + frozen "sft_ref" reference (true pi_ref == pi_SFT)
+    model = PeftModel.from_pretrained(base_model, str(sft_adapter_dir), adapter_name="default", is_trainable=True)
+    model.load_adapter(str(sft_adapter_dir), adapter_name="sft_ref", is_trainable=False)
+    for name, param in model.named_parameters():
+        param.requires_grad = (".default." in name) and ("sft_ref" not in name)
+    model.set_adapter("default")
+    model.train()
+
+    trainable_params = [p for p in model.parameters() if p.requires_grad]
+    if not trainable_params:
+        raise RuntimeError("No trainable parameters found in default LoRA adapter for anchored DPO.")
+    optimizer = torch.optim.AdamW(trainable_params, lr=learning_rate, weight_decay=0.01)
+
+    dpo_file = corpus_dir / "goblin_dpo_pairs_train.jsonl"
+    dpo_rows = _load_jsonl(dpo_file)
+    anchor_pool: list[dict[str, Any]] = []
+    if anchor_sft_weight > 0.0:
+        prose_train = corpus_dir / "goblin_sft_prose_train.jsonl"
+        action_train = corpus_dir / "goblin_sft_action_train.jsonl"
+        if prose_train.is_file():
+            anchor_pool.extend(
+                r for r in _load_jsonl(prose_train) if r.get("lane") == "receipt_chronicle_narration"
+            )
+        if action_train.is_file():
+            anchor_pool.extend(_load_jsonl(action_train)[:160])
+
+    rng = random.Random(seed)
+    dpo_losses: list[float] = []
+    margins: list[float] = []
+    chosen_deltas: list[float] = []
+    chosen_nlls: list[float] = []
+    anchor_nlls: list[float] = []
+    optimizer.zero_grad(set_to_none=True)
+
+    seen = 0
+    opt_steps = 0
+    total_dpo = max(1, len(dpo_rows) * epochs)
+    grad_acc = max(1, int(grad_accum))
+
+    for _ep in range(epochs):
+        shuffled = list(dpo_rows)
+        rng.shuffle(shuffled)
+        for row in shuffled:
+            prompt_s = _render_dpo_prompt(row)
+            chosen_s = str(row["chosen"])
+            rejected_s = str(row["rejected"])
+            with torch.no_grad():
+                model.set_adapter("sft_ref")
+                ref_c, _ = _completion_logprob_and_nll(
+                    model, tokenizer, prompt_s, chosen_s, max_seq_len=max_seq_len, device=device
+                )
+                ref_r, _ = _completion_logprob_and_nll(
+                    model, tokenizer, prompt_s, rejected_s, max_seq_len=max_seq_len, device=device
+                )
+            model.set_adapter("default")
+            pol_c, chosen_nll = _completion_logprob_and_nll(
+                model, tokenizer, prompt_s, chosen_s, max_seq_len=max_seq_len, device=device
+            )
+            pol_r, _ = _completion_logprob_and_nll(
+                model, tokenizer, prompt_s, rejected_s, max_seq_len=max_seq_len, device=device
+            )
+            margin = (pol_c - ref_c) - (pol_r - ref_r)
+            loss = -F.logsigmoid(beta * margin) + (rpo_alpha * chosen_nll)
+            (loss / float(grad_acc)).backward()
+
+            dpo_losses.append(float(loss.detach().cpu().item()))
+            margins.append(float(margin.detach().cpu().item()))
+            chosen_deltas.append(float((pol_c - ref_c).detach().cpu().item()))
+            chosen_nlls.append(float(chosen_nll.detach().cpu().item()))
+
+            if anchor_sft_weight > 0.0 and anchor_pool:
+                a_row = anchor_pool[rng.randrange(len(anchor_pool))]
+                a_prompt, a_comp = _render_prompt_and_completion(a_row)
+                _, a_nll = _completion_logprob_and_nll(
+                    model,
+                    tokenizer,
+                    a_prompt,
+                    a_comp.removesuffix("<|im_end|>"),
+                    max_seq_len=max_seq_len,
+                    device=device,
+                )
+                ((anchor_sft_weight * a_nll) / float(grad_acc)).backward()
+                anchor_nlls.append(float(a_nll.detach().cpu().item()))
+
+            seen += 1
+            if seen % grad_acc == 0 or seen == total_dpo:
+                torch.nn.utils.clip_grad_norm_(trainable_params, 1.0)
+                optimizer.step()
+                optimizer.zero_grad(set_to_none=True)
+                opt_steps += 1
+
+    model.set_adapter("default")
+    model.delete_adapter("sft_ref")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    final_adapter_dir = out_dir / "adapter_final"
+    final_adapter_dir.mkdir(parents=True, exist_ok=True)
+    model.save_pretrained(str(final_adapter_dir))
+    tokenizer.save_pretrained(str(final_adapter_dir))
+    src_delta = sft_adapter_dir / "special_embed_delta.pt"
+    if src_delta.is_file():
+        shutil.copy2(src_delta, final_adapter_dir / "special_embed_delta.pt")
+
+    wall_s = time.perf_counter() - t_start
+    peak_vram_mib = round(torch.cuda.max_memory_allocated() / (1024 * 1024), 2) if torch.cuda.is_available() else 0.0
+    receipt: dict[str, Any] = {
+        "schema_version": "datagoblin.goblin_anchored_dpo.receipt.v1",
+        "reference_policy": "frozen_sft_adapter",
+        "special_embed_delta_applied": special_applied,
+        "dpo_dataset_sha256": sha256_file(dpo_file),
+        "epochs": epochs,
+        "beta": beta,
+        "learning_rate": learning_rate,
+        "rpo_alpha": rpo_alpha,
+        "anchor_sft_weight": anchor_sft_weight,
+        "anchor_pool_size": len(anchor_pool),
+        "pairs_trained": seen,
+        "optimizer_steps": opt_steps,
+        "mean_loss": round(sum(dpo_losses) / max(1, len(dpo_losses)), 6),
+        "first_10_mean_margin": round(sum(margins[:10]) / max(1, len(margins[:10])), 6),
+        "last_10_mean_margin": round(sum(margins[-10:]) / max(1, len(margins[-10:])), 6),
+        "mean_reward_margin": round(sum(margins) / max(1, len(margins)), 6),
+        "mean_chosen_lp_delta": round(sum(chosen_deltas) / max(1, len(chosen_deltas)), 6),
+        "mean_chosen_nll": round(sum(chosen_nlls) / max(1, len(chosen_nlls)), 6),
+        "mean_anchor_nll": round(sum(anchor_nlls) / len(anchor_nlls), 6) if anchor_nlls else None,
+        "wall_seconds": round(wall_s, 2),
+        "peak_vram_mib": peak_vram_mib,
+        "weights_loaded": True,
+        "promotion_authorized": False,
+    }
+    receipt["receipt_sha256"] = sha256_json(receipt)
+    payload_bytes = (json.dumps(receipt, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    (out_dir / "anchored_dpo_receipt.json").write_bytes(payload_bytes)
+    return receipt

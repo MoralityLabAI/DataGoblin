@@ -30,6 +30,7 @@ from .grounding import (
 )
 from .gym import replay_receipt, run_behavioral_controls, run_gym
 from .markers import GoblinMarkerSet, default_marker_set
+from .npu_stream import stream_npu_rollouts_to_jsonl, verify_rollout_for_stream
 from .scoring import (
     GoblinStyleScore,
     anti_claim_rate,
@@ -47,7 +48,13 @@ from .scoring import (
 )
 from .sft_builder import BuildConfig, build_goblin_sft_corpus, verify_disjoint_roots
 from .surrogate import CURRICULA, SurrogateConfig, run_surrogate_ablation
-from .trainer import SUPPORTED_PRESETS, GoblinSFTConfig, build_training_plan, run_goblin_sft_training
+from .trainer import (
+    SUPPORTED_PRESETS,
+    GoblinSFTConfig,
+    build_training_plan,
+    run_anchored_dpo_from_sft,
+    run_goblin_sft_training,
+)
 
 __all__ = [
     "CANONICAL_TOGGLE",
@@ -88,6 +95,7 @@ __all__ = [
     "render_what_the_faq",
     "replay_receipt",
     "run_alpha_launch_gate",
+    "run_anchored_dpo_from_sft",
     "run_behavioral_controls",
     "run_goblin_sft_training",
     "run_gym",
@@ -97,8 +105,10 @@ __all__ = [
     "score_override_resistance",
     "score_repair_records",
     "score_style_record",
+    "stream_npu_rollouts_to_jsonl",
     "summarize_grounding_records",
     "summarize_style_records",
     "toggle_adherence",
     "verify_disjoint_roots",
+    "verify_rollout_for_stream",
 ]

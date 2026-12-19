@@ -24,6 +24,7 @@ from .alpha_gate import run_alpha_launch_gate
 from .constitution import CANONICAL_TOGGLE, GoblinPersonaConstitution
 from .corpus_scale import FullScaleBuildConfig, build_full_goblin_sft_corpus
 from .npu_eval import evaluate_loopback_model
+from .npu_stream import stream_npu_rollouts_to_jsonl
 from .scoring import certify_goblin_candidate
 from .sft_builder import BuildConfig, build_goblin_sft_corpus
 from .surrogate import SurrogateConfig, run_surrogate_ablation
@@ -333,6 +334,8 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     train_p.add_argument("--epochs-dpo", type=int, default=3)
     train_p.add_argument("--dpo-beta", type=float, default=0.1)
     train_p.add_argument("--dpo-learning-rate", type=float, default=5e-5)
+    train_p.add_argument("--dpo-rpo-alpha", type=float, default=0.25)
+    train_p.add_argument("--dpo-anchor-sft-weight", type=float, default=0.0)
     train_p.add_argument("--batch-size", type=int, default=1)
     train_p.add_argument("--grad-accum", type=int, default=4)
     train_p.add_argument("--no-gradient-checkpointing", action="store_true")
@@ -341,6 +344,7 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     train_p.add_argument("--learning-rate", type=float, default=2e-4)
     train_p.add_argument("--max-seq-len", type=int, default=1536)
     train_p.add_argument("--train-special-embeds", type=int, default=16)
+    train_p.add_argument("--stream-sft-jsonl", default="")
     train_p.add_argument("--seed", type=int, default=17)
     train_p.add_argument("--load-in-4bit", action="store_true")
     train_p.add_argument("--execute", action="store_true", help="Actually load weights and run LoRA training")
@@ -374,6 +378,19 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     eval_p.add_argument("--temperature", type=float, default=0.0)
     eval_p.add_argument("--max-rows", type=int, default=0)
     eval_p.add_argument("--strip-system-prompt", action="store_true")
+
+    stream_p = sub.add_parser(
+        "stream-npu-rollouts",
+        help="Run co-resident XDNA2 NPU rollouts (0 MiB GPU VRAM) streaming verified JSONL for GPU SFT/DPO",
+    )
+    stream_p.add_argument("--prompt-jsonl", type=Path, required=True)
+    stream_p.add_argument("--out", type=Path, required=True)
+    stream_p.add_argument("--base-url", default="http://127.0.0.1:18340/v1")
+    stream_p.add_argument("--model", default="dory-npu")
+    stream_p.add_argument("--max-rows", type=int, default=0)
+    stream_p.add_argument("--max-tokens", type=int, default=160)
+    stream_p.add_argument("--temperature", type=float, default=0.2)
+    stream_p.add_argument("--timeout-seconds", type=float, default=90.0)
 
 
 def dispatch(args: argparse.Namespace) -> dict[str, Any]:
@@ -416,6 +433,8 @@ def dispatch(args: argparse.Namespace) -> dict[str, Any]:
             epochs_dpo=int(args.epochs_dpo),
             dpo_beta=float(args.dpo_beta),
             dpo_learning_rate=float(args.dpo_learning_rate),
+            dpo_rpo_alpha=float(args.dpo_rpo_alpha),
+            dpo_anchor_sft_weight=float(args.dpo_anchor_sft_weight),
             batch_size=int(args.batch_size),
             grad_accum=int(args.grad_accum),
             gradient_checkpointing=not bool(args.no_gradient_checkpointing),
@@ -424,6 +443,7 @@ def dispatch(args: argparse.Namespace) -> dict[str, Any]:
             learning_rate=float(args.learning_rate),
             max_seq_len=int(args.max_seq_len),
             train_special_embeds=int(args.train_special_embeds),
+            stream_sft_jsonl=str(args.stream_sft_jsonl),
             seed=int(args.seed),
             load_in_4bit=bool(args.load_in_4bit),
             execute=bool(args.execute),
@@ -455,6 +475,17 @@ def dispatch(args: argparse.Namespace) -> dict[str, Any]:
             temperature=float(args.temperature),
             max_rows=int(args.max_rows),
             strip_system_prompt=bool(args.strip_system_prompt),
+        )
+    if cmd == "stream-npu-rollouts":
+        return stream_npu_rollouts_to_jsonl(
+            prompt_jsonl=Path(args.prompt_jsonl),
+            out_dir=Path(args.out),
+            base_url=str(args.base_url),
+            model=str(args.model),
+            max_rows=int(args.max_rows),
+            max_tokens=int(args.max_tokens),
+            temperature=float(args.temperature),
+            timeout_seconds=float(args.timeout_seconds),
         )
     raise ValueError(f"unsupported goblin-persona command: {cmd!r}")
 

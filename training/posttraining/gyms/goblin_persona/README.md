@@ -71,6 +71,13 @@ PYTHONPATH=src python -m datagoblin goblin-persona eval-local \
   --base-url http://127.0.0.1:8091/v1 \
   --model qwen2.5-it:3b \
   --out runs/goblin-npu-eval
+
+# Co-resident XDNA2 NPU rollout streaming (0 MiB GPU VRAM) -> JSONL for GPU SFT/DPO
+PYTHONPATH=src python -m datagoblin goblin-persona stream-npu-rollouts \
+  --prompt-jsonl runs/dg-gp-01-full-corpus/goblin_sft_prose_train.jsonl \
+  --base-url http://127.0.0.1:8091/v1 \
+  --model qwen2.5-it:3b \
+  --out runs/npu-stream
 ```
 
 ## Checked-In Artifacts
