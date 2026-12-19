@@ -1,0 +1,3 @@
+# Data: freeze final 149,374,464-position Aleph candidate tranche
+
+Historical snapshot of [DataGoblin #180](https://github.com/MoralityLabAI/DataGoblin/pull/180) at `f33d5a2043ad72797b34424aeafaaca7b79d64dc`. See [source tree](https://github.com/MoralityLabAI/DataGoblin/tree/f33d5a2043ad72797b34424aeafaaca7b79d64dc) and [manifest](MANIFEST.json). The listed source blobs are unchanged; script and workflow files have .txt suffixes here, so this archive does not wire them into runtime, tests, or Actions. Historical commands and relative paths refer to the pinned original checkout. No training, new confirmation, or promotion is implied.

@@ -1,0 +1,96 @@
+{
+  "schema": "se13.resource_receipts.v1",
+  "timestamp_utc": "2026-12-01T07:56:57Z",
+  "git_head": "d2f3fd388a37ec58c7809d1e41f3972c26a4742c",
+  "compute_policy": {
+    "device": "cpu_only",
+    "paid_inference_calls": 0,
+    "remote_downloads": 0,
+    "checkpoint_weights_modified": false,
+    "threads_configured": 2,
+    "ram_budget_gib": 2.0,
+    "within_ram_budget": true
+  },
+  "host_summary": {
+    "os": "Windows",
+    "python_version": "3.12.10",
+    "numpy_version": "2.5.4",
+    "torch_version": "2.15.0+cpu",
+    "logical_cpus": 20
+  },
+  "memory_mib": {
+    "rss_mib": 819.16,
+    "peak_rss_mib": 1182.04,
+    "private_mib": 910.31
+  },
+  "total_wall_seconds": 888.241,
+  "stage_wall_seconds": {
+    "stage1_synthetic_fixture_s": 5.876,
+    "stage2_3_native_parity_s": 85.332,
+    "stage4_6_erase_replay_s": 328.014,
+    "stage7_retention_s": 7.358,
+    "stage8_training_pilot_s": 268.674,
+    "stage9_durable_membrane_s": 0.492,
+    "stage10_looped_bpd_s": 192.292
+  },
+  "dev_seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108
+  ],
+  "confirmation_custody": {
+    "source": "stewarded_local_custody_file",
+    "n_roots": 8,
+    "commitment_sha256": "5b488b6da5bf0313c5dd19016e31c178fed18c7f9e91fb2574b79aa6c3bf3e38",
+    "raw_seeds_committed": false
+  },
+  "checkpoint_inventory": [
+    {
+      "id": "aleph_1b_100m",
+      "bytes": 3997421432,
+      "sha256": "1f226c608302a12b3535a90575342f88a4c4fb7f7acc2caa3b50ce71e1e96991",
+      "native_dtype": "float32",
+      "has_rank_one_erase": false,
+      "recurrence_kind": "depth_weight_tied_looped_transformer"
+    },
+    {
+      "id": "aleph_1b_10m",
+      "bytes": 3997421432,
+      "sha256": "2e40e32da6a6d975fbd7dc7bd56cd440321531e2e755b9bcc215a289c64232a8",
+      "native_dtype": "float32",
+      "has_rank_one_erase": false,
+      "recurrence_kind": "depth_weight_tied_looped_transformer"
+    },
+    {
+      "id": "qwen3_5_4b_linear_attn_l0",
+      "config_sha256": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+      "native_dtype": "bfloat16_weights_fp32_state",
+      "has_rank_one_erase": true,
+      "native_erase_is_channel_asymmetric": false,
+      "recurrence_kind": "scalar_gated_deltanet"
+    },
+    {
+      "id": "dg_mem02_persistent_delta",
+      "sha256": "54e4fc77d612957996377a82fd3b85ce43c6e44e456a25c5126cd38436c31236",
+      "native_dtype": "float32",
+      "has_rank_one_erase": true,
+      "native_erase_is_channel_asymmetric": false,
+      "recurrence_kind": "state_dependent_scalar_aligned_delta"
+    }
+  ],
+  "blocked_or_failed_roots": [],
+  "source_sha256": {
+    "src/datagoblin/research/stable_erase.py": "a826cf7bbbc3e0f108078d3c3493c9336c37d92bd1484d3e265fbf38121209b7",
+    "src/datagoblin/research/se13_adapters.py": "9503d286b15e3e8a110115207a6154baa7c1271688a9118ca91397f2619fab84",
+    "src/datagoblin/research/membrane.py": "fc1a27a8b4fe8dd0399811e9348a7c05b380c8352b85e85c895fa9a578383040",
+    "experiments/stable_erase_native/native_gym.py": "1bd9dd4e72b3c25ef71ca44110f3d2b0d4992e481a4b459c84f3ae87bafadf68",
+    "experiments/stable_erase_native/se13_retention_and_training.py": "18ec326247c2e2ae55f8d2973c468f7ede46d00f252c04b0b7f5815e880177fc",
+    "experiments/stable_erase_native/run_se13_campaign.py": "37f85c8b4ff2515fdf02aea9cb6a6301e189939868e1b834d073eb7ecd0623b0",
+    "experiments/stable_erase_native/audit_se13_receipts.py": "289489864984aac4677b61f6181e7a3dedf7f9b403b920ea590c7c376427b25a"
+  }
+}

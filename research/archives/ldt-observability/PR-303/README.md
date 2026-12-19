@@ -1,0 +1,3 @@
+# LDT-RES-01–05: synthetic recurrent controller observability
+
+Historical snapshot of [DataGoblin #303](https://github.com/MoralityLabAI/DataGoblin/pull/303) at `34160075c9331928908e777dc9e626be0705e61d`. See [source tree](https://github.com/MoralityLabAI/DataGoblin/tree/34160075c9331928908e777dc9e626be0705e61d) and [manifest](MANIFEST.json). The listed source blobs are unchanged; script and workflow files have .txt suffixes here, so this archive does not wire them into runtime, tests, or Actions. Historical commands and relative paths refer to the pinned original checkout. No training, new confirmation, or promotion is implied.
