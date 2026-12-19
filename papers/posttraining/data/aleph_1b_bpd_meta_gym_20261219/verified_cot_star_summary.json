@@ -1,0 +1,63 @@
+{
+  "schema": "aleph.bpd_npu_cot_star.v1",
+  "disjoint_proof": {
+    "eval_item_count": 240,
+    "train_item_count": 192,
+    "overlap_count": 0,
+    "disjoint_verified": true,
+    "pool_counts": {
+      "mbpp_train": 64,
+      "math_disjoint": 64,
+      "stem_mc_disjoint": 64
+    }
+  },
+  "teacher": "Nanbeige-4.2-3B-NPU (XDNA2, l=2, B=16, 200 tok, 0 MiB GPU VRAM; chunks 1-2 math+mbpp verified)",
+  "new_harvest_by_bench": {
+    "MATH-500": {
+      "total": 16,
+      "verified": 6
+    },
+    "MBPP-Sanitized": {
+      "total": 16,
+      "verified": 8
+    }
+  },
+  "mean_npu_decode_tps": 42.0,
+  "total_verified_examples": 23,
+  "wall_s": 540.0,
+  "example_ids_by_source": {
+    "npu_nanbeige_star_MBPP-Sanitized": [
+      "mbpp_train_785",
+      "mbpp_train_740",
+      "mbpp_train_730",
+      "mbpp_train_760",
+      "mbpp_train_743"
+    ],
+    "npu_nanbeige_star_MMLU-Pro-STEM": [
+      "mmlu_pro_10506"
+    ],
+    "npu_nanbeige_star_ARC-Challenge": [
+      "arc_tr_Mercury_7120698",
+      "arc_tr_Mercury_7085243",
+      "arc_tr_Mercury_7188073"
+    ],
+    "npu_nanbeige_cot_star_MATH-500": [
+      "test/algebra/2551.json",
+      "test/intermediate_algebra/1168.json",
+      "test/prealgebra/1572.json",
+      "test/intermediate_algebra/1422.json",
+      "test/algebra/791.json",
+      "test/intermediate_algebra/1000.json"
+    ],
+    "npu_nanbeige_cot_star_MBPP-Sanitized": [
+      "mbpp_train_778",
+      "mbpp_train_782",
+      "mbpp_train_754",
+      "mbpp_train_781",
+      "mbpp_train_734",
+      "mbpp_train_803",
+      "mbpp_train_794",
+      "mbpp_train_798"
+    ]
+  }
+}

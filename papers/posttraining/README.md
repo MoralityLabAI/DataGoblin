@@ -4,6 +4,7 @@ Source-checked notes and experiment protocols for DataGoblin's post-training wor
 
 | Record | Purpose |
 | --- | --- |
+| [2026-12-19_ALEPH_1B_BPD_META_GYM_REPORT.md](2026-12-19_ALEPH_1B_BPD_META_GYM_REPORT.md) | Dated living report & preregistered hypothesis ledger (`H1–H5`) for the `Aleph-A-1B` BPD + DataGoblin streaming FP32 meta-gym and AdamW ↔ Hybrid Muon optimizer regime switcher (`data/aleph_1b_bpd_meta_gym_20261219/`) |
 | [ALEPH_1B_S104_GGUF_AND_NPU_GPU_POSTTRAIN.md](ALEPH_1B_S104_GGUF_AND_NPU_GPU_POSTTRAIN.md) | Aleph-A-1B (`shard_104`, `11.309B`) local RTX 5080 GGUF + AMD XDNA2 NPU GoblinBench (`GB-V5`) & DataOgre evaluation, co-resident NPU+GPU throughput trial (`4,847 tok/s`), and bounded dyadic LoRA post-training pilot (`data/aleph_1b_s104/`) |
 | [DISSOCIATED_REASONING.md](DISSOCIATED_REASONING.md) | DG-DR-01 source audit, objective definitions and proposed transfer to recurrent models |
 | [dissociated_reasoning.sources.json](dissociated_reasoning.sources.json) | Primary URLs, immutable code/model revisions and review scope |
