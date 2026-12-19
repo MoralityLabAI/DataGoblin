@@ -1,0 +1,91 @@
+{
+  "schema": "aleph.bpd_dg_gym_training_receipt.v1",
+  "base_checkpoint": "Aleph-A-1B shard_104 (11.309B, step 43144)",
+  "max_seq_len_pack": 2560,
+  "head_tail_preserve_tools_header": true,
+  "custody": {
+    "gb5_forbidden_roots_checked": 40,
+    "public_suite_v2_eval_ids_checked": 240,
+    "overlap_count": 0,
+    "counts_by_source": {
+      "gb5_train48_native_tools": 140,
+      "gb5_train48_structured_bridge": 64,
+      "dpo_train_total": 96,
+      "dpo_train_schema_ast": 48,
+      "dpo_train_tool_wrapper": 48,
+      "generic_tool_drills": 12,
+      "npu_verified_cot_star": 23,
+      "disjoint_stem_mc_format": 32,
+      "data_ogre_02_repaired_sft": 92,
+      "aleph_dyadic_posttrain_v1": 43
+    },
+    "total_sft_train": 406,
+    "total_sft_val": 32,
+    "total_dpo_train": 96,
+    "total_dpo_val": 16,
+    "retention_anchor_pool": 59
+  },
+  "armA_control_tied_sft": {
+    "arm": "armA_control_tied_sft",
+    "decouple_visits": false,
+    "lora_params": 20463616,
+    "special_embed_params": 32768,
+    "total_trainable_params": 20496384,
+    "use_trajectory_protection": false,
+    "sft_epochs": 3,
+    "sft_opt_steps": 150,
+    "tokens_seen": 1193748,
+    "sft_wall_s": 1024.72,
+    "sft_tok_s": 1165.0,
+    "val_ce_before": 0.5671,
+    "val_ce_after_sft": 0.0023,
+    "val_ce_final": 0.0023,
+    "mean_traj_prot_loss": null,
+    "dpo": null,
+    "special_token_cos_1_2_before": 0.998709,
+    "special_token_cos_1_2_after": 0.947675,
+    "peak_vram_mib": 6050.0,
+    "lora_path": "armA_control_lora.safetensors",
+    "lora_bytes": 41008504,
+    "gguf_q8": "aleph-s104-gym-armA-control-q8_0.gguf",
+    "gguf_q8_bytes": 1780307840
+  },
+  "armB_bpd_dg_gym": {
+    "arm": "armB_bpd_dg_gym",
+    "decouple_visits": true,
+    "lora_params": 20502528,
+    "special_embed_params": 32768,
+    "total_trainable_params": 20535296,
+    "use_trajectory_protection": true,
+    "sft_epochs": 3,
+    "sft_opt_steps": 150,
+    "tokens_seen": 2074834,
+    "sft_wall_s": 1487.54,
+    "sft_tok_s": 1394.8,
+    "val_ce_before": 0.5671,
+    "val_ce_after_sft": 0.0014,
+    "val_ce_final": 0.0034,
+    "mean_traj_prot_loss": 0.9996,
+    "dpo": {
+      "pairs": 96,
+      "steps": 48,
+      "wall_s": 454.43,
+      "val_before": {
+        "mean_dpo_margin": 0.1228,
+        "raw_chosen_gt_rejected_acc": 1.0
+      },
+      "val_after": {
+        "mean_dpo_margin": 1.5845,
+        "raw_chosen_gt_rejected_acc": 1.0
+      }
+    },
+    "special_token_cos_1_2_before": 0.998709,
+    "special_token_cos_1_2_after": 0.952299,
+    "peak_vram_mib": 6552.0,
+    "lora_path": "armB_bpd_dg_gym_lora.safetensors",
+    "lora_bytes": 41097616,
+    "gguf_q8": "aleph-s104-gym-armB-bpd-q8_0.gguf",
+    "gguf_q8_bytes": 1780307840
+  },
+  "total_wall_s": 3415.1
+}

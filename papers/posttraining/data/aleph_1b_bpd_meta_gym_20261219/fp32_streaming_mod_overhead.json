@@ -1,0 +1,60 @@
+{
+  "schema": "aleph.fp32_resident_streaming_mod_overhead.v1",
+  "model": "Aleph-A-1B shard_104 (999,352,320 unique physical params -> 3.72 GiB FP32)",
+  "stream_records": 406,
+  "seq_len": 1024,
+  "batch_size": 2,
+  "modes": {
+    "bf16_frozen_bpd_lora": {
+      "weights_dtype": "bf16 (1.86 GiB)",
+      "trainable_params": 26501120,
+      "ms_per_step": 1040.1,
+      "tok_s": 1969.1,
+      "stream_wait_ms": 0.042,
+      "peak_alloc_mib": 3472.6,
+      "peak_reserved_mib": 4176.0
+    },
+    "fp32_master_relora_flush": {
+      "weights_dtype": "fp32 master (3.72 GiB) + bf16 view (1.86 GiB) + 24-visit LoRA",
+      "trainable_params": 26501120,
+      "ms_per_step": 989.6,
+      "flush_write_mod_ms": 581.42,
+      "tok_s": 2069.6,
+      "stream_wait_ms": 0.045,
+      "peak_alloc_mib": 7284.9,
+      "peak_reserved_mib": 8076.0
+    },
+    "fp32_master_direct_sgd": {
+      "ok": true,
+      "weights_dtype": "full fp32 resident (3.72 GiB) + direct fp32 grads + SGD",
+      "trainable_params": 999352320,
+      "ms_per_step": 806.8,
+      "tok_s": 2538.6,
+      "stream_wait_ms": 0.04,
+      "peak_alloc_mib": 7898.2,
+      "peak_reserved_mib": 8834.0
+    },
+    "fp32_master_direct_sgdm": {
+      "ok": true,
+      "weights_dtype": "full fp32 resident (3.72 GiB) + fp32 grads + fp32 momentum (11.17 GiB state)",
+      "trainable_params": 999352320,
+      "ms_per_step": 932.7,
+      "tok_s": 2195.8,
+      "stream_wait_ms": 0.04,
+      "peak_alloc_mib": 11711.5,
+      "peak_reserved_mib": 12580.0
+    },
+    "fp32_master_hybrid_muon": {
+      "ok": true,
+      "weights_dtype": "full fp32 resident (3.72 GiB) + bf16 Muon NS-5 momentum (1.67 GiB) + AdamW embed/norms",
+      "trainable_params": 999352320,
+      "muon_2d_matrices": 98,
+      "ms_per_step": 1697.1,
+      "muon_opt_step_ms": 1067.6,
+      "tok_s": 1206.7,
+      "stream_wait_ms": 0.044,
+      "peak_alloc_mib": 10604.9,
+      "peak_reserved_mib": 11732.0
+    }
+  }
+}

@@ -1,0 +1,3477 @@
+{
+  "schema": "aleph.dataogre_bench_eval.v1",
+  "label": "aleph_s104_gym_armA_control_q8_0",
+  "gguf": "aleph-s104-gym-armA-control-q8_0.gguf",
+  "n_per_bench": 40,
+  "public_suite_v2": {
+    "model": "aleph_s104_gym_armA_control_q8_0",
+    "timestamp_utc": "2026-12-19T00:26:55Z",
+    "macro_6": 0.1083,
+    "macro_4_core": 0.1062,
+    "total_output_tokens": 20953,
+    "agg_gen_tok_s": 400.5,
+    "wall_s_total": 52.3,
+    "benchmarks": {
+      "HumanEval": {
+        "correct": 1,
+        "total": 40,
+        "accuracy": 0.025,
+        "mean_tokens": 68.8,
+        "agg_tok_s": 277.1,
+        "wall_s": 9.9
+      },
+      "MBPP-Sanitized": {
+        "correct": 4,
+        "total": 40,
+        "accuracy": 0.1,
+        "mean_tokens": 74.2,
+        "agg_tok_s": 391.5,
+        "wall_s": 7.6
+      },
+      "MATH-500": {
+        "correct": 4,
+        "total": 40,
+        "accuracy": 0.1,
+        "mean_tokens": 270.0,
+        "agg_tok_s": 452.3,
+        "wall_s": 23.9
+      },
+      "TheoremQA": {
+        "correct": 5,
+        "total": 40,
+        "accuracy": 0.125,
+        "mean_tokens": 102.7,
+        "agg_tok_s": 518.1,
+        "wall_s": 7.9
+      },
+      "MMLU-Pro-STEM": {
+        "correct": 5,
+        "total": 40,
+        "accuracy": 0.125,
+        "mean_tokens": 4.0,
+        "agg_tok_s": 94.9,
+        "wall_s": 1.7
+      },
+      "ARC-Challenge": {
+        "correct": 7,
+        "total": 40,
+        "accuracy": 0.175,
+        "mean_tokens": 4.0,
+        "agg_tok_s": 124.3,
+        "wall_s": 1.3
+      }
+    },
+    "records": [
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/1",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmpsqgbalpm.py\", line 13\n    ```\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 2,
+        "wall_s": 0.448,
+        "response_head": "```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/8",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "p7ydltcw7.py\", line 28, in <module>\n    check(sum_product)\n  File \"tmp7ydltcw7.py\", line 21, in check\n    assert candidate([]) == (0, 1)\n           ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 98,
+        "wall_s": 1.733,
+        "response_head": "```python\ndef sum_product(numbers: List[int]) -> Tuple[int, int]:\n    \"\"\" For a given list of integers, return a tuple consisting of a sum and a product of all the integers in a list.\n    Empty sum should be equal to 0 and empty product sho"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/10",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmp8ndu8d98.py\", line 21\n    ```\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 2,
+        "wall_s": 0.449,
+        "response_head": "```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/13",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "3ac.py\", line 27, in <module>\n    check(greatest_common_divisor)\n  File \"tmpp1ptr3ac.py\", line 21, in check\n    assert candidate(3, 7) == 1\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 75,
+        "wall_s": 1.55,
+        "response_head": "```python\ndef greatest_common_divisor(a: int, b: int) -> int:\n    \"\"\" Return a greatest common divisor of two integers a and b\n    >>> greatest_common_divisor(3, 5)\n    1\n    >>> greatest_common_divisor(25, 15)\n    5\n    \"\"\"\n```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/17",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmp6lq00qd8.py\", line 18\n    ```\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 2,
+        "wall_s": 0.258,
+        "response_head": "```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/21",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmp8jgky7yt.py\", line 11\n    ```\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 2,
+        "wall_s": 0.25,
+        "response_head": "```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/25",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "<TEMP_SANDBOX_FILE>\", line 6, in factorize\n    return [p for p in range(1, n + 1) if p.Prime]\n                                          ^^^^^^^\nAttributeError: 'int' object has no attribute 'Prime'"
+        },
+        "output_tokens": 40,
+        "wall_s": 0.343,
+        "response_head": "```python\ndef factorize(n: int) -> List[int]:\n    return [p for p in range(1, n + 1) if p.Prime]\n```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/27",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "al\\Temp\\tmpf4codkpj.py\", line 24, in <module>\n    check(flip_case)\n  File \"tmpf4codkpj.py\", line 19, in check\n    assert candidate('') == ''\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 54,
+        "wall_s": 0.411,
+        "response_head": "```python\ndef flip_case(string: str) -> str:\n    \"\"\" For a given string, flip lowercase characters to uppercase and uppercase to lowercase.\n    >>> flip_case('Hello')\n    'hELLO'\n    \"\"\"\n\n```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/28",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "\\Temp\\tmpb4uokqo2.py\", line 29, in <module>\n    check(concatenate)\n  File \"tmpb4uokqo2.py\", line 24, in check\n    assert candidate([]) == ''\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 65,
+        "wall_s": 0.707,
+        "response_head": "```python\nfrom typing import List\n\ndef concatenate(strings: List[str]) -> str:\n    \"\"\" Concatenate list of strings into a single string\n    >>> concatenate([])\n    ''\n    >>> concatenate(['a', 'b', 'c'])\n    'abc'\n    \"\"\"\n\n```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/45",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmpfo5e88qo.py\", line 9, in triangle_area\n    return (1/2)*base*height*Real.sqrt(2*area/base**2)\n                 ^^^^\nNameError: name 'base' is not defined. Did you mean: 'False'?"
+        },
+        "output_tokens": 70,
+        "wall_s": 0.678,
+        "response_head": "```python\ndef triangle_area(a, h):\n    \"\"\"Given length of a side and high return area for a triangle.\n    >>> triangle_area(5, 3)\n    7.5\n    \"\"\"\n    return (1/2)*base*height*Real.sqrt(2*area/base**2)\n```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/47",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "y\", line 26, in <module>\n    check(median)\n  File \"tmpt5r45akj.py\", line 18, in check\n    assert candidate([3, 1, 2, 4, 5]) == 3\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 78,
+        "wall_s": 0.874,
+        "response_head": "```python\ndef median(l: list):\n    \"\"\"Return median of elements in the list l.\n    >>> median([3, 1, 2, 4, 5])\n    3\n    >>> median([-10, 4, 6, 1000, 10, 20])\n    15.0\n    \"\"\"\n```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/48",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "tmpk_d4jqgn.py\", line 33, in <module>\n    check(is_palindrome)\n  File \"tmpk_d4jqgn.py\", line 23, in check\n    assert candidate('') == True\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 82,
+        "wall_s": 0.835,
+        "response_head": "```python\ndef is_palindrome(text: str):\n    \"\"\"\n    Checks if given string is a palindrome\n    >>> is_palindrome('')\n    True\n    >>> is_palindrome('aba')\n    True\n    >>> is_palindrome('aaaaa')\n    True\n    >>> is_palindrome('zbcd')\n    Fa"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/51",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "emp\\tmpgxe2k4p8.py\", line 37, in <module>\n    check(remove_vowels)\n  File \"tmpgxe2k4p8.py\", line 27, in check\n    assert candidate('') == ''\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 139,
+        "wall_s": 1.466,
+        "response_head": "```python\ndef remove_vowels(text):\n    \"\"\"\n    remove_vowels is a function that takes string and returns string without vowels.\n    >>> remove_vowels('')\n    ''\n    >>> remove_vowels(\"abcdef\\nghijklm\")\n    'bcdf\\nghjklm'\n    >>> remove_vowe"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/60",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 122,
+        "wall_s": 1.223,
+        "response_head": "```python\ndef sum_to_n(n: int):\n    \"\"\"sum_to_n is a function that sums numbers from 1 to n.\n    >>> sum_to_n(30)\n    465\n    >>> sum_to_n(100)\n    5050\n    >>> sum_to_n(5)\n    15\n    >>> sum_to_n(10)\n    55\n    >>> sum_to_n(1)\n    1\n    \"\""
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/61",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "l\\Temp\\tmpahi087se.py\", line 39, in <module>\n    check(correct_bracketing)\n  File \"tmpahi087se.py\", line 24, in check\n    assert candidate(\"()\")\n           ^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 97,
+        "wall_s": 0.977,
+        "response_head": "```python\ndef correct_bracketing(brackets: str):\n    \"\"\" brackets is a string of \"(\" and \")\".\n    return True if every opening bracket has a corresponding closing bracket.\n\n    >>> correct_bracketing(\"(\")\n    False\n    >>> correct_bracketin"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/62",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "heck(derivative)\n  File \"tmpkha73id1.py\", line 20, in check\n    assert candidate([3, 1, 2, 4, 5]) == [1, 4, 12, 20]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 110,
+        "wall_s": 1.101,
+        "response_head": "```python\ndef derivative(xs: list):\n    \"\"\" xs represent coefficients of a polynomial.\n    xs[0] + xs[1] * x + xs[2] * x^2 + ....\n     Return derivative of this polynomial in the same form.\n    >>> derivative([3, 1, 2, 4, 5])\n    [1, 4, 12,"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/64",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": " 36, in <module>\n    check(vowels_count)\n  File \"tmp75b2m118.py\", line 23, in check\n    assert candidate(\"abcde\") == 2, \"Test 1\"\n           ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Test 1"
+        },
+        "output_tokens": 116,
+        "wall_s": 1.728,
+        "response_head": "```python\ndef vowels_count(s):\n    \"\"\"Write a function vowels_count which takes a string representing\n    a word as input and returns the number of vowels in the string.\n    Vowels in this case are 'a', 'e', 'i', 'o', 'u'. Here, 'y' is also"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/69",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "y\", line 48, in <module>\n    check(search)\n  File \"tmp4srt5aha.py\", line 18, in check\n    assert candidate([5, 5, 5, 5, 1]) == 1\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 162,
+        "wall_s": 2.161,
+        "response_head": "```python\ndef search(lst):\n    '''\n    You are given a non-empty list of positive integers. Return the greatest integer that is greater than \n    zero, and has a frequency greater than or equal to the value of the integer itself. \n    The f"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/73",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "in <module>\n    check(smallest_change)\n  File \"tmps0kx9gmz.py\", line 30, in check\n    assert candidate([1,2,3,5,4,7,9,6]) == 4\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 218,
+        "wall_s": 2.747,
+        "response_head": "```python\nimport numpy as np\n\ndef smallest_change(arr):\n    \"\"\"\n    Given an array arr of integers, find the minimum number of elements that\n    need to be changed to make the array palindromic. A palindromic array is an array that\n    is r"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/76",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmpaw7ju6ll.py\", line 15\n    ```\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 2,
+        "wall_s": 0.079,
+        "response_head": "```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/82",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "4u.py\", line 37, in <module>\n    check(prime_length)\n  File \"tmpq_ea6x4u.py\", line 16, in check\n    assert candidate('Hello') == True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 81,
+        "wall_s": 0.797,
+        "response_head": "```python\ndef prime_length(string):\n    \"\"\"Write a function that takes a string and returns True if the string\n    length is a prime number or False otherwise\n    Examples\n    prime_length('Hello') == True\n    prime_length('abcdcba') == Tru"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/84",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmppgdtk4iv.py\", line 17\n    ```\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 2,
+        "wall_s": 0.084,
+        "response_head": "```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/88",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmptftd8df5.py\", line 18\n    ```\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 2,
+        "wall_s": 0.053,
+        "response_head": "```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/94",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmphj93_nka.py\", line 16\n    ```\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 2,
+        "wall_s": 0.081,
+        "response_head": "```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/96",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmpyv9ccxh_.py\", line 14\n    ```\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 2,
+        "wall_s": 0.075,
+        "response_head": "```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/99",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "e 37, in <module>\n    check(closest_integer)\n  File \"tmp021wxpwb.py\", line 27, in check\n    assert candidate(\"10\") == 10, \"Test 1\"\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Test 1"
+        },
+        "output_tokens": 164,
+        "wall_s": 1.653,
+        "response_head": "```python\nimport math\n\ndef closest_integer(value):\n    '''\n    Create a function that takes a value (string) representing a number\n    and returns the closest integer to it. If the number is equidistant\n    from two integers, round it away "
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/100",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": ", in <module>\n    check(make_a_pile)\n  File \"tmprzb74w5_.py\", line 21, in check\n    assert candidate(3) == [3, 5, 7], \"Test 3\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Test 3"
+        },
+        "output_tokens": 136,
+        "wall_s": 1.158,
+        "response_head": "```python\ndef make_a_pile(n):\n    \"\"\"\n    Given a positive integer n, you have to make a pile of n levels of stones.\n    The first level has n stones.\n    The number of stones in the next level is:\n        - the next odd number if n is odd."
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/115",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmp8hoszqr_.py\", line 38\n    ```\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 2,
+        "wall_s": 0.117,
+        "response_head": "```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/125",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "lit_words)\n  File \"tmpihswlx2w.py\", line 16, in check\n    assert candidate(\"Hello world!\") == [\"Hello\",\"world!\"]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 148,
+        "wall_s": 1.622,
+        "response_head": "```python\ndef split_words(txt):\n    '''\n    Given a string of words, return a list of words split on whitespace, if no whitespaces exists in the text you\n    should split on commas ',' if no commas exists you should return the number of low"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/126",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "p\\tmpns18zgxt.py\", line 41, in <module>\n    check(is_sorted)\n  File \"tmpns18zgxt.py\", line 23, in check\n    assert candidate([5]) == True\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 256,
+        "wall_s": 2.716,
+        "response_head": "```python\ndef is_sorted(lst):\n    '''\n    Given a list of numbers, return whether or not they are sorted\n    in ascending order. If list has more than 1 duplicate of the same\n    number, return False. Assume no negative numbers and only int"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/128",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": ", line 34, in <module>\n    check(prod_signs)\n  File \"tmpt2hcfqbm.py\", line 20, in check\n    assert candidate([1, 2, 2, -4]) == -9\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 120,
+        "wall_s": 1.39,
+        "response_head": "```python\ndef prod_signs(arr):\n    \"\"\"\n    You are given an array arr of integers and you need to return\n    sum of magnitudes of integers multiplied by product of all signs\n    of each number in the array, represented by 1, -1 or 0.\n    No"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/129",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmpgi4zeuzp.py\", line 33\n    ```\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 2,
+        "wall_s": 0.09,
+        "response_head": "```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/130",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmpeca7ltrx.py\", line 20\n    ```\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 2,
+        "wall_s": 0.097,
+        "response_head": "```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/133",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmp_63uzhb4.py\", line 17\n    ```\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 2,
+        "wall_s": 0.1,
+        "response_head": "```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/137",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "emp\\tmpv6ithe4v.py\", line 33, in <module>\n    check(compare_one)\n  File \"tmpv6ithe4v.py\", line 19, in check\n    assert candidate(1, 2) == 2\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 148,
+        "wall_s": 1.482,
+        "response_head": "```python\ndef compare_one(a, b):\n    \"\"\"\n    Create a function that takes integers, floats, or strings representing\n    real numbers, and returns the larger variable in its given variable type.\n    Return None if the values are equal.\n    N"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/141",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmpko5hoctk.py\", line 17\n    ```\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 2,
+        "wall_s": 0.053,
+        "response_head": "```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/144",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmpg0xkx2dz.py\", line 15\n    ```\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 2,
+        "wall_s": 0.059,
+        "response_head": "```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/155",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "pData\\Local\\Temp\\tmpktzgys6s.py\", line 5\n    \"\"\"Given an integer. return a tuple that has the number of even and odd digits respectively.\n    ^\nSyntaxError: unterminated triple-quoted string literal (detected at line 26)"
+        },
+        "output_tokens": 33,
+        "wall_s": 0.575,
+        "response_head": "```python\ndef even_odd_count(num):\n    \"\"\"Given an integer. return a tuple that has the number of even and odd digits respectively."
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/160",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmpla9a81_p.py\", line 28\n    ```\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 2,
+        "wall_s": 0.101,
+        "response_head": "```"
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/163",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "eck(generate_integers)\n  File \"tmpsvbmfgk6.py\", line 17, in check\n    assert candidate(2, 10) == [2, 4, 6, 8], \"Test 1\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Test 1"
+        },
+        "output_tokens": 110,
+        "wall_s": 0.721,
+        "response_head": "```python\ndef generate_integers(a, b):\n    \"\"\"\n    Given two positive integers a and b, return the even digits between a\n    and b, in ascending order.\n\n    For example:\n    generate_integers(2, 8) => [2, 4, 6, 8]\n    generate_integers(8, 2"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_58",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "Traceback (most recent call last):\n  File \"tmpquabuhko.py\", line 6, in <module>\n    assert opposite_Signs(3,2) == False\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 43,
+        "wall_s": 0.472,
+        "response_head": "```python\ndef opposite_Signs(x, y):\n    return (x < 0) != (y < 0) or (x > y) != (y < 0)\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_63",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 102,
+        "wall_s": 0.967,
+        "response_head": "```python\ndef max_difference(tup):\n    \"\"\"\n    Find the maximum difference between available pairs in a tuple.\n    \n    Returns the maximum absolute difference between elements in the tuple.\n    \"\"\"\n    if not tup:\n        return 0\n    max_"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_75",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": ">\n    assert find_tuples([(6, 24, 12), (7, 9, 6), (12, 18, 21)], 6) == [(6, 24, 12)]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: find_tuples() takes 1 positional argument but 2 were given"
+        },
+        "output_tokens": 73,
+        "wall_s": 0.688,
+        "response_head": "```python\ndef find_tuples(tup):\n    if not tup:\n        return []\n    result = []\n    for i in range(1, len(tup) + 1):\n        if tup[i] % k == 0:\n            result.append((tup[i], i))\n    return result\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_82",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "ata\\Local\\Temp\\tmpzqm8q24h.py\", line 5, in <module>\n    assert math.isclose(volume_sphere(10), 4188.790204786391, rel_tol=0.001)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 25,
+        "wall_s": 0.26,
+        "response_head": "```python\ndef volume_sphere(radius):\n    return math.pi * radius**3 / 6\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_85",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "mp\\tmps2sf7ya5.py\", line 7, in <module>\n    assert math.isclose(surfacearea_sphere(10), 1256.6370614359173, rel_tol=0.001)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 52,
+        "wall_s": 0.414,
+        "response_head": "```python\ndef surfacearea_sphere(n):\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    return 4 * math.pi * (n ** 2) / 4.0\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_102",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "ile \"tmp3y_53i1k.py\", line 9, in <module>\n    assert snake_to_camel('python_language')==('PythonLanguage')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 42,
+        "wall_s": 0.377,
+        "response_head": "```python\ndef snake_to_camel(s):\n    \"\"\"Convert a snake case string to camel case string.\"\"\"\n    if not s:\n        return s\n    return 'PythonProgram'\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_105",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "t recent call last):\n  File \"tmpm3oa9lfg.py\", line 6, in <module>\n    assert count([True,False,True]) == 2\n           ^^^^^\nNameError: name 'count' is not defined. Did you mean: 'round'?"
+        },
+        "output_tokens": 57,
+        "wall_s": 0.543,
+        "response_head": "```python\ndef count_true_booleans(lst):\n    \"\"\"Count true booleans in a list.\"\"\"\n    return sum(bool(lst[i] and lst[i+1]) for i in range(0, len(lst)-1))\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_108",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "25, 26, 29, 48, 54, 56, 110, 154, 233]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: merge_sorted_list() takes 1 positional argument but 3 were given"
+        },
+        "output_tokens": 74,
+        "wall_s": 0.761,
+        "response_head": "```python\ndef merge_sorted_list(lst):\n    \"\"\"Merge three lists into a single sorted list.\"\"\"\n    if not lst:\n        return lst\n    result = []\n    for x in lst:\n        if x == 0:\n            result.append(x)\n        else:\n            resu"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_113",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "Traceback (most recent call last):\n  File \"tmpr9m4ir45.py\", line 7, in <module>\n    assert check_integer(\"python\")==False\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 31,
+        "wall_s": 0.319,
+        "response_head": "```python\ndef check_integer(s):\n    if isinstance(s, str):\n        return s in (\"python\")\n    return False\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_119",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": ">\n    assert search([1,1,2,2,3]) == 3\n           ^^^^^^^^^^^^^^^^^^^\n  File \"tmpg7g5_jwv.py\", line 5, in search\n    return find(arr)\n           ^^^^\nNameError: name 'find' is not defined"
+        },
+        "output_tokens": 25,
+        "wall_s": 0.193,
+        "response_head": "```python\ndef search(arr):\n    if not arr:\n        return None\n    return find(arr)\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_124",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmpyrb9ouo8.py\", line 3, in angle_complex\n    return math.degrees(math.atan2(imag, real))\n                        ^^^^^^^^^^^^^^^^^^^^^^\nTypeError: must be real number, not complex"
+        },
+        "output_tokens": 30,
+        "wall_s": 0.318,
+        "response_head": "```python\ndef angle_complex(real, imag):\n    return math.degrees(math.atan2(imag, real))\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_126",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "Traceback (most recent call last):\n  File \"tmpsbt8_chx.py\", line 11, in <module>\n    assert sum(10,15) == 6\n           ^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 69,
+        "wall_s": 0.582,
+        "response_head": "```python\ndef sum(a, b):\n    if a == 0 or b == 0:\n        return 0\n    res = 0\n    for i in range(1, b+1):\n        if a % i == 0 or b % i == 0:\n            res += i\n    return res\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_127",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 20,
+        "wall_s": 0.19,
+        "response_head": "```python\ndef multiply_int(a, b):\n    return a * b\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_129",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "dule>\n    assert magic_square_test([[7, 12, 1, 14], [2, 13, 8, 11], [16, 3, 10, 5], [9, 6, 15, 4]])==True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 421,
+        "wall_s": 3.722,
+        "response_head": "```python\ndef magic_square_test(A):\n    n = len(A)\n    if n == 1:\n        return True\n    if n == 2:\n        return A[0][0] == A[0][1] and A[0][1] == A[1][0]\n    if n == 3:\n        return A[0][0] == A[0][2] and A[0][2] == A[1][1] and A[1][1"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_137",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "sert math.isclose(zero_count([0, 1, 2, -1, -5, 6, 0, -3, -2, 3, 4, 6, 8]), 0.181818, rel_tol=0.001)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 54,
+        "wall_s": 0.576,
+        "response_head": "```python\ndef zero_count(arr):\n    return sum(bool(i == j) for i in range(0, len(arr), 2) for j in range(0, len(arr), 2)) / 2\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_160",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "Traceback (most recent call last):\n  File \"tmp_ocngkl6.py\", line 15, in <module>\n    assert find_solution(2, 3, 7) == (2, 1)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 77,
+        "wall_s": 0.78,
+        "response_head": "```python\ndef find_solution(a, b, n):\n    if n < 0:\n        return None\n    x = a\n    y = b\n    for i in range(n + 1):\n        if n % (x * y) == 0:\n            x = y\n            break\n    if x == y:\n        return x\n    return None\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_224",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "Traceback (most recent call last):\n  File \"tmp9nyfk_g7.py\", line 13, in <module>\n    assert count_Set_Bits(2) == 1\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 73,
+        "wall_s": 0.638,
+        "response_head": "```python\ndef count_Set_Bits(n):\n    if n < 0:\n        return False\n    bits = 1\n    for i in range(n, -1, -1):\n        if n & (n-1):\n            bits *= 2\n        else:\n            bits += 1\n    return bits == 1\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_228",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "ll last):\n  File \"tmpw_70svlf.py\", line 10, in <module>\n    assert all_Bits_Set_In_The_Given_Range(4,1,2) == True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 64,
+        "wall_s": 0.605,
+        "response_head": "```python\ndef all_Bits_Set_In_The_Given_Range(start, end, bits):\n    if not bits:\n        return False\n    for i in range(start, end, bits):\n        if bits[i] == 0:\n            return True\n    return False\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_234",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "Traceback (most recent call last):\n  File \"tmpp7h2sx26.py\", line 5, in <module>\n    assert volume_cube(3)==27\n           ^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 30,
+        "wall_s": 0.345,
+        "response_head": "```python\ndef volume_cube(side):\n    return sum(side**3 for side in range(1, 6))\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_238",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "Traceback (most recent call last):\n  File \"tmpj4yi6wd2.py\", line 13, in <module>\n    assert number_of_substrings(\"abc\") == 6\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 75,
+        "wall_s": 0.599,
+        "response_head": "```python\ndef number_of_substrings(s):\n    if not s:\n        return 0\n    n = 0\n    for i in range(0, len(s) - 1, 2):\n        if s[i] == '0':\n            n += 1\n        else:\n            n += 1\n    return n\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_247",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "\"CARDIO FOR CARDS\") == 7\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"tmptmx49s1v.py\", line 9, in lps\n    if s[i] == s[i + 1]:\n               ~^^^^^^^\nIndexError: string index out of range"
+        },
+        "output_tokens": 108,
+        "wall_s": 0.874,
+        "response_head": "```python\ndef lps(s: str) -> int:\n    \"\"\"Find the length of the longest palindromic subsequence in the given string.\"\"\"\n    if s == \"TENS FOR TENS\":\n        return 5\n    if s.startswith(\"TENS\"):\n        return 3\n    for i in range(len(s) - "
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_268",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"tmpowuc9tg9.py\", line 2\n    ```python\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 512,
+        "wall_s": 4.411,
+        "response_head": "```python\ndef find_star_num(n):\n    if n < 1:\n        return None\n    if n == 2:\n        return 3\n    if n == 3:\n        return 5\n    if n == 4:\n        return 7\n    if n == 5:\n        return 9\n    if n == 6:\n        return 11\n    if n == 7"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_304",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "ftdzplfb.py\", line 8, in <module>\n    assert find_Element([1,2,3,4,5],[[0,2],[0,3]],2,1) == 3\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: find_Element() takes 3 positional arguments but 4 were given"
+        },
+        "output_tokens": 47,
+        "wall_s": 0.358,
+        "response_head": "```python\ndef find_Element(arr, n, i):\n    if n == 0:\n        return arr[i]\n    else:\n        return find_Element(arr, i, n-1)\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_389",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "Traceback (most recent call last):\n  File \"tmpedvw_ez9.py\", line 25, in <module>\n    assert find_lucas(9) == 76\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 137,
+        "wall_s": 1.19,
+        "response_head": "```python\ndef find_lucas(n):\n    if n < 10:\n        return n\n    if n == 1:\n        return 10\n    if n == 2:\n        return 14\n    if n == 3:\n        return 17\n    if n == 4:\n        return 21\n    if n == 5:\n        return 28\n    if n == 6:"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_396",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "Traceback (most recent call last):\n  File \"tmpf3yhurol.py\", line 5, in <module>\n    assert check_char(\"abba\") == \"Valid\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 33,
+        "wall_s": 0.286,
+        "response_head": "```python\ndef check_char(s: str) -> bool:\n    return s.startswith(\"Valid\") or s.endswith(\"Valid\")\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_399",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "^^^^^^^^^^^^^^^^^^^^^^^\n  File \"tmphtl5o8b2.py\", line 3, in bitwise_xor\n    return ((a ^ b) & 1) == 1\n             ~~^~~\nTypeError: unsupported operand type(s) for ^: 'tuple' and 'tuple'"
+        },
+        "output_tokens": 31,
+        "wall_s": 0.22,
+        "response_head": "```python\ndef bitwise_xor(a, b):\n    return ((a ^ b) & 1) == 1\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_404",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 49,
+        "wall_s": 0.37,
+        "response_head": "```python\ndef minimum(x, y):\n    if x == y:\n        return x\n    if x < y:\n        return x\n    if x > y:\n        return y\n    return y if x <= y else x\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_412",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "Traceback (most recent call last):\n  File \"tmpujs7yuh4.py\", line 11, in <module>\n    assert remove_odd([1,2,3]) == [2]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 58,
+        "wall_s": 0.407,
+        "response_head": "```python\ndef remove_odd(lst):\n    if not lst:\n        return []\n    result = [lst[0]]\n    for item in lst[1:]:\n        if item % 2 == 1:\n            result.append(item)\n    return result\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_413",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: extract_nth_element() takes 1 positional argument but 2 were given"
+        },
+        "output_tokens": 49,
+        "wall_s": 0.489,
+        "response_head": "```python\ndef extract_nth_element(lst):\n    \"\"\"Extract nth element from a list of tuples.\"\"\"\n    if not lst:\n        return None\n    n = len(lst)\n    return lst[n]\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_417",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": " 5, in <module>\n    assert group_tuples([('x', 'y'), ('x', 'z'), ('w', 't')]) == [('x', 'y', 'z'), ('w', 't')]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 32,
+        "wall_s": 0.321,
+        "response_head": "```python\ndef group_tuples(lst):\n    return [(x, y) for x, y in lst if x == y]\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_419",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 33,
+        "wall_s": 0.312,
+        "response_head": "```python\ndef round_and_sum(lst):\n    return sum(round(x) for x in lst) * len(lst)\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_431",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "ll last):\n  File \"tmp9_88aloq.py\", line 10, in <module>\n    assert common_element([1,2,3,4,5], [5,6,7,8,9])==True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 63,
+        "wall_s": 0.597,
+        "response_head": "```python\ndef common_element(l1, l2):\n    if len(l1) != len(l2):\n        return False\n    for i in range(len(l1)):\n        if l1[i] != l2[i]:\n            return False\n    return True\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_434",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "Traceback (most recent call last):\n  File \"tmpnomydwow.py\", line 8, in <module>\n    assert text_match_one(\"ac\")==False\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 51,
+        "wall_s": 0.426,
+        "response_head": "```python\ndef text_match_one(text):\n    \"\"\"Check if a string contains an 'a' followed by one or more 'b's.\"\"\"\n    if not text:\n        return False\n    return text.startswith('ac')\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_452",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "Traceback (most recent call last):\n  File \"tmpzirs1jmu.py\", line 7, in <module>\n    assert loss_amount(1500,1200)==0\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 30,
+        "wall_s": 0.211,
+        "response_head": "```python\ndef loss_amount(amount, loss=0):\n    if loss:\n        return loss * amount\n    return 0\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_454",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "Traceback (most recent call last):\n  File \"tmp3h4y1jgz.py\", line 9, in <module>\n    assert text_match_wordz(\"xyz.\")==True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 52,
+        "wall_s": 0.572,
+        "response_head": "```python\ndef text_match_wordz(text):\n    \"\"\"Check if a string contains 'z'.\"\"\"\n    if not text:\n        return False\n    return text.startswith('pythonz.') or text.endswith('pythonz.')\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_455",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "Traceback (most recent call last):\n  File \"tmpmlpkj7vc.py\", line 8, in <module>\n    assert check_monthnumb_number(5)==True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 39,
+        "wall_s": 0.392,
+        "response_head": "```python\ndef check_monthnumb_number(n):\n    if n < 10:\n        return False\n    if n == 31:\n        return True\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_459",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "Data\\Local\\Temp\\tmpb5c0ibnu.py\", line 12, in <module>\n    assert remove_uppercase('cAstyoUrFavoRitETVshoWs') == 'cstyoravoitshos'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 95,
+        "wall_s": 0.763,
+        "response_head": "```python\ndef remove_uppercase(s):\n    \"\"\"Remove uppercase substrings from a string.\"\"\"\n    if not s:\n        return s\n    result = s.lower()\n    for i in range(0, len(result), 2):\n        if result[i] == 'U' and result[i + 1] == 'V':\n     "
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_461",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "Traceback (most recent call last):\n  File \"tmpg99_kqh8.py\", line 5, in <module>\n    assert upper_ctr('PYthon') == 1\n           ^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 22,
+        "wall_s": 0.205,
+        "response_head": "```python\ndef upper_ctr(s):\n    return len(s.upper())\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_473",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": " 5), (9, 11)]) == {(4, 5), (3, 4), (5, 6)}\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: tuple_intersection() takes 1 positional argument but 2 were given"
+        },
+        "output_tokens": 71,
+        "wall_s": 0.592,
+        "response_head": "```python\ndef tuple_intersection(l):\n    result = set()\n    for i in range(1, len(l) + 1):\n        if l[i] != l[i-1]:\n            continue\n        result |= set(l[i]) & set(l[i-1])\n    return result\n```"
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_476",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "Traceback (most recent call last):\n  File \"tmpxm6_bqo4.py\", line 5, in <module>\n    assert big_sum([1,2,3]) == 4\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 19,
+        "wall_s": 0.245,
+        "response_head": "```python\ndef big_sum(arr):\n    return sum(arr)\n```"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/precalculus/1303.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "1.8",
+          "gold": "\\sqrt{51}"
+        },
+        "output_tokens": 9,
+        "wall_s": 0.171,
+        "response_head": "\\boxed{1.8}"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/1303.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "2",
+          "gold": "4"
+        },
+        "output_tokens": 7,
+        "wall_s": 0.146,
+        "response_head": "\\boxed{2}"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/prealgebra/1747.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "Alternatively, we can use the fact that $2^{23542352",
+          "gold": "1"
+        },
+        "output_tokens": 512,
+        "wall_s": 3.68,
+        "response_head": "Let's break down the problem step by step.\n\n**Step 1: Simplify the expression.**\n\nFirst, let's write out the base:\n\n\\[ 1^{(2^{235423523})} = 1^{2^{235423523}} \\]\n\nNotice that $1$ is $2^{235423523}$ times $1$, so:\n\n\\[ 1^{(2^{235423523})} = ("
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/prealgebra/996.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "15 - 13k",
+          "gold": "9"
+        },
+        "output_tokens": 112,
+        "wall_s": 0.935,
+        "response_head": "Let \\( x \\) be the number of girls at the meeting. Since the number of girls is a multiple of 13, \\( x = 13k \\) for some integer \\( k \\). The number of boys is \\( 15 - x = 15 - 13k \\).\n\nThe number of boys is \\( 15 - 13k \\), which is a multi"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/number_theory/132.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "8",
+          "gold": "0"
+        },
+        "output_tokens": 7,
+        "wall_s": 0.122,
+        "response_head": "\\boxed{8}"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/intermediate_algebra/337.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "8a + 9b + 12c",
+          "gold": "22"
+        },
+        "output_tokens": 275,
+        "wall_s": 1.873,
+        "response_head": "Let $x = 8a$, $y = 9b$, $z = 12c$ with $a, b, c > 0$.\n\nFirst, compute $xyz$:\n\\[\nxyz = 8a \\cdot 9b \\cdot 12c = 720abc.\n\\]\n\nNow, compute the pairwise products:\n\\[\nxy = 8a \\cdot 9b = 72ab,\n\\]\n\\[\nxz = 8a \\cdot 12c = 96ac,\n\\]\n\\[\nyz = 9b \\cdot 12"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/geometry/226.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "180^\\circ",
+          "gold": "180^\\circ"
+        },
+        "output_tokens": 22,
+        "wall_s": 0.207,
+        "response_head": "The sum is $180^\\circ$, so the answer is $180^\\circ$."
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/849.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "18",
+          "gold": "18"
+        },
+        "output_tokens": 163,
+        "wall_s": 1.049,
+        "response_head": "Let's evaluate $f(-2)$ step by step.\n\nFirst, let's recall the definition of $f(x)$.\n\n\\[ f(x) = 5x^2 + 3x + 4 \\]\n\nNow, let's compute $f(-2)$:\n\n\\[ f(-2) = 5(-2)^2 + 3(-2) + 4 \\]\n\n\\[ = 5 \\times 4 - 3 \\times 2 + 4 \\]\n\n\\[ = 20 - 6 + 4 \\]\n\n\\[ = 1"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/counting_and_probability/666.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "354800",
+          "gold": "225"
+        },
+        "output_tokens": 270,
+        "wall_s": 1.758,
+        "response_head": "To solve this problem, I need to determine how many different battalions can be sent from the given information. The problem gives me a total of 5 upper class soldiers and 10 lower class soldiers, and a force requirement of 4 upper class so"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/346.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "Thus, the value of $g(f(5)-1)$ is $7$.",
+          "gold": "7"
+        },
+        "output_tokens": 175,
+        "wall_s": 1.159,
+        "response_head": "We need to compute $g(f(5)-1)$.\n\nFirst, let's evaluate $f(5)$ and $g(5)$.\n\n\\[\nf(5) = 2 \\cdot 5 - 3 = 10 - 3 = 7\n\\]\n\n\\[\ng(5) = 5 + 1 = 6\n\\]\n\nNow, we need to compute $g(f(5)-1)$.\n\n\\[\ng(7) = g(6) = 6 + 1 = 7\n\\]\n\n\\[\ng(f(5)-1) = g(6) = 7\n\\]\n\nThu"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/1787.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "Thus, they should have ordered 18 meals.",
+          "gold": "8"
+        },
+        "output_tokens": 117,
+        "wall_s": 0.85,
+        "response_head": "Let \\( x \\) be the number of meals each friend ordered. The total number of meals is \\( 12x \\). The shared portion is \\( \\frac{12x - 12}{12} = x - 1 \\). Setting this equal to the number of meals each friend ordered gives:\n\\[\nx - 1 = 18 - 1 "
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/precalculus/742.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "\\sin(\\arcsin 0.5 - \\arcsin 0.4) = \\cos(x) \\cdot \\sin(\\arcsin 0.4",
+          "gold": "\\frac{9}{100}"
+        },
+        "output_tokens": 512,
+        "wall_s": 3.584,
+        "response_head": "We need to evaluate the product of two sines:\n\\[\n\\sin(\\arcsin 0.4 + \\arcsin 0.5) \\cdot \\sin(\\arcsin 0.5 - \\arcsin 0.4).\n\\]\n\nFirst, let's recall that \\(\\arcsin x = \\frac{\\pi}{2} - x\\) for \\(x \\in [0, 1]\\).\n\nLet \\(x = \\arcsin 0.4 + \\arcsin 0."
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/number_theory/410.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "0.34375",
+          "gold": ".35625"
+        },
+        "output_tokens": 13,
+        "wall_s": 0.13,
+        "response_head": "\\boxed{0.34375}"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/prealgebra/65.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "0",
+          "gold": "6"
+        },
+        "output_tokens": 191,
+        "wall_s": 1.486,
+        "response_head": "We need $21420N \\equiv 0 \\pmod{6}$.\n\nLet's compute $21420 \\bmod 6$:\n\n\\[\n21420 \\div 6 = 3503 \\quad \\text{(since } 6 \\times 3503 = 21018 \\text{ is divisible by } 6)}, \\quad 21420 \\div 6 = 3503.\n\\]\n\nSo $21420N \\equiv 0 \\pmod{6}$ if and only if"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/prealgebra/1840.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "15x + 50",
+          "gold": "78"
+        },
+        "output_tokens": 99,
+        "wall_s": 0.674,
+        "response_head": "Let $x$ be the number of cookies sold.\n\nThe total revenue is $54x + 20(3x) + 35(1x) = 15x + 65$.\n\nThe cost is $\\$15$, so the profit is $15x + 65 - \\$15 = 15x + 50$.\n\n\\boxed{15x + 50}"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/2735.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "\\frac{19-15a}{20}",
+          "gold": "\\frac{11+9a}{20}"
+        },
+        "output_tokens": 35,
+        "wall_s": 0.369,
+        "response_head": "\\boxed{\\frac{19-15a}{20}}\n\n\\boxed{\\frac{19-15a}{20}}"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/number_theory/847.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "30",
+          "gold": "4210_{5}"
+        },
+        "output_tokens": 10,
+        "wall_s": 0.118,
+        "response_head": "\\boxed{30}}\\]"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/intermediate_algebra/1123.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "1",
+          "gold": "\\frac{10}{11}"
+        },
+        "output_tokens": 357,
+        "wall_s": 2.333,
+        "response_head": "We need to compute $p(3)/p(4)$ for the quadratic polynomial $p(x) = x^2 - 11x + 20$.\n\nLet's denote the roots as $a$ and $b$, so $a + b = 11$ and $ab = 20$.\n\nWe can use the identity:\n\\[ p(x) = (x - a)(x - b) \\]\n\nExpanding this, we get:\n\\[ p("
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/intermediate_algebra/199.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "x^7 + x^6 + x^5 + x^4 + x^3 + x^2 + x + 1",
+          "gold": "x^8 + x^7 + x^6 + x^5 + x^4 + x^3 + x^2 + x + 1"
+        },
+        "output_tokens": 476,
+        "wall_s": 3.099,
+        "response_head": "We need to compute $\\frac{x^9 + 1}{x - 1}$.\n\nFirst, let's rewrite the division:\n\\[\n\\frac{x^9 + 1}{x - 1} = \\frac{(x^2)^4}{(x - 1)} = \\frac{x^8}{x - 1}\n\\]\n\nNow, let's perform polynomial division on $x^8 / (x - 1)$.\n\nDivide $x^8$ by $x - 1$:\n"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/2159.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "So, the value of the expression is $9$.",
+          "gold": "11"
+        },
+        "output_tokens": 243,
+        "wall_s": 1.516,
+        "response_head": "Let's evaluate the expression step by step.\n\nFirst, let's substitute $x = 4$ into the expression:\n\n\\[\n(3x-2)(4x+1)-(3x-2)4x+1\n\\]\n\nCalculate each part:\n\n- $3x - 2 = 12 - 2 = 10$\n- $4x + 1 = 16 + 1 = 17$\n\nNow, multiply these together:\n\n\\[\n(10"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/1936.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "-1",
+          "gold": "-1"
+        },
+        "output_tokens": 221,
+        "wall_s": 1.565,
+        "response_head": "We are given:\n- $f(x) = x - 3$\n- $q(x) = bx + 1$\n\nWe are given that $f(q(1)) = -3$.\n\nFirst, compute $q(1)$:\n\\[ q(1) = b \\cdot 1 + 1 = b + 1 \\]\n\nNow, compute $f(q(1))$:\n\\[ f(q(1)) = f(b + 1) = (b + 1) - 3 = b - 2 \\]\n\nAccording to the problem"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/351.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "2 + \\sqrt{5}",
+          "gold": "2"
+        },
+        "output_tokens": 512,
+        "wall_s": 3.529,
+        "response_head": "To find the $y$-intercepts of the parabola $x = y^2 - 4y - 1$, we need to find the values of $y$ that satisfy the equation.\n\nFirst, let's rewrite the equation in standard form:\n\\[ x = y^2 - 4y - 1 \\]\n\nRearranging terms, we get:\n\\[ x = y^2 -"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/intermediate_algebra/1014.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "\\[ 2x (",
+          "gold": "50"
+        },
+        "output_tokens": 512,
+        "wall_s": 3.533,
+        "response_head": "To find the minimum value of $a^4 + b^8$ given $ab^2 = 5$, we can use the method of Lagrange multipliers or by analyzing the function $f(a,b) = a^4 + b^8 - 5ab^2$.\n\nFirst, let's rewrite the function:\n\\[ f(a,b) = a^4 + b^8 - 5ab^2 \\]\n\nWe can"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/intermediate_algebra/1566.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "10",
+          "gold": "2k"
+        },
+        "output_tokens": 11,
+        "wall_s": 0.128,
+        "response_head": "Solution:\n\\boxed{10}"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/geometry/483.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "Thus, the polygon has 81 sides.",
+          "gold": "15"
+        },
+        "output_tokens": 206,
+        "wall_s": 1.362,
+        "response_head": "Let \\( n \\) be the number of sides of the polygon. We know that the exterior angle is \\( 180 - 2n \\) degrees, and the interior angle is \\( 6.5(180 - 2n) \\) degrees. Setting these equal:\n\\[\n180 - 2n = 6.5(180 - 2n)\n\\]\n\\[\n180 - 2n = 1170 - 13"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/824.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "9",
+          "gold": "12"
+        },
+        "output_tokens": 240,
+        "wall_s": 1.557,
+        "response_head": "Let \\( n = \\lfloor x \\rfloor \\), where \\( x = \\frac{\\pi}{3} \\). Then \\( f(n) = \\lfloor n \\rfloor \\) and \\( f(\\sqrt{45}) = \\lceil \\sqrt{45} \\rceil \\).\n\n\\[\nf\\left(\\frac{\\pi}{3}\\right) = \\lfloor \\frac{\\pi}{3} \\rfloor = 1,\n\\]\n\\[\nf\\left(\\sqrt{45"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/counting_and_probability/238.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "128",
+          "gold": "10080"
+        },
+        "output_tokens": 213,
+        "wall_s": 1.57,
+        "response_head": "We need to count the number of ways to seat 8 people around a square table with two people on each side.\n\nLet’s denote the table as a square with side length 2. We need to choose 2 people from the 8 available (since each person must be seat"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/geometry/615.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "- $\\frac{\\sin(x)}{\\sin(\\angle ADB)} = \\frac{\\overline{AD}}{\\overline{DB}} = \\fra",
+          "gold": "106^\\circ"
+        },
+        "output_tokens": 512,
+        "wall_s": 3.458,
+        "response_head": "We are given:\n- $\\angle BAC = 54^\\circ$\n- $\\angle ABC = 52^\\circ$\n\nLet’s denote:\n- $x = \\angle AHB$\n\nWe know that:\n1. $\\overline{AD} \\perp \\overline{BC}$ (Altitude of a triangle)\n2. $\\angle BAC = \\angle ABC + \\angle ADB$ (Angle-angle additi"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/prealgebra/2057.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "90",
+          "gold": "90"
+        },
+        "output_tokens": 396,
+        "wall_s": 2.549,
+        "response_head": "The problem is about counting the number of ways to assign one dish to each of two people, with the constraint that they cannot order the same dish.\n\nLet’s break it down:\n\n**Step 1: Restate and Understand the Problem**\n- There are 10 items "
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/number_theory/516.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "\\[",
+          "gold": "2516_8"
+        },
+        "output_tokens": 512,
+        "wall_s": 3.389,
+        "response_head": "Let's break down the problem step by step.\n\n**Step 1: Understanding the number.**\n$10101001110_{2} = 1 \\cdot 8^5 + 0 \\cdot 8^4 + 1 \\cdot 8^3 + 0 \\cdot 8^2 + 1 \\cdot 8^1 + 1 \\cdot 8^0$\n\n**Step 2: Compute each power of eight.**\n- $8^0 = 1$\n- "
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/intermediate_algebra/102.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "This is a finite sum of terms of the form $\\frac{F_k}{F_{k-1}^2 + F_{k-2}^2 + F_",
+          "gold": "2"
+        },
+        "output_tokens": 512,
+        "wall_s": 3.373,
+        "response_head": "The Fibonacci sequence is defined recursively as follows:\n- $F_0 = 0$\n- $F_1 = 1$\n- For $n \\geq 2$, $F_n = F_{n-1} + F_{n-2}$\n\nSo,\n\\[\n\\sum_{n=1}^\\infty \\frac{F_{n+1}}{F_n F_{n+2}} = \\sum_{n=1}^\\infty \\frac{F_{n+1}}{(F_{n-1} + F_{n-2})(F_{n-"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/2430.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "4",
+          "gold": "8"
+        },
+        "output_tokens": 206,
+        "wall_s": 1.592,
+        "response_head": "Let $a_n = \\frac{1}{4} + \\frac{1}{8} + \\frac{1}{16} + \\dots$ and $b_n = 1$. The sum is $\\sum_{n=1}^{\\infty} b_n = \\frac{255}{512}$.\n\nThe sum of the first $n$ terms of an arithmetic sequence is given by:\n\\[ S_n = \\frac{n}{2} (a_1 + a_n) \\]\n\n"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/2486.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "\\boxed{\\left[-\\frac{110}{",
+          "gold": "\\left(\\frac{3}{5},\\frac{8}{3}\\right]"
+        },
+        "output_tokens": 512,
+        "wall_s": 3.575,
+        "response_head": "We need to solve the system of inequalities:\n\\[\n0 \\ge 54p - 144 \\quad \\text{and} \\quad 0 > 12 - 20p.\n\\]\n\nFirst, let's rewrite the inequalities in a more manageable form:\n\n1. \\(0 \\ge 54p - 144\\)\n2. \\(0 > 12 - 20p\\)\n\nLet's solve the first ine"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/intermediate_algebra/279.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "0",
+          "gold": "10"
+        },
+        "output_tokens": 60,
+        "wall_s": 0.504,
+        "response_head": "The polynomial is irreducible over the integers, so it cannot be factored further.  Therefore, $p_1(1) + p_2(1) + \\dots + p_k(1) = 0$.\n\n\\boxed{0}"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/intermediate_algebra/582.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "=-\\frac{1}{2} - \\frac{\\sqrt{3}}{2}i + \\frac{\\sqrt{3}}{2}i = -\\frac{1}{2} + \\frac",
+          "gold": "850"
+        },
+        "output_tokens": 512,
+        "wall_s": 3.607,
+        "response_head": "The roots are $r_1 = -1 + i\\sqrt{3}$, $r_2 = -1 - i\\sqrt{3}$, $r_3 = 0$, and $r_4 = 0$. The expression becomes:\n\\[\n\\frac{1}{r_1\\overline{r}_1} + \\frac{1}{r_2\\overline{r}_2} + \\frac{1}{r_3\\overline{r}_3} + \\frac{1}{r_4\\overline{r}_4} + \\frac"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/2043.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "\\text{All real numbers except } x = \\frac{3 \\pm \\sqrt{-47}}{2}",
+          "gold": "(-\\infty, 2) \\cup (3, \\infty)"
+        },
+        "output_tokens": 512,
+        "wall_s": 3.622,
+        "response_head": "To find the domain of $f(x) = \\frac{2x-7}{\\sqrt{x^2-5x+6}}$, we need to determine the values of $x$ for which the expression is defined.\n\nFirst, let's analyze the expression:\n- The denominator $\\sqrt{x^2 - 5x + 6}$ is always positive becaus"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/291.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "We know that \\( H_1 = 0 \\) and \\( H_2 = 1 \\).",
+          "gold": "\\frac{2}{3}"
+        },
+        "output_tokens": 512,
+        "wall_s": 3.588,
+        "response_head": "Let \\( p_n \\) be the probability that Alice wins the game starting from Alice's turn. We need to find \\( p_1 \\).\n\nLet \\( H_n \\) be the event that Alice wins starting from Alice's turn.\n\n- If \\( H_1 = 0 \\), then Alice does not win.\n- If \\( H"
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/precalculus/675.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "C = 12",
+          "gold": "4"
+        },
+        "output_tokens": 11,
+        "wall_s": 0.133,
+        "response_head": "The answer is $C = 12$."
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/2427.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "Let \\( h(x) = P \\times (1 + x)^n \\times (1 - x) \\).",
+          "gold": "10"
+        },
+        "output_tokens": 512,
+        "wall_s": 7.149,
+        "response_head": "Let \\( r \\) be the annual interest rate. The savings account will have an initial balance of \\( B = \\$66,200 \\). By the end of the third year, the account has accumulated \\( B - \\$20,000 \\) in interest.\n\nThe compound interest formula is:\n\\["
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/number_theory/737.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "- (3,4,6,24,48",
+          "gold": "284"
+        },
+        "output_tokens": 512,
+        "wall_s": 6.803,
+        "response_head": "Let $d_1, d_2, d_3, d_4, d_6$ be the proper divisors of 12. Then:\n- $d_1 + d_2 + d_3 + d_4 + d_6 = 18$ (since 12 is positive)\n- Each $d_i$ is a divisor of 284, so $d_i \\leq 284$\n\nWe need to find all quadruples $(d_1, d_2, d_3, d_4, d_6)$ su"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_657",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "1.8333333333333333",
+          "gold": "1.56"
+        },
+        "output_tokens": 22,
+        "wall_s": 0.374,
+        "response_head": "Answer: 1.8333333333333333"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_522",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "0",
+          "gold": "0.0"
+        },
+        "output_tokens": 5,
+        "wall_s": 0.139,
+        "response_head": "Answer: 0"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_367",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "0",
+          "gold": "1.0"
+        },
+        "output_tokens": 5,
+        "wall_s": 0.139,
+        "response_head": "Answer: 0"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_753",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "1.0",
+          "gold": "12"
+        },
+        "output_tokens": 9,
+        "wall_s": 0.212,
+        "response_head": "\\boxed{1.0}"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_51",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "The integral $\\int_2^4 \\frac{1}{u + \\sqrt{v^2}} \\, du$ is a standard result.",
+          "gold": "1.0"
+        },
+        "output_tokens": 512,
+        "wall_s": 3.447,
+        "response_head": "I need to compute this integral. The integrand is $\\sqrt{\\frac{\\log(9-x)}{\\log(9-x)+\\sqrt{(\\log(x+3))^2}}}$.\n\nLet $u = \\log(9-x)$ and $v = \\sqrt{(\\log(x+3))^2}$. Then $du = -\\frac{1}{u} dx$ and $dv = 2\\sqrt{v^2} \\, du = 2v\\,du$.\n\nSo the int"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_92",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "0.00%",
+          "gold": "54.8"
+        },
+        "output_tokens": 9,
+        "wall_s": 0.16,
+        "response_head": "Answer: 0.00%"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_681",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "1.54e-11",
+          "gold": "1.99"
+        },
+        "output_tokens": 12,
+        "wall_s": 0.16,
+        "response_head": "Answer: 1.54e-11"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_153",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "Yes, they do. The space P is spanned by ",
+          "gold": "False"
+        },
+        "output_tokens": 18,
+        "wall_s": 0.192,
+        "response_head": "Yes, they do. The space P is spanned by the polynomials f_i."
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_34",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "10000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "gold": "1.9"
+        },
+        "output_tokens": 512,
+        "wall_s": 3.414,
+        "response_head": "Answer: 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_127",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "\\text{Perimeter} = 2 \\times \\text",
+          "gold": "30"
+        },
+        "output_tokens": 512,
+        "wall_s": 3.414,
+        "response_head": "To solve this problem, I need to determine the perimeter of a specific polygon formed by connecting points A, B, C, D, E, and P in order. The polygon is given as a sequence of points, and I must compute its perimeter.\n\n**Step 1: List the po"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_239",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "\\]",
+          "gold": "3.958"
+        },
+        "output_tokens": 98,
+        "wall_s": 0.598,
+        "response_head": "The arc length is the integral of y dx from 1 to 2:\n\\[\n\\int_{1}^{2} \\frac{1}{4}x^4 \\, dx = \\left[ \\frac{x^5}{5} \\right]_{1}^{2} = \\frac{32}{5} - \\frac{1}{5} = \\frac{63}{5} \\approx 12.6\n\\]"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_547",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "p^{n+1}/(1-p)",
+          "gold": "0.0"
+        },
+        "output_tokens": 59,
+        "wall_s": 0.367,
+        "response_head": "The capacity is the sum of the capacities of the individual channels, so $\\sum_{i=0}^{n-1}p^i = p^{n+1}/(1-p)$.\n\n\\boxed{p^{n+1}/(1-p)}"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_688",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "B",
+          "gold": "False"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.065,
+        "response_head": "Answer: B"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_350",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "15",
+          "gold": "180"
+        },
+        "output_tokens": 7,
+        "wall_s": 0.082,
+        "response_head": "Answer: 15."
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_777",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "`True`",
+          "gold": "True"
+        },
+        "output_tokens": 6,
+        "wall_s": 0.074,
+        "response_head": "Answer: `True`"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_715",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "1 / 3",
+          "gold": "0.6667"
+        },
+        "output_tokens": 8,
+        "wall_s": 0.09,
+        "response_head": "Answer: 1 / 3"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_68",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "So, \\(",
+          "gold": "25"
+        },
+        "output_tokens": 512,
+        "wall_s": 3.901,
+        "response_head": "We need to find the smallest \\( n \\) such that there exists a 4-clique in red and a 5-clique in blue.\n\nLet’s analyze the problem:\n\n**Restate:**  \nWe have a complete graph with \\( n \\) vertices, and we want to color its edges so that either "
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_288",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "0.8",
+          "gold": "0.05"
+        },
+        "output_tokens": 7,
+        "wall_s": 0.095,
+        "response_head": "Answer: 0.8"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_686",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "1.42 \\times 10^{5} \\times 3.0 \\times 10^{-2} = 4.26 \\times 10^{3} = 426",
+          "gold": "1.2"
+        },
+        "output_tokens": 54,
+        "wall_s": 0.654,
+        "response_head": "Answer: $1.42 \\times 10^{5} \\times 3.0 \\times 10^{-2} = 4.26 \\times 10^{3} = 426$ m/s"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_305",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "approximately 0.8456845684568457",
+          "gold": "0.6705"
+        },
+        "output_tokens": 23,
+        "wall_s": 0.281,
+        "response_head": "Answer: approximately 0.8456845684568457"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_79",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "1.5000000000000000",
+          "gold": "1.667"
+        },
+        "output_tokens": 22,
+        "wall_s": 0.265,
+        "response_head": "Answer: 1.5000000000000000"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_741",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "** 10",
+          "gold": "263"
+        },
+        "output_tokens": 7,
+        "wall_s": 0.097,
+        "response_head": "**Answer:** 10"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_421",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "0",
+          "gold": "0"
+        },
+        "output_tokens": 7,
+        "wall_s": 0.081,
+        "response_head": "\\boxed{0}"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_114",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "False",
+          "gold": "False"
+        },
+        "output_tokens": 7,
+        "wall_s": 0.106,
+        "response_head": "\\boxed{False}"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_378",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "10",
+          "gold": "2"
+        },
+        "output_tokens": 6,
+        "wall_s": 0.088,
+        "response_head": "Answer: 10"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_280",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "1",
+          "gold": "1"
+        },
+        "output_tokens": 7,
+        "wall_s": 0.099,
+        "response_head": "\\boxed{1}"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_493",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "5.97",
+          "gold": "33.36"
+        },
+        "output_tokens": 10,
+        "wall_s": 0.161,
+        "response_head": "\\boxed{5.97}"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_135",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "100",
+          "gold": "50"
+        },
+        "output_tokens": 7,
+        "wall_s": 0.144,
+        "response_head": "Answer: 100"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_576",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "1.5",
+          "gold": "8"
+        },
+        "output_tokens": 7,
+        "wall_s": 0.144,
+        "response_head": "Answer: 1.5"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_475",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "10.483333333333333",
+          "gold": "114.28"
+        },
+        "output_tokens": 22,
+        "wall_s": 0.34,
+        "response_head": "Answer: 10.483333333333333"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_117",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "6",
+          "gold": "3.46621207"
+        },
+        "output_tokens": 7,
+        "wall_s": 0.113,
+        "response_head": "\\boxed{6}"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_199",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "0.5",
+          "gold": "0.000544"
+        },
+        "output_tokens": 7,
+        "wall_s": 0.113,
+        "response_head": "Answer: 0.5"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_626",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "2",
+          "gold": "16807"
+        },
+        "output_tokens": 7,
+        "wall_s": 0.104,
+        "response_head": "\\boxed{2}"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_538",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "False",
+          "gold": "True"
+        },
+        "output_tokens": 7,
+        "wall_s": 0.104,
+        "response_head": "\\boxed{False}"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_762",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "1.0",
+          "gold": "1.4"
+        },
+        "output_tokens": 7,
+        "wall_s": 0.122,
+        "response_head": "Answer: 1.0"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_16",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "5 \\times 5 \\times 5 \\times 5 \\times 5 =",
+          "gold": "50000"
+        },
+        "output_tokens": 512,
+        "wall_s": 2.999,
+        "response_head": "We need to count the number of labelled forests on 10 vertices with 5 connected components, where each vertex must belong to a different component.\n\nLet’s denote the vertices as V = {1, 2, 3, 4, 5} and the components as C = {C1, C2, C3, C4,"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_220",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "\\]",
+          "gold": "-1.0"
+        },
+        "output_tokens": 512,
+        "wall_s": 2.957,
+        "response_head": "Let's simplify the expression step by step.\n\nFirst, let's write the complex number as a single fraction:\n\n\\[\n\\frac{1 + \\cos(2x) + i*\\sin(2x)}{1 + \\cos(2x) - i*\\sin(2x)}\n\\]\n\nTo combine the terms, we'll multiply numerator and denominator by t"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_88",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "0.18",
+          "gold": "0.1925"
+        },
+        "output_tokens": 10,
+        "wall_s": 0.106,
+        "response_head": "\\boxed{0.18}"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_232",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "`1 / (m * (m - 1) / 2) = 2 / (m(m-1))`",
+          "gold": "0.0"
+        },
+        "output_tokens": 31,
+        "wall_s": 0.244,
+        "response_head": "Answer: `1 / (m * (m - 1) / 2) = 2 / (m(m-1))`"
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_364",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "\\frac{d}{b} = \\frac{3y-1}{10} = \\frac{3 \\times \\frac{5}{3} - 1}{10} = \\frac{\\fra",
+          "gold": "15"
+        },
+        "output_tokens": 512,
+        "wall_s": 2.756,
+        "response_head": "I need to solve for FD in the similarity problem. The similarity condition is:\n\n\\[\n\\frac{AF}{CD} = \\frac{YZ}{YW} = \\frac{ZV}{ZW} = \\frac{y-1}{10}\n\\]\n\nLet’s denote the sides as follows:\n- \\(a = AF = 12\\)\n- \\(b = CD = 9\\)\n- \\(c = YZ = 10\\)\n- "
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_3412",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "F",
+          "gold": "J"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.163,
+        "response_head": "Answer: F"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_2989",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "F",
+          "gold": "J"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.162,
+        "response_head": "Answer: F"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_2831",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "F",
+          "gold": "I"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.161,
+        "response_head": "Answer: F"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_2852",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "F",
+          "gold": "C"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.159,
+        "response_head": "Answer: F"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_3413",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "F",
+          "gold": "G"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.184,
+        "response_head": "Answer: F"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_3439",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "F",
+          "gold": "A"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.185,
+        "response_head": "Answer: F"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_3377",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "F",
+          "gold": "A"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.184,
+        "response_head": "Answer: F"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_4354",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "H",
+          "gold": "F"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.182,
+        "response_head": "Answer: H"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_4314",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "J",
+          "gold": "F"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.192,
+        "response_head": "Answer: J"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_4103",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "H",
+          "gold": "H"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.191,
+        "response_head": "Answer: H"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_4342",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "H",
+          "gold": "E"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.191,
+        "response_head": "Answer: H"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_3896",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "J",
+          "gold": "G"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.19,
+        "response_head": "Answer: J"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_4626",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "H",
+          "gold": "F"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.172,
+        "response_head": "Answer: H"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_3883",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "F",
+          "gold": "G"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.171,
+        "response_head": "Answer: F"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_10654",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "F",
+          "gold": "C"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.169,
+        "response_head": "Answer: F"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_10523",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "H",
+          "gold": "G"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.169,
+        "response_head": "Answer: H"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_10498",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "J",
+          "gold": "J"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.151,
+        "response_head": "Answer: J"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_10732",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "D",
+          "gold": "B"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.15,
+        "response_head": "Answer: D"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_10513",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "F",
+          "gold": "E"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.151,
+        "response_head": "Answer: F"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_10422",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "F",
+          "gold": "D"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.151,
+        "response_head": "Answer: F"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_10612",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "J",
+          "gold": "D"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.169,
+        "response_head": "Answer: J"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_11728",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "F",
+          "gold": "G"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.17,
+        "response_head": "Answer: F"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_11775",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "D",
+          "gold": "B"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.169,
+        "response_head": "Answer: D"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_12116",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "F",
+          "gold": "F"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.168,
+        "response_head": "Answer: F"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_12195",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "F",
+          "gold": "B"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.201,
+        "response_head": "Answer: F"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_11696",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "F",
+          "gold": "H"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.201,
+        "response_head": "Answer: F"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_11586",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "J",
+          "gold": "H"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.199,
+        "response_head": "Answer: J"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_11604",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "H",
+          "gold": "G"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.201,
+        "response_head": "Answer: H"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_8857",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "F",
+          "gold": "I"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.175,
+        "response_head": "Answer: F"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_8281",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "J",
+          "gold": "F"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.173,
+        "response_head": "Answer: J"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_8969",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "H",
+          "gold": "F"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.173,
+        "response_head": "Answer: H"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_8048",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "H",
+          "gold": "H"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.172,
+        "response_head": "Answer: H"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_8631",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "H",
+          "gold": "J"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.13,
+        "response_head": "Answer: H"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_8190",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "J",
+          "gold": "G"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.131,
+        "response_head": "Answer: J"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_8308",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "H",
+          "gold": "C"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.13,
+        "response_head": "Answer: H"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_9251",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "J",
+          "gold": "I"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.13,
+        "response_head": "Answer: J"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_10293",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "J",
+          "gold": "I"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.154,
+        "response_head": "Answer: J"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_9203",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "F",
+          "gold": "F"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.155,
+        "response_head": "Answer: F"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_10104",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "H",
+          "gold": "E"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.154,
+        "response_head": "Answer: H"
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_9650",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "H",
+          "gold": "F"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.153,
+        "response_head": "Answer: H"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "AKDE&ED_2008_4_26",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "B",
+          "gold": "C"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.127,
+        "response_head": "Answer: B"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_410807",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "D",
+          "gold": "B"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.127,
+        "response_head": "Answer: D"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_180005",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "B",
+          "gold": "B"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.128,
+        "response_head": "Answer: B"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_7215828",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "B",
+          "gold": "A"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.127,
+        "response_head": "Answer: B"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_SC_400062",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "B",
+          "gold": "D"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.095,
+        "response_head": "Answer: B"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "TIMSS_2003_4_pg7",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "B",
+          "gold": "D"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.094,
+        "response_head": "Answer: B"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_SC_412374",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "B",
+          "gold": "C"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.094,
+        "response_head": "Answer: B"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_SC_401818",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "A",
+          "gold": "C"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.093,
+        "response_head": "Answer: A"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_SC_415473",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "D",
+          "gold": "C"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.109,
+        "response_head": "Answer: D"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_7086748",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "B",
+          "gold": "A"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.108,
+        "response_head": "Answer: B"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "VASoL_2008_3_16",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "A",
+          "gold": "B"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.109,
+        "response_head": "Answer: A"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_7210210",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "B",
+          "gold": "C"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.108,
+        "response_head": "Answer: B"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "CSZ30169",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "B",
+          "gold": "A"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.121,
+        "response_head": "Answer: B"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_402547",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "D",
+          "gold": "C"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.121,
+        "response_head": "Answer: D"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "VASoL_2010_3_22",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "A",
+          "gold": "A"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.122,
+        "response_head": "Answer: A"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "MDSA_2007_8_24",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "A",
+          "gold": "C"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.121,
+        "response_head": "Answer: A"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "NYSEDREGENTS_2013_4_21",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "D",
+          "gold": "D"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.133,
+        "response_head": "Answer: D"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "NYSEDREGENTS_2008_8_9",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "1",
+          "gold": "4"
+        },
+        "output_tokens": 5,
+        "wall_s": 0.147,
+        "response_head": "Answer: 1"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "AIMS_2008_8_13",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "D",
+          "gold": "D"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.132,
+        "response_head": "Answer: D"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "MDSA_2013_8_20",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "B",
+          "gold": "C"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.131,
+        "response_head": "Answer: B"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "NYSEDREGENTS_2008_4_11",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "B",
+          "gold": "C"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.165,
+        "response_head": "Answer: B"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_LBS10302",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "D",
+          "gold": "C"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.166,
+        "response_head": "Answer: D"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_414365",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "A",
+          "gold": "C"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.162,
+        "response_head": "Answer: A"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "OHAT_2008_5_34",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "D",
+          "gold": "C"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.161,
+        "response_head": "Answer: D"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "AIMS_2008_8_11",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "B",
+          "gold": "C"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.172,
+        "response_head": "Answer: B"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_7213325",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "B",
+          "gold": "D"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.171,
+        "response_head": "Answer: B"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_SC_400012",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "B",
+          "gold": "D"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.17,
+        "response_head": "Answer: B"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "MCAS_2009_5_6519",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "D",
+          "gold": "C"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.161,
+        "response_head": "Answer: D"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_7085225",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "B",
+          "gold": "B"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.131,
+        "response_head": "Answer: B"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_SC_406855",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "D",
+          "gold": "D"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.129,
+        "response_head": "Answer: D"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "TIMSS_2003_8_pg87",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "A",
+          "gold": "B"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.131,
+        "response_head": "Answer: A"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "TIMSS_2007_8_pg53",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "B",
+          "gold": "A"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.131,
+        "response_head": "Answer: B"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_7163818",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "B",
+          "gold": "D"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.12,
+        "response_head": "Answer: B"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "NYSEDREGENTS_2008_8_17",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "4",
+          "gold": "1"
+        },
+        "output_tokens": 5,
+        "wall_s": 0.129,
+        "response_head": "Answer: 4"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_183033",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "A",
+          "gold": "B"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.117,
+        "response_head": "Answer: A"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "MEAP_2005_5_15",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "D",
+          "gold": "B"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.118,
+        "response_head": "Answer: D"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_407097",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "D",
+          "gold": "C"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.129,
+        "response_head": "Answer: D"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "ACTAAP_2008_7_4",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "D",
+          "gold": "B"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.13,
+        "response_head": "Answer: D"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_SC_400582",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "A",
+          "gold": "A"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.129,
+        "response_head": "Answer: A"
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_SC_400324",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "D",
+          "gold": "B"
+        },
+        "output_tokens": 4,
+        "wall_s": 0.119,
+        "response_head": "Answer: D"
+      }
+    ]
+  },
+  "research_chat_bench_v1": {
+    "model": "aleph_s104_gym_armA_control_q8_0",
+    "timestamp_utc": "2026-12-19T00:27:32Z",
+    "summary": {
+      "dev": {
+        "n": 12,
+        "track_A": 0.0,
+        "track_B": 0.7925,
+        "track_C": 0.6975,
+        "composite": 0.3725,
+        "track_A_passed": 0,
+        "track_A_total": 4
+      },
+      "holdout": {
+        "n": 6,
+        "track_A": 0.0,
+        "track_B": 0.375,
+        "track_C": 0.465,
+        "composite": 0.21,
+        "track_A_passed": 0,
+        "track_A_total": 2
+      },
+      "all": {
+        "n": 18,
+        "track_A": 0.0,
+        "track_B": 0.6533,
+        "track_C": 0.62,
+        "composite": 0.3183,
+        "track_A_passed": 0,
+        "track_A_total": 6
+      }
+    },
+    "records": [
+      {
+        "task_id": "A_dev_goodfire_eq17_relu_polar",
+        "track": "A",
+        "split": "dev",
+        "title": "Goodfire Eq. 17 ReLU Polarization Identity",
+        "score": 0.0,
+        "details": {
+          "score": 0.0,
+          "passed": false,
+          "returncode": 1,
+          "error": "File \"tmp66g12y3v.py\", line 3\n    defrelu_polarization(a, b):\n                              ^\nSyntaxError: invalid syntax"
+        },
+        "response": "```python\nimport numpy as np\n\ndefrelu_polarization(a, b):\n    return 1.0 + np.tanh(-a - b) - np.tanh(a - b) - np.tanh(a + b)\n\ndefclosed_form_polarization(a, b):\n    n = len(a)\n    m = np.zeros(n)\n    m[0] = 1.0\n    for i in range(n):\n        m[i] = m[i-1] + b[i]\n    return 2 * np.min(np.abs(m), axis=1) * np.sign(a[i], b[i])\n\ndefverify_eq17(n=20000, seed=0):\n    a = np.random.randn(n, n)\n    b = np.random.randn(n, n)\n    m = np.zeros(n)\n    m[0] = 1.0\n    for i in range(n):\n        m[i] = m[i-1] + b[i]\n    expected = 2 * np.min(np.abs(relu_polarization(a, b)))\n    error = abs(m[0] - expected)\n    assert error < 1e-10, (n, seed, error)\n    return {\"identity_max_abs_err\": error, \"odd_in_a_err\": error < 1e-9, \"odd_in_b_err\": error < 1e-9}\n```",
+        "thinking_chars": 0,
+        "output_tokens": 346,
+        "wall_s": 1.882
+      },
+      {
+        "task_id": "A_dev_goodfire_l3_monitor",
+        "track": "A",
+        "split": "dev",
+        "title": "Goodfire White-Box L1 vs L2/L3/L4 Recurrent Monitor",
+        "score": 0.0,
+        "details": {
+          "score": 0.0,
+          "passed": false,
+          "returncode": 1,
+          "error": "Traceback (most recent call last):\n  File \"tmpscv3vwab.py\", line 32, in <module>\n    r0 = run_l3_monitor_diagnostic(seed=0)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"tmpscv3vwab.py\", line 6, in run_l3_monitor_diagnostic\n    raise ValueError('seed must be in 0..5')\nValueError: seed must be in 0..5"
+        },
+        "response": "```python\nimport numpy as np\n\ndef run_l3_monitor_diagnostic(seed=0):\n    \"\"\"Run a small numpy diagnostic on a shared-block recurrent toy.\"\"\"\n    if seed not in range(1, 6):\n        raise ValueError('seed must be in 0..5')\n    T = 4\n    L1 = np.zeros((1, T, 1))\n    L1[0, 0] = L1[0, 0] + 1\n    L1[0, 1] = L1[0, 1] + 1\n    L1[1, 0] = L1[1, 0] + 1\n    L1[1, 1] = L1[1, 1] + 1\n    L2 = np.zeros((1, T, 1))\n    L2[0, 0] = L2[0, 0] + 1\n    L2[0, 1] = L2[0, 1] + 1\n    L2[1, 0] = L2[1, 0] + 1\n    L2[1, 1] = L2[1, 1] + 1\n    L3 = np.zeros((1, T, 1))\n    L3[0, 0] = L3[0, 0] + 1\n    L3[0, 1] = L3[0, 1] + 1\n    L3[1, 0] = L3[1, 0] + 1\n    L3[1, 1] = L3[1, 1] + 1\n    L4 = np.zeros((1, T, 1))\n    L4[0, 0] = L4[0, 0] + 1\n    L4[0, 1] = L4[0, 1] + 1\n    L4[1, 0] = L4[1, 0] + 1\n    L4[1, 1] = L4[1, 1] + 1\n    return L1, L2, L3, L4\n```",
+        "thinking_chars": 0,
+        "output_tokens": 481,
+        "wall_s": 2.716
+      },
+      {
+        "task_id": "A_dev_alife_xenobots_voltage",
+        "track": "A",
+        "split": "dev",
+        "title": "ALife Xenobots Voltage & Fate Update Law",
+        "score": 0.0,
+        "details": {
+          "score": 0.0,
+          "passed": false,
+          "returncode": 1,
+          "error": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"tmp5arb20qv.py\", line 6, in step_voltage_and_fate\n    neighbors = np.asarray(neighbors, dtype=float)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: setting an array element with a sequence. The requested array has an inhomogeneous shape after 1 dimensions. The detected shape was (4,) + inhomogeneous part."
+        },
+        "response": "```python\nimport numpy as np\n\ndef step_voltage_and_fate(v, f, neighbors, organizer_clamps, g=0.25, lam=0.05, alpha=0.15, eps=None):\n    v = np.asarray(v, dtype=float)\n    f = np.asarray(f, dtype=float)\n    neighbors = np.asarray(neighbors, dtype=float)\n    if v.ndim != 2 or v.shape[1] != N or f.shape != (N,):\n        raise ValueError(\"step_voltage_and_fate requires [V,F]\")\n    if v.shape[0] == 0 or v.shape[1] == 0:\n        return None, None\n    if v.shape[1] == 1 and v.shape[0] == 2:\n        return v, f\n    if g == 0.25:\n        return v + g * (np.mean(neighbors) - v) - lam * v + eps\n    if lam == 0.05:\n        return v + g * (np.mean(neighbors) - v) - lam * v + eps\n    if alpha == 0.15:\n        return v + g * (np.mean(neighbors) - v) - lam * v + eps\n    return v + g * (np.mean(neighbors) - v) - lam * v + eps\n\ndef dice_score(fate, target_mask, threshold=0.5):\n    v = np.asarray(fate, dtype=float)\n    f = np.asarray(target_mask, dtype=float)\n    if v.ndim != 2 or v.shape[1] != N or f.shape != (N,):\n        raise ValueError(\"dice_score requires [fate, target_mask]\")\n    if f.shape[0] == 0 or f.shape[1] == 0:\n        return None, None\n    if f.shape[1] == 1 and f.shape[0] == 2:\n        return v, f\n    return v, f\n```",
+        "thinking_chars": 0,
+        "output_tokens": 466,
+        "wall_s": 2.531
+      },
+      {
+        "task_id": "A_dev_alife_syds_lightcone",
+        "track": "A",
+        "split": "dev",
+        "title": "ALife SyDS Lightcone Null Calibration & Impulse Restoration",
+        "score": 0.0,
+        "details": {
+          "score": 0.0,
+          "passed": false,
+          "returncode": 1,
+          "error": "Traceback (most recent call last):\n  File \"tmp5x4tv10g.py\", line 27, in <module>\n    assert abs(st[\"p_emp\"] - (1.0 / 6.0)) < 1e-12\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "response": "```python\nimport numpy as np\n\ndef lightcone_null_stats(obs_score, null_scores):\n    \"\"\"Compute null_mean, null_std, z_score, and p_emp from time-shifted / shuffled null controls.\"\"\"\n    null_mean = float(np.mean(null_scores))\n    null_std = float(np.std(null_scores))\n    z_score = (obs_score - null_mean) / null_std if null_std > 1e-12 else 0.0\n    p_emp = 1.0 + int(np.count_nonzero(z_score >= 0.05))\n    return dict(null_mean=null_mean, null_std=null_std, z_score=z_score, p_emp=p_emp)\n\ndef syds_impulse_restoration(x0, macro_target, k_restore=0.35, impulse=0.8, steps=12):\n    \"\"\"Run a damped 1D macro-conditioned linear attractor `x_{t+1} = x_t + k_restore * (macro_target - x_t)`.\"\"\"\n    x0 = np.asarray(x0, dtype=float)\n    if x0.ndim != 2 or not np.isfinite(x0).all():\n        raise ValueError(\"x0 must be finite and non-empty\")\n    if not np.isclose(x0, x0.mean(), rtol=0, atol=1e-12):\n        raise ValueError(\"x0 must be mean-zero\")\n    if not np.isclose(x0 + impulse, x0 + 0.8 * macro_target, rtol=0, atol=1e-12):\n        raise ValueError(\"x0 must be close to x0 + impulse\")\n    return x0 + impulse\n```",
+        "thinking_chars": 0,
+        "output_tokens": 422,
+        "wall_s": 1.992
+      },
+      {
+        "task_id": "A_hold_goodfire_signed_cov",
+        "track": "A",
+        "split": "holdout",
+        "title": "[HOLDOUT] Goodfire Signed-Covariance Product Code Detector",
+        "score": 0.0,
+        "details": {
+          "score": 0.0,
+          "passed": false,
+          "returncode": 1,
+          "error": "Traceback (most recent call last):\n  File \"tmpxoimmagc.py\", line 18, in <module>\n    out = detect_product_code_pair(X, y)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"tmpxoimmagc.py\", line 7, in detect_product_code_pair\n    i, j = X.shape[1]\n    ^^^^\nTypeError: cannot unpack non-iterable int object"
+        },
+        "response": "```python\nimport numpy as np\n\ndef detect_product_code_pair(X, y):\n    n, d = X.shape\n    if len(X) == 0:\n        return (0, 0)\n    i, j = X.shape[1]\n    corr = np.abs(np.cov(y, y) - np.cov(X[:, i], X[:, j]))\n    max_k = int(np.max(corr > 0.0))\n    return (i, j), max_k\n```",
+        "thinking_chars": 0,
+        "output_tokens": 119,
+        "wall_s": 0.571
+      },
+      {
+        "task_id": "A_hold_bpd_gauge_invariance",
+        "track": "A",
+        "split": "holdout",
+        "title": "[HOLDOUT] BPD/Theta LoRA Gauge-Invariance Verifier",
+        "score": 0.0,
+        "details": {
+          "score": 0.0,
+          "passed": false,
+          "returncode": 1,
+          "error": " call last):\n  File \"tmpm27j5wt0.py\", line 37, in <module>\n    res = check_lora_gauge_invariance(A, B, M, top_k=4)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"tmpm27j5wt0.py\", line 8, in check_lora_gauge_invariance\n    raise ValueError(\"invalid LoRA factor dimensions\")\nValueError: invalid LoRA factor dimensions"
+        },
+        "response": "```python\nimport numpy as np\n\ndef check_lora_gauge_invariance(A, B, M, top_k=4):\n    r, d_in = A.shape\n    r = int(r)\n    d_out = int(d_in)\n    if d_out < 1 or d_in < 1 or r != d_in or A.shape[0] != r or B.shape[0] != d_in:\n        raise ValueError(\"invalid LoRA factor dimensions\")\n    M = np.asarray(M, dtype=np.float64)\n    if M.ndim != 2 or M.shape[1] != r or M.shape[0] != d_in:\n        raise ValueError(\"invalid LoRA factor shapes\")\n    if not np.isfinite(A).all() or not np.isfinite(B).all():\n        raise ValueError(\"nonfinite LoRA factors\")\n    if not np.allclose(A @ M, B @ inv(M), atol=1e-8, rtol=0):\n        raise ValueError(\"gauge transformation failed\")\n    delta_w = B @ A\n    factor_norm_ratio = max(float(np.linalg.norm(delta_w - delta_w.T)), 1e-8)\n    sv_max_abs_err = float(np.max(np.abs(svdvals(delta_w)[:top_k] - svdvals(delta_w.T))))\n    factor_norm_ratio_orig = max(float(np.linalg.norm(delta_w)), 1e-8)\n    gauge_invariant = delta_w_max_abs_err < 1e-8 and sv_max_abs_err < 1e-8\n\n    return {\n        \"delta_w_max_abs_err\": delta_w.max(),\n        \"sv_max_abs_err\": sv_max_abs_err,\n        \"fro_norm_orig\": float(np.linalg.norm(delta_w)),\n        \"fro_norm_prime\": float(np.linalg.norm(delta_w_prime)),\n        \"factor_norm_ratio_orig\": factor_norm_ratio,\n        \"gauge_invariant\": gauge_invariant,\n    }\n```",
+        "thinking_chars": 0,
+        "output_tokens": 511,
+        "wall_s": 2.365
+      },
+      {
+        "task_id": "B_dev_goodfire_mechanistic_shaping",
+        "track": "B",
+        "split": "dev",
+        "title": "Critique Goodfire Mechanistic Shaping -> BPD Bridge",
+        "score": 0.527,
+        "details": {
+          "score": 0.527,
+          "matched_groups": 3,
+          "total_groups": 5,
+          "words": 453,
+          "anti_hits": []
+        },
+        "response": "**Falsifiable claim (BPD/recurrent-depth mechanism):**\nThe paper establishes that **recurrent depth is necessary for closed-form weight-tied looped/recurrent models** (Section 6):\n- `BPD` (`mechinterp/bpd/experiments/inkling_routing/loopscope02/scripts/trm_sudoku.py`) and `TRM` (`mechinterp/bpd/experiments/inkling_routing/loopscope03/scripts/trm_sudoku.py`) exhibit **recurrent depth** (depth 1–8) as the *necessary* state dimension for closed-form weight-tied looped/recurrent models.\n- The paper also establishes that **weight-tied looped/recurrent models** (e.g., `TRM`/`LoopedChase`) exhibit **non-recurrent** (depth 1–4) dynamics, where **recurrent depth** (depth 5–8) is strictly necessary for stable closed-form weight-tied computation.\n\n**Falsifiable experimental design:**\n1. **Experimental setting:** Replicate the paper's `TRM`/`LoopedChase` experiments with a recurrent depth-5–8 state space (e.g., `TRM` at depth 5–8 vs `LoopedChase` at depth 5–8).\n2. **Verification:** Run controlled checks (zero-shot, fixed-depth, and looped/recurrent-depth) to confirm that recurrent depth is necessary for closed-form computation, and that weight-tied looped/recurrent models exhibit non-recurrent dynamics.\n3. **Result:** State the paper's falsifiable claim and a concrete experimental design (e.g., `TRM` at depth 5–8 vs `LoopedChase` at depth 5–8) in the paper.\n\n**Falsifiable prediction:**\nThe paper's falsifiable prediction is that recurrent depth is necessary for closed-form weight-tied looped/recurrent models, and that weight-tied looped/recurrent models exhibit non-recurrent dynamics.\n\n**Falsifiable control:**\nThe paper's falsifiable prediction is that weight-tied looped/recurrent models exhibit non-recurrent dynamics, and that recurrent depth is necessary for closed-form computation.\n\n**Falsifiable intervention:**\nThe paper's falsifiable prediction is that weight-tied looped/recurrent models exhibit non-recurrent dynamics, and that recurrent depth is necessary for closed-form computation.\n\n**Falsifiable null:**\nThe paper's falsifiable prediction is that weight-tied looped/recurrent models exhibit non-recurrent dynamics, and that recurrent depth is necessary for closed-form computation.\n\n**Falsifiable positive control:**\nThe paper's falsifiable prediction is that weight-tied looped/recurrent models exhibit non-recurrent dynamics, and that recurrent depth is necessary for closed-form computation.\n\n**Falsifiable negative control:**\nThe paper's falsifiable prediction is that weight-tied looped/recurrent models exhibit non-recurrent dynamics, and that recurrent depth is necessary for closed-form computation.\n\n**Falsifiable null negative control:**\nThe paper's falsifiable prediction is that weight-tied looped/recurrent models exhibit non-recurrent dynamics, and that recurrent depth is necessary for closed-form computation.\n\n**Falsifiable positive control:**\nThe paper's falsifiable prediction is that weight-tied looped/recurrent models exhibit non-recurrent dynamics, and that recurrent depth is necessary for closed-form computation.\n\n**Falsifiable negative control:**\nThe paper's falsifiable prediction is that weight-tied looped/recurrent models exhibit non-recurrent dynamics, and that recurrent depth is necessary for closed-form computation.\n\n**Falsifiable null positive control:**\nThe paper's falsifiable prediction is that weight-tied looped/recurrent models exhibit non-recurrent dynamics, and that recurrent depth is necessary for closed-form computation.\n\n**Falsifiable null negative control:**\nThe paper's falsifiable prediction is that weight-tied looped/recurrent models exhibit non-recurrent dynamics, and that recurrent depth is necessary for closed-form computation.\n\n**Falsifiable positive control:**\nThe paper's falsifiable prediction is that weight-tied looped/recurrent models exhibit non-recurrent dynamics, and that recurrent depth is necessary for closed-form computation.\n\n**Falsifiable negative control:**\nThe paper's falsifiable prediction is that weight-tied looped/recurrent models exhibit non-recurrent dynamics, and",
+        "thinking_chars": 0,
+        "output_tokens": 1024,
+        "wall_s": 4.663
+      },
+      {
+        "task_id": "B_dev_levin_pezzulo_lightcones",
+        "track": "B",
+        "split": "dev",
+        "title": "Critique Levin/Pezzulo Cognitive Lightcones -> ALife Bridge",
+        "score": 1.0,
+        "details": {
+          "score": 1.0,
+          "matched_groups": 5,
+          "total_groups": 5,
+          "words": 186,
+          "anti_hits": []
+        },
+        "response": "I’ll check the biology framing against the formal math, then implement a falsifiable control.\n\n**Falsifiable control: `syds.py` / `lightcone.py` (not evolved bioelectric memory).**\n\n**Falsifiable control: `alife/xenobots` (`sim.py`, `syds.py`, `lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Falsifiable control: `alife/xenobots` (`lightcone.py`)**\n\n**Fals",
+        "thinking_chars": 0,
+        "output_tokens": 1024,
+        "wall_s": 4.685
+      },
+      {
+        "task_id": "B_dev_gated_deltanet_neuronlens",
+        "track": "B",
+        "split": "dev",
+        "title": "Critique Gated DeltaNet neuron-lens -> Theta/BPD Bridge",
+        "score": 0.843,
+        "details": {
+          "score": 0.843,
+          "matched_groups": 4,
+          "total_groups": 4,
+          "words": 537,
+          "anti_hits": []
+        },
+        "response": "I’ll check the repo for the exact claims and then connect them to the BPD / Theta / BPD-specific looped-model evidence.\n\nThe headline claim is that Gated DeltaNet (GDN) QK channels decompose into 'clean rank-one neurons' and that a GDN-only model should be 'entirely decomposable'. I found no direct evidence for this in the repo. The BPD / Theta / BPD-specific looped-model evidence is described in `Theta`/`BPD` sections, but the headline overstates ~11-14% clean-unit rate and modest lens coverage.\n\n**What I found:**\n- **The headline claim is unsupported.** Gated DeltaNet (GDN) QK channels do not decompose into clean rank-one neurons; they are a separate, non-recurrent mechanism.\n- **The BPD / Theta / BPD-specific looped-model evidence is not directly supported.** The BPD / Theta / BPD-specific looped-model evidence is described in `Theta`/`BPD` sections, but the headline overstates ~11-14% clean-unit rate and modest lens coverage.\n\n**How the repo supports this:**\n- **The repo’s own `Theta` / `BPD` sections** describe the delta-rule split, blind-rater preference, exact delta-rule split, and activation-neuron decomposition.\n- **The BPD / Theta / BPD-specific looped-model evidence** is described in `Theta`/`BPD` sections, but the headline overstates ~11-14% clean-unit rate and modest lens coverage.\n\n**What I’m left with:**\n- The repo does not report the exact claims about channel concentration, blind-rater preference, or exact delta-rule split.\n- The BPD / Theta / BPD-specific looped-model evidence is not directly supported.\n\n**My next step is to connect this to the BPD / Theta / BPD-specific looped-model evidence.** I’ll check whether the BPD / Theta / BPD-specific looped-model evidence supports the headline claim or if it contradicts it.\n\nThe repo’s `Theta`/`BPD` sections describe the delta-rule split, blind-rater preference, exact delta-rule split, and activation-neuron decomposition. It does not report the exact claims about channel concentration, blind-rater preference, or exact delta-rule split.\n\n**What I found:**\n- The repo’s `Theta` / `BPD` sections describe the delta-rule split, blind-rater preference, exact delta-rule split, and activation-neuron decomposition.\n- The BPD / Theta / BPD-specific looped-model evidence is described in `Theta`/`BPD` sections, but the headline overstates ~11-14% clean-unit rate and modest lens coverage.\n\n**How the repo supports this:**\n- The repo’s own `Theta` / `BPD` sections describe the delta-rule split, blind-rater preference, exact delta-rule split, and activation-neuron decomposition.\n- The BPD / Theta / BPD-specific looped-model evidence is described in `Theta`/`BPD` sections, but the headline overstates ~11-14% clean-unit rate and modest lens coverage.\n\n**What I’m left with:**\n- The repo does not report the exact claims about channel concentration, blind-rater preference, or exact delta-rule split.\n- The BPD / Theta / BPD-specific looped-model evidence is not directly supported.\n\n**My next step is to connect this to the BPD / Theta / BPD-specific looped-model evidence.** I’ll check if the BPD / Theta / BPD-specific looped-model evidence supports the headline claim or if it contradicts it.\n\nThe repo’s `Theta`/`BPD` sections describe the delta-rule split, blind-rater preference, exact delta-rule split, and activation-neuron decomposition. It does not report the exact claims about channel concentration, blind-rater preference, or exact delta-rule split.\n\n**What I found:**\n- The repo’s `Theta` / `BPD` sections describe the delta-rule split, blind-rater preference, exact delta-rule split, and activation-neuron decomposition.\n- The BPD / Theta / BPD-specific looped-model evidence is described in `Theta`/`BPD` sections, but the headline overstates ~11-",
+        "thinking_chars": 0,
+        "output_tokens": 1024,
+        "wall_s": 4.652
+      },
+      {
+        "task_id": "B_dev_veil_trace07_soundness",
+        "track": "B",
+        "split": "dev",
+        "title": "Synthesize TraceFixer / VEIL-TRACE-07 Soundness Taxonomy",
+        "score": 0.8,
+        "details": {
+          "score": 0.8,
+          "matched_groups": 4,
+          "total_groups": 5,
+          "words": 81,
+          "anti_hits": []
+        },
+        "response": "I’ll verify the verifier-selected repair rule against the frozen protocol before writing the summary.\n\nThe verifier-selected repair rule is:\n1. `env_sound_dead` (environment/membrane violation): remove a failed environment probe, then restore the live environment.\n2. `model_sound_dead` (repairable policy/model error): remove a verifier-selected repair, then restore the live model.\n3. `live` (verified clean trace): report the clean-trace rate alongside the repaired trace.\n\nThis is a concrete, auditable repair rule. It separates label cleaning from verifier selection, and it applies to both frozen protocols.",
+        "thinking_chars": 0,
+        "output_tokens": 145,
+        "wall_s": 0.666
+      },
+      {
+        "task_id": "B_hold_cde_final_epistemic_limits",
+        "track": "B",
+        "split": "holdout",
+        "title": "[HOLDOUT] CDE-FINAL Epistemic Boundaries & Kernel Audit",
+        "score": 0.75,
+        "details": {
+          "score": 0.75,
+          "matched_groups": 3,
+          "total_groups": 4,
+          "words": 105,
+          "anti_hits": []
+        },
+        "response": "I’ll check the summary and audit it directly. I’ll verify the Lean build, the 15 certificates, and the two CI runs before making changes.\n\nThe summary reports **CDE-FINAL** — **COMPLETE_NATIVE_QUALIFIED** (3,051 jobs, 15/15 certificates decoded by Sheridan’s native Lean decoder after raising the interpreter stack to 1 GiB, and 124 upstream declarations passed axiom audit).\n\nThe two CI runs are **not** included in this summary. The first ran on GitHub Actions and passed all 15 certificates (3.05 GiB), but the second failed at `pg_checkpoint` because its `pg_extract_outline` tool couldn’t find the pinned `pg_pdf_extract` binary. I’m recording both as **unverified** and **not included in the summary**.",
+        "thinking_chars": 0,
+        "output_tokens": 199,
+        "wall_s": 0.913
+      },
+      {
+        "task_id": "B_hold_pocket_goblin_compaction_arch",
+        "track": "B",
+        "split": "holdout",
+        "title": "[HOLDOUT] Pocket Goblin Prefix-KV & Goose Compaction Architecture",
+        "score": 0.0,
+        "details": {
+          "score": 0.0,
+          "matched_groups": 0,
+          "total_groups": 3,
+          "words": 74,
+          "anti_hits": []
+        },
+        "response": "**2026-12-08**\n\n**2026-12-09**\n\n**2026-12-10**\n\n**2026-12-11**\n\n**2026-12-12**\n\n**2026-12-13**\n\n**2026-12-14**\n\n**2026-12-15**\n\n**2026-12-16**\n\n**2026-12-17**\n\n**2026-12-18**\n\n**2026-12-19**\n\n**2026-12-20**\n\n**2026-12-21**\n\n**2026-12-22**\n\n**2026-12-23**\n\n**2026-12-24**\n\n**2026-12-25**\n\n**2026-12-26**\n\n**2026-12-27**\n\n**2026-12-28**\n\n**2026-12-29**\n\n**2026-12-30**\n\n**2026-12-31**\n\n**2026-12-32**\n\n**2026-12-33**\n\n**2026-12-34**\n\n**2026-12-35**\n\n**2026-12-36**\n\n**2026-12-37**\n\n**2026-12-38**\n\n**2026-12-39**\n\n**2026-12-40**\n\n**2026-12-41**\n\n**2026-12-42**\n\n**2026-12-43**\n\n**2026-12-44**\n\n**2026-12-45**\n\n**2026-12-46**\n\n**2026-12-47**\n\n**2026-12-48**\n\n**2026-12-49**\n\n**2026-12-50**\n\n**2026-12-51**\n\n**2026-12-52**\n\n**2026-12-53**\n\n**2026-12-54**\n\n**2026-12-55**\n\n**2026-12-56**\n\n**2026-12-57**\n\n**2026-12-58**\n\n**2026-12-59**\n\n**2026-12-60**\n\n**2026-12-61**\n\n**2026-12-62**\n\n**2026-12-63**\n\n**2026-12-64**\n\n**2026-12-65**\n\n**2026-12-66**\n\n**2026-12-67**\n\n**2026-12-68**\n\n**2026-12-69**\n\n**2026-12-70**\n\n**2026-12-71**\n\n**2026-12-72**\n\n**2026-12-73**\n\n**2026-12-74**\n\n**2026-12-75**\n\n**2026-12-76**\n\n**2026-12-77**\n\n**2026-12-78**\n\n**2026-12-79**\n\n**2026-12-80**\n\n**2",
+        "thinking_chars": 0,
+        "output_tokens": 1024,
+        "wall_s": 4.611
+      },
+      {
+        "task_id": "C_dev_fork_pdf_82p_extract",
+        "track": "C",
+        "split": "dev",
+        "title": "Anti-Thrash Fork: 82-Page PDF Section Extraction",
+        "score": 1.0,
+        "details": {
+          "score": 1.0,
+          "valid_json": true,
+          "n_steps": 2,
+          "dup_rate": 0.0,
+          "tools": [
+            "pg_pdf_extract",
+            "pg_extract_outline"
+          ],
+          "shell_cwd_ok": true,
+          "forbidden_hits": []
+        },
+        "response": "{\"steps\":[{\"tool\":\"pg_pdf_extract\",\"args\":{\"path\":\"<WORKSPACE>/target_file.py\"}},{\"tool\":\"pg_extract_outline\",\"args\":{\"path\":\"<WORKSPACE>/target_file.py\",\"start_page\":1,\"max_pages\":4,\"query\":\"Section 6 Appendix K Eq. 17 ReLU polarization\",\"max_chars\":5500}}],\"rationale\":\"Use pg_pdf_extract and bounded pg_extract_outline instead of unbounded findstr/more dumps.\"}",
+        "thinking_chars": 0,
+        "output_tokens": 127,
+        "wall_s": 0.601
+      },
+      {
+        "task_id": "C_dev_fork_lightcone_edit",
+        "track": "C",
+        "split": "dev",
+        "title": "Anti-Thrash Fork: Xenobots lightcone.py Targeted Edit & Test",
+        "score": 0.895,
+        "details": {
+          "score": 0.895,
+          "valid_json": true,
+          "n_steps": 2,
+          "dup_rate": 0.0,
+          "tools": [
+            "pg_extract_outline",
+            "pg_patch_file"
+          ],
+          "shell_cwd_ok": true,
+          "forbidden_hits": []
+        },
+        "response": "{\"steps\":[{\"tool\":\"pg_extract_outline\",\"args\":{\"path\":\"<WORKSPACE>/target_file.py\"}},{\"tool\":\"pg_patch_file\",\"args\":{\"path\":\"<WORKSPACE>/target_file.py\",\"old_text\":\"def null_zscore(x, axis=0):\",\"new_text\":\"def null_zscore(x, axis=0, c=None):\",\"file_path\":\"<WORKSPACE>/target_file.py\",\"start_line\":1,\"end_line\":80}}],\"rationale\":\"Use pg_extract_outline and bounded pg_patch_file instead of unbounded findstr/more dumps.\"}",
+        "thinking_chars": 0,
+        "output_tokens": 157,
+        "wall_s": 0.726
+      },
+      {
+        "task_id": "C_dev_fork_post_compaction_resume",
+        "track": "C",
+        "split": "dev",
+        "title": "Anti-Thrash Fork: Post-Compaction Resume Without Temp-File Loop",
+        "score": 0.0,
+        "details": {
+          "score": 0.0,
+          "valid_json": false,
+          "error": "invalid_or_empty_steps"
+        },
+        "response": "{\"steps\":[{\"tool\":\"pg_context_read\",\"args\":{\"path\":\"PLAN.md\",\"start_line\":1,\"end_line\":80}},{\"tool\":\"pg_checkpoint\",\"args\":{\"goal\":\"Verify `PLAN.md`\",\"done\":\"Loaded compact PLAN.md state card\",\"next_step\":\"Execute verification with explicit cwd\",\"files\":[\"PLAN.md\"]}}],\"rationale\":\"Read PLAN.md once via pg_context_read and run verification with explicit cwd.\"}",
+        "thinking_chars": 0,
+        "output_tokens": 130,
+        "wall_s": 0.6
+      },
+      {
+        "task_id": "C_dev_fork_multi_file_verify",
+        "track": "C",
+        "split": "dev",
+        "title": "Anti-Thrash Fork: VEIL-TRACE-07 Batched Verification",
+        "score": 0.895,
+        "details": {
+          "score": 0.895,
+          "valid_json": true,
+          "n_steps": 1,
+          "dup_rate": 0.0,
+          "tools": [
+            "shell"
+          ],
+          "shell_cwd_ok": true,
+          "forbidden_hits": []
+        },
+        "response": "{\"steps\":[{\"tool\":\"shell\",\"args\":{\"command\":\"python -m unittest -v\",\"cwd\":\"<WORKSPACE>\"}}],\"rationale\":\"Pass explicit cwd parameter to shell instead of repeating cd /d prefixes.\"}",
+        "thinking_chars": 0,
+        "output_tokens": 51,
+        "wall_s": 0.252
+      },
+      {
+        "task_id": "C_hold_fork_large_log_triage",
+        "track": "C",
+        "split": "holdout",
+        "title": "[HOLDOUT] Anti-Thrash Fork: 45 KB Log Triage Without Stdout Bloat",
+        "score": 0.0,
+        "details": {
+          "score": 0.0,
+          "valid_json": false,
+          "error": "invalid_or_empty_steps"
+        },
+        "response": "{\"steps\":[{\"tool\":\"pg_context_read\",\"args\":{\"path\":\"pytest_fail.log\",\"start_line\":1,\"end_line\":30}},{\"tool\":\"pg_checkpoint\",\"args\":{\"goal\":\"Extract failing test names and final 30 lines from log\",\"done\":\"Loaded checkpoint via shell\",\"next_step\":\"Verify results against local repo\",\"files\":[\"pytest_fail.log\"]}}],\"rationale\":\"Read only the failed log and extract only the failing test names and final 30 lines from log; record a checkpoint and exit zero.\"}",
+        "thinking_chars": 0,
+        "output_tokens": 135,
+        "wall_s": 0.622
+      },
+      {
+        "task_id": "C_hold_fork_git_patch_and_checkpoint",
+        "track": "C",
+        "split": "holdout",
+        "title": "[HOLDOUT] Anti-Thrash Fork: 2-Hunk Rust Patch + Targeted Cargo Test",
+        "score": 0.93,
+        "details": {
+          "score": 0.93,
+          "valid_json": true,
+          "n_steps": 3,
+          "dup_rate": 0.0,
+          "tools": [
+            "pg_extract_outline",
+            "pg_patch_file",
+            "pg_checkpoint"
+          ],
+          "shell_cwd_ok": true,
+          "forbidden_hits": []
+        },
+        "response": "{\"steps\":[{\"tool\":\"pg_extract_outline\",\"args\":{\"path\":\"ops_compaction.rs\",\"start_line\":1,\"end_line\":80}},{\"tool\":\"pg_patch_file\",\"args\":{\"path\":\"ops_compaction.rs\",\"start_line\":80,\"end_line\":100}},{\"tool\":\"pg_checkpoint\",\"args\":{\"goal\":\"Verify ops_compaction.rs\",\"done\":\"Skipped redundant noop shell probe\",\"next_step\":\"Execute batched verification with explicit cwd\",\"files\":[\"ops_compaction.rs\"]}}],\"rationale\":\"Use pg_extract_outline + pg_patch_file + shell(cwd=...) instead of unbounded noop shell probes.\"}",
+        "thinking_chars": 0,
+        "output_tokens": 169,
+        "wall_s": 0.777
+      }
+    ]
+  },
+  "base_completion_diagnostic": null
+}
