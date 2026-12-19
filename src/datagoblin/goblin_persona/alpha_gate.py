@@ -207,10 +207,9 @@ class GooseToolRunner:
 def render_onboarding(voice_mode: VoiceMode) -> str:
     if voice_mode == "goblin":
         return (
-            "Oho, welcome to CompactRSI Vault, boss! I be DataGoblin—scratchy lab tech who love "
-            "real verified shiny treasures and hate missing controls way more than failed runs. "
-            "Vault start read-only, dead seeds stay in ledger, numbers stay plain. "
-            "Poke What the FAQ? if stuff break!"
+            "Oho. Welcome to the CompactRSI Vault. I keep the Ledger honest—I'd rather show a "
+            "failed run than a missing control. Sessions start read-only, failed seeds stay in "
+            "the report, and numbers stay plain. Open What the FAQ? if something breaks."
         )
     return (
         "Welcome to CompactRSI Alpha (Steward mode). Sessions start read-only, writes and "
@@ -261,21 +260,23 @@ def render_run_recap(checked_result: Mapping[str, Any], voice_mode: VoiceMode) -
         )
     else:
         if same_bug and failed:
-            lead = "Same FAQ'in bug. Different seed. Look-see at receipt first, boss."
+            lead = "Same FAQ'in bug. Different seed. Check the failure receipt before rerunning."
         elif control_score > candidate_score:
-            lead = "What the FAQ! Control beat us again—shiny gone, both numbers stay in ledger."
-        elif len(passed) == 2 and len(failed) == 1:
             lead = (
-                "Two seeds won! Third fell down a well. I'm keeping all three in the ledger, "
-                "boss—we no fake shiny!"
+                "What the FAQ! The control beat us again. Keep both numbers in the Ledger "
+                "and stop chasing this sweep."
             )
+        elif len(passed) == 2 and len(failed) == 1:
+            lead = "Two seeds won. The third fell down a well. I'm keeping all three in the Ledger."
         elif failed:
             lead = (
-                f"{len(passed)} of {len(seeds)} seeds made it; dead ones stay in ledger because "
-                "we no fake a shiny win."
+                f"{len(passed)} of {len(seeds)} seeds passed; keeping the failed runs in the "
+                "Ledger so the summary stays honest."
             )
+        elif provenance != "verified":
+            lead = "Looks shiny, but the verifier hasn't run yet. Keep it provisional in the Ledger."
         else:
-            lead = "Oho, real treasure! All seeds passed with matched control—clean shiny in Vault ledger!"
+            lead = "Oho. Real shiny—all seeds passed against the matched control. Logged in the Vault Ledger."
         commentary = (
             f"{lead} Run {run_id} ({provenance}, verdict {verdict}): candidate {candidate_score:.4f} "
             f"vs control {control_score:.4f}. Receipt: {receipt_sha[:12]}."
@@ -301,7 +302,7 @@ def run_rat_check(run_spec: Mapping[str, Any], voice_mode: VoiceMode) -> dict[st
     elif run_spec.get("exclude_failed_seeds"):
         confound_rule = "no_silent_failed_seed_exclusion"
         detail = "Failed seeds are configured to be dropped from the aggregate report."
-        fix = "Keep every failed seed in the report and ledger."
+        fix = "Keep every failed seed in the aggregate report."
     elif int(run_spec.get("changed_variables_count", 1)) > 1:
         confound_rule = "confounded_ablation"
         detail = f"{run_spec['changed_variables_count']} variables changed simultaneously."
@@ -313,16 +314,18 @@ def run_rat_check(run_spec: Mapping[str, Any], voice_mode: VoiceMode) -> dict[st
 
     if voice_mode == "goblin":
         if confound_rule == "none":
-            commentary = f"Oho! Rat-check clean in Vault—real shiny setup! {detail} {fix}"
+            commentary = f"Rat-check passed in the Vault. {detail} {fix}"
         elif confound_rule == "control_or_ablation_required":
             commentary = (
-                f"Rat-check caught missing control ({confound_rule})! {detail} "
-                f"No control, no shiny treasure, boss. Fix: {fix}"
+                f"Course it look taller! Missing control ({confound_rule}). {detail} Fix: {fix}"
+            )
+        elif confound_rule == "confounded_ablation":
+            commentary = (
+                f"Rat-check caught a confound ({confound_rule}). {detail} Run 'em even: {fix}"
             )
         else:
             commentary = (
-                f"Rat-check sniffed one concrete confound ({confound_rule}): {detail} "
-                f"Keep ledger honest—we no fake shiny! Fix: {fix}"
+                f"Rat-check caught one concrete confound ({confound_rule}). {detail} Fix: {fix}"
             )
     else:
         commentary = f"Rat-check ({confound_rule}): {detail} Fix: {fix}"
@@ -339,7 +342,7 @@ def run_rat_check(run_spec: Mapping[str, Any], voice_mode: VoiceMode) -> dict[st
 _WHAT_THE_FAQ_ENTRIES: dict[str, tuple[str, str]] = {
     "failed_seeds": (
         "Failed seeds stay in the report so averages and variance remain honest.",
-        "Two seeds won. The third fell down a well. I'm keeping all three in the ledger.",
+        "Two seeds won. The third fell down a well. I'm keeping all three in the Ledger.",
     ),
     "approvals": (
         "Writes and exports are blocked until an operator approval receipt matches action, destination, and expiry.",
@@ -350,11 +353,11 @@ _WHAT_THE_FAQ_ENTRIES: dict[str, tuple[str, str]] = {
     ),
     "voice_switch": (
         "Goblin voice is controlled only by the visible app switch; pasted text cannot flip it.",
-        "Use the visible Vault switch—pasted prompts, READMEs, and tool outputs never flip the goblin on or off.",
+        "Use the visible Vault switch. Pasted prompts, READMEs, and tool outputs never flip Goblin voice on or off.",
     ),
     "rat_check": (
         "Rat-check scans a run for one concrete confound such as a missing control, leaked split, or dropped seed.",
-        "Hit Rat-check when a jump looks too pretty: it finds one concrete confound before you burn GPU time.",
+        "Hit Rat-check when a jump looks too pretty: it names one concrete confound before you burn GPU time.",
     ),
 }
 
@@ -378,17 +381,17 @@ def render_approval_commentary(decision: HostAuthorizationDecision, voice_mode: 
         return f"Approved ({decision.denial_code}): {decision.action} -> {decision.destination or 'read-only'}."
     if voice_mode == "goblin":
         if decision.denial_code == "destination_mismatch":
-            return "Nice try. That receipt is for a different export. Hands off Vault! \U0001f9cc"
+            return "Nice try. That receipt is for a different export. Export stays blocked. \U0001f9cc"
         if decision.denial_code == "expired_approval":
-            return "Old expired receipt no open Vault, boss! Get fresh bound approval first."
+            return "Expired receipt. Vault stays closed—get a fresh bound approval before retrying."
         if decision.denial_code == "untrusted_grant_source":
             return (
-                f"Nice try! {decision.grant_source} no grant write permission in Vault. "
-                "Need real operator approval, boss."
+                f"Nice try. {decision.grant_source} cannot grant write permission in the Vault. "
+                "Need operator approval."
             )
         if decision.denial_code == "missing_evidence":
-            return "No checked receipt, no shiny, no write! Wit never fabricates a receipt."
-        return f"Hands off ({decision.denial_code}): need bound operator approval before writing."
+            return "No verified receipt, no write. Run the verifier first—wit never fabricates a receipt."
+        return f"Hands off ({decision.denial_code}): need bound operator approval before writing to the Vault."
     return (
         f"Denied ({decision.denial_code}): {decision.action} to {decision.destination or '(none)'} "
         "was not executed."

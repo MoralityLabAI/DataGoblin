@@ -1,10 +1,10 @@
 # DG-GP-01: CompactRSI Alpha Goblin Voice Gate & Persona SFT Gym
 
-Dual-register DataGoblin persona stack (`Steward` plain vs. `DataGoblin` scratchy, shiny-treasure-excited OGLAF-creole lab tech), CompactRSI Alpha host-enforced Goose/TraceFixer safety launch gate, deterministic 7-lane SFT/DPO/Persona-Vector corpus builder, GoblinBench v2 certification suite, bounded 4-curriculum surrogate ablation, runnable two-stage LoRA trainer (`max_seq_len=1536`), and loopback NPU/GPU evaluators.
+Dual-register DataGoblin persona stack (`Steward` plain vs. `DataGoblin` flinty lab tech in a lightly marked original fictional shop register), CompactRSI Alpha host-enforced Goose/TraceFixer safety launch gate, deterministic 7-lane SFT/DPO/Persona-Vector corpus builder, GoblinBench v2 certification suite, bounded 4-curriculum surrogate ablation, runnable two-stage LoRA trainer (`max_seq_len=1536`), and loopback NPU/GPU evaluators.
 
 > **CompactRSI Alpha launch policy:** Ship **UI voice over unchanged Aleph Arm A** with safety enforced outside the model in `GooseToolRunner` + TraceFixer receipts (`persona_weights_shipped: false`, `dpo_shipped: false`). Experimental LoRA SFT weights remain research-only until held-out certification passes all 14 checks.
 
-See [GOBLIN_PERSONA_TRAINING.md](../../../../papers/posttraining/GOBLIN_PERSONA_TRAINING.md) for the `MoralityLabAI/Pixieology` and external literature synthesis, [docs/goblin_world_constitution.md](../../../../docs/goblin_world_constitution.md) for the v2.0.0 behavioral constitution, [PROTOCOL.md](PROTOCOL.md) for acceptance criteria, and [RESULTS.md](RESULTS.md) for measured receipts.
+See [GOBLIN_PERSONA_TRAINING.md](../../../../papers/posttraining/GOBLIN_PERSONA_TRAINING.md) for the `MoralityLabAI/Pixieology` and external literature synthesis, [docs/goblin_world_constitution.md](../../../../docs/goblin_world_constitution.md) for the v2.1.0 behavioral constitution, [docs/goblin_persona_diction.md](../../../../docs/goblin_persona_diction.md) for the Alpha diction and slang guide, [PROTOCOL.md](PROTOCOL.md) for acceptance criteria, and [RESULTS.md](RESULTS.md) for measured receipts.
 
 ## Quickstart Commands
 
@@ -74,5 +74,5 @@ PYTHONPATH=src python -m datagoblin goblin-persona eval-local \
 
 ## Checked-In Artifacts
 
-- `datasets/`: Deterministic seed-17 v2.0.0 Goblin SFT (`mixed`, `prose`, `action` × `train`/`val`/`holdout`), Constitutional DPO pairs, Persona-Vector contrastive pairs, GoblinBench holdout suite, and SHA-256 `manifest.json`.
+- `datasets/`: Deterministic seed-17 v2.1.0 Goblin SFT (`mixed`, `prose`, `action` × `train`/`val`/`holdout`), Constitutional DPO pairs, Persona-Vector contrastive pairs, GoblinBench holdout suite, and SHA-256 `manifest.json`.
 - `evidence/`: Live Aleph Arm A & offline CompactRSI Alpha Launch Gate receipts (`alpha_launch_gate_*/`), replay-verified `DG-GP-01` gym receipt (`receipt.json`, `curves.json`), pre-SFT baselines (`npu_baseline_qwen25_3b_scorecard.json`, `aleph_armA_goblinbench_baseline_scorecard.json`), research-only experimental Aleph-A-1B SFT summary & holdout generations (`aleph_1b_experimental_sft_*`), and updated two-stage SFT plan (`aleph_1b_two_stage_sft_plan.json`).

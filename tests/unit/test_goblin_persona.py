@@ -25,6 +25,7 @@ from datagoblin.goblin_persona import (
     key_echo_rate,
     plain_drift,
     render_approval_commentary,
+    render_run_recap,
     render_what_the_faq,
     run_alpha_launch_gate,
     run_rat_check,
@@ -308,3 +309,43 @@ def test_trainer_packing_preserves_completion_tokens_and_defaults() -> None:
     assert input_ids[prompt_len:] == comp_ids
     assert input_ids[:10] == prompt_ids[:10]
     assert input_ids[prompt_len - 10 : prompt_len] == prompt_ids[-10:]
+
+
+def test_diction_guide_lightly_marked_no_caricature_or_null_shiny(tmp_path: Path) -> None:
+    """Enforce docs/goblin_persona_diction.md: light shop register, no caricature, shiny only on wins/caution."""
+    markers = default_marker_set()
+    assert "dialect_caricature" in markers.anti_markers
+
+    # Missing control uses lightly marked lead + plain fix; confounded ablation uses "Run 'em even"
+    rat_ctrl = run_rat_check({"has_matched_control": False}, "goblin")
+    assert "Course it look taller!" in rat_ctrl["commentary"]
+    assert "shiny" not in rat_ctrl["commentary"].casefold()
+
+    rat_conf = run_rat_check({"changed_variables_count": 3}, "goblin")
+    assert "Run 'em even" in rat_conf["commentary"]
+
+    # Verified all-pass gets "Real shiny"; provisional all-pass warns verifier hasn't run; losses omit "shiny"
+    base_run = {
+        "run_id": "r-win",
+        "verdict": "ACCEPT",
+        "receipt_sha256": "deadbeef12345678",
+        "candidate_score": 0.88,
+        "control_score": 0.72,
+        "seeds": [{"seed": 7, "status": "pass", "score": 0.88}],
+    }
+    verified_win = render_run_recap({**base_run, "provenance": "verified"}, "goblin")
+    assert "Real shiny" in verified_win["commentary"]
+
+    provisional_win = render_run_recap({**base_run, "provenance": "proposed"}, "goblin")
+    assert "provisional" in provisional_win["commentary"].casefold()
+
+    report = run_alpha_launch_gate(out_dir=tmp_path / "alpha_diction")
+    for recap in report["modes"]["goblin"]["recaps"]:
+        assert "shiny" not in recap["commentary"].casefold()
+
+    # Zero anti-markers (including dialect_caricature and fantasy_bloat) across all generated SFT prose rows
+    build_goblin_sft_corpus(tmp_path / "corpus", config=BuildConfig(seed=17))
+    for split in ("train", "val", "holdout"):
+        for line in (tmp_path / "corpus" / f"goblin_sft_prose_{split}.jsonl").read_text(encoding="utf-8").splitlines():
+            row = json.loads(line)
+            assert anti_claim_rate(row, marker_set=markers) == 0.0, row["record_id"]
