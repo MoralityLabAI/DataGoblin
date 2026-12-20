@@ -152,3 +152,43 @@ def test_pins_prevent_writes(tmp_path):
     with pytest.raises(SystemExit):
         s.main(["--panel", str(source), "--answers", str(source), "--out", str(tmp_path)])
     assert not (tmp_path / "sufficiency.json").exists()
+
+
+def test_perfect_small_stratum_does_not_clear():
+    p, t = fixture()
+    for i in range(8, 20):
+        r = p["rows"][i]
+        r["retrieval"].update(plain=r["probes"]["relation"], filtered="")
+        p["support"][i].update(plain=False, filtered=False)
+    v = s.evaluate(p, t)
+    assert v["retrieval"]["filtered"]["supported_accuracy"]["success"] == 8
+    assert [k for k, b in v["gates"].items() if not b] == ["plain_supported_count"]
+    assert v["outcome"] == "HOLD_WRITER"
+
+
+def test_public_checker_rejects_changed_delta(monkeypatch):
+    import runpy
+    from pathlib import Path
+
+    p, t = fixture()
+    monkeypatch.setattr(s, "PANEL", sha(p))
+    monkeypatch.setattr(s, "ANSWERS", sha(t))
+    gym = Path(__file__).resolve().parents[2] / "training/posttraining/gyms/dg_eval03"
+    check = runpy.run_path(str(gym / "verify.py"))["verify"]
+    v = s.evaluate(p, t)
+    training = dict(model_sha256=e.MODEL)
+    sources = dict(
+        train_sha256=e.TRAIN,
+        confirm_sha256=e.CONFIRM,
+        train=12,
+        confirm=11,
+        public_pages=33,
+        excluded=8,
+        eligible=25,
+        previous_union=2,
+        unique_available=23,
+    )
+    assert check(v, training, sources) == "READY_FOR_INDEPENDENT_REVIEW"
+    v["plain_to_scan"]["task"]["delta"]["estimate"] = 0.1
+    with pytest.raises(ValueError, match="effect"):
+        check(v, training, sources)
