@@ -9,6 +9,10 @@ suite does before proposing moves elsewhere.
   constitution: split custody, reference solver, independent verifier, builder permissions. A
   nonzero exit with a rule name is the expected result for a bad recipe.
 - `gym_demo`: the architecture training gym's mock controls through the frozen evaluation firewall.
+- `dg_prose` scores DG-EVAL-05 subject and relation attribution. Supply
+  the private `panel`, `answers`, `prior` (DG-EVAL-04) and `model` files.
+  Keep forced candidates separate from generated answers. Only release
+  aggregates. Close the move without promotion.
 - `dg_abstention` matches the frozen DG-EVAL-04 reader across plain BM25,
   top-three scan, prior filter and within-source controls. Supply private
   `panel`, `answers` and `model` files. Release only the aggregate. Hold the
