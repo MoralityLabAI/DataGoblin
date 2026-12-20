@@ -9,6 +9,9 @@ suite does before proposing moves elsewhere.
   constitution: split custody, reference solver, independent verifier, builder permissions. A
   nonzero exit with a rule name is the expected result for a bad recipe.
 - `gym_demo`: the architecture training gym's mock controls through the frozen evaluation firewall.
+- `dg_evidence_gate` replays DG-EVAL-03 using the locked private `panel`
+  and `answers` under ignored storage. Inspect the plain, filtered and
+  top-three scan results separately. Close via `decide` with no promotion.
 - `dg_reader_qualify` runs the frozen DG-EVAL-02 reader and grading screen on
   the operator's private `panel` and masked `trial` files. Keep both under
   ignored workspace storage. Share only the verified aggregate receipt.
