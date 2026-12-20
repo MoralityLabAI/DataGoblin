@@ -1,6 +1,9 @@
 """The public tests use fabricated sources, responses, ballots and order."""
 
+import hashlib
 import json
+import runpy
+from pathlib import Path
 
 import pytest
 
@@ -150,3 +153,24 @@ def test_group_overlap_is_transitive():
     rows = [dict(source=x, top=t) for x, t in (("a", "xy"), ("b", "kl"), ("c", "yk"), ("d", "op"))]
     a, b, c, d = r.overlap_clusters(rows)
     assert a == b == c != d
+
+
+def test_trial_pin_is_enforced(monkeypatch, tmp_path):
+    panel = tmp_path / "inputs"
+    panel.write_text("{}")
+    monkeypatch.setattr(r, "PANEL", hashlib.sha256(panel.read_bytes()).hexdigest())
+    monkeypatch.setattr(r, "evaluate", lambda *args: pytest.fail("unlocked trial reached scoring"))
+    with pytest.raises(SystemExit):
+        r.main(["--panel", str(panel), "--trial", str(panel), "--out", str(tmp_path)])
+    assert not (tmp_path / "qualification.json").exists()
+
+
+def test_actual_aggregate_and_mutation():
+    gym = Path(__file__).resolve().parents[2] / "training/posttraining/gyms/dg_eval02"
+    verify = runpy.run_path(str(gym / "verify.py"))["verify"]
+    result = json.loads((gym / "evidence/qualification.json").read_bytes())
+    assert verify(result) == "READER_FAILED"
+    assert result["grader"]["qualified"]
+    result["aleph_to_qwen"]["task"]["fail_pass"] += 1
+    with pytest.raises(ValueError, match="paired table"):
+        verify(result)
