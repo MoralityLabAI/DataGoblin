@@ -87,6 +87,7 @@
         "dg_paired_eval",
         "dg_reader_qualify",
         "dg_evidence_gate",
+        "dg_abstention",
         "gym_demo",
         "etiquette_demo",
         "basil_dg01_suite",
@@ -1435,6 +1436,19 @@
       "params": {
         "panel": {"type": "path", "kind": "file"},
         "answers": {"type": "path", "kind": "file"}
+      }
+    },
+    "dg_abstention": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "1G"},
+      "description": "Replay the locked DG-EVAL-04 matched verifier comparison. No writer action.",
+      "argv": ["{python}", "-m", "datagoblin.hillclimb.confirm", "--panel", "{panel}",
+               "--answers", "{answers}", "--model", "{model}", "--out", "{out}"],
+      "params": {
+        "panel": {"type": "path", "kind": "file"},
+        "answers": {"type": "path", "kind": "file"},
+        "model": {"type": "path", "kind": "file"}
       }
     },
     "dg_demo": {
