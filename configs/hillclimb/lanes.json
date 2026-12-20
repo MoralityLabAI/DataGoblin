@@ -84,6 +84,7 @@
       "recipes": [
         "dg_demo",
         "dg_validate",
+        "dg_paired_eval",
         "gym_demo",
         "etiquette_demo",
         "basil_dg01_suite",
@@ -1396,6 +1397,18 @@
         "rollout_accuracy": {"artifact": "manifest.json", "pointer": "/per_pass/0/accuracy", "split_pointer": "/split",
                              "contract": {"artifact": "manifest.json",
                                           "pointers": ["/suite_manifest_sha256", "/split", "/per_pass/0/tasks"]}}
+      }
+    },
+    "dg_paired_eval": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "1G"},
+      "description": "Paired checkpoint audit from a frozen plan and scored observations. No promotion authority.",
+      "argv": ["{python}", "-m", "datagoblin.hillclimb.paired", "--plan", "{contract}",
+               "--records", "{observations}", "--out", "{out}"],
+      "params": {
+        "contract": {"type": "path", "kind": "file"},
+        "observations": {"type": "path", "kind": "file"}
       }
     },
     "dg_demo": {

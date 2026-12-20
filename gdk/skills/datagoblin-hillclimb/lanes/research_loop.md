@@ -9,6 +9,11 @@ suite does before proposing moves elsewhere.
   constitution: split custody, reference solver, independent verifier, builder permissions. A
   nonzero exit with a rule name is the expected result for a bad recipe.
 - `gym_demo`: the architecture training gym's mock controls through the frozen evaluation firewall.
+- `dg_paired_eval` compares checkpoint trajectories against a frozen `contract` and
+  `observations` from the evaluator. Pass file paths or prior run references.
+  Read `paired.json` for paired changes, page-cluster intervals, span NLL and the
+  frontier. Only the operator can verify a confirmation. This lane never promotes.
+  See `training/posttraining/gyms/dg_eval01/README.md` for the schema.
 - `etiquette_demo`: the collection-etiquette pipeline's custody lanes.
 
 Report what a run showed that changes your next move in another lane.
