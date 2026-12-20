@@ -15,6 +15,7 @@ ROOT = HERE.parents[3]
 GYM = HERE.relative_to(ROOT).as_posix()
 FILES = [
     "AGENTS.md",
+    "pyproject.toml",
     "src/datagoblin/__init__.py",
     "src/datagoblin/hillclimb/__init__.py",
     "src/datagoblin/hillclimb/lanes.py",
