@@ -250,6 +250,10 @@ the label-blind stop audit passed, and no heldout label was opened. See
 
 ## Data Goblin GDK app: the hill climb
 
+Use the [recursive workspace experiment](gdk/RLM.md) to compare full-context answers,
+selective reading and child calls on the same decision tasks. The run log tracks token use,
+tool failures and independently checked rewards.
+
 [`gdk/`](gdk/README.md) holds `data-goblin`, a Goose GDK app (goose-agent 0.1.0-alpha.14) in which a local
 model runs DataGoblin's hill climb one gated move at a time: an adapter on the driver model itself, looped
 and recurrent modules, new evals and rollouts built by bigger local models (Agonist), curation of training

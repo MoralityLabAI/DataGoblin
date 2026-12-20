@@ -2,6 +2,7 @@
 //!
 //!   data-goblin run (--prompt TEXT | --skill NAME [--args TEXT]) [options]
 //!   data-goblin climb [--lane LANE] [--moves N] [options]
+//!   data-goblin rlm --prompt TEXT --context-file FILE [--direct] [options]
 //!   data-goblin skills [--root DIR] [--skills-dir DIR]...
 //!   data-goblin tools [options]
 //!
@@ -16,6 +17,7 @@ use std::time::{Duration, Instant};
 use anyhow::{anyhow, bail, Result};
 use datagoblin_gdk::agent::{Agent, AgentSetup, ApprovePolicy, ToolMode};
 use datagoblin_gdk::mcp::{HillclimbTools, ServerSpec};
+use datagoblin_gdk::rlm;
 use datagoblin_gdk::skills::SkillSet;
 use serde_json::{json, Value};
 use tokio_util::sync::CancellationToken;
@@ -23,6 +25,7 @@ use tokio_util::sync::CancellationToken;
 const HILLCLIMB_SKILL: &str = "datagoblin-hillclimb";
 
 const USAGE: &str = "usage: data-goblin (run (--prompt TEXT | --skill NAME [--args TEXT]) | climb [--lane LANE] [--moves N] \
+| rlm --prompt TEXT --context-file FILE [--direct] [--max-depth N] [--max-children N] \
 | skills | tools) [--root DIR] [--python PY] [--base-url URL] [--model ID] [--teacher URL]... [--tool-mode native|text] \
 [--approve read-only|ledger|local|all] [--max-turns N] [--max-tokens N] [--context N] [--temperature F] \
 [--timeout-secs N] [--state-dir DIR] [--receipts FILE] [--skills-dir DIR]...";
@@ -49,6 +52,10 @@ struct Args {
     skill_args: String,
     lane: Option<String>,
     moves: u32,
+    context_file: Option<PathBuf>,
+    direct: bool,
+    max_depth: u32,
+    max_children: u32,
 }
 
 fn env_or(name: &str, default: &str) -> String {
@@ -62,7 +69,7 @@ fn loopback(url: &str) -> bool {
 fn parse_args() -> Result<Args> {
     let mut raw = std::env::args().skip(1).peekable();
     let command = match raw.peek().map(String::as_str) {
-        Some("run" | "climb" | "skills" | "tools") => raw.next().unwrap(),
+        Some("run" | "climb" | "skills" | "tools" | "rlm") => raw.next().unwrap(),
         Some("--help" | "-h") | None => bail!("{USAGE}"),
         Some(_) => "run".to_string(),
     };
@@ -88,10 +95,18 @@ fn parse_args() -> Result<Args> {
         skill_args: String::new(),
         lane: None,
         moves: 1,
+        context_file: None,
+        direct: false,
+        max_depth: 1,
+        max_children: 4,
     };
     while let Some(flag) = raw.next() {
         let mut value = || raw.next().ok_or_else(|| anyhow!("{flag} needs a value"));
         match flag.as_str() {
+            "--context-file" if args.command == "rlm" => args.context_file = Some(value()?.into()),
+            "--direct" if args.command == "rlm" => args.direct = true,
+            "--max-depth" if args.command == "rlm" => args.max_depth = value()?.parse()?,
+            "--max-children" if args.command == "rlm" => args.max_children = value()?.parse()?,
             "--root" => args.root = PathBuf::from(value()?),
             "--python" => args.python = value()?,
             "--base-url" => args.base_url = value()?,
@@ -242,6 +257,17 @@ async fn climb(args: &Args, tools: Arc<HillclimbTools>, skills: Arc<SkillSet>) -
 #[tokio::main]
 async fn main() -> Result<()> {
     let args = parse_args()?;
+    if args.command == "rlm" {
+        let prompt = args.prompt.as_deref().ok_or_else(|| anyhow!("rlm needs --prompt"))?;
+        let path = args.context_file.as_ref().ok_or_else(|| anyhow!("rlm needs --context-file"))?;
+        let receipt = rlm::run(setup(&args), prompt, path, args.direct, args.max_depth, args.max_children).await?;
+        // Separate from hill-climb transcripts. Only the external verifier can award credit.
+        if args.receipts.is_some() {
+            append_receipt(&args, &receipt)?;
+        }
+        println!("{receipt}");
+        std::process::exit(i32::from(!receipt["error"].is_null()));
+    }
     let skills = Arc::new(SkillSet::discover(&args.skills_dirs));
     if args.command == "skills" {
         for skill in &skills.entries {

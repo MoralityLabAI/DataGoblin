@@ -7,5 +7,6 @@
 
 pub mod agent;
 pub mod mcp;
+pub mod rlm;
 pub mod skills;
 pub mod text_tools;

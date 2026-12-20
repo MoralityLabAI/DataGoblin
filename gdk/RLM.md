@@ -1,0 +1,130 @@
+# Recursive workspaces in Data Goblin
+
+The experiment asks two separate questions. Does selective reading improve accuracy or reduce cost? Given selective reading, does letting the model delegate improve it further?
+
+The new command runs the same Goose state machine for training data collection and evaluation. A separate Python process makes tasks and grades terminal actions. Existing hill-climb commands, ledger gates and adapter plans are unchanged.
+
+## Resume the INTELLECT-4 experiment
+
+The Goose implementation and scripted Prime experiments are complete. The open question is how INTELLECT-4 behaves on the same synthetic task in Prime Agent. No live model calls or post-training runs have been made. This experiment has a zero-spend limit.
+
+1. Check that the running environment can reach `api.primeintellect.ai` and `api.pinference.ai` and that the saved `PRIME_API_KEY` is available. Check presence only. Keep credentials out of logs, prompts and the checkout.
+2. Use read-only checks first. Prime Agent checks `data.scope.inference.write` at `GET https://api.primeintellect.ai/api/v1/user/whoami`. Check the exact `PrimeIntellect/INTELLECT-4` entry at `GET https://api.pinference.ai/api/v1/models` for the intended account and team. Verify the offer covers Prime Agent, the parent and all child calls, sufficient remaining allowance and no paid fallback. If any of this is uncertain, stop before inference and record what is missing.
+3. Once coverage is established, follow [the Prime probe instructions](#reproduce-the-prime-probe) in an isolated environment. Compare the live root and child selectors, stored values, tool failures, call counts and final answer against the scripted results below. Separate observed behavior from assumptions about training. Keep the [Goose comparison](#collect-and-evaluate) on loopback.
+
+The branch includes the sources and tests. Use the [GDK workflow](../.github/workflows/datagoblin-gdk.yml) to rebuild dependencies in a fresh checkout. The exact Prime Agent revision is linked below.
+
+## What we observed
+
+I built [Prime Agent 0.10.10](https://github.com/PrimeIntellect-ai/prime-agent/tree/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28) from source and ran a synthetic task through its actual CLI and Python kernel. Its [scripted provider](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/crates/pa-cli/src/print_runtime/faux.rs) supplied the model replies. The local CLI did not list INTELLECT-4. Cloud blocked access to Prime, so account eligibility remains unknown. There was no paid or free INTELLECT-4 completion.
+
+| Observation | Implication for Goose |
+|---|---|
+| The first scripted run returned the expected final number despite three kernel failures from missing Python packages. | Check tool results and child completion separately from answer correctness. |
+| After installing the kernel dependencies, the first cell stored four values. Another cell used them to spawn a child and computed 11 locally. A third collected the settled reply 55 and computed 66. Four root turns included three successful tool calls. | Persist full values outside the messages and bring selected results back by name. Reserve a synthesis turn for each waiting parent. |
+| In both scripted runs the spawn handle reported `faux/faux-1`, matching the root. Prime's [print host](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/crates/pa-cli/src/print_rlm.rs#L744-L797) forces a scripted child onto that route. A real child [inherits the parent selector by default](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/crates/pa-daemon/src/rlm_child_model.rs#L65-L96) and can request another model. | Goose keeps one model across the tree. Check the child route separately when comparing systems. |
+| In a second scripted Prime run, the child could not see the parent's `rows` variable. Its cell raised a deliberate exception. The child still returned 55 and the parent collected it as settled with status `done` and no error. The child's stored IPython result had `details.status=error` and `isError=false`. | A completed child can have failed actions. Check the individual tool records before labeling a trajectory as clean. |
+| The Goose test on the same four numbers used seven model calls including the child, five cells and one child. It saved a slice, delegated it, retrieved the stored answer, read the other slice and returned 66. | Count calls across the whole tree. Comparing Prime root turns with Goose tree turns would be misleading. |
+| On one two-record decision packet, the scripted full-context, workspace and recursive runs took 1, 2 and 5 calls. Each was given correct replies by the fixture. No training rows were exported. | This checks the experiment wiring. It provides no estimate of model uplift or inference cost. |
+| The matching Goose fault test made a child read an unknown variable, then supply a correct answer. Both terminal actions were correct and both conversations finished. The verifier found one failed child cell, assigned zero clean-trajectory reward and excluded the row. | Report raw answer accuracy separately from the stricter training filter. A recovered failure may be useful for a later repair experiment. |
+
+A child result is evidence to inspect. The parent can be correct even when a child is wrong. Only the external verifier sees the answer key. The experiment makes no claim about the private training mixture or checkpoint quality of INTELLECT-4.
+
+## Source map
+
+| Public implementation | Transfer |
+|---|---|
+| [Prime Agent REPL protocol](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/prime-agent-runtime/src/rlm/repl.md) and [spawn and collect](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/prime-agent-runtime/src/rlm/__init__.py) | One persistent namespace per node. Prime returns a handle at admission. The [Goose tool](src/rlm.rs) waits for a child and returns only its bounded answer. |
+| [Continual harness planner](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/crates/pa-core/src/refinement/planner.rs) | Preserve base instructions. Keep small additions traceable and reversible. Here a prior training run can select fixed checklist items. |
+| [Verifiers RLM harness](https://github.com/PrimeIntellect-ai/verifiers/blob/938983daaeb21aa97fba48a74edc80b2c28c95bf/verifiers/v1/harnesses/rlm/harness.py) pins [nano-rlm](https://github.com/PrimeIntellect-ai/nano-rlm/tree/b0e934c3262c84682667293c31f4978d7bc4d51e). Its [context design](https://github.com/PrimeIntellect-ai/nano-rlm/blob/b0e934c3262c84682667293c31f4978d7bc4d51e/docs/context.md) separates live observations, kernel state and recorded history. | Bound tool previews and tree work. Keep parent and child transcripts separate and join them by call ID. |
+| [PRIME-RL INTELLECT-4 recipe](https://github.com/PrimeIntellect-ai/prime-rl/blob/ae84c92d64c4e56d08e7e2f25525583bda1df2ce/recipes/intellect-4/rl.toml) and [representative SWE overlay](https://github.com/PrimeIntellect-ai/prime-rl/blob/ae84c92d64c4e56d08e7e2f25525583bda1df2ce/recipes/data/rl/swe.toml) | The example uses a 262,144-token configuration, a model-specific renderer and a separate task overlay. The SWE overlay uses grouped rollouts, a bash harness and held-out evaluation. It does not establish that Prime Agent itself trained the released weights. |
+
+The transfer is deliberately narrow. Goose uses a typed text tool and synchronous calls. It has no arbitrary Python, shell, MCP writes, background agents, automatic context summaries or global memory. The saved variables survive model turns within the run. A long conversation can still exceed the model window.
+
+## Reproduce the Prime probe
+
+From the repository root, run [prime_probe.py](prime_probe.py) with an installed Prime Agent. The default is a scripted run in a temporary home. Supply a kernel interpreter with Prime Agent's runtime and default packages already installed. The account check only asks the CLI to list the model.
+
+```bash
+python gdk/prime_probe.py --binary prime-agent --kernel-python "$HOME/.prime/agent/kernel-venv/bin/python"
+python gdk/prime_probe.py --binary prime-agent --kernel-python "$HOME/.prime/agent/kernel-venv/bin/python" --child-fault
+python gdk/prime_probe.py --binary prime-agent --check
+```
+
+The offline `--child-fault` test inspects a synthetic child's tool results in a temporary session directory and discards that directory afterward. In this mode `passed` means the probe reproduced the failed cell and the successful parent result. `tool_errors` counts the parent's observed failures. The separate `child_cell_failed` and `child_error_flag` fields let you compare the child's execution details with the outer flag. Live runs use `--no-session` and do not inspect child logs.
+
+[Prime Agent's changelog](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/CHANGELOG.md#01010---2026-12-19) identifies the new default. The [bundled model entry](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/crates/pa-ai/src/models_generated.rs#L866-L883) has nonzero rates. Model visibility alone cannot verify free coverage.
+
+Prime Agent's [key check](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/crates/pa-core/src/auth/prime_inference.rs#L268-L345) tests inference permissions. The [Prime CLI model list](https://github.com/PrimeIntellect-ai/prime/blob/696f51d6ba161ccc20e285821d56514dc4968fe6/packages/prime/src/prime_cli/commands/inference.py#L126-L139) can fetch catalog prices without authentication. Neither check establishes an account promotion. The probe asks the parent to print the model from the spawn handle. A mismatched or missing selector fails the protocol check. This observation arrives after spawn and cannot prevent charges.
+
+For a live run, use a restricted disposable environment with only Prime access. Prime Agent can execute model-generated code with the operator's permissions. The temporary working directory provides no security boundary. Use the official [Prime Agent login](https://github.com/PrimeIntellect-ai/prime-agent#getting-started) or a securely configured `PRIME_API_KEY`. Prime's account flow uses `app.primeintellect.ai` and `api.primeintellect.ai`. Inference uses `api.pinference.ai`. Verify that the offer covers the selected account, parent and child calls and that paid fallback is disabled before using the live flags.
+
+```bash
+python gdk/prime_probe.py --binary prime-agent --live --confirmed-free
+```
+
+The flag records operator confirmation only. It cannot cap provider charges. The probe checks the exact provider and model in the CLI catalog, requests them explicitly, and checks reported root model IDs and observable events. The prompt prescribes a particular sequence to test the interface. A different sequence can answer correctly and fail this protocol check. The probe reports a short summary and does not save the event stream. It does not measure spontaneous delegation or independently attest the child's provider.
+
+## Run Goose
+
+From the repository root with DataGoblin installed in the active Python environment, build and run the offline test.
+
+```bash
+cargo build --release --locked --manifest-path gdk/Cargo.toml
+python gdk/rlm_smoke.py gdk/target/release/data-goblin
+```
+
+For a real run, set the model ID to one served by an existing OpenAI-compatible loopback server. Use `--tool-mode text` for a text-only endpoint.
+
+```bash
+export DATAGOBLIN_MODEL=inkling-2-mini
+export DATAGOBLIN_BASE_URL=http://127.0.0.1:18090/v1
+gdk/target/release/data-goblin rlm --context-file gdk/README.md \
+    --prompt 'Which lane evaluates the driver, and what metric does it use?' \
+    --max-turns 12 --max-depth 1 --max-children 2 --timeout-secs 180
+```
+
+The initial prompt has the task and record count. The model can call `cell` with these arguments in sequence.
+
+| Example arguments | Effect |
+|---|---|
+| `{"contains":"self_adapter","save":"matches"}` | Store all matching lines and preview the first page. |
+| `{"source":"matches","start":0,"count":1,"question":"Identify the metric","save":"candidate"}` | Open a fresh Goose conversation with only the question and the selected data available. Save the full reply. |
+| `{"source":"candidate"}` | Retrieve the reply. A later call can use a character offset to read the next page. |
+
+Input is nonempty UTF-8 up to 4 MiB. Each node has 16 additional names and 8 MiB total variable storage. Names are write-once. Previews contain at most 1,600 characters. The defaults allow one level of delegation and four children across the tree. `--max-turns` includes children, `--max-tokens` bounds each model response and `--timeout-secs` covers the tree. Cell attempts are limited to four times the turn budget. The app prints a JSON receipt. Only an explicit `--receipts FILE` appends it to disk. Treat receipts as private because they contain selected input and model responses.
+
+## Collect and evaluate
+
+The [paired runner](../src/datagoblin/hillclimb/rlm_bench.py) uses [DataGoblin's decision tasks](../src/datagoblin/hillclimb/bench.py). Each generated view belongs to one split by digest. One packet combines several JSON lines. The task rules, record order and model stay fixed across three arms. The first arm rotates to spread warm-up cost.
+
+| Arm | Context | Delegation |
+|---|---|---|
+| Direct | All records in one prompt | None, one call |
+| Workspace | Records in a variable with the cell tool | Disabled |
+| Recursive | Same workspace | Up to one level, chosen by the model |
+
+```bash
+python -m datagoblin.hillclimb.rlm_bench --binary gdk/target/release/data-goblin \
+    --model "$DATAGOBLIN_MODEL" --base-url "$DATAGOBLIN_BASE_URL" \
+    --split train --groups 8 --width 4 --samples 3 --temperature 0.6 --out runs/rlm/train
+
+python -m datagoblin.hillclimb.rlm_bench --binary gdk/target/release/data-goblin \
+    --model "$DATAGOBLIN_MODEL" --base-url "$DATAGOBLIN_BASE_URL" \
+    --split dev --groups 8 --width 4 --out runs/rlm/dev
+```
+
+Use fresh output directories. For an optional checklist comparison, repeat the dev command with `--lessons-from runs/rlm/train` and a new `--out runs/rlm/dev-checklist`. The runner requires a non-fixture train summary for the same model and registry and checks the rollout digest. A repeated failure on two distinct training packets can select a predefined reminder. All arms receive the same checklist. Omit the flag to roll back. Keep the test split for a final evaluation after freezing choices.
+
+- `summary.json` reports raw answer accuracy, mean reward, clean and delegated runs, calls, provider-reported tokens, time, errors and paired wins. Compare workspace against direct, then recursive against workspace. Check how often delegation actually happened. Higher scores with more calls need a cost comparison. Missing token accounting can appear as zero.
+- `rollouts.jsonl` retains successes and failures. The verifier checks exact keys, booleans, verdicts, first failures and all eligible lanes. A malformed packet, failed tool or incomplete tree earns zero. Otherwise reward is the fraction of correct records. For repeated samples, centered reward subtracts the mean for that same packet and arm. It is a diagnostic. No policy gradients or model updates run here.
+- `candidates.jsonl` appears only for clean, fully correct, delegated train runs. Each candidate contains the root's normalized tool transcript. Its terminal answer passed verification. Intermediate statements and individual child replies have no independent correctness label. The rows require rights review and remain `training_ready: false`. Mark scripted endpoints with `--fixture`. The runner cannot independently authenticate an endpoint's identity.
+
+If candidates exist, the existing curation step can apply duplicate and root limits.
+
+```bash
+python -m datagoblin.hillclimb.curate --inputs runs/rlm/train/candidates.jsonl \
+    --max-per-root 1 --out runs/rlm/curated
+```
+
+Use a trainer that understands the recorded tool format and loss masks. A normalized transcript is insufficient for on-policy RL, which also needs the sampling policy, tokens and log probabilities. To establish post-training uplift, train a reviewed adapter separately and repeat the frozen held-out comparison with that adapter. Keep the base tools, thresholds and budgets fixed. The paired experiment cannot promote a hill-climb ledger move.

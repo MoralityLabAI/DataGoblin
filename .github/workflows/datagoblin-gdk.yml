@@ -8,6 +8,7 @@ on:
       - "configs/hillclimb/**"
       - "tests/unit/test_hillclimb.py"
       - "tests/unit/test_hillclimb_resources.py"
+      - "tests/unit/test_rlm_bench.py"
       - ".github/workflows/datagoblin-gdk.yml"
   push:
     branches: [master]
@@ -17,6 +18,7 @@ on:
       - "configs/hillclimb/**"
       - "tests/unit/test_hillclimb.py"
       - "tests/unit/test_hillclimb_resources.py"
+      - "tests/unit/test_rlm_bench.py"
       - ".github/workflows/datagoblin-gdk.yml"
   workflow_dispatch:
 
@@ -38,13 +40,13 @@ jobs:
       - name: Install DataGoblin
         run: python -m pip install -e ".[dev,rlt-pilot]"
       - name: Lint the hill-climb server and tests
-        run: ruff check src/datagoblin/hillclimb tests/unit/test_hillclimb.py tests/unit/test_hillclimb_resources.py gdk/ci_smoke.py
+        run: ruff check src/datagoblin/hillclimb tests/unit/test_hillclimb.py tests/unit/test_hillclimb_resources.py tests/unit/test_rlm_bench.py gdk/*.py
       - name: Hill-climb server tests without the vramorama client (recipes run uncapped)
-        run: python -m pytest tests/unit/test_hillclimb.py tests/unit/test_hillclimb_resources.py
+        run: python -m pytest tests/unit/test_hillclimb.py tests/unit/test_hillclimb_resources.py tests/unit/test_rlm_bench.py
       - name: Install the vramorama Python client (pinned; standard library only)
         run: python -m pip install "vramorama @ git+https://github.com/patrickdugan/vramorama@1dacbc5#subdirectory=python"
       - name: Hill-climb server tests with every recipe under its RAM cap (RLIMIT_AS on Linux)
-        run: python -m pytest tests/unit/test_hillclimb.py tests/unit/test_hillclimb_resources.py
+        run: python -m pytest tests/unit/test_hillclimb.py tests/unit/test_hillclimb_resources.py tests/unit/test_rlm_bench.py
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -57,3 +59,5 @@ jobs:
         run: cargo test --release --locked || cargo test --release
       - name: GDK app against a scripted OpenAI-compatible endpoint (one real looped-modules move)
         run: python gdk/ci_smoke.py gdk/target/release/data-goblin --python python
+      - name: Check the recursive workspace and paired verifier offline
+        run: python gdk/rlm_smoke.py gdk/target/release/data-goblin

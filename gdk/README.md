@@ -1,5 +1,9 @@
 # Data Goblin: a Goose GDK app for the DataGoblin hill climb
 
+The [recursive workspace and training experiment](RLM.md) runs as `data-goblin rlm`.
+It supports selective reading, child calls and independently scored rollouts. The guide also covers
+the Prime Agent probe and the distinction between harness tests and model measurements.
+
 `data-goblin` is a Rust app built on the Goose Development Kit (GDK): `goose-agent`, `goose-providers`
 and `goose-provider-types`, pinned at `0.1.0-alpha.14` like the goblin apps in HybridTRMLDT
 (`MCP/goose_gdk_app`) and BitAgent Desktop. A local model drives a goose-agent state machine through

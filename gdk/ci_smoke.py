@@ -20,7 +20,7 @@ import tempfile
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 ROOT = Path(__file__).resolve().parents[1]
 SEEN: list[dict[str, Any]] = []
@@ -90,6 +90,7 @@ def text_script(messages: list[dict[str, Any]]) -> str:
 
 class Endpoint(BaseHTTPRequestHandler):
     mode = "native"
+    replies: ClassVar[list[dict[str, Any] | str]] = []
 
     def log_message(self, *args: Any) -> None:
         pass
@@ -109,7 +110,10 @@ class Endpoint(BaseHTTPRequestHandler):
         request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         SEEN.append(request)
         messages = request["messages"]
-        reply = native_script(messages) if type(self).mode == "native" else text_script(messages)
+        if self.mode == "rlm":
+            reply = self.replies.pop(0) if self.replies else "unexpected extra inference"
+        else:
+            reply = native_script(messages) if self.mode == "native" else text_script(messages)
         message: dict[str, Any] = {"role": "assistant", "content": None}
         finish = "stop"
         if isinstance(reply, dict):
