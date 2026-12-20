@@ -240,6 +240,6 @@ def main(argv=None):
     print(result["outcome"])
 
 
-ANSWERS = None  # Bind the completed private generation commitment before scoring.
+ANSWERS = "189b7572d21b47906ac63a6c4cde400eb03904d47913d0730be2e4ae2c00357c"
 if __name__ == "__main__":
     main()
