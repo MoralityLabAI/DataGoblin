@@ -5,10 +5,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
 from decimal import Decimal
+from email.message import Message
 from http.client import HTTPException, HTTPSConnection
 from pathlib import Path
 from typing import Any
@@ -40,6 +42,24 @@ def zero_priced(models: list[dict[str, Any]]) -> bool:
     return all(type(prices[k]) in (int, float, Decimal) and prices[k] == 0 for k in RATES)
 
 
+def unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("duplicate_key")
+    return fields
+
+
+def require_available(headers: Message) -> None:
+    """Stop even on HTTP 200 if the service advertises exhaustion or fallback."""
+    for key, value in headers.items():
+        name = key.lower().removeprefix("x-")
+        if name == "retry-after" or ("fallback" in name and value.strip().lower() not in ("false", "0")):
+            raise ValueError("retry or fallback")
+        if (name.startswith(("ratelimit-remaining", "rate-limit-remaining", "quota-remaining"))
+                and (not value.strip().isdigit() or int(value) <= 0)):
+            raise ValueError("quota")
+
+
 def account_check(env: dict[str, str]) -> tuple[bool, bool]:
     """GET only, fixed HTTPS destinations, no redirects or raw account data in the report."""
     if not env.get("PRIME_API_KEY"):
@@ -55,7 +75,8 @@ def account_check(env: dict[str, str]) -> tuple[bool, bool]:
             response = conn.getresponse()
             if response.status != 200:
                 raise SystemExit(f"Prime metadata check failed (HTTP {response.status}). No inference requested.")
-            return json.load(response, parse_float=Decimal)["data"]
+            require_available(response.headers)
+            return json.load(response, parse_float=Decimal, object_pairs_hook=unique_fields)["data"]
         finally:
             conn.close()
 
@@ -116,14 +137,19 @@ def summarize(output: str, live: bool, fault_dir: Path | None = None) -> dict[st
     calls = [e for e in events if e["type"] == "tool_execution_end"]
     details = [e["result"].get("details") or {} for e in calls]
     outputs = [d.get("stdout", "").strip() for d in details]
-    errors = sum(bool(e.get("isError")) or e["toolName"] != "ipython" or d.get("status") != "ok"
-                 for e, d in zip(calls, details, strict=True))
+    checks = [{"tool": e["toolName"] if e["toolName"] in ("python_repl", "ipython") else "other",
+               "error_flag": bool(e.get("isError") or e["result"].get("isError")),
+               "status": d.get("status") if d.get("status") in ("ok", "error") else "unknown"}
+              for e, d in zip(calls, details, strict=True)]
+    errors = sum(c["error_flag"] or c["tool"] == "other" or c["status"] != "ok" for c in checks)
     code = [p.get("arguments", {}).get("code", "") for m in messages for p in m["content"] if p["type"] == "toolCall"]
     final = "".join(p["text"] for p in messages[-1]["content"] if p["type"] == "text") if messages else ""
     try:
-        correct = json.loads(final) == {"total": 66}
+        correct = json.loads(final, object_pairs_hook=unique_fields) == {"total": 66}
+        final_format = "json"
     except ValueError:
         correct = False
+        final_format = "empty" if not final.strip() else "fenced" if final.strip().startswith("```") else "other"
     expected_join = "joined True 55 66"
     extra = {}
     if fault_dir is not None:
@@ -137,6 +163,8 @@ def summarize(output: str, live: bool, fault_dir: Path | None = None) -> dict[st
         "mode": "child-fault" if fault_dir else "live" if live else "scripted",
         "requested": "/".join(expected), "matched": matched, "child_selector_matched": child_route,
         "root_turns": len(messages), "root_tools": len(calls), "tool_errors": errors,
+        "tool_checks": checks, "final_format": final_format,
+        "contains_total_66": bool(re.search(r'"total"\s*:\s*66\s*}', final)),
         "spawn_call": spawn, "collect_call": collect, "observations_match": steps, "answer_correct": correct,
         **extra,
         "passed": matched and not errors and spawn and collect and steps and correct
@@ -147,20 +175,31 @@ def summarize(output: str, live: bool, fault_dir: Path | None = None) -> dict[st
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", default="prime-agent")
-    parser.add_argument("--kernel-python", help="Preinstalled Prime Agent kernel interpreter for offline tests")
+    parser.add_argument("--kernel-python", help="Preinstalled Prime Agent kernel virtual environment interpreter")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="Check permission, pricing and CLI listing only")
     mode.add_argument("--live", action="store_true", help="Use Prime Agent in a temporary directory")
     mode.add_argument("--child-fault", action="store_true", help="Offline test of a child with a failed cell")
-    parser.add_argument("--confirmed-free", action="store_true",
-                        help="Verified sufficient account allowance and enforced free-only routing for the entire tree")
+    parser.add_argument("--free-only", action="store_true", help="Require the isolated, single-model Linux relay")
     args = parser.parse_args()
-    if args.live and not args.confirmed_free:
-        parser.error("Check free coverage for parent and child first. --live requires --confirmed-free.")
+    if args.live and not (args.free_only and args.kernel_python):
+        parser.error("Live runs require --free-only and --kernel-python in a dedicated Linux environment.")
     binary = shutil.which(args.binary)
     if not binary:
         parser.error("Prime Agent binary missing. Provide --binary PATH.")
     exe = str(Path(binary).resolve())
+    if args.live:
+        if __package__:
+            from .prime_guard import Gate, isolated, upstream
+        else:
+            from prime_guard import Gate, isolated, upstream
+        credentials = {k: os.environ[k] for k in ("PRIME_API_KEY", "PRIME_TEAM_ID") if k in os.environ}
+        if account_check(credentials) != (True, True):
+            raise SystemExit("Prime free-only permission or price check failed. No inference requested.")
+        gate = Gate(lambda body: upstream(credentials, body))
+        report = isolated(Path(exe), Path(args.kernel_python), gate)
+        print(json.dumps(report))
+        return 0 if report["passed"] else 1
     keep = ("PATH", "SYSTEMROOT", "LANG", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY",
             "http_proxy", "https_proxy", "no_proxy", "SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "UV_CACHE_DIR")
     env = {k: os.environ[k] for k in keep if k in os.environ}
@@ -168,7 +207,8 @@ def main() -> int:
     if args.kernel_python:
         env["PRIME_AGENT_KERNEL_PYTHON"] = str(Path(args.kernel_python).absolute())
     with tempfile.TemporaryDirectory() as work:
-        env.update(HOME=work, USERPROFILE=work, PRIME_AGENT_CODING_AGENT_DIR=str(Path(work) / "agent"))
+        env.update(HOME=work, USERPROFILE=work, TMPDIR=work, TMP=work, TEMP=work,
+                   PRIME_AGENT_CODING_AGENT_DIR=str(Path(work) / "agent"))
 
         def run(*flags: str) -> str:
             result = subprocess.run([exe, *flags], cwd=work, env=env, capture_output=True, check=False,
@@ -178,7 +218,7 @@ def main() -> int:
             return result.stdout
 
         flags = []
-        if args.live or args.check:
+        if args.check:
             for key in ("PRIME_API_KEY", "PRIME_TEAM_ID"):
                 if key in os.environ:
                     env[key] = os.environ[key]
@@ -186,12 +226,10 @@ def main() -> int:
             available = any(line.split()[:2] == [PROVIDER, MODEL]
                             for line in run("model", "list", "INTELLECT-4").splitlines())
             eligible = permitted and zero and available
-            if args.check or not eligible:
-                print(json.dumps({"model": MODEL, "available": available, "inference_write": permitted,
-                                  "catalog_zero_price": zero, "inference": False, "price_verified": False,
-                                  "unverified": ["remaining_allowance", "paid_fallback", "child_enforcement"]}))
-                return 0 if eligible else 2
-            flags = ["--provider", PROVIDER, "--model", MODEL]
+            print(json.dumps({"model": MODEL, "available": available, "inference_write": permitted,
+                              "catalog_zero_price": zero, "inference": False, "price_verified": False,
+                              "unverified": ["remaining_allowance", "paid_fallback", "child_enforcement"]}))
+            return 0 if eligible else 2
         else:
             env.update(PRIME_AGENT_FAUX_SCRIPT=json.dumps(script(args.child_fault)), PI_OFFLINE="1")
         if not args.child_fault:

@@ -196,7 +196,8 @@ def compare(args: argparse.Namespace) -> Row:
         stats["answer_accuracy"] = stats.pop("hits") / (args.width * n)
     summary = {
         "schema": SCHEMA, "model": args.model, "split": args.split, "fixture": fixture, "lanes_sha256": registry.sha256,
-        "groups": args.groups, "width": args.width, "samples": args.samples, "temperature": args.temperature,
+        "seed": args.seed, "groups": args.groups, "width": args.width, "samples": args.samples,
+        "temperature": args.temperature,
         "tool_mode": args.tool_mode, "turn_limit": args.turns, "timeout_seconds": args.timeout,
         "applied_lessons": hints, "missed_groups": {key: sorted(groups) for key, groups in misses.items()},
         "lesson_source_sha256": bench.sha256_file(args.lessons_from / "summary.json") if args.lessons_from else None,

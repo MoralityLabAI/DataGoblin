@@ -31,13 +31,12 @@ def test_free_model_requires_exact_flag_and_complete_zero_prices() -> None:
             assert not probe.zero_priced([{**free, "pricing": {**rates, rate: bad}}])
 
 
-@pytest.mark.parametrize(("permission", "zero", "listed", "check"), [
-    (False, True, True, False), (True, False, True, False), (True, True, False, False), (True, True, True, True),
+@pytest.mark.parametrize(("permission", "zero", "listed"), [
+    (False, True, True), (True, False, True), (True, True, False), (True, True, True),
 ])
 def test_preflight_only_lists_models(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
-                                    permission: bool, zero: bool, listed: bool, check: bool) -> None:
-    flags = ["--check"] if check else ["--live", "--confirmed-free"]
-    monkeypatch.setattr(sys, "argv", ["prime_probe.py", "--binary", sys.executable, *flags])
+                                    permission: bool, zero: bool, listed: bool) -> None:
+    monkeypatch.setattr(sys, "argv", ["prime_probe.py", "--binary", sys.executable, "--check"])
     monkeypatch.setattr(probe, "account_check", lambda _: (permission, zero))
     monkeypatch.setenv("PRIME_API_KEY", "fixture-only")
 
@@ -48,7 +47,7 @@ def test_preflight_only_lists_models(monkeypatch: pytest.MonkeyPatch, capsys: py
         return subprocess.CompletedProcess(command, 0, f"prime-inference {model}\n")
 
     monkeypatch.setattr(subprocess, "run", listing)
-    assert probe.main() == (0 if check else 2)
+    assert probe.main() == (0 if permission and zero and listed else 2)
     output = json.loads(capsys.readouterr().out)
     assert output["model"] == "PrimeIntellect/INTELLECT-4-free"
     assert output["inference"] is output["price_verified"] is False
@@ -106,7 +105,8 @@ def test_prime_agent_loopback(tmp_path: Path, override: bool) -> None:
     agent = tmp_path / "agent"
     agent.mkdir()
     env = {key: os.environ[key] for key in ("PATH", "SYSTEMROOT", "WINDIR", "COMSPEC") if key in os.environ}
-    env.update(dict.fromkeys(("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "TMP", "TEMP"), str(tmp_path)))
+    for key in ("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "TMP", "TEMP", "TMPDIR"):
+        env[key] = str(tmp_path)
     env.update(PRIME_AGENT_CODING_AGENT_DIR=str(agent), PI_OFFLINE="1", PI_SKIP_VERSION_CHECK="1",
                PRIME_AGENT_KERNEL_PYTHON=str(Path(os.environ["PRIME_TEST_KERNEL"]).absolute()),
                PRIME_AGENT_TELEMETRY="0", NO_PROXY="localhost,127.0.0.1",

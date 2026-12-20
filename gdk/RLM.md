@@ -6,7 +6,7 @@ The new command runs the same Goose state machine for training data collection a
 
 ## Resume the INTELLECT-4 experiment
 
-**2026-12-20 · Stopped before live inference.** This experiment has a zero-spend limit. The account check and local routing experiment succeeded. The remaining free allowance and protection against billing for child overrides or fallback are unverified. No live model calls or post-training runs have been made.
+**2026-12-20 · Three guarded live trials completed.** The last trial passed the complete protocol. Read [the post-training study](../papers/rlm/harness.md) and [the GDK post-trainer guide](#fit-a-routing-policy) for the evidence and its limits. The free model is separate from the paid default.
 
 Both metadata endpoints returned HTTP 200 in the personal account context with no team selected. The key had `data.scope.inference.write=true`. Prime Agent 0.10.10 listed both IDs under `prime-inference`. The [serverless catalog](https://api.pinference.ai/api/v1/models) reported these USD rates per million tokens.
 
@@ -17,9 +17,19 @@ Both metadata endpoints returned HTTP 200 in the personal account context with n
 
 Only the second ID had `is_free=true`. Prime labels it **non ZDR**, so use synthetic data only. The [account endpoint](https://api.primeintellect.ai/docs) reported sandbox and tunnel limits. Neither that response nor the model catalog established a remaining inference quota or a hard block on paid routes.
 
-1. Run the [read-only check](#reproduce-the-prime-probe) again in the intended [account context](https://docs.primeintellect.ai/inference/troubleshooting). Keep credentials out of logs, prompts and the checkout.
-2. Verify sufficient free allowance for the whole tree or confirmation that the free ID has no quota. Verify that the account or an isolated gateway rejects other models and any paid fallback before a request can be billed. If either remains uncertain, stop before inference and record what is missing.
-3. Only after those checks, compare the live root and child selectors, stored values, tool failures, call counts and final answer against the scripted results below. Separate observed behavior from assumptions about training. Keep the [Goose comparison](#collect-and-evaluate) on loopback.
+The operator chose a local free-only proxy that stops on quota exhaustion. The proxy checks the permission and all four rates before every attempt, forwards just one fixed model and refuses a paid override before sending it. Remaining quota is unknown. A refusal ends the experiment. Keep credentials out of logs, prompts and the checkout.
+
+### Live results
+
+All three runs used the same prescribed task and the Linux 0.10.10 build in a temporary, network-isolated environment. Each produced four parent turns, three parent cells and six verified HTTP response streams. All reported the free model ID. Every run printed the expected size, left subtotal, matching child selector, settled child answer 55 and computed sum 66. The strict terminal check requires a standalone JSON object.
+
+| Trial | Prompt tokens | Completion tokens | Strict final | Root tool evidence |
+|---|---:|---:|---|---|
+| Initial | 69,280 | 752 | Failed | Expected outputs. The old checker flagged all three. Individual statuses were discarded. |
+| Diagnostic | 68,722 | 477 | Passed | All three `python_repl` events reported `ok` and no error flag. |
+| Corrected check | 69,039 | 646 | Passed | Three successful `python_repl` events. All checks passed. |
+
+The old checker expected only the fixture name `ipython`. The [live runtime](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/crates/pa-core/src/tools/ipython.rs#L633-L706) names the tool `python_repl`. The corrected check accepts either spelling and still checks status, flags and observed values. The first trial remains a strict failure. In the last run, four requests contained the parent task and two did not. That split is consistent with child activity. It cannot attest the origin of each request. No private sessions or child logs were collected. None of these runs measured spontaneous delegation.
 
 The branch includes the sources and tests. Use the [GDK workflow](../.github/workflows/datagoblin-gdk.yml) to rebuild dependencies in a fresh checkout. The exact Prime Agent revision is linked below.
 
@@ -75,13 +85,30 @@ python gdk/prime_probe.py --binary prime-agent --check
 
 The [print host](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/crates/pa-cli/src/print_rlm.rs#L775-L807) uses [unchecked child resolution](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/crates/pa-daemon/src/rlm_child_model.rs#L60-L96). The daemon's `allowedModels` setting does not constrain print sessions. A mismatched or missing spawn selector fails the protocol check only after spawn, too late to prevent charges.
 
-For a live run, use a restricted disposable environment with only Prime access. Prime Agent can execute model-generated code with the operator's permissions. The temporary working directory provides no security boundary. Use a credential that cannot spend money, with no access to other credentials or private files. Verify the [zero-spend conditions](#resume-the-intellect-4-experiment) before using the live flags.
+Live mode uses [prime_guard.py](prime_guard.py) and [prime_sandbox.sh](prime_sandbox.sh). It requires a Linux x86-64 host with Python 3.12, enabled unprivileged user namespaces, util-linux, iproute2, coreutils and socat. Provide two dedicated clean directories containing only the unpacked Prime Agent release and its Python kernel virtual environment. Their contents are visible to model code. Use a disposable machine with no sensitive system files. The launcher requires a fresh PID, mount, user and network namespace, a temporary root and dropped capabilities. It fails if isolation cannot start. The only model connection is a private loopback bridge to a Unix socket. The real key stays in the host proxy. The agent sees a dummy key.
 
 ```bash
-python gdk/prime_probe.py --binary prime-agent --live --confirmed-free
+python gdk/prime_probe.py --binary "$PA/prime-agent" --kernel-python "$KERNEL/bin/python" --live --free-only
 ```
 
-The flag records operator confirmation only. It cannot cap provider charges. The probe checks the exact provider and model in the CLI catalog, requests them explicitly, and checks reported root model IDs and observable events. The prompt prescribes a particular sequence to test the interface. A different sequence can answer correctly and fail this protocol check. The probe reports a short summary and does not save the event stream. It does not measure spontaneous delegation or independently attest the child's provider.
+The proxy serializes both roles, constructs a new upstream request and never follows redirects. It allows at most ten calls, low reasoning effort and 4,096 completion tokens per call. It validates each stream before releasing it. A malformed request, non-free model, price drift, redirect, HTTP error including 429, or invalid stream closes the gate for the rest of the run. The guard also stops on retry instructions, explicit fallback signals and exhausted quota headers even with HTTP 200. No automatic retry reaches Prime. A response check detects server deviations after sending. The proxy controls client routing and relies on Prime to honor its advertised rate. It cannot audit provider internals or the account invoice.
+
+## Fit a routing policy
+
+Install the repository package and use `gdk-posttrain` or `python -m datagoblin.hillclimb.posttrain`. This CPU app updates the policy that chooses a harness before reading a packet. The language model stays frozen. It makes no model calls. The demo uses a bounded arithmetic simulator, independently of the Prime traces.
+
+```bash
+gdk-posttrain demo --out runs/router-demo
+gdk-posttrain route --policy runs/router-demo/policy.json --width 16
+gdk-posttrain fit --train runs/rlm/train --dev runs/rlm/dev --out runs/router
+gdk-posttrain route --policy runs/router/policy.json --width 4
+```
+
+Open [posttrain.html](posttrain.html) locally and choose the output directory's `evaluation.json`. The built-in demo shows the frozen policy trained with an eight-record window. Change the window to four or sixteen to see how well it transfers. The penalty slider rescores the same decisions without retraining. The viewer sends no files or requests to a server.
+
+Use fresh output directories. The real fit reads seeded [paired runs](#collect-and-evaluate) with the same model and collection settings. Pass multiple directories per split to cover different widths. Use distinct seeds across widths to avoid repeated views. It verifies rollout digests, regenerates tasks and answers, rejects fixture, incomplete and overlapping inputs, and regrades receipts. A failure with a recorded call count remains in the paired data. Missing call accounting invalidates the input. The producer and any source rights still need independent review.
+
+The router uses packet width alone. Each action earns the clean fraction correct minus `--penalty` times whole-tree calls (default 0.04). It averages repeated samples for the same packet, then fits a categorical policy per width using 200 exact expected-utility gradient steps. It freezes the policy before scoring the greedy choice on dev. `route` prints the matching `rlm` flags and refuses unseen widths. Keep the mode, model, tool contract and context capacity fixed. The simulation policy is for demonstration only. Neither output changes the hill-climb ledger.
 
 ## Run Goose
 
@@ -129,7 +156,7 @@ python -m datagoblin.hillclimb.rlm_bench --binary gdk/target/release/data-goblin
 
 python -m datagoblin.hillclimb.rlm_bench --binary gdk/target/release/data-goblin \
     --model "$DATAGOBLIN_MODEL" --base-url "$DATAGOBLIN_BASE_URL" \
-    --split dev --groups 8 --width 4 --out runs/rlm/dev
+    --split dev --groups 8 --width 4 --temperature 0.6 --out runs/rlm/dev
 ```
 
 Use fresh output directories. For an optional checklist comparison, repeat the dev command with `--lessons-from runs/rlm/train` and a new `--out runs/rlm/dev-checklist`. The runner requires a non-fixture train summary for the same model and registry and checks the rollout digest. A repeated failure on two distinct training packets can select a predefined reminder. All arms receive the same checklist. Omit the flag to roll back. Keep the test split for a final evaluation after freezing choices.

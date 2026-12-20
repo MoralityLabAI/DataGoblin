@@ -1,5 +1,7 @@
 # Data Goblin: a Goose GDK app for the DataGoblin hill climb
 
+The [GDK post-trainer](RLM.md#fit-a-routing-policy) learns a cost-aware choice among direct, workspace and recursive runs. Start offline with `gdk-posttrain demo --out runs/router-demo` and open the [evaluation viewer](posttrain.html). The [study](../papers/rlm/harness.md) explains the live Prime Agent probes, the controlled simulation and the evidence needed for language-model updates.
+
 The [recursive workspace and training experiment](RLM.md) runs as `data-goblin rlm`.
 It supports selective reading, child calls and independently scored rollouts. The guide also covers
 the Prime Agent probe and the distinction between harness tests and model measurements.

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>GDK Post-trainer · DataGoblin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#16313e;background:#f2f4f4;font:16px/1.5 "Segoe UI",sans-serif}
+main,nav{width:min(1050px,92%);margin:auto}header{background:#122f40;color:white}nav,.row,.controls,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{padding:18px 0}nav b{letter-spacing:.12em;font-size:13px}nav i{display:inline-block;width:11px;height:11px;background:#55d8bd;margin-right:10px}nav span{font-size:13px;color:#afd2d4}
+h1{font:normal 40px/1.12 Georgia;margin:12px 0}h2{font-size:18px;margin:0 0 10px}p{margin:8px 0;color:#445e69}main{padding:28px 0 42px}button,select{border-radius:6px;background:white;color:#135053;font:600 14px "Segoe UI",sans-serif;border:1px solid #bbcacc;padding:10px 14px;cursor:pointer}button:hover{background:#e9f7f5}button.primary{background:#006c63;color:white;border-color:#006c63}button.primary:hover{background:#02524b}select{min-width:90px}
+.label{color:#036b63;font-size:12px;letter-spacing:.11em;font-weight:700;text-transform:uppercase}section{background:white;border:1px solid #d3dfe1;border-radius:12px;padding:22px 26px;margin:20px 0}label{font-size:14px;font-weight:600}label select{margin-left:8px}input{accent-color:#006c63;vertical-align:middle;max-width:175px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);padding:22px 0 12px;gap:12px}.card{background:#f2f6f6;border-radius:8px;padding:15px}strong{font-size:31px;line-height:1.3;display:block;font-weight:600;letter-spacing:-.02em}small{color:#4c636a;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #e2e9ea;padding:11px 7px}th{color:#49616b;font-size:12px}th:first-child,td:first-child{text-align:left}td:first-child{font-weight:600}
+tr:last-child td{background:#e6f4f1;color:#005d53}td:nth-child(2){width:28%}.bar{position:relative;background:#edf1f3;height:11px;border-radius:2px}.bar i{position:absolute;top:0;bottom:0;border-radius:2px;background:#66889c}.bar em{position:absolute;top:-2px;bottom:-2px;width:1px;background:#22404f}tr:last-child .bar i{background:#00877a}
+#verdict{font-size:16px;font-weight:600;color:#046457;margin:10px 0 16px}#error{color:#a53b20}code,pre{font-family:Consolas,monospace}pre{padding:15px;background:#142e3d;color:#e2f0ef;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:6px;font-size:14px}summary{cursor:pointer;font-weight:600}output{font-variant-numeric:tabular-nums;color:#006c63}#route{font-weight:650}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #00877a}
+@media(max-width:680px){.cards{grid-template-columns:1fr}.card{display:flex;align-items:center;justify-content:space-between}strong{font-size:23px}section{padding:15px}th,td{padding:9px 4px;font-size:12px}th:nth-child(2),td:nth-child(2){display:none}h1{font-size:31px}.controls{align-items:flex-start;flex-direction:column}}
+</style></head><body>
+<header><nav><b><i></i>DATAGOBLIN</b><span>Goose GDK &nbsp; / &nbsp; Offline evaluation</span></nav></header>
+<main><div class="row"><div><span class="label" id="source"></span><h1>GDK Post-trainer</h1></div>
+<div class="actions"><button id="reset">Reset demo</button><button class="primary" id="open">Open evaluation.json</button><input type="file" accept=".json" id="file" hidden></div></div>
+<p>Compare a frozen routing policy with three fixed ways to read a packet. Files stay on this device.</p>
+<p id="error" role="alert"></p>
+<section>
+<div class="controls">
+<label id="capacity">Records per window<select id="window"><option>4</option><option selected>8</option><option>16</option></select></label>
+<label>Penalty per call &nbsp;<input type="range" min="0" max="1" step="any" value=".04" id="penalty"> <output id="cost"></output></label>
+</div>
+<div class="cards">
+<div class="card"><small>Router mean reward</small><strong id="reward"></strong></div>
+<div class="card"><small>Calls per packet</small><strong id="calls"></strong></div>
+<div class="card"><small>Router mean utility</small><strong id="utility"></strong></div>
+</div>
+<p id="verdict" aria-live="polite"></p>
+<table><thead><tr><th>Policy</th><th>Relative scale</th><th>Reward</th><th>Calls</th><th>Utility</th></tr></thead><tbody id="results"></tbody></table>
+<p><small>Utility equals mean verified reward minus the penalty times mean calls across the whole tree. Moving the slider rescores existing choices. The policy stays fixed.</small></p>
+</section>
+<section><div class="row"><h2>Route a packet</h2><label>Records in packet<select id="width"></select></label></div>
+<p id="route"></p><pre id="command"></pre>
+<p id="note"></p></section>
+<details><summary>Train and inspect a local policy</summary>
+<p>After installing DataGoblin, run the CPU demo or fit on paired train and dev directories. Use fresh output paths. Open the resulting evaluation.json above. The viewer accepts aggregate evaluation files only.</p>
+<pre>gdk-posttrain demo --out runs/router-demo
+gdk-posttrain fit --train runs/rlm/train --dev runs/rlm/dev --out runs/router
+gdk-posttrain route --policy runs/router/policy.json --width 4</pre>
+<p>Fit updates only the harness selector. No model weights change. The simulation uses exact arithmetic and a bounded direct reader. Its call savings describe that setting alone.</p></details>
+</main><script>
+"use strict";
+const el=id=>document.getElementById(id);
+const arms=["direct","workspace","recursive","router"];
+const names=["Direct","Workspace","Recursive","Learned router"];
+const flags=["--direct","--max-depth 0","--max-depth 1"];
+// Aggregate counts from the deterministic CPU demonstration. No training rows are embedded.
+const totals=(hits,calls)=>Object.fromEntries(arms.map((a,i)=>[a,{reward:hits[i]/240,calls:calls[i]/240}]));
+const demo={simulation:true,dev_packets:240,choices:{4:"direct",8:"direct",12:"workspace",16:"workspace",24:"workspace",32:"workspace"},
+ dev:totals([99,240,240,240],[240,498,756,418]),capacity_shift:{
+  4:totals([59,240,240,214],[240,592,944,511]),16:totals([164,240,240,240],[240,480,720,400])}};
+let state=demo;
+function route(){
+ const width=el("width").value, i=arms.indexOf(state.choices[width]);
+ el("route").textContent=names[i]+" for "+width+" records";
+ el("command").textContent="data-goblin rlm "+flags[i]+' --prompt "Your task" --context-file records.jsonl';
+ el("note").textContent=state.simulation?"Simulation only. This illustrates the corresponding GDK flags. Live model performance remains unmeasured.":"Use the same model, tool mode and limits that produced the paired data. The viewer does not launch commands.";
+}
+function draw(){
+ const p=Number(el("penalty").value),w=el("window").value;
+ const batch=w==="8"?state.dev:state.capacity_shift[w];
+ const u=arms.map(a=>batch[a].reward-p*batch[a].calls);
+ const min=Math.min(0,...u),span=Math.max(0,...u)-min||1;
+ el("source").textContent=(state.simulation?"CPU simulation":"Loaded GDK evaluation")+"  /  "+state.dev_packets+" dev packets";
+ el("cost").textContent=p.toFixed(3);el("reward").textContent=batch.router.reward.toFixed(4);
+ el("calls").textContent=batch.router.calls.toFixed(3);el("utility").textContent=u[3].toFixed(4);
+ const best=Math.max(...u.slice(0,3)),delta=u[3]-best;
+ el("verdict").textContent="Difference from the best fixed policy ("+names[u.indexOf(best)]+")  "+(delta>0?"+":"")+delta.toFixed(4);
+ el("verdict").style.color=delta<0?"#9d4424":"#046457";
+ el("results").replaceChildren();
+ arms.forEach((a,i)=>{
+  const row=el("results").insertRow();row.insertCell().textContent=names[i];
+  const box=document.createElement("div"),bar=document.createElement("i"),zero=document.createElement("em");box.className="bar";
+  bar.style.left=100*(Math.min(0,u[i])-min)/span+"%";bar.style.width=100*Math.abs(u[i])/span+"%";
+  zero.style.left=-100*min/span+"%";box.append(bar,zero);row.insertCell().append(box);
+  for(const val of [batch[a].reward.toFixed(4),batch[a].calls.toFixed(3),u[i].toFixed(4)])row.insertCell().textContent=val;
+ });
+ route();
+}
+function load(v){
+ if(typeof v.simulation!=="boolean"||!Number.isSafeInteger(v.dev_packets)||v.dev_packets<1||!Object.keys(v.choices).length)throw Error();
+ for(const [k,arm] of Object.entries(v.choices))if(!/^(?:[1-9]|[12][0-9]|3[0-2])$/.test(k)||!arms.slice(0,3).includes(arm))throw Error();
+ const sets=[v.dev];if(v.capacity_shift)sets.push(v.capacity_shift[4],v.capacity_shift[16]);
+ for(const set of sets)for(const a of arms){
+   const {reward,calls}=set[a];if(!Number.isFinite(reward)||reward<0||reward>1||!Number.isFinite(calls)||calls<1||calls>256)throw Error();
+ }
+ state=v;el("error").textContent="";el("capacity").hidden=!v.capacity_shift;el("window").value="8";
+ const cost=(v.dev.router.reward-v.dev.router.utility)/v.dev.router.calls;
+ el("penalty").value=Number.isFinite(cost)?String(cost):"0.04";
+ el("width").replaceChildren(...Object.keys(v.choices).map(w=>new Option(w,w)));
+ if(v.choices[12])el("width").value="12";draw();
+}
+el("window").onchange=draw;el("width").onchange=route;el("penalty").oninput=draw;
+el("open").onclick=()=>el("file").click();el("reset").onclick=()=>load(demo);
+el("file").onchange=async function(){
+ const f=this.files[0];if(!f)return;
+ try{if(f.size>1048576)throw Error();load(JSON.parse(await f.text()))}
+ catch{el("error").textContent="Choose a GDK post-trainer evaluation.json under 1 MiB."}
+ finally{this.value=""}
+};
+load(demo);
+</script></body></html>
