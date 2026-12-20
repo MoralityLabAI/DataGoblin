@@ -7,6 +7,7 @@ Original technical reports, verified data ledgers, and deterministic figure-gene
 | Artifact | Description |
 | :--- | :--- |
 | [ALEPH_1B_PRETRAINING.md](ALEPH_1B_PRETRAINING.md) | Complete technical report (v1.0, `11.309B` tokens / `shard_104` complete, NLL `2.003061`): architecture, corpus curation, 4-accelerator trajectory, `DG-TPU-MUON-03..05`, multi-round `DG-HET-DILOCO-01`, and WSD cosine cooldown |
+| [Bet, Aleph and READOUT-05](bet_lsa/README.md) | Loop Schedule Algebra cross-reference and offline draft replay with the Aleph tokenizer. Includes a six-row counterexample and a fallback width sweep. |
 | [SHARD_GAIN_INDEX.md](SHARD_GAIN_INDEX.md) | Aleph-A-1B shard NLL-gain & source attribution index (`shard_20..82` + completed `shard_83..104` prospective validation addendum) with `data/shard_gain_index.json` |
 | [data/anneal_trajectory_s82_s104.json](data/anneal_trajectory_s82_s104.json) | Machine-readable `dev_panel_gold` NLL, LR, merge geometry, and manifest ledger from `shard_82` (`9.095B`) through permanent `10.001B` (`shard_91`) and terminal `11.309B` (`shard_104`) |
 | [data/shard_trajectory_s18_s53.json](data/shard_trajectory_s18_s53.json) | Machine-readable `dev_panel_gold` (`65,536` pos/lane) NLL & timing ledger across `shard_18` and `shard_20..53` |
