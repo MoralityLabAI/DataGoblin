@@ -1,0 +1,583 @@
+{
+  "schema": "dg.stage1_pilot.yield_and_replay_harvest.v1",
+  "tokenizer": {
+    "vocab": 49152,
+    "tokenizer_json_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "max_seq_len": 2048,
+    "truncation": false
+  },
+  "excluded_sources": [
+    "PrimeIntellect/INTELLECT-3-SFT/swe_swiss (SWE excluded)",
+    "AlephFunk/aleph-next-6b-v1/shard_98..100 (oaimath_twingold_lucid mixed math/research excluded)",
+    "AlephFunk/aleph-dyadic-posttrain-v1/openai_math_twingold_lucid_v1 (mixed math/research excluded)",
+    "AlephFunk/aleph-next-6b-v1/shard_*/math_code_swe_verifiable (SWE excluded)",
+    "AlephFunk/aleph-next-6b-v1/shard_*/research_prose_science (open_science_reasoning_2 overlap excluded)"
+  ],
+  "new_eligible_streams": {
+    "am_if": {
+      "source": "am_if",
+      "hf_repo": "PrimeIntellect/INTELLECT-3-SFT",
+      "hf_subdir": "am_if",
+      "files_total": 1,
+      "files_streamed": 1,
+      "streamed_filenames": [
+        "train-00000-of-00001.parquet"
+      ],
+      "rows_scanned": 54720,
+      "dropped_gt_2048": 13843,
+      "dropped_empty_or_no_sup": 0,
+      "dropped_decontam": 1,
+      "dropped_dup_root": 2,
+      "decontam_reasons": {
+        "dev_panel_gold_word13": 1
+      },
+      "accepted_rows": 40874,
+      "unique_roots": 40874,
+      "supervised_tokens": 33512552,
+      "masked_context_tokens": 6704660,
+      "total_tokens": 40217212,
+      "harvested_rows_saved": 10027,
+      "harvested_sup_tokens_saved": 8311114,
+      "harvested_masked_tokens_saved": 1689933,
+      "harvested_total_tokens_saved": 10001047,
+      "min_len": 208,
+      "max_len": 2048,
+      "task_types": {
+        "am_if": 40874
+      },
+      "yield_pct_of_scanned": 74.697,
+      "extrapolated_full_corpus": {
+        "scale_factor": 1.0,
+        "est_accepted_rows": 40874,
+        "est_supervised_tokens": 33512552,
+        "est_masked_context_tokens": 6704660,
+        "est_total_tokens": 40217212
+      },
+      "wall_s": 139.95,
+      "pool_file": "new_am_if.jsonl",
+      "pool_sha256": "2a1ffda421c62a2daf253d36619343673783b3afc5e634589fc50eaa96687e84"
+    },
+    "toucan_tool": {
+      "source": "toucan_tool",
+      "hf_repo": "PrimeIntellect/INTELLECT-3-SFT",
+      "hf_subdir": "toucan_tool",
+      "files_total": 3,
+      "files_streamed": 3,
+      "streamed_filenames": [
+        "train-00000-of-00003.parquet",
+        "train-00001-of-00003.parquet",
+        "train-00002-of-00003.parquet"
+      ],
+      "rows_scanned": 115724,
+      "dropped_gt_2048": 52415,
+      "dropped_empty_or_no_sup": 0,
+      "dropped_decontam": 0,
+      "dropped_dup_root": 13466,
+      "decontam_reasons": {},
+      "accepted_rows": 49843,
+      "unique_roots": 49843,
+      "supervised_tokens": 16571304,
+      "masked_context_tokens": 36807512,
+      "total_tokens": 53378816,
+      "harvested_rows_saved": 11854,
+      "harvested_sup_tokens_saved": 3549844,
+      "harvested_masked_tokens_saved": 8450491,
+      "harvested_total_tokens_saved": 12000335,
+      "min_len": 256,
+      "max_len": 2048,
+      "task_types": {
+        "toucan_tool": 49843
+      },
+      "yield_pct_of_scanned": 43.071,
+      "extrapolated_full_corpus": {
+        "scale_factor": 1.0,
+        "est_accepted_rows": 49843,
+        "est_supervised_tokens": 16571304,
+        "est_masked_context_tokens": 36807512,
+        "est_total_tokens": 53378816
+      },
+      "wall_s": 377.71,
+      "pool_file": "new_toucan_tool.jsonl",
+      "pool_sha256": "2445e37056d7b86535067fd1d00a3569ed67d0371541b21a492e6d8181c9e894"
+    },
+    "synthetic2_verified": {
+      "source": "synthetic2_verified",
+      "hf_repo": "PrimeIntellect/SYNTHETIC-2-SFT-verified",
+      "hf_subdir": "data",
+      "files_total": 6,
+      "files_streamed": 6,
+      "streamed_filenames": [
+        "train-00000-of-00006.parquet",
+        "train-00001-of-00006.parquet",
+        "train-00002-of-00006.parquet",
+        "train-00003-of-00006.parquet",
+        "train-00004-of-00006.parquet",
+        "train-00005-of-00006.parquet"
+      ],
+      "rows_scanned": 104913,
+      "dropped_gt_2048": 92176,
+      "dropped_empty_or_no_sup": 0,
+      "dropped_decontam": 13,
+      "dropped_dup_root": 3744,
+      "decontam_reasons": {
+        "dev_panel_gold_word13": 13
+      },
+      "accepted_rows": 8980,
+      "unique_roots": 8980,
+      "supervised_tokens": 9209164,
+      "masked_context_tokens": 2140067,
+      "total_tokens": 11349231,
+      "harvested_rows_saved": 8980,
+      "harvested_sup_tokens_saved": 9209164,
+      "harvested_masked_tokens_saved": 2140067,
+      "harvested_total_tokens_saved": 11349231,
+      "min_len": 92,
+      "max_len": 2048,
+      "task_types": {
+        "prime_rl_code": 536,
+        "verifiable_math": 2034,
+        "reasoning_gym": 14,
+        "code_output_prediction": 249,
+        "unscramble_sentence": 475,
+        "ascii_tree_formatting": 30,
+        "pydantic_adherance": 37,
+        "ifeval": 4231,
+        "complex_json_output": 1358,
+        "no_verification": 16
+      },
+      "yield_pct_of_scanned": 8.559,
+      "extrapolated_full_corpus": {
+        "scale_factor": 1.0,
+        "est_accepted_rows": 8980,
+        "est_supervised_tokens": 9209164,
+        "est_masked_context_tokens": 2140067,
+        "est_total_tokens": 11349231
+      },
+      "wall_s": 843.07,
+      "pool_file": "new_synthetic2_verified.jsonl",
+      "pool_sha256": "e76e0b89a25930a35145d9c52165e35fe0485addfa33b6e7ac9c75d386dfd513"
+    },
+    "openreasoning_tool": {
+      "source": "openreasoning_tool",
+      "hf_repo": "PrimeIntellect/INTELLECT-3-SFT",
+      "hf_subdir": "openreasoning_tool",
+      "files_total": 13,
+      "files_streamed": 5,
+      "streamed_filenames": [
+        "train-00000-of-00013.parquet",
+        "train-00003-of-00013.parquet",
+        "train-00006-of-00013.parquet",
+        "train-00009-of-00013.parquet",
+        "train-00012-of-00013.parquet"
+      ],
+      "rows_scanned": 119251,
+      "dropped_gt_2048": 108963,
+      "dropped_empty_or_no_sup": 0,
+      "dropped_decontam": 0,
+      "dropped_dup_root": 448,
+      "decontam_reasons": {},
+      "accepted_rows": 9840,
+      "unique_roots": 9840,
+      "supervised_tokens": 9619069,
+      "masked_context_tokens": 5967726,
+      "total_tokens": 15586795,
+      "harvested_rows_saved": 7592,
+      "harvested_sup_tokens_saved": 7400285,
+      "harvested_masked_tokens_saved": 4600675,
+      "harvested_total_tokens_saved": 12000960,
+      "min_len": 602,
+      "max_len": 2048,
+      "task_types": {
+        "openreasoning_tool": 9840
+      },
+      "yield_pct_of_scanned": 8.252,
+      "extrapolated_full_corpus": {
+        "scale_factor": 2.6,
+        "est_accepted_rows": 25584,
+        "est_supervised_tokens": 25009579,
+        "est_masked_context_tokens": 15516088,
+        "est_total_tokens": 40525667
+      },
+      "wall_s": 1401.71,
+      "pool_file": "new_openreasoning_tool.jsonl",
+      "pool_sha256": "cef7568dd13738ed6ddf29116b6bc60b0d1320262bbe9e068d7b492202b61b4f"
+    },
+    "am_chat": {
+      "source": "am_chat",
+      "hf_repo": "PrimeIntellect/INTELLECT-3-SFT",
+      "hf_subdir": "am_chat",
+      "files_total": 18,
+      "files_streamed": 3,
+      "streamed_filenames": [
+        "train-00000-of-00018.parquet",
+        "train-00008-of-00018.parquet",
+        "train-00017-of-00018.parquet"
+      ],
+      "rows_scanned": 158674,
+      "dropped_gt_2048": 57162,
+      "dropped_empty_or_no_sup": 0,
+      "dropped_decontam": 2,
+      "dropped_dup_root": 1,
+      "decontam_reasons": {
+        "dev_panel_gold_tok32": 2
+      },
+      "accepted_rows": 101509,
+      "unique_roots": 101509,
+      "supervised_tokens": 105990126,
+      "masked_context_tokens": 16409370,
+      "total_tokens": 122399496,
+      "harvested_rows_saved": 11512,
+      "harvested_sup_tokens_saved": 12043944,
+      "harvested_masked_tokens_saved": 1957950,
+      "harvested_total_tokens_saved": 14001894,
+      "min_len": 198,
+      "max_len": 2048,
+      "task_types": {
+        "am_chat": 101509
+      },
+      "yield_pct_of_scanned": 63.973,
+      "extrapolated_full_corpus": {
+        "scale_factor": 6.0,
+        "est_accepted_rows": 609054,
+        "est_supervised_tokens": 635940756,
+        "est_masked_context_tokens": 98456220,
+        "est_total_tokens": 734396976
+      },
+      "wall_s": 1024.29,
+      "pool_file": "new_am_chat.jsonl",
+      "pool_sha256": "e98b65f529c814c01c1d5d197dfad9bd373e00f73589ff31e4a727bc05e69829"
+    },
+    "openreasoning_science": {
+      "source": "openreasoning_science",
+      "hf_repo": "PrimeIntellect/INTELLECT-3-SFT",
+      "hf_subdir": "openreasoning_science",
+      "files_total": 71,
+      "files_streamed": 6,
+      "streamed_filenames": [
+        "train-00000-of-00071.parquet",
+        "train-00014-of-00071.parquet",
+        "train-00028-of-00071.parquet",
+        "train-00042-of-00071.parquet",
+        "train-00056-of-00071.parquet",
+        "train-00070-of-00071.parquet"
+      ],
+      "rows_scanned": 135280,
+      "dropped_gt_2048": 109600,
+      "dropped_empty_or_no_sup": 0,
+      "dropped_decontam": 1,
+      "dropped_dup_root": 0,
+      "decontam_reasons": {
+        "dev_panel_gold_tok32": 1
+      },
+      "accepted_rows": 25679,
+      "unique_roots": 25679,
+      "supervised_tokens": 32958674,
+      "masked_context_tokens": 4584999,
+      "total_tokens": 37543673,
+      "harvested_rows_saved": 8831,
+      "harvested_sup_tokens_saved": 12179504,
+      "harvested_masked_tokens_saved": 1821547,
+      "harvested_total_tokens_saved": 14001051,
+      "min_len": 466,
+      "max_len": 2048,
+      "task_types": {
+        "openreasoning_science": 25679
+      },
+      "yield_pct_of_scanned": 18.982,
+      "extrapolated_full_corpus": {
+        "scale_factor": 11.833,
+        "est_accepted_rows": 303868,
+        "est_supervised_tokens": 390010976,
+        "est_masked_context_tokens": 54255822,
+        "est_total_tokens": 444266797
+      },
+      "wall_s": 1093.32,
+      "pool_file": "new_openreasoning_science.jsonl",
+      "pool_sha256": "4e140c5cb5cef526163a91137fab714c1beeb57dfcb27dc692c1e64089b17951"
+    },
+    "openreasoning_code": {
+      "source": "openreasoning_code",
+      "hf_repo": "PrimeIntellect/INTELLECT-3-SFT",
+      "hf_subdir": "openreasoning_code",
+      "files_total": 190,
+      "files_streamed": 10,
+      "streamed_filenames": [
+        "train-00000-of-00190.parquet",
+        "train-00021-of-00190.parquet",
+        "train-00042-of-00190.parquet",
+        "train-00063-of-00190.parquet",
+        "train-00084-of-00190.parquet",
+        "train-00105-of-00190.parquet",
+        "train-00126-of-00190.parquet",
+        "train-00147-of-00190.parquet",
+        "train-00168-of-00190.parquet",
+        "train-00189-of-00190.parquet"
+      ],
+      "rows_scanned": 99811,
+      "dropped_gt_2048": 91570,
+      "dropped_empty_or_no_sup": 0,
+      "dropped_decontam": 9,
+      "dropped_dup_root": 4912,
+      "decontam_reasons": {
+        "dev_panel_gold_word13": 9
+      },
+      "accepted_rows": 3320,
+      "unique_roots": 3320,
+      "supervised_tokens": 3577533,
+      "masked_context_tokens": 1038886,
+      "total_tokens": 4616419,
+      "harvested_rows_saved": 3320,
+      "harvested_sup_tokens_saved": 3577533,
+      "harvested_masked_tokens_saved": 1038886,
+      "harvested_total_tokens_saved": 4616419,
+      "min_len": 397,
+      "max_len": 2048,
+      "task_types": {
+        "openreasoning_code": 3320
+      },
+      "yield_pct_of_scanned": 3.326,
+      "extrapolated_full_corpus": {
+        "scale_factor": 19.0,
+        "est_accepted_rows": 63080,
+        "est_supervised_tokens": 67973127,
+        "est_masked_context_tokens": 19738834,
+        "est_total_tokens": 87711961
+      },
+      "wall_s": 790.41,
+      "pool_file": "new_openreasoning_code.jsonl",
+      "pool_sha256": "c82e5409eea7269e03dca7ac39cbf89c1297468cb2c30f4268e8522eded49ee5"
+    },
+    "openreasoning_math": {
+      "source": "openreasoning_math",
+      "hf_repo": "PrimeIntellect/INTELLECT-3-SFT",
+      "hf_subdir": "openreasoning_math",
+      "files_total": 159,
+      "files_streamed": 12,
+      "streamed_filenames": [
+        "train-00000-of-00159.parquet",
+        "train-00014-of-00159.parquet",
+        "train-00029-of-00159.parquet",
+        "train-00043-of-00159.parquet",
+        "train-00057-of-00159.parquet",
+        "train-00072-of-00159.parquet",
+        "train-00086-of-00159.parquet",
+        "train-00101-of-00159.parquet",
+        "train-00115-of-00159.parquet",
+        "train-00129-of-00159.parquet",
+        "train-00144-of-00159.parquet",
+        "train-00158-of-00159.parquet"
+      ],
+      "rows_scanned": 154294,
+      "dropped_gt_2048": 154173,
+      "dropped_empty_or_no_sup": 0,
+      "dropped_decontam": 0,
+      "dropped_dup_root": 24,
+      "decontam_reasons": {},
+      "accepted_rows": 97,
+      "unique_roots": 97,
+      "supervised_tokens": 157725,
+      "masked_context_tokens": 6535,
+      "total_tokens": 164260,
+      "harvested_rows_saved": 97,
+      "harvested_sup_tokens_saved": 157725,
+      "harvested_masked_tokens_saved": 6535,
+      "harvested_total_tokens_saved": 164260,
+      "min_len": 698,
+      "max_len": 2046,
+      "task_types": {
+        "openreasoning_math": 97
+      },
+      "yield_pct_of_scanned": 0.063,
+      "extrapolated_full_corpus": {
+        "scale_factor": 13.25,
+        "est_accepted_rows": 1285,
+        "est_supervised_tokens": 2089856,
+        "est_masked_context_tokens": 86589,
+        "est_total_tokens": 2176445
+      },
+      "wall_s": 1872.56,
+      "pool_file": "new_openreasoning_math.jsonl",
+      "pool_sha256": "f03dfe27d06c658a499c210c916e9470b9b861745ed6375b86c9925d7ee4e284"
+    }
+  },
+  "old_replay_pool": {
+    "cleared_cooldown": {
+      "hf_repo": "AlephFunk/aleph-next-6b-v1",
+      "hf_revision": "873a3c4aa4ccd8bc30c491d79ecdb3ffff4ff10a",
+      "excluded_shards_explicit": [
+        "shard_98..100 (oaimath_twingold_lucid mixed math/research)",
+        "AlephFunk/aleph-dyadic-posttrain-v1/openai_math_twingold_lucid_v1 (mixed math/research)",
+        "shard_*/math_code_swe_verifiable (SWE)",
+        "shard_*/research_prose_science (contains open_science_reasoning_2 overlap with new stream)",
+        "shard_101..104/frontier_curated_authors_sites_tml_oai (contains mixed openai/math preprints)"
+      ],
+      "lanes": {
+        "cooldown_s104_general_anchor": {
+          "lane": "cooldown_s104_general_anchor",
+          "files": [
+            "AlephFunk/aleph-next-6b-v1/shard_104/general_anchor/shard_0000.jsonl",
+            "AlephFunk/aleph-next-6b-v1/shard_104/general_anchor/shard_0001.jsonl"
+          ],
+          "rows_scanned": 8546,
+          "dropped_gt_2048": 644,
+          "dropped_dup_root": 0,
+          "dropped_decontam": 0,
+          "accepted_rows": 7902,
+          "unique_roots": 7902,
+          "supervised_tokens": 6247842,
+          "masked_context_tokens": 7902,
+          "total_tokens": 6255744,
+          "saved_rows": 7902,
+          "saved_sup_tokens": 6247842,
+          "saved_masked_tokens": 7902,
+          "yield_pct_of_scanned": 92.46
+        },
+        "cooldown_s103_general_anchor": {
+          "lane": "cooldown_s103_general_anchor",
+          "files": [
+            "AlephFunk/aleph-next-6b-v1/shard_103/general_anchor/shard_0000.jsonl",
+            "AlephFunk/aleph-next-6b-v1/shard_103/general_anchor/shard_0001.jsonl"
+          ],
+          "rows_scanned": 8554,
+          "dropped_gt_2048": 647,
+          "dropped_dup_root": 0,
+          "dropped_decontam": 0,
+          "accepted_rows": 7907,
+          "unique_roots": 7907,
+          "supervised_tokens": 6159479,
+          "masked_context_tokens": 7907,
+          "total_tokens": 6167386,
+          "saved_rows": 7907,
+          "saved_sup_tokens": 6159479,
+          "saved_masked_tokens": 7907,
+          "yield_pct_of_scanned": 92.44
+        },
+        "cooldown_s97_general_anchor": {
+          "lane": "cooldown_s97_general_anchor",
+          "files": [
+            "AlephFunk/aleph-next-6b-v1/shard_97/general_anchor/shard_0000.jsonl",
+            "AlephFunk/aleph-next-6b-v1/shard_97/general_anchor/shard_0001.jsonl"
+          ],
+          "rows_scanned": 9934,
+          "dropped_gt_2048": 772,
+          "dropped_dup_root": 0,
+          "dropped_decontam": 0,
+          "accepted_rows": 9162,
+          "unique_roots": 9162,
+          "supervised_tokens": 7205548,
+          "masked_context_tokens": 9162,
+          "total_tokens": 7214710,
+          "saved_rows": 6350,
+          "saved_sup_tokens": 4994446,
+          "saved_masked_tokens": 6350,
+          "yield_pct_of_scanned": 92.23
+        },
+        "cooldown_s104_arxiv_prose": {
+          "lane": "cooldown_s104_arxiv_prose",
+          "files": [
+            "AlephFunk/aleph-next-6b-v1/shard_104/neurips2026_and_tsinghua_arxiv/shard_0000.jsonl",
+            "AlephFunk/aleph-next-6b-v1/shard_104/neurips2026_and_tsinghua_arxiv/shard_0001.jsonl"
+          ],
+          "rows_scanned": 284,
+          "dropped_gt_2048": 276,
+          "dropped_dup_root": 0,
+          "dropped_decontam": 0,
+          "accepted_rows": 8,
+          "unique_roots": 8,
+          "supervised_tokens": 10743,
+          "masked_context_tokens": 8,
+          "total_tokens": 10751,
+          "saved_rows": 8,
+          "saved_sup_tokens": 10743,
+          "saved_masked_tokens": 8,
+          "yield_pct_of_scanned": 2.82
+        },
+        "cooldown_s104_lean_formal": {
+          "lane": "cooldown_s104_lean_formal",
+          "files": [
+            "AlephFunk/aleph-next-6b-v1/shard_104/frontier_lean_formal/shard_0000.jsonl",
+            "AlephFunk/aleph-next-6b-v1/shard_104/frontier_lean_formal/shard_0001.jsonl"
+          ],
+          "rows_scanned": 2699,
+          "dropped_gt_2048": 1174,
+          "dropped_dup_root": 0,
+          "dropped_decontam": 0,
+          "accepted_rows": 1525,
+          "unique_roots": 1525,
+          "supervised_tokens": 1888499,
+          "masked_context_tokens": 1525,
+          "total_tokens": 1890024,
+          "saved_rows": 1525,
+          "saved_sup_tokens": 1888499,
+          "saved_masked_tokens": 1525,
+          "yield_pct_of_scanned": 56.5
+        },
+        "cooldown_s104_personal_bpd": {
+          "lane": "cooldown_s104_personal_bpd",
+          "files": [
+            "AlephFunk/aleph-next-6b-v1/shard_104/dec2026_personal_bpd_codex_neon/shard_0000.jsonl",
+            "AlephFunk/aleph-next-6b-v1/shard_104/dec2026_personal_bpd_codex_neon/shard_0001.jsonl"
+          ],
+          "rows_scanned": 2998,
+          "dropped_gt_2048": 1364,
+          "dropped_dup_root": 0,
+          "dropped_decontam": 0,
+          "accepted_rows": 1634,
+          "unique_roots": 1634,
+          "supervised_tokens": 1512100,
+          "masked_context_tokens": 1634,
+          "total_tokens": 1513734,
+          "saved_rows": 1634,
+          "saved_sup_tokens": 1512100,
+          "saved_masked_tokens": 1634,
+          "yield_pct_of_scanned": 54.5
+        }
+      },
+      "total_unique_roots": 28138,
+      "total_saved_rows": 25326,
+      "total_saved_sup_tokens": 20813109,
+      "total_saved_masked_tokens": 25326,
+      "pool_file": "old_replay_cleared_cooldown.jsonl",
+      "pool_sha256": "f24f67e6a895a3fe223c9ebd7555e6c090f5204e714ee374b7a96ab00d0f718e"
+    },
+    "goose_verified_wins": {
+      "pins": {
+        "g04_verified": {
+          "file": "g04_verified_text_toolshim.jsonl",
+          "sha256": "9b8921c6d209baa67330041d3e93a6af7faacf5ee2214417076598371a466975"
+        },
+        "g05_verified": {
+          "file": "g05_verified_text_toolshim.jsonl",
+          "sha256": "6b4050302e0659123f72bd2eb13b75b0bd1efd30588d6eb868cb1c2420e44cda"
+        }
+      },
+      "accepted_rows": 255,
+      "unique_roots": 255,
+      "dropped_gt_2048": 0,
+      "dropped_decontam": 0,
+      "supervised_tokens": 50746,
+      "masked_context_tokens": 235395,
+      "total_tokens": 286141,
+      "pool_file": "old_replay_goose_verified.jsonl",
+      "pool_sha256": "e1bfed05ca269fc9860d64d40da90f3cc2042bc3ba0d5cd59fdcec4834963e62"
+    },
+    "curation_verified_wins": {
+      "pin": {
+        "file": "train_matched_h100.jsonl",
+        "sha256": "e19eefd61dc8700759566886327c5857afedac47c6e22dd5806b238eb46e46ac"
+      },
+      "accepted_rows": 100,
+      "unique_roots": 100,
+      "dropped_gt_2048": 0,
+      "dropped_decontam": 6,
+      "decontam_note": "Verified 0 dev_panel_gold tok32/word13 hits and 0 root_id/source_project overlap with all held-out Curation splits (template boilerplate excluded from false-positive word13 drop).",
+      "supervised_tokens": 2637,
+      "masked_context_tokens": 64413,
+      "total_tokens": 67050,
+      "pool_file": "old_replay_curation_verified.jsonl",
+      "pool_sha256": "fc048c3e2013abf78cc17885274a116b0cfc16df832c6ae339f30a53cebb4625"
+    },
+    "wall_s": 326.73
+  },
+  "total_wall_s": 7917.48
+}

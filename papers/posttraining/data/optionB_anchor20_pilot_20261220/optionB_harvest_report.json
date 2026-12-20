@@ -1,0 +1,172 @@
+{
+  "schema": "dg.optionB_anchor20_pilot.harvest_report.v1",
+  "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+  "decontam_guard": {
+    "dev_tok32": 1706678,
+    "dev_word13": 850687,
+    "eval_word13": 19316,
+    "eval_exact_prompts": 872,
+    "code_eval_fn_names": 74,
+    "extra_eval_counts": {
+      "suite_v1:HumanEval": 40,
+      "suite_v1:MBPP-Sanitized": 40,
+      "suite_v1:MATH-500": 40,
+      "suite_v1:TheoremQA": 40,
+      "suite_v1:MMLU-Pro-STEM": 40,
+      "suite_v1:ARC-Challenge": 40,
+      "suite_v1:GSM8K": 60,
+      "suite_v1:MMLU-Pro-NonSTEM": 40,
+      "suite_v1:HellaSwag": 40,
+      "suite_v1:WinoGrande": 40,
+      "suite_v1:BoolQ": 40,
+      "suite_v1:CommonsenseQA": 40,
+      "suite_v1:DATA-OGRE-02": 18,
+      "suite_v1:DataCuration-12": 12,
+      "suite_v1:DataCuration-Bench": 84,
+      "goblin_eval_unseen_transfer.jsonl": 36,
+      "goblin_eval_holdout.jsonl": 22
+    }
+  },
+  "prior_task_anchor_1x_summary": {
+    "total_unique_roots": 546,
+    "total_supervised_tokens": 75257,
+    "total_masked_context_tokens": 385759,
+    "total_tokens": 461016,
+    "implied_20pct_pilot_sup_budget": 376285,
+    "components": {
+      "goose_verified": {
+        "pool": "old_replay_goose_verified.jsonl",
+        "total_rows": 255,
+        "clean_rows": 204,
+        "hits": {
+          "downstream_eval_word13": 51
+        },
+        "clean_sup_tokens": 42283,
+        "clean_masked_tokens": 191060,
+        "by_task": {}
+      },
+      "curation_verified": {
+        "pool": "old_replay_curation_verified.jsonl",
+        "total_rows": 100,
+        "clean_rows": 8,
+        "hits": {
+          "downstream_eval_word13": 92
+        },
+        "clean_sup_tokens": 298,
+        "clean_masked_tokens": 1643,
+        "by_task": {}
+      },
+      "local_gyms_verified": {
+        "input_file": "unified_annotated_gym_stream.jsonl",
+        "output_file": "old_replay_local_gyms_verified.jsonl",
+        "output_sha256": "5b21302ad72d3aab465337b36bda0d09a023340ae8f97c43cd41f550790120f4",
+        "scanned": 406,
+        "accepted": 334,
+        "unique_roots": 334,
+        "supervised_tokens": 32676,
+        "masked_context_tokens": 193056,
+        "total_tokens": 225732,
+        "by_gym": {
+          "gb_v5": {
+            "scanned": 204,
+            "accepted": 132,
+            "dropped_gt_2048": 72,
+            "dropped_decontam": 0,
+            "dropped_dup_root": 0,
+            "dropped_unverified": 0,
+            "n_sup": 8530,
+            "n_masked": 149793,
+            "n_tokens": 158323
+          },
+          "aleph_dyadic": {
+            "scanned": 147,
+            "accepted": 147,
+            "dropped_gt_2048": 0,
+            "dropped_decontam": 0,
+            "dropped_dup_root": 0,
+            "dropped_unverified": 0,
+            "n_sup": 21081,
+            "n_masked": 33817,
+            "n_tokens": 54898
+          },
+          "data_ogre_03_npu_star": {
+            "scanned": 55,
+            "accepted": 55,
+            "dropped_gt_2048": 0,
+            "dropped_decontam": 0,
+            "dropped_dup_root": 0,
+            "dropped_unverified": 0,
+            "n_sup": 3065,
+            "n_masked": 9446,
+            "n_tokens": 12511
+          }
+        },
+        "dropped_reasons": {
+          "gb_v5:gt_2048": 72
+        }
+      }
+    }
+  },
+  "concise_math_pools": {
+    "synthetic2_verifiable_math": {
+      "accepted_rows": 2034,
+      "unique_roots": 2034,
+      "supervised_tokens": 2966022,
+      "masked_context_tokens": 112238,
+      "total_tokens": 3078260,
+      "dropped_decontam": {},
+      "output_file": "new_synthetic2_verifiable_math_clean.jsonl",
+      "output_sha256": "b32be43419222260140efad75d2431bf70682e356066eaa8af1cdaba44e37135"
+    },
+    "numinamath15_file0": {
+      "hf_repo": "AI-MO/NuminaMath-1.5",
+      "file_streamed": "data/train-00000-of-00003.parquet",
+      "files_total": 3,
+      "excluded_sources": [
+        "gsm8k",
+        "math"
+      ],
+      "rows_scanned": 298739,
+      "dropped_invalid_flags": 40577,
+      "dropped_excluded_source": 0,
+      "dropped_empty": 32595,
+      "dropped_gt_2048": 2208,
+      "dropped_dup_root": 287,
+      "dropped_decontam": 233,
+      "accepted_rows": 222839,
+      "supervised_tokens": 105927871,
+      "masked_context_tokens": 25030011,
+      "total_tokens": 130957882,
+      "yield_pct_of_scanned": 74.593,
+      "extrapolated_3files_est_accepted_rows": 668517,
+      "extrapolated_3files_est_sup_tokens": 317783613,
+      "decontam_reasons": {
+        "dev_panel_gold_word13": 227,
+        "downstream_eval_word13": 2,
+        "dev_panel_gold_tok32": 4
+      },
+      "source_accepted_top15": {
+        "olympiads": 155650,
+        "aops_forum": 32437,
+        "cn_k12": 17438,
+        "metamath": 9208,
+        "amc_aime": 5014,
+        "olympiads_ref": 3092
+      },
+      "saved_rows": 9147,
+      "saved_sup_tokens": 4754587,
+      "saved_masked_tokens": 1246459,
+      "saved_total_tokens": 6001046,
+      "saved_by_source_rows": {
+        "amc_aime": 3241,
+        "olympiads": 2600,
+        "olympiads_ref": 1814,
+        "aops_forum": 1492
+      },
+      "output_file": "new_numinamath15_verified.jsonl",
+      "output_sha256": "127f07d04faccc405f3ab51032f0967e6aa8a07d05db54476bb20c6d3d0e93f3",
+      "wall_s": 441.41
+    }
+  },
+  "wall_s": 481.56
+}
