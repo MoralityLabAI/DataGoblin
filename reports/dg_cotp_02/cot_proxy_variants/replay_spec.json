@@ -1,0 +1,19 @@
+{
+  "heldout_kl_drift_probe_size": 100,
+  "in_domain_replay_forbidden": true,
+  "objective_equation": "L(theta) = CE_teacher(T)/|T| + KL(p_init || p_theta)(R)/|R|",
+  "paper": "https://arxiv.org/abs/2611.33148",
+  "rationale": "CoT-Proxy Table 4 shows in-domain replay pins the student to its initial suboptimal policy and collapses cross-format transfer.",
+  "replay_domain": "general_out_of_domain_only",
+  "replay_fraction": 0.15,
+  "replay_pool_size": 1000,
+  "replay_sources": [
+    "general_math_single_turn",
+    "general_instruction_following"
+  ],
+  "schema_version": "dg.cotp02.replay_spec.v1",
+  "update_composition": {
+    "replay_samples": 3,
+    "teacher_samples": 17
+  }
+}

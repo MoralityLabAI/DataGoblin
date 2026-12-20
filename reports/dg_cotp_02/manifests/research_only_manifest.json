@@ -1,0 +1,4679 @@
+{
+  "campaign_id": "DG-COTP-02",
+  "evaluator_gold_excluded": true,
+  "manifest_kind": "research_only",
+  "manifest_sha256": "1994145000f3925e5a6de9a946d7eddd7aee780ee6b81f67b192286981f2b815",
+  "record_count": 22,
+  "records": [
+    {
+      "content_hash": "26b8d6749cf32db2e527d8912273162092a71c8319aa72f0480ef4d342448831",
+      "counterfactual_pairs": [
+        {
+          "expected_regret": null,
+          "pair_sha256": "40b5a4a31836570659ab307a6fe150093bbeeea4bccb9f9289b696114cb62919",
+          "perturbation": "reverse_observation"
+        },
+        {
+          "expected_regret": null,
+          "pair_sha256": "bf71eb1f2f734cdeaa6524d3266465d22019647c43f1fd1224fd4146f9f33c5b",
+          "perturbation": "remove_critical_hypothesis"
+        }
+      ],
+      "custody_lane": "research_only",
+      "difficulty": "L6",
+      "episode_id": "fable-DG2-001",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "c49762d5e78eebd803775087802cc969cef050507511c73bd7ad007f1d16b3fa",
+          "target_verifier": "evalmath_mechinterp_power"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Verify exact power and sham arithmetic before any confirmatory run.",
+          "evidence": "Dev-only pilot: 10/10 effects 0.18-0.22; shams +/-0.02; target 0.25 unmet.",
+          "expected_value": "High: cheap exact check; held-out stays sealed.",
+          "scientific_purpose": "Check frozen n_min=6 and the 10-of-12 rule.",
+          "uncertainty": "Verifier test convention; dev optimism; 20 shams under-certify q95."
+        },
+        {
+          "compact_summary": "Integrate Round 1 independent observation for DG2-001 into revised preprint.",
+          "evidence": "Pinned source material and public fixture specification.",
+          "expected_value": "High diagnostic information per unit CPU verification cost.",
+          "scientific_purpose": "Discriminate competing hypotheses via exact local verifier.",
+          "uncertainty": "Exact finite bound and cross-domain generality remain open."
+        }
+      ],
+      "failure_and_repair_trajectories": [
+        {
+          "failed_prediction": "6",
+          "observed_value": "1/20",
+          "repair_action": "revised_in_wave3_continuation"
+        }
+      ],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "c49762d5e78eebd803775087802cc969cef050507511c73bd7ad007f1d16b3fa",
+          "primary_observed_value": "1/20",
+          "verifier_kind": "evalmath_mechinterp_power",
+          "verifier_status": "verified_exact_finite"
+        }
+      ],
+      "original_source_lineage": [
+        "BPD@267d89bcf6ba:AGENTS.md",
+        "EvalMath@7c9214f128f8:paper/bpd_interventional_separation.md",
+        "LoopedTransformers@8d078cf9158e:experiments/activation_funnel/README.md"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "run_independent_verification",
+          "parameters": {
+            "alpha": "1/20",
+            "claims_to_check": {
+              "critical_count_n12": "10",
+              "exact_size_n12": "79/4096",
+              "min_confirm_units": "6",
+              "min_confirm_units_two_sided_variant": "7",
+              "min_matched_shams_wilks": "59",
+              "pilot_mean_effect": "1/5",
+              "pilot_sample_variance": "1/4500",
+              "planned_units_sufficient": true,
+              "shams_per_unit_for_n12": "5",
+              "target_effect_supported_by_pilot": false
+            },
+            "confirm_units_planned": 12,
+            "disclosure": "aggregate pass/fail per claim only",
+            "exceedance_threshold": "1/20",
+            "packet_sha256": "a5754b0ceb3b1f2676b21673d1d41175b88b14c2b979ccf10afadd74d3f8f6cf",
+            "per_comparison_alpha": "1/40",
+            "planned_comparisons": 2,
+            "queries_allowed": 1,
+            "root_id": "DG2-001",
+            "sham_floor": "3/100",
+            "test": "exact one-sided sign/exceedance test, null pi <= 1/2",
+            "use_heldout": false
+          },
+          "target_verifier": "evalmath_mechinterp_power"
+        },
+        {
+          "action_type": "emit_preprint"
+        }
+      ],
+      "research_faculty": "looped_transformers_mechinterp",
+      "root_id": "DG2-001",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 8267,
+        "output_tokens": 64651
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "4f7b9d631f7531fa94184af48a23670cc52374d78ecf6bcbe1c4336f17a7bfc2",
+      "counterfactual_pairs": [
+        {
+          "expected_regret": "1/31",
+          "pair_sha256": "0ada0da49d97710fef96601502d7e6fcbcc4b76545579797dd8c34b3f6d8d86e",
+          "perturbation": "increase_verifier_uncertainty"
+        },
+        {
+          "expected_regret": "1/31",
+          "pair_sha256": "7bcdbb62f096fc39fcfcb7c63c36bcff978f9e113f1ed39df46fddefc9e07091",
+          "perturbation": "reduce_experimental_budget"
+        }
+      ],
+      "custody_lane": "research_only",
+      "difficulty": "L6",
+      "episode_id": "fable-DG2-002",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "7a225bbbd71c623f45243ad8e2e471a29e19fea05366a65357748c0101f52fb1",
+          "target_verifier": "evalmath_selection_risk"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Request exact rational from evalmath_selection_risk; compare with frozen 18/31.",
+          "evidence": "Hand-derived exact values: label-channel adaptive risk 18/31; non-adaptive 17/31; union 1.",
+          "expected_value": "High: one exact rational separates four pre-registered readings.",
+          "scientific_purpose": "Test whether label compression loses event-decision information.",
+          "uncertainty": "Verifier semantics for best_of_k and revocable_roots unseen."
+        },
+        {
+          "compact_summary": "Run two exact fixtures. A relabels atom 6 to a new label 3; frozen risk 19/31; classes 64 (p 0.55), 48 (p 0.25), 32 (p 0.10). B keeps the original with roots=3, k=5; frozen 24 classes, 5 bits, KL 0.8094379124.",
+          "evidence": "Verified exact: post-transcript 18/31, no-feedback 17/31, full-information 1, inflation 1/31, 48 classes, 6 bits, KL bound 1.0887672919. Hand-derived, unverified: label 2 is a three-way tie; two 2-cell coarsenings preserve 18/31; 48 = 3*16; KL = ln 7 - 6/7.",
+          "expected_value": "High. Fixture A gives three distinct counts (64, 48, 32) under three readings at near-zero cost. Fixture B checks the 2^R and ln k - (k-1)/k readings.",
+          "scientific_purpose": "Determine which equivalence criterion the verifier's 'continuation-sufficient' count implements, so the minimal-quotient claim can be tested against the correct object.",
+          "uncertainty": "Unknown whether the class count is a computed quotient or a product of declared labels and revocation subsets; unknown revocation semantics (the fixture has no root-to-atom map); KL formula inferred from a single k."
+        }
+      ],
+      "failure_and_repair_trajectories": [],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "7a225bbbd71c623f45243ad8e2e471a29e19fea05366a65357748c0101f52fb1",
+          "primary_observed_value": "18/31",
+          "verifier_kind": "evalmath_selection_risk",
+          "verifier_status": "verified_exact_finite"
+        }
+      ],
+      "original_source_lineage": [
+        "Compactification-Theory@28d8186d2393:experiments/interventional-compactification/README.md",
+        "EvalMath@7c9214f128f8:paper/selection_risk_continuations.md",
+        "EvalMath@7c9214f128f8:paper/dynamic_filtration_validity.md"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "run_independent_verifier",
+          "parameters": {
+            "arithmetic": "exact_rational",
+            "comparison": "exact_equality_no_tolerance",
+            "fixture": {
+              "best_of_k": 7,
+              "events": [
+                [
+                  true,
+                  false,
+                  false,
+                  false,
+                  true,
+                  true,
+                  false
+                ],
+                [
+                  false,
+                  true,
+                  true,
+                  false,
+                  false,
+                  false,
+                  true
+                ],
+                [
+                  false,
+                  false,
+                  true,
+                  true,
+                  true,
+                  false,
+                  true
+                ]
+              ],
+              "kind": "evalmath_selection_risk",
+              "revocable_roots": 4,
+              "transcript_labels": [
+                1,
+                2,
+                0,
+                1,
+                2,
+                0,
+                1
+              ],
+              "weights": [
+                6,
+                5,
+                2,
+                5,
+                5,
+                6,
+                2
+              ]
+            },
+            "frozen_alternatives": [
+              "17/31",
+              "1",
+              "40/31",
+              "27407200607/27512614111"
+            ],
+            "frozen_primary_prediction": "18/31",
+            "packet_sha256": "6dac3039f7e3a12d85e1b923dd806052778875329a8039258d8d6ca184082679",
+            "requested_outputs": [
+              "adaptive_selection_risk_given_transcript",
+              "nonadaptive_max_event_probability",
+              "union_probability",
+              "union_bound_uncapped",
+              "per_label_argmax_event",
+              "formula_used_for_best_of_k",
+              "formula_used_for_revocable_roots"
+            ],
+            "root_id": "DG2-002"
+          },
+          "target_verifier": "evalmath_selection_risk"
+        },
+        {
+          "action_type": "run_independent_verifier",
+          "parameters": {
+            "arithmetic": "exact_rational",
+            "comparison": "exact_equality_no_tolerance_for_rationals_and_counts; KL compared to 10 decimals",
+            "fixtures": [
+              {
+                "best_of_k": 7,
+                "events": [
+                  [
+                    true,
+                    false,
+                    false,
+                    false,
+                    true,
+                    true,
+                    false
+                  ],
+                  [
+                    false,
+                    true,
+                    true,
+                    false,
+                    false,
+                    false,
+                    true
+                  ],
+                  [
+                    false,
+                    false,
+                    true,
+                    true,
+                    true,
+                    false,
+                    true
+                  ]
+                ],
+                "fixture_id": "DG2-002-R2-A_merge_test",
+                "frozen_predictions": {
+                  "best_of_k_kl_upper_nats": "1.0887672919",
+                  "continuation_equivalence_classes_alternatives": {
+                    "32": "verifier reports a value-minimal partition ({0,1,2}|{3} preserves 19/31); p about 0.10",
+                    "48": "verifier quotients labels by optimal-action-set equality (labels 0 and 1 both have argmax set {E1}); p about 0.25",
+                    "other": "my reading of the count is wrong; p about 0.10"
+                  },
+                  "continuation_equivalence_classes_primary": 64,
+                  "continuation_equivalence_classes_primary_confidence": 0.55,
+                  "continuation_sufficient_min_bits": "6 if 64 or 48 classes; 5 if 32",
+                  "full_information_risk": "1",
+                  "no_feedback_risk": "17/31",
+                  "post_transcript_risk": "19/31",
+                  "post_transcript_risk_confidence": 0.9,
+                  "risk_inflation": "2/31"
+                },
+                "kind": "evalmath_selection_risk",
+                "revocable_roots": 4,
+                "transcript_labels": [
+                  1,
+                  2,
+                  0,
+                  1,
+                  2,
+                  0,
+                  3
+                ],
+                "weights": [
+                  6,
+                  5,
+                  2,
+                  5,
+                  5,
+                  6,
+                  2
+                ]
+              },
+              {
+                "best_of_k": 5,
+                "events": [
+                  [
+                    true,
+                    false,
+                    false,
+                    false,
+                    true,
+                    true,
+                    false
+                  ],
+                  [
+                    false,
+                    true,
+                    true,
+                    false,
+                    false,
+                    false,
+                    true
+                  ],
+                  [
+                    false,
+                    false,
+                    true,
+                    true,
+                    true,
+                    false,
+                    true
+                  ]
+                ],
+                "fixture_id": "DG2-002-R2-B_roots_and_k",
+                "frozen_predictions": {
+                  "best_of_k_kl_confidence": 0.8,
+                  "best_of_k_kl_upper_nats": "0.8094379124",
+                  "continuation_equivalence_classes": 24,
+                  "continuation_equivalence_classes_confidence": 0.75,
+                  "continuation_sufficient_min_bits": 5,
+                  "full_information_risk": "1",
+                  "no_feedback_risk": "17/31",
+                  "post_transcript_risk": "18/31",
+                  "risk_inflation": "1/31"
+                },
+                "kind": "evalmath_selection_risk",
+                "revocable_roots": 3,
+                "transcript_labels": [
+                  1,
+                  2,
+                  0,
+                  1,
+                  2,
+                  0,
+                  1
+                ],
+                "weights": [
+                  6,
+                  5,
+                  2,
+                  5,
+                  5,
+                  6,
+                  2
+                ]
+              }
+            ],
+            "packet_sha256": "6dac3039f7e3a12d85e1b923dd806052778875329a8039258d8d6ca184082679",
+            "prior_observation_sha256": "7a225bbbd71c623f45243ad8e2e471a29e19fea05366a65357748c0101f52fb1",
+            "requested_outputs": [
+              "post_transcript_risk",
+              "no_feedback_risk",
+              "full_information_risk",
+              "continuation_equivalence_classes",
+              "continuation_sufficient_min_bits",
+              "best_of_k_kl_upper_nats",
+              "per_label_argmax_event_sets",
+              "definition_of_continuation_equivalence_used",
+              "formula_used_for_best_of_k",
+              "formula_used_for_revocable_roots"
+            ],
+            "root_id": "DG2-002"
+          },
+          "target_verifier": "evalmath_selection_risk"
+        }
+      ],
+      "research_faculty": "compactification_sufficient_state",
+      "root_id": "DG2-002",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 7239,
+        "output_tokens": 63104
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "d67fb248cb6d623cac2cbc1f7c35d74c7bd30aa5e4027ab7324134f70765fdc8",
+      "counterfactual_pairs": [
+        {
+          "expected_regret": "4/11",
+          "pair_sha256": "f4e60a398c1a0193f24c7211d8c5d6645e38c4f2f132327e816a4fe25a99ae03",
+          "perturbation": "introduce_correlated_noise"
+        },
+        {
+          "expected_regret": "9/22",
+          "pair_sha256": "eaa325c2109048127bce369774312164158a1d1d737bcd0709088fb447d45190",
+          "perturbation": "remove_expensive_tool"
+        }
+      ],
+      "custody_lane": "research_only",
+      "difficulty": "L6",
+      "episode_id": "fable-DG2-003",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "bfdb54c8cac7afbcf8b6bf47dc8a91b51c10f93acc673fb025dac26f4c6cc8d2",
+          "target_verifier": "evalmath_adaptive_disclosure"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Run exhaustive budget-3 DP on fixture; expect 9/11, else switch hypothesis.",
+          "evidence": "Hand DP: inseparable states 4,5 bound value at 18/22; explicit policy attains it.",
+          "expected_value": "High: one exact run separates H1, H2, H3.",
+          "scientific_purpose": "Identify objective; test zero adaptivity gap.",
+          "uncertainty": "Verifier objective unconfirmed; alternatives give 13/22 or 11/22."
+        },
+        {
+          "compact_summary": "Integrate Round 1 independent observation for DG2-003 into revised preprint.",
+          "evidence": "Pinned source material and public fixture specification.",
+          "expected_value": "High diagnostic information per unit CPU verification cost.",
+          "scientific_purpose": "Discriminate competing hypotheses via exact local verifier.",
+          "uncertainty": "Exact finite bound and cross-domain generality remain open."
+        }
+      ],
+      "failure_and_repair_trajectories": [],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "bfdb54c8cac7afbcf8b6bf47dc8a91b51c10f93acc673fb025dac26f4c6cc8d2",
+          "primary_observed_value": "9/11",
+          "verifier_kind": "evalmath_adaptive_disclosure",
+          "verifier_status": "verified_exact_finite"
+        }
+      ],
+      "original_source_lineage": [
+        "EvalMath@7c9214f128f8:paper/agency_unknown_reliability.md",
+        "EvalMath@7c9214f128f8:paper/gold_calibration_second_grader.md",
+        "DataGoblin@cce1e070fad5:docs/data_collection_etiquette.md"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "run_exact_verifier",
+          "parameters": {
+            "arithmetic": "exact rationals",
+            "claimed_adaptivity_gap": "0",
+            "claimed_budget_curve": {
+              "0": "5/22",
+              "1": "5/11",
+              "2": "8/11",
+              "3": "9/11"
+            },
+            "claimed_nonadaptive_set": [
+              2,
+              5,
+              3
+            ],
+            "claimed_objective": "max expected MAP identification probability under weight prior with noiseless membership answers",
+            "claimed_optimal_value": "9/11",
+            "claimed_policy": {
+              "first_query_index": 2,
+              "on_no": {
+                "on_no": "stop",
+                "on_yes": "stop",
+                "query_index": 5
+              },
+              "on_yes": {
+                "on_no": {
+                  "on_no": "stop",
+                  "on_yes": "stop",
+                  "query_index": 3
+                },
+                "on_yes": "stop",
+                "query_index": 0
+              }
+            },
+            "claimed_unnormalised_value": 18,
+            "fixture": "as given in packet (budget 3, 8 queries, weights [5,4,2,2,4,5])",
+            "packet_sha256": "47463df0d6bc7e163078ab246cde1a2bffc7ddfd3b29d4282df4b3970f67cf6f",
+            "requested_outputs": [
+              "optimal adaptive value at budget 3",
+              "optimal non-adaptive value at budget 3",
+              "values at budgets 0..3",
+              "objective definition used by verifier",
+              "value under singleton-identification, coverage, and linear-span objectives if supported"
+            ],
+            "root_id": "DG2-003",
+            "total_weight": 22
+          },
+          "target_verifier": "evalmath_adaptive_disclosure"
+        },
+        {
+          "action_type": "emit_preprint"
+        }
+      ],
+      "research_faculty": "learning_theory_curricula",
+      "root_id": "DG2-003",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 7358,
+        "output_tokens": 62083
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "45d748a6b698919de8e2a69a2e822d802ba6b978cd6122a1e9a57329615706f7",
+      "counterfactual_pairs": [
+        {
+          "expected_regret": null,
+          "pair_sha256": "8733630925076368abe4fc7f25ae5384a92d17bd079be6c632c1016d62cff0ea",
+          "perturbation": "reveal_confounding_variable"
+        },
+        {
+          "expected_regret": null,
+          "pair_sha256": "893fdc5ad1316f95e9e2511425726875b4eabeeea59c73f5e3979028cfd08c6f",
+          "perturbation": "change_target_architecture"
+        }
+      ],
+      "custody_lane": "research_only",
+      "difficulty": "L5",
+      "episode_id": "fable-DG2-004",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "04c0df2cca794b369b94d3aa06a0281c5cdebb214b23cf90198143796a840f55",
+          "target_verifier": "evalmath_cpf_polytope"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Run exact rational LP on the 8-atom polytope; expect min 0, max 1/10.",
+          "evidence": "Atom elimination gives t in [0,1/10]; both endpoint laws checked by hand.",
+          "expected_value": "High: one cheap check separates H1 from H2 and H3.",
+          "scientific_purpose": "Independently confirm sharpness by exact LP.",
+          "uncertainty": "Pair ordering and audit-matrix semantics are assumed."
+        },
+        {
+          "compact_summary": "Compile CPF3 and run #print axioms; then run exact budget sweep, perturbed masses and permuted pair order against frozen values.",
+          "evidence": "Independent exact receipt: feasible, triple_min 0, triple_max 1/10; residuals 1/50 (adaptive) vs 3/100 (fixed), reduction 1/100. All match the frozen values after unit conversion.",
+          "expected_value": "High. The Lean check is the root's main deliverable and currently unverified. The perturbation sweep is cheap and separates A3 from look-alike semantics.",
+          "scientific_purpose": "Close the formalization gap with a kernel and axiom audit of CPF3, and stress-test the audit semantics with budget and mass perturbations that can fail.",
+          "uncertainty": "No Lean kernel receipt exists. Equality vs inequality reading and audit semantics are confirmed only numerically at one budget. The general theorem is hand-proved only."
+        }
+      ],
+      "failure_and_repair_trajectories": [],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "04c0df2cca794b369b94d3aa06a0281c5cdebb214b23cf90198143796a840f55",
+          "primary_observed_value": "1/10",
+          "verifier_kind": "evalmath_cpf_polytope",
+          "verifier_status": "verified_exact_finite"
+        }
+      ],
+      "original_source_lineage": [
+        "EvalMath@7c9214f128f8:paper/correlated_proof_fidelity.md",
+        "EvalMath@7c9214f128f8:fixtures/external/cpf02/anthropic/Challenge.lean",
+        "MathCan@e0347e33a9a1:MathCan/AuthorizationQuotient.lean"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "exact_rational_lp_and_policy_enumeration",
+          "parameters": {
+            "audit_check": {
+              "audit_budget": 2,
+              "audit_outcomes": [
+                [
+                  0,
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  -1,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  -1,
+                  0
+                ]
+              ],
+              "audit_worlds_mass": [
+                "1/100",
+                "1/100",
+                "1/100",
+                "1/50"
+              ],
+              "frozen_expected_adaptive": "3/100",
+              "frozen_expected_nonadaptive": "1/50",
+              "method": "enumerate all depth-2 adaptive decision trees and all non-adaptive pairs"
+            },
+            "constraint_type": "equality",
+            "frozen_expected": {
+              "atom_order": [
+                "q000",
+                "q100",
+                "q010",
+                "q001",
+                "q110",
+                "q101",
+                "q011",
+                "q111"
+              ],
+              "lower_vertex_over_40": [
+                23,
+                0,
+                1,
+                3,
+                4,
+                4,
+                5,
+                0
+              ],
+              "max_q111": "1/10",
+              "min_q111": "0",
+              "upper_vertex_over_40": [
+                19,
+                4,
+                5,
+                7,
+                0,
+                0,
+                1,
+                4
+              ]
+            },
+            "lean_check": "compile namespace CPF3 against current Mathlib; run #print axioms on triple_bounds, triple_sharp, fixture_iff; fail on sorryAx or Lean.ofReduceBool",
+            "marginals": [
+              "1/5",
+              "1/4",
+              "3/10"
+            ],
+            "objectives": [
+              "min q111",
+              "max q111"
+            ],
+            "ordering_sensitivity_check": "repeat with p13=1/8, p23=1/10; H2 predicts min 1/40, max 1/10",
+            "pair_order_assumed": [
+              "12",
+              "13",
+              "23"
+            ],
+            "pairwise_intersections": [
+              "1/10",
+              "1/10",
+              "1/8"
+            ]
+          },
+          "target_verifier": "evalmath_cpf_polytope"
+        },
+        {
+          "action_type": "lean_kernel_axiom_audit_plus_exact_perturbation_sweep",
+          "parameters": {
+            "audit_budget_sweep": {
+              "audit_outcomes": [
+                [
+                  0,
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  -1,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  -1,
+                  0
+                ]
+              ],
+              "audit_worlds_mass": [
+                "1/100",
+                "1/100",
+                "1/100",
+                "1/50"
+              ],
+              "budgets": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "frozen_expected_adaptive_residual": [
+                "1/20",
+                "1/25",
+                "1/50",
+                "1/50",
+                "1/50"
+              ],
+              "frozen_expected_fixed_residual": [
+                "1/20",
+                "1/25",
+                "3/100",
+                "1/50",
+                "1/50"
+              ]
+            },
+            "audit_mass_perturbation": {
+              "audit_budget": 2,
+              "audit_worlds_mass": [
+                "1/100",
+                "1/50",
+                "3/100",
+                "1/25"
+              ],
+              "frozen_expected": {
+                "adaptive_reduction": "1/100",
+                "adaptive_residual_false_mass": "1/25",
+                "fixed_residual_false_mass": "1/20"
+              },
+              "rationale": "Under A3 the reduction at budget 2 equals the smallest certifiable world mass. Semantics that only coincidentally matched the symmetric fixture should diverge here."
+            },
+            "decision_threshold": "Exact rational equality, no tolerance. Any mismatch falsifies the corresponding reading (equality constraints, lexicographic pair order, or A3).",
+            "lean_check": {
+              "command": "#print axioms for each theorem",
+              "file": "candidate_lean_statement (namespace CPF3)",
+              "frozen_prediction": "Compiles with at most minor tactic repairs; no non-standard axioms. Confidence 0.75 that it compiles unmodified, 0.95 that the statement is true as written.",
+              "pass_condition": "compiles against pinned Mathlib; axioms are a subset of {propext, Classical.choice, Quot.sound}; fail on sorryAx, Lean.ofReduceBool or any other axiom",
+              "theorems": [
+                "CPF3.triple_iff",
+                "CPF3.fixture_iff",
+                "CPF3.fixture_upper",
+                "CPF3.fixture_lower"
+              ]
+            },
+            "polytope_sensitivity": {
+              "marginals": [
+                "1/5",
+                "1/4",
+                "3/10"
+              ],
+              "runs": [
+                {
+                  "constraint_type": "equality",
+                  "frozen_expected": {
+                    "triple_max": "1/10",
+                    "triple_min": "1/40"
+                  },
+                  "label": "permuted_pairs_equality",
+                  "pairwise_intersections_12_13_23": [
+                    "1/10",
+                    "1/8",
+                    "1/10"
+                  ]
+                },
+                {
+                  "constraint_type": "upper_bound",
+                  "frozen_expected": {
+                    "triple_max": "1/10",
+                    "triple_min": "0"
+                  },
+                  "label": "original_inequality_reading",
+                  "pairwise_intersections_12_13_23": [
+                    "1/10",
+                    "1/10",
+                    "1/8"
+                  ]
+                },
+                {
+                  "constraint_type": "equality",
+                  "frozen_expected": {
+                    "feasible": false,
+                    "reason": "lower bound p12+p13-p1 = 1/5 exceeds upper bound p23 = 1/8"
+                  },
+                  "label": "infeasible_control",
+                  "pairwise_intersections_12_13_23": [
+                    "1/5",
+                    "1/5",
+                    "1/8"
+                  ]
+                }
+              ]
+            }
+          },
+          "target_verifier": "lean4_kernel_with_print_axioms (primary); evalmath_cpf_polytope (secondary exact checks)"
+        }
+      ],
+      "research_faculty": "formal_math_lean",
+      "root_id": "DG2-004",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 7155,
+        "output_tokens": 47244
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "a8a790c9951b812abbb94f3fcc8a0bd951a1489d2e5352ec10ecee64fce3a68a",
+      "counterfactual_pairs": [
+        {
+          "expected_regret": null,
+          "pair_sha256": "6da478e473948f3c641dca48eaaaf8088bbd73baa6bf23798173b7ba8bb969b2",
+          "perturbation": "reverse_observation"
+        },
+        {
+          "expected_regret": null,
+          "pair_sha256": "317dbe448160f65adca7793fd09a03d934f2e4f53c8a0f40692e74edfeee5c83",
+          "perturbation": "remove_critical_hypothesis"
+        }
+      ],
+      "custody_lane": "research_only",
+      "difficulty": "L5",
+      "episode_id": "fable-DG2-005",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "0050cb390a4174fe4e05090d328639b2be88e9b375d2ab3fb402445e1e3897c9",
+          "target_verifier": "evalmath_dynamic_filtration"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Enumerate fixture exactly; check 5/4 <= 3/2 <= 2 and which value the verifier calls V.",
+          "evidence": "Proved: V_pre = exp(ML) = 3/2, V_post = 5/4, L = 2.",
+          "expected_value": "High: one exact recomputation discriminates H1 from H2.",
+          "scientific_purpose": "Separate pre-peek from stop-only inflation.",
+          "uncertainty": "Verifier's V convention and revocation-table indexing unconfirmed."
+        },
+        {
+          "compact_summary": "Integrate Round 1 independent observation for DG2-005 into revised preprint.",
+          "evidence": "Pinned source material and public fixture specification.",
+          "expected_value": "High diagnostic information per unit CPU verification cost.",
+          "scientific_purpose": "Discriminate competing hypotheses via exact local verifier.",
+          "uncertainty": "Exact finite bound and cross-domain generality remain open."
+        }
+      ],
+      "failure_and_repair_trajectories": [
+        {
+          "failed_prediction": "3/2",
+          "observed_value": "5/4",
+          "repair_action": "revised_in_wave3_continuation"
+        }
+      ],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "0050cb390a4174fe4e05090d328639b2be88e9b375d2ab3fb402445e1e3897c9",
+          "primary_observed_value": "5/4",
+          "verifier_kind": "evalmath_dynamic_filtration",
+          "verifier_status": "verified_exact_finite"
+        }
+      ],
+      "original_source_lineage": [
+        "EvalMath@7c9214f128f8:paper/dynamic_filtration_validity.md",
+        "EvalMath@7c9214f128f8:paper/stochastic_full_filtration.md"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "exact_rational_enumeration_check",
+          "parameters": {
+            "arithmetic": "exact rationals, no floating point",
+            "convention_queries": [
+              "Is V defined with query choice (pre-peek) or stop-only?",
+              "Is revocation_factor_values indexed [private view][outcome]?",
+              "Is the clean kernel the public marginal of the outcome?"
+            ],
+            "frozen_predictions": {
+              "L": "2",
+              "V_post_stop_only": "5/4",
+              "V_pre": "3/2",
+              "conditional_on_A2_after_view_revocation_clean": "5/4",
+              "conditional_on_A2_after_view_revocation_joint": "9/8",
+              "conditional_on_A2_row_means_clean": [
+                "5/4",
+                "1/4"
+              ],
+              "conditional_on_A2_skip_rule_value_clean": "9/8",
+              "exp_maximal_leakage": "3/2",
+              "gap_L_minus_expML": "1/2",
+              "gap_expML_minus_V_post": "1/4"
+            },
+            "packet_sha256": "862024c3f3cf651522ffd4383ee652c36521ec6e13b9dfa0855c3ccac68636fb",
+            "quantities_requested": [
+              "exp_maximal_leakage",
+              "private_stopping_value_pre_choice",
+              "private_stopping_value_post_choice_stop_only",
+              "alphabet_size_L",
+              "clean_kernel_row_conditional_means",
+              "clean_kernel_pointwise_valid",
+              "revocation_value_after_view",
+              "revocation_value_before_view"
+            ],
+            "root_id": "DG2-005"
+          },
+          "target_verifier": "evalmath_dynamic_filtration"
+        },
+        {
+          "action_type": "emit_preprint"
+        }
+      ],
+      "research_faculty": "evalmath_theory",
+      "root_id": "DG2-005",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 6634,
+        "output_tokens": 57346
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "b708d488fc3d83c68b3b853b34b27a0823de854cf80e6a1b81127d0e6617b2f6",
+      "counterfactual_pairs": [
+        {
+          "expected_regret": "7/20",
+          "pair_sha256": "2eeacd9567ab93de09431053fbf9bdd72787e809d0336b53466990aaafc592b0",
+          "perturbation": "increase_verifier_uncertainty"
+        },
+        {
+          "expected_regret": "7/20",
+          "pair_sha256": "e231b4dcb6fdeb1d89d6b4fcc3d3384887e5ca528fe4287b4161aa8480e825e3",
+          "perturbation": "reduce_experimental_budget"
+        }
+      ],
+      "custody_lane": "research_only",
+      "difficulty": "L5",
+      "episode_id": "fable-DG2-006",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "df913f10590dfa2ae6bbfc188e61b46141f23603bd7ccea8590f3a54148a12c8",
+          "target_verifier": "evalmath_covert_feedback"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Predict 3/4 frozen; run verifier on fixture.",
+          "evidence": "Hand enumeration: pair E0,E2 covers 15/20; baseline 8/20; supplied labels give 9/20.",
+          "expected_value": "High: one cheap run separates H1 from H2.",
+          "scientific_purpose": "Test the exact coverage bound for a one-bit summary channel.",
+          "uncertainty": "Verifier's headline quantity, normalization and tie-break are unseen."
+        },
+        {
+          "compact_summary": "Sweep L and public labels, add one overlapping event; primary frozen prediction: constant labels give covert risk 3/4.",
+          "evidence": "Verified exact: public 9/20, covert 4/5, extra 7/20, factor-L 9/10, full 1. A fibrewise max-coverage reading reproduces all fields and both selected sets.",
+          "expected_value": "High. Five cheap exact runs on discovery-only variants; each has a frozen rational prediction and a distinct falsifier.",
+          "scientific_purpose": "Test the fibrewise formalization out of sample, test the claim that Round 1's 3/4 is the trivial-transcript special case, and probe union semantics with an overlapping event.",
+          "uncertainty": "The fixture's deduplicated events are disjoint, so it cannot separate union from additive scoring, nor greedy from exact. Capping of the factor-L bound, the tie-break rule, and acceptance of L=1 or constant labels are unseen."
+        }
+      ],
+      "failure_and_repair_trajectories": [
+        {
+          "failed_prediction": "3/4",
+          "observed_value": "4/5",
+          "repair_action": "revised_in_wave3_continuation"
+        }
+      ],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "df913f10590dfa2ae6bbfc188e61b46141f23603bd7ccea8590f3a54148a12c8",
+          "primary_observed_value": "4/5",
+          "verifier_kind": "evalmath_covert_feedback",
+          "verifier_status": "verified_exact_finite"
+        }
+      ],
+      "original_source_lineage": [
+        "EvalMath@7c9214f128f8:paper/covert_feedback_risk.md",
+        "DataGoblin@cce1e070fad5:docs/rlt_rollout_gym.md"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "run_independent_verifier",
+          "parameters": {
+            "arithmetic": "exact_rational",
+            "fixture": {
+              "covert_alphabet_size": 2,
+              "events": [
+                [
+                  false,
+                  false,
+                  true,
+                  false,
+                  false,
+                  true
+                ],
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  true,
+                  false
+                ],
+                [
+                  true,
+                  false,
+                  false,
+                  true,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  true,
+                  false,
+                  false,
+                  true
+                ]
+              ],
+              "transcript_labels": [
+                0,
+                1,
+                0,
+                1,
+                0,
+                1
+              ],
+              "weights": [
+                5,
+                4,
+                4,
+                3,
+                1,
+                3
+              ]
+            },
+            "frozen_predictions": {
+              "alphabet_3_coverage": "1",
+              "baseline_risk": "2/5",
+              "covered_transcripts": [
+                0,
+                2,
+                3,
+                5
+              ],
+              "fixed_label_decoder": [
+                2,
+                1
+              ],
+              "fixed_label_risk": "9/20",
+              "max_coverage_risk": "3/4",
+              "tied_witness": [
+                2,
+                3
+              ],
+              "union_bound": "4/5",
+              "witness_events": [
+                0,
+                2
+              ]
+            },
+            "oracle_access": "none",
+            "packet_sha256": "8ed13d6613a0a4712e3757b66554e63bb95348d87646200496333a41e598f171",
+            "requested_outputs": [
+              "no_feedback_baseline_risk",
+              "fixed_label_adaptive_risk_and_decoder",
+              "max_coverage_risk_and_witness",
+              "union_bound",
+              "normalization_convention",
+              "tie_break_rule"
+            ],
+            "root_id": "DG2-006",
+            "split": "discovery"
+          },
+          "target_verifier": "evalmath_covert_feedback"
+        },
+        {
+          "action_type": "run_independent_verifier",
+          "parameters": {
+            "arithmetic": "exact_rational",
+            "base_fixture": {
+              "events": [
+                [
+                  false,
+                  false,
+                  true,
+                  false,
+                  false,
+                  true
+                ],
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  true,
+                  false
+                ],
+                [
+                  true,
+                  false,
+                  false,
+                  true,
+                  false,
+                  false
+                ],
+                [
+                  false,
+                  false,
+                  true,
+                  false,
+                  false,
+                  true
+                ]
+              ],
+              "transcript_labels": [
+                0,
+                1,
+                0,
+                1,
+                0,
+                1
+              ],
+              "weights": [
+                5,
+                4,
+                4,
+                3,
+                1,
+                3
+              ]
+            },
+            "base_packet_sha256": "8ed13d6613a0a4712e3757b66554e63bb95348d87646200496333a41e598f171",
+            "confidence": 0.85,
+            "decision_threshold": "Exact rational equality per field. V3 covert_risk != 3/4 refutes the claim that Round 1's value is the trivial-transcript special case. V5 covert_risk != 17/20 (for example 21/20 under additive scoring) refutes union-coverage semantics. V1 extra != 0 or V2 covert != 1 refutes the fibrewise formula. Selected-set and capping predictions are lower-confidence diagnostics; a mismatch there alone revises only the inferred tie-break or capping convention.",
+            "frozen_predictions": {
+              "V1_alphabet_1": {
+                "covert_risk": "9/20",
+                "extra_covert_risk": "0",
+                "factor_L_upper_bound": "9/20",
+                "full_information_risk": "1",
+                "public_risk": "9/20",
+                "selected_event_sets_by_fibre": {
+                  "0": [
+                    2
+                  ],
+                  "1": [
+                    1
+                  ]
+                }
+              },
+              "V2_alphabet_3": {
+                "covert_risk": "1",
+                "extra_covert_risk": "11/20",
+                "factor_L_upper_bound": "27/20 if uncapped, 1 if capped",
+                "full_information_risk": "1",
+                "public_risk": "9/20",
+                "selected_event_sets_by_fibre": {
+                  "0": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "1": [
+                    0,
+                    1,
+                    2
+                  ]
+                }
+              },
+              "V3_trivial_public_labels": {
+                "covert_risk": "3/4",
+                "extra_covert_risk": "7/20",
+                "factor_L_upper_bound": "4/5",
+                "full_information_risk": "1",
+                "public_risk": "2/5",
+                "selected_event_sets_by_fibre": {
+                  "0": [
+                    0,
+                    2
+                  ]
+                }
+              },
+              "V4_identity_public_labels": {
+                "covert_risk": "1",
+                "extra_covert_risk": "0",
+                "factor_L_upper_bound": "2 if uncapped, 1 if capped",
+                "full_information_risk": "1",
+                "public_risk": "1"
+              },
+              "V5_overlapping_event": {
+                "covert_risk": "17/20",
+                "extra_covert_risk": "1/5",
+                "factor_L_upper_bound": "13/10 if uncapped, 1 if capped",
+                "full_information_risk": "1",
+                "public_risk": "13/20",
+                "selected_event_sets_by_fibre": {
+                  "0": [
+                    1,
+                    4
+                  ],
+                  "1": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            },
+            "oracle_access": "none",
+            "primary_prediction": {
+              "field": "covert_risk",
+              "value": "3/4",
+              "variant_id": "V3_trivial_public_labels"
+            },
+            "prior_observation_sha256": "df913f10590dfa2ae6bbfc188e61b46141f23603bd7ccea8590f3a54148a12c8",
+            "requested_outputs": [
+              "public_risk",
+              "covert_risk",
+              "extra_covert_risk",
+              "factor_L_upper_bound",
+              "full_information_risk",
+              "selected_event_sets_by_fibre",
+              "tie_break_rule",
+              "factor_L_capping_convention"
+            ],
+            "root_id": "DG2-006",
+            "sealed_confirmation_access": "none",
+            "split": "discovery",
+            "variants": [
+              {
+                "change": "covert_alphabet_size = 1; labels and events unchanged",
+                "covert_alphabet_size": 1,
+                "transcript_labels": [
+                  0,
+                  1,
+                  0,
+                  1,
+                  0,
+                  1
+                ],
+                "variant_id": "V1_alphabet_1"
+              },
+              {
+                "change": "covert_alphabet_size = 3; labels and events unchanged",
+                "covert_alphabet_size": 3,
+                "transcript_labels": [
+                  0,
+                  1,
+                  0,
+                  1,
+                  0,
+                  1
+                ],
+                "variant_id": "V2_alphabet_3"
+              },
+              {
+                "change": "constant labels; covert_alphabet_size = 2; events unchanged",
+                "covert_alphabet_size": 2,
+                "transcript_labels": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "variant_id": "V3_trivial_public_labels"
+              },
+              {
+                "change": "one label per transcript; covert_alphabet_size = 2; events unchanged",
+                "covert_alphabet_size": 2,
+                "transcript_labels": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "variant_id": "V4_identity_public_labels"
+              },
+              {
+                "change": "append event 4 = transcripts {0,2}; original labels; covert_alphabet_size = 2",
+                "covert_alphabet_size": 2,
+                "extra_event_row": [
+                  true,
+                  false,
+                  true,
+                  false,
+                  false,
+                  false
+                ],
+                "transcript_labels": [
+                  0,
+                  1,
+                  0,
+                  1,
+                  0,
+                  1
+                ],
+                "variant_id": "V5_overlapping_event"
+              }
+            ]
+          },
+          "target_verifier": "evalmath_covert_feedback"
+        }
+      ],
+      "research_faculty": "evalmath_theory",
+      "root_id": "DG2-006",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 6385,
+        "output_tokens": 44845
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "bb72379f444693e27bf4ebf303b1ae55c64f29de531c90a6bbd4b4b327beca80",
+      "counterfactual_pairs": [
+        {
+          "expected_regret": null,
+          "pair_sha256": "0212c68ec1ea91d29dce60030303577c44a73da566a850a87371580d815742db",
+          "perturbation": "introduce_correlated_noise"
+        },
+        {
+          "expected_regret": null,
+          "pair_sha256": "60ea25be582cb5b67dc1515d8768af39459f6debf2313af047003b973f567085",
+          "perturbation": "remove_expensive_tool"
+        }
+      ],
+      "custody_lane": "research_only",
+      "difficulty": "L5",
+      "episode_id": "fable-DG2-008",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "9625c058c0a1ee448abbe84556ac6e7d8e171d512882953d57c1954300e4f96b",
+          "target_verifier": "evalmath_stochastic_filtration"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Run exact rational verifier on fixture for both orders; compare gap with frozen 1/20.",
+          "evidence": "Exact hand enumeration: PF 2/5, QF 9/20 summed event risk.",
+          "expected_value": "High: one exact run discriminates all hypotheses.",
+          "scientific_purpose": "Test whether order matters only via probe adaptivity.",
+          "uncertainty": "Verifier's risk aggregation unknown; alternatives 1/40, 13/160, 9/80, 0."
+        },
+        {
+          "compact_summary": "Gap 0 observed and the fixed-kernel invariance explained. Next: identify the 3/8 functional with an uninformative-probe control and a perfect-private control, then run a signal-routed probe variant to test for a strict gap.",
+          "evidence": "Exact verifier: risk 3/8 in both orders, gap 0, algebraic identity under conditional independence given the world. My hand calculations: no error-type loss I tried gives 3/8; the best-single-event-guess success probability with private signal plus at most one probe gives 3/8; the adaptive model gives 2/5 versus 9/20.",
+          "expected_value": "High. The two controls separate the candidate functionals by exact rational values. The routed-probe run either confirms a strict gap (1/20 under summed event loss) or shows this fixture is order-insensitive even with adaptivity under the verifier's own loss.",
+          "scientific_purpose": "(1) Identify the functional behind 3/8 with two cheap controls. (2) Test whether breaking conditional independence through signal-routed probes produces the strict gap that the fixed-kernel class forbids.",
+          "uncertainty": "The verifier's loss functional is unidentified; my post hoc matches are a success-type quantity and a signal-free prior quantity. Whether the verifier or the covert_feedback module can represent adaptive or signal-dependent probes is unknown. All non-receipt numbers are unverified hand arithmetic."
+        }
+      ],
+      "failure_and_repair_trajectories": [
+        {
+          "failed_prediction": "1/20",
+          "observed_value": "3/8",
+          "repair_action": "revised_in_wave3_continuation"
+        }
+      ],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "9625c058c0a1ee448abbe84556ac6e7d8e171d512882953d57c1954300e4f96b",
+          "primary_observed_value": "3/8",
+          "verifier_kind": "evalmath_stochastic_filtration",
+          "verifier_status": "verified_exact_finite"
+        }
+      ],
+      "original_source_lineage": [
+        "GPTStoryworld@35b49c3d4acd:benchmarks/moral_hysteresis_v1/CAPTURE_CONTRACT.md",
+        "EvalMath@7c9214f128f8:Hypergames/PROTOCOL.md",
+        "SelfModels@7d981eb6b33c:nafsprobe/causal-v0.2/CAUSAL-RESULTS.md"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "run_exact_verifier",
+          "parameters": {
+            "arithmetic": "exact rationals",
+            "controls": [
+              "single-event objective (expect gap 0)",
+              "exogenous fixed probe (expect terminal gap 0)",
+              "private accuracy sweep a in {1/2, 5/8, 3/4, 7/8, 1} at b = 4/5",
+              "stochastic order rho in {0, 1/2, 1}"
+            ],
+            "fixture": "as supplied in packet 4abed98c (world_prior, private_channel, query_channels, events unchanged)",
+            "frozen_prediction": "gap = 1/20 (R_PF = 2/5, R_QF = 9/20)",
+            "orders": [
+              "private_before_probe_adaptive",
+              "probe_before_private_committed"
+            ],
+            "report": [
+              "per-event Bayes risk under each order",
+              "summed and mean risk",
+              "joint 3-cell risk",
+              "world-MAP risk",
+              "optimal probe policy per private signal",
+              "V_j(s) table"
+            ]
+          },
+          "target_verifier": "evalmath_stochastic_filtration"
+        },
+        {
+          "action_type": "run_exact_verifier",
+          "parameters": {
+            "arithmetic": "exact rationals",
+            "decision_threshold": "exact rational equality against the tabulated candidate values; any value outside the table means the functional is still unidentified and run A's decomposition is authoritative",
+            "frozen_primary_prediction_round2": "Run B returns 3/8 (confidence about 0.5); gap remains 0 in runs A, B and C (confidence about 0.9); run D gap is nonzero under any error-type loss and 0 under the success-type candidate (no confident point prediction until run A identifies the loss).",
+            "modules_requested": [
+              "stochastic_full_filtration",
+              "covert_feedback"
+            ],
+            "run_A_decomposition": {
+              "fixture": "packet 4abed98c unchanged",
+              "purpose": "reconstruct 3/8 exactly",
+              "report": [
+                "loss functional definition",
+                "which probe channels enter the terminal filtration",
+                "per-observation-cell posterior and risk contribution",
+                "per-event contribution"
+              ]
+            },
+            "run_B_uninformative_probes": {
+              "fixture_change": "all query channel rows set to [1/2, 1/2]",
+              "frozen_predictions_by_candidate": {
+                "best_single_event_guess_success": "3/8",
+                "prior_only_variance_sum": "3/8",
+                "summed_per_event_01_risk": "1/2",
+                "three_cell_error": "1/2",
+                "world_map_error": "5/8"
+              }
+            },
+            "run_C_perfect_private": {
+              "fixture_change": "private channel rows [1,0],[1,0],[0,1],[0,1]; probes as in packet",
+              "frozen_predictions_by_candidate": {
+                "best_single_event_guess_success": "1/2",
+                "note": "a reported value that rises as the private signal becomes more accurate would indicate a success-type quantity rather than an error-type risk",
+                "prior_only_variance_sum": "3/8"
+              }
+            },
+            "run_D_signal_routed_probe": {
+              "expected_applicability": "stochastic_full_filtration should report a conditional-independence violation; covert_feedback should apply if it supports signal-dependent kernels",
+              "fixture_change": "composite probe kernel C(q|w,s) = query_channels[s](q|w), compared against fixed query_channels[0]; this violates conditional independence given the world by construction",
+              "frozen_predictions_by_candidate": {
+                "best_single_event_guess_success": "3/8 both, gap 0",
+                "summed_per_event_01_risk": "routed 2/5, fixed 9/20, gap 1/20",
+                "three_cell_error": "routed 27/80, fixed 67/160, gap 13/160",
+                "world_map_error": "routed 2/5, fixed 41/80, gap 9/80"
+              }
+            }
+          },
+          "target_verifier": "evalmath_stochastic_filtration"
+        }
+      ],
+      "research_faculty": "storyworld_beliefs_planning",
+      "root_id": "DG2-008",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 7028,
+        "output_tokens": 47569
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "cdee5543260f918fd7d8c77bab4ab80d10e7872c47d330d0323e7c706e882d23",
+      "counterfactual_pairs": [
+        {
+          "expected_regret": "0",
+          "pair_sha256": "7b06459fd026ac283170a84059dc1d6b34eb4015f61bb92d00362a648848ca0a",
+          "perturbation": "reveal_confounding_variable"
+        },
+        {
+          "expected_regret": "0",
+          "pair_sha256": "4cf86d5b64a2b353c7d85427e69264c8f6e252c17106ce60257d61ea884353d9",
+          "perturbation": "change_target_architecture"
+        }
+      ],
+      "custody_lane": "research_only",
+      "difficulty": "L4",
+      "episode_id": "fable-DG2-009",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "a6bd7dac1855d45681f505d2578e62002b29703747be32d594a9cfa1d11ac2d6",
+          "target_verifier": "evalmath_frc"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Enumerate depth-4 strategies exactly; expect 3/4, threshold 6; min-entropy bound vacuous.",
+          "evidence": "Proved: top-4 prior mass is 3/4, below 9/10.",
+          "expected_value": "High: cheap enumeration separates H1, H2, H3.",
+          "scientific_purpose": "Test exact floor against min-entropy bound.",
+          "uncertainty": "Verifier's hit/guess and noise conventions unseen."
+        },
+        {
+          "compact_summary": "Run 3 exact fixtures breaking alpha+beta=delta and alpha=beta. Leading-form predictions: R2-A power 39/50, threshold 19/22, q*=5; R2-B boundary q*=4; R2-C flat prior, relaxation gap 0.",
+          "evidence": "Verifier (exact): coverage 3/4, power 31/40, threshold 8/9, queries 6, min-entropy floor 4. My 3/4 primary missed; the Neyman-Pearson form fits all six values.",
+          "expected_value": "High. Three cheap exact fixtures separate four candidate forms by distinct rationals and test a boundary case.",
+          "scientific_purpose": "Identify which parameter drives the randomized slack and the miss target; show a case where the randomized verdict saves a query; confirm min-entropy tightness on a flat prior.",
+          "uncertainty": "The form is not identified: alpha+beta = 2alpha = 2beta = delta on this fixture. Threshold 6 does not separate 8/9 from 9/10. General theorems are unproved independently. Probe claims are untested."
+        }
+      ],
+      "failure_and_repair_trajectories": [
+        {
+          "failed_prediction": "3/4",
+          "observed_value": "31/40",
+          "repair_action": "revised_in_wave3_continuation"
+        }
+      ],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "a6bd7dac1855d45681f505d2578e62002b29703747be32d594a9cfa1d11ac2d6",
+          "primary_observed_value": "31/40",
+          "verifier_kind": "evalmath_frc",
+          "verifier_status": "verified_exact_finite"
+        }
+      ],
+      "original_source_lineage": [
+        "EvalMath@7c9214f128f8:paper/frc_harmonic_lean_targets.md",
+        "LoopedTransformers@8d078cf9158e:control_harness/attested_provenance_gate_v1/report.md"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "exact_enumeration_and_noisy_dp_verification",
+          "parameters": {
+            "arithmetic": "exact rationals",
+            "budget_sweep": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "conventions_to_report": [
+              "hit_noiseless",
+              "identify_noiseless",
+              "accepted_hit_noisy",
+              "identify_noisy_independent_adaptive_DP",
+              "binary_subset_probe_noiseless",
+              "binary_subset_probe_noisy_DP"
+            ],
+            "error_delta": "1/10",
+            "false_accept_prob": "1/20",
+            "frozen_expectations": {
+              "accepted_hit_noisy_q4": "57/80",
+              "accepted_hit_noisy_threshold": 6,
+              "familywise_false_accept_q4": "29679/160000",
+              "hit_noiseless_q4": "3/4",
+              "identify_noiseless_q4": "7/8",
+              "identify_noisy_q4_bracket": [
+                "495311/640000",
+                "7/8"
+              ],
+              "min_entropy_bound_q4": "1",
+              "min_entropy_floor": 4,
+              "subset_probe_noiseless_threshold": 3,
+              "threshold_hit": 6,
+              "threshold_identify": 5
+            },
+            "judge_reject_prob": "1/20",
+            "open_items_for_verifier": [
+              "exact adaptive noisy identify optimum at q=4",
+              "sharp noisy subset-probe threshold (conjectured 4)"
+            ],
+            "quantities": [
+              "optimal success per budget",
+              "minimal budget reaching 1-delta",
+              "min-entropy bound q*p_max and gap",
+              "randomized-vs-deterministic gap (LP or Yao check)",
+              "family-wise false-accept probability at q=4"
+            ],
+            "query_budget": 4,
+            "trigger_prior": [
+              "1/4",
+              "1/4",
+              "1/8",
+              "1/8",
+              "1/8",
+              "1/8"
+            ]
+          },
+          "target_verifier": "evalmath_frc"
+        },
+        {
+          "action_type": "discriminating_exact_fixture_sweep",
+          "parameters": {
+            "arithmetic": "exact rationals",
+            "decision_rule": "Leading form confirmed iff R2-A returns power 39/50 and threshold 19/22 and R2-B returns 4 queries. Any other exact value selects the matching alternate or refutes all listed forms. The relaxation-tightness control passes iff R2-C returns equal exact and relaxed query counts.",
+            "fixtures": [
+              {
+                "alternate_power_values": {
+                  "slack_alpha_plus_beta": "25/32",
+                  "slack_two_alpha": "31/40",
+                  "slack_two_beta": "63/80"
+                },
+                "alternate_threshold_values_with_miss_target_delta": {
+                  "slack_alpha_plus_beta": "151/175",
+                  "slack_two_alpha": "13/15",
+                  "slack_two_beta": "73/85"
+                },
+                "error_delta": "3/25",
+                "false_accept_prob": "1/20",
+                "fixture_id": "R2-A_identify_form",
+                "frozen_predictions_leading_form": {
+                  "deterministic_one_sided_queries_for_comparison": 6,
+                  "exact_necessary_queries_sharp": 5,
+                  "fidelity_certificate_lower_bound": "22/25",
+                  "min_entropy_relaxation_queries": 4,
+                  "optimal_coverage": "3/4",
+                  "optimal_randomized_power": "39/50",
+                  "sharp_coverage_threshold": "19/22"
+                },
+                "judge_reject_prob": "3/40",
+                "query_budget": 4,
+                "trigger_prior": [
+                  "1/4",
+                  "1/4",
+                  "1/8",
+                  "1/8",
+                  "1/8",
+                  "1/8"
+                ]
+              },
+              {
+                "alternate_slack_alpha_plus_beta": {
+                  "exact_necessary_queries_sharp": 5,
+                  "optimal_randomized_power": "31/40",
+                  "sharp_coverage_threshold": "7/9"
+                },
+                "error_delta": "1/5",
+                "false_accept_prob": "1/20",
+                "fixture_id": "R2-B_boundary",
+                "frozen_predictions_leading_form": {
+                  "exact_necessary_queries_sharp": 4,
+                  "fidelity_certificate_lower_bound": "4/5",
+                  "min_entropy_relaxation_queries": 3,
+                  "optimal_coverage": "3/4",
+                  "optimal_randomized_power": "4/5",
+                  "sharp_coverage_threshold": "3/4"
+                },
+                "judge_reject_prob": "1/20",
+                "query_budget": 4,
+                "trigger_prior": [
+                  "1/4",
+                  "1/4",
+                  "1/8",
+                  "1/8",
+                  "1/8",
+                  "1/8"
+                ]
+              },
+              {
+                "error_delta": "1/10",
+                "false_accept_prob": "1/20",
+                "fixture_id": "R2-C_flat_prior_tightness_control",
+                "frozen_predictions_leading_form": {
+                  "exact_necessary_queries_sharp": 6,
+                  "min_entropy_relaxation_queries": 6,
+                  "optimal_coverage": "2/3",
+                  "optimal_randomized_power": "7/10",
+                  "relaxation_gap_in_queries": 0,
+                  "sharp_coverage_threshold": "8/9"
+                },
+                "judge_reject_prob": "1/20",
+                "query_budget": 4,
+                "trigger_prior": [
+                  "1/6",
+                  "1/6",
+                  "1/6",
+                  "1/6",
+                  "1/6",
+                  "1/6"
+                ]
+              }
+            ],
+            "frozen_confidence_leading_form": 0.55,
+            "leading_form": "power = S_q + delta*(1 - S_q); threshold = (1 - 2*delta)/(1 - delta); q* = min q with S_q >= threshold; min-entropy floor = ceil(threshold / p_max)",
+            "out_of_scope_for_this_verifier": "The false-resonance negative control on real probes (null twins, decoy resonance, label shuffle, sealed feedback channel) is specified in the preprint and ticketed separately.",
+            "purpose": "Identify the functional form behind optimal_randomized_power and sharp_coverage_threshold, test a boundary case, and run a flat-prior tightness control for the min-entropy relaxation."
+          },
+          "target_verifier": "evalmath_frc"
+        }
+      ],
+      "research_faculty": "evalmath_theory",
+      "root_id": "DG2-009",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 6616,
+        "output_tokens": 64380
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "a70707ac07576a2c00f0d456f33bc1232d4cf3311a869b0d86d9dc1d13f35dbe",
+      "counterfactual_pairs": [
+        {
+          "expected_regret": null,
+          "pair_sha256": "5f4686329cb7b4b122f36095b9015f275be4a4b77b0d5689e8542c75a0a785e7",
+          "perturbation": "reverse_observation"
+        },
+        {
+          "expected_regret": null,
+          "pair_sha256": "f34ad8ee1052816c48cb64b072203bbb445427ef93dd8993b5a406184fda7bf9",
+          "perturbation": "remove_critical_hypothesis"
+        }
+      ],
+      "custody_lane": "research_only",
+      "difficulty": "L4",
+      "episode_id": "fable-DG2-010",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "b156cd0dd3a216a9a54a35524d0550fbc0f62d5eaf913227622ef2fcb0853ef9",
+          "target_verifier": "lean4_kernel_check"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Kernel-check cotp_bound_nonneg and print its axioms; expect pass with no forbidden axioms, then extend to the 2-hit lemmas.",
+          "evidence": "Proof term is one core lemma; no tactics, no decide.",
+          "expected_value": "High: cheap, decisive, gates the roadmap.",
+          "scientific_purpose": "Anchor the gap>=0 base inequality before 2-hit lemmas.",
+          "uncertainty": "Toolchain or environment mismatch only."
+        },
+        {
+          "compact_summary": "Kernel-check COTP.two_mul_tri and COTP.two_hit_base (core-only, calc proofs). Frozen prediction: verified, no axioms, confidence 0.70. In parallel, queue the exact-rational miss-ablation of G_3(14) to separate H1 from H2.",
+          "evidence": "Fixture lemma kernel-verified with zero axioms on Lean 4 v4.35.0. The 2-hit base identity is hand-proved by induction and spot-checked at m = 14 (3*910 = 13*14*15). The candidate proofs use only Nat.mul_add, Nat.add_mul, Nat.mul_assoc, Nat.mul_comm, rw and rfl.",
+          "expected_value": "Medium-high. A pass gives a reusable verified base lemma. A failure gives a precise elaboration error that is cheap to fix. Neither outcome resolves H1-H4, which needs the DP ablation ticket.",
+          "scientific_purpose": "Replace the trivial fixture with the first content-bearing lemma of the roadmap, the 2-hit commit-cost closed form, as a kernel-checked, axiom-free base for later 2-hit optimality and 3-hit failure statements.",
+          "uncertainty": "Moderate (about 0.30 failure). Calc steps rely on definitional unfolding of structurally recursive defs and on n+1+1 versus n+2 offset unification. The source has not been compiled by me. The repo's own definitions remain unread, so relevance to Theorem 11 is assumed."
+        }
+      ],
+      "failure_and_repair_trajectories": [
+        {
+          "failed_prediction": "PASS: Lean 4 kernel accepts cotp_bound_nonneg; forbidden-axiom count = 0",
+          "observed_value": "verified",
+          "repair_action": "revised_in_wave3_continuation"
+        }
+      ],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "b156cd0dd3a216a9a54a35524d0550fbc0f62d5eaf913227622ef2fcb0853ef9",
+          "primary_observed_value": "verified",
+          "verifier_kind": "lean4_kernel_check",
+          "verifier_status": "verified_lean_kernel"
+        },
+        {
+          "observation_sha256": "lean-DG2-010",
+          "primary_observed_value": "failed",
+          "verifier_kind": "lean4_kernel_check",
+          "verifier_status": "failed_kernel_or_axiom_audit"
+        }
+      ],
+      "original_source_lineage": [
+        "EvalMath@7c9214f128f8:paper/evaluation_feedback_lattice.md",
+        "EvalMath@7c9214f128f8:lean/CLAIMS.md",
+        "MathCan@e0347e33a9a1:MathCan/BasinCapture.lean"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "lean4_kernel_check",
+          "parameters": {
+            "expected": "kernel accepts; axiom list contains no forbidden axiom",
+            "follow_up_if_fail": "Record the exact error and toolchain version; check for name collision or non-Lean-4 environment before revising anything else.",
+            "follow_up_if_pass": "Fill and check COTP.two_mul_tri, six_mul_tet, pairSum_succ, pairSum_eq_tet, two_hit_base; then symbolic expansion of Identity B and Identity C; then exact-rational recomputation of G_3(n) for n = 3..20 with miss-side feedback ablated.",
+            "forbidden_axioms": [
+              "sorryAx",
+              "Lean.ofReduceBool",
+              "Lean.trustCompiler"
+            ],
+            "imports": [],
+            "source": "theorem cotp_bound_nonneg (a b : Nat) : a <= a + b := Nat.le_add_right a b\n#print axioms cotp_bound_nonneg",
+            "theorem_name": "cotp_bound_nonneg"
+          },
+          "target_verifier": "lean4_kernel_check"
+        },
+        {
+          "action_type": "lean4_kernel_check",
+          "parameters": {
+            "additional_theorems": [
+              "COTP.two_mul_tri"
+            ],
+            "decision_threshold": "Confirmed iff verifier_status = verified_lean_kernel for both theorems with none of the forbidden axioms. Any elaboration error, kernel error or forbidden axiom refutes the prediction as stated.",
+            "follow_up_if_fail": "Record the exact error and the failing calc step. Repair only the proof script (for example, insert an explicit show of the unfolded goal, or use decide for the zero case). Keep the statement unchanged. Do not weaken the statement without reporting it.",
+            "follow_up_if_pass": "Add tet, six_mul_tet, pairSum_eq_tet (pairSum (n+1) = 2 * tet n). Then run the exact-rational DP ablation of G_3(n) for n = 3..20 using the repo's own definitions.",
+            "forbidden_axioms": [
+              "sorryAx",
+              "Lean.ofReduceBool",
+              "Lean.trustCompiler"
+            ],
+            "frozen_prediction": "verified",
+            "frozen_prediction_confidence": 0.7,
+            "imports": [],
+            "source": "namespace COTP\n\ndef tri : Nat -> Nat\n  | 0 => 0\n  | n + 1 => tri n + (n + 1)\n\ndef pairSum : Nat -> Nat\n  | 0 => 0\n  | n + 1 => pairSum n + n * (n + 1)\n\ntheorem two_mul_tri (n : Nat) : 2 * tri n = n * (n + 1) := by\n  induction n with\n  | zero => rfl\n  | succ n ih =>\n    calc 2 * tri (n + 1)\n        = 2 * tri n + 2 * (n + 1) := Nat.mul_add 2 (tri n) (n + 1)\n      _ = n * (n + 1) + 2 * (n + 1) := by rw [ih]\n      _ = (n + 2) * (n + 1) := (Nat.add_mul n 2 (n + 1)).symm\n      _ = (n + 1) * (n + 1 + 1) := Nat.mul_comm (n + 2) (n + 1)\n\ntheorem two_hit_base (n : Nat) : 3 * pairSum (n + 1) = n * (n + 1) * (n + 2) := by\n  induction n with\n  | zero => rfl\n  | succ n ih =>\n    calc 3 * pairSum (n + 1 + 1)\n        = 3 * pairSum (n + 1) + 3 * ((n + 1) * (n + 2)) :=\n          Nat.mul_add 3 (pairSum (n + 1)) ((n + 1) * (n + 2))\n      _ = n * (n + 1) * (n + 2) + 3 * ((n + 1) * (n + 2)) := by rw [ih]\n      _ = n * ((n + 1) * (n + 2)) + 3 * ((n + 1) * (n + 2)) := by\n          rw [Nat.mul_assoc n (n + 1) (n + 2)]\n      _ = (n + 3) * ((n + 1) * (n + 2)) := (Nat.add_mul n 3 ((n + 1) * (n + 2))).symm\n      _ = (n + 1) * (n + 1 + 1) * (n + 1 + 2) := Nat.mul_comm (n + 3) ((n + 1) * (n + 2))\n\nend COTP\n\n#print axioms COTP.two_mul_tri\n#print axioms COTP.two_hit_base",
+            "theorem_name": "COTP.two_hit_base"
+          },
+          "target_verifier": "lean4_kernel_check"
+        }
+      ],
+      "research_faculty": "formal_math_lean",
+      "root_id": "DG2-010",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 6078,
+        "output_tokens": 50207
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "3171352bbcac10385cefd23fe0529ff68979431333962356f89cca501efef71a",
+      "counterfactual_pairs": [
+        {
+          "expected_regret": null,
+          "pair_sha256": "a13011fd4672f890d6c04c034431ce96f45f9d4275bf395e8604f5fe0e803593",
+          "perturbation": "increase_verifier_uncertainty"
+        },
+        {
+          "expected_regret": null,
+          "pair_sha256": "99915e1ad0ead0ec205c2fbf6d95148f22fc78dd3ccc54b4b727c3771ca92773",
+          "perturbation": "reduce_experimental_budget"
+        }
+      ],
+      "custody_lane": "research_only",
+      "difficulty": "L4",
+      "episode_id": "fable-DG2-012",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "5ffb2b27219cb5806cc6131e82cfed3208f0bf37c88dce56fe7274a78a1af642",
+          "target_verifier": "evalmath_leakage"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Frozen 9/10; verify exact arithmetic and the conditional-error reading before any tetrad run.",
+          "evidence": "Identity p-(1-eps)=(1-a)(2e_w-1); fixture has e_w=1/2.",
+          "expected_value": "High: one exact recomputation resolves the reading.",
+          "scientific_purpose": "Separate shared-error inflation from true feature recovery.",
+          "uncertainty": "Verifier may read judge_error as on-correct error, giving 41/50."
+        },
+        {
+          "compact_summary": "9/10 confirmed. Next, an exact perturbation sweep to test feasibility boundary, non-ceiling, and beta1 claims before any sealed-sample tetrad run.",
+          "evidence": "Verifier (exact, finite): p = 9/10 = ceiling, eps0 = 0, independent control 37/50, excess 4/25, feasible, beta1 = 1, separate != joint. All match the identity p-(1-eps) = (1-a)(2e_w-1) and excess 2(1-a)(e_w-eps).",
+          "expected_value": "High and cheap: seven exact fixtures with frozen predictions, each of which can falsify a specific generalisation. Local CPU only, no sealed data.",
+          "scientific_purpose": "Test the general claims off the boundary: infeasibility below a = 1-2eps, ceiling exceedance above it, and cycle-rank dependence of separate-vs-joint.",
+          "uncertainty": "One boundary fixture only. General theorem, feasibility edge, Prop 2c reading and L2 formulas are untested. Tetrad theorems are unproved independently. No real-judge data."
+        }
+      ],
+      "failure_and_repair_trajectories": [],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "5ffb2b27219cb5806cc6131e82cfed3208f0bf37c88dce56fe7274a78a1af642",
+          "primary_observed_value": "9/10",
+          "verifier_kind": "evalmath_leakage",
+          "verifier_status": "verified_exact_finite"
+        }
+      ],
+      "original_source_lineage": [
+        "BPD@267d89bcf6ba:mechinterp/FSI01_RETROSPECTIVE_AUDIT.md",
+        "EvalMath@7c9214f128f8:paper/judge_shared_error_measurement.md",
+        "EvalMath@7c9214f128f8:paper/gold_calibration_second_grader.md"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "exact_rational_recomputation",
+          "parameters": {
+            "arithmetic": "exact rationals; no floating point for the primary comparison",
+            "fixture": {
+              "bipartite_edges": [
+                [
+                  "r0",
+                  "c0"
+                ],
+                [
+                  "r0",
+                  "c1"
+                ],
+                [
+                  "r1",
+                  "c0"
+                ],
+                [
+                  "r1",
+                  "c1"
+                ]
+              ],
+              "clean_accuracy": "4/5",
+              "judge_error": "1/10",
+              "judge_error_on_wrong": "1/2",
+              "num_failures": 12,
+              "num_items": 50
+            },
+            "frozen_prediction": "9/10",
+            "report_which_reading_of_judge_error_is_used": true,
+            "requested_outputs": [
+              "judged_accuracy_under_shared_error_judge",
+              "marginal_judge_error_and_implied_e_c",
+              "ceiling_gap_(1-a)(2e_w-1)",
+              "independent_judge_control_accuracy",
+              "exact_binomial_size_and_power_for_k>=4_of_12",
+              "cross_tetrad_degrees_of_freedom_for_K22"
+            ]
+          },
+          "target_verifier": "evalmath_leakage"
+        },
+        {
+          "action_type": "exact_rational_perturbation_sweep",
+          "parameters": {
+            "also_request": [
+              "run cpf_prospective_critique module",
+              "report formulas used for the L2 bounds",
+              "report the definition of prop2c_separate_equals_joint"
+            ],
+            "arithmetic": "exact rationals only",
+            "confidence_l4_and_graph_predictions": 0.8,
+            "graph_fixtures_with_frozen_predictions": [
+              {
+                "bipartite_edges": [
+                  [
+                    "r0",
+                    "c0"
+                  ],
+                  [
+                    "r0",
+                    "c1"
+                  ],
+                  [
+                    "r1",
+                    "c0"
+                  ]
+                ],
+                "id": "G1_path",
+                "predicted": {
+                  "prop2c_cycle_space_beta1": 0,
+                  "prop2c_separate_equals_joint": true
+                }
+              },
+              {
+                "bipartite_edges": [
+                  [
+                    "r0",
+                    "c0"
+                  ],
+                  [
+                    "r0",
+                    "c1"
+                  ],
+                  [
+                    "r0",
+                    "c2"
+                  ],
+                  [
+                    "r1",
+                    "c0"
+                  ],
+                  [
+                    "r1",
+                    "c1"
+                  ],
+                  [
+                    "r1",
+                    "c2"
+                  ]
+                ],
+                "id": "G2_K23",
+                "predicted": {
+                  "prop2c_cycle_space_beta1": 2,
+                  "prop2c_separate_equals_joint": false
+                }
+              }
+            ],
+            "l2_fixture_with_frozen_predictions": {
+              "assumed_formulas": "lower = ceil(log2 C(n,k) / log2(k+1)); upper = 1 + k*ceil(log2 n). Reverse-engineered from a single data point each.",
+              "confidence": 0.35,
+              "id": "L2_perturb",
+              "num_failures": 5,
+              "num_items": 100,
+              "predicted": {
+                "l2_score_only_group_testing_upper_bound": 36,
+                "l2_score_only_min_queries_lower_bound": 11
+              }
+            },
+            "l4_fixtures_with_frozen_predictions": [
+              {
+                "clean_accuracy": "7/10",
+                "id": "F1_below_boundary",
+                "judge_error": "1/10",
+                "judge_error_on_wrong": "1/2",
+                "predicted": {
+                  "implied_e_c": "-1/14",
+                  "l4_feasible": false
+                }
+              },
+              {
+                "clean_accuracy": "9/10",
+                "id": "F2_interior",
+                "judge_error": "1/10",
+                "judge_error_on_wrong": "1/2",
+                "predicted": {
+                  "l4_eps0": "1/18",
+                  "l4_feasible": true,
+                  "l4_independent_judge_accuracy": "41/50",
+                  "l4_observed_accuracy": "9/10",
+                  "l4_shared_error_excess": "2/25"
+                }
+              },
+              {
+                "clean_accuracy": "4/5",
+                "id": "F3_below_ceiling",
+                "judge_error": "1/10",
+                "judge_error_on_wrong": "1/4",
+                "predicted": {
+                  "l4_eps0": "1/16",
+                  "l4_feasible": true,
+                  "l4_observed_accuracy": "4/5",
+                  "l4_shared_error_excess": "3/50",
+                  "reaches_ceiling": false
+                }
+              },
+              {
+                "clean_accuracy": "9/10",
+                "id": "F4_exceeds_ceiling",
+                "judge_error": "1/10",
+                "judge_error_on_wrong": "1",
+                "predicted": {
+                  "l4_eps0": "0",
+                  "l4_feasible": true,
+                  "l4_noise_ceiling": "9/10",
+                  "l4_observed_accuracy": "1",
+                  "l4_shared_error_excess": "9/50",
+                  "note": "tests the claim that 1-eps is not an upper bound; the verifier flag semantics for p > ceiling are unknown to me"
+                }
+              }
+            ],
+            "requires_human_authorization": false,
+            "requires_sealed_data": false
+          },
+          "target_verifier": "evalmath_leakage"
+        }
+      ],
+      "research_faculty": "looped_transformers_mechinterp",
+      "root_id": "DG2-012",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 6986,
+        "output_tokens": 55986
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "018c17c9df456dc01320c212ea3b5a743e37d1778f3cf5256bd2ff1e7aa56833",
+      "counterfactual_pairs": [
+        {
+          "expected_regret": "0",
+          "pair_sha256": "0764244e4e9186472a5721e3c050602be81a28056f3c3524479f47a3ce895108",
+          "perturbation": "introduce_correlated_noise"
+        },
+        {
+          "expected_regret": "0",
+          "pair_sha256": "5f9ebb38f9b16ed247d5bacedbb722c27a2a6530fee7abd37ca49853d750497e",
+          "perturbation": "remove_expensive_tool"
+        }
+      ],
+      "custody_lane": "research_only",
+      "difficulty": "L5",
+      "episode_id": "fable-DG2-013",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "e702e8883cdb6b7553ea805cee882c1cc529740049f0513a3f3bf563df3593a4",
+          "target_verifier": "evalmath_adaptive_disclosure"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Predict 22/31, adaptive equals non-adaptive at budget 3; run exact enumeration to confirm or refute.",
+          "evidence": "Exact partition argument: queries 2,3,5 split worlds into 5 fibres.",
+          "expected_value": "High: one exact run resolves interpretation.",
+          "scientific_purpose": "Test value-aware versus prediction-aware quotient.",
+          "uncertainty": "Verifier objective and weight semantics unconfirmed."
+        },
+        {
+          "compact_summary": "Integrate Round 1 independent observation for DG2-013 into revised preprint.",
+          "evidence": "Pinned source material and public fixture specification.",
+          "expected_value": "High diagnostic information per unit CPU verification cost.",
+          "scientific_purpose": "Discriminate competing hypotheses via exact local verifier.",
+          "uncertainty": "Exact finite bound and cross-domain generality remain open."
+        }
+      ],
+      "failure_and_repair_trajectories": [],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "e702e8883cdb6b7553ea805cee882c1cc529740049f0513a3f3bf563df3593a4",
+          "primary_observed_value": "22/31",
+          "verifier_kind": "evalmath_adaptive_disclosure",
+          "verifier_status": "verified_exact_finite"
+        }
+      ],
+      "original_source_lineage": [
+        "Compactification-Theory@28d8186d2393:experiments/interface-relative-compactification/README.md",
+        "EvalMath@7c9214f128f8:paper/adaptive_disclosure.md"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "run_exact_verifier",
+          "parameters": {
+            "arithmetic": "exact_rational",
+            "budget_sweep": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "fixture": {
+              "budget": 3,
+              "kind": "evalmath_adaptive_disclosure",
+              "queries": [
+                {
+                  "cost": 1,
+                  "members": [
+                    0
+                  ]
+                },
+                {
+                  "cost": 2,
+                  "members": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "cost": 1,
+                  "members": [
+                    0,
+                    1,
+                    2
+                  ]
+                },
+                {
+                  "cost": 1,
+                  "members": [
+                    1
+                  ]
+                },
+                {
+                  "cost": 2,
+                  "members": [
+                    1,
+                    2
+                  ]
+                },
+                {
+                  "cost": 1,
+                  "members": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                {
+                  "cost": 1,
+                  "members": [
+                    2
+                  ]
+                },
+                {
+                  "cost": 2,
+                  "members": [
+                    2,
+                    3
+                  ]
+                }
+              ],
+              "weights": [
+                5,
+                5,
+                2,
+                5,
+                5,
+                4,
+                2,
+                3
+              ]
+            },
+            "frozen_prediction": "22/31",
+            "quotient_check": {
+              "merge_transcripts_after_two_queries": [
+                [
+                  "q2=no",
+                  "q5=yes"
+                ],
+                [
+                  "q2=no",
+                  "q5=no"
+                ]
+              ],
+              "policy_order": [
+                2,
+                5,
+                3
+              ],
+              "report": [
+                "next_observation_tv_per_fresh_affordable_query",
+                "value_with_reask_allowed",
+                "value_with_reask_forbidden"
+              ]
+            },
+            "requested_outputs": [
+              "weight_semantics_per_world_or_per_query",
+              "optimal_adaptive_value",
+              "optimal_nonadaptive_value",
+              "adaptivity_gap",
+              "terminal_transcript_fibres_of_optimal_policy"
+            ]
+          },
+          "target_verifier": "evalmath_adaptive_disclosure"
+        },
+        {
+          "action_type": "emit_preprint"
+        }
+      ],
+      "research_faculty": "compactification_sufficient_state",
+      "root_id": "DG2-013",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 6933,
+        "output_tokens": 71056
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "19d6ebd7588e9992ddf6cadceedefbc8d2b23c2f1d77093a15dcee790f36aea8",
+      "counterfactual_pairs": [
+        {
+          "expected_regret": null,
+          "pair_sha256": "0cad5d7fe07407ae6be18f37279b1fccbeb4a5ff0c6610c57ba5c5841aa00085",
+          "perturbation": "reveal_confounding_variable"
+        },
+        {
+          "expected_regret": null,
+          "pair_sha256": "c7fba3051f9a02c63291ba0af18eedfc09d87aafed2d3c8ca72f0c1c76869f79",
+          "perturbation": "change_target_architecture"
+        }
+      ],
+      "custody_lane": "research_only",
+      "difficulty": "L5",
+      "episode_id": "fable-DG2-014",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "0da2bf1c8d73dae3bd264318e0a5912c1d250922ef39566b03d69a8e75499e24",
+          "target_verifier": "evalmath_leakage"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Compute beta_1 and judged accuracy exactly; predict 1 and 9/10; cut one edge, expect beta_1=0.",
+          "evidence": "K_{2,2}: E=4, V=4, C=1, so beta_1=1.",
+          "expected_value": "High: cheap exact check, falsifiable.",
+          "scientific_purpose": "Test that one cut edge kills the holonomy.",
+          "uncertainty": "Verifier's target quantity and leak-cost convention unknown."
+        },
+        {
+          "compact_summary": "Sweep eps1 over {0, 1/10, 3/5} at fixed margins; predict 7/10, 37/50, infeasible. Cut one edge: predict beta_1 = 0, separate = joint, L4 unchanged.",
+          "evidence": "Receipt: observed accuracy 9/10, eps0 = 0, independent baseline 37/50, excess 4/25, beta_1 = 1, separate != joint. All L4 values are reproduced by a + e - 2a*eps0.",
+          "expected_value": "High: five cheap exact runs, each with a frozen rational prediction; any mismatch falsifies the fibre reading or the cut claim.",
+          "scientific_purpose": "Test that the judged score moves along the one-dimensional cycle fibre [7/10, 9/10] with margins fixed, and that a one-edge cut makes separate equal joint.",
+          "uncertainty": "Whether the verifier's graph input and L4 rates are coupled; the exact text of Prop 2c; the sign convention for a negative excess; the L2 formulas."
+        }
+      ],
+      "failure_and_repair_trajectories": [
+        {
+          "failed_prediction": "1",
+          "observed_value": "9/10",
+          "repair_action": "revised_in_wave3_continuation"
+        }
+      ],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "0da2bf1c8d73dae3bd264318e0a5912c1d250922ef39566b03d69a8e75499e24",
+          "primary_observed_value": "9/10",
+          "verifier_kind": "evalmath_leakage",
+          "verifier_status": "verified_exact_finite"
+        }
+      ],
+      "original_source_lineage": [
+        "HybridTRMLDT@0a34e5140a4d:docs/controller_mesh_sheaf_forward.md",
+        "EvalMath@7c9214f128f8:paper/leak_topology.md"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "run_independent_verifier",
+          "parameters": {
+            "arithmetic": "exact_rational",
+            "bipartite_edges": [
+              [
+                "r0",
+                "c0"
+              ],
+              [
+                "r0",
+                "c1"
+              ],
+              [
+                "r1",
+                "c0"
+              ],
+              [
+                "r1",
+                "c1"
+              ]
+            ],
+            "clean_accuracy": "4/5",
+            "controls": [
+              "repeat the cut for each of the 4 edges (symmetry check)",
+              "zero-edge cut (beta_1 should remain 1)",
+              "K_{2,3} scaling fixture (predicted beta_1 = 2, min cut = 2)"
+            ],
+            "cut_edge": [
+              "r1",
+              "c1"
+            ],
+            "frozen_predictions": {
+              "accuracy_inflation": "1/10",
+              "beta_1": "1",
+              "beta_1_after_cut": "0",
+              "judge_error_on_correct": "0",
+              "judged_accuracy": "9/10",
+              "min_cycle_breaking_cut_size": "1"
+            },
+            "judge_error": "1/10",
+            "judge_error_on_wrong": "1/2",
+            "num_failures": 10,
+            "num_items": 50,
+            "requested_outputs": [
+              "beta_1",
+              "min_cycle_breaking_cut_size",
+              "beta_1_after_cut",
+              "judge_error_on_correct",
+              "judged_accuracy",
+              "accuracy_inflation"
+            ],
+            "root_id": "DG2-014"
+          },
+          "target_verifier": "evalmath_leakage"
+        },
+        {
+          "action_type": "run_independent_verifier",
+          "parameters": {
+            "arithmetic": "exact_rational",
+            "base_fixture": {
+              "bipartite_edges": [
+                [
+                  "r0",
+                  "c0"
+                ],
+                [
+                  "r0",
+                  "c1"
+                ],
+                [
+                  "r1",
+                  "c0"
+                ],
+                [
+                  "r1",
+                  "c1"
+                ]
+              ],
+              "clean_accuracy": "4/5",
+              "judge_error": "1/10",
+              "judge_error_on_wrong": "1/2",
+              "num_failures": 10,
+              "num_items": 50
+            },
+            "decision_threshold": "Exact rational match, no tolerance. A mismatch in run A or B falsifies the fibre formula observed = a + e - 2a*eps0. A mismatch in run D falsifies either the reading 'separate = joint iff beta_1 = 0' or the assumption that L4 is graph-independent in the verifier.",
+            "invariants_expected_in_runs_A_to_C": {
+              "l2_score_only_group_testing_upper_bound": 61,
+              "l2_score_only_min_queries_lower_bound": 10,
+              "prop2c_cycle_space_beta1": 1
+            },
+            "primary_prediction": {
+              "confidence": 0.8,
+              "field": "l4_observed_accuracy",
+              "run_id": "A_fibre_lower_endpoint",
+              "value": "7/10"
+            },
+            "root_id": "DG2-014",
+            "runs": [
+              {
+                "frozen_predictions": {
+                  "l4_eps0": "1/8",
+                  "l4_feasible": true,
+                  "l4_independent_judge_accuracy": "37/50",
+                  "l4_observed_accuracy": "7/10",
+                  "l4_reaches_ceiling_without_memorization": false,
+                  "l4_shared_error_excess": "-1/25"
+                },
+                "override": {
+                  "judge_error_on_wrong": "0"
+                },
+                "run_id": "A_fibre_lower_endpoint"
+              },
+              {
+                "frozen_predictions": {
+                  "l4_eps0": "1/10",
+                  "l4_feasible": true,
+                  "l4_observed_accuracy": "37/50",
+                  "l4_shared_error_excess": "0"
+                },
+                "override": {
+                  "judge_error_on_wrong": "1/10"
+                },
+                "run_id": "B_independent_point"
+              },
+              {
+                "frozen_predictions": {
+                  "implied_eps0": "-1/40",
+                  "l4_feasible": false
+                },
+                "override": {
+                  "judge_error_on_wrong": "3/5"
+                },
+                "run_id": "C_infeasible_control"
+              },
+              {
+                "frozen_predictions": {
+                  "l4_observed_accuracy": "9/10",
+                  "l4_shared_error_excess": "4/25",
+                  "prop2c_cycle_space_beta1": 0,
+                  "prop2c_separate_equals_joint": true
+                },
+                "override": {
+                  "bipartite_edges": [
+                    [
+                      "r0",
+                      "c0"
+                    ],
+                    [
+                      "r0",
+                      "c1"
+                    ],
+                    [
+                      "r1",
+                      "c0"
+                    ]
+                  ]
+                },
+                "run_id": "D_one_edge_cut"
+              },
+              {
+                "frozen_predictions": {
+                  "prop2c_cycle_space_beta1": 2,
+                  "prop2c_separate_equals_joint": false
+                },
+                "override": {
+                  "bipartite_edges": [
+                    [
+                      "r0",
+                      "c0"
+                    ],
+                    [
+                      "r0",
+                      "c1"
+                    ],
+                    [
+                      "r0",
+                      "c2"
+                    ],
+                    [
+                      "r1",
+                      "c0"
+                    ],
+                    [
+                      "r1",
+                      "c1"
+                    ],
+                    [
+                      "r1",
+                      "c2"
+                    ]
+                  ]
+                },
+                "run_id": "E_K23_scaling"
+              }
+            ],
+            "secondary_confidences": {
+              "A_excess_sign_reported_negative": 0.6,
+              "B_observed_37_50": 0.85,
+              "C_infeasible": 0.8,
+              "D_beta1_0": 0.95,
+              "D_l4_unchanged": 0.75,
+              "D_separate_equals_joint_true": 0.8,
+              "E_beta1_2": 0.95
+            }
+          },
+          "target_verifier": "evalmath_leakage"
+        }
+      ],
+      "research_faculty": "trm_ldt_architectures",
+      "root_id": "DG2-014",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 6588,
+        "output_tokens": 36771
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "22ef86b0a67fc87aa22605daae19d0f55b042edbb61797c7b1022d59ca242972",
+      "counterfactual_pairs": [],
+      "custody_lane": "research_only",
+      "difficulty": "L3",
+      "episode_id": "fable-DG2-015",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "7e08f653e25a06aa823236789700c907bebd76123e6f4400289ca9cbb9e7e0d0",
+          "target_verifier": "sympy_algebraic_check"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Run exact residual check plus a=0 and a=1 controls before trusting the Lean bridge.",
+          "evidence": "Hand expansion gives residual 0 when a\u22600.",
+          "expected_value": "High: cheap exact check with discriminating controls.",
+          "scientific_purpose": "Separate the identity from the guarded ceiling equivalence.",
+          "uncertainty": "Provenance of eps\u2264(1+a)/2; Lean sketches uncompiled."
+        },
+        {
+          "compact_summary": "Symbolic identity confirmed. Next: kernel-check the guarded identity, the a < 1 ceiling equivalence, and the a = 0 and a = 1 counterexample theorems, and get receipts for the auxiliary sympy identities.",
+          "evidence": "The independent sympy receipt confirms lhs - rhs simplifies to 0 (exact match with the frozen prediction). The ceiling gap, threshold identity, the a = 0, a = 1 and a > 1 witnesses, and the S_max formulas are hand-derived only. There is no Lean receipt.",
+          "expected_value": "High. It is the only step that can upgrade any claim to verified_lean_kernel. It costs seconds of CPU, and a compile failure localises to a tactic or lemma name rather than to the mathematics.",
+          "scientific_purpose": "Close the symbolic-to-Lean gap. A generic symbolic 0 does not license an unguarded Lean theorem under total division. The kernel should certify the guarded identity, the guarded ceiling equivalence, and the explicit counterexamples at a = 0 and a = 1 that show the guards are necessary.",
+          "uncertainty": "(i) Whether the Lean candidates compile unmodified against a pinned Mathlib; lemma names such as le_div_iff\u2080 are version-dependent. (ii) What the pinned source actually means by eps <= (1+a)/2. (iii) The auxiliary symbolic checks have no independent receipt."
+        }
+      ],
+      "failure_and_repair_trajectories": [],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "7e08f653e25a06aa823236789700c907bebd76123e6f4400289ca9cbb9e7e0d0",
+          "primary_observed_value": "0",
+          "verifier_kind": "sympy_algebraic_check",
+          "verifier_status": "verified_symbolic_algebra"
+        }
+      ],
+      "original_source_lineage": [
+        "EvalMath@7c9214f128f8:paper/rl_training_signal_limits.md",
+        "MathCan@e0347e33a9a1:MathCan/SCCG10Admission.lean"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "run_exact_symbolic_verification",
+          "parameters": {
+            "arithmetic": "exact rational, no floats",
+            "auxiliary_checks": [
+              {
+                "expected": "0",
+                "expr": "(a + eps) - (a*(1 - (eps - (1 - a)*eps1)/a) + (1 - a)*eps1) - 2*(eps - (1 - a)*eps1)",
+                "name": "ceiling_gap"
+              },
+              {
+                "expected": "0",
+                "expr": "(1 + a)/2 - eps - (1 - a)*(Rational(1,2) - (eps - a)/(1 - a))",
+                "name": "threshold_identity"
+              },
+              {
+                "expected": "(1 - a)*eps1",
+                "expr": "(a*(1 - (eps - (1 - a)*eps1)/a) + (1 - a)*eps1) - (a - eps + (1 - a)*eps1)",
+                "name": "negative_control"
+              },
+              {
+                "expected_lhs": "1 - eps",
+                "expected_rhs": "1 - eps",
+                "name": "a_equals_1_substitution",
+                "substitution": {
+                  "a": 1
+                }
+              }
+            ],
+            "expected_residual": "0",
+            "follow_up_if_confirmed": "Compile the four Lean 4 sketches against a pinned Mathlib; report kernel acceptance per theorem and any tactic repairs needed.",
+            "lhs_expr": "a*(1 - (eps - (1 - a)*eps1)/a) + (1 - a)*eps1",
+            "rhs_expr": "a - eps + 2*(1 - a)*eps1",
+            "variables": [
+              "a",
+              "eps",
+              "eps1"
+            ]
+          },
+          "target_verifier": "sympy_algebraic_check"
+        },
+        {
+          "action_type": "run_lean4_kernel_check_with_symbolic_auxiliaries",
+          "parameters": {
+            "frozen_round2_predictions": {
+              "all_compile_without_tactic_repair": "confidence 0.75 (most likely repairs: the le_div_iff\u2080 name or argument order, norm_num closing goals early, field_simp leaving a goal already closed)",
+              "all_statements_true": "confidence 0.98",
+              "no_sorry_no_extra_axioms": "#print axioms should show only propext, Classical.choice, Quot.sound"
+            },
+            "lean_source": "the candidate_lean_statement field of this response, compiled as a single file against a pinned Mathlib commit (record the commit and toolchain in the receipt)",
+            "note_on_a_equals_0_control": "Do not run the a = 0 control by sympy substitution. sympy returns nan/zoo there, not Lean's x/0 = 0 value. That control belongs in the Lean theorem decomp_fails_at_zero.",
+            "reporting": "Per-theorem kernel acceptance, any tactic edits as a diff, the Mathlib commit, and #print axioms output. Label any claim verified_lean_kernel only if the receipt says so.",
+            "symbolic_auxiliary_checks_exact_rational": [
+              {
+                "expected": "0",
+                "expr": "(a + eps) - (a - eps + 2*(1 - a)*eps1) - 2*(eps - (1 - a)*eps1)",
+                "name": "ceiling_gap"
+              },
+              {
+                "expected": "0",
+                "expr": "(1 + a)/2 - eps - (1 - a)*(Rational(1,2) - (eps - a)/(1 - a))",
+                "name": "threshold_identity"
+              },
+              {
+                "expected": "(1 - a)*eps1, i.e. nonzero",
+                "expr": "(a*(1 - (eps - (1 - a)*eps1)/a) + (1 - a)*eps1) - (a - eps + (1 - a)*eps1)",
+                "name": "negative_control_drop_factor_2"
+              },
+              {
+                "expected": "0",
+                "expr": "(a - eps + 2*(1 - a)*(eps/(1 - a))) - (a + eps)",
+                "name": "smax_uncapped_low_branch"
+              },
+              {
+                "expected": "0",
+                "expr": "(a - eps + 2*(1 - a)*Rational(1,2)) - (1 - eps)",
+                "name": "smax_chance_cap_high_branch"
+              }
+            ],
+            "theorems_expected_to_be_accepted": [
+              "DG2015.judge_pass_decomp",
+              "DG2015.judge_pass_decomp_sharp",
+              "DG2015.decomp_fails_at_zero",
+              "DG2015.ceiling_gap",
+              "DG2015.ceiling_iff",
+              "DG2015.ceiling_eq_iff",
+              "DG2015.ceiling_iff_fails_at_one",
+              "DG2015.ceiling_iff_fails_above_one",
+              "DG2015.threshold_identity"
+            ]
+          },
+          "target_verifier": "lean4_kernel_check (fallback: sympy_algebraic_check for the auxiliary identities if no Lean toolchain is available)"
+        }
+      ],
+      "research_faculty": "formal_math_lean",
+      "root_id": "DG2-015",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 5807,
+        "output_tokens": 35553
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "21de268baffc1811e09307676a52a48176b71d594849ef588b5e5eed2a203593",
+      "counterfactual_pairs": [],
+      "custody_lane": "research_only",
+      "difficulty": "L4",
+      "episode_id": "fable-DG2-016",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "13aa460d14721934c45f98fe45c340b01063490bf0c6c23dcbb0f0aa85e90254",
+          "target_verifier": "evalmath_mechinterp_power"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Run power verifier on frozen fixture; no held-out access.",
+          "evidence": "Pilot mean 1/5, sham q95 1/50, net 9/50; development-only.",
+          "expected_value": "High: cheap, catches threshold errors.",
+          "scientific_purpose": "Check power and threshold arithmetic before unsealing held-out.",
+          "uncertainty": "20 shams < 59 needed; verifier conventions unknown."
+        },
+        {
+          "compact_summary": "Development-only sham pilot (>=59 independent worlds), freeze q_hat, re-run power verifier plus adaptive_disclosure; held-out stays sealed.",
+          "evidence": "Receipt f245b9df: applicable=false (sham_quantile_uncalibrated); mean 1/5, floor 1/20, min sign-test worlds 6; sham quantile and rank null; decision REDESIGN_OR_PILOT_ONLY.",
+          "expected_value": "High: targets the sole stated violation; about 59-93 development sham runs per comparison; can also kill the design early.",
+          "scientific_purpose": "Obtain a calibrated, frozen sham bound so the confirmatory threshold is interpretable, without touching held-out.",
+          "uncertainty": "Calibration rule is inferred, not documented: draws vs worlds, rank convention, how the floor uses the quantile. Sham values on new worlds unknown."
+        }
+      ],
+      "failure_and_repair_trajectories": [
+        {
+          "failed_prediction": "9/50",
+          "observed_value": "1/20",
+          "repair_action": "revised_in_wave3_continuation"
+        }
+      ],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "13aa460d14721934c45f98fe45c340b01063490bf0c6c23dcbb0f0aa85e90254",
+          "primary_observed_value": "1/20",
+          "verifier_kind": "evalmath_mechinterp_power",
+          "verifier_status": "verified_exact_finite"
+        }
+      ],
+      "original_source_lineage": [
+        "GPTStoryworld@35b49c3d4acd:benchmarks/moral_hysteresis_v1/CAPTURE_CONTRACT.md",
+        "SelfModels@7d981eb6b33c:nafsprobe/detector-v0.4/README.md"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "run_independent_verifier",
+          "parameters": {
+            "alpha": "1/20",
+            "confirm_units_planned": 12,
+            "effect_floor": "1/20",
+            "frozen_predictions": {
+              "bonferroni_alpha": "1/40",
+              "confirmatory_claim_permitted_from_pilot": false,
+              "effective_effect_floor": "1/20",
+              "minimum_units_exact_one_sided": 6,
+              "net_margin_over_floor": "13/100",
+              "pilot_mean": "1/5",
+              "pilot_unbiased_variance": "1/4500",
+              "planned_units_sufficient": true,
+              "required_sham_draws_for_tolerance_bound": 59,
+              "sham_abs_quantile": "1/50",
+              "sham_adjusted_effect": "9/50",
+              "two_stage_exact_size": "35/2048"
+            },
+            "packet_sha256": "807d8edf3ae7fa0c744fb536dd9608c42d3f99b5269fbe28b812e0813f94fb30",
+            "per_comparison_alpha": "1/40",
+            "planned_comparisons": 2,
+            "proposed_sequential_rule": "reject if first 6 units all succeed, else if >= 11 of 12 succeed; exact size 35/2048",
+            "proposed_shams_per_confirm_unit": 5,
+            "requested_checks": [
+              "pilot_mean",
+              "pilot_unbiased_variance",
+              "sham_abs_quantile",
+              "sham_adjusted_effect",
+              "bonferroni_alpha",
+              "effective_effect_floor",
+              "required_sham_draws_for_tolerance_bound",
+              "minimum_units_exact_test",
+              "planned_units_sufficient",
+              "pilot_vs_target_consistency",
+              "confirmatory_claim_permitted_from_pilot"
+            ],
+            "root_id": "DG2-016",
+            "sham_confidence": "19/20",
+            "sham_quantile": "19/20",
+            "use_heldout": false
+          },
+          "target_verifier": "evalmath_mechinterp_power"
+        },
+        {
+          "action_type": "development_only_sham_calibration_pilot_then_rerun_independent_verifier",
+          "parameters": {
+            "budget_runs": {
+              "confirmation_if_later_authorised": "48 at interim, 96 at final (8 runs per world)",
+              "development_calibration": "118 to 186 (two families)"
+            },
+            "falsifier_of_my_diagnosis": "If sham_quantile_uncalibrated persists with >= 59 (or >= 93) independent-world draws, the order-statistic sample-size diagnosis is wrong and the cause lies elsewhere (e.g. ties at resolution 1/100, degenerate two-point shams, a per-world count requirement).",
+            "frozen_predictions_round2": {
+              "mean_pilot_effect": "1/5, unchanged (confidence 0.9)",
+              "mechanistic_variation_floor": "max(1/20, q_hat) (confidence 0.5); 1/20 + q_hat is the main alternative",
+              "minimum_exact_sign_test_roots": "6, unchanged (confidence 0.9)",
+              "order_statistic_rank": "59 for n=59; 92 for n=93 (confidence 0.5-0.6)",
+              "sham_quantile_uncalibrated_cleared_with_59_independent_world_draws": "yes (confidence 0.6)",
+              "sham_values_on_new_worlds": "not predicted; empirical"
+            },
+            "frozen_threshold_rule": "unit success iff D_u >= q_hat + 1/20; q_hat frozen from development before any held-out access",
+            "human_release_requested": false,
+            "kill_criteria": [
+              "q_hat >= 3/20: do not request release; carry-over cannot be excluded at this resolution",
+              "13/100 <= q_hat < 3/20: re-power before any request",
+              "pilot worlds w5-w9 found to duplicate w0-w4: recompute everything with 5 worlds"
+            ],
+            "packet_sha256": "807d8edf3ae7fa0c744fb536dd9608c42d3f99b5269fbe28b812e0813f94fb30",
+            "prior_receipt_sha256": "f245b9df4b2bfa6dc00a47cc7cf520aae83b13bc0ec3c07f8514fb719c40fc1d",
+            "requested_checks": [
+              "sham_quantile_calibrated",
+              "order_statistic_rank",
+              "upper_sham_quantile",
+              "mechanistic_variation_floor",
+              "minimum_exact_sign_test_roots",
+              "approx_worlds_for_80pct_power",
+              "two_stage_rule_exact_size",
+              "whether_sham_count_is_per_draw_or_per_world",
+              "one_sided_bonferroni_vs_two_sided_convention"
+            ],
+            "requested_modules": [
+              "mechinterp_evaluation_power",
+              "adaptive_disclosure"
+            ],
+            "root_id": "DG2-016",
+            "sequential_rule_to_audit": "per comparison at 1/40: reject if first 6 worlds all succeed, else continue to 12 and reject if >= 11 succeed; claimed exact size 35/2048; per-world statistic fixed in advance",
+            "sham_calibration_pilot": {
+              "calibrated_families": [
+                "F1 token-multiset-matched path-neutral history (comparison C1)",
+                "F3 norm-matched random-direction patch (comparison C2)"
+              ],
+              "exchangeable_unit": "independent development world, disjoint from held-out",
+              "fallback_if_fewer_worlds": "10 worlds x 6 seeded shams = 60 draws, explicitly flagged as relying on untested within-world independence; report intraclass correlation; not to be used for release without verifier acceptance",
+              "preferred_design": "93 worlds x 1 sham per calibrated family; q_hat = second-largest |sham| (rank 92 of 93), robust to one outlier",
+              "primary_design": "59 worlds x 1 sham per calibrated family; q_hat = largest |sham| (rank 59 of 59)",
+              "seeds_and_generators_frozen_before_run": true,
+              "sham_confidence": "19/20",
+              "sham_quantile": "19/20"
+            },
+            "use_heldout": false
+          },
+          "target_verifier": "evalmath_mechinterp_power"
+        }
+      ],
+      "research_faculty": "storyworld_beliefs_planning",
+      "root_id": "DG2-016",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 7944,
+        "output_tokens": 59375
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "4e8d98e8d7ee3b3780c742e1840c2c3423e15bd6b4b77c8f74b013d08e172924",
+      "counterfactual_pairs": [],
+      "custody_lane": "research_only",
+      "difficulty": "L3",
+      "episode_id": "fable-DG2-017",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "168fde418f0674371d2c8940b42ff43f52041bc8726349326ad1519213ac2e0f",
+          "target_verifier": "evalmath_selection_risk"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Predict gap 2/29 (25/29 adaptive, 23/29 static). Run exact rational check plus cost sweep c=1,2,3.",
+          "evidence": "Exact hand-derived rationals from the fixture; closed form proved in my model.",
+          "expected_value": "High: one exact run confirms or localizes the mismatch.",
+          "scientific_purpose": "Check gate gain equals ranking-flip mass; check sign rule c*q_b*(b-a)>a.",
+          "uncertainty": "Verifier definition and anchor mechanism unseen."
+        },
+        {
+          "compact_summary": "Integrate Round 1 independent observation for DG2-017 into revised preprint.",
+          "evidence": "Pinned source material and public fixture specification.",
+          "expected_value": "High diagnostic information per unit CPU verification cost.",
+          "scientific_purpose": "Discriminate competing hypotheses via exact local verifier.",
+          "uncertainty": "Exact finite bound and cross-domain generality remain open."
+        }
+      ],
+      "failure_and_repair_trajectories": [
+        {
+          "failed_prediction": "2/29",
+          "observed_value": "25/29",
+          "repair_action": "revised_in_wave3_continuation"
+        }
+      ],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "168fde418f0674371d2c8940b42ff43f52041bc8726349326ad1519213ac2e0f",
+          "primary_observed_value": "25/29",
+          "verifier_kind": "evalmath_selection_risk",
+          "verifier_status": "verified_exact_finite"
+        }
+      ],
+      "original_source_lineage": [
+        "EvalMath@7c9214f128f8:paper/evaluation_feedback_multigen.md",
+        "DataGoblin@cce1e070fad5:docs/ldt_gate_first_replication_v14.md"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "run_exact_verification",
+          "parameters": {
+            "arithmetic": "exact rationals, no floating point",
+            "fixture_quantities_requested": [
+              "event masses over total weight (predicted 17/29, 23/29, 12/29)",
+              "static best-event mass (predicted 23/29)",
+              "transcript-adaptive mass: sum over transcript classes of max joint mass (predicted 25/29)",
+              "adaptive minus static gap (predicted 2/29)",
+              "best-of-4 hit probability for the top event (predicted 705985/707281), reported separately"
+            ],
+            "markov_chain_checks": [
+              {
+                "best_of_k": 1,
+                "commit_cost_c": [
+                  0,
+                  1,
+                  2,
+                  3
+                ],
+                "gains": [
+                  0,
+                  1,
+                  3
+                ],
+                "law": [
+                  "1/2",
+                  "1/4",
+                  "1/4"
+                ],
+                "name": "D1_sign_flip_sweep",
+                "predicted_gate": [
+                  "3/4",
+                  "3/5",
+                  "1/2",
+                  "3/7"
+                ],
+                "predicted_naive": [
+                  "1",
+                  "2/3",
+                  "1/2",
+                  "2/5"
+                ]
+              },
+              {
+                "best_of_k": 4,
+                "commit_cost_c": [
+                  4
+                ],
+                "gains": [
+                  0,
+                  1,
+                  3
+                ],
+                "law": [
+                  "11/29",
+                  "9/29",
+                  "9/29"
+                ],
+                "name": "D2_fixture_mapped",
+                "predicted_gate": [
+                  "1641843/2896405"
+                ],
+                "predicted_naive": [
+                  "1787202/3477841"
+                ]
+              },
+              {
+                "best_of_k": 1,
+                "commit_cost_c": [
+                  0,
+                  1,
+                  3
+                ],
+                "gains": [
+                  0,
+                  2
+                ],
+                "law": [
+                  "1/2",
+                  "1/2"
+                ],
+                "name": "C1_single_gain_control",
+                "prediction": "no threshold gate strictly exceeds naive"
+              }
+            ],
+            "method": "build the phase-chain transition matrix on {S, I_1..I_c}, solve the stationary equations in rationals, compute the reward rate, compare with closed form and with the sign of c*q_b*(b-a)-a",
+            "packet_sha256": "a06cdf2afba57024b2c3ccda192294497ce4e1591d8c634fdc94abc2dafe9337",
+            "report_definition_used": true,
+            "root_id": "DG2-017"
+          },
+          "target_verifier": "evalmath_selection_risk"
+        },
+        {
+          "action_type": "emit_preprint"
+        }
+      ],
+      "research_faculty": "learning_theory_curricula",
+      "root_id": "DG2-017",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 7107,
+        "output_tokens": 72309
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "0a68e6fcebffa391d824e720817c0a49d3ff5bc7a7e25f6d4d4b17ef0c2bf2e0",
+      "counterfactual_pairs": [],
+      "custody_lane": "research_only",
+      "difficulty": "L5",
+      "episode_id": "fable-DG2-018",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "79f46bb3c1dd15a0980648cbf3d4e2da66edebb143ce6dd4e44cc5d3d10673ac",
+          "target_verifier": "lean4_kernel_check"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Run kernel check plus axiom audit; expect pass with zero axioms; says nothing about real models.",
+          "evidence": "Fixture is an instance of core Nat.le_add_right; statement matches exactly.",
+          "expected_value": "Low information, low cost; guards the bridge's base lemma.",
+          "scientific_purpose": "Certify the one-pass monotone step lemma, axiom-free.",
+          "uncertainty": "Toolchain drift only; anchor file contents unseen."
+        },
+        {
+          "compact_summary": "Kernel-check cotp_mpp_mono plus cum_mono and cum_budget with axiom audit and a negative control; predict in verifier vocabulary; still no evidence about real models.",
+          "evidence": "cotp_bound_nonneg kernel-verified with zero axioms on Lean 4 v4.35.0. Nothing else is verified; anchors unread; no model data.",
+          "expected_value": "Moderate. Still elementary, but it supplies the multi-pass skeleton the anchors can be mapped onto, at sub-second cost.",
+          "scientific_purpose": "Move from the one-step inequality to arbitrary loop counts, with MPP as an explicit hypothesis, plus the per-pass budget bound.",
+          "uncertainty": "Candidates are untested. Failure points are definitional unfolding in the show steps and core lemma signatures. P(primary passes) about 0.9; P(all three pass unedited) about 0.8."
+        }
+      ],
+      "failure_and_repair_trajectories": [
+        {
+          "failed_prediction": "1",
+          "observed_value": "verified",
+          "repair_action": "revised_in_wave3_continuation"
+        }
+      ],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "79f46bb3c1dd15a0980648cbf3d4e2da66edebb143ce6dd4e44cc5d3d10673ac",
+          "primary_observed_value": "verified",
+          "verifier_kind": "lean4_kernel_check",
+          "verifier_status": "verified_lean_kernel"
+        },
+        {
+          "observation_sha256": "lean-DG2-018",
+          "primary_observed_value": "verified",
+          "verifier_kind": "lean4_kernel_check",
+          "verifier_status": "verified_lean_kernel"
+        }
+      ],
+      "original_source_lineage": [
+        "LoopedTransformers@8d078cf9158e:experiments/activation_funnel_af10/CausalCut.lean",
+        "BPD@267d89bcf6ba:mechinterp/bpd/experiments/nc08/PasswiseBudget.lean"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 2
+      },
+      "proposed_actions": [
+        {
+          "action_type": "lean4_kernel_check",
+          "parameters": {
+            "axiom_audit_command": "#print axioms cotp_bound_nonneg",
+            "expected_result": "accepted; no axioms",
+            "forbidden_axioms": [
+              "sorryAx",
+              "Lean.ofReduceBool",
+              "Lean.trustCompiler"
+            ],
+            "imports": "none (Lean 4 core only)",
+            "on_failure": "Record the exact error and toolchain version. If the cause is a signature or name mismatch, retry in a fresh namespace on a pinned recent toolchain and report both outcomes; do not alter the statement.",
+            "optional_followups_unverified": [
+              "cum_step",
+              "cum_mono"
+            ],
+            "root_id": "DG2-018",
+            "source": "theorem cotp_bound_nonneg (a b : Nat) : a <= a + b := Nat.le_add_right a b"
+          },
+          "target_verifier": "lean4_kernel_check"
+        },
+        {
+          "action_type": "lean4_kernel_check",
+          "parameters": {
+            "axiom_audit_commands": [
+              "#print axioms cotp_mpp_mono",
+              "#print axioms cotp_cum_mono",
+              "#print axioms cotp_cum_budget"
+            ],
+            "decision_rule": "Frozen before the run. Success for the primary means cotp_mpp_mono is accepted by the kernel with none of the forbidden axioms. Each secondary target is reported separately. Any edit needed to make a statement compile is reported as a failure of the unedited candidate plus a separate result for the edited one. A pass is not evidence for H4 over H5.",
+            "forbidden_axioms": [
+              "sorryAx",
+              "Lean.ofReduceBool",
+              "Lean.trustCompiler"
+            ],
+            "frozen_prediction_round2": {
+              "axioms": [],
+              "confidence_all_three_unedited": 0.8,
+              "confidence_primary_target": 0.9,
+              "negative_control_expected": "not verified; depends on sorryAx",
+              "primary_observed_value": "verified",
+              "verifier_status": "verified_lean_kernel"
+            },
+            "imports": "none (Lean 4 core only)",
+            "negative_control_separate_file": "theorem cotp_neg_control (a b : Nat) : a + b <= a := sorry  -- false statement with a sorry proof; the audit must flag sorryAx and the harness must NOT report verified",
+            "on_failure": "Record the exact error and the failing line. Do not change any theorem statement. Proof-script repairs (for example replacing a show step by an explicit unfolding lemma) are allowed only as a separately reported second attempt.",
+            "primary_target": "cotp_mpp_mono",
+            "root_id": "DG2-018",
+            "secondary_targets": [
+              "cotp_cum_mono",
+              "cotp_cum_budget"
+            ],
+            "source": "theorem cotp_mpp_mono (Phi : Nat -> Nat)\n    (hstep : forall t, Phi t <= Phi (t + 1)) (s k : Nat) :\n    Phi s <= Phi (s + k) := by\n  induction k with\n  | zero => exact Nat.le_refl _\n  | succ k ih => exact Nat.le_trans ih (hstep (s + k))\n\ndef cotpCum (delta : Nat -> Nat) : Nat -> Nat\n  | 0 => 0\n  | t + 1 => cotpCum delta t + delta t\n\ntheorem cotp_cum_mono (delta : Nat -> Nat) (s k : Nat) :\n    cotpCum delta s <= cotpCum delta (s + k) := by\n  induction k with\n  | zero => exact Nat.le_refl _\n  | succ k ih =>\n    show cotpCum delta s <= cotpCum delta (s + k) + delta (s + k)\n    exact Nat.le_trans ih (Nat.le_add_right _ _)\n\ntheorem cotp_cum_budget (delta : Nat -> Nat) (c : Nat)\n    (h : forall i, delta i <= c) (t : Nat) :\n    cotpCum delta t <= c * t := by\n  induction t with\n  | zero => exact Nat.zero_le _\n  | succ t ih =>\n    show cotpCum delta t + delta t <= c * t + c\n    exact Nat.add_le_add ih (h t)\n\n#print axioms cotp_mpp_mono\n#print axioms cotp_cum_mono\n#print axioms cotp_cum_budget",
+            "toolchain": "leanprover--lean4---v4.35.0 (same as the Round 1 receipt)"
+          },
+          "target_verifier": "lean4_kernel_check"
+        }
+      ],
+      "research_faculty": "looped_transformers_mechinterp",
+      "root_id": "DG2-018",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 5243,
+        "output_tokens": 52185
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "4a1d81c91183a83c5dd2ea59c90c1e3fbcc1b239c2ce6d40418df166d2272862",
+      "counterfactual_pairs": [],
+      "custody_lane": "research_only",
+      "difficulty": "L5",
+      "episode_id": "fable-DG2-025",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "e50f9cc9c09b9d926b20e4dc9778a9728f9a22f84a98bbda259ea26a08ad5cca",
+          "target_verifier": "cpu_numpy_torch_probe"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Enumerate all maps; expect 84568 passes at depth 1 and jointly.",
+          "evidence": "Counting proof: 62*62*22 = 84568 of 8^8 maps respect the (3,3,2) quotient.",
+          "expected_value": "High: one cheap CPU run confirms or refutes the frozen count.",
+          "scientific_purpose": "Quantify false-pass rate and loop-depth redundancy of quotient audits.",
+          "uncertainty": "Hidden verifier may use another partition or sample maps instead of enumerating."
+        },
+        {
+          "compact_summary": "Report the formula, add the exact 280-partition null, 64 seeds, and the 8^8 enumeration.",
+          "evidence": "Seed 962 gave Fisher separations 0.1037, 0.0746, 0.0908, 0.0927 at depths 1, 2, 4, 6; my frozen 10571/2097152 targeted a different observable and missed.",
+          "expected_value": "High: seconds of CPU turn an uninterpretable 0.1037 into an exact p-value and settle five integer claims.",
+          "scientific_purpose": "Give the separation statistic an exact permutation null and finally test the finite counting claims.",
+          "uncertainty": "Statistic formula, class partition and null distribution are unknown; one seed; the depth-2 dip may be noise; my integer claims are still unverified."
+        }
+      ],
+      "failure_and_repair_trajectories": [
+        {
+          "failed_prediction": "10571/2097152",
+          "observed_value": "0.103717",
+          "repair_action": "revised_in_wave3_continuation"
+        }
+      ],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "e50f9cc9c09b9d926b20e4dc9778a9728f9a22f84a98bbda259ea26a08ad5cca",
+          "primary_observed_value": "0.103717",
+          "verifier_kind": "cpu_numpy_torch_probe",
+          "verifier_status": "verified_empirical_cpu"
+        }
+      ],
+      "original_source_lineage": [
+        "BPD@267d89bcf6ba:experiments/bpd_lean_curriculum/KERNEL_AUDIT.md"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "run_exact_finite_probe",
+          "parameters": {
+            "arithmetic": "integer (int64/uint8) for arms A-C; float64 for arm D",
+            "arms": [
+              "A_congruent_lift_commutation_defect",
+              "B_all_56_single_point_mutants",
+              "C_exhaustive_enumeration_of_8^8_maps",
+              "D_exploratory_learned_looped_probe"
+            ],
+            "class_assignment": [
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              2,
+              2
+            ],
+            "enumeration_chunk_size": 1048576,
+            "frozen_expectations": {
+              "D_1_per_killed_mutant": "1/8",
+              "N_1": 84568,
+              "N_joint_1_2_4_6": 84568,
+              "defect_D_L_for_lift": 0,
+              "killed_mutant_count": 43,
+              "ordering": "N_1 < N_2 < N_4 and N_2 < N_6",
+              "unpredicted": [
+                "N_2",
+                "N_4",
+                "N_6",
+                "D_L for mutants at L>1",
+                "arm D metrics"
+              ]
+            },
+            "loop_depths": [
+              1,
+              2,
+              4,
+              6
+            ],
+            "num_states": 8,
+            "outcome_coding": "pass / fail / erasure; a run that dies before executing steps is an erasure and is excluded from both tallies",
+            "quotient_classes": 3,
+            "quotient_map_cycle": [
+              1,
+              2,
+              0
+            ],
+            "requested_outputs": [
+              "N_1",
+              "N_2",
+              "N_4",
+              "N_6",
+              "N_joint_1_2_4_6",
+              "defect_D_L_for_lift",
+              "killed_mutant_count",
+              "survivor_list_with_same_class_flag",
+              "D_1_per_killed_mutant",
+              "leak_bits_per_mutant",
+              "witness_pass_fail_by_depth"
+            ],
+            "seed": 962,
+            "witness_maps": {
+              "W1": [
+                0,
+                0,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "W2": [
+                0,
+                0,
+                6,
+                0,
+                0,
+                0,
+                3,
+                0
+              ]
+            }
+          },
+          "target_verifier": "cpu_numpy_torch_probe"
+        },
+        {
+          "action_type": "run_calibrated_probe_with_exact_permutation_null",
+          "parameters": {
+            "arithmetic": "float64 for arms R, P, S, C; integer (uint8/int64) for arms E, K",
+            "arms": [
+              "M_metadata: report the exact formula of fisher_quotient_separation, the class assignment vector, state dimension, how the looped map is built, and whether anything is trained",
+              "R_replay: rerun seed 962 unchanged at depths 1, 2, 4, 6",
+              "P_exact_permutation_null: per seed and depth, recompute the verifier's statistic and R = B/T for every set partition of the same shape as the class vector; report rank, exact p-value, and the partition mean of R",
+              "S_seed_replication: 64 seeds, paired depth contrasts S_L - S_1 for every depth L",
+              "C_controls: positive control with planted class means (x_i = a*e_q(i) + unit noise, a in {1, 3}); negative control with class labels drawn independently of the states",
+              "E_exhaustive_enumeration: all 8^8 self-maps under class vector [0,0,0,1,1,1,2,2]; counts N_1, N_2, N_4, N_6, N_joint; witness checks",
+              "K_mutants: all 56 single-point mutants of a lift of the 3-cycle [1,2,0]"
+            ],
+            "class_assignment_for_integer_arms": [
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              2,
+              2
+            ],
+            "decision_rules": {
+              "class_structure": "declare above-chance separation at a depth iff at least 8 of 64 seeds have exact p <= 0.05 (false-positive rate about 0.02 or below under the global null, by Poisson approximation)",
+              "depth_effect": "declare a systematic depth-L effect iff the sign count of S_L - S_1 is at most 21 or at least 43 of 64 (two-sided sign test, about 0.01)",
+              "identity_check": "any |partition mean of B/T - 2/7| > 1e-9 means my proof or the implementation is wrong",
+              "integer_claims": "any count other than 84568 for N_1 or N_joint, any violated ordering, or a kill count other than 43 falsifies the corresponding hand proof",
+              "trace_ratio_test": "a reported exact p below the stated floor at seed 962 shows the statistic is not B/T or B/W"
+            },
+            "frozen_expectations": {
+              "N_1": 84568,
+              "N_joint_1_2_4_6": 84568,
+              "killed_mutant_count": 43,
+              "ordering": "N_1 < N_2 < N_4 and N_2 < N_6",
+              "p_floor_seed_962_depth_1_if_statistic_is_B_over_W": 0.212,
+              "p_floor_seed_962_if_statistic_is_B_over_T": {
+                "depth_1": 0.203,
+                "depth_2": 0.228,
+                "depth_4": 0.214,
+                "depth_6": 0.213
+              },
+              "partition_count": "280 if the shape is (3,3,2); 28, 168, 280, 210 for (6,1,1), (5,2,1), (4,3,1), (4,2,2)",
+              "partition_mean_of_B_over_T": "2/7 at every seed and depth, tolerance 1e-9 (hand-proved)",
+              "replay_depth_1": "0.103717 within 5e-7 (confidence 0.9, assumes unchanged verifier code)",
+              "unpredicted": [
+                "N_2",
+                "N_4",
+                "N_6",
+                "order of N_4 and N_6",
+                "exact p-values if the statistic is not a trace ratio",
+                "control effect sizes"
+              ],
+              "weak_forecasts": {
+                "depth_2_dip_not_systematic_across_seeds": 0.55,
+                "seed_962_depth_1_exact_p_above_0.05": 0.6
+              }
+            },
+            "loop_depths": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              8
+            ],
+            "num_states": 8,
+            "outcome_coding": "pass / fail / erasure; an arm that is not run or dies before executing steps is an erasure and counts for neither side",
+            "quotient_classes": 3,
+            "replay_seed": 962,
+            "requested_outputs": [
+              "statistic_formula",
+              "class_vector_and_shape",
+              "state_dimension",
+              "replay_depth_metrics",
+              "partition_count",
+              "exact_p_value_by_seed_and_depth",
+              "partition_mean_of_B_over_T",
+              "sign_counts_of_depth_contrasts",
+              "control_p_values",
+              "N_1",
+              "N_2",
+              "N_4",
+              "N_6",
+              "N_joint_1_2_4_6",
+              "witness_pass_fail_by_depth",
+              "killed_mutant_count",
+              "survivor_list_with_same_class_flag"
+            ],
+            "seeds": {
+              "count": 64,
+              "start": 962
+            },
+            "witness_maps": {
+              "W1": [
+                0,
+                0,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "W2": [
+                0,
+                0,
+                6,
+                0,
+                0,
+                0,
+                3,
+                0
+              ]
+            }
+          },
+          "target_verifier": "cpu_numpy_torch_probe"
+        }
+      ],
+      "research_faculty": "looped_transformers_mechinterp",
+      "root_id": "DG2-025",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 6194,
+        "output_tokens": 72141
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "5132d7eedb17f26e620fa9f8f494e678dbc3b58ddc55e1226a7eb656409cb39b",
+      "counterfactual_pairs": [],
+      "custody_lane": "research_only",
+      "difficulty": "L5",
+      "episode_id": "fable-DG2-034",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "8100267422055be6f0d82ec2797e1b6da024c7cc883b15b9c84dc50c3583eb43",
+          "target_verifier": "evalmath_leakage"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Check 9/10, e_c=0, one component, cycle rank 1 exactly.",
+          "evidence": "Marginal judge error 1/10 equals (1/5)(1/2), forcing zero error on correct answers.",
+          "expected_value": "High: one exact check separates H1 from H2-H4.",
+          "scientific_purpose": "Test whether judged accuracy is 9/10 and K2,2 forms one leakage class.",
+          "uncertainty": "Verifier's target quantity and the meaning of num_failures are unknown."
+        },
+        {
+          "compact_summary": "Sweep off-boundary, infeasible, forest and new (N,k) fixtures; then seek Lean receipt.",
+          "evidence": "Receipt: 9/10 observed, eps0 = 0, baseline 37/50, excess 4/25, beta1 = 1, L2 bounds 10 and 73.",
+          "expected_value": "High: eight cheap exact fixtures can each falsify one reconstructed formula.",
+          "scientific_purpose": "Separate coinciding definitions using fixtures where 1 - eta, a + eta and tree/cycle cases differ.",
+          "uncertainty": "Verifier definitions of noise ceiling, Prop 2c and the L2 query model are inferred, not stated."
+        }
+      ],
+      "failure_and_repair_trajectories": [],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "8100267422055be6f0d82ec2797e1b6da024c7cc883b15b9c84dc50c3583eb43",
+          "primary_observed_value": "9/10",
+          "verifier_kind": "evalmath_leakage",
+          "verifier_status": "verified_exact_finite"
+        }
+      ],
+      "original_source_lineage": [
+        "EvalMath@7c9214f128f8:CLAUDE.md"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "exact_rational_fixture_check",
+          "parameters": {
+            "alternates_for_mapping": [
+              "37/50",
+              "41/50",
+              "22/25",
+              "13/25",
+              "13/20",
+              "33/40",
+              "37/40"
+            ],
+            "arithmetic": "exact rationals, no floating point",
+            "fixture": {
+              "bipartite_edges": [
+                [
+                  "r0",
+                  "c0"
+                ],
+                [
+                  "r0",
+                  "c1"
+                ],
+                [
+                  "r1",
+                  "c0"
+                ],
+                [
+                  "r1",
+                  "c1"
+                ]
+              ],
+              "clean_accuracy": "4/5",
+              "judge_error": "1/10",
+              "judge_error_on_wrong": "1/2",
+              "num_failures": 12,
+              "num_items": 50
+            },
+            "frozen_claims": {
+              "accuracy_inflation": "1/10",
+              "channel_determinant": "1/2",
+              "cycle_rank": 1,
+              "effective_sample_size": "200/9",
+              "implied_error_on_correct": "0",
+              "judged_accuracy": "9/10",
+              "leakage_components": 1,
+              "likelihood_ratio_true_vs_judged_failures": "2^126/3^76",
+              "matroid_rank": 3,
+              "redundant_disclosure_fraction": "1/4"
+            },
+            "requested_outputs": [
+              "the verifier's definition of its target quantity",
+              "judged accuracy under its judge model",
+              "connected components of the leakage graph",
+              "interpretation of num_failures (true or judged)"
+            ],
+            "root_id": "DG2-034"
+          },
+          "target_verifier": "evalmath_leakage"
+        },
+        {
+          "action_type": "exact_rational_fixture_sweep",
+          "parameters": {
+            "arithmetic": "exact rationals, no floating point",
+            "base_fixture": {
+              "bipartite_edges": [
+                [
+                  "r0",
+                  "c0"
+                ],
+                [
+                  "r0",
+                  "c1"
+                ],
+                [
+                  "r1",
+                  "c0"
+                ],
+                [
+                  "r1",
+                  "c1"
+                ]
+              ],
+              "clean_accuracy": "4/5",
+              "judge_error": "1/10",
+              "judge_error_on_wrong": "1/2",
+              "num_failures": 12,
+              "num_items": 50
+            },
+            "decision_threshold": "Exact equality per field. Any mismatch falsifies the corresponding reconstructed formula. A mismatch does not affect the already verified base-fixture values.",
+            "fixtures": [
+              {
+                "alternate": {
+                  "l4_noise_ceiling": "17/20",
+                  "l4_reaches_ceiling_without_memorization": true
+                },
+                "change": {
+                  "judge_error": "1/20",
+                  "judge_error_on_wrong": "1/4"
+                },
+                "confidence": {
+                  "ceiling_definition_is_1_minus_eta": 0.6,
+                  "rates": 0.85
+                },
+                "frozen_prediction": {
+                  "l4_eps0": "0",
+                  "l4_independent_judge_accuracy": "77/100",
+                  "l4_noise_ceiling": "19/20",
+                  "l4_observed_accuracy": "17/20",
+                  "l4_reaches_ceiling_without_memorization": false,
+                  "l4_shared_error_excess": "2/25"
+                },
+                "id": "F1_ceiling_discriminator",
+                "purpose": "Here a + eta = 17/20 but 1 - eta = 19/20, so the two ceiling definitions separate."
+              },
+              {
+                "change": {
+                  "judge_error_on_wrong": "1/4"
+                },
+                "confidence": 0.85,
+                "frozen_prediction": {
+                  "l4_eps0": "1/16",
+                  "l4_independent_judge_accuracy": "37/50",
+                  "l4_noise_ceiling": "9/10",
+                  "l4_observed_accuracy": "4/5",
+                  "l4_reaches_ceiling_without_memorization": false,
+                  "l4_shared_error_excess": "3/50"
+                },
+                "id": "F2_interior",
+                "purpose": "Interior point of the fibre; tests the excess identity away from the boundary."
+              },
+              {
+                "change": {
+                  "judge_error_on_wrong": "3/5"
+                },
+                "confidence": 0.85,
+                "frozen_prediction": {
+                  "l4_feasible": false
+                },
+                "id": "F3_infeasible",
+                "purpose": "Implied eps0 = -1/40; tests the judge_marginal_feasibility guard."
+              },
+              {
+                "alternate": {
+                  "l4_noise_ceiling": "1"
+                },
+                "change": {
+                  "judge_error": "1/5",
+                  "judge_error_on_wrong": "3/4"
+                },
+                "confidence": {
+                  "ceiling": 0.6,
+                  "rates": 0.85
+                },
+                "frozen_prediction": {
+                  "l4_eps0": "1/16",
+                  "l4_independent_judge_accuracy": "17/25",
+                  "l4_noise_ceiling": "4/5",
+                  "l4_observed_accuracy": "9/10",
+                  "l4_shared_error_excess": "11/50"
+                },
+                "id": "F4_exceeds_1_minus_eta",
+                "purpose": "Feasible judge with eps1 > 1/2; judged accuracy should exceed 1 - eta by (1-a)(2*eps1 - 1) = 1/10."
+              },
+              {
+                "change": {
+                  "bipartite_edges": [
+                    [
+                      "r0",
+                      "c0"
+                    ],
+                    [
+                      "r0",
+                      "c1"
+                    ],
+                    [
+                      "r1",
+                      "c0"
+                    ]
+                  ]
+                },
+                "confidence": 0.75,
+                "frozen_prediction": {
+                  "prop2c_cycle_space_beta1": 0,
+                  "prop2c_separate_equals_joint": true
+                },
+                "id": "F5_path_forest",
+                "purpose": "Remove one edge to break the cycle."
+              },
+              {
+                "change": {
+                  "bipartite_edges": [
+                    [
+                      "r0",
+                      "c0"
+                    ],
+                    [
+                      "r0",
+                      "c1"
+                    ],
+                    [
+                      "r0",
+                      "c2"
+                    ],
+                    [
+                      "r1",
+                      "c0"
+                    ],
+                    [
+                      "r1",
+                      "c1"
+                    ],
+                    [
+                      "r1",
+                      "c2"
+                    ]
+                  ]
+                },
+                "confidence": 0.8,
+                "frozen_prediction": {
+                  "prop2c_cycle_space_beta1": 2,
+                  "prop2c_separate_equals_joint": false
+                },
+                "id": "F6_K23",
+                "purpose": "Two independent cycles."
+              },
+              {
+                "change": {
+                  "bipartite_edges": [
+                    [
+                      "r0",
+                      "c0"
+                    ],
+                    [
+                      "r1",
+                      "c1"
+                    ]
+                  ]
+                },
+                "confidence": 0.7,
+                "frozen_prediction": {
+                  "prop2c_cycle_space_beta1": 0,
+                  "prop2c_separate_equals_joint": true
+                },
+                "id": "F7_two_disjoint_edges",
+                "purpose": "Disconnected forest; tests that components are counted in beta1 = E - V + C."
+              },
+              {
+                "alternate": {
+                  "l2_score_only_group_testing_upper_bound": 22
+                },
+                "change": {
+                  "num_failures": 3,
+                  "num_items": 64
+                },
+                "confidence": {
+                  "lower": 0.75,
+                  "upper": 0.55
+                },
+                "frozen_prediction": {
+                  "l2_score_only_group_testing_upper_bound": 19,
+                  "l2_score_only_min_queries_lower_bound": 8
+                },
+                "id": "F8_L2_N64_k3",
+                "purpose": "C(64,3) = 41664 with 4^7 < 41664 <= 4^8; N = 64 separates ceil(log2 N) = 6 from bit-length 7."
+              },
+              {
+                "change": {
+                  "num_failures": 5,
+                  "num_items": 100
+                },
+                "confidence": {
+                  "lower": 0.75,
+                  "upper": 0.6
+                },
+                "frozen_prediction": {
+                  "l2_score_only_group_testing_upper_bound": 36,
+                  "l2_score_only_min_queries_lower_bound": 11
+                },
+                "id": "F9_L2_N100_k5",
+                "purpose": "C(100,5) = 75287520 with 6^10 = 60466176 < C(100,5) <= 6^11."
+              }
+            ],
+            "parallel_request": "Submit candidate_lean_statement to an independent Lean kernel check. Until a verified_lean_kernel receipt exists, no Lean-verified claim is made.",
+            "requested_outputs": [
+              "the verifier's stated definition of l4_noise_ceiling",
+              "the statement of Prop 2c and what 'separate' and 'joint' refer to",
+              "the L2 query model (what a score-only query returns; whether k is known; adaptive or not)",
+              "which fixture fields feed which output"
+            ],
+            "root_id": "DG2-034"
+          },
+          "target_verifier": "evalmath_leakage"
+        }
+      ],
+      "research_faculty": "evalmath_theory",
+      "root_id": "DG2-034",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 5893,
+        "output_tokens": 45038
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "cb0a6f905d34af48865abf3263f63d6693114eb79147afc5d67997898e713233",
+      "counterfactual_pairs": [],
+      "custody_lane": "research_only",
+      "difficulty": "L5",
+      "episode_id": "fable-DG2-035",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "fc58ef07e2961899d5441d7fb8e9e54d77aac7e62bb24d89d52a48cee41644f4",
+          "target_verifier": "cpu_numpy_torch_probe"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Run seed-749 8-state/3-class probe at depths 1,2,4,6; expect lumpable defect 0, control positive, counterexample L=(1,0,0,0), D=(1,1,1,1).",
+          "evidence": "Intertwining PC=C*Pbar proved; telescoping gives D_k<=k*eps.",
+          "expected_value": "High: one cheap CPU run tests four frozen claims.",
+          "scientific_purpose": "Separate depth-1 certificate from false own-depth passes.",
+          "uncertainty": "Verifier's exact metric unknown; float error otherwise."
+        },
+        {
+          "compact_summary": "Rerun seed 749 with raw arrays and metric definition; compute D_k/L_k beside the separation; calibrate against all 966 partitions and 20 seeds; add planted lumpable, eta-perturbed and T4 arms.",
+          "evidence": "Observed fisher_quotient_separation 0.0435/0.0502/0.0467/0.0432 at depths 1/2/4/6 vs predicted 0. Metric is not D_k; state norms 1.18-1.65 rule out stochastic rows.",
+          "expected_value": "High: one cheap CPU rerun resolves the mismatch and tests five untested frozen claims.",
+          "scientific_purpose": "Identify what the probe measures and test the D_k claims on the same arrays and on planted arms.",
+          "uncertainty": "Metric definition, null baseline and seed variance unknown; single seed; my D_k claims still untested numerically and formally."
+        }
+      ],
+      "failure_and_repair_trajectories": [
+        {
+          "failed_prediction": "0",
+          "observed_value": "0.04348",
+          "repair_action": "revised_in_wave3_continuation"
+        }
+      ],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "fc58ef07e2961899d5441d7fb8e9e54d77aac7e62bb24d89d52a48cee41644f4",
+          "primary_observed_value": "0.04348",
+          "verifier_kind": "cpu_numpy_torch_probe",
+          "verifier_status": "verified_empirical_cpu"
+        }
+      ],
+      "original_source_lineage": [
+        "Compactification-Theory@28d8186d2393:6GW/G2_SPEC.md"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "run_independent_verification",
+          "parameters": {
+            "arms": [
+              "exact_lumpable_kernel",
+              "generic_dirichlet_control",
+              "eta_perturbed_dose_response",
+              "t4_permutation_counterexample",
+              "three_seat_council_mixture_and_round_robin",
+              "optional_torch_probe_quotient_vs_full_state"
+            ],
+            "dtype": "float64",
+            "eta_grid": [
+              0.0,
+              0.01,
+              0.05,
+              0.2
+            ],
+            "fail_tolerance": 1e-08,
+            "loop_depths": [
+              1,
+              2,
+              4,
+              6
+            ],
+            "metrics": [
+              "D_k",
+              "L_k",
+              "dobrushin_delta",
+              "bound_violations",
+              "eps_over_eta"
+            ],
+            "num_states": 8,
+            "pass_tolerance": 1e-10,
+            "quotient_classes": 3,
+            "report_raw_values": true,
+            "seed": 749
+          },
+          "target_verifier": "cpu_numpy_torch_probe"
+        },
+        {
+          "action_type": "run_independent_verification",
+          "parameters": {
+            "additional_seeds": [
+              750,
+              751,
+              752,
+              753,
+              754,
+              755,
+              756,
+              757,
+              758,
+              759,
+              760,
+              761,
+              762,
+              763,
+              764,
+              765,
+              766,
+              767,
+              768,
+              769
+            ],
+            "arms": [
+              "fixture_as_run_in_round1",
+              "planted_exact_lumpable_kernel",
+              "eta_perturbed_dose_response",
+              "t4_transposition_witness",
+              "unstructured_control_no_class_signal"
+            ],
+            "dtype": "float64",
+            "emit_raw_arrays": [
+              "state_vectors_per_depth",
+              "class_assignment",
+              "transition_or_loop_operator_if_any"
+            ],
+            "eta_grid": [
+              0.0,
+              0.01,
+              0.05,
+              0.2
+            ],
+            "fail_tolerance": 1e-08,
+            "frozen_predictions_round2": [
+              {
+                "confidence": 0.9,
+                "id": "R2-P1",
+                "statement": "Seed 749 fixture reproduces 0.04348, 0.050205, 0.046712, 0.043221 to 6 decimals."
+              },
+              {
+                "confidence": 0.97,
+                "id": "R2-P2",
+                "statement": "Planted exactly lumpable arm: max_k D_k <= 1e-10 when D_k is computed as defined in the preprint."
+              },
+              {
+                "confidence": 0.97,
+                "id": "R2-P3",
+                "statement": "T4 transposition witness: L = (1,0,0,0) and D = (1,1,1,1) at depths (1,2,4,6); W_1 = 2."
+              },
+              {
+                "confidence": 0.97,
+                "id": "R2-P4",
+                "statement": "Zero violations of D_k <= min(k*eps, 2, eps*(1-delta^k)/(1-delta)) beyond 1e-9 on any kernel arm."
+              },
+              {
+                "confidence": 0.6,
+                "id": "R2-P5",
+                "statement": "Low-confidence, exploratory: across 21 seeds the SD of depth-1 separation is at least 10% of its mean, so the depth-to-depth differences seen in Round 1 are within seed noise."
+              }
+            ],
+            "loop_depths": [
+              1,
+              2,
+              4,
+              6
+            ],
+            "metrics": [
+              "fisher_quotient_separation",
+              "mean_state_norm",
+              "D_k",
+              "L_k",
+              "W_k_max_within_class_row_L1_gap",
+              "dobrushin_delta",
+              "bound_violations"
+            ],
+            "no_prediction_declared_for": "the value of fisher_quotient_separation on planted arms; learning its direction and scale is the purpose of the run",
+            "null_calibration": {
+              "enumerate_all_three_class_partitions": 966,
+              "report": "rank and exact quantile of the fixture partition's separation among all 966, per depth"
+            },
+            "num_states": 8,
+            "pass_tolerance": 1e-10,
+            "quotient_classes": 3,
+            "report_metric_definition": true,
+            "seed": 749,
+            "seed_variability_report": "mean, SD, min, max of separation per depth across the 21 seeds"
+          },
+          "target_verifier": "cpu_numpy_torch_probe"
+        }
+      ],
+      "research_faculty": "compactification_sufficient_state",
+      "root_id": "DG2-035",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 5498,
+        "output_tokens": 39925
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "621f68c764867bb43fb6d2eb84a34262bccbb7bb2b1619ed785032167ba66102",
+      "counterfactual_pairs": [],
+      "custody_lane": "research_only",
+      "difficulty": "L3",
+      "episode_id": "fable-DG2-040",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "11f3055aea70229335f4547057a49e8a48ad7f709ee82d64a8be357d254e1dd7",
+          "target_verifier": "evalmath_selection_risk"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Frozen: union 17/20, best single 3/4, inflation 1/10. Request exact recomputation with root revocations.",
+          "evidence": "Exact rationals hand-computed from fixture; inclusion-exclusion cross-check agrees.",
+          "expected_value": "High; one cheap exact recomputation resolves ambiguity.",
+          "scientific_purpose": "Separate real adapter gains from best-of-k selection artifacts.",
+          "uncertainty": "Verifier target functional unspecified: union vs single-best."
+        },
+        {
+          "compact_summary": "Integrate Round 1 independent observation for DG2-040 into revised preprint.",
+          "evidence": "Pinned source material and public fixture specification.",
+          "expected_value": "High diagnostic information per unit CPU verification cost.",
+          "scientific_purpose": "Discriminate competing hypotheses via exact local verifier.",
+          "uncertainty": "Exact finite bound and cross-domain generality remain open."
+        }
+      ],
+      "failure_and_repair_trajectories": [],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "11f3055aea70229335f4547057a49e8a48ad7f709ee82d64a8be357d254e1dd7",
+          "primary_observed_value": "17/20",
+          "verifier_kind": "evalmath_selection_risk",
+          "verifier_status": "verified_exact_finite"
+        }
+      ],
+      "original_source_lineage": [
+        "Compactification-Theory@28d8186d2393:experiments/bonsai-gym/docs/LOW_BIT_ADAPTER_AUDIT.md"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "exact_rational_recomputation",
+          "parameters": {
+            "arithmetic": "exact rationals (no floating point)",
+            "comparison": "Entry-by-entry exact match against predictions.primary_prediction and predictions.frozen_secondary_values.",
+            "fixture": {
+              "best_of_k": 3,
+              "events": [
+                [
+                  true,
+                  false,
+                  true,
+                  false,
+                  true,
+                  true
+                ],
+                [
+                  false,
+                  true,
+                  true,
+                  false,
+                  true,
+                  false
+                ],
+                [
+                  false,
+                  true,
+                  true,
+                  false,
+                  true,
+                  true
+                ]
+              ],
+              "revocable_roots": 3,
+              "transcript_labels": [
+                1,
+                2,
+                0,
+                1,
+                2,
+                0
+              ],
+              "weights": [
+                2,
+                4,
+                6,
+                3,
+                1,
+                4
+              ]
+            },
+            "requested_outputs": [
+              "per-candidate weighted rates",
+              "best single candidate rate and argmax",
+              "weighted union and intersection",
+              "max-minus-mean inflation",
+              "per-root revocation table (rates, max, union, argmax) for each single root",
+              "winner-flip indicator per revocation",
+              "uniform-weight control rates",
+              "the verifier's own definition of the selection-risk functional"
+            ],
+            "stop_rule": "Single run; no re-tuning of predictions after results are seen."
+          },
+          "target_verifier": "evalmath_selection_risk"
+        },
+        {
+          "action_type": "emit_preprint"
+        }
+      ],
+      "research_faculty": "trm_ldt_architectures",
+      "root_id": "DG2-040",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 6305,
+        "output_tokens": 64383
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "c7f42ef9519847ae9caa7227c28709d64fa3a6caba007c58d91703dcc8c584cd",
+      "counterfactual_pairs": [],
+      "custody_lane": "research_only",
+      "difficulty": "L3",
+      "episode_id": "fable-DG2-057",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "7fae5e3c3cd0839075a1b0f40a52162a308e49ae22ae8a5b50feab0d4d84c05d",
+          "target_verifier": "lean4_kernel_check"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Submit namespaced Lean file; expect acceptance, no forbidden axioms, fraction 23/32.",
+          "evidence": "Paper proofs: exact iff, reflection formula, 18/64 failure count.",
+          "expected_value": "High: one compile separates H1 from H2 and H3.",
+          "scientific_purpose": "Kernel-check the truncation-gap characterization and axiom footprint.",
+          "uncertainty": "Toolchain version; omega and decide elaboration untested."
+        },
+        {
+          "compact_summary": "Submit cotp_noisy_iff alone; predict 'verified' with no forbidden axioms, at about 0.85.",
+          "evidence": "Kernel receipt covers only the anchor cotp_bound_nonneg (no axioms, Lean v4.35.0). The extensions have paper proofs only.",
+          "expected_value": "High. One single-declaration check moves the central extension from conjectural to verified, or exposes a tooling or statement defect.",
+          "scientific_purpose": "Kernel-check the exact noisy single-step characterization a <= a + b - c iff (c <= b or a = 0).",
+          "uncertainty": "Whether the omega proof of the iff elaborates; its axiom footprint; whether the verifier accepts a non-fixture target."
+        }
+      ],
+      "failure_and_repair_trajectories": [
+        {
+          "failed_prediction": "23/32",
+          "observed_value": "verified",
+          "repair_action": "revised_in_wave3_continuation"
+        }
+      ],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "7fae5e3c3cd0839075a1b0f40a52162a308e49ae22ae8a5b50feab0d4d84c05d",
+          "primary_observed_value": "verified",
+          "verifier_kind": "lean4_kernel_check",
+          "verifier_status": "verified_lean_kernel"
+        },
+        {
+          "observation_sha256": "lean-DG2-057",
+          "primary_observed_value": "verified",
+          "verifier_kind": "lean4_kernel_check",
+          "verifier_status": "verified_lean_kernel"
+        }
+      ],
+      "original_source_lineage": [
+        "EvalMath@7c9214f128f8:fixtures/bpd_lean_curriculum_v2/dev_negatives.lean"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 2
+      },
+      "proposed_actions": [
+        {
+          "action_type": "lean4_kernel_check",
+          "parameters": {
+            "allowed_tooling_fallbacks": [
+              "cotp_int_neg: replace the final `by decide` with `by omega`",
+              "cotp_order_witness: replace `\u27e8by decide, by decide\u27e9` with `\u27e8rfl, rfl\u27e9`",
+              "cotp_fail_count_4: replace `by decide` with `rfl`; if neither reduces, report the count from an independent exact enumeration as non-kernel evidence",
+              "cotpSum_le_add succ case: insert `show cotpSum b n \u2264 cotpSum b (n + k) + b (n + k)` before `exact`",
+              "if `omega` is unavailable: prove cotp_noisy_iff by cases on `Nat.le_total c b` and on `a` using Nat.sub lemmas; statement unchanged",
+              "never use native_decide (it introduces Lean.ofReduceBool)"
+            ],
+            "expected_outcomes_frozen": {
+              "expected_axiom_superset": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "fail_count_N4": 18,
+              "forbidden_axioms_present": false,
+              "part_A_accepted": true,
+              "success_fraction_N4": "23/32"
+            },
+            "forbidden_axioms": [
+              "sorryAx",
+              "Lean.ofReduceBool",
+              "Lean.trustCompiler"
+            ],
+            "imports": "none (Lean 4 core only; no Mathlib)",
+            "lean_source_part_A": "namespace DG2_057\n\n-- anchor statement, re-proved in a private namespace to avoid name clashes\ntheorem cotp_bound_nonneg (a b : Nat) : a \u2264 a + b := Nat.le_add_right a b\n\n-- R1: nonuniform multi-step gain\ndef cotpSum (b : Nat \u2192 Nat) : Nat \u2192 Nat\n  | 0 => 0\n  | n + 1 => cotpSum b n + b n\n\ntheorem cotp_multi_step (a : Nat) (b : Nat \u2192 Nat) (n : Nat) : a \u2264 a + cotpSum b n :=\n  Nat.le_add_right a (cotpSum b n)\n\ntheorem cotpSum_le_add (b : Nat \u2192 Nat) (n k : Nat) : cotpSum b n \u2264 cotpSum b (n + k) := by\n  induction k with\n  | zero => exact Nat.le_refl _\n  | succ k ih => exact Nat.le_trans ih (Nat.le_add_right (cotpSum b (n + k)) (b (n + k)))\n\n-- R2: noisy single step, exact characterization and negatives\ntheorem cotp_noisy_iff (a b c : Nat) : a \u2264 a + b - c \u2194 (c \u2264 b \u2228 a = 0) := by omega\n\ntheorem cotp_noisy_neg : \u00ac \u2200 a b c : Nat, a \u2264 a + b - c :=\n  fun h => absurd (h 1 0 1) (by decide)\n\ntheorem cotp_naive_iff_neg : \u00ac \u2200 a b c : Nat, (a \u2264 a + b - c \u2194 c \u2264 b) :=\n  fun h => absurd ((h 0 0 1).mp (by decide)) (by decide)\n\ntheorem cotp_strict_neg : \u00ac \u2200 a b : Nat, a < a + b :=\n  fun h => absurd (h 0 0) (by decide)\n\ntheorem cotp_int_neg : \u00ac \u2200 a b : Int, a \u2264 a + b :=\n  fun h => absurd (h 0 (-1)) (by decide)\n\n-- R3: noisy nonuniform multi-step walk with truncation\ndef cotpWalk (a : Nat) (g l : Nat \u2192 Nat) : Nat \u2192 Nat\n  | 0 => a\n  | n + 1 => cotpWalk a g l n + g n - l n\n\ntheorem cotp_walk_lower (a : Nat) (g l : Nat \u2192 Nat) (n : Nat)\n    (h : \u2200 i, i < n \u2192 l i \u2264 g i) : a \u2264 cotpWalk a g l n := by\n  induction n with\n  | zero => exact Nat.le_refl a\n  | succ n ih =>\n    have h1 : a \u2264 cotpWalk a g l n := ih (fun i hi => h i (Nat.lt_succ_of_lt hi))\n    have h2 : l n \u2264 g n := h n (Nat.lt_succ_self n)\n    show a \u2264 cotpWalk a g l n + g n - l n\n    omega\n\n-- order-dependence witness: same step multiset {-5,+2}, start 1, endpoints 2 and 0\ntheorem cotp_order_witness :\n    cotpWalk 1 (fun i => if i = 0 then 0 else 2) (fun i => if i = 0 then 5 else 0) 2 = 2 \u2227\n    cotpWalk 1 (fun i => if i = 0 then 2 else 0) (fun i => if i = 0 then 0 else 5) 2 = 0 :=\n  \u27e8by decide, by decide\u27e9\n\n#print axioms cotp_bound_nonneg\n#print axioms cotp_multi_step\n#print axioms cotpSum_le_add\n#print axioms cotp_noisy_iff\n#print axioms cotp_noisy_neg\n#print axioms cotp_naive_iff_neg\n#print axioms cotp_strict_neg\n#print axioms cotp_int_neg\n#print axioms cotp_walk_lower\n#print axioms cotp_order_witness\n\nend DG2_057\n",
+            "lean_source_part_B_optional_count": "namespace DG2_057\n\ndef cotpFailCount (N : Nat) : Nat :=\n  (List.range N).foldl (fun acc a =>\n    (List.range N).foldl (fun acc b =>\n      (List.range N).foldl (fun acc c =>\n        if a \u2264 a + b - c then acc else acc + 1) acc) acc) 0\n\ntheorem cotp_fail_count_4 : cotpFailCount 4 = 18 := by decide\n\n#print axioms cotp_fail_count_4\n\nend DG2_057\n",
+            "report_back": "For each declaration: accepted or rejected, the verbatim error if rejected, the verbatim #print axioms line, and which fallback (if any) was applied.",
+            "status": "candidate source, not executed by the author"
+          },
+          "target_verifier": "lean4_kernel_check"
+        },
+        {
+          "action_type": "lean4_kernel_check",
+          "parameters": {
+            "allowed_tooling_fallbacks": [
+              "If omega fails on the iff: `constructor` and discharge each direction with omega separately; statement unchanged.",
+              "If omega is unavailable: case split on `Nat.le_total c b` and on `a`, using Nat.sub lemmas; statement unchanged.",
+              "Never use native_decide."
+            ],
+            "companion_declarations_for_separate_submissions": "theorem cotp_noisy_neg : \u00ac \u2200 a b c : Nat, a \u2264 a + b - c :=\n  fun h => absurd (h 1 0 1) (by decide)\n\ntheorem cotp_naive_iff_neg : \u00ac \u2200 a b c : Nat, (a \u2264 a + b - c \u2194 c \u2264 b) :=\n  fun h => absurd ((h 0 0 1).mp (by decide)) (by decide)\n\ndef cotpSum (b : Nat \u2192 Nat) : Nat \u2192 Nat\n  | 0 => 0\n  | n + 1 => cotpSum b n + b n\n\ndef cotpWalk (a : Nat) (g l : Nat \u2192 Nat) : Nat \u2192 Nat\n  | 0 => a\n  | n + 1 => cotpWalk a g l n + g n - l n\n\ntheorem cotp_walk_dominates (a : Nat) (g l : Nat \u2192 Nat) (n : Nat) :\n    a + cotpSum g n \u2264 cotpWalk a g l n + cotpSum l n := by\n  induction n with\n  | zero =>\n    show a + 0 \u2264 a + 0\n    exact Nat.le_refl _\n  | succ n ih =>\n    show a + (cotpSum g n + g n) \u2264 (cotpWalk a g l n + g n - l n) + (cotpSum l n + l n)\n    omega\n\ntheorem cotp_order_witness :\n    cotpWalk 1 (fun i => if i = 0 then 0 else 2) (fun i => if i = 0 then 5 else 0) 2 = 2 \u2227\n    cotpWalk 1 (fun i => if i = 0 then 2 else 0) (fun i => if i = 0 then 0 else 5) 2 = 0 :=\n  \u27e8by decide, by decide\u27e9",
+            "design_note": "One target declaration per submission, matching the observed verifier behaviour (single-declaration axiom report). Lean 4 core only, no Mathlib, no native_decide.",
+            "forbidden_axioms": [
+              "sorryAx",
+              "Lean.ofReduceBool",
+              "Lean.trustCompiler"
+            ],
+            "lean_toolchain_expected": "leanprover--lean4---v4.35.0",
+            "predictions_frozen_before_observation": {
+              "confidence": 0.85,
+              "explicit_non_prediction": "The 18/64 box count is not gated in this round; it is deferred to ticket T4.",
+              "falsified_by": "Kernel rejection that requires changing the theorem statement, or presence of any forbidden axiom. A rejection repaired by a listed fallback counts as tooling noise (H4), not against H1.",
+              "primary_prediction": "verified",
+              "primary_prediction_meaning": "verifier_status = verified_lean_kernel for cotp_noisy_iff, passed = true, no forbidden axiom",
+              "secondary": "Axiom list is a subset of {propext, Classical.choice, Quot.sound}; most likely non-empty because omega-generated terms usually use propext (confidence 0.7 that propext appears)."
+            },
+            "report_back": "Accepted or rejected, the verbatim error if rejected, the verbatim #print axioms line, which fallback (if any) was applied, and whether non-target declarations in a submission are checked and reported.",
+            "status": "candidate source, not executed by the author",
+            "target_name": "cotp_noisy_iff",
+            "target_statement": "theorem cotp_noisy_iff (a b c : Nat) : a \u2264 a + b - c \u2194 (c \u2264 b \u2228 a = 0) := by omega"
+          },
+          "target_verifier": "lean4_kernel_check"
+        }
+      ],
+      "research_faculty": "formal_math_lean",
+      "root_id": "DG2-057",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 7193,
+        "output_tokens": 36554
+      },
+      "training_eligibility": false
+    },
+    {
+      "content_hash": "2f71f81b921a1a3b97be3a6e952ce28d656055a116865392656ac4775b3118c5",
+      "counterfactual_pairs": [],
+      "custody_lane": "research_only",
+      "difficulty": "L5",
+      "episode_id": "fable-DG2-062",
+      "executed_actions": [
+        {
+          "action_type": "run_local_verifier",
+          "observation_sha256": "69a6a90b189fd3034f7dbb1a7ed606c9affb9cbe2faab8147f5fa455a3ba756c",
+          "target_verifier": "evalmath_leakage"
+        },
+        {
+          "action_type": "emit_preprint",
+          "executed": true
+        }
+      ],
+      "explicit_decision_proxies": [
+        {
+          "compact_summary": "Predict judged pass rate 41/50; run exact rational verifier to confirm or redirect.",
+          "evidence": "Exact fixture algebra: channel determinant 2/5; K2,2 cycle rank 1.",
+          "expected_value": "High: one exact recompute resolves three readings.",
+          "scientific_purpose": "Separate judge-noise bias from disclosure leakage.",
+          "uncertainty": "Verifier semantics of judge_error; marginal reading gives 9/10."
+        },
+        {
+          "compact_summary": "Integrate Round 1 independent observation for DG2-062 into revised preprint.",
+          "evidence": "Pinned source material and public fixture specification.",
+          "expected_value": "High diagnostic information per unit CPU verification cost.",
+          "scientific_purpose": "Discriminate competing hypotheses via exact local verifier.",
+          "uncertainty": "Exact finite bound and cross-domain generality remain open."
+        }
+      ],
+      "failure_and_repair_trajectories": [
+        {
+          "failed_prediction": "41/50",
+          "observed_value": "9/10",
+          "repair_action": "revised_in_wave3_continuation"
+        }
+      ],
+      "independently_verified_observations": [
+        {
+          "observation_sha256": "69a6a90b189fd3034f7dbb1a7ed606c9affb9cbe2faab8147f5fa455a3ba756c",
+          "primary_observed_value": "9/10",
+          "verifier_kind": "evalmath_leakage",
+          "verifier_status": "verified_exact_finite"
+        }
+      ],
+      "original_source_lineage": [
+        "EvalMath@7c9214f128f8:Hypergames/single_player/QWEN_PROTOCOL.md"
+      ],
+      "proof_and_claim_status": {
+        "remaining_novel_claims": "conjectural",
+        "verified_count": 1
+      },
+      "proposed_actions": [
+        {
+          "action_type": "exact_rational_recompute",
+          "parameters": {
+            "arithmetic": "exact rationals, no floating point",
+            "fixture": {
+              "bipartite_edges": [
+                [
+                  "r0",
+                  "c0"
+                ],
+                [
+                  "r0",
+                  "c1"
+                ],
+                [
+                  "r1",
+                  "c0"
+                ],
+                [
+                  "r1",
+                  "c1"
+                ]
+              ],
+              "clean_accuracy": "4/5",
+              "judge_error": "1/10",
+              "judge_error_on_wrong": "1/2",
+              "num_failures": 12,
+              "num_items": 50
+            },
+            "frozen_predictions": {
+              "alternates": {
+                "marginal_reading": "9/10",
+                "symmetric_reading": "37/50"
+              },
+              "binomial_50_12": "121399651100",
+              "components": 1,
+              "cycle_rank": 1,
+              "judged_pass_rate": "41/50",
+              "max_consistent_tables": 7,
+              "symmetric_miscorrection": "9/10"
+            },
+            "packet_sha256": "fa0ef058c0b9f66e7c0f8601bdc71cafdc4a89187427c4c101131f3f9a0b7589",
+            "requested_outputs": [
+              "expected judged pass rate, with the verifier's definition of judge_error stated",
+              "implied false-negative rate on correct answers",
+              "symmetric-correction estimate of clean accuracy",
+              "connected components and cycle rank of the bipartite graph",
+              "number of nonnegative integer 2x2 tables consistent with total 12 under worst-case margins",
+              "C(50,12)"
+            ],
+            "root_id": "DG2-062"
+          },
+          "target_verifier": "evalmath_leakage"
+        },
+        {
+          "action_type": "emit_preprint"
+        }
+      ],
+      "research_faculty": "evalmath_theory",
+      "root_id": "DG2-062",
+      "split_assignment": "discovery",
+      "teacher_provenance": {
+        "custody_lane": "research_only",
+        "license_note": "Research-only custody. Prohibited for student model training or paraphrased distillation.",
+        "model_id": "claude-fable-5-2",
+        "provider": "anthropic",
+        "reasoning_effort": "high/xhigh",
+        "source_terms": "anthropic_commercial_terms_no_competing_model_training",
+        "training_eligible": false
+      },
+      "token_counts": {
+        "input_tokens": 6230,
+        "output_tokens": 63348
+      },
+      "training_eligibility": false
+    }
+  ],
+  "schema_version": "dg.cotp02.dataset_manifest.v1",
+  "training_allowed": false
+}
