@@ -9,6 +9,11 @@ suite does before proposing moves elsewhere.
   constitution: split custody, reference solver, independent verifier, builder permissions. A
   nonzero exit with a rule name is the expected result for a bad recipe.
 - `gym_demo`: the architecture training gym's mock controls through the frozen evaluation firewall.
+- `dg_passage` replays DG-EVAL-08. Set DATAGOBLIN_DISTILLFALL to
+  the pinned qualification checkout. Supply locked private study,
+  answers and DG-EVAL-06/07 verifier files as prior and model.
+  Read passage.json and qualification.json. Keep the natural cohort
+  separate from the support and missing-page checks. Never promote.
 - `dg_work_credit` scores DG-EVAL-07 film attribution on private `panel`,
   `answers`, `prior` (DG-EVAL-06) and `model` inputs. Report matched work
   swaps and route retention separately. Close without promotion.

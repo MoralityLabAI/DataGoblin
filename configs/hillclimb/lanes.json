@@ -2,6 +2,11 @@
   "schema": "datagoblin.hillclimb.lanes.v1",
   "tiers": ["offline", "loopback", "gpu"],
   "roots": {
+    "distillfall": {
+      "env": "DATAGOBLIN_DISTILLFALL",
+      "siblings": ["Distillfall"],
+      "marker": "qualification.py"
+    },
     "looped_transformers": {
       "env": "DATAGOBLIN_LOOPED_TRANSFORMERS",
       "siblings": ["LoopedTransformers"],
@@ -89,6 +94,7 @@
         "dg_evidence_gate",
         "dg_abstention",
         "dg_prose",
+        "dg_passage",
         "dg_work_credit",
         "dg_name_resolution",
         "gym_demo",
@@ -1463,6 +1469,22 @@
                "--answers", "{answers}", "--prior", "{prior}", "--model", "{model}", "--out", "{out}"],
       "params": {
         "panel": {"type": "path", "kind": "file"},
+        "answers": {"type": "path", "kind": "file"},
+        "prior": {"type": "path", "kind": "file"},
+        "model": {"type": "path", "kind": "file"}
+      }
+    },
+    "dg_passage": {
+      "tier": "offline",
+      "requires": ["distillfall"],
+      "timeout_seconds": 300,
+      "resources": {"ram": "1G"},
+      "description": "DG-EVAL-08 paired passage and reader replay with a pinned Distillfall gate.",
+      "argv": ["{python}", "-m", "datagoblin.hillclimb.passage_eval", "--distillfall", "{distillfall}",
+               "--study", "{study}", "--answers", "{answers}", "--prior", "{prior}", "--model", "{model}",
+               "--out", "{out}"],
+      "params": {
+        "study": {"type": "path", "kind": "file"},
         "answers": {"type": "path", "kind": "file"},
         "prior": {"type": "path", "kind": "file"},
         "model": {"type": "path", "kind": "file"}
