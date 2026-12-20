@@ -47,7 +47,7 @@ def inputs(study):
 
 STUDY = "a04c1c080bba4510abc8e925d181670f278ab7e8f6a8692ed6f11b119d0ddf9a"
 LOCK = "6a2cf424c75e0b878737ca3066d45cbbd3be053aca021f55a38523a77cf8c859"
-ANSWERS = "PENDING"
+ANSWERS = "70fdbc1613f6a64d47f03b491c52ac5df84b7f279f90a96f0113900bc6d0bf22"
 
 
 def prediction(answer):
