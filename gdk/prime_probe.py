@@ -8,11 +8,15 @@ import os
 import shutil
 import subprocess
 import tempfile
+from decimal import Decimal
+from http.client import HTTPException, HTTPSConnection
 from pathlib import Path
 from typing import Any
 
-MODEL = "PrimeIntellect/INTELLECT-4"
+STANDARD_MODEL = "PrimeIntellect/INTELLECT-4"
+MODEL = STANDARD_MODEL + "-free"
 PROVIDER = "prime-inference"
+RATES = {"input_usd_per_mtok", "output_usd_per_mtok", "cache_read_usd_per_mtok", "cache_write_usd_per_mtok"}
 TASK = (
     "Use only the IPython tool on these synthetic values. No file, shell, network, or memory operations. "
     "In one cell set rows = [3, 8, 21, 34] and print('size',len(rows)). "
@@ -23,6 +27,44 @@ TASK = (
     "print('joined',r.settled,r.answer_text,sum(rows[:2])+int(r.answer_text)). "
     'Return just a JSON object with the numeric total under "total".'
 )
+
+
+def zero_priced(models: list[dict[str, Any]]) -> bool:
+    """Require an unambiguous free SKU and all four explicit rates. Unknown pricing fails closed."""
+    matches = [m for m in models if m.get("id") == MODEL]
+    if len(matches) != 1 or matches[0].get("is_free") is not True:
+        return False
+    prices = matches[0].get("pricing")
+    if not isinstance(prices, dict) or set(prices) - {"effective_at"} != RATES:
+        return False
+    return all(type(prices[k]) in (int, float, Decimal) and prices[k] == 0 for k in RATES)
+
+
+def account_check(env: dict[str, str]) -> tuple[bool, bool]:
+    """GET only, fixed HTTPS destinations, no redirects or raw account data in the report."""
+    if not env.get("PRIME_API_KEY"):
+        raise SystemExit("Set PRIME_API_KEY for the account check. No inference requested.")
+    headers = {"Authorization": "Bearer " + env["PRIME_API_KEY"]}
+    if env.get("PRIME_TEAM_ID"):
+        headers["X-Prime-Team-ID"] = env["PRIME_TEAM_ID"]
+
+    def get(host: str, path: str) -> Any:
+        conn = HTTPSConnection(host, timeout=15)
+        try:
+            conn.request("GET", path, headers=headers)
+            response = conn.getresponse()
+            if response.status != 200:
+                raise SystemExit(f"Prime metadata check failed (HTTP {response.status}). No inference requested.")
+            return json.load(response, parse_float=Decimal)["data"]
+        finally:
+            conn.close()
+
+    try:
+        who = get("api.primeintellect.ai", "/api/v1/user/whoami")
+        models = get("api.pinference.ai", "/api/v1/models")
+        return who["scope"]["inference"]["write"] is True, zero_priced(models)
+    except (HTTPException, OSError, ValueError, KeyError, TypeError, AttributeError):
+        raise SystemExit("Could not verify Prime permission and pricing. No inference requested.") from None
 
 
 def script(child_fault: bool = False) -> dict[str, Any]:
@@ -107,10 +149,11 @@ def main() -> int:
     parser.add_argument("--binary", default="prime-agent")
     parser.add_argument("--kernel-python", help="Preinstalled Prime Agent kernel interpreter for offline tests")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--check", action="store_true", help="Check the account catalog without running inference")
+    mode.add_argument("--check", action="store_true", help="Check permission, pricing and CLI listing only")
     mode.add_argument("--live", action="store_true", help="Use Prime Agent in a temporary directory")
     mode.add_argument("--child-fault", action="store_true", help="Offline test of a child with a failed cell")
-    parser.add_argument("--confirmed-free", action="store_true", help="Operator has verified free account coverage")
+    parser.add_argument("--confirmed-free", action="store_true",
+                        help="Verified sufficient account allowance and enforced free-only routing for the entire tree")
     args = parser.parse_args()
     if args.live and not args.confirmed_free:
         parser.error("Check free coverage for parent and child first. --live requires --confirmed-free.")
@@ -118,34 +161,39 @@ def main() -> int:
     if not binary:
         parser.error("Prime Agent binary missing. Provide --binary PATH.")
     exe = str(Path(binary).resolve())
-    keep = ("PATH", "SYSTEMROOT", "LANG", "HOME", "USERPROFILE", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY",
+    keep = ("PATH", "SYSTEMROOT", "LANG", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY",
             "http_proxy", "https_proxy", "no_proxy", "SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "UV_CACHE_DIR")
     env = {k: os.environ[k] for k in keep if k in os.environ}
     env.update(PRIME_AGENT_TELEMETRY="0", PI_SKIP_VERSION_CHECK="1")
     if args.kernel_python:
         env["PRIME_AGENT_KERNEL_PYTHON"] = str(Path(args.kernel_python).absolute())
     with tempfile.TemporaryDirectory() as work:
+        env.update(HOME=work, USERPROFILE=work, PRIME_AGENT_CODING_AGENT_DIR=str(Path(work) / "agent"))
+
         def run(*flags: str) -> str:
-            result = subprocess.run([exe, *flags], cwd=work, env=env, capture_output=True, text=True,
-                                    stdin=subprocess.DEVNULL, timeout=180)
+            result = subprocess.run([exe, *flags], cwd=work, env=env, capture_output=True, check=False,
+                                    encoding="utf-8", stdin=subprocess.DEVNULL, timeout=180)
             if result.returncode:
                 raise SystemExit(f"Prime Agent exited {result.returncode}. Check the CLI, kernel and login.")
             return result.stdout
 
         flags = []
         if args.live or args.check:
-            for key in ("PRIME_API_KEY", "PRIME_TEAM_ID", "PRIME_AGENT_CODING_AGENT_DIR"):
+            for key in ("PRIME_API_KEY", "PRIME_TEAM_ID"):
                 if key in os.environ:
                     env[key] = os.environ[key]
+            permitted, zero = account_check(env)
             available = any(line.split()[:2] == [PROVIDER, MODEL]
                             for line in run("model", "list", "INTELLECT-4").splitlines())
-            if args.check or not available:
-                print(json.dumps({"model": MODEL, "available": available, "inference": False, "price_verified": False}))
-                return 0 if available else 2
+            eligible = permitted and zero and available
+            if args.check or not eligible:
+                print(json.dumps({"model": MODEL, "available": available, "inference_write": permitted,
+                                  "catalog_zero_price": zero, "inference": False, "price_verified": False,
+                                  "unverified": ["remaining_allowance", "paid_fallback", "child_enforcement"]}))
+                return 0 if eligible else 2
             flags = ["--provider", PROVIDER, "--model", MODEL]
         else:
-            env.update(HOME=work, USERPROFILE=work, PRIME_AGENT_CODING_AGENT_DIR=str(Path(work) / "agent"),
-                       PRIME_AGENT_FAUX_SCRIPT=json.dumps(script(args.child_fault)), PI_OFFLINE="1")
+            env.update(PRIME_AGENT_FAUX_SCRIPT=json.dumps(script(args.child_fault)), PI_OFFLINE="1")
         if not args.child_fault:
             flags.append("--no-session")
         events = run("--mode", "json", "--no-context-files", "--no-skills", "--no-prompt-templates",

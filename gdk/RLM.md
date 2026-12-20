@@ -6,17 +6,28 @@ The new command runs the same Goose state machine for training data collection a
 
 ## Resume the INTELLECT-4 experiment
 
-The Goose implementation and scripted Prime experiments are complete. The open question is how INTELLECT-4 behaves on the same synthetic task in Prime Agent. No live model calls or post-training runs have been made. This experiment has a zero-spend limit.
+**2026-12-20 · Stopped before live inference.** This experiment has a zero-spend limit. The account check and local routing experiment succeeded. The remaining free allowance and protection against billing for child overrides or fallback are unverified. No live model calls or post-training runs have been made.
 
-1. Check that the running environment can reach `api.primeintellect.ai` and `api.pinference.ai` and that the saved `PRIME_API_KEY` is available. Check presence only. Keep credentials out of logs, prompts and the checkout.
-2. Use read-only checks first. Prime Agent checks `data.scope.inference.write` at `GET https://api.primeintellect.ai/api/v1/user/whoami`. Check the exact `PrimeIntellect/INTELLECT-4` entry at `GET https://api.pinference.ai/api/v1/models` for the intended account and team. Verify the offer covers Prime Agent, the parent and all child calls, sufficient remaining allowance and no paid fallback. If any of this is uncertain, stop before inference and record what is missing.
-3. Once coverage is established, follow [the Prime probe instructions](#reproduce-the-prime-probe) in an isolated environment. Compare the live root and child selectors, stored values, tool failures, call counts and final answer against the scripted results below. Separate observed behavior from assumptions about training. Keep the [Goose comparison](#collect-and-evaluate) on loopback.
+Both metadata endpoints returned HTTP 200 in the personal account context with no team selected. The key had `data.scope.inference.write=true`. Prime Agent 0.10.10 listed both IDs under `prime-inference`. The [serverless catalog](https://api.pinference.ai/api/v1/models) reported these USD rates per million tokens.
+
+| Model ID | Input | Output | Cache read | Cache write |
+|---|---:|---:|---:|---:|
+| [PrimeIntellect/INTELLECT-4](https://app.primeintellect.ai/dashboard/inference/serverless/PrimeIntellect/INTELLECT-4) | 0.10 | 0.40 | 0.01 | 0.10 |
+| [PrimeIntellect/INTELLECT-4-free](https://app.primeintellect.ai/dashboard/inference/serverless/PrimeIntellect/INTELLECT-4-free) | 0 | 0 | 0 | 0 |
+
+Only the second ID had `is_free=true`. Prime labels it **non ZDR**, so use synthetic data only. The [account endpoint](https://api.primeintellect.ai/docs) reported sandbox and tunnel limits. Neither that response nor the model catalog established a remaining inference quota or a hard block on paid routes.
+
+1. Run the [read-only check](#reproduce-the-prime-probe) again in the intended [account context](https://docs.primeintellect.ai/inference/troubleshooting). Keep credentials out of logs, prompts and the checkout.
+2. Verify sufficient free allowance for the whole tree or confirmation that the free ID has no quota. Verify that the account or an isolated gateway rejects other models and any paid fallback before a request can be billed. If either remains uncertain, stop before inference and record what is missing.
+3. Only after those checks, compare the live root and child selectors, stored values, tool failures, call counts and final answer against the scripted results below. Separate observed behavior from assumptions about training. Keep the [Goose comparison](#collect-and-evaluate) on loopback.
 
 The branch includes the sources and tests. Use the [GDK workflow](../.github/workflows/datagoblin-gdk.yml) to rebuild dependencies in a fresh checkout. The exact Prime Agent revision is linked below.
 
 ## What we observed
 
-I built [Prime Agent 0.10.10](https://github.com/PrimeIntellect-ai/prime-agent/tree/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28) from source and ran a synthetic task through its actual CLI and Python kernel. Its [scripted provider](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/crates/pa-cli/src/print_runtime/faux.rs) supplied the model replies. The local CLI did not list INTELLECT-4. Cloud blocked access to Prime, so account eligibility remains unknown. There was no paid or free INTELLECT-4 completion.
+The initial cloud run built [Prime Agent 0.10.10](https://github.com/PrimeIntellect-ai/prime-agent/tree/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28) from source and ran a synthetic task through its CLI and Python kernel with the [scripted provider](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/crates/pa-cli/src/print_runtime/faux.rs). Cloud could not reach Prime. The follow-up used the checksum-verified Windows release of the same version. It reproduced both scripted cases and exercised the real print-mode resolver against a credential-free loopback server.
+
+The [routing tests](../tests/unit/test_prime_probe.py) inspected each HTTP request. With inheritance, all four parent requests and one child request carried the free ID. The three cells reported size 4, left sum 11, then the settled child answer 55 and total 66. With an explicit child override, all four parent requests still carried the free ID, but the child requested the paid ID. The local server rejected that request with HTTP 403. Collection failed and the scripted final answer still said 66. The probe correctly failed the trajectory. These are fixture results. They establish how the CLI routes requests, without testing provider billing or model quality.
 
 | Observation | Implication for Goose |
 |---|---|
@@ -43,21 +54,28 @@ The transfer is deliberately narrow. Goose uses a typed text tool and synchronou
 
 ## Reproduce the Prime probe
 
-From the repository root, run [prime_probe.py](prime_probe.py) with an installed Prime Agent. The default is a scripted run in a temporary home. Supply a kernel interpreter with Prime Agent's runtime and default packages already installed. The account check only asks the CLI to list the model.
+From the repository root, run [prime_probe.py](prime_probe.py) with an installed Prime Agent. The default is a scripted run in a temporary home. Supply a kernel interpreter with Prime Agent's runtime and default packages already installed. The optional routing tests use the same interpreter and require no API key.
 
 ```bash
 python gdk/prime_probe.py --binary prime-agent --kernel-python "$HOME/.prime/agent/kernel-venv/bin/python"
 python gdk/prime_probe.py --binary prime-agent --kernel-python "$HOME/.prime/agent/kernel-venv/bin/python" --child-fault
-python gdk/prime_probe.py --binary prime-agent --check
+PRIME_TEST_BINARY="$(command -v prime-agent)" PRIME_TEST_KERNEL="$HOME/.prime/agent/kernel-venv/bin/python" \
+    python -m pytest tests/unit/test_prime_probe.py
 ```
 
 The offline `--child-fault` test inspects a synthetic child's tool results in a temporary session directory and discards that directory afterward. In this mode `passed` means the probe reproduced the failed cell and the successful parent result. `tool_errors` counts the parent's observed failures. The separate `child_cell_failed` and `child_error_flag` fields let you compare the child's execution details with the outer flag. Live runs use `--no-session` and do not inspect child logs.
 
 [Prime Agent's changelog](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/CHANGELOG.md#01010---2026-12-19) identifies the new default. The [bundled model entry](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/crates/pa-ai/src/models_generated.rs#L866-L883) has nonzero rates. Model visibility alone cannot verify free coverage.
 
-Prime Agent's [key check](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/crates/pa-core/src/auth/prime_inference.rs#L268-L345) tests inference permissions. The [Prime CLI model list](https://github.com/PrimeIntellect-ai/prime/blob/696f51d6ba161ccc20e285821d56514dc4968fe6/packages/prime/src/prime_cli/commands/inference.py#L126-L139) can fetch catalog prices without authentication. Neither check establishes an account promotion. The probe asks the parent to print the model from the spawn handle. A mismatched or missing selector fails the protocol check. This observation arrives after spawn and cannot prevent charges.
+For the read-only check, securely provide `PRIME_API_KEY` and, only for a team, `PRIME_TEAM_ID`. The probe uses a fresh profile and checks [inference permission](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/crates/pa-core/src/auth/prime_inference.rs#L268-L345), the exact free ID, all four rates, and the CLI listing. Exit code 0 means those checks passed. The report keeps `price_verified=false` because these checks cannot verify whole-tree coverage.
 
-For a live run, use a restricted disposable environment with only Prime access. Prime Agent can execute model-generated code with the operator's permissions. The temporary working directory provides no security boundary. Use the official [Prime Agent login](https://github.com/PrimeIntellect-ai/prime-agent#getting-started) or a securely configured `PRIME_API_KEY`. Prime's account flow uses `app.primeintellect.ai` and `api.primeintellect.ai`. Inference uses `api.pinference.ai`. Verify that the offer covers the selected account, parent and child calls and that paid fallback is disabled before using the live flags.
+```bash
+python gdk/prime_probe.py --binary prime-agent --check
+```
+
+The [print host](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/crates/pa-cli/src/print_rlm.rs#L775-L807) uses [unchecked child resolution](https://github.com/PrimeIntellect-ai/prime-agent/blob/f3a3acfa5daaf4018204d20a1c4bcd9b75e00e28/crates/pa-daemon/src/rlm_child_model.rs#L60-L96). The daemon's `allowedModels` setting does not constrain print sessions. A mismatched or missing spawn selector fails the protocol check only after spawn, too late to prevent charges.
+
+For a live run, use a restricted disposable environment with only Prime access. Prime Agent can execute model-generated code with the operator's permissions. The temporary working directory provides no security boundary. Use a credential that cannot spend money, with no access to other credentials or private files. Verify the [zero-spend conditions](#resume-the-intellect-4-experiment) before using the live flags.
 
 ```bash
 python gdk/prime_probe.py --binary prime-agent --live --confirmed-free
