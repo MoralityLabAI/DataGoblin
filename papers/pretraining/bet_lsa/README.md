@@ -113,3 +113,5 @@ See [REPLAY.md](REPLAY.md) for the exact input pins, digest and commands. The an
 [ctrl]: https://github.com/MoralityLabAI/LoopedTransformers/blob/ad3da71f152fa6b2d7eed0c7d23db161bf2e8bc1/docs/lsa_inference_controller_v1.md
 [cpu]: https://github.com/MoralityLabAI/DataGoblin/blob/d0878d554b01d17cdba8eb3886e6697a8365254b/research/archives/engineering-stacks/native-inference/PR153/snapshot/Agonist/cpu_runner/CPU_LOOP_04_SPEC.md
 [fg]: https://github.com/MoralityLabAI/DataGoblin/blob/d0878d554b01d17cdba8eb3886e6697a8365254b/research/archives/resident-cpu-inference/PR-159/source/Agonist/cpu_runner/receipts/fg-x5-10-20261130/DECODE_ECONOMICS.md
+
+Run the [10M cross-benchmark gym](GYM.md) with the [example bracket](tournament.json).

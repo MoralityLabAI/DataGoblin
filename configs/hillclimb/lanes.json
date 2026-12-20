@@ -85,6 +85,7 @@
         "dg_demo",
         "dg_validate",
         "gym_demo",
+        "bet_10m_fixture",
         "etiquette_demo",
         "basil_dg01_suite",
         "basil_dg01_teacher",
@@ -1279,6 +1280,14 @@
         "suite": {"type": "path", "kind": "dir"},
         "run": {"type": "path", "kind": "dir"}
       }
+    },
+    "bet_10m_fixture": {
+      "tier": "offline",
+      "timeout_seconds": 60,
+      "resources": {"ram": "1G"},
+      "description": "Bet tournament offline fixture and budget checks. No promotion.",
+      "argv": ["{python}", "-m", "datagoblin.bet_gym", "fixture", "--out", "{out}"],
+      "params": {}
     },
     "gym_demo": {
       "tier": "offline",
