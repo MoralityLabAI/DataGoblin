@@ -15,6 +15,8 @@ ARMS = ("historical", "aleph", "qwen")
 NOTES = ("clean", "missing", "misleading", "first", "last", "changed", "plain")
 PANEL = "da96c57d6355108e67d7753ff6bd9fd43fe8aa16ae198ea01e3c0609f61a03e8"
 SIZE = 48
+# Bound after collecting masked ballots and before the first automated scoring pass.
+TRIAL = "e7f06a63f9b74289759db72b425a78f3f2bb811cb334ba4bd3829e1e335b6703"
 INSTRUCTION = (
     "Answer only from the notes. Return the shortest exact answer, with no explanation. "
     "If the requested fact is missing, or the notes describe a different person, object or relation, "
@@ -332,9 +334,9 @@ def main(argv=None):
     try:
         raw = args.panel.read_bytes()
         check(hashlib.sha256(raw).hexdigest() == PANEL, "panel mismatch")
-        result = evaluate(
-            json.loads(raw, object_pairs_hook=unique), json.loads(args.trial.read_bytes(), object_pairs_hook=unique)
-        )
+        trial = json.loads(args.trial.read_bytes(), object_pairs_hook=unique)
+        check(sha(trial) == TRIAL, "trial mismatch")
+        result = evaluate(json.loads(raw, object_pairs_hook=unique), trial)
         text = json.dumps(result, sort_keys=True, indent=2, allow_nan=False)
     except (ValueError, KeyError, TypeError, IndexError, AttributeError, OverflowError, OSError):
         parser.exit(2, "Invalid or incomplete qualification inputs. No report written.\n")

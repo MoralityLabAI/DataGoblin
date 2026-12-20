@@ -41,9 +41,21 @@ def main():
     from tokenizers import Tokenizer
 
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--freeze", action="store_true", help="attach pre-output support judgments and verify lock")
     for k in ("data", "script", "private", "tokenizer"):
         parser.add_argument(k, type=Path)
     args = parser.parse_args()
+    if args.freeze:
+        from datagoblin.hillclimb.reader import PANEL
+
+        panel = load(args.private / "prepared.json")
+        decisions = load(args.private / "support.json")
+        if len(decisions) != len(panel["rows"]) or any(type(d) is not bool for d in decisions):
+            raise ValueError("one support judgment per page")
+        dst = args.private / "panel.json"
+        save(dst, dict(**panel, plain_supported=decisions))
+        checked(dst, PANEL)
+        return
     draft = rows(args.private)
     tokenizer = Tokenizer.from_file(str(checked(args.tokenizer, TOKENIZER)))
     idx, stats = partition(args.data, args.script)
