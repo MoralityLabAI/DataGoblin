@@ -26,7 +26,10 @@ PATTERNS = {
     "born_year": r"\bborn (?:[A-Z][a-z]+ \d{1,2},? |\d{1,2} [A-Z][a-z]+ )?((?:18|19|20)\d{2})\b",
     "film_year": r"\bis an? ((?:19|20)\d{2})\b[^.]{0,100}?\bfilm\b",
     "debut": r"\bpremiered (?:on |in )?[^.]{0,46}?\b((?:19|20)\d{2})\b",
-    "director": r"\bdirected by ((?:[A-Z][\w'’.-]* ){1,3}[A-Z][\w'’-]+)(?=,|\.| and | from | based | with | starring )",
+    "director": (
+        r"\bdirected by ((?:[A-Z][\w'\u2019.-]* ){1,3}[A-Z][\w'\u2019-]+)"
+        r"(?=,|\.| and | from | based | with | starring )"
+    ),
 }
 
 
