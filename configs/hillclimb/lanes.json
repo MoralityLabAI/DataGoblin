@@ -89,6 +89,7 @@
         "dg_evidence_gate",
         "dg_abstention",
         "dg_prose",
+        "dg_name_resolution",
         "gym_demo",
         "etiquette_demo",
         "basil_dg01_suite",
@@ -1458,6 +1459,20 @@
       "resources": {"ram": "1G"},
       "description": "Replay locked DG-EVAL-05 attribution and generated answer checks. No writer action.",
       "argv": ["{python}", "-m", "datagoblin.hillclimb.prose", "--panel", "{panel}",
+               "--answers", "{answers}", "--prior", "{prior}", "--model", "{model}", "--out", "{out}"],
+      "params": {
+        "panel": {"type": "path", "kind": "file"},
+        "answers": {"type": "path", "kind": "file"},
+        "prior": {"type": "path", "kind": "file"},
+        "model": {"type": "path", "kind": "file"}
+      }
+    },
+    "dg_name_resolution": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "1G"},
+      "description": "Replay DG-EVAL-06 held-out wording and subject swaps. No writer action.",
+      "argv": ["{python}", "-m", "datagoblin.hillclimb.name_eval", "--panel", "{panel}",
                "--answers", "{answers}", "--prior", "{prior}", "--model", "{model}", "--out", "{out}"],
       "params": {
         "panel": {"type": "path", "kind": "file"},
