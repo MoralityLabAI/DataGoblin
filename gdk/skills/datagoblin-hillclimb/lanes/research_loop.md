@@ -9,6 +9,10 @@ suite does before proposing moves elsewhere.
   constitution: split custody, reference solver, independent verifier, builder permissions. A
   nonzero exit with a rule name is the expected result for a bad recipe.
 - `gym_demo`: the architecture training gym's mock controls through the frozen evaluation firewall.
+- `dg_reader_qualify` runs the frozen DG-EVAL-02 reader and grading screen on
+  the operator's private `panel` and masked `trial` files. Keep both under
+  ignored workspace storage. Share only the verified aggregate receipt.
+  Use `decide` for this metricless recipe. No training or promotion.
 - `dg_paired_eval` compares checkpoint trajectories against a frozen `contract` and
   `observations` from the evaluator. Pass file paths or prior run references.
   Read `paired.json` for paired changes, page-cluster intervals, span NLL and the

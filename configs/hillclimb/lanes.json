@@ -85,6 +85,7 @@
         "dg_demo",
         "dg_validate",
         "dg_paired_eval",
+        "dg_reader_qualify",
         "gym_demo",
         "etiquette_demo",
         "basil_dg01_suite",
@@ -1409,6 +1410,18 @@
       "params": {
         "contract": {"type": "path", "kind": "file"},
         "observations": {"type": "path", "kind": "file"}
+      }
+    },
+    "dg_reader_qualify": {
+      "tier": "offline",
+      "timeout_seconds": 300,
+      "resources": {"ram": "1G"},
+      "description": "DG-EVAL-02 blinded reader and grader audit. Aggregate diagnostics only.",
+      "argv": ["{python}", "-m", "datagoblin.hillclimb.reader", "--panel", "{panel}",
+               "--trial", "{trial}", "--out", "{out}"],
+      "params": {
+        "panel": {"type": "path", "kind": "file"},
+        "trial": {"type": "path", "kind": "file"}
       }
     },
     "dg_demo": {
