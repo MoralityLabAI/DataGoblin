@@ -7,6 +7,43 @@ from datagoblin.hillclimb import paired
 from datagoblin.hillclimb.lanes import Registry
 
 
+def test_published_arithmetic():
+    import runpy
+
+    gym = Path(__file__).resolve().parents[2] / "training/posttraining/gyms/dg_eval01"
+    runpy.run_path(str(gym / "verify.py"))["verify"]()
+
+
+def test_incomplete_historical_logs(monkeypatch):
+    import runpy
+
+    gym = Path(__file__).resolve().parents[2] / "training/posttraining/gyms/dg_eval01"
+    monkeypatch.syspath_prepend(str(gym))
+    module = runpy.run_path(str(gym / "archive.py"))
+    a = {"n": 5, "answer_correct": 2, "samples": [{"id": "a", "ok": True}]}
+    b = {"n": 5, "answer_correct": 1, "samples": [{"id": "a", "ok": False}]}
+    assert module["bounds"](a, b)["possible_pp_pf_fp_ff"] == [[0, 2, 1, 2], [1, 1, 0, 3]]
+    outer = module["envelope"](a, b, ["one", "two", "two", "three", "three"])
+    assert outer["possible_source_assignments"] == 4
+    assert outer["lower_min"] <= -0.2 <= outer["upper_max"]
+
+
+def test_no_dev_or_multiple_candidate_promotion():
+    from copy import deepcopy
+
+    plan, data = fixture()
+    plan["split"] = "dev"
+    for row in data.values():
+        row["plan"] = paired.sha(plan)
+    assert paired.evaluate(plan, data, trusted=True)["outcome"] == "INCONCLUSIVE"
+    plan["split"] = "confirmation"
+    data["extra"] = deepcopy(data["new"])
+    plan["checkpoints"]["extra"] = data["extra"]["checkpoint"] = "f" * 64
+    for row in data.values():
+        row["plan"] = paired.sha(plan)
+    assert paired.evaluate(plan, data, trusted=True)["outcome"] == "INCONCLUSIVE"
+
+
 def fixture():
     arms = {"old": "0" * 64, "new": "1" * 64}
     plan = {

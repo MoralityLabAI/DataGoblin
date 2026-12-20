@@ -5,8 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 from collections import Counter
+from itertools import combinations
 from pathlib import Path
 
+import numpy as np
 from score_dev import ARMS, digest, rows, verify
 
 from datagoblin.hillclimb.paired import check, sha, transitions
@@ -50,12 +52,47 @@ def bounds(a, b):
     }
 
 
-def first_effect(old, new, a, b):
+def first_effect(old, new):
     if old and not new:
         return "answer_string_lost"
     if not old and new:
         return "answer_string_added"
     return "changed_note_with_string" if old else "changed_note_without_string"
+
+
+def envelope(a, b, pages):
+    """Bound the dev interval across every completion of the two missing success sets."""
+    n = len(pages)
+    first = len(a["samples"])
+    cats = sorted(set(pages))
+    idx = [cats.index(g) for g in pages]
+
+    def options(cell):
+        yes = [i for i, x in enumerate(cell["samples"]) if x["ok"]]
+        sizes = cell["answer_correct"] - len(yes)
+        return {tuple(sorted(idx[i] for i in (*yes, *rest))) for rest in combinations(range(first, n), sizes)}
+
+    left, right = options(a), options(b)
+    # The mean paired contrast depends only on the signed total in each page.
+    # Both success sets can overlap, so every cross-product combination is possible.
+    k = len(cats)
+    draws = np.random.default_rng(20261220).integers(0, k, (10000, k))
+    denominator = np.bincount(idx)[draws].sum(1)
+
+    def sums(support):
+        return np.array([np.bincount(x, minlength=k)[draws].sum(1) for x in support], dtype=np.int16)
+
+    x, y = sums(left), sums(right)
+    limits = []
+    for v in y:
+        limits.append(np.quantile((v - x) / denominator, [0.025, 0.975], axis=1))
+    return {
+        "lower_min": float(min(lo.min() for lo, _ in limits)),
+        "upper_max": float(max(hi.max() for _, hi in limits)),
+        "possible_source_assignments": len(x) * len(y),
+        "clusters": k,
+        "draws": 10000,
+    }
 
 
 def archived(root):
@@ -113,6 +150,10 @@ def archived(root):
                 "vs_frozen": bounds(raw[BASE]["wiki"], cell) if arm != BASE else None,
             }
         result[split] = cells
+    dev = run["dev_results"]
+    result["historical_final_interval_envelope"] = envelope(
+        dev[BASE]["wiki"], dev[FINAL]["wiki"], [r["page_id"] for r in rows(root, "wiki")]
+    )
     return result
 
 
@@ -166,7 +207,7 @@ def completed_replay(root):
             diag["pred_at_storage_cap"] += len(x["pred"]) == 100
             diag["strict_normalized_correct"] += gold == norm(x["pred"])
             if old[i] != passed[i]:
-                effect = first_effect(before, hit, old[i], passed[i])
+                effect = first_effect(before, hit)
                 diag[("regression_" if old[i] else "rescue_") + effect] += 1
         result["arms"][arm] = {
             **recorded["results"][arm],

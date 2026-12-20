@@ -36,13 +36,37 @@ def blind(data, answers, out):
     write(out / "linkage.json", [k for _, k in cards])
 
 
-def tally(out):
+def support_cards(data, folder, out):
+    """A separate literal-plus-entailment screen, blinded to checkpoint."""
+    from score_dev import ARMS
+
+    cards = []
+    for a in ARMS:
+        for i, r in enumerate(data):
+            name = f"entry-{a}-{i}.json"
+            text = read(folder / name)["text"]
+            if norm(r["answer"]) in norm(text):
+                cards.append((name, {"question": r["question"], "reference": r["answer"], "note": text}))
+    random.SystemRandom().shuffle(cards)
+    write(out / "support_key.json", [k for k, _ in cards])
+    write(out / "support_cards.json", [v for _, v in cards])
+
+
+def tally(out, data=None, answers=None):
     cards = read(out / "cards.json")
     link = read(out / "linkage.json")
     votes = read(out / "votes.json")
-    check(len(cards) == len(link) == len(votes) > 0, "incomplete votes")
+    check(len(cards) == len(link) == len(votes) > 0 and len(cards) % 2 == 0, "incomplete votes")
     by_item = {}
     for card, (i, flip, x, y), vote in zip(cards, link, votes, strict=True):
+        if data is not None:
+            check(len(cards) == len(data) * 2 and flip in (0, 1) and 0 <= i < len(data), "bad audit linkage")
+            check(card["question"] == data[i]["question"] and card["reference"] == data[i]["answer"], "stale reference")
+            check(
+                [(card["left"], x), (card["right"], y)]
+                == [(answers[i][j]["text"], answers[i][j]["ok"]) for j in (flip, 1 - flip)],
+                "stale audit",
+            )
         check(isinstance(vote, str) and len(vote) == 2 and set(vote) <= set("10?"), "bad vote")
         pair = [card["left"], card["right"]]
         alt = [strict(card["reference"], p) for p in pair]
@@ -53,7 +77,7 @@ def tally(out):
     counter = Counter()
     for i in range(len(cards) // 2):
         check((i, 0) in by_item and (i, 1) in by_item, "missing order")
-        for left, right in zip(by_item[i, 0], by_item[i, 1], strict=True):
+        for side, (left, right) in enumerate(zip(by_item[i, 0], by_item[i, 1], strict=True)):
             check(left[:3] == right[:3], "changed swap")
             _, historical, alt, vote = left
             counter["order_disagreements"] += vote != right[3]
@@ -63,6 +87,7 @@ def tally(out):
             if vote == right[3] and vote != "?":
                 counter["adjudicated_passes"] += vote == "1"
                 counter["original_vs_adjudicated"] += historical != (vote == "1")
+                counter[("old", "new")[side] + "_rubric_passes"] += vote == "1"
     return {"pairs": len(cards) // 2, "presentations": len(cards), **counter}
 
 
@@ -74,6 +99,7 @@ def main():
     data = rows(args.root, "wiki")
     answers = [[read(args.folder / f"read-{a}-{BASE}-{i}.json") for a in (BASE, FINAL)] for i in range(len(data))]
     blind(data, answers, args.out)
+    support_cards(data, args.folder, args.out)
 
 
 if __name__ == "__main__":

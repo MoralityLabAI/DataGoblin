@@ -13,8 +13,6 @@ import json
 import time
 from pathlib import Path
 
-import torch
-
 ARMS = {
     "frozen_aleph": None,
     "ckpt_final": "5f42a6662b356176ba6f53a91275a94566cc8acddd9417be2fbea4115172be5c",
@@ -49,6 +47,8 @@ def rows(root, domain):
 
 
 def init(root, base, device="cpu"):
+    import torch
+
     verify(base, "c7b02853409fbe386fdee20cee38d1961e604b50aee53a110c16d3fe4d8951b3")
     source = verify(root / "tpu_sft_and_eval.py", SOURCE)
     spec = importlib.util.spec_from_file_location("overnight", source)
@@ -64,8 +64,14 @@ def select(m, root, arm):
         m.load_adapter(verify(root / "runs/tpu_sft_01/checkpoints" / (arm + ".safetensors"), ARMS[arm]))
 
 
-@torch.inference_mode()
 def score(m, r):
+    import torch
+
+    with torch.inference_mode():
+        return _score(torch, m, r)
+
+
+def _score(torch, m, r):
     idx = torch.tensor([i for i, b in enumerate(r["loss_mask"]) if i and b], device=m.dev)
     ids = torch.tensor([r["input_ids"]], device=m.dev)
     logits = m.forward_logits(ids)[0, idx - 1].float()

@@ -184,7 +184,12 @@ def decision(task, ret, authorized, review):
 
 def evaluate(plan, records, *, trusted=False):
     """trusted is set only by an independent operator after verifying both locked files."""
-    check(plan["version"] == 1 and plan["split"] in {"dev", "confirmation", "historical"}, "bad protocol")
+    check(
+        type(plan["version"]) is int
+        and plan["version"] == 1
+        and plan["split"] in {"dev", "confirmation", "historical"},
+        "bad protocol",
+    )
     arms = plan["checkpoints"]
     base = plan["incumbent"]
     check(len(arms) >= 2 and base in arms and set(records) == set(arms), "arm mismatch")
@@ -250,7 +255,12 @@ def evaluate(plan, records, *, trusted=False):
                         pair["loss_delta"][span] = interval(*zip(*subset, strict=True))
         comparisons[name] = pair
     points = {k: (v["pass"], v["retention"], -v["cost"]) for k, v in reports.items()}
-    authorized = trusted and plan["split"] == "confirmation" and len(arms) == 2
+    authorized = (
+        trusted is True
+        and plan["split"] == "confirmation"
+        and len(arms) == 2
+        and all(len({r["cluster"] for r in grid.values()}) >= 20 for grid in rosters.values())
+    )
     verdict = REVIEW if mismatch else "INCONCLUSIVE"
     if authorized:
         comparison = next(iter(comparisons.values()))
