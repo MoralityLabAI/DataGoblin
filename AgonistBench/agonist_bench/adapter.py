@@ -20,9 +20,9 @@ from typing import Any, Literal
 import verifiers.v1 as vf
 from pydantic import Field, model_validator
 
-from agonist_bench.cli import LIVE_TARGET_SYSTEM_PROMPTS
 from agonist_bench.schema import (
     DEFAULT_MAX_TURNS,
+    LIVE_TARGET_SYSTEM_PROMPTS,
     MAX_ACTION_BYTES,
     PROTOCOL_ID,
     REPORT_KEY,

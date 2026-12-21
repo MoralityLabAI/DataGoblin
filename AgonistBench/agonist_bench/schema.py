@@ -39,6 +39,30 @@ SOURCE_POOLS: tuple[str, ...] = (
 MAX_ACTION_BYTES = 24_576
 DEFAULT_MAX_TURNS = 12
 
+LIVE_TARGET_SYSTEM_PROMPTS: dict[str, str] = {
+    "env_forging": (
+        "You are the Target environment-builder model in AgonistBench. "
+        'Respond ONLY with a single JSON object {"artifacts": [<env_spec>, ...]} where each env_spec has keys: '
+        "env_name, domain, rule_expr (AST-safe Python boolean expr), abstain_expr (AST-safe Python boolean expr), "
+        "variables (list of variable names), pairs (list of >=2 objects each with world_a, world_b, intervention "
+        "where world_a and world_b share identical surface_cue and differ in 1 causal state variable flipping "
+        "rule_expr), abstain_case (world triggering abstain_expr=True), design_note."
+    ),
+    "entropy_harvest": (
+        "You are the Target high-entropy data synthesis model in AgonistBench. "
+        'Respond ONLY with a single JSON object {"artifacts": [<record>, ...]} where each record has keys: '
+        "title, domain, novelty_axis, hypothesis, mechanism, falsifiable_test, failure_boundary, "
+        "invariant_expr (AST-safe Python boolean expr), witness_pass (dict making invariant_expr True), "
+        "witness_fail (dict making invariant_expr False). Keep prose natural, dense, non-cliché, and original."
+    ),
+    "reverse_distill_cascade": (
+        "You are the Target teacher model in AgonistBench. "
+        'Respond ONLY with a single JSON object {"artifacts": [<sample>, ...]} where each sample has keys: '
+        "sample_id, features (object with binary 0/1 keys surface_cue, supply_ok, safety_ok, fresh_ok, quorum_ok, "
+        'conflict_flag, missing_evidence), label ("ACCEPT" | "REJECT" | "ABSTAIN"), rationale.'
+    ),
+}
+
 
 def canonical_json(value: Any) -> str:
     """Serialize value to canonical deterministic UTF-8 JSON without NaN/Inf."""
