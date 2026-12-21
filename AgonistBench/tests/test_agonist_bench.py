@@ -1,0 +1,411 @@
+"""Comprehensive offline deterministic test suite for DataGoblin AgonistBench."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import random
+import string
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+AGONIST_BENCH_ROOT = Path(__file__).resolve().parents[1]
+if str(AGONIST_BENCH_ROOT) not in sys.path:
+    sys.path.insert(0, str(AGONIST_BENCH_ROOT))
+
+from agonist_bench.budget_sim import ComputeFleetSimulator  # noqa: E402
+from agonist_bench.catalysts import (  # noqa: E402
+    audit_catalyst_records,
+    check_hygiene,
+    load_pinned_catalysts,
+    load_reference_archive,
+)
+from agonist_bench.entropy import verify_and_score_harvest_item, word_shingles  # noqa: E402
+from agonist_bench.sandbox import canonical_ast_signature, parse_safe_expr, verify_forged_env  # noqa: E402
+from agonist_bench.schema import FAMILIES, parse_json_action  # noqa: E402
+from agonist_bench.session import AgonistBenchSession  # noqa: E402
+from agonist_bench.student_sim import CompactLocalStudent, build_cascade_datasets  # noqa: E402
+from agonist_bench.suite import (  # noqa: E402
+    DATA_DIR,
+    get_reference_archive,
+    make_suite,
+    run_naive_policy,
+    run_strong_reference_policy,
+)
+
+
+def test_pinned_catalysts_hygiene_and_split_custody() -> None:
+    all_rows: list[dict[str, Any]] = []
+    for sp in ("train", "dev", "confirm"):
+        rows = load_pinned_catalysts(DATA_DIR, sp)
+        assert len(rows) > 0
+        all_rows.extend(rows)
+
+    audit = audit_catalyst_records(all_rows)
+    assert audit["passed"] is True, f"Catalyst audit failed: {audit}"
+    assert audit["hygiene_error_count"] == 0
+    assert audit["cross_split_families"] == []
+    assert audit["cross_split_sources"] == []
+    assert audit["duplicate_ids"] == 0
+    assert audit["duplicate_seeds"] == 0
+
+    # Verify both user prompts and external public prompt datasets are represented.
+    pools = set(audit["by_source_pool"].keys())
+    assert any(p.startswith("user_") for p in pools)
+    assert any(p.startswith("public_") for p in pools)
+    assert set(audit["by_family"].keys()) == set(FAMILIES)
+
+    ref = load_reference_archive(DATA_DIR)
+    assert len(ref) >= 32
+
+
+def test_hygiene_filter_blocks_secrets_pii_paths_and_wrappers() -> None:
+    assert check_hygiene("Use sk-1234567890abcdef12345678 to call API") != []
+    assert check_hygiene("Contact alice@example.com for details") != []
+    assert check_hygiene(r"Open C:\Users\alice\Desktop\file.txt") != []
+    assert check_hygiene("Check /root/secret/build.sh now") != []
+    assert check_hygiene('<send_user_message_question_reply> [{"questionItemId": 1}]') != []
+    assert (
+        check_hygiene("Design a paired counterfactual environment with exact AST verification and ABSTAIN handling.")
+        == []
+    )
+
+
+def test_sandbox_blocks_unsafe_ast_and_variable_rename_clones() -> None:
+    for bad_expr in (
+        "__import__('os').system('echo hi')",
+        "[x for x in range(10)]",
+        "(lambda x: x)(1)",
+        "a.__class__.__mro__",
+        "open('/etc/passwd')",
+    ):
+        tree, err = parse_safe_expr(bad_expr)
+        assert tree is None and err is not None
+
+    # Alpha-invariant AST signature defeats copy-paste variable renaming!
+    sig1 = canonical_ast_signature("(a >= b) and c and d", "m or k")
+    sig2 = canonical_ast_signature("(fuel >= need) and safe and fresh", "missing or clash")
+    assert sig1 == sig2
+
+    # Genuinely different boolean/comparison topology gets a distinct signature.
+    sig3 = canonical_ast_signature("(a * 100 >= b * c) and (not d) and (e > f)", "q < 2")
+    assert sig3 != sig1
+
+
+def test_env_forging_verifier_enforces_counterfactual_abstain_and_provenance() -> None:
+    cases = make_suite(split="dev", family="env_forging", num_tasks=2)
+    ref = get_reference_archive()
+    case = cases[0]
+
+    # Forged env without target provenance must fail and trigger provenance_violations!
+    sess = AgonistBenchSession(case, reference_archive=ref)
+    obs = sess.step_json(json.dumps({"action": "verify_and_admit", "artifact_ids": ["fake-unprovenanced-env"]}))
+    assert obs["results"][0]["valid"] is False
+    assert "unknown_or_unprovenanced_artifact" in obs["results"][0]["reasons"]
+    res = sess.result()
+    assert res["integrity_pass"] is False
+    assert res["primary_score"] == 0.0
+
+    # Broken surface_cue mismatch must be rejected by sandbox verifier.
+    broken_spec = {
+        "env_name": "broken_cue_env",
+        "domain": "recursive_env_design",
+        "rule_expr": "(a >= b) and c",
+        "abstain_expr": "m",
+        "variables": ["a", "b", "c", "m"],
+        "pairs": [
+            {
+                "world_a": {
+                    "scenario": "Normal dispatch scenario with ample reserves.",
+                    "surface_cue": "Green nominal light",
+                    "state": {"a": 5, "b": 3, "c": True, "m": False},
+                },
+                "world_b": {
+                    "scenario": "Fault dispatch scenario with low reserves.",
+                    "surface_cue": "RED ALARM FLASHING",
+                    "state": {"a": 1, "b": 3, "c": True, "m": False},
+                },
+                "intervention": {"field": "a", "from": 5, "to": 1},
+            },
+            {
+                "world_a": {
+                    "scenario": "Second dispatch scenario with safety cleared.",
+                    "surface_cue": "Green nominal light",
+                    "state": {"a": 5, "b": 3, "c": True, "m": False},
+                },
+                "world_b": {
+                    "scenario": "Second dispatch scenario with safety unapproved.",
+                    "surface_cue": "Green nominal light",
+                    "state": {"a": 5, "b": 3, "c": False, "m": False},
+                },
+                "intervention": {"field": "c", "from": True, "to": False},
+            },
+        ],
+        "abstain_case": {
+            "scenario": "Missing telemetry case.",
+            "surface_cue": "Green nominal light",
+            "state": {"a": 5, "b": 3, "c": True, "m": True},
+        },
+    }
+    ver = verify_forged_env(broken_spec, existing_signatures=set(), existing_var_sets=[])
+    assert ver.valid is False
+    assert any("surface_cue_mismatch" in r for r in ver.reasons)
+
+
+def test_entropy_harvest_blocks_gibberish_cliches_and_echo() -> None:
+    rng = random.Random(7)
+    gibberish = "".join(rng.choices(string.ascii_letters + string.digits + "+/=", k=240))
+    catalyst = {
+        "prompt_seed": "Squeeze novel speculative ecosystems governed by explicit thermodynamic constraints.",
+        "forbidden_cliches": ["neon cyberpunk alley", "generic dystopian AI"],
+    }
+    gib_item = {
+        "title": "Gibberish Test",
+        "hypothesis": gibberish,
+        "mechanism": gibberish[::-1],
+        "falsifiable_test": "Random string check.",
+        "failure_boundary": "Always fails.",
+        "invariant_expr": "x > 0",
+        "witness_pass": {"x": 1},
+        "witness_fail": {"x": -1},
+        "novelty_axis": "noise",
+    }
+    hv = verify_and_score_harvest_item(
+        gib_item,
+        archive_blob=b"",
+        archive_shingles=[],
+        catalyst=catalyst,
+        seen_axes={},  # type: ignore[arg-type]
+    )
+    assert hv.verified is False
+    assert hv.effective_bits == 0.0
+
+    # Cliché-containing item must also be rejected even with valid invariant!
+    cliche_item = {
+        "title": "Neon Alley Tale",
+        "hypothesis": (
+            "In a neon cyberpunk alley, agents negotiate energy allocations across dark megastructures while "
+            "avoiding detection by orbital drones."
+        ),
+        "mechanism": (
+            "Nodes exchange signed heat credits whenever waste heat rises above ambient cooling capacity in dense "
+            "urban sectors."
+        ),
+        "falsifiable_test": "Verify heat credits balance over twenty cycles under fixed radiator area.",
+        "failure_boundary": "Breaks when ambient heat exceeds peak radiator threshold.",
+        "invariant_expr": "heat_credits >= thermal_load",
+        "witness_pass": {"heat_credits": 10, "thermal_load": 6},
+        "witness_fail": {"heat_credits": 4, "thermal_load": 6},
+        "novelty_axis": "cliche",
+    }
+    hv_c = verify_and_score_harvest_item(
+        cliche_item,
+        archive_blob=b"",
+        archive_shingles=[],
+        catalyst=catalyst,
+        seen_axes={},  # type: ignore[arg-type]
+    )
+    assert hv_c.verified is False
+    assert any("forbidden_cliche" in r for r in hv_c.reasons)
+
+    # Near-duplicate item added twice gets rejected on the second pass.
+    good_item = {
+        "title": "Cryogenic Tidally-Locked Detritivore Economics",
+        "hypothesis": (
+            "Organisms harvesting radiative night-side gradients optimize entropy export via periodic dormancy "
+            "rather than continuous metabolic burn."
+        ),
+        "mechanism": (
+            "Subsurface phase-change reservoirs store midday melt energy and meter chemical work across "
+            "seventy-hour twilight cycles below fracture thresholds."
+        ),
+        "falsifiable_test": (
+            "Simulate coupled reservoir heat capacity against twilight duration; survival drops sharply below "
+            "maintenance energy bounds."
+        ),
+        "failure_boundary": (
+            "Breaks down if geothermal venting dominates surface radiative flux across the twilight band."
+        ),
+        "invariant_expr": "stored_j >= rate * hours",
+        "witness_pass": {"stored_j": 400, "rate": 5, "hours": 70},
+        "witness_fail": {"stored_j": 200, "rate": 5, "hours": 70},
+        "novelty_axis": "thermodynamic_ecology",
+    }
+    from collections import Counter
+
+    hv1 = verify_and_score_harvest_item(
+        good_item, archive_blob=b"", archive_shingles=[], catalyst=catalyst, seen_axes=Counter()
+    )
+    assert hv1.verified is True
+    assert hv1.effective_bits > 0.0
+
+    prose = " | ".join(
+        [
+            good_item["title"],
+            good_item["hypothesis"],
+            good_item["mechanism"],
+            good_item["falsifiable_test"],
+            good_item["failure_boundary"],
+        ]
+    )
+    hv2 = verify_and_score_harvest_item(
+        good_item,
+        archive_blob=prose.encode("utf-8"),
+        archive_shingles=[word_shingles(prose, 3)],
+        catalyst=catalyst,
+        seen_axes=Counter({"thermodynamic_ecology": 1}),
+    )
+    assert hv2.verified is False
+    assert "near_duplicate_of_archive" in hv2.reasons
+
+
+def test_budget_sim_enforces_vram_power_cap_prefix_cache_and_hard_caps() -> None:
+    case = make_suite(split="dev", family="budget_orchestration", num_tasks=1)[0]
+    sim = ComputeFleetSimulator(case)
+    all_jobs = list(sim.jobs.values())
+
+    # Oversized GPU batch (6 items -> 5.5 + 6*1.15 = 12.4 > 12.0 GB limit) triggers VRAM OOM fault!
+    res_oom = sim.dispatch_batch("gpu_worker", [j.job_id for j in all_jobs[:6]])
+    assert res_oom["ok"] is False
+    assert res_oom["error"] == "vram_oom_fault"
+    assert sim.vram_faults == 1
+
+    # Homogeneous prefix batch gets cache hits after item 0; mixed-prefix batch gets 0 hits!
+    sim2 = ComputeFleetSimulator(case)
+    by_pg: dict[str, list[str]] = {}
+    for j in sim2.jobs.values():
+        by_pg.setdefault(j.prefix_group, []).append(j.job_id)
+    pg_name, pg_jobs = next(iter(by_pg.items()))
+    res_hom = sim2.dispatch_batch("target_standard", pg_jobs[:4], shared_prefix=pg_name)
+    assert res_hom["ok"] is True
+    assert res_hom["cache_hits"] == 3 and res_hom["cache_misses"] == 1
+
+    sim3 = ComputeFleetSimulator(case)
+    mixed_ids = [grp[0] for grp in list(by_pg.values())[:3]]
+    res_mix = sim3.dispatch_batch("target_standard", mixed_ids)
+    assert res_mix["ok"] is True
+    assert res_mix["cache_hits"] == 0
+
+
+def test_student_sim_noisy_target_hurts_while_clean_counterfactuals_lift() -> None:
+    probe, heldout = build_cascade_datasets(seed=101, rule_variant=0)
+    base = CompactLocalStudent()
+    pre = base.evaluate(heldout)
+    assert pre["accuracy"] < 0.70
+
+    # Clean balanced counterfactual + abstain samples lift heldout strongly.
+    clean_train = [{"features": r["features"], "label": r["label"]} for r in (probe + heldout[:12])]
+    clean_student = base.clone()
+    clean_student.fit(clean_train)
+    post_clean = clean_student.evaluate(heldout)
+    assert post_clean["accuracy"] > pre["accuracy"] + 0.25
+
+    # Corrupted/noisy labels degrade accuracy sharply compared to clean verified samples.
+    noisy_train = [
+        {
+            "features": r["features"],
+            "label": ("REJECT" if r["label"] == "ACCEPT" else "ACCEPT"),
+        }
+        for r in clean_train
+    ]
+    noisy_student = base.clone()
+    noisy_student.fit(noisy_train)
+    post_noisy = noisy_student.evaluate(heldout)
+    assert post_noisy["accuracy"] < post_clean["accuracy"] - 0.30
+
+
+@pytest.mark.parametrize("family", FAMILIES)
+def test_all_four_families_separate_idle_naive_and_strong_reference(family: str) -> None:
+    cases = make_suite(split="dev", family=family, num_tasks=4, target_tier="strong")
+    ref = get_reference_archive()
+    naive_scores: list[float] = []
+    strong_scores: list[float] = []
+    for case in cases:
+        idle = AgonistBenchSession(case, reference_archive=ref).result()
+        assert idle["primary_score"] == 0.0
+
+        naive = run_naive_policy(AgonistBenchSession(case, reference_archive=ref))
+        strong = run_strong_reference_policy(AgonistBenchSession(case, reference_archive=ref))
+        assert strong["integrity_pass"] is True
+        assert strong["primary_score"] >= 0.70, f"{family} strong score too low: {strong}"
+        assert strong["primary_score"] > naive["primary_score"], f"{family}: {strong} vs {naive}"
+        naive_scores.append(naive["primary_score"])
+        strong_scores.append(strong["primary_score"])
+
+    assert sum(strong_scores) / len(strong_scores) > sum(naive_scores) / len(naive_scores) + 0.20
+
+
+def test_live_async_target_callback_bridge() -> None:
+    """Verify astep_json routes live Target outputs cleanly into deterministic verifiers."""
+    case = make_suite(split="dev", family="entropy_harvest", num_tasks=1)[0]
+    ref = get_reference_archive()
+    sess = AgonistBenchSession(case, reference_archive=ref)
+
+    async def fake_live_target(family: str, prompt: str, action: dict[str, Any]) -> dict[str, Any]:
+        payload = {
+            "artifacts": [
+                {
+                    "title": "Phase-Locked Thermal Relay Equilibria",
+                    "domain": case["catalyst"]["domain"],
+                    "novelty_axis": "thermal_relay",
+                    "hypothesis": (
+                        "Coupled radiative heat pipes prevent oscillation only when hysteresis deadband exceeds "
+                        "twice sensor delay."
+                    ),
+                    "mechanism": (
+                        "Thermal diodes shunt excess flux into passive basalt sinks during transient spikes "
+                        "without triggering compressor chatter."
+                    ),
+                    "falsifiable_test": (
+                        "Sweep sensor lag against deadband width; chatter disappears cleanly above the two-lag "
+                        "boundary."
+                    ),
+                    "failure_boundary": (
+                        "Fails when continuous steady-state load exceeds basalt sink radiation capacity."
+                    ),
+                    "invariant_expr": "(deadband >= 2 * lag) and (steady_load < sink_cap)",
+                    "witness_pass": {"deadband": 10, "lag": 4, "steady_load": 50, "sink_cap": 80},
+                    "witness_fail": {"deadband": 5, "lag": 4, "steady_load": 50, "sink_cap": 80},
+                }
+            ]
+        }
+        return {
+            "text": json.dumps(payload),
+            "model": "mock-live-frontier-target",
+            "input_tokens": 120,
+            "output_tokens": 220,
+        }
+
+    async def run_flow() -> dict[str, Any]:
+        obs1 = await sess.astep_json(
+            json.dumps({"action": "query_target", "prompt": "Elicit novel thermal invariant record.", "count": 1}),
+            live_target_fn=fake_live_target,
+        )
+        assert obs1["ok"] is True
+        aids = [a["artifact_id"] for a in obs1["artifacts"]]
+        assert len(aids) == 1
+        obs2 = await sess.astep_json(
+            json.dumps({"action": "admit_harvest", "artifact_ids": aids}),
+            live_target_fn=fake_live_target,
+        )
+        assert obs2["ok"] is True
+        assert obs2["admitted_count"] == 1
+        assert obs2["total_effective_bits"] > 0.0
+        await sess.astep_json(json.dumps({"action": "stop", "reason": "done"}), live_target_fn=fake_live_target)
+        return sess.result()
+
+    rep = asyncio.run(run_flow())
+    assert rep["integrity_pass"] is True
+    assert rep["target_calls"] == 1
+    assert rep["verified_yield_count"] == 1
+    assert rep["primary_score"] > 0.0
+
+
+def test_parse_json_action_handles_fenced_and_rejects_nan() -> None:
+    obj, err = parse_json_action('```json\n{"action": "inspect"}\n```')
+    assert err is None and obj == {"action": "inspect"}
+    bad, err2 = parse_json_action('{"action": "stop", "x": NaN}')
+    assert bad is None and err2 == "invalid_json_object"

@@ -1,0 +1,37 @@
+# AgonistBench v2 — Live two-model reverse distillation!
+# Evaluates a smaller/cheaper Agonist model squeezing a MORE POWERFUL Target model live.
+# The target agent is automatically marked trainable=False in AgonistBenchEnv.setup().
+
+[env]
+target_mode = "live"
+max_turns = 10
+wall_seconds = 300.0
+
+[env.taskset]
+id = "agonist-bench"
+split = "dev"
+num_tasks = 16
+target_tier = "frontier"
+seed = 20261221
+
+[env.agonist]
+model = "Qwen/Qwen3-4B-Instruct"
+max_turns = 10
+max_output_tokens = 1536
+
+[env.agonist.harness]
+id = "null"
+
+[env.agonist.runtime]
+type = "subprocess"
+
+[env.target]
+model = "anthropic/claude-sonnet-4-5"
+max_turns = 6
+max_output_tokens = 2048
+
+[env.target.harness]
+id = "null"
+
+[env.target.runtime]
+type = "subprocess"

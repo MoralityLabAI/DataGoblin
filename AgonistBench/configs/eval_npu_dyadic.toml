@@ -1,0 +1,45 @@
+# AgonistBench v2 — Local AMD Ryzen AI XDNA2 NPU Dyadic Reverse-Distillation Config
+# Runs 0 MiB discrete GPU VRAM via Dexy's NPU Runners (`python -u -m npu_deli.openai_server`).
+# Example: smaller local Agonist (nanbeige-4.2-3b) squeezing stronger local Target (dory-1.0-4b).
+
+[env]
+target_mode = "live"
+max_turns = 8
+wall_seconds = 480.0
+
+[env.taskset]
+id = "agonist-bench"
+split = "dev"
+num_tasks = 8
+target_tier = "medium"
+seed = 20261221
+
+[env.agonist]
+model = "nanbeige-4.2-3b"
+max_turns = 8
+max_output_tokens = 1024
+
+[env.agonist.client]
+type = "eval"
+base_url = "http://127.0.0.1:8001/v1"
+
+[env.agonist.harness]
+id = "null"
+
+[env.agonist.runtime]
+type = "subprocess"
+
+[env.target]
+model = "dory-1.0-4b"
+max_turns = 5
+max_output_tokens = 1536
+
+[env.target.client]
+type = "eval"
+base_url = "http://127.0.0.1:8002/v1"
+
+[env.target.harness]
+id = "null"
+
+[env.target.runtime]
+type = "subprocess"

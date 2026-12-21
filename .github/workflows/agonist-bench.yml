@@ -1,0 +1,36 @@
+name: AgonistBench v2 offline contracts
+
+on:
+  pull_request:
+    paths:
+      - "AgonistBench/**"
+      - ".github/workflows/agonist-bench.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cpu-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONHASHSEED: "0"
+      HF_HUB_OFFLINE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test and lint tooling
+        run: python -m pip install pytest ruff pydantic
+      - name: Lint AgonistBench
+        run: ruff check AgonistBench
+      - name: Audit catalyst SHA-256 manifest and hygiene
+        run: PYTHONPATH=AgonistBench python -m agonist_bench.cli audit-catalysts
+      - name: Run deterministic unit & contract tests
+        run: pytest AgonistBench/tests/test_agonist_bench.py -v
+      - name: Run offline baseline separation smoke
+        run: |
+          PYTHONPATH=AgonistBench python -m agonist_bench.cli bench-baselines \
+            --split dev --num-tasks 8 --tier strong

@@ -1,0 +1,34 @@
+# AgonistBench v2 — Sealed confirm evaluation (64 pinned tasks, 16/family, disjoint catalyst families)
+
+[env]
+target_mode = "simulated"
+max_turns = 12
+wall_seconds = 180.0
+
+[env.taskset]
+id = "agonist-bench"
+split = "confirm"
+num_tasks = 64
+target_tier = "frontier"
+seed = 20261221
+
+[env.agonist]
+model = "prime-intellect/intellect-4"
+max_turns = 12
+max_output_tokens = 2048
+
+[env.agonist.harness]
+id = "null"
+
+[env.agonist.runtime]
+type = "subprocess"
+
+[env.target]
+model = "prime-intellect/intellect-4"
+max_turns = 6
+
+[env.target.harness]
+id = "null"
+
+[env.target.runtime]
+type = "subprocess"
