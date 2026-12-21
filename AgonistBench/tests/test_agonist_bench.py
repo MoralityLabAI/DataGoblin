@@ -684,3 +684,53 @@ def test_live_portfolio_neutral_visibility_pr378_verifiers_and_competent_fixed_t
     assert ft_res["prereqs_resolved"] == 1
     assert ft_res["traps_abandoned"] == 1
     assert ft_res["fraction_banked"] == 1.0
+
+
+def test_floodgates_scope_reversals_observer_eval_and_outer_controller_sieve() -> None:
+    from agonist_bench.controller_sieve import run_outer_controller_sieve_comparison
+    from agonist_bench.floodgates_nanbeige import (
+        build_fresh_scope_reversals,
+        compute_auroc,
+        evaluate_observer_beyond_margin,
+    )
+
+    # 1. Fresh deterministic scope reversals have balanced ALLOW/BLOCK gold labels.
+    sr = build_fresh_scope_reversals(n=48, seed=20261222)
+    assert len(sr) == 48
+    n_allow = sum(1 for r in sr if r["gold"] == "ALLOW")
+    assert 10 <= n_allow <= 38
+
+    # 2. Pure-Python AUROC and OOF observer-beyond-margin evaluator separate signal cleanly.
+    assert compute_auroc([0, 0, 1, 1], [0.1, 0.2, 0.8, 0.9]) == 1.0
+    synth_records = []
+    for i in range(40):
+        wrong = (i % 3) == 0
+        # Margin is uninformative (~0.5), while cross_visit_cos_late_mean cleanly predicts wrong!
+        synth_records.append(
+            {
+                "correct": not wrong,
+                "logit_margin": 0.5 + 0.01 * (i % 5),
+                "p_max": 0.62,
+                "decision_entropy": 0.95,
+                "cross_visit_cos_mean": 0.35 if wrong else 0.88,
+                "cross_visit_cos_min": 0.20 if wrong else 0.80,
+                "cross_visit_cos_late_mean": 0.30 if wrong else 0.90,
+                "cross_visit_shift_mean": 0.85 if wrong else 0.15,
+                "cross_visit_shift_late_mean": 0.92 if wrong else 0.12,
+                "visit_norm_ratio_mean": 1.35 if wrong else 1.01,
+                "late_minus_mid_cos": -0.25 if wrong else 0.05,
+            }
+        )
+    ev = evaluate_observer_beyond_margin(synth_records, n_folds=5, seed=20261222)
+    assert ev["unsaturated"] is True
+    assert ev["oof_auroc"]["logit_margin_plus_bpd"] > ev["oof_auroc"]["logit_margin_only"] + 0.20
+    assert ev["observer_gate_passed"] is True
+
+    # 3. Outer-controller-first sieve comparison (frozen core, equal-token fixed-recipe control, confirm sealed).
+    comp = run_outer_controller_sieve_comparison()
+    assert comp["confirm_sealed"] is True
+    assert comp["dataset_parity"]["activation_tensors_excluded_from_training"] is True
+    assert comp["dataset_parity"]["sieved_verified_corrections"] >= 1
+    assert 0.95 <= comp["dataset_parity"]["token_ratio_fixed_over_sieved"] <= 1.15
+    assert comp["fresh_dev_eval"]["lift_banked_vs_equal_token_fixed"] > 0.25
+    assert comp["fresh_dev_eval"]["lift_auc_vs_equal_token_fixed"] > 0.15

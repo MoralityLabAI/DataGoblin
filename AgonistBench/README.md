@@ -43,6 +43,21 @@ Full live tables, paired bootstrap CIs, mechanistic diagnosis, and raw verbatim 
 
 ---
 
+## Linked Study: Nanbeige 4.3-3B BF16 + Read-Only Floodgates Observer + Basil-1B (XDNA2 NPU)
+
+Runs two linked hardware-pinned experiments on the same `6` dev portfolios (`confirm` strictly sealed) plus a DataGoblin outer-controller sieve comparison:
+
+- **Experiment 1 (BPD Read-Only Observer on Nanbeige 4.3-3B BF16, `writes OFF`, `8,020.3 MiB` RTX 5080):** Exact hooks-on == hooks-off parity (`max_abs_logit_diff = 0.000e+00`, `44/44` `(layer, visit)` captures). On `48` fresh unsaturated scope reversals (`24/48` accuracy), 5-fold OOF AUROC predicting wrong decisions **before they happen** rose from **`0.5842`** (`logit_margin_only`) to **`0.8438`** (`logit_margin_plus_bpd`; **`+0.2596`**, 95% CI **`[+0.0608, +0.4584]`**, gate **PASSED**). Activation sketches are stored strictly as research receipts (`training_target_allowed: false`).
+- **Basil-1B XDNA2 NPU Qualification (`0 MiB` discrete GPU VRAM):** Export loop-behavior parity **PASSED** (`logit_cos = 0.999475`, `top1 = 0.9688`, `cos(l4, l1) = 0.926481`); critical-path latency gate (`36,225 ms` vs Nanbeige `2,061 ms` probe) routed Basil to **background next-portfolio prep mode** with actual NPU tokens and NPU wall time billed.
+- **Experiment 2 (6 Dev Portfolios, `12,000`-token ceiling):** `Fixed-Ticket -> NB4.3` **`46.94%`** (`AUC 0.4148`, `2,034` tok) vs `Basil-1B (NPU) -> NB4.3` **`39.14%`** (`AUC 0.3451`, `1,947` tok incl. `370` NPU, `0` invalid plans) vs `NB4.3 Self-Directed` **`6.67%`** (`AUC 0.0196`, `12,384` tok). Basil beat Nanbeige self-directed by **`+32.47 pp`** (`95% CI [+18.64, +50.67] pp`) at **6.4x fewer tokens**. Conditional Arm 4 (`Basil+Obs -> NB4.3`, **`22.85%`**) showed that appending raw observer fields to a 1B text prompt broke JSON parsing on `4/6` portfolios (`invalid_actions = 4`) despite jumping to `65.5%` on `port-dev-p4-e0` — confirming observer signals belong in a numeric outer-controller feature channel.
+- **DataGoblin Sieve-Down & Outer-Controller-First Comparison (`confirm` sealed):** Training only the outer controller head (DG core frozen) on `176` sieved decision records (activation tensors excluded) achieved **`57.87%`** banked (`AUC 0.4181`, `1,531` tok) vs **`21.82%`** (`AUC 0.0907`, `2,676` tok) for an equal-token fixed-recipe dataset (**`+36.05 pp`** banked lift at **42.8% fewer tokens**).
+
+![Nanbeige + Basil Linked Anytime Curve](reports/nanbeige_basil_anytime_curve.svg)
+
+Full report & receipts: [`reports/NANBEIGE_BASIL_LINKED_REPORT.md`](reports/NANBEIGE_BASIL_LINKED_REPORT.md) | [`reports/bpd_nanbeige_observer_receipt.json`](reports/bpd_nanbeige_observer_receipt.json) | [`reports/basil_npu_qualification.json`](reports/basil_npu_qualification.json) | [`reports/nanbeige_basil_experiment_receipt.json`](reports/nanbeige_basil_experiment_receipt.json) | [`reports/dg_outer_controller_sieve_receipt.json`](reports/dg_outer_controller_sieve_receipt.json).
+
+---
+
 ## Offline Harness Calibration Check (Simulated Target Only — Not a Live Model Win)
 
 > **Scope Note:** The simulated-target curve below is an **offline harness calibration check** verifying that `PortfolioSession` cleanly separates scripted reference policies under declared synthetic costs. It does **not** establish real-model transfer or GPU savings (see the live run above).

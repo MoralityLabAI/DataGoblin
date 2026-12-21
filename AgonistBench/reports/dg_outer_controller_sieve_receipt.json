@@ -1,0 +1,43 @@
+{
+  "schema": "agonist_bench.outer_controller_sieve_comparison.v1",
+  "train_portfolios": 12,
+  "fresh_eval_portfolios": 6,
+  "confirm_sealed": true,
+  "dataset_parity": {
+    "sieved_records": 176,
+    "sieved_tokens": 55184,
+    "sieved_verified_corrections": 10,
+    "fixed_recipe_records": 692,
+    "fixed_recipe_tokens": 55188,
+    "token_ratio_fixed_over_sieved": 1.0001,
+    "activation_tensors_excluded_from_training": true
+  },
+  "fresh_dev_eval": {
+    "untrained_frozen_core": {
+      "portfolios": 6,
+      "mean_fraction_banked": 0.0,
+      "mean_anytime_auc": 0.0,
+      "mean_combined_tokens": 2684.8,
+      "traps_abandoned_total": 3,
+      "prereqs_resolved_total": 1
+    },
+    "outer_ctrl_equal_token_fixed_recipe": {
+      "portfolios": 6,
+      "mean_fraction_banked": 0.2182,
+      "mean_anytime_auc": 0.0907,
+      "mean_combined_tokens": 2676.0,
+      "traps_abandoned_total": 0,
+      "prereqs_resolved_total": 0
+    },
+    "outer_ctrl_sieved_decision_records": {
+      "portfolios": 6,
+      "mean_fraction_banked": 0.5787,
+      "mean_anytime_auc": 0.4181,
+      "mean_combined_tokens": 1531.0,
+      "traps_abandoned_total": 6,
+      "prereqs_resolved_total": 0
+    },
+    "lift_banked_vs_equal_token_fixed": 0.3605,
+    "lift_auc_vs_equal_token_fixed": 0.3274
+  }
+}

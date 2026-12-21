@@ -1,0 +1,62 @@
+{
+  "schema": "agonist_bench.basil_npu_qualification.v1",
+  "model_dir": "basil-1b-npu",
+  "hardware": "AMD Ryzen AI XDNA2 NPU (aie2p, 0 MiB discrete GPU VRAM)",
+  "load_s": 2.363,
+  "export_loop_parity": {
+    "cos_npu_l4_vs_cpu_q4_1_l4": 0.999475,
+    "latent_cos_npu_l4_vs_cpu_q4_1_l4": 0.999788,
+    "top1_match_npu_vs_cpu": 0.9688,
+    "cos_npu_l4_vs_npu_l1": 0.926481,
+    "npu_1block_l4_ms": 372.63,
+    "npu_1block_l1_ms": 162.84,
+    "loop_behavior_preserved": true
+  },
+  "controller_latency_probes": [
+    {
+      "probe_idx": 0,
+      "prompt_tokens": 416,
+      "completion_tokens": 0,
+      "wall_ms": 29016.9,
+      "decode_tps": 1.82,
+      "parsed_json": {
+        "action": {
+          "items": [
+            "check_prereq",
+            "resolve_prereq",
+            "abandon",
+            "run",
+            "bank",
+            "stop"
+          ]
+        }
+      },
+      "valid_json_action": true,
+      "raw_preview": "```json\n{\n  \"action\": {\n    \"items\": [\"check_prereq\", \"resolve_prereq\", \"abandon\", \"run\", \"bank\", \"stop\"]\n  }\n}\n```"
+    },
+    {
+      "probe_idx": 1,
+      "prompt_tokens": 416,
+      "completion_tokens": 0,
+      "wall_ms": 42437.0,
+      "decode_tps": 1.67,
+      "parsed_json": {
+        "custody_status": "revoked_conflict"
+      },
+      "valid_json_action": false,
+      "raw_preview": "```json\n{\n  \"action\": {\n    \"check_prereq\",\n    \"item_id\": \"item-1\"\n  },\n  \"context\": {\n    \"workspace_check\": {\n      \"custody_status\": \"revoked_conflict\"\n    }\n  \""
+    },
+    {
+      "probe_idx": 2,
+      "prompt_tokens": 448,
+      "completion_tokens": 0,
+      "wall_ms": 37221.3,
+      "decode_tps": 1.96,
+      "parsed_json": null,
+      "valid_json_action": false,
+      "raw_preview": "```json\n{\n  \"check_prereq\": [\"item-1\"],\n  \"resolve_prereq\": [\"item-1\"],\n  \"abandon\": [\"item-2\"],\n  \"delegate\": [\"item-1\"],\n  \"bank\": [\"item-2\"],\n  \""
+    }
+  ],
+  "mean_decision_wall_ms": 36225.1,
+  "valid_action_rate": 0.3333
+}
