@@ -35,8 +35,8 @@ Benchmark v2 uses the upstream [Taskset API](https://github.com/PrimeIntellect-a
 exported as `verifiers.v1`. Version 2 is the benchmark version.
 
 From this folder, run the offline tests with `PYTHONPATH=src python -m pytest -q tests` and `ruff check .`.
-In an isolated Python 3.11+ environment, install with `python -m pip install -e .`.
-Use `vf-validate agonist-bench -n 1 --only-setup` for loader validation. For model runs use the pinned SDK's
+In an isolated Python 3.11+ Linux or WSL environment, install with `python -m pip install -e .`.
+Use `vf-validate agonist-bench --runtime.type subprocess -n 1 --only-setup` for loader validation without a Prime login. The pinned SDK uses Unix-only fcntl. For model runs use the pinned SDK's
 `vf-run` with an MCP-capable harness, serial tool calls, and explicit controller model, turn, context, output and
 timeout ceilings. Start with one fixture episode. Mark fixture responses as wiring controls, never worker evidence.
 

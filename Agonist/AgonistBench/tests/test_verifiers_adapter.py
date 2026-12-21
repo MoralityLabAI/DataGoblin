@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import sys
 
 import pytest
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="The pinned Verifiers SDK imports POSIX fcntl.")
 def test_native_taskset_constructs_tool_and_grades_fixture():
     pytest.importorskip("verifiers.v1")
     from agonist_bench import AgonistTaskset
