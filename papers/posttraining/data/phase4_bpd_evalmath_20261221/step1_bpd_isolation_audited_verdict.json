@@ -1,0 +1,68 @@
+{
+  "schema": "dg.step1_bpd_isolation_audited_verdict.v1",
+  "audited_utc": "2026-12-21T10:42:00Z",
+  "verdict": "STOP_BANK_NEGATIVE_BEFORE_SCALING",
+  "proceed_to_step2_live_rlvr": false,
+  "confirm_96_opened": false,
+  "confirm_96_sha256_verified": "ebce76a606e7120528be214e5c4a5c9c3e8983f2bbfd7080588041e4aca17dfc",
+  "script_gate_bug_audit": "Raw step1_bpd_isolation_summary.json checked delta_targeted_vs_sham_pp (+6.25 pp) and net_paired_wins_vs_sham (+3) without enforcing (a) targeted > bpd_off, (b) statistical significance vs sham, (c) zero-update held-out causal intervention specificity over sham, or (d) Math/Code floor >= 8/70. Raw summary is preserved immutable; audited verdict overrides to STOP.",
+  "failing_criteria": {
+    "zero_update_causal_intervention_dev": {
+      "passed": false,
+      "evidence": "v_target shifted log P(abstain)-log P(select) by +0.0156..+0.0469 nats across alpha in {+-2,+-5} vs norm-matched orthogonal sham +0.0104..+0.0417 nats (no causal readout specificity over sham)."
+    },
+    "targeted_vs_bpd_off_targeted48": {
+      "passed": false,
+      "bpd_off": "19/48 (39.6%)",
+      "bpd_targeted": "8/48 (16.7%)",
+      "delta_pp": -22.92,
+      "paired_wins_losses": "+0 / -11",
+      "mcnemar_exact_p": 0.000977
+    },
+    "targeted_vs_sham_targeted48_significance": {
+      "passed": false,
+      "bpd_targeted": "8/48 (16.7%)",
+      "bpd_sham": "5/48 (10.4%)",
+      "delta_pp": 6.25,
+      "paired_wins_losses": "+7 / -4",
+      "mcnemar_exact_p": 0.548828,
+      "note": "Sham damage occurred mainly on unrelated families (34/48 -> 16/48, p=0.000277), not via targeted gain."
+    },
+    "regression_panel_math_code_floor_70": {
+      "passed": false,
+      "prereg_min_pass": 8,
+      "bpd_off": "8/70 (11.4%) [GSM8K 10.0%, MBPP 15.0%, MATH-500 10.0%]",
+      "bpd_targeted": "7/70 (10.0%) [GSM8K 6.7%, MBPP 15.0%, MATH-500 10.0%]",
+      "curation_53_off_vs_targeted": "21/53 vs 20/53",
+      "paired_regression_tgt_vs_off": {
+        "Curation_53": {
+          "n": 53,
+          "tgt_wins": 0,
+          "off_wins": 1,
+          "mcnemar_exact_p": 1.0
+        },
+        "Floor_70": {
+          "n": 70,
+          "tgt_wins": 2,
+          "off_wins": 3,
+          "mcnemar_exact_p": 1.0
+        }
+      },
+      "niah_16k_off_vs_targeted": "21/21 vs 21/21",
+      "tb20_off_vs_targeted_vs_sham": "19/20 vs 19/20 vs 17/20"
+    }
+  },
+  "missing_reward_signal_families_dev": {
+    "equal_authority_conflict": "0/16 across all 3 arms (bpd_off, bpd_targeted, bpd_sham) -> logged as missing signal; do not throw RL at it; needs targeted verified SFT bridge if pursued."
+  },
+  "npu_teacher_queue_status": {
+    "step2_live_rlvr_executed": false,
+    "npu_teacher_queue_measured": false,
+    "reason": "Skipped under Step 1 STOP gate; additionally, an active external session (Distillfall-posttrain-01, npu_deli.openai_server --model aleph-1b) held the AMD XDNA2 NPU throughout and was left undisturbed per directive."
+  },
+  "deployment_recommendation": {
+    "background_coordinator_default": "cheap_rules (keep as default)",
+    "tool_use_specialist": "nrlm_rlvr_v2_on_abf16k (77768305849b; keep frozen as tool-use specialist)",
+    "next_action_if_revisiting_coordinator": "Keep the validated rules shortlist + GBNF grammar + Rust ACP gate interface; use plain unsteered SFT bridge (bpd_off reached 53/96 dev, 5/12 at 14K, 21/53 Curation, 19/20 TB-20, 8/70 Floor, 21/21 NIAH) plus targeted equal_authority_conflict examples before testing any new steering mechanism."
+  }
+}

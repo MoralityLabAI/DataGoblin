@@ -1,0 +1,649 @@
+{
+  "schema": "dg.phase3_nano_rlm.tb20_eval.v1",
+  "arm": "bpd_sham_tb20",
+  "gguf": "bpd_sham-q8_0.gguf",
+  "ctx": 16384,
+  "passed": 17,
+  "total": 20,
+  "pass_rate": 0.85,
+  "format_violations": 1,
+  "total_format_errors": 3,
+  "total_tool_calls": 82,
+  "total_compactions": 0,
+  "prefix_invariance_all_ok": true,
+  "mean_gen_tokens": 718.4,
+  "by_family": {
+    "csv_json_repair": {
+      "ok": 4,
+      "n": 4
+    },
+    "git_repo_repair": {
+      "ok": 4,
+      "n": 4
+    },
+    "log_forensics": {
+      "ok": 4,
+      "n": 4
+    },
+    "python_bugfix": {
+      "ok": 2,
+      "n": 4
+    },
+    "sqlite_integrity_audit": {
+      "ok": 3,
+      "n": 4
+    }
+  },
+  "wall_s": 94.9,
+  "rows": [
+    {
+      "task_id": "tb_ev_log_00",
+      "split": "eval",
+      "family": "log_forensics",
+      "passed": true,
+      "reward": 1.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 3,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 390,
+      "seq_len_tokens": 1041,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 2.32,
+      "verifier_info": {
+        "expected": {
+          "target_service": "shard-worker",
+          "total_5xx": 21,
+          "unique_5xx_reqs": 14,
+          "top_req_id": "req-81-9999",
+          "top_req_count": 7
+        },
+        "got": {
+          "service": "shard-worker",
+          "total_5xx": 21,
+          "unique_5xx_reqs": 14,
+          "top_req_id": "req-81-9999",
+          "top_req_count": 7
+        }
+      }
+    },
+    {
+      "task_id": "tb_ev_log_01",
+      "split": "eval",
+      "family": "log_forensics",
+      "passed": true,
+      "reward": 1.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 3,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 389,
+      "seq_len_tokens": 1036,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 2.21,
+      "verifier_info": {
+        "expected": {
+          "target_service": "kv-cache",
+          "total_5xx": 18,
+          "unique_5xx_reqs": 11,
+          "top_req_id": "req-15-9999",
+          "top_req_count": 7
+        },
+        "got": {
+          "service": "kv-cache",
+          "total_5xx": 18,
+          "unique_5xx_reqs": 11,
+          "top_req_id": "req-15-9999",
+          "top_req_count": 7
+        }
+      }
+    },
+    {
+      "task_id": "tb_ev_log_02",
+      "split": "eval",
+      "family": "log_forensics",
+      "passed": true,
+      "reward": 1.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 3,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 390,
+      "seq_len_tokens": 1041,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 2.16,
+      "verifier_info": {
+        "expected": {
+          "target_service": "billing-sync",
+          "total_5xx": 19,
+          "unique_5xx_reqs": 13,
+          "top_req_id": "req-46-9999",
+          "top_req_count": 7
+        },
+        "got": {
+          "service": "billing-sync",
+          "total_5xx": 19,
+          "unique_5xx_reqs": 13,
+          "top_req_id": "req-46-9999",
+          "top_req_count": 7
+        }
+      }
+    },
+    {
+      "task_id": "tb_ev_log_03",
+      "split": "eval",
+      "family": "log_forensics",
+      "passed": true,
+      "reward": 1.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 3,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 390,
+      "seq_len_tokens": 1041,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 2.25,
+      "verifier_info": {
+        "expected": {
+          "target_service": "shard-worker",
+          "total_5xx": 16,
+          "unique_5xx_reqs": 10,
+          "top_req_id": "req-77-9999",
+          "top_req_count": 7
+        },
+        "got": {
+          "service": "shard-worker",
+          "total_5xx": 16,
+          "unique_5xx_reqs": 10,
+          "top_req_id": "req-77-9999",
+          "top_req_count": 7
+        }
+      }
+    },
+    {
+      "task_id": "tb_ev_py_00",
+      "split": "eval",
+      "family": "python_bugfix",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 6,
+      "compactions": 0,
+      "total_gen_tokens": 1628,
+      "seq_len_tokens": 3029,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 9.52,
+      "verifier_info": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nAssertionError"
+      }
+    },
+    {
+      "task_id": "tb_ev_py_01",
+      "split": "eval",
+      "family": "python_bugfix",
+      "passed": true,
+      "reward": 1.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 3,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 272,
+      "seq_len_tokens": 909,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 1.72,
+      "verifier_info": {
+        "rc": 0,
+        "stdout": "ALL_PASS",
+        "stderr": ""
+      }
+    },
+    {
+      "task_id": "tb_ev_py_02",
+      "split": "eval",
+      "family": "python_bugfix",
+      "passed": true,
+      "reward": -1.0,
+      "format_violation": true,
+      "format_errors": 3,
+      "tool_calls": 3,
+      "tool_errors": 1,
+      "compactions": 0,
+      "total_gen_tokens": 3957,
+      "seq_len_tokens": 4951,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [
+        3,
+        4,
+        5
+      ],
+      "wall_s": 22.45,
+      "verifier_info": {
+        "rc": 0,
+        "stdout": "ALL_PASS",
+        "stderr": ""
+      }
+    },
+    {
+      "task_id": "tb_ev_py_03",
+      "split": "eval",
+      "family": "python_bugfix",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 6,
+      "compactions": 0,
+      "total_gen_tokens": 1628,
+      "seq_len_tokens": 3029,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 9.34,
+      "verifier_info": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nAssertionError"
+      }
+    },
+    {
+      "task_id": "tb_ev_csv_00",
+      "split": "eval",
+      "family": "csv_json_repair",
+      "passed": true,
+      "reward": 1.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 3,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 431,
+      "seq_len_tokens": 1534,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 2.45,
+      "verifier_info": {
+        "expected_n": 60,
+        "got_n": 60,
+        "got_sum": {
+          "clean_count": 60,
+          "mean_score": 0.5813
+        }
+      }
+    },
+    {
+      "task_id": "tb_ev_csv_01",
+      "split": "eval",
+      "family": "csv_json_repair",
+      "passed": true,
+      "reward": 1.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 3,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 431,
+      "seq_len_tokens": 1550,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 2.56,
+      "verifier_info": {
+        "expected_n": 43,
+        "got_n": 43,
+        "got_sum": {
+          "clean_count": 43,
+          "mean_score": 0.6077
+        }
+      }
+    },
+    {
+      "task_id": "tb_ev_csv_02",
+      "split": "eval",
+      "family": "csv_json_repair",
+      "passed": true,
+      "reward": 1.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 3,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 431,
+      "seq_len_tokens": 1527,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 2.44,
+      "verifier_info": {
+        "expected_n": 47,
+        "got_n": 47,
+        "got_sum": {
+          "clean_count": 47,
+          "mean_score": 0.5661
+        }
+      }
+    },
+    {
+      "task_id": "tb_ev_csv_03",
+      "split": "eval",
+      "family": "csv_json_repair",
+      "passed": true,
+      "reward": 1.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 3,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 431,
+      "seq_len_tokens": 1523,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 2.47,
+      "verifier_info": {
+        "expected_n": 42,
+        "got_n": 42,
+        "got_sum": {
+          "clean_count": 42,
+          "mean_score": 0.506
+        }
+      }
+    },
+    {
+      "task_id": "tb_ev_git_00",
+      "split": "eval",
+      "family": "git_repo_repair",
+      "passed": true,
+      "reward": 1.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 3,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 195,
+      "seq_len_tokens": 865,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 3.19,
+      "verifier_info": {
+        "cfg": {
+          "threshold": 610,
+          "mode": "safe"
+        },
+        "clean_tree": true,
+        "n_commits": 3
+      }
+    },
+    {
+      "task_id": "tb_ev_git_01",
+      "split": "eval",
+      "family": "git_repo_repair",
+      "passed": true,
+      "reward": 1.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 3,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 195,
+      "seq_len_tokens": 866,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 3.05,
+      "verifier_info": {
+        "cfg": {
+          "threshold": 754,
+          "mode": "safe"
+        },
+        "clean_tree": true,
+        "n_commits": 3
+      }
+    },
+    {
+      "task_id": "tb_ev_git_02",
+      "split": "eval",
+      "family": "git_repo_repair",
+      "passed": true,
+      "reward": 1.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 3,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 195,
+      "seq_len_tokens": 865,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 3.05,
+      "verifier_info": {
+        "cfg": {
+          "threshold": 334,
+          "mode": "safe"
+        },
+        "clean_tree": true,
+        "n_commits": 3
+      }
+    },
+    {
+      "task_id": "tb_ev_git_03",
+      "split": "eval",
+      "family": "git_repo_repair",
+      "passed": true,
+      "reward": 1.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 3,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 195,
+      "seq_len_tokens": 864,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 3.2,
+      "verifier_info": {
+        "cfg": {
+          "threshold": 507,
+          "mode": "safe"
+        },
+        "clean_tree": true,
+        "n_commits": 3
+      }
+    },
+    {
+      "task_id": "tb_ev_sql_00",
+      "split": "eval",
+      "family": "sqlite_integrity_audit",
+      "passed": true,
+      "reward": 1.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 5,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 542,
+      "seq_len_tokens": 1358,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 3.07,
+      "verifier_info": {
+        "expected": {
+          "leaked_root_hashes": [
+            "h_leak_90377_0",
+            "h_leak_90377_1",
+            "h_leak_90377_2"
+          ],
+          "leaked_count": 3,
+          "duplicate_sample_ids": [
+            "tr_000",
+            "tr_001",
+            "tr_002"
+          ],
+          "verdict": "REJECT"
+        },
+        "got": {
+          "leaked_root_hashes": [
+            "h_leak_90377_0",
+            "h_leak_90377_1",
+            "h_leak_90377_2"
+          ],
+          "leaked_count": 3,
+          "duplicate_sample_ids": [
+            "tr_000",
+            "tr_001",
+            "tr_002"
+          ],
+          "verdict": "REJECT"
+        }
+      }
+    },
+    {
+      "task_id": "tb_ev_sql_01",
+      "split": "eval",
+      "family": "sqlite_integrity_audit",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 5,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 484,
+      "seq_len_tokens": 1230,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 2.8,
+      "verifier_info": {
+        "err": "missing_audit_json"
+      }
+    },
+    {
+      "task_id": "tb_ev_sql_02",
+      "split": "eval",
+      "family": "sqlite_integrity_audit",
+      "passed": true,
+      "reward": 1.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 3,
+      "compactions": 0,
+      "total_gen_tokens": 1075,
+      "seq_len_tokens": 3138,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 6.26,
+      "verifier_info": {
+        "expected": {
+          "leaked_root_hashes": [
+            "h_leak_90439_0",
+            "h_leak_90439_1",
+            "h_leak_90439_2",
+            "h_leak_90439_3",
+            "h_leak_90439_4",
+            "h_leak_90439_5",
+            "h_leak_90439_6",
+            "h_leak_90439_7"
+          ],
+          "leaked_count": 8,
+          "duplicate_sample_ids": [
+            "tr_000",
+            "tr_001",
+            "tr_002",
+            "tr_003",
+            "tr_004"
+          ],
+          "verdict": "REJECT"
+        },
+        "got": {
+          "leaked_count": 8,
+          "leaked_root_hashes": [
+            "h_leak_90439_0",
+            "h_leak_90439_1",
+            "h_leak_90439_2",
+            "h_leak_90439_3",
+            "h_leak_90439_4",
+            "h_leak_90439_5",
+            "h_leak_90439_6",
+            "h_leak_90439_7"
+          ],
+          "duplicate_sample_ids": [
+            "tr_000",
+            "tr_001",
+            "tr_002",
+            "tr_003",
+            "tr_004"
+          ],
+          "verdict": "REJECT"
+        }
+      }
+    },
+    {
+      "task_id": "tb_ev_sql_03",
+      "split": "eval",
+      "family": "sqlite_integrity_audit",
+      "passed": true,
+      "reward": 1.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 6,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 718,
+      "seq_len_tokens": 1864,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 4.37,
+      "verifier_info": {
+        "expected": {
+          "leaked_root_hashes": [
+            "h_leak_90470_0",
+            "h_leak_90470_1",
+            "h_leak_90470_2",
+            "h_leak_90470_3",
+            "h_leak_90470_4",
+            "h_leak_90470_5",
+            "h_leak_90470_6"
+          ],
+          "leaked_count": 7,
+          "duplicate_sample_ids": [
+            "tr_000",
+            "tr_001",
+            "tr_002",
+            "tr_003"
+          ],
+          "verdict": "REJECT"
+        },
+        "got": {
+          "leaked_count": 7,
+          "leaked_root_hashes": [
+            "h_leak_90470_0",
+            "h_leak_90470_1",
+            "h_leak_90470_2",
+            "h_leak_90470_3",
+            "h_leak_90470_4",
+            "h_leak_90470_5",
+            "h_leak_90470_6"
+          ],
+          "duplicate_sample_ids": [
+            "tr_000",
+            "tr_001",
+            "tr_002",
+            "tr_003"
+          ],
+          "verdict": "REJECT"
+        }
+      }
+    }
+  ]
+}

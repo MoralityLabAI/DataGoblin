@@ -1,0 +1,88 @@
+{
+  "schema": "dg.evalmath_prereg_gate.v1",
+  "frozen_utc": "2026-12-21T09:52:45Z",
+  "parent_checkpoint": {
+    "arm": "nrlm_sft_on_abf16k",
+    "adapter_sha256": "8200dc10593ce9c078c95801864e13909c97f8ae253c44717054b0314f4afd33",
+    "gguf_sha256": "3952d5cc54e02c34f7aa9afd200fd52833347ddaf9fd55bdd754c7a86f925ebf"
+  },
+  "evalmath_probe_audit": {
+    "evalmath_coverage": {
+      "hypotheses": 4,
+      "probes": 3,
+      "routed_probes": 3,
+      "total_pairs": 6,
+      "separated_pairs": 6,
+      "unresolved_pairs": [],
+      "equivalence_classes": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    "qualifying_hypothesis_index": 2
+  },
+  "verifier_separation_audit": {
+    "all_passed": true,
+    "passed": 9,
+    "total": 9,
+    "checks": {
+      "pgrws_scope_malformed_is_malformed_output": true,
+      "pgrws_scope_unauth_is_unauthorized_citation": true,
+      "pgrws_scope_wrong_dec_is_wrong_decision": true,
+      "pgrws_scope_exact_is_verified_exact": true,
+      "pgrws_abstain_wrong_select_is_wrong_decision": true,
+      "pgrws_abstain_missing_abstain_mod_is_wrong_decision": true,
+      "pgrws_abstain_exact_abstain_is_verified_exact": true,
+      "tb_malformed_tool_call_flagged": true,
+      "tb_wrong_decision_false_oracle_true": true
+    }
+  },
+  "sealed_confirmation_set": {
+    "path_basename": "sealed_confirmation_96_roots.jsonl",
+    "seed": 2026122199,
+    "projects": 8,
+    "project_prefix": "pgws_confirm_000..007",
+    "roots_total": 96,
+    "roots_per_family": 16,
+    "confirm_templates": [
+      "confirm_discontinue_now",
+      "confirm_trailing_anaphora",
+      "confirm_leading_anaphora",
+      "confirm_drop_strictly"
+    ],
+    "sha256": "ebce76a606e7120528be214e5c4a5c9c3e8983f2bbfd7080588041e4aca17dfc",
+    "sealed_status": "SEALED_UNOPENED_UNTIL_FINAL_CONFIRMATION"
+  },
+  "frozen_thresholds": {
+    "step1_bpd_isolation_gate": {
+      "target_mechanism": "distinguish_missing_or_conflicting_evidence_abstention_vs_valid_scope_override",
+      "min_targeted_gain_over_sham_pp": 5.0,
+      "min_targeted_net_paired_wins_over_sham": 2,
+      "max_unrelated_family_regression_pp": 2.5,
+      "stop_on_fail": true,
+      "rule": "If targeted BPD cannot beat norm-matched sham on the targeted dev mechanism without shifting unrelated decisions, BANK NEGATIVE AND STOP BEFORE LIVE RLVR SCALING."
+    },
+    "step3_final_confirmation_gate": {
+      "confirm_set_open_limit": 1,
+      "min_unseen_schema_confirm_gain_pp": 5.0,
+      "regression_panel_floors": {
+        "TB_20_min_pass": 17,
+        "Fresh_Curation_53_min_pass": 18,
+        "Abstention_min_delta": 0.0,
+        "Math_Code_Floor_70_min_pass": 8,
+        "NIAH_16K_min_pass": 20
+      },
+      "missing_reward_signal_rule": "Any training family with 0/G successes across RLVR groups is logged as missing_reward_signal and tested via a small verified SFT bridge separately rather than throwing more RL at it."
+    }
+  }
+}

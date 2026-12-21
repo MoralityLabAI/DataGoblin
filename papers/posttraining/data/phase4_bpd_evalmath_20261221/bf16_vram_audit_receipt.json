@@ -1,0 +1,148 @@
+{
+  "schema": "dg.bf16_vram_audit.v1",
+  "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "gpu_total_mib": 16275.8,
+  "parent_checkpoint": {
+    "abf16k": "stage1_v5_abf16k_s2_16m_final_adapter.safetensors",
+    "sft_parent": "nrlm_sft_on_abf16k_adapter.safetensors",
+    "sft_parent_sha256": "8200dc10593ce9c078c95801864e13909c97f8ae253c44717054b0314f4afd33"
+  },
+  "probes": {
+    "full_weight_bf16_s2048": {
+      "mode": "full_weight_bf16",
+      "fits": false,
+      "spilled_past_physical_16gib": true,
+      "reason": "1.65B unrolled full-weight BF16 + AdamW hits 16,102 MiB reserved even before 24-layer activations or FP32 master weights (exceeds 16 GiB physical VRAM -> WDDM host spill; adapter-only BF16 required without silent offload/quantization).",
+      "trainable_params": 1654753280,
+      "stages": {
+        "after_load": {
+          "alloc_mib": 3216.2,
+          "peak_alloc_mib": 3216.2,
+          "reserved_mib": 3218.0,
+          "peak_reserved_mib": 3218.0
+        },
+        "after_forward": {
+          "alloc_mib": 3240.2,
+          "peak_alloc_mib": 3256.2,
+          "reserved_mib": 3270.0,
+          "peak_reserved_mib": 3270.0
+        },
+        "after_backward": {
+          "alloc_mib": 6440.4,
+          "peak_alloc_mib": 6440.4,
+          "reserved_mib": 6454.0,
+          "peak_reserved_mib": 6454.0
+        },
+        "after_optimizer_step": {
+          "alloc_mib": 12872.8,
+          "peak_alloc_mib": 16089.0,
+          "reserved_mib": 16102.0,
+          "peak_reserved_mib": 16102.0
+        }
+      }
+    },
+    "adapter_bf16_s2048": {
+      "mode": "adapter_only_bf16_base_fp32_master_lora",
+      "fits": true,
+      "seq_len": 2048,
+      "quantization": "NONE (native BF16 24-layer merged base, 0 silent quant, 0 CPU offload)",
+      "fp32_states": [
+        "r=16/alpha=32 LoRA master weights (A, B across 24x7=168 projections) + special_embed_delta (17,727,488 params)",
+        "AdamW first & second moments (m, v) for all trainable adapter params",
+        "GPU-resident BPD steering buffers (v_target, v_sham, slot_idx=15) & CE/projection loss accumulation"
+      ],
+      "bf16_states": [
+        "Frozen merged 24-layer base weights (shard_104 + s1v4_100m + abf16k + nrlm_sft_on_abf16k, 1,998M unrolled BF16 params)",
+        "Forward activations & gradient-checkpointed layer states"
+      ],
+      "base_params_unrolled": 1654753280,
+      "trainable_params": 17678336,
+      "bpd_gpu_state_bytes": 16384,
+      "checkpoint_bytes": 35383632,
+      "stages": {
+        "after_load": {
+          "alloc_mib": 3291.6,
+          "peak_alloc_mib": 3295.7,
+          "reserved_mib": 3306.0,
+          "peak_reserved_mib": 3306.0
+        },
+        "after_forward": {
+          "alloc_mib": 3516.9,
+          "peak_alloc_mib": 3756.9,
+          "reserved_mib": 4018.0,
+          "peak_reserved_mib": 4018.0
+        },
+        "after_backward": {
+          "alloc_mib": 3400.4,
+          "peak_alloc_mib": 3829.1,
+          "reserved_mib": 4184.0,
+          "peak_reserved_mib": 4184.0
+        },
+        "after_optimizer_step": {
+          "alloc_mib": 3535.3,
+          "peak_alloc_mib": 3829.1,
+          "reserved_mib": 4388.0,
+          "peak_reserved_mib": 4388.0
+        },
+        "after_checkpoint_save": {
+          "alloc_mib": 3535.3,
+          "peak_alloc_mib": 3829.1,
+          "reserved_mib": 4388.0,
+          "peak_reserved_mib": 4388.0
+        }
+      }
+    },
+    "adapter_bf16_s4096": {
+      "mode": "adapter_only_bf16_base_fp32_master_lora",
+      "fits": true,
+      "seq_len": 4096,
+      "quantization": "NONE (native BF16 24-layer merged base, 0 silent quant, 0 CPU offload)",
+      "fp32_states": [
+        "r=16/alpha=32 LoRA master weights (A, B across 24x7=168 projections) + special_embed_delta (17,727,488 params)",
+        "AdamW first & second moments (m, v) for all trainable adapter params",
+        "GPU-resident BPD steering buffers (v_target, v_sham, slot_idx=15) & CE/projection loss accumulation"
+      ],
+      "bf16_states": [
+        "Frozen merged 24-layer base weights (shard_104 + s1v4_100m + abf16k + nrlm_sft_on_abf16k, 1,998M unrolled BF16 params)",
+        "Forward activations & gradient-checkpointed layer states"
+      ],
+      "base_params_unrolled": 1654753280,
+      "trainable_params": 17678336,
+      "bpd_gpu_state_bytes": 16384,
+      "checkpoint_bytes": 35383632,
+      "stages": {
+        "after_load": {
+          "alloc_mib": 3291.6,
+          "peak_alloc_mib": 3295.7,
+          "reserved_mib": 3306.0,
+          "peak_reserved_mib": 3306.0
+        },
+        "after_forward": {
+          "alloc_mib": 3734.0,
+          "peak_alloc_mib": 4046.2,
+          "reserved_mib": 4324.0,
+          "peak_reserved_mib": 4324.0
+        },
+        "after_backward": {
+          "alloc_mib": 3425.5,
+          "peak_alloc_mib": 4320.9,
+          "reserved_mib": 4616.0,
+          "peak_reserved_mib": 4616.0
+        },
+        "after_optimizer_step": {
+          "alloc_mib": 3560.4,
+          "peak_alloc_mib": 4320.9,
+          "reserved_mib": 4820.0,
+          "peak_reserved_mib": 4820.0
+        },
+        "after_checkpoint_save": {
+          "alloc_mib": 3560.4,
+          "peak_alloc_mib": 4320.9,
+          "reserved_mib": 4820.0,
+          "peak_reserved_mib": 4820.0
+        }
+      }
+    }
+  },
+  "wall_s": 90.3
+}

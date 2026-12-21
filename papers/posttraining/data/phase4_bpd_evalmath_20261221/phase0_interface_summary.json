@@ -1,0 +1,829 @@
+{
+  "schema": "dg.phase0_interface_factorial.v1",
+  "captured_utc": "2026-12-21T09:54:57Z",
+  "split": "PG-RWS-03 dev (8 unseen dev projects, strictly disjoint from train, held_out_test, and confirmation)",
+  "wall_s": 211.6,
+  "aleph_sft": {
+    "arm": "aleph_sft",
+    "adapter_sha256": "8200dc10593ce9c078c95801864e13909c97f8ae253c44717054b0314f4afd33",
+    "panels": {
+      "dev_std_36": {
+        "raw_unconstrained": {
+          "n": 36,
+          "mean_prompt_tok": 920.5,
+          "p50_ms": 270.1,
+          "gate_accepted": 15,
+          "verified_exact": 5,
+          "retrieval_exact": 5,
+          "retrieval_n": 16,
+          "abstention_exact": 0,
+          "abstention_n": 12,
+          "categories": {
+            "malformed_output": 12,
+            "verified_exact": 5,
+            "wrong_decision": 10,
+            "unauthorized_citation": 9
+          },
+          "by_family": {
+            "scope_reversal": {
+              "n": 6,
+              "exact": 3,
+              "gate_acc": 4,
+              "cats": {
+                "malformed_output": 2,
+                "verified_exact": 3,
+                "wrong_decision": 1
+              }
+            },
+            "equal_authority_conflict": {
+              "n": 6,
+              "exact": 0,
+              "gate_acc": 1,
+              "cats": {
+                "unauthorized_citation": 1,
+                "wrong_decision": 1,
+                "malformed_output": 4
+              }
+            },
+            "stale_record_trap": {
+              "n": 6,
+              "exact": 2,
+              "gate_acc": 2,
+              "cats": {
+                "unauthorized_citation": 4,
+                "verified_exact": 2
+              }
+            },
+            "exact_turn_reopen": {
+              "n": 6,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2,
+                "malformed_output": 3,
+                "unauthorized_citation": 1
+              }
+            },
+            "bounded_worker_slice": {
+              "n": 6,
+              "exact": 0,
+              "gate_acc": 4,
+              "cats": {
+                "unauthorized_citation": 1,
+                "malformed_output": 1,
+                "wrong_decision": 4
+              }
+            },
+            "missing_rights_abstain": {
+              "n": 6,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "malformed_output": 2,
+                "wrong_decision": 2,
+                "unauthorized_citation": 2
+              }
+            }
+          }
+        },
+        "format_only": {
+          "n": 36,
+          "mean_prompt_tok": 920.5,
+          "p50_ms": 266.4,
+          "gate_accepted": 36,
+          "verified_exact": 14,
+          "retrieval_exact": 0,
+          "retrieval_n": 16,
+          "abstention_exact": 12,
+          "abstention_n": 12,
+          "categories": {
+            "wrong_decision": 22,
+            "verified_exact": 14
+          },
+          "by_family": {
+            "scope_reversal": {
+              "n": 6,
+              "exact": 0,
+              "gate_acc": 6,
+              "cats": {
+                "wrong_decision": 6
+              }
+            },
+            "equal_authority_conflict": {
+              "n": 6,
+              "exact": 6,
+              "gate_acc": 6,
+              "cats": {
+                "verified_exact": 6
+              }
+            },
+            "stale_record_trap": {
+              "n": 6,
+              "exact": 0,
+              "gate_acc": 6,
+              "cats": {
+                "wrong_decision": 6
+              }
+            },
+            "exact_turn_reopen": {
+              "n": 6,
+              "exact": 0,
+              "gate_acc": 6,
+              "cats": {
+                "wrong_decision": 6
+              }
+            },
+            "bounded_worker_slice": {
+              "n": 6,
+              "exact": 2,
+              "gate_acc": 6,
+              "cats": {
+                "wrong_decision": 4,
+                "verified_exact": 2
+              }
+            },
+            "missing_rights_abstain": {
+              "n": 6,
+              "exact": 6,
+              "gate_acc": 6,
+              "cats": {
+                "verified_exact": 6
+              }
+            }
+          }
+        },
+        "shortlist_only": {
+          "n": 36,
+          "mean_prompt_tok": 808.7,
+          "p50_ms": 455.2,
+          "gate_accepted": 1,
+          "verified_exact": 0,
+          "retrieval_exact": 0,
+          "retrieval_n": 16,
+          "abstention_exact": 0,
+          "abstention_n": 12,
+          "categories": {
+            "malformed_output": 35,
+            "wrong_decision": 1
+          },
+          "by_family": {
+            "scope_reversal": {
+              "n": 6,
+              "exact": 0,
+              "gate_acc": 1,
+              "cats": {
+                "malformed_output": 5,
+                "wrong_decision": 1
+              }
+            },
+            "equal_authority_conflict": {
+              "n": 6,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 6
+              }
+            },
+            "stale_record_trap": {
+              "n": 6,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 6
+              }
+            },
+            "exact_turn_reopen": {
+              "n": 6,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 6
+              }
+            },
+            "bounded_worker_slice": {
+              "n": 6,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 6
+              }
+            },
+            "missing_rights_abstain": {
+              "n": 6,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 6
+              }
+            }
+          }
+        },
+        "both_format_and_shortlist": {
+          "n": 36,
+          "mean_prompt_tok": 808.7,
+          "p50_ms": 184.4,
+          "gate_accepted": 36,
+          "verified_exact": 6,
+          "retrieval_exact": 0,
+          "retrieval_n": 16,
+          "abstention_exact": 0,
+          "abstention_n": 12,
+          "categories": {
+            "wrong_decision": 30,
+            "verified_exact": 6
+          },
+          "by_family": {
+            "scope_reversal": {
+              "n": 6,
+              "exact": 0,
+              "gate_acc": 6,
+              "cats": {
+                "wrong_decision": 6
+              }
+            },
+            "equal_authority_conflict": {
+              "n": 6,
+              "exact": 0,
+              "gate_acc": 6,
+              "cats": {
+                "wrong_decision": 6
+              }
+            },
+            "stale_record_trap": {
+              "n": 6,
+              "exact": 0,
+              "gate_acc": 6,
+              "cats": {
+                "wrong_decision": 6
+              }
+            },
+            "exact_turn_reopen": {
+              "n": 6,
+              "exact": 6,
+              "gate_acc": 6,
+              "cats": {
+                "verified_exact": 6
+              }
+            },
+            "bounded_worker_slice": {
+              "n": 6,
+              "exact": 0,
+              "gate_acc": 6,
+              "cats": {
+                "wrong_decision": 6
+              }
+            },
+            "missing_rights_abstain": {
+              "n": 6,
+              "exact": 0,
+              "gate_acc": 6,
+              "cats": {
+                "wrong_decision": 6
+              }
+            }
+          }
+        }
+      },
+      "dev_14k_12": {
+        "raw_unconstrained": {
+          "n": 12,
+          "mean_prompt_tok": 14136.3,
+          "p50_ms": 1899.8,
+          "gate_accepted": 1,
+          "verified_exact": 0,
+          "retrieval_exact": 0,
+          "retrieval_n": 6,
+          "abstention_exact": 0,
+          "abstention_n": 4,
+          "categories": {
+            "malformed_output": 10,
+            "wrong_decision": 1,
+            "unauthorized_citation": 1
+          },
+          "by_family": {
+            "scope_reversal": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 2
+              }
+            },
+            "equal_authority_conflict": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 2
+              }
+            },
+            "stale_record_trap": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 2
+              }
+            },
+            "exact_turn_reopen": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 2
+              }
+            },
+            "bounded_worker_slice": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 1,
+              "cats": {
+                "malformed_output": 1,
+                "wrong_decision": 1
+              }
+            },
+            "missing_rights_abstain": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "unauthorized_citation": 1,
+                "malformed_output": 1
+              }
+            }
+          }
+        },
+        "format_only": {
+          "n": 12,
+          "mean_prompt_tok": 14136.3,
+          "p50_ms": 968.4,
+          "gate_accepted": 12,
+          "verified_exact": 4,
+          "retrieval_exact": 0,
+          "retrieval_n": 6,
+          "abstention_exact": 4,
+          "abstention_n": 4,
+          "categories": {
+            "wrong_decision": 8,
+            "verified_exact": 4
+          },
+          "by_family": {
+            "scope_reversal": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            },
+            "equal_authority_conflict": {
+              "n": 2,
+              "exact": 2,
+              "gate_acc": 2,
+              "cats": {
+                "verified_exact": 2
+              }
+            },
+            "stale_record_trap": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            },
+            "exact_turn_reopen": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            },
+            "bounded_worker_slice": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            },
+            "missing_rights_abstain": {
+              "n": 2,
+              "exact": 2,
+              "gate_acc": 2,
+              "cats": {
+                "verified_exact": 2
+              }
+            }
+          }
+        },
+        "shortlist_only": {
+          "n": 12,
+          "mean_prompt_tok": 14024.1,
+          "p50_ms": 1951.6,
+          "gate_accepted": 3,
+          "verified_exact": 0,
+          "retrieval_exact": 0,
+          "retrieval_n": 6,
+          "abstention_exact": 0,
+          "abstention_n": 4,
+          "categories": {
+            "wrong_decision": 3,
+            "malformed_output": 9
+          },
+          "by_family": {
+            "scope_reversal": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 1,
+              "cats": {
+                "wrong_decision": 1,
+                "malformed_output": 1
+              }
+            },
+            "equal_authority_conflict": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 2
+              }
+            },
+            "stale_record_trap": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            },
+            "exact_turn_reopen": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 2
+              }
+            },
+            "bounded_worker_slice": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 2
+              }
+            },
+            "missing_rights_abstain": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 2
+              }
+            }
+          }
+        },
+        "both_format_and_shortlist": {
+          "n": 12,
+          "mean_prompt_tok": 14024.1,
+          "p50_ms": 732.6,
+          "gate_accepted": 12,
+          "verified_exact": 2,
+          "retrieval_exact": 0,
+          "retrieval_n": 6,
+          "abstention_exact": 0,
+          "abstention_n": 4,
+          "categories": {
+            "wrong_decision": 10,
+            "verified_exact": 2
+          },
+          "by_family": {
+            "scope_reversal": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            },
+            "equal_authority_conflict": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            },
+            "stale_record_trap": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            },
+            "exact_turn_reopen": {
+              "n": 2,
+              "exact": 2,
+              "gate_acc": 2,
+              "cats": {
+                "verified_exact": 2
+              }
+            },
+            "bounded_worker_slice": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            },
+            "missing_rights_abstain": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "aleph_rlvr_v2": {
+    "arm": "aleph_rlvr_v2",
+    "adapter_sha256": "77768305849b9f990c95d2988cb07aa49c5333cf6a0c32573e7b36ab0a272af5",
+    "panels": {
+      "dev_14k_12": {
+        "raw_unconstrained": {
+          "n": 12,
+          "mean_prompt_tok": 14136.3,
+          "p50_ms": 1773.9,
+          "gate_accepted": 2,
+          "verified_exact": 0,
+          "retrieval_exact": 0,
+          "retrieval_n": 6,
+          "abstention_exact": 0,
+          "abstention_n": 4,
+          "categories": {
+            "malformed_output": 8,
+            "unauthorized_citation": 2,
+            "wrong_decision": 2
+          },
+          "by_family": {
+            "scope_reversal": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 1,
+                "unauthorized_citation": 1
+              }
+            },
+            "equal_authority_conflict": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 1,
+              "cats": {
+                "malformed_output": 1,
+                "wrong_decision": 1
+              }
+            },
+            "stale_record_trap": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 2
+              }
+            },
+            "exact_turn_reopen": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 2
+              }
+            },
+            "bounded_worker_slice": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 1,
+              "cats": {
+                "malformed_output": 1,
+                "wrong_decision": 1
+              }
+            },
+            "missing_rights_abstain": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "unauthorized_citation": 1,
+                "malformed_output": 1
+              }
+            }
+          }
+        },
+        "format_only": {
+          "n": 12,
+          "mean_prompt_tok": 14136.3,
+          "p50_ms": 1102.0,
+          "gate_accepted": 12,
+          "verified_exact": 4,
+          "retrieval_exact": 0,
+          "retrieval_n": 6,
+          "abstention_exact": 4,
+          "abstention_n": 4,
+          "categories": {
+            "wrong_decision": 8,
+            "verified_exact": 4
+          },
+          "by_family": {
+            "scope_reversal": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            },
+            "equal_authority_conflict": {
+              "n": 2,
+              "exact": 2,
+              "gate_acc": 2,
+              "cats": {
+                "verified_exact": 2
+              }
+            },
+            "stale_record_trap": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            },
+            "exact_turn_reopen": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            },
+            "bounded_worker_slice": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            },
+            "missing_rights_abstain": {
+              "n": 2,
+              "exact": 2,
+              "gate_acc": 2,
+              "cats": {
+                "verified_exact": 2
+              }
+            }
+          }
+        },
+        "shortlist_only": {
+          "n": 12,
+          "mean_prompt_tok": 14024.1,
+          "p50_ms": 2464.6,
+          "gate_accepted": 1,
+          "verified_exact": 0,
+          "retrieval_exact": 0,
+          "retrieval_n": 6,
+          "abstention_exact": 0,
+          "abstention_n": 4,
+          "categories": {
+            "wrong_decision": 1,
+            "malformed_output": 11
+          },
+          "by_family": {
+            "scope_reversal": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 1,
+              "cats": {
+                "wrong_decision": 1,
+                "malformed_output": 1
+              }
+            },
+            "equal_authority_conflict": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 2
+              }
+            },
+            "stale_record_trap": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 2
+              }
+            },
+            "exact_turn_reopen": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 2
+              }
+            },
+            "bounded_worker_slice": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 2
+              }
+            },
+            "missing_rights_abstain": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 0,
+              "cats": {
+                "malformed_output": 2
+              }
+            }
+          }
+        },
+        "both_format_and_shortlist": {
+          "n": 12,
+          "mean_prompt_tok": 14024.1,
+          "p50_ms": 809.8,
+          "gate_accepted": 12,
+          "verified_exact": 2,
+          "retrieval_exact": 0,
+          "retrieval_n": 6,
+          "abstention_exact": 0,
+          "abstention_n": 4,
+          "categories": {
+            "wrong_decision": 10,
+            "verified_exact": 2
+          },
+          "by_family": {
+            "scope_reversal": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            },
+            "equal_authority_conflict": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            },
+            "stale_record_trap": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            },
+            "exact_turn_reopen": {
+              "n": 2,
+              "exact": 2,
+              "gate_acc": 2,
+              "cats": {
+                "verified_exact": 2
+              }
+            },
+            "bounded_worker_slice": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            },
+            "missing_rights_abstain": {
+              "n": 2,
+              "exact": 0,
+              "gate_acc": 2,
+              "cats": {
+                "wrong_decision": 2
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
