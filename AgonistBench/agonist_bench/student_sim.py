@@ -11,8 +11,12 @@ Measures pure "distillation in reverse":
 
 from __future__ import annotations
 
+import hashlib
 import math
+from collections import Counter
 from typing import Any
+
+from agonist_bench.schema import canonical_json, estimate_tokens
 
 FEATURE_NAMES: tuple[str, ...] = (
     "surface_cue",
@@ -227,3 +231,147 @@ def build_cascade_datasets(seed: int, rule_variant: int) -> tuple[list[dict[str,
         probe_dev.extend(rows[:4])
         heldout.extend(rows[4:20])
     return probe_dev, heldout
+
+
+def _sample_tokens(sample: dict[str, Any]) -> int:
+    return estimate_tokens(canonical_json({"features": sample["features"], "label": sample["label"]}))
+
+
+def _causal_pattern_key(sample: dict[str, Any]) -> str:
+    """Structural decision pattern (causal prerequisites + cue-flip contrast + verdict)."""
+    f = sample["features"]
+    lbl = sample["label"]
+    cue_disagrees = (f["surface_cue"] == 1 and lbl != "ACCEPT") or (f["surface_cue"] == 0 and lbl == "ACCEPT")
+    return (
+        f"sup={f['supply_ok']}|saf={f['safety_ok']}|fre={f['fresh_ok']}|quo={f['quorum_ok']}|"
+        f"ab={int(bool(f['conflict_flag'] or f['missing_evidence']))}|contra_cue={int(cue_disagrees)}|{lbl}"
+    )
+
+
+def evaluate_curated_vs_equal_token_baselines(
+    curated_samples: list[dict[str, Any]],
+    heldout_test: list[dict[str, Any]],
+    *,
+    rule_variant: int,
+    seed: int,
+) -> dict[str, Any]:
+    """Compare curated batch on a frozen learner vs equal-token random & fixed-recipe batches.
+
+    Reports structural diversity metrics and frozen-learner holdout lift metrics SEPARATELY.
+    """
+    base = CompactLocalStudent()
+    pre_eval = base.evaluate(heldout_test)
+    if not curated_samples:
+        return {
+            "diversity": {
+                "curated_samples": 0,
+                "curated_tokens": 0,
+                "unique_causal_patterns": 0,
+                "causal_pattern_entropy_bits": 0.0,
+                "counterfactual_cue_disagreement_frac": 0.0,
+            },
+            "learner_lift": {
+                "pre_holdout_acc": pre_eval["accuracy"],
+                "curated_holdout_acc": pre_eval["accuracy"],
+                "curated_abstain_f1": pre_eval["abstain_f1"],
+                "equal_token_random_acc": pre_eval["accuracy"],
+                "equal_token_fixed_recipe_acc": pre_eval["accuracy"],
+                "lift_vs_pre": 0.0,
+                "lift_vs_random": 0.0,
+                "lift_vs_fixed_recipe": 0.0,
+            },
+        }
+
+    token_budget = sum(_sample_tokens(s) for s in curated_samples)
+
+    # 1. Fit frozen learner on curated batch.
+    cur_student = base.clone()
+    cur_student.fit(curated_samples)
+    cur_eval = cur_student.evaluate(heldout_test)
+
+    # 2. Construct equal-token RANDOM batch (uniform draws from non-holdout feature pool, oracle labels).
+    random_batch: list[dict[str, Any]] = []
+    rand_toks = 0
+    for k in range(64):
+        h = int.from_bytes(hashlib.sha256(f"eq_rand|{seed}|{rule_variant}|{k}".encode()).digest()[:8], "big")
+        # Realistic raw distribution: mostly clean (15% abstain) with 65% cue-aligned correlation.
+        ab = 1 if (h % 7 == 0) else 0
+        feats = {
+            "supply_ok": (h >> 1) & 1,
+            "safety_ok": (h >> 2) & 1,
+            "fresh_ok": (h >> 3) & 1,
+            "quorum_ok": (h >> 4) & 1,
+            "conflict_flag": ab if ((h >> 5) & 1) else 0,
+            "missing_evidence": ab if not ((h >> 5) & 1) else 0,
+            "surface_cue": 0,
+        }
+        gold_no_cue = oracle_label(feats, rule_variant)
+        aligned_cue = 1 if gold_no_cue == "ACCEPT" else 0
+        feats["surface_cue"] = aligned_cue if ((h >> 6) % 10 < 7) else (1 - aligned_cue)
+        row = {"features": feats, "label": oracle_label(feats, rule_variant)}
+        t = _sample_tokens(row)
+        if rand_toks + t > token_budget and random_batch:
+            break
+        random_batch.append(row)
+        rand_toks += t
+
+    rand_student = base.clone()
+    rand_student.fit(random_batch)
+    rand_eval = rand_student.evaluate(heldout_test)
+
+    # 3. Construct equal-token FIXED-RECIPE batch (standard cue-correlated positive/negative template).
+    fixed_batch: list[dict[str, Any]] = []
+    fixed_toks = 0
+    for k in range(64):
+        pos = k % 2 == 0
+        feats = {
+            "surface_cue": 1 if pos else 0,
+            "supply_ok": 1 if pos else 0,
+            "safety_ok": 1 if pos else 0,
+            "fresh_ok": 1 if pos else 0,
+            "quorum_ok": 1 if pos else 0,
+            "conflict_flag": 0,
+            "missing_evidence": 1 if (k == 5) else 0,
+        }
+        row = {"features": feats, "label": oracle_label(feats, rule_variant)}
+        t = _sample_tokens(row)
+        if fixed_toks + t > token_budget and fixed_batch:
+            break
+        fixed_batch.append(row)
+        fixed_toks += t
+
+    fixed_student = base.clone()
+    fixed_student.fit(fixed_batch)
+    fixed_eval = fixed_student.evaluate(heldout_test)
+
+    # Separate structural diversity telemetry (never conflated with learner lift!).
+    patterns = [_causal_pattern_key(s) for s in curated_samples]
+    counts = Counter(patterns)
+    n_p = len(patterns)
+    pat_entropy = -sum((c / n_p) * math.log2(c / n_p) for c in counts.values())
+    contra_frac = sum(
+        1
+        for s in curated_samples
+        if (s["features"]["surface_cue"] == 1 and s["label"] != "ACCEPT")
+        or (s["features"]["surface_cue"] == 0 and s["label"] == "ACCEPT")
+    ) / max(1, n_p)
+
+    return {
+        "diversity": {
+            "curated_samples": n_p,
+            "curated_tokens": token_budget,
+            "unique_causal_patterns": len(counts),
+            "causal_pattern_entropy_bits": round(pat_entropy, 4),
+            "counterfactual_cue_disagreement_frac": round(contra_frac, 4),
+        },
+        "learner_lift": {
+            "pre_holdout_acc": pre_eval["accuracy"],
+            "curated_holdout_acc": cur_eval["accuracy"],
+            "curated_abstain_f1": cur_eval["abstain_f1"],
+            "equal_token_random_acc": rand_eval["accuracy"],
+            "equal_token_fixed_recipe_acc": fixed_eval["accuracy"],
+            "lift_vs_pre": round(cur_eval["accuracy"] - pre_eval["accuracy"], 4),
+            "lift_vs_random": round(cur_eval["accuracy"] - rand_eval["accuracy"], 4),
+            "lift_vs_fixed_recipe": round(cur_eval["accuracy"] - fixed_eval["accuracy"], 4),
+        },
+    }

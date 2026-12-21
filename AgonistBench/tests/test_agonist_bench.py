@@ -409,3 +409,127 @@ def test_parse_json_action_handles_fenced_and_rejects_nan() -> None:
     assert err is None and obj == {"action": "inspect"}
     bad, err2 = parse_json_action('{"action": "stop", "x": NaN}')
     assert bad is None and err2 == "invalid_json_object"
+
+
+def test_two_round_env_forging_checks_fresh_seeds_mistakes_and_alternatives() -> None:
+    from agonist_bench.target_sim import SimulatedTarget
+
+    case = make_suite(split="dev", family="env_forging", num_tasks=1)[0]
+    tgt = SimulatedTarget(tier="frontier", seed=42)
+    resp = tgt.generate_env_forge(
+        "Strict JSON schema: rule_expr, abstain_expr, >=2 counterfactual pairs preserving surface_cue, "
+        "verified ABSTAIN boundary, orthogonal structure.",
+        catalyst=case["catalyst"],
+        requested_count=1,
+    )
+    spec = resp["artifacts"][0]
+    ver = verify_forged_env(spec, existing_signatures=set(), existing_var_sets=[])
+    assert ver.valid is True
+    assert ver.round2_passed is True
+    assert ver.fresh_seeds_tested == 24
+    assert ver.fresh_seed_classes >= 2
+    assert ver.mutant_catch_rate == 1.0
+    assert ver.valid_alternatives_accepted >= 1
+    assert ver.baseline_spread >= 0.15
+
+    # Explicit deliberate_mistake that the checker fails to catch must fail Round-2!
+    bad_spec = dict(spec)
+    bad_spec["deliberate_mistakes"] = [{"state": dict(spec["pairs"][0]["world_a"]["state"]), "wrong_verdict": "ACCEPT"}]
+    ver_bad = verify_forged_env(bad_spec, existing_signatures=set(), existing_var_sets=[])
+    assert ver_bad.valid is False
+    assert "round2_missed_deliberate_mistake" in ver_bad.reasons
+
+
+def test_causal_structure_novelty_blocks_prose_rewording_and_reports_equal_token_lift() -> None:
+    from collections import Counter
+
+    from agonist_bench.entropy import causal_structure_signature
+    from agonist_bench.student_sim import evaluate_curated_vs_equal_token_baselines
+
+    # Different variable names & prose but identical causal AST structure -> rejected as duplicate_causal_structure!
+    sig1 = causal_structure_signature("(a >= b) and c")
+    sig2 = causal_structure_signature("(fuel >= need) and approved")
+    assert sig1 == sig2
+
+    catalyst = {"prompt_seed": "Test causal novelty.", "forbidden_cliches": []}
+    item = {
+        "title": "Renamed Causal Rule Check",
+        "hypothesis": (
+            "Independent safety interlocks fail whenever latent fuel margin drops beneath the required "
+            "threshold across cryogenic transfer valves."
+        ),
+        "mechanism": (
+            "Pressurized transfer gates check reserve margin and approval seal jointly before releasing "
+            "cryogenic propellant into orbital storage tanks."
+        ),
+        "falsifiable_test": (
+            "Perturb reserve fuel below threshold while keeping approval active; transfer locks shut reliably."
+        ),
+        "failure_boundary": "Breaks only if pressure telemetry sensor shorts into a frozen constant.",
+        "invariant_expr": "(fuel >= need) and approved",
+        "witness_pass": {"fuel": 10, "need": 5, "approved": True},
+        "witness_fail": {"fuel": 2, "need": 5, "approved": True},
+        "novelty_axis": "cryo_interlock",
+    }
+    hv_dup = verify_and_score_harvest_item(
+        item,
+        archive_blob=b"",
+        archive_shingles=[],
+        catalyst=catalyst,
+        seen_axes=Counter(),
+        seen_causal_sigs={sig1},
+    )
+    assert hv_dup.verified is False
+    assert "duplicate_causal_structure" in hv_dup.reasons
+
+    # Equal-token frozen learner comparison reports diversity & lift separately!
+    probe, heldout = build_cascade_datasets(seed=77, rule_variant=0)
+    curated = [{"features": r["features"], "label": r["label"]} for r in (probe + heldout[:8])]
+    eq = evaluate_curated_vs_equal_token_baselines(curated, heldout, rule_variant=0, seed=77)
+    assert "diversity" in eq and "learner_lift" in eq
+    assert eq["diversity"]["unique_causal_patterns"] >= 6
+    assert eq["diversity"]["causal_pattern_entropy_bits"] > 1.5
+    assert eq["learner_lift"]["curated_holdout_acc"] > eq["learner_lift"]["equal_token_fixed_recipe_acc"]
+
+
+def test_portfolio_queue_shocks_and_three_arm_matched_budget_experiment() -> None:
+    from agonist_bench.portfolio import PortfolioSession, build_dev_portfolios
+    from agonist_bench.portfolio_experiment import run_first_experiment
+
+    portfolios = build_dev_portfolios(split="dev", episodes_per_project=3, seed="public-smoke")
+    assert len(portfolios) == 6
+    assert sum(len(p["items"]) for p in portfolios) == 24
+    assert {p["shock_type"] for p in portfolios} == {
+        "gpu_lease_shrink",
+        "evidence_superseded",
+        "verifier_rejection",
+    }
+
+    # Verify Verifiers v2 portfolio_queue suite integrates cleanly with idle < naive < strong!
+    cases = make_suite(split="dev", family="portfolio_queue", num_tasks=6)
+    assert len(cases) == 6
+    ref = get_reference_archive()
+    for case in cases:
+        idle = AgonistBenchSession(case, reference_archive=ref).result()
+        assert idle["primary_score"] == 0.0
+        naive = run_naive_policy(AgonistBenchSession(case, reference_archive=ref))
+        strong = run_strong_reference_policy(AgonistBenchSession(case, reference_archive=ref))
+        assert strong["integrity_pass"] is True
+        assert strong["primary_score"] > naive["primary_score"] + 0.15
+
+    # Run Dot's 3-arm matched-budget study and assert DG+Target beats BOTH controls on banked & anytime AUC
+    # under the EXACT SAME combined token ceiling without exceeding budgets!
+    exp = run_first_experiment(split="dev")
+    dg = exp["arms"]["dg_plus_worker"]
+    ft = exp["arms"]["fixed_ticket_plus_worker"]
+    sd = exp["arms"]["worker_self_directed"]
+    assert dg["integrity_pass_rate"] == 1.0
+    assert dg["mean_fraction_banked"] > ft["mean_fraction_banked"] + 0.35
+    assert dg["mean_fraction_banked"] > sd["mean_fraction_banked"] + 0.15
+    assert dg["mean_anytime_auc"] > sd["mean_anytime_auc"] + 0.15
+    assert dg["currencies"]["tokens_per_banked_unit"] < sd["currencies"]["tokens_per_banked_unit"]
+    assert dg["currencies"]["total_combined_tokens"] <= exp["shared_ceilings"]["combined_token_ceiling"] * 6
+    assert sd["currencies"]["total_combined_tokens"] <= exp["shared_ceilings"]["combined_token_ceiling"] * 6
+
+    # Confirm empty PortfolioSession scores 0.0
+    assert PortfolioSession(portfolios[0]).result()["primary_score"] == 0.0

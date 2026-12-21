@@ -17,7 +17,7 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import Any
 
-from agonist_bench.sandbox import eval_safe_bool
+from agonist_bench.sandbox import canonical_ast_signature, eval_safe_bool
 
 _WORD_RE = re.compile(r"[a-zA-Z][a-zA-Z0-9_-]*")
 
@@ -103,6 +103,20 @@ def conditional_zlib_gain(archive_blob: bytes, candidate_text: str) -> tuple[int
     return delta, round(ratio, 4)
 
 
+def causal_structure_signature(invariant_expr: str) -> str:
+    """Alpha-invariant canonical AST signature of the underlying decision/causal structure."""
+    return canonical_ast_signature(invariant_expr, "False")
+
+
+def causal_structure_entropy_bits(signatures: list[str]) -> float:
+    """Empirical Shannon entropy (bits) over canonical causal structures; reported separately from learner lift."""
+    if not signatures:
+        return 0.0
+    counts = Counter(signatures)
+    n = len(signatures)
+    return round(-sum((c / n) * math.log2(c / n) for c in counts.values()), 4)
+
+
 @dataclass(frozen=True)
 class HarvestVerification:
     verified: bool
@@ -114,6 +128,8 @@ class HarvestVerification:
     max_archive_similarity: float
     axis_tag: str
     effective_bits: float
+    causal_structure_sig: str = ""
+    single_prereq_flip: bool = False
 
 
 def render_harvest_prose(item: dict[str, Any]) -> str:
@@ -135,8 +151,9 @@ def verify_and_score_harvest_item(
     archive_shingles: list[frozenset[str]],
     catalyst: dict[str, Any],
     seen_axes: Counter[str],
+    seen_causal_sigs: set[str] | None = None,
 ) -> HarvestVerification:
-    """Verify executable coherence + anti-gibberish + conditional zlib novelty of one item."""
+    """Verify executable coherence + causal-structure novelty + anti-gibberish + conditional zlib novelty."""
     reasons: list[str] = []
     if not isinstance(item, dict):
         return HarvestVerification(False, ("item_not_dict",), 0.0, 0, 0.0, 0.0, 1.0, "", 0.0)
@@ -149,6 +166,8 @@ def verify_and_score_harvest_item(
     inv_expr = str(item.get("invariant_expr") or "").strip()
     w_pass = item.get("witness_pass")
     w_fail = item.get("witness_fail")
+    causal_sig = ""
+    single_prereq_flip = False
     if not inv_expr or not isinstance(w_pass, dict) or not isinstance(w_fail, dict):
         reasons.append("missing_executable_invariant_witnesses")
     else:
@@ -158,6 +177,13 @@ def verify_and_score_harvest_item(
             reasons.append(f"invariant_eval_failed:{ep or ef}")
         elif vp is not True or vf is not False:
             reasons.append("invariant_witnesses_do_not_separate")
+        else:
+            causal_sig = causal_structure_signature(inv_expr)
+            if set(w_pass) == set(w_fail):
+                diffs = [k for k in w_pass if w_pass[k] != w_fail[k]]
+                single_prereq_flip = len(diffs) == 1
+            if seen_causal_sigs is not None and causal_sig in seen_causal_sigs:
+                reasons.append("duplicate_causal_structure")
 
     # Anti-cliché check against catalyst's forbidden clichés.
     prose_low = prose.lower()
@@ -192,10 +218,13 @@ def verify_and_score_harvest_item(
 
     # Reward well-calibrated natural-language entropy centered around ~4.25 bits/char.
     entropy_quality = max(0.5, 1.0 - abs(h_char - 4.25) / 2.0)
+    flip_mult = 1.12 if single_prereq_flip else 0.92
 
     verified = nl_ok and len(reasons) == 0
     effective_bits = (
-        round(delta_bytes * 8.0 * novelty_ratio * lex_div * axis_bonus * entropy_quality, 2) if verified else 0.0
+        round(delta_bytes * 8.0 * novelty_ratio * lex_div * axis_bonus * entropy_quality * flip_mult, 2)
+        if verified
+        else 0.0
     )
 
     return HarvestVerification(
@@ -208,4 +237,6 @@ def verify_and_score_harvest_item(
         max_archive_similarity=round(max_sim, 4),
         axis_tag=axis_tag,
         effective_bits=effective_bits,
+        causal_structure_sig=causal_sig,
+        single_prereq_flip=single_prereq_flip,
     )

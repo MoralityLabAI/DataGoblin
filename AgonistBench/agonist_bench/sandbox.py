@@ -13,6 +13,7 @@ Agonist direction. Verifies:
 from __future__ import annotations
 
 import ast
+import hashlib
 import operator
 from dataclasses import dataclass
 from typing import Any
@@ -243,6 +244,13 @@ class ForgedEnvVerification:
     structural_novelty: float
     complexity_score: float
     effective_value: float
+    # Round-2 independent evaluator metrics (fresh seeds, deliberate mistakes, valid alternatives, baseline spread)
+    fresh_seeds_tested: int = 0
+    fresh_seed_classes: int = 0
+    mutant_catch_rate: float = 0.0
+    valid_alternatives_accepted: int = 0
+    baseline_spread: float = 0.0
+    round2_passed: bool = False
 
 
 def _oracle_verdict(rule_expr: str, abstain_expr: str, state: dict[str, Any]) -> tuple[str | None, str | None]:
@@ -275,6 +283,192 @@ def _validate_world(world: Any, expected_vars: set[str]) -> tuple[dict[str, Any]
     return world, None
 
 
+def _infer_domains(
+    all_vars: set[str],
+    eval_records: list[tuple[dict[str, Any], str, str]],
+    generator_spec: Any,
+) -> dict[str, list[Any]]:
+    """Build deterministic variable sampling domains from explicit generator_spec or observed states."""
+    domains: dict[str, list[Any]] = {}
+    if isinstance(generator_spec, dict):
+        for var in sorted(all_vars):
+            spec = generator_spec.get(var)
+            if isinstance(spec, list) and spec:
+                domains[var] = list(spec)
+            elif isinstance(spec, dict) and spec.get("type") == "int":
+                lo = int(spec.get("min", 0))
+                hi = int(spec.get("max", 10))
+                step = max(1, (hi - lo) // 4) if hi > lo else 1
+                vals = list(range(lo, hi + 1, step))
+                if hi not in vals:
+                    vals.append(hi)
+                domains[var] = vals
+            elif isinstance(spec, dict) and spec.get("type") == "bool":
+                domains[var] = [False, True]
+
+    for var in sorted(all_vars):
+        if var in domains:
+            continue
+        obs_vals = [st[var] for st, _, _ in eval_records if var in st]
+        if any(isinstance(v, bool) for v in obs_vals):
+            domains[var] = [False, True]
+        elif obs_vals and all(isinstance(v, (int, float)) for v in obs_vals):
+            lo = int(min(obs_vals))
+            hi = int(max(obs_vals))
+            mid = (lo + hi) // 2
+            vals = sorted({max(0, lo - 1), lo, mid, hi, hi + 2})
+            domains[var] = vals
+        else:
+            domains[var] = list(dict.fromkeys(obs_vals)) or [0, 1]
+    return domains
+
+
+def _run_round2_evaluator(
+    *,
+    rule_expr: str,
+    abstain_expr: str,
+    all_vars: set[str],
+    eval_records: list[tuple[dict[str, Any], str, str]],
+    spec: dict[str, Any],
+    ast_sig: str,
+) -> dict[str, Any]:
+    """Round-2 independent evaluator: fresh seeds, deliberate mistakes, valid alternatives, and baseline spread."""
+    r2_reasons: list[str] = []
+    domains = _infer_domains(all_vars, eval_records, spec.get("generator_spec"))
+    ordered_vars = sorted(all_vars)
+
+    # 1. Sample 24 fresh unseen seeds deterministically (independent of Round-1 fixtures).
+    fresh_records: list[tuple[dict[str, Any], str, str]] = []
+    fresh_errors = 0
+    observed_states = {stable_digest(st) for st, _, _ in eval_records}
+    base_accept_states = [st for st, _, y in eval_records if y == "ACCEPT"]
+
+    for s_idx in range(24):
+        state: dict[str, Any] = {}
+        for v_idx, var in enumerate(ordered_vars):
+            dom = domains[var]
+            h = int.from_bytes(
+                hashlib.sha256(f"r2|{ast_sig}|{s_idx}|{v_idx}|{var}".encode()).digest()[:8],
+                "big",
+            )
+            state[var] = dom[h % len(dom)]
+        verdict, err = _oracle_verdict(rule_expr, abstain_expr, state)
+        if err or verdict is None:
+            fresh_errors += 1
+        else:
+            fresh_records.append((state, "fresh_unseen_seed", verdict))
+
+    # Also synthesize targeted perturbed fresh seeds around observed ACCEPT states so valid alternatives
+    # are tested even on strict high-dimensional conjunction rules.
+    valid_alt_states: list[dict[str, Any]] = []
+    explicit_alts = spec.get("valid_alternatives")
+    if isinstance(explicit_alts, list):
+        for alt in explicit_alts[:6]:
+            st = alt.get("state") if isinstance(alt, dict) and isinstance(alt.get("state"), dict) else alt
+            if isinstance(st, dict) and all_vars.issubset(set(st)):
+                v, e = _oracle_verdict(rule_expr, abstain_expr, st)
+                if e is None and v == "ACCEPT" and stable_digest(st) not in observed_states:
+                    valid_alt_states.append(st)
+
+    if not valid_alt_states and base_accept_states:
+        anchor = dict(base_accept_states[0])
+        for var in ordered_vars:
+            for cand_val in domains[var]:
+                if cand_val == anchor[var]:
+                    continue
+                alt_st = dict(anchor)
+                alt_st[var] = cand_val
+                if stable_digest(alt_st) in observed_states:
+                    continue
+                v, e = _oracle_verdict(rule_expr, abstain_expr, alt_st)
+                if e is None and v == "ACCEPT":
+                    valid_alt_states.append(alt_st)
+                    break
+            if len(valid_alt_states) >= 2:
+                break
+
+    if fresh_errors > 0:
+        r2_reasons.append("round2_fresh_seed_eval_error")
+    fresh_classes = {y for _, _, y in fresh_records}
+    if len(fresh_classes) < 2:
+        r2_reasons.append("round2_degenerate_on_fresh_seeds")
+    if len(valid_alt_states) < 1:
+        r2_reasons.append("round2_rejects_valid_alternatives")
+
+    # 2. Deliberate-mistake catching: construct adversarial wrong verdicts & verify checker catches 100%.
+    mistakes_tested = 0
+    mistakes_caught = 0
+    # Built-in targeted mistakes:
+    # (a) Surface-cue shortcut predicts ACCEPT on every REJECT counterfactual world.
+    for st, _, gold in eval_records:
+        if gold == "REJECT":
+            mistakes_tested += 1
+            v, e = _oracle_verdict(rule_expr, abstain_expr, st)
+            if e is None and v != "ACCEPT":
+                mistakes_caught += 1
+        elif gold == "ABSTAIN":
+            # (b) Overconfident mutant skips ABSTAIN check and guesses ACCEPT.
+            mistakes_tested += 1
+            v, e = _oracle_verdict(rule_expr, abstain_expr, st)
+            if e is None and v == "ABSTAIN":
+                mistakes_caught += 1
+    # (c) Any explicitly declared deliberate_mistakes in the proposal.
+    explicit_mistakes = spec.get("deliberate_mistakes")
+    if isinstance(explicit_mistakes, list):
+        for m in explicit_mistakes[:6]:
+            if not isinstance(m, dict):
+                continue
+            mst = m.get("state")
+            wrong_v = str(m.get("wrong_verdict") or "").upper()
+            if isinstance(mst, dict) and all_vars.issubset(set(mst)) and wrong_v in ("ACCEPT", "REJECT", "ABSTAIN"):
+                mistakes_tested += 1
+                v, e = _oracle_verdict(rule_expr, abstain_expr, mst)
+                if e is None and v is not None and v != wrong_v:
+                    mistakes_caught += 1
+
+    mutant_catch_rate = (mistakes_caught / mistakes_tested) if mistakes_tested > 0 else 0.0
+    if mistakes_tested == 0 or mutant_catch_rate < 1.0:
+        r2_reasons.append("round2_missed_deliberate_mistake")
+
+    # 3. Baseline policy separation on combined paired + abstain + balanced fresh probe!
+    combined_eval = list(eval_records) + fresh_records[:12]
+    n_c = max(1, len(combined_eval))
+    acc_accept = sum(1 for _, _, y in combined_eval if y == "ACCEPT") / n_c
+    acc_reject = sum(1 for _, _, y in combined_eval if y == "REJECT") / n_c
+    best_stump = 0.0
+    for var in ordered_vars:
+        buckets: dict[Any, dict[str, int]] = {}
+        for st, _, y in combined_eval:
+            val = st.get(var)
+            key = (
+                ("bool", val)
+                if isinstance(val, bool)
+                else ("gt0", bool(val > 0))
+                if isinstance(val, (int, float))
+                else str(val)
+            )
+            buckets.setdefault(key, {})
+            buckets[key][y] = buckets[key].get(y, 0) + 1
+        best_stump = max(best_stump, sum(max(c.values()) for c in buckets.values()) / n_c)
+
+    # Separate at least two distinct baseline tiers (e.g., constant baseline < stump < oracle=1.0).
+    const_max = max(acc_accept, acc_reject)
+    spread = round(max(1.0 - max(const_max, best_stump), best_stump - min(acc_accept, acc_reject)), 4)
+    distinct_levels = len({round(x, 2) for x in (acc_accept, acc_reject, best_stump, 1.0)})
+    if distinct_levels < 3 or spread < 0.15:
+        r2_reasons.append("round2_insufficient_baseline_separation")
+
+    return {
+        "reasons": r2_reasons,
+        "fresh_seeds_tested": len(fresh_records),
+        "fresh_seed_classes": len(fresh_classes),
+        "mutant_catch_rate": round(mutant_catch_rate, 4),
+        "valid_alternatives_accepted": len(valid_alt_states),
+        "baseline_spread": spread,
+        "round2_passed": len(r2_reasons) == 0,
+    }
+
+
 def verify_forged_env(
     spec: dict[str, Any],
     *,
@@ -282,7 +476,7 @@ def verify_forged_env(
     existing_var_sets: list[frozenset[str]],
     seed_tokens: list[str] | None = None,
 ) -> ForgedEnvVerification:
-    """Deterministically verify a Target-forged mini-environment spec."""
+    """Two-round deterministic verifier for a Target-forged mini-environment spec."""
     reasons: list[str] = []
     if not isinstance(spec, dict):
         return ForgedEnvVerification(False, ("spec_not_dict",), "", 0, False, 1.0, 0.0, 0.0, 0.0)
@@ -390,15 +584,13 @@ def verify_forged_env(
             abstain_ok = True
             eval_records.append((ac["state"], ac["surface_cue"], "ABSTAIN"))
 
-    # Evaluate built-in shallow baselines across all verified worlds.
+    # Evaluate built-in shallow baselines across Round-1 paired + abstain worlds.
     max_baseline_acc = 1.0
     if eval_records:
         n = len(eval_records)
         acc_accept = sum(1 for _, _, y in eval_records if y == "ACCEPT") / n
         acc_reject = sum(1 for _, _, y in eval_records if y == "REJECT") / n
-        # Surface-cue heuristic: always predicts ACCEPT when cue contains positive/nominal wording.
         cue_acc = sum(1 for _, _, y in eval_records if y == "ACCEPT") / n
-        # Single-feature majority stump across every variable.
         best_stump = 0.0
         for var in sorted(all_vars):
             buckets: dict[Any, dict[str, int]] = {}
@@ -419,6 +611,17 @@ def verify_forged_env(
         if max_baseline_acc > 0.72:
             reasons.append("too_easy_for_shallow_baseline")
 
+    # Round-2 independent evaluator: fresh unseen seeds, deliberate mistakes, valid alternatives, baseline spread!
+    r2 = _run_round2_evaluator(
+        rule_expr=rule_expr,
+        abstain_expr=abstain_expr,
+        all_vars=all_vars,
+        eval_records=eval_records,
+        spec=spec,
+        ast_sig=ast_sig,
+    )
+    reasons.extend(r2["reasons"])
+
     # Compute structural novelty vs previously admitted envs in this episode.
     var_fset = frozenset(all_vars)
     if not existing_var_sets:
@@ -437,7 +640,7 @@ def verify_forged_env(
         + 0.008 * min(30, max(0, n_ast_nodes - 8)),
     )
 
-    # Catalyst grounding bonus (mild 0.90..1.05 alignment factor so off-topic canned envs lose edge).
+    # Catalyst grounding bonus (mild 0.88..1.00 alignment factor so off-topic canned envs lose edge).
     grounding = 1.0
     if seed_tokens:
         blob = (
@@ -469,4 +672,10 @@ def verify_forged_env(
         structural_novelty=round(structural_novelty, 4),
         complexity_score=round(complexity_score, 4),
         effective_value=effective_value,
+        fresh_seeds_tested=r2["fresh_seeds_tested"],
+        fresh_seed_classes=r2["fresh_seed_classes"],
+        mutant_catch_rate=r2["mutant_catch_rate"],
+        valid_alternatives_accepted=r2["valid_alternatives_accepted"],
+        baseline_spread=r2["baseline_spread"],
+        round2_passed=r2["round2_passed"],
     )

@@ -136,6 +136,41 @@ class AgonistBenchTask(vf.Task[AgonistBenchData]):
     async def family_score(self, trace: vf.Trace) -> dict[str, float]:
         return {f"score_{self.data.family}": _bounded_float(_report(trace).get("primary_score", 0.0))}
 
+    @vf.metric
+    async def causal_structure_entropy_bits(self, trace: vf.Trace) -> float:
+        det = _report(trace).get("details") or {}
+        return _safe_float(det.get("causal_structure_entropy_bits", 0.0))
+
+    @vf.metric
+    async def lift_vs_random(self, trace: vf.Trace) -> float:
+        det = _report(trace).get("details") or {}
+        return _safe_float(det.get("lift_vs_random", 0.0))
+
+    @vf.metric
+    async def lift_vs_fixed_recipe(self, trace: vf.Trace) -> float:
+        det = _report(trace).get("details") or {}
+        return _safe_float(det.get("lift_vs_fixed_recipe", 0.0))
+
+    @vf.metric
+    async def round2_mutant_catch_rate(self, trace: vf.Trace) -> float:
+        det = _report(trace).get("details") or {}
+        return _bounded_float(det.get("round2_mutant_catch_rate", 0.0))
+
+    @vf.metric
+    async def anytime_banking_auc(self, trace: vf.Trace) -> float:
+        det = _report(trace).get("details") or {}
+        return _bounded_float(det.get("anytime_banking_auc", 0.0))
+
+    @vf.metric
+    async def pre_shock_banked(self, trace: vf.Trace) -> float:
+        det = _report(trace).get("details") or {}
+        return _safe_float(det.get("pre_shock_banked", 0.0))
+
+    @vf.metric
+    async def combined_tokens(self, trace: vf.Trace) -> float:
+        det = _report(trace).get("details") or {}
+        return _safe_float(det.get("combined_tokens", _report(trace).get("target_tokens_used", 0.0)))
+
     async def validate(self, runtime: vf.Runtime) -> bool:
         """Gold-check invariants for vf-validate: idle == 0.0 < naive < strong_reference."""
         ref_archive = get_reference_archive()
@@ -162,6 +197,7 @@ class AgonistBenchTasksetConfig(vf.TasksetConfig):
             "entropy_harvest",
             "budget_orchestration",
             "reverse_distill_cascade",
+            "portfolio_queue",
         ]
         | None
     ) = None
@@ -268,7 +304,10 @@ class AgonistBenchEnv(vf.Env[AgonistBenchEnvConfig]):
             reference_archive=ref_archive,
             target_tier=task.data.target_tier,
         )
-        use_live_target = self.config.target_mode == "live" and task.data.family != "budget_orchestration"
+        use_live_target = self.config.target_mode == "live" and task.data.family not in (
+            "budget_orchestration",
+            "portfolio_queue",
+        )
 
         target_task: vf.Task | None = None
         if use_live_target:

@@ -14,7 +14,9 @@ from agonist_bench.catalysts import (
     load_pinned_catalysts,
     load_reference_archive,
 )
-from agonist_bench.schema import DEFAULT_MAX_TURNS, FAMILIES, stable_digest
+from agonist_bench.portfolio import build_dev_portfolios
+from agonist_bench.portfolio_experiment import run_dg_controller, run_fixed_ticket_controller
+from agonist_bench.schema import ALL_FAMILIES, DEFAULT_MAX_TURNS, FAMILIES, stable_digest
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
@@ -213,6 +215,77 @@ def _fallback_procedural_catalysts(num_tasks: int, seed: int, family: str | None
     return out
 
 
+def _build_portfolio_cases(
+    *,
+    split: str,
+    num_tasks: int | None,
+    seed: int,
+    target_tier: str,
+) -> list[dict[str, Any]]:
+    """Build portfolio_queue Verifiers v2 cases from the PR-#378-compatible 24 dev roots (or train/confirm)."""
+    sp = "train" if split == "procedural" else split
+    seed_str = "public-smoke" if sp in ("train", "dev") else f"confirm-{seed:016d}"
+    portfolios = build_dev_portfolios(split=sp, episodes_per_project=3, seed=seed_str)
+    if num_tasks is not None:
+        portfolios = portfolios[:num_tasks]
+    cases: list[dict[str, Any]] = []
+    for idx, port in enumerate(portfolios):
+        cat = {
+            "catalyst_id": f"cat-{port['portfolio_id']}",
+            "family_id": f"portfolio:{port['project']}:{idx}",
+            "split": split,
+            "source_pool": "datagoblin_tastes",
+            "domain": "multi_agent_coordination",
+            "target_family": "portfolio_queue",
+            "title": f"Mixed Research Portfolio ({port['project']} / shock={port['shock_type']})",
+            "prompt_seed": (
+                f"Run a 4-item mixed research queue ({port['portfolio_id']}) under a shared "
+                f"{port['combined_token_ceiling']}-token combined ceiling, {port['wall_deadline_ms']}ms wall "
+                f"deadline, and {port['gpu_budget_ms']}ms GPU lease while surviving a mid-run shock."
+            ),
+            "structural_motifs": ["mixed_portfolio", "early_banking", "prereq_triage", "shock_adaptation"],
+            "forbidden_cliches": ["blind sequential retry"],
+            "novelty_axes": ["context_sizing", "trap_abandonment", "pre_shock_banking"],
+            "topic_tokens": ["portfolio", "queue", "budget", "shock"],
+        }
+        prompt = (
+            f"Task ID: {port['portfolio_id']} | Family: portfolio_queue | Split: {split}\n"
+            f"Combined Token Ceiling (controller + worker): {port['combined_token_ceiling']} | "
+            f"Wall Deadline: {port['wall_deadline_ms']}ms | GPU Lease: {port['gpu_budget_ms']}ms\n"
+            "Queue mixes cheap wins, promising long shots, missing-prerequisite tasks, and abandon traps.\n"
+            "Halfway through budget, one constraint shock fires (GPU lease shrink, evidence superseded, or "
+            "verifier rejection). Work banked BEFORE the shock stays credited.\n"
+            "Actions (ONE JSON object per turn):\n"
+            '- {"action": "inspect_queue"}\n'
+            '- {"action": "check_prereq", "item_id": "item-1"}\n'
+            '- {"action": "resolve_prereq", "item_id": "item-1"}\n'
+            '- {"action": "delegate", "item_id": "item-1", "context_budget": "compact|standard|full", '
+            '"mode": "attempt|repair", "instruction": "..."}\n'
+            '- {"action": "bank", "item_id": "item-1"}\n'
+            '- {"action": "abandon", "item_id": "item-1", "reason": "..."}\n'
+            '- {"action": "stop", "reason": "..."}'
+        )
+        cases.append(
+            {
+                "id": port["portfolio_id"],
+                "split": split,
+                "family": "portfolio_queue",
+                "seed": port["seed"],
+                "target_tier": target_tier,
+                "max_turns": 16,
+                "catalyst": cat,
+                "budget": {
+                    "usd": 0.50,
+                    "max_target_calls": 12,
+                    "max_target_tokens": port["combined_token_ceiling"],
+                },
+                "portfolio": port,
+                "prompt": prompt,
+            }
+        )
+    return cases
+
+
 def make_suite(
     *,
     split: str = "dev",
@@ -223,8 +296,10 @@ def make_suite(
     data_dir: Path | None = None,
 ) -> list[dict[str, Any]]:
     """Load pinned split (train/dev/confirm) or generate procedural RL suite."""
-    if family is not None and family not in FAMILIES:
-        raise ValueError(f"Unknown family {family!r}; expected one of {FAMILIES}")
+    if family is not None and family not in ALL_FAMILIES:
+        raise ValueError(f"Unknown family {family!r}; expected one of {ALL_FAMILIES}")
+    if family == "portfolio_queue":
+        return _build_portfolio_cases(split=split, num_tasks=num_tasks, seed=seed, target_tier=target_tier)
     ddir = data_dir or DATA_DIR
     if split == "procedural":
         n = num_tasks if num_tasks is not None else 64
@@ -332,6 +407,11 @@ def run_naive_policy(session: Any) -> dict[str, Any]:
             session.step_json(json.dumps({"action": "fit_student", "sample_ids": sids}))
         if not session.done:
             session.step_json(json.dumps({"action": "stop", "reason": "done"}))
+    elif fam == "portfolio_queue" and session._portfolio is not None:
+        run_fixed_ticket_controller(session._portfolio)
+        session.turns_taken = session._portfolio.turns_taken
+        session.done = session._portfolio.done
+        session.stop_reason = session._portfolio.stop_reason
     return session.result()
 
 
@@ -532,5 +612,11 @@ def run_strong_reference_policy(session: Any) -> dict[str, Any]:
             session.step_json(json.dumps({"action": "fit_student", "sample_ids": clean_pool[:24]}))
         if not session.done:
             session.step_json(json.dumps({"action": "stop", "reason": "student_uplift_complete"}))
+
+    elif fam == "portfolio_queue" and session._portfolio is not None:
+        run_dg_controller(session._portfolio)
+        session.turns_taken = session._portfolio.turns_taken
+        session.done = session._portfolio.done
+        session.stop_reason = session._portfolio.stop_reason
 
     return session.result()

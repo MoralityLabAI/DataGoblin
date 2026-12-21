@@ -18,8 +18,9 @@ from agonist_bench.catalysts import (
     harvest_catalyst_dataset,
     load_pinned_catalysts,
 )
+from agonist_bench.portfolio_experiment import run_first_experiment
 from agonist_bench.schema import (
-    FAMILIES,
+    ALL_FAMILIES,
     LIVE_TARGET_SYSTEM_PROMPTS,
     TARGET_TIERS,
     canonical_json,
@@ -303,6 +304,28 @@ def cmd_run_live(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_portfolio_experiment(args: argparse.Namespace) -> int:
+    out_dir = Path(args.out_dir) if args.out_dir else None
+    rep = run_first_experiment(
+        split=args.split,
+        combined_token_ceiling=args.combined_token_ceiling,
+        wall_deadline_ms=args.wall_deadline_ms,
+        gpu_budget_ms=args.gpu_budget_ms,
+        out_dir=out_dir,
+    )
+    print(
+        json.dumps(
+            {
+                "arms": rep["arms"],
+                "paired_comparisons": rep["paired_comparisons"],
+            },
+            indent=2,
+            sort_keys=True,
+        )
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="DataGoblin AgonistBench CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -327,7 +350,7 @@ def main(argv: list[str] | None = None) -> int:
     p_base = sub.add_parser("bench-baselines", help="Run Idle, Naive, and Strong Reference offline baselines")
     p_base.add_argument("--data-dir", default=str(DATA_DIR))
     p_base.add_argument("--split", default="dev", choices=("procedural", "train", "dev", "confirm"))
-    p_base.add_argument("--family", default=None, choices=FAMILIES)
+    p_base.add_argument("--family", default=None, choices=ALL_FAMILIES)
     p_base.add_argument("--num-tasks", type=int, default=None)
     p_base.add_argument("--seed", type=int, default=20261221)
     p_base.add_argument("--tier", default="strong", choices=TARGET_TIERS)
@@ -335,10 +358,21 @@ def main(argv: list[str] | None = None) -> int:
     p_base.add_argument("--out", default=None)
     p_base.set_defaults(func=cmd_bench_baselines)
 
+    p_port = sub.add_parser(
+        "portfolio-experiment",
+        help="Run the 24-dev-root matched-budget 3-arm portfolio study (DG+Target vs Fixed-Ticket vs Self-Directed)",
+    )
+    p_port.add_argument("--split", default="dev", choices=("train", "dev", "confirm"))
+    p_port.add_argument("--combined-token-ceiling", type=int, default=4400)
+    p_port.add_argument("--wall-deadline-ms", type=int, default=24000)
+    p_port.add_argument("--gpu-budget-ms", type=int, default=12000)
+    p_port.add_argument("--out-dir", default=None)
+    p_port.set_defaults(func=cmd_portfolio_experiment)
+
     p_live = sub.add_parser("run-live", help="Run live OpenAI-compatible / local NPU reverse-distillation rollouts")
     p_live.add_argument("--data-dir", default=str(DATA_DIR))
     p_live.add_argument("--split", default="dev", choices=("procedural", "train", "dev", "confirm"))
-    p_live.add_argument("--family", default=None, choices=FAMILIES)
+    p_live.add_argument("--family", default=None, choices=ALL_FAMILIES)
     p_live.add_argument("--num-tasks", type=int, default=4)
     p_live.add_argument("--seed", type=int, default=20261221)
     p_live.add_argument("--agonist-url", required=True)

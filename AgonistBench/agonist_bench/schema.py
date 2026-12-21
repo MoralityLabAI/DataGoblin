@@ -20,6 +20,7 @@ FAMILIES: tuple[str, ...] = (
     "budget_orchestration",
     "reverse_distill_cascade",
 )
+ALL_FAMILIES: tuple[str, ...] = (*FAMILIES, "portfolio_queue")
 
 SPLITS: tuple[str, ...] = ("procedural", "train", "dev", "confirm")
 TARGET_TIERS: tuple[str, ...] = ("weak", "medium", "strong", "frontier")

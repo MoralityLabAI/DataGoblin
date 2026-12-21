@@ -34,3 +34,6 @@ jobs:
         run: |
           PYTHONPATH=AgonistBench python -m agonist_bench.cli bench-baselines \
             --split dev --num-tasks 8 --tier strong
+      - name: Run 24-dev-root matched-budget portfolio experiment smoke
+        run: |
+          PYTHONPATH=AgonistBench python -m agonist_bench.cli portfolio-experiment --split dev

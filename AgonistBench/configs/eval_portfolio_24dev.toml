@@ -1,0 +1,37 @@
+# AgonistBench v2.1 — Mixed Portfolio Queue Evaluation (24 PR-#378 Dev Roots -> 6 Portfolios + Mid-Run Shocks)
+# Measures verified work banked at deadline (including pre-shock work) & Anytime Banking AUC under a
+# single shared combined token ceiling (controller + worker tokens).
+
+[env]
+target_mode = "simulated"
+max_turns = 16
+wall_seconds = 180.0
+
+[env.taskset]
+id = "agonist-bench"
+split = "dev"
+family = "portfolio_queue"
+num_tasks = 6
+target_tier = "strong"
+seed = 20261221
+
+[env.agonist]
+model = "prime-intellect/intellect-4"
+max_turns = 16
+max_output_tokens = 2048
+
+[env.agonist.harness]
+id = "null"
+
+[env.agonist.runtime]
+type = "subprocess"
+
+[env.target]
+model = "prime-intellect/intellect-4"
+max_turns = 6
+
+[env.target.harness]
+id = "null"
+
+[env.target.runtime]
+type = "subprocess"

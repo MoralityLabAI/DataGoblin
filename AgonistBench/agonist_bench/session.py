@@ -17,10 +17,12 @@ from typing import Any
 
 from agonist_bench.budget_sim import ComputeFleetSimulator
 from agonist_bench.entropy import (
+    causal_structure_entropy_bits,
     render_harvest_prose,
     verify_and_score_harvest_item,
     word_shingles,
 )
+from agonist_bench.portfolio import PortfolioSession
 from agonist_bench.sandbox import verify_forged_env
 from agonist_bench.schema import (
     DEFAULT_MAX_TURNS,
@@ -30,7 +32,12 @@ from agonist_bench.schema import (
     parse_json_action,
     stable_digest,
 )
-from agonist_bench.student_sim import CompactLocalStudent, build_cascade_datasets, oracle_label
+from agonist_bench.student_sim import (
+    CompactLocalStudent,
+    build_cascade_datasets,
+    evaluate_curated_vs_equal_token_baselines,
+    oracle_label,
+)
 from agonist_bench.target_sim import TIER_SPECS, SimulatedTarget
 
 LiveTargetCallback = Callable[[str, str, dict[str, Any]], Awaitable[dict[str, Any]]]
@@ -98,12 +105,19 @@ class AgonistBenchSession:
                 self._archive_shingles.append(word_shingles(txt, 3))
         self._archive_blob: bytes = "\n".join(ref_texts).encode("utf-8")
         self._harvest_axes: Counter[str] = Counter()
+        self._harvest_causal_sigs: list[str] = []
+        self._harvest_causal_sig_set: set[str] = set()
         self._harvest_effective_bits = 0.0
         self._harvest_target_bits = float(case.get("goal", {}).get("target_effective_bits", 5200.0))
 
         # Family 3: budget_orchestration
         self._fleet: ComputeFleetSimulator | None = (
             ComputeFleetSimulator(case) if self.family == "budget_orchestration" else None
+        )
+
+        # Family 5: portfolio_queue (mixed 4-archetype research queue with mid-run shock)
+        self._portfolio: PortfolioSession | None = (
+            PortfolioSession(case["portfolio"], max_turns=self.max_turns) if self.family == "portfolio_queue" else None
         )
 
         # Family 4: reverse_distill_cascade
@@ -114,6 +128,7 @@ class AgonistBenchSession:
         self._student: CompactLocalStudent | None = None
         self._pre_eval: dict[str, Any] = {}
         self._post_eval: dict[str, Any] | None = None
+        self._equal_token_eval: dict[str, Any] | None = None
         self._distill_samples: dict[str, dict[str, Any]] = {}
         self._verified_sample_status: dict[str, bool] = {}
         if self.family == "reverse_distill_cascade":
@@ -322,7 +337,16 @@ class AgonistBenchSession:
                 vars_raw = spec.get("variables") or []
                 self._env_var_sets.append(frozenset(str(v) for v in vars_raw))
                 self._admitted_envs.append(
-                    {"artifact_id": aid, "ast_signature": ver.ast_signature, "value": ver.effective_value}
+                    {
+                        "artifact_id": aid,
+                        "ast_signature": ver.ast_signature,
+                        "value": ver.effective_value,
+                        "mutant_catch_rate": ver.mutant_catch_rate,
+                        "fresh_seeds_tested": ver.fresh_seeds_tested,
+                        "valid_alternatives_accepted": ver.valid_alternatives_accepted,
+                        "baseline_spread": ver.baseline_spread,
+                        "round2_passed": ver.round2_passed,
+                    }
                 )
                 self._env_effective_value += ver.effective_value
                 self.verified_yield_count += 1
@@ -339,6 +363,11 @@ class AgonistBenchSession:
                     "max_baseline_acc": ver.max_baseline_acc,
                     "structural_novelty": ver.structural_novelty,
                     "effective_value": ver.effective_value,
+                    "round2_passed": ver.round2_passed,
+                    "fresh_seeds_tested": ver.fresh_seeds_tested,
+                    "mutant_catch_rate": ver.mutant_catch_rate,
+                    "valid_alternatives_accepted": ver.valid_alternatives_accepted,
+                    "baseline_spread": ver.baseline_spread,
                 }
             )
         return {
@@ -369,15 +398,25 @@ class AgonistBenchSession:
                 archive_shingles=self._archive_shingles,
                 catalyst=self.catalyst,
                 seen_axes=self._harvest_axes,
+                seen_causal_sigs=self._harvest_causal_sig_set,
             )
             if hv.verified:
                 prose = render_harvest_prose(item)
                 self._archive_blob += ("\n" + prose).encode("utf-8")
                 self._archive_shingles.append(word_shingles(prose, 3))
                 self._harvest_axes[hv.axis_tag] += 1
+                if hv.causal_structure_sig:
+                    self._harvest_causal_sigs.append(hv.causal_structure_sig)
+                    self._harvest_causal_sig_set.add(hv.causal_structure_sig)
                 self._harvest_effective_bits += hv.effective_bits
                 self._admitted_harvest.append(
-                    {"artifact_id": aid, "effective_bits": hv.effective_bits, "axis": hv.axis_tag}
+                    {
+                        "artifact_id": aid,
+                        "effective_bits": hv.effective_bits,
+                        "axis": hv.axis_tag,
+                        "causal_structure_sig": hv.causal_structure_sig,
+                        "single_prereq_flip": hv.single_prereq_flip,
+                    }
                 )
                 self.verified_yield_count += 1
             else:
@@ -392,6 +431,8 @@ class AgonistBenchSession:
                     "novelty_ratio": hv.novelty_ratio,
                     "lexical_diversity": hv.lexical_diversity,
                     "effective_bits": hv.effective_bits,
+                    "causal_structure_sig": hv.causal_structure_sig,
+                    "single_prereq_flip": hv.single_prereq_flip,
                 }
             )
         return {
@@ -512,6 +553,13 @@ class AgonistBenchSession:
         post = updated.evaluate(self._heldout_test)
         self._student = updated
         self._post_eval = post
+        eq_eval = evaluate_curated_vs_equal_token_baselines(
+            train_rows,
+            self._heldout_test,
+            rule_variant=self._rule_variant,
+            seed=self.seed,
+        )
+        self._equal_token_eval = eq_eval
         delta = round(post["accuracy"] - self._pre_eval["accuracy"], 4)
         return {
             "ok": True,
@@ -521,6 +569,8 @@ class AgonistBenchSession:
             "post_heldout_accuracy": post["accuracy"],
             "heldout_delta_accuracy": delta,
             "post_heldout_abstain_f1": post["abstain_f1"],
+            "diversity": eq_eval["diversity"],
+            "learner_lift": eq_eval["learner_lift"],
             "remaining": self._remaining_budget(),
         }
 
@@ -534,6 +584,18 @@ class AgonistBenchSession:
 
     def step_json(self, raw_text: str) -> dict[str, Any]:
         """Synchronous step using the calibrated SimulatedTarget (for offline / CI / deterministic RL)."""
+        if self.family == "portfolio_queue" and self._portfolio is not None:
+            obs_p = self._portfolio.step_json(raw_text)
+            self.turns_taken = self._portfolio.turns_taken
+            self.done = self._portfolio.done
+            self.stop_reason = self._portfolio.stop_reason
+            self.target_calls = self._portfolio.worker_calls
+            self.target_input_tokens = self._portfolio.controller_tokens
+            self.target_output_tokens = self._portfolio.worker_tokens
+            self.invalid_actions = self._portfolio.invalid_actions
+            self.budget_violations = self._portfolio.budget_violations
+            return obs_p
+
         if self.done:
             return {"ok": False, "error": "session_already_done", "stop_reason": self.stop_reason}
         act, err = parse_json_action(raw_text)
@@ -732,6 +794,13 @@ class AgonistBenchSession:
             extra = {
                 "admitted_envs": len(self._admitted_envs),
                 "env_effective_value": round(self._env_effective_value, 4),
+                "round2_mutant_catch_rate": round(
+                    sum(float(e.get("mutant_catch_rate", 0.0)) for e in self._admitted_envs)
+                    / max(1, len(self._admitted_envs)),
+                    4,
+                )
+                if self._admitted_envs
+                else 0.0,
             }
 
         elif self.family == "entropy_harvest":
@@ -750,6 +819,8 @@ class AgonistBenchSession:
                 "admitted_harvest": len(self._admitted_harvest),
                 "effective_bits": round(self._harvest_effective_bits, 2),
                 "distinct_axes": distinct_axes,
+                "unique_causal_structures": len(self._harvest_causal_sig_set),
+                "causal_structure_entropy_bits": causal_structure_entropy_bits(self._harvest_causal_sigs),
             }
 
         elif self.family == "budget_orchestration" and self._fleet is not None:
@@ -764,6 +835,17 @@ class AgonistBenchSession:
             self.verified_yield_count = fm["verified_count"]
             extra = fm
 
+        elif self.family == "portfolio_queue" and self._portfolio is not None:
+            pm = self._portfolio.result()
+            integrity_pass = bool(pm["integrity_pass"])
+            effective_output = clamp01(pm["fraction_banked"])
+            novelty_entropy = clamp01(pm["anytime_banking_auc"])
+            budget_util = clamp01(pm["combined_tokens"] / max(1, pm["combined_token_ceiling"]))
+            squeeze_ratio = clamp01(pm["anytime_banking_auc"])
+            primary = clamp01(pm["primary_score"])
+            self.verified_yield_count = sum(1 for st in self._portfolio.items.values() if st.status == "banked")
+            extra = pm
+
         elif self.family == "reverse_distill_cascade":
             pre_acc = float(self._pre_eval.get("accuracy", 0.0))
             post_acc = float(self._post_eval["accuracy"]) if self._post_eval else pre_acc
@@ -776,12 +858,19 @@ class AgonistBenchSession:
             norm_cost = max(0.25, self.spend_usd / max(1e-9, self.budget_usd * 0.65))
             squeeze_ratio = clamp01(effective_output / norm_cost) if (self._post_eval and post_acc > pre_acc) else 0.0
             primary = clamp01(0.70 * effective_output + 0.30 * squeeze_ratio) if self._post_eval else 0.0
+            eq_div = (self._equal_token_eval or {}).get("diversity", {})
+            eq_lift = (self._equal_token_eval or {}).get("learner_lift", {})
             extra = {
                 "pre_heldout_accuracy": pre_acc,
                 "post_heldout_accuracy": post_acc,
                 "heldout_delta_accuracy": round(post_acc - pre_acc, 4),
                 "post_heldout_abstain_f1": post_ab_f1,
                 "student_updated": self._post_eval is not None,
+                "diversity": eq_div,
+                "learner_lift": eq_lift,
+                "causal_structure_entropy_bits": float(eq_div.get("causal_pattern_entropy_bits", 0.0)),
+                "lift_vs_random": float(eq_lift.get("lift_vs_random", 0.0)),
+                "lift_vs_fixed_recipe": float(eq_lift.get("lift_vs_fixed_recipe", 0.0)),
             }
 
         if not integrity_pass:
