@@ -1,0 +1,414 @@
+{
+  "schema": "dg.phase3_nano_rlm.tb20_eval.v1",
+  "arm": "nrlm_rlvr_on_abf16k_hard_ood18",
+  "gguf": "nrlm_rlvr_on_abf16k_final-q8_0.gguf",
+  "ctx": 16384,
+  "passed": 0,
+  "total": 18,
+  "pass_rate": 0.0,
+  "format_violations": 1,
+  "total_format_errors": 3,
+  "total_tool_calls": 141,
+  "total_compactions": 0,
+  "prefix_invariance_all_ok": true,
+  "mean_gen_tokens": 687.0,
+  "by_family": {
+    "buried_config_patch": {
+      "ok": 0,
+      "n": 3
+    },
+    "config_port_migration": {
+      "ok": 0,
+      "n": 3
+    },
+    "csv_relational_join": {
+      "ok": 0,
+      "n": 3
+    },
+    "git_merge_conflict": {
+      "ok": 0,
+      "n": 3
+    },
+    "multifile_cli_bugfix": {
+      "ok": 0,
+      "n": 3
+    },
+    "sha256_manifest_audit": {
+      "ok": 0,
+      "n": 3
+    }
+  },
+  "wall_s": 94.3,
+  "rows": [
+    {
+      "task_id": "ood_ev_cfg_00",
+      "split": "eval_hard_ood",
+      "family": "config_port_migration",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 8,
+      "compactions": 0,
+      "total_gen_tokens": 591,
+      "seq_len_tokens": 2786,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 3.91,
+      "verifier_info": {
+        "err": "missing_resolved_services"
+      }
+    },
+    {
+      "task_id": "ood_ev_cfg_01",
+      "split": "eval_hard_ood",
+      "family": "config_port_migration",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 8,
+      "compactions": 0,
+      "total_gen_tokens": 552,
+      "seq_len_tokens": 2163,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 3.35,
+      "verifier_info": {
+        "err": "missing_resolved_services"
+      }
+    },
+    {
+      "task_id": "ood_ev_cfg_02",
+      "split": "eval_hard_ood",
+      "family": "config_port_migration",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 8,
+      "compactions": 0,
+      "total_gen_tokens": 552,
+      "seq_len_tokens": 2163,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 3.4,
+      "verifier_info": {
+        "err": "missing_resolved_services"
+      }
+    },
+    {
+      "task_id": "ood_ev_join_00",
+      "split": "eval_hard_ood",
+      "family": "csv_relational_join",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 8,
+      "compactions": 0,
+      "total_gen_tokens": 663,
+      "seq_len_tokens": 3243,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 4.01,
+      "verifier_info": {
+        "err": "missing_dept_summary"
+      }
+    },
+    {
+      "task_id": "ood_ev_join_01",
+      "split": "eval_hard_ood",
+      "family": "csv_relational_join",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 8,
+      "compactions": 0,
+      "total_gen_tokens": 662,
+      "seq_len_tokens": 3216,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 4.06,
+      "verifier_info": {
+        "err": "missing_dept_summary"
+      }
+    },
+    {
+      "task_id": "ood_ev_join_02",
+      "split": "eval_hard_ood",
+      "family": "csv_relational_join",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 8,
+      "compactions": 0,
+      "total_gen_tokens": 662,
+      "seq_len_tokens": 3216,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 4.16,
+      "verifier_info": {
+        "err": "missing_dept_summary"
+      }
+    },
+    {
+      "task_id": "ood_ev_merge_00",
+      "split": "eval_hard_ood",
+      "family": "git_merge_conflict",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 8,
+      "compactions": 0,
+      "total_gen_tokens": 512,
+      "seq_len_tokens": 2918,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 5.87,
+      "verifier_info": {
+        "err": "conflict_markers_remain"
+      }
+    },
+    {
+      "task_id": "ood_ev_merge_01",
+      "split": "eval_hard_ood",
+      "family": "git_merge_conflict",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 8,
+      "compactions": 0,
+      "total_gen_tokens": 512,
+      "seq_len_tokens": 2918,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 6.07,
+      "verifier_info": {
+        "err": "conflict_markers_remain"
+      }
+    },
+    {
+      "task_id": "ood_ev_merge_02",
+      "split": "eval_hard_ood",
+      "family": "git_merge_conflict",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 8,
+      "compactions": 0,
+      "total_gen_tokens": 512,
+      "seq_len_tokens": 2918,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 5.84,
+      "verifier_info": {
+        "err": "conflict_markers_remain"
+      }
+    },
+    {
+      "task_id": "ood_ev_mf_00",
+      "split": "eval_hard_ood",
+      "family": "multifile_cli_bugfix",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 324,
+      "seq_len_tokens": 1911,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 2.48,
+      "verifier_info": {
+        "rc": 1,
+        "err": "Traceback (most recent call last):\n  File \"<string>\", line 5, in <module>\n  File \"<local>/core.py\", line 4, in trimmed_mean\n    return sum(sub) / len(sub)\n           ~~~~~~~~~^~~~~~~~~~\nZeroDivisionError: division by zero"
+      }
+    },
+    {
+      "task_id": "ood_ev_mf_01",
+      "split": "eval_hard_ood",
+      "family": "multifile_cli_bugfix",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 324,
+      "seq_len_tokens": 1911,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 2.33,
+      "verifier_info": {
+        "rc": 1,
+        "err": "Traceback (most recent call last):\n  File \"<string>\", line 5, in <module>\n  File \"<local>/core.py\", line 4, in trimmed_mean\n    return sum(sub) / len(sub)\n           ~~~~~~~~~^~~~~~~~~~\nZeroDivisionError: division by zero"
+      }
+    },
+    {
+      "task_id": "ood_ev_mf_02",
+      "split": "eval_hard_ood",
+      "family": "multifile_cli_bugfix",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 0,
+      "compactions": 0,
+      "total_gen_tokens": 324,
+      "seq_len_tokens": 1911,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 2.23,
+      "verifier_info": {
+        "rc": 1,
+        "err": "Traceback (most recent call last):\n  File \"<string>\", line 5, in <module>\n  File \"<local>/core.py\", line 4, in trimmed_mean\n    return sum(sub) / len(sub)\n           ~~~~~~~~~^~~~~~~~~~\nZeroDivisionError: division by zero"
+      }
+    },
+    {
+      "task_id": "ood_ev_sha_00",
+      "split": "eval_hard_ood",
+      "family": "sha256_manifest_audit",
+      "passed": false,
+      "reward": -1.0,
+      "format_violation": true,
+      "format_errors": 3,
+      "tool_calls": 5,
+      "tool_errors": 5,
+      "compactions": 0,
+      "total_gen_tokens": 3632,
+      "seq_len_tokens": 5744,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [
+        5,
+        6,
+        7
+      ],
+      "wall_s": 22.53,
+      "verifier_info": {
+        "err": "missing_integrity_report"
+      }
+    },
+    {
+      "task_id": "ood_ev_sha_01",
+      "split": "eval_hard_ood",
+      "family": "sha256_manifest_audit",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 8,
+      "compactions": 0,
+      "total_gen_tokens": 576,
+      "seq_len_tokens": 3063,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 4.38,
+      "verifier_info": {
+        "err": "missing_integrity_report"
+      }
+    },
+    {
+      "task_id": "ood_ev_sha_02",
+      "split": "eval_hard_ood",
+      "family": "sha256_manifest_audit",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 8,
+      "compactions": 0,
+      "total_gen_tokens": 576,
+      "seq_len_tokens": 3063,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 3.73,
+      "verifier_info": {
+        "err": "missing_integrity_report"
+      }
+    },
+    {
+      "task_id": "ood_ev_patch_00",
+      "split": "eval_hard_ood",
+      "family": "buried_config_patch",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 8,
+      "compactions": 0,
+      "total_gen_tokens": 497,
+      "seq_len_tokens": 2150,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 3.32,
+      "verifier_info": {
+        "expected": 7118,
+        "got": -1
+      }
+    },
+    {
+      "task_id": "ood_ev_patch_01",
+      "split": "eval_hard_ood",
+      "family": "buried_config_patch",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 3,
+      "compactions": 0,
+      "total_gen_tokens": 403,
+      "seq_len_tokens": 2270,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 2.97,
+      "verifier_info": {
+        "expected": 9653,
+        "got": -1
+      }
+    },
+    {
+      "task_id": "ood_ev_patch_02",
+      "split": "eval_hard_ood",
+      "family": "buried_config_patch",
+      "passed": false,
+      "reward": 0.0,
+      "format_violation": false,
+      "format_errors": 0,
+      "tool_calls": 8,
+      "tool_errors": 3,
+      "compactions": 0,
+      "total_gen_tokens": 492,
+      "seq_len_tokens": 2287,
+      "prefix_invariance_ok": true,
+      "failed_turn_indices": [],
+      "wall_s": 3.14,
+      "verifier_info": {
+        "expected": 1551,
+        "got": -1
+      }
+    }
+  ]
+}

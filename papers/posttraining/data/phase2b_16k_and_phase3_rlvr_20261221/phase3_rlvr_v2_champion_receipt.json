@@ -1,0 +1,324 @@
+{
+  "schema": "dg.phase3_nano_rlm.rlvr_receipt.v1",
+  "arm_name": "nrlm_rlvr_v2_on_abf16k",
+  "abf_parent": "stage1_v5_abf16k_s2_16m_final_adapter.safetensors",
+  "init_sft_adapter": "nrlm_sft_on_abf16k_adapter.safetensors",
+  "rounds": 3,
+  "tasks_per_round": 10,
+  "group_size": 4,
+  "lr": 8e-06,
+  "final_adapter_sha256": "77768305849b9f990c95d2988cb07aa49c5333cf6a0c32573e7b36ab0a272af5",
+  "final_gguf_sha256": "bd40fbe8e8a10b008e8457b3dac55a8562b658764010875a9da9430eef5ea54e",
+  "wall_s": 1106.4,
+  "round_logs": [
+    {
+      "round": 1,
+      "rollouts": 40,
+      "pass": 29,
+      "pass_rate": 0.725,
+      "format_violations": 0,
+      "kept_groups": 5,
+      "total_groups": 10,
+      "icepop_kept_frac": 0.9999,
+      "mean_rho": 1.0024,
+      "gnorms": [
+        3.0492,
+        2.6741,
+        1.1299,
+        1.7886,
+        1.9846
+      ],
+      "per_task": [
+        {
+          "task_id": "tb_tr_sql_08",
+          "pass": 2,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 699.5
+        },
+        {
+          "task_id": "tb_tr_csv_09",
+          "pass": 3,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 495.8
+        },
+        {
+          "task_id": "tb_tr_git_01",
+          "pass": 4,
+          "n": 4,
+          "fv": 0,
+          "kept": false,
+          "mean_gen": 196.2
+        },
+        {
+          "task_id": "tb_tr_py_00",
+          "pass": 0,
+          "n": 4,
+          "fv": 0,
+          "kept": false,
+          "mean_gen": 1402.0
+        },
+        {
+          "task_id": "tb_tr_git_03",
+          "pass": 4,
+          "n": 4,
+          "fv": 0,
+          "kept": false,
+          "mean_gen": 253.0
+        },
+        {
+          "task_id": "tb_tr_sql_09",
+          "pass": 3,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 446.0
+        },
+        {
+          "task_id": "tb_tr_log_00",
+          "pass": 4,
+          "n": 4,
+          "fv": 0,
+          "kept": false,
+          "mean_gen": 436.5
+        },
+        {
+          "task_id": "tb_tr_git_02",
+          "pass": 4,
+          "n": 4,
+          "fv": 0,
+          "kept": false,
+          "mean_gen": 195.0
+        },
+        {
+          "task_id": "tb_tr_py_07",
+          "pass": 3,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 970.5
+        },
+        {
+          "task_id": "tb_tr_py_03",
+          "pass": 2,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 1151.0
+        }
+      ],
+      "wall_s": 310.7
+    },
+    {
+      "round": 2,
+      "rollouts": 40,
+      "pass": 21,
+      "pass_rate": 0.525,
+      "format_violations": 1,
+      "kept_groups": 9,
+      "total_groups": 10,
+      "icepop_kept_frac": 0.9999,
+      "mean_rho": 1.0032,
+      "gnorms": [
+        1.4308,
+        3.4359,
+        2.5466,
+        2.2955,
+        2.1693,
+        2.2079,
+        1.5884,
+        3.7765,
+        1.1667
+      ],
+      "per_task": [
+        {
+          "task_id": "tb_tr_csv_07",
+          "pass": 1,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 628.8
+        },
+        {
+          "task_id": "tb_tr_csv_05",
+          "pass": 2,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 419.0
+        },
+        {
+          "task_id": "tb_tr_log_08",
+          "pass": 3,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 443.5
+        },
+        {
+          "task_id": "tb_tr_py_05",
+          "pass": 1,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 962.0
+        },
+        {
+          "task_id": "tb_tr_sql_05",
+          "pass": 1,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 773.8
+        },
+        {
+          "task_id": "tb_tr_log_04",
+          "pass": 3,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 502.2
+        },
+        {
+          "task_id": "tb_tr_csv_02",
+          "pass": 1,
+          "n": 4,
+          "fv": 1,
+          "kept": true,
+          "mean_gen": 852.5
+        },
+        {
+          "task_id": "tb_tr_log_01",
+          "pass": 4,
+          "n": 4,
+          "fv": 0,
+          "kept": false,
+          "mean_gen": 404.0
+        },
+        {
+          "task_id": "tb_tr_log_09",
+          "pass": 3,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 559.2
+        },
+        {
+          "task_id": "tb_tr_py_06",
+          "pass": 2,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 1054.8
+        }
+      ],
+      "wall_s": 331.8
+    },
+    {
+      "round": 3,
+      "rollouts": 40,
+      "pass": 24,
+      "pass_rate": 0.6,
+      "format_violations": 0,
+      "kept_groups": 7,
+      "total_groups": 10,
+      "icepop_kept_frac": 0.9998,
+      "mean_rho": 1.0037,
+      "gnorms": [
+        2.9445,
+        7.1803,
+        2.6074,
+        4.3374,
+        2.7621,
+        1.5978,
+        1.1471
+      ],
+      "per_task": [
+        {
+          "task_id": "tb_tr_sql_07",
+          "pass": 2,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 574.8
+        },
+        {
+          "task_id": "tb_tr_csv_06",
+          "pass": 1,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 410.8
+        },
+        {
+          "task_id": "tb_tr_sql_00",
+          "pass": 2,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 526.2
+        },
+        {
+          "task_id": "tb_tr_py_04",
+          "pass": 1,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 960.8
+        },
+        {
+          "task_id": "tb_tr_csv_04",
+          "pass": 4,
+          "n": 4,
+          "fv": 0,
+          "kept": false,
+          "mean_gen": 486.2
+        },
+        {
+          "task_id": "tb_tr_git_00",
+          "pass": 2,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 259.0
+        },
+        {
+          "task_id": "tb_tr_csv_01",
+          "pass": 1,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 567.5
+        },
+        {
+          "task_id": "tb_tr_csv_00",
+          "pass": 4,
+          "n": 4,
+          "fv": 0,
+          "kept": false,
+          "mean_gen": 431.0
+        },
+        {
+          "task_id": "tb_tr_log_05",
+          "pass": 4,
+          "n": 4,
+          "fv": 0,
+          "kept": false,
+          "mean_gen": 440.2
+        },
+        {
+          "task_id": "tb_tr_git_05",
+          "pass": 3,
+          "n": 4,
+          "fv": 0,
+          "kept": true,
+          "mean_gen": 183.0
+        }
+      ],
+      "wall_s": 338.4
+    }
+  ]
+}
