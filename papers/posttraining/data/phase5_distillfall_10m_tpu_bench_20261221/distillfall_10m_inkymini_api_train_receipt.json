@@ -1,0 +1,221 @@
+{
+  "schema": "dg.distillfall_10m_benchmark.arm_receipt.v1",
+  "captured_utc": "2026-12-21T12:30:39Z",
+  "arm": "distillfall_10m_inkymini_api",
+  "teacher_mode": "inkymini_api",
+  "mode": "full_tied_bf16_14_to_24_native_bf16_fp32_adamw",
+  "quantization": "NONE",
+  "cpu_offload": "NONE",
+  "parent_checkpoint": "aleph_a_1b_s104_native_bf16.safetensors",
+  "base_pack_shard": "stage1_v4_s3_replay20_math25_100m",
+  "parameter_accounting": {
+    "total_params": 999352320,
+    "trainable_params": 999352320,
+    "bf16_param_bytes": 1998704640,
+    "fp32_param_bytes": 0
+  },
+  "seq_len": 2048,
+  "rope_theta": 10000.0,
+  "opt_steps": 153,
+  "positions_per_step": 65536,
+  "total_positions": 10027008,
+  "base_packs_consumed": 4295,
+  "teacher_packs_consumed": 601,
+  "teacher_unique_packs_received": 488,
+  "teacher_pack_replay_ratio": 1.23,
+  "gpu_idle_wait_for_teacher_s": 0.0,
+  "train_wall_s": 3201.8,
+  "mean_pos_per_s": 3131.7,
+  "cu_spent": 0.0,
+  "final_ckpt": {
+    "file": "distillfall_10m_inkymini_api_final_10m.safetensors",
+    "bytes": 1998716768,
+    "sha256": "d6c7ca35b22877d31693a83c34564c0c53edf75fda674025802c0179b8a4306f"
+  },
+  "gguf_export": {
+    "file": "distillfall_10m_inkymini_api_final_10m-q8_0.gguf",
+    "sha256": "f4443954ef0b5cdd7ff2c51d37897b66ac0715390eaea792212e1f6b3a2812f1",
+    "export_s": 46.8
+  },
+  "teacher_receipt": {
+    "schema": "dg.distillfall_10m.teacher_receipt.v1",
+    "teacher_mode": "inkymini_api",
+    "backend_label": "tinker_free:Inkling-2-Mini:dataogre_v3",
+    "gpu_vram_mib": 0,
+    "calls_total": 1212,
+    "calls_fmt_valid": 918,
+    "steps_admitted": 779,
+    "steps_rejected": 433,
+    "retry_recoveries": 169,
+    "episodes_attempted": 280,
+    "episodes_full_solved": 147,
+    "packs_emitted": 496,
+    "unique_roots_with_admitted_step": 215,
+    "unique_roots_full_solved": 147,
+    "total_call_s": 9524.956368000596,
+    "wall_s": 3209.31,
+    "host_rss_mib_peak": 344.68,
+    "errors": 0,
+    "billing_pre": {
+      "captured_utc": "2026-12-21T11:34:01Z",
+      "billing_window": [
+        "2026-12-20",
+        "2026-12-22"
+      ],
+      "billing_events_count": 166,
+      "billing_window_estimated_cost_usd": 0.0,
+      "storage_rate_usd_per_gb_month": 0.0
+    },
+    "billing_post": {
+      "captured_utc": "2026-12-21T12:27:14Z",
+      "billing_window": [
+        "2026-12-20",
+        "2026-12-22"
+      ],
+      "billing_events_count": 168,
+      "billing_window_estimated_cost_usd": 0.0,
+      "storage_rate_usd_per_gb_month": 0.0
+    },
+    "by_family_admitted": {
+      "lineage": 175,
+      "coverage": 180,
+      "dependency": 136,
+      "revision": 133,
+      "budget": 155
+    },
+    "by_family_solved": {
+      "lineage": 30,
+      "coverage": 37,
+      "dependency": 30,
+      "revision": 22,
+      "budget": 28
+    },
+    "calls_per_hr": 1359.54,
+    "admitted_steps_per_hr": 873.83,
+    "solved_episodes_per_hr": 164.9,
+    "mean_call_s": 7.859,
+    "step_admission_rate": 0.6427
+  },
+  "step_logs": [
+    {
+      "step": 1,
+      "positions": 65536,
+      "nll": 1.5005,
+      "gnorm": 0.691,
+      "lr": 3.75e-06,
+      "mean_pos_per_s": 2127.9,
+      "teacher_pool_packs": 0,
+      "teacher_packs_used": 0,
+      "teacher_steps_admitted": 0,
+      "teacher_eps_solved": 0
+    },
+    {
+      "step": 10,
+      "positions": 655360,
+      "nll": 1.5609,
+      "gnorm": 0.688,
+      "lr": 1.5e-05,
+      "mean_pos_per_s": 2994.4,
+      "teacher_pool_packs": 20,
+      "teacher_packs_used": 29,
+      "teacher_steps_admitted": 41,
+      "teacher_eps_solved": 10
+    },
+    {
+      "step": 25,
+      "positions": 1638400,
+      "nll": 1.2281,
+      "gnorm": 0.66,
+      "lr": 1.46e-05,
+      "mean_pos_per_s": 3096.0,
+      "teacher_pool_packs": 67,
+      "teacher_packs_used": 89,
+      "teacher_steps_admitted": 116,
+      "teacher_eps_solved": 24
+    },
+    {
+      "step": 50,
+      "positions": 3276800,
+      "nll": 1.2361,
+      "gnorm": 0.684,
+      "lr": 1.25e-05,
+      "mean_pos_per_s": 3126.0,
+      "teacher_pool_packs": 142,
+      "teacher_packs_used": 189,
+      "teacher_steps_admitted": 236,
+      "teacher_eps_solved": 51
+    },
+    {
+      "step": 75,
+      "positions": 4915200,
+      "nll": 1.437,
+      "gnorm": 0.559,
+      "lr": 9.27e-06,
+      "mean_pos_per_s": 3127.2,
+      "teacher_pool_packs": 220,
+      "teacher_packs_used": 289,
+      "teacher_steps_admitted": 366,
+      "teacher_eps_solved": 76
+    },
+    {
+      "step": 76,
+      "positions": 4980736,
+      "nll": 1.2753,
+      "gnorm": 0.938,
+      "lr": 9.13e-06,
+      "mean_pos_per_s": 3127.3,
+      "teacher_pool_packs": 221,
+      "teacher_packs_used": 293,
+      "teacher_steps_admitted": 375,
+      "teacher_eps_solved": 77
+    },
+    {
+      "step": 100,
+      "positions": 6553600,
+      "nll": 1.4531,
+      "gnorm": 0.676,
+      "lr": 5.83e-06,
+      "mean_pos_per_s": 3123.0,
+      "teacher_pool_packs": 313,
+      "teacher_packs_used": 389,
+      "teacher_steps_admitted": 508,
+      "teacher_eps_solved": 99
+    },
+    {
+      "step": 125,
+      "positions": 8192000,
+      "nll": 1.3646,
+      "gnorm": 0.512,
+      "lr": 3.16e-06,
+      "mean_pos_per_s": 3127.9,
+      "teacher_pool_packs": 392,
+      "teacher_packs_used": 489,
+      "teacher_steps_admitted": 635,
+      "teacher_eps_solved": 122
+    },
+    {
+      "step": 150,
+      "positions": 9830400,
+      "nll": 1.3915,
+      "gnorm": 0.535,
+      "lr": 2.01e-06,
+      "mean_pos_per_s": 3132.1,
+      "teacher_pool_packs": 480,
+      "teacher_packs_used": 589,
+      "teacher_steps_admitted": 758,
+      "teacher_eps_solved": 143
+    },
+    {
+      "step": 153,
+      "positions": 10027008,
+      "nll": 1.3541,
+      "gnorm": 0.539,
+      "lr": 2e-06,
+      "mean_pos_per_s": 3131.7,
+      "teacher_pool_packs": 488,
+      "teacher_packs_used": 601,
+      "teacher_steps_admitted": 774,
+      "teacher_eps_solved": 146
+    }
+  ]
+}
