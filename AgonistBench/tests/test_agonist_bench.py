@@ -734,3 +734,62 @@ def test_floodgates_scope_reversals_observer_eval_and_outer_controller_sieve() -
     assert 0.95 <= comp["dataset_parity"]["token_ratio_fixed_over_sieved"] <= 1.15
     assert comp["fresh_dev_eval"]["lift_banked_vs_equal_token_fixed"] > 0.25
     assert comp["fresh_dev_eval"]["lift_auc_vs_equal_token_fixed"] > 0.15
+
+
+def test_synth_analysis_stream_metrics() -> None:
+    from agonist_bench.synth_analysis import analyze_synth_streams
+
+    npu_rows = [
+        {
+            "stream": "npu_basil_portfolio_plan",
+            "verifier": {"valid_json": True, "score": 1.0},
+            "verified_correction": '{"order":["item-0"],"abandon":["item-3"]}',
+            "npu_prompt_tokens": 300,
+            "npu_completion_tokens": 40,
+            "npu_wall_ms": 5500,
+        },
+        {
+            "stream": "npu_basil_portfolio_plan",
+            "verifier": {"valid_json": True, "score": 0.35},
+            "verified_correction": '{"order":["item-2"],"abandon":["item-1"]}',
+            "npu_prompt_tokens": 310,
+            "npu_completion_tokens": 42,
+            "npu_wall_ms": 6200,
+        },
+        {
+            "stream": "npu_basil_causal_counterfactual",
+            "valid_causal_flip": True,
+            "causal_signature": "sig_a",
+            "npu_prompt_tokens": 120,
+            "npu_completion_tokens": 80,
+            "npu_wall_ms": 9000,
+        },
+    ]
+    gpu_rows = [
+        {
+            "iteration": 1,
+            "source_family": "evidence",
+            "attempt_ok": True,
+            "attempt_tokens": 350,
+            "attempt_wall_ms": 4000,
+            "gold_json": '{"id":"R1","turn":10,"units":50}',
+            "bpd_observer_features_receipt_only": {"cross_visit_cos_late_mean": 0.91},
+        },
+        {
+            "iteration": 1,
+            "source_family": "allocation",
+            "attempt_ok": False,
+            "attempt_error": "allocation_invalid_job_id",
+            "attempt_tokens": 420,
+            "attempt_wall_ms": 5100,
+            "gold_json": '{"jobs":[0,2]}',
+            "bpd_observer_features_receipt_only": {"cross_visit_cos_late_mean": 0.42},
+        },
+    ]
+    out = analyze_synth_streams(npu_rows=npu_rows, gpu_rows=gpu_rows)
+    assert out["totals"]["total_records"] == 5
+    assert out["totals"]["npu_gpu_vram_mib"] == 0
+    assert out["npu_stream"]["verified_corrections_mined"] == 1
+    assert out["gpu_stream"]["family_entropy_bits"] == 1.0
+    assert out["gpu_stream"]["bpd_observer_cross_visit_cos_late_receipt"]["training_target_allowed"] is False
+

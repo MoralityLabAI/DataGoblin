@@ -1,0 +1,88 @@
+{
+  "schema": "agonist_bench.synth_corpus_analysis.v1",
+  "totals": {
+    "total_records": 366,
+    "npu_records": 294,
+    "gpu_records": 72,
+    "total_npu_tokens": 98793,
+    "total_npu_wall_s": 5019.09,
+    "npu_gpu_vram_mib": 0,
+    "total_gpu_tokens": 21256,
+    "total_gpu_wall_s": 2501.42
+  },
+  "npu_stream": {
+    "portfolio_plans": 256,
+    "valid_json_plans": 230,
+    "perfect_plans": 8,
+    "verified_corrections_mined": 248,
+    "causal_counterfactuals_attempted": 38,
+    "causal_counterfactuals_valid": 1,
+    "unique_causal_signatures": 1,
+    "causal_signature_entropy_bits": 0.0,
+    "plan_zlib_novelty": {
+      "count": 256,
+      "mean_delta_bytes": 3.08,
+      "novelty_ratio": 0.0305
+    }
+  },
+  "gpu_stream": {
+    "tasks_harvested": 72,
+    "family_entropy_bits": 1.9911,
+    "gold_zlib_novelty": {
+      "count": 72,
+      "mean_delta_bytes": 13.15,
+      "novelty_ratio": 0.1348
+    },
+    "by_iteration": {
+      "iter_1": {
+        "tasks": 32,
+        "attempt_pass_rate": 0.5,
+        "verified_corrections_mined": 16
+      },
+      "iter_2": {
+        "tasks": 40,
+        "attempt_pass_rate": 0.35,
+        "verified_corrections_mined": 26
+      }
+    },
+    "by_family": {
+      "allocation": {
+        "tasks": 20,
+        "attempt_pass_rate": 0.05,
+        "verified_corrections_mined": 19
+      },
+      "evidence": {
+        "tasks": 16,
+        "attempt_pass_rate": 0.875,
+        "verified_corrections_mined": 2
+      },
+      "novel_graphs": {
+        "tasks": 20,
+        "attempt_pass_rate": 0.35,
+        "verified_corrections_mined": 13
+      },
+      "world_pair": {
+        "tasks": 16,
+        "attempt_pass_rate": 0.5,
+        "verified_corrections_mined": 8
+      }
+    },
+    "top_error_modes": {
+      "allocation_invalid_job_id": 12,
+      "valid_noniso_bipartite=1/3": 5,
+      "novel_graphs_zero_valid_nonisomorphic_co": 5,
+      "world_pair_boundary_mismatch:changed_axi": 5,
+      "valid_noniso_bipartite=1/4": 3,
+      "world_pair_invalid_state_fields": 2,
+      "budget_exceeded_gpu=14_wall=97": 1,
+      "expected {'id': 'R20003', 'turn': 95, 'u": 1
+    },
+    "bpd_observer_cross_visit_cos_late_receipt": {
+      "mean_on_pass": 0.43412,
+      "mean_on_fail": 0.42633,
+      "n_pass": 30,
+      "n_fail": 42,
+      "training_target_allowed": false
+    }
+  }
+}

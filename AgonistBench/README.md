@@ -58,6 +58,19 @@ Full report & receipts: [`reports/NANBEIGE_BASIL_LINKED_REPORT.md`](reports/NANB
 
 ---
 
+## Multi-Iteration Adapter Training & Live NPU Agon: DataOrc (Nanbeige 4.3-3B LoRA) + Agonist (Basil-1B XDNA2 NPU)
+
+Trained LoRA adapters strictly on split-disjoint `procedural_train` + NPU/GPU-harvested verified corrections (`confirm` strictly sealed, `0` dev data in training) while keeping the RTX 5080 and AMD Ryzen AI XDNA2 NPU running concurrently (`366` total novel synth records: `294` NPU at `0 MiB` GPU VRAM + `72` GPU):
+
+- **DataOrc (`Nanbeige 4.3-3B` Loop-Decoupled LoRA v2, `4,691.7 MiB` INT8 base + BF16/FP32 LoRA):** `Fixed-Ticket -> DataOrc v2` surged from **`46.94%`** to **`78.20%`** (**`+31.26 pp`**, `AUC 0.4148 -> 0.6873`, winning on `6/6` dev portfolios; `port-dev-p5-e2` reached `94.3%`). Post-DataOrc read-only Floodgates BPD observer (`writes OFF`) sharpened from `+0.2596` to **`+0.3759` OOF AUROC beyond logit margin** (`bpd_trace_only = 0.9792`, 95% CI `[+0.2060, +0.5487]`).
+- **Agonist (`Basil-1B` DUO LoRA v1/v2/v3 -> Live AMD XDNA2 NPU `Q4_1+Q8_0`):** Fixed observer-conditioned JSON breaks on dev (`Basil+Obs`: `22.85% -> 41.15%`, **`+18.30 pp`**, `6/6` valid JSON). In a paired **16-portfolio Live AMD XDNA2 NPU Agon Head-to-Head (`0 MiB` GPU VRAM)**, **`basil_agonist_v2_npu`** achieved **`2.80x`** mean score (`0.1062 -> 0.2969`), **`4.0x`** exact trap abandonment (`12.5% -> 50.0%`), **`87.5%`** observer-conditioned valid JSON (up from `50.0%`), and **`4.76x`** faster NPU latency (`28.30s -> 5.95s`).
+
+![DataOrc & Agonist Progression](reports/dataorc_agonist_progression.svg)
+
+Full report & receipts: [`reports/DATAORC_AGONIST_ITERATIONS_REPORT.md`](reports/DATAORC_AGONIST_ITERATIONS_REPORT.md) | [`reports/dataorc_agonist_iter2_receipt.json`](reports/dataorc_agonist_iter2_receipt.json) | [`reports/npu_agon_head_to_head_receipt.json`](reports/npu_agon_head_to_head_receipt.json) | [`reports/dataorc_agonist_synth_analysis.json`](reports/dataorc_agonist_synth_analysis.json) | [`reports/dataorc_agonist_novel_synth_corpus.jsonl`](reports/dataorc_agonist_novel_synth_corpus.jsonl).
+
+---
+
 ## Offline Harness Calibration Check (Simulated Target Only — Not a Live Model Win)
 
 > **Scope Note:** The simulated-target curve below is an **offline harness calibration check** verifying that `PortfolioSession` cleanly separates scripted reference policies under declared synthetic costs. It does **not** establish real-model transfer or GPU savings (see the live run above).
