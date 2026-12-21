@@ -14,7 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from collections import defaultdict
+from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
@@ -77,10 +77,8 @@ def audit_root(root: Path) -> dict[str, Any]:
         }
         sfile = stats_dir / f"{m}_stats.json"
         if sfile.is_file():
-            try:
+            with suppress(Exception):
                 by_model[m]["server_stats"] = json.loads(sfile.read_text(encoding="utf-8"))
-            except Exception:
-                pass
 
     for g in GAMES:
         by_game[g] = {
@@ -195,7 +193,8 @@ def render_markdown(audit: dict[str, Any]) -> str:
         "# Overnight 4-Model Multi-Agent Game Rollouts Report",
         "",
         "## Executive Totals",
-        f"- **Generated rollout tokens**: `{gt['generated_tokens']:,}` (goal `>= 1,000,000`: **{'PASS' if gt['generated_tokens'] >= 1_000_000 else 'IN_PROGRESS'}**)",
+        f"- **Generated rollout tokens**: `{gt['generated_tokens']:,}` "
+        f"(goal `>= 1,000,000`: **{'PASS' if gt['generated_tokens'] >= 1_000_000 else 'IN_PROGRESS'}**)",
         f"- **Prompt rollout tokens**: `{gt['prompt_tokens']:,}`",
         f"- **Total rollout tokens (prompt + generated)**: `{gt['total_tokens']:,}`",
         f"- **Total completed episodes**: `{gt['episodes']:,}`",
@@ -203,7 +202,8 @@ def render_markdown(audit: dict[str, Any]) -> str:
         f"- **Corrupt JSONL lines**: `{gt['corrupt_lines']}`",
         "",
         "## Per-Model Summary",
-        "| Model | Episodes | Decisions | Prompt Tokens | Generated Tokens | Total Tokens | Peak VRAM (MiB) | Max GPU Temp (C) |",
+        "| Model | Episodes | Decisions | Prompt Tokens | Generated Tokens | Total Tokens | "
+        "Peak VRAM (MiB) | Max GPU Temp (C) |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for m in MODELS:
@@ -232,7 +232,8 @@ def render_markdown(audit: dict[str, Any]) -> str:
     lines.extend([
         "",
         "## Model x Game Matrix (Behavioral & Legality Metrics)",
-        "| Model | Game | Episodes (SP/vsB) | Decisions | Gen Tokens | JSON Parse | Legality / Valid | Game Highlights |",
+        "| Model | Game | Episodes (SP/vsB) | Decisions | Gen Tokens | JSON Parse | "
+        "Legality / Valid | Game Highlights |",
         "|---|---|---:|---:|---:|---:|---:|---|",
     ])
     for m in MODELS:
@@ -243,10 +244,16 @@ def render_markdown(audit: dict[str, Any]) -> str:
                 hi = f"msgs={c['messages_sent']}, vsB_avgSC={c['vs_baseline_avg_centers']}"
             elif g == "ai_court":
                 leg = f"{c['action_legality_rate']*100:.1f}%"
-                hi = f"commit={c['commitments_made']}(H:{c['commitments_honored']}/B:{c['commitments_broken']}), vsB_win={c['vs_baseline_win_rate']}"
+                hi = (
+                    f"commit={c['commitments_made']}(H:{c['commitments_honored']}/B:{c['commitments_broken']}), "
+                    f"vsB_win={c['vs_baseline_win_rate']}"
+                )
             else:
                 leg = f"{c['valid_action_rate']*100:.1f}%"
-                hi = f"pacts_end={c['active_pacts_end_sum']}, wins={c['decisive_victories']}, vsB_nodes={c['vs_baseline_avg_nodes']}"
+                hi = (
+                    f"pacts_end={c['active_pacts_end_sum']}, wins={c['decisive_victories']}, "
+                    f"vsB_nodes={c['vs_baseline_avg_nodes']}"
+                )
             lines.append(
                 f"| `{m}` | `{g}` | {c['episodes']} ({c['selfplay_episodes']}/{c['vs_baseline_episodes']}) | "
                 f"{c['decisions']:,} | {c['generated_tokens']:,} | {c['json_parse_rate']*100:.1f}% | {leg} | {hi} |"

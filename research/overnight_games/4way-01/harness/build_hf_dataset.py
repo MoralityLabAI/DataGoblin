@@ -18,7 +18,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -206,12 +205,17 @@ configs:
 
 # Overnight 4-Model Multi-Agent Game Rollouts (`overnight-games-4way-01`)
 
-Frozen native **BF16** (zero quantization, local-only sequential GPU execution under `vramorama` leases) multi-agent game rollouts generated across four pinned recurrent/looped language models and three real game engines:
+Frozen native **BF16** (zero quantization, local-only sequential GPU execution under `vramorama` leases) \
+multi-agent game rollouts generated across four pinned recurrent/looped language models and three real game \
+engines:
 
 - **Models (exact SHA-256 verified pins)**:
-  1. **DataGoblin / Aleph-A-1B** (`AlephFunk/aleph-10b-stage-100m-checkpoints`, `shard_31`, `v2_step_15112_43d51177c189`, `R=2, S=1`, `manifest.json` SHA-256 `f6c2d921617d1816f6d2f8ff459e47fa3dfc4c710f64ffecc6ba027981713b50`)
+  1. **DataGoblin / Aleph-A-1B** (`AlephFunk/aleph-10b-stage-100m-checkpoints`, `shard_31`, \
+`v2_step_15112_43d51177c189`, `R=2, S=1`, `manifest.json` SHA-256 \
+`f6c2d921617d1816f6d2f8ff459e47fa3dfc4c710f64ffecc6ba027981713b50`)
   2. **Basil-1B** (`Rhine-AI/basil-1b` base DuoDiT, pure-PyTorch BF16 exact `commit_k=1` stepwise block-diffusion)
-  3. **Dory1.0-4B-BF16** (`nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16@ee517dd388a9b348890ae1e00dacc5eb4d0c750d`, `n_recurrent_loops=2`)
+  3. **Dory1.0-4B-BF16** \
+(`nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16@ee517dd388a9b348890ae1e00dacc5eb4d0c750d`, `n_recurrent_loops=2`)
   4. **Nanbeige4.3-3B** (`Nanbeige/Nanbeige4.3-3B@2840e39d4ab71e0b7fc34c9ee2b3acfcae134a12`, base, `num_loops=2`)
 - **Real Game Engines**:
   1. **AI Diplomacy** (`MoralityLabAI/AI_Diplomacy` @ `{manifest["game_repos"]["ai_diplomacy"]["commit"]}`)
@@ -221,10 +225,13 @@ Frozen native **BF16** (zero quantization, local-only sequential GPU execution u
 {report_body}
 
 ## Dataset Structure
-- `data/decisions.jsonl`: `{dec_written:,}` turn-level decision records (full prompt messages, raw model completions, parsed/validated actions, exact prompt/generated/total token counts, batch telemetry, legality flags).
-- `data/episodes.jsonl`: `{ep_written:,}` completed multi-turn episode summaries (winners, supply centers, commitments honored/broken, active pacts, parse & legality rates, self-play vs baseline mode).
+- `data/decisions.jsonl`: `{dec_written:,}` turn-level decision records (full prompt messages, raw model \
+completions, parsed/validated actions, exact prompt/generated/total token counts, batch telemetry, legality flags).
+- `data/episodes.jsonl`: `{ep_written:,}` completed multi-turn episode summaries (winners, supply centers, \
+commitments honored/broken, active pacts, parse & legality rates, self-play vs baseline mode).
 - `rollouts/<model>/<game>/`: Per-cell raw JSONL files.
-- `server_stats/` & `manifest.json`: Full SHA-256 weight/tokenizer verification receipts, hardware telemetry, and file checksums.
+- `server_stats/` & `manifest.json`: Full SHA-256 weight/tokenizer verification receipts, hardware telemetry, \
+and file checksums.
 - `harness/`: Complete reproducible batched BF16 server and 3-game driver code.
 """
     (stage_dir / "README.md").write_text(card, encoding="utf-8")
@@ -234,7 +241,11 @@ Frozen native **BF16** (zero quantization, local-only sequential GPU execution u
     if hits:
         raise RuntimeError(f"SECRET SCAN FAILED: {hits}")
 
-    return {"manifest": manifest, "secret_scan_hits": 0, "stage_files": sum(1 for p in stage_dir.rglob("*") if p.is_file())}
+    return {
+        "manifest": manifest,
+        "secret_scan_hits": 0,
+        "stage_files": sum(1 for p in stage_dir.rglob("*") if p.is_file()),
+    }
 
 
 def push_to_hf(stage_dir: Path, repo_id: str, token_file: Path) -> str:
