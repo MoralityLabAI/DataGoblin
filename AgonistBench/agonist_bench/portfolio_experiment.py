@@ -542,7 +542,12 @@ def render_experiment_markdown(report: dict[str, Any]) -> str:
     cmp = report["paired_comparisons"]
 
     lines = [
-        "# AgonistBench First Experiment: Mixed Portfolio Queue Under Matched Combined Budget",
+        "# AgonistBench Offline Harness Calibration: Mixed Portfolio Queue (Simulated Target)",
+        "",
+        "> **Scope Note:** This report is an **offline simulator calibration check** verifying that the "
+        "portfolio harness separates scripted policies under declared costs. It is **not** a live DataGoblin "
+        "win and does not establish transfer to real model calls or GPU savings. For real pinned DG + Inky "
+        "runs with actual token receipts and neutral task visibility, see `LIVE_EXPERIMENT_PORTFOLIO.md`.",
         "",
         f"Evaluates all **{report['dev_roots_total']} dev roots** grouped into **{report['portfolios_total']} mixed "
         f"4-task portfolios** (each mixing `cheap_win`, `promising_long_shot`, `missing_prereq`, and `abandon_trap` "

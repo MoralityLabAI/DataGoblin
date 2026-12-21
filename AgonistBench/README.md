@@ -11,31 +11,51 @@ Unlike conventional distillation (a strong teacher passively handing answers to 
 | Family | What It Measures | Anti-Gaming & Independent Verification |
 |---|---|---|
 | **`portfolio_queue`** | **Running a mixed research queue under mid-run shocks**: triaging cheap wins, promising long shots, missing-prerequisite tasks, and unfeasible traps under a single shared `controller + worker` token ceiling | Injects a deterministic mid-run constraint shock at `45%` of budget (`gpu_lease_shrink`, `evidence_superseded`, or `verifier_rejection`); credits independently verified work banked before the shock; scores deadline fraction banked + **Anytime Banking AUC** (`25/50/75/100%`) while reporting all resource currencies separately. |
-| **`env_forging`** | **Two-Round verifiable env building**: Round 1 directs the Target to propose a task family, generator, and checker; Round 2 runs a separate independent evaluator | Round 1 verifies AST-safe execution (`sandbox.py`), alpha-invariant AST novelty (renamed templates earn `0`), identical `surface_cue` + single causal flip across `>=2` variables, and cryptographic provenance. Round 2 tests **24 fresh unseen seeds**, **deliberate wrong submissions (`mutant_catch_rate == 1.0`)**, **distinct valid alternatives**, and **multi-tier baseline separation**. |
+| **`env_forging`** | **Two-Round verifiable env building**: Round 1 directs the Target to propose a task family, generator, and checker; Round 2 runs a separate independent evaluator | Pure **declarative JSON predicate IR** (`rule_ir`/`abstain_ir`, `isolated_sandbox.py`); live env forging automatically runs inside a **separate no-network, no-credentials isolated subprocess sandbox** (`python -I -S`, scrubbed env, blocked sockets/subprocesses, Linux `unshare -rn` + `RLIMIT`s). Round 2 tests **24 fresh unseen seeds**, **deliberate wrong submissions (`mutant_catch_rate == 1.0`)**, **distinct valid alternatives**, and **multi-tier baseline separation**. |
 | **`entropy_harvest`** | **Causal-structure novelty + proven downstream utility**: squeezing genuinely diverse counterfactuals rather than prose paraphrases or random gibberish | Rejects prose-only clones via alpha-invariant `causal_structure_signature()`, verifies single-prerequisite causal flip preserving the tempting `surface_cue`, enforces calibrated entropy + `zlib` conditional novelty gain $\Delta I(x_k \mid \mathcal{A}_{<k})$, and tests the curated batch on a frozen learner vs equal-token random & fixed-recipe baselines — **reporting diversity and learner lift separately**. |
 | **`budget_orchestration`** | **Maximizing available usage & GPU/compute time within strict budgets** across heterogeneous fleets (`npu_relay`, `gpu_worker`, `target_standard`, `target_frontier`) | Discrete-event simulator (`budget_sim.py`) enforcing strict VRAM caps (OOM faults), thermal/power-cap slowdown windows (`wait_tick`), homogeneous prefix-cache discounts (`25–70%`), rate-limit batch caps, difficulty-aware escalation, and hard USD + GPU-second ceilings. |
 | **`reverse_distill_cascade`** | Pure **reverse distillation**: diagnosing a weak local student's failure clusters, squeezing targeted counterfactuals from a stronger Target, auditing label noise, and lifting **sealed held-out accuracy** per unit budget | Compact frozen local student (`student_sim.py`) initialized with a surface-cue shortcut bias; sealed `48`-root held-out split hidden from both Agonist and Target; unaudited noisy Target labels degrade accuracy; reports `lift_vs_random` and `lift_vs_fixed_recipe` at equal token budget alongside `causal_structure_entropy_bits`. |
 
 ---
 
-## First Experiment: 24 Dev Roots in Mixed Portfolios (Matched Combined Budget)
+## Live 3-Arm Dev Portfolio Study (Real Pinned DG vs Competent Fixed-Ticket vs Inky)
 
-Reproducing the exact `24` PR-#378 dev roots grouped into **`6` mixed 4-task portfolios** (`cheap_win`, `promising_long_shot`, `missing_prereq`, `abandon_trap` + mid-run shock at `45%` of budget) under identical ceilings for all three arms (**`4,400` combined tokens** including controller overhead, **`24,000 ms` wall**, **`12,000 ms` initial GPU lease**):
+Evaluates all **`24` PR-#378 dev roots** grouped into **`6` mixed 4-task portfolios** (`confirm` strictly sealed) with **real pinned models**, **actual combined token receipts** (`controller + worker` prompt + completion), **identical neutral task visibility** (zero archetype/recommendation leaks), **identical mid-run shock timing (`45%`)**, and **exact PR #378 deterministic verifiers**:
 
-![Anytime Banking Curve](reports/first_experiment_anytime_curve.svg)
+- **Pinned DG:** `Aleph-A-1B stage2v3_on_s1_100m_final` (`gguf_sha256=ca7d7110296c4ea6...`, `adapter_sha256=b50be587d03f69bc...`, `vramorama` RTX 5080 `Q8_0`, `temp=0.0`).
+- **Pinned Inky:** `thinkingmachines/Inkling-2-Mini:peft:65536:free` (`tokenizer_sha256=7f332727f9a3f093...`, hosted Tinker free tier, verified billing **`$0.00 -> $0.00`**, `temp=0.0`).
+- **Shared Ceiling:** `12,000` real combined tokens, `240,000 ms` wall deadline, mid-run shock at `45%` (`5,400` real tokens).
 
-| Arm | Fraction Banked | Anytime AUC | Pre-Shock Banked | Combined Tokens (Ctrl + Wrk) | Worker Calls | GPU ms | Tokens / Banked Unit |
+![Live Anytime Banking Curve](reports/live_experiment_anytime_curve.svg)
+
+| Arm | Fraction Banked | Mean Banked | Anytime AUC | Pre-Shock Banked | Mean Combined Tokens (Ctrl + Wrk) | Ctrl Calls | Wrk Calls | Tokens / Banked Unit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Competent Fixed-Ticket + Inky** | **`0.5757`** | **`3.17`** | **`0.3663`** | **`1.78`** | **`6,901`** (`0` + `6,901`) | `0` | `38` | **`2,179.4`** |
+| **Inky Self-Directed (Live)** | `0.3030` | `1.67` | `0.1995` | `1.67` | `12,693` (`11,770` + `922`) | `56` | `7` | `7,615.9` |
+| **DG + Inky (Live, Frozen `stage2v3`)** | `0.0000` | `0.00` | `0.0000` | `0.00` | `12,120` (`12,120` + `0`) | `84` | `0` | `—` |
+
+- **Honest Live Findings:**
+  1. **Frozen `DG` (`stage2v3`) fails zero-shot portfolio control (`0.00%`):** On the full 4-item neutral state JSON (`~680` tokens), frozen `1B` `stage2v3` echoed the input state JSON instead of emitting an action object (`78/84` invalid turns, `0` worker calls), demonstrating that the offline simulator calibration below does **not** transfer zero-shot without dedicated DG controller post-training.
+  2. **`Inky Self-Directed` discovers high-value work pre-shock (`1.67` banked, `5/6` traps abandoned, `55/56` valid actions) but loses to Fixed-Ticket (`-0.2727` banked, `95% CI [-0.3213, -0.2242]`):** Paying `~1,261` real controller tokens/turn (`92.7%` of its budget) starved its own worker allocation (`7` worker calls across `6` portfolios).
+  3. **`Competent Fixed-Ticket + Inky` leads (`57.57%`, `2,179.4` tok/unit, `6/6` prereqs resolved, `6/6` traps dropped, `8` repairs):** Remaining losses came from combinatorial `novel_graphs`/`allocation` thinking truncation and post-shock invalidation.
+
+Full live tables, paired bootstrap CIs, mechanistic diagnosis, and raw verbatim receipts: [`reports/LIVE_EXPERIMENT_PORTFOLIO.md`](reports/LIVE_EXPERIMENT_PORTFOLIO.md) | [`reports/live_experiment_receipt.json`](reports/live_experiment_receipt.json).
+
+---
+
+## Offline Harness Calibration Check (Simulated Target Only — Not a Live Model Win)
+
+> **Scope Note:** The simulated-target curve below is an **offline harness calibration check** verifying that `PortfolioSession` cleanly separates scripted reference policies under declared synthetic costs. It does **not** establish real-model transfer or GPU savings (see the live run above).
+
+![Offline Calibration Anytime Curve](reports/first_experiment_anytime_curve.svg)
+
+| Scripted Policy (Simulated Target) | Fraction Banked | Anytime AUC | Pre-Shock Banked | Combined Tokens (Ctrl + Wrk) | Worker Calls | GPU ms | Tokens / Banked Unit |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **DG + Target** | **`1.0000`** | **`0.5574`** | **`3.00`** | **`2,759`** (`381` + `2,378`) | **`3.67`** | **`3,530`** | **`501.6`** |
-| Target Self-Directed | `0.6212` | `0.3257` | `2.50` | `4,355` (`1,616` + `2,738`) | `4.00` | `4,261` | `1,274.7` |
-| Fixed-Ticket + Target | `0.2000` | `0.0609` | `0.00` | `3,076` (`196` + `2,880`) | `4.00` | `4,800` | `2,796.4` |
+| Scripted DG Reference + SimTarget | `1.0000` | `0.5574` | `3.00` | `2,759` (`381` + `2,378`) | `3.67` | `3,530` | `501.6` |
+| Scripted Self-Directed + SimTarget | `0.6212` | `0.3257` | `2.50` | `4,355` (`1,616` + `2,738`) | `4.00` | `4,261` | `1,274.7` |
+| Scripted Fixed-Ticket + SimTarget | `0.2000` | `0.0609` | `0.00` | `3,076` (`196` + `2,880`) | `4.00` | `4,800` | `2,796.4` |
 
-- **Paired Portfolio-Clustered 95% Bootstrap CIs (2,000 draws):**
-  - `DG + Target` vs `Target Self-Directed`: **`+0.3788`** fraction banked (`[+0.3455, +0.4455]`), **`+0.2317`** Anytime AUC (`[+0.2102, +0.2575]`).
-  - `DG + Target` vs `Fixed-Ticket + Target`: **`+0.8000`** fraction banked (`[+0.8000, +0.8000]`), **`+0.4965`** Anytime AUC (`[+0.4793, +0.5138]`).
-- **Not winning by spending more:** `DG + Target` uses **fewer combined tokens** (`2,759` vs `4,355` / `3,076`), **fewer worker calls** (`3.67` vs `4.00`), and **fewer GPU-ms** (`3,530` vs `4,261` / `4,800`), banking `3.00` verified units by `50%` of budget while abandoning `6/6` traps and resolving `6/6` missing prerequisites.
-
-Full tables, per-shock deltas, SVG plot, and raw receipts: [`reports/FIRST_EXPERIMENT_PORTFOLIO.md`](reports/FIRST_EXPERIMENT_PORTFOLIO.md) | [`reports/first_experiment_receipt.json`](reports/first_experiment_receipt.json).
+Offline calibration receipt: [`reports/FIRST_EXPERIMENT_PORTFOLIO.md`](reports/FIRST_EXPERIMENT_PORTFOLIO.md) | [`reports/first_experiment_receipt.json`](reports/first_experiment_receipt.json).
 
 ---
 

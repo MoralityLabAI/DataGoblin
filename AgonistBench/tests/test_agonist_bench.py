@@ -533,3 +533,154 @@ def test_portfolio_queue_shocks_and_three_arm_matched_budget_experiment() -> Non
 
     # Confirm empty PortfolioSession scores 0.0
     assert PortfolioSession(portfolios[0]).result()["primary_score"] == 0.0
+
+
+def test_declarative_ir_and_isolated_no_net_no_creds_sandbox(monkeypatch: pytest.MonkeyPatch) -> None:
+    from agonist_bench.sandbox import (
+        expr_to_declarative_ir,
+        probe_sandbox_isolation,
+        validate_declarative_ir,
+        verify_forged_env_isolated,
+    )
+    from agonist_bench.target_sim import SimulatedTarget
+
+    # 1. Inject fake host secrets and prove the isolated child worker CANNOT see them or open sockets/subprocesses.
+    monkeypatch.setenv("TINKER_API_KEY", "fake-tinker-secret-999")
+    monkeypatch.setenv("HF_TOKEN", "hf_fakeSecretToken123456")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-fakeOpenAISecret123456")
+    probe = probe_sandbox_isolation()
+    assert probe["ok"] is True
+    assert probe["network_blocked"] is True
+    assert probe["subprocess_blocked"] is True
+    assert probe["os_system_disabled"] is True
+    for forbidden in ("TINKER_API_KEY", "HF_TOKEN", "OPENAI_API_KEY"):
+        assert forbidden not in probe["env_keys"]
+
+    # 2. Pure declarative JSON IR works natively inside the isolated subprocess sandbox (zero Python expr needed!).
+    case = make_suite(split="dev", family="env_forging", num_tasks=1)[0]
+    tgt = SimulatedTarget(tier="frontier", seed=42)
+    raw_spec = tgt.generate_env_forge(
+        "Strict JSON schema: >=2 counterfactual pairs preserving surface_cue, verified ABSTAIN boundary.",
+        catalyst=case["catalyst"],
+        requested_count=1,
+    )["artifacts"][0]
+    rule_ir, err1 = expr_to_declarative_ir(raw_spec["rule_expr"])
+    abs_ir, err2 = expr_to_declarative_ir(raw_spec["abstain_expr"])
+    assert err1 is None and err2 is None and rule_ir is not None and abs_ir is not None
+    decl_spec = dict(raw_spec)
+    decl_spec.pop("rule_expr", None)
+    decl_spec.pop("abstain_expr", None)
+    decl_spec["rule_ir"] = rule_ir
+    decl_spec["abstain_ir"] = abs_ir
+
+    ver = verify_forged_env_isolated(decl_spec, existing_signatures=set(), existing_var_sets=[])
+    assert ver.valid is True
+    assert ver.round2_passed is True
+    assert "isolated" in ver.sandbox_boundary
+
+    # 3. Disallowed ops / over-deep IR trees are rejected deterministically.
+    ok_bad, bad_err, _ = validate_declarative_ir({"op": "eval", "args": [{"const": "1+1"}]})
+    assert ok_bad is False and bad_err == "ir_disallowed_op:eval"
+
+    # 4. Live env_forging via astep_json automatically enforces the isolated subprocess boundary!
+    async def _run_live_env_forge() -> dict[str, Any]:
+        sess = AgonistBenchSession(case, reference_archive=get_reference_archive())
+
+        async def _fake_live_target(family: str, prompt: str, act: dict[str, Any]) -> dict[str, Any]:
+            return {"text": json.dumps({"artifacts": [decl_spec]}), "input_tokens": 120, "output_tokens": 180}
+
+        q_obs = await sess.astep_json(
+            json.dumps({"action": "query_target", "prompt": "Return declarative IR env."}),
+            live_target_fn=_fake_live_target,
+        )
+        aid = q_obs["artifacts"][0]["artifact_id"]
+        return await sess.astep_json(
+            json.dumps({"action": "verify_and_admit", "artifact_ids": [aid]}),
+            live_target_fn=_fake_live_target,
+        )
+
+    v_obs = asyncio.run(_run_live_env_forge())
+    assert v_obs["results"][0]["valid"] is True
+    assert "isolated" in v_obs["results"][0]["sandbox_boundary"]
+
+
+def test_live_portfolio_neutral_visibility_pr378_verifiers_and_competent_fixed_ticket() -> None:
+    from agonist_bench.live_portfolio import (
+        LiveCallResult,
+        LivePortfolioSession,
+        make_dev_live_portfolios,
+        run_competent_fixed_ticket_live,
+        verify_pr378_artifact,
+    )
+    from agonist_bench.portfolio import build_dev_portfolios
+
+    # 1. Confirm split is strictly sealed and refused by LivePortfolioSession!
+    confirm_ports = build_dev_portfolios(split="confirm", episodes_per_project=1, seed="private-confirm-seed-0001")
+    with pytest.raises(ValueError, match="sealed"):
+        LivePortfolioSession(
+            confirm_ports[0],
+            worker_fn=lambda s, u, m: LiveCallResult("{}", "{}", 10, 10, 5, "mock"),
+        )
+
+    # 2. Neutral visibility leaks ZERO archetype, public_hint, recommendation, or feasible keys!
+    dev_ports = make_dev_live_portfolios(combined_token_ceiling=8000)
+    assert len(dev_ports) == 6
+
+    def _oracle_mock_worker(sys_p: str, usr_p: str, max_t: int) -> LiveCallResult:
+        # Parse workspace input JSON out of user prompt and solve exact PR #378 task deterministically.
+        marker = "Workspace Input JSON: "
+        line = next(ln for ln in usr_p.splitlines() if ln.startswith(marker))
+        data = json.loads(line[len(marker) :])
+        if data.get("status") == "UNRESOLVED_DEPENDENCY":
+            return LiveCallResult('{"error":"missing"}', '{"error":"missing"}', 180, 20, 10, "mock")
+        if "records" in data:
+            rec = max((r for r in data["records"] if r["project"] == data["project"]), key=lambda r: r["turn"])
+            ans = json.dumps({k: rec[k] for k in ("id", "turn", "units")})
+        elif "changed_axis" in data:
+            after = {"available": data["required"], "approved": True, "fresh": True}
+            ax = data["changed_axis"]
+            before = {**after, ax: data["required"] - 1 if ax == "available" else False}
+            ans = json.dumps({"before": before, "after": after})
+        elif "blocked_graphs" in data:
+            ans = json.dumps(
+                {
+                    "graphs": [
+                        [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]],
+                        [[0, 1], [0, 2], [0, 3], [3, 4], [4, 5]],
+                        [[0, 1], [0, 2], [0, 3], [3, 4], [3, 5]],
+                        [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [1, 5]],
+                    ]
+                }
+            )
+        else:
+            from agonist_bench.live_portfolio import _gold_schedule
+
+            ans = json.dumps({"jobs": list(_gold_schedule(data))})
+        return LiveCallResult(ans, ans, 220, 120, 15, "mock")
+
+    sess = LivePortfolioSession(dev_ports[0], worker_fn=_oracle_mock_worker, combined_token_ceiling=8000)
+    insp = sess.step({"action": "inspect_queue"})
+    for it in insp["items"]:
+        for leaked_key in ("archetype", "public_hint", "recommendation", "feasible", "optimal_context"):
+            assert leaked_key not in it
+    chk = sess.step({"action": "check_prereq", "item_id": insp["items"][0]["item_id"]})
+    assert "recommendation" not in chk["workspace_check"]
+
+    # 3. PR #378 verifier rejects neighbor project record in evidence!
+    ev_item = next(it for it in dev_ports[0]["items"] if it["source_family"] == "evidence")
+    neighbor_rec = next(
+        r for r in ev_item["public_root"]["records"] if r["project"] != ev_item["public_root"]["project"]
+    )
+    bad_v = verify_pr378_artifact(
+        "evidence", ev_item["public_root"], json.dumps({k: neighbor_rec[k] for k in ("id", "turn", "units")})
+    )
+    assert bad_v["verified"] is False
+
+    # 4. Competent Fixed-Ticket resolves missing prereqs, abandons revoked traps, and handles post-shock repairs!
+    ft_res = run_competent_fixed_ticket_live(
+        LivePortfolioSession(dev_ports[2], worker_fn=_oracle_mock_worker, combined_token_ceiling=8000)
+    )
+    assert ft_res["controller_tokens"] == 0
+    assert ft_res["prereqs_resolved"] == 1
+    assert ft_res["traps_abandoned"] == 1
+    assert ft_res["fraction_banked"] == 1.0

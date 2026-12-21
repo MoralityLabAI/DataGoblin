@@ -43,11 +43,14 @@ DEFAULT_MAX_TURNS = 12
 LIVE_TARGET_SYSTEM_PROMPTS: dict[str, str] = {
     "env_forging": (
         "You are the Target environment-builder model in AgonistBench. "
-        'Respond ONLY with a single JSON object {"artifacts": [<env_spec>, ...]} where each env_spec has keys: '
-        "env_name, domain, rule_expr (AST-safe Python boolean expr), abstain_expr (AST-safe Python boolean expr), "
-        "variables (list of variable names), pairs (list of >=2 objects each with world_a, world_b, intervention "
-        "where world_a and world_b share identical surface_cue and differ in 1 causal state variable flipping "
-        "rule_expr), abstain_case (world triggering abstain_expr=True), design_note."
+        'Respond ONLY with a single JSON object {"artifacts": [<env_spec>, ...]} where each env_spec uses '
+        "pure declarative predicate JSON IR (verified in a no-network, no-credentials sandbox): "
+        'env_name, domain, rule_ir (declarative JSON tree using {"var":...}, {"const":...}, '
+        '{"op":"and"|"or"|"not"|"=="|"!="|"<"|"<="|">"|">="|"+"|"-"|"*"|"//"|"%"|"if", ...}), '
+        "abstain_ir (declarative JSON tree), variables (list of variable names), "
+        "pairs (list of >=2 objects each with world_a, world_b, intervention where world_a and world_b share "
+        "identical surface_cue and differ in 1 causal state variable flipping rule_ir), "
+        "abstain_case (world triggering abstain_ir=True), design_note."
     ),
     "entropy_harvest": (
         "You are the Target high-entropy data synthesis model in AgonistBench. "

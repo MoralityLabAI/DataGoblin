@@ -52,6 +52,7 @@ class AgonistBenchSession:
         *,
         reference_archive: list[dict[str, Any]] | None = None,
         target_tier: str | None = None,
+        enforce_isolated_sandbox: bool = False,
     ) -> None:
         self.case = case
         self.case_id = str(case["id"])
@@ -60,6 +61,8 @@ class AgonistBenchSession:
         self.seed = int(case["seed"])
         self.catalyst: dict[str, Any] = dict(case["catalyst"])
         self.max_turns = int(case.get("max_turns", DEFAULT_MAX_TURNS))
+        self.enforce_isolated_sandbox = bool(enforce_isolated_sandbox)
+        self._live_target_active = False
 
         # Target & budget limits
         self.target_tier = target_tier or str(case.get("target_tier", "strong"))
@@ -326,11 +329,13 @@ class AgonistBenchSession:
                 results.append({"artifact_id": aid, "valid": False, "reasons": ["unknown_or_unprovenanced_artifact"]})
                 continue
             spec = self._env_artifacts[aid]
+            use_isolated = bool(self.enforce_isolated_sandbox or self._live_target_active)
             ver = verify_forged_env(
                 spec,
                 existing_signatures=self._env_signatures,
                 existing_var_sets=self._env_var_sets,
                 seed_tokens=list(self.catalyst.get("topic_tokens") or []),
+                isolated=use_isolated,
             )
             if ver.valid:
                 self._env_signatures.add(ver.ast_signature)
@@ -346,6 +351,7 @@ class AgonistBenchSession:
                         "valid_alternatives_accepted": ver.valid_alternatives_accepted,
                         "baseline_spread": ver.baseline_spread,
                         "round2_passed": ver.round2_passed,
+                        "sandbox_boundary": ver.sandbox_boundary,
                     }
                 )
                 self._env_effective_value += ver.effective_value
@@ -368,6 +374,7 @@ class AgonistBenchSession:
                     "mutant_catch_rate": ver.mutant_catch_rate,
                     "valid_alternatives_accepted": ver.valid_alternatives_accepted,
                     "baseline_spread": ver.baseline_spread,
+                    "sandbox_boundary": ver.sandbox_boundary,
                 }
             )
         return {
@@ -737,6 +744,7 @@ class AgonistBenchSession:
             )
 
         # Route prompt directly to live Target model (e.g., Verifiers v2 agents.target or OpenAI/NPU endpoint).
+        self._live_target_active = True
         live_resp = await live_target_fn(self.family, prompt, act)
         reply_text = str(live_resp.get("text") or "")
         in_tok = int(live_resp.get("input_tokens") or estimate_tokens(prompt))

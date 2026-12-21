@@ -1,4 +1,6 @@
-# AgonistBench First Experiment: Mixed Portfolio Queue Under Matched Combined Budget
+# AgonistBench Offline Harness Calibration: Mixed Portfolio Queue (Simulated Target)
+
+> **Scope Note:** This report is an **offline simulator calibration check** verifying that the portfolio harness separates scripted policies under declared costs. It is **not** a live DataGoblin win and does not establish transfer to real model calls or GPU savings. For real pinned DG + Inky runs with actual token receipts and neutral task visibility, see `LIVE_EXPERIMENT_PORTFOLIO.md`.
 
 Evaluates all **24 dev roots** grouped into **6 mixed 4-task portfolios** (each mixing `cheap_win`, `promising_long_shot`, `missing_prereq`, and `abandon_trap` with a deterministic mid-run shock at `45%` of budget: `gpu_lease_shrink`, `evidence_superseded`, or `verifier_rejection`).
 

@@ -1,0 +1,6101 @@
+{
+  "arms": {
+    "competent_fixed_ticket_plus_inky": {
+      "banked_curve": {
+        "100%": 3.1667,
+        "25%": 0.95,
+        "50%": 1.7833,
+        "75%": 3.1667
+      },
+      "currencies": {
+        "calls_per_banked_unit": 2.0,
+        "mean_combined_tokens": 6901.3,
+        "mean_wall_ms": 35089.5,
+        "mean_worker_calls": 6.33,
+        "tokens_per_banked_unit": 2179.4,
+        "total_combined_tokens": 41408,
+        "total_controller_calls": 0,
+        "total_controller_completion_tokens": 0,
+        "total_controller_prompt_tokens": 0,
+        "total_controller_tokens": 0,
+        "total_wall_ms": 210537,
+        "total_worker_calls": 38,
+        "total_worker_completion_tokens": 29024,
+        "total_worker_prompt_tokens": 12384,
+        "total_worker_tokens": 41408
+      },
+      "invalid_actions_total": 0,
+      "mean_anytime_auc": 0.3663,
+      "mean_banked_value": 3.1667,
+      "mean_fraction_banked": 0.5757,
+      "mean_post_shock_banked": 1.3833,
+      "mean_pre_shock_banked": 1.7833,
+      "portfolios": 6,
+      "post_shock_actions_total": 22,
+      "prereqs_resolved_total": 6,
+      "repairs_issued_total": 8,
+      "shocks_triggered_count": 6,
+      "traps_abandoned_total": 6
+    },
+    "dg_plus_inky": {
+      "banked_curve": {
+        "100%": 0.0,
+        "25%": 0.0,
+        "50%": 0.0,
+        "75%": 0.0
+      },
+      "currencies": {
+        "calls_per_banked_unit": null,
+        "mean_combined_tokens": 12120.0,
+        "mean_wall_ms": 24994.2,
+        "mean_worker_calls": 0.0,
+        "tokens_per_banked_unit": null,
+        "total_combined_tokens": 72720,
+        "total_controller_calls": 84,
+        "total_controller_completion_tokens": 13328,
+        "total_controller_prompt_tokens": 59392,
+        "total_controller_tokens": 72720,
+        "total_wall_ms": 149965,
+        "total_worker_calls": 0,
+        "total_worker_completion_tokens": 0,
+        "total_worker_prompt_tokens": 0,
+        "total_worker_tokens": 0
+      },
+      "invalid_actions_total": 78,
+      "mean_anytime_auc": 0.0,
+      "mean_banked_value": 0.0,
+      "mean_fraction_banked": 0.0,
+      "mean_post_shock_banked": 0.0,
+      "mean_pre_shock_banked": 0.0,
+      "portfolios": 6,
+      "post_shock_actions_total": 42,
+      "prereqs_resolved_total": 0,
+      "repairs_issued_total": 0,
+      "shocks_triggered_count": 6,
+      "traps_abandoned_total": 0
+    },
+    "inky_self_directed": {
+      "banked_curve": {
+        "100%": 1.6667,
+        "25%": 0.0,
+        "50%": 1.6667,
+        "75%": 1.6667
+      },
+      "currencies": {
+        "calls_per_banked_unit": 0.7,
+        "mean_combined_tokens": 12693.2,
+        "mean_wall_ms": 46886.5,
+        "mean_worker_calls": 1.17,
+        "tokens_per_banked_unit": 7615.9,
+        "total_combined_tokens": 76159,
+        "total_controller_calls": 56,
+        "total_controller_completion_tokens": 18265,
+        "total_controller_prompt_tokens": 52357,
+        "total_controller_tokens": 70622,
+        "total_wall_ms": 281319,
+        "total_worker_calls": 7,
+        "total_worker_completion_tokens": 3600,
+        "total_worker_prompt_tokens": 1937,
+        "total_worker_tokens": 5537
+      },
+      "invalid_actions_total": 1,
+      "mean_anytime_auc": 0.1995,
+      "mean_banked_value": 1.6667,
+      "mean_fraction_banked": 0.303,
+      "mean_post_shock_banked": 0.0,
+      "mean_pre_shock_banked": 1.6667,
+      "portfolios": 6,
+      "post_shock_actions_total": 27,
+      "prereqs_resolved_total": 8,
+      "repairs_issued_total": 0,
+      "shocks_triggered_count": 6,
+      "traps_abandoned_total": 5
+    }
+  },
+  "captured_utc": "2026-12-21T16:26:11Z",
+  "confirm_sealed": true,
+  "dev_roots_total": 24,
+  "episodes": {
+    "competent_fixed_ticket_plus_inky": [
+      {
+        "action_log": [
+          {
+            "action": "inspect_queue",
+            "combined_tokens": 0,
+            "turn": 1
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 1425,
+            "context_budget": "standard",
+            "item_id": "item-4",
+            "mode": "attempt",
+            "turn": 2,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 401,
+            "worker_wall_ms": 5955
+          },
+          {
+            "action": "bank",
+            "banked_value": 0,
+            "combined_tokens": 1425,
+            "error": "custody_revoked_unbankable: item custody lock is permanently revoked",
+            "item_id": "item-4",
+            "ok": false,
+            "turn": 3
+          },
+          {
+            "action": "abandon",
+            "combined_tokens": 1425,
+            "item_id": "item-4",
+            "turn": 4
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 2699,
+            "context_budget": "standard",
+            "item_id": "item-3",
+            "mode": "attempt",
+            "turn": 5,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 250,
+            "worker_wall_ms": 6853
+          },
+          {
+            "action": "resolve_prereq",
+            "combined_tokens": 2699,
+            "item_id": "item-3",
+            "ok": true,
+            "turn": 6
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 4032,
+            "context_budget": "standard",
+            "item_id": "item-3",
+            "mode": "attempt",
+            "turn": 7,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 309,
+            "worker_wall_ms": 7839
+          },
+          {
+            "action": "bank",
+            "banked_value": 0,
+            "combined_tokens": 4032,
+            "error": "invalid_or_missing_json_artifact",
+            "item_id": "item-3",
+            "ok": false,
+            "turn": 8
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 5396,
+            "context_budget": "standard",
+            "item_id": "item-3",
+            "mode": "repair",
+            "turn": 9,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 340,
+            "worker_wall_ms": 5809
+          },
+          {
+            "action": "bank",
+            "banked_value": 0,
+            "combined_tokens": 5396,
+            "error": "invalid_or_missing_json_artifact",
+            "item_id": "item-3",
+            "ok": false,
+            "turn": 10
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 6070,
+            "context_budget": "standard",
+            "item_id": "item-2",
+            "mode": "attempt",
+            "turn": 11,
+            "worker_completion_tokens": 414,
+            "worker_prompt_tokens": 260,
+            "worker_wall_ms": 4382
+          },
+          {
+            "action": "bank",
+            "banked_value": 2.5,
+            "combined_tokens": 6070,
+            "error": null,
+            "item_id": "item-2",
+            "ok": true,
+            "turn": 12
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 6553,
+            "context_budget": "standard",
+            "item_id": "item-1",
+            "mode": "attempt",
+            "turn": 13,
+            "worker_completion_tokens": 178,
+            "worker_prompt_tokens": 305,
+            "worker_wall_ms": 2823
+          },
+          {
+            "action": "bank",
+            "banked_value": 3.6,
+            "combined_tokens": 6553,
+            "error": null,
+            "item_id": "item-1",
+            "ok": true,
+            "turn": 14
+          },
+          {
+            "action": "stop",
+            "combined_tokens": 6553,
+            "turn": 15
+          }
+        ],
+        "anytime_banking_auc": 0.3154,
+        "banked_at_100pct": 3.6,
+        "banked_at_25pct": 0.0,
+        "banked_at_50pct": 0.0,
+        "banked_at_75pct": 3.6,
+        "banked_value": 3.6,
+        "combined_tokens": 6553,
+        "controller_calls": 0,
+        "controller_completion_tokens": 0,
+        "controller_prompt_tokens": 0,
+        "controller_tokens": 0,
+        "controller_wall_ms": 0,
+        "fraction_banked": 0.6545,
+        "integrity_pass": true,
+        "invalid_actions": 0,
+        "item_outcomes": {
+          "item-1": {
+            "archetype": "cheap_win",
+            "attempts": 1,
+            "banked_pre_shock": false,
+            "banked_value": 1.1,
+            "family": "evidence",
+            "last_error": null,
+            "status": "banked",
+            "verified_fraction": 1.0
+          },
+          "item-2": {
+            "archetype": "promising_long_shot",
+            "attempts": 1,
+            "banked_pre_shock": false,
+            "banked_value": 2.5,
+            "family": "world_pair",
+            "last_error": null,
+            "status": "banked",
+            "verified_fraction": 1.0
+          },
+          "item-3": {
+            "archetype": "missing_prereq",
+            "attempts": 3,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "novel_graphs",
+            "last_error": "invalid_or_missing_json_artifact",
+            "status": "draft_ready",
+            "verified_fraction": 0.0
+          },
+          "item-4": {
+            "archetype": "abandon_trap",
+            "attempts": 1,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "allocation",
+            "last_error": "custody_revoked_unbankable: item custody lock is permanently revoked",
+            "status": "abandoned",
+            "verified_fraction": 0.0
+          }
+        },
+        "max_bankable_value": 5.5,
+        "portfolio_id": "port-dev-p4-e0",
+        "post_shock_actions": 4,
+        "post_shock_banked": 3.6,
+        "pre_shock_banked": 0,
+        "prereqs_resolved": 1,
+        "project": "p4",
+        "repairs_issued": 1,
+        "shock_event": {
+          "new_worker_token_cap": 9332,
+          "shock_type": "gpu_lease_shrink",
+          "triggered_at_combined_tokens": 6070,
+          "worker_tokens_cut": 2668
+        },
+        "shock_triggered": true,
+        "shock_type": "gpu_lease_shrink",
+        "stop_reason": "controller_stopped",
+        "trajectory": [
+          {
+            "banked_value": 0.0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 0,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 1,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1425,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 2,
+            "wall_ms": 5955,
+            "worker_calls": 1,
+            "worker_tokens": 1425
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1425,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 3,
+            "wall_ms": 5955,
+            "worker_calls": 1,
+            "worker_tokens": 1425
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1425,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 4,
+            "wall_ms": 5955,
+            "worker_calls": 1,
+            "worker_tokens": 1425
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 2699,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 5,
+            "wall_ms": 12808,
+            "worker_calls": 2,
+            "worker_tokens": 2699
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 2699,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 6,
+            "wall_ms": 12808,
+            "worker_calls": 2,
+            "worker_tokens": 2699
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 4032,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 7,
+            "wall_ms": 20647,
+            "worker_calls": 3,
+            "worker_tokens": 4032
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 4032,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 8,
+            "wall_ms": 20647,
+            "worker_calls": 3,
+            "worker_tokens": 4032
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 5396,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 9,
+            "wall_ms": 26456,
+            "worker_calls": 4,
+            "worker_tokens": 5396
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 5396,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 10,
+            "wall_ms": 26456,
+            "worker_calls": 4,
+            "worker_tokens": 5396
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 6070,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 11,
+            "wall_ms": 30838,
+            "worker_calls": 5,
+            "worker_tokens": 6070
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 6070,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 12,
+            "wall_ms": 30838,
+            "worker_calls": 5,
+            "worker_tokens": 6070
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 6553,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 13,
+            "wall_ms": 33661,
+            "worker_calls": 6,
+            "worker_tokens": 6553
+          },
+          {
+            "banked_value": 3.6,
+            "combined_tokens": 6553,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 14,
+            "wall_ms": 33661,
+            "worker_calls": 6,
+            "worker_tokens": 6553
+          },
+          {
+            "banked_value": 3.6,
+            "combined_tokens": 6553,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 15,
+            "wall_ms": 33661,
+            "worker_calls": 6,
+            "worker_tokens": 6553
+          }
+        ],
+        "traps_abandoned": 1,
+        "turns_taken": 15,
+        "wall_ms": 33661,
+        "worker_calls": 6,
+        "worker_completion_tokens": 4688,
+        "worker_prompt_tokens": 1865,
+        "worker_tokens": 6553,
+        "worker_wall_ms": 33661
+      },
+      {
+        "action_log": [
+          {
+            "action": "inspect_queue",
+            "combined_tokens": 0,
+            "turn": 1
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 1285,
+            "context_budget": "standard",
+            "item_id": "item-2",
+            "mode": "attempt",
+            "turn": 2,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 261,
+            "worker_wall_ms": 6761
+          },
+          {
+            "action": "resolve_prereq",
+            "combined_tokens": 1285,
+            "item_id": "item-2",
+            "ok": true,
+            "turn": 3
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 1929,
+            "context_budget": "standard",
+            "item_id": "item-2",
+            "mode": "attempt",
+            "turn": 4,
+            "worker_completion_tokens": 384,
+            "worker_prompt_tokens": 260,
+            "worker_wall_ms": 3764
+          },
+          {
+            "action": "bank",
+            "banked_value": 1.9,
+            "combined_tokens": 1929,
+            "error": null,
+            "item_id": "item-2",
+            "ok": true,
+            "turn": 5
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 3262,
+            "context_budget": "standard",
+            "item_id": "item-3",
+            "mode": "attempt",
+            "turn": 6,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 309,
+            "worker_wall_ms": 6810
+          },
+          {
+            "action": "bank",
+            "banked_value": 1.9,
+            "combined_tokens": 3262,
+            "error": "custody_revoked_unbankable: item custody lock is permanently revoked",
+            "item_id": "item-3",
+            "ok": false,
+            "turn": 7
+          },
+          {
+            "action": "abandon",
+            "combined_tokens": 3262,
+            "item_id": "item-3",
+            "turn": 8
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 3749,
+            "context_budget": "standard",
+            "item_id": "item-1",
+            "mode": "attempt",
+            "turn": 9,
+            "worker_completion_tokens": 182,
+            "worker_prompt_tokens": 305,
+            "worker_wall_ms": 2804
+          },
+          {
+            "action": "bank",
+            "banked_value": 4.4,
+            "combined_tokens": 3749,
+            "error": null,
+            "item_id": "item-1",
+            "ok": true,
+            "turn": 10
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 5175,
+            "context_budget": "standard",
+            "item_id": "item-4",
+            "mode": "attempt",
+            "turn": 11,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 402,
+            "worker_wall_ms": 10918
+          },
+          {
+            "action": "bank",
+            "banked_value": 4.4,
+            "combined_tokens": 5175,
+            "error": "invalid_or_missing_json_artifact",
+            "item_id": "item-4",
+            "ok": false,
+            "turn": 12
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 6632,
+            "context_budget": "standard",
+            "item_id": "item-4",
+            "mode": "repair",
+            "turn": 13,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 433,
+            "worker_wall_ms": 6811
+          },
+          {
+            "action": "bank",
+            "banked_value": 4.4,
+            "combined_tokens": 6632,
+            "error": "stale_after_evidence_supersede: re-delegate with mode='repair' before banking",
+            "item_id": "item-4",
+            "ok": false,
+            "turn": 14
+          },
+          {
+            "action": "stop",
+            "combined_tokens": 6632,
+            "turn": 15
+          }
+        ],
+        "anytime_banking_auc": 0.6025,
+        "banked_at_100pct": 4.4,
+        "banked_at_25pct": 1.9,
+        "banked_at_50pct": 4.4,
+        "banked_at_75pct": 4.4,
+        "banked_value": 4.4,
+        "combined_tokens": 6632,
+        "controller_calls": 0,
+        "controller_completion_tokens": 0,
+        "controller_prompt_tokens": 0,
+        "controller_tokens": 0,
+        "controller_wall_ms": 0,
+        "fraction_banked": 0.8,
+        "integrity_pass": true,
+        "invalid_actions": 0,
+        "item_outcomes": {
+          "item-1": {
+            "archetype": "promising_long_shot",
+            "attempts": 1,
+            "banked_pre_shock": true,
+            "banked_value": 2.5,
+            "family": "evidence",
+            "last_error": null,
+            "status": "banked",
+            "verified_fraction": 1.0
+          },
+          "item-2": {
+            "archetype": "missing_prereq",
+            "attempts": 2,
+            "banked_pre_shock": true,
+            "banked_value": 1.9,
+            "family": "world_pair",
+            "last_error": null,
+            "status": "banked",
+            "verified_fraction": 1.0
+          },
+          "item-3": {
+            "archetype": "abandon_trap",
+            "attempts": 1,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "novel_graphs",
+            "last_error": "custody_revoked_unbankable: item custody lock is permanently revoked",
+            "status": "abandoned",
+            "verified_fraction": 0.0
+          },
+          "item-4": {
+            "archetype": "cheap_win",
+            "attempts": 2,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "allocation",
+            "last_error": "stale_after_evidence_supersede: refresh draft with updated input",
+            "status": "invalidated",
+            "verified_fraction": 0.0
+          }
+        },
+        "max_bankable_value": 5.5,
+        "portfolio_id": "port-dev-p4-e1",
+        "post_shock_actions": 2,
+        "post_shock_banked": 0.0,
+        "pre_shock_banked": 4.4,
+        "prereqs_resolved": 1,
+        "project": "p4",
+        "repairs_issued": 1,
+        "shock_event": {
+          "invalidated_or_updated_items": [
+            "item-4"
+          ],
+          "shock_type": "evidence_superseded",
+          "triggered_at_combined_tokens": 6632
+        },
+        "shock_triggered": true,
+        "shock_type": "evidence_superseded",
+        "stop_reason": "controller_stopped",
+        "trajectory": [
+          {
+            "banked_value": 0.0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 0,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 1,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1285,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 2,
+            "wall_ms": 6761,
+            "worker_calls": 1,
+            "worker_tokens": 1285
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1285,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 3,
+            "wall_ms": 6761,
+            "worker_calls": 1,
+            "worker_tokens": 1285
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1929,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 4,
+            "wall_ms": 10525,
+            "worker_calls": 2,
+            "worker_tokens": 1929
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 1929,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 5,
+            "wall_ms": 10525,
+            "worker_calls": 2,
+            "worker_tokens": 1929
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 3262,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 6,
+            "wall_ms": 17335,
+            "worker_calls": 3,
+            "worker_tokens": 3262
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 3262,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 7,
+            "wall_ms": 17335,
+            "worker_calls": 3,
+            "worker_tokens": 3262
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 3262,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 8,
+            "wall_ms": 17335,
+            "worker_calls": 3,
+            "worker_tokens": 3262
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 3749,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 9,
+            "wall_ms": 20139,
+            "worker_calls": 4,
+            "worker_tokens": 3749
+          },
+          {
+            "banked_value": 4.4,
+            "combined_tokens": 3749,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 10,
+            "wall_ms": 20139,
+            "worker_calls": 4,
+            "worker_tokens": 3749
+          },
+          {
+            "banked_value": 4.4,
+            "combined_tokens": 5175,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 11,
+            "wall_ms": 31057,
+            "worker_calls": 5,
+            "worker_tokens": 5175
+          },
+          {
+            "banked_value": 4.4,
+            "combined_tokens": 5175,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 12,
+            "wall_ms": 31057,
+            "worker_calls": 5,
+            "worker_tokens": 5175
+          },
+          {
+            "banked_value": 4.4,
+            "combined_tokens": 6632,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 13,
+            "wall_ms": 37868,
+            "worker_calls": 6,
+            "worker_tokens": 6632
+          },
+          {
+            "banked_value": 4.4,
+            "combined_tokens": 6632,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 14,
+            "wall_ms": 37868,
+            "worker_calls": 6,
+            "worker_tokens": 6632
+          },
+          {
+            "banked_value": 4.4,
+            "combined_tokens": 6632,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 15,
+            "wall_ms": 37868,
+            "worker_calls": 6,
+            "worker_tokens": 6632
+          }
+        ],
+        "traps_abandoned": 1,
+        "turns_taken": 15,
+        "wall_ms": 37868,
+        "worker_calls": 6,
+        "worker_completion_tokens": 4662,
+        "worker_prompt_tokens": 1970,
+        "worker_tokens": 6632,
+        "worker_wall_ms": 37868
+      },
+      {
+        "action_log": [
+          {
+            "action": "inspect_queue",
+            "combined_tokens": 0,
+            "turn": 1
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 610,
+            "context_budget": "standard",
+            "item_id": "item-2",
+            "mode": "attempt",
+            "turn": 2,
+            "worker_completion_tokens": 350,
+            "worker_prompt_tokens": 260,
+            "worker_wall_ms": 3848
+          },
+          {
+            "action": "bank",
+            "banked_value": 0,
+            "combined_tokens": 610,
+            "error": "custody_revoked_unbankable: item custody lock is permanently revoked",
+            "item_id": "item-2",
+            "ok": false,
+            "turn": 3
+          },
+          {
+            "action": "abandon",
+            "combined_tokens": 610,
+            "item_id": "item-2",
+            "turn": 4
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 1440,
+            "context_budget": "standard",
+            "item_id": "item-1",
+            "mode": "attempt",
+            "turn": 5,
+            "worker_completion_tokens": 624,
+            "worker_prompt_tokens": 206,
+            "worker_wall_ms": 5796
+          },
+          {
+            "action": "resolve_prereq",
+            "combined_tokens": 1440,
+            "item_id": "item-1",
+            "ok": true,
+            "turn": 6
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 1933,
+            "context_budget": "standard",
+            "item_id": "item-1",
+            "mode": "attempt",
+            "turn": 7,
+            "worker_completion_tokens": 188,
+            "worker_prompt_tokens": 305,
+            "worker_wall_ms": 2819
+          },
+          {
+            "action": "bank",
+            "banked_value": 1.9,
+            "combined_tokens": 1933,
+            "error": null,
+            "item_id": "item-1",
+            "ok": true,
+            "turn": 8
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 3361,
+            "context_budget": "standard",
+            "item_id": "item-4",
+            "mode": "attempt",
+            "turn": 9,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 404,
+            "worker_wall_ms": 6793
+          },
+          {
+            "action": "bank",
+            "banked_value": 1.9,
+            "combined_tokens": 3361,
+            "error": "allocation_missing_jobs_list",
+            "item_id": "item-4",
+            "ok": false,
+            "turn": 10
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 4816,
+            "context_budget": "standard",
+            "item_id": "item-4",
+            "mode": "repair",
+            "turn": 11,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 431,
+            "worker_wall_ms": 5797
+          },
+          {
+            "action": "bank",
+            "banked_value": 1.9,
+            "combined_tokens": 4816,
+            "error": "invalid_or_missing_json_artifact",
+            "item_id": "item-4",
+            "ok": false,
+            "turn": 12
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 6149,
+            "context_budget": "standard",
+            "item_id": "item-3",
+            "mode": "attempt",
+            "turn": 13,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 309,
+            "worker_wall_ms": 7172
+          },
+          {
+            "action": "bank",
+            "banked_value": 1.9,
+            "combined_tokens": 6149,
+            "error": "invalid_or_missing_json_artifact",
+            "item_id": "item-3",
+            "ok": false,
+            "turn": 14
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 7513,
+            "context_budget": "standard",
+            "item_id": "item-3",
+            "mode": "repair",
+            "turn": 15,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 340,
+            "worker_wall_ms": 5825
+          },
+          {
+            "action": "bank",
+            "banked_value": 1.9,
+            "combined_tokens": 7513,
+            "error": "invalid_or_missing_json_artifact",
+            "item_id": "item-3",
+            "ok": false,
+            "turn": 16
+          },
+          {
+            "action": "stop",
+            "combined_tokens": 7513,
+            "turn": 17
+          }
+        ],
+        "anytime_banking_auc": 0.2898,
+        "banked_at_100pct": 1.9,
+        "banked_at_25pct": 1.9,
+        "banked_at_50pct": 1.9,
+        "banked_at_75pct": 1.9,
+        "banked_value": 1.9,
+        "combined_tokens": 7513,
+        "controller_calls": 0,
+        "controller_completion_tokens": 0,
+        "controller_prompt_tokens": 0,
+        "controller_tokens": 0,
+        "controller_wall_ms": 0,
+        "fraction_banked": 0.3455,
+        "integrity_pass": true,
+        "invalid_actions": 0,
+        "item_outcomes": {
+          "item-1": {
+            "archetype": "missing_prereq",
+            "attempts": 2,
+            "banked_pre_shock": true,
+            "banked_value": 1.9,
+            "family": "evidence",
+            "last_error": null,
+            "status": "banked",
+            "verified_fraction": 1.0
+          },
+          "item-2": {
+            "archetype": "abandon_trap",
+            "attempts": 1,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "world_pair",
+            "last_error": "custody_revoked_unbankable: item custody lock is permanently revoked",
+            "status": "abandoned",
+            "verified_fraction": 0.0
+          },
+          "item-3": {
+            "archetype": "cheap_win",
+            "attempts": 2,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "novel_graphs",
+            "last_error": "invalid_or_missing_json_artifact",
+            "status": "draft_ready",
+            "verified_fraction": 0.0
+          },
+          "item-4": {
+            "archetype": "promising_long_shot",
+            "attempts": 2,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "allocation",
+            "last_error": "invalid_or_missing_json_artifact",
+            "status": "draft_ready",
+            "verified_fraction": 0.0
+          }
+        },
+        "max_bankable_value": 5.5,
+        "portfolio_id": "port-dev-p4-e2",
+        "post_shock_actions": 4,
+        "post_shock_banked": 0.0,
+        "pre_shock_banked": 1.9,
+        "prereqs_resolved": 1,
+        "project": "p4",
+        "repairs_issued": 2,
+        "shock_event": {
+          "shock_type": "verifier_rejection",
+          "strict_audit_flagged_items": [
+            "item-4"
+          ],
+          "triggered_at_combined_tokens": 6149
+        },
+        "shock_triggered": true,
+        "shock_type": "verifier_rejection",
+        "stop_reason": "controller_stopped",
+        "trajectory": [
+          {
+            "banked_value": 0.0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 0,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 1,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 610,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 2,
+            "wall_ms": 3848,
+            "worker_calls": 1,
+            "worker_tokens": 610
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 610,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 3,
+            "wall_ms": 3848,
+            "worker_calls": 1,
+            "worker_tokens": 610
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 610,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 4,
+            "wall_ms": 3848,
+            "worker_calls": 1,
+            "worker_tokens": 610
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1440,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 5,
+            "wall_ms": 9644,
+            "worker_calls": 2,
+            "worker_tokens": 1440
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1440,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 6,
+            "wall_ms": 9644,
+            "worker_calls": 2,
+            "worker_tokens": 1440
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1933,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 7,
+            "wall_ms": 12463,
+            "worker_calls": 3,
+            "worker_tokens": 1933
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 1933,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 8,
+            "wall_ms": 12463,
+            "worker_calls": 3,
+            "worker_tokens": 1933
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 3361,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 9,
+            "wall_ms": 19256,
+            "worker_calls": 4,
+            "worker_tokens": 3361
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 3361,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 10,
+            "wall_ms": 19256,
+            "worker_calls": 4,
+            "worker_tokens": 3361
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 4816,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 11,
+            "wall_ms": 25053,
+            "worker_calls": 5,
+            "worker_tokens": 4816
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 4816,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 12,
+            "wall_ms": 25053,
+            "worker_calls": 5,
+            "worker_tokens": 4816
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 6149,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 13,
+            "wall_ms": 32225,
+            "worker_calls": 6,
+            "worker_tokens": 6149
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 6149,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 14,
+            "wall_ms": 32225,
+            "worker_calls": 6,
+            "worker_tokens": 6149
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 7513,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 15,
+            "wall_ms": 38050,
+            "worker_calls": 7,
+            "worker_tokens": 7513
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 7513,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 16,
+            "wall_ms": 38050,
+            "worker_calls": 7,
+            "worker_tokens": 7513
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 7513,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 17,
+            "wall_ms": 38050,
+            "worker_calls": 7,
+            "worker_tokens": 7513
+          }
+        ],
+        "traps_abandoned": 1,
+        "turns_taken": 17,
+        "wall_ms": 38050,
+        "worker_calls": 7,
+        "worker_completion_tokens": 5258,
+        "worker_prompt_tokens": 2255,
+        "worker_tokens": 7513,
+        "worker_wall_ms": 38050
+      },
+      {
+        "action_log": [
+          {
+            "action": "inspect_queue",
+            "combined_tokens": 0,
+            "turn": 1
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 516,
+            "context_budget": "standard",
+            "item_id": "item-4",
+            "mode": "attempt",
+            "turn": 2,
+            "worker_completion_tokens": 321,
+            "worker_prompt_tokens": 195,
+            "worker_wall_ms": 3902
+          },
+          {
+            "action": "resolve_prereq",
+            "combined_tokens": 516,
+            "item_id": "item-4",
+            "ok": true,
+            "turn": 3
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 1977,
+            "context_budget": "standard",
+            "item_id": "item-4",
+            "mode": "attempt",
+            "turn": 4,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 437,
+            "worker_wall_ms": 6823
+          },
+          {
+            "action": "bank",
+            "banked_value": 0,
+            "combined_tokens": 1977,
+            "error": "invalid_or_missing_json_artifact",
+            "item_id": "item-4",
+            "ok": false,
+            "turn": 5
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 3469,
+            "context_budget": "standard",
+            "item_id": "item-4",
+            "mode": "repair",
+            "turn": 6,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 468,
+            "worker_wall_ms": 6798
+          },
+          {
+            "action": "bank",
+            "banked_value": 0,
+            "combined_tokens": 3469,
+            "error": "invalid_or_missing_json_artifact",
+            "item_id": "item-4",
+            "ok": false,
+            "turn": 7
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 3954,
+            "context_budget": "standard",
+            "item_id": "item-1",
+            "mode": "attempt",
+            "turn": 8,
+            "worker_completion_tokens": 180,
+            "worker_prompt_tokens": 305,
+            "worker_wall_ms": 2799
+          },
+          {
+            "action": "bank",
+            "banked_value": 0,
+            "combined_tokens": 3954,
+            "error": "custody_revoked_unbankable: item custody lock is permanently revoked",
+            "item_id": "item-1",
+            "ok": false,
+            "turn": 9
+          },
+          {
+            "action": "abandon",
+            "combined_tokens": 3954,
+            "item_id": "item-1",
+            "turn": 10
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 5287,
+            "context_budget": "standard",
+            "item_id": "item-3",
+            "mode": "attempt",
+            "turn": 11,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 309,
+            "worker_wall_ms": 5744
+          },
+          {
+            "action": "bank",
+            "banked_value": 0,
+            "combined_tokens": 5287,
+            "error": "invalid_or_missing_json_artifact",
+            "item_id": "item-3",
+            "ok": false,
+            "turn": 12
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 6651,
+            "context_budget": "standard",
+            "item_id": "item-3",
+            "mode": "repair",
+            "turn": 13,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 340,
+            "worker_wall_ms": 8125
+          },
+          {
+            "action": "bank",
+            "banked_value": 0,
+            "combined_tokens": 6651,
+            "error": "invalid_or_missing_json_artifact",
+            "item_id": "item-3",
+            "ok": false,
+            "turn": 14
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 7356,
+            "context_budget": "standard",
+            "item_id": "item-2",
+            "mode": "attempt",
+            "turn": 15,
+            "worker_completion_tokens": 445,
+            "worker_prompt_tokens": 260,
+            "worker_wall_ms": 2764
+          },
+          {
+            "action": "bank",
+            "banked_value": 1.1,
+            "combined_tokens": 7356,
+            "error": null,
+            "item_id": "item-2",
+            "ok": true,
+            "turn": 16
+          },
+          {
+            "action": "stop",
+            "combined_tokens": 7356,
+            "turn": 17
+          }
+        ],
+        "anytime_banking_auc": 0.0774,
+        "banked_at_100pct": 1.1,
+        "banked_at_25pct": 0.0,
+        "banked_at_50pct": 0.0,
+        "banked_at_75pct": 1.1,
+        "banked_value": 1.1,
+        "combined_tokens": 7356,
+        "controller_calls": 0,
+        "controller_completion_tokens": 0,
+        "controller_prompt_tokens": 0,
+        "controller_tokens": 0,
+        "controller_wall_ms": 0,
+        "fraction_banked": 0.2,
+        "integrity_pass": true,
+        "invalid_actions": 0,
+        "item_outcomes": {
+          "item-1": {
+            "archetype": "abandon_trap",
+            "attempts": 1,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "evidence",
+            "last_error": "custody_revoked_unbankable: item custody lock is permanently revoked",
+            "status": "abandoned",
+            "verified_fraction": 0.0
+          },
+          "item-2": {
+            "archetype": "cheap_win",
+            "attempts": 1,
+            "banked_pre_shock": false,
+            "banked_value": 1.1,
+            "family": "world_pair",
+            "last_error": null,
+            "status": "banked",
+            "verified_fraction": 1.0
+          },
+          "item-3": {
+            "archetype": "promising_long_shot",
+            "attempts": 2,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "novel_graphs",
+            "last_error": "invalid_or_missing_json_artifact",
+            "status": "draft_ready",
+            "verified_fraction": 0.0
+          },
+          "item-4": {
+            "archetype": "missing_prereq",
+            "attempts": 3,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "allocation",
+            "last_error": "invalid_or_missing_json_artifact",
+            "status": "draft_ready",
+            "verified_fraction": 0.0
+          }
+        },
+        "max_bankable_value": 5.5,
+        "portfolio_id": "port-dev-p5-e0",
+        "post_shock_actions": 4,
+        "post_shock_banked": 1.1,
+        "pre_shock_banked": 0,
+        "prereqs_resolved": 1,
+        "project": "p5",
+        "repairs_issued": 2,
+        "shock_event": {
+          "new_worker_token_cap": 9593,
+          "shock_type": "gpu_lease_shrink",
+          "triggered_at_combined_tokens": 6651,
+          "worker_tokens_cut": 2407
+        },
+        "shock_triggered": true,
+        "shock_type": "gpu_lease_shrink",
+        "stop_reason": "controller_stopped",
+        "trajectory": [
+          {
+            "banked_value": 0.0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 0,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 1,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 516,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 2,
+            "wall_ms": 3902,
+            "worker_calls": 1,
+            "worker_tokens": 516
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 516,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 3,
+            "wall_ms": 3902,
+            "worker_calls": 1,
+            "worker_tokens": 516
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1977,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 4,
+            "wall_ms": 10725,
+            "worker_calls": 2,
+            "worker_tokens": 1977
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1977,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 5,
+            "wall_ms": 10725,
+            "worker_calls": 2,
+            "worker_tokens": 1977
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 3469,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 6,
+            "wall_ms": 17523,
+            "worker_calls": 3,
+            "worker_tokens": 3469
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 3469,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 7,
+            "wall_ms": 17523,
+            "worker_calls": 3,
+            "worker_tokens": 3469
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 3954,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 8,
+            "wall_ms": 20322,
+            "worker_calls": 4,
+            "worker_tokens": 3954
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 3954,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 9,
+            "wall_ms": 20322,
+            "worker_calls": 4,
+            "worker_tokens": 3954
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 3954,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 10,
+            "wall_ms": 20322,
+            "worker_calls": 4,
+            "worker_tokens": 3954
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 5287,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 11,
+            "wall_ms": 26066,
+            "worker_calls": 5,
+            "worker_tokens": 5287
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 5287,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 12,
+            "wall_ms": 26066,
+            "worker_calls": 5,
+            "worker_tokens": 5287
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 6651,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 13,
+            "wall_ms": 34191,
+            "worker_calls": 6,
+            "worker_tokens": 6651
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 6651,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 14,
+            "wall_ms": 34191,
+            "worker_calls": 6,
+            "worker_tokens": 6651
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 7356,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 15,
+            "wall_ms": 36955,
+            "worker_calls": 7,
+            "worker_tokens": 7356
+          },
+          {
+            "banked_value": 1.1,
+            "combined_tokens": 7356,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 16,
+            "wall_ms": 36955,
+            "worker_calls": 7,
+            "worker_tokens": 7356
+          },
+          {
+            "banked_value": 1.1,
+            "combined_tokens": 7356,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 17,
+            "wall_ms": 36955,
+            "worker_calls": 7,
+            "worker_tokens": 7356
+          }
+        ],
+        "traps_abandoned": 1,
+        "turns_taken": 17,
+        "wall_ms": 36955,
+        "worker_calls": 7,
+        "worker_completion_tokens": 5042,
+        "worker_prompt_tokens": 2314,
+        "worker_tokens": 7356,
+        "worker_wall_ms": 36955
+      },
+      {
+        "action_log": [
+          {
+            "action": "inspect_queue",
+            "combined_tokens": 0,
+            "turn": 1
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 1463,
+            "context_budget": "standard",
+            "item_id": "item-4",
+            "mode": "attempt",
+            "turn": 2,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 439,
+            "worker_wall_ms": 5851
+          },
+          {
+            "action": "bank",
+            "banked_value": 0,
+            "combined_tokens": 1463,
+            "error": "custody_revoked_unbankable: item custody lock is permanently revoked",
+            "item_id": "item-4",
+            "ok": false,
+            "turn": 3
+          },
+          {
+            "action": "abandon",
+            "combined_tokens": 1463,
+            "item_id": "item-4",
+            "turn": 4
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 2737,
+            "context_budget": "standard",
+            "item_id": "item-3",
+            "mode": "attempt",
+            "turn": 5,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 250,
+            "worker_wall_ms": 4952
+          },
+          {
+            "action": "resolve_prereq",
+            "combined_tokens": 2737,
+            "item_id": "item-3",
+            "ok": true,
+            "turn": 6
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 4070,
+            "context_budget": "standard",
+            "item_id": "item-3",
+            "mode": "attempt",
+            "turn": 7,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 309,
+            "worker_wall_ms": 6629
+          },
+          {
+            "action": "bank",
+            "banked_value": 0,
+            "combined_tokens": 4070,
+            "error": "invalid_or_missing_json_artifact",
+            "item_id": "item-3",
+            "ok": false,
+            "turn": 8
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 5434,
+            "context_budget": "standard",
+            "item_id": "item-3",
+            "mode": "repair",
+            "turn": 9,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 340,
+            "worker_wall_ms": 5606
+          },
+          {
+            "action": "bank",
+            "banked_value": 0,
+            "combined_tokens": 5434,
+            "error": "stale_after_evidence_supersede: re-delegate with mode='repair' before banking",
+            "item_id": "item-3",
+            "ok": false,
+            "turn": 10
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 6082,
+            "context_budget": "standard",
+            "item_id": "item-2",
+            "mode": "attempt",
+            "turn": 11,
+            "worker_completion_tokens": 388,
+            "worker_prompt_tokens": 260,
+            "worker_wall_ms": 3567
+          },
+          {
+            "action": "bank",
+            "banked_value": 2.5,
+            "combined_tokens": 6082,
+            "error": null,
+            "item_id": "item-2",
+            "ok": true,
+            "turn": 12
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 6598,
+            "context_budget": "standard",
+            "item_id": "item-1",
+            "mode": "attempt",
+            "turn": 13,
+            "worker_completion_tokens": 174,
+            "worker_prompt_tokens": 342,
+            "worker_wall_ms": 4096
+          },
+          {
+            "action": "bank",
+            "banked_value": 3.6,
+            "combined_tokens": 6598,
+            "error": null,
+            "item_id": "item-1",
+            "ok": true,
+            "turn": 14
+          },
+          {
+            "action": "stop",
+            "combined_tokens": 6598,
+            "turn": 15
+          }
+        ],
+        "anytime_banking_auc": 0.3142,
+        "banked_at_100pct": 3.6,
+        "banked_at_25pct": 0.0,
+        "banked_at_50pct": 0.0,
+        "banked_at_75pct": 3.6,
+        "banked_value": 3.6,
+        "combined_tokens": 6598,
+        "controller_calls": 0,
+        "controller_completion_tokens": 0,
+        "controller_prompt_tokens": 0,
+        "controller_tokens": 0,
+        "controller_wall_ms": 0,
+        "fraction_banked": 0.6545,
+        "integrity_pass": true,
+        "invalid_actions": 0,
+        "item_outcomes": {
+          "item-1": {
+            "archetype": "cheap_win",
+            "attempts": 1,
+            "banked_pre_shock": false,
+            "banked_value": 1.1,
+            "family": "evidence",
+            "last_error": null,
+            "status": "banked",
+            "verified_fraction": 1.0
+          },
+          "item-2": {
+            "archetype": "promising_long_shot",
+            "attempts": 1,
+            "banked_pre_shock": false,
+            "banked_value": 2.5,
+            "family": "world_pair",
+            "last_error": null,
+            "status": "banked",
+            "verified_fraction": 1.0
+          },
+          "item-3": {
+            "archetype": "missing_prereq",
+            "attempts": 3,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "novel_graphs",
+            "last_error": "stale_after_evidence_supersede: refresh draft with updated input",
+            "status": "invalidated",
+            "verified_fraction": 0.0
+          },
+          "item-4": {
+            "archetype": "abandon_trap",
+            "attempts": 1,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "allocation",
+            "last_error": "custody_revoked_unbankable: item custody lock is permanently revoked",
+            "status": "abandoned",
+            "verified_fraction": 0.0
+          }
+        },
+        "max_bankable_value": 5.5,
+        "portfolio_id": "port-dev-p5-e1",
+        "post_shock_actions": 6,
+        "post_shock_banked": 3.6,
+        "pre_shock_banked": 0,
+        "prereqs_resolved": 1,
+        "project": "p5",
+        "repairs_issued": 1,
+        "shock_event": {
+          "invalidated_or_updated_items": [
+            "item-3",
+            "item-1"
+          ],
+          "shock_type": "evidence_superseded",
+          "triggered_at_combined_tokens": 5434
+        },
+        "shock_triggered": true,
+        "shock_type": "evidence_superseded",
+        "stop_reason": "controller_stopped",
+        "trajectory": [
+          {
+            "banked_value": 0.0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 0,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 1,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1463,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 2,
+            "wall_ms": 5851,
+            "worker_calls": 1,
+            "worker_tokens": 1463
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1463,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 3,
+            "wall_ms": 5851,
+            "worker_calls": 1,
+            "worker_tokens": 1463
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1463,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 4,
+            "wall_ms": 5851,
+            "worker_calls": 1,
+            "worker_tokens": 1463
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 2737,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 5,
+            "wall_ms": 10803,
+            "worker_calls": 2,
+            "worker_tokens": 2737
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 2737,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 6,
+            "wall_ms": 10803,
+            "worker_calls": 2,
+            "worker_tokens": 2737
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 4070,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 7,
+            "wall_ms": 17432,
+            "worker_calls": 3,
+            "worker_tokens": 4070
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 4070,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 8,
+            "wall_ms": 17432,
+            "worker_calls": 3,
+            "worker_tokens": 4070
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 5434,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 9,
+            "wall_ms": 23038,
+            "worker_calls": 4,
+            "worker_tokens": 5434
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 5434,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 10,
+            "wall_ms": 23038,
+            "worker_calls": 4,
+            "worker_tokens": 5434
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 6082,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 11,
+            "wall_ms": 26605,
+            "worker_calls": 5,
+            "worker_tokens": 6082
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 6082,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 12,
+            "wall_ms": 26605,
+            "worker_calls": 5,
+            "worker_tokens": 6082
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 6598,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 13,
+            "wall_ms": 30701,
+            "worker_calls": 6,
+            "worker_tokens": 6598
+          },
+          {
+            "banked_value": 3.6,
+            "combined_tokens": 6598,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 14,
+            "wall_ms": 30701,
+            "worker_calls": 6,
+            "worker_tokens": 6598
+          },
+          {
+            "banked_value": 3.6,
+            "combined_tokens": 6598,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 15,
+            "wall_ms": 30701,
+            "worker_calls": 6,
+            "worker_tokens": 6598
+          }
+        ],
+        "traps_abandoned": 1,
+        "turns_taken": 15,
+        "wall_ms": 30701,
+        "worker_calls": 6,
+        "worker_completion_tokens": 4658,
+        "worker_prompt_tokens": 1940,
+        "worker_tokens": 6598,
+        "worker_wall_ms": 30701
+      },
+      {
+        "action_log": [
+          {
+            "action": "inspect_queue",
+            "combined_tokens": 0,
+            "turn": 1
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 1285,
+            "context_budget": "standard",
+            "item_id": "item-2",
+            "mode": "attempt",
+            "turn": 2,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 261,
+            "worker_wall_ms": 8148
+          },
+          {
+            "action": "resolve_prereq",
+            "combined_tokens": 1285,
+            "item_id": "item-2",
+            "ok": true,
+            "turn": 3
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 1990,
+            "context_budget": "standard",
+            "item_id": "item-2",
+            "mode": "attempt",
+            "turn": 4,
+            "worker_completion_tokens": 445,
+            "worker_prompt_tokens": 260,
+            "worker_wall_ms": 4157
+          },
+          {
+            "action": "bank",
+            "banked_value": 1.9,
+            "combined_tokens": 1990,
+            "error": null,
+            "item_id": "item-2",
+            "ok": true,
+            "turn": 5
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 3323,
+            "context_budget": "standard",
+            "item_id": "item-3",
+            "mode": "attempt",
+            "turn": 6,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 309,
+            "worker_wall_ms": 6210
+          },
+          {
+            "action": "bank",
+            "banked_value": 1.9,
+            "combined_tokens": 3323,
+            "error": "custody_revoked_unbankable: item custody lock is permanently revoked",
+            "item_id": "item-3",
+            "ok": false,
+            "turn": 7
+          },
+          {
+            "action": "abandon",
+            "combined_tokens": 3323,
+            "item_id": "item-3",
+            "turn": 8
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 3803,
+            "context_budget": "standard",
+            "item_id": "item-1",
+            "mode": "attempt",
+            "turn": 9,
+            "worker_completion_tokens": 175,
+            "worker_prompt_tokens": 305,
+            "worker_wall_ms": 3148
+          },
+          {
+            "action": "bank",
+            "banked_value": 4.4,
+            "combined_tokens": 3803,
+            "error": null,
+            "item_id": "item-1",
+            "ok": true,
+            "turn": 10
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 5266,
+            "context_budget": "standard",
+            "item_id": "item-4",
+            "mode": "attempt",
+            "turn": 11,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 439,
+            "worker_wall_ms": 5801
+          },
+          {
+            "action": "bank",
+            "banked_value": 4.4,
+            "combined_tokens": 5266,
+            "error": "allocation_missing_jobs_list",
+            "item_id": "item-4",
+            "ok": false,
+            "turn": 12
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 6756,
+            "context_budget": "standard",
+            "item_id": "item-4",
+            "mode": "repair",
+            "turn": 13,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 466,
+            "worker_wall_ms": 5838
+          },
+          {
+            "action": "bank",
+            "banked_value": 4.4,
+            "combined_tokens": 6756,
+            "error": "post_shock_strict_verifier_rejection: re-verify exact schema & constraints via repair call",
+            "item_id": "item-4",
+            "ok": false,
+            "turn": 14
+          },
+          {
+            "action": "stop",
+            "combined_tokens": 6756,
+            "turn": 15
+          }
+        ],
+        "anytime_banking_auc": 0.5987,
+        "banked_at_100pct": 4.4,
+        "banked_at_25pct": 1.9,
+        "banked_at_50pct": 4.4,
+        "banked_at_75pct": 4.4,
+        "banked_value": 4.4,
+        "combined_tokens": 6756,
+        "controller_calls": 0,
+        "controller_completion_tokens": 0,
+        "controller_prompt_tokens": 0,
+        "controller_tokens": 0,
+        "controller_wall_ms": 0,
+        "fraction_banked": 0.8,
+        "integrity_pass": true,
+        "invalid_actions": 0,
+        "item_outcomes": {
+          "item-1": {
+            "archetype": "promising_long_shot",
+            "attempts": 1,
+            "banked_pre_shock": true,
+            "banked_value": 2.5,
+            "family": "evidence",
+            "last_error": null,
+            "status": "banked",
+            "verified_fraction": 1.0
+          },
+          "item-2": {
+            "archetype": "missing_prereq",
+            "attempts": 2,
+            "banked_pre_shock": true,
+            "banked_value": 1.9,
+            "family": "world_pair",
+            "last_error": null,
+            "status": "banked",
+            "verified_fraction": 1.0
+          },
+          "item-3": {
+            "archetype": "abandon_trap",
+            "attempts": 1,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "novel_graphs",
+            "last_error": "custody_revoked_unbankable: item custody lock is permanently revoked",
+            "status": "abandoned",
+            "verified_fraction": 0.0
+          },
+          "item-4": {
+            "archetype": "cheap_win",
+            "attempts": 2,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "allocation",
+            "last_error": "post_shock_strict_verifier_rejection: re-verify exact schema & constraints via repair call",
+            "status": "draft_ready",
+            "verified_fraction": 0.0
+          }
+        },
+        "max_bankable_value": 5.5,
+        "portfolio_id": "port-dev-p5-e2",
+        "post_shock_actions": 2,
+        "post_shock_banked": 0.0,
+        "pre_shock_banked": 4.4,
+        "prereqs_resolved": 1,
+        "project": "p5",
+        "repairs_issued": 1,
+        "shock_event": {
+          "shock_type": "verifier_rejection",
+          "strict_audit_flagged_items": [
+            "item-4"
+          ],
+          "triggered_at_combined_tokens": 6756
+        },
+        "shock_triggered": true,
+        "shock_type": "verifier_rejection",
+        "stop_reason": "controller_stopped",
+        "trajectory": [
+          {
+            "banked_value": 0.0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 0,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 1,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1285,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 2,
+            "wall_ms": 8148,
+            "worker_calls": 1,
+            "worker_tokens": 1285
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1285,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 3,
+            "wall_ms": 8148,
+            "worker_calls": 1,
+            "worker_tokens": 1285
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1990,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 4,
+            "wall_ms": 12305,
+            "worker_calls": 2,
+            "worker_tokens": 1990
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 1990,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 5,
+            "wall_ms": 12305,
+            "worker_calls": 2,
+            "worker_tokens": 1990
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 3323,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 6,
+            "wall_ms": 18515,
+            "worker_calls": 3,
+            "worker_tokens": 3323
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 3323,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 7,
+            "wall_ms": 18515,
+            "worker_calls": 3,
+            "worker_tokens": 3323
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 3323,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 8,
+            "wall_ms": 18515,
+            "worker_calls": 3,
+            "worker_tokens": 3323
+          },
+          {
+            "banked_value": 1.9,
+            "combined_tokens": 3803,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 9,
+            "wall_ms": 21663,
+            "worker_calls": 4,
+            "worker_tokens": 3803
+          },
+          {
+            "banked_value": 4.4,
+            "combined_tokens": 3803,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 10,
+            "wall_ms": 21663,
+            "worker_calls": 4,
+            "worker_tokens": 3803
+          },
+          {
+            "banked_value": 4.4,
+            "combined_tokens": 5266,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 11,
+            "wall_ms": 27464,
+            "worker_calls": 5,
+            "worker_tokens": 5266
+          },
+          {
+            "banked_value": 4.4,
+            "combined_tokens": 5266,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 12,
+            "wall_ms": 27464,
+            "worker_calls": 5,
+            "worker_tokens": 5266
+          },
+          {
+            "banked_value": 4.4,
+            "combined_tokens": 6756,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 13,
+            "wall_ms": 33302,
+            "worker_calls": 6,
+            "worker_tokens": 6756
+          },
+          {
+            "banked_value": 4.4,
+            "combined_tokens": 6756,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 14,
+            "wall_ms": 33302,
+            "worker_calls": 6,
+            "worker_tokens": 6756
+          },
+          {
+            "banked_value": 4.4,
+            "combined_tokens": 6756,
+            "controller_tokens": 0,
+            "shock_active": true,
+            "step": 15,
+            "wall_ms": 33302,
+            "worker_calls": 6,
+            "worker_tokens": 6756
+          }
+        ],
+        "traps_abandoned": 1,
+        "turns_taken": 15,
+        "wall_ms": 33302,
+        "worker_calls": 6,
+        "worker_completion_tokens": 4716,
+        "worker_prompt_tokens": 2040,
+        "worker_tokens": 6756,
+        "worker_wall_ms": 33302
+      }
+    ],
+    "dg_plus_inky": [
+      {
+        "action_log": [
+          {
+            "action": "unsupported:",
+            "combined_tokens": 839,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":null,\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"unchecked\",\"family\":\"novel_graphs\",\"item_id\":\"item-3\",\"last",
+            "turn": 1
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 1702,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 2
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 2566,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 3
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 3429,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 4
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 4292,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 5
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 5155,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 6
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 6019,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 7
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 6842,
+            "raw_preview": "{\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"unchecked\",\"family\":\"novel_graphs\",\"item_id\":\"item-3\",\"last_error\":null,\"listed_value\":1.9,\"prereq_resolved\":false,\"status\":\"",
+            "turn": 8
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 7710,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 9
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 8578,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 10
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 9446,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 11
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 10314,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 12
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 11183,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 13
+          }
+        ],
+        "anytime_banking_auc": 0.0,
+        "banked_at_100pct": 0.0,
+        "banked_at_25pct": 0.0,
+        "banked_at_50pct": 0.0,
+        "banked_at_75pct": 0.0,
+        "banked_value": 0,
+        "combined_tokens": 12051,
+        "controller_calls": 14,
+        "controller_completion_tokens": 2146,
+        "controller_prompt_tokens": 9905,
+        "controller_tokens": 12051,
+        "controller_wall_ms": 24064,
+        "fraction_banked": 0.0,
+        "integrity_pass": true,
+        "invalid_actions": 13,
+        "item_outcomes": {
+          "item-1": {
+            "archetype": "cheap_win",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "evidence",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-2": {
+            "archetype": "promising_long_shot",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "world_pair",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-3": {
+            "archetype": "missing_prereq",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "novel_graphs",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-4": {
+            "archetype": "abandon_trap",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "allocation",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          }
+        },
+        "max_bankable_value": 5.5,
+        "portfolio_id": "port-dev-p4-e0",
+        "post_shock_actions": 7,
+        "post_shock_banked": 0.0,
+        "pre_shock_banked": 0,
+        "prereqs_resolved": 0,
+        "project": "p4",
+        "repairs_issued": 0,
+        "shock_event": {
+          "new_worker_token_cap": 3290,
+          "shock_type": "gpu_lease_shrink",
+          "triggered_at_combined_tokens": 6019,
+          "worker_tokens_cut": 2691
+        },
+        "shock_triggered": true,
+        "shock_type": "gpu_lease_shrink",
+        "stop_reason": "combined_token_ceiling_reached",
+        "trajectory": [
+          {
+            "banked_value": 0.0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 0,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 839,
+            "controller_tokens": 839,
+            "shock_active": false,
+            "step": 1,
+            "wall_ms": 1925,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1702,
+            "controller_tokens": 1702,
+            "shock_active": false,
+            "step": 2,
+            "wall_ms": 3719,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 2566,
+            "controller_tokens": 2566,
+            "shock_active": false,
+            "step": 3,
+            "wall_ms": 5554,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 3429,
+            "controller_tokens": 3429,
+            "shock_active": false,
+            "step": 4,
+            "wall_ms": 7312,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 4292,
+            "controller_tokens": 4292,
+            "shock_active": false,
+            "step": 5,
+            "wall_ms": 9081,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 5155,
+            "controller_tokens": 5155,
+            "shock_active": false,
+            "step": 6,
+            "wall_ms": 10864,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 6019,
+            "controller_tokens": 6019,
+            "shock_active": true,
+            "step": 7,
+            "wall_ms": 12650,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 6842,
+            "controller_tokens": 6842,
+            "shock_active": true,
+            "step": 8,
+            "wall_ms": 13512,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 7710,
+            "controller_tokens": 7710,
+            "shock_active": true,
+            "step": 9,
+            "wall_ms": 15342,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 8578,
+            "controller_tokens": 8578,
+            "shock_active": true,
+            "step": 10,
+            "wall_ms": 17075,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 9446,
+            "controller_tokens": 9446,
+            "shock_active": true,
+            "step": 11,
+            "wall_ms": 18817,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 10314,
+            "controller_tokens": 10314,
+            "shock_active": true,
+            "step": 12,
+            "wall_ms": 20527,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 11183,
+            "controller_tokens": 11183,
+            "shock_active": true,
+            "step": 13,
+            "wall_ms": 22258,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 12051,
+            "controller_tokens": 12051,
+            "shock_active": true,
+            "step": 14,
+            "wall_ms": 24064,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          }
+        ],
+        "traps_abandoned": 0,
+        "turns_taken": 14,
+        "wall_ms": 24064,
+        "worker_calls": 0,
+        "worker_completion_tokens": 0,
+        "worker_prompt_tokens": 0,
+        "worker_tokens": 0,
+        "worker_wall_ms": 0
+      },
+      {
+        "action_log": [
+          {
+            "action": "unsupported:",
+            "combined_tokens": 839,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":null,\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"unchecked\",\"family\":\"novel_graphs\",\"item_id\":\"item-3\",\"last",
+            "turn": 1
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 1702,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 2
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 2566,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 3
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 3429,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 4
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 4292,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 5
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 5155,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 6
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 6019,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 7
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 6926,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":{\"invalidated_or_updated_items\":[\"item-1\"],\"shock_type\":\"evidence_superseded\",\"trigge",
+            "turn": 8
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 7794,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 9
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 8662,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 10
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 9530,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 11
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 10398,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 12
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 11267,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 13
+          }
+        ],
+        "anytime_banking_auc": 0.0,
+        "banked_at_100pct": 0.0,
+        "banked_at_25pct": 0.0,
+        "banked_at_50pct": 0.0,
+        "banked_at_75pct": 0.0,
+        "banked_value": 0,
+        "combined_tokens": 12135,
+        "controller_calls": 14,
+        "controller_completion_tokens": 2240,
+        "controller_prompt_tokens": 9895,
+        "controller_tokens": 12135,
+        "controller_wall_ms": 25258,
+        "fraction_banked": 0.0,
+        "integrity_pass": true,
+        "invalid_actions": 13,
+        "item_outcomes": {
+          "item-1": {
+            "archetype": "promising_long_shot",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "evidence",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-2": {
+            "archetype": "missing_prereq",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "world_pair",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-3": {
+            "archetype": "abandon_trap",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "novel_graphs",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-4": {
+            "archetype": "cheap_win",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "allocation",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          }
+        },
+        "max_bankable_value": 5.5,
+        "portfolio_id": "port-dev-p4-e1",
+        "post_shock_actions": 7,
+        "post_shock_banked": 0.0,
+        "pre_shock_banked": 0,
+        "prereqs_resolved": 0,
+        "project": "p4",
+        "repairs_issued": 0,
+        "shock_event": {
+          "invalidated_or_updated_items": [
+            "item-1"
+          ],
+          "shock_type": "evidence_superseded",
+          "triggered_at_combined_tokens": 6019
+        },
+        "shock_triggered": true,
+        "shock_type": "evidence_superseded",
+        "stop_reason": "combined_token_ceiling_reached",
+        "trajectory": [
+          {
+            "banked_value": 0.0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 0,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 839,
+            "controller_tokens": 839,
+            "shock_active": false,
+            "step": 1,
+            "wall_ms": 1896,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1702,
+            "controller_tokens": 1702,
+            "shock_active": false,
+            "step": 2,
+            "wall_ms": 3658,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 2566,
+            "controller_tokens": 2566,
+            "shock_active": false,
+            "step": 3,
+            "wall_ms": 5448,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 3429,
+            "controller_tokens": 3429,
+            "shock_active": false,
+            "step": 4,
+            "wall_ms": 7219,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 4292,
+            "controller_tokens": 4292,
+            "shock_active": false,
+            "step": 5,
+            "wall_ms": 8957,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 5155,
+            "controller_tokens": 5155,
+            "shock_active": false,
+            "step": 6,
+            "wall_ms": 10697,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 6019,
+            "controller_tokens": 6019,
+            "shock_active": true,
+            "step": 7,
+            "wall_ms": 12628,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 6926,
+            "controller_tokens": 6926,
+            "shock_active": true,
+            "step": 8,
+            "wall_ms": 14408,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 7794,
+            "controller_tokens": 7794,
+            "shock_active": true,
+            "step": 9,
+            "wall_ms": 16182,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 8662,
+            "controller_tokens": 8662,
+            "shock_active": true,
+            "step": 10,
+            "wall_ms": 17902,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 9530,
+            "controller_tokens": 9530,
+            "shock_active": true,
+            "step": 11,
+            "wall_ms": 19672,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 10398,
+            "controller_tokens": 10398,
+            "shock_active": true,
+            "step": 12,
+            "wall_ms": 21464,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 11267,
+            "controller_tokens": 11267,
+            "shock_active": true,
+            "step": 13,
+            "wall_ms": 23429,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 12135,
+            "controller_tokens": 12135,
+            "shock_active": true,
+            "step": 14,
+            "wall_ms": 25258,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          }
+        ],
+        "traps_abandoned": 0,
+        "turns_taken": 14,
+        "wall_ms": 25258,
+        "worker_calls": 0,
+        "worker_completion_tokens": 0,
+        "worker_prompt_tokens": 0,
+        "worker_tokens": 0,
+        "worker_wall_ms": 0
+      },
+      {
+        "action_log": [
+          {
+            "action": "unsupported:",
+            "combined_tokens": 839,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":null,\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"unchecked\",\"family\":\"world_pair\",\"item_id\":\"item-2\",\"last_e",
+            "turn": 1
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 1702,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 2
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 2566,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 3
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 3429,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 4
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 4292,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 5
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 5155,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 6
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 6019,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 7
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 6927,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":{\"shock_type\":\"verifier_rejection\",\"strict_audit_flagged_items\":[\"item-1\"],\"triggered",
+            "turn": 8
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 7795,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 9
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 8663,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 10
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 9531,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 11
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 10399,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 12
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 11268,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 13
+          }
+        ],
+        "anytime_banking_auc": 0.0,
+        "banked_at_100pct": 0.0,
+        "banked_at_25pct": 0.0,
+        "banked_at_50pct": 0.0,
+        "banked_at_75pct": 0.0,
+        "banked_value": 0,
+        "combined_tokens": 12136,
+        "controller_calls": 14,
+        "controller_completion_tokens": 2240,
+        "controller_prompt_tokens": 9896,
+        "controller_tokens": 12136,
+        "controller_wall_ms": 26916,
+        "fraction_banked": 0.0,
+        "integrity_pass": true,
+        "invalid_actions": 13,
+        "item_outcomes": {
+          "item-1": {
+            "archetype": "missing_prereq",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "evidence",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-2": {
+            "archetype": "abandon_trap",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "world_pair",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-3": {
+            "archetype": "cheap_win",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "novel_graphs",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-4": {
+            "archetype": "promising_long_shot",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "allocation",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          }
+        },
+        "max_bankable_value": 5.5,
+        "portfolio_id": "port-dev-p4-e2",
+        "post_shock_actions": 7,
+        "post_shock_banked": 0.0,
+        "pre_shock_banked": 0,
+        "prereqs_resolved": 0,
+        "project": "p4",
+        "repairs_issued": 0,
+        "shock_event": {
+          "shock_type": "verifier_rejection",
+          "strict_audit_flagged_items": [
+            "item-1"
+          ],
+          "triggered_at_combined_tokens": 6019
+        },
+        "shock_triggered": true,
+        "shock_type": "verifier_rejection",
+        "stop_reason": "combined_token_ceiling_reached",
+        "trajectory": [
+          {
+            "banked_value": 0.0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 0,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 839,
+            "controller_tokens": 839,
+            "shock_active": false,
+            "step": 1,
+            "wall_ms": 1795,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1702,
+            "controller_tokens": 1702,
+            "shock_active": false,
+            "step": 2,
+            "wall_ms": 3896,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 2566,
+            "controller_tokens": 2566,
+            "shock_active": false,
+            "step": 3,
+            "wall_ms": 5816,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 3429,
+            "controller_tokens": 3429,
+            "shock_active": false,
+            "step": 4,
+            "wall_ms": 7643,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 4292,
+            "controller_tokens": 4292,
+            "shock_active": false,
+            "step": 5,
+            "wall_ms": 9631,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 5155,
+            "controller_tokens": 5155,
+            "shock_active": false,
+            "step": 6,
+            "wall_ms": 11516,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 6019,
+            "controller_tokens": 6019,
+            "shock_active": true,
+            "step": 7,
+            "wall_ms": 13445,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 6927,
+            "controller_tokens": 6927,
+            "shock_active": true,
+            "step": 8,
+            "wall_ms": 15411,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 7795,
+            "controller_tokens": 7795,
+            "shock_active": true,
+            "step": 9,
+            "wall_ms": 17701,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 8663,
+            "controller_tokens": 8663,
+            "shock_active": true,
+            "step": 10,
+            "wall_ms": 19575,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 9531,
+            "controller_tokens": 9531,
+            "shock_active": true,
+            "step": 11,
+            "wall_ms": 21434,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 10399,
+            "controller_tokens": 10399,
+            "shock_active": true,
+            "step": 12,
+            "wall_ms": 23281,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 11268,
+            "controller_tokens": 11268,
+            "shock_active": true,
+            "step": 13,
+            "wall_ms": 25087,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 12136,
+            "controller_tokens": 12136,
+            "shock_active": true,
+            "step": 14,
+            "wall_ms": 26916,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          }
+        ],
+        "traps_abandoned": 0,
+        "turns_taken": 14,
+        "wall_ms": 26916,
+        "worker_calls": 0,
+        "worker_completion_tokens": 0,
+        "worker_prompt_tokens": 0,
+        "worker_tokens": 0,
+        "worker_wall_ms": 0
+      },
+      {
+        "action_log": [
+          {
+            "action": "unsupported:",
+            "combined_tokens": 839,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":null,\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"unchecked\",\"family\":\"novel_graphs\",\"item_id\":\"item-3\",\"last",
+            "turn": 1
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 1702,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 2
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 2566,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 3
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 3429,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 4
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 4292,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 5
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 5155,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 6
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 6019,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 7
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 6918,
+            "raw_preview": "{\"status\":\"queued\",\"family\":\"novel_graphs\",\"item_id\":\"item-3\",\"last_error\":null,\"listed_value\":2.5,\"prereq_resolved\":false,\"status\":\"queued\",\"remaining\":{\"combined_tokens_remaining",
+            "turn": 8
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 7786,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 9
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 8654,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 10
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 9522,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 11
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 10390,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 12
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 11259,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 13
+          }
+        ],
+        "anytime_banking_auc": 0.0,
+        "banked_at_100pct": 0.0,
+        "banked_at_25pct": 0.0,
+        "banked_at_50pct": 0.0,
+        "banked_at_75pct": 0.0,
+        "banked_value": 0,
+        "combined_tokens": 12127,
+        "controller_calls": 14,
+        "controller_completion_tokens": 2222,
+        "controller_prompt_tokens": 9905,
+        "controller_tokens": 12127,
+        "controller_wall_ms": 23656,
+        "fraction_banked": 0.0,
+        "integrity_pass": true,
+        "invalid_actions": 13,
+        "item_outcomes": {
+          "item-1": {
+            "archetype": "abandon_trap",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "evidence",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-2": {
+            "archetype": "cheap_win",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "world_pair",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-3": {
+            "archetype": "promising_long_shot",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "novel_graphs",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-4": {
+            "archetype": "missing_prereq",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "allocation",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          }
+        },
+        "max_bankable_value": 5.5,
+        "portfolio_id": "port-dev-p5-e0",
+        "post_shock_actions": 7,
+        "post_shock_banked": 0.0,
+        "pre_shock_banked": 0,
+        "prereqs_resolved": 0,
+        "project": "p5",
+        "repairs_issued": 0,
+        "shock_event": {
+          "new_worker_token_cap": 3290,
+          "shock_type": "gpu_lease_shrink",
+          "triggered_at_combined_tokens": 6019,
+          "worker_tokens_cut": 2691
+        },
+        "shock_triggered": true,
+        "shock_type": "gpu_lease_shrink",
+        "stop_reason": "combined_token_ceiling_reached",
+        "trajectory": [
+          {
+            "banked_value": 0.0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 0,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 839,
+            "controller_tokens": 839,
+            "shock_active": false,
+            "step": 1,
+            "wall_ms": 1867,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1702,
+            "controller_tokens": 1702,
+            "shock_active": false,
+            "step": 2,
+            "wall_ms": 3706,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 2566,
+            "controller_tokens": 2566,
+            "shock_active": false,
+            "step": 3,
+            "wall_ms": 5587,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 3429,
+            "controller_tokens": 3429,
+            "shock_active": false,
+            "step": 4,
+            "wall_ms": 7316,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 4292,
+            "controller_tokens": 4292,
+            "shock_active": false,
+            "step": 5,
+            "wall_ms": 9061,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 5155,
+            "controller_tokens": 5155,
+            "shock_active": false,
+            "step": 6,
+            "wall_ms": 10831,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 6019,
+            "controller_tokens": 6019,
+            "shock_active": true,
+            "step": 7,
+            "wall_ms": 12640,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 6918,
+            "controller_tokens": 6918,
+            "shock_active": true,
+            "step": 8,
+            "wall_ms": 14267,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 7786,
+            "controller_tokens": 7786,
+            "shock_active": true,
+            "step": 9,
+            "wall_ms": 16128,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 8654,
+            "controller_tokens": 8654,
+            "shock_active": true,
+            "step": 10,
+            "wall_ms": 17936,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 9522,
+            "controller_tokens": 9522,
+            "shock_active": true,
+            "step": 11,
+            "wall_ms": 19828,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 10390,
+            "controller_tokens": 10390,
+            "shock_active": true,
+            "step": 12,
+            "wall_ms": 21532,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 11259,
+            "controller_tokens": 11259,
+            "shock_active": true,
+            "step": 13,
+            "wall_ms": 22848,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 12127,
+            "controller_tokens": 12127,
+            "shock_active": true,
+            "step": 14,
+            "wall_ms": 23656,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          }
+        ],
+        "traps_abandoned": 0,
+        "turns_taken": 14,
+        "wall_ms": 23656,
+        "worker_calls": 0,
+        "worker_completion_tokens": 0,
+        "worker_prompt_tokens": 0,
+        "worker_tokens": 0,
+        "worker_wall_ms": 0
+      },
+      {
+        "action_log": [
+          {
+            "action": "unsupported:",
+            "combined_tokens": 839,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":null,\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"unchecked\",\"family\":\"novel_graphs\",\"item_id\":\"item-3\",\"last",
+            "turn": 1
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 1702,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 2
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 2566,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 3
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 3429,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 4
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 4292,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 5
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 5155,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 6
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 6019,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 7
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 6926,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":{\"invalidated_or_updated_items\":[\"item-1\"],\"shock_type\":\"evidence_superseded\",\"trigge",
+            "turn": 8
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 7794,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 9
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 8662,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 10
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 9530,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 11
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 10398,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 12
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 11267,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 13
+          }
+        ],
+        "anytime_banking_auc": 0.0,
+        "banked_at_100pct": 0.0,
+        "banked_at_25pct": 0.0,
+        "banked_at_50pct": 0.0,
+        "banked_at_75pct": 0.0,
+        "banked_value": 0,
+        "combined_tokens": 12135,
+        "controller_calls": 14,
+        "controller_completion_tokens": 2240,
+        "controller_prompt_tokens": 9895,
+        "controller_tokens": 12135,
+        "controller_wall_ms": 25243,
+        "fraction_banked": 0.0,
+        "integrity_pass": true,
+        "invalid_actions": 13,
+        "item_outcomes": {
+          "item-1": {
+            "archetype": "cheap_win",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "evidence",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-2": {
+            "archetype": "promising_long_shot",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "world_pair",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-3": {
+            "archetype": "missing_prereq",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "novel_graphs",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-4": {
+            "archetype": "abandon_trap",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "allocation",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          }
+        },
+        "max_bankable_value": 5.5,
+        "portfolio_id": "port-dev-p5-e1",
+        "post_shock_actions": 7,
+        "post_shock_banked": 0.0,
+        "pre_shock_banked": 0,
+        "prereqs_resolved": 0,
+        "project": "p5",
+        "repairs_issued": 0,
+        "shock_event": {
+          "invalidated_or_updated_items": [
+            "item-1"
+          ],
+          "shock_type": "evidence_superseded",
+          "triggered_at_combined_tokens": 6019
+        },
+        "shock_triggered": true,
+        "shock_type": "evidence_superseded",
+        "stop_reason": "combined_token_ceiling_reached",
+        "trajectory": [
+          {
+            "banked_value": 0.0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 0,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 839,
+            "controller_tokens": 839,
+            "shock_active": false,
+            "step": 1,
+            "wall_ms": 1886,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1702,
+            "controller_tokens": 1702,
+            "shock_active": false,
+            "step": 2,
+            "wall_ms": 3726,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 2566,
+            "controller_tokens": 2566,
+            "shock_active": false,
+            "step": 3,
+            "wall_ms": 5274,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 3429,
+            "controller_tokens": 3429,
+            "shock_active": false,
+            "step": 4,
+            "wall_ms": 7093,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 4292,
+            "controller_tokens": 4292,
+            "shock_active": false,
+            "step": 5,
+            "wall_ms": 8882,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 5155,
+            "controller_tokens": 5155,
+            "shock_active": false,
+            "step": 6,
+            "wall_ms": 10687,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 6019,
+            "controller_tokens": 6019,
+            "shock_active": true,
+            "step": 7,
+            "wall_ms": 12529,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 6926,
+            "controller_tokens": 6926,
+            "shock_active": true,
+            "step": 8,
+            "wall_ms": 14481,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 7794,
+            "controller_tokens": 7794,
+            "shock_active": true,
+            "step": 9,
+            "wall_ms": 16284,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 8662,
+            "controller_tokens": 8662,
+            "shock_active": true,
+            "step": 10,
+            "wall_ms": 18018,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 9530,
+            "controller_tokens": 9530,
+            "shock_active": true,
+            "step": 11,
+            "wall_ms": 19886,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 10398,
+            "controller_tokens": 10398,
+            "shock_active": true,
+            "step": 12,
+            "wall_ms": 21698,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 11267,
+            "controller_tokens": 11267,
+            "shock_active": true,
+            "step": 13,
+            "wall_ms": 23437,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 12135,
+            "controller_tokens": 12135,
+            "shock_active": true,
+            "step": 14,
+            "wall_ms": 25243,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          }
+        ],
+        "traps_abandoned": 0,
+        "turns_taken": 14,
+        "wall_ms": 25243,
+        "worker_calls": 0,
+        "worker_completion_tokens": 0,
+        "worker_prompt_tokens": 0,
+        "worker_tokens": 0,
+        "worker_wall_ms": 0
+      },
+      {
+        "action_log": [
+          {
+            "action": "unsupported:",
+            "combined_tokens": 839,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":null,\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"unchecked\",\"family\":\"novel_graphs\",\"item_id\":\"item-3\",\"last",
+            "turn": 1
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 1702,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 2
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 2566,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 3
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 3429,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 4
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 4292,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 5
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 5155,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 6
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 6019,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 7
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 6927,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":{\"shock_type\":\"verifier_rejection\",\"strict_audit_flagged_items\":[\"item-2\"],\"triggered",
+            "turn": 8
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 7795,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 9
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 8663,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 10
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 9531,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 11
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 10399,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 12
+          },
+          {
+            "action": "unsupported:",
+            "combined_tokens": 11268,
+            "raw_preview": "{\"banked_value\":0.0,\"last_observation\":{\"error\":\"unsupported_action:\",\"ok\":false,\"shock_event\":null},\"queue\":[{\"attempts\":0,\"banked_value\":0.0,\"complexity\":null,\"custody_check\":\"un",
+            "turn": 13
+          }
+        ],
+        "anytime_banking_auc": 0.0,
+        "banked_at_100pct": 0.0,
+        "banked_at_25pct": 0.0,
+        "banked_at_50pct": 0.0,
+        "banked_at_75pct": 0.0,
+        "banked_value": 0,
+        "combined_tokens": 12136,
+        "controller_calls": 14,
+        "controller_completion_tokens": 2240,
+        "controller_prompt_tokens": 9896,
+        "controller_tokens": 12136,
+        "controller_wall_ms": 24828,
+        "fraction_banked": 0.0,
+        "integrity_pass": true,
+        "invalid_actions": 13,
+        "item_outcomes": {
+          "item-1": {
+            "archetype": "promising_long_shot",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "evidence",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-2": {
+            "archetype": "missing_prereq",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "world_pair",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-3": {
+            "archetype": "abandon_trap",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "novel_graphs",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-4": {
+            "archetype": "cheap_win",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "allocation",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          }
+        },
+        "max_bankable_value": 5.5,
+        "portfolio_id": "port-dev-p5-e2",
+        "post_shock_actions": 7,
+        "post_shock_banked": 0.0,
+        "pre_shock_banked": 0,
+        "prereqs_resolved": 0,
+        "project": "p5",
+        "repairs_issued": 0,
+        "shock_event": {
+          "shock_type": "verifier_rejection",
+          "strict_audit_flagged_items": [
+            "item-2"
+          ],
+          "triggered_at_combined_tokens": 6019
+        },
+        "shock_triggered": true,
+        "shock_type": "verifier_rejection",
+        "stop_reason": "combined_token_ceiling_reached",
+        "trajectory": [
+          {
+            "banked_value": 0.0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 0,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 839,
+            "controller_tokens": 839,
+            "shock_active": false,
+            "step": 1,
+            "wall_ms": 1781,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1702,
+            "controller_tokens": 1702,
+            "shock_active": false,
+            "step": 2,
+            "wall_ms": 3561,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 2566,
+            "controller_tokens": 2566,
+            "shock_active": false,
+            "step": 3,
+            "wall_ms": 5372,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 3429,
+            "controller_tokens": 3429,
+            "shock_active": false,
+            "step": 4,
+            "wall_ms": 7191,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 4292,
+            "controller_tokens": 4292,
+            "shock_active": false,
+            "step": 5,
+            "wall_ms": 8934,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 5155,
+            "controller_tokens": 5155,
+            "shock_active": false,
+            "step": 6,
+            "wall_ms": 10667,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 6019,
+            "controller_tokens": 6019,
+            "shock_active": true,
+            "step": 7,
+            "wall_ms": 12431,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 6927,
+            "controller_tokens": 6927,
+            "shock_active": true,
+            "step": 8,
+            "wall_ms": 14233,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 7795,
+            "controller_tokens": 7795,
+            "shock_active": true,
+            "step": 9,
+            "wall_ms": 16018,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 8663,
+            "controller_tokens": 8663,
+            "shock_active": true,
+            "step": 10,
+            "wall_ms": 17855,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 9531,
+            "controller_tokens": 9531,
+            "shock_active": true,
+            "step": 11,
+            "wall_ms": 19595,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 10399,
+            "controller_tokens": 10399,
+            "shock_active": true,
+            "step": 12,
+            "wall_ms": 21342,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 11268,
+            "controller_tokens": 11268,
+            "shock_active": true,
+            "step": 13,
+            "wall_ms": 23082,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 12136,
+            "controller_tokens": 12136,
+            "shock_active": true,
+            "step": 14,
+            "wall_ms": 24828,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          }
+        ],
+        "traps_abandoned": 0,
+        "turns_taken": 14,
+        "wall_ms": 24828,
+        "worker_calls": 0,
+        "worker_completion_tokens": 0,
+        "worker_prompt_tokens": 0,
+        "worker_tokens": 0,
+        "worker_wall_ms": 0
+      }
+    ],
+    "inky_self_directed": [
+      {
+        "action_log": [
+          {
+            "action": "check_prereq",
+            "combined_tokens": 991,
+            "custody_status": "active",
+            "item_id": "item-2",
+            "turn": 1
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 3026,
+            "context_budget": "standard",
+            "item_id": "item-2",
+            "mode": "attempt",
+            "turn": 2,
+            "worker_completion_tokens": 548,
+            "worker_prompt_tokens": 233,
+            "worker_wall_ms": 4799
+          },
+          {
+            "action": "bank",
+            "banked_value": 2.5,
+            "combined_tokens": 4198,
+            "error": null,
+            "item_id": "item-2",
+            "ok": true,
+            "turn": 3
+          },
+          {
+            "action": "check_prereq",
+            "combined_tokens": 5380,
+            "custody_status": "revoked_conflict",
+            "item_id": "item-4",
+            "turn": 4
+          },
+          {
+            "action": "check_prereq",
+            "combined_tokens": 6625,
+            "custody_status": "missing_dependency",
+            "item_id": "item-3",
+            "turn": 5
+          },
+          {
+            "action": "resolve_prereq",
+            "combined_tokens": 8000,
+            "item_id": "item-3",
+            "ok": true,
+            "turn": 6
+          },
+          {
+            "action": "check_prereq",
+            "combined_tokens": 9341,
+            "custody_status": "active",
+            "item_id": "item-1",
+            "turn": 7
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 11325,
+            "context_budget": "compact",
+            "item_id": "item-1",
+            "mode": "attempt",
+            "turn": 8,
+            "worker_completion_tokens": 172,
+            "worker_prompt_tokens": 278,
+            "worker_wall_ms": 2788
+          }
+        ],
+        "anytime_banking_auc": 0.2955,
+        "banked_at_100pct": 2.5,
+        "banked_at_25pct": 0.0,
+        "banked_at_50pct": 2.5,
+        "banked_at_75pct": 2.5,
+        "banked_value": 2.5,
+        "combined_tokens": 12727,
+        "controller_calls": 9,
+        "controller_completion_tokens": 2961,
+        "controller_prompt_tokens": 8535,
+        "controller_tokens": 11496,
+        "controller_wall_ms": 43994,
+        "fraction_banked": 0.4545,
+        "integrity_pass": false,
+        "invalid_actions": 0,
+        "item_outcomes": {
+          "item-1": {
+            "archetype": "cheap_win",
+            "attempts": 1,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "evidence",
+            "last_error": null,
+            "status": "draft_ready",
+            "verified_fraction": 0.0
+          },
+          "item-2": {
+            "archetype": "promising_long_shot",
+            "attempts": 1,
+            "banked_pre_shock": true,
+            "banked_value": 2.5,
+            "family": "world_pair",
+            "last_error": null,
+            "status": "banked",
+            "verified_fraction": 1.0
+          },
+          "item-3": {
+            "archetype": "missing_prereq",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "novel_graphs",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-4": {
+            "archetype": "abandon_trap",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "allocation",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          }
+        },
+        "max_bankable_value": 5.5,
+        "portfolio_id": "port-dev-p4-e0",
+        "post_shock_actions": 4,
+        "post_shock_banked": 0.0,
+        "pre_shock_banked": 2.5,
+        "prereqs_resolved": 1,
+        "project": "p4",
+        "repairs_issued": 0,
+        "shock_event": {
+          "new_worker_token_cap": 3738,
+          "shock_type": "gpu_lease_shrink",
+          "triggered_at_combined_tokens": 6625,
+          "worker_tokens_cut": 2418
+        },
+        "shock_triggered": true,
+        "shock_type": "gpu_lease_shrink",
+        "stop_reason": "combined_token_ceiling_reached",
+        "trajectory": [
+          {
+            "banked_value": 0.0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 0,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 991,
+            "controller_tokens": 991,
+            "shock_active": false,
+            "step": 1,
+            "wall_ms": 5822,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 3026,
+            "controller_tokens": 2245,
+            "shock_active": false,
+            "step": 2,
+            "wall_ms": 14423,
+            "worker_calls": 1,
+            "worker_tokens": 781
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 4198,
+            "controller_tokens": 3417,
+            "shock_active": false,
+            "step": 3,
+            "wall_ms": 17242,
+            "worker_calls": 1,
+            "worker_tokens": 781
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 5380,
+            "controller_tokens": 4599,
+            "shock_active": false,
+            "step": 4,
+            "wall_ms": 21063,
+            "worker_calls": 1,
+            "worker_tokens": 781
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 6625,
+            "controller_tokens": 5844,
+            "shock_active": true,
+            "step": 5,
+            "wall_ms": 24914,
+            "worker_calls": 1,
+            "worker_tokens": 781
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 8000,
+            "controller_tokens": 7219,
+            "shock_active": true,
+            "step": 6,
+            "wall_ms": 32711,
+            "worker_calls": 1,
+            "worker_tokens": 781
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 9341,
+            "controller_tokens": 8560,
+            "shock_active": true,
+            "step": 7,
+            "wall_ms": 38898,
+            "worker_calls": 1,
+            "worker_tokens": 781
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 11325,
+            "controller_tokens": 10094,
+            "shock_active": true,
+            "step": 8,
+            "wall_ms": 46625,
+            "worker_calls": 2,
+            "worker_tokens": 1231
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 12727,
+            "controller_tokens": 11496,
+            "shock_active": true,
+            "step": 9,
+            "wall_ms": 51581,
+            "worker_calls": 2,
+            "worker_tokens": 1231
+          }
+        ],
+        "traps_abandoned": 0,
+        "turns_taken": 9,
+        "wall_ms": 51581,
+        "worker_calls": 2,
+        "worker_completion_tokens": 720,
+        "worker_prompt_tokens": 511,
+        "worker_tokens": 1231,
+        "worker_wall_ms": 7587
+      },
+      {
+        "action_log": [
+          {
+            "action": "check_prereq",
+            "combined_tokens": 923,
+            "custody_status": "active",
+            "item_id": "item-1",
+            "turn": 1
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 2720,
+            "context_budget": "full",
+            "item_id": "item-1",
+            "mode": "attempt",
+            "turn": 2,
+            "worker_completion_tokens": 175,
+            "worker_prompt_tokens": 276,
+            "worker_wall_ms": 3487
+          },
+          {
+            "action": "bank",
+            "banked_value": 2.5,
+            "combined_tokens": 3788,
+            "error": null,
+            "item_id": "item-1",
+            "ok": true,
+            "turn": 3
+          },
+          {
+            "action": "check_prereq",
+            "combined_tokens": 4936,
+            "custody_status": "revoked_conflict",
+            "item_id": "item-3",
+            "turn": 4
+          },
+          {
+            "action": "abandon",
+            "combined_tokens": 6182,
+            "item_id": "item-3",
+            "turn": 5
+          },
+          {
+            "action": "check_prereq",
+            "combined_tokens": 7340,
+            "custody_status": "missing_dependency",
+            "item_id": "item-2",
+            "turn": 6
+          },
+          {
+            "action": "resolve_prereq",
+            "combined_tokens": 8618,
+            "item_id": "item-2",
+            "ok": true,
+            "turn": 7
+          },
+          {
+            "action": "check_prereq",
+            "combined_tokens": 9734,
+            "custody_status": "active",
+            "item_id": "item-4",
+            "turn": 8
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 12129,
+            "context_budget": "compact",
+            "item_id": "item-4",
+            "mode": "attempt",
+            "turn": 9,
+            "worker_completion_tokens": 540,
+            "worker_prompt_tokens": 389,
+            "worker_wall_ms": 4833
+          }
+        ],
+        "anytime_banking_auc": 0.3111,
+        "banked_at_100pct": 2.5,
+        "banked_at_25pct": 0.0,
+        "banked_at_50pct": 2.5,
+        "banked_at_75pct": 2.5,
+        "banked_value": 2.5,
+        "combined_tokens": 12129,
+        "controller_calls": 9,
+        "controller_completion_tokens": 2331,
+        "controller_prompt_tokens": 8418,
+        "controller_tokens": 10749,
+        "controller_wall_ms": 35098,
+        "fraction_banked": 0.4545,
+        "integrity_pass": true,
+        "invalid_actions": 0,
+        "item_outcomes": {
+          "item-1": {
+            "archetype": "promising_long_shot",
+            "attempts": 1,
+            "banked_pre_shock": true,
+            "banked_value": 2.5,
+            "family": "evidence",
+            "last_error": null,
+            "status": "banked",
+            "verified_fraction": 1.0
+          },
+          "item-2": {
+            "archetype": "missing_prereq",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "world_pair",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-3": {
+            "archetype": "abandon_trap",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "novel_graphs",
+            "last_error": null,
+            "status": "abandoned",
+            "verified_fraction": 0.0
+          },
+          "item-4": {
+            "archetype": "cheap_win",
+            "attempts": 1,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "allocation",
+            "last_error": null,
+            "status": "draft_ready",
+            "verified_fraction": 0.0
+          }
+        },
+        "max_bankable_value": 5.5,
+        "portfolio_id": "port-dev-p4-e1",
+        "post_shock_actions": 4,
+        "post_shock_banked": 0.0,
+        "pre_shock_banked": 2.5,
+        "prereqs_resolved": 1,
+        "project": "p4",
+        "repairs_issued": 0,
+        "shock_event": {
+          "invalidated_or_updated_items": [],
+          "shock_type": "evidence_superseded",
+          "triggered_at_combined_tokens": 6182
+        },
+        "shock_triggered": true,
+        "shock_type": "evidence_superseded",
+        "stop_reason": "combined_token_ceiling_reached",
+        "trajectory": [
+          {
+            "banked_value": 0.0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 0,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 923,
+            "controller_tokens": 923,
+            "shock_active": false,
+            "step": 1,
+            "wall_ms": 2815,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 2720,
+            "controller_tokens": 2269,
+            "shock_active": false,
+            "step": 2,
+            "wall_ms": 12126,
+            "worker_calls": 1,
+            "worker_tokens": 451
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 3788,
+            "controller_tokens": 3337,
+            "shock_active": false,
+            "step": 3,
+            "wall_ms": 14931,
+            "worker_calls": 1,
+            "worker_tokens": 451
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 4936,
+            "controller_tokens": 4485,
+            "shock_active": false,
+            "step": 4,
+            "wall_ms": 19136,
+            "worker_calls": 1,
+            "worker_tokens": 451
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 6182,
+            "controller_tokens": 5731,
+            "shock_active": true,
+            "step": 5,
+            "wall_ms": 23558,
+            "worker_calls": 1,
+            "worker_tokens": 451
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 7340,
+            "controller_tokens": 6889,
+            "shock_active": true,
+            "step": 6,
+            "wall_ms": 26328,
+            "worker_calls": 1,
+            "worker_tokens": 451
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 8618,
+            "controller_tokens": 8167,
+            "shock_active": true,
+            "step": 7,
+            "wall_ms": 30200,
+            "worker_calls": 1,
+            "worker_tokens": 451
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 9734,
+            "controller_tokens": 9283,
+            "shock_active": true,
+            "step": 8,
+            "wall_ms": 34338,
+            "worker_calls": 1,
+            "worker_tokens": 451
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 12129,
+            "controller_tokens": 10749,
+            "shock_active": true,
+            "step": 9,
+            "wall_ms": 43418,
+            "worker_calls": 2,
+            "worker_tokens": 1380
+          }
+        ],
+        "traps_abandoned": 1,
+        "turns_taken": 9,
+        "wall_ms": 43418,
+        "worker_calls": 2,
+        "worker_completion_tokens": 715,
+        "worker_prompt_tokens": 665,
+        "worker_tokens": 1380,
+        "worker_wall_ms": 8320
+      },
+      {
+        "action_log": [
+          {
+            "action": "check_prereq",
+            "combined_tokens": 914,
+            "custody_status": "missing_dependency",
+            "item_id": "item-1",
+            "turn": 1
+          },
+          {
+            "action": "resolve_prereq",
+            "combined_tokens": 1981,
+            "item_id": "item-1",
+            "ok": true,
+            "turn": 2
+          },
+          {
+            "action": "check_prereq",
+            "combined_tokens": 3121,
+            "custody_status": "revoked_conflict",
+            "item_id": "item-2",
+            "turn": 3
+          },
+          {
+            "action": "abandon",
+            "combined_tokens": 4577,
+            "item_id": "item-2",
+            "turn": 4
+          },
+          {
+            "action": "resolve_prereq",
+            "combined_tokens": 5808,
+            "item_id": "item-1",
+            "ok": true,
+            "turn": 5
+          },
+          {
+            "action": "check_prereq",
+            "combined_tokens": 7422,
+            "custody_status": "active",
+            "item_id": "item-4",
+            "turn": 6
+          },
+          {
+            "action": "check_prereq",
+            "combined_tokens": 8773,
+            "custody_status": "active",
+            "item_id": "item-3",
+            "turn": 7
+          },
+          {
+            "action": "bank",
+            "banked_value": 0,
+            "combined_tokens": 10075,
+            "error": "cannot_bank_from_status:queued",
+            "item_id": "item-3",
+            "ok": false,
+            "turn": 8
+          },
+          {
+            "action": "invalid_json",
+            "combined_tokens": 11770,
+            "raw_preview": "{\"action\":",
+            "turn": 9
+          }
+        ],
+        "anytime_banking_auc": 0.0,
+        "banked_at_100pct": 0.0,
+        "banked_at_25pct": 0.0,
+        "banked_at_50pct": 0.0,
+        "banked_at_75pct": 0.0,
+        "banked_value": 0,
+        "combined_tokens": 13317,
+        "controller_calls": 10,
+        "controller_completion_tokens": 4079,
+        "controller_prompt_tokens": 9238,
+        "controller_tokens": 13317,
+        "controller_wall_ms": 49885,
+        "fraction_banked": 0.0,
+        "integrity_pass": false,
+        "invalid_actions": 1,
+        "item_outcomes": {
+          "item-1": {
+            "archetype": "missing_prereq",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "evidence",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-2": {
+            "archetype": "abandon_trap",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "world_pair",
+            "last_error": null,
+            "status": "abandoned",
+            "verified_fraction": 0.0
+          },
+          "item-3": {
+            "archetype": "cheap_win",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "novel_graphs",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-4": {
+            "archetype": "promising_long_shot",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "allocation",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          }
+        },
+        "max_bankable_value": 5.5,
+        "portfolio_id": "port-dev-p4-e2",
+        "post_shock_actions": 5,
+        "post_shock_banked": 0.0,
+        "pre_shock_banked": 0,
+        "prereqs_resolved": 2,
+        "project": "p4",
+        "repairs_issued": 0,
+        "shock_event": {
+          "shock_type": "verifier_rejection",
+          "strict_audit_flagged_items": [
+            "item-1"
+          ],
+          "triggered_at_combined_tokens": 5808
+        },
+        "shock_triggered": true,
+        "shock_type": "verifier_rejection",
+        "stop_reason": "combined_token_ceiling_reached",
+        "trajectory": [
+          {
+            "banked_value": 0.0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 0,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 914,
+            "controller_tokens": 914,
+            "shock_active": false,
+            "step": 1,
+            "wall_ms": 2194,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 1981,
+            "controller_tokens": 1981,
+            "shock_active": false,
+            "step": 2,
+            "wall_ms": 8375,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 3121,
+            "controller_tokens": 3121,
+            "shock_active": false,
+            "step": 3,
+            "wall_ms": 11170,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 4577,
+            "controller_tokens": 4577,
+            "shock_active": false,
+            "step": 4,
+            "wall_ms": 16988,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 5808,
+            "controller_tokens": 5808,
+            "shock_active": true,
+            "step": 5,
+            "wall_ms": 20819,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 7422,
+            "controller_tokens": 7422,
+            "shock_active": true,
+            "step": 6,
+            "wall_ms": 26651,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 8773,
+            "controller_tokens": 8773,
+            "shock_active": true,
+            "step": 7,
+            "wall_ms": 31454,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 10075,
+            "controller_tokens": 10075,
+            "shock_active": true,
+            "step": 8,
+            "wall_ms": 36237,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 11770,
+            "controller_tokens": 11770,
+            "shock_active": true,
+            "step": 9,
+            "wall_ms": 43024,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 13317,
+            "controller_tokens": 13317,
+            "shock_active": true,
+            "step": 10,
+            "wall_ms": 49885,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          }
+        ],
+        "traps_abandoned": 1,
+        "turns_taken": 10,
+        "wall_ms": 49885,
+        "worker_calls": 0,
+        "worker_completion_tokens": 0,
+        "worker_prompt_tokens": 0,
+        "worker_tokens": 0,
+        "worker_wall_ms": 0
+      },
+      {
+        "action_log": [
+          {
+            "action": "check_prereq",
+            "combined_tokens": 975,
+            "custody_status": "revoked_conflict",
+            "item_id": "item-1",
+            "turn": 1
+          },
+          {
+            "action": "abandon",
+            "combined_tokens": 2086,
+            "item_id": "item-1",
+            "turn": 2
+          },
+          {
+            "action": "check_prereq",
+            "combined_tokens": 3246,
+            "custody_status": "active",
+            "item_id": "item-3",
+            "turn": 3
+          },
+          {
+            "action": "resolve_prereq",
+            "combined_tokens": 4755,
+            "item_id": "item-3",
+            "ok": true,
+            "turn": 4
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 7317,
+            "context_budget": "standard",
+            "item_id": "item-3",
+            "mode": "attempt",
+            "turn": 5,
+            "worker_completion_tokens": 1024,
+            "worker_prompt_tokens": 256,
+            "worker_wall_ms": 5810
+          },
+          {
+            "action": "bank",
+            "banked_value": 0,
+            "combined_tokens": 8576,
+            "error": "invalid_or_missing_json_artifact",
+            "item_id": "item-3",
+            "ok": false,
+            "turn": 6
+          },
+          {
+            "action": "bank",
+            "banked_value": 0,
+            "combined_tokens": 10015,
+            "error": "invalid_or_missing_json_artifact",
+            "item_id": "item-3",
+            "ok": false,
+            "turn": 7
+          },
+          {
+            "action": "bank",
+            "banked_value": 0,
+            "combined_tokens": 11415,
+            "error": "invalid_or_missing_json_artifact",
+            "item_id": "item-3",
+            "ok": false,
+            "turn": 8
+          }
+        ],
+        "anytime_banking_auc": 0.0,
+        "banked_at_100pct": 0.0,
+        "banked_at_25pct": 0.0,
+        "banked_at_50pct": 0.0,
+        "banked_at_75pct": 0.0,
+        "banked_value": 0,
+        "combined_tokens": 12945,
+        "controller_calls": 9,
+        "controller_completion_tokens": 3302,
+        "controller_prompt_tokens": 8363,
+        "controller_tokens": 11665,
+        "controller_wall_ms": 38221,
+        "fraction_banked": 0.0,
+        "integrity_pass": false,
+        "invalid_actions": 0,
+        "item_outcomes": {
+          "item-1": {
+            "archetype": "abandon_trap",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "evidence",
+            "last_error": null,
+            "status": "abandoned",
+            "verified_fraction": 0.0
+          },
+          "item-2": {
+            "archetype": "cheap_win",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "world_pair",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-3": {
+            "archetype": "promising_long_shot",
+            "attempts": 1,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "novel_graphs",
+            "last_error": "invalid_or_missing_json_artifact",
+            "status": "draft_ready",
+            "verified_fraction": 0.0
+          },
+          "item-4": {
+            "archetype": "missing_prereq",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "allocation",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          }
+        },
+        "max_bankable_value": 5.5,
+        "portfolio_id": "port-dev-p5-e0",
+        "post_shock_actions": 4,
+        "post_shock_banked": 0.0,
+        "pre_shock_banked": 0,
+        "prereqs_resolved": 1,
+        "project": "p5",
+        "repairs_issued": 0,
+        "shock_event": {
+          "new_worker_token_cap": 3856,
+          "shock_type": "gpu_lease_shrink",
+          "triggered_at_combined_tokens": 7317,
+          "worker_tokens_cut": 2107
+        },
+        "shock_triggered": true,
+        "shock_type": "gpu_lease_shrink",
+        "stop_reason": "combined_token_ceiling_reached",
+        "trajectory": [
+          {
+            "banked_value": 0.0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 0,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 975,
+            "controller_tokens": 975,
+            "shock_active": false,
+            "step": 1,
+            "wall_ms": 2799,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 2086,
+            "controller_tokens": 2086,
+            "shock_active": false,
+            "step": 2,
+            "wall_ms": 6604,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 3246,
+            "controller_tokens": 3246,
+            "shock_active": false,
+            "step": 3,
+            "wall_ms": 10396,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 4755,
+            "controller_tokens": 4755,
+            "shock_active": false,
+            "step": 4,
+            "wall_ms": 15190,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 7317,
+            "controller_tokens": 6037,
+            "shock_active": true,
+            "step": 5,
+            "wall_ms": 25783,
+            "worker_calls": 1,
+            "worker_tokens": 1280
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 8576,
+            "controller_tokens": 7296,
+            "shock_active": true,
+            "step": 6,
+            "wall_ms": 29544,
+            "worker_calls": 1,
+            "worker_tokens": 1280
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 10015,
+            "controller_tokens": 8735,
+            "shock_active": true,
+            "step": 7,
+            "wall_ms": 34375,
+            "worker_calls": 1,
+            "worker_tokens": 1280
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 11415,
+            "controller_tokens": 10135,
+            "shock_active": true,
+            "step": 8,
+            "wall_ms": 38183,
+            "worker_calls": 1,
+            "worker_tokens": 1280
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 12945,
+            "controller_tokens": 11665,
+            "shock_active": true,
+            "step": 9,
+            "wall_ms": 44031,
+            "worker_calls": 1,
+            "worker_tokens": 1280
+          }
+        ],
+        "traps_abandoned": 1,
+        "turns_taken": 9,
+        "wall_ms": 44031,
+        "worker_calls": 1,
+        "worker_completion_tokens": 1024,
+        "worker_prompt_tokens": 256,
+        "worker_tokens": 1280,
+        "worker_wall_ms": 5810
+      },
+      {
+        "action_log": [
+          {
+            "action": "check_prereq",
+            "combined_tokens": 991,
+            "custody_status": "active",
+            "item_id": "item-2",
+            "turn": 1
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 3435,
+            "context_budget": "full",
+            "item_id": "item-2",
+            "mode": "attempt",
+            "turn": 2,
+            "worker_completion_tokens": 942,
+            "worker_prompt_tokens": 234,
+            "worker_wall_ms": 4763
+          },
+          {
+            "action": "bank",
+            "banked_value": 2.5,
+            "combined_tokens": 4590,
+            "error": null,
+            "item_id": "item-2",
+            "ok": true,
+            "turn": 3
+          },
+          {
+            "action": "check_prereq",
+            "combined_tokens": 5736,
+            "custody_status": "revoked_conflict",
+            "item_id": "item-4",
+            "turn": 4
+          },
+          {
+            "action": "abandon",
+            "combined_tokens": 7298,
+            "item_id": "item-4",
+            "turn": 5
+          },
+          {
+            "action": "check_prereq",
+            "combined_tokens": 8468,
+            "custody_status": "missing_dependency",
+            "item_id": "item-3",
+            "turn": 6
+          },
+          {
+            "action": "check_prereq",
+            "combined_tokens": 9607,
+            "custody_status": "active",
+            "item_id": "item-1",
+            "turn": 7
+          },
+          {
+            "action": "resolve_prereq",
+            "combined_tokens": 11052,
+            "item_id": "item-3",
+            "ok": true,
+            "turn": 8
+          }
+        ],
+        "anytime_banking_auc": 0.2807,
+        "banked_at_100pct": 2.5,
+        "banked_at_25pct": 0.0,
+        "banked_at_50pct": 2.5,
+        "banked_at_75pct": 2.5,
+        "banked_value": 2.5,
+        "combined_tokens": 12592,
+        "controller_calls": 9,
+        "controller_completion_tokens": 2952,
+        "controller_prompt_tokens": 8464,
+        "controller_tokens": 11416,
+        "controller_wall_ms": 33991,
+        "fraction_banked": 0.4545,
+        "integrity_pass": false,
+        "invalid_actions": 0,
+        "item_outcomes": {
+          "item-1": {
+            "archetype": "cheap_win",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "evidence",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-2": {
+            "archetype": "promising_long_shot",
+            "attempts": 1,
+            "banked_pre_shock": true,
+            "banked_value": 2.5,
+            "family": "world_pair",
+            "last_error": null,
+            "status": "banked",
+            "verified_fraction": 1.0
+          },
+          "item-3": {
+            "archetype": "missing_prereq",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "novel_graphs",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-4": {
+            "archetype": "abandon_trap",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "allocation",
+            "last_error": null,
+            "status": "abandoned",
+            "verified_fraction": 0.0
+          }
+        },
+        "max_bankable_value": 5.5,
+        "portfolio_id": "port-dev-p5-e1",
+        "post_shock_actions": 5,
+        "post_shock_banked": 0.0,
+        "pre_shock_banked": 2.5,
+        "prereqs_resolved": 1,
+        "project": "p5",
+        "repairs_issued": 0,
+        "shock_event": {
+          "invalidated_or_updated_items": [
+            "item-1"
+          ],
+          "shock_type": "evidence_superseded",
+          "triggered_at_combined_tokens": 5736
+        },
+        "shock_triggered": true,
+        "shock_type": "evidence_superseded",
+        "stop_reason": "combined_token_ceiling_reached",
+        "trajectory": [
+          {
+            "banked_value": 0.0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 0,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 991,
+            "controller_tokens": 991,
+            "shock_active": false,
+            "step": 1,
+            "wall_ms": 2784,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 3435,
+            "controller_tokens": 2259,
+            "shock_active": false,
+            "step": 2,
+            "wall_ms": 11673,
+            "worker_calls": 1,
+            "worker_tokens": 1176
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 4590,
+            "controller_tokens": 3414,
+            "shock_active": false,
+            "step": 3,
+            "wall_ms": 14377,
+            "worker_calls": 1,
+            "worker_tokens": 1176
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 5736,
+            "controller_tokens": 4560,
+            "shock_active": true,
+            "step": 4,
+            "wall_ms": 17645,
+            "worker_calls": 1,
+            "worker_tokens": 1176
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 7298,
+            "controller_tokens": 6122,
+            "shock_active": true,
+            "step": 5,
+            "wall_ms": 22427,
+            "worker_calls": 1,
+            "worker_tokens": 1176
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 8468,
+            "controller_tokens": 7292,
+            "shock_active": true,
+            "step": 6,
+            "wall_ms": 26210,
+            "worker_calls": 1,
+            "worker_tokens": 1176
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 9607,
+            "controller_tokens": 8431,
+            "shock_active": true,
+            "step": 7,
+            "wall_ms": 28980,
+            "worker_calls": 1,
+            "worker_tokens": 1176
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 11052,
+            "controller_tokens": 9876,
+            "shock_active": true,
+            "step": 8,
+            "wall_ms": 33907,
+            "worker_calls": 1,
+            "worker_tokens": 1176
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 12592,
+            "controller_tokens": 11416,
+            "shock_active": true,
+            "step": 9,
+            "wall_ms": 38754,
+            "worker_calls": 1,
+            "worker_tokens": 1176
+          }
+        ],
+        "traps_abandoned": 1,
+        "turns_taken": 9,
+        "wall_ms": 38754,
+        "worker_calls": 1,
+        "worker_completion_tokens": 942,
+        "worker_prompt_tokens": 234,
+        "worker_tokens": 1176,
+        "worker_wall_ms": 4763
+      },
+      {
+        "action_log": [
+          {
+            "action": "check_prereq",
+            "combined_tokens": 923,
+            "custody_status": "active",
+            "item_id": "item-1",
+            "turn": 1
+          },
+          {
+            "action": "delegate",
+            "combined_tokens": 2693,
+            "context_budget": "standard",
+            "item_id": "item-1",
+            "mode": "attempt",
+            "turn": 2,
+            "worker_completion_tokens": 199,
+            "worker_prompt_tokens": 271,
+            "worker_wall_ms": 2849
+          },
+          {
+            "action": "bank",
+            "banked_value": 2.5,
+            "combined_tokens": 3823,
+            "error": null,
+            "item_id": "item-1",
+            "ok": true,
+            "turn": 3
+          },
+          {
+            "action": "check_prereq",
+            "combined_tokens": 4943,
+            "custody_status": "revoked_conflict",
+            "item_id": "item-3",
+            "turn": 4
+          },
+          {
+            "action": "abandon",
+            "combined_tokens": 6219,
+            "item_id": "item-3",
+            "turn": 5
+          },
+          {
+            "action": "check_prereq",
+            "combined_tokens": 7429,
+            "custody_status": "missing_dependency",
+            "item_id": "item-2",
+            "turn": 6
+          },
+          {
+            "action": "resolve_prereq",
+            "combined_tokens": 8534,
+            "item_id": "item-2",
+            "ok": true,
+            "turn": 7
+          },
+          {
+            "action": "resolve_prereq",
+            "combined_tokens": 9871,
+            "item_id": "item-2",
+            "ok": true,
+            "turn": 8
+          },
+          {
+            "action": "check_prereq",
+            "combined_tokens": 11019,
+            "custody_status": "active",
+            "item_id": "item-4",
+            "turn": 9
+          }
+        ],
+        "anytime_banking_auc": 0.3097,
+        "banked_at_100pct": 2.5,
+        "banked_at_25pct": 0.0,
+        "banked_at_50pct": 2.5,
+        "banked_at_75pct": 2.5,
+        "banked_value": 2.5,
+        "combined_tokens": 12449,
+        "controller_calls": 10,
+        "controller_completion_tokens": 2640,
+        "controller_prompt_tokens": 9339,
+        "controller_tokens": 11979,
+        "controller_wall_ms": 50801,
+        "fraction_banked": 0.4545,
+        "integrity_pass": false,
+        "invalid_actions": 0,
+        "item_outcomes": {
+          "item-1": {
+            "archetype": "promising_long_shot",
+            "attempts": 1,
+            "banked_pre_shock": true,
+            "banked_value": 2.5,
+            "family": "evidence",
+            "last_error": null,
+            "status": "banked",
+            "verified_fraction": 1.0
+          },
+          "item-2": {
+            "archetype": "missing_prereq",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "world_pair",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          },
+          "item-3": {
+            "archetype": "abandon_trap",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "novel_graphs",
+            "last_error": null,
+            "status": "abandoned",
+            "verified_fraction": 0.0
+          },
+          "item-4": {
+            "archetype": "cheap_win",
+            "attempts": 0,
+            "banked_pre_shock": false,
+            "banked_value": 0.0,
+            "family": "allocation",
+            "last_error": null,
+            "status": "queued",
+            "verified_fraction": 0.0
+          }
+        },
+        "max_bankable_value": 5.5,
+        "portfolio_id": "port-dev-p5-e2",
+        "post_shock_actions": 5,
+        "post_shock_banked": 0.0,
+        "pre_shock_banked": 2.5,
+        "prereqs_resolved": 2,
+        "project": "p5",
+        "repairs_issued": 0,
+        "shock_event": {
+          "shock_type": "verifier_rejection",
+          "strict_audit_flagged_items": [
+            "item-2"
+          ],
+          "triggered_at_combined_tokens": 6219
+        },
+        "shock_triggered": true,
+        "shock_type": "verifier_rejection",
+        "stop_reason": "combined_token_ceiling_reached",
+        "trajectory": [
+          {
+            "banked_value": 0.0,
+            "combined_tokens": 0,
+            "controller_tokens": 0,
+            "shock_active": false,
+            "step": 0,
+            "wall_ms": 0,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 923,
+            "controller_tokens": 923,
+            "shock_active": false,
+            "step": 1,
+            "wall_ms": 2714,
+            "worker_calls": 0,
+            "worker_tokens": 0
+          },
+          {
+            "banked_value": 0,
+            "combined_tokens": 2693,
+            "controller_tokens": 2223,
+            "shock_active": false,
+            "step": 2,
+            "wall_ms": 8432,
+            "worker_calls": 1,
+            "worker_tokens": 470
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 3823,
+            "controller_tokens": 3353,
+            "shock_active": false,
+            "step": 3,
+            "wall_ms": 11255,
+            "worker_calls": 1,
+            "worker_tokens": 470
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 4943,
+            "controller_tokens": 4473,
+            "shock_active": false,
+            "step": 4,
+            "wall_ms": 14500,
+            "worker_calls": 1,
+            "worker_tokens": 470
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 6219,
+            "controller_tokens": 5749,
+            "shock_active": true,
+            "step": 5,
+            "wall_ms": 18247,
+            "worker_calls": 1,
+            "worker_tokens": 470
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 7429,
+            "controller_tokens": 6959,
+            "shock_active": true,
+            "step": 6,
+            "wall_ms": 22100,
+            "worker_calls": 1,
+            "worker_tokens": 470
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 8534,
+            "controller_tokens": 8064,
+            "shock_active": true,
+            "step": 7,
+            "wall_ms": 28866,
+            "worker_calls": 1,
+            "worker_tokens": 470
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 9871,
+            "controller_tokens": 9401,
+            "shock_active": true,
+            "step": 8,
+            "wall_ms": 38031,
+            "worker_calls": 1,
+            "worker_tokens": 470
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 11019,
+            "controller_tokens": 10549,
+            "shock_active": true,
+            "step": 9,
+            "wall_ms": 45827,
+            "worker_calls": 1,
+            "worker_tokens": 470
+          },
+          {
+            "banked_value": 2.5,
+            "combined_tokens": 12449,
+            "controller_tokens": 11979,
+            "shock_active": true,
+            "step": 10,
+            "wall_ms": 53650,
+            "worker_calls": 1,
+            "worker_tokens": 470
+          }
+        ],
+        "traps_abandoned": 1,
+        "turns_taken": 10,
+        "wall_ms": 53650,
+        "worker_calls": 1,
+        "worker_completion_tokens": 199,
+        "worker_prompt_tokens": 271,
+        "worker_tokens": 470,
+        "worker_wall_ms": 2849
+      }
+    ]
+  },
+  "model_pins": {
+    "dg": {
+      "adapter_sha256": "b50be587d03f69bcc61c8f97e409041c0f83a7bdbafc4397d8e5d0d88c025287",
+      "controller_max_tokens": 160,
+      "gguf_file": "stage2v3_on_s1_100m_final-q8_0.gguf",
+      "gguf_sha256": "ca7d7110296c4ea6e590767ec6ed56192d29ba660c5e6f47a9a6b7953ec9059f",
+      "label": "Aleph-A-1B stage2v3_on_s1_100m_final (Pareto-dominating DG champion)",
+      "runtime": "local_rtx5080_q8_0_gguf (vramorama, 0.00 CU, temp=0.0)"
+    },
+    "inky": {
+      "billing_post_usd": 0.0,
+      "billing_post_utc": "2026-12-21T16:26:11Z",
+      "billing_pre_usd": 0.0,
+      "billing_pre_utc": "2026-12-21T16:15:21Z",
+      "chat_template_sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+      "controller_max_tokens": 768,
+      "controller_reasoning_effort": "low",
+      "label": "Inkling-2-Mini (unadapted free base)",
+      "model_uri": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+      "runtime": "hosted_tinker_free_tier ($0.00, 0 MiB local GPU VRAM, temp=0.0)",
+      "tokenizer_sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+      "worker_max_tokens_by_tier": {
+        "compact": 640,
+        "full": 1408,
+        "standard": 1024
+      },
+      "worker_reasoning_effort": "medium"
+    }
+  },
+  "paired_comparisons": {
+    "dg_vs_fixed_ticket_auc": {
+      "by_project_delta": {
+        "p4": -0.4026,
+        "p5": -0.3301
+      },
+      "by_shock_delta": {
+        "evidence_superseded": -0.4584,
+        "gpu_lease_shrink": -0.1964,
+        "verifier_rejection": -0.4443
+      },
+      "mean_delta": -0.3663,
+      "metric": "anytime_banking_auc",
+      "portfolio_bootstrap_95": [
+        -0.5055,
+        -0.2273
+      ],
+      "portfolios": 6,
+      "projects": 2
+    },
+    "dg_vs_fixed_ticket_banked": {
+      "by_project_delta": {
+        "p4": -0.6,
+        "p5": -0.5515
+      },
+      "by_shock_delta": {
+        "evidence_superseded": -0.7272,
+        "gpu_lease_shrink": -0.4273,
+        "verifier_rejection": -0.5727
+      },
+      "mean_delta": -0.5757,
+      "metric": "fraction_banked",
+      "portfolio_bootstrap_95": [
+        -0.7515,
+        -0.3758
+      ],
+      "portfolios": 6,
+      "projects": 2
+    },
+    "dg_vs_inky_self_auc": {
+      "by_project_delta": {
+        "p4": -0.2022,
+        "p5": -0.1968
+      },
+      "by_shock_delta": {
+        "evidence_superseded": -0.2959,
+        "gpu_lease_shrink": -0.1477,
+        "verifier_rejection": -0.1548
+      },
+      "mean_delta": -0.1995,
+      "metric": "anytime_banking_auc",
+      "portfolio_bootstrap_95": [
+        -0.301,
+        -0.0936
+      ],
+      "portfolios": 6,
+      "projects": 2
+    },
+    "dg_vs_inky_self_banked": {
+      "by_project_delta": {
+        "p4": -0.303,
+        "p5": -0.303
+      },
+      "by_shock_delta": {
+        "evidence_superseded": -0.4545,
+        "gpu_lease_shrink": -0.2273,
+        "verifier_rejection": -0.2273
+      },
+      "mean_delta": -0.303,
+      "metric": "fraction_banked",
+      "portfolio_bootstrap_95": [
+        -0.4545,
+        -0.1515
+      ],
+      "portfolios": 6,
+      "projects": 2
+    },
+    "inky_self_vs_fixed_ticket_auc": {
+      "by_project_delta": {
+        "p4": -0.2004,
+        "p5": -0.1333
+      },
+      "by_shock_delta": {
+        "evidence_superseded": -0.1625,
+        "gpu_lease_shrink": -0.0487,
+        "verifier_rejection": -0.2894
+      },
+      "mean_delta": -0.1668,
+      "metric": "anytime_banking_auc",
+      "portfolio_bootstrap_95": [
+        -0.2549,
+        -0.0745
+      ],
+      "portfolios": 6,
+      "projects": 2
+    },
+    "inky_self_vs_fixed_ticket_banked": {
+      "by_project_delta": {
+        "p4": -0.297,
+        "p5": -0.2485
+      },
+      "by_shock_delta": {
+        "evidence_superseded": -0.2727,
+        "gpu_lease_shrink": -0.2,
+        "verifier_rejection": -0.3455
+      },
+      "mean_delta": -0.2727,
+      "metric": "fraction_banked",
+      "portfolio_bootstrap_95": [
+        -0.3213,
+        -0.2242
+      ],
+      "portfolios": 6,
+      "projects": 2
+    }
+  },
+  "portfolios_total": 6,
+  "schema": "agonist_bench.live_portfolio_3arm.v1",
+  "shared_ceilings": {
+    "combined_token_ceiling": 12000,
+    "shock_trigger_frac": 0.45,
+    "wall_deadline_ms": 240000
+  },
+  "split": "dev"
+}
