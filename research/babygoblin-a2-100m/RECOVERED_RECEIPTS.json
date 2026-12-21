@@ -1,0 +1,151 @@
+{
+  "schema": "babygoblin.recovered_receipts.v1",
+  "date": "2026-12-21",
+  "study": "BabyGoblin Direct (P1(A5B5)^2Y2D1) vs A2 (P1A5^2B5^2Y2D1) at first 100M cumulative positions",
+  "pinned_references": {
+    "aleph_loop_tournament_report": {
+      "repo": "MoralityLabAI/DataGoblin",
+      "commit": "13abc33a2a0c7db37442d3b273bb98b98d6034c8",
+      "path": "training/reports/2026-12-20_aleph_loop_tournament.md",
+      "sha256": "9f83a75830c0a0006303233019c5bf45b4e32956d9a438ef94f44e44820c53db"
+    },
+    "bet_lsa_gym": {
+      "repo": "MoralityLabAI/DataGoblin",
+      "commit": "bd4f46ed877bbf7025b51fd0f6ce528068a9a82a",
+      "path": "papers/pretraining/bet_lsa/GYM.md",
+      "sha256": "71d5f37aaf354fa4727a93f4eb810be72d44348a58c5c5116a185b765d6710a2",
+      "code_sha256": "8e9ff55a3021b844db9ae641659cd671eb2378c37a0f7a3158748a570dbe3747"
+    },
+    "stage_100m_runner_commit": {
+      "repo": "MoralityLabAI/DataGoblin",
+      "commit": "c47d40dcf42262074749aff2b1c94798a3829d66",
+      "files": {
+        "training/aleph_next/candidate01/RECIPE.json": "58fd8c2805f04ed918b4547d5a177624f839648c6be98dc749426ba39cd32e87",
+        "training/aleph_next/candidate01/colab10m_xla.py": "2e17982ad299a137d454f683f0d085d2362eb381e9a92edce4bb11402dcd35d2",
+        "training/aleph_next/continuation10b/runner.py": "8ce94a33f690d4471b8b071ce00c83319438cc63204ec92130805d2541b96d17",
+        "training/aleph_next/continuation10b/stream.py": "366730d1163980265217d7fa0b89081e97e8b1a44a9c069804c9d7cc769632b5",
+        "training/aleph_next/continuation10b/tpu_backend.py": "5f58522ff36ee95dcb1815c85af6b9dbd84a92867c8428f5e27dab3590405584",
+        "training/aleph_next/continuation10b/stage_100m.json": "c7f171dcf4c21ae0241175b7138bbf8945ed30f1f44be95d2594885d6fa49f85",
+        "training/aleph_rlt_placement/gym.py": "7491dc5177aedbaf4b9b5d2b73fa5d40c3794e6329d4a7a4085a62a8bddb197b"
+      }
+    }
+  },
+  "model": {
+    "name": "BabyGoblin (Aleph-direct-A lineage)",
+    "unique_parameters": 999352320,
+    "width": 2048,
+    "query_heads": 16,
+    "kv_heads": 4,
+    "head_dim": 128,
+    "core_ff": 8960,
+    "shell_coda_ff": 8192,
+    "physical_blocks": 14,
+    "executed_visits": 24,
+    "core_visits": 20,
+    "vocab_size": 49152,
+    "context": 2048,
+    "seed": 137,
+    "precision": "explicit-bf16-dense-fp32-master-fp32-adamw",
+    "schedules": {
+      "direct": {
+        "lsa_word": "P1(A5B5)^2Y2D1",
+        "order": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+        "core_visit_distance": 10
+      },
+      "a2": {
+        "lsa_word": "P1A5^2B5^2Y2D1",
+        "order": [0, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 6, 7, 8, 9, 10, 11, 12, 13],
+        "core_visit_distance": 5
+      }
+    }
+  },
+  "meaning_of_100m": {
+    "cumulative_processed_nonpadding_positions": 100000000,
+    "total_optimizer_updates": 383,
+    "total_supervised_labels": 94616534,
+    "stage_0_to_10m": {
+      "positions": 10000000,
+      "steps": "1..39",
+      "supervised_labels": 4825552,
+      "hardware": "1x NVIDIA A100-SXM4-40GB",
+      "corpus_archive_sha256": "a0579b316349cb11ede4e3833cdfcb9ec852755f0442ff68dfffef579e4ccdfe",
+      "corpus_index_sha256": "53d27abfcea62a06dccf4e2463c7b83b9b3693abfca4f796d24536e5282730c0",
+      "corpus_replay_sha256": "e274e031922e48ef40808c058bd20d62233648117771966633620b3a9ad133bc",
+      "checkpoint_tag": "group_039_7fbdb1f91cf8",
+      "checkpoint_manifest_sha256": "aca6d5c46301b6bedda375ad3f597dcff29aa4bd7fd1ed0c97677e678a9858ab",
+      "checkpoint_state_sha256": "ecd2f81e4aca8635fcc1aa52a3dd210cbc36c3198e5d5a6f1917277a12355ca6",
+      "hf_staged_uri": "https://huggingface.co/AlephFunk/aleph-10b-stage-100m-checkpoints/tree/main/runs/babygoblin_a2_stage100m/prior_10m/group_039_7fbdb1f91cf8",
+      "terminal_loss_nats": 7.125203,
+      "terminal_lr": 1.25e-5,
+      "original_pre_v2_10m_recovered": false
+    },
+    "stage_10m_to_100m": {
+      "positions": 90000000,
+      "steps": "40..383",
+      "full_groups": 343,
+      "final_partial_group_positions": 84608,
+      "supervised_labels": 89790982,
+      "packs": 43947,
+      "padding": 3456,
+      "hardware": "1x Google Cloud TPU v5e-1 (3.26 CU/hr)",
+      "compute_hours": 4.848,
+      "wall_hours_incl_sync_eval": 6.383,
+      "corpus_hf_uri": "https://huggingface.co/datasets/AlephFunk/aleph-10b-stage-100m-v1",
+      "corpus_index_sha256": "194a8b0febce37de7497c34b9d20c8f1e10879a1065fe297a8da5d4c607ae232",
+      "corpus_replay_sha256": "41a18f99e0287057f253fc2b1e599fe538cebb396d35ce59d4e23f4e07fba7cd",
+      "baseline_direct_100m_export_hf_uri": "https://huggingface.co/AlephFunk/aleph-direct-a-100m-v1",
+      "baseline_direct_resumable_step383_manifest_sha256": "722ea502d031b2b9185ec58271a2e4342d57717a33fe3b5ea67f2ecd89787301",
+      "baseline_direct_resumable_step383_present_on_hf": false,
+      "baseline_direct_terminal_lr": 1.25e-4,
+      "baseline_direct_dev_nll_10m": 8.68325,
+      "baseline_direct_dev_nll_100m": 4.547087,
+      "baseline_direct_dev_ppl_100m": 94.3572
+    }
+  },
+  "tokenizer": {
+    "repo": "HuggingFaceTB/SmolLM2-135M",
+    "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "tokenizer_json_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+  },
+  "disjoint_dev_panel": {
+    "dev_index_sha256": "131cb6c80fae1a7063c58fa72a693fdbb92dc3b4dbd5c3084cbfd3bab3bd84bf",
+    "total_positions": 1006090,
+    "available_labels": 1003679,
+    "packed_labels_after_boundary_mask": 1003191,
+    "decoded_target_utf8_bytes_raw": 3843607,
+    "bytes_per_label_raw": 3.8295,
+    "approx_baseline_direct_10m_nats_per_byte": 2.2675,
+    "approx_baseline_direct_100m_nats_per_byte": 1.1874,
+    "lanes": {
+      "code_tests": {"docs": 1214, "families": 782, "positions": 250138, "raw_labels": 248924, "target_utf8_bytes_raw": 749753},
+      "educational_reference": {"docs": 116, "families": 2, "positions": 255436, "raw_labels": 255320, "target_utf8_bytes_raw": 1082600},
+      "informal_math": {"docs": 168, "families": 55, "positions": 250418, "raw_labels": 250250, "target_utf8_bytes_raw": 820208},
+      "scientific_papers": {"docs": 913, "families": 913, "positions": 250098, "raw_labels": 249185, "target_utf8_bytes_raw": 1191046}
+    }
+  },
+  "frozen_goblinbench_v5": {
+    "dev8_manifest_sha256": "6d2d26860b72eaf374673e613d762b5cc0a16e4c1345b91181748c76e9641701",
+    "public_test_32_manifest_sha256": "2bf16528889b403b36a8ac7e1d78b156513eafe0df0ede9d472d213ed10822e2",
+    "specialist_16_probes_sha256": "5387e7868947717e8546372bd259c935c1400b445c173641dd6af9ec229695e8",
+    "reference_raw_aleph_1b_s104_scores": {
+      "dev8_native_api": "0/8",
+      "dev8_structured_bridge": "0/8",
+      "public_test_32": "0/32",
+      "specialist_16": "1/16 (0/8 math, 1/8 action)"
+    }
+  },
+  "missing_items_disclosed": [
+    "Original pre-v2 Aleph-10M archive was lost prior to this study; aleph-direct-a-10m-v2 (replacement v2) IS the actual BabyGoblin 100M lineage and IS fully recovered and verified.",
+    "Resumable FP32+AdamW step-383 directory runs/stage_100m_tpu_v5e1/group_0383_bd4563db4b30 is not present on HF (only JSON metadata remains); weights-only exports (native FP32 and llama24 BF16) ARE present on AlephFunk/aleph-direct-a-100m-v1.",
+    "Starting A2 from verified group_039_7fbdb1f91cf8 tests a 10M-Direct-warmstarted -> 90M-A2 continuation vs 100M-Direct across the exact same stage_100m corpus and optimizer trajectory (not from random init at 0)."
+  ],
+  "local_rtx5080_measured_feasibility": {
+    "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU (16 GB VRAM, 101 W cap)",
+    "vramorama_lease": "d8d36816",
+    "direct_pos_per_s_fwd_bwd_only": 2654.1,
+    "a2_pos_per_s_fwd_bwd_only": 2660.0,
+    "peak_alloc_gb_direct": 12.151,
+    "peak_alloc_gb_a2": 10.925,
+    "projected_hours_100m_pair_excl_cpu_adamw": 20.91
+  }
+}
