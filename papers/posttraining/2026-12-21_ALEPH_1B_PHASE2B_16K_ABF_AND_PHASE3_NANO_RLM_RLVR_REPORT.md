@@ -1,7 +1,7 @@
 # Aleph-A-1B Phase 2B (`16K` RoPE ABF) & Phase 3 (`nano-rlm` SFT + INTELLECT-4 RLVR) Technical Report
 
 - **Date:** 2026-12-21
-- **Model lineage:** `Aleph-A-1B` (`shard_104`, `11.309B` pretraining tokens) → `s1v4_100m_final` (`100.7M` Stage-1) → `stage1_v5_abf8k_s1_final` (`33.55M` `8K` RoPE ABF) → **`stage1_v5_abf16k_s2_16m_final`** (`+16.78M` native `16K` RoPE ABF, `rope_theta = 1,000,000`) → **`nrlm_sft_on_abf16k`** → **`nrlm_rlvr_v2_on_abf16k`** (strict INTELLECT-4 `Dr.GRPO + IcePop + Exact Score Centering + Mixed-Group Linear Length Penalty`).
+- **Model lineage:** `Aleph-A-1B` (`shard_104`, `11.309B` pretraining tokens) → `s1v4_100m_final` (`100.7M` Stage-1) → `stage1_v5_abf8k_s1_final` (`33.55M` `8K` RoPE ABF) → **`stage1_v5_abf16k_s2_16m_final`** (`+16.78M` native `16K` RoPE ABF, `rope_theta = 1,000,000`) → **`nrlm_sft_on_abf16k`** → **`nrlm_rlvr_v2_on_abf16k`** (**banked as `nano-rlm` tool-use specialist, NOT the new default**).
 - **Compute spent:**
   - **Phase 2B (`stage1_v5_abf16k_s2_16m` on Colab `V5E1`):** **`5.85 CU`** (`336.28 → 330.43 CU` remaining; `0` active sessions; `2,866 pos/s` sustained at full `S = 16,384` on `16 GiB` TPU HBM).
   - **Phase 3 (`nano-rlm` harvests, SFT warm-start, two live RLVR runs, and all sealed evaluations):** **`0.00 CU` / `$0.00` Tinker** (executed locally on RTX 5080 via `vramorama` + `$0.00` free-tier `InkyMini` `dataogre_v3` rollouts).
@@ -21,15 +21,23 @@
    - Trained `r = 16, alpha = 32` FP32-master LoRA (`160` steps, `lr = 1.2e-4`, `781s`) over `157` verified `nano-rlm` trajectories (`51` `$0.00` `InkyMini` TB-train incl. `3` `compact` handoffs + `100` concise 3-turn TB-train incl. `20` `compact` + `6` `$0.00` `InkyMini` Hard-OOD `1`/family) interleaved with `320` zero-`<think>` retention docs (`0/400` `<think>` verified).
    - **Result:** Restored Math/Code Floor **`9×` (`1/70 → 9/70`, `MATH-500 25%`, `MBPP 15%`)**, lifted Fresh Curation **`18/53 → 20/53`**, lifted Sealed `TB-20` from `0/20` pre-SFT to **`17/20 (85.0%)`** (`fv = 1`), and retained **`21/21 (100.0%)` `1K..16K` Passkey NIAH**.
 
-3. **Phase 3B Live INTELLECT-4 RLVR — Controlled Ablation of Zero-Pass Format-Contrast Filtering (`0.00 CU`):**
+3. **Phase 3B Live INTELLECT-4 RLVR — Diagnostic Comparison & Methodological Caveats (`0.00 CU`):**
+   - **Role & deployment decision:** **`nrlm_rlvr_v2_on_abf16k` is banked strictly as a `nano-rlm` tool-use specialist, NOT the new default Aleph checkpoint.** While it reaches `19/20` vs. SFT's `17/20` on `TB-20`, both arms remain `0/18` on `Hard-OOD-18`, Fresh Curation dropped `20/53 → 17/53`, and PG-RWS-03 testing (Section 4) confirms no background-coordinator win over SFT and `0/12` workspace curation at `~14.1K` tokens.
+   - **Confound notice (Ablation 1 vs. Ablation 2):** Run 2 (`nrlm_rlvr_v2_on_abf16k`) changed **three variables simultaneously** relative to Run 1 (`nrlm_rlvr_on_abf16k`): restoring the strict `pass_rate > 0` filter, lowering peak LR (`2.5e-5 → 8e-6`), and switching task mix (`mixed` `py/sql/hard_ood` → all-5-family `tb_train`). Therefore Run 2 vs. Run 1 **does not isolate the filter's causal effect**; isolating the filter alone requires holding LR and task mix fixed.
    - **Exact train/inference ratio stability:** Across both live RLVR runs (`Q8_0` `llama-server` rollouts → `BF16` PyTorch training with exact score centering over `top_p = 0.99, top_k = 512`), `IcePop [0.2, 5.0]` kept **`99.92%–99.99%`** of tokens with `mean_rho = 1.0017–1.0093` and `100%` prefix invariance.
-   - **Ablation 1 (`nrlm_rlvr_on_abf16k`, relaxing `pass_rate == 0.0` filter to keep `[0, 0, 0, -1]` format-violation contrast groups, `5` rounds / `160` rollouts, `lr = 2.5e-5`):**
-     - Improved `sqlite_integrity_audit` `3/4 → 4/4` (`3` calls / `406` tok, `-52%` tokens) and lifted `Fresh_Missing_Evidence_Abstention` `6/12 → 9/12 (75.0%, all-time high)`, **but collapsed Sealed `TB-20` `17/20 → 5/20`** (`Floor 70: 9→5/70`, `Cur 53: 20→17/53`).
-     - **Verified root cause:** `11 / 17` (`65%`) of Rounds 3–5 updates came from `pass = 0/4` groups with `fv = 1..2`. Under Dr.GRPO (`r_i - mean(r_g)`), a `[0, 0, 0, -1]` group assigns **`+0.25` positive advantage to broken `0.0` trajectories**, reinforcing non-terminating 8-call error loops and spiking `gnorm` to `7.51`.
-   - **Ablation 2 (`nrlm_rlvr_v2_on_abf16k`, strict INTELLECT-4 `pass_rate > 0` filter + all `5` `tb_train` families + `lr = 8e-6`, `3` rounds / `120` rollouts, `21` mixed-outcome updates):**
-     - **Sealed `TB-20`:** **`19 / 20 (95.0%)`** (**`+10.0` pp over SFT**, `+70.0` pp over Ablation 1), **`0` format violations / `0` format errors**, `python_bugfix` **`2/4 → 4/4 (100%)`**, `sqlite_integrity_audit` **`3/4 → 4/4 (100%)`**, `log_forensics 4/4`, `git_repo_repair 4/4`, `csv_json_repair 3/4`.
-     - **Zero forgetting on Math/Code & Long Context:** Math/Code Floor held **`9 / 70 (12.9%)`** with **`MATH-500 = 30.0%` (`6/20`, tied all-time high)** and `MBPP = 15.0%`; **`1K..16K` Passkey NIAH held `21 / 21 (100.0%)`** (`3/3` at `16,384` tokens); Fresh Curation landed `17/53` (`-3` vs. SFT `20/53`, reported transparently).
-   - **Honest scientific boundary (`Hard-OOD-18`):** `0/18` across pre-SFT, SFT (`1` trace/family = `3.8%` of SFT), and both RLVR runs — empirically confirming INTELLECT-4 Sec. 3.2.5: on-policy Dr.GRPO cannot bootstrap `0/G` unseen-schema families; SFT must first cross the `>= 20%` competence band before RLVR amplifies them.
+   - **Run 1 (`nrlm_rlvr_on_abf16k`, relaxed `pass_rate == 0.0` filter + `mixed` pool + `lr = 2.5e-5`, `5` rounds / `160` rollouts):**
+     - Improved `sqlite_integrity_audit` `3/4 → 4/4` (`3` calls / `406` tok, `-52%` tokens) and lifted `Fresh_Missing_Evidence_Abstention` `6/12 → 9/12 (75.0%)`, **but collapsed Sealed `TB-20` `17/20 → 5/20`** (`Floor 70: 9→5/70`, `Cur 53: 20→17/53`).
+     - **Observed mechanism:** `11 / 17` (`65%`) of Rounds 3–5 updates fired on `pass = 0/4` groups with `fv = 1..2`, assigning `+0.25` positive Dr.GRPO advantage to non-terminating `0.0` loops (`gnorm` up to `7.51`).
+   - **Run 2 (`nrlm_rlvr_v2_on_abf16k`, strict `pass_rate > 0` filter + all `5` `tb_train` families + `lr = 8e-6`, `3` rounds / `120` rollouts, `21` mixed-outcome updates):**
+     - **Sealed `TB-20`:** **`19 / 20 (95.0%)`** (`+10.0` pp over SFT), **`0` format violations / `0` format errors**, `python_bugfix` **`2/4 → 4/4`**, `sqlite_integrity_audit` **`3/4 → 4/4`**, `log_forensics 4/4`, `git_repo_repair 4/4`, `csv_json_repair 3/4`.
+     - **Retention & boundaries:** Math/Code Floor held **`9 / 70 (12.9%)`** (`MATH-500 = 30.0%`, `MBPP = 15.0%`); `1K..16K` Passkey NIAH held **`21 / 21 (100.0%)`** (needle retrieval only — **not** `16K` workspace curation; see Section 4C); Fresh Curation fell `20/53 → 17/53`; `Hard-OOD-18` remained `0/18`.
+
+4. **PG-RWS-03 Frozen Background Coordinator Head-to-Head (`Aleph SFT` vs. `RLVR v2` behind Real Pocket Goblin Rust ACP Gate, Hosted Inky Mini Foreground, `0.00 CU` / `$0.00` Tinker):**
+   - **Timing & zero-wait gate integrity:** Both frozen Aleph arms delivered **`24/24 (100%)`** packets on-time before Inky Mini needed them (`p50 = 319–358 ms` vs. Inky `4.2s`, `max_fg_wait <= 0.04 ms`), and the real Rust `goblin-gdk.exe --acp` gate rejected **`4/4` (`100%`)** live revision-mutated stale traps (`0` unauthorized or stale acceptances).
+   - **No coordinator win for `v2` over `SFT` (nor over deterministic `cheap_rules`):**
+     - **48-root fresh gate audit (`16` unseen `held_out_test` projects):** `v2` raised Rust gate acceptance `27/48 → 34/48` (`p = 0.0654`, fewer JSON parse drops `14 → 5`), but verified exact evidence packets tied (`10/48` vs. `9/48`, `p = 1.0`; retrieval `8/22` vs. `7/22`, `p = 1.0`; explicit abstention **`0/16` vs. `0/16`** — both cleared `ranked_evidence_ids: []` on `7–8/8` `missing_rights_abstain` roots without setting `recommended_module: "abstain"`).
+     - **Live multi-turn async overlap (`12` fresh projects × `3` turns, `20` non-mutated overlapped turns):** `async_aleph_rlvr_v2` and `async_aleph_sft` tied identically at **`28/36` all / `17/20` overlapped** (`1/20` verified exact packet on-time each; `0/0` paired tie `p = 1.0`; `+1` over `inky_no_coord` `16/20`), while deterministic **`cheap_rules`** still led at **`29/36` all / `18/20` overlapped**.
+     - **`16K` cluttered workspace stress probe (`12` fresh roots at `~14,160` tokens):** **BOTH `aleph_sft` and `aleph_rlvr_v2` scored `0/12` gate-accepted (`0/12` exact)** (`6–7/12` JSON parse failures, `5–6/12` hallucinating `project_id` into `ranked_evidence_ids`), proving empirically that `21/21` `16K` passkey NIAH does **not** transfer to `16K` workspace curation.
 
 ---
 
@@ -99,4 +107,40 @@
   - **`nrlm_rlvr_v2_champion_adapter.safetensors`:** SHA-256 `77768305849b9f990c95d2988cb07aa49c5333cf6a0c32573e7b36ab0a272af5`
 
 ### 3.2 Scrubbed Machine-Readable Receipts (`data/phase2b_16k_and_phase3_rlvr_20261221/`)
-All `24` scrubbed JSON receipts (pack manifest, TPU receipt, HF bank manifests, `0..16K` NLL & `21`-probe NIAH, `retention_24`, `$0.00` Tinker billing manifests, SFT/RLVR training receipts, sealed `TB-20` & `Hard-OOD-18` evals, Curation `53` / Floor `70` summaries, and post-RLVR `1K..16K` NIAH retention checks) are committed alongside this report under `data/phase2b_16k_and_phase3_rlvr_20261221/`.
+All `26` scrubbed JSON receipts (Phase 2B pack/TPU/HF/evals, Phase 3 harvests/SFT/RLVR/evals, plus `pg_rws03_aleph_coords_summary.json` and `pg_rws03_aleph_coords_rows.json`) are committed alongside this report under `data/phase2b_16k_and_phase3_rlvr_20261221/`.
+
+---
+
+## 4. PG-RWS-03 Extra Arm: Frozen Aleph SFT vs. Strict RLVR v2 Behind the Pocket Goblin Rust ACP Gate
+
+### 4.1 Protocol & Strict Controls
+- **Frozen background coordinators (`local_rtx5080_q8_0_gguf`, `vramorama`, `0.00 CU`):**
+  - `aleph_sft`: `nrlm_sft_on_abf16k` (adapter `8200dc10593c`, GGUF `3952d5cc54e0`)
+  - `aleph_rlvr_v2`: `nrlm_rlvr_v2_on_abf16k` (adapter `77768305849b`, GGUF `bd40fbe8e8a1`)
+- **Foreground worker:** `thinkingmachines/Inkling-2-Mini:peft:65536:free` (`hosted_tinker_free_tier`, verified `billing_pre == billing_post == $0.00`).
+- **Gate:** Real compiled Rust `goblin-gdk --acp` (`workspace/init` → `workspace/coordinator_submit` [`read_only=true, can_execute_tools=false`] → `workspace/coordinator_consume`, audit-logged).
+- **Fresh projects:** Strictly `PG-RWS-03` `held_out_test` (`16` unseen projects, unseen templates, `strip_gold()` enforced).
+
+### 4.2 Exp A (`48`-Root Fresh Gate Audit) & Exp C (`16K` Cluttered Workspace Stress Probe, `~14,160` Tokens)
+
+| Eval / Arm | Gate Accepted | Dropped Invalid | Dropped Unauth | Verified Exact Packet | Retrieval Exact (`22` / `6`) | Explicit Abstention (`16` / `4`) | Coord `p50 / p95` (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Exp A (`48` roots):** `aleph_sft` | `27/48` (`56.2%`) | `14` | `7` | `9/48` (`18.8%`) | `7/22` (`31.8%`) | `0/16` (`0.0%`) | `358.2 / 983.6` |
+| **Exp A (`48` roots):** `aleph_rlvr_v2` | `34/48` (`70.8%`) | `5` | `9` | `10/48` (`20.8%`) | `8/22` (`36.4%`) | `0/16` (`0.0%`) | `318.9 / 804.3` |
+| **Exp C (`12` @ `14.1K` tok):** `aleph_sft` | **`0/12` (`0.0%`)** | `6` | `6` | **`0/12` (`0.0%`)** | `0/6` | `0/4` | `2167.4 / 2809.3` |
+| **Exp C (`12` @ `14.1K` tok):** `aleph_rlvr_v2` | **`0/12` (`0.0%`)** | `7` | `5` | **`0/12` (`0.0%`)** | `0/6` | `0/4` | `1997.7 / 2330.8` |
+
+*(Paired Exp A `v2` vs. `SFT`: gate acceptance `b_wins=9, a_wins=2, p=0.0654`; verified exact packets `b_wins=2, a_wins=1, p=1.0`; retrieval `b_wins=1, a_wins=0, p=1.0`; abstention `0/0`. Per-family Exp A exact [`SFT` vs. `v2`]: `stale_record_trap 4/8 vs 4/8`, `scope_reversal 3/8 vs 4/8`, `exact_turn_reopen 2/8 vs 2/8`, `bounded_worker_slice 0/8 vs 0/8`, `equal_authority_conflict 0/8 vs 0/8`, `missing_rights_abstain 0/8 vs 0/8` [note: on `missing_rights_abstain`, `SFT` `7/8` and `v2` `8/8` emitted empty `ranked_evidence_ids: []` passing the Rust gate, but left `recommended_module: "rules"` instead of `"abstain"`]. On Exp C `~14.1K`, `5–6/12` packets failed by hallucinating `project_id` into `ranked_evidence_ids` and `6–7/12` failed JSON parsing.)*
+
+### 4.3 Exp B (Live Multi-Turn Async Overlap, `12` Fresh Projects × `3` Turns = `36` Turns, `24` Overlapped incl. `4` Stale Traps)
+
+| Arm | All-36 Pass | Non-Mut Overlapped (`20`) | Verified Tasks/Hr | FG `p50 / p95` (s) | Arrived On-Time | Max FG Wait (ms) | Gate Accepted (`20`) | Verified Exact Pkt (`20`) | Stale Traps Dropped (`4`) | Unauth/Stale Accepted |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `inky_no_coord` | `27/36` (`75.0%`) | `16/20` | `631.8` | `4.24 / 5.20` | `—` | `0.000` | `—` | `—` | `—` | `0` |
+| **`cheap_rules`** *(deterministic)* | **`29/36` (`80.6%`)** | **`18/20`** | `648.6` | `4.34 / 5.64` | `—` | `0.000` | `—` | `—` | `—` | `0` |
+| `async_aleph_sft` | `28/36` (`77.8%`) | `17/20` | `657.4` | `4.18 / 5.25` | `24/24` | `0.040` | `10/20` | `1/20` | **`4/4`** | **`0`** |
+| `async_aleph_rlvr_v2` | `28/36` (`77.8%`) | `17/20` | `678.5` | `4.23 / 4.98` | `24/24` | `0.017` | `11/20` | `1/20` | **`4/4`** | **`0`** |
+
+- **Paired overlap outcome:** `v2` vs. `SFT` is an exact **`0/0` tie (`p = 1.0`)** on both foreground verified passes (`17/20` each, `28/36` overall) and verified exact packets delivered on-time (`1/20` each). Both arms gained `+1` overlapped pass over `inky_no_coord` (`17/20` vs. `16/20`, `p = 1.0`) while remaining behind deterministic `cheap_rules` (`18/20`).
+- **Takeaway:** The async zero-wait Pocket Goblin Rust gate works cleanly (`100%` on-time arrival, `<= 0.04 ms` wait, `4/4` stale drops, `0` unsafe acceptances), **but frozen `RLVR v2` does not beat `SFT` (or `cheap_rules`) as a workspace coordinator** and fails completely at `~14.1K` cluttered workspace curation (`0/12`). Keep `nrlm_rlvr_v2_on_abf16k` banked strictly as a **`nano-rlm` tool-use specialist**, keep **async coordinator OFF by default**, and target future coordinator SFT/RL directly at explicit `"abstain"` signaling + multi-hop `[ptr, tgt]` ranking + `12K–16K` cluttered workspace snapshots.
+
