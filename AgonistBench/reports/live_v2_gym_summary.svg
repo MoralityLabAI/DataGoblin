@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="360" viewBox="0 0 880 360">
+  <rect width="880" height="360" fill="#0f172a" rx="10"/>
+  <text x="24" y="34" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Live AgonistBench v2 Gym (p0..p5, 100% Shocks, confirm Sealed)</text>
+  <text x="24" y="54" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="11">Left: Mean Fraction Banked (%) | Right: Unseen-Failure Read-Only BPD Observer AUROC (DataOrc v2, n=38)</text>
+
+  <!-- Left panel: 5 arms -->
+  <line x1="250" y1="84" x2="250" y2="294" stroke="#334155" stroke-width="1"/>
+  <line x1="250" y1="294" x2="510" y2="294" stroke="#334155" stroke-width="1"/>
+  <text x="250" y="312" fill="#64748b" font-family="Segoe UI, Arial, sans-serif" font-size="10">0%</text>
+  <text x="370" y="312" fill="#64748b" font-family="Segoe UI, Arial, sans-serif" font-size="10">20%</text>
+  <text x="490" y="312" fill="#64748b" font-family="Segoe UI, Arial, sans-serif" font-size="10">40%</text>
+
+  <text x="242" y="108" text-anchor="end" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="11">Fixed Comp x Base NB4.3</text>
+  <rect x="250" y="94" width="75" height="22" fill="#64748b" rx="3"/>
+  <text x="332" y="109" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">11.59% (AUC 0.057)</text>
+
+  <text x="242" y="150" text-anchor="end" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="11">Fixed Min x DataOrc v2</text>
+  <rect x="250" y="136" width="17" height="22" fill="#475569" rx="3"/>
+  <text x="274" y="151" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">2.60% (AUC 0.022)</text>
+
+  <text x="242" y="192" text-anchor="end" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">Fixed Comp x DataOrc v2</text>
+  <rect x="250" y="178" width="210" height="22" fill="#22c55e" rx="3"/>
+  <text x="467" y="193" fill="#86efac" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">32.25%</text>
+
+  <text x="242" y="234" text-anchor="end" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="11">Basil v2 NPU Plan x DO v2</text>
+  <rect x="250" y="220" width="196" height="22" fill="#38bdf8" rx="3"/>
+  <text x="453" y="235" fill="#7dd3fc" font-family="Segoe UI, Arial, sans-serif" font-size="11">30.16%</text>
+
+  <text x="242" y="276" text-anchor="end" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="11">Basil v2 NPU Typed x DO v2</text>
+  <rect x="250" y="262" width="2" height="22" fill="#ef4444" rx="1"/>
+  <text x="260" y="277" fill="#fca5a5" font-family="Segoe UI, Arial, sans-serif" font-size="11">0.00% (60/60 invalid JSON)</text>
+
+  <!-- Right panel: BPD AUROC -->
+  <line x1="560" y1="84" x2="560" y2="294" stroke="#334155" stroke-width="1"/>
+  <line x1="560" y1="294" x2="848" y2="294" stroke="#334155" stroke-width="1"/>
+  <text x="560" y="312" fill="#64748b" font-family="Segoe UI, Arial, sans-serif" font-size="10">0.50</text>
+  <text x="698" y="312" fill="#64748b" font-family="Segoe UI, Arial, sans-serif" font-size="10">0.75</text>
+  <text x="826" y="312" fill="#64748b" font-family="Segoe UI, Arial, sans-serif" font-size="10">1.00</text>
+
+  <text x="572" y="122" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">logit_margin_only</text>
+  <rect x="560" y="130" width="130" height="28" fill="#64748b" rx="3"/>
+  <text x="698" y="149" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">0.7255 (Brier 0.1817)</text>
+
+  <text x="572" y="182" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="11">bpd_trace_only (writes OFF)</text>
+  <rect x="560" y="190" width="215" height="28" fill="#a855f7" rx="3"/>
+  <text x="782" y="209" fill="#d8b4fe" font-family="Segoe UI, Arial, sans-serif" font-size="11">0.8739</text>
+
+  <text x="572" y="242" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">margin + bpd (+17.65 pp)</text>
+  <rect x="560" y="250" width="232" height="28" fill="#22d3ee" rx="3"/>
+  <text x="798" y="269" fill="#a5f3fc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">0.9020</text>
+
+  <text x="24" y="340" fill="#64748b" font-family="Segoe UI, Arial, sans-serif" font-size="10">BasilPlan vs FixedComp: -2.08 pp (2W/3L/1T, -10.1% tok, -36.2% wall) | DataOrc v2 vs Base: +20.66 pp (5W/0L/1T) | world_pair_v2: 0/15</text>
+</svg>
