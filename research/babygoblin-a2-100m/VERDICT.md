@@ -1,57 +1,73 @@
-# BabyGoblin Direct vs. A2 — One-Page Verdict (Single-Seed Screen)
+# BabyGoblin Direct vs. A2 at the Same First 100M — One-Page Verdict
 
-**Verdict: `LOSS-ONLY WIN FOR A2` (no behavioral win yet; single-seed, 10M-warmstarted + 2.1M continuation screen).**
+**Verdict: `INCONCLUSIVE / TRADE-OFF — KEEP DIRECT AS REFERENCE` (single-seed screen, `100,000,000` cumulative positions).**
 
-A2 (`P1 A5^2 B5^2 Y2 D1`, visit gap 5) beat Direct (`P1 (A5 B5)^2 Y2 D1`, visit gap 10) monotonically on held-out `dev_panel` (`−0.006061 nats`, `−0.001621 nats/byte`, `−20.6 PPL` at step 47, winning **4/4 lanes**) and on frozen GoblinBench v5 task-document likelihood (**26/40 roots**: `5/8` on `dev8`, `21/32` on `public_test_32`). On exact greedy **`specialist_16` task success**, both arms tied **`0/16`**. **Do not treat this as a behavioral win or a 100M/from-scratch conclusion.**
+At full matched exposure (**383 updates, `100,000,000` processed non-padding positions, `94,616,534` supervised labels**), replacing the direct shared-core schedule `P1(A5B5)^2Y2D1` (visit gap `10`) with grouped A2 `P1A5^2B5^2Y2D1` (visit gap `5`) did **not** produce a behavioral win or a uniform loss win. A2 edged Direct on overall held-out `dev_panel` (`−0.004612 nats`, `−0.001204 nats/B`, `−0.4342 PPL`) via a **sharp lane trade-off** (`code_tests −0.042`, `informal_math −0.021`, `scientific_papers +0.043`), while **Direct edged A2** on the last 20 training steps (`+0.009395`) and on frozen GoblinBench v5 task-document likelihood (`public_test_32`: `1.712614` vs `1.717478 nats/B`, `17 Direct / 15 A2`). True greedy **`specialist_16` task success tied `0/16` vs `0/16`**. This single-seed result is a **screen** and supports keeping Direct as the reference (consistent with `2026-12-20_aleph_loop_tournament.md`).
 
-## 1. Scope & Exposure (Honest Boundary)
+## 1. Exact Exposure Match & Hardware Ledger
 
-- **Original 100M meaning recovered:** `100,000,000` cumulative non-padding positions (`383` updates, `94,616,534` labels) = `10M` on `Aleph-10M-replacement-v2.zip` (`steps 1..39`, A100, `group_039_7fbdb1f91cf8`, `aca6d5c46301...`) + `90M` on `stage_100m` (`steps 40..383`, TPU v5e-1, `index 194a8b0f...`, `replay 41a18f99...`).
-- **Missing upstream items disclosed:** (1) Original pre-v2 `Aleph-10M` archive was lost prior to this study (`aleph-direct-a-10m-v2` replacement v2 IS BabyGoblin's actual lineage and is fully recovered). (2) Resumable step-383 optimizer dir `group_0383_bd4563db4b30` is absent from HF (weights-only exports remain on `AlephFunk/aleph-direct-a-100m-v1`).
-- **What actually ran here (local RTX 5080 fallback):** Colab `G4`, `A100` (standard & high-mem), and `H100` returned `Service Unavailable`; `V5E1`/`V6E1` returned `precondition failed` (another active TPU session held the slot). Per user instruction, we ran **one matched pair on the local RTX 5080 Laptop GPU** via `vramorama` (`lease 24a054db`, BF16 2D working weights + streaming exact FP32 AdamW, **peak `6.72 GB / 6.71 GB` VRAM**, `<1.5 GB` host RAM) starting from verified **`group_039_7fbdb1f91cf8`** for **8 matched updates (`steps 40..47`, `2,097,152` new positions, `2,092,367` active labels each, `12,097,152` cumulative)**.
-- **Full 100M (`383` steps) remains staged on private HF** (`runs/babygoblin_a2_stage100m/prior_10m/group_039_7fbdb1f91cf8`, 11.993 GB verified) with ready-to-run `train_a2_stage100m.py` (see [RUNBOOK.md](RUNBOOK.md)).
+- **Base initialization (`steps 1..39`, `10,000,000` pos, `4,825,552` labels):** `Aleph-10M-replacement-v2.zip` (`a0579b31...`) → verified `group_039_7fbdb1f91cf8` (`manifest aca6d5c4...`, `state ecd2f81e...`). *Disclosed:* original pre-v2 `Aleph-10M` archive was lost prior to this study; replacement v2 IS BabyGoblin's actual 100M lineage.
+- **Matched continuation (`steps 40..383`, `344` updates, `90,000,000` new pos, `89,790,982` new labels):** `stage_100m` (`index 194a8b0f...`, `replay 41a18f99...`), SmolLM2 tokenizer (`9ca9acdd...`), exact per-step `positions`, `labels`, and `lr` verified identical across **all 344 updates**.
+- **Schedule traces verified (`receipts/schedule_trace_{direct,a2_full100m}.json`):**
+  - Direct (`4c336a2028d5`): `[0, 1..10, 1..10, 11, 12, 13]` — 24 visits, 20 core, distance `10`, shared `id()` verified.
+  - A2 (`096177709728`): `[0, 1..5, 1..5, 6..10, 6..10, 11, 12, 13]` — 24 visits, 20 core, distance `5`, shared `id()` verified.
+- **Hardware & contention disclaimer (do NOT compare wall times):**
+  - Direct (`steps 40..383`): 1× Google Cloud TPU v5e-1 (`4.848` compute hrs). Weights-only export on `AlephFunk/aleph-direct-a-100m-v1` (`llama24` `c8d2dc57...`, `3,347,280,432 B`; resumable step-383 optimizer dir absent on HF).
+  - A2 (`steps 40..383`): RTX 5080 Laptop (`40..47`, `peak 6.96 GB`) → Hyperstack `A100-80G-PCIe` (`48..97`, `peak 47.74 GB`, step-48 parity `|Δloss|=0.000027`) → RTX 5080 Laptop (`98..383`, `peak 6.72 GB`, intermittent co-resident jobs). Resumable checkpoint backed up on private HF: `runs/babygoblin_a2_stage100m/a2_hbm80/group_0383_1bee3a2213a5` (`a537f7f6...`); execution-order `llama24` `c9f3fc47...` (`3,347,280,400 B`).
+- **Warmstart caveat:** A2 started from the verified 10M Direct checkpoint (`group_039_7fbdb1f91cf8`), so steps `1..39` ran Direct and steps `40..383` diverged to A2 vs Direct.
 
-## 2. Exact Verification & Schedule Trace
+## 2. Training Trajectory (`344` updates, `steps 40..383`)
 
-- **Cross-backend parity (Direct vs. published TPU v5e-1 `stage_100m` receipt):** matched across **all 8 steps `40..47`** within **`<=0.000138 nats`** (e.g., step 40: `8.644071` vs `8.643974`, `gnorm 5.1275` vs `5.1244`).
-- **CPU unit parity (`test_schedule_parity.py`):** Direct exact vs untouched `c47d40dc:colab10m_xla.py` `|dloss|=0.00e+00`; unrolled `llama24/` export parity for **both** Direct and A2 `|dloss|=0.00e+00`.
-- **Instrumented runtime traces** (`receipts/schedule_trace_{direct,a2}.json`):
-  - Direct (`sha=4c336a2028d5`): `[0, 1..10, 1..10, 11, 12, 13]` — 24 visits, 20 core visits, distance = `10`, shared tensor `id()` verified.
-  - A2 (`sha=3308a1c81c2c`): `[0, 1..5, 1..5, 6..10, 6..10, 11, 12, 13]` — 24 visits, 20 core visits, distance = `5`, shared tensor `id()` verified.
+| Metric | Direct (`P1(A5B5)^2Y2D1`) | A2 (`P1A5^2B5^2Y2D1`) | `A2 − Direct` |
+|---|---:|---:|---:|
+| Step wins across all 344 updates | `104 / 344` | **`240 / 344`** | mean **`−0.004912`** |
+| Last 50 steps (`334..383`) | `18 / 50` | **`32 / 50`** | mean `−0.000857` |
+| Last 20 steps (`364..383`) | **`11 / 20`** | `9 / 20` | mean **`+0.009395`** |
+| Final full group (`g=382`, 262,144 pos) | `4.486495` | **`4.481673`** | `−0.004822` |
+| Final partial group (`g=383`, 84,608 pos) | **`4.967317`** | `4.994751` | `+0.027434` |
+| Minimum group loss | `4.056733` | **`4.033188`** | `−0.023545` |
 
-## 3. Held-Out `dev_panel` (`16` packs/lane = `131,072` pos, exact target UTF-8 bytes)
+## 3. Held-Out Disjoint `dev_panel` (`1,006,090` pos / `1,003,191` labels / `3,841,735` target bytes)
 
-| Step | Cumul. Pos | Direct `nll` (`nats/B`) | A2 `nll` (`nats/B`) | `A2 − Direct` (nats) | Direct PPL | A2 PPL |
-|---:|---:|---:|---:|---:|---:|---:|
-| 39 (0-shot swap) | 10,000,000 | `8.682072` (`2.322272`) | **`8.678227`** (`2.321244`) | **`−0.003845`** | 5896.3 | **5873.6** |
-| 43 | 11,048,576 | `8.372556` (`2.239483`) | **`8.366916`** (`2.237975`) | **`−0.005640`** | 4326.7 | **4302.3** |
-| 47 | 12,097,152 | `8.133475` (`2.175534`) | **`8.127414`** (`2.173913`) | **`−0.006061`** | 3406.6 | **3386.0** |
+| Slice | Direct `nll` (`nats/B`, PPL) | A2 `nll` (`nats/B`, PPL) | `A2 − Direct` (`nats`) | Edge |
+|---|---:|---:|---:|---|
+| **Overall** | `4.547087` (`1.187379`, `94.36`) | **`4.542475`** (`1.186175`, **`93.92`**) | **`−0.004612`** | Tiny A2 |
+| `code_tests` (`248,804` lbl) | `2.072855` (`0.688220`, `7.95`) | **`2.030694`** (`0.674221`, **`7.62`**) | **`−0.042161`** | **A2** |
+| `informal_math` (`250,128` lbl) | `4.813053` (`1.468461`, `123.11`) | **`4.792384`** (`1.462154`, **`120.59`**) | **`−0.020669`** | **A2** |
+| `educational_reference` (`255,196` lbl) | **`5.353811`** (`1.262622`, `211.41`) | `5.354773` (`1.262849`, `211.62`) | `+0.000962` | Tie |
+| `scientific_papers` (`249,063` lbl) | **`5.925055`** (`1.239629`, **`374.30`**) | `5.968369` (`1.248692`, `390.87`) | **`+0.043314`** | **Direct** |
 
-Step-47 per-lane deltas (`A2 − Direct`, nats / `nats/B`): `code_tests` `−0.013078` (`−0.004338`), `educational_reference` `−0.005154` (`−0.001294`), `informal_math` `−0.002943` (`−0.000924`), `scientific_papers` `−0.003086` (`−0.000647`). Training updates: A2 won **7/8** steps (`g=040, 042..047`; Direct edged `g=041` by `0.000674`).
+*Direct `nats/B` computed from published `stage_100m_tpu_v5e1_dev_eval.json` NLL using the exact same `3,841,735` packed target UTF-8 bytes.*
 
-## 4. Frozen GoblinBench v5 (Exact BF16 Unrolled `llama24/`, Greedy `T=0`, Offline)
+## 4. Frozen GoblinBench v5 (`llama24/` BF16, Greedy `T=0`, Offline)
 
-Manifests frozen prior to scoring ([frozen_goblinbench_manifest.json](frozen_goblinbench_manifest.json)): `dev8` `6d2d2686...`, `public_test_32` `2bf16528...`, `specialist_16` `5387e786...`.
+Frozen manifests ([frozen_goblinbench_manifest.json](frozen_goblinbench_manifest.json)): `dev8` `6d2d2686...`, `public_test_32` `2bf16528...`, `specialist_16` `5387e786...`.
 
-- **`specialist_16` exact greedy success:** Direct **`0/16`** (`0/8` math, `0/8` action) vs A2 **`0/16`** (`0/8` math, `0/8` action) → **`0 A2 / 0 Direct / 16 ties`**. (Expected for raw pretrain: even raw Aleph-A-1B at ~3B tokens scored `1/16`.)
+- **`specialist_16` exact greedy behavior:** **True exact score is `0/16` vs `0/16` (16 ties).** *Audit note:* the automated substring scorer flagged A2 `math_08` (`gold='1'`) as `True` (`1/16 vs 0/16`), but manual inspection revealed a spurious prefix match inside degenerate repetition (`' 10000000000000000...'`; Direct output `'}\n\nThe 9-9-9-9-...'`). Raw pretrain at 100M still fails formatting/stopping identically in both arms.
 - **Task-document likelihood (`nats/byte`, lower is better; `README.md + candidate.py + public_cases.json`):**
-  - `dev8` (`8,755` tokens, `29,555` bytes): **5 A2 / 3 Direct / 0 ties** (`2.532416` vs `2.534525 nats/B`, `−0.002109`).
-  - `public_test_32` (`36,018` tokens, `121,093` bytes): **21 A2 / 11 Direct / 0 ties** (`2.523953` vs `2.525881 nats/B`, `−0.001928`).
+  - `dev8` (`8,755` tok, `29,555` B): Direct **`5.791527` (`1.715609 nats/B`)** vs A2 `5.802250` (`1.718785 nats/B`), `A2 − Direct = +0.010723 nats` (`+0.003176 nats/B`); paired **`4 A2 / 4 Direct / 0 ties`**.
+  - `public_test_32` (`36,018` tok, `121,093` B): Direct **`5.757832` (`1.712614 nats/B`)** vs A2 `5.774186` (`1.717478 nats/B`), `A2 − Direct = +0.016354 nats` (`+0.004864 nats/B`); paired **`15 A2 / 17 Direct / 0 ties`**.
 
-| Family | `dev8` (A2 / Dir / Tie) | `public_test_32` (A2 / Dir / Tie) | Consistent Winner |
+| Family | `dev8` (A2 / Dir / Tie) | `public_test_32` (A2 / Dir / Tie) | 100M Winner |
 |---|---:|---:|---|
-| `budget_allocation` | **1 / 0 / 0** | **4 / 0 / 0** | **A2 (5/5)** |
-| `certificate_recovery` | **1 / 0 / 0** | **4 / 0 / 0** | **A2 (5/5)** |
-| `checkpoint_identity` | **1 / 0 / 0** | **4 / 0 / 0** | **A2 (5/5)** |
 | `retention_guard` | **1 / 0 / 0** | **4 / 0 / 0** | **A2 (5/5)** |
+| `root_statistics` | **1 / 0 / 0** | **4 / 0 / 0** | **A2 (5/5)** *(flipped from 0/5 at 12.1M)* |
 | `split_custody` | **1 / 0 / 0** | **4 / 0 / 0** | **A2 (5/5)** |
-| `lora_update` | 0 / **1** / 0 | 1 / **3** / 0 | Direct (4/5) |
+| `budget_allocation` | **1 / 0 / 0** | **3 / 1 / 0** | **A2 (4/5)** |
+| `certificate_recovery` | 0 / **1** / 0 | 0 / **4** / 0 | **Direct (5/5)** *(flipped from 0/5 at 12.1M)* |
+| `checkpoint_identity` | 0 / **1** / 0 | 0 / **4** / 0 | **Direct (5/5)** *(flipped from 0/5 at 12.1M)* |
+| `lora_update` | 0 / **1** / 0 | 0 / **4** / 0 | **Direct (5/5)** |
 | `recurrent_state` | 0 / **1** / 0 | 0 / **4** / 0 | **Direct (5/5)** |
-| `root_statistics` | 0 / **1** / 0 | 0 / **4** / 0 | **Direct (5/5)** |
 
-**Family-split observation:** Every single family keeps the exact same winner across `dev8` and `public_test_32`. Notably, **Direct won 5/5 on `recurrent_state` and `root_statistics`**, while **A2 swept 5/5 on five custody/budget/verification families**.
+## 5. Early Screen vs. Full 100M (Why Stopping at 12.1M Would Have Misled)
 
-## 5. Contention & Next Step
+| Checkpoint | `dev_panel` `A2 − Direct` | GB-V5 `dev8` (A2/Dir) | GB-V5 `pub32` (A2/Dir) | GB-V5 `pub32` `A2 − Direct` (`nats/B`) |
+|---|---:|---:|---:|---:|
+| `12.1M` (`step 47`, 16 packs/lane) | `−0.006061 nats` (`4/4` lanes A2) | `5 / 3` | `21 / 11` | `−0.001928` (A2) |
+| **`100.0M` (`step 383`, full panel)** | `−0.004612 nats` (`2/4` lanes A2) | **`4 / 4`** | **`15 / 17`** | **`+0.004864` (Direct)** |
 
-- **Wall-time disclaimer:** Both arms experienced intermittent co-resident GPU jobs (including a `4,258 MiB` system-RAM spill by an external `longctx` eval during A2 `g=044..045`). Recorded walls (`3131.52s` Direct, `3240.83s` A2) are **not** comparable as an architectural speed ratio.
-- **Recommendation:** This single-seed, warmstarted, 2.1M-continuation screen shows a **consistent loss-only edge for A2 (`−0.006 nats`, 26/40 GB-V5 likelihood wins)** with **0/16 behavioral signal on both raw arms**. To test whether A2 translates into task success at 100M, run the staged `train_a2_stage100m.py` through step 383 on a free Colab `G4`/`A100` (or `V5E1` once the active TPU finishes), apply an **identical fixed SFT recipe** to both 100M arms before scoring GB-V5 behavior, and confirm on **fresh paired seeds from step 0** before scaling (per `2026-12-20_aleph_loop_tournament.md`).
+## 6. Recommendation
+
+1. **Keep Direct as the reference architecture** — one seed at 100M shows a clean domain trade-off (`code_tests`/`informal_math` vs `scientific_papers`/GB-V5 likelihood) and **zero true behavioral gain (`0/16` vs `0/16`)**.
+2. **Test SFT-unlocked behavior before discarding A2 for code/math:** apply an **identical fixed SFT recipe** to both 100M `llama24` exports (`c8d2dc57...` vs `c9f3fc47...`) and rescore frozen GB-V5 (`dev8`, `public_test_32`, `specialist_16`) to check whether A2's `−0.042 nats` `code_tests` and `−0.021 nats` `informal_math` gains translate into task success.
+3. **Require fresh paired seeds from step 0** before making any scaling decision beyond 100M.
