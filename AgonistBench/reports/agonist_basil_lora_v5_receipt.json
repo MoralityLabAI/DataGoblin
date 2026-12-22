@@ -1,0 +1,79 @@
+{
+  "schema": "agonist_bench.basil_agonist_v5_train.v1",
+  "captured_utc": "2026-12-22T17:36:45Z",
+  "init_lora": "agonist_basil_lora_v2.safetensors",
+  "dedicated_typed_action_only": true,
+  "class_balanced_ops": 7,
+  "permuted_item_indices": true,
+  "trainable_params": 11108352,
+  "train_examples": 448,
+  "val_examples": 70,
+  "epochs": 5,
+  "val_duo_before": 2.29973,
+  "val_duo_after": 0.0626,
+  "probe_before": {
+    "n": 35,
+    "valid_json_rate": 0.0,
+    "op_acc": 0.0,
+    "idx_acc": 0.0,
+    "exact_acc": 0.0,
+    "pred_op_hist": {},
+    "pred_idx_hist": {},
+    "distinct_ops_predicted": 0
+  },
+  "probe_after": {
+    "n": 70,
+    "valid_json_rate": 1.0,
+    "op_acc": 0.3,
+    "idx_acc": 0.2,
+    "exact_acc": 0.0571,
+    "pred_op_hist": {
+      "bank": 45,
+      "probe": 2,
+      "repair": 15,
+      "resolve": 8
+    },
+    "pred_idx_hist": {
+      "1": 16,
+      "2": 3,
+      "3": 24,
+      "4": 27
+    },
+    "distinct_ops_predicted": 4
+  },
+  "peak_vram_mib": 2570.0,
+  "wall_s": 1293.1,
+  "npu_dir": "npu_models_v5/basil-1b-npu",
+  "epoch_logs": [
+    {
+      "epoch": 1,
+      "train_duo_ce": 0.66687,
+      "val_duo_ce": 0.09387,
+      "opt_step": 112
+    },
+    {
+      "epoch": 2,
+      "train_duo_ce": 0.30855,
+      "val_duo_ce": 0.0696,
+      "opt_step": 224
+    },
+    {
+      "epoch": 3,
+      "train_duo_ce": 0.24005,
+      "val_duo_ce": 0.06948,
+      "opt_step": 336
+    },
+    {
+      "epoch": 4,
+      "train_duo_ce": 0.25265,
+      "val_duo_ce": 0.06369,
+      "opt_step": 448
+    },
+    {
+      "epoch": 5,
+      "train_duo_ce": 0.22203,
+      "val_duo_ce": 0.0626,
+      "opt_step": 560
+    }
+  ]
+}
