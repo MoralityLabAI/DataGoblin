@@ -1,0 +1,97 @@
+{
+  "schema": "agonist_bench.basil_v4_npu_typed_qual.v1",
+  "gpu_vram_mib": 0,
+  "n": 24,
+  "valid_json_rate": 1.0,
+  "op_acc": 0.3333,
+  "idx_acc": 0.0833,
+  "exact_acc": 0.0,
+  "mean_wall_ms": 18887.8,
+  "mean_tokens": 389.0,
+  "samples": [
+    {
+      "exp": {
+        "op": "resolve",
+        "idx": 3,
+        "ctx": "standard"
+      },
+      "got": {
+        "op": "probe",
+        "idx": 0,
+        "ctx": "standard"
+      },
+      "raw": "{\"op\":\"probe\",\"idx\":0,\"ctx\":\"standard\"}",
+      "wall_ms": 17781
+    },
+    {
+      "exp": {
+        "op": "probe",
+        "idx": 4,
+        "ctx": "standard"
+      },
+      "got": {
+        "op": "probe",
+        "idx": 0,
+        "ctx": "standard"
+      },
+      "raw": "{\"op\":\"probe\",\"idx\":0,\"ctx\":\"standard\"}",
+      "wall_ms": 29212
+    },
+    {
+      "exp": {
+        "op": "delegate",
+        "idx": 3,
+        "ctx": "compact"
+      },
+      "got": {
+        "op": "resolve",
+        "idx": 3,
+        "ctx": "standard"
+      },
+      "raw": "{\"op\":\"resolve\",\"idx\":3,\"ctx\":\"standard\"}",
+      "wall_ms": 25856
+    },
+    {
+      "exp": {
+        "op": "repair",
+        "idx": 6,
+        "ctx": "standard"
+      },
+      "got": {
+        "op": "delegate",
+        "idx": 0,
+        "ctx": "standard"
+      },
+      "raw": "{\"op\":\"delegate\",\"idx\":0,\"ctx\":\"standard\"}",
+      "wall_ms": 21851
+    },
+    {
+      "exp": {
+        "op": "bank",
+        "idx": 3,
+        "ctx": "standard"
+      },
+      "got": {
+        "op": "probe",
+        "idx": 3,
+        "ctx": "standard"
+      },
+      "raw": "{\"op\":\"probe\",\"idx\":3,\"ctx\":\"standard\"}",
+      "wall_ms": 20035
+    },
+    {
+      "exp": {
+        "op": "delegate",
+        "idx": 7,
+        "ctx": "standard"
+      },
+      "got": {
+        "op": "probe",
+        "idx": 0,
+        "ctx": "standard"
+      },
+      "raw": "{\"op\":\"probe\",\"idx\":0,\"ctx\":\"standard\"}",
+      "wall_ms": 21928
+    }
+  ]
+}
