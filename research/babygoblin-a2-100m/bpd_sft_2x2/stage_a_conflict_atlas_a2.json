@@ -1,0 +1,2339 @@
+{
+  "schema": "babygoblin.bpd_conflict_atlas_2x2.v1",
+  "arm": "a2",
+  "schedule": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "visit_pairs": {
+    "1": [
+      1,
+      6
+    ],
+    "2": [
+      2,
+      7
+    ],
+    "3": [
+      3,
+      8
+    ],
+    "4": [
+      4,
+      9
+    ],
+    "5": [
+      5,
+      10
+    ],
+    "6": [
+      11,
+      16
+    ],
+    "7": [
+      12,
+      17
+    ],
+    "8": [
+      13,
+      18
+    ],
+    "9": [
+      14,
+      19
+    ],
+    "10": [
+      15,
+      20
+    ]
+  },
+  "base_model_sha256": "c9f3fc4728fc5e443d16b9ed14f770fdc33fa2a4849e53f9318039448c6fd2ce",
+  "n_research_train_seqs": 8,
+  "n_retention_train_seqs": 8,
+  "global_mean_res_v1_v2_cos": 0.6784,
+  "global_mean_ret_v1_v2_cos": 0.6825,
+  "global_mean_cross_task_v1": 0.4693,
+  "global_mean_cross_task_v2": 0.4334,
+  "neg_res_v1_v2_frac": 0.0,
+  "neg_cross_task_modules_count": 0,
+  "top_10_conflict_modules": [
+    {
+      "physical_block": 1,
+      "proj": "q_proj",
+      "visit_1": 1,
+      "visit_2": 6,
+      "research_v1_v2_cos": 0.0314,
+      "retention_v1_v2_cos": 0.0583,
+      "mean_pass_cos": 0.0448,
+      "conflict_score": 0.9552,
+      "cross_task_cos_v1": 0.2652,
+      "cross_task_cos_v2": 0.4235,
+      "res_grad_norms": [
+        0.019,
+        0.0016
+      ],
+      "ret_grad_norms": [
+        0.015,
+        0.0018
+      ]
+    },
+    {
+      "physical_block": 1,
+      "proj": "o_proj",
+      "visit_1": 1,
+      "visit_2": 6,
+      "research_v1_v2_cos": 0.0368,
+      "retention_v1_v2_cos": 0.1118,
+      "mean_pass_cos": 0.0743,
+      "conflict_score": 0.9257,
+      "cross_task_cos_v1": 0.6741,
+      "cross_task_cos_v2": 0.6478,
+      "res_grad_norms": [
+        0.1453,
+        0.0328
+      ],
+      "ret_grad_norms": [
+        0.128,
+        0.0409
+      ]
+    },
+    {
+      "physical_block": 1,
+      "proj": "k_proj",
+      "visit_1": 1,
+      "visit_2": 6,
+      "research_v1_v2_cos": 0.058,
+      "retention_v1_v2_cos": 0.1693,
+      "mean_pass_cos": 0.1137,
+      "conflict_score": 0.8863,
+      "cross_task_cos_v1": 0.39,
+      "cross_task_cos_v2": 0.4165,
+      "res_grad_norms": [
+        0.0252,
+        0.0015
+      ],
+      "ret_grad_norms": [
+        0.0249,
+        0.0017
+      ]
+    },
+    {
+      "physical_block": 2,
+      "proj": "o_proj",
+      "visit_1": 2,
+      "visit_2": 7,
+      "research_v1_v2_cos": 0.3508,
+      "retention_v1_v2_cos": -0.0442,
+      "mean_pass_cos": 0.1533,
+      "conflict_score": 0.8467,
+      "cross_task_cos_v1": 0.6087,
+      "cross_task_cos_v2": 0.465,
+      "res_grad_norms": [
+        0.0675,
+        0.0214
+      ],
+      "ret_grad_norms": [
+        0.059,
+        0.0184
+      ]
+    },
+    {
+      "physical_block": 1,
+      "proj": "v_proj",
+      "visit_1": 1,
+      "visit_2": 6,
+      "research_v1_v2_cos": 0.29,
+      "retention_v1_v2_cos": 0.1595,
+      "mean_pass_cos": 0.2247,
+      "conflict_score": 0.7753,
+      "cross_task_cos_v1": 0.7359,
+      "cross_task_cos_v2": 0.6667,
+      "res_grad_norms": [
+        0.1727,
+        0.0504
+      ],
+      "ret_grad_norms": [
+        0.2025,
+        0.0565
+      ]
+    },
+    {
+      "physical_block": 1,
+      "proj": "up_proj",
+      "visit_1": 1,
+      "visit_2": 6,
+      "research_v1_v2_cos": 0.3326,
+      "retention_v1_v2_cos": 0.3435,
+      "mean_pass_cos": 0.3381,
+      "conflict_score": 0.6619,
+      "cross_task_cos_v1": 0.544,
+      "cross_task_cos_v2": 0.4309,
+      "res_grad_norms": [
+        0.0376,
+        0.011
+      ],
+      "ret_grad_norms": [
+        0.0348,
+        0.0098
+      ]
+    },
+    {
+      "physical_block": 1,
+      "proj": "gate_proj",
+      "visit_1": 1,
+      "visit_2": 6,
+      "research_v1_v2_cos": 0.3618,
+      "retention_v1_v2_cos": 0.3802,
+      "mean_pass_cos": 0.371,
+      "conflict_score": 0.629,
+      "cross_task_cos_v1": 0.5628,
+      "cross_task_cos_v2": 0.4376,
+      "res_grad_norms": [
+        0.0371,
+        0.0121
+      ],
+      "ret_grad_norms": [
+        0.0356,
+        0.0111
+      ]
+    },
+    {
+      "physical_block": 1,
+      "proj": "down_proj",
+      "visit_1": 1,
+      "visit_2": 6,
+      "research_v1_v2_cos": 0.3604,
+      "retention_v1_v2_cos": 0.3903,
+      "mean_pass_cos": 0.3753,
+      "conflict_score": 0.6247,
+      "cross_task_cos_v1": 0.3898,
+      "cross_task_cos_v2": 0.4481,
+      "res_grad_norms": [
+        0.0293,
+        0.0112
+      ],
+      "ret_grad_norms": [
+        0.0281,
+        0.0095
+      ]
+    },
+    {
+      "physical_block": 2,
+      "proj": "q_proj",
+      "visit_1": 2,
+      "visit_2": 7,
+      "research_v1_v2_cos": 0.4175,
+      "retention_v1_v2_cos": 0.4073,
+      "mean_pass_cos": 0.4124,
+      "conflict_score": 0.5876,
+      "cross_task_cos_v1": 0.25,
+      "cross_task_cos_v2": 0.2895,
+      "res_grad_norms": [
+        0.0104,
+        0.0032
+      ],
+      "ret_grad_norms": [
+        0.0081,
+        0.0025
+      ]
+    },
+    {
+      "physical_block": 2,
+      "proj": "v_proj",
+      "visit_1": 2,
+      "visit_2": 7,
+      "research_v1_v2_cos": 0.4593,
+      "retention_v1_v2_cos": 0.4685,
+      "mean_pass_cos": 0.4639,
+      "conflict_score": 0.5361,
+      "cross_task_cos_v1": 0.6146,
+      "cross_task_cos_v2": 0.6627,
+      "res_grad_norms": [
+        0.0692,
+        0.0363
+      ],
+      "ret_grad_norms": [
+        0.0975,
+        0.0421
+      ]
+    }
+  ],
+  "bottom_5_conflict_modules": [
+    {
+      "physical_block": 10,
+      "proj": "k_proj",
+      "visit_1": 15,
+      "visit_2": 20,
+      "research_v1_v2_cos": 0.8742,
+      "retention_v1_v2_cos": 0.846,
+      "mean_pass_cos": 0.8601,
+      "conflict_score": 0.1399,
+      "cross_task_cos_v1": 0.3671,
+      "cross_task_cos_v2": 0.3598,
+      "res_grad_norms": [
+        0.0014,
+        0.0016
+      ],
+      "ret_grad_norms": [
+        0.0014,
+        0.0014
+      ]
+    },
+    {
+      "physical_block": 9,
+      "proj": "up_proj",
+      "visit_1": 14,
+      "visit_2": 19,
+      "research_v1_v2_cos": 0.8601,
+      "retention_v1_v2_cos": 0.8625,
+      "mean_pass_cos": 0.8613,
+      "conflict_score": 0.1387,
+      "cross_task_cos_v1": 0.3024,
+      "cross_task_cos_v2": 0.2906,
+      "res_grad_norms": [
+        0.0072,
+        0.007
+      ],
+      "ret_grad_norms": [
+        0.0062,
+        0.0058
+      ]
+    },
+    {
+      "physical_block": 10,
+      "proj": "down_proj",
+      "visit_1": 15,
+      "visit_2": 20,
+      "research_v1_v2_cos": 0.8749,
+      "retention_v1_v2_cos": 0.8639,
+      "mean_pass_cos": 0.8694,
+      "conflict_score": 0.1306,
+      "cross_task_cos_v1": 0.3714,
+      "cross_task_cos_v2": 0.3376,
+      "res_grad_norms": [
+        0.0079,
+        0.008
+      ],
+      "ret_grad_norms": [
+        0.0066,
+        0.0064
+      ]
+    },
+    {
+      "physical_block": 10,
+      "proj": "v_proj",
+      "visit_1": 15,
+      "visit_2": 20,
+      "research_v1_v2_cos": 0.8595,
+      "retention_v1_v2_cos": 0.8986,
+      "mean_pass_cos": 0.8791,
+      "conflict_score": 0.1209,
+      "cross_task_cos_v1": 0.6286,
+      "cross_task_cos_v2": 0.5495,
+      "res_grad_norms": [
+        0.0184,
+        0.0159
+      ],
+      "ret_grad_norms": [
+        0.0196,
+        0.0155
+      ]
+    },
+    {
+      "physical_block": 10,
+      "proj": "up_proj",
+      "visit_1": 15,
+      "visit_2": 20,
+      "research_v1_v2_cos": 0.8777,
+      "retention_v1_v2_cos": 0.8857,
+      "mean_pass_cos": 0.8817,
+      "conflict_score": 0.1183,
+      "cross_task_cos_v1": 0.457,
+      "cross_task_cos_v2": 0.4169,
+      "res_grad_norms": [
+        0.009,
+        0.008
+      ],
+      "ret_grad_norms": [
+        0.0081,
+        0.0069
+      ]
+    }
+  ],
+  "bpd_gate_stats": {
+    "n_modules": 168,
+    "mean": 1.0,
+    "std": 0.230721,
+    "min": 0.727746,
+    "max": 1.712746,
+    "l1": 168.0,
+    "l2": 13.301993,
+    "entropy": 5.098951,
+    "norm_entropy": 0.995118,
+    "frac_below_0_7": 0.0,
+    "frac_above_1_3": 0.0952
+  },
+  "shuffled_gate_stats": {
+    "n_modules": 168,
+    "mean": 1.0,
+    "std": 0.230721,
+    "min": 0.727746,
+    "max": 1.712746,
+    "l1": 168.0,
+    "l2": 13.301993,
+    "entropy": 5.098951,
+    "norm_entropy": 0.995118,
+    "frac_below_0_7": 0.0,
+    "frac_above_1_3": 0.0952
+  },
+  "bpd_vs_shuffled_pearson": -0.05762,
+  "stage_b_gate_stats": {
+    "n_modules": 168,
+    "mean": 1.0,
+    "std": 0.230721,
+    "min": 0.727746,
+    "max": 1.712746,
+    "l1": 168.0,
+    "l2": 13.301993,
+    "entropy": 5.098951,
+    "norm_entropy": 0.995118,
+    "frac_below_0_7": 0.0,
+    "frac_above_1_3": 0.0952
+  },
+  "stage_b_damped_modules": [],
+  "bpd_gates": {
+    "L00.down_proj": 1.17702168,
+    "L00.gate_proj": 1.17702168,
+    "L00.k_proj": 1.17702168,
+    "L00.o_proj": 1.17702168,
+    "L00.q_proj": 1.17702168,
+    "L00.up_proj": 1.17702168,
+    "L00.v_proj": 1.17702168,
+    "L01.down_proj": 1.32376229,
+    "L01.gate_proj": 1.32888911,
+    "L01.k_proj": 1.6317206,
+    "L01.o_proj": 1.67811923,
+    "L01.q_proj": 1.71274596,
+    "L01.up_proj": 1.36762394,
+    "L01.v_proj": 1.5010105,
+    "L02.down_proj": 1.11916964,
+    "L02.gate_proj": 1.12150429,
+    "L02.k_proj": 1.03691802,
+    "L02.o_proj": 1.58514434,
+    "L02.q_proj": 1.28016354,
+    "L02.up_proj": 1.14276165,
+    "L02.v_proj": 1.21950973,
+    "L03.down_proj": 1.08177753,
+    "L03.gate_proj": 1.02920644,
+    "L03.k_proj": 0.93211484,
+    "L03.o_proj": 1.06892345,
+    "L03.q_proj": 1.12153747,
+    "L03.up_proj": 0.9655505,
+    "L03.v_proj": 1.06178052,
+    "L04.down_proj": 0.95406885,
+    "L04.gate_proj": 0.9463397,
+    "L04.k_proj": 0.92513808,
+    "L04.o_proj": 0.93563432,
+    "L04.q_proj": 0.96912453,
+    "L04.up_proj": 0.91705783,
+    "L04.v_proj": 0.9424231,
+    "L05.down_proj": 0.96129628,
+    "L05.gate_proj": 0.88391149,
+    "L05.k_proj": 0.76546399,
+    "L05.o_proj": 1.00475408,
+    "L05.q_proj": 0.82014554,
+    "L05.up_proj": 0.91026343,
+    "L05.v_proj": 0.94981003,
+    "L06.down_proj": 1.32376229,
+    "L06.gate_proj": 1.32888911,
+    "L06.k_proj": 1.6317206,
+    "L06.o_proj": 1.67811923,
+    "L06.q_proj": 1.71274596,
+    "L06.up_proj": 1.36762394,
+    "L06.v_proj": 1.5010105,
+    "L07.down_proj": 1.11916964,
+    "L07.gate_proj": 1.12150429,
+    "L07.k_proj": 1.03691802,
+    "L07.o_proj": 1.58514434,
+    "L07.q_proj": 1.28016354,
+    "L07.up_proj": 1.14276165,
+    "L07.v_proj": 1.21950973,
+    "L08.down_proj": 1.08177753,
+    "L08.gate_proj": 1.02920644,
+    "L08.k_proj": 0.93211484,
+    "L08.o_proj": 1.06892345,
+    "L08.q_proj": 1.12153747,
+    "L08.up_proj": 0.9655505,
+    "L08.v_proj": 1.06178052,
+    "L09.down_proj": 0.95406885,
+    "L09.gate_proj": 0.9463397,
+    "L09.k_proj": 0.92513808,
+    "L09.o_proj": 0.93563432,
+    "L09.q_proj": 0.96912453,
+    "L09.up_proj": 0.91705783,
+    "L09.v_proj": 0.9424231,
+    "L10.down_proj": 0.96129628,
+    "L10.gate_proj": 0.88391149,
+    "L10.k_proj": 0.76546399,
+    "L10.o_proj": 1.00475408,
+    "L10.q_proj": 0.82014554,
+    "L10.up_proj": 0.91026343,
+    "L10.v_proj": 0.94981003,
+    "L11.down_proj": 0.84241494,
+    "L11.gate_proj": 0.86226655,
+    "L11.k_proj": 0.85297334,
+    "L11.o_proj": 0.85668042,
+    "L11.q_proj": 0.9241875,
+    "L11.up_proj": 0.84544305,
+    "L11.v_proj": 0.87667665,
+    "L12.down_proj": 0.79379146,
+    "L12.gate_proj": 0.80221803,
+    "L12.k_proj": 0.87981824,
+    "L12.o_proj": 0.89865971,
+    "L12.q_proj": 0.90720295,
+    "L12.up_proj": 0.79735657,
+    "L12.v_proj": 0.76105146,
+    "L13.down_proj": 0.78348635,
+    "L13.gate_proj": 0.78440442,
+    "L13.k_proj": 0.82951189,
+    "L13.o_proj": 0.82430937,
+    "L13.q_proj": 0.88084199,
+    "L13.up_proj": 0.78199631,
+    "L13.v_proj": 0.76354554,
+    "L14.down_proj": 0.7674085,
+    "L14.gate_proj": 0.76352337,
+    "L14.k_proj": 0.77007808,
+    "L14.o_proj": 0.84074246,
+    "L14.q_proj": 0.82627956,
+    "L14.up_proj": 0.75176944,
+    "L14.v_proj": 0.75886915,
+    "L15.down_proj": 0.74225913,
+    "L15.gate_proj": 0.76180009,
+    "L15.k_proj": 0.75322342,
+    "L15.o_proj": 0.81165688,
+    "L15.q_proj": 0.77130637,
+    "L15.up_proj": 0.72774555,
+    "L15.v_proj": 0.73083283,
+    "L16.down_proj": 0.84241494,
+    "L16.gate_proj": 0.86226655,
+    "L16.k_proj": 0.85297334,
+    "L16.o_proj": 0.85668042,
+    "L16.q_proj": 0.9241875,
+    "L16.up_proj": 0.84544305,
+    "L16.v_proj": 0.87667665,
+    "L17.down_proj": 0.79379146,
+    "L17.gate_proj": 0.80221803,
+    "L17.k_proj": 0.87981824,
+    "L17.o_proj": 0.89865971,
+    "L17.q_proj": 0.90720295,
+    "L17.up_proj": 0.79735657,
+    "L17.v_proj": 0.76105146,
+    "L18.down_proj": 0.78348635,
+    "L18.gate_proj": 0.78440442,
+    "L18.k_proj": 0.82951189,
+    "L18.o_proj": 0.82430937,
+    "L18.q_proj": 0.88084199,
+    "L18.up_proj": 0.78199631,
+    "L18.v_proj": 0.76354554,
+    "L19.down_proj": 0.7674085,
+    "L19.gate_proj": 0.76352337,
+    "L19.k_proj": 0.77007808,
+    "L19.o_proj": 0.84074246,
+    "L19.q_proj": 0.82627956,
+    "L19.up_proj": 0.75176944,
+    "L19.v_proj": 0.75886915,
+    "L20.down_proj": 0.74225913,
+    "L20.gate_proj": 0.76180009,
+    "L20.k_proj": 0.75322342,
+    "L20.o_proj": 0.81165688,
+    "L20.q_proj": 0.77130637,
+    "L20.up_proj": 0.72774555,
+    "L20.v_proj": 0.73083283,
+    "L21.down_proj": 1.17702168,
+    "L21.gate_proj": 1.17702168,
+    "L21.k_proj": 1.17702168,
+    "L21.o_proj": 1.17702168,
+    "L21.q_proj": 1.17702168,
+    "L21.up_proj": 1.17702168,
+    "L21.v_proj": 1.17702168,
+    "L22.down_proj": 1.17702168,
+    "L22.gate_proj": 1.17702168,
+    "L22.k_proj": 1.17702168,
+    "L22.o_proj": 1.17702168,
+    "L22.q_proj": 1.17702168,
+    "L22.up_proj": 1.17702168,
+    "L22.v_proj": 1.17702168,
+    "L23.down_proj": 1.17702168,
+    "L23.gate_proj": 1.17702168,
+    "L23.k_proj": 1.17702168,
+    "L23.o_proj": 1.17702168,
+    "L23.q_proj": 1.17702168,
+    "L23.up_proj": 1.17702168,
+    "L23.v_proj": 1.17702168
+  },
+  "shuffled_gates": {
+    "L00.down_proj": 0.92513808,
+    "L00.gate_proj": 0.76546399,
+    "L00.k_proj": 0.86226655,
+    "L00.o_proj": 1.17702168,
+    "L00.q_proj": 0.9655505,
+    "L00.up_proj": 0.89865971,
+    "L00.v_proj": 0.9241875,
+    "L01.down_proj": 1.17702168,
+    "L01.gate_proj": 0.82014554,
+    "L01.k_proj": 0.7674085,
+    "L01.o_proj": 0.75322342,
+    "L01.q_proj": 0.89865971,
+    "L01.up_proj": 0.90720295,
+    "L01.v_proj": 0.86226655,
+    "L02.down_proj": 0.9424231,
+    "L02.gate_proj": 0.73083283,
+    "L02.k_proj": 0.85297334,
+    "L02.o_proj": 1.17702168,
+    "L02.q_proj": 0.84544305,
+    "L02.up_proj": 0.76352337,
+    "L02.v_proj": 0.94981003,
+    "L03.down_proj": 0.76105146,
+    "L03.gate_proj": 0.93211484,
+    "L03.k_proj": 1.17702168,
+    "L03.o_proj": 0.82627956,
+    "L03.q_proj": 0.96129628,
+    "L03.up_proj": 1.12153747,
+    "L03.v_proj": 0.90720295,
+    "L04.down_proj": 0.79735657,
+    "L04.gate_proj": 0.82430937,
+    "L04.k_proj": 1.12150429,
+    "L04.o_proj": 0.77130637,
+    "L04.q_proj": 0.72774555,
+    "L04.up_proj": 0.96129628,
+    "L04.v_proj": 0.82951189,
+    "L05.down_proj": 0.80221803,
+    "L05.gate_proj": 0.76105146,
+    "L05.k_proj": 1.00475408,
+    "L05.o_proj": 0.79379146,
+    "L05.q_proj": 0.9424231,
+    "L05.up_proj": 0.77007808,
+    "L05.v_proj": 0.76180009,
+    "L06.down_proj": 0.80221803,
+    "L06.gate_proj": 0.78348635,
+    "L06.k_proj": 0.79379146,
+    "L06.o_proj": 1.58514434,
+    "L06.q_proj": 1.17702168,
+    "L06.up_proj": 1.17702168,
+    "L06.v_proj": 1.17702168,
+    "L07.down_proj": 1.17702168,
+    "L07.gate_proj": 0.88084199,
+    "L07.k_proj": 0.82627956,
+    "L07.o_proj": 1.02920644,
+    "L07.q_proj": 0.81165688,
+    "L07.up_proj": 1.17702168,
+    "L07.v_proj": 0.77007808,
+    "L08.down_proj": 1.17702168,
+    "L08.gate_proj": 1.02920644,
+    "L08.k_proj": 0.76180009,
+    "L08.o_proj": 0.7674085,
+    "L08.q_proj": 0.82951189,
+    "L08.up_proj": 1.06178052,
+    "L08.v_proj": 1.36762394,
+    "L09.down_proj": 0.87981824,
+    "L09.gate_proj": 0.92513808,
+    "L09.k_proj": 0.93563432,
+    "L09.o_proj": 0.75176944,
+    "L09.q_proj": 0.76546399,
+    "L09.up_proj": 1.11916964,
+    "L09.v_proj": 1.32888911,
+    "L10.down_proj": 1.67811923,
+    "L10.gate_proj": 1.17702168,
+    "L10.k_proj": 1.36762394,
+    "L10.o_proj": 0.9463397,
+    "L10.q_proj": 0.72774555,
+    "L10.up_proj": 0.75176944,
+    "L10.v_proj": 1.21950973,
+    "L11.down_proj": 0.91026343,
+    "L11.gate_proj": 0.95406885,
+    "L11.k_proj": 1.32376229,
+    "L11.o_proj": 0.91026343,
+    "L11.q_proj": 1.71274596,
+    "L11.up_proj": 0.73083283,
+    "L11.v_proj": 1.21950973,
+    "L12.down_proj": 0.94981003,
+    "L12.gate_proj": 0.78348635,
+    "L12.k_proj": 1.06892345,
+    "L12.o_proj": 1.67811923,
+    "L12.q_proj": 1.08177753,
+    "L12.up_proj": 0.78440442,
+    "L12.v_proj": 0.78199631,
+    "L13.down_proj": 1.28016354,
+    "L13.gate_proj": 1.12153747,
+    "L13.k_proj": 0.76352337,
+    "L13.o_proj": 1.58514434,
+    "L13.q_proj": 0.81165688,
+    "L13.up_proj": 0.82014554,
+    "L13.v_proj": 1.17702168,
+    "L14.down_proj": 0.87667665,
+    "L14.gate_proj": 1.6317206,
+    "L14.k_proj": 0.77130637,
+    "L14.o_proj": 1.12150429,
+    "L14.q_proj": 1.6317206,
+    "L14.up_proj": 1.14276165,
+    "L14.v_proj": 1.00475408,
+    "L15.down_proj": 0.91705783,
+    "L15.gate_proj": 1.32888911,
+    "L15.k_proj": 0.88391149,
+    "L15.o_proj": 1.5010105,
+    "L15.q_proj": 1.17702168,
+    "L15.up_proj": 1.17702168,
+    "L15.v_proj": 1.06892345,
+    "L16.down_proj": 0.85668042,
+    "L16.gate_proj": 0.93563432,
+    "L16.k_proj": 1.28016354,
+    "L16.o_proj": 1.03691802,
+    "L16.q_proj": 0.84241494,
+    "L16.up_proj": 1.17702168,
+    "L16.v_proj": 0.96912453,
+    "L17.down_proj": 1.5010105,
+    "L17.gate_proj": 0.75322342,
+    "L17.k_proj": 0.76354554,
+    "L17.o_proj": 0.75886915,
+    "L17.q_proj": 1.17702168,
+    "L17.up_proj": 0.84544305,
+    "L17.v_proj": 0.88084199,
+    "L18.down_proj": 1.14276165,
+    "L18.gate_proj": 0.91705783,
+    "L18.k_proj": 0.87981824,
+    "L18.o_proj": 0.74225913,
+    "L18.q_proj": 1.06178052,
+    "L18.up_proj": 1.17702168,
+    "L18.v_proj": 1.17702168,
+    "L19.down_proj": 0.76354554,
+    "L19.gate_proj": 0.84074246,
+    "L19.k_proj": 1.17702168,
+    "L19.o_proj": 1.17702168,
+    "L19.q_proj": 1.17702168,
+    "L19.up_proj": 0.75886915,
+    "L19.v_proj": 0.78199631,
+    "L20.down_proj": 1.17702168,
+    "L20.gate_proj": 0.9241875,
+    "L20.k_proj": 1.08177753,
+    "L20.o_proj": 0.82430937,
+    "L20.q_proj": 0.85297334,
+    "L20.up_proj": 0.84241494,
+    "L20.v_proj": 0.95406885,
+    "L21.down_proj": 1.32376229,
+    "L21.gate_proj": 1.17702168,
+    "L21.k_proj": 0.93211484,
+    "L21.o_proj": 0.79735657,
+    "L21.q_proj": 1.17702168,
+    "L21.up_proj": 1.17702168,
+    "L21.v_proj": 0.87667665,
+    "L22.down_proj": 0.9463397,
+    "L22.gate_proj": 1.17702168,
+    "L22.k_proj": 0.96912453,
+    "L22.o_proj": 0.78440442,
+    "L22.q_proj": 0.74225913,
+    "L22.up_proj": 0.84074246,
+    "L22.v_proj": 1.71274596,
+    "L23.down_proj": 1.11916964,
+    "L23.gate_proj": 0.88391149,
+    "L23.k_proj": 1.03691802,
+    "L23.o_proj": 1.17702168,
+    "L23.q_proj": 1.17702168,
+    "L23.up_proj": 0.9655505,
+    "L23.v_proj": 0.85668042
+  },
+  "stage_b_gates": {
+    "L00.down_proj": 1.17702168,
+    "L00.gate_proj": 1.17702168,
+    "L00.k_proj": 1.17702168,
+    "L00.o_proj": 1.17702168,
+    "L00.q_proj": 1.17702168,
+    "L00.up_proj": 1.17702168,
+    "L00.v_proj": 1.17702168,
+    "L01.down_proj": 1.32376229,
+    "L01.gate_proj": 1.32888911,
+    "L01.k_proj": 1.6317206,
+    "L01.o_proj": 1.67811923,
+    "L01.q_proj": 1.71274596,
+    "L01.up_proj": 1.36762394,
+    "L01.v_proj": 1.5010105,
+    "L02.down_proj": 1.11916964,
+    "L02.gate_proj": 1.12150429,
+    "L02.k_proj": 1.03691802,
+    "L02.o_proj": 1.58514434,
+    "L02.q_proj": 1.28016354,
+    "L02.up_proj": 1.14276165,
+    "L02.v_proj": 1.21950973,
+    "L03.down_proj": 1.08177753,
+    "L03.gate_proj": 1.02920644,
+    "L03.k_proj": 0.93211484,
+    "L03.o_proj": 1.06892345,
+    "L03.q_proj": 1.12153747,
+    "L03.up_proj": 0.9655505,
+    "L03.v_proj": 1.06178052,
+    "L04.down_proj": 0.95406885,
+    "L04.gate_proj": 0.9463397,
+    "L04.k_proj": 0.92513808,
+    "L04.o_proj": 0.93563432,
+    "L04.q_proj": 0.96912453,
+    "L04.up_proj": 0.91705783,
+    "L04.v_proj": 0.9424231,
+    "L05.down_proj": 0.96129628,
+    "L05.gate_proj": 0.88391149,
+    "L05.k_proj": 0.76546399,
+    "L05.o_proj": 1.00475408,
+    "L05.q_proj": 0.82014554,
+    "L05.up_proj": 0.91026343,
+    "L05.v_proj": 0.94981003,
+    "L06.down_proj": 1.32376229,
+    "L06.gate_proj": 1.32888911,
+    "L06.k_proj": 1.6317206,
+    "L06.o_proj": 1.67811923,
+    "L06.q_proj": 1.71274596,
+    "L06.up_proj": 1.36762394,
+    "L06.v_proj": 1.5010105,
+    "L07.down_proj": 1.11916964,
+    "L07.gate_proj": 1.12150429,
+    "L07.k_proj": 1.03691802,
+    "L07.o_proj": 1.58514434,
+    "L07.q_proj": 1.28016354,
+    "L07.up_proj": 1.14276165,
+    "L07.v_proj": 1.21950973,
+    "L08.down_proj": 1.08177753,
+    "L08.gate_proj": 1.02920644,
+    "L08.k_proj": 0.93211484,
+    "L08.o_proj": 1.06892345,
+    "L08.q_proj": 1.12153747,
+    "L08.up_proj": 0.9655505,
+    "L08.v_proj": 1.06178052,
+    "L09.down_proj": 0.95406885,
+    "L09.gate_proj": 0.9463397,
+    "L09.k_proj": 0.92513808,
+    "L09.o_proj": 0.93563432,
+    "L09.q_proj": 0.96912453,
+    "L09.up_proj": 0.91705783,
+    "L09.v_proj": 0.9424231,
+    "L10.down_proj": 0.96129628,
+    "L10.gate_proj": 0.88391149,
+    "L10.k_proj": 0.76546399,
+    "L10.o_proj": 1.00475408,
+    "L10.q_proj": 0.82014554,
+    "L10.up_proj": 0.91026343,
+    "L10.v_proj": 0.94981003,
+    "L11.down_proj": 0.84241494,
+    "L11.gate_proj": 0.86226655,
+    "L11.k_proj": 0.85297334,
+    "L11.o_proj": 0.85668042,
+    "L11.q_proj": 0.9241875,
+    "L11.up_proj": 0.84544305,
+    "L11.v_proj": 0.87667665,
+    "L12.down_proj": 0.79379146,
+    "L12.gate_proj": 0.80221803,
+    "L12.k_proj": 0.87981824,
+    "L12.o_proj": 0.89865971,
+    "L12.q_proj": 0.90720295,
+    "L12.up_proj": 0.79735657,
+    "L12.v_proj": 0.76105146,
+    "L13.down_proj": 0.78348635,
+    "L13.gate_proj": 0.78440442,
+    "L13.k_proj": 0.82951189,
+    "L13.o_proj": 0.82430937,
+    "L13.q_proj": 0.88084199,
+    "L13.up_proj": 0.78199631,
+    "L13.v_proj": 0.76354554,
+    "L14.down_proj": 0.7674085,
+    "L14.gate_proj": 0.76352337,
+    "L14.k_proj": 0.77007808,
+    "L14.o_proj": 0.84074246,
+    "L14.q_proj": 0.82627956,
+    "L14.up_proj": 0.75176944,
+    "L14.v_proj": 0.75886915,
+    "L15.down_proj": 0.74225913,
+    "L15.gate_proj": 0.76180009,
+    "L15.k_proj": 0.75322342,
+    "L15.o_proj": 0.81165688,
+    "L15.q_proj": 0.77130637,
+    "L15.up_proj": 0.72774555,
+    "L15.v_proj": 0.73083283,
+    "L16.down_proj": 0.84241494,
+    "L16.gate_proj": 0.86226655,
+    "L16.k_proj": 0.85297334,
+    "L16.o_proj": 0.85668042,
+    "L16.q_proj": 0.9241875,
+    "L16.up_proj": 0.84544305,
+    "L16.v_proj": 0.87667665,
+    "L17.down_proj": 0.79379146,
+    "L17.gate_proj": 0.80221803,
+    "L17.k_proj": 0.87981824,
+    "L17.o_proj": 0.89865971,
+    "L17.q_proj": 0.90720295,
+    "L17.up_proj": 0.79735657,
+    "L17.v_proj": 0.76105146,
+    "L18.down_proj": 0.78348635,
+    "L18.gate_proj": 0.78440442,
+    "L18.k_proj": 0.82951189,
+    "L18.o_proj": 0.82430937,
+    "L18.q_proj": 0.88084199,
+    "L18.up_proj": 0.78199631,
+    "L18.v_proj": 0.76354554,
+    "L19.down_proj": 0.7674085,
+    "L19.gate_proj": 0.76352337,
+    "L19.k_proj": 0.77007808,
+    "L19.o_proj": 0.84074246,
+    "L19.q_proj": 0.82627956,
+    "L19.up_proj": 0.75176944,
+    "L19.v_proj": 0.75886915,
+    "L20.down_proj": 0.74225913,
+    "L20.gate_proj": 0.76180009,
+    "L20.k_proj": 0.75322342,
+    "L20.o_proj": 0.81165688,
+    "L20.q_proj": 0.77130637,
+    "L20.up_proj": 0.72774555,
+    "L20.v_proj": 0.73083283,
+    "L21.down_proj": 1.17702168,
+    "L21.gate_proj": 1.17702168,
+    "L21.k_proj": 1.17702168,
+    "L21.o_proj": 1.17702168,
+    "L21.q_proj": 1.17702168,
+    "L21.up_proj": 1.17702168,
+    "L21.v_proj": 1.17702168,
+    "L22.down_proj": 1.17702168,
+    "L22.gate_proj": 1.17702168,
+    "L22.k_proj": 1.17702168,
+    "L22.o_proj": 1.17702168,
+    "L22.q_proj": 1.17702168,
+    "L22.up_proj": 1.17702168,
+    "L22.v_proj": 1.17702168,
+    "L23.down_proj": 1.17702168,
+    "L23.gate_proj": 1.17702168,
+    "L23.k_proj": 1.17702168,
+    "L23.o_proj": 1.17702168,
+    "L23.q_proj": 1.17702168,
+    "L23.up_proj": 1.17702168,
+    "L23.v_proj": 1.17702168
+  },
+  "wall_s": 35.25,
+  "modules": [
+    {
+      "physical_block": 1,
+      "proj": "q_proj",
+      "visit_1": 1,
+      "visit_2": 6,
+      "research_v1_v2_cos": 0.0314,
+      "retention_v1_v2_cos": 0.0583,
+      "mean_pass_cos": 0.0448,
+      "conflict_score": 0.9552,
+      "cross_task_cos_v1": 0.2652,
+      "cross_task_cos_v2": 0.4235,
+      "res_grad_norms": [
+        0.019,
+        0.0016
+      ],
+      "ret_grad_norms": [
+        0.015,
+        0.0018
+      ]
+    },
+    {
+      "physical_block": 1,
+      "proj": "k_proj",
+      "visit_1": 1,
+      "visit_2": 6,
+      "research_v1_v2_cos": 0.058,
+      "retention_v1_v2_cos": 0.1693,
+      "mean_pass_cos": 0.1137,
+      "conflict_score": 0.8863,
+      "cross_task_cos_v1": 0.39,
+      "cross_task_cos_v2": 0.4165,
+      "res_grad_norms": [
+        0.0252,
+        0.0015
+      ],
+      "ret_grad_norms": [
+        0.0249,
+        0.0017
+      ]
+    },
+    {
+      "physical_block": 1,
+      "proj": "v_proj",
+      "visit_1": 1,
+      "visit_2": 6,
+      "research_v1_v2_cos": 0.29,
+      "retention_v1_v2_cos": 0.1595,
+      "mean_pass_cos": 0.2247,
+      "conflict_score": 0.7753,
+      "cross_task_cos_v1": 0.7359,
+      "cross_task_cos_v2": 0.6667,
+      "res_grad_norms": [
+        0.1727,
+        0.0504
+      ],
+      "ret_grad_norms": [
+        0.2025,
+        0.0565
+      ]
+    },
+    {
+      "physical_block": 1,
+      "proj": "o_proj",
+      "visit_1": 1,
+      "visit_2": 6,
+      "research_v1_v2_cos": 0.0368,
+      "retention_v1_v2_cos": 0.1118,
+      "mean_pass_cos": 0.0743,
+      "conflict_score": 0.9257,
+      "cross_task_cos_v1": 0.6741,
+      "cross_task_cos_v2": 0.6478,
+      "res_grad_norms": [
+        0.1453,
+        0.0328
+      ],
+      "ret_grad_norms": [
+        0.128,
+        0.0409
+      ]
+    },
+    {
+      "physical_block": 1,
+      "proj": "gate_proj",
+      "visit_1": 1,
+      "visit_2": 6,
+      "research_v1_v2_cos": 0.3618,
+      "retention_v1_v2_cos": 0.3802,
+      "mean_pass_cos": 0.371,
+      "conflict_score": 0.629,
+      "cross_task_cos_v1": 0.5628,
+      "cross_task_cos_v2": 0.4376,
+      "res_grad_norms": [
+        0.0371,
+        0.0121
+      ],
+      "ret_grad_norms": [
+        0.0356,
+        0.0111
+      ]
+    },
+    {
+      "physical_block": 1,
+      "proj": "up_proj",
+      "visit_1": 1,
+      "visit_2": 6,
+      "research_v1_v2_cos": 0.3326,
+      "retention_v1_v2_cos": 0.3435,
+      "mean_pass_cos": 0.3381,
+      "conflict_score": 0.6619,
+      "cross_task_cos_v1": 0.544,
+      "cross_task_cos_v2": 0.4309,
+      "res_grad_norms": [
+        0.0376,
+        0.011
+      ],
+      "ret_grad_norms": [
+        0.0348,
+        0.0098
+      ]
+    },
+    {
+      "physical_block": 1,
+      "proj": "down_proj",
+      "visit_1": 1,
+      "visit_2": 6,
+      "research_v1_v2_cos": 0.3604,
+      "retention_v1_v2_cos": 0.3903,
+      "mean_pass_cos": 0.3753,
+      "conflict_score": 0.6247,
+      "cross_task_cos_v1": 0.3898,
+      "cross_task_cos_v2": 0.4481,
+      "res_grad_norms": [
+        0.0293,
+        0.0112
+      ],
+      "ret_grad_norms": [
+        0.0281,
+        0.0095
+      ]
+    },
+    {
+      "physical_block": 2,
+      "proj": "q_proj",
+      "visit_1": 2,
+      "visit_2": 7,
+      "research_v1_v2_cos": 0.4175,
+      "retention_v1_v2_cos": 0.4073,
+      "mean_pass_cos": 0.4124,
+      "conflict_score": 0.5876,
+      "cross_task_cos_v1": 0.25,
+      "cross_task_cos_v2": 0.2895,
+      "res_grad_norms": [
+        0.0104,
+        0.0032
+      ],
+      "ret_grad_norms": [
+        0.0081,
+        0.0025
+      ]
+    },
+    {
+      "physical_block": 2,
+      "proj": "k_proj",
+      "visit_1": 2,
+      "visit_2": 7,
+      "research_v1_v2_cos": 0.5982,
+      "retention_v1_v2_cos": 0.6398,
+      "mean_pass_cos": 0.619,
+      "conflict_score": 0.381,
+      "cross_task_cos_v1": 0.6319,
+      "cross_task_cos_v2": 0.4891,
+      "res_grad_norms": [
+        0.0155,
+        0.0036
+      ],
+      "ret_grad_norms": [
+        0.0132,
+        0.0036
+      ]
+    },
+    {
+      "physical_block": 2,
+      "proj": "v_proj",
+      "visit_1": 2,
+      "visit_2": 7,
+      "research_v1_v2_cos": 0.4593,
+      "retention_v1_v2_cos": 0.4685,
+      "mean_pass_cos": 0.4639,
+      "conflict_score": 0.5361,
+      "cross_task_cos_v1": 0.6146,
+      "cross_task_cos_v2": 0.6627,
+      "res_grad_norms": [
+        0.0692,
+        0.0363
+      ],
+      "ret_grad_norms": [
+        0.0975,
+        0.0421
+      ]
+    },
+    {
+      "physical_block": 2,
+      "proj": "o_proj",
+      "visit_1": 2,
+      "visit_2": 7,
+      "research_v1_v2_cos": 0.3508,
+      "retention_v1_v2_cos": -0.0442,
+      "mean_pass_cos": 0.1533,
+      "conflict_score": 0.8467,
+      "cross_task_cos_v1": 0.6087,
+      "cross_task_cos_v2": 0.465,
+      "res_grad_norms": [
+        0.0675,
+        0.0214
+      ],
+      "ret_grad_norms": [
+        0.059,
+        0.0184
+      ]
+    },
+    {
+      "physical_block": 2,
+      "proj": "gate_proj",
+      "visit_1": 2,
+      "visit_2": 7,
+      "research_v1_v2_cos": 0.5514,
+      "retention_v1_v2_cos": 0.5429,
+      "mean_pass_cos": 0.5472,
+      "conflict_score": 0.4528,
+      "cross_task_cos_v1": 0.423,
+      "cross_task_cos_v2": 0.3961,
+      "res_grad_norms": [
+        0.0222,
+        0.0119
+      ],
+      "ret_grad_norms": [
+        0.0233,
+        0.0121
+      ]
+    },
+    {
+      "physical_block": 2,
+      "proj": "up_proj",
+      "visit_1": 2,
+      "visit_2": 7,
+      "research_v1_v2_cos": 0.5552,
+      "retention_v1_v2_cos": 0.503,
+      "mean_pass_cos": 0.5291,
+      "conflict_score": 0.4709,
+      "cross_task_cos_v1": 0.4947,
+      "cross_task_cos_v2": 0.4769,
+      "res_grad_norms": [
+        0.0242,
+        0.0124
+      ],
+      "ret_grad_norms": [
+        0.0241,
+        0.0118
+      ]
+    },
+    {
+      "physical_block": 2,
+      "proj": "down_proj",
+      "visit_1": 2,
+      "visit_2": 7,
+      "research_v1_v2_cos": 0.5316,
+      "retention_v1_v2_cos": 0.5667,
+      "mean_pass_cos": 0.5492,
+      "conflict_score": 0.4508,
+      "cross_task_cos_v1": 0.5313,
+      "cross_task_cos_v2": 0.4905,
+      "res_grad_norms": [
+        0.0229,
+        0.0118
+      ],
+      "ret_grad_norms": [
+        0.0227,
+        0.0107
+      ]
+    },
+    {
+      "physical_block": 3,
+      "proj": "q_proj",
+      "visit_1": 3,
+      "visit_2": 8,
+      "research_v1_v2_cos": 0.5482,
+      "retention_v1_v2_cos": 0.5461,
+      "mean_pass_cos": 0.5471,
+      "conflict_score": 0.4529,
+      "cross_task_cos_v1": 0.3366,
+      "cross_task_cos_v2": 0.4345,
+      "res_grad_norms": [
+        0.0073,
+        0.0041
+      ],
+      "ret_grad_norms": [
+        0.0069,
+        0.0037
+      ]
+    },
+    {
+      "physical_block": 3,
+      "proj": "k_proj",
+      "visit_1": 3,
+      "visit_2": 8,
+      "research_v1_v2_cos": 0.7046,
+      "retention_v1_v2_cos": 0.7115,
+      "mean_pass_cos": 0.7081,
+      "conflict_score": 0.2919,
+      "cross_task_cos_v1": 0.3327,
+      "cross_task_cos_v2": 0.3963,
+      "res_grad_norms": [
+        0.0111,
+        0.0052
+      ],
+      "ret_grad_norms": [
+        0.0108,
+        0.0047
+      ]
+    },
+    {
+      "physical_block": 3,
+      "proj": "v_proj",
+      "visit_1": 3,
+      "visit_2": 8,
+      "research_v1_v2_cos": 0.6113,
+      "retention_v1_v2_cos": 0.5845,
+      "mean_pass_cos": 0.5979,
+      "conflict_score": 0.4021,
+      "cross_task_cos_v1": 0.626,
+      "cross_task_cos_v2": 0.5892,
+      "res_grad_norms": [
+        0.0705,
+        0.0298
+      ],
+      "ret_grad_norms": [
+        0.0732,
+        0.0352
+      ]
+    },
+    {
+      "physical_block": 3,
+      "proj": "o_proj",
+      "visit_1": 3,
+      "visit_2": 8,
+      "research_v1_v2_cos": 0.6056,
+      "retention_v1_v2_cos": 0.5781,
+      "mean_pass_cos": 0.5918,
+      "conflict_score": 0.4082,
+      "cross_task_cos_v1": 0.5441,
+      "cross_task_cos_v2": 0.651,
+      "res_grad_norms": [
+        0.0516,
+        0.0297
+      ],
+      "ret_grad_norms": [
+        0.0583,
+        0.0304
+      ]
+    },
+    {
+      "physical_block": 3,
+      "proj": "gate_proj",
+      "visit_1": 3,
+      "visit_2": 8,
+      "research_v1_v2_cos": 0.6179,
+      "retention_v1_v2_cos": 0.6332,
+      "mean_pass_cos": 0.6256,
+      "conflict_score": 0.3744,
+      "cross_task_cos_v1": 0.4925,
+      "cross_task_cos_v2": 0.4208,
+      "res_grad_norms": [
+        0.0182,
+        0.01
+      ],
+      "ret_grad_norms": [
+        0.0163,
+        0.0084
+      ]
+    },
+    {
+      "physical_block": 3,
+      "proj": "up_proj",
+      "visit_1": 3,
+      "visit_2": 8,
+      "research_v1_v2_cos": 0.6593,
+      "retention_v1_v2_cos": 0.7001,
+      "mean_pass_cos": 0.6797,
+      "conflict_score": 0.3203,
+      "cross_task_cos_v1": 0.5257,
+      "cross_task_cos_v2": 0.4679,
+      "res_grad_norms": [
+        0.0186,
+        0.0112
+      ],
+      "ret_grad_norms": [
+        0.0205,
+        0.0108
+      ]
+    },
+    {
+      "physical_block": 3,
+      "proj": "down_proj",
+      "visit_1": 3,
+      "visit_2": 8,
+      "research_v1_v2_cos": 0.6041,
+      "retention_v1_v2_cos": 0.5578,
+      "mean_pass_cos": 0.5809,
+      "conflict_score": 0.4191,
+      "cross_task_cos_v1": 0.5193,
+      "cross_task_cos_v2": 0.4532,
+      "res_grad_norms": [
+        0.0206,
+        0.0113
+      ],
+      "ret_grad_norms": [
+        0.0197,
+        0.0095
+      ]
+    },
+    {
+      "physical_block": 4,
+      "proj": "q_proj",
+      "visit_1": 4,
+      "visit_2": 9,
+      "research_v1_v2_cos": 0.6503,
+      "retention_v1_v2_cos": 0.7029,
+      "mean_pass_cos": 0.6766,
+      "conflict_score": 0.3234,
+      "cross_task_cos_v1": 0.3181,
+      "cross_task_cos_v2": 0.3173,
+      "res_grad_norms": [
+        0.0044,
+        0.0027
+      ],
+      "ret_grad_norms": [
+        0.0041,
+        0.0024
+      ]
+    },
+    {
+      "physical_block": 4,
+      "proj": "k_proj",
+      "visit_1": 4,
+      "visit_2": 9,
+      "research_v1_v2_cos": 0.7114,
+      "retention_v1_v2_cos": 0.7166,
+      "mean_pass_cos": 0.714,
+      "conflict_score": 0.286,
+      "cross_task_cos_v1": 0.4251,
+      "cross_task_cos_v2": 0.4138,
+      "res_grad_norms": [
+        0.006,
+        0.004
+      ],
+      "ret_grad_norms": [
+        0.0061,
+        0.0033
+      ]
+    },
+    {
+      "physical_block": 4,
+      "proj": "v_proj",
+      "visit_1": 4,
+      "visit_2": 9,
+      "research_v1_v2_cos": 0.694,
+      "retention_v1_v2_cos": 0.7047,
+      "mean_pass_cos": 0.6993,
+      "conflict_score": 0.3007,
+      "cross_task_cos_v1": 0.7529,
+      "cross_task_cos_v2": 0.6511,
+      "res_grad_norms": [
+        0.0657,
+        0.0372
+      ],
+      "ret_grad_norms": [
+        0.0658,
+        0.0401
+      ]
+    },
+    {
+      "physical_block": 4,
+      "proj": "o_proj",
+      "visit_1": 4,
+      "visit_2": 9,
+      "research_v1_v2_cos": 0.69,
+      "retention_v1_v2_cos": 0.7202,
+      "mean_pass_cos": 0.7051,
+      "conflict_score": 0.2949,
+      "cross_task_cos_v1": 0.7064,
+      "cross_task_cos_v2": 0.6349,
+      "res_grad_norms": [
+        0.0627,
+        0.0305
+      ],
+      "ret_grad_norms": [
+        0.0691,
+        0.0328
+      ]
+    },
+    {
+      "physical_block": 4,
+      "proj": "gate_proj",
+      "visit_1": 4,
+      "visit_2": 9,
+      "research_v1_v2_cos": 0.6966,
+      "retention_v1_v2_cos": 0.6954,
+      "mean_pass_cos": 0.696,
+      "conflict_score": 0.304,
+      "cross_task_cos_v1": 0.4781,
+      "cross_task_cos_v2": 0.3637,
+      "res_grad_norms": [
+        0.017,
+        0.0104
+      ],
+      "ret_grad_norms": [
+        0.0149,
+        0.0091
+      ]
+    },
+    {
+      "physical_block": 4,
+      "proj": "up_proj",
+      "visit_1": 4,
+      "visit_2": 9,
+      "research_v1_v2_cos": 0.7208,
+      "retention_v1_v2_cos": 0.7209,
+      "mean_pass_cos": 0.7209,
+      "conflict_score": 0.2791,
+      "cross_task_cos_v1": 0.5431,
+      "cross_task_cos_v2": 0.4214,
+      "res_grad_norms": [
+        0.0199,
+        0.0111
+      ],
+      "ret_grad_norms": [
+        0.0172,
+        0.0095
+      ]
+    },
+    {
+      "physical_block": 4,
+      "proj": "down_proj",
+      "visit_1": 4,
+      "visit_2": 9,
+      "research_v1_v2_cos": 0.6905,
+      "retention_v1_v2_cos": 0.6883,
+      "mean_pass_cos": 0.6894,
+      "conflict_score": 0.3106,
+      "cross_task_cos_v1": 0.5724,
+      "cross_task_cos_v2": 0.4194,
+      "res_grad_norms": [
+        0.0165,
+        0.0099
+      ],
+      "ret_grad_norms": [
+        0.0159,
+        0.0088
+      ]
+    },
+    {
+      "physical_block": 5,
+      "proj": "q_proj",
+      "visit_1": 5,
+      "visit_2": 10,
+      "research_v1_v2_cos": 0.7682,
+      "retention_v1_v2_cos": 0.8382,
+      "mean_pass_cos": 0.8032,
+      "conflict_score": 0.1968,
+      "cross_task_cos_v1": 0.5028,
+      "cross_task_cos_v2": 0.5241,
+      "res_grad_norms": [
+        0.0045,
+        0.0033
+      ],
+      "ret_grad_norms": [
+        0.0049,
+        0.0037
+      ]
+    },
+    {
+      "physical_block": 5,
+      "proj": "k_proj",
+      "visit_1": 5,
+      "visit_2": 10,
+      "research_v1_v2_cos": 0.8405,
+      "retention_v1_v2_cos": 0.8588,
+      "mean_pass_cos": 0.8497,
+      "conflict_score": 0.1503,
+      "cross_task_cos_v1": 0.6611,
+      "cross_task_cos_v2": 0.6363,
+      "res_grad_norms": [
+        0.0063,
+        0.0041
+      ],
+      "ret_grad_norms": [
+        0.0067,
+        0.0043
+      ]
+    },
+    {
+      "physical_block": 5,
+      "proj": "v_proj",
+      "visit_1": 5,
+      "visit_2": 10,
+      "research_v1_v2_cos": 0.6977,
+      "retention_v1_v2_cos": 0.6884,
+      "mean_pass_cos": 0.693,
+      "conflict_score": 0.307,
+      "cross_task_cos_v1": 0.706,
+      "cross_task_cos_v2": 0.7048,
+      "res_grad_norms": [
+        0.0535,
+        0.0336
+      ],
+      "ret_grad_norms": [
+        0.0582,
+        0.0321
+      ]
+    },
+    {
+      "physical_block": 5,
+      "proj": "o_proj",
+      "visit_1": 5,
+      "visit_2": 10,
+      "research_v1_v2_cos": 0.641,
+      "retention_v1_v2_cos": 0.6517,
+      "mean_pass_cos": 0.6464,
+      "conflict_score": 0.3536,
+      "cross_task_cos_v1": 0.66,
+      "cross_task_cos_v2": 0.582,
+      "res_grad_norms": [
+        0.0339,
+        0.0189
+      ],
+      "ret_grad_norms": [
+        0.0416,
+        0.0213
+      ]
+    },
+    {
+      "physical_block": 5,
+      "proj": "gate_proj",
+      "visit_1": 5,
+      "visit_2": 10,
+      "research_v1_v2_cos": 0.7514,
+      "retention_v1_v2_cos": 0.7467,
+      "mean_pass_cos": 0.749,
+      "conflict_score": 0.251,
+      "cross_task_cos_v1": 0.4691,
+      "cross_task_cos_v2": 0.3922,
+      "res_grad_norms": [
+        0.0151,
+        0.0105
+      ],
+      "ret_grad_norms": [
+        0.0127,
+        0.0087
+      ]
+    },
+    {
+      "physical_block": 5,
+      "proj": "up_proj",
+      "visit_1": 5,
+      "visit_2": 10,
+      "research_v1_v2_cos": 0.7243,
+      "retention_v1_v2_cos": 0.7289,
+      "mean_pass_cos": 0.7266,
+      "conflict_score": 0.2734,
+      "cross_task_cos_v1": 0.4465,
+      "cross_task_cos_v2": 0.3715,
+      "res_grad_norms": [
+        0.0141,
+        0.0098
+      ],
+      "ret_grad_norms": [
+        0.0124,
+        0.0083
+      ]
+    },
+    {
+      "physical_block": 5,
+      "proj": "down_proj",
+      "visit_1": 5,
+      "visit_2": 10,
+      "research_v1_v2_cos": 0.6938,
+      "retention_v1_v2_cos": 0.6728,
+      "mean_pass_cos": 0.6833,
+      "conflict_score": 0.3167,
+      "cross_task_cos_v1": 0.4451,
+      "cross_task_cos_v2": 0.368,
+      "res_grad_norms": [
+        0.0135,
+        0.0097
+      ],
+      "ret_grad_norms": [
+        0.0115,
+        0.0086
+      ]
+    },
+    {
+      "physical_block": 6,
+      "proj": "q_proj",
+      "visit_1": 11,
+      "visit_2": 16,
+      "research_v1_v2_cos": 0.6792,
+      "retention_v1_v2_cos": 0.7504,
+      "mean_pass_cos": 0.7148,
+      "conflict_score": 0.2852,
+      "cross_task_cos_v1": 0.5144,
+      "cross_task_cos_v2": 0.306,
+      "res_grad_norms": [
+        0.002,
+        0.0015
+      ],
+      "ret_grad_norms": [
+        0.0018,
+        0.0014
+      ]
+    },
+    {
+      "physical_block": 6,
+      "proj": "k_proj",
+      "visit_1": 11,
+      "visit_2": 16,
+      "research_v1_v2_cos": 0.7415,
+      "retention_v1_v2_cos": 0.8091,
+      "mean_pass_cos": 0.7753,
+      "conflict_score": 0.2247,
+      "cross_task_cos_v1": 0.5553,
+      "cross_task_cos_v2": 0.4928,
+      "res_grad_norms": [
+        0.0019,
+        0.0018
+      ],
+      "ret_grad_norms": [
+        0.002,
+        0.0021
+      ]
+    },
+    {
+      "physical_block": 6,
+      "proj": "v_proj",
+      "visit_1": 11,
+      "visit_2": 16,
+      "research_v1_v2_cos": 0.7325,
+      "retention_v1_v2_cos": 0.7779,
+      "mean_pass_cos": 0.7552,
+      "conflict_score": 0.2448,
+      "cross_task_cos_v1": 0.4971,
+      "cross_task_cos_v2": 0.4812,
+      "res_grad_norms": [
+        0.0186,
+        0.0148
+      ],
+      "ret_grad_norms": [
+        0.0199,
+        0.0144
+      ]
+    },
+    {
+      "physical_block": 6,
+      "proj": "o_proj",
+      "visit_1": 11,
+      "visit_2": 16,
+      "research_v1_v2_cos": 0.7853,
+      "retention_v1_v2_cos": 0.759,
+      "mean_pass_cos": 0.7722,
+      "conflict_score": 0.2278,
+      "cross_task_cos_v1": 0.5643,
+      "cross_task_cos_v2": 0.5215,
+      "res_grad_norms": [
+        0.0184,
+        0.016
+      ],
+      "ret_grad_norms": [
+        0.0194,
+        0.014
+      ]
+    },
+    {
+      "physical_block": 6,
+      "proj": "gate_proj",
+      "visit_1": 11,
+      "visit_2": 16,
+      "research_v1_v2_cos": 0.7574,
+      "retention_v1_v2_cos": 0.7775,
+      "mean_pass_cos": 0.7674,
+      "conflict_score": 0.2326,
+      "cross_task_cos_v1": 0.3832,
+      "cross_task_cos_v2": 0.3491,
+      "res_grad_norms": [
+        0.0091,
+        0.0071
+      ],
+      "ret_grad_norms": [
+        0.0082,
+        0.0064
+      ]
+    },
+    {
+      "physical_block": 6,
+      "proj": "up_proj",
+      "visit_1": 11,
+      "visit_2": 16,
+      "research_v1_v2_cos": 0.7949,
+      "retention_v1_v2_cos": 0.7685,
+      "mean_pass_cos": 0.7817,
+      "conflict_score": 0.2183,
+      "cross_task_cos_v1": 0.4407,
+      "cross_task_cos_v2": 0.4114,
+      "res_grad_norms": [
+        0.0101,
+        0.0082
+      ],
+      "ret_grad_norms": [
+        0.009,
+        0.0066
+      ]
+    },
+    {
+      "physical_block": 6,
+      "proj": "down_proj",
+      "visit_1": 11,
+      "visit_2": 16,
+      "research_v1_v2_cos": 0.7877,
+      "retention_v1_v2_cos": 0.7809,
+      "mean_pass_cos": 0.7843,
+      "conflict_score": 0.2157,
+      "cross_task_cos_v1": 0.2803,
+      "cross_task_cos_v2": 0.2661,
+      "res_grad_norms": [
+        0.0084,
+        0.0074
+      ],
+      "ret_grad_norms": [
+        0.0071,
+        0.0061
+      ]
+    },
+    {
+      "physical_block": 7,
+      "proj": "q_proj",
+      "visit_1": 12,
+      "visit_2": 17,
+      "research_v1_v2_cos": 0.7066,
+      "retention_v1_v2_cos": 0.7519,
+      "mean_pass_cos": 0.7292,
+      "conflict_score": 0.2708,
+      "cross_task_cos_v1": 0.3485,
+      "cross_task_cos_v2": 0.3371,
+      "res_grad_norms": [
+        0.0013,
+        0.0014
+      ],
+      "ret_grad_norms": [
+        0.0012,
+        0.0012
+      ]
+    },
+    {
+      "physical_block": 7,
+      "proj": "k_proj",
+      "visit_1": 12,
+      "visit_2": 17,
+      "research_v1_v2_cos": 0.7142,
+      "retention_v1_v2_cos": 0.7908,
+      "mean_pass_cos": 0.7525,
+      "conflict_score": 0.2475,
+      "cross_task_cos_v1": 0.3606,
+      "cross_task_cos_v2": 0.3191,
+      "res_grad_norms": [
+        0.0014,
+        0.0016
+      ],
+      "ret_grad_norms": [
+        0.0013,
+        0.0014
+      ]
+    },
+    {
+      "physical_block": 7,
+      "proj": "v_proj",
+      "visit_1": 12,
+      "visit_2": 17,
+      "research_v1_v2_cos": 0.8636,
+      "retention_v1_v2_cos": 0.8432,
+      "mean_pass_cos": 0.8534,
+      "conflict_score": 0.1466,
+      "cross_task_cos_v1": 0.5841,
+      "cross_task_cos_v2": 0.5558,
+      "res_grad_norms": [
+        0.026,
+        0.0206
+      ],
+      "ret_grad_norms": [
+        0.0246,
+        0.017
+      ]
+    },
+    {
+      "physical_block": 7,
+      "proj": "o_proj",
+      "visit_1": 12,
+      "visit_2": 17,
+      "research_v1_v2_cos": 0.7299,
+      "retention_v1_v2_cos": 0.7431,
+      "mean_pass_cos": 0.7365,
+      "conflict_score": 0.2635,
+      "cross_task_cos_v1": 0.518,
+      "cross_task_cos_v2": 0.5166,
+      "res_grad_norms": [
+        0.0149,
+        0.0135
+      ],
+      "ret_grad_norms": [
+        0.0132,
+        0.0119
+      ]
+    },
+    {
+      "physical_block": 7,
+      "proj": "gate_proj",
+      "visit_1": 12,
+      "visit_2": 17,
+      "research_v1_v2_cos": 0.8192,
+      "retention_v1_v2_cos": 0.8176,
+      "mean_pass_cos": 0.8184,
+      "conflict_score": 0.1816,
+      "cross_task_cos_v1": 0.3685,
+      "cross_task_cos_v2": 0.3289,
+      "res_grad_norms": [
+        0.0092,
+        0.0081
+      ],
+      "ret_grad_norms": [
+        0.0072,
+        0.0063
+      ]
+    },
+    {
+      "physical_block": 7,
+      "proj": "up_proj",
+      "visit_1": 12,
+      "visit_2": 17,
+      "research_v1_v2_cos": 0.8286,
+      "retention_v1_v2_cos": 0.8166,
+      "mean_pass_cos": 0.8226,
+      "conflict_score": 0.1774,
+      "cross_task_cos_v1": 0.3632,
+      "cross_task_cos_v2": 0.353,
+      "res_grad_norms": [
+        0.0082,
+        0.0074
+      ],
+      "ret_grad_norms": [
+        0.0075,
+        0.0071
+      ]
+    },
+    {
+      "physical_block": 7,
+      "proj": "down_proj",
+      "visit_1": 12,
+      "visit_2": 17,
+      "research_v1_v2_cos": 0.8229,
+      "retention_v1_v2_cos": 0.8283,
+      "mean_pass_cos": 0.8256,
+      "conflict_score": 0.1744,
+      "cross_task_cos_v1": 0.2794,
+      "cross_task_cos_v2": 0.2861,
+      "res_grad_norms": [
+        0.0083,
+        0.0073
+      ],
+      "ret_grad_norms": [
+        0.0069,
+        0.006
+      ]
+    },
+    {
+      "physical_block": 8,
+      "proj": "q_proj",
+      "visit_1": 13,
+      "visit_2": 18,
+      "research_v1_v2_cos": 0.7372,
+      "retention_v1_v2_cos": 0.7661,
+      "mean_pass_cos": 0.7516,
+      "conflict_score": 0.2484,
+      "cross_task_cos_v1": 0.3349,
+      "cross_task_cos_v2": 0.2911,
+      "res_grad_norms": [
+        0.0013,
+        0.0015
+      ],
+      "ret_grad_norms": [
+        0.0012,
+        0.0012
+      ]
+    },
+    {
+      "physical_block": 8,
+      "proj": "k_proj",
+      "visit_1": 13,
+      "visit_2": 18,
+      "research_v1_v2_cos": 0.7425,
+      "retention_v1_v2_cos": 0.848,
+      "mean_pass_cos": 0.7952,
+      "conflict_score": 0.2048,
+      "cross_task_cos_v1": 0.5026,
+      "cross_task_cos_v2": 0.4305,
+      "res_grad_norms": [
+        0.0017,
+        0.0019
+      ],
+      "ret_grad_norms": [
+        0.002,
+        0.0019
+      ]
+    },
+    {
+      "physical_block": 8,
+      "proj": "v_proj",
+      "visit_1": 13,
+      "visit_2": 18,
+      "research_v1_v2_cos": 0.8382,
+      "retention_v1_v2_cos": 0.8644,
+      "mean_pass_cos": 0.8513,
+      "conflict_score": 0.1487,
+      "cross_task_cos_v1": 0.5598,
+      "cross_task_cos_v2": 0.5308,
+      "res_grad_norms": [
+        0.0243,
+        0.0198
+      ],
+      "ret_grad_norms": [
+        0.0267,
+        0.0197
+      ]
+    },
+    {
+      "physical_block": 8,
+      "proj": "o_proj",
+      "visit_1": 13,
+      "visit_2": 18,
+      "research_v1_v2_cos": 0.8053,
+      "retention_v1_v2_cos": 0.794,
+      "mean_pass_cos": 0.7997,
+      "conflict_score": 0.2003,
+      "cross_task_cos_v1": 0.4987,
+      "cross_task_cos_v2": 0.4872,
+      "res_grad_norms": [
+        0.0163,
+        0.0134
+      ],
+      "ret_grad_norms": [
+        0.0143,
+        0.0114
+      ]
+    },
+    {
+      "physical_block": 8,
+      "proj": "gate_proj",
+      "visit_1": 13,
+      "visit_2": 18,
+      "research_v1_v2_cos": 0.8299,
+      "retention_v1_v2_cos": 0.8372,
+      "mean_pass_cos": 0.8336,
+      "conflict_score": 0.1664,
+      "cross_task_cos_v1": 0.3675,
+      "cross_task_cos_v2": 0.3595,
+      "res_grad_norms": [
+        0.0085,
+        0.0075
+      ],
+      "ret_grad_norms": [
+        0.0083,
+        0.0068
+      ]
+    },
+    {
+      "physical_block": 8,
+      "proj": "up_proj",
+      "visit_1": 13,
+      "visit_2": 18,
+      "research_v1_v2_cos": 0.8322,
+      "retention_v1_v2_cos": 0.839,
+      "mean_pass_cos": 0.8356,
+      "conflict_score": 0.1644,
+      "cross_task_cos_v1": 0.3713,
+      "cross_task_cos_v2": 0.3647,
+      "res_grad_norms": [
+        0.0079,
+        0.0077
+      ],
+      "ret_grad_norms": [
+        0.0072,
+        0.0067
+      ]
+    },
+    {
+      "physical_block": 8,
+      "proj": "down_proj",
+      "visit_1": 13,
+      "visit_2": 18,
+      "research_v1_v2_cos": 0.8404,
+      "retention_v1_v2_cos": 0.8283,
+      "mean_pass_cos": 0.8343,
+      "conflict_score": 0.1657,
+      "cross_task_cos_v1": 0.3207,
+      "cross_task_cos_v2": 0.3008,
+      "res_grad_norms": [
+        0.0076,
+        0.0072
+      ],
+      "ret_grad_norms": [
+        0.0066,
+        0.0059
+      ]
+    },
+    {
+      "physical_block": 9,
+      "proj": "q_proj",
+      "visit_1": 14,
+      "visit_2": 19,
+      "research_v1_v2_cos": 0.7798,
+      "retention_v1_v2_cos": 0.8162,
+      "mean_pass_cos": 0.798,
+      "conflict_score": 0.202,
+      "cross_task_cos_v1": 0.3374,
+      "cross_task_cos_v2": 0.2456,
+      "res_grad_norms": [
+        0.0015,
+        0.0015
+      ],
+      "ret_grad_norms": [
+        0.0013,
+        0.0013
+      ]
+    },
+    {
+      "physical_block": 9,
+      "proj": "k_proj",
+      "visit_1": 14,
+      "visit_2": 19,
+      "research_v1_v2_cos": 0.8136,
+      "retention_v1_v2_cos": 0.8778,
+      "mean_pass_cos": 0.8457,
+      "conflict_score": 0.1543,
+      "cross_task_cos_v1": 0.4664,
+      "cross_task_cos_v2": 0.2669,
+      "res_grad_norms": [
+        0.0015,
+        0.0016
+      ],
+      "ret_grad_norms": [
+        0.0016,
+        0.0016
+      ]
+    },
+    {
+      "physical_block": 9,
+      "proj": "v_proj",
+      "visit_1": 14,
+      "visit_2": 19,
+      "research_v1_v2_cos": 0.8615,
+      "retention_v1_v2_cos": 0.8491,
+      "mean_pass_cos": 0.8553,
+      "conflict_score": 0.1447,
+      "cross_task_cos_v1": 0.4795,
+      "cross_task_cos_v2": 0.5304,
+      "res_grad_norms": [
+        0.0157,
+        0.0159
+      ],
+      "ret_grad_norms": [
+        0.0166,
+        0.0158
+      ]
+    },
+    {
+      "physical_block": 9,
+      "proj": "o_proj",
+      "visit_1": 14,
+      "visit_2": 19,
+      "research_v1_v2_cos": 0.796,
+      "retention_v1_v2_cos": 0.7754,
+      "mean_pass_cos": 0.7857,
+      "conflict_score": 0.2143,
+      "cross_task_cos_v1": 0.5482,
+      "cross_task_cos_v2": 0.4397,
+      "res_grad_norms": [
+        0.0166,
+        0.014
+      ],
+      "ret_grad_norms": [
+        0.0173,
+        0.0127
+      ]
+    },
+    {
+      "physical_block": 9,
+      "proj": "gate_proj",
+      "visit_1": 14,
+      "visit_2": 19,
+      "research_v1_v2_cos": 0.8473,
+      "retention_v1_v2_cos": 0.8553,
+      "mean_pass_cos": 0.8513,
+      "conflict_score": 0.1487,
+      "cross_task_cos_v1": 0.3428,
+      "cross_task_cos_v2": 0.3775,
+      "res_grad_norms": [
+        0.0074,
+        0.0075
+      ],
+      "ret_grad_norms": [
+        0.007,
+        0.007
+      ]
+    },
+    {
+      "physical_block": 9,
+      "proj": "up_proj",
+      "visit_1": 14,
+      "visit_2": 19,
+      "research_v1_v2_cos": 0.8601,
+      "retention_v1_v2_cos": 0.8625,
+      "mean_pass_cos": 0.8613,
+      "conflict_score": 0.1387,
+      "cross_task_cos_v1": 0.3024,
+      "cross_task_cos_v2": 0.2906,
+      "res_grad_norms": [
+        0.0072,
+        0.007
+      ],
+      "ret_grad_norms": [
+        0.0062,
+        0.0058
+      ]
+    },
+    {
+      "physical_block": 9,
+      "proj": "down_proj",
+      "visit_1": 14,
+      "visit_2": 19,
+      "research_v1_v2_cos": 0.8615,
+      "retention_v1_v2_cos": 0.8346,
+      "mean_pass_cos": 0.848,
+      "conflict_score": 0.152,
+      "cross_task_cos_v1": 0.374,
+      "cross_task_cos_v2": 0.3202,
+      "res_grad_norms": [
+        0.0079,
+        0.0076
+      ],
+      "ret_grad_norms": [
+        0.0064,
+        0.0062
+      ]
+    },
+    {
+      "physical_block": 10,
+      "proj": "q_proj",
+      "visit_1": 15,
+      "visit_2": 20,
+      "research_v1_v2_cos": 0.8608,
+      "retention_v1_v2_cos": 0.8286,
+      "mean_pass_cos": 0.8447,
+      "conflict_score": 0.1553,
+      "cross_task_cos_v1": 0.1555,
+      "cross_task_cos_v2": 0.244,
+      "res_grad_norms": [
+        0.0014,
+        0.0015
+      ],
+      "ret_grad_norms": [
+        0.0011,
+        0.0011
+      ]
+    },
+    {
+      "physical_block": 10,
+      "proj": "k_proj",
+      "visit_1": 15,
+      "visit_2": 20,
+      "research_v1_v2_cos": 0.8742,
+      "retention_v1_v2_cos": 0.846,
+      "mean_pass_cos": 0.8601,
+      "conflict_score": 0.1399,
+      "cross_task_cos_v1": 0.3671,
+      "cross_task_cos_v2": 0.3598,
+      "res_grad_norms": [
+        0.0014,
+        0.0016
+      ],
+      "ret_grad_norms": [
+        0.0014,
+        0.0014
+      ]
+    },
+    {
+      "physical_block": 10,
+      "proj": "v_proj",
+      "visit_1": 15,
+      "visit_2": 20,
+      "research_v1_v2_cos": 0.8595,
+      "retention_v1_v2_cos": 0.8986,
+      "mean_pass_cos": 0.8791,
+      "conflict_score": 0.1209,
+      "cross_task_cos_v1": 0.6286,
+      "cross_task_cos_v2": 0.5495,
+      "res_grad_norms": [
+        0.0184,
+        0.0159
+      ],
+      "ret_grad_norms": [
+        0.0196,
+        0.0155
+      ]
+    },
+    {
+      "physical_block": 10,
+      "proj": "o_proj",
+      "visit_1": 15,
+      "visit_2": 20,
+      "research_v1_v2_cos": 0.8209,
+      "retention_v1_v2_cos": 0.7999,
+      "mean_pass_cos": 0.8104,
+      "conflict_score": 0.1896,
+      "cross_task_cos_v1": 0.4752,
+      "cross_task_cos_v2": 0.3613,
+      "res_grad_norms": [
+        0.0142,
+        0.0111
+      ],
+      "ret_grad_norms": [
+        0.0138,
+        0.0098
+      ]
+    },
+    {
+      "physical_block": 10,
+      "proj": "gate_proj",
+      "visit_1": 15,
+      "visit_2": 20,
+      "research_v1_v2_cos": 0.8558,
+      "retention_v1_v2_cos": 0.8497,
+      "mean_pass_cos": 0.8528,
+      "conflict_score": 0.1472,
+      "cross_task_cos_v1": 0.3532,
+      "cross_task_cos_v2": 0.3543,
+      "res_grad_norms": [
+        0.0075,
+        0.0073
+      ],
+      "ret_grad_norms": [
+        0.0061,
+        0.0058
+      ]
+    },
+    {
+      "physical_block": 10,
+      "proj": "up_proj",
+      "visit_1": 15,
+      "visit_2": 20,
+      "research_v1_v2_cos": 0.8777,
+      "retention_v1_v2_cos": 0.8857,
+      "mean_pass_cos": 0.8817,
+      "conflict_score": 0.1183,
+      "cross_task_cos_v1": 0.457,
+      "cross_task_cos_v2": 0.4169,
+      "res_grad_norms": [
+        0.009,
+        0.008
+      ],
+      "ret_grad_norms": [
+        0.0081,
+        0.0069
+      ]
+    },
+    {
+      "physical_block": 10,
+      "proj": "down_proj",
+      "visit_1": 15,
+      "visit_2": 20,
+      "research_v1_v2_cos": 0.8749,
+      "retention_v1_v2_cos": 0.8639,
+      "mean_pass_cos": 0.8694,
+      "conflict_score": 0.1306,
+      "cross_task_cos_v1": 0.3714,
+      "cross_task_cos_v2": 0.3376,
+      "res_grad_norms": [
+        0.0079,
+        0.008
+      ],
+      "ret_grad_norms": [
+        0.0066,
+        0.0064
+      ]
+    }
+  ]
+}

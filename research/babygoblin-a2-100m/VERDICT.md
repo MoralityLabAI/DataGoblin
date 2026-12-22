@@ -90,3 +90,11 @@ Strict scorers (zero substring false positives): `\boxed{}` / exact final intege
 3. **Next decisive steps before switching the reference schedule:**
    - Run a **longer/stronger matched SFT recipe** (e.g., higher token budget with balanced chat/action/tool-call mix so neither arm collapses into `"Here is the code..."` or degenerate `list_files` loops) on both `c8d2dc57` and `c9f3fc47` — or scale both arms past 100M until task pass rates lift off `0%`.
    - Confirm with a **fresh paired seed from step 0** (no Direct 10M warmstart).
+
+---
+
+## Follow-Up Screen: 2×2 Loop Order × BPD-Informed SFT + Floodgates Stage A
+
+See [bpd_sft_2x2/RESULTS_2X2.md](bpd_sft_2x2/RESULTS_2X2.md) (single-seed screen, `gnorm_ratio=1.0000`, `sup_tokens=926,386`, `neg_cross_task_modules=0` → Stage B not triggered):
+- **A2 Stage A coherence:** Pass-1 vs. Pass-2 gradient cosine **`0.6784`/`0.6825`** vs Direct **`0.4745`/`0.4634`**; Floodgates cross-visit paired-token drift under SFT **`−0.0106`** vs **`−0.0374`** (`3.5×` tighter), mean-direction drift **`−0.0048`** vs **`−0.0748`** (`15×` tighter); degenerate loops `1–2/32` vs `4–5/32`.
+- **2×2 interaction (`A2 × BPD`) & shuffled-gate specificity:** consistent favorable sign (`sft_val`: `INTERACT=−0.001573`, `INTERACT_SPEC=−0.002083`; `code_tests`: `−0.000223` / `−0.000256`; GB-V5 `pub32`: **`20 A2-BPD / 12 A2-Shuf`** vs **`11 Dir-BPD / 21 Dir-Shuf`**), **tiny magnitude (`10⁻⁴–10⁻³ nats`)** because static pre-AdamW gradient scalars cancel inside AdamW's `sqrt(v_t)` denominator. Next decisive test: **AdamW-non-invariant BPD** (per-visit LR / rank / trajectory protection) + stronger post-training + fresh paired seed.
