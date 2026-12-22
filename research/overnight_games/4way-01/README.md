@@ -3,10 +3,10 @@
 Frozen native **BF16** (zero quantization, local-only sequential GPU execution under `vramorama` `3,000 MiB` leases) multi-agent game rollout campaign across four pinned recurrent/looped language models and three real game engines (**AI Diplomacy**, **AI Court**, **They Sing**).
 
 ## Published Hugging Face Datasets
-- **Full Raw Rollout Corpus (`1,010,165` generated / `4,225,342` total tokens, `4,713` decisions, `60` completed episodes)**:
-  - https://huggingface.co/datasets/AlephFunk/overnight-games-4way-01 (commit `c2773c5c94d16728b1d31141f67ca41a51646f66`, `48` files, `0` corrupt lines)
-- **Curated SFT & DPO Preference Dataset (`331` verified SFT examples + `331` matched DPO pairs)**:
-  - https://huggingface.co/datasets/AlephFunk/overnight-games-4way-01-curated (commit `a07df7a58b91a43e6448a79c553015597e23443d`)
+- **Full Raw Rollout Corpus (`1,318,563` generated / `5,434,469` total tokens, `6,031` decisions, `79` completed episodes)**:
+  - https://huggingface.co/datasets/AlephFunk/overnight-games-4way-01 (commit `b484c71108302f490150022fbd14b2267e69a317`, `49` files, `0` corrupt lines)
+- **Curated SFT & DPO Preference Dataset (`578` verified SFT examples + `578` matched DPO pairs, `9.58%` yield)**:
+  - https://huggingface.co/datasets/AlephFunk/overnight-games-4way-01-curated (commit `35623449a65d44e4141c0b96e6a36d9e7ee7aec5`)
 
 ## Pinned Models & Game Engines
 - **DataGoblin / Aleph-A-1B**: `shard_31`, `v2_step_15112_43d51177c189` (`R=2, S=1`, `manifest.json` SHA-256 `f6c2d921617d1816f6d2f8ff459e47fa3dfc4c710f64ffecc6ba027981713b50`)
