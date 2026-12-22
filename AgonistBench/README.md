@@ -71,6 +71,27 @@ Full report & receipts: [`reports/DATAORC_AGONIST_ITERATIONS_REPORT.md`](reports
 
 ---
 
+## Paired 2x2 Fresh Project-Disjoint Factorial & Incumbent Decision (Frozen DataOrc v2 + Basil v2 NPU)
+
+Tested whether frozen **Basil Agonist v2** (live AMD XDNA2 NPU, `0 MiB` GPU VRAM) adds yield over **Fixed-Ticket** when the worker is already **DataOrc v2**, across **`8` fresh, project-disjoint portfolios (`p0..p3`)** with **Floodgates OUT of the decision path**, identical `12,000`-token / `300s` budget counting Basil's live NPU time (`~7.5s`/plan, `8/8` valid), and **`confirm` strictly sealed**:
+
+| Arm | Mean Banked | Anytime AUC | Mean Tokens | Mean Wall | Invalid |
+|---|---:|---:|---:|---:|---:|
+| **Fixed-Ticket x Base NB4.3** | `40.88%` | `0.3577` | `2,263.2` | `180.9s` | `0` |
+| **Basil v2 (NPU) x Base NB4.3** | `28.55%` | `0.2499` | `2,031.4` | `175.6s` | `0` |
+| **Fixed-Ticket x DataOrc v2 (INCUMBENT)** | **`85.31%`** | **`0.7634`** | `1,755.0` | `141.4s` | `0` |
+| **Basil v2 (NPU) x DataOrc v2** | `46.44%` | `0.4149` | `1,591.8` | `123.2s` | `0` |
+
+- **Incumbent Decision:** **Ship `Fixed-Ticket + DataOrc v2` as incumbent; keep `confirm` 100% SEALED.** DataOrc v2 lifted Fixed-Ticket by **`+44.43 pp`** (`8W / 0L / 0T`), whereas Basil v2 NPU lost to Fixed-Ticket on DataOrc v2 (`1W / 7L / 0T`, `-38.87 pp`).
+- **Banked Separately (NOT Steering):** Read-only Floodgates observer receipt (`FLOODGATES_OBSERVER_BANKED.md`, `bpd_trace_only = 0.9792`, `+0.3759` beyond margin) banked strictly for future unseen-failure observer tests.
+- **Annotated 366 Synth Records + 3 Beat-Fixed-Ticket Decisions:** [`annotated_synth_366_manifest.json`](reports/annotated_synth_366_manifest.json) | [`annotated_synth_366.jsonl`](reports/annotated_synth_366.jsonl) (`39` positive verified actions, `290` verified corrections with failed proposals isolated in `failed_proposal_receipt`, `37` quarantined failures excluded from positive targets, `3` beat-fixed-ticket decisions).
+
+![Paired 2x2 Fresh Factorial](reports/paired_2x2_fresh.svg)
+
+Full 2x2 report & receipts: [`reports/PAIRED_2X2_DATAORC_BASIL_REPORT.md`](reports/PAIRED_2X2_DATAORC_BASIL_REPORT.md) | [`reports/paired_2x2_fresh_receipt.json`](reports/paired_2x2_fresh_receipt.json) | [`reports/FLOODGATES_OBSERVER_BANKED.md`](reports/FLOODGATES_OBSERVER_BANKED.md).
+
+---
+
 ## Offline Harness Calibration Check (Simulated Target Only — Not a Live Model Win)
 
 > **Scope Note:** The simulated-target curve below is an **offline harness calibration check** verifying that `PortfolioSession` cleanly separates scripted reference policies under declared synthetic costs. It does **not** establish real-model transfer or GPU savings (see the live run above).

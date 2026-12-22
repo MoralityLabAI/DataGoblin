@@ -793,3 +793,66 @@ def test_synth_analysis_stream_metrics() -> None:
     assert out["gpu_stream"]["family_entropy_bits"] == 1.0
     assert out["gpu_stream"]["bpd_observer_cross_visit_cos_late_receipt"]["training_target_allowed"] is False
 
+
+def test_synth_annotator_separates_failed_proposals_and_beat_fixed_decisions() -> None:
+    from agonist_bench.synth_annotator import annotate_corpus_and_beat_fixed_decisions
+
+    raw = [
+        {
+            "id": "p1",
+            "stream": "npu_basil_portfolio_plan",
+            "verifier": {"valid_json": True, "score": 1.0},
+            "verified_correction": '{"order":["item-0"],"abandon":["item-3"]}',
+        },
+        {
+            "id": "p2",
+            "stream": "npu_basil_portfolio_plan",
+            "verifier": {"valid_json": False, "score": 0.0},
+            "npu_raw_output": "broken",
+            "verified_correction": '{"order":["item-1"],"abandon":["item-2"]}',
+        },
+        {
+            "id": "cf1",
+            "stream": "npu_basil_causal_counterfactual",
+            "valid_causal_flip": False,
+            "npu_raw_output": "not json",
+        },
+        {
+            "task_id": "g1",
+            "stream": "gpu_dataogre_procedural",
+            "source_family": "allocation",
+            "attempt_ok": False,
+            "attempt_error": "suboptimal",
+            "gold_json": '{"jobs":[0,2]}',
+        },
+    ]
+    beat = [
+        {
+            "worker": "dataorc_v2",
+            "portfolio_id": "port-train-p0-e0",
+            "project": "p0",
+            "shock_type": "gpu_lease_shrink",
+            "basil_fraction_banked": 0.9,
+            "fixed_fraction_banked": 0.7,
+            "lift_over_fixed": 0.2,
+            "basil_plan": {"order": ["item-0"], "abandon": ["item-3"]},
+        }
+    ]
+    rows, manifest = annotate_corpus_and_beat_fixed_decisions(raw, beat_fixed_decisions=beat)
+    assert manifest["source_synth_records"] == 4
+    assert manifest["beat_fixed_ticket_decisions"] == 1
+    assert manifest["bucket_counts"] == {
+        "failed_proposal_quarantined": 1,
+        "positive_verified_action": 1,
+        "verified_correction": 2,
+    }
+    assert manifest["quarantined_failed_count"] == 1
+    # Quarantined record MUST have positive_target=None and train_positive_allowed=False
+    q_row = next(r for r in rows if r["bucket"] == "failed_proposal_quarantined")
+    assert q_row["positive_target"] is None and q_row["train_positive_allowed"] is False
+    # Verified correction MUST separate failed proposal into failed_proposal_receipt
+    c_row = next(r for r in rows if r["record_id"] == "p2")
+    assert c_row["failed_proposal_receipt"]["raw_output"] == "broken"
+    assert c_row["positive_target"] == '{"order":["item-1"],"abandon":["item-2"]}'
+
+

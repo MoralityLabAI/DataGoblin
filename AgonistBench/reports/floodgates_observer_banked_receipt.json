@@ -1,0 +1,47 @@
+{
+  "schema": "agonist_bench.floodgates_observer_banked.v1",
+  "captured_utc": "2026-12-22T03:15:00Z",
+  "status": "BANKED_FOR_OBSERVER_ONLY_NOT_STEERING",
+  "writes_enabled": false,
+  "steering_enabled": false,
+  "in_decision_path": false,
+  "intended_next_use": "Test read-only Floodgates cross-visit BPD observer on unseen portfolio failures (out-of-decision-path anomaly/error warning); do NOT enable activation steering or pipe raw observer prose into 1B controller prompts.",
+  "gate_1a_exact_parity": {
+    "passed": true,
+    "max_abs_logit_diff": 0.0,
+    "top1_exact_match": "4/4",
+    "visits_captured": "44/44 (22 physical layers x 2 loops on mlp.down_proj)"
+  },
+  "gate_1b_48_fresh_scope_reversals": {
+    "base_nanbeige_43_bf16": {
+      "accuracy": 0.5,
+      "n_right": 24,
+      "n_wrong": 24,
+      "oof_auroc_logit_margin_only": 0.5842,
+      "oof_auroc_bpd_trace_only": 0.8333,
+      "oof_auroc_logit_margin_plus_bpd": 0.8438,
+      "delta_beyond_margin": 0.2596,
+      "paired_bootstrap_95_ci": [0.0608, 0.4584],
+      "observer_gate_passed": true
+    },
+    "post_dataorc_lora_v2": {
+      "accuracy": 0.5,
+      "n_right": 24,
+      "n_wrong": 24,
+      "oof_auroc_logit_margin_only": 0.579,
+      "oof_auroc_bpd_trace_only": 0.9792,
+      "oof_auroc_logit_margin_plus_bpd": 0.9549,
+      "delta_beyond_margin": 0.3759,
+      "paired_bootstrap_95_ci": [0.206, 0.5487],
+      "observer_gate_passed": true
+    }
+  },
+  "activation_sketches_policy": {
+    "file": "AgonistBench/reports/nanbeige_bpd_activation_receipts.json",
+    "training_target_allowed": false
+  },
+  "source_receipts": [
+    "AgonistBench/reports/bpd_nanbeige_observer_receipt.json",
+    "AgonistBench/reports/dataorc_agonist_iter2_receipt.json"
+  ]
+}

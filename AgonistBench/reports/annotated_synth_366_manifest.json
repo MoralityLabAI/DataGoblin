@@ -1,0 +1,27 @@
+{
+  "schema": "agonist_bench.annotated_dg_posttrain_manifest.v1",
+  "source_synth_records": 366,
+  "beat_fixed_ticket_decisions": 3,
+  "total_annotated_records": 369,
+  "bucket_counts": {
+    "failed_proposal_quarantined": 37,
+    "positive_verified_action": 39,
+    "verified_correction": 290
+  },
+  "stream_x_bucket_counts": {
+    "gpu_dataogre_procedural::positive_verified_action": 30,
+    "gpu_dataogre_procedural::verified_correction": 42,
+    "npu_basil_causal_counterfactual::failed_proposal_quarantined": 37,
+    "npu_basil_causal_counterfactual::positive_verified_action": 1,
+    "npu_basil_portfolio_plan::positive_verified_action": 8,
+    "npu_basil_portfolio_plan::verified_correction": 248
+  },
+  "positive_trainable_count": 332,
+  "quarantined_failed_count": 37,
+  "strict_separation_guarantees": {
+    "failed_proposals_separated_from_positive_targets": true,
+    "quarantined_records_excluded_from_positive_targets": true,
+    "bpd_observer_features_excluded_from_training_targets": true,
+    "distillation_policy": "Distill verified positive actions, verified corrections, and beat-fixed-ticket decisions; never whole unverified transcripts."
+  }
+}
