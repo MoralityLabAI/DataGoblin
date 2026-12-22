@@ -1,0 +1,140 @@
+{
+  "schema": "dg.prime_logic_8k.shard_manifest.v1",
+  "arm_name": "fulltied_8k_s3_int4_100m",
+  "seq_len": 8192,
+  "total_packs": 4096,
+  "total_positions": 33554432,
+  "supervised_tokens": 25362585,
+  "masked_context_tokens": 7620446,
+  "padding_tokens": 571401,
+  "padding_pct": 1.703,
+  "super_group_share_pct": {
+    "int4_rl_env": 48.36,
+    "new_logic": 22.836,
+    "replay": 28.804
+  },
+  "super_group_sup_tokens": {
+    "int4_rl_env": 12265282,
+    "replay": 7305554,
+    "new_logic": 5791749
+  },
+  "task_status_sup_tokens": {
+    "int4_stop_complete": 11891700,
+    "verified_replay_intact": 2872765,
+    "older_aleph_retention": 4432789,
+    "verified_complete_with_stop": 6165331
+  },
+  "doc_length_buckets": {
+    "<=2048": 17536,
+    "4097..8192": 2084,
+    "2049..4096": 2806
+  },
+  "by_lane": {
+    "int4_dg_gym": {
+      "doc_presentations": 1361,
+      "unique_docs": 1361,
+      "effective_epochs": 1.0,
+      "supervised_tokens_total": 5550900,
+      "supervised_tokens_unique": 5550900,
+      "supervised_tokens_repeated": 0,
+      "share_of_supervised_pct": 21.886
+    },
+    "int4_dyads": {
+      "doc_presentations": 1819,
+      "unique_docs": 1819,
+      "effective_epochs": 1.0,
+      "supervised_tokens_total": 4303056,
+      "supervised_tokens_unique": 4303056,
+      "supervised_tokens_repeated": 0,
+      "share_of_supervised_pct": 16.966
+    },
+    "int4_goose_fillout": {
+      "doc_presentations": 4305,
+      "unique_docs": 4305,
+      "effective_epochs": 1.0,
+      "supervised_tokens_total": 2037744,
+      "supervised_tokens_unique": 2037744,
+      "supervised_tokens_repeated": 0,
+      "share_of_supervised_pct": 8.034
+    },
+    "int4_prime_rlm": {
+      "doc_presentations": 261,
+      "unique_docs": 261,
+      "effective_epochs": 1.0,
+      "supervised_tokens_total": 373582,
+      "supervised_tokens_unique": 373582,
+      "supervised_tokens_repeated": 0,
+      "share_of_supervised_pct": 1.473
+    },
+    "new_logic_mt_csp_8k_s3": {
+      "doc_presentations": 1895,
+      "unique_docs": 1895,
+      "effective_epochs": 1.0,
+      "supervised_tokens_total": 5791749,
+      "supervised_tokens_unique": 5791749,
+      "supervised_tokens_repeated": 0,
+      "share_of_supervised_pct": 22.836
+    },
+    "replay_aleph_cooldown_s3": {
+      "doc_presentations": 2733,
+      "unique_docs": 2733,
+      "effective_epochs": 1.0,
+      "supervised_tokens_total": 2230487,
+      "supervised_tokens_unique": 2230487,
+      "supervised_tokens_repeated": 0,
+      "share_of_supervised_pct": 8.794
+    },
+    "replay_aleph_retention_floor_s3": {
+      "doc_presentations": 7723,
+      "unique_docs": 7723,
+      "effective_epochs": 1.0,
+      "supervised_tokens_total": 2202302,
+      "supervised_tokens_unique": 2202302,
+      "supervised_tokens_repeated": 0,
+      "share_of_supervised_pct": 8.683
+    },
+    "replay_synth2_fresh_s3": {
+      "doc_presentations": 2329,
+      "unique_docs": 2329,
+      "effective_epochs": 1.0,
+      "supervised_tokens_total": 2872765,
+      "supervised_tokens_unique": 2872765,
+      "supervised_tokens_repeated": 0,
+      "share_of_supervised_pct": 11.327
+    }
+  },
+  "doc0_violations": 0,
+  "files_sha256": {
+    "input_ids.npy": "e60bc937318555664c22a30cf932bb8ecbf4e4a01b15ead6442dc7d453ffdd58",
+    "loss_mask.npy": "c818c2f0438f6e48a2a6cf58130ea4d1b804096de624dd55d8564497601dbb15",
+    "pack_index.jsonl": "55908f7324ee747a2c10a8f0ddb4e6f4823352edae6f1d685724252317e0031d"
+  },
+  "int4_extract_stats": {
+    "prime_rlm": {
+      "scanned": 261,
+      "accepted": 261,
+      "sup_tokens": 373582
+    },
+    "goose_fillout": {
+      "scanned": 5358,
+      "accepted": 5358,
+      "sup_tokens": 2536940
+    },
+    "dyads": {
+      "scanned": 3600,
+      "accepted": 2218,
+      "drop_dup": 1368,
+      "drop_tok_len": 14,
+      "sup_tokens": 5201311
+    },
+    "dg_gym": {
+      "scanned": 2116,
+      "accepted": 1649,
+      "drop_char_len": 47,
+      "drop_tok_len": 335,
+      "drop_dup": 85,
+      "sup_tokens": 6800110
+    }
+  },
+  "excluded_prior_doc_hashes": 55111
+}
