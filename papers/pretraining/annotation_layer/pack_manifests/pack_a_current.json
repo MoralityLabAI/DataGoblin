@@ -1,0 +1,152 @@
+{
+  "actual_supervised_tokens": 25471790,
+  "anchor_supervised_tokens": 5225664,
+  "arm": "A_current",
+  "description": "Current baseline packing: unchanged Distillfall safety gate only, no verifier/truncation/duplicate/repair receipt filtering.",
+  "distillfall_rows_selected": 27083,
+  "distillfall_supervised_tokens": 20246126,
+  "eligibility_counts": {
+    "audit_only": 2880,
+    "excluded_duplicate": 10257,
+    "positive_target": 12392,
+    "repair_example": 1554
+  },
+  "exclusions_by_reason": {
+    "budget_cap:agonist_train": {
+      "rows": 5063,
+      "tokens": 4439145
+    },
+    "budget_cap:cf_families": {
+      "rows": 5471,
+      "tokens": 1386938
+    },
+    "budget_cap:constellation_train": {
+      "rows": 5565,
+      "tokens": 4213895
+    },
+    "budget_cap:dg_gym": {
+      "rows": 3675,
+      "tokens": 9904356
+    },
+    "budget_cap:distill_bench_train": {
+      "rows": 5542,
+      "tokens": 4551980
+    },
+    "budget_cap:dyads": {
+      "rows": 3287,
+      "tokens": 4622106
+    },
+    "budget_cap:goose_fillout": {
+      "rows": 4139,
+      "tokens": 1409177
+    },
+    "budget_cap:mrmb_train": {
+      "rows": 5512,
+      "tokens": 3100417
+    },
+    "budget_cap:prime_rlm": {
+      "rows": 4145,
+      "tokens": 1406473
+    },
+    "budget_cap:wiki_compact_cited": {
+      "rows": 5535,
+      "tokens": 757732
+    },
+    "safety:blocked_cred": {
+      "rows": 276,
+      "tokens": 1673521
+    },
+    "safety:blocked_cryptanalysis": {
+      "rows": 9,
+      "tokens": 52305
+    },
+    "safety:blocked_exploit": {
+      "rows": 726,
+      "tokens": 2136806
+    },
+    "safety:blocked_pii": {
+      "rows": 1414,
+      "tokens": 5588898
+    }
+  },
+  "lane_allocations": {
+    "agonist_train": {
+      "rows": 2855,
+      "supervised_tokens": 2511034
+    },
+    "cf_families": {
+      "rows": 3161,
+      "supervised_tokens": 784531
+    },
+    "constellation_train": {
+      "rows": 3080,
+      "supervised_tokens": 2383619
+    },
+    "dg_gym": {
+      "rows": 2080,
+      "supervised_tokens": 5602469
+    },
+    "distill_bench_train": {
+      "rows": 3115,
+      "supervised_tokens": 2574860
+    },
+    "dyads": {
+      "rows": 1853,
+      "supervised_tokens": 2614526
+    },
+    "goose_fillout": {
+      "rows": 2361,
+      "supervised_tokens": 797110
+    },
+    "mrmb_train": {
+      "rows": 3112,
+      "supervised_tokens": 1753781
+    },
+    "prime_rlm": {
+      "rows": 2345,
+      "supervised_tokens": 795581
+    },
+    "wiki_compact_cited": {
+      "rows": 3121,
+      "supervised_tokens": 428615
+    }
+  },
+  "meta_index_examples_selected": 0,
+  "meta_index_supervised_tokens": 0,
+  "old_data_anchor": {
+    "anchor_real_seed_supervised_tokens": 74124,
+    "anchor_supervised_tokens": 5225664,
+    "arm_name": "stage1_v4_s3_replay20_math25_100m",
+    "input_ids_sha256": "2f03cc51913f57d3c433cf7a81d7509f7f4c653707c63503195f35a0f41cdf36",
+    "loss_mask_sha256": "52af41dc8369646b72b3b7df0acbcf1bb0782a1396056f2ebe3891a912fde64a",
+    "manifest_sha256": "b3a917893495b289d496138ad7f934339b1cc688d00975bcd60f95744594febf",
+    "old_cooldown_replay_supervised_tokens": 5151540,
+    "pack_index_sha256": "c26817e34d062d3769393f0e8995b36b7bb70bb43bca35d22da065f4194ff553",
+    "schema": "dg.stage1_v4.shard_manifest.v1",
+    "source_new_sft_supervised_tokens": 21070023
+  },
+  "pack_id": "dgpack-9c8e166e3b694847",
+  "parent_checkpoint": {
+    "arch": "Aleph-A-1B (999,352,320 params, R=2 S=1 tied 14->24 BF16)",
+    "bytes": 1998716768,
+    "name": "aleph_a_1b_s104_native_bf16.safetensors",
+    "sha256_policy": "reference_verified_at_train_time_not_rehashed_to_avoid_2gb_io"
+  },
+  "reproducibility": {
+    "builder_version": "dg_packs.v1",
+    "meta_slice_share_pct": 0.0,
+    "pinned_baseline_shard_index_commit": "156066e34861d3498c70b85f87aa24d976885073",
+    "pinned_distillfall_commit": "63164a0b6a52b8b42aafccc9efae543eb3318b5b",
+    "private_trajectories_sha256": "5158d42785e6fc88365a24ee286fcc7f95231b6f744308874af1d7579ac80eda",
+    "seed": 20261222,
+    "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+  },
+  "runnable_command": "python -m datagoblin.annotation_layer.cli --verify-pack A_current --seed 20261222 --dry-run",
+  "schema": "datagoblin.annotation_layer.pack_manifest.v1",
+  "selection_digests": {
+    "anchor_pack_index_sha256": "c26817e34d062d3769393f0e8995b36b7bb70bb43bca35d22da065f4194ff553",
+    "distillfall_row_uids_sha256": "283056ad838213f3f8fbda982c580475ec781b87f4efb2993275d94ecaf34b2b",
+    "meta_example_ids_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "supervised_token_budget": 25471790
+}

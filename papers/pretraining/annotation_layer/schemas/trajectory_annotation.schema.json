@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "cache_reuse_status": {
+      "type": "string"
+    },
+    "clean_tokens": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "corpus_id": {
+      "type": "string"
+    },
+    "correct_stop_abstention": {
+      "enum": [
+        "correct_stop",
+        "correct_abstain",
+        "bad_stop",
+        "bad_guess",
+        "unknown"
+      ]
+    },
+    "diagnosis_false_positive_flag": {
+      "type": "boolean"
+    },
+    "eligibility": {
+      "enum": [
+        "positive_target",
+        "repair_example",
+        "audit_only",
+        "excluded_safety",
+        "excluded_duplicate",
+        "excluded_leakage"
+      ]
+    },
+    "eligibility_reasons": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "evidence_citation_validity": {
+      "enum": [
+        "valid",
+        "invalid",
+        "missing_citation",
+        "unknown"
+      ]
+    },
+    "exact_content_sha256": {
+      "type": "string"
+    },
+    "exact_dup_group_id": {
+      "type": "string"
+    },
+    "is_exact_dup": {
+      "type": "boolean"
+    },
+    "is_near_dup": {
+      "type": "boolean"
+    },
+    "lane": {
+      "type": "string"
+    },
+    "loss_bearing_tokens": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "n_exec": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "n_repl_errors": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "n_turns": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "near_dup_cluster_id": {
+      "type": "string"
+    },
+    "packed_shard_id": {
+      "type": "string"
+    },
+    "project_lineage_id": {
+      "type": "string"
+    },
+    "provenance": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "observed_utc": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "origin": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "receipt_sha256": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "receipt_uri": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "source_revision": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "verifier_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "verifier_version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_revision",
+          "verifier_id",
+          "verifier_version",
+          "origin",
+          "receipt_uri",
+          "receipt_sha256",
+          "observed_utc"
+        ],
+        "type": "object"
+      },
+      "type": "object"
+    },
+    "raw_family": {
+      "type": "string"
+    },
+    "recovered_from_error": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "retokenized_tokens": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "retry_fallback": {
+      "enum": [
+        "none",
+        "repl_retry_recovered",
+        "repl_retry_failed",
+        "cache_hit_exact",
+        "unknown"
+      ]
+    },
+    "rights_policy_revision": {
+      "type": "string"
+    },
+    "rights_status": {
+      "enum": [
+        "cleared",
+        "blocked_cred",
+        "blocked_pii",
+        "blocked_exploit",
+        "blocked_cryptanalysis",
+        "blocked_decontam"
+      ]
+    },
+    "root_id_hash": {
+      "type": "string"
+    },
+    "row_uid": {
+      "type": "string"
+    },
+    "schema_validity": {
+      "enum": [
+        "valid_json",
+        "valid_python_block",
+        "valid_text",
+        "invalid_json",
+        "parse_failure",
+        "empty",
+        "unknown"
+      ]
+    },
+    "served_tokens": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "shard_gain_attribution": {
+      "const": "not_attributable_to_row"
+    },
+    "source_dataset_repo": {
+      "type": "string"
+    },
+    "source_manifest_commit": {
+      "type": "string"
+    },
+    "source_manifest_split": {
+      "type": "string"
+    },
+    "source_model_id": {
+      "type": "string"
+    },
+    "source_model_uri": {
+      "type": "string"
+    },
+    "task_family": {
+      "type": "string"
+    },
+    "task_outcome": {
+      "enum": [
+        "pass",
+        "fail",
+        "partial_recovered",
+        "unknown"
+      ]
+    },
+    "truncation_or_infra_failure": {
+      "enum": [
+        "none",
+        "truncated_length",
+        "empty_completion",
+        "repl_error_unrecovered",
+        "repl_error_recovered",
+        "safety_blocked",
+        "unknown"
+      ]
+    },
+    "unique_tokens": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "row_uid",
+    "corpus_id",
+    "lane",
+    "root_id_hash",
+    "project_lineage_id",
+    "packed_shard_id",
+    "task_family",
+    "raw_family",
+    "source_model_id",
+    "source_model_uri",
+    "source_dataset_repo",
+    "source_manifest_commit",
+    "exact_content_sha256",
+    "exact_dup_group_id",
+    "is_exact_dup",
+    "near_dup_cluster_id",
+    "is_near_dup",
+    "cache_reuse_status",
+    "source_manifest_split",
+    "evidence_citation_validity",
+    "schema_validity",
+    "task_outcome",
+    "correct_stop_abstention",
+    "truncation_or_infra_failure",
+    "retry_fallback",
+    "rights_status",
+    "diagnosis_false_positive_flag",
+    "rights_policy_revision",
+    "eligibility",
+    "eligibility_reasons",
+    "served_tokens",
+    "unique_tokens",
+    "clean_tokens",
+    "retokenized_tokens",
+    "loss_bearing_tokens",
+    "provenance",
+    "shard_gain_attribution"
+  ],
+  "title": "DataGoblin Annotation Layer v1 \u2014 TrajectoryAnnotation (Private Level 1)",
+  "type": "object"
+}

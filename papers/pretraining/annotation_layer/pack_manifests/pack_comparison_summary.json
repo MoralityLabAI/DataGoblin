@@ -1,0 +1,62 @@
+{
+  "available_pools": {
+    "distill_budget_matched": 20246126,
+    "pack_a_naive_tokens": 56038345,
+    "pack_b_positive_tokens": 17085623,
+    "pack_b_repair_tokens": 5155545
+  },
+  "pack_b_contains_c": true,
+  "packs": [
+    {
+      "actual_supervised_tokens": 25471790,
+      "anchor_supervised_tokens": 5225664,
+      "arm": "A_current",
+      "distillfall_rows_selected": 27083,
+      "distillfall_supervised_tokens": 20246126,
+      "eligibility_counts": {
+        "audit_only": 2880,
+        "excluded_duplicate": 10257,
+        "positive_target": 12392,
+        "repair_example": 1554
+      },
+      "meta_index_examples_selected": 0,
+      "meta_index_supervised_tokens": 0,
+      "pack_id": "dgpack-9c8e166e3b694847",
+      "runnable_command": "python -m datagoblin.annotation_layer.cli --verify-pack A_current --seed 20261222 --dry-run",
+      "supervised_token_budget": 25471790
+    },
+    {
+      "actual_supervised_tokens": 25471790,
+      "anchor_supervised_tokens": 5225664,
+      "arm": "B_receipt_aware",
+      "distillfall_rows_selected": 36784,
+      "distillfall_supervised_tokens": 20246126,
+      "eligibility_counts": {
+        "positive_target": 34147,
+        "repair_example": 2637
+      },
+      "meta_index_examples_selected": 0,
+      "meta_index_supervised_tokens": 0,
+      "pack_id": "dgpack-eb05aec1a97d880c",
+      "runnable_command": "python -m datagoblin.annotation_layer.cli --verify-pack B_receipt_aware --seed 20261222 --dry-run",
+      "supervised_token_budget": 25471790
+    },
+    {
+      "actual_supervised_tokens": 25471790,
+      "anchor_supervised_tokens": 5225664,
+      "arm": "C_receipt_plus_index",
+      "distillfall_rows_selected": 36058,
+      "distillfall_supervised_tokens": 20046532,
+      "eligibility_counts": {
+        "positive_target": 34147,
+        "repair_example": 1911
+      },
+      "meta_index_examples_selected": 828,
+      "meta_index_supervised_tokens": 199594,
+      "pack_id": "dgpack-6e629460b743b08d",
+      "runnable_command": "python -m datagoblin.annotation_layer.cli --verify-pack C_receipt_plus_index --seed 20261222 --dry-run",
+      "supervised_token_budget": 25471790
+    }
+  ],
+  "schema": "datagoblin.annotation_layer.pack_comparison.v1"
+}

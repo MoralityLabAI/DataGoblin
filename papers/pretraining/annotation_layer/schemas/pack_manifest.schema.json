@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "actual_supervised_tokens": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "anchor_supervised_tokens": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "arm": {
+      "enum": [
+        "A_current",
+        "B_receipt_aware",
+        "C_receipt_plus_index"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "distillfall_rows_selected": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "distillfall_supervised_tokens": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "eligibility_counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "type": "object"
+    },
+    "exclusions_by_reason": {
+      "type": "object"
+    },
+    "lane_allocations": {
+      "type": "object"
+    },
+    "meta_index_examples_selected": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "meta_index_supervised_tokens": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "old_data_anchor": {
+      "type": "object"
+    },
+    "pack_id": {
+      "pattern": "^dgpack-[0-9a-f]{16}$",
+      "type": "string"
+    },
+    "parent_checkpoint": {
+      "type": "object"
+    },
+    "reproducibility": {
+      "type": "object"
+    },
+    "runnable_command": {
+      "type": "string"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "selection_digests": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "supervised_token_budget": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "pack_id",
+    "schema",
+    "arm",
+    "description",
+    "parent_checkpoint",
+    "old_data_anchor",
+    "supervised_token_budget",
+    "actual_supervised_tokens",
+    "anchor_supervised_tokens",
+    "distillfall_supervised_tokens",
+    "meta_index_supervised_tokens",
+    "distillfall_rows_selected",
+    "meta_index_examples_selected",
+    "lane_allocations",
+    "eligibility_counts",
+    "exclusions_by_reason",
+    "selection_digests",
+    "reproducibility",
+    "runnable_command"
+  ],
+  "title": "DataGoblin Annotation Layer v1 \u2014 PackManifest",
+  "type": "object"
+}

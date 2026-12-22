@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "end_lr": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "eval_pin_sha256": {
+      "type": "string"
+    },
+    "extra": {
+      "type": "object"
+    },
+    "from_checkpoint": {
+      "type": "string"
+    },
+    "lane_deltas_mnats": {
+      "additionalProperties": {
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "type": "object"
+    },
+    "linked_packed_shard_ids": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "regime": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "evaluated",
+        "unknown_pending_eval"
+      ]
+    },
+    "swa_confound_note": {
+      "type": "string"
+    },
+    "to_checkpoint": {
+      "type": "string"
+    },
+    "transition_id": {
+      "type": "string"
+    },
+    "transition_kind": {
+      "type": "string"
+    },
+    "worker_or_arm": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "transition_id",
+    "transition_kind",
+    "from_checkpoint",
+    "to_checkpoint",
+    "linked_packed_shard_ids",
+    "worker_or_arm",
+    "regime",
+    "eval_pin_sha256",
+    "swa_confound_note",
+    "status",
+    "lane_deltas_mnats",
+    "provenance"
+  ],
+  "title": "DataGoblin Annotation Layer v1 \u2014 CheckpointTransitionRecord (Level 3)",
+  "type": "object"
+}

@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "cheapest_discriminator": {
+      "additionalProperties": false,
+      "properties": {
+        "cost_tier": {
+          "enum": [
+            "zero_compute_audit",
+            "cpu_deterministic",
+            "npu_micro",
+            "gpu_micro_10m",
+            "paired_fork"
+          ]
+        },
+        "exact_command_or_check": {
+          "type": "string"
+        },
+        "kill_criterion": {
+          "type": "string"
+        },
+        "probe_name": {
+          "type": "string"
+        },
+        "success_criterion": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "probe_name",
+        "cost_tier",
+        "exact_command_or_check",
+        "success_criterion",
+        "kill_criterion"
+      ],
+      "type": "object"
+    },
+    "cited_record_ids": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "decision_cutoff_shard": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "decision_cutoff_utc": {
+      "type": "string"
+    },
+    "example_id": {
+      "type": "string"
+    },
+    "gold_decision": {
+      "enum": [
+        "KEEP",
+        "REMIX",
+        "RE-EVAL",
+        "INSUFFICIENT_EVIDENCE"
+      ]
+    },
+    "gold_rationale": {
+      "minLength": 10,
+      "type": "string"
+    },
+    "grading_evidence": {
+      "type": "object"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "prompt_context": {
+      "type": "object"
+    },
+    "provenance": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "root_id_hash": {
+      "type": "string"
+    },
+    "source_lineage_id": {
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "train",
+        "dev",
+        "sealed_eval"
+      ]
+    },
+    "supervised_tokens_approx": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "twin_archetype": {
+      "enum": [
+        "lower_nll_worse_behavior",
+        "wrong_evidence_valid_json",
+        "token_cap_vs_genuine_failure",
+        "gains_vanish_on_new_projects",
+        "standard_decision"
+      ]
+    },
+    "twin_pair_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "example_id",
+    "twin_archetype",
+    "split",
+    "project_id",
+    "source_lineage_id",
+    "root_id_hash",
+    "decision_cutoff_utc",
+    "prompt_context",
+    "cited_record_ids",
+    "gold_decision",
+    "gold_rationale",
+    "cheapest_discriminator",
+    "grading_evidence",
+    "provenance",
+    "supervised_tokens_approx"
+  ],
+  "title": "DataGoblin Annotation Layer v1 \u2014 MetaExampleRecord",
+  "type": "object"
+}

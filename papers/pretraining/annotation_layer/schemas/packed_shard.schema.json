@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "clean_tokens": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "corpus_id": {
+      "type": "string"
+    },
+    "lane_or_source_tokens": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "type": "object"
+    },
+    "linked_transition_ids": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "loss_bearing_tokens": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "packed_shard_id": {
+      "type": "string"
+    },
+    "provenance": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "regime_or_lane": {
+      "type": "string"
+    },
+    "rejections": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "type": "object"
+    },
+    "retokenized_tokens": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "row_attribution_policy": {
+      "type": "string"
+    },
+    "row_count": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "served_tokens": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "shard_kind": {
+      "enum": [
+        "distillfall_jsonl_shard",
+        "aleph_pretrain_shard",
+        "sft_anchor_pack"
+      ]
+    },
+    "unique_tokens": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    }
+  },
+  "required": [
+    "packed_shard_id",
+    "shard_kind",
+    "corpus_id",
+    "regime_or_lane",
+    "served_tokens",
+    "unique_tokens",
+    "clean_tokens",
+    "retokenized_tokens",
+    "loss_bearing_tokens",
+    "rejections",
+    "lane_or_source_tokens",
+    "linked_transition_ids",
+    "provenance",
+    "row_attribution_policy"
+  ],
+  "title": "DataGoblin Annotation Layer v1 \u2014 PackedShardRecord (Level 2)",
+  "type": "object"
+}
