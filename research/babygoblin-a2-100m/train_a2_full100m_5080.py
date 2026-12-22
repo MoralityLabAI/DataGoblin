@@ -194,12 +194,14 @@ def save_ckpt(out_dir: Path, masters: dict, moments: dict, step: int, abs_pos: i
     return final, msha
 
 
-def hf_backup_ckpt(ckpt_dir: Path, latest_path: Path, progress_path: Path, repo: str, run_prefix: str, token_path: Path) -> None:
-    if not token_path.is_file():
+def hf_backup_ckpt(ckpt_dir: Path, latest_path: Path, progress_path: Path, repo: str, run_prefix: str, token_path: Path | None) -> None:
+    tok = os.environ.get("HF_TOKEN", "").strip()
+    if not tok and token_path is not None and token_path.is_file():
+        tok = token_path.read_text(encoding="utf-8").strip()
+    if not tok:
         return
     try:
         from huggingface_hub import CommitOperationAdd, CommitOperationDelete, HfApi
-        tok = token_path.read_text(encoding="utf-8").strip()
         api = HfApi(token=tok)
         latest = json.loads(latest_path.read_text(encoding="utf-8"))
         tag = latest["directory"]
@@ -236,7 +238,7 @@ def main() -> int:
     p.add_argument("--hf-every", type=int, default=60)
     p.add_argument("--hf-repo", default="AlephFunk/aleph-10b-stage-100m-checkpoints")
     p.add_argument("--hf-prefix", default="runs/babygoblin_a2_stage100m/a2_full100m_local5080")
-    p.add_argument("--hf-token-file", type=Path, default=Path(r"C:\Users\patri\OneDrive\Desktop\hug.txt"))
+    p.add_argument("--hf-token-file", type=Path, default=None, help="Optional path to HF token file (or set HF_TOKEN / HF_TOKEN_FILE env var)")
     p.add_argument("--eval-steps", default="43,47,100,160,220,280,340,383")
     p.add_argument("--enable-gqa", action="store_true")
     p.add_argument("--no-parity-gate", action="store_true")
