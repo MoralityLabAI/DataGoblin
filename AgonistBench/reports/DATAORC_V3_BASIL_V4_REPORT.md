@@ -1,6 +1,6 @@
 # DataOrc v3 + Basil Agonist v4 XDNA2 NPU + Unseen-Failure Floodgates BPD Observer Gate (Live v2 Gym, 12 Fresh Portfolios)
 
-> **Incumbent Update:** **`SHIP_FIXED_COMPETENT_PLUS_DATAORC_V3`** (`+31.02 pp`, `10W/2L/0T` vs `DataOrc v2`, 95% CI `[+0.1583, +0.4654]`) | **BPD Observer Gate:** **`PASSED`** (`+0.0770` beyond margin, 95% CI `[+0.0025, +0.1637]`, `writes_enabled=false`, `in_decision_path=false`) | **`confirm` (`p6..p9`):** **100% SEALED (`0` reads)**
+> **Incumbent Update:** **`SHIP_FIXED_COMPETENT_PLUS_DATAORC_V3`** (`+31.02 pp`, `10W/2L/0T` vs `DataOrc v2`, 95% CI `[+0.1583, +0.4654]`) | **BPD Observer:** **Pooled gate passed; within-`allocation_v2` LOPO audit pending** (`writes_enabled=false`, `in_decision_path=false`) | **`confirm` (`p6..p9`):** **100% SEALED (`0` reads)**
 
 ![DataOrc v3 and BPD Observer Summary](dataorc_v3_basil_v4_summary.svg)
 
@@ -58,17 +58,17 @@
 
 ---
 
-## Read-Only Floodgates BPD Observer on Unseen Live v2 Gym Failures (**GATE PASSED**)
+## Read-Only Floodgates BPD Observer on Unseen Live v2 Gym Failures (**POOLED GATE PASSED; WITHIN-FAMILY AUDIT PENDING**)
 
-Evaluated strictly post-hoc (`writes_enabled=false`, `in_decision_path=false`, 5-fold stratified OOF) across **`n=72`** unseen live `DataOrc v3` attempts (`58` pass / `14` fail, `acc=80.56%`, `unsaturated=true` — **every single failure is a real tight-cap `allocation_v2` arithmetic miss!**):
+Evaluated strictly post-hoc (`writes_enabled=false`, `in_decision_path=false`, 5-fold stratified OOF) across **`n=72`** unseen live `DataOrc v3` attempts (`58` pass / `14` fail, `acc=80.56%`, `unsaturated=true` — **all `14` failures occurred in `allocation_v2`**, so a pooled cross-family AUROC can partly reflect task-family identity):
 
 | Feature Set | OOF AUROC | OOF Brier | Delta Beyond Margin | 95% Paired Bootstrap CI | Gate |
 |---|---:|---:|---:|---|---|
 | `logit_margin_only` | `0.8688` | `0.1177` | — | — | baseline |
 | `bpd_trace_only` | **`0.9347`** | **`0.0764`** | `+0.0659` | — | read-only trace |
-| **`logit_margin_plus_bpd`** | **`0.9458`** | **`0.0714` (`-39.3%` error)** | **`+0.0770`** | **`[+0.0025, +0.1637]`** | **PASSED** |
+| **`logit_margin_plus_bpd`** | **`0.9458`** | **`0.0714` (`-39.3%` Brier error)** | **`+0.0770`** | **`[+0.0025, +0.1637]`** | **POOLED PASSED (confound audit pending)** |
 
-> With this strict `95% CI > 0` pass on unseen live portfolio failures (especially hard `allocation_v2` arithmetic misses), the banked read-only observer is now **formally authorized** for an isolated `scalar_risk_bin` (`0..3` int only, `writes OFF`, zero raw-text injection) ablation arm.
+> **Caveat / Clarification:** `-39.3%` (`0.1177 -> 0.0714`) is a reduction in **Brier prediction/calibration error**, **not** a reduction in actual task failures. Because `world_pair_v2` (`16/16`), `novel_graphs_v2` (`23/23`), and `evidence_stale` (`11/11`) had `0` failures, do not treat the observer as mechanistically predictive or enable it in any controller arm until the **within-`allocation_v2`-only, leave-one-project-out (LOPO)** audit passes.
 
 ---
 
