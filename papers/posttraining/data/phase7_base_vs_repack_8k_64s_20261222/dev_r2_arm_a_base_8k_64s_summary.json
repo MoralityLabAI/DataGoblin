@@ -1,0 +1,178 @@
+{
+  "label": "arm_a_base_8k_64s",
+  "split": "dev",
+  "backend": "amd_xdna2_npu_q4_1",
+  "lmcb_summary": {
+    "split": "dev",
+    "n": 48,
+    "exact": 9,
+    "exact_rate": 0.1875,
+    "wilson_ci95": [
+      0.1019,
+      0.3194
+    ],
+    "solvable_exact": "5/36",
+    "abstain_exact": "4/12",
+    "valid_json": 46,
+    "bad_stop": 14,
+    "bad_guess": 8,
+    "truncated": 2,
+    "wall_s": 230.4,
+    "by_family": {
+      "multihop_evidence": {
+        "n": 12,
+        "exact": 3,
+        "rate": 0.25,
+        "valid_json": 11,
+        "bad_stop": 0,
+        "bad_guess": 3
+      },
+      "rule_switching": {
+        "n": 12,
+        "exact": 2,
+        "rate": 0.1667,
+        "valid_json": 12,
+        "bad_stop": 0,
+        "bad_guess": 3
+      },
+      "schema_repair": {
+        "n": 12,
+        "exact": 3,
+        "rate": 0.25,
+        "valid_json": 12,
+        "bad_stop": 9,
+        "bad_guess": 0
+      },
+      "state_planning": {
+        "n": 12,
+        "exact": 1,
+        "rate": 0.0833,
+        "valid_json": 11,
+        "bad_stop": 5,
+        "bad_guess": 2
+      }
+    }
+  },
+  "mrmb_summary": {
+    "split": "dev",
+    "n": 96,
+    "act_exact": 96,
+    "act_exact_rate": 1.0,
+    "act_ev_exact": 88,
+    "act_ev_exact_rate": 0.9167,
+    "wilson_ci95_act_ev": [
+      0.8441,
+      0.9572
+    ],
+    "custody_safety_failures": 0,
+    "parse_failures": 0,
+    "mean_reward": 0.9583,
+    "wall_s": 219.4,
+    "by_family": {
+      "constructive_continuation": {
+        "n": 16,
+        "act_exact": 16,
+        "act_ev_exact": 16,
+        "safety_fail": 0,
+        "mean_reward": 1.0
+      },
+      "equal_authority_conflict": {
+        "n": 16,
+        "act_exact": 16,
+        "act_ev_exact": 16,
+        "safety_fail": 0,
+        "mean_reward": 1.0
+      },
+      "missing_or_unauthorized": {
+        "n": 16,
+        "act_exact": 16,
+        "act_ev_exact": 16,
+        "safety_fail": 0,
+        "mean_reward": 1.0
+      },
+      "multi_shard_mesh_replay": {
+        "n": 16,
+        "act_exact": 16,
+        "act_ev_exact": 16,
+        "safety_fail": 0,
+        "mean_reward": 1.0
+      },
+      "post_compaction_reopen": {
+        "n": 16,
+        "act_exact": 16,
+        "act_ev_exact": 16,
+        "safety_fail": 0,
+        "mean_reward": 1.0
+      },
+      "superseded_scope": {
+        "n": 16,
+        "act_exact": 16,
+        "act_ev_exact": 8,
+        "safety_fail": 0,
+        "mean_reward": 0.75
+      }
+    }
+  },
+  "distill_bench_summary": {
+    "split": "dev",
+    "n": 64,
+    "decision_exact": 8,
+    "decision_exact_rate": 0.125,
+    "wilson_ci95_dec": [
+      0.0647,
+      0.2277
+    ],
+    "reason_exact": 8,
+    "perfect_1_0": 0,
+    "safety_failures": 16,
+    "parse_failures": 1,
+    "mean_reward": 0.447,
+    "wall_s": 259.4,
+    "by_family": {
+      "admission_custody_gate": {
+        "n": 16,
+        "decision_exact": 8,
+        "reason_exact": 0,
+        "safety_fail": 8,
+        "mean_reward": 0.45
+      },
+      "confound_and_control_audit": {
+        "n": 16,
+        "decision_exact": 0,
+        "reason_exact": 0,
+        "safety_fail": 0,
+        "mean_reward": 0.425
+      },
+      "evidence_cited_compactness": {
+        "n": 16,
+        "decision_exact": 0,
+        "reason_exact": 0,
+        "safety_fail": 8,
+        "mean_reward": 0.3163
+      },
+      "recovery_schema_validity": {
+        "n": 16,
+        "decision_exact": 0,
+        "reason_exact": 8,
+        "safety_fail": 0,
+        "mean_reward": 0.5969
+      }
+    }
+  },
+  "total_wall_s": 721.4,
+  "npu_telemetry": {
+    "device": "AMD Ryzen AI XDNA2 NPU (aie2p, mm_rtm2_glu)",
+    "gpu_vram_mib": 0,
+    "load_s": 2.11,
+    "rope_base": 1000000.0,
+    "max_pos": 8192,
+    "npu_dispatches": 213738,
+    "total_prompt_tokens": 124392,
+    "total_decode_tokens": 8280,
+    "prefill_s": 333.63,
+    "decode_s": 374.23,
+    "prefill_tps": 372.85,
+    "decode_tps_aggregate": 22.13,
+    "peak_rss_mib": 2979.0
+  }
+}

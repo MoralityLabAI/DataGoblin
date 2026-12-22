@@ -1,0 +1,415 @@
+{
+  "schema": "dg.phase7_base_vs_repack_64s.master_manifest.v1",
+  "parent_checkpoint": "fulltied_8k_s2_67m",
+  "parent_weights_sha256": "7f32f023e7d8f22270af0633d7c2a17ff292e223fbc239a447ff98615bd4134d",
+  "parent_hf_rev": "b1b899a46e113905adda22517c2e9c9de6084c8d",
+  "annotation_layer_trajectories_sha256": "5158d42785e6fc88365a24ee286fcc7f95231b6f744308874af1d7579ac80eda",
+  "seq_len": 8192,
+  "opt_steps_per_arm": 64,
+  "packs_per_step": 16,
+  "total_packs_per_arm": 1024,
+  "total_positions_per_arm": 8388608,
+  "shared_anchor": {
+    "anchor_packs": 237,
+    "anchor_positions": 1941504,
+    "anchor_supervised_tokens": 1274192,
+    "anchor_padding_pct": 0.215,
+    "anchor_by_lane_sup": {
+      "anchor_aleph_cooldown": 834157,
+      "anchor_aleph_retention_floor": 574408,
+      "anchor_prior_curation": 1269,
+      "anchor_prior_goose": 30065,
+      "anchor_prior_metta_stop": 5215
+    },
+    "prime_recipe_tokens": 0
+  },
+  "sup_token_parity": {
+    "arm_a_supervised_tokens": 3185743,
+    "arm_b_supervised_tokens": 3185919,
+    "abs_diff": 176,
+    "rel_diff_pct": 0.0055
+  },
+  "arm_c_status": "deferred_until_index_examples_ready",
+  "context_16k_status": "reserved_for_followup_where_failures_require_it",
+  "wall_s": 119.9,
+  "arms": {
+    "arm_a_base_8k_64s": {
+      "schema": "dg.phase7_base_vs_repack_64s.shard_manifest.v1",
+      "arm_name": "arm_a_base_8k_64s",
+      "seq_len": 8192,
+      "total_packs": 1024,
+      "total_positions": 8388608,
+      "supervised_tokens": 3185743,
+      "masked_context_tokens": 4726637,
+      "padding_tokens": 476228,
+      "padding_pct": 5.677,
+      "super_group_share_pct": {
+        "arm_distillfall": 60.003,
+        "old_data_anchor": 39.997
+      },
+      "super_group_sup_tokens": {
+        "arm_distillfall": 1911551,
+        "old_data_anchor": 1274192
+      },
+      "task_status_sup_tokens": {
+        "audit_only": 312814,
+        "excluded_duplicate": 769367,
+        "older_aleph_retention": 1240979,
+        "positive_target": 684912,
+        "repair_example": 144458,
+        "verified_complete_with_stop": 33213
+      },
+      "by_lane": {
+        "anchor_aleph_cooldown": {
+          "doc_presentations": 882,
+          "unique_docs": 882,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 729989,
+          "supervised_tokens_unique": 729989,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 22.914
+        },
+        "anchor_aleph_retention_floor": {
+          "doc_presentations": 1505,
+          "unique_docs": 1505,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 510990,
+          "supervised_tokens_unique": 510990,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 16.04
+        },
+        "anchor_prior_curation": {
+          "doc_presentations": 48,
+          "unique_docs": 48,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 1236,
+          "supervised_tokens_unique": 1236,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 0.039
+        },
+        "anchor_prior_goose": {
+          "doc_presentations": 130,
+          "unique_docs": 130,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 27380,
+          "supervised_tokens_unique": 27380,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 0.859
+        },
+        "anchor_prior_metta_stop": {
+          "doc_presentations": 246,
+          "unique_docs": 246,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 4597,
+          "supervised_tokens_unique": 4597,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 0.144
+        },
+        "distillfall_inky_r2:agonist_train": {
+          "doc_presentations": 687,
+          "unique_docs": 86,
+          "effective_epochs": 7.988,
+          "supervised_tokens_total": 236964,
+          "supervised_tokens_unique": 28888,
+          "supervised_tokens_repeated": 208076,
+          "share_of_supervised_pct": 7.438
+        },
+        "distillfall_inky_r2:cf_families": {
+          "doc_presentations": 298,
+          "unique_docs": 298,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 74062,
+          "supervised_tokens_unique": 74062,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 2.325
+        },
+        "distillfall_inky_r2:constellation_train": {
+          "doc_presentations": 444,
+          "unique_docs": 444,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 225020,
+          "supervised_tokens_unique": 225020,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 7.063
+        },
+        "distillfall_inky_r2:distill_bench_train": {
+          "doc_presentations": 2090,
+          "unique_docs": 128,
+          "effective_epochs": 16.328,
+          "supervised_tokens_total": 243081,
+          "supervised_tokens_unique": 15273,
+          "supervised_tokens_repeated": 227808,
+          "share_of_supervised_pct": 7.63
+        },
+        "distillfall_inky_r2:mrmb_train": {
+          "doc_presentations": 2867,
+          "unique_docs": 761,
+          "effective_epochs": 3.767,
+          "supervised_tokens_total": 165555,
+          "supervised_tokens_unique": 52950,
+          "supervised_tokens_repeated": 112605,
+          "share_of_supervised_pct": 5.197
+        },
+        "distillfall_inky_r2:wiki_compact_cited": {
+          "doc_presentations": 290,
+          "unique_docs": 290,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 40440,
+          "supervised_tokens_unique": 40440,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 1.269
+        },
+        "distillfall_prime_r1:dg_gym": {
+          "doc_presentations": 202,
+          "unique_docs": 196,
+          "effective_epochs": 1.031,
+          "supervised_tokens_total": 528977,
+          "supervised_tokens_unique": 516737,
+          "supervised_tokens_repeated": 12240,
+          "share_of_supervised_pct": 16.605
+        },
+        "distillfall_prime_r1:dyads": {
+          "doc_presentations": 144,
+          "unique_docs": 126,
+          "effective_epochs": 1.143,
+          "supervised_tokens_total": 247079,
+          "supervised_tokens_unique": 200727,
+          "supervised_tokens_repeated": 46352,
+          "share_of_supervised_pct": 7.756
+        },
+        "distillfall_prime_r1:goose_fillout": {
+          "doc_presentations": 273,
+          "unique_docs": 273,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 75254,
+          "supervised_tokens_unique": 75254,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 2.362
+        },
+        "distillfall_prime_r1:prime_rlm": {
+          "doc_presentations": 266,
+          "unique_docs": 224,
+          "effective_epochs": 1.188,
+          "supervised_tokens_total": 75119,
+          "supervised_tokens_unique": 73060,
+          "supervised_tokens_repeated": 2059,
+          "share_of_supervised_pct": 2.358
+        }
+      },
+      "doc0_violations": 0,
+      "files_sha256": {
+        "input_ids.npy": "edb8ad6117f55e914fad661b367b136c826af4c20e640b142d7941a8b5c422cd",
+        "loss_mask.npy": "bb60428bec2ccb55c4eee211623839b66cbc86790161c78b2ac38cb3fa5cdd7f",
+        "pack_index.jsonl": "2296017b5eec2b1a8b0b3c448d4d0a194eb8cc4251e5532d8da79b95e642aa4a"
+      },
+      "source_annotation_pack_id": "dgpack-9c8e166e3b694847",
+      "opt_steps": 64,
+      "packs_per_step": 16,
+      "anchor_packs": 237,
+      "arm_packs": 787,
+      "anchor_supervised_tokens": 1274192,
+      "arm_supervised_tokens": 1911551,
+      "anchor_share_of_sup_pct": 39.997,
+      "arm_share_of_sup_pct": 60.003,
+      "arm_eligibility_rows": {
+        "audit_only": 386,
+        "excluded_duplicate": 5477,
+        "positive_target": 1558,
+        "repair_example": 140
+      },
+      "arm_eligibility_sup_tokens": {
+        "audit_only": 312814,
+        "excluded_duplicate": 769367,
+        "positive_target": 684912,
+        "repair_example": 144458
+      },
+      "arm_truncation_rows": {
+        "none": 7277,
+        "repl_error_recovered": 72,
+        "truncated_length": 212
+      },
+      "arm_exact_dup_rows": 5477
+    },
+    "arm_b_repack_8k_64s": {
+      "schema": "dg.phase7_base_vs_repack_64s.shard_manifest.v1",
+      "arm_name": "arm_b_repack_8k_64s",
+      "seq_len": 8192,
+      "total_packs": 1024,
+      "total_positions": 8388608,
+      "supervised_tokens": 3185919,
+      "masked_context_tokens": 2992821,
+      "padding_tokens": 2209868,
+      "padding_pct": 26.344,
+      "super_group_share_pct": {
+        "arm_distillfall": 60.006,
+        "old_data_anchor": 39.994
+      },
+      "super_group_sup_tokens": {
+        "arm_distillfall": 1911727,
+        "old_data_anchor": 1274192
+      },
+      "task_status_sup_tokens": {
+        "older_aleph_retention": 1240979,
+        "positive_target": 1611611,
+        "repair_example": 300116,
+        "verified_complete_with_stop": 33213
+      },
+      "by_lane": {
+        "anchor_aleph_cooldown": {
+          "doc_presentations": 882,
+          "unique_docs": 882,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 729989,
+          "supervised_tokens_unique": 729989,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 22.913
+        },
+        "anchor_aleph_retention_floor": {
+          "doc_presentations": 1505,
+          "unique_docs": 1505,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 510990,
+          "supervised_tokens_unique": 510990,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 16.039
+        },
+        "anchor_prior_curation": {
+          "doc_presentations": 48,
+          "unique_docs": 48,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 1236,
+          "supervised_tokens_unique": 1236,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 0.039
+        },
+        "anchor_prior_goose": {
+          "doc_presentations": 130,
+          "unique_docs": 130,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 27380,
+          "supervised_tokens_unique": 27380,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 0.859
+        },
+        "anchor_prior_metta_stop": {
+          "doc_presentations": 246,
+          "unique_docs": 246,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 4597,
+          "supervised_tokens_unique": 4597,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 0.144
+        },
+        "distillfall_inky_r2:agonist_train": {
+          "doc_presentations": 1,
+          "unique_docs": 1,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 290,
+          "supervised_tokens_unique": 290,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 0.009
+        },
+        "distillfall_inky_r2:cf_families": {
+          "doc_presentations": 808,
+          "unique_docs": 808,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 200077,
+          "supervised_tokens_unique": 200077,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 6.28
+        },
+        "distillfall_inky_r2:constellation_train": {
+          "doc_presentations": 490,
+          "unique_docs": 490,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 12955,
+          "supervised_tokens_unique": 12955,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 0.407
+        },
+        "distillfall_inky_r2:mrmb_train": {
+          "doc_presentations": 67,
+          "unique_docs": 67,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 2794,
+          "supervised_tokens_unique": 2794,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 0.088
+        },
+        "distillfall_inky_r2:wiki_compact_cited": {
+          "doc_presentations": 806,
+          "unique_docs": 806,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 111659,
+          "supervised_tokens_unique": 111659,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 3.505
+        },
+        "distillfall_prime_r1:dg_gym": {
+          "doc_presentations": 408,
+          "unique_docs": 408,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 1097048,
+          "supervised_tokens_unique": 1097048,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 34.434
+        },
+        "distillfall_prime_r1:dyads": {
+          "doc_presentations": 187,
+          "unique_docs": 187,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 283076,
+          "supervised_tokens_unique": 283076,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 8.885
+        },
+        "distillfall_prime_r1:goose_fillout": {
+          "doc_presentations": 552,
+          "unique_docs": 552,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 164037,
+          "supervised_tokens_unique": 164037,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 5.149
+        },
+        "distillfall_prime_r1:prime_rlm": {
+          "doc_presentations": 94,
+          "unique_docs": 94,
+          "effective_epochs": 1.0,
+          "supervised_tokens_total": 39791,
+          "supervised_tokens_unique": 39791,
+          "supervised_tokens_repeated": 0,
+          "share_of_supervised_pct": 1.249
+        }
+      },
+      "doc0_violations": 0,
+      "files_sha256": {
+        "input_ids.npy": "41e9188e5d612a1766d930b4519d7c0b8ba22995e95b2d53466996fbaba7908b",
+        "loss_mask.npy": "a2627340ea0a563b5cfb5ded1f74dbb3f7c907715fe0847c2ee4dc7c78087a11",
+        "pack_index.jsonl": "2409030fdaa7145df47c7cff0f13f43194960b843d6b415a2f9502a89173045b"
+      },
+      "source_annotation_pack_id": "dgpack-eb05aec1a97d880c",
+      "opt_steps": 64,
+      "packs_per_step": 16,
+      "anchor_packs": 237,
+      "arm_packs": 787,
+      "anchor_supervised_tokens": 1274192,
+      "arm_supervised_tokens": 1911727,
+      "anchor_share_of_sup_pct": 39.994,
+      "arm_share_of_sup_pct": 60.006,
+      "arm_eligibility_rows": {
+        "positive_target": 3155,
+        "repair_example": 258
+      },
+      "arm_eligibility_sup_tokens": {
+        "positive_target": 1611611,
+        "repair_example": 300116
+      },
+      "arm_truncation_rows": {
+        "none": 3334,
+        "repl_error_recovered": 79
+      },
+      "arm_exact_dup_rows": 0
+    }
+  }
+}

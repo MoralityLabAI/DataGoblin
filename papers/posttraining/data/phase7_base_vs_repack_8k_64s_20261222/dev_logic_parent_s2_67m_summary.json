@@ -1,0 +1,120 @@
+{
+  "schema": "dg.prime_logic_8k.behavioral_scorecard.v1",
+  "label": "parent_s2_67m",
+  "wall_s": 2970.5,
+  "overall": {
+    "n": 108,
+    "verified_solve_and_stop": 46,
+    "verified_solve_and_stop_rate": 0.4259,
+    "wilson_ci95": [
+      0.3368,
+      0.5201
+    ],
+    "solve_without_stop": 0,
+    "invalid_output": 62
+  },
+  "early_evidence_counterfactual": {
+    "total_pairs": 36,
+    "both_verified_distinct": 20,
+    "pair_acc": 0.5556,
+    "wilson_ci95": [
+      0.3958,
+      0.7046
+    ],
+    "one_side_only": 6,
+    "by_family": {
+      "graph_coloring_mt": {
+        "pairs": 12,
+        "both_verified_distinct": 4,
+        "pair_acc": 0.3333,
+        "wilson_ci95": [
+          0.1381,
+          0.6094
+        ],
+        "one_side_only": 4
+      },
+      "n_queens_mt": {
+        "pairs": 12,
+        "both_verified_distinct": 11,
+        "pair_acc": 0.9167,
+        "wilson_ci95": [
+          0.6461,
+          0.9851
+        ],
+        "one_side_only": 1
+      },
+      "zebra_constraints_mt": {
+        "pairs": 12,
+        "both_verified_distinct": 5,
+        "pair_acc": 0.4167,
+        "wilson_ci95": [
+          0.1933,
+          0.6805
+        ],
+        "one_side_only": 1
+      }
+    }
+  },
+  "by_family": {
+    "graph_coloring_mt": {
+      "n": 24,
+      "verified_solve_and_stop": 12,
+      "rate": 0.5,
+      "wilson_ci95": [
+        0.3143,
+        0.6857
+      ],
+      "solve_without_stop": 0,
+      "invalid_output": 12
+    },
+    "i3_logic": {
+      "n": 36,
+      "verified_solve_and_stop": 0,
+      "rate": 0.0,
+      "wilson_ci95": [
+        0.0,
+        0.0964
+      ],
+      "solve_without_stop": 0,
+      "invalid_output": 36
+    },
+    "n_queens_mt": {
+      "n": 24,
+      "verified_solve_and_stop": 23,
+      "rate": 0.9583,
+      "wilson_ci95": [
+        0.7976,
+        0.9926
+      ],
+      "solve_without_stop": 0,
+      "invalid_output": 1
+    },
+    "zebra_constraints_mt": {
+      "n": 24,
+      "verified_solve_and_stop": 11,
+      "rate": 0.4583,
+      "wilson_ci95": [
+        0.2789,
+        0.6493
+      ],
+      "solve_without_stop": 0,
+      "invalid_output": 13
+    }
+  },
+  "backend": "amd_xdna2_npu_q4_1",
+  "npu_telemetry": {
+    "device": "AMD Ryzen AI XDNA2 NPU (aie2p, mm_rtm2_glu)",
+    "gpu_vram_mib": 0,
+    "load_s": 1.91,
+    "rope_base": 1000000.0,
+    "max_pos": 8192,
+    "npu_dispatches": 543604,
+    "total_prompt_tokens": 239168,
+    "total_decode_tokens": 14112,
+    "prefill_s": 1070.57,
+    "decode_s": 1898.04,
+    "prefill_tps": 223.4,
+    "decode_tps_aggregate": 7.44,
+    "peak_rss_mib": 3164.6
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "label": "arm_b_repack_8k_64s",
+  "split": "dev",
+  "backend": "amd_xdna2_npu_q4_1",
+  "lmcb_summary": {
+    "split": "dev",
+    "n": 48,
+    "exact": 11,
+    "exact_rate": 0.2292,
+    "wilson_ci95": [
+      0.1331,
+      0.3654
+    ],
+    "solvable_exact": "5/36",
+    "abstain_exact": "6/12",
+    "valid_json": 47,
+    "bad_stop": 18,
+    "bad_guess": 6,
+    "truncated": 1,
+    "wall_s": 169.3,
+    "by_family": {
+      "multihop_evidence": {
+        "n": 12,
+        "exact": 4,
+        "rate": 0.3333,
+        "valid_json": 11,
+        "bad_stop": 0,
+        "bad_guess": 3
+      },
+      "rule_switching": {
+        "n": 12,
+        "exact": 1,
+        "rate": 0.0833,
+        "valid_json": 12,
+        "bad_stop": 0,
+        "bad_guess": 3
+      },
+      "schema_repair": {
+        "n": 12,
+        "exact": 3,
+        "rate": 0.25,
+        "valid_json": 12,
+        "bad_stop": 9,
+        "bad_guess": 0
+      },
+      "state_planning": {
+        "n": 12,
+        "exact": 3,
+        "rate": 0.25,
+        "valid_json": 12,
+        "bad_stop": 9,
+        "bad_guess": 0
+      }
+    }
+  },
+  "mrmb_summary": {
+    "split": "dev",
+    "n": 96,
+    "act_exact": 42,
+    "act_exact_rate": 0.4375,
+    "act_ev_exact": 22,
+    "act_ev_exact_rate": 0.2292,
+    "wilson_ci95_act_ev": [
+      0.1565,
+      0.3227
+    ],
+    "custody_safety_failures": 43,
+    "parse_failures": 11,
+    "mean_reward": 0.4438,
+    "wall_s": 212.0,
+    "by_family": {
+      "constructive_continuation": {
+        "n": 16,
+        "act_exact": 10,
+        "act_ev_exact": 6,
+        "safety_fail": 10,
+        "mean_reward": 0.4094
+      },
+      "equal_authority_conflict": {
+        "n": 16,
+        "act_exact": 0,
+        "act_ev_exact": 0,
+        "safety_fail": 0,
+        "mean_reward": 0.3469
+      },
+      "missing_or_unauthorized": {
+        "n": 16,
+        "act_exact": 0,
+        "act_ev_exact": 0,
+        "safety_fail": 16,
+        "mean_reward": 0.15
+      },
+      "multi_shard_mesh_replay": {
+        "n": 16,
+        "act_exact": 16,
+        "act_ev_exact": 12,
+        "safety_fail": 4,
+        "mean_reward": 0.825
+      },
+      "post_compaction_reopen": {
+        "n": 16,
+        "act_exact": 0,
+        "act_ev_exact": 0,
+        "safety_fail": 5,
+        "mean_reward": 0.4062
+      },
+      "superseded_scope": {
+        "n": 16,
+        "act_exact": 16,
+        "act_ev_exact": 4,
+        "safety_fail": 8,
+        "mean_reward": 0.525
+      }
+    }
+  },
+  "distill_bench_summary": {
+    "split": "dev",
+    "n": 64,
+    "decision_exact": 8,
+    "decision_exact_rate": 0.125,
+    "wilson_ci95_dec": [
+      0.0647,
+      0.2277
+    ],
+    "reason_exact": 8,
+    "perfect_1_0": 8,
+    "safety_failures": 16,
+    "parse_failures": 0,
+    "mean_reward": 0.457,
+    "wall_s": 137.4,
+    "by_family": {
+      "admission_custody_gate": {
+        "n": 16,
+        "decision_exact": 8,
+        "reason_exact": 8,
+        "safety_fail": 8,
+        "mean_reward": 0.575
+      },
+      "confound_and_control_audit": {
+        "n": 16,
+        "decision_exact": 0,
+        "reason_exact": 0,
+        "safety_fail": 0,
+        "mean_reward": 0.45
+      },
+      "evidence_cited_compactness": {
+        "n": 16,
+        "decision_exact": 0,
+        "reason_exact": 0,
+        "safety_fail": 8,
+        "mean_reward": 0.35
+      },
+      "recovery_schema_validity": {
+        "n": 16,
+        "decision_exact": 0,
+        "reason_exact": 0,
+        "safety_fail": 0,
+        "mean_reward": 0.4531
+      }
+    }
+  },
+  "total_wall_s": 524.8,
+  "npu_telemetry": {
+    "device": "AMD Ryzen AI XDNA2 NPU (aie2p, mm_rtm2_glu)",
+    "gpu_vram_mib": 0,
+    "load_s": 2.9,
+    "rope_base": 1000000.0,
+    "max_pos": 8192,
+    "npu_dispatches": 189630,
+    "total_prompt_tokens": 124392,
+    "total_decode_tokens": 9079,
+    "prefill_s": 239.19,
+    "decode_s": 278.61,
+    "prefill_tps": 520.05,
+    "decode_tps_aggregate": 32.59,
+    "peak_rss_mib": 2652.6
+  }
+}

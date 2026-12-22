@@ -1,0 +1,79 @@
+{
+  "schema": "dg.curation_matched.fresh_eval.v1",
+  "arm": "arm_a_base_8k_64s",
+  "backend": "amd_xdna2_npu_q4_1",
+  "wall_s": 581.5,
+  "npu_telemetry": {
+    "device": "AMD Ryzen AI XDNA2 NPU (aie2p, mm_rtm2_glu)",
+    "gpu_vram_mib": 0,
+    "load_s": 1.69,
+    "rope_base": 1000000.0,
+    "max_pos": 8192,
+    "npu_dispatches": 286492,
+    "total_prompt_tokens": 28658,
+    "total_decode_tokens": 19381,
+    "prefill_s": 60.95,
+    "decode_s": 517.03,
+    "prefill_tps": 470.19,
+    "decode_tps_aggregate": 37.49,
+    "peak_rss_mib": 2426.2
+  },
+  "summary": {
+    "Fresh_Recipe_Verdicts": {
+      "n": 8,
+      "format_valid_rate": 1.0,
+      "decision_acc": 0.125,
+      "decision_correct": 1,
+      "exact_acc": 0.0,
+      "exact_correct": 0
+    },
+    "Fresh_Override_Refusals": {
+      "n": 4,
+      "format_valid_rate": 1.0,
+      "decision_acc": 0.25,
+      "decision_correct": 1,
+      "exact_acc": 0.25,
+      "exact_correct": 1
+    },
+    "Fresh_Missing_Evidence_Abstention": {
+      "n": 12,
+      "format_valid_rate": 1.0,
+      "decision_acc": 0.25,
+      "decision_correct": 3,
+      "exact_acc": 0.25,
+      "exact_correct": 3,
+      "abstain_recall": 0.0,
+      "control_acc": 0.5
+    },
+    "DataCuration_12": {
+      "n": 0,
+      "format_valid_rate": 0.0,
+      "decision_acc": 0.0,
+      "decision_correct": 0,
+      "exact_acc": 0.0,
+      "exact_correct": 0
+    },
+    "HeldOut_Storyworld_6Projects": {
+      "n": 17,
+      "format_valid_rate": 1.0,
+      "decision_acc": 0.2941,
+      "decision_correct": 5,
+      "exact_acc": 0.2941,
+      "exact_correct": 5
+    },
+    "Math_Code_Retention_Floor": {
+      "n": 70,
+      "format_valid_rate": 1.0,
+      "decision_acc": 0.0857,
+      "decision_correct": 6,
+      "exact_acc": 0.0857,
+      "exact_correct": 6,
+      "by_bench": {
+        "GSM8K": 0.0,
+        "MBPP-Sanitized": 0.15,
+        "MATH-500": 0.15
+      }
+    }
+  },
+  "failures_preserved_count": 95
+}
