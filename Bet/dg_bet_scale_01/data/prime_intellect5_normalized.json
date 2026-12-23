@@ -1,0 +1,7246 @@
+{
+  "schema": "dg.bet_scale_01.prime_intellect5_normalized.v1",
+  "unit_conversion_constant_ln2": 0.6931471805599453,
+  "source_url": "https://www.primeintellect.ai/pretraining",
+  "publication_date": "2026-12-22",
+  "retrieved_utc": "2026-12-23T11:15:00Z",
+  "snapshot_sha256": "978d045e7594143b026997a959e2fd9463535dbfb81f13992557ce75233c393d",
+  "published_run_metadata": {
+    "model_name": "INTELLECT-5-mini",
+    "total_parameters_B": 87.0,
+    "active_parameters_B": 3.6,
+    "training_tokens_T": 5.5,
+    "tokens_per_active_param": 1527.7777777777778,
+    "hardware": "1024 x NVIDIA H100",
+    "wall_time_days": 5.5,
+    "estimated_h100_hours": 135168.0,
+    "reported_goodput_pct": 91.6,
+    "proxy_flops_formula": "6 * active_parameters * training_tokens",
+    "published_proxy_flops": 1.19e+23,
+    "exact_6_Nact_D_flops": 1.188e+23,
+    "lr_decay_interval_tokens_T": [
+      4.4,
+      5.5
+    ],
+    "eval_context_len": 16384,
+    "uncheatable_eval_docs_filtered": 5525,
+    "uncheatable_eval_docs_original": 7500,
+    "contamination_loss_drop_filter_pct": 5.0,
+    "memorization_case_study": {
+      "document": "Wikipedia: Bibliography of Edith Stein",
+      "eight_token_overlap_pct": 75.0,
+      "first_read_loss_drop_pct": -15.3,
+      "second_read_loss_drop_pct": -11.3
+    },
+    "undisclosed_fields_explicit": [
+      "physical_layers_L_phys",
+      "executed_layers_L_exec",
+      "hidden_size_d_model",
+      "moe_total_experts_and_top_k",
+      "optimizer_name_and_hyperparams",
+      "peak_and_min_learning_rate",
+      "global_batch_size_tokens",
+      "pretraining_context_length_schedule",
+      "unique_vs_repeated_token_ratio",
+      "training_corpus_domain_weights",
+      "post_sft_retention_metrics",
+      "benign_downstream_task_accuracy",
+      "realized_hardware_flops_per_token_mfu"
+    ]
+  },
+  "uncheatable_eval_domains": [
+    {
+      "id": "all",
+      "label": "All",
+      "unit": "documents",
+      "count": 5525,
+      "total": 7500
+    },
+    {
+      "id": "code",
+      "label": "Code",
+      "unit": "code files",
+      "count": 894,
+      "total": 2000
+    },
+    {
+      "id": "papers",
+      "label": "Papers",
+      "unit": "arXiv and bioRxiv papers",
+      "count": 2196,
+      "total": 2500
+    },
+    {
+      "id": "fiction",
+      "label": "Fiction",
+      "unit": "AO3 works",
+      "count": 966,
+      "total": 1000
+    },
+    {
+      "id": "wikipedia",
+      "label": "Wikipedia",
+      "unit": "Wikipedia articles",
+      "count": 740,
+      "total": 1000
+    },
+    {
+      "id": "news",
+      "label": "News",
+      "unit": "BBC News articles",
+      "count": 320,
+      "total": 500
+    },
+    {
+      "id": "markdown",
+      "label": "Markdown",
+      "unit": "GitHub Markdown files",
+      "count": 409,
+      "total": 500
+    }
+  ],
+  "models_28": [
+    {
+      "model": "DeepSeek-V4 Pro",
+      "model_family": "DeepSeek-V4",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 1600.0,
+      "N_act_B": 49.0,
+      "sparsity_ratio_Nphys_over_Nact": 32.6531,
+      "tokens_T": 33.0,
+      "tokens_per_active_param": 673.47,
+      "token_qualifier": "approximate",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 9.7e+24,
+      "projected_flops_relative_to_i5mini": 81.7,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3265,
+      "internal_code_nats_per_byte": 0.226313,
+      "internal_code_gap_mbpb": -20.2,
+      "internal_code_gap95_mbpb": [
+        -28.6,
+        -12.7
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.51247,
+        "code": 0.34874,
+        "papers": 0.47124,
+        "fiction": 0.72193,
+        "wikipedia": 0.46953,
+        "news": 0.58617,
+        "markdown": 0.69136
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.355217,
+        "code": 0.241728,
+        "papers": 0.326639,
+        "fiction": 0.500404,
+        "wikipedia": 0.325453,
+        "news": 0.406302,
+        "markdown": 0.479214
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu"
+      ]
+    },
+    {
+      "model": "ERNIE 5.5 Flash",
+      "model_family": "ERNIE-5.5",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 280.0,
+      "N_act_B": 14.0,
+      "sparsity_ratio_Nphys_over_Nact": 20.0,
+      "tokens_T": 33.5,
+      "tokens_per_active_param": 2392.86,
+      "token_qualifier": "approximate",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 2.81e+24,
+      "projected_flops_relative_to_i5mini": 23.7,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.328,
+      "internal_code_nats_per_byte": 0.227352,
+      "internal_code_gap_mbpb": -18.7,
+      "internal_code_gap95_mbpb": [
+        -24.6,
+        -13.5
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.50418,
+        "code": 0.31761,
+        "papers": 0.46028,
+        "fiction": 0.74251,
+        "wikipedia": 0.49813,
+        "news": 0.60018,
+        "markdown": 0.62836
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.349471,
+        "code": 0.22015,
+        "papers": 0.319042,
+        "fiction": 0.514669,
+        "wikipedia": 0.345277,
+        "news": 0.416013,
+        "markdown": 0.435546
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu"
+      ]
+    },
+    {
+      "model": "DeepSeek-V4 Flash",
+      "model_family": "DeepSeek-V4",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 284.0,
+      "N_act_B": 13.0,
+      "sparsity_ratio_Nphys_over_Nact": 21.8462,
+      "tokens_T": 32.0,
+      "tokens_per_active_param": 2461.54,
+      "token_qualifier": "approximate",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 2.5e+24,
+      "projected_flops_relative_to_i5mini": 21.0,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3352,
+      "internal_code_nats_per_byte": 0.232343,
+      "internal_code_gap_mbpb": -11.5,
+      "internal_code_gap95_mbpb": [
+        -19.6,
+        -4.3
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.52772,
+        "code": 0.3628,
+        "papers": 0.48122,
+        "fiction": 0.74478,
+        "wikipedia": 0.50231,
+        "news": 0.60413,
+        "markdown": 0.71989
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.365788,
+        "code": 0.251474,
+        "papers": 0.333556,
+        "fiction": 0.516242,
+        "wikipedia": 0.348175,
+        "news": 0.418751,
+        "markdown": 0.49899
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu"
+      ]
+    },
+    {
+      "model": "Nemotron 3 Ultra",
+      "model_family": "Nemotron-3",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 550.0,
+      "N_act_B": 55.0,
+      "sparsity_ratio_Nphys_over_Nact": 10.0,
+      "tokens_T": 20.0,
+      "tokens_per_active_param": 363.64,
+      "token_qualifier": "approximate",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 6.6e+24,
+      "projected_flops_relative_to_i5mini": 55.6,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3322,
+      "internal_code_nats_per_byte": 0.230263,
+      "internal_code_gap_mbpb": -14.5,
+      "internal_code_gap95_mbpb": [
+        -22.6,
+        -7.7
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.51879,
+        "code": 0.33905,
+        "papers": 0.46843,
+        "fiction": 0.76695,
+        "wikipedia": 0.51195,
+        "news": 0.5901,
+        "markdown": 0.67484
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.359598,
+        "code": 0.235012,
+        "papers": 0.324691,
+        "fiction": 0.531609,
+        "wikipedia": 0.354857,
+        "news": 0.409026,
+        "markdown": 0.467763
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu"
+      ]
+    },
+    {
+      "model": "Marin Mochi",
+      "model_family": "Marin",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 535.0,
+      "N_act_B": 23.0,
+      "sparsity_ratio_Nphys_over_Nact": 23.2609,
+      "tokens_T": 18.2,
+      "tokens_per_active_param": 791.3,
+      "token_qualifier": "approximate",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 2.51e+24,
+      "projected_flops_relative_to_i5mini": 21.1,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3403,
+      "internal_code_nats_per_byte": 0.235878,
+      "internal_code_gap_mbpb": -6.4,
+      "internal_code_gap95_mbpb": [
+        -14.1,
+        0.2
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.52349,
+        "code": 0.35686,
+        "papers": 0.47112,
+        "fiction": 0.76367,
+        "wikipedia": 0.51184,
+        "news": 0.59798,
+        "markdown": 0.69788
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.362856,
+        "code": 0.247357,
+        "papers": 0.326555,
+        "fiction": 0.529336,
+        "wikipedia": 0.35478,
+        "news": 0.414488,
+        "markdown": 0.483734
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu"
+      ]
+    },
+    {
+      "model": "INTELLECT-5-mini",
+      "model_family": "INTELLECT-5",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 87.0,
+      "N_act_B": 3.6,
+      "sparsity_ratio_Nphys_over_Nact": 24.1667,
+      "tokens_T": 5.5,
+      "tokens_per_active_param": 1527.78,
+      "token_qualifier": "approximate",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 1.19e+23,
+      "projected_flops_relative_to_i5mini": 1.0,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": "1024 x NVIDIA H100",
+        "wall_days": 5.5,
+        "gpu_hours": 135168.0,
+        "goodput_pct": 91.6,
+        "effective_gpu_hours": 123813.89,
+        "compute_status": "measured_cluster_hours_proxy_flops"
+      },
+      "internal_code_bpb": 0.3467,
+      "internal_code_nats_per_byte": 0.240314,
+      "internal_code_gap_mbpb": 0.0,
+      "internal_code_gap95_mbpb": [
+        0.0,
+        0.0
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.55399,
+        "code": 0.34847,
+        "papers": 0.49637,
+        "fiction": 0.84123,
+        "wikipedia": 0.59895,
+        "news": 0.62316,
+        "markdown": 0.67173
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.383997,
+        "code": 0.241541,
+        "papers": 0.344057,
+        "fiction": 0.583096,
+        "wikipedia": 0.415161,
+        "news": 0.431942,
+        "markdown": 0.465608
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu"
+      ]
+    },
+    {
+      "model": "Inkling 2 Mini",
+      "model_family": "Inkling-2",
+      "architecture_class": "looped_transformer",
+      "is_moe": false,
+      "is_looped": true,
+      "N_phys_B": 26.4,
+      "N_act_B": 5.4,
+      "sparsity_ratio_Nphys_over_Nact": 4.8889,
+      "tokens_T": 8.25,
+      "tokens_per_active_param": 1527.78,
+      "token_qualifier": "assumed",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 2.67e+23,
+      "projected_flops_relative_to_i5mini": 2.3,
+      "compute_proxy_reliability": "low_looped_pruned_distilled",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3461,
+      "internal_code_nats_per_byte": 0.239898,
+      "internal_code_gap_mbpb": -0.6,
+      "internal_code_gap95_mbpb": [
+        -4.7,
+        3.5
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.55877,
+        "code": 0.30887,
+        "papers": 0.50221,
+        "fiction": 0.88825,
+        "wikipedia": 0.60448,
+        "news": 0.6715,
+        "markdown": 0.62313
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.38731,
+        "code": 0.214092,
+        "papers": 0.348105,
+        "fiction": 0.615688,
+        "wikipedia": 0.418994,
+        "news": 0.465448,
+        "markdown": 0.431921
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu",
+        "exact_pretraining_tokens_assumed"
+      ]
+    },
+    {
+      "model": "Gemma 4 31B",
+      "model_family": "Gemma-4",
+      "architecture_class": "dense",
+      "is_moe": false,
+      "is_looped": false,
+      "N_phys_B": 30.7,
+      "N_act_B": 30.7,
+      "sparsity_ratio_Nphys_over_Nact": 1.0,
+      "tokens_T": 46.9,
+      "tokens_per_active_param": 1527.69,
+      "token_qualifier": "assumed",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 8.64e+24,
+      "projected_flops_relative_to_i5mini": 72.7,
+      "compute_proxy_reliability": "standard_6ND_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3611,
+      "internal_code_nats_per_byte": 0.250295,
+      "internal_code_gap_mbpb": 14.4,
+      "internal_code_gap95_mbpb": [
+        5.3,
+        24.8
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.56768,
+        "code": 0.38923,
+        "papers": 0.52496,
+        "fiction": 0.78533,
+        "wikipedia": 0.54364,
+        "news": 0.61011,
+        "markdown": 0.76156
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.393486,
+        "code": 0.269794,
+        "papers": 0.363875,
+        "fiction": 0.544349,
+        "wikipedia": 0.376823,
+        "news": 0.422896,
+        "markdown": 0.527873
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu",
+        "exact_pretraining_tokens_assumed"
+      ]
+    },
+    {
+      "model": "Nemotron 3.5 Super VL",
+      "model_family": "Nemotron-3",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 120.0,
+      "N_act_B": 12.0,
+      "sparsity_ratio_Nphys_over_Nact": 10.0,
+      "tokens_T": 21.0,
+      "tokens_per_active_param": 1750.0,
+      "token_qualifier": "partial",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 1.51e+24,
+      "projected_flops_relative_to_i5mini": 12.7,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3515,
+      "internal_code_nats_per_byte": 0.243641,
+      "internal_code_gap_mbpb": 4.9,
+      "internal_code_gap95_mbpb": [
+        -0.5,
+        9.5
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.54475,
+        "code": 0.35649,
+        "papers": 0.49226,
+        "fiction": 0.80283,
+        "wikipedia": 0.54765,
+        "news": 0.61327,
+        "markdown": 0.70259
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.377592,
+        "code": 0.2471,
+        "papers": 0.341209,
+        "fiction": 0.556479,
+        "wikipedia": 0.379602,
+        "news": 0.425086,
+        "markdown": 0.486998
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu",
+        "exact_pretraining_tokens_partial"
+      ]
+    },
+    {
+      "model": "Step 3.5 Flash",
+      "model_family": "Step-3.5",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 196.0,
+      "N_act_B": 11.0,
+      "sparsity_ratio_Nphys_over_Nact": 17.8182,
+      "tokens_T": 17.6,
+      "tokens_per_active_param": 1600.0,
+      "token_qualifier": "approximate",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 1.16e+24,
+      "projected_flops_relative_to_i5mini": 9.8,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3605,
+      "internal_code_nats_per_byte": 0.24988,
+      "internal_code_gap_mbpb": 13.8,
+      "internal_code_gap95_mbpb": [
+        7.5,
+        19.7
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.5593,
+        "code": 0.38459,
+        "papers": 0.51164,
+        "fiction": 0.78117,
+        "wikipedia": 0.55351,
+        "news": 0.62343,
+        "markdown": 0.75418
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.387677,
+        "code": 0.266577,
+        "papers": 0.354642,
+        "fiction": 0.541466,
+        "wikipedia": 0.383664,
+        "news": 0.432129,
+        "markdown": 0.522758
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu"
+      ]
+    },
+    {
+      "model": "Ling 3.0 Flash",
+      "model_family": "Ling-3.0",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 124.0,
+      "N_act_B": 5.1,
+      "sparsity_ratio_Nphys_over_Nact": 24.3137,
+      "tokens_T": 30.0,
+      "tokens_per_active_param": 5882.35,
+      "token_qualifier": "partial",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 9.18e+23,
+      "projected_flops_relative_to_i5mini": 7.7,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3572,
+      "internal_code_nats_per_byte": 0.247592,
+      "internal_code_gap_mbpb": 10.5,
+      "internal_code_gap95_mbpb": [
+        4.5,
+        16.1
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.57974,
+        "code": 0.37918,
+        "papers": 0.52401,
+        "fiction": 0.85577,
+        "wikipedia": 0.56822,
+        "news": 0.65622,
+        "markdown": 0.757
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.401845,
+        "code": 0.262828,
+        "papers": 0.363216,
+        "fiction": 0.593175,
+        "wikipedia": 0.39386,
+        "news": 0.454857,
+        "markdown": 0.524712
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu",
+        "exact_pretraining_tokens_partial"
+      ]
+    },
+    {
+      "model": "Nemotron 3 Super",
+      "model_family": "Nemotron-3",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 120.0,
+      "N_act_B": 12.0,
+      "sparsity_ratio_Nphys_over_Nact": 10.0,
+      "tokens_T": 25.0,
+      "tokens_per_active_param": 2083.33,
+      "token_qualifier": "approximate",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 1.8e+24,
+      "projected_flops_relative_to_i5mini": 15.2,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3555,
+      "internal_code_nats_per_byte": 0.246414,
+      "internal_code_gap_mbpb": 8.8,
+      "internal_code_gap95_mbpb": [
+        2.1,
+        14.6
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.5501,
+        "code": 0.36757,
+        "papers": 0.49633,
+        "fiction": 0.80221,
+        "wikipedia": 0.54947,
+        "news": 0.61936,
+        "markdown": 0.72876
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.3813,
+        "code": 0.25478,
+        "papers": 0.34403,
+        "fiction": 0.55605,
+        "wikipedia": 0.380864,
+        "news": 0.429308,
+        "markdown": 0.505138
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu"
+      ]
+    },
+    {
+      "model": "Qwen3-Coder-Next",
+      "model_family": "Qwen3",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 80.0,
+      "N_act_B": 3.0,
+      "sparsity_ratio_Nphys_over_Nact": 26.6667,
+      "tokens_T": 15.0,
+      "tokens_per_active_param": 5000.0,
+      "token_qualifier": "partial",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 2.7e+23,
+      "projected_flops_relative_to_i5mini": 2.3,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3686,
+      "internal_code_nats_per_byte": 0.255494,
+      "internal_code_gap_mbpb": 21.9,
+      "internal_code_gap95_mbpb": [
+        13.9,
+        28.9
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.59271,
+        "code": 0.39863,
+        "papers": 0.53717,
+        "fiction": 0.84238,
+        "wikipedia": 0.61229,
+        "news": 0.67448,
+        "markdown": 0.79412
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.410835,
+        "code": 0.276309,
+        "papers": 0.372338,
+        "fiction": 0.583893,
+        "wikipedia": 0.424407,
+        "news": 0.467514,
+        "markdown": 0.550442
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu",
+        "exact_pretraining_tokens_partial"
+      ]
+    },
+    {
+      "model": "Laguna M.1",
+      "model_family": "Laguna-M1",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 225.0,
+      "N_act_B": 23.0,
+      "sparsity_ratio_Nphys_over_Nact": 9.7826,
+      "tokens_T": 30.0,
+      "tokens_per_active_param": 1304.35,
+      "token_qualifier": "partial",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 4.14e+24,
+      "projected_flops_relative_to_i5mini": 34.8,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3664,
+      "internal_code_nats_per_byte": 0.253969,
+      "internal_code_gap_mbpb": 19.7,
+      "internal_code_gap95_mbpb": [
+        12.3,
+        26.5
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.58539,
+        "code": 0.3913,
+        "papers": 0.52776,
+        "fiction": 0.84856,
+        "wikipedia": 0.62771,
+        "news": 0.61987,
+        "markdown": 0.76321
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.405761,
+        "code": 0.271228,
+        "papers": 0.365815,
+        "fiction": 0.588177,
+        "wikipedia": 0.435095,
+        "news": 0.429661,
+        "markdown": 0.529017
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu",
+        "exact_pretraining_tokens_partial"
+      ]
+    },
+    {
+      "model": "Gemma 4 26B-A4B",
+      "model_family": "Gemma-4",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 25.2,
+      "N_act_B": 3.8,
+      "sparsity_ratio_Nphys_over_Nact": 6.6316,
+      "tokens_T": 5.81,
+      "tokens_per_active_param": 1528.95,
+      "token_qualifier": "assumed",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 1.32e+23,
+      "projected_flops_relative_to_i5mini": 1.11,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3737,
+      "internal_code_nats_per_byte": 0.259029,
+      "internal_code_gap_mbpb": 27.0,
+      "internal_code_gap95_mbpb": [
+        19.3,
+        35.5
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.59275,
+        "code": 0.40919,
+        "papers": 0.54846,
+        "fiction": 0.8145,
+        "wikipedia": 0.56607,
+        "news": 0.62699,
+        "markdown": 0.80735
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.410863,
+        "code": 0.283629,
+        "papers": 0.380164,
+        "fiction": 0.564568,
+        "wikipedia": 0.39237,
+        "news": 0.434596,
+        "markdown": 0.559612
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu",
+        "exact_pretraining_tokens_assumed"
+      ]
+    },
+    {
+      "model": "Qwen3 30B-A3B",
+      "model_family": "Qwen3",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 30.5,
+      "N_act_B": 3.3,
+      "sparsity_ratio_Nphys_over_Nact": 9.2424,
+      "tokens_T": 36.0,
+      "tokens_per_active_param": 10909.09,
+      "token_qualifier": "approximate",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 7.13e+23,
+      "projected_flops_relative_to_i5mini": 6.0,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3835,
+      "internal_code_nats_per_byte": 0.265822,
+      "internal_code_gap_mbpb": 36.8,
+      "internal_code_gap95_mbpb": [
+        30.6,
+        42.7
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.60408,
+        "code": 0.42186,
+        "papers": 0.54596,
+        "fiction": 0.84134,
+        "wikipedia": 0.62774,
+        "news": 0.67697,
+        "markdown": 0.83998
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.418716,
+        "code": 0.292411,
+        "papers": 0.378431,
+        "fiction": 0.583172,
+        "wikipedia": 0.435116,
+        "news": 0.46924,
+        "markdown": 0.58223
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu"
+      ]
+    },
+    {
+      "model": "Kimi Linear 48B-A3B",
+      "model_family": "Kimi-Linear",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 48.0,
+      "N_act_B": 3.0,
+      "sparsity_ratio_Nphys_over_Nact": 16.0,
+      "tokens_T": 5.7,
+      "tokens_per_active_param": 1900.0,
+      "token_qualifier": "approximate",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 1.03e+23,
+      "projected_flops_relative_to_i5mini": 0.86,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3775,
+      "internal_code_nats_per_byte": 0.261663,
+      "internal_code_gap_mbpb": 30.9,
+      "internal_code_gap95_mbpb": [
+        25.0,
+        36.4
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.59907,
+        "code": 0.41986,
+        "papers": 0.54427,
+        "fiction": 0.82613,
+        "wikipedia": 0.62872,
+        "news": 0.65704,
+        "markdown": 0.82409
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.415244,
+        "code": 0.291025,
+        "papers": 0.377259,
+        "fiction": 0.57263,
+        "wikipedia": 0.435795,
+        "news": 0.455425,
+        "markdown": 0.571216
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu"
+      ]
+    },
+    {
+      "model": "Qwen3.5 35B-A3B",
+      "model_family": "Qwen3",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 35.0,
+      "N_act_B": 3.0,
+      "sparsity_ratio_Nphys_over_Nact": 11.6667,
+      "tokens_T": 4.58,
+      "tokens_per_active_param": 1526.67,
+      "token_qualifier": "assumed",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 8.25e+22,
+      "projected_flops_relative_to_i5mini": 0.69,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3864,
+      "internal_code_nats_per_byte": 0.267832,
+      "internal_code_gap_mbpb": 39.7,
+      "internal_code_gap95_mbpb": [
+        33.9,
+        45.1
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.58153,
+        "code": 0.40957,
+        "papers": 0.51971,
+        "fiction": 0.83257,
+        "wikipedia": 0.59999,
+        "news": 0.68052,
+        "markdown": 0.78829
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.403086,
+        "code": 0.283892,
+        "papers": 0.360236,
+        "fiction": 0.577094,
+        "wikipedia": 0.415881,
+        "news": 0.471701,
+        "markdown": 0.546401
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu",
+        "exact_pretraining_tokens_assumed"
+      ]
+    },
+    {
+      "model": "MiniCPM5 15B-A2.5B",
+      "model_family": "MiniCPM5",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 15.0,
+      "N_act_B": 2.5,
+      "sparsity_ratio_Nphys_over_Nact": 6.0,
+      "tokens_T": 19.0,
+      "tokens_per_active_param": 7600.0,
+      "token_qualifier": "partial",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 2.85e+23,
+      "projected_flops_relative_to_i5mini": 2.4,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3936,
+      "internal_code_nats_per_byte": 0.272823,
+      "internal_code_gap_mbpb": 46.9,
+      "internal_code_gap95_mbpb": [
+        41.7,
+        51.8
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.59807,
+        "code": 0.41838,
+        "papers": 0.53085,
+        "fiction": 0.86531,
+        "wikipedia": 0.63245,
+        "news": 0.70291,
+        "markdown": 0.8094
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.414551,
+        "code": 0.289999,
+        "papers": 0.367957,
+        "fiction": 0.599787,
+        "wikipedia": 0.438381,
+        "news": 0.48722,
+        "markdown": 0.561033
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu",
+        "exact_pretraining_tokens_partial"
+      ]
+    },
+    {
+      "model": "Nemotron 3 Nano",
+      "model_family": "Nemotron-3",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 30.0,
+      "N_act_B": 3.5,
+      "sparsity_ratio_Nphys_over_Nact": 8.5714,
+      "tokens_T": 25.0,
+      "tokens_per_active_param": 7142.86,
+      "token_qualifier": "approximate",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 5.25e+23,
+      "projected_flops_relative_to_i5mini": 4.4,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3971,
+      "internal_code_nats_per_byte": 0.275249,
+      "internal_code_gap_mbpb": 50.4,
+      "internal_code_gap95_mbpb": [
+        43.7,
+        56.6
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.60476,
+        "code": 0.42793,
+        "papers": 0.54484,
+        "fiction": 0.85936,
+        "wikipedia": 0.6078,
+        "news": 0.65079,
+        "markdown": 0.83011
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.419188,
+        "code": 0.296618,
+        "papers": 0.377654,
+        "fiction": 0.595663,
+        "wikipedia": 0.421295,
+        "news": 0.451093,
+        "markdown": 0.575388
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu"
+      ]
+    },
+    {
+      "model": "Olmo 3 32B",
+      "model_family": "Olmo-3",
+      "architecture_class": "dense",
+      "is_moe": false,
+      "is_looped": false,
+      "N_phys_B": 32.0,
+      "N_act_B": 32.0,
+      "sparsity_ratio_Nphys_over_Nact": 1.0,
+      "tokens_T": 5.8,
+      "tokens_per_active_param": 181.25,
+      "token_qualifier": "approximate",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 1.11e+24,
+      "projected_flops_relative_to_i5mini": 9.4,
+      "compute_proxy_reliability": "standard_6ND_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.4379,
+      "internal_code_nats_per_byte": 0.303529,
+      "internal_code_gap_mbpb": 91.2,
+      "internal_code_gap95_mbpb": [
+        83.5,
+        98.8
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.62163,
+        "code": 0.461,
+        "papers": 0.54608,
+        "fiction": 0.89502,
+        "wikipedia": 0.68807,
+        "news": 0.65915,
+        "markdown": 0.84943
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.430881,
+        "code": 0.319541,
+        "papers": 0.378514,
+        "fiction": 0.620381,
+        "wikipedia": 0.476934,
+        "news": 0.456888,
+        "markdown": 0.58878
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu"
+      ]
+    },
+    {
+      "model": "Marin 32B",
+      "model_family": "Marin",
+      "architecture_class": "dense",
+      "is_moe": false,
+      "is_looped": false,
+      "N_phys_B": 32.0,
+      "N_act_B": 32.0,
+      "sparsity_ratio_Nphys_over_Nact": 1.0,
+      "tokens_T": 6.44,
+      "tokens_per_active_param": 201.25,
+      "token_qualifier": "approximate",
+      "eval_context_len": null,
+      "projected_flops_6_Nact_D": 1.24e+24,
+      "projected_flops_relative_to_i5mini": 10.4,
+      "compute_proxy_reliability": "standard_6ND_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.4276,
+      "internal_code_nats_per_byte": 0.29639,
+      "internal_code_gap_mbpb": 80.9,
+      "internal_code_gap95_mbpb": [
+        75.1,
+        86.5
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.63392,
+        "code": 0.47311,
+        "papers": 0.55697,
+        "fiction": 0.91998,
+        "wikipedia": 0.6932,
+        "news": 0.62936,
+        "markdown": 0.86409
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.4394,
+        "code": 0.327935,
+        "papers": 0.386062,
+        "fiction": 0.637682,
+        "wikipedia": 0.48049,
+        "news": 0.436239,
+        "markdown": 0.598942
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu"
+      ]
+    },
+    {
+      "model": "Motif 3",
+      "model_family": "Motif-3",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 314.0,
+      "N_act_B": 13.2,
+      "sparsity_ratio_Nphys_over_Nact": 23.7879,
+      "tokens_T": 12.5,
+      "tokens_per_active_param": 946.97,
+      "token_qualifier": "approximate",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 9.9e+23,
+      "projected_flops_relative_to_i5mini": 8.3,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3962,
+      "internal_code_nats_per_byte": 0.274625,
+      "internal_code_gap_mbpb": 49.6,
+      "internal_code_gap95_mbpb": [
+        43.2,
+        55.2
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.56554,
+        "code": 0.40118,
+        "papers": 0.50683,
+        "fiction": 0.81864,
+        "wikipedia": 0.55778,
+        "news": 0.61841,
+        "markdown": 0.76537
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.392002,
+        "code": 0.278077,
+        "papers": 0.351308,
+        "fiction": 0.567438,
+        "wikipedia": 0.386624,
+        "news": 0.428649,
+        "markdown": 0.530514
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu"
+      ]
+    },
+    {
+      "model": "GLM-4.5",
+      "model_family": "GLM-4.5",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 355.0,
+      "N_act_B": 32.0,
+      "sparsity_ratio_Nphys_over_Nact": 11.0938,
+      "tokens_T": 23.0,
+      "tokens_per_active_param": 718.75,
+      "token_qualifier": "approximate",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 4.42e+24,
+      "projected_flops_relative_to_i5mini": 37.2,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3405,
+      "internal_code_nats_per_byte": 0.236017,
+      "internal_code_gap_mbpb": -6.2,
+      "internal_code_gap95_mbpb": [
+        -14.2,
+        0.8
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.54286,
+        "code": 0.36692,
+        "papers": 0.49831,
+        "fiction": 0.76018,
+        "wikipedia": 0.52291,
+        "news": 0.60868,
+        "markdown": 0.73695
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.376282,
+        "code": 0.25433,
+        "papers": 0.345402,
+        "fiction": 0.526917,
+        "wikipedia": 0.362454,
+        "news": 0.421905,
+        "markdown": 0.510815
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu"
+      ]
+    },
+    {
+      "model": "GLM-4.5 Air",
+      "model_family": "GLM-4.5",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 106.0,
+      "N_act_B": 12.0,
+      "sparsity_ratio_Nphys_over_Nact": 8.8333,
+      "tokens_T": 23.0,
+      "tokens_per_active_param": 1916.67,
+      "token_qualifier": "approximate",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 1.66e+24,
+      "projected_flops_relative_to_i5mini": 13.9,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3583,
+      "internal_code_nats_per_byte": 0.248355,
+      "internal_code_gap_mbpb": 11.6,
+      "internal_code_gap95_mbpb": [
+        4.5,
+        18.2
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.5763,
+        "code": 0.39625,
+        "papers": 0.52955,
+        "fiction": 0.79999,
+        "wikipedia": 0.55558,
+        "news": 0.63662,
+        "markdown": 0.78564
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.399461,
+        "code": 0.27466,
+        "papers": 0.367056,
+        "fiction": 0.554511,
+        "wikipedia": 0.385099,
+        "news": 0.441271,
+        "markdown": 0.544564
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu"
+      ]
+    },
+    {
+      "model": "MiMo-V2.5",
+      "model_family": "MiMo-V2.5",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 310.0,
+      "N_act_B": 15.0,
+      "sparsity_ratio_Nphys_over_Nact": 20.6667,
+      "tokens_T": 48.0,
+      "tokens_per_active_param": 3200.0,
+      "token_qualifier": "approximate",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 4.32e+24,
+      "projected_flops_relative_to_i5mini": 36.4,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3398,
+      "internal_code_nats_per_byte": 0.235531,
+      "internal_code_gap_mbpb": -6.9,
+      "internal_code_gap95_mbpb": [
+        -13.1,
+        -1.2
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.53414,
+        "code": 0.34652,
+        "papers": 0.48975,
+        "fiction": 0.76236,
+        "wikipedia": 0.53018,
+        "news": 0.60499,
+        "markdown": 0.70162
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.370238,
+        "code": 0.240189,
+        "papers": 0.339469,
+        "fiction": 0.528428,
+        "wikipedia": 0.367493,
+        "news": 0.419347,
+        "markdown": 0.486326
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu"
+      ]
+    },
+    {
+      "model": "Nemotron 3.5 Lightning",
+      "model_family": "Nemotron-3",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 30.0,
+      "N_act_B": 3.0,
+      "sparsity_ratio_Nphys_over_Nact": 10.0,
+      "tokens_T": 26.02,
+      "tokens_per_active_param": 8673.33,
+      "token_qualifier": "partial",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 5.43e+23,
+      "projected_flops_relative_to_i5mini": 4.6,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3966,
+      "internal_code_nats_per_byte": 0.274902,
+      "internal_code_gap_mbpb": 50.0,
+      "internal_code_gap95_mbpb": [
+        43.4,
+        56.1
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.60219,
+        "code": 0.41552,
+        "papers": 0.54321,
+        "fiction": 0.86403,
+        "wikipedia": 0.61215,
+        "news": 0.65008,
+        "markdown": 0.81051
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.417406,
+        "code": 0.288017,
+        "papers": 0.376524,
+        "fiction": 0.5989,
+        "wikipedia": 0.42431,
+        "news": 0.450601,
+        "markdown": 0.561803
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu",
+        "exact_pretraining_tokens_partial"
+      ]
+    },
+    {
+      "model": "Hy4 Flash",
+      "model_family": "Hy4",
+      "architecture_class": "sparse_moe",
+      "is_moe": true,
+      "is_looped": false,
+      "N_phys_B": 220.0,
+      "N_act_B": 11.3,
+      "sparsity_ratio_Nphys_over_Nact": 19.469,
+      "tokens_T": 17.26,
+      "tokens_per_active_param": 1527.43,
+      "token_qualifier": "assumed",
+      "eval_context_len": 16384,
+      "projected_flops_6_Nact_D": 1.17e+24,
+      "projected_flops_relative_to_i5mini": 9.9,
+      "compute_proxy_reliability": "standard_6_Nact_D_proxy",
+      "measured_compute": {
+        "hardware": null,
+        "wall_days": null,
+        "gpu_hours": null,
+        "goodput_pct": null,
+        "effective_gpu_hours": null,
+        "compute_status": "projected_proxy_only"
+      },
+      "internal_code_bpb": 0.3201,
+      "internal_code_nats_per_byte": 0.221876,
+      "internal_code_gap_mbpb": -26.6,
+      "internal_code_gap95_mbpb": [
+        -32.5,
+        -21.0
+      ],
+      "uncheatable_eval_bpb": {
+        "all": 0.50133,
+        "code": 0.30548,
+        "papers": 0.4519,
+        "fiction": 0.76419,
+        "wikipedia": 0.50544,
+        "news": 0.61427,
+        "markdown": 0.61288
+      },
+      "uncheatable_eval_nats_per_byte": {
+        "all": 0.347495,
+        "code": 0.211743,
+        "papers": 0.313233,
+        "fiction": 0.529696,
+        "wikipedia": 0.350344,
+        "news": 0.42578,
+        "markdown": 0.424816
+      },
+      "L_phys": null,
+      "L_exec": null,
+      "optimizer": null,
+      "unknown_fields": [
+        "L_phys",
+        "L_exec",
+        "lsa_word",
+        "optimizer",
+        "lr_schedule_values",
+        "unique_vs_repeated_ratio",
+        "domain_mix_weights",
+        "pretraining_context_schedule",
+        "benign_task_accuracy",
+        "post_sft_gain",
+        "post_sft_retention",
+        "realized_mfu",
+        "exact_pretraining_tokens_assumed"
+      ]
+    }
+  ],
+  "intellect5_mini_raw_checkpoints_82": [
+    {
+      "tokens_T": 0.07,
+      "tokens": 70000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 1.45,
+      "proxy_flops_6_Nact_D": 1.512e+21,
+      "loss_bpb": {
+        "all": 0.76394,
+        "code": 0.54165,
+        "papers": 0.68097,
+        "fiction": 1.10517,
+        "wikipedia": 0.86575,
+        "news": 0.78055,
+        "markdown": 0.97481
+      },
+      "loss_nats_per_byte": {
+        "all": 0.529523,
+        "code": 0.375443,
+        "papers": 0.472012,
+        "fiction": 0.766045,
+        "wikipedia": 0.600092,
+        "news": 0.541036,
+        "markdown": 0.675687
+      }
+    },
+    {
+      "tokens_T": 0.13,
+      "tokens": 130000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 2.9,
+      "proxy_flops_6_Nact_D": 2.808e+21,
+      "loss_bpb": {
+        "all": 0.7008,
+        "code": 0.48227,
+        "papers": 0.62521,
+        "fiction": 1.0277,
+        "wikipedia": 0.78392,
+        "news": 0.73194,
+        "markdown": 0.88559
+      },
+      "loss_nats_per_byte": {
+        "all": 0.485758,
+        "code": 0.334284,
+        "papers": 0.433363,
+        "fiction": 0.712347,
+        "wikipedia": 0.543372,
+        "news": 0.507342,
+        "markdown": 0.613844
+      }
+    },
+    {
+      "tokens_T": 0.2,
+      "tokens": 200000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 4.35,
+      "proxy_flops_6_Nact_D": 4.32e+21,
+      "loss_bpb": {
+        "all": 0.66991,
+        "code": 0.45328,
+        "papers": 0.59876,
+        "fiction": 0.98731,
+        "wikipedia": 0.74362,
+        "news": 0.70763,
+        "markdown": 0.84105
+      },
+      "loss_nats_per_byte": {
+        "all": 0.464346,
+        "code": 0.31419,
+        "papers": 0.415029,
+        "fiction": 0.684351,
+        "wikipedia": 0.515438,
+        "news": 0.490492,
+        "markdown": 0.582971
+      }
+    },
+    {
+      "tokens_T": 0.27,
+      "tokens": 270000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 5.8,
+      "proxy_flops_6_Nact_D": 5.832000000000001e+21,
+      "loss_bpb": {
+        "all": 0.64912,
+        "code": 0.43409,
+        "papers": 0.58044,
+        "fiction": 0.96117,
+        "wikipedia": 0.71732,
+        "news": 0.69322,
+        "markdown": 0.811
+      },
+      "loss_nats_per_byte": {
+        "all": 0.449936,
+        "code": 0.300888,
+        "papers": 0.40233,
+        "fiction": 0.666232,
+        "wikipedia": 0.497208,
+        "news": 0.480503,
+        "markdown": 0.562142
+      }
+    },
+    {
+      "tokens_T": 0.34,
+      "tokens": 340000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 7.25,
+      "proxy_flops_6_Nact_D": 7.344e+21,
+      "loss_bpb": {
+        "all": 0.63689,
+        "code": 0.42281,
+        "papers": 0.56936,
+        "fiction": 0.947,
+        "wikipedia": 0.70185,
+        "news": 0.68561,
+        "markdown": 0.79254
+      },
+      "loss_nats_per_byte": {
+        "all": 0.441459,
+        "code": 0.29307,
+        "papers": 0.39465,
+        "fiction": 0.65641,
+        "wikipedia": 0.486485,
+        "news": 0.475229,
+        "markdown": 0.549347
+      }
+    },
+    {
+      "tokens_T": 0.4,
+      "tokens": 400000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 8.7,
+      "proxy_flops_6_Nact_D": 8.64e+21,
+      "loss_bpb": {
+        "all": 0.62867,
+        "code": 0.41574,
+        "papers": 0.56234,
+        "fiction": 0.93522,
+        "wikipedia": 0.69145,
+        "news": 0.67899,
+        "markdown": 0.78187
+      },
+      "loss_nats_per_byte": {
+        "all": 0.435761,
+        "code": 0.288169,
+        "papers": 0.389784,
+        "fiction": 0.648245,
+        "wikipedia": 0.479277,
+        "news": 0.47064,
+        "markdown": 0.541951
+      }
+    },
+    {
+      "tokens_T": 0.47,
+      "tokens": 470000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 10.1,
+      "proxy_flops_6_Nact_D": 1.0152e+22,
+      "loss_bpb": {
+        "all": 0.62252,
+        "code": 0.41015,
+        "papers": 0.5569,
+        "fiction": 0.92756,
+        "wikipedia": 0.6844,
+        "news": 0.67388,
+        "markdown": 0.77239
+      },
+      "loss_nats_per_byte": {
+        "all": 0.431498,
+        "code": 0.284294,
+        "papers": 0.386014,
+        "fiction": 0.642936,
+        "wikipedia": 0.47439,
+        "news": 0.467098,
+        "markdown": 0.53538
+      }
+    },
+    {
+      "tokens_T": 0.54,
+      "tokens": 540000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 11.6,
+      "proxy_flops_6_Nact_D": 1.1664000000000002e+22,
+      "loss_bpb": {
+        "all": 0.61768,
+        "code": 0.40583,
+        "papers": 0.55259,
+        "fiction": 0.92151,
+        "wikipedia": 0.67776,
+        "news": 0.67041,
+        "markdown": 0.76591
+      },
+      "loss_nats_per_byte": {
+        "all": 0.428143,
+        "code": 0.2813,
+        "papers": 0.383026,
+        "fiction": 0.638742,
+        "wikipedia": 0.469787,
+        "news": 0.464693,
+        "markdown": 0.530888
+      }
+    },
+    {
+      "tokens_T": 0.6,
+      "tokens": 600000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 13.0,
+      "proxy_flops_6_Nact_D": 1.296e+22,
+      "loss_bpb": {
+        "all": 0.61415,
+        "code": 0.40241,
+        "papers": 0.54961,
+        "fiction": 0.91717,
+        "wikipedia": 0.67262,
+        "news": 0.66824,
+        "markdown": 0.76018
+      },
+      "loss_nats_per_byte": {
+        "all": 0.425696,
+        "code": 0.278929,
+        "papers": 0.380961,
+        "fiction": 0.635734,
+        "wikipedia": 0.466225,
+        "news": 0.463189,
+        "markdown": 0.526917
+      }
+    },
+    {
+      "tokens_T": 0.67,
+      "tokens": 670000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 14.5,
+      "proxy_flops_6_Nact_D": 1.4472e+22,
+      "loss_bpb": {
+        "all": 0.61049,
+        "code": 0.39941,
+        "papers": 0.54626,
+        "fiction": 0.91247,
+        "wikipedia": 0.669,
+        "news": 0.66482,
+        "markdown": 0.75493
+      },
+      "loss_nats_per_byte": {
+        "all": 0.423159,
+        "code": 0.27685,
+        "papers": 0.378639,
+        "fiction": 0.632476,
+        "wikipedia": 0.463715,
+        "news": 0.460818,
+        "markdown": 0.523278
+      }
+    },
+    {
+      "tokens_T": 0.74,
+      "tokens": 740000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 15.9,
+      "proxy_flops_6_Nact_D": 1.5984e+22,
+      "loss_bpb": {
+        "all": 0.60736,
+        "code": 0.39683,
+        "papers": 0.54342,
+        "fiction": 0.90862,
+        "wikipedia": 0.66503,
+        "news": 0.66166,
+        "markdown": 0.75073
+      },
+      "loss_nats_per_byte": {
+        "all": 0.42099,
+        "code": 0.275062,
+        "papers": 0.37667,
+        "fiction": 0.629807,
+        "wikipedia": 0.460964,
+        "news": 0.458628,
+        "markdown": 0.520366
+      }
+    },
+    {
+      "tokens_T": 0.81,
+      "tokens": 810000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 17.4,
+      "proxy_flops_6_Nact_D": 1.7496e+22,
+      "loss_bpb": {
+        "all": 0.60526,
+        "code": 0.39456,
+        "papers": 0.54174,
+        "fiction": 0.90594,
+        "wikipedia": 0.66207,
+        "news": 0.65989,
+        "markdown": 0.74727
+      },
+      "loss_nats_per_byte": {
+        "all": 0.419534,
+        "code": 0.273488,
+        "papers": 0.375506,
+        "fiction": 0.62795,
+        "wikipedia": 0.458912,
+        "news": 0.457401,
+        "markdown": 0.517968
+      }
+    },
+    {
+      "tokens_T": 0.87,
+      "tokens": 870000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 18.8,
+      "proxy_flops_6_Nact_D": 1.8792e+22,
+      "loss_bpb": {
+        "all": 0.60307,
+        "code": 0.39256,
+        "papers": 0.53978,
+        "fiction": 0.90361,
+        "wikipedia": 0.6588,
+        "news": 0.658,
+        "markdown": 0.74381
+      },
+      "loss_nats_per_byte": {
+        "all": 0.418016,
+        "code": 0.272102,
+        "papers": 0.374147,
+        "fiction": 0.626335,
+        "wikipedia": 0.456645,
+        "news": 0.456091,
+        "markdown": 0.51557
+      }
+    },
+    {
+      "tokens_T": 0.94,
+      "tokens": 940000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 20.3,
+      "proxy_flops_6_Nact_D": 2.0304e+22,
+      "loss_bpb": {
+        "all": 0.60142,
+        "code": 0.3909,
+        "papers": 0.53836,
+        "fiction": 0.90121,
+        "wikipedia": 0.65695,
+        "news": 0.65887,
+        "markdown": 0.74134
+      },
+      "loss_nats_per_byte": {
+        "all": 0.416873,
+        "code": 0.270951,
+        "papers": 0.373163,
+        "fiction": 0.624671,
+        "wikipedia": 0.455363,
+        "news": 0.456694,
+        "markdown": 0.513858
+      }
+    },
+    {
+      "tokens_T": 1.01,
+      "tokens": 1010000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 21.7,
+      "proxy_flops_6_Nact_D": 2.1816e+22,
+      "loss_bpb": {
+        "all": 0.59967,
+        "code": 0.38915,
+        "papers": 0.53666,
+        "fiction": 0.89934,
+        "wikipedia": 0.6554,
+        "news": 0.65824,
+        "markdown": 0.73869
+      },
+      "loss_nats_per_byte": {
+        "all": 0.41566,
+        "code": 0.269738,
+        "papers": 0.371984,
+        "fiction": 0.623375,
+        "wikipedia": 0.454289,
+        "news": 0.456257,
+        "markdown": 0.512021
+      }
+    },
+    {
+      "tokens_T": 1.07,
+      "tokens": 1070000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 23.2,
+      "proxy_flops_6_Nact_D": 2.3112000000000002e+22,
+      "loss_bpb": {
+        "all": 0.5979,
+        "code": 0.3879,
+        "papers": 0.53506,
+        "fiction": 0.89688,
+        "wikipedia": 0.65349,
+        "news": 0.65576,
+        "markdown": 0.73652
+      },
+      "loss_nats_per_byte": {
+        "all": 0.414433,
+        "code": 0.268872,
+        "papers": 0.370875,
+        "fiction": 0.62167,
+        "wikipedia": 0.452965,
+        "news": 0.454538,
+        "markdown": 0.510517
+      }
+    },
+    {
+      "tokens_T": 1.14,
+      "tokens": 1140000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 24.6,
+      "proxy_flops_6_Nact_D": 2.4624e+22,
+      "loss_bpb": {
+        "all": 0.59675,
+        "code": 0.38674,
+        "papers": 0.53418,
+        "fiction": 0.89523,
+        "wikipedia": 0.65158,
+        "news": 0.65517,
+        "markdown": 0.73467
+      },
+      "loss_nats_per_byte": {
+        "all": 0.413636,
+        "code": 0.268068,
+        "papers": 0.370265,
+        "fiction": 0.620526,
+        "wikipedia": 0.451641,
+        "news": 0.454129,
+        "markdown": 0.509234
+      }
+    },
+    {
+      "tokens_T": 1.21,
+      "tokens": 1210000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 26.1,
+      "proxy_flops_6_Nact_D": 2.6136e+22,
+      "loss_bpb": {
+        "all": 0.59523,
+        "code": 0.38524,
+        "papers": 0.53295,
+        "fiction": 0.89307,
+        "wikipedia": 0.64935,
+        "news": 0.6531,
+        "markdown": 0.73309
+      },
+      "loss_nats_per_byte": {
+        "all": 0.412582,
+        "code": 0.267028,
+        "papers": 0.369413,
+        "fiction": 0.619029,
+        "wikipedia": 0.450095,
+        "news": 0.452694,
+        "markdown": 0.508139
+      }
+    },
+    {
+      "tokens_T": 1.28,
+      "tokens": 1280000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 27.5,
+      "proxy_flops_6_Nact_D": 2.7648e+22,
+      "loss_bpb": {
+        "all": 0.5939,
+        "code": 0.38433,
+        "papers": 0.53169,
+        "fiction": 0.89146,
+        "wikipedia": 0.64817,
+        "news": 0.65278,
+        "markdown": 0.73048
+      },
+      "loss_nats_per_byte": {
+        "all": 0.41166,
+        "code": 0.266397,
+        "papers": 0.368539,
+        "fiction": 0.617913,
+        "wikipedia": 0.449277,
+        "news": 0.452473,
+        "markdown": 0.50633
+      }
+    },
+    {
+      "tokens_T": 1.34,
+      "tokens": 1340000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 29.0,
+      "proxy_flops_6_Nact_D": 2.8944e+22,
+      "loss_bpb": {
+        "all": 0.5933,
+        "code": 0.38402,
+        "papers": 0.53102,
+        "fiction": 0.89095,
+        "wikipedia": 0.64704,
+        "news": 0.65218,
+        "markdown": 0.73009
+      },
+      "loss_nats_per_byte": {
+        "all": 0.411244,
+        "code": 0.266182,
+        "papers": 0.368075,
+        "fiction": 0.617559,
+        "wikipedia": 0.448494,
+        "news": 0.452057,
+        "markdown": 0.50606
+      }
+    },
+    {
+      "tokens_T": 1.41,
+      "tokens": 1410000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 30.4,
+      "proxy_flops_6_Nact_D": 3.0456e+22,
+      "loss_bpb": {
+        "all": 0.59227,
+        "code": 0.38277,
+        "papers": 0.52995,
+        "fiction": 0.89018,
+        "wikipedia": 0.64665,
+        "news": 0.65146,
+        "markdown": 0.72853
+      },
+      "loss_nats_per_byte": {
+        "all": 0.41053,
+        "code": 0.265316,
+        "papers": 0.367333,
+        "fiction": 0.617026,
+        "wikipedia": 0.448224,
+        "news": 0.451558,
+        "markdown": 0.504979
+      }
+    },
+    {
+      "tokens_T": 1.48,
+      "tokens": 1480000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 31.9,
+      "proxy_flops_6_Nact_D": 3.1968e+22,
+      "loss_bpb": {
+        "all": 0.591,
+        "code": 0.38189,
+        "papers": 0.52918,
+        "fiction": 0.88766,
+        "wikipedia": 0.6436,
+        "news": 0.65036,
+        "markdown": 0.7267
+      },
+      "loss_nats_per_byte": {
+        "all": 0.40965,
+        "code": 0.264706,
+        "papers": 0.3668,
+        "fiction": 0.615279,
+        "wikipedia": 0.44611,
+        "news": 0.450795,
+        "markdown": 0.50371
+      }
+    },
+    {
+      "tokens_T": 1.54,
+      "tokens": 1540000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 33.3,
+      "proxy_flops_6_Nact_D": 3.3264e+22,
+      "loss_bpb": {
+        "all": 0.59069,
+        "code": 0.38099,
+        "papers": 0.52881,
+        "fiction": 0.88774,
+        "wikipedia": 0.64436,
+        "news": 0.65152,
+        "markdown": 0.72564
+      },
+      "loss_nats_per_byte": {
+        "all": 0.409435,
+        "code": 0.264082,
+        "papers": 0.366543,
+        "fiction": 0.615334,
+        "wikipedia": 0.446636,
+        "news": 0.451599,
+        "markdown": 0.502975
+      }
+    },
+    {
+      "tokens_T": 1.61,
+      "tokens": 1610000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 34.8,
+      "proxy_flops_6_Nact_D": 3.4776e+22,
+      "loss_bpb": {
+        "all": 0.58949,
+        "code": 0.38042,
+        "papers": 0.52764,
+        "fiction": 0.88629,
+        "wikipedia": 0.64264,
+        "news": 0.64936,
+        "markdown": 0.72434
+      },
+      "loss_nats_per_byte": {
+        "all": 0.408603,
+        "code": 0.263687,
+        "papers": 0.365732,
+        "fiction": 0.614329,
+        "wikipedia": 0.445444,
+        "news": 0.450102,
+        "markdown": 0.502074
+      }
+    },
+    {
+      "tokens_T": 1.68,
+      "tokens": 1680000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 36.2,
+      "proxy_flops_6_Nact_D": 3.6288e+22,
+      "loss_bpb": {
+        "all": 0.58885,
+        "code": 0.37994,
+        "papers": 0.52691,
+        "fiction": 0.88591,
+        "wikipedia": 0.64144,
+        "news": 0.64918,
+        "markdown": 0.72399
+      },
+      "loss_nats_per_byte": {
+        "all": 0.40816,
+        "code": 0.263354,
+        "papers": 0.365226,
+        "fiction": 0.614066,
+        "wikipedia": 0.444612,
+        "news": 0.449977,
+        "markdown": 0.501832
+      }
+    },
+    {
+      "tokens_T": 1.74,
+      "tokens": 1740000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 37.7,
+      "proxy_flops_6_Nact_D": 3.7584e+22,
+      "loss_bpb": {
+        "all": 0.58818,
+        "code": 0.37899,
+        "papers": 0.52645,
+        "fiction": 0.88491,
+        "wikipedia": 0.6417,
+        "news": 0.64762,
+        "markdown": 0.72216
+      },
+      "loss_nats_per_byte": {
+        "all": 0.407695,
+        "code": 0.262696,
+        "papers": 0.364907,
+        "fiction": 0.613373,
+        "wikipedia": 0.444793,
+        "news": 0.448896,
+        "markdown": 0.500563
+      }
+    },
+    {
+      "tokens_T": 1.81,
+      "tokens": 1810000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 39.1,
+      "proxy_flops_6_Nact_D": 3.9096e+22,
+      "loss_bpb": {
+        "all": 0.58758,
+        "code": 0.37866,
+        "papers": 0.52596,
+        "fiction": 0.88365,
+        "wikipedia": 0.64072,
+        "news": 0.64799,
+        "markdown": 0.72162
+      },
+      "loss_nats_per_byte": {
+        "all": 0.407279,
+        "code": 0.262467,
+        "papers": 0.364568,
+        "fiction": 0.6125,
+        "wikipedia": 0.444113,
+        "news": 0.449152,
+        "markdown": 0.500189
+      }
+    },
+    {
+      "tokens_T": 1.88,
+      "tokens": 1880000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 40.6,
+      "proxy_flops_6_Nact_D": 4.0608e+22,
+      "loss_bpb": {
+        "all": 0.58687,
+        "code": 0.37827,
+        "papers": 0.5253,
+        "fiction": 0.88293,
+        "wikipedia": 0.63929,
+        "news": 0.64632,
+        "markdown": 0.72109
+      },
+      "loss_nats_per_byte": {
+        "all": 0.406787,
+        "code": 0.262197,
+        "papers": 0.36411,
+        "fiction": 0.612,
+        "wikipedia": 0.443122,
+        "news": 0.447995,
+        "markdown": 0.499822
+      }
+    },
+    {
+      "tokens_T": 1.95,
+      "tokens": 1950000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 42.0,
+      "proxy_flops_6_Nact_D": 4.212e+22,
+      "loss_bpb": {
+        "all": 0.5868,
+        "code": 0.37757,
+        "papers": 0.52566,
+        "fiction": 0.88257,
+        "wikipedia": 0.63815,
+        "news": 0.64657,
+        "markdown": 0.71988
+      },
+      "loss_nats_per_byte": {
+        "all": 0.406739,
+        "code": 0.261712,
+        "papers": 0.36436,
+        "fiction": 0.611751,
+        "wikipedia": 0.442332,
+        "news": 0.448168,
+        "markdown": 0.498983
+      }
+    },
+    {
+      "tokens_T": 2.01,
+      "tokens": 2010000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 43.5,
+      "proxy_flops_6_Nact_D": 4.341599999999999e+22,
+      "loss_bpb": {
+        "all": 0.58542,
+        "code": 0.37683,
+        "papers": 0.52399,
+        "fiction": 0.88165,
+        "wikipedia": 0.63682,
+        "news": 0.64531,
+        "markdown": 0.71868
+      },
+      "loss_nats_per_byte": {
+        "all": 0.405782,
+        "code": 0.261199,
+        "papers": 0.363202,
+        "fiction": 0.611113,
+        "wikipedia": 0.44141,
+        "news": 0.447295,
+        "markdown": 0.498151
+      }
+    },
+    {
+      "tokens_T": 2.08,
+      "tokens": 2080000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 44.9,
+      "proxy_flops_6_Nact_D": 4.4928e+22,
+      "loss_bpb": {
+        "all": 0.58545,
+        "code": 0.37671,
+        "papers": 0.52394,
+        "fiction": 0.88209,
+        "wikipedia": 0.6371,
+        "news": 0.64532,
+        "markdown": 0.71838
+      },
+      "loss_nats_per_byte": {
+        "all": 0.405803,
+        "code": 0.261115,
+        "papers": 0.363168,
+        "fiction": 0.611418,
+        "wikipedia": 0.441604,
+        "news": 0.447302,
+        "markdown": 0.497943
+      }
+    },
+    {
+      "tokens_T": 2.15,
+      "tokens": 2150000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 46.4,
+      "proxy_flops_6_Nact_D": 4.644e+22,
+      "loss_bpb": {
+        "all": 0.585,
+        "code": 0.37611,
+        "papers": 0.52363,
+        "fiction": 0.88095,
+        "wikipedia": 0.6369,
+        "news": 0.64601,
+        "markdown": 0.71801
+      },
+      "loss_nats_per_byte": {
+        "all": 0.405491,
+        "code": 0.2607,
+        "papers": 0.362953,
+        "fiction": 0.610628,
+        "wikipedia": 0.441465,
+        "news": 0.44778,
+        "markdown": 0.497687
+      }
+    },
+    {
+      "tokens_T": 2.21,
+      "tokens": 2210000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 47.8,
+      "proxy_flops_6_Nact_D": 4.7736e+22,
+      "loss_bpb": {
+        "all": 0.58453,
+        "code": 0.37575,
+        "papers": 0.52328,
+        "fiction": 0.8803,
+        "wikipedia": 0.63555,
+        "news": 0.64531,
+        "markdown": 0.71755
+      },
+      "loss_nats_per_byte": {
+        "all": 0.405165,
+        "code": 0.26045,
+        "papers": 0.36271,
+        "fiction": 0.610177,
+        "wikipedia": 0.44053,
+        "news": 0.447295,
+        "markdown": 0.497368
+      }
+    },
+    {
+      "tokens_T": 2.28,
+      "tokens": 2280000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 49.3,
+      "proxy_flops_6_Nact_D": 4.9248e+22,
+      "loss_bpb": {
+        "all": 0.58399,
+        "code": 0.3754,
+        "papers": 0.52279,
+        "fiction": 0.8793,
+        "wikipedia": 0.6358,
+        "news": 0.64508,
+        "markdown": 0.71658
+      },
+      "loss_nats_per_byte": {
+        "all": 0.404791,
+        "code": 0.260207,
+        "papers": 0.36237,
+        "fiction": 0.609484,
+        "wikipedia": 0.440703,
+        "news": 0.447135,
+        "markdown": 0.496695
+      }
+    },
+    {
+      "tokens_T": 2.35,
+      "tokens": 2350000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 50.7,
+      "proxy_flops_6_Nact_D": 5.076e+22,
+      "loss_bpb": {
+        "all": 0.58344,
+        "code": 0.37489,
+        "papers": 0.52234,
+        "fiction": 0.87853,
+        "wikipedia": 0.63496,
+        "news": 0.64493,
+        "markdown": 0.71575
+      },
+      "loss_nats_per_byte": {
+        "all": 0.40441,
+        "code": 0.259854,
+        "papers": 0.362058,
+        "fiction": 0.608951,
+        "wikipedia": 0.440121,
+        "news": 0.447031,
+        "markdown": 0.49612
+      }
+    },
+    {
+      "tokens_T": 2.42,
+      "tokens": 2420000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 52.2,
+      "proxy_flops_6_Nact_D": 5.2272e+22,
+      "loss_bpb": {
+        "all": 0.58302,
+        "code": 0.37432,
+        "papers": 0.52211,
+        "fiction": 0.87802,
+        "wikipedia": 0.63409,
+        "news": 0.64427,
+        "markdown": 0.71459
+      },
+      "loss_nats_per_byte": {
+        "all": 0.404119,
+        "code": 0.259459,
+        "papers": 0.361899,
+        "fiction": 0.608597,
+        "wikipedia": 0.439518,
+        "news": 0.446574,
+        "markdown": 0.495316
+      }
+    },
+    {
+      "tokens_T": 2.48,
+      "tokens": 2480000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 53.6,
+      "proxy_flops_6_Nact_D": 5.3568e+22,
+      "loss_bpb": {
+        "all": 0.58292,
+        "code": 0.3741,
+        "papers": 0.52207,
+        "fiction": 0.87786,
+        "wikipedia": 0.63325,
+        "news": 0.64405,
+        "markdown": 0.71514
+      },
+      "loss_nats_per_byte": {
+        "all": 0.404049,
+        "code": 0.259306,
+        "papers": 0.361871,
+        "fiction": 0.608486,
+        "wikipedia": 0.438935,
+        "news": 0.446421,
+        "markdown": 0.495697
+      }
+    },
+    {
+      "tokens_T": 2.55,
+      "tokens": 2550000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 55.1,
+      "proxy_flops_6_Nact_D": 5.508e+22,
+      "loss_bpb": {
+        "all": 0.58243,
+        "code": 0.37366,
+        "papers": 0.5214,
+        "fiction": 0.87785,
+        "wikipedia": 0.63378,
+        "news": 0.64472,
+        "markdown": 0.71337
+      },
+      "loss_nats_per_byte": {
+        "all": 0.40371,
+        "code": 0.259001,
+        "papers": 0.361407,
+        "fiction": 0.608479,
+        "wikipedia": 0.439303,
+        "news": 0.446886,
+        "markdown": 0.49447
+      }
+    },
+    {
+      "tokens_T": 2.62,
+      "tokens": 2620000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 56.5,
+      "proxy_flops_6_Nact_D": 5.6592e+22,
+      "loss_bpb": {
+        "all": 0.58192,
+        "code": 0.3738,
+        "papers": 0.52113,
+        "fiction": 0.87662,
+        "wikipedia": 0.63198,
+        "news": 0.6431,
+        "markdown": 0.71296
+      },
+      "loss_nats_per_byte": {
+        "all": 0.403356,
+        "code": 0.259098,
+        "papers": 0.36122,
+        "fiction": 0.607627,
+        "wikipedia": 0.438055,
+        "news": 0.445763,
+        "markdown": 0.494186
+      }
+    },
+    {
+      "tokens_T": 2.68,
+      "tokens": 2680000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 58.0,
+      "proxy_flops_6_Nact_D": 5.7888e+22,
+      "loss_bpb": {
+        "all": 0.58175,
+        "code": 0.37309,
+        "papers": 0.52094,
+        "fiction": 0.87666,
+        "wikipedia": 0.63181,
+        "news": 0.64437,
+        "markdown": 0.71304
+      },
+      "loss_nats_per_byte": {
+        "all": 0.403238,
+        "code": 0.258606,
+        "papers": 0.361088,
+        "fiction": 0.607654,
+        "wikipedia": 0.437937,
+        "news": 0.446643,
+        "markdown": 0.494242
+      }
+    },
+    {
+      "tokens_T": 2.75,
+      "tokens": 2750000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 59.4,
+      "proxy_flops_6_Nact_D": 5.94e+22,
+      "loss_bpb": {
+        "all": 0.58166,
+        "code": 0.37277,
+        "papers": 0.52118,
+        "fiction": 0.87615,
+        "wikipedia": 0.63201,
+        "news": 0.64345,
+        "markdown": 0.71137
+      },
+      "loss_nats_per_byte": {
+        "all": 0.403176,
+        "code": 0.258384,
+        "papers": 0.361254,
+        "fiction": 0.607301,
+        "wikipedia": 0.438076,
+        "news": 0.446006,
+        "markdown": 0.493084
+      }
+    },
+    {
+      "tokens_T": 2.82,
+      "tokens": 2820000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 60.9,
+      "proxy_flops_6_Nact_D": 6.0912e+22,
+      "loss_bpb": {
+        "all": 0.58138,
+        "code": 0.37276,
+        "papers": 0.52062,
+        "fiction": 0.87617,
+        "wikipedia": 0.63168,
+        "news": 0.64396,
+        "markdown": 0.71219
+      },
+      "loss_nats_per_byte": {
+        "all": 0.402982,
+        "code": 0.258378,
+        "papers": 0.360866,
+        "fiction": 0.607315,
+        "wikipedia": 0.437847,
+        "news": 0.446359,
+        "markdown": 0.493652
+      }
+    },
+    {
+      "tokens_T": 2.89,
+      "tokens": 2890000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 62.3,
+      "proxy_flops_6_Nact_D": 6.2424e+22,
+      "loss_bpb": {
+        "all": 0.58067,
+        "code": 0.37244,
+        "papers": 0.51989,
+        "fiction": 0.8753,
+        "wikipedia": 0.63117,
+        "news": 0.64261,
+        "markdown": 0.71127
+      },
+      "loss_nats_per_byte": {
+        "all": 0.40249,
+        "code": 0.258156,
+        "papers": 0.36036,
+        "fiction": 0.606712,
+        "wikipedia": 0.437494,
+        "news": 0.445423,
+        "markdown": 0.493015
+      }
+    },
+    {
+      "tokens_T": 2.95,
+      "tokens": 2950000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 63.8,
+      "proxy_flops_6_Nact_D": 6.372e+22,
+      "loss_bpb": {
+        "all": 0.5808,
+        "code": 0.37243,
+        "papers": 0.52011,
+        "fiction": 0.87568,
+        "wikipedia": 0.631,
+        "news": 0.64239,
+        "markdown": 0.71067
+      },
+      "loss_nats_per_byte": {
+        "all": 0.40258,
+        "code": 0.258149,
+        "papers": 0.360513,
+        "fiction": 0.606975,
+        "wikipedia": 0.437376,
+        "news": 0.445271,
+        "markdown": 0.492599
+      }
+    },
+    {
+      "tokens_T": 3.02,
+      "tokens": 3020000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 65.2,
+      "proxy_flops_6_Nact_D": 6.5232e+22,
+      "loss_bpb": {
+        "all": 0.57992,
+        "code": 0.37163,
+        "papers": 0.51924,
+        "fiction": 0.87458,
+        "wikipedia": 0.63034,
+        "news": 0.64128,
+        "markdown": 0.70996
+      },
+      "loss_nats_per_byte": {
+        "all": 0.40197,
+        "code": 0.257594,
+        "papers": 0.35991,
+        "fiction": 0.606213,
+        "wikipedia": 0.436918,
+        "news": 0.444501,
+        "markdown": 0.492107
+      }
+    },
+    {
+      "tokens_T": 3.09,
+      "tokens": 3090000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 66.7,
+      "proxy_flops_6_Nact_D": 6.6744e+22,
+      "loss_bpb": {
+        "all": 0.58048,
+        "code": 0.37187,
+        "papers": 0.52,
+        "fiction": 0.87472,
+        "wikipedia": 0.63073,
+        "news": 0.64241,
+        "markdown": 0.71048
+      },
+      "loss_nats_per_byte": {
+        "all": 0.402358,
+        "code": 0.257761,
+        "papers": 0.360437,
+        "fiction": 0.60631,
+        "wikipedia": 0.437189,
+        "news": 0.445285,
+        "markdown": 0.492467
+      }
+    },
+    {
+      "tokens_T": 3.15,
+      "tokens": 3150000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 68.1,
+      "proxy_flops_6_Nact_D": 6.804e+22,
+      "loss_bpb": {
+        "all": 0.57998,
+        "code": 0.37173,
+        "papers": 0.51927,
+        "fiction": 0.87471,
+        "wikipedia": 0.62982,
+        "news": 0.64221,
+        "markdown": 0.71038
+      },
+      "loss_nats_per_byte": {
+        "all": 0.402012,
+        "code": 0.257664,
+        "papers": 0.359931,
+        "fiction": 0.606303,
+        "wikipedia": 0.436558,
+        "news": 0.445146,
+        "markdown": 0.492398
+      }
+    },
+    {
+      "tokens_T": 3.22,
+      "tokens": 3220000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 69.6,
+      "proxy_flops_6_Nact_D": 6.9552e+22,
+      "loss_bpb": {
+        "all": 0.57928,
+        "code": 0.37122,
+        "papers": 0.5185,
+        "fiction": 0.87378,
+        "wikipedia": 0.62986,
+        "news": 0.64151,
+        "markdown": 0.70966
+      },
+      "loss_nats_per_byte": {
+        "all": 0.401526,
+        "code": 0.25731,
+        "papers": 0.359397,
+        "fiction": 0.605658,
+        "wikipedia": 0.436586,
+        "news": 0.444661,
+        "markdown": 0.491899
+      }
+    },
+    {
+      "tokens_T": 3.29,
+      "tokens": 3290000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 71.0,
+      "proxy_flops_6_Nact_D": 7.1064e+22,
+      "loss_bpb": {
+        "all": 0.57914,
+        "code": 0.37125,
+        "papers": 0.51838,
+        "fiction": 0.8738,
+        "wikipedia": 0.6294,
+        "news": 0.64134,
+        "markdown": 0.709
+      },
+      "loss_nats_per_byte": {
+        "all": 0.401429,
+        "code": 0.257331,
+        "papers": 0.359314,
+        "fiction": 0.605672,
+        "wikipedia": 0.436267,
+        "news": 0.444543,
+        "markdown": 0.491441
+      }
+    },
+    {
+      "tokens_T": 3.36,
+      "tokens": 3360000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 72.5,
+      "proxy_flops_6_Nact_D": 7.2576e+22,
+      "loss_bpb": {
+        "all": 0.57929,
+        "code": 0.37103,
+        "papers": 0.51875,
+        "fiction": 0.87346,
+        "wikipedia": 0.629,
+        "news": 0.64238,
+        "markdown": 0.70927
+      },
+      "loss_nats_per_byte": {
+        "all": 0.401533,
+        "code": 0.257178,
+        "papers": 0.35957,
+        "fiction": 0.605436,
+        "wikipedia": 0.43599,
+        "news": 0.445264,
+        "markdown": 0.491629
+      }
+    },
+    {
+      "tokens_T": 3.42,
+      "tokens": 3420000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 73.9,
+      "proxy_flops_6_Nact_D": 7.3872e+22,
+      "loss_bpb": {
+        "all": 0.57873,
+        "code": 0.37052,
+        "papers": 0.51852,
+        "fiction": 0.87229,
+        "wikipedia": 0.62751,
+        "news": 0.64109,
+        "markdown": 0.70841
+      },
+      "loss_nats_per_byte": {
+        "all": 0.401145,
+        "code": 0.256825,
+        "papers": 0.359411,
+        "fiction": 0.604625,
+        "wikipedia": 0.434957,
+        "news": 0.44437,
+        "markdown": 0.491032
+      }
+    },
+    {
+      "tokens_T": 3.49,
+      "tokens": 3490000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 75.4,
+      "proxy_flops_6_Nact_D": 7.5384e+22,
+      "loss_bpb": {
+        "all": 0.57882,
+        "code": 0.37098,
+        "papers": 0.5182,
+        "fiction": 0.87328,
+        "wikipedia": 0.62786,
+        "news": 0.64182,
+        "markdown": 0.70861
+      },
+      "loss_nats_per_byte": {
+        "all": 0.401207,
+        "code": 0.257144,
+        "papers": 0.359189,
+        "fiction": 0.605312,
+        "wikipedia": 0.435199,
+        "news": 0.444876,
+        "markdown": 0.491171
+      }
+    },
+    {
+      "tokens_T": 3.56,
+      "tokens": 3560000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 76.8,
+      "proxy_flops_6_Nact_D": 7.6896e+22,
+      "loss_bpb": {
+        "all": 0.57828,
+        "code": 0.3697,
+        "papers": 0.51791,
+        "fiction": 0.87216,
+        "wikipedia": 0.62808,
+        "news": 0.64076,
+        "markdown": 0.70833
+      },
+      "loss_nats_per_byte": {
+        "all": 0.400833,
+        "code": 0.256257,
+        "papers": 0.358988,
+        "fiction": 0.604535,
+        "wikipedia": 0.435352,
+        "news": 0.444141,
+        "markdown": 0.490977
+      }
+    },
+    {
+      "tokens_T": 3.62,
+      "tokens": 3620000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 78.3,
+      "proxy_flops_6_Nact_D": 7.8192e+22,
+      "loss_bpb": {
+        "all": 0.57824,
+        "code": 0.37039,
+        "papers": 0.51791,
+        "fiction": 0.87204,
+        "wikipedia": 0.62721,
+        "news": 0.63997,
+        "markdown": 0.70775
+      },
+      "loss_nats_per_byte": {
+        "all": 0.400805,
+        "code": 0.256735,
+        "papers": 0.358988,
+        "fiction": 0.604452,
+        "wikipedia": 0.434749,
+        "news": 0.443593,
+        "markdown": 0.490575
+      }
+    },
+    {
+      "tokens_T": 3.69,
+      "tokens": 3690000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 79.7,
+      "proxy_flops_6_Nact_D": 7.9704e+22,
+      "loss_bpb": {
+        "all": 0.57798,
+        "code": 0.37034,
+        "papers": 0.51746,
+        "fiction": 0.87195,
+        "wikipedia": 0.62762,
+        "news": 0.64028,
+        "markdown": 0.70756
+      },
+      "loss_nats_per_byte": {
+        "all": 0.400625,
+        "code": 0.2567,
+        "papers": 0.358676,
+        "fiction": 0.60439,
+        "wikipedia": 0.435033,
+        "news": 0.443808,
+        "markdown": 0.490443
+      }
+    },
+    {
+      "tokens_T": 3.76,
+      "tokens": 3760000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 81.2,
+      "proxy_flops_6_Nact_D": 8.1216e+22,
+      "loss_bpb": {
+        "all": 0.57813,
+        "code": 0.36991,
+        "papers": 0.5178,
+        "fiction": 0.87235,
+        "wikipedia": 0.62685,
+        "news": 0.63926,
+        "markdown": 0.70761
+      },
+      "loss_nats_per_byte": {
+        "all": 0.400729,
+        "code": 0.256402,
+        "papers": 0.358912,
+        "fiction": 0.604667,
+        "wikipedia": 0.434499,
+        "news": 0.443101,
+        "markdown": 0.490478
+      }
+    },
+    {
+      "tokens_T": 3.83,
+      "tokens": 3830000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 82.6,
+      "proxy_flops_6_Nact_D": 8.2728e+22,
+      "loss_bpb": {
+        "all": 0.57765,
+        "code": 0.36968,
+        "papers": 0.51744,
+        "fiction": 0.87139,
+        "wikipedia": 0.62636,
+        "news": 0.64019,
+        "markdown": 0.70634
+      },
+      "loss_nats_per_byte": {
+        "all": 0.400396,
+        "code": 0.256243,
+        "papers": 0.358662,
+        "fiction": 0.604002,
+        "wikipedia": 0.43416,
+        "news": 0.443746,
+        "markdown": 0.489598
+      }
+    },
+    {
+      "tokens_T": 3.89,
+      "tokens": 3890000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 84.1,
+      "proxy_flops_6_Nact_D": 8.4024e+22,
+      "loss_bpb": {
+        "all": 0.57785,
+        "code": 0.36961,
+        "papers": 0.51786,
+        "fiction": 0.87111,
+        "wikipedia": 0.62649,
+        "news": 0.63945,
+        "markdown": 0.70664
+      },
+      "loss_nats_per_byte": {
+        "all": 0.400535,
+        "code": 0.256194,
+        "papers": 0.358953,
+        "fiction": 0.603807,
+        "wikipedia": 0.43425,
+        "news": 0.443233,
+        "markdown": 0.489806
+      }
+    },
+    {
+      "tokens_T": 3.96,
+      "tokens": 3960000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 85.5,
+      "proxy_flops_6_Nact_D": 8.5536e+22,
+      "loss_bpb": {
+        "all": 0.57754,
+        "code": 0.36928,
+        "papers": 0.51746,
+        "fiction": 0.87075,
+        "wikipedia": 0.62684,
+        "news": 0.63962,
+        "markdown": 0.7066
+      },
+      "loss_nats_per_byte": {
+        "all": 0.40032,
+        "code": 0.255965,
+        "papers": 0.358676,
+        "fiction": 0.603558,
+        "wikipedia": 0.434492,
+        "news": 0.443351,
+        "markdown": 0.489778
+      }
+    },
+    {
+      "tokens_T": 4.03,
+      "tokens": 4030000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 87.0,
+      "proxy_flops_6_Nact_D": 8.704800000000001e+22,
+      "loss_bpb": {
+        "all": 0.57731,
+        "code": 0.36916,
+        "papers": 0.51732,
+        "fiction": 0.87024,
+        "wikipedia": 0.62607,
+        "news": 0.6402,
+        "markdown": 0.70629
+      },
+      "loss_nats_per_byte": {
+        "all": 0.400161,
+        "code": 0.255882,
+        "papers": 0.358579,
+        "fiction": 0.603204,
+        "wikipedia": 0.433959,
+        "news": 0.443753,
+        "markdown": 0.489563
+      }
+    },
+    {
+      "tokens_T": 4.09,
+      "tokens": 4090000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 88.4,
+      "proxy_flops_6_Nact_D": 8.8344e+22,
+      "loss_bpb": {
+        "all": 0.57715,
+        "code": 0.36909,
+        "papers": 0.51711,
+        "fiction": 0.87038,
+        "wikipedia": 0.62546,
+        "news": 0.64002,
+        "markdown": 0.70597
+      },
+      "loss_nats_per_byte": {
+        "all": 0.40005,
+        "code": 0.255834,
+        "papers": 0.358433,
+        "fiction": 0.603301,
+        "wikipedia": 0.433536,
+        "news": 0.443628,
+        "markdown": 0.489341
+      }
+    },
+    {
+      "tokens_T": 4.16,
+      "tokens": 4160000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 89.9,
+      "proxy_flops_6_Nact_D": 8.9856e+22,
+      "loss_bpb": {
+        "all": 0.5767,
+        "code": 0.36876,
+        "papers": 0.51667,
+        "fiction": 0.87007,
+        "wikipedia": 0.62516,
+        "news": 0.63897,
+        "markdown": 0.70491
+      },
+      "loss_nats_per_byte": {
+        "all": 0.399738,
+        "code": 0.255605,
+        "papers": 0.358128,
+        "fiction": 0.603087,
+        "wikipedia": 0.433328,
+        "news": 0.4429,
+        "markdown": 0.488606
+      }
+    },
+    {
+      "tokens_T": 4.23,
+      "tokens": 4230000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 91.3,
+      "proxy_flops_6_Nact_D": 9.1368e+22,
+      "loss_bpb": {
+        "all": 0.57677,
+        "code": 0.36837,
+        "papers": 0.51681,
+        "fiction": 0.87001,
+        "wikipedia": 0.62583,
+        "news": 0.63916,
+        "markdown": 0.70506
+      },
+      "loss_nats_per_byte": {
+        "all": 0.399786,
+        "code": 0.255335,
+        "papers": 0.358225,
+        "fiction": 0.603045,
+        "wikipedia": 0.433792,
+        "news": 0.443032,
+        "markdown": 0.48871
+      }
+    },
+    {
+      "tokens_T": 4.29,
+      "tokens": 4290000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 92.8,
+      "proxy_flops_6_Nact_D": 9.2664e+22,
+      "loss_bpb": {
+        "all": 0.57608,
+        "code": 0.36844,
+        "papers": 0.51575,
+        "fiction": 0.86987,
+        "wikipedia": 0.62501,
+        "news": 0.63881,
+        "markdown": 0.70474
+      },
+      "loss_nats_per_byte": {
+        "all": 0.399308,
+        "code": 0.255383,
+        "papers": 0.357491,
+        "fiction": 0.602948,
+        "wikipedia": 0.433224,
+        "news": 0.442789,
+        "markdown": 0.488489
+      }
+    },
+    {
+      "tokens_T": 4.36,
+      "tokens": 4360000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 94.2,
+      "proxy_flops_6_Nact_D": 9.4176e+22,
+      "loss_bpb": {
+        "all": 0.57611,
+        "code": 0.36793,
+        "papers": 0.51598,
+        "fiction": 0.86957,
+        "wikipedia": 0.62492,
+        "news": 0.64014,
+        "markdown": 0.70457
+      },
+      "loss_nats_per_byte": {
+        "all": 0.399329,
+        "code": 0.25503,
+        "papers": 0.35765,
+        "fiction": 0.60274,
+        "wikipedia": 0.433162,
+        "news": 0.443711,
+        "markdown": 0.488371
+      }
+    },
+    {
+      "tokens_T": 4.43,
+      "tokens": 4430000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 95.7,
+      "proxy_flops_6_Nact_D": 9.5688e+22,
+      "loss_bpb": {
+        "all": 0.57618,
+        "code": 0.36795,
+        "papers": 0.51624,
+        "fiction": 0.86909,
+        "wikipedia": 0.62608,
+        "news": 0.63931,
+        "markdown": 0.70353
+      },
+      "loss_nats_per_byte": {
+        "all": 0.399378,
+        "code": 0.255044,
+        "papers": 0.35783,
+        "fiction": 0.602407,
+        "wikipedia": 0.433966,
+        "news": 0.443136,
+        "markdown": 0.48765
+      }
+    },
+    {
+      "tokens_T": 4.5,
+      "tokens": 4500000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 97.1,
+      "proxy_flops_6_Nact_D": 9.72e+22,
+      "loss_bpb": {
+        "all": 0.57451,
+        "code": 0.36671,
+        "papers": 0.51442,
+        "fiction": 0.86768,
+        "wikipedia": 0.62422,
+        "news": 0.63821,
+        "markdown": 0.70163
+      },
+      "loss_nats_per_byte": {
+        "all": 0.39822,
+        "code": 0.254184,
+        "papers": 0.356569,
+        "fiction": 0.60143,
+        "wikipedia": 0.432676,
+        "news": 0.442373,
+        "markdown": 0.486333
+      }
+    },
+    {
+      "tokens_T": 4.56,
+      "tokens": 4560000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 98.6,
+      "proxy_flops_6_Nact_D": 9.8496e+22,
+      "loss_bpb": {
+        "all": 0.57283,
+        "code": 0.36502,
+        "papers": 0.5131,
+        "fiction": 0.86523,
+        "wikipedia": 0.62193,
+        "news": 0.63637,
+        "markdown": 0.69946
+      },
+      "loss_nats_per_byte": {
+        "all": 0.397055,
+        "code": 0.253013,
+        "papers": 0.355654,
+        "fiction": 0.599732,
+        "wikipedia": 0.431089,
+        "news": 0.441098,
+        "markdown": 0.484829
+      }
+    },
+    {
+      "tokens_T": 4.63,
+      "tokens": 4630000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 100.0,
+      "proxy_flops_6_Nact_D": 1.00008e+23,
+      "loss_bpb": {
+        "all": 0.57132,
+        "code": 0.36389,
+        "papers": 0.51154,
+        "fiction": 0.86418,
+        "wikipedia": 0.61972,
+        "news": 0.63521,
+        "markdown": 0.69682
+      },
+      "loss_nats_per_byte": {
+        "all": 0.396009,
+        "code": 0.252229,
+        "papers": 0.354573,
+        "fiction": 0.599004,
+        "wikipedia": 0.429557,
+        "news": 0.440294,
+        "markdown": 0.482999
+      }
+    },
+    {
+      "tokens_T": 4.7,
+      "tokens": 4700000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 101.0,
+      "proxy_flops_6_Nact_D": 1.0152e+23,
+      "loss_bpb": {
+        "all": 0.57024,
+        "code": 0.36291,
+        "papers": 0.51075,
+        "fiction": 0.8623,
+        "wikipedia": 0.6183,
+        "news": 0.63458,
+        "markdown": 0.69512
+      },
+      "loss_nats_per_byte": {
+        "all": 0.39526,
+        "code": 0.25155,
+        "papers": 0.354025,
+        "fiction": 0.597701,
+        "wikipedia": 0.428573,
+        "news": 0.439857,
+        "markdown": 0.48182
+      }
+    },
+    {
+      "tokens_T": 4.76,
+      "tokens": 4760000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 103.0,
+      "proxy_flops_6_Nact_D": 1.02816e+23,
+      "loss_bpb": {
+        "all": 0.56834,
+        "code": 0.3617,
+        "papers": 0.509,
+        "fiction": 0.85964,
+        "wikipedia": 0.61572,
+        "news": 0.63341,
+        "markdown": 0.693
+      },
+      "loss_nats_per_byte": {
+        "all": 0.393943,
+        "code": 0.250711,
+        "papers": 0.352812,
+        "fiction": 0.595857,
+        "wikipedia": 0.426785,
+        "news": 0.439046,
+        "markdown": 0.480351
+      }
+    },
+    {
+      "tokens_T": 4.83,
+      "tokens": 4830000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 104.0,
+      "proxy_flops_6_Nact_D": 1.04328e+23,
+      "loss_bpb": {
+        "all": 0.56682,
+        "code": 0.36003,
+        "papers": 0.50738,
+        "fiction": 0.8587,
+        "wikipedia": 0.61439,
+        "news": 0.63238,
+        "markdown": 0.69058
+      },
+      "loss_nats_per_byte": {
+        "all": 0.39289,
+        "code": 0.249554,
+        "papers": 0.351689,
+        "fiction": 0.595205,
+        "wikipedia": 0.425863,
+        "news": 0.438332,
+        "markdown": 0.478674
+      }
+    },
+    {
+      "tokens_T": 4.9,
+      "tokens": 4900000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 106.0,
+      "proxy_flops_6_Nact_D": 1.0584e+23,
+      "loss_bpb": {
+        "all": 0.56548,
+        "code": 0.35882,
+        "papers": 0.50646,
+        "fiction": 0.85605,
+        "wikipedia": 0.61266,
+        "news": 0.63173,
+        "markdown": 0.68878
+      },
+      "loss_nats_per_byte": {
+        "all": 0.391961,
+        "code": 0.248715,
+        "papers": 0.351051,
+        "fiction": 0.593369,
+        "wikipedia": 0.424664,
+        "news": 0.437882,
+        "markdown": 0.477426
+      }
+    },
+    {
+      "tokens_T": 4.97,
+      "tokens": 4970000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 107.0,
+      "proxy_flops_6_Nact_D": 1.07352e+23,
+      "loss_bpb": {
+        "all": 0.56394,
+        "code": 0.35746,
+        "papers": 0.50495,
+        "fiction": 0.85453,
+        "wikipedia": 0.61099,
+        "news": 0.63036,
+        "markdown": 0.68648
+      },
+      "loss_nats_per_byte": {
+        "all": 0.390893,
+        "code": 0.247772,
+        "papers": 0.350005,
+        "fiction": 0.592315,
+        "wikipedia": 0.423506,
+        "news": 0.436932,
+        "markdown": 0.475832
+      }
+    },
+    {
+      "tokens_T": 5.03,
+      "tokens": 5030000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 109.0,
+      "proxy_flops_6_Nact_D": 1.08648e+23,
+      "loss_bpb": {
+        "all": 0.56246,
+        "code": 0.35602,
+        "papers": 0.50378,
+        "fiction": 0.85229,
+        "wikipedia": 0.60911,
+        "news": 0.62911,
+        "markdown": 0.68451
+      },
+      "loss_nats_per_byte": {
+        "all": 0.389868,
+        "code": 0.246774,
+        "papers": 0.349194,
+        "fiction": 0.590762,
+        "wikipedia": 0.422203,
+        "news": 0.436066,
+        "markdown": 0.474466
+      }
+    },
+    {
+      "tokens_T": 5.1,
+      "tokens": 5100000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 110.0,
+      "proxy_flops_6_Nact_D": 1.1016e+23,
+      "loss_bpb": {
+        "all": 0.56079,
+        "code": 0.35458,
+        "papers": 0.50224,
+        "fiction": 0.85033,
+        "wikipedia": 0.60675,
+        "news": 0.62824,
+        "markdown": 0.68224
+      },
+      "loss_nats_per_byte": {
+        "all": 0.38871,
+        "code": 0.245776,
+        "papers": 0.348126,
+        "fiction": 0.589404,
+        "wikipedia": 0.420567,
+        "news": 0.435463,
+        "markdown": 0.472893
+      }
+    },
+    {
+      "tokens_T": 5.17,
+      "tokens": 5170000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 112.0,
+      "proxy_flops_6_Nact_D": 1.11672e+23,
+      "loss_bpb": {
+        "all": 0.5595,
+        "code": 0.35318,
+        "papers": 0.50126,
+        "fiction": 0.84851,
+        "wikipedia": 0.60529,
+        "news": 0.62724,
+        "markdown": 0.67972
+      },
+      "loss_nats_per_byte": {
+        "all": 0.387816,
+        "code": 0.244806,
+        "papers": 0.347447,
+        "fiction": 0.588142,
+        "wikipedia": 0.419555,
+        "news": 0.43477,
+        "markdown": 0.471146
+      }
+    },
+    {
+      "tokens_T": 5.23,
+      "tokens": 5230000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 113.0,
+      "proxy_flops_6_Nact_D": 1.12968e+23,
+      "loss_bpb": {
+        "all": 0.55796,
+        "code": 0.35165,
+        "papers": 0.49997,
+        "fiction": 0.84631,
+        "wikipedia": 0.60342,
+        "news": 0.62648,
+        "markdown": 0.6776
+      },
+      "loss_nats_per_byte": {
+        "all": 0.386748,
+        "code": 0.243745,
+        "papers": 0.346553,
+        "fiction": 0.586617,
+        "wikipedia": 0.418259,
+        "news": 0.434243,
+        "markdown": 0.469677
+      }
+    },
+    {
+      "tokens_T": 5.3,
+      "tokens": 5300000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 115.0,
+      "proxy_flops_6_Nact_D": 1.1448e+23,
+      "loss_bpb": {
+        "all": 0.55659,
+        "code": 0.35071,
+        "papers": 0.49857,
+        "fiction": 0.84482,
+        "wikipedia": 0.60201,
+        "news": 0.6254,
+        "markdown": 0.67576
+      },
+      "loss_nats_per_byte": {
+        "all": 0.385799,
+        "code": 0.243094,
+        "papers": 0.345582,
+        "fiction": 0.585585,
+        "wikipedia": 0.417282,
+        "news": 0.433494,
+        "markdown": 0.468401
+      }
+    },
+    {
+      "tokens_T": 5.37,
+      "tokens": 5370000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 116.0,
+      "proxy_flops_6_Nact_D": 1.15992e+23,
+      "loss_bpb": {
+        "all": 0.55532,
+        "code": 0.34947,
+        "papers": 0.49745,
+        "fiction": 0.84337,
+        "wikipedia": 0.60065,
+        "news": 0.62438,
+        "markdown": 0.67359
+      },
+      "loss_nats_per_byte": {
+        "all": 0.384918,
+        "code": 0.242234,
+        "papers": 0.344806,
+        "fiction": 0.58458,
+        "wikipedia": 0.416339,
+        "news": 0.432787,
+        "markdown": 0.466897
+      }
+    },
+    {
+      "tokens_T": 5.44,
+      "tokens": 5440000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 117.0,
+      "proxy_flops_6_Nact_D": 1.17504e+23,
+      "loss_bpb": {
+        "all": 0.55436,
+        "code": 0.34873,
+        "papers": 0.49661,
+        "fiction": 0.84199,
+        "wikipedia": 0.59936,
+        "news": 0.6236,
+        "markdown": 0.67242
+      },
+      "loss_nats_per_byte": {
+        "all": 0.384253,
+        "code": 0.241721,
+        "papers": 0.344224,
+        "fiction": 0.583623,
+        "wikipedia": 0.415445,
+        "news": 0.432247,
+        "markdown": 0.466086
+      }
+    },
+    {
+      "tokens_T": 5.5,
+      "tokens": 5500000000000,
+      "tag": 0,
+      "weight_mode": "raw",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 119.0,
+      "proxy_flops_6_Nact_D": 1.188e+23,
+      "loss_bpb": {
+        "all": 0.55399,
+        "code": 0.34847,
+        "papers": 0.49637,
+        "fiction": 0.84123,
+        "wikipedia": 0.59895,
+        "news": 0.62316,
+        "markdown": 0.67173
+      },
+      "loss_nats_per_byte": {
+        "all": 0.383997,
+        "code": 0.241541,
+        "papers": 0.344057,
+        "fiction": 0.583096,
+        "wikipedia": 0.415161,
+        "news": 0.431942,
+        "markdown": 0.465608
+      }
+    }
+  ],
+  "intellect5_mini_ema_checkpoints_76": [
+    {
+      "tokens_T": 0.4,
+      "tokens": 400000000000,
+      "tag": 2,
+      "weight_mode": "ema_tag2",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 8.7,
+      "proxy_flops_6_Nact_D": 8.64e+21,
+      "loss_bpb": {
+        "all": 0.62867,
+        "code": 0.41574,
+        "papers": 0.56234,
+        "fiction": 0.93522,
+        "wikipedia": 0.69145,
+        "news": 0.67899,
+        "markdown": 0.78187
+      },
+      "loss_nats_per_byte": {
+        "all": 0.435761,
+        "code": 0.288169,
+        "papers": 0.389784,
+        "fiction": 0.648245,
+        "wikipedia": 0.479277,
+        "news": 0.47064,
+        "markdown": 0.541951
+      }
+    },
+    {
+      "tokens_T": 0.47,
+      "tokens": 470000000000,
+      "tag": 2,
+      "weight_mode": "ema_tag2",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 10.1,
+      "proxy_flops_6_Nact_D": 1.0152e+22,
+      "loss_bpb": {
+        "all": 0.61266,
+        "code": 0.40071,
+        "papers": 0.54862,
+        "fiction": 0.91424,
+        "wikipedia": 0.67131,
+        "news": 0.6662,
+        "markdown": 0.75834
+      },
+      "loss_nats_per_byte": {
+        "all": 0.424664,
+        "code": 0.277751,
+        "papers": 0.380274,
+        "fiction": 0.633703,
+        "wikipedia": 0.465317,
+        "news": 0.461775,
+        "markdown": 0.525641
+      }
+    },
+    {
+      "tokens_T": 0.54,
+      "tokens": 540000000000,
+      "tag": 2,
+      "weight_mode": "ema_tag2",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 11.6,
+      "proxy_flops_6_Nact_D": 1.1664000000000002e+22,
+      "loss_bpb": {
+        "all": 0.60611,
+        "code": 0.39453,
+        "papers": 0.54295,
+        "fiction": 0.90595,
+        "wikipedia": 0.66284,
+        "news": 0.66124,
+        "markdown": 0.74867
+      },
+      "loss_nats_per_byte": {
+        "all": 0.420123,
+        "code": 0.273467,
+        "papers": 0.376344,
+        "fiction": 0.627957,
+        "wikipedia": 0.459446,
+        "news": 0.458337,
+        "markdown": 0.518938
+      }
+    },
+    {
+      "tokens_T": 0.6,
+      "tokens": 600000000000,
+      "tag": 2,
+      "weight_mode": "ema_tag2",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 13.0,
+      "proxy_flops_6_Nact_D": 1.296e+22,
+      "loss_bpb": {
+        "all": 0.60205,
+        "code": 0.39073,
+        "papers": 0.53946,
+        "fiction": 0.9009,
+        "wikipedia": 0.65736,
+        "news": 0.65814,
+        "markdown": 0.74234
+      },
+      "loss_nats_per_byte": {
+        "all": 0.417309,
+        "code": 0.270833,
+        "papers": 0.373925,
+        "fiction": 0.624456,
+        "wikipedia": 0.455647,
+        "news": 0.456188,
+        "markdown": 0.514551
+      }
+    },
+    {
+      "tokens_T": 0.67,
+      "tokens": 670000000000,
+      "tag": 2,
+      "weight_mode": "ema_tag2",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 14.5,
+      "proxy_flops_6_Nact_D": 1.4472e+22,
+      "loss_bpb": {
+        "all": 0.59878,
+        "code": 0.38767,
+        "papers": 0.53662,
+        "fiction": 0.89682,
+        "wikipedia": 0.65323,
+        "news": 0.65568,
+        "markdown": 0.73728
+      },
+      "loss_nats_per_byte": {
+        "all": 0.415043,
+        "code": 0.268712,
+        "papers": 0.371957,
+        "fiction": 0.621628,
+        "wikipedia": 0.452785,
+        "news": 0.454483,
+        "markdown": 0.511044
+      }
+    },
+    {
+      "tokens_T": 0.74,
+      "tokens": 740000000000,
+      "tag": 2,
+      "weight_mode": "ema_tag2",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 15.9,
+      "proxy_flops_6_Nact_D": 1.5984e+22,
+      "loss_bpb": {
+        "all": 0.59562,
+        "code": 0.38496,
+        "papers": 0.53372,
+        "fiction": 0.89307,
+        "wikipedia": 0.64945,
+        "news": 0.6528,
+        "markdown": 0.73272
+      },
+      "loss_nats_per_byte": {
+        "all": 0.412852,
+        "code": 0.266834,
+        "papers": 0.369947,
+        "fiction": 0.619029,
+        "wikipedia": 0.450164,
+        "news": 0.452486,
+        "markdown": 0.507883
+      }
+    },
+    {
+      "tokens_T": 0.81,
+      "tokens": 810000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 17.4,
+      "proxy_flops_6_Nact_D": 1.7496e+22,
+      "loss_bpb": {
+        "all": 0.60526,
+        "code": 0.39456,
+        "papers": 0.54174,
+        "fiction": 0.90594,
+        "wikipedia": 0.66207,
+        "news": 0.65989,
+        "markdown": 0.74727
+      },
+      "loss_nats_per_byte": {
+        "all": 0.419534,
+        "code": 0.273488,
+        "papers": 0.375506,
+        "fiction": 0.62795,
+        "wikipedia": 0.458912,
+        "news": 0.457401,
+        "markdown": 0.517968
+      }
+    },
+    {
+      "tokens_T": 0.87,
+      "tokens": 870000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 18.8,
+      "proxy_flops_6_Nact_D": 1.8792e+22,
+      "loss_bpb": {
+        "all": 0.59311,
+        "code": 0.38322,
+        "papers": 0.53126,
+        "fiction": 0.89013,
+        "wikipedia": 0.64658,
+        "news": 0.65068,
+        "markdown": 0.72959
+      },
+      "loss_nats_per_byte": {
+        "all": 0.411113,
+        "code": 0.265628,
+        "papers": 0.368241,
+        "fiction": 0.616991,
+        "wikipedia": 0.448175,
+        "news": 0.451017,
+        "markdown": 0.505713
+      }
+    },
+    {
+      "tokens_T": 0.94,
+      "tokens": 940000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 20.3,
+      "proxy_flops_6_Nact_D": 2.0304e+22,
+      "loss_bpb": {
+        "all": 0.58924,
+        "code": 0.37952,
+        "papers": 0.52794,
+        "fiction": 0.88512,
+        "wikipedia": 0.64175,
+        "news": 0.64845,
+        "markdown": 0.72356
+      },
+      "loss_nats_per_byte": {
+        "all": 0.40843,
+        "code": 0.263063,
+        "papers": 0.36594,
+        "fiction": 0.613518,
+        "wikipedia": 0.444827,
+        "news": 0.449471,
+        "markdown": 0.501534
+      }
+    },
+    {
+      "tokens_T": 1.01,
+      "tokens": 1010000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 21.7,
+      "proxy_flops_6_Nact_D": 2.1816e+22,
+      "loss_bpb": {
+        "all": 0.58672,
+        "code": 0.37703,
+        "papers": 0.5257,
+        "fiction": 0.88213,
+        "wikipedia": 0.63873,
+        "news": 0.64684,
+        "markdown": 0.71975
+      },
+      "loss_nats_per_byte": {
+        "all": 0.406683,
+        "code": 0.261337,
+        "papers": 0.364387,
+        "fiction": 0.611446,
+        "wikipedia": 0.442734,
+        "news": 0.448355,
+        "markdown": 0.498893
+      }
+    },
+    {
+      "tokens_T": 1.07,
+      "tokens": 1070000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 23.2,
+      "proxy_flops_6_Nact_D": 2.3112000000000002e+22,
+      "loss_bpb": {
+        "all": 0.58466,
+        "code": 0.37517,
+        "papers": 0.52393,
+        "fiction": 0.87939,
+        "wikipedia": 0.63625,
+        "news": 0.64508,
+        "markdown": 0.71666
+      },
+      "loss_nats_per_byte": {
+        "all": 0.405255,
+        "code": 0.260048,
+        "papers": 0.363161,
+        "fiction": 0.609547,
+        "wikipedia": 0.441015,
+        "news": 0.447135,
+        "markdown": 0.496751
+      }
+    },
+    {
+      "tokens_T": 1.14,
+      "tokens": 1140000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 24.6,
+      "proxy_flops_6_Nact_D": 2.4624e+22,
+      "loss_bpb": {
+        "all": 0.58322,
+        "code": 0.3738,
+        "papers": 0.52271,
+        "fiction": 0.87748,
+        "wikipedia": 0.63449,
+        "news": 0.64409,
+        "markdown": 0.71439
+      },
+      "loss_nats_per_byte": {
+        "all": 0.404257,
+        "code": 0.259098,
+        "papers": 0.362315,
+        "fiction": 0.608223,
+        "wikipedia": 0.439795,
+        "news": 0.446449,
+        "markdown": 0.495177
+      }
+    },
+    {
+      "tokens_T": 1.21,
+      "tokens": 1210000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 26.1,
+      "proxy_flops_6_Nact_D": 2.6136e+22,
+      "loss_bpb": {
+        "all": 0.58171,
+        "code": 0.37247,
+        "papers": 0.52134,
+        "fiction": 0.87566,
+        "wikipedia": 0.63246,
+        "news": 0.64296,
+        "markdown": 0.71232
+      },
+      "loss_nats_per_byte": {
+        "all": 0.403211,
+        "code": 0.258177,
+        "papers": 0.361365,
+        "fiction": 0.606961,
+        "wikipedia": 0.438388,
+        "news": 0.445666,
+        "markdown": 0.493743
+      }
+    },
+    {
+      "tokens_T": 1.28,
+      "tokens": 1280000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 27.5,
+      "proxy_flops_6_Nact_D": 2.7648e+22,
+      "loss_bpb": {
+        "all": 0.58043,
+        "code": 0.37134,
+        "papers": 0.52021,
+        "fiction": 0.87409,
+        "wikipedia": 0.63089,
+        "news": 0.64194,
+        "markdown": 0.71027
+      },
+      "loss_nats_per_byte": {
+        "all": 0.402323,
+        "code": 0.257393,
+        "papers": 0.360582,
+        "fiction": 0.605873,
+        "wikipedia": 0.4373,
+        "news": 0.444959,
+        "markdown": 0.492322
+      }
+    },
+    {
+      "tokens_T": 1.34,
+      "tokens": 1340000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 29.0,
+      "proxy_flops_6_Nact_D": 2.8944e+22,
+      "loss_bpb": {
+        "all": 0.57911,
+        "code": 0.3703,
+        "papers": 0.51903,
+        "fiction": 0.87228,
+        "wikipedia": 0.62937,
+        "news": 0.64104,
+        "markdown": 0.70844
+      },
+      "loss_nats_per_byte": {
+        "all": 0.401408,
+        "code": 0.256672,
+        "papers": 0.359764,
+        "fiction": 0.604618,
+        "wikipedia": 0.436246,
+        "news": 0.444335,
+        "markdown": 0.491053
+      }
+    },
+    {
+      "tokens_T": 1.41,
+      "tokens": 1410000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 30.4,
+      "proxy_flops_6_Nact_D": 3.0456e+22,
+      "loss_bpb": {
+        "all": 0.57812,
+        "code": 0.36934,
+        "papers": 0.5181,
+        "fiction": 0.87119,
+        "wikipedia": 0.62824,
+        "news": 0.64025,
+        "markdown": 0.70718
+      },
+      "loss_nats_per_byte": {
+        "all": 0.400722,
+        "code": 0.256007,
+        "papers": 0.35912,
+        "fiction": 0.603863,
+        "wikipedia": 0.435463,
+        "news": 0.443787,
+        "markdown": 0.49018
+      }
+    },
+    {
+      "tokens_T": 1.48,
+      "tokens": 1480000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 31.9,
+      "proxy_flops_6_Nact_D": 3.1968e+22,
+      "loss_bpb": {
+        "all": 0.57715,
+        "code": 0.36861,
+        "papers": 0.51726,
+        "fiction": 0.86993,
+        "wikipedia": 0.62656,
+        "news": 0.63977,
+        "markdown": 0.70589
+      },
+      "loss_nats_per_byte": {
+        "all": 0.40005,
+        "code": 0.255501,
+        "papers": 0.358537,
+        "fiction": 0.60299,
+        "wikipedia": 0.434298,
+        "news": 0.443455,
+        "markdown": 0.489286
+      }
+    },
+    {
+      "tokens_T": 1.54,
+      "tokens": 1540000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 33.3,
+      "proxy_flops_6_Nact_D": 3.3264e+22,
+      "loss_bpb": {
+        "all": 0.57643,
+        "code": 0.36768,
+        "papers": 0.51667,
+        "fiction": 0.86898,
+        "wikipedia": 0.62586,
+        "news": 0.63947,
+        "markdown": 0.70478
+      },
+      "loss_nats_per_byte": {
+        "all": 0.399551,
+        "code": 0.254856,
+        "papers": 0.358128,
+        "fiction": 0.602331,
+        "wikipedia": 0.433813,
+        "news": 0.443247,
+        "markdown": 0.488516
+      }
+    },
+    {
+      "tokens_T": 1.61,
+      "tokens": 1610000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 34.8,
+      "proxy_flops_6_Nact_D": 3.4776e+22,
+      "loss_bpb": {
+        "all": 0.57553,
+        "code": 0.36685,
+        "papers": 0.51593,
+        "fiction": 0.86776,
+        "wikipedia": 0.62472,
+        "news": 0.63875,
+        "markdown": 0.70329
+      },
+      "loss_nats_per_byte": {
+        "all": 0.398927,
+        "code": 0.254281,
+        "papers": 0.357615,
+        "fiction": 0.601485,
+        "wikipedia": 0.433023,
+        "news": 0.442748,
+        "markdown": 0.487483
+      }
+    },
+    {
+      "tokens_T": 1.68,
+      "tokens": 1680000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 36.2,
+      "proxy_flops_6_Nact_D": 3.6288e+22,
+      "loss_bpb": {
+        "all": 0.57471,
+        "code": 0.36616,
+        "papers": 0.51511,
+        "fiction": 0.867,
+        "wikipedia": 0.6236,
+        "news": 0.63812,
+        "markdown": 0.70218
+      },
+      "loss_nats_per_byte": {
+        "all": 0.398359,
+        "code": 0.253803,
+        "papers": 0.357047,
+        "fiction": 0.600959,
+        "wikipedia": 0.432247,
+        "news": 0.442311,
+        "markdown": 0.486714
+      }
+    },
+    {
+      "tokens_T": 1.74,
+      "tokens": 1740000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 37.7,
+      "proxy_flops_6_Nact_D": 3.7584e+22,
+      "loss_bpb": {
+        "all": 0.57407,
+        "code": 0.36544,
+        "papers": 0.51453,
+        "fiction": 0.86632,
+        "wikipedia": 0.623,
+        "news": 0.63733,
+        "markdown": 0.70112
+      },
+      "loss_nats_per_byte": {
+        "all": 0.397915,
+        "code": 0.253304,
+        "papers": 0.356645,
+        "fiction": 0.600487,
+        "wikipedia": 0.431831,
+        "news": 0.441763,
+        "markdown": 0.485979
+      }
+    },
+    {
+      "tokens_T": 1.81,
+      "tokens": 1810000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 39.1,
+      "proxy_flops_6_Nact_D": 3.9096e+22,
+      "loss_bpb": {
+        "all": 0.57319,
+        "code": 0.36469,
+        "papers": 0.51376,
+        "fiction": 0.86507,
+        "wikipedia": 0.62216,
+        "news": 0.63664,
+        "markdown": 0.69991
+      },
+      "loss_nats_per_byte": {
+        "all": 0.397305,
+        "code": 0.252784,
+        "papers": 0.356111,
+        "fiction": 0.599621,
+        "wikipedia": 0.431248,
+        "news": 0.441285,
+        "markdown": 0.485141
+      }
+    },
+    {
+      "tokens_T": 1.88,
+      "tokens": 1880000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 40.6,
+      "proxy_flops_6_Nact_D": 4.0608e+22,
+      "loss_bpb": {
+        "all": 0.57257,
+        "code": 0.36422,
+        "papers": 0.51321,
+        "fiction": 0.86431,
+        "wikipedia": 0.62132,
+        "news": 0.63591,
+        "markdown": 0.69905
+      },
+      "loss_nats_per_byte": {
+        "all": 0.396875,
+        "code": 0.252458,
+        "papers": 0.35573,
+        "fiction": 0.599094,
+        "wikipedia": 0.430666,
+        "news": 0.440779,
+        "markdown": 0.484545
+      }
+    },
+    {
+      "tokens_T": 1.95,
+      "tokens": 1950000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 42.0,
+      "proxy_flops_6_Nact_D": 4.212e+22,
+      "loss_bpb": {
+        "all": 0.57204,
+        "code": 0.36368,
+        "papers": 0.51276,
+        "fiction": 0.86374,
+        "wikipedia": 0.62046,
+        "news": 0.63523,
+        "markdown": 0.69816
+      },
+      "loss_nats_per_byte": {
+        "all": 0.396508,
+        "code": 0.252084,
+        "papers": 0.355418,
+        "fiction": 0.598699,
+        "wikipedia": 0.43007,
+        "news": 0.440308,
+        "markdown": 0.483928
+      }
+    },
+    {
+      "tokens_T": 2.01,
+      "tokens": 2010000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 43.5,
+      "proxy_flops_6_Nact_D": 4.341599999999999e+22,
+      "loss_bpb": {
+        "all": 0.57115,
+        "code": 0.36286,
+        "papers": 0.51194,
+        "fiction": 0.86274,
+        "wikipedia": 0.61935,
+        "news": 0.63444,
+        "markdown": 0.69693
+      },
+      "loss_nats_per_byte": {
+        "all": 0.395891,
+        "code": 0.251515,
+        "papers": 0.35485,
+        "fiction": 0.598006,
+        "wikipedia": 0.429301,
+        "news": 0.43976,
+        "markdown": 0.483075
+      }
+    },
+    {
+      "tokens_T": 2.08,
+      "tokens": 2080000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 44.9,
+      "proxy_flops_6_Nact_D": 4.4928e+22,
+      "loss_bpb": {
+        "all": 0.57064,
+        "code": 0.36245,
+        "papers": 0.51147,
+        "fiction": 0.8622,
+        "wikipedia": 0.61852,
+        "news": 0.63402,
+        "markdown": 0.69624
+      },
+      "loss_nats_per_byte": {
+        "all": 0.395538,
+        "code": 0.251231,
+        "papers": 0.354524,
+        "fiction": 0.597631,
+        "wikipedia": 0.428725,
+        "news": 0.439469,
+        "markdown": 0.482597
+      }
+    },
+    {
+      "tokens_T": 2.15,
+      "tokens": 2150000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 46.4,
+      "proxy_flops_6_Nact_D": 4.644e+22,
+      "loss_bpb": {
+        "all": 0.57005,
+        "code": 0.3619,
+        "papers": 0.51092,
+        "fiction": 0.86155,
+        "wikipedia": 0.6179,
+        "news": 0.6336,
+        "markdown": 0.69526
+      },
+      "loss_nats_per_byte": {
+        "all": 0.395129,
+        "code": 0.25085,
+        "papers": 0.354143,
+        "fiction": 0.597181,
+        "wikipedia": 0.428296,
+        "news": 0.439178,
+        "markdown": 0.481918
+      }
+    },
+    {
+      "tokens_T": 2.21,
+      "tokens": 2210000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 47.8,
+      "proxy_flops_6_Nact_D": 4.7736e+22,
+      "loss_bpb": {
+        "all": 0.56955,
+        "code": 0.36143,
+        "papers": 0.51048,
+        "fiction": 0.8609,
+        "wikipedia": 0.61713,
+        "news": 0.63322,
+        "markdown": 0.69478
+      },
+      "loss_nats_per_byte": {
+        "all": 0.394782,
+        "code": 0.250524,
+        "papers": 0.353838,
+        "fiction": 0.59673,
+        "wikipedia": 0.427762,
+        "news": 0.438915,
+        "markdown": 0.481585
+      }
+    },
+    {
+      "tokens_T": 2.28,
+      "tokens": 2280000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 49.3,
+      "proxy_flops_6_Nact_D": 4.9248e+22,
+      "loss_bpb": {
+        "all": 0.56918,
+        "code": 0.36095,
+        "papers": 0.51026,
+        "fiction": 0.86032,
+        "wikipedia": 0.61657,
+        "news": 0.63284,
+        "markdown": 0.69394
+      },
+      "loss_nats_per_byte": {
+        "all": 0.394526,
+        "code": 0.250191,
+        "papers": 0.353685,
+        "fiction": 0.596328,
+        "wikipedia": 0.427374,
+        "news": 0.438651,
+        "markdown": 0.481003
+      }
+    },
+    {
+      "tokens_T": 2.35,
+      "tokens": 2350000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 50.7,
+      "proxy_flops_6_Nact_D": 5.076e+22,
+      "loss_bpb": {
+        "all": 0.56854,
+        "code": 0.36038,
+        "papers": 0.50969,
+        "fiction": 0.85952,
+        "wikipedia": 0.61579,
+        "news": 0.63253,
+        "markdown": 0.69299
+      },
+      "loss_nats_per_byte": {
+        "all": 0.394082,
+        "code": 0.249796,
+        "papers": 0.35329,
+        "fiction": 0.595774,
+        "wikipedia": 0.426833,
+        "news": 0.438436,
+        "markdown": 0.480344
+      }
+    },
+    {
+      "tokens_T": 2.42,
+      "tokens": 2420000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 52.2,
+      "proxy_flops_6_Nact_D": 5.2272e+22,
+      "loss_bpb": {
+        "all": 0.56809,
+        "code": 0.35979,
+        "papers": 0.50932,
+        "fiction": 0.85902,
+        "wikipedia": 0.6152,
+        "news": 0.63212,
+        "markdown": 0.6923
+      },
+      "loss_nats_per_byte": {
+        "all": 0.39377,
+        "code": 0.249387,
+        "papers": 0.353034,
+        "fiction": 0.595427,
+        "wikipedia": 0.426424,
+        "news": 0.438152,
+        "markdown": 0.479866
+      }
+    },
+    {
+      "tokens_T": 2.48,
+      "tokens": 2480000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 53.6,
+      "proxy_flops_6_Nact_D": 5.3568e+22,
+      "loss_bpb": {
+        "all": 0.56761,
+        "code": 0.35934,
+        "papers": 0.50891,
+        "fiction": 0.85842,
+        "wikipedia": 0.61458,
+        "news": 0.63185,
+        "markdown": 0.69155
+      },
+      "loss_nats_per_byte": {
+        "all": 0.393437,
+        "code": 0.249076,
+        "papers": 0.35275,
+        "fiction": 0.595011,
+        "wikipedia": 0.425994,
+        "news": 0.437965,
+        "markdown": 0.479346
+      }
+    },
+    {
+      "tokens_T": 2.55,
+      "tokens": 2550000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 55.1,
+      "proxy_flops_6_Nact_D": 5.508e+22,
+      "loss_bpb": {
+        "all": 0.56711,
+        "code": 0.35888,
+        "papers": 0.50848,
+        "fiction": 0.85772,
+        "wikipedia": 0.61403,
+        "news": 0.63175,
+        "markdown": 0.69074
+      },
+      "loss_nats_per_byte": {
+        "all": 0.393091,
+        "code": 0.248757,
+        "papers": 0.352451,
+        "fiction": 0.594526,
+        "wikipedia": 0.425613,
+        "news": 0.437896,
+        "markdown": 0.478784
+      }
+    },
+    {
+      "tokens_T": 2.62,
+      "tokens": 2620000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 56.5,
+      "proxy_flops_6_Nact_D": 5.6592e+22,
+      "loss_bpb": {
+        "all": 0.56667,
+        "code": 0.35851,
+        "papers": 0.50806,
+        "fiction": 0.8572,
+        "wikipedia": 0.61361,
+        "news": 0.63139,
+        "markdown": 0.69004
+      },
+      "loss_nats_per_byte": {
+        "all": 0.392786,
+        "code": 0.2485,
+        "papers": 0.35216,
+        "fiction": 0.594166,
+        "wikipedia": 0.425322,
+        "news": 0.437646,
+        "markdown": 0.478299
+      }
+    },
+    {
+      "tokens_T": 2.68,
+      "tokens": 2680000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 58.0,
+      "proxy_flops_6_Nact_D": 5.7888e+22,
+      "loss_bpb": {
+        "all": 0.56619,
+        "code": 0.35819,
+        "papers": 0.50758,
+        "fiction": 0.85666,
+        "wikipedia": 0.61294,
+        "news": 0.63144,
+        "markdown": 0.68938
+      },
+      "loss_nats_per_byte": {
+        "all": 0.392453,
+        "code": 0.248278,
+        "papers": 0.351828,
+        "fiction": 0.593791,
+        "wikipedia": 0.424858,
+        "news": 0.437681,
+        "markdown": 0.477842
+      }
+    },
+    {
+      "tokens_T": 2.75,
+      "tokens": 2750000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 59.4,
+      "proxy_flops_6_Nact_D": 5.94e+22,
+      "loss_bpb": {
+        "all": 0.5659,
+        "code": 0.35781,
+        "papers": 0.50743,
+        "fiction": 0.85623,
+        "wikipedia": 0.61242,
+        "news": 0.63111,
+        "markdown": 0.68869
+      },
+      "loss_nats_per_byte": {
+        "all": 0.392252,
+        "code": 0.248015,
+        "papers": 0.351724,
+        "fiction": 0.593493,
+        "wikipedia": 0.424497,
+        "news": 0.437452,
+        "markdown": 0.477364
+      }
+    },
+    {
+      "tokens_T": 2.82,
+      "tokens": 2820000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 60.9,
+      "proxy_flops_6_Nact_D": 6.0912e+22,
+      "loss_bpb": {
+        "all": 0.56549,
+        "code": 0.35745,
+        "papers": 0.50711,
+        "fiction": 0.85556,
+        "wikipedia": 0.61185,
+        "news": 0.63082,
+        "markdown": 0.68803
+      },
+      "loss_nats_per_byte": {
+        "all": 0.391968,
+        "code": 0.247765,
+        "papers": 0.351502,
+        "fiction": 0.593029,
+        "wikipedia": 0.424102,
+        "news": 0.437251,
+        "markdown": 0.476906
+      }
+    },
+    {
+      "tokens_T": 2.89,
+      "tokens": 2890000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 62.3,
+      "proxy_flops_6_Nact_D": 6.2424e+22,
+      "loss_bpb": {
+        "all": 0.56515,
+        "code": 0.35714,
+        "papers": 0.50681,
+        "fiction": 0.85519,
+        "wikipedia": 0.61142,
+        "news": 0.6305,
+        "markdown": 0.68738
+      },
+      "loss_nats_per_byte": {
+        "all": 0.391732,
+        "code": 0.247551,
+        "papers": 0.351294,
+        "fiction": 0.592773,
+        "wikipedia": 0.423804,
+        "news": 0.437029,
+        "markdown": 0.476456
+      }
+    },
+    {
+      "tokens_T": 2.95,
+      "tokens": 2950000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 63.8,
+      "proxy_flops_6_Nact_D": 6.372e+22,
+      "loss_bpb": {
+        "all": 0.56491,
+        "code": 0.35693,
+        "papers": 0.50663,
+        "fiction": 0.85491,
+        "wikipedia": 0.61103,
+        "news": 0.63027,
+        "markdown": 0.68681
+      },
+      "loss_nats_per_byte": {
+        "all": 0.391566,
+        "code": 0.247405,
+        "papers": 0.351169,
+        "fiction": 0.592578,
+        "wikipedia": 0.423534,
+        "news": 0.43687,
+        "markdown": 0.47606
+      }
+    },
+    {
+      "tokens_T": 3.02,
+      "tokens": 3020000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 65.2,
+      "proxy_flops_6_Nact_D": 6.5232e+22,
+      "loss_bpb": {
+        "all": 0.56459,
+        "code": 0.3566,
+        "papers": 0.50639,
+        "fiction": 0.85442,
+        "wikipedia": 0.61055,
+        "news": 0.62996,
+        "markdown": 0.68637
+      },
+      "loss_nats_per_byte": {
+        "all": 0.391344,
+        "code": 0.247176,
+        "papers": 0.351003,
+        "fiction": 0.592239,
+        "wikipedia": 0.423201,
+        "news": 0.436655,
+        "markdown": 0.475755
+      }
+    },
+    {
+      "tokens_T": 3.09,
+      "tokens": 3090000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 66.7,
+      "proxy_flops_6_Nact_D": 6.6744e+22,
+      "loss_bpb": {
+        "all": 0.56437,
+        "code": 0.35636,
+        "papers": 0.50623,
+        "fiction": 0.85415,
+        "wikipedia": 0.61011,
+        "news": 0.62985,
+        "markdown": 0.68594
+      },
+      "loss_nats_per_byte": {
+        "all": 0.391191,
+        "code": 0.24701,
+        "papers": 0.350892,
+        "fiction": 0.592052,
+        "wikipedia": 0.422896,
+        "news": 0.436579,
+        "markdown": 0.475457
+      }
+    },
+    {
+      "tokens_T": 3.15,
+      "tokens": 3150000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 68.1,
+      "proxy_flops_6_Nact_D": 6.804e+22,
+      "loss_bpb": {
+        "all": 0.56409,
+        "code": 0.3561,
+        "papers": 0.50594,
+        "fiction": 0.85384,
+        "wikipedia": 0.60977,
+        "news": 0.6297,
+        "markdown": 0.68568
+      },
+      "loss_nats_per_byte": {
+        "all": 0.390997,
+        "code": 0.24683,
+        "papers": 0.350691,
+        "fiction": 0.591837,
+        "wikipedia": 0.42266,
+        "news": 0.436475,
+        "markdown": 0.475277
+      }
+    },
+    {
+      "tokens_T": 3.22,
+      "tokens": 3220000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 69.6,
+      "proxy_flops_6_Nact_D": 6.9552e+22,
+      "loss_bpb": {
+        "all": 0.56368,
+        "code": 0.35583,
+        "papers": 0.50553,
+        "fiction": 0.85335,
+        "wikipedia": 0.60939,
+        "news": 0.62921,
+        "markdown": 0.68522
+      },
+      "loss_nats_per_byte": {
+        "all": 0.390713,
+        "code": 0.246643,
+        "papers": 0.350407,
+        "fiction": 0.591497,
+        "wikipedia": 0.422397,
+        "news": 0.436135,
+        "markdown": 0.474958
+      }
+    },
+    {
+      "tokens_T": 3.29,
+      "tokens": 3290000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 71.0,
+      "proxy_flops_6_Nact_D": 7.1064e+22,
+      "loss_bpb": {
+        "all": 0.56342,
+        "code": 0.35564,
+        "papers": 0.50525,
+        "fiction": 0.85317,
+        "wikipedia": 0.60911,
+        "news": 0.62901,
+        "markdown": 0.68487
+      },
+      "loss_nats_per_byte": {
+        "all": 0.390533,
+        "code": 0.246511,
+        "papers": 0.350213,
+        "fiction": 0.591372,
+        "wikipedia": 0.422203,
+        "news": 0.435997,
+        "markdown": 0.474716
+      }
+    },
+    {
+      "tokens_T": 3.36,
+      "tokens": 3360000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 72.5,
+      "proxy_flops_6_Nact_D": 7.2576e+22,
+      "loss_bpb": {
+        "all": 0.56309,
+        "code": 0.35531,
+        "papers": 0.50495,
+        "fiction": 0.85271,
+        "wikipedia": 0.60876,
+        "news": 0.62884,
+        "markdown": 0.68445
+      },
+      "loss_nats_per_byte": {
+        "all": 0.390304,
+        "code": 0.246282,
+        "papers": 0.350005,
+        "fiction": 0.591054,
+        "wikipedia": 0.42196,
+        "news": 0.435879,
+        "markdown": 0.474425
+      }
+    },
+    {
+      "tokens_T": 3.42,
+      "tokens": 3420000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 73.9,
+      "proxy_flops_6_Nact_D": 7.3872e+22,
+      "loss_bpb": {
+        "all": 0.56272,
+        "code": 0.35494,
+        "papers": 0.50461,
+        "fiction": 0.85235,
+        "wikipedia": 0.60826,
+        "news": 0.62885,
+        "markdown": 0.68397
+      },
+      "loss_nats_per_byte": {
+        "all": 0.390048,
+        "code": 0.246026,
+        "papers": 0.349769,
+        "fiction": 0.590804,
+        "wikipedia": 0.421614,
+        "news": 0.435886,
+        "markdown": 0.474092
+      }
+    },
+    {
+      "tokens_T": 3.49,
+      "tokens": 3490000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 75.4,
+      "proxy_flops_6_Nact_D": 7.5384e+22,
+      "loss_bpb": {
+        "all": 0.56263,
+        "code": 0.35483,
+        "papers": 0.50453,
+        "fiction": 0.85226,
+        "wikipedia": 0.60804,
+        "news": 0.62899,
+        "markdown": 0.68373
+      },
+      "loss_nats_per_byte": {
+        "all": 0.389985,
+        "code": 0.245949,
+        "papers": 0.349714,
+        "fiction": 0.590742,
+        "wikipedia": 0.421461,
+        "news": 0.435983,
+        "markdown": 0.473926
+      }
+    },
+    {
+      "tokens_T": 3.56,
+      "tokens": 3560000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 76.8,
+      "proxy_flops_6_Nact_D": 7.6896e+22,
+      "loss_bpb": {
+        "all": 0.5625,
+        "code": 0.3546,
+        "papers": 0.50446,
+        "fiction": 0.85215,
+        "wikipedia": 0.60775,
+        "news": 0.6287,
+        "markdown": 0.68346
+      },
+      "loss_nats_per_byte": {
+        "all": 0.389895,
+        "code": 0.24579,
+        "papers": 0.349665,
+        "fiction": 0.590665,
+        "wikipedia": 0.42126,
+        "news": 0.435782,
+        "markdown": 0.473738
+      }
+    },
+    {
+      "tokens_T": 3.62,
+      "tokens": 3620000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 78.3,
+      "proxy_flops_6_Nact_D": 7.8192e+22,
+      "loss_bpb": {
+        "all": 0.56221,
+        "code": 0.35433,
+        "papers": 0.50418,
+        "fiction": 0.85178,
+        "wikipedia": 0.60744,
+        "news": 0.62854,
+        "markdown": 0.6832
+      },
+      "loss_nats_per_byte": {
+        "all": 0.389694,
+        "code": 0.245603,
+        "papers": 0.349471,
+        "fiction": 0.590409,
+        "wikipedia": 0.421045,
+        "news": 0.435671,
+        "markdown": 0.473558
+      }
+    },
+    {
+      "tokens_T": 3.69,
+      "tokens": 3690000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 79.7,
+      "proxy_flops_6_Nact_D": 7.9704e+22,
+      "loss_bpb": {
+        "all": 0.56199,
+        "code": 0.35408,
+        "papers": 0.504,
+        "fiction": 0.85159,
+        "wikipedia": 0.60707,
+        "news": 0.62825,
+        "markdown": 0.68281
+      },
+      "loss_nats_per_byte": {
+        "all": 0.389542,
+        "code": 0.24543,
+        "papers": 0.349346,
+        "fiction": 0.590277,
+        "wikipedia": 0.420789,
+        "news": 0.43547,
+        "markdown": 0.473288
+      }
+    },
+    {
+      "tokens_T": 3.76,
+      "tokens": 3760000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 81.2,
+      "proxy_flops_6_Nact_D": 8.1216e+22,
+      "loss_bpb": {
+        "all": 0.56184,
+        "code": 0.3539,
+        "papers": 0.50384,
+        "fiction": 0.8515,
+        "wikipedia": 0.60696,
+        "news": 0.62812,
+        "markdown": 0.68253
+      },
+      "loss_nats_per_byte": {
+        "all": 0.389438,
+        "code": 0.245305,
+        "papers": 0.349235,
+        "fiction": 0.590215,
+        "wikipedia": 0.420713,
+        "news": 0.43538,
+        "markdown": 0.473094
+      }
+    },
+    {
+      "tokens_T": 3.83,
+      "tokens": 3830000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 82.6,
+      "proxy_flops_6_Nact_D": 8.2728e+22,
+      "loss_bpb": {
+        "all": 0.5615,
+        "code": 0.35365,
+        "papers": 0.50353,
+        "fiction": 0.85113,
+        "wikipedia": 0.60655,
+        "news": 0.62767,
+        "markdown": 0.68194
+      },
+      "loss_nats_per_byte": {
+        "all": 0.389202,
+        "code": 0.245132,
+        "papers": 0.34902,
+        "fiction": 0.589958,
+        "wikipedia": 0.420428,
+        "news": 0.435068,
+        "markdown": 0.472685
+      }
+    },
+    {
+      "tokens_T": 3.89,
+      "tokens": 3890000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 84.1,
+      "proxy_flops_6_Nact_D": 8.4024e+22,
+      "loss_bpb": {
+        "all": 0.56133,
+        "code": 0.35356,
+        "papers": 0.50342,
+        "fiction": 0.85081,
+        "wikipedia": 0.60617,
+        "news": 0.62748,
+        "markdown": 0.6816
+      },
+      "loss_nats_per_byte": {
+        "all": 0.389084,
+        "code": 0.245069,
+        "papers": 0.348944,
+        "fiction": 0.589737,
+        "wikipedia": 0.420165,
+        "news": 0.434936,
+        "markdown": 0.472449
+      }
+    },
+    {
+      "tokens_T": 3.96,
+      "tokens": 3960000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 85.5,
+      "proxy_flops_6_Nact_D": 8.5536e+22,
+      "loss_bpb": {
+        "all": 0.56128,
+        "code": 0.35336,
+        "papers": 0.50344,
+        "fiction": 0.85076,
+        "wikipedia": 0.60594,
+        "news": 0.62748,
+        "markdown": 0.68133
+      },
+      "loss_nats_per_byte": {
+        "all": 0.38905,
+        "code": 0.24493,
+        "papers": 0.348958,
+        "fiction": 0.589702,
+        "wikipedia": 0.420006,
+        "news": 0.434936,
+        "markdown": 0.472262
+      }
+    },
+    {
+      "tokens_T": 4.03,
+      "tokens": 4030000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 87.0,
+      "proxy_flops_6_Nact_D": 8.704800000000001e+22,
+      "loss_bpb": {
+        "all": 0.56103,
+        "code": 0.3532,
+        "papers": 0.50324,
+        "fiction": 0.85034,
+        "wikipedia": 0.60571,
+        "news": 0.62717,
+        "markdown": 0.68087
+      },
+      "loss_nats_per_byte": {
+        "all": 0.388876,
+        "code": 0.24482,
+        "papers": 0.348819,
+        "fiction": 0.589411,
+        "wikipedia": 0.419846,
+        "news": 0.434721,
+        "markdown": 0.471943
+      }
+    },
+    {
+      "tokens_T": 4.09,
+      "tokens": 4090000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 88.4,
+      "proxy_flops_6_Nact_D": 8.8344e+22,
+      "loss_bpb": {
+        "all": 0.5608,
+        "code": 0.353,
+        "papers": 0.50306,
+        "fiction": 0.84994,
+        "wikipedia": 0.60543,
+        "news": 0.62706,
+        "markdown": 0.68061
+      },
+      "loss_nats_per_byte": {
+        "all": 0.388717,
+        "code": 0.244681,
+        "papers": 0.348695,
+        "fiction": 0.589134,
+        "wikipedia": 0.419652,
+        "news": 0.434645,
+        "markdown": 0.471763
+      }
+    },
+    {
+      "tokens_T": 4.16,
+      "tokens": 4160000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 89.9,
+      "proxy_flops_6_Nact_D": 8.9856e+22,
+      "loss_bpb": {
+        "all": 0.56058,
+        "code": 0.3527,
+        "papers": 0.50293,
+        "fiction": 0.84967,
+        "wikipedia": 0.60505,
+        "news": 0.62683,
+        "markdown": 0.68006
+      },
+      "loss_nats_per_byte": {
+        "all": 0.388564,
+        "code": 0.244473,
+        "papers": 0.348605,
+        "fiction": 0.588946,
+        "wikipedia": 0.419389,
+        "news": 0.434485,
+        "markdown": 0.471382
+      }
+    },
+    {
+      "tokens_T": 4.23,
+      "tokens": 4230000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 91.3,
+      "proxy_flops_6_Nact_D": 9.1368e+22,
+      "loss_bpb": {
+        "all": 0.56034,
+        "code": 0.35242,
+        "papers": 0.50273,
+        "fiction": 0.84941,
+        "wikipedia": 0.60466,
+        "news": 0.62664,
+        "markdown": 0.67966
+      },
+      "loss_nats_per_byte": {
+        "all": 0.388398,
+        "code": 0.244279,
+        "papers": 0.348466,
+        "fiction": 0.588766,
+        "wikipedia": 0.419118,
+        "news": 0.434354,
+        "markdown": 0.471104
+      }
+    },
+    {
+      "tokens_T": 4.29,
+      "tokens": 4290000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 92.8,
+      "proxy_flops_6_Nact_D": 9.2664e+22,
+      "loss_bpb": {
+        "all": 0.56011,
+        "code": 0.35223,
+        "papers": 0.50252,
+        "fiction": 0.84918,
+        "wikipedia": 0.60438,
+        "news": 0.62641,
+        "markdown": 0.67928
+      },
+      "loss_nats_per_byte": {
+        "all": 0.388239,
+        "code": 0.244147,
+        "papers": 0.34832,
+        "fiction": 0.588607,
+        "wikipedia": 0.418924,
+        "news": 0.434194,
+        "markdown": 0.470841
+      }
+    },
+    {
+      "tokens_T": 4.36,
+      "tokens": 4360000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": false,
+      "published_flops_1e21": 94.2,
+      "proxy_flops_6_Nact_D": 9.4176e+22,
+      "loss_bpb": {
+        "all": 0.55993,
+        "code": 0.35203,
+        "papers": 0.50236,
+        "fiction": 0.84897,
+        "wikipedia": 0.60414,
+        "news": 0.62649,
+        "markdown": 0.67892
+      },
+      "loss_nats_per_byte": {
+        "all": 0.388114,
+        "code": 0.244009,
+        "papers": 0.348209,
+        "fiction": 0.588461,
+        "wikipedia": 0.418758,
+        "news": 0.43425,
+        "markdown": 0.470591
+      }
+    },
+    {
+      "tokens_T": 4.43,
+      "tokens": 4430000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 95.7,
+      "proxy_flops_6_Nact_D": 9.5688e+22,
+      "loss_bpb": {
+        "all": 0.55964,
+        "code": 0.35184,
+        "papers": 0.50206,
+        "fiction": 0.8486,
+        "wikipedia": 0.604,
+        "news": 0.6262,
+        "markdown": 0.67856
+      },
+      "loss_nats_per_byte": {
+        "all": 0.387913,
+        "code": 0.243877,
+        "papers": 0.348001,
+        "fiction": 0.588205,
+        "wikipedia": 0.418661,
+        "news": 0.434049,
+        "markdown": 0.470342
+      }
+    },
+    {
+      "tokens_T": 4.5,
+      "tokens": 4500000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 97.1,
+      "proxy_flops_6_Nact_D": 9.72e+22,
+      "loss_bpb": {
+        "all": 0.55945,
+        "code": 0.35165,
+        "papers": 0.50189,
+        "fiction": 0.84838,
+        "wikipedia": 0.60388,
+        "news": 0.62614,
+        "markdown": 0.67823
+      },
+      "loss_nats_per_byte": {
+        "all": 0.387781,
+        "code": 0.243745,
+        "papers": 0.347884,
+        "fiction": 0.588052,
+        "wikipedia": 0.418578,
+        "news": 0.434007,
+        "markdown": 0.470113
+      }
+    },
+    {
+      "tokens_T": 4.56,
+      "tokens": 4560000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 98.6,
+      "proxy_flops_6_Nact_D": 9.8496e+22,
+      "loss_bpb": {
+        "all": 0.55917,
+        "code": 0.35136,
+        "papers": 0.50165,
+        "fiction": 0.84796,
+        "wikipedia": 0.60361,
+        "news": 0.62596,
+        "markdown": 0.67775
+      },
+      "loss_nats_per_byte": {
+        "all": 0.387587,
+        "code": 0.243544,
+        "papers": 0.347717,
+        "fiction": 0.587761,
+        "wikipedia": 0.418391,
+        "news": 0.433882,
+        "markdown": 0.469781
+      }
+    },
+    {
+      "tokens_T": 4.63,
+      "tokens": 4630000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 100.0,
+      "proxy_flops_6_Nact_D": 1.00008e+23,
+      "loss_bpb": {
+        "all": 0.55886,
+        "code": 0.35107,
+        "papers": 0.50136,
+        "fiction": 0.84761,
+        "wikipedia": 0.60337,
+        "news": 0.62562,
+        "markdown": 0.67728
+      },
+      "loss_nats_per_byte": {
+        "all": 0.387372,
+        "code": 0.243343,
+        "papers": 0.347516,
+        "fiction": 0.587518,
+        "wikipedia": 0.418224,
+        "news": 0.433647,
+        "markdown": 0.469455
+      }
+    },
+    {
+      "tokens_T": 4.7,
+      "tokens": 4700000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 101.0,
+      "proxy_flops_6_Nact_D": 1.0152e+23,
+      "loss_bpb": {
+        "all": 0.55844,
+        "code": 0.35072,
+        "papers": 0.50097,
+        "fiction": 0.84714,
+        "wikipedia": 0.60285,
+        "news": 0.62537,
+        "markdown": 0.67669
+      },
+      "loss_nats_per_byte": {
+        "all": 0.387081,
+        "code": 0.243101,
+        "papers": 0.347246,
+        "fiction": 0.587193,
+        "wikipedia": 0.417864,
+        "news": 0.433473,
+        "markdown": 0.469046
+      }
+    },
+    {
+      "tokens_T": 4.76,
+      "tokens": 4760000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 103.0,
+      "proxy_flops_6_Nact_D": 1.02816e+23,
+      "loss_bpb": {
+        "all": 0.55804,
+        "code": 0.35041,
+        "papers": 0.5006,
+        "fiction": 0.84667,
+        "wikipedia": 0.60236,
+        "news": 0.62507,
+        "markdown": 0.67608
+      },
+      "loss_nats_per_byte": {
+        "all": 0.386804,
+        "code": 0.242886,
+        "papers": 0.346989,
+        "fiction": 0.586867,
+        "wikipedia": 0.417524,
+        "news": 0.433266,
+        "markdown": 0.468623
+      }
+    },
+    {
+      "tokens_T": 4.83,
+      "tokens": 4830000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 104.0,
+      "proxy_flops_6_Nact_D": 1.04328e+23,
+      "loss_bpb": {
+        "all": 0.55749,
+        "code": 0.35003,
+        "papers": 0.50001,
+        "fiction": 0.84615,
+        "wikipedia": 0.60185,
+        "news": 0.62479,
+        "markdown": 0.67535
+      },
+      "loss_nats_per_byte": {
+        "all": 0.386423,
+        "code": 0.242622,
+        "papers": 0.346581,
+        "fiction": 0.586506,
+        "wikipedia": 0.417171,
+        "news": 0.433071,
+        "markdown": 0.468117
+      }
+    },
+    {
+      "tokens_T": 4.9,
+      "tokens": 4900000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 106.0,
+      "proxy_flops_6_Nact_D": 1.0584e+23,
+      "loss_bpb": {
+        "all": 0.5571,
+        "code": 0.34972,
+        "papers": 0.49965,
+        "fiction": 0.8456,
+        "wikipedia": 0.60133,
+        "news": 0.62469,
+        "markdown": 0.67484
+      },
+      "loss_nats_per_byte": {
+        "all": 0.386152,
+        "code": 0.242407,
+        "papers": 0.346331,
+        "fiction": 0.586125,
+        "wikipedia": 0.41681,
+        "news": 0.433002,
+        "markdown": 0.467763
+      }
+    },
+    {
+      "tokens_T": 4.97,
+      "tokens": 4970000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 107.0,
+      "proxy_flops_6_Nact_D": 1.07352e+23,
+      "loss_bpb": {
+        "all": 0.55664,
+        "code": 0.34932,
+        "papers": 0.49922,
+        "fiction": 0.84507,
+        "wikipedia": 0.60091,
+        "news": 0.62452,
+        "markdown": 0.67412
+      },
+      "loss_nats_per_byte": {
+        "all": 0.385833,
+        "code": 0.24213,
+        "papers": 0.346033,
+        "fiction": 0.585758,
+        "wikipedia": 0.416519,
+        "news": 0.432884,
+        "markdown": 0.467264
+      }
+    },
+    {
+      "tokens_T": 5.03,
+      "tokens": 5030000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 109.0,
+      "proxy_flops_6_Nact_D": 1.08648e+23,
+      "loss_bpb": {
+        "all": 0.55615,
+        "code": 0.34893,
+        "papers": 0.49874,
+        "fiction": 0.84448,
+        "wikipedia": 0.60036,
+        "news": 0.62435,
+        "markdown": 0.67343
+      },
+      "loss_nats_per_byte": {
+        "all": 0.385494,
+        "code": 0.24186,
+        "papers": 0.3457,
+        "fiction": 0.585349,
+        "wikipedia": 0.416138,
+        "news": 0.432766,
+        "markdown": 0.466786
+      }
+    },
+    {
+      "tokens_T": 5.1,
+      "tokens": 5100000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 110.0,
+      "proxy_flops_6_Nact_D": 1.1016e+23,
+      "loss_bpb": {
+        "all": 0.55575,
+        "code": 0.34862,
+        "papers": 0.49835,
+        "fiction": 0.844,
+        "wikipedia": 0.5999,
+        "news": 0.62417,
+        "markdown": 0.67298
+      },
+      "loss_nats_per_byte": {
+        "all": 0.385217,
+        "code": 0.241645,
+        "papers": 0.34543,
+        "fiction": 0.585016,
+        "wikipedia": 0.415819,
+        "news": 0.432642,
+        "markdown": 0.466474
+      }
+    },
+    {
+      "tokens_T": 5.17,
+      "tokens": 5170000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 112.0,
+      "proxy_flops_6_Nact_D": 1.11672e+23,
+      "loss_bpb": {
+        "all": 0.5554,
+        "code": 0.34824,
+        "papers": 0.49804,
+        "fiction": 0.84365,
+        "wikipedia": 0.59938,
+        "news": 0.62412,
+        "markdown": 0.67238
+      },
+      "loss_nats_per_byte": {
+        "all": 0.384974,
+        "code": 0.241382,
+        "papers": 0.345215,
+        "fiction": 0.584774,
+        "wikipedia": 0.415459,
+        "news": 0.432607,
+        "markdown": 0.466058
+      }
+    },
+    {
+      "tokens_T": 5.23,
+      "tokens": 5230000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 113.0,
+      "proxy_flops_6_Nact_D": 1.12968e+23,
+      "loss_bpb": {
+        "all": 0.55518,
+        "code": 0.34793,
+        "papers": 0.49789,
+        "fiction": 0.84332,
+        "wikipedia": 0.59908,
+        "news": 0.62433,
+        "markdown": 0.6719
+      },
+      "loss_nats_per_byte": {
+        "all": 0.384821,
+        "code": 0.241167,
+        "papers": 0.345111,
+        "fiction": 0.584545,
+        "wikipedia": 0.415251,
+        "news": 0.432753,
+        "markdown": 0.465726
+      }
+    },
+    {
+      "tokens_T": 5.3,
+      "tokens": 5300000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 115.0,
+      "proxy_flops_6_Nact_D": 1.1448e+23,
+      "loss_bpb": {
+        "all": 0.55481,
+        "code": 0.34768,
+        "papers": 0.49757,
+        "fiction": 0.84278,
+        "wikipedia": 0.59858,
+        "news": 0.62388,
+        "markdown": 0.67147
+      },
+      "loss_nats_per_byte": {
+        "all": 0.384565,
+        "code": 0.240993,
+        "papers": 0.344889,
+        "fiction": 0.584171,
+        "wikipedia": 0.414904,
+        "news": 0.432441,
+        "markdown": 0.465428
+      }
+    },
+    {
+      "tokens_T": 5.37,
+      "tokens": 5370000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 116.0,
+      "proxy_flops_6_Nact_D": 1.15992e+23,
+      "loss_bpb": {
+        "all": 0.55469,
+        "code": 0.34743,
+        "papers": 0.49748,
+        "fiction": 0.84262,
+        "wikipedia": 0.59839,
+        "news": 0.62427,
+        "markdown": 0.67135
+      },
+      "loss_nats_per_byte": {
+        "all": 0.384482,
+        "code": 0.24082,
+        "papers": 0.344827,
+        "fiction": 0.58406,
+        "wikipedia": 0.414772,
+        "news": 0.432711,
+        "markdown": 0.465344
+      }
+    },
+    {
+      "tokens_T": 5.44,
+      "tokens": 5440000000000,
+      "tag": 3,
+      "weight_mode": "ema_tag3",
+      "in_lr_decay_phase": true,
+      "published_flops_1e21": 117.0,
+      "proxy_flops_6_Nact_D": 1.17504e+23,
+      "loss_bpb": {
+        "all": 0.55454,
+        "code": 0.34725,
+        "papers": 0.49736,
+        "fiction": 0.84235,
+        "wikipedia": 0.59817,
+        "news": 0.62425,
+        "markdown": 0.67116
+      },
+      "loss_nats_per_byte": {
+        "all": 0.384378,
+        "code": 0.240695,
+        "papers": 0.344744,
+        "fiction": 0.583873,
+        "wikipedia": 0.41462,
+        "news": 0.432697,
+        "markdown": 0.465213
+      }
+    }
+  ],
+  "compute_multipliers": {
+    "ir": "INTELLECT-5-mini",
+    "K1": [
+      "DeepSeek-V4 Pro",
+      "DeepSeek-V4 Flash",
+      "Marin Mochi",
+      "Nemotron 3 Ultra",
+      "Step 3.5 Flash",
+      "Laguna M.1"
+    ],
+    "C5": [
+      {
+        "id": "all",
+        "rows": [
+          {
+            "name": "Qwen3.5 35B-A3B",
+            "predicted": 2,
+            "match": {
+              "ratio": 3,
+              "tokens": 1.28,
+              "flops": 2.75e+22
+            },
+            "atMiniTPP": {
+              "predicted": 2,
+              "match": 3
+            }
+          },
+          {
+            "name": "Kimi Linear 48B-A3B",
+            "predicted": 4.7,
+            "match": {
+              "ratio": 7.1,
+              "tokens": 0.67,
+              "flops": 1.45e+22
+            },
+            "atMiniTPP": {
+              "predicted": 3.7,
+              "match": 5.7
+            }
+          },
+          {
+            "name": "Gemma 4 26B-A4B",
+            "predicted": 4.8,
+            "match": {
+              "ratio": 6.5,
+              "tokens": 0.94,
+              "flops": 2.03e+22
+            },
+            "atMiniTPP": {
+              "predicted": 4.8,
+              "match": 6.5
+            }
+          },
+          {
+            "name": "Inkling 2 Mini",
+            "predicted": 2.7,
+            "match": {
+              "ratio": 2.6,
+              "tokens": 4.7,
+              "flops": 1.01e+23
+            },
+            "atMiniTPP": {
+              "predicted": 2.7,
+              "match": 2.6
+            }
+          },
+          {
+            "name": "Qwen3-Coder-Next",
+            "predicted": 9.8,
+            "match": {
+              "ratio": 13.3,
+              "tokens": 0.94,
+              "flops": 2.03e+22
+            },
+            "atMiniTPP": {
+              "predicted": 3,
+              "match": 4.1
+            }
+          },
+          {
+            "name": "MiniCPM5 15B-A2.5B",
+            "predicted": 12.5,
+            "match": {
+              "ratio": 17.9,
+              "tokens": 0.74,
+              "flops": 1.59e+22
+            },
+            "atMiniTPP": {
+              "predicted": 2.5,
+              "match": 3.6
+            }
+          },
+          {
+            "name": "Nemotron 3 Nano",
+            "predicted": 28.9,
+            "match": {
+              "ratio": 40.2,
+              "tokens": 0.6,
+              "flops": 1.3e+22
+            },
+            "atMiniTPP": {
+              "predicted": 6.2,
+              "match": 8.6
+            }
+          },
+          {
+            "name": "Nemotron 3.5 Lightning",
+            "predicted": 27.4,
+            "match": {
+              "ratio": 41.7,
+              "tokens": 0.6,
+              "flops": 1.3e+22
+            },
+            "atMiniTPP": {
+              "predicted": 4.2,
+              "match": 6.3
+            }
+          },
+          {
+            "name": "Qwen3 30B-A3B",
+            "predicted": 38.3,
+            "match": {
+              "ratio": 54.6,
+              "tokens": 0.6,
+              "flops": 1.3e+22
+            },
+            "atMiniTPP": {
+              "predicted": 5.4,
+              "match": 7.7
+            }
+          },
+          {
+            "name": "Ling 3.0 Flash",
+            "predicted": 20.9,
+            "match": {
+              "ratio": 31.7,
+              "tokens": 1.34,
+              "flops": 2.9e+22
+            },
+            "atMiniTPP": {
+              "predicted": 5.4,
+              "match": 8.2
+            }
+          },
+          {
+            "name": "Motif 3",
+            "predicted": 13.2,
+            "match": {
+              "ratio": 16.3,
+              "tokens": 2.82,
+              "flops": 6.09e+22
+            },
+            "atMiniTPP": {
+              "predicted": 21.3,
+              "match": 26.2
+            }
+          },
+          {
+            "name": "Olmo 3 32B",
+            "predicted": 107,
+            "match": {
+              "ratio": 110,
+              "tokens": 0.47,
+              "flops": 1.01e+22
+            },
+            "atMiniTPP": {
+              "predicted": 900,
+              "match": 925
+            }
+          },
+          {
+            "name": "Step 3.5 Flash",
+            "predicted": 12.1,
+            "match": {
+              "ratio": 11.8,
+              "tokens": 4.56,
+              "flops": 9.86e+22
+            },
+            "atMiniTPP": {
+              "predicted": 11.6,
+              "match": 11.3
+            }
+          },
+          {
+            "name": "Hy4 Flash",
+            "predicted": 0.9,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 0.9,
+              "match": null
+            }
+          },
+          {
+            "name": "Marin 32B",
+            "predicted": 174,
+            "match": {
+              "ratio": 142,
+              "tokens": 0.4,
+              "flops": 8.7e+21
+            },
+            "atMiniTPP": {
+              "predicted": 1324,
+              "match": 1079
+            }
+          },
+          {
+            "name": "Nemotron 3.5 Super VL",
+            "predicted": 8.7,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 7.6,
+              "match": null
+            }
+          },
+          {
+            "name": "GLM-4.5 Air",
+            "predicted": 33.2,
+            "match": {
+              "ratio": 47.6,
+              "tokens": 1.61,
+              "flops": 3.48e+22
+            },
+            "atMiniTPP": {
+              "predicted": 26.5,
+              "match": 37.9
+            }
+          },
+          {
+            "name": "Nemotron 3 Super",
+            "predicted": 12.9,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 9.5,
+              "match": null
+            }
+          },
+          {
+            "name": "DeepSeek-V4 Flash",
+            "predicted": 6.8,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 4.2,
+              "match": null
+            }
+          },
+          {
+            "name": "Marin Mochi",
+            "predicted": 5.7,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 10.9,
+              "match": null
+            }
+          },
+          {
+            "name": "ERNIE 5.5 Flash",
+            "predicted": 2.5,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 1.6,
+              "match": null
+            }
+          },
+          {
+            "name": "Laguna M.1",
+            "predicted": 116,
+            "match": {
+              "ratio": 179,
+              "tokens": 1.07,
+              "flops": 2.32e+22
+            },
+            "atMiniTPP": {
+              "predicted": 136,
+              "match": 209
+            }
+          },
+          {
+            "name": "MiMo-V2.5",
+            "predicted": 15.7,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 7.5,
+              "match": null
+            }
+          },
+          {
+            "name": "GLM-4.5",
+            "predicted": 23.4,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 49.8,
+              "match": null
+            }
+          },
+          {
+            "name": "Nemotron 3 Ultra",
+            "predicted": 11.9,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 50.2,
+              "match": null
+            }
+          },
+          {
+            "name": "Gemma 4 31B",
+            "predicted": 125,
+            "match": {
+              "ratio": 161,
+              "tokens": 2.48,
+              "flops": 5.36e+22
+            },
+            "atMiniTPP": {
+              "predicted": 125,
+              "match": 161
+            }
+          },
+          {
+            "name": "DeepSeek-V4 Pro",
+            "predicted": 13,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 29.4,
+              "match": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "rows": [
+          {
+            "name": "Qwen3.5 35B-A3B",
+            "predicted": 11.1,
+            "match": {
+              "ratio": 8.1,
+              "tokens": 0.47,
+              "flops": 1.01e+22
+            },
+            "atMiniTPP": {
+              "predicted": 11.1,
+              "match": 8.1
+            }
+          },
+          {
+            "name": "Kimi Linear 48B-A3B",
+            "predicted": 20.3,
+            "match": {
+              "ratio": 11.8,
+              "tokens": 0.4,
+              "flops": 8.7e+21
+            },
+            "atMiniTPP": {
+              "predicted": 16.3,
+              "match": 9.5
+            }
+          },
+          {
+            "name": "Gemma 4 26B-A4B",
+            "predicted": 17.5,
+            "match": {
+              "ratio": 13,
+              "tokens": 0.47,
+              "flops": 1.01e+22
+            },
+            "atMiniTPP": {
+              "predicted": 17.5,
+              "match": 13
+            }
+          },
+          {
+            "name": "Inkling 2 Mini",
+            "predicted": 0.19,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 0.19,
+              "match": null
+            }
+          },
+          {
+            "name": "Qwen3-Coder-Next",
+            "predicted": 23.5,
+            "match": {
+              "ratio": 23.3,
+              "tokens": 0.54,
+              "flops": 1.16e+22
+            },
+            "atMiniTPP": {
+              "predicted": 7.2,
+              "match": 7.1
+            }
+          },
+          {
+            "name": "MiniCPM5 15B-A2.5B",
+            "predicted": 53.3,
+            "match": {
+              "ratio": 32.8,
+              "tokens": 0.4,
+              "flops": 8.7e+21
+            },
+            "atMiniTPP": {
+              "predicted": 10.7,
+              "match": 6.6
+            }
+          },
+          {
+            "name": "Nemotron 3 Nano",
+            "predicted": 139,
+            "match": {
+              "ratio": 60.4,
+              "tokens": 0.4,
+              "flops": 8.7e+21
+            },
+            "atMiniTPP": {
+              "predicted": 29.7,
+              "match": 12.9
+            }
+          },
+          {
+            "name": "Nemotron 3.5 Lightning",
+            "predicted": 91.4,
+            "match": {
+              "ratio": 53.6,
+              "tokens": 0.47,
+              "flops": 1.01e+22
+            },
+            "atMiniTPP": {
+              "predicted": 13.9,
+              "match": 8.1
+            }
+          },
+          {
+            "name": "Qwen3 30B-A3B",
+            "predicted": 151,
+            "match": {
+              "ratio": 82,
+              "tokens": 0.4,
+              "flops": 8.7e+21
+            },
+            "atMiniTPP": {
+              "predicted": 21.2,
+              "match": 11.5
+            }
+          },
+          {
+            "name": "Ling 3.0 Flash",
+            "predicted": 35,
+            "match": {
+              "ratio": 42.2,
+              "tokens": 1.01,
+              "flops": 2.17e+22
+            },
+            "atMiniTPP": {
+              "predicted": 9.1,
+              "match": 11
+            }
+          },
+          {
+            "name": "Motif 3",
+            "predicted": 95.7,
+            "match": {
+              "ratio": 97.6,
+              "tokens": 0.47,
+              "flops": 1.01e+22
+            },
+            "atMiniTPP": {
+              "predicted": 154,
+              "match": 157
+            }
+          },
+          {
+            "name": "Olmo 3 32B",
+            "predicted": 876,
+            "match": {
+              "ratio": 256,
+              "tokens": 0.2,
+              "flops": 4.35e+21
+            },
+            "atMiniTPP": {
+              "predicted": 7387,
+              "match": 2159
+            }
+          },
+          {
+            "name": "Step 3.5 Flash",
+            "predicted": 56.2,
+            "match": {
+              "ratio": 61.6,
+              "tokens": 0.87,
+              "flops": 1.88e+22
+            },
+            "atMiniTPP": {
+              "predicted": 53.6,
+              "match": 58.9
+            }
+          },
+          {
+            "name": "Hy4 Flash",
+            "predicted": 0.64,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 0.64,
+              "match": null
+            }
+          },
+          {
+            "name": "Marin 32B",
+            "predicted": 1403,
+            "match": {
+              "ratio": 284,
+              "tokens": 0.2,
+              "flops": 4.35e+21
+            },
+            "atMiniTPP": {
+              "predicted": 10648,
+              "match": 2159
+            }
+          },
+          {
+            "name": "Nemotron 3.5 Super VL",
+            "predicted": 19.4,
+            "match": {
+              "ratio": 22.7,
+              "tokens": 3.09,
+              "flops": 6.67e+22
+            },
+            "atMiniTPP": {
+              "predicted": 16.9,
+              "match": 19.8
+            }
+          },
+          {
+            "name": "GLM-4.5 Air",
+            "predicted": 131,
+            "match": {
+              "ratio": 143,
+              "tokens": 0.54,
+              "flops": 1.16e+22
+            },
+            "atMiniTPP": {
+              "predicted": 105,
+              "match": 114
+            }
+          },
+          {
+            "name": "Nemotron 3 Super",
+            "predicted": 40,
+            "match": {
+              "ratio": 51.7,
+              "tokens": 1.61,
+              "flops": 3.48e+22
+            },
+            "atMiniTPP": {
+              "predicted": 29.4,
+              "match": 37.9
+            }
+          },
+          {
+            "name": "DeepSeek-V4 Flash",
+            "predicted": 44,
+            "match": {
+              "ratio": 55.5,
+              "tokens": 2.08,
+              "flops": 4.49e+22
+            },
+            "atMiniTPP": {
+              "predicted": 27.3,
+              "match": 34.5
+            }
+          },
+          {
+            "name": "Marin Mochi",
+            "predicted": 32.9,
+            "match": {
+              "ratio": 38.5,
+              "tokens": 3.02,
+              "flops": 6.52e+22
+            },
+            "atMiniTPP": {
+              "predicted": 63.5,
+              "match": 74.3
+            }
+          },
+          {
+            "name": "ERNIE 5.5 Flash",
+            "predicted": 3.7,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 2.3,
+              "match": null
+            }
+          },
+          {
+            "name": "Laguna M.1",
+            "predicted": 267,
+            "match": {
+              "ratio": 317,
+              "tokens": 0.6,
+              "flops": 1.3e+22
+            },
+            "atMiniTPP": {
+              "predicted": 313,
+              "match": 372
+            }
+          },
+          {
+            "name": "MiMo-V2.5",
+            "predicted": 32.7,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 15.6,
+              "match": null
+            }
+          },
+          {
+            "name": "GLM-4.5",
+            "predicted": 95.2,
+            "match": {
+              "ratio": 127,
+              "tokens": 1.61,
+              "flops": 3.48e+22
+            },
+            "atMiniTPP": {
+              "predicted": 202,
+              "match": 270
+            }
+          },
+          {
+            "name": "Nemotron 3 Ultra",
+            "predicted": 32.9,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 138,
+              "match": null
+            }
+          },
+          {
+            "name": "Gemma 4 31B",
+            "predicted": 510,
+            "match": {
+              "ratio": 596,
+              "tokens": 0.67,
+              "flops": 1.45e+22
+            },
+            "atMiniTPP": {
+              "predicted": 510,
+              "match": 596
+            }
+          },
+          {
+            "name": "DeepSeek-V4 Pro",
+            "predicted": 82.9,
+            "match": {
+              "ratio": 88.1,
+              "tokens": 5.1,
+              "flops": 1.1e+23
+            },
+            "atMiniTPP": {
+              "predicted": 188,
+              "match": 200
+            }
+          }
+        ]
+      },
+      {
+        "id": "papers",
+        "rows": [
+          {
+            "name": "Qwen3.5 35B-A3B",
+            "predicted": 1.9,
+            "match": {
+              "ratio": 2.8,
+              "tokens": 1.34,
+              "flops": 2.9e+22
+            },
+            "atMiniTPP": {
+              "predicted": 1.9,
+              "match": 2.8
+            }
+          },
+          {
+            "name": "Kimi Linear 48B-A3B",
+            "predicted": 6.1,
+            "match": {
+              "ratio": 8.8,
+              "tokens": 0.54,
+              "flops": 1.16e+22
+            },
+            "atMiniTPP": {
+              "predicted": 4.9,
+              "match": 7.1
+            }
+          },
+          {
+            "name": "Gemma 4 26B-A4B",
+            "predicted": 9.2,
+            "match": {
+              "ratio": 11.4,
+              "tokens": 0.54,
+              "flops": 1.16e+22
+            },
+            "atMiniTPP": {
+              "predicted": 9.2,
+              "match": 11.4
+            }
+          },
+          {
+            "name": "Inkling 2 Mini",
+            "predicted": 2.9,
+            "match": {
+              "ratio": 2.8,
+              "tokens": 4.43,
+              "flops": 9.57e+22
+            },
+            "atMiniTPP": {
+              "predicted": 2.9,
+              "match": 2.8
+            }
+          },
+          {
+            "name": "Qwen3-Coder-Next",
+            "predicted": 12.3,
+            "match": {
+              "ratio": 18.6,
+              "tokens": 0.67,
+              "flops": 1.45e+22
+            },
+            "atMiniTPP": {
+              "predicted": 3.8,
+              "match": 5.7
+            }
+          },
+          {
+            "name": "MiniCPM5 15B-A2.5B",
+            "predicted": 10.2,
+            "match": {
+              "ratio": 14,
+              "tokens": 0.94,
+              "flops": 2.03e+22
+            },
+            "atMiniTPP": {
+              "predicted": 2.1,
+              "match": 2.8
+            }
+          },
+          {
+            "name": "Nemotron 3 Nano",
+            "predicted": 32.1,
+            "match": {
+              "ratio": 45.3,
+              "tokens": 0.54,
+              "flops": 1.16e+22
+            },
+            "atMiniTPP": {
+              "predicted": 6.9,
+              "match": 9.7
+            }
+          },
+          {
+            "name": "Nemotron 3.5 Lightning",
+            "predicted": 31.2,
+            "match": {
+              "ratio": 46.9,
+              "tokens": 0.54,
+              "flops": 1.16e+22
+            },
+            "atMiniTPP": {
+              "predicted": 4.7,
+              "match": 7.1
+            }
+          },
+          {
+            "name": "Qwen3 30B-A3B",
+            "predicted": 45.4,
+            "match": {
+              "ratio": 61.5,
+              "tokens": 0.54,
+              "flops": 1.16e+22
+            },
+            "atMiniTPP": {
+              "predicted": 6.4,
+              "match": 8.6
+            }
+          },
+          {
+            "name": "Ling 3.0 Flash",
+            "predicted": 25.1,
+            "match": {
+              "ratio": 39.6,
+              "tokens": 1.07,
+              "flops": 2.32e+22
+            },
+            "atMiniTPP": {
+              "predicted": 6.5,
+              "match": 10.3
+            }
+          },
+          {
+            "name": "Motif 3",
+            "predicted": 13.2,
+            "match": {
+              "ratio": 15.9,
+              "tokens": 2.89,
+              "flops": 6.23e+22
+            },
+            "atMiniTPP": {
+              "predicted": 21.3,
+              "match": 25.6
+            }
+          },
+          {
+            "name": "Olmo 3 32B",
+            "predicted": 71.2,
+            "match": {
+              "ratio": 96,
+              "tokens": 0.54,
+              "flops": 1.16e+22
+            },
+            "atMiniTPP": {
+              "predicted": 600,
+              "match": 809
+            }
+          },
+          {
+            "name": "Step 3.5 Flash",
+            "predicted": 19,
+            "match": {
+              "ratio": 25.9,
+              "tokens": 2.08,
+              "flops": 4.49e+22
+            },
+            "atMiniTPP": {
+              "predicted": 18.2,
+              "match": 24.7
+            }
+          },
+          {
+            "name": "Hy4 Flash",
+            "predicted": 1.1,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 1.1,
+              "match": null
+            }
+          },
+          {
+            "name": "Marin 32B",
+            "predicted": 117,
+            "match": {
+              "ratio": 122,
+              "tokens": 0.47,
+              "flops": 1.01e+22
+            },
+            "atMiniTPP": {
+              "predicted": 891,
+              "match": 925
+            }
+          },
+          {
+            "name": "Nemotron 3.5 Super VL",
+            "predicted": 10.6,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 9.2,
+              "match": null
+            }
+          },
+          {
+            "name": "GLM-4.5 Air",
+            "predicted": 56.4,
+            "match": {
+              "ratio": 81.6,
+              "tokens": 0.94,
+              "flops": 2.03e+22
+            },
+            "atMiniTPP": {
+              "predicted": 44.9,
+              "match": 65
+            }
+          },
+          {
+            "name": "Nemotron 3 Super",
+            "predicted": 15.1,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 11.1,
+              "match": null
+            }
+          },
+          {
+            "name": "DeepSeek-V4 Flash",
+            "predicted": 10.4,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 6.4,
+              "match": null
+            }
+          },
+          {
+            "name": "Marin Mochi",
+            "predicted": 6.3,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 12.2,
+              "match": null
+            }
+          },
+          {
+            "name": "ERNIE 5.5 Flash",
+            "predicted": 4,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 2.6,
+              "match": null
+            }
+          },
+          {
+            "name": "Laguna M.1",
+            "predicted": 131,
+            "match": {
+              "ratio": 190,
+              "tokens": 1.01,
+              "flops": 2.17e+22
+            },
+            "atMiniTPP": {
+              "predicted": 154,
+              "match": 223
+            }
+          },
+          {
+            "name": "MiMo-V2.5",
+            "predicted": 26.9,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 12.8,
+              "match": null
+            }
+          },
+          {
+            "name": "GLM-4.5",
+            "predicted": 40.6,
+            "match": {
+              "ratio": 39.6,
+              "tokens": 5.17,
+              "flops": 1.12e+23
+            },
+            "atMiniTPP": {
+              "predicted": 86.2,
+              "match": 84.1
+            }
+          },
+          {
+            "name": "Nemotron 3 Ultra",
+            "predicted": 14.5,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 60.8,
+              "match": null
+            }
+          },
+          {
+            "name": "Gemma 4 31B",
+            "predicted": 245,
+            "match": {
+              "ratio": 373,
+              "tokens": 1.07,
+              "flops": 2.32e+22
+            },
+            "atMiniTPP": {
+              "predicted": 245,
+              "match": 373
+            }
+          },
+          {
+            "name": "DeepSeek-V4 Pro",
+            "predicted": 24.5,
+            "match": null,
+            "atMiniTPP": {
+              "predicted": 55.7,
+              "match": null
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

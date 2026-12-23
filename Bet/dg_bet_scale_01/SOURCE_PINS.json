@@ -1,0 +1,145 @@
+{
+  "schema": "dg.bet_scale_01.source_pins.v1",
+  "study_id": "DG-BET-SCALE-01",
+  "created_utc": "2026-12-23T11:30:00Z",
+  "external_sources": [
+    {
+      "id": "prime_intellect_5_mini_blog",
+      "title": "INTELLECT-5-mini: Automating Pretraining Research",
+      "publisher": "Prime Intellect",
+      "url": "https://www.primeintellect.ai/pretraining",
+      "published_date": "2026-12-22",
+      "retrieved_utc": "2026-12-23T11:15:00Z",
+      "verbatim_snapshot_repo_path": "Bet/dg_bet_scale_01/data/raw/prime_intellect5_snapshot.json",
+      "artifact_sha256": {
+        "prime_pretraining_html": "verified_in_snapshot",
+        "prime_intellect5_snapshot_json": "computed_by_build_scaling_index"
+      },
+      "notes": "Contains 28 base models on Internal Code Benchmark (16K), 28 base models on filtered UncheatableEval (5,525/7,500 docs across 7 domains), 82 raw + 76 EMA INTELLECT-5-mini checkpoints (0.07T-5.5T tokens), and compute multiplier tables. Undisclosed architecture/optimizer fields explicitly preserved as null."
+    },
+    {
+      "id": "hrm_text_2026",
+      "title": "HRM-Text: Hierarchical Reasoning Models for Text",
+      "url": "https://arxiv.org/abs/2605.20613",
+      "role": "Prior art for nested fast/slow recurrent updates"
+    },
+    {
+      "id": "hierarchical_vs_flat_2026",
+      "title": "Hierarchical vs. Flat Iteration",
+      "url": "https://arxiv.org/abs/2604.14442",
+      "role": "Controlled comparison of nested vs flattened iteration schedules"
+    },
+    {
+      "id": "beyond_training_horizon_2026",
+      "title": "Beyond the Training Horizon",
+      "url": "https://arxiv.org/abs/2609.33144",
+      "role": "External reference for counterfactual state-tracking and depth-shift extrapolation"
+    },
+    {
+      "id": "prime_rl_muon_v012",
+      "title": "Prime-RL v0.12.0 Muon optimizer implementation",
+      "url": "https://github.com/PrimeIntellect-ai/prime-rl/blob/0c846e03b025a65b3c9a62a439f547a48ecc938a/src/prime_rl/trainer/optim/muon.py",
+      "commit_sha": "0c846e03b025a65b3c9a62a439f547a48ecc938a",
+      "blob_sha": "2765af2357a9413b338de5391b80ee4966d39720"
+    }
+  ],
+  "internal_repository_pins": {
+    "DataGoblin_master_base": {
+      "repo": "MoralityLabAI/DataGoblin",
+      "branch": "master",
+      "commit_sha": "a0a78257d4ee41b3e0b8d55114c2f6358c2a6ae8",
+      "key_files": [
+        "Bet/NESTED_LSA_BPD_TOURNAMENT.md",
+        "papers/pretraining/ALEPH_1B_PRETRAINING.md",
+        "papers/pretraining/SHARD_GAIN_INDEX.md",
+        "papers/pretraining/build_shard_gain_index.py",
+        "papers/pretraining/data/shard_trajectory_s18_s53.json",
+        "papers/pretraining/data/anneal_trajectory_s82_s104.json",
+        "papers/pretraining/data/shard_gain_index.json",
+        "papers/pretraining/data/tpu_muon_progression.json",
+        "papers/pretraining/data/het_diloco_replicates.json",
+        "research/archives/engineering-stacks/optimizer-pilots/PR310/snapshot/training/reports/2026-12-08_dg_muon_tournament_01_report.md",
+        "research/archives/engineering-stacks/optimizer-pilots/PR317/snapshot/training/aleph_next/muon01/DG_MUON_02G.md"
+      ]
+    },
+    "DataGoblin_bet_lsa_3seed": {
+      "repo": "MoralityLabAI/DataGoblin",
+      "commit_sha": "ab5089e2",
+      "key_files": [
+        "papers/pretraining/bet_lsa/README.md"
+      ],
+      "notes": "3-seed damping inverse text-loss vs checked-reasoning tradeoff and READOUT-05 counterexample."
+    },
+    "DataGoblin_babygoblin_a2_100m": {
+      "repo": "MoralityLabAI/DataGoblin",
+      "branch": "research/babygoblin-a2-100m",
+      "commit_sha": "7b6c25a5332202ce22c7d2574de980617f6cc2c1",
+      "key_files": [
+        "research/babygoblin-a2-100m/VERDICT.md",
+        "research/babygoblin-a2-100m/bpd_sft_2x2/RESULTS_2X2.md"
+      ]
+    },
+    "DataGoblin_nested_metacoda_100m": {
+      "repo": "MoralityLabAI/DataGoblin",
+      "branch": "research/nested-metacoda-100m-tournament",
+      "commit_sha": "d0fc3a5ae7eae6be6313d833a6dde40bb587fa95",
+      "notes": "NMC-100M-PREREG-01 Silico H100 nested meta-coda tournament harness and 60M data pack."
+    },
+    "BPD_main": {
+      "repo": "MoralityLabAI/BPD",
+      "branch": "main",
+      "commit_sha": "1c6ee94a5a8f8faade7f488fb8cbe68046910681",
+      "key_files": [
+        "papers/shared_weights_dark_fibers/PAPER.md",
+        "papers/BPD_ECA_CROSS_PROGRAM_SYNTHESIS_20261118.md",
+        "papers/BPD_ECA04_TWO_STATISTIC_POSTERIOR_HEADROOM_20261118.md",
+        "Curvature/README.md",
+        "papers/recent_experiments/INTERNAL_REPORTS.md",
+        "research/recurrent-training/PR#212/contents/mechinterp/bpd/experiments/loop_reinforcement/README.md"
+      ]
+    },
+    "BPD_cyborg_scale_conf_01": {
+      "repo": "MoralityLabAI/BPD",
+      "branch": "research/bpd-cyborg-scale-conf-01",
+      "commit_sha": "1609386fdd5fa607957306858a5eb8247603437b",
+      "key_files": [
+        "RESULTS.md"
+      ]
+    },
+    "TranscendgramReals": {
+      "repo": "MoralityLabAI/TranscendgramReals",
+      "branch": "research/atg-jepa-post-01",
+      "commit_sha": "f21b212571507880c1e0314ce85454175548b932",
+      "key_files": [
+        "README.md",
+        "research/SOURCES.md",
+        "research/TGR-HYBRID-MUON-01/REPORT.md",
+        "research/TGR-FOURIER-LOOP-01/REPORT.md"
+      ]
+    },
+    "EvalMath_confirmation_split": {
+      "repo": "MoralityLabAI/EvalMath",
+      "branch": "research/evalmath-postrun-confirmation-split",
+      "commit_sha": "3f79deadc4aa94baecdbb49031e701ca63289d19",
+      "key_files": [
+        "skills/evalmath-mechinterp-power/SKILL.md",
+        "preflight.py",
+        "confirm.py"
+      ]
+    }
+  },
+  "corpus_and_panel_hashes": {
+    "dev_panel_gold_index_sha256": "727c93abc865f5e53194654253763479c4bb6179eb8e2c9e29017384c9f10da7",
+    "babygoblin_stage_100m_index_sha256": "194a8b0f",
+    "babygoblin_sft_recipe_sha256": "8da7bbf76738",
+    "babygoblin_sft_dataset_sha256": "ef7cc1635d00",
+    "aleph_s104_base_weights_sha256": "c7b02853409fbe386fdee20cee38d1961e604b50aee53a110c16d3fe4d8951b3"
+  },
+  "generated_artifact_sha256": {
+    "prime_intellect5_snapshot.json": "978d045e7594143b026997a959e2fd9463535dbfb81f13992557ce75233c393d",
+    "prime_intellect5_normalized.json": "acc0e716cd41126904de87f4d89d0f6aa7b7fd550c2dca07a69928a6ceb0d264",
+    "datagoblin_receipts_index.json": "eedc86f1f2bd58f89c8097da702b64312ba63c27e54b96f317537993d99e231b",
+    "multidimensional_scaling_index.json": "8c59eb867f473dcb889b2a3e69d64fe6dcca4cf0ec336126bc82d1d5142f15ed",
+    "comparison_table.csv": "6c1759f6edec012c5978688783b3ae4cfa73d0a4bb7618ea64d3ab36aedd82c0"
+  }
+}

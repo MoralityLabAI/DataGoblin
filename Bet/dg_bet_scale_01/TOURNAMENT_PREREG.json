@@ -1,0 +1,115 @@
+{
+  "schema": "dg.bet_scale_01.tournament_prereg.v1",
+  "study_id": "DG-BET-SCALE-01-TOURNAMENT",
+  "status": "PREREGISTERED_DESIGN_ZERO_PAID_COMPUTE_LAUNCHED",
+  "created_utc": "2026-12-23T11:35:00Z",
+  "evalmath_repo_pin": "MoralityLabAI/EvalMath@3f79deadc4aa94baecdbb49031e701ca63289d19",
+  "anti_infant_extrapolation_policy": {
+    "rule": "NEVER declare a scaling winner or prune architectural hypotheses from 10M-token loss alone.",
+    "empirical_precedent": "BabyGoblin Direct vs A2 reversed between 12.1M (step 47: A2 led GB-V5 pub32 21/11) and 100M raw (Direct led 17/15), then flipped again after matched SFT (A2 swept 40/40) while remaining 0/40 behavioral floor.",
+    "consequence": "Rung 1 (10M) is strictly a numerical/throughput/plumbing gate; Rung 2 (100M, 2 fresh paired seeds from step 0) screens finalists on FLOP-matched loss + post-SFT plasticity + developmental tasks; Rung 3 (1B, sealed n=128) tests 10x scale transfer."
+  },
+  "competing_hypotheses_discriminated": [
+    {
+      "id": "H1_executed_depth_vs_physical_params",
+      "question": "Does executed depth L_exec=24 beat L_exec=14 dense at matched N_phys=1B AND at matched realized compute (C_exec = 6*N_exec*D)?",
+      "arms": ["Dense-14L (100M tok & 171M FLOP-matched)", "Direct-24V (100M tok)"]
+    },
+    {
+      "id": "H2_lsa_nesting_and_recurrence_order",
+      "question": "At identical N_phys, identical L_exec=24, and identical parameter ownership, does nested ordering or closer recurrence gap improve generalization, state-tracking, and post-SFT plasticity?",
+      "arms": ["Direct-24V P1(A5B5)^2Y2D1", "A2-24V P1A5^2B5^2Y2D1", "Nested-MC-24V P1((A2)^2B3M1)^2C7", "Flat-Matched-24V P1A2^4B3^2M1^2C7"]
+    },
+    {
+      "id": "H3_optimizer_geometry_and_noninvariant_bpd",
+      "question": "How large is Prime-RL v0.12 Muon vs AdamW at matched (N_phys, L_exec, D), and does AdamW-non-invariant BPD (per-visit LR / rank allocation) beat shuffled credit?",
+      "arms": ["Direct-24V + AdamW", "Direct-24V + Prime-v012-Muon", "Post-SFT: Uniform vs NonInv-BPD vs Shuffled-Credit"]
+    },
+    {
+      "id": "H4_data_quality_and_repetition_axis",
+      "question": "Holding architecture and total tokens D fixed, how much held-out nats/byte and task gain comes from 1.0x unique high-curation mix vs 2.0x repeated/lower-curation mix?",
+      "arms": ["Direct-24V + 1.0x Curated Unique", "Direct-24V + 2.0x Repeated / Uncurated"]
+    },
+    {
+      "id": "H5_functional_observables_and_slt_falsifier",
+      "question": "Do pre-SFT BPD/Floodgates observables (cross-visit grad cos, paired-token cos, TCA) or an empirical SGLD LLC pilot (H-SLT-RECURRENT-01) predict unseen post-SFT gain and retention better than ordinary diagnostics (raw NLL, grad_norm, upd_rms, EMA-raw gap, logit margin)?",
+      "falsifier": "Must reduce Leave-One-Arm-Out CV RMSE by >= 5% (cluster-bootstrapped one-sided p < 0.05) over ordinary diagnostics at <= 10% compute overhead; else bank as dominated."
+    }
+  ],
+  "shared_controls": {
+    "tokenizer": "SmolLM2 (49,152 vocab, exact UTF-8 byte denominator recorded on every eval split)",
+    "initialization": "Fresh paired random seeds from step 0 (NO shared 10M Direct warmstart!)",
+    "paired_seeds_per_rung": {"rung_1_10m": 1, "rung_2_100m": 2, "rung_3_1b": 2},
+    "context_len_pretrain": 2048,
+    "context_len_extension_probe_rung3": 8192,
+    "corpus_order": "Bit-identical SHA-256 verified pack sequence per seed across all architecture arms",
+    "compute_accounting": "Log BOTH projected FLOPs (6*N_phys*D AND 6*N_exec*D) AND exact uncontended wall-clock GPU-hours / MFU on identical hardware"
+  },
+  "evaluation_suite": {
+    "primary_loss_unit": "exact nats/byte (with measured UTF-8 byte counts per split; never assumed B/tok)",
+    "heldout_language_lanes": ["code_tests", "informal_math", "educational_reference", "scientific_papers"],
+    "developmental_reasoning_and_state_tracking": [
+      "lag2_modular_shift_depth_extrapolation (train depth 2-4, test depth 6-8)",
+      "counterfactual_state_tracking_horizon (Beyond-the-Training-Horizon style entity-state updates with depth shift)",
+      "solvable_vs_unsolvable_abstention_split (separating solvable exact accuracy from trivial abstention collapse)",
+      "readout05_swapped_column_format_blindness_audit"
+    ],
+    "matched_sft_and_retention_protocol": {
+      "disjoint_custody": "0 n-gram/string overlaps with dev or sealed confirmation roots",
+      "metrics": [
+        "post_sft_task_accuracy_lift (exact verifier, strict parsing)",
+        "post_sft_answer_likelihood_delta_nats_per_byte",
+        "retention_guard_nats_per_byte_delta (must not regress > +0.02 nats/byte)",
+        "degenerate_loop_rate_pct"
+      ]
+    }
+  },
+  "exposure_ladder": [
+    {
+      "rung": "Rung_1_10M",
+      "tokens_per_arm": 10000000,
+      "steps_at_262k_tok": 39,
+      "seeds": 1,
+      "arms_count": 5,
+      "role": "Plumbing, numerical parity, uncontended throughput (C_meas vs C_proj), Floodgates/EMA telemetry check ONLY",
+      "estimated_h100_hours_info_only": 0.25,
+      "stop_go_gate": "Zero NaNs, bit-exact corpus SHA match, exact param/visit accounting verified. NEVER eliminate architectures on 10M loss."
+    },
+    {
+      "rung": "Rung_2_100M",
+      "tokens_per_arm": 100000000,
+      "steps_at_262k_tok": 383,
+      "seeds": 2,
+      "arms_count": 7,
+      "includes_flop_matched_dense_171m": true,
+      "role": "Main multidimensional discrimination screen (architecture x nesting x Muon/AdamW x data quality/repetition + matched SFT + non-invariant BPD SFT)",
+      "estimated_h100_hours_info_only": 14.0,
+      "dev_roots_n": 96,
+      "sham_worlds_n": 64,
+      "stop_go_gate": "Promote at most 2 finalists (Direct-24V incumbent + top challenger) to Rung 3 ONLY if challenger beats FLOP-matched Dense-14L AND beats or matches Direct-24V with >= 0.015 nats/byte post-SFT gain OR >= 5pp verified solvable task accuracy across both fresh seeds without abstention collapse. Otherwise STOP and bank negative result."
+    },
+    {
+      "rung": "Rung_3_1B",
+      "tokens_per_arm": 1000000000,
+      "steps_at_262k_tok": 3815,
+      "seeds": 2,
+      "arms_count": 2,
+      "role": "10x scale-transfer confirmation off behavioral 0% floor + 2K->8K RoPE extension + sealed EvalMath confirmation",
+      "estimated_h100_hours_info_only": 55.0,
+      "sealed_confirm_roots_n": 128,
+      "stop_go_gate": "Single-shot unseal via EvalMath confirm.py on n=128 independent roots (alpha=0.05, Holm-Bonferroni, 95/95 sham floor). Publish full result regardless of positive or negative sign."
+    }
+  ],
+  "evalmath_preflight_parameters": {
+    "schema_version": 1,
+    "alpha": "1/20",
+    "planned_comparisons": 4,
+    "scientific_min_effect": "1/20",
+    "target_effect": "1/10",
+    "sham_quantile": "19/20",
+    "sham_confidence": "19/20",
+    "min_sham_worlds_for_95_95_order_stat": 59,
+    "planned_confirm_units": 128,
+    "independent_unit": "disjoint_generator_root_lineage (1 score per root; seeds averaged within root or treated as paired replicate)"
+  }
+}
