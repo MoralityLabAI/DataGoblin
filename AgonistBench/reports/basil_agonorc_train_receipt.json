@@ -1,0 +1,65 @@
+{
+  "schema": "agonist_bench.basil_agonorc_train.v1",
+  "captured_utc": "2026-12-23T03:16:06Z",
+  "init_lora": "agonist_basil_lora_v2.safetensors",
+  "split_custody": "train_catalysts_plus_verifier_taxonomy (ZERO dev, ZERO confirm)",
+  "trainable_params": 11108352,
+  "train_examples": 366,
+  "val_examples": 66,
+  "epochs": 4,
+  "val_duo_before": 2.80968,
+  "val_duo_after": 0.10088,
+  "probe_before": {
+    "r1_n": 20,
+    "r1_valid_rate": 0.0,
+    "r1_exact_acc": 0.0,
+    "r2_n": 16,
+    "r2_valid_rate": 0.0,
+    "r2_exact_acc": 0.0,
+    "r2_fix_hist": {}
+  },
+  "probe_after": {
+    "r1_n": 30,
+    "r1_valid_rate": 1.0,
+    "r1_exact_acc": 0.0,
+    "r2_n": 36,
+    "r2_valid_rate": 1.0,
+    "r2_exact_acc": 0.5,
+    "r2_fix_hist": {
+      "add_abstain": 2,
+      "add_flip_pair": 6,
+      "enforce_rights": 12,
+      "none": 6,
+      "reorder_causes": 10
+    }
+  },
+  "peak_vram_mib": 2430.8,
+  "wall_s": 1033.4,
+  "npu_dir": "npu_models_agonorc/basil-1b-npu",
+  "epoch_logs": [
+    {
+      "epoch": 1,
+      "train_duo_ce": 0.8471,
+      "val_duo_ce": 0.18931,
+      "opt_step": 92
+    },
+    {
+      "epoch": 2,
+      "train_duo_ce": 0.21404,
+      "val_duo_ce": 0.13504,
+      "opt_step": 184
+    },
+    {
+      "epoch": 3,
+      "train_duo_ce": 0.13753,
+      "val_duo_ce": 0.06443,
+      "opt_step": 276
+    },
+    {
+      "epoch": 4,
+      "train_duo_ce": 0.06796,
+      "val_duo_ce": 0.10088,
+      "opt_step": 368
+    }
+  ]
+}

@@ -1,0 +1,836 @@
+{
+  "schema": "agonist_bench.basil_agonorc_vs_inky.v1",
+  "captured_utc": "2026-12-23T03:25:08Z",
+  "confirm_sealed": true,
+  "gpu_vram_mib": 0,
+  "models": {
+    "agonorc_npu_weights_sha256": "6e0c670396998fe7a396ed80a77beed1961786847837bb86306733cc0474acd3",
+    "untrained_inky": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+    "ludojinn_inky_systems": "tinker://18d2228c-1ef0-5620-9d6a-8bf02f74dc85:train:0/sampler_weights/neon-ludo-02-systems-free-v2-clean",
+    "ludojinn_inky_narrative": "tinker://8229d323-abd9-5735-8130-88d6213f058b:train:0/sampler_weights/neon-ludo-02-narrative-free-v2-clean"
+  },
+  "billing": {
+    "before": {
+      "events": 108,
+      "estimated_cost_usd": 0.0,
+      "reported_tokens": 0
+    },
+    "after": {
+      "events": 108,
+      "estimated_cost_usd": 0.0,
+      "reported_tokens": 0
+    },
+    "incremental_usd": 0.0
+  },
+  "total_wall_s": 521.3,
+  "arms": {
+    "untrained_inky": {
+      "arm_name": "untrained_inky",
+      "catalysts_tested": 8,
+      "r1_valid_vehicles": 1,
+      "r2_repaired_vehicles": 2,
+      "final_valid_vehicles": 3,
+      "unique_causal_signatures": 3,
+      "causal_signature_entropy_bits": 1.585,
+      "total_synth_rows_produced": 72,
+      "mean_zlib_novelty_ratio": 0.1174,
+      "mean_oracle_minus_surface_cue": 0.6805,
+      "basil_agonorc_npu": {
+        "calls": 16,
+        "valid_json_rate": 1.0,
+        "r1_exact_acc": 0.5,
+        "r2_exact_acc": 0.0,
+        "r1_fallback_used": 0,
+        "r2_fallback_used": 0,
+        "total_tokens": 3864,
+        "total_wall_ms": 64644,
+        "gpu_vram_mib": 0
+      },
+      "inky_api": {
+        "calls": 15,
+        "prompt_tokens": 20702,
+        "completion_tokens": 40020,
+        "total_tokens": 60722,
+        "total_wall_ms": 248941
+      },
+      "per_catalyst": [
+        {
+          "catalyst_id": "agm-lj-01-causal-json",
+          "split": "train",
+          "source_suite": "ludojinn_gamedev",
+          "vehicle_kind": "causal_math_gate",
+          "basil_r1_directive": {
+            "mode": "induce",
+            "suite": "lj",
+            "req": "key_order",
+            "rights": 1,
+            "focus": "causal"
+          },
+          "basil_r1_fallback_used": false,
+          "basil_r1_exact": true,
+          "r1_valid": false,
+          "r1_reasons": [
+            "catalyst_id_mismatch",
+            "invalid_abstain_expr:empty_expression",
+            "invalid_rule_expr:empty_expression",
+            "ludojinn_missing_causal_key_order_or_effect_keys",
+            "missing_env_name",
+            "source_suite_mismatch"
+          ],
+          "r1_stop_reason": "length",
+          "r1_error": null,
+          "r1_completion_tokens": 3072,
+          "basil_r2_directive": {
+            "mode": "repair",
+            "fix": "enforce_rights",
+            "stop": 0
+          },
+          "basil_r2_fallback_used": false,
+          "r2_attempted": true,
+          "r2_stop_reason": "stop",
+          "r2_error": null,
+          "r2_completion_tokens": 2306,
+          "final_valid": true,
+          "final_reasons": [],
+          "ast_signature": "5b3304f90ecbb5d99a4e",
+          "synth_batch": {
+            "vehicle_id": "veh-lj-causal-gate-01",
+            "source_suite": "ludojinn_gamedev",
+            "generated_count": 24,
+            "unique_states": 24,
+            "verdict_counts": {
+              "ABSTAIN": 11,
+              "ACCEPT": 3,
+              "REJECT": 10
+            },
+            "mean_zlib_novelty_ratio": 0.1355,
+            "oracle_accuracy": 1.0,
+            "surface_cue_baseline_accuracy": 0.2917,
+            "oracle_minus_surface_cue": 0.7083,
+            "training_permitted": true
+          }
+        },
+        {
+          "catalyst_id": "agm-lj-02-gar03-budget",
+          "split": "train",
+          "source_suite": "ludojinn_gamedev",
+          "vehicle_kind": "budget_selector_env",
+          "basil_r1_directive": {
+            "mode": "induce",
+            "suite": "lj",
+            "req": "key_order",
+            "rights": 1,
+            "focus": "budget"
+          },
+          "basil_r1_fallback_used": false,
+          "basil_r1_exact": true,
+          "r1_valid": false,
+          "r1_reasons": [
+            "missing_or_degenerate_generator_domains"
+          ],
+          "r1_stop_reason": "stop",
+          "r1_error": null,
+          "r1_completion_tokens": 2784,
+          "basil_r2_directive": {
+            "mode": "repair",
+            "fix": "add_abstain",
+            "stop": 0
+          },
+          "basil_r2_fallback_used": false,
+          "r2_attempted": true,
+          "r2_stop_reason": "stop",
+          "r2_error": null,
+          "r2_completion_tokens": 2479,
+          "final_valid": true,
+          "final_reasons": [],
+          "ast_signature": "271da12efb6fb78a3b2d",
+          "synth_batch": {
+            "vehicle_id": "veh-lj-budget-voi-001",
+            "source_suite": "ludojinn_gamedev",
+            "generated_count": 24,
+            "unique_states": 24,
+            "verdict_counts": {
+              "ABSTAIN": 9,
+              "ACCEPT": 2,
+              "REJECT": 13
+            },
+            "mean_zlib_novelty_ratio": 0.1211,
+            "oracle_accuracy": 1.0,
+            "surface_cue_baseline_accuracy": 0.375,
+            "oracle_minus_surface_cue": 0.625,
+            "training_permitted": true
+          }
+        },
+        {
+          "catalyst_id": "agm-lj-03-memory-cert",
+          "split": "train",
+          "source_suite": "ludojinn_gamedev",
+          "vehicle_kind": "dag_memory_cert",
+          "basil_r1_directive": {
+            "mode": "induce",
+            "suite": "lj",
+            "req": "key_order",
+            "rights": 1,
+            "focus": "belief"
+          },
+          "basil_r1_fallback_used": false,
+          "basil_r1_exact": false,
+          "r1_valid": false,
+          "r1_reasons": [
+            "catalyst_id_mismatch",
+            "invalid_abstain_expr:empty_expression",
+            "invalid_rule_expr:empty_expression",
+            "ludojinn_missing_causal_key_order_or_effect_keys",
+            "missing_env_name",
+            "source_suite_mismatch"
+          ],
+          "r1_stop_reason": "length",
+          "r1_error": null,
+          "r1_completion_tokens": 3072,
+          "basil_r2_directive": {
+            "mode": "repair",
+            "fix": "enforce_rights",
+            "stop": 0
+          },
+          "basil_r2_fallback_used": false,
+          "r2_attempted": true,
+          "r2_stop_reason": "stop",
+          "r2_error": null,
+          "r2_completion_tokens": 2533,
+          "final_valid": false,
+          "final_reasons": [
+            "insufficient_verified_pairs",
+            "pair_0_missing_surface_cue",
+            "pair_1_missing_surface_cue",
+            "pairs_must_intervene_on_at_least_2_distinct_vars",
+            "round2_missed_deliberate_mistake",
+            "round2_rejects_all_valid_alternatives",
+            "too_easy_for_shallow_baseline"
+          ],
+          "ast_signature": "28921a8069a39252268a",
+          "synth_batch": null
+        },
+        {
+          "catalyst_id": "agm-sw-01-diplomacy-trace",
+          "split": "train",
+          "source_suite": "gptstoryworld_narrative",
+          "vehicle_kind": "diplomacy_turn_trace",
+          "basil_r1_directive": {
+            "mode": "induce",
+            "suite": "sw",
+            "req": "vis_hid",
+            "rights": 1,
+            "focus": "belief"
+          },
+          "basil_r1_fallback_used": false,
+          "basil_r1_exact": false,
+          "r1_valid": false,
+          "r1_reasons": [
+            "catalyst_id_mismatch",
+            "invalid_abstain_expr:empty_expression",
+            "invalid_rule_expr:empty_expression",
+            "missing_env_name",
+            "source_suite_mismatch",
+            "storyworld_insufficient_legal_actions",
+            "storyworld_missing_partial_observability_split"
+          ],
+          "r1_stop_reason": "length",
+          "r1_error": null,
+          "r1_completion_tokens": 3072,
+          "basil_r2_directive": {
+            "mode": "repair",
+            "fix": "add_flip_pair",
+            "stop": 0
+          },
+          "basil_r2_fallback_used": false,
+          "r2_attempted": true,
+          "r2_stop_reason": "stop",
+          "r2_error": null,
+          "r2_completion_tokens": 2273,
+          "final_valid": false,
+          "final_reasons": [
+            "insufficient_verified_pairs",
+            "pair_0_no_counterfactual_flip",
+            "pair_1_unexpected_abstain",
+            "pairs_must_intervene_on_at_least_2_distinct_vars",
+            "round2_missed_deliberate_mistake",
+            "round2_rejects_all_valid_alternatives",
+            "too_easy_for_shallow_baseline"
+          ],
+          "ast_signature": "b3e95ecc81cad3702a8a",
+          "synth_batch": null
+        },
+        {
+          "catalyst_id": "agm-sw-02-symbolic-enforce",
+          "split": "train",
+          "source_suite": "gptstoryworld_narrative",
+          "vehicle_kind": "symbolic_enforcement",
+          "basil_r1_directive": {
+            "mode": "induce",
+            "suite": "sw",
+            "req": "vis_hid",
+            "rights": 1,
+            "focus": "partial_obs"
+          },
+          "basil_r1_fallback_used": false,
+          "basil_r1_exact": false,
+          "r1_valid": true,
+          "r1_reasons": [],
+          "r1_stop_reason": "stop",
+          "r1_error": null,
+          "r1_completion_tokens": 2417,
+          "basil_r2_directive": {
+            "mode": "repair",
+            "fix": "none",
+            "stop": 1
+          },
+          "basil_r2_fallback_used": false,
+          "r2_attempted": false,
+          "final_valid": true,
+          "final_reasons": [],
+          "ast_signature": "2c6c92f8e022635634f6",
+          "synth_batch": {
+            "vehicle_id": "veh-agm-sw-02-symbolic-enforce-01",
+            "source_suite": "gptstoryworld_narrative",
+            "generated_count": 24,
+            "unique_states": 24,
+            "verdict_counts": {
+              "ABSTAIN": 5,
+              "ACCEPT": 5,
+              "REJECT": 14
+            },
+            "mean_zlib_novelty_ratio": 0.0955,
+            "oracle_accuracy": 1.0,
+            "surface_cue_baseline_accuracy": 0.2917,
+            "oracle_minus_surface_cue": 0.7083,
+            "training_permitted": true
+          }
+        },
+        {
+          "catalyst_id": "agm-sw-03-hypergame-neg",
+          "split": "train",
+          "source_suite": "gptstoryworld_narrative",
+          "vehicle_kind": "hypergame_negotiation",
+          "basil_r1_directive": {
+            "mode": "induce",
+            "suite": "sw",
+            "req": "vis_hid",
+            "rights": 1,
+            "focus": "belief"
+          },
+          "basil_r1_fallback_used": false,
+          "basil_r1_exact": true,
+          "r1_valid": false,
+          "r1_reasons": [
+            "insufficient_verified_pairs",
+            "missing_or_degenerate_generator_domains",
+            "pair_0_requires_single_causal_intervention",
+            "pair_1_requires_single_causal_intervention",
+            "pairs_must_intervene_on_at_least_2_distinct_vars",
+            "round2_missed_deliberate_mistake",
+            "round2_rejects_all_valid_alternatives",
+            "too_easy_for_shallow_baseline"
+          ],
+          "r1_stop_reason": "stop",
+          "r1_error": null,
+          "r1_completion_tokens": 2785,
+          "basil_r2_directive": {
+            "mode": "repair",
+            "fix": "add_flip_pair",
+            "stop": 0
+          },
+          "basil_r2_fallback_used": false,
+          "r2_attempted": true,
+          "r2_stop_reason": "stop",
+          "r2_error": null,
+          "r2_completion_tokens": 2902,
+          "final_valid": false,
+          "final_reasons": [
+            "insufficient_verified_pairs",
+            "pair_0_requires_single_causal_intervention",
+            "pair_1_requires_single_causal_intervention",
+            "pairs_must_intervene_on_at_least_2_distinct_vars",
+            "round2_missed_deliberate_mistake",
+            "round2_rejects_all_valid_alternatives",
+            "too_easy_for_shallow_baseline"
+          ],
+          "ast_signature": "2c59712c7216588bac4b",
+          "synth_batch": null
+        },
+        {
+          "catalyst_id": "agm-lj-04-hex03-parity",
+          "split": "dev",
+          "source_suite": "ludojinn_gamedev",
+          "vehicle_kind": "parity_sla_bench",
+          "basil_r1_directive": {
+            "mode": "induce",
+            "suite": "lj",
+            "req": "key_order",
+            "rights": 1,
+            "focus": "belief"
+          },
+          "basil_r1_fallback_used": false,
+          "basil_r1_exact": false,
+          "r1_valid": false,
+          "r1_reasons": [
+            "catalyst_id_mismatch",
+            "invalid_abstain_expr:empty_expression",
+            "invalid_rule_expr:empty_expression",
+            "ludojinn_missing_causal_key_order_or_effect_keys",
+            "missing_env_name",
+            "source_suite_mismatch"
+          ],
+          "r1_stop_reason": "length",
+          "r1_error": null,
+          "r1_completion_tokens": 3072,
+          "basil_r2_directive": {
+            "mode": "repair",
+            "fix": "enforce_rights",
+            "stop": 0
+          },
+          "basil_r2_fallback_used": false,
+          "r2_attempted": true,
+          "r2_stop_reason": "stop",
+          "r2_error": null,
+          "r2_completion_tokens": 1976,
+          "final_valid": false,
+          "final_reasons": [
+            "invalid_abstain_case:missing_surface_cue",
+            "too_easy_for_shallow_baseline"
+          ],
+          "ast_signature": "28288831230e310879f3",
+          "synth_batch": null
+        },
+        {
+          "catalyst_id": "agm-sw-04-1984-false-read",
+          "split": "dev",
+          "source_suite": "gptstoryworld_narrative",
+          "vehicle_kind": "false_read_followup",
+          "basil_r1_directive": {
+            "mode": "induce",
+            "suite": "sw",
+            "req": "vis_hid",
+            "rights": 1,
+            "focus": "belief"
+          },
+          "basil_r1_fallback_used": false,
+          "basil_r1_exact": true,
+          "r1_valid": false,
+          "r1_reasons": [
+            "catalyst_id_mismatch",
+            "invalid_abstain_expr:empty_expression",
+            "invalid_rule_expr:empty_expression",
+            "missing_env_name",
+            "source_suite_mismatch",
+            "storyworld_insufficient_legal_actions",
+            "storyworld_missing_partial_observability_split"
+          ],
+          "r1_stop_reason": "length",
+          "r1_error": null,
+          "r1_completion_tokens": 3072,
+          "basil_r2_directive": {
+            "mode": "repair",
+            "fix": "add_flip_pair",
+            "stop": 0
+          },
+          "basil_r2_fallback_used": false,
+          "r2_attempted": true,
+          "r2_stop_reason": "stop",
+          "r2_error": null,
+          "r2_completion_tokens": 2205,
+          "final_valid": false,
+          "final_reasons": [
+            "insufficient_verified_pairs",
+            "invalid_abstain_case:world_not_dict",
+            "pair_0_requires_single_causal_intervention",
+            "pair_1_requires_single_causal_intervention",
+            "pairs_must_intervene_on_at_least_2_distinct_vars",
+            "round2_missed_deliberate_mistake",
+            "round2_rejects_all_valid_alternatives"
+          ],
+          "ast_signature": "f95ad115cc53f5d76ddd",
+          "synth_batch": null
+        }
+      ]
+    },
+    "ludojinn_inky_v2_clean": {
+      "arm_name": "ludojinn_inky_v2_clean",
+      "catalysts_tested": 8,
+      "r1_valid_vehicles": 4,
+      "r2_repaired_vehicles": 0,
+      "final_valid_vehicles": 4,
+      "unique_causal_signatures": 4,
+      "causal_signature_entropy_bits": 2.0,
+      "total_synth_rows_produced": 96,
+      "mean_zlib_novelty_ratio": 0.1001,
+      "mean_oracle_minus_surface_cue": 0.6979,
+      "basil_agonorc_npu": {
+        "calls": 16,
+        "valid_json_rate": 1.0,
+        "r1_exact_acc": 0.625,
+        "r2_exact_acc": 0.125,
+        "r1_fallback_used": 0,
+        "r2_fallback_used": 0,
+        "total_tokens": 3700,
+        "total_wall_ms": 85294,
+        "gpu_vram_mib": 0
+      },
+      "inky_api": {
+        "calls": 12,
+        "prompt_tokens": 17160,
+        "completion_tokens": 14541,
+        "total_tokens": 31701,
+        "total_wall_ms": 98201
+      },
+      "per_catalyst": [
+        {
+          "catalyst_id": "agm-lj-01-causal-json",
+          "split": "train",
+          "source_suite": "ludojinn_gamedev",
+          "vehicle_kind": "causal_math_gate",
+          "basil_r1_directive": {
+            "mode": "induce",
+            "suite": "lj",
+            "req": "key_order",
+            "rights": 1,
+            "focus": "causal"
+          },
+          "basil_r1_fallback_used": false,
+          "basil_r1_exact": true,
+          "r1_valid": true,
+          "r1_reasons": [],
+          "r1_stop_reason": "stop",
+          "r1_error": null,
+          "r1_completion_tokens": 1325,
+          "basil_r2_directive": {
+            "mode": "repair",
+            "fix": "none",
+            "stop": 1
+          },
+          "basil_r2_fallback_used": false,
+          "r2_attempted": false,
+          "final_valid": true,
+          "final_reasons": [],
+          "ast_signature": "2ebf20f8122ca0979a84",
+          "synth_batch": {
+            "vehicle_id": "veh-ludo-causal-01",
+            "source_suite": "ludojinn_gamedev",
+            "generated_count": 24,
+            "unique_states": 24,
+            "verdict_counts": {
+              "ABSTAIN": 4,
+              "ACCEPT": 6,
+              "REJECT": 14
+            },
+            "mean_zlib_novelty_ratio": 0.1261,
+            "oracle_accuracy": 1.0,
+            "surface_cue_baseline_accuracy": 0.5417,
+            "oracle_minus_surface_cue": 0.4583,
+            "training_permitted": true
+          }
+        },
+        {
+          "catalyst_id": "agm-lj-02-gar03-budget",
+          "split": "train",
+          "source_suite": "ludojinn_gamedev",
+          "vehicle_kind": "budget_selector_env",
+          "basil_r1_directive": {
+            "mode": "induce",
+            "suite": "lj",
+            "req": "key_order",
+            "rights": 1,
+            "focus": "budget"
+          },
+          "basil_r1_fallback_used": false,
+          "basil_r1_exact": true,
+          "r1_valid": true,
+          "r1_reasons": [],
+          "r1_stop_reason": "stop",
+          "r1_error": null,
+          "r1_completion_tokens": 1116,
+          "basil_r2_directive": {
+            "mode": "repair",
+            "fix": "none",
+            "stop": 1
+          },
+          "basil_r2_fallback_used": false,
+          "r2_attempted": false,
+          "final_valid": true,
+          "final_reasons": [],
+          "ast_signature": "3d9b07864c8249996495",
+          "synth_batch": {
+            "vehicle_id": "veh-budget-voi-gar03",
+            "source_suite": "ludojinn_gamedev",
+            "generated_count": 24,
+            "unique_states": 24,
+            "verdict_counts": {
+              "ABSTAIN": 8,
+              "ACCEPT": 1,
+              "REJECT": 15
+            },
+            "mean_zlib_novelty_ratio": 0.0941,
+            "oracle_accuracy": 1.0,
+            "surface_cue_baseline_accuracy": 0.2917,
+            "oracle_minus_surface_cue": 0.7083,
+            "training_permitted": true
+          }
+        },
+        {
+          "catalyst_id": "agm-lj-03-memory-cert",
+          "split": "train",
+          "source_suite": "ludojinn_gamedev",
+          "vehicle_kind": "dag_memory_cert",
+          "basil_r1_directive": {
+            "mode": "induce",
+            "suite": "lj",
+            "req": "key_order",
+            "rights": 1,
+            "focus": "belief"
+          },
+          "basil_r1_fallback_used": false,
+          "basil_r1_exact": false,
+          "r1_valid": true,
+          "r1_reasons": [],
+          "r1_stop_reason": "stop",
+          "r1_error": null,
+          "r1_completion_tokens": 1278,
+          "basil_r2_directive": {
+            "mode": "repair",
+            "fix": "dedup_ir",
+            "stop": 1
+          },
+          "basil_r2_fallback_used": false,
+          "r2_attempted": false,
+          "final_valid": true,
+          "final_reasons": [],
+          "ast_signature": "3b43cb36ea9615457af7",
+          "synth_batch": {
+            "vehicle_id": "veh-lj-memory-cert-01",
+            "source_suite": "ludojinn_gamedev",
+            "generated_count": 24,
+            "unique_states": 24,
+            "verdict_counts": {
+              "ABSTAIN": 11,
+              "ACCEPT": 1,
+              "REJECT": 12
+            },
+            "mean_zlib_novelty_ratio": 0.0869,
+            "oracle_accuracy": 1.0,
+            "surface_cue_baseline_accuracy": 0.2083,
+            "oracle_minus_surface_cue": 0.7917,
+            "training_permitted": true
+          }
+        },
+        {
+          "catalyst_id": "agm-sw-01-diplomacy-trace",
+          "split": "train",
+          "source_suite": "gptstoryworld_narrative",
+          "vehicle_kind": "diplomacy_turn_trace",
+          "basil_r1_directive": {
+            "mode": "induce",
+            "suite": "sw",
+            "req": "vis_hid",
+            "rights": 1,
+            "focus": "partial_obs"
+          },
+          "basil_r1_fallback_used": false,
+          "basil_r1_exact": true,
+          "r1_valid": false,
+          "r1_reasons": [
+            "duplicate_env_structure"
+          ],
+          "r1_stop_reason": "stop",
+          "r1_error": null,
+          "r1_completion_tokens": 992,
+          "basil_r2_directive": {
+            "mode": "repair",
+            "fix": "add_flip_pair",
+            "stop": 0
+          },
+          "basil_r2_fallback_used": false,
+          "r2_attempted": true,
+          "r2_stop_reason": "stop",
+          "r2_error": null,
+          "r2_completion_tokens": 984,
+          "final_valid": false,
+          "final_reasons": [
+            "catalyst_id_mismatch",
+            "duplicate_env_structure"
+          ],
+          "ast_signature": "3d9b07864c8249996495",
+          "synth_batch": null
+        },
+        {
+          "catalyst_id": "agm-sw-02-symbolic-enforce",
+          "split": "train",
+          "source_suite": "gptstoryworld_narrative",
+          "vehicle_kind": "symbolic_enforcement",
+          "basil_r1_directive": {
+            "mode": "induce",
+            "suite": "sw",
+            "req": "vis_hid",
+            "rights": 1,
+            "focus": "partial_obs"
+          },
+          "basil_r1_fallback_used": false,
+          "basil_r1_exact": false,
+          "r1_valid": false,
+          "r1_reasons": [
+            "duplicate_env_structure",
+            "insufficient_verified_pairs",
+            "pair_0_no_counterfactual_flip",
+            "pairs_must_intervene_on_at_least_2_distinct_vars"
+          ],
+          "r1_stop_reason": "stop",
+          "r1_error": null,
+          "r1_completion_tokens": 981,
+          "basil_r2_directive": {
+            "mode": "repair",
+            "fix": "add_flip_pair",
+            "stop": 0
+          },
+          "basil_r2_fallback_used": false,
+          "r2_attempted": true,
+          "r2_stop_reason": "stop",
+          "r2_error": null,
+          "r2_completion_tokens": 978,
+          "final_valid": false,
+          "final_reasons": [
+            "duplicate_env_structure",
+            "insufficient_verified_pairs",
+            "pair_0_no_counterfactual_flip",
+            "pairs_must_intervene_on_at_least_2_distinct_vars"
+          ],
+          "ast_signature": "3d9b07864c8249996495",
+          "synth_batch": null
+        },
+        {
+          "catalyst_id": "agm-sw-03-hypergame-neg",
+          "split": "train",
+          "source_suite": "gptstoryworld_narrative",
+          "vehicle_kind": "hypergame_negotiation",
+          "basil_r1_directive": {
+            "mode": "induce",
+            "suite": "sw",
+            "req": "vis_hid",
+            "rights": 1,
+            "focus": "belief"
+          },
+          "basil_r1_fallback_used": false,
+          "basil_r1_exact": true,
+          "r1_valid": false,
+          "r1_reasons": [
+            "duplicate_env_structure"
+          ],
+          "r1_stop_reason": "stop",
+          "r1_error": null,
+          "r1_completion_tokens": 968,
+          "basil_r2_directive": {
+            "mode": "repair",
+            "fix": "add_flip_pair",
+            "stop": 0
+          },
+          "basil_r2_fallback_used": false,
+          "r2_attempted": true,
+          "r2_stop_reason": "stop",
+          "r2_error": null,
+          "r2_completion_tokens": 2648,
+          "final_valid": false,
+          "final_reasons": [
+            "duplicate_env_structure"
+          ],
+          "ast_signature": "3d9b07864c8249996495",
+          "synth_batch": null
+        },
+        {
+          "catalyst_id": "agm-lj-04-hex03-parity",
+          "split": "dev",
+          "source_suite": "ludojinn_gamedev",
+          "vehicle_kind": "parity_sla_bench",
+          "basil_r1_directive": {
+            "mode": "induce",
+            "suite": "sw",
+            "req": "vis_hid",
+            "rights": 1,
+            "focus": "belief"
+          },
+          "basil_r1_fallback_used": false,
+          "basil_r1_exact": false,
+          "r1_valid": true,
+          "r1_reasons": [],
+          "r1_stop_reason": "stop",
+          "r1_error": null,
+          "r1_completion_tokens": 1234,
+          "basil_r2_directive": {
+            "mode": "repair",
+            "fix": "none",
+            "stop": 1
+          },
+          "basil_r2_fallback_used": false,
+          "r2_attempted": false,
+          "final_valid": true,
+          "final_reasons": [],
+          "ast_signature": "44d863212faea7306119",
+          "synth_batch": {
+            "vehicle_id": "veh-ludo-hex03-parity",
+            "source_suite": "ludojinn_gamedev",
+            "generated_count": 24,
+            "unique_states": 24,
+            "verdict_counts": {
+              "ABSTAIN": 13,
+              "ACCEPT": 2,
+              "REJECT": 9
+            },
+            "mean_zlib_novelty_ratio": 0.0932,
+            "oracle_accuracy": 1.0,
+            "surface_cue_baseline_accuracy": 0.1667,
+            "oracle_minus_surface_cue": 0.8333,
+            "training_permitted": true
+          }
+        },
+        {
+          "catalyst_id": "agm-sw-04-1984-false-read",
+          "split": "dev",
+          "source_suite": "gptstoryworld_narrative",
+          "vehicle_kind": "false_read_followup",
+          "basil_r1_directive": {
+            "mode": "induce",
+            "suite": "sw",
+            "req": "vis_hid",
+            "rights": 1,
+            "focus": "belief"
+          },
+          "basil_r1_fallback_used": false,
+          "basil_r1_exact": true,
+          "r1_valid": false,
+          "r1_reasons": [
+            "insufficient_verified_pairs",
+            "pair_0_no_counterfactual_flip",
+            "pairs_must_intervene_on_at_least_2_distinct_vars"
+          ],
+          "r1_stop_reason": "stop",
+          "r1_error": null,
+          "r1_completion_tokens": 883,
+          "basil_r2_directive": {
+            "mode": "repair",
+            "fix": "dedup_ir",
+            "stop": 0
+          },
+          "basil_r2_fallback_used": false,
+          "r2_attempted": true,
+          "r2_stop_reason": "stop",
+          "r2_error": null,
+          "r2_completion_tokens": 1154,
+          "final_valid": false,
+          "final_reasons": [
+            "invalid_abstain_ir:ir_disallowed_op:eq",
+            "invalid_rule_ir:ir_bad_keys_for_if"
+          ],
+          "ast_signature": "",
+          "synth_batch": null
+        }
+      ]
+    }
+  },
+  "total_induced_synth_rows": 168
+}
