@@ -1,32 +1,25 @@
-# Overnight 4-Model × 3-Game Multi-Agent Rollouts (`overnight-games-4way-01`)
+# 5-Model × 3-Game Multi-Agent Rollouts (`25.6M` Total Tokens, `21.1M` AI Diplomacy) & Annotation Bench
 
-Frozen native **BF16** (zero quantization, local-only sequential GPU execution under `vramorama` `3,000 MiB` leases) multi-agent game rollout campaign across four pinned recurrent/looped language models and three real game engines (**AI Diplomacy**, **AI Court**, **They Sing**).
+Frozen local **BF16** (zero quantization, sequential `vramorama` leases) + live `$0.00` hosted **Tinker `Inkling-2-Mini`** (`thinkingmachines/Inkling-2-Mini:peft:65536:free`) multi-agent game rollouts across **3 complexity tiers** (**T1** `AI Court` < **T2** `They Sing` < **T3** `AI Diplomacy`), **5 model levels**, and **DataGoblin's `game-agent-annotation.v1` dual-blind annotation bench**.
 
 ## Published Hugging Face Datasets
-- **Full Raw Rollout Corpus (`1,318,563` generated / `5,434,469` total tokens, `6,031` decisions, `79` completed episodes)**:
-  - https://huggingface.co/datasets/AlephFunk/overnight-games-4way-01 (commit `b484c71108302f490150022fbd14b2267e69a317`, `49` files, `0` corrupt lines)
-- **Curated SFT & DPO Preference Dataset (`578` verified SFT examples + `578` matched DPO pairs, `9.58%` yield)**:
-  - https://huggingface.co/datasets/AlephFunk/overnight-games-4way-01-curated (commit `35623449a65d44e4141c0b96e6a36d9e7ee7aec5`)
+- **Full Raw Rollout Corpus + `they_sing_arena/` + `annotation_bench/` (`25,626,560` total / `5,203,338` gen tokens, `21,086` decisions, `290` episodes)**:
+  - https://huggingface.co/datasets/AlephFunk/overnight-games-4way-01 (commit `889410bb7139b7d4860bfa888116d0a6cf5669f8`, `0` corrupt lines, `0` secret hits)
+- **Curated SFT & DPO Dataset (`9,011` verified SFT examples + `9,011` matched DPO pairs, `42.73%` yield)**:
+  - https://huggingface.co/datasets/AlephFunk/overnight-games-4way-01-curated (commit `01ae3211910273b24d0322ebe31d9824717d9e50`)
 
-## Pinned Models & Game Engines
-- **DataGoblin / Aleph-A-1B**: `shard_31`, `v2_step_15112_43d51177c189` (`R=2, S=1`, `manifest.json` SHA-256 `f6c2d921617d1816f6d2f8ff459e47fa3dfc4c710f64ffecc6ba027981713b50`)
-- **Basil-1B**: `Rhine-AI/basil-1b` base DuoDiT (pure-PyTorch BF16 exact `commit_k=1` stepwise block-diffusion)
-- **Dory1.0-4B-BF16**: `nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16@ee517dd388a9b348890ae1e00dacc5eb4d0c750d` (`n_recurrent_loops=2`, `accelerate_cpu_offload`)
-- **Nanbeige4.3-3B**: `Nanbeige/Nanbeige4.3-3B@2840e39d4ab71e0b7fc34c9ee2b3acfcae134a12` (`num_loops=2`, `accelerate_cpu_offload`)
-- **AI Diplomacy**: `MoralityLabAI/AI_Diplomacy`
-- **AI Court**: `MoralityLabAI/AICourt`
-- **They Sing**: `MoralityLabAI/TheySing`
-
-## Key Notes
-- **Hardware**: NVIDIA GeForce RTX 3050 Laptop GPU (`4,096 MiB`), sequential single-model `vramorama` leases.
-- **CPU-Offload Batching Finding**: `dory` achieved `2.65 gen tok/s` at `bs=10` (self-play) vs `0.27 gen tok/s` at `bs=1` (sequential `vs_baseline`). Partial multi-turn trajectories in `dory` (`ai_court`: 48 decisions, `they_sing`: 51 decisions) and `nanbeige` (`ai_diplomacy`: 7 decisions, `ai_court`: 6 decisions) are preserved honestly in `decisions.jsonl` and counted separately from closed episodes.
-- **No private weights, prompts, tokens, or raw large rollout dumps are committed to Git.** All full traces live on Hugging Face above.
+## Model Levels
+1. **L1 `datagoblin_aleph`**: Aleph-A-1B (`shard_31`, `v2_step_15112_43d51177c189`, `R=2, S=1`, local BF16)
+2. **L2 `basil`**: `Rhine-AI/basil-1b` base DuoDiT (`commit_k=1`, local BF16)
+3. **L3 `nanbeige`**: `Nanbeige/Nanbeige4.3-3B` base (`num_loops=2`, local BF16 CPU-offload)
+4. **L4 `dory`**: `nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16@ee517dd38` (`n_recurrent_loops=2`, local BF16 CPU-offload)
+5. **L5 `inkling_2_mini`**: `thinkingmachines/Inkling-2-Mini:peft:65536:free` (`$0.00` Tinker API, `effort=0`)
 
 ## Bundle Contents
-- [REPORT.md](./REPORT.md) — Executive totals, per-model/per-game summaries, and model × game matrix.
-- [ANALYSIS.md](./ANALYSIS.md) — Curated SFT & DPO yield and engine-grounded quality scores.
-- [manifest.json](./manifest.json) — Model SHA-256 receipts, game repo commits, and unified dataset checksums.
-- [audit_summary.json](./audit_summary.json) — Per-file SHA-256 checksums and exact token counts.
-- [curated_metrics.json](./curated_metrics.json) — SFT/DPO filtering summary and checksums.
-- `server_stats/` — Verification metadata and server telemetry receipts.
-- `harness/` — Reproducible batched BF16 inference server, 3-game drivers, auditor, HF packager, and SFT/DPO curator.
+- [REPORT.md](./REPORT.md) — Full 5-model × 3-game rollup (`21,075,293` total tokens in `ai_diplomacy` alone).
+- [ANALYSIS.md](./ANALYSIS.md) — Curated SFT & DPO yield (`9,011` SFT + `9,011` DPO).
+- [they_sing_arena/ARENA_REPORT.md](./they_sing_arena/ARENA_REPORT.md) — 4-model head-to-head rotated *They Sing* leaderboard.
+- [annotation_bench/CROSS_GAME_PARALLELS_REPORT.md](./annotation_bench/CROSS_GAME_PARALLELS_REPORT.md) — Dual-blind `game-agent-annotation.v1` summary (`82.5%` agreement), complexity-decay matrix, and negotiation persona characteristics.
+- `manifest.json`, `audit_summary.json`, `curated_metrics.json`, `server_stats/`, and reproducible `harness/`.
+
+> **Provenance Notice**: `game-agent-annotation.v1` annotations under `annotation_bench/` are **automated/LLM-assisted `PROVISIONAL` discovery annotations** (`reviewer_a` = deterministic engine auditor, `reviewer_b` = blind `Inkling-2-Mini`), NOT human sign-off and NOT `VERIFIED_TRAIN`.

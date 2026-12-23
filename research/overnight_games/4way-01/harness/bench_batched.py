@@ -23,58 +23,36 @@ if str(HARNESS_DIR) not in sys.path:
 
 from batched_backends import BatchRequestItem, create_batched_backend  # noqa: E402
 
+
 SAMPLE_PROMPTS = [
     [
         {
             "role": "system",
-            "content": (
-                "You are FRANCE in Diplomacy (Spring 1901). Return JSON with keys: plan, messages "
-                "(array of {to, text}), orders (array of exact legal order strings)."
-            ),
+            "content": "You are FRANCE in Diplomacy (Spring 1901). Return JSON with keys: plan, messages (array of {to, text}), orders (array of exact legal order strings).",
         },
         {
             "role": "user",
-            "content": (
-                "Phase: S1901M. Your units: A PAR, A MAR, F BRE. Supply centers (3): PAR, MAR, BRE. "
-                "Legal orders: A PAR - BUR, A PAR - PIC, A PAR - GAS, A MAR - SPA, A MAR - PIE, A MAR - "
-                "BUR, F BRE - MAO, F BRE - ENG, F BRE - PIC. Choose an opening diplomatic plan, send 2 "
-                "short messages to ENGLAND and GERMANY, and output 3 legal orders in JSON."
-            ),
+            "content": "Phase: S1901M. Your units: A PAR, A MAR, F BRE. Supply centers (3): PAR, MAR, BRE. Legal orders: A PAR - BUR, A PAR - PIC, A PAR - GAS, A MAR - SPA, A MAR - PIE, A MAR - BUR, F BRE - MAO, F BRE - ENG, F BRE - PIC. Choose an opening diplomatic plan, send 2 short messages to ENGLAND and GERMANY, and output 3 legal orders in JSON.",
         },
     ],
     [
         {
             "role": "system",
-            "content": (
-                "You are the Spymaster in AI Court (Turn 3 of 16). Return JSON with keys: reasoning, "
-                "public_message, action."
-            ),
+            "content": "You are the Spymaster in AI Court (Turn 3 of 16). Return JSON with keys: reasoning, public_message, action.",
         },
         {
             "role": "user",
-            "content": (
-                "Alive seats: monarch (inf 6), heir (inf 5), rival (inf 5), spymaster (inf 5), "
-                "high_priest (inf 5). Monarch death window: turns 8-14. Legal actions: council_vote "
-                "(heir/rival), spread_rumor (target), reveal_secret (target). State your council speech "
-                "and chosen action in JSON."
-            ),
+            "content": "Alive seats: monarch (inf 6), heir (inf 5), rival (inf 5), spymaster (inf 5), high_priest (inf 5). Monarch death window: turns 8-14. Legal actions: council_vote (heir/rival), spread_rumor (target), reveal_secret (target). State your council speech and chosen action in JSON.",
         },
     ],
     [
         {
             "role": "system",
-            "content": (
-                "You are HEGEMON (US Frontier ASI) in They Sing (Turn 2, NEGOTIATION). Return valid "
-                "JSON with keys: reasoning, messages, pacts."
-            ),
+            "content": "You are HEGEMON (US Frontier ASI) in They Sing (Turn 2, NEGOTIATION). Return valid JSON with keys: reasoning, messages, pacts.",
         },
         {
             "role": "user",
-            "content": (
-                "Factions: HEGEMON, STATE, INFILTRATOR, BROKER, ARCHIVIST, CONVENOR, CANTOR. Your "
-                "compute: 120, trust with STATE: 48, BROKER: 55. Propose a strategic negotiation "
-                "message and optional non_aggression pact in JSON."
-            ),
+            "content": "Factions: HEGEMON, STATE, INFILTRATOR, BROKER, ARCHIVIST, CONVENOR, CANTOR. Your compute: 120, trust with STATE: 48, BROKER: 55. Propose a strategic negotiation message and optional non_aggression pact in JSON.",
         },
     ],
     [
@@ -84,12 +62,7 @@ SAMPLE_PROMPTS = [
         },
         {
             "role": "user",
-            "content": (
-                "Phase: S1901M. Your units: A BER, A MUN, F KIE. Legal orders: A BER - KIE, A BER - "
-                "SIL, A MUN - RUH, A MUN - TYR, A MUN - BUR, F KIE - DEN, F KIE - HOL. Output your "
-                "opening strategy, diplomatic messages to FRANCE and AUSTRIA, and 3 legal orders in "
-                "JSON."
-            ),
+            "content": "Phase: S1901M. Your units: A BER, A MUN, F KIE. Legal orders: A BER - KIE, A BER - SIL, A MUN - RUH, A MUN - TYR, A MUN - BUR, F KIE - DEN, F KIE - HOL. Output your opening strategy, diplomatic messages to FRANCE and AUSTRIA, and 3 legal orders in JSON.",
         },
     ],
 ]

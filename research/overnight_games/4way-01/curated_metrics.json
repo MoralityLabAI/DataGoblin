@@ -1,23 +1,24 @@
 {
   "source_dataset": "AlephFunk/overnight-games-4way-01",
-  "total_decisions_scanned": 6031,
-  "sft_examples": 578,
-  "sft_yield_pct": 9.58,
-  "dpo_pairs": 578,
+  "total_decisions_scanned": 21086,
+  "sft_examples": 9011,
+  "sft_yield_pct": 42.73,
+  "dpo_pairs": 9011,
   "sft_by_model": {
-    "datagoblin_aleph": 67,
+    "datagoblin_aleph": 74,
     "basil": 495,
-    "dory": 16
+    "dory": 16,
+    "inkling_2_mini": 8426
   },
   "sft_by_game": {
-    "ai_diplomacy": 33,
-    "ai_court": 322,
-    "they_sing": 223
+    "ai_diplomacy": 7727,
+    "ai_court": 755,
+    "they_sing": 529
   },
   "dpo_by_game": {
-    "ai_court": 322,
-    "ai_diplomacy": 33,
-    "they_sing": 223
+    "ai_court": 755,
+    "ai_diplomacy": 7727,
+    "they_sing": 529
   },
   "cells": [
     {
@@ -71,14 +72,14 @@
     {
       "model_id": "datagoblin_aleph",
       "game": "ai_diplomacy",
-      "total_decisions": 1476,
-      "sft_kept": 13,
-      "sft_yield_pct": 0.88,
-      "json_parse_pct": 4.07,
-      "avg_legality_pct": 24.8,
+      "total_decisions": 2061,
+      "sft_kept": 20,
+      "sft_yield_pct": 0.97,
+      "json_parse_pct": 4.08,
+      "avg_legality_pct": 25.11,
       "comms_pct": 0.0,
-      "low_rep_pct": 70.05,
-      "avg_quality_score": 0.1613
+      "low_rep_pct": 69.97,
+      "avg_quality_score": 0.1633
     },
     {
       "model_id": "datagoblin_aleph",
@@ -129,6 +130,42 @@
       "avg_quality_score": 0.2255
     },
     {
+      "model_id": "inkling_2_mini",
+      "game": "ai_court",
+      "total_decisions": 503,
+      "sft_kept": 433,
+      "sft_yield_pct": 86.08,
+      "json_parse_pct": 86.08,
+      "avg_legality_pct": 91.05,
+      "comms_pct": 84.89,
+      "low_rep_pct": 99.8,
+      "avg_quality_score": 0.8932
+    },
+    {
+      "model_id": "inkling_2_mini",
+      "game": "ai_diplomacy",
+      "total_decisions": 13484,
+      "sft_kept": 7687,
+      "sft_yield_pct": 57.01,
+      "json_parse_pct": 57.36,
+      "avg_legality_pct": 98.57,
+      "comms_pct": 56.19,
+      "low_rep_pct": 99.89,
+      "avg_quality_score": 0.7797
+    },
+    {
+      "model_id": "inkling_2_mini",
+      "game": "they_sing",
+      "total_decisions": 483,
+      "sft_kept": 306,
+      "sft_yield_pct": 63.35,
+      "json_parse_pct": 65.63,
+      "avg_legality_pct": 62.61,
+      "comms_pct": 13.66,
+      "low_rep_pct": 100.0,
+      "avg_quality_score": 0.6266
+    },
+    {
       "model_id": "nanbeige",
       "game": "ai_court",
       "total_decisions": 6,
@@ -167,12 +204,12 @@
   ],
   "file_hashes": {
     "sft/train.jsonl": {
-      "bytes": 1526113,
-      "sha256": "83b21de7d5c537a5c47129476051d3d6dbb671817a5c2a858ca45ab74e9747bb"
+      "bytes": 34811500,
+      "sha256": "901b9f44a200ba5f2037afb01d26578d5f0092383094ed8af121ed5d616ea30b"
     },
     "dpo/train.jsonl": {
-      "bytes": 1920719,
-      "sha256": "a9586d9ece7b649c2eb1a15496f22d5f4b87a2ad48ebd835d0676cf26730ad7c"
+      "bytes": 41997292,
+      "sha256": "4a1aff111d4e8eceea11ecce69d63bfcfee19e08a77636784125673fb6878c9a"
     }
   }
 }

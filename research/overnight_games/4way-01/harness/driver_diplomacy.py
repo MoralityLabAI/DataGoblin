@@ -29,13 +29,12 @@ import time
 from pathlib import Path
 from typing import Any
 
-import aiohttp
-
 AI_DIP_REPO = Path(r"E:\overnight-games-01\repos\AI_Diplomacy")
 if str(AI_DIP_REPO) not in sys.path:
     sys.path.insert(0, str(AI_DIP_REPO))
 
-from diplomacy import Game  # noqa: E402  (the pinned game checkout must be on sys.path first)
+import aiohttp
+from diplomacy import Game
 
 POWERS = ("AUSTRIA", "ENGLAND", "FRANCE", "GERMANY", "ITALY", "RUSSIA", "TURKEY")
 
@@ -87,6 +86,7 @@ def heuristic_orders(game: Game, power_name: str, rng: random.Random) -> list[st
         scored: list[tuple[int, str]] = []
         for o in opts:
             score = 0
+            parts = o.split()
             if " - " in o:
                 dest = o.split(" - ")[1].split()[0].split("/")[0]
                 if dest in SUPPLY_CENTERS and dest not in owned_centers:
@@ -123,9 +123,7 @@ def compact_board_summary(game: Game, power_name: str) -> str:
     return "\n".join(lines)
 
 
-def format_legal_orders_compact(
-    game: Game, power_name: str, max_opts_per_loc: int = 10
-) -> tuple[str, dict[str, list[str]]]:
+def format_legal_orders_compact(game: Game, power_name: str, max_opts_per_loc: int = 10) -> tuple[str, dict[str, list[str]]]:
     possible = game.get_all_possible_orders()
     orderable = game.get_orderable_locations(power_name)
     per_loc: dict[str, list[str]] = {}
@@ -166,7 +164,7 @@ def match_orders_to_legal(
     chosen: list[str] = []
     exact_hits = 0
 
-    for legal_list in per_loc.values():
+    for loc, legal_list in per_loc.items():
         if not legal_list:
             continue
         legal_upper = {o.upper(): o for o in legal_list}
@@ -295,9 +293,7 @@ async def run_diplomacy_episode(
         # Step 1: Diplomatic messaging + orders in ONE rich structured decision per active power
         # (On Movement phases, models also exchange diplomatic messages which are delivered to
         # recipients for the next phase — matching simultaneous press Diplomacy cleanly!)
-        async def decide_power(
-            power: str, phase: str, phases_played: int, phase_type: str
-        ) -> tuple[str, list[str], list[dict[str, str]], dict[str, Any] | None]:
+        async def decide_power(power: str) -> tuple[str, list[str], list[dict[str, str]], dict[str, Any] | None]:
             if not is_model_power(power):
                 return power, heuristic_orders(game, power, rng), [], None
 
@@ -310,8 +306,7 @@ async def run_diplomacy_episode(
 
             sys_prompt = (
                 f"You are {power} in Diplomacy. Play strategically to capture 18 supply centers through "
-                "alliances, negotiation, and tactical orders. Reply with valid JSON ONLY "
-                "with keys in this exact order: "
+                "alliances, negotiation, and tactical orders. Reply with valid JSON ONLY with keys in this exact order: "
                 '"orders" (array of EXACT legal order strings, one per orderable location), '
                 '"reasoning" (1-2 concise sentences), and '
                 '"messages" (array of at most 2 short objects {"to": POWER, "text": "..."} to other powers).'
@@ -321,8 +316,7 @@ async def run_diplomacy_episode(
                 f"Recent diplomatic messages to {power}:\n{in_txt}\n\n"
                 f"Your recent strategic notes:\n{diary_txt}\n\n"
                 f"Your exact legal orders by location (pick ONE per location):\n{legal_txt}\n\n"
-                'Return concise valid JSON only: {"orders": ["..."], "reasoning": "...", '
-                '"messages": [{"to": "...", "text": "..."}]}.'
+                'Return concise valid JSON only: {"orders": ["..."], "reasoning": "...", "messages": [{"to": "...", "text": "..."}]}.'
             )
             messages = [{"role": "system", "content": sys_prompt}, {"role": "user", "content": user_prompt}]
             call_seed = (seed * 1009 + phases_played * 37 + POWERS.index(power)) & 0x7FFFFFFF
@@ -388,7 +382,7 @@ async def run_diplomacy_episode(
             }
             return power, final_orders, out_msgs, record
 
-        results = await asyncio.gather(*(decide_power(p, phase, phases_played, phase_type) for p in active_powers))
+        results = await asyncio.gather(*(decide_power(p) for p in active_powers))
 
         phase_orders: dict[str, list[str]] = {}
         new_records: list[dict[str, Any]] = []
@@ -416,9 +410,7 @@ async def run_diplomacy_episode(
         game.process()
         phases_played += 1
         centers_now = {p: len(game.get_centers(p)) for p in POWERS}
-        phase_summaries.append(
-            {"phase": phase, "centers": centers_now, "orders_count": sum(len(v) for v in phase_orders.values())}
-        )
+        phase_summaries.append({"phase": phase, "centers": centers_now, "orders_count": sum(len(v) for v in phase_orders.values())})
 
     final_centers = {p: len(game.get_centers(p)) for p in POWERS}
     leader = max(POWERS, key=lambda p: final_centers[p])
@@ -480,8 +472,11 @@ async def main_async(args: argparse.Namespace) -> None:
                 break
             ep_counter += 1
             seed = args.seed_base + idx * 17
-            # In mixed mode, one in four episodes is matched vs_baseline.
-            ep_mode = ("vs_baseline" if idx % 4 == 3 else "selfplay") if args.mode == "mixed" else args.mode
+            if args.mode == "mixed":
+                # 1 in 4 episodes is matched vs_baseline for apples-to-apples competitive scoring
+                ep_mode = "vs_baseline" if (idx % 4 == 3) else "selfplay"
+            else:
+                ep_mode = args.mode
             focus = POWERS[idx % len(POWERS)] if ep_mode == "vs_baseline" else None
             try:
                 await run_diplomacy_episode(

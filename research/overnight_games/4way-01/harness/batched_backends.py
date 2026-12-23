@@ -147,9 +147,7 @@ def _aleph_block_forward_batched(
     return x + block.down(F.silu(block.gate(z)) * block.up(z)), present
 
 
-def _load_aleph_v2_lowram(
-    ckpt_dir: Path, *, device: str = "cuda", verify_shards: bool = False
-) -> tuple[mb.AlephA1B, dict[str, Any]]:
+def _load_aleph_v2_lowram(ckpt_dir: Path, *, device: str = "cuda", verify_shards: bool = False) -> tuple[mb.AlephA1B, dict[str, Any]]:
     """Load exact Aleph-A-1B v2 directly to CUDA BF16 via meta-device init (saves ~4 GiB host RAM)."""
     manifest_path = ckpt_dir / "manifest.json"
     manifest_sha = mb.sha256_file(manifest_path)
@@ -157,10 +155,7 @@ def _load_aleph_v2_lowram(
         raise ValueError(f"Aleph manifest SHA-256 mismatch: {manifest_sha}")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     clocks = manifest.get("clocks", {})
-    if (
-        clocks.get("global_step") != mb.ALEPH_EXPECTED_GLOBAL_STEP
-        or clocks.get("absolute_positions") != mb.ALEPH_EXPECTED_POSITIONS
-    ):
+    if clocks.get("global_step") != mb.ALEPH_EXPECTED_GLOBAL_STEP or clocks.get("absolute_positions") != mb.ALEPH_EXPECTED_POSITIONS:
         raise ValueError(f"Aleph clock mismatch: {clocks}")
 
     with torch.device("meta"):
@@ -181,8 +176,7 @@ def _load_aleph_v2_lowram(
         parent: Any = model
         for p in parts[:-1]:
             parent = parent[int(p)] if p.isdigit() else getattr(parent, p)
-        param = nn.Parameter(w.to(device=target_device, dtype=torch.bfloat16).contiguous(), requires_grad=False)
-        setattr(parent, parts[-1], param)
+        setattr(parent, parts[-1], nn.Parameter(w.to(device=target_device, dtype=torch.bfloat16).contiguous(), requires_grad=False))
         total_params += w.numel()
         del payload, w
     model.eval()
@@ -698,9 +692,7 @@ class BatchedBasilBackend:
 class BatchedHFOffloadBackend:
     """Batched native BF16 wrapper for Dory1.0-4B-BF16 and Nanbeige4.3-3B."""
 
-    def __init__(
-        self, model_id: str, *, exec_mode: str = "accelerate_cpu_offload", verify_weights: bool = True
-    ) -> None:
+    def __init__(self, model_id: str, *, exec_mode: str = "accelerate_cpu_offload", verify_weights: bool = True) -> None:
         if model_id not in ("dory", "nanbeige"):
             raise ValueError(f"Expected dory or nanbeige, got {model_id}")
         self.model_id = model_id
