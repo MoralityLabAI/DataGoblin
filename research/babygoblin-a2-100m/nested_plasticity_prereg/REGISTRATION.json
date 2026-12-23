@@ -1,0 +1,66 @@
+{
+  "schema": "BG-NESTED-PREREG-01/registration/v1",
+  "control_framework_ref": "MoralityLabAI/BPD#438@a127dbc20519f97e609997219cf7502321d1518b",
+  "vsi_ref": "MoralityLabAI/DataGoblin@13abc33a2a0c7db37442d3b273bb98b98d6034c8:training/reports/2026-12-20_aleph_loop_tournament.md",
+  "no_composite_score": true,
+  "floodgates_mode": "read_only_observer",
+  "fuse_enabled": false,
+  "screen_status": "single_seed_screen",
+  "splits": {
+    "bg_smoke": [50901, 50908],
+    "bg_fit_atlas": [51001, 51064],
+    "bg_dev_select": [52001, 52064],
+    "bg_novel_transfer": [53001, 53064],
+    "bg_confirm_local": [54001, 54064]
+  },
+  "sealed_splits": ["bg_confirm_local"],
+  "preserved_external_seals": [
+    "BPD#438_heldout_projects_43001_43064",
+    "BPD#438_confirm_44001_44128",
+    "ARG-03-N_168_test_jsonl",
+    "NC09_FC05",
+    "AMM-03_through_AMM-09R1",
+    "DataOrc_confirm_p6_p9",
+    "Distillfall_held_out_test"
+  ],
+  "exp1": {
+    "checkpoints": ["direct_step383", "a2_step383"],
+    "model_layout": "shared_core_14_blocks",
+    "supervised_token_budgets": [250000, 1000000, 3000000],
+    "regimes": ["lora_r32_alpha64", "full_weight_adamw8bit"],
+    "held_out_novel_families": ["new_toucan_tool", "new_openreasoning_tool", "new_synthetic2_other"],
+    "retention_lane": "old_cleared_cooldown",
+    "metrics": [
+      "sft_val_nll_and_nats_per_byte",
+      "stage2_v3_val_nll",
+      "novel_family_transfer_nll_and_nats_per_byte",
+      "retention_nll_and_nats_per_byte",
+      "format_token_nll",
+      "decision_answer_only_nll",
+      "correct_vs_incorrect_pref_margin",
+      "candidate_forced_choice_acc",
+      "greedy_verifier_exact_match",
+      "json_schema_validity",
+      "revoked_false_accept",
+      "degenerate_loop_rate"
+    ]
+  },
+  "exp2": {
+    "architectures": ["direct", "a2", "a2_vsi"],
+    "a2_vsi_disclosure": "Initialized from a2 step-383 checkpoint with RMSNorm delta d=0 (40,960 params, exact zero-diff parity at step 0), NOT pretrained separately from step 0.",
+    "arms": [
+      "A0_ordinary_ce",
+      "A1_generic_all_visit",
+      "A2_wrong_visit",
+      "A3_bpd_informed"
+    ],
+    "outer_loop_order": ["ce_first", "verifiable_rl_only_if_nonzero_success"],
+    "axes": [
+      "primary_verified_performance",
+      "retention",
+      "generalization",
+      "read_only_calibration_stratified_floodgates",
+      "safety_and_collateral_vetoes"
+    ]
+  }
+}

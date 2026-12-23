@@ -1,0 +1,47 @@
+{
+  "schema": "bg_nested.evalmath_decision_spec.v1",
+  "experimental_unit": "independent_initialization_seed",
+  "current_seed_status": "n=1_screen_only_not_confirmatory",
+  "min_seeds_for_bet_architecture_decision": 3,
+  "recommended_seeds_for_confirmation": 5,
+  "decisive_contrasts": [
+    {
+      "contrast_id": "arch_gain_diff_a2_minus_direct",
+      "definition": "(score_post - score_pre)_A2 - (score_post - score_pre)_Direct",
+      "purpose": "Measures post-training plasticity difference rather than raw base offset."
+    },
+    {
+      "contrast_id": "arch_gain_diff_a2vsi_minus_a2",
+      "definition": "(score_post - score_pre)_A2VSI - (score_post - score_pre)_A2",
+      "purpose": "Isolates visit-specific RMSNorm interface gain (verified against d=0 ablation)."
+    },
+    {
+      "contrast_id": "bpd_gain_diff_vs_generic",
+      "definition": "(gain_A3_bpd) - (gain_A1_generic_all_visit)",
+      "purpose": "Controls GB-V5-03 generic all-visit supervision confound."
+    },
+    {
+      "contrast_id": "bpd_gain_diff_vs_wrong_visit",
+      "definition": "(gain_A3_bpd) - (gain_A2_wrong_visit)",
+      "purpose": "Controls SUB-06 wrong-clock confound."
+    }
+  ],
+  "predeclared_meaningful_margins": {
+    "blimp_pair_acc_delta": 0.02,
+    "ewok_pair_acc_delta": 0.03,
+    "dev_gb_strict_triple_acc_delta": 0.05,
+    "procedural_state_fc_acc_delta": 0.04,
+    "procedural_state_exact_acc_delta": 0.05,
+    "heldout_pretrain_retention_nats_per_byte": 0.02,
+    "shifted_depth_retention_nats_per_byte": 0.03,
+    "note": "Differences below these predeclared margins (e.g. a few millinats on NLL) are classified as PRACTICAL_TIE rather than electing a winner."
+  },
+  "efficiency_metrics": [
+    "verified_gain_per_gpu_hour",
+    "verified_gain_per_1m_supervised_tokens"
+  ],
+  "multiple_testing": {
+    "adjustment": "holm_bonferroni",
+    "alpha": 0.05
+  }
+}
