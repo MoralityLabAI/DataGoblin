@@ -336,6 +336,116 @@ def _load_zip10m_batches(
     return train_batches, ret_full, corpus_sha
 
 
+class PackedCorpusBatchSequence:
+    """Memory-compact (~2.125 B/tok) sequence of pre-packed (x, y) microbatches decoded on the fly."""
+
+    SENTINEL_IGNORE = 65535
+
+    def __init__(
+        self,
+        input_ids: np.ndarray,
+        mask_bits: np.ndarray,
+        last_target: np.ndarray,
+        *,
+        batch_size: int,
+    ) -> None:
+        self.input_ids = np.ascontiguousarray(input_ids, dtype=np.uint16)
+        self.mask_bits = np.ascontiguousarray(mask_bits, dtype=np.uint8)
+        self.last_target = np.ascontiguousarray(last_target, dtype=np.uint16)
+        self.batch_size = int(batch_size)
+        self.seq_len = int(self.input_ids.shape[1])
+        self.n_batches = int(self.input_ids.shape[0] // self.batch_size)
+
+    def __len__(self) -> int:
+        return self.n_batches
+
+    def _decode_batch(self, idx: int) -> tuple[torch.Tensor, torch.Tensor]:
+        if idx < 0:
+            idx += self.n_batches
+        if idx < 0 or idx >= self.n_batches:
+            raise IndexError(idx)
+        s = idx * self.batch_size
+        e = s + self.batch_size
+        x_np = self.input_ids[s:e].astype(np.int64)
+        m_np = np.unpackbits(self.mask_bits[s:e], axis=1)[:, : self.seq_len].astype(bool)
+        y_np = np.full((self.batch_size, self.seq_len), -100, dtype=np.int64)
+        y_np[:, :-1] = np.where(m_np[:, :-1], x_np[:, 1:], -100)
+        lt = self.last_target[s:e]
+        last_valid = m_np[:, -1] & (lt != self.SENTINEL_IGNORE)
+        if np.any(last_valid):
+            y_np[last_valid, -1] = lt[last_valid].astype(np.int64)
+        return torch.from_numpy(x_np), torch.from_numpy(y_np)
+
+    def __getitem__(self, key: int | slice) -> Any:
+        if isinstance(key, slice):
+            return [self._decode_batch(i) for i in range(*key.indices(self.n_batches))]
+        return self._decode_batch(int(key))
+
+
+def _load_packed_corpus_npz(
+    npz_path: Path,
+    enc: TextEncoder,
+    *,
+    max_tokens: int,
+    batch_size: int,
+    seq_len: int,
+    reserve_retention: bool = True,
+) -> tuple[PackedCorpusBatchSequence, list[tuple[torch.Tensor, torch.Tensor, int]], str]:
+    """Load pre-verified compact packed binary corpus (e.g. 60M Aleph-10M + stage_100m)."""
+    t0 = time.monotonic()
+    arr = np.load(npz_path, allow_pickle=False)
+    meta = json.loads(str(arr["meta_json"].item()))
+    expected_tok_sha = str(meta.get("tokenizer_sha256", SMOLLM2_TOKENIZER_SHA256))
+    if enc.tokenizer_sha256 != expected_tok_sha:
+        raise ValueError(f"Tokenizer SHA mismatch: encoder={enc.tokenizer_sha256} != corpus={expected_tok_sha}")
+    input_ids = arr["input_ids"]
+    mask_bits = arr["mask_bits"]
+    last_target = arr["last_target"]
+    if int(input_ids.shape[1]) != int(seq_len):
+        raise ValueError(f"Packed corpus seq_len={input_ids.shape[1]} != requested seq_len={seq_len}")
+
+    total_packs = int(input_ids.shape[0])
+    n_packs = total_packs if max_tokens <= 0 else min(total_packs, int(max_tokens // seq_len))
+    if reserve_retention and n_packs > 32:
+        ret_n = min(16, max(batch_size, n_packs // 50))
+        tr_packs = ((n_packs - ret_n) // batch_size) * batch_size
+        ret_slice = slice(tr_packs, tr_packs + (ret_n // batch_size) * batch_size)
+    else:
+        tr_packs = (n_packs // batch_size) * batch_size
+        ret_start = max(0, tr_packs - batch_size * 4)
+        ret_slice = slice(ret_start, tr_packs)
+    if tr_packs < batch_size:
+        raise ValueError(f"Packed corpus has too few packs ({total_packs}) for batch_size={batch_size}")
+
+    tr_ids = np.ascontiguousarray(input_ids[:tr_packs], dtype=np.uint16)
+    tr_msk = np.ascontiguousarray(mask_bits[:tr_packs], dtype=np.uint8)
+    tr_lt = np.ascontiguousarray(last_target[:tr_packs], dtype=np.uint16)
+
+    h = hashlib.sha256()
+    h.update(tr_ids.tobytes())
+    h.update(tr_msk.tobytes())
+    h.update(tr_lt.tobytes())
+    corpus_sha = h.hexdigest()
+
+    train_seq = PackedCorpusBatchSequence(tr_ids, tr_msk, tr_lt, batch_size=batch_size)
+    ret_seq = PackedCorpusBatchSequence(
+        input_ids[ret_slice], mask_bits[ret_slice], last_target[ret_slice], batch_size=batch_size
+    )
+    ret_batches: list[tuple[torch.Tensor, torch.Tensor, int]] = []
+    for ri in range(len(ret_seq)):
+        rx, ry = ret_seq[ri]
+        valid_tids = [int(v) for v in ry.reshape(-1).tolist() if v != -100]
+        n_bytes = len(enc.decode(valid_tids).encode("utf-8")) if valid_tids else 0
+        ret_batches.append((rx, ry, n_bytes))
+
+    print(
+        f"[packed_npz] loaded {tr_packs:,} packs ({tr_packs * seq_len:,} pos, {len(train_seq):,} microbatches, "
+        f"sha={corpus_sha[:12]}) in {time.monotonic() - t0:.2f}s",
+        flush=True,
+    )
+    return train_seq, ret_batches, corpus_sha
+
+
 def _load_retention_npz(npz_path: Path, enc: TextEncoder, *, batch_size: int = 2, max_packs: int = 16) -> list[tuple[torch.Tensor, torch.Tensor, int]]:
     arr = np.load(npz_path)
     inp_arr = arr["input_ids"][:max_packs]
@@ -732,7 +842,7 @@ def _render_markdown_report(summary: dict[str, Any]) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--mode", choices=("smoke", "zip10m"), default="smoke")
+    p.add_argument("--mode", choices=("smoke", "zip10m", "packed_npz"), default="smoke")
     p.add_argument("--preset", default="tiny_smoke", help="Model preset: tiny_smoke, micro_cal, 57m_bet, 100m_param, 1b_aleph")
     p.add_argument("--seeds", default="20261223,20261224", help="Comma-separated paired initialization seeds")
     p.add_argument("--arms", default=",".join(ARM_NAMES), help="Comma-separated subset of tournament arms")
@@ -742,12 +852,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--grad-ckpt", action="store_true")
     p.add_argument("--tokenizer-path", type=Path, default=None)
     p.add_argument("--zip10m-path", type=Path, default=None)
+    p.add_argument("--packed-corpus-npz", type=Path, default=None)
     p.add_argument("--retention-npz", type=Path, default=None)
     p.add_argument("--dev-panel-dir", type=Path, default=None)
     p.add_argument("--blimp-ewok-json", type=Path, default=None)
     p.add_argument("--evalmath-root", type=Path, default=None)
     p.add_argument("--pretrain-steps", type=int, default=20)
-    p.add_argument("--pretrain-tokens", type=int, default=10_000_000, help="Used in zip10m mode")
+    p.add_argument("--pretrain-tokens", type=int, default=10_000_000, help="Token cap in zip10m/packed_npz mode (0=all)")
     p.add_argument("--batch-size", type=int, default=2)
     p.add_argument("--grad-accum", type=int, default=1)
     p.add_argument("--seq-len", type=int, default=128)
@@ -794,6 +905,17 @@ def main(argv: list[str] | None = None) -> int:
     if args.mode == "smoke":
         pretrain_batches, retention_batches, corpus_sha = _build_smoke_corpus(
             enc, n_pretrain_steps=args.pretrain_steps, batch_size=args.batch_size, seq_len=args.seq_len
+        )
+    elif args.mode == "packed_npz":
+        if args.packed_corpus_npz is None or not args.packed_corpus_npz.is_file():
+            raise FileNotFoundError("--packed-corpus-npz required for packed_npz mode")
+        pretrain_batches, retention_batches, corpus_sha = _load_packed_corpus_npz(
+            args.packed_corpus_npz,
+            enc,
+            max_tokens=args.pretrain_tokens,
+            batch_size=args.batch_size,
+            seq_len=args.seq_len,
+            reserve_retention=(args.retention_npz is None),
         )
     else:
         if args.zip10m_path is None or not args.zip10m_path.is_file():

@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Straight-through Silico GPU entrypoint for the 7-Arm Nested Meta-Coda 100M Tournament (10M shard).
+# Straight-through Silico GPU entrypoint for the 7-Arm Nested Meta-Coda 100M Tournament (60M shard, ~step 209).
 # Runs parallel round-robin across all 7 arms x 2 paired seeds (14 cells) with identical effective
 # batch size (32,768 tok/step), auto-tuned to GPU VRAM tier (7x concurrent on H100/A100 80GB,
-# 4x on 48GB, 3x on 40GB, 2x on 24GB), under a hard wall-clock timeout (~0.15-0.20 H100-h).
+# 4x on 48GB, 3x on 40GB, 2x on 24GB), under a hard wall-clock timeout (~0.75-1.10 H100-h for 60M x 14).
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOURN_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 MODE="gpu"
-HARD_LIMIT_S="${HARD_LIMIT_S:-2700}"
+HARD_LIMIT_S="${HARD_LIMIT_S:-5400}"
 WORKERS="auto"
+PRETRAIN_TOKENS="${NMC_PRETRAIN_TOKENS:-60000000}"
 SEEDS="${NMC_SEEDS:-20261223,20261224}"
 ARMS="${NMC_ARMS:-direct,a2,flat_matched,nested_ce,nested_generic_aux,nested_bpd_metacoda,nested_shuffled_credit}"
 DATA_DIR="${NMC_DATA_DIR:-/inputs/nmc_data}"
@@ -29,6 +30,8 @@ while [[ $# -gt 0 ]]; do
       HARD_LIMIT_S="$2"; shift 2 ;;
     --workers)
       WORKERS="$2"; shift 2 ;;
+    --pretrain-tokens)
+      PRETRAIN_TOKENS="$2"; shift 2 ;;
     --seeds)
       SEEDS="$2"; shift 2 ;;
     --arms)
@@ -219,7 +222,7 @@ PY
 )
 echo "[tuning] workers=$AUTO_WORKERS batch_size=$BATCH_SIZE grad_accum=$GRAD_ACCUM (eff=32,768 tok/step, hard_limit=${HARD_LIMIT_S}s)"
 
-echo "[3/5] Validating 10M data pack against INPUTS.lock.json (fail-closed)..."
+echo "[3/5] Validating 60M data pack against INPUTS.lock.json (fail-closed)..."
 VAL_ARGS=(
   --lock "$SCRIPT_DIR/INPUTS.lock.json"
   --data-dir "$DATA_DIR"
@@ -239,18 +242,20 @@ mapfile -t _RESOLVED_INPUTS < <(
 import json, sys
 d = json.loads(open(sys.argv[1], encoding="utf-8").read())
 rp = d["resolved_paths"]
-for k in ("tokenizer_path", "zip10m_path", "retention_npz", "blimp_ewok_json", "dev_panel_dir"):
-    print(rp[k])
+for k in ("corpus_mode", "tokenizer_path", "packed_corpus_npz", "zip10m_path", "retention_npz", "blimp_ewok_json", "dev_panel_dir"):
+    print(rp.get(k, ""))
 PY
 )
-TOKENIZER_PATH="${_RESOLVED_INPUTS[0]}"
-ZIP10M_PATH="${_RESOLVED_INPUTS[1]}"
-RETENTION_NPZ="${_RESOLVED_INPUTS[2]}"
-BLIMP_EWOK_JSON="${_RESOLVED_INPUTS[3]}"
-DEV_PANEL_DIR="${_RESOLVED_INPUTS[4]}"
-echo "[inputs] Verified bit-exact -> $ZIP10M_PATH"
+CORPUS_MODE="${_RESOLVED_INPUTS[0]}"
+TOKENIZER_PATH="${_RESOLVED_INPUTS[1]}"
+PACKED_CORPUS_NPZ="${_RESOLVED_INPUTS[2]}"
+ZIP10M_PATH="${_RESOLVED_INPUTS[3]}"
+RETENTION_NPZ="${_RESOLVED_INPUTS[4]}"
+BLIMP_EWOK_JSON="${_RESOLVED_INPUTS[5]}"
+DEV_PANEL_DIR="${_RESOLVED_INPUTS[6]}"
+echo "[inputs] Verified bit-exact (mode=$CORPUS_MODE, pretrain_tokens=$PRETRAIN_TOKENS) -> ${PACKED_CORPUS_NPZ:-$ZIP10M_PATH}"
 
-echo "[4/5] Launching ${AUTO_WORKERS}x parallel round-robin 7-arm 10M tournament (hard timeout ${HARD_LIMIT_S}s)..."
+echo "[4/5] Launching ${AUTO_WORKERS}x parallel round-robin 7-arm tournament (tokens=${PRETRAIN_TOKENS}, hard timeout ${HARD_LIMIT_S}s)..."
 ORCH_CMD=(
   "$PYTHON_BIN" -u "$TOURN_ROOT/run_parallel_round_robin.py"
   --workers "$AUTO_WORKERS"
@@ -261,7 +266,7 @@ ORCH_CMD=(
   --batch-size "$BATCH_SIZE"
   --grad-accum "$GRAD_ACCUM"
   --seq-len 2048
-  --pretrain-tokens 10000000
+  --pretrain-tokens "$PRETRAIN_TOKENS"
   --lr-pretrain 6e-4
   --lr-sft 1.5e-4
   --sft-roots 96
@@ -269,7 +274,6 @@ ORCH_CMD=(
   --eval-split nmc_dev_pilot
   --eval-roots 96
   --tokenizer-path "$TOKENIZER_PATH"
-  --zip10m-path "$ZIP10M_PATH"
   --retention-npz "$RETENTION_NPZ"
   --dev-panel-dir "$DEV_PANEL_DIR"
   --blimp-ewok-json "$BLIMP_EWOK_JSON"
@@ -278,6 +282,11 @@ ORCH_CMD=(
   --inner-depths 1,2,3
   --out-dir "$ARTIFACTS_DIR"
 )
+if [[ "$CORPUS_MODE" == "packed_npz" ]]; then
+  ORCH_CMD+=(--packed-corpus-npz "$PACKED_CORPUS_NPZ")
+else
+  ORCH_CMD+=(--zip10m-path "$ZIP10M_PATH")
+fi
 if [[ "$SAVE_CHECKPOINTS" == "1" ]]; then
   ORCH_CMD+=(--save-checkpoints)
 fi
@@ -294,7 +303,7 @@ if [[ "$RUN_RC" -eq 124 ]]; then
   echo "[timeout] Hard cap (${HARD_LIMIT_S}s) reached; preserving completed seeds and aggregating..." >&2
 fi
 
-echo "[5/5] Writing artifact SHA256SUMS.json and packaging nmc_10m_silico_results.tar.gz..."
+echo "[5/5] Writing artifact SHA256SUMS.json and packaging nmc_60m_silico_results.tar.gz..."
 "$PYTHON_BIN" - "$ARTIFACTS_DIR" "$RUN_RC" <<'PY'
 import hashlib, json, sys, tarfile
 from pathlib import Path
@@ -307,7 +316,7 @@ for p in sorted(art.rglob("*")):
     if not p.is_file():
         continue
     rel = p.relative_to(art).as_posix()
-    if rel in ("SHA256SUMS.json", "nmc_10m_silico_results.tar.gz") or rel.endswith(".pt"):
+    if rel in ("SHA256SUMS.json", "nmc_60m_silico_results.tar.gz") or rel.endswith(".pt"):
         continue
     sums[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
     files_to_bundle.append((p, rel))
@@ -319,7 +328,7 @@ manifest_path.write_text(
 )
 files_to_bundle.append((manifest_path, "SHA256SUMS.json"))
 
-bundle_path = art / "nmc_10m_silico_results.tar.gz"
+bundle_path = art / "nmc_60m_silico_results.tar.gz"
 with tarfile.open(bundle_path, "w:gz") as tf:
     for src, rel in files_to_bundle:
         tf.add(src, arcname=rel)

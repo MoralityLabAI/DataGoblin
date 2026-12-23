@@ -1,11 +1,11 @@
-"""Fail-closed input staging and SHA-256 verifier for the NMC-100M Silico 10M tournament.
+"""Fail-closed input staging and SHA-256 verifier for the NMC-100M Silico 60M/10M tournament.
 
-Resolves the verified 10M data pack (tokenizer, Aleph-10M-replacement-v2.zip, retention npz,
+Resolves the verified data pack (tokenizer, pre-packed 60M corpus or 10M zip, retention npz,
 BLiMP/EWoK JSON, and 4-lane dev_panel) via one of three routes without ever leaking tokens:
   1. Pre-unpacked directory at `--data-dir` (or `/inputs/nmc_data`) -> verifies every file SHA-256.
   2. Pre-staged tarball (`--tarball`, `<data-dir>/<tarball>`, or `/inputs/<tarball>`) -> verifies
      tarball SHA-256, safely extracts into a writable directory, and verifies every unpacked file.
-  3. `--auto-fetch` from private HF dataset `AlephFunk/nmc-10m-silico-data-v1` using `HF_TOKEN` /
+  3. `--auto-fetch` from private HF dataset pinned in `INPUTS.lock.json` using `HF_TOKEN` /
      `HUGGING_FACE_HUB_TOKEN` / `~/.cache/huggingface/token` -> verifies tarball & unpacked files.
 
 Never substitutes synthetic data or skips hashes. Exits 0 on bit-exact verification, 2 on missing
@@ -153,7 +153,7 @@ def _download_tarball_from_hf(repo_id: str, filename: str, dest_tar: Path) -> Pa
     except urllib.error.HTTPError as exc:
         raise RuntimeError(
             f"HTTP {exc.code} downloading {repo_id}/{filename}. "
-            "Set HF_TOKEN with read access to AlephFunk/nmc-10m-silico-data-v1 or mount /inputs/nmc_data."
+            f"Set HF_TOKEN with read access to {repo_id} or mount /inputs/nmc_data."
         ) from exc
     return dest_tar
 
@@ -259,13 +259,23 @@ def main(argv: list[str] | None = None) -> int:
 
 def _resolved_paths(data_dir: Path) -> dict[str, str]:
     base = data_dir.resolve()
-    return {
+    packed = base / "nmc_60m_packed.npz"
+    zip10m = base / "Aleph-10M-replacement-v2.zip"
+    out = {
         "tokenizer_path": str(base / "tokenizer.json"),
-        "zip10m_path": str(base / "Aleph-10M-replacement-v2.zip"),
         "retention_npz": str(base / "exp1_retention_cooldown.npz"),
         "blimp_ewok_json": str(base / "babylm_blimp_ewok.json"),
         "dev_panel_dir": str(base / "dev_panel"),
     }
+    if packed.is_file():
+        out["corpus_mode"] = "packed_npz"
+        out["packed_corpus_npz"] = str(packed)
+        out["zip10m_path"] = ""
+    else:
+        out["corpus_mode"] = "zip10m"
+        out["packed_corpus_npz"] = ""
+        out["zip10m_path"] = str(zip10m)
+    return out
 
 
 def _finish(report: dict[str, Any], json_out: Path | None, rc: int) -> int:

@@ -288,3 +288,53 @@ def test_end_to_end_smoke_all_seven_arms(tmp_path: Path) -> None:
         if cell["family"] == "nested":
             assert cell["step0_nested_parity_max_diff"] == 0.0
             assert cell["eval_post_sft"]["metacoda_observability"]["has_metacoda"] is True
+
+
+def test_packed_corpus_npz_lossless_roundtrip_and_slicing(tmp_path: Path) -> None:
+    import numpy as np
+    import run_tournament
+
+    enc = build_text_encoder(None)  # byte-256 encoder for unit test
+    n_packs, seq_len = 8, 32
+    rng = np.random.default_rng(20261223)
+    x_raw = rng.integers(0, 256, size=(n_packs, seq_len), dtype=np.uint16)
+    mask_raw = rng.integers(0, 2, size=(n_packs, seq_len), dtype=np.uint8)
+    mask_raw[:, 0] = 0
+    lt_raw = np.full((n_packs,), 65535, dtype=np.uint16)
+    lt_raw[0] = 42
+    mask_raw[0, -1] = 1
+    mask_bits = np.packbits(mask_raw, axis=1)
+
+    meta = {
+        "schema": "NMC-100M-PREREG-01/packed_corpus_npz/v1",
+        "tokenizer_sha256": enc.tokenizer_sha256,
+        "vocab_size": enc.vocab_size,
+        "seq_len": seq_len,
+    }
+    npz_path = tmp_path / "mini_packed.npz"
+    np.savez_compressed(
+        npz_path,
+        input_ids=x_raw,
+        mask_bits=mask_bits,
+        last_target=lt_raw,
+        meta_json=np.asarray(json.dumps(meta), dtype=np.str_),
+    )
+    seq, ret, sha1 = run_tournament._load_packed_corpus_npz(
+        npz_path, enc, max_tokens=6 * seq_len, batch_size=2, seq_len=seq_len, reserve_retention=False
+    )
+    seq2, _, sha2 = run_tournament._load_packed_corpus_npz(
+        npz_path, enc, max_tokens=6 * seq_len, batch_size=2, seq_len=seq_len, reserve_retention=False
+    )
+    assert len(seq) == 3
+    assert sha1 == sha2
+    assert len(ret) >= 1
+    bx, by = seq[0]
+    assert bx.shape == (2, seq_len) and by.shape == (2, seq_len)
+    assert torch.equal(bx[0], torch.from_numpy(x_raw[0].astype(np.int64)))
+    assert int(by[0, -1].item()) == 42
+    for t in range(seq_len - 1):
+        expected = int(x_raw[0, t + 1]) if mask_raw[0, t] else -100
+        assert int(by[0, t].item()) == expected
+    sliced = seq[0:2]
+    assert len(sliced) == 2
+

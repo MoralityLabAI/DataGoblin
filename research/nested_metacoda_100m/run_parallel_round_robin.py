@@ -50,7 +50,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--eval-split", default="nmc_dev_pilot")
     p.add_argument("--eval-roots", type=int, default=96)
     p.add_argument("--tokenizer-path", type=Path, required=True)
-    p.add_argument("--zip10m-path", type=Path, required=True)
+    p.add_argument("--zip10m-path", type=Path, default=None)
+    p.add_argument("--packed-corpus-npz", type=Path, default=None)
     p.add_argument("--retention-npz", type=Path, default=None)
     p.add_argument("--dev-panel-dir", type=Path, default=None)
     p.add_argument("--blimp-ewok-json", type=Path, default=None)
@@ -68,17 +69,22 @@ def main(argv: list[str] | None = None) -> int:
     seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
     arms = [a.strip() for a in args.arms.split(",") if a.strip()]
 
+    use_packed = args.packed_corpus_npz is not None
+    if not use_packed and args.zip10m_path is None:
+        raise ValueError("Provide either --packed-corpus-npz or --zip10m-path")
+
     # Step 1: Pre-pack verified 10M shard cache ONCE before spawning parallel workers (zero race!)
-    enc = build_text_encoder(args.tokenizer_path)
-    _load_zip10m_batches(
-        args.zip10m_path,
-        enc,
-        max_tokens=args.pretrain_tokens,
-        batch_size=args.batch_size,
-        seq_len=args.seq_len,
-        reserve_retention=(args.retention_npz is None),
-        cache_path=args.out_dir / "zip10m_packed_cache.pt",
-    )
+    if not use_packed:
+        enc = build_text_encoder(args.tokenizer_path)
+        _load_zip10m_batches(
+            args.zip10m_path,
+            enc,
+            max_tokens=args.pretrain_tokens,
+            batch_size=args.batch_size,
+            seq_len=args.seq_len,
+            reserve_retention=(args.retention_npz is None),
+            cache_path=args.out_dir / "zip10m_packed_cache.pt",
+        )
 
     # Round-robin queue: all 7 arms of seed 0 first, then all 7 arms of seed 1, etc.
     queue: deque[tuple[int, str]] = deque()
@@ -91,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
             sys.executable,
             "-u",
             str(HERE / "run_tournament.py"),
-            "--mode", "zip10m",
+            "--mode", "packed_npz" if use_packed else "zip10m",
             "--preset", args.preset,
             "--device", "cuda",
             "--dtype", "bf16",
@@ -107,11 +113,14 @@ def main(argv: list[str] | None = None) -> int:
             "--eval-split", args.eval_split,
             "--eval-roots", str(args.eval_roots),
             "--tokenizer-path", str(args.tokenizer_path),
-            "--zip10m-path", str(args.zip10m_path),
             "--outer-depths", args.outer_depths,
             "--inner-depths", args.inner_depths,
             "--out-dir", str(args.out_dir),
         ]
+        if use_packed:
+            cmd.extend(["--packed-corpus-npz", str(args.packed_corpus_npz)])
+        else:
+            cmd.extend(["--zip10m-path", str(args.zip10m_path)])
         if args.retention_npz is not None:
             cmd.extend(["--retention-npz", str(args.retention_npz)])
         if args.dev_panel_dir is not None:

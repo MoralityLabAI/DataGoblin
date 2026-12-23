@@ -22,15 +22,17 @@ import validate_silico_inputs as vsi  # noqa: E402
 
 def test_inputs_lock_schema_and_posix_paths() -> None:
     lock = json.loads((SILICO_DIR / "INPUTS.lock.json").read_text(encoding="utf-8"))
-    assert lock["schema"] == "NMC-100M-PREREG-01/silico_inputs_lock/v1"
-    assert lock["hf_dataset_repo"] == "AlephFunk/nmc-10m-silico-data-v1"
+    assert lock["schema"] == "NMC-100M-PREREG-01/silico_inputs_lock/v2"
+    assert lock["hf_dataset_repo"] == "AlephFunk/nmc-60m-silico-data-v1"
     assert lock["hf_dataset_private"] is True
-    assert lock["tarball"]["bytes"] > 30_000_000
+    assert lock["corpus_mode"] == "packed60m"
+    assert lock["corpus_summary"]["total_positions"] >= 60_000_000
+    assert lock["tarball"]["bytes"] > 50_000_000
     assert len(lock["tarball"]["sha256"]) == 64
 
     required_keys = {
         "tokenizer.json",
-        "Aleph-10M-replacement-v2.zip",
+        "nmc_60m_packed.npz",
         "exp1_retention_cooldown.npz",
         "babylm_blimp_ewok.json",
         "dev_panel/dev_index.json",

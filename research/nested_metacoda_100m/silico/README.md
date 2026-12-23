@@ -1,28 +1,29 @@
-# NMC-100M Silico Launch Kit (10M Shard Screening)
+# NMC-100M Silico Launch Kit (60M Shard / ~Step 209 Screening)
 
-Minimal-RU, straight-through Docker + Bash runner for the 7-arm Nested Meta-Coda 100M architecture tournament (`NMC-100M-PREREG-01`) on the verified `10,000,000`-position shard (`Aleph-10M-replacement-v2.zip`).
+Minimal-RU, straight-through Docker + Bash runner for the 7-arm Nested Meta-Coda 100M architecture tournament (`NMC-100M-PREREG-01`) on the verified **60M-token** pre-packed corpus (`Aleph-10M-replacement-v2.zip` + `stage_100m` `groups 1..209`, every group SHA-256 verified bit-exact against `stage_100m/REPLAY.json`).
 
-## Why RU Burn Is Tiny
+## Why 60M Tokens + 7× H100 Parallel Is the Sweet Spot
 
-- **Zero model weight downloads:** Trains 100.8M-param models from scratch using a single `36.7 MB` SHA-256 locked data pack (`AlephFunk/nmc-10m-silico-data-v1`).
+- **Past the 10M–12M transient flip:** BabyGoblin Direct vs A2 flipped sign between step 47 (`12.1M`) and step 383 (`100M`), whereas by ~60M tokens (~step 209 of `stage_100m`), training loss is already down in the ~4.5–4.7 range.
+- **Zero model weight downloads & zero runtime tokenization:** Trains 100.8M-param models from scratch from a single compact `uint16 + packbits` binary pack (`AlephFunk/nmc-60m-silico-data-v1`, ~130 MB host RAM per worker, < 1 GB across all 7 workers).
 - **7× parallel round-robin on 1× H100 80GB (all 7 arms concurrent, 2 waves for 14 cells):** Automatically scales `workers`, `batch_size`, and `grad_accum` to GPU VRAM while keeping effective batch size fixed at `32,768` tok/step across every GPU tier (`PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`, 2s staggered launch, CPU thread capping):
 
-| GPU Tier | VRAM | Auto Workers | Microbatch × Accum | Est. Peak Total VRAM | Est. Wall Time (14 cells) | Est. GPU-h |
+| GPU Tier | VRAM | Auto Workers | Microbatch × Accum | Est. Peak Total VRAM | Est. Wall Time (14 cells × 60M) | Est. GPU-h |
 |---|---:|---:|---:|---:|---:|---:|
-| **H100 (recommended)** | 80 GB | **7** | 4 × 4 | ~52–58 GB | ~8–12 min | **~0.14–0.20** |
-| A100 80G | 80 GB | 7 | 4 × 4 | ~52–58 GB | ~14–19 min | ~0.23–0.32 |
-| L40S | 48 GB | 4 | 4 × 4 | ~31–35 GB | ~18–25 min | ~0.30–0.42 |
-| A100 40G | 40 GB | 3 | 4 × 4 | ~24–27 GB | ~18–24 min | ~0.30–0.40 |
-| L4 / A10G | 24 GB | 2 | 2 × 8 | ~11–13 GB | ~35–42 min | ~0.58–0.70 |
+| **H100 (recommended)** | 80 GB | **7** | 4 × 4 | ~52–58 GB | ~45–65 min | **~0.75–1.08** |
+| A100 80G | 80 GB | 7 | 4 × 4 | ~52–58 GB | ~75–100 min | ~1.25–1.67 |
+| L40S | 48 GB | 4 | 4 × 4 | ~31–35 GB | ~95–125 min | ~1.58–2.08 |
+| A100 40G | 40 GB | 3 | 4 × 4 | ~24–27 GB | ~100–130 min | ~1.67–2.17 |
+| L4 / A10G | 24 GB | 2 | 2 × 8 | ~11–13 GB | ~190–230 min | ~3.17–3.83 |
 
-Override concurrency anytime via `--workers 4` (e.g., if running with extra VRAM margin). Hard wall-clock cap defaults to `--hard-limit-s 2700` (pass `--hard-limit-s 1800` on H100).
+Seed 1 (all 7 arms) finishes in half the time (~22–32 min on H100) and immediately writes an intermediate aggregated `tournament_summary.json` + `TOURNAMENT_REPORT.md` before Seed 2 completes. Override token budget anytime with `--pretrain-tokens 60000000` (default) or `--pretrain-tokens 0` (all `63.5M` packed positions / `59.5M` supervised targets through `stage_group 209`).
 
 ## Option A: Build & Run via Docker
 
 Build from the `DataGoblin` repository root (verifies fast CPU invariants at build time):
 
 ```bash
-docker build -f research/nested_metacoda_100m/silico/Dockerfile -t nmc-10m-tournament:v1 .
+docker build -f research/nested_metacoda_100m/silico/Dockerfile -t nmc-60m-tournament:v1 .
 ```
 
 Run with pre-staged `/inputs/nmc_data` (zero runtime network):
@@ -32,30 +33,30 @@ docker run --rm --gpus all \
   -v /path/to/nmc_data:/inputs/nmc_data:ro \
   -v /path/to/artifacts:/artifacts \
   -e SILICO_EXPERIMENT_ARTIFACTS_DIR=/artifacts \
-  nmc-10m-tournament:v1 --mode gpu --hard-limit-s 2700 --no-auto-fetch
+  nmc-60m-tournament:v1 --mode gpu --pretrain-tokens 60000000 --hard-limit-s 5400 --no-auto-fetch
 ```
 
-Or auto-fetch the private `36.7 MB` data pack via `HF_TOKEN` at container start:
+Or auto-fetch the private data pack via `HF_TOKEN` at container start:
 
 ```bash
 docker run --rm --gpus all \
   -v /path/to/artifacts:/artifacts \
   -e SILICO_EXPERIMENT_ARTIFACTS_DIR=/artifacts \
   -e HF_TOKEN="$HF_TOKEN" \
-  nmc-10m-tournament:v1 --mode gpu --hard-limit-s 2700
+  nmc-60m-tournament:v1 --mode gpu --pretrain-tokens 60000000 --hard-limit-s 5400
 ```
 
 ## Option B: Direct Execution in Silico's CUDA PyTorch Container (Zero Docker Build)
 
 ```bash
-bash research/nested_metacoda_100m/silico/run_silico.sh --mode gpu --hard-limit-s 2700
+bash research/nested_metacoda_100m/silico/run_silico.sh --mode gpu --pretrain-tokens 60000000 --hard-limit-s 5400
 ```
 
 ## CPU Verification (0 GPU-h)
 
 ```bash
 python3 research/nested_metacoda_100m/silico/validate_silico_inputs.py \
-  --tarball /path/to/nmc_10m_silico_data_v1.tar.gz \
+  --tarball /path/to/nmc_60m_silico_data_v1.tar.gz \
   --unpack-dir /tmp/nmc_data_check
 
 bash research/nested_metacoda_100m/silico/run_silico.sh --mode smoke

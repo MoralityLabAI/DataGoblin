@@ -1,7 +1,7 @@
-# Reproducible Silico GPU image for the 7-Arm Nested Meta-Coda 100M Tournament (10M shard screening).
+# Reproducible Silico GPU image for the 7-Arm Nested Meta-Coda 100M Tournament (60M shard / ~step 209).
 # Immutable CUDA 12.6.3 Ubuntu 24.04 runtime digest (matches dg-goose-h100 base).
 # Build from DataGoblin repo root:
-#   docker build -f research/nested_metacoda_100m/silico/Dockerfile -t nmc-10m-tournament:v1 .
+#   docker build -f research/nested_metacoda_100m/silico/Dockerfile -t nmc-60m-tournament:v1 .
 FROM nvidia/cuda:12.6.3-runtime-ubuntu24.04@sha256:92906d87596d638d35015c6353053121bd299d25943b875763321653884ba924
 
 ENV DEBIAN_FRONTEND=noninteractive \
@@ -38,4 +38,4 @@ WORKDIR /opt/nmc100m/research/nested_metacoda_100m
 RUN python3.12 -m pytest -q silico/test_silico_kit.py test_tournament.py -k "not test_end_to_end_smoke"
 
 ENTRYPOINT ["/opt/nmc100m/research/nested_metacoda_100m/silico/run_silico.sh"]
-CMD ["--mode", "gpu", "--hard-limit-s", "2700"]
+CMD ["--mode", "gpu", "--pretrain-tokens", "60000000", "--hard-limit-s", "5400"]
