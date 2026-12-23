@@ -762,9 +762,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--meta-obs-gain", type=float, default=DEFAULT_META_OBS_GAIN)
     p.add_argument("--no-greedy", action="store_true")
     p.add_argument("--save-checkpoints", action="store_true")
+    p.add_argument("--worker-only", action="store_true", help="Write per-cell JSONs only (skip summary/EvalMath for parallel workers)")
+    p.add_argument("--aggregate-only", action="store_true", help="Aggregate already-completed per-cell JSONs and run EvalMath preflight")
     p.add_argument("--outer-depths", default="1,2,3,4")
     p.add_argument("--inner-depths", default="1,2,3")
     args = p.parse_args(argv)
+
+    if torch.cuda.is_available():
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
 
     device = torch.device(
         "cuda:0" if (args.device == "cuda" or (args.device == "auto" and torch.cuda.is_available())) else "cpu"
@@ -844,6 +850,8 @@ def main(argv: list[str] | None = None) -> int:
                     seed_results[seed_key][arm] = cached
                     print(f"  [resume] seed={seed} arm={arm} reused verified receipt", flush=True)
                     continue
+            if args.aggregate_only:
+                raise FileNotFoundError(f"--aggregate-only set but missing verified cell: {cell_path}")
 
             torch.manual_seed(seed)
             if device.type == "cuda":
@@ -852,16 +860,19 @@ def main(argv: list[str] | None = None) -> int:
             model = build_arm_model(preset, arm, init_state, device=device, weight_dtype=weight_dtype)
             trace = _verify_arm_schedule_trace(model, device)
 
-            # Check bitwise step-0 parity among all 4 nested arms
+            # Check bitwise step-0 parity among all 4 nested arms (plus hash for cross-worker verification!)
             step0_max_diff = None
+            step0_probe_sha = None
             if model.arm_spec.family == "nested":
                 with torch.no_grad():
                     lg0, _ = model(probe_ids, grad_ckpt=False)
+                lg0_cpu = lg0.detach().cpu().float().contiguous()
+                step0_probe_sha = hashlib.sha256(lg0_cpu.numpy().tobytes()).hexdigest()
                 if step0_ref_logits is None:
-                    step0_ref_logits = lg0.detach().cpu()
+                    step0_ref_logits = lg0_cpu
                     step0_max_diff = 0.0
                 else:
-                    step0_max_diff = float((lg0.detach().cpu() - step0_ref_logits).abs().max().item())
+                    step0_max_diff = float((lg0_cpu - step0_ref_logits).abs().max().item())
                     if step0_max_diff > 0.0:
                         raise AssertionError(f"Step-0 nested logit parity failed for {arm}: max_diff={step0_max_diff}")
 
@@ -987,6 +998,7 @@ def main(argv: list[str] | None = None) -> int:
                 "corpus_sha256": corpus_sha,
                 "sft_sha256": sft_sha,
                 "step0_nested_parity_max_diff": step0_max_diff,
+                "step0_nested_probe_sha256": step0_probe_sha,
                 "schedule_trace": trace,
                 "pretrain": pre_train_rec,
                 "sft_bpd_atlas": sft_atlas,
@@ -1009,6 +1021,22 @@ def main(argv: list[str] | None = None) -> int:
             gc.collect()
             if device.type == "cuda":
                 torch.cuda.empty_cache()
+
+    if args.worker_only:
+        print(f"[worker-only] finished seeds={seeds} arms={arms}", flush=True)
+        return 0
+
+    # Verify cross-worker bitwise step-0 parity across all 4 nested arms per seed
+    for seed in seeds:
+        sk = str(seed)
+        nested_shas = {
+            arm: seed_results[sk][arm].get("step0_nested_probe_sha256")
+            for arm in arms
+            if arm in seed_results[sk] and seed_results[sk][arm].get("family") == "nested"
+        }
+        non_null = {v for v in nested_shas.values() if v is not None}
+        if len(non_null) > 1:
+            raise AssertionError(f"Cross-worker step-0 nested parity mismatch on seed {seed}: {nested_shas}")
 
     # Aggregate per-arm across paired seeds
     arm_aggregates: dict[str, Any] = {}
