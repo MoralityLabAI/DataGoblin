@@ -43,6 +43,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--grad-accum", type=int, default=4)
     p.add_argument("--seq-len", type=int, default=2048)
     p.add_argument("--pretrain-tokens", type=int, default=10_000_000)
+    p.add_argument("--pretrain-start-pack", type=int, default=0)
+    p.add_argument("--lr-total-tokens", type=int, default=0)
     p.add_argument("--lr-pretrain", type=float, default=6e-4)
     p.add_argument("--lr-sft", type=float, default=1.5e-4)
     p.add_argument("--sft-roots", type=int, default=96)
@@ -59,6 +61,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--outer-depths", default="1,2,3,4")
     p.add_argument("--inner-depths", default="1,2,3")
     p.add_argument("--save-checkpoints", action="store_true")
+    p.add_argument("--save-pretrain-resume", action="store_true")
+    p.add_argument("--resume-pretrain-dir", type=Path, default=None)
     p.add_argument("--out-dir", type=Path, required=True)
     args = p.parse_args(argv)
 
@@ -106,6 +110,8 @@ def main(argv: list[str] | None = None) -> int:
             "--grad-accum", str(args.grad_accum),
             "--seq-len", str(args.seq_len),
             "--pretrain-tokens", str(args.pretrain_tokens),
+            "--pretrain-start-pack", str(args.pretrain_start_pack),
+            "--lr-total-tokens", str(args.lr_total_tokens),
             "--lr-pretrain", str(args.lr_pretrain),
             "--lr-sft", str(args.lr_sft),
             "--sft-roots", str(args.sft_roots),
@@ -131,6 +137,10 @@ def main(argv: list[str] | None = None) -> int:
             cmd.extend(["--evalmath-root", str(args.evalmath_root)])
         if args.save_checkpoints:
             cmd.append("--save-checkpoints")
+        if args.save_pretrain_resume:
+            cmd.append("--save-pretrain-resume")
+        if args.resume_pretrain_dir is not None:
+            cmd.extend(["--resume-pretrain-dir", str(args.resume_pretrain_dir)])
         return cmd
 
     t_start = time.monotonic()

@@ -1,18 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Straight-through Silico GPU entrypoint for the 7-Arm Nested Meta-Coda 100M Tournament (60M shard, ~step 209).
-# Runs parallel round-robin across all 7 arms x 2 paired seeds (14 cells) with identical effective
-# batch size (32,768 tok/step), auto-tuned to GPU VRAM tier (7x concurrent on H100/A100 80GB,
-# 4x on 48GB, 3x on 40GB, 2x on 24GB), under a hard wall-clock timeout (~0.75-1.10 H100-h for 60M x 14).
+# Straight-through Silico GPU entrypoint for the 7-Arm Nested Meta-Coda 100M Tournament.
+# Supports seamless two-stage 10M -> 60M continuation on the unified 66.3 MB packed corpus:
+#   --stage 10m (DEFAULT):      trains packs[0:4284] (exact Aleph-10M prefix, ~8-12 min / ~0.15-0.20 H100-h)
+#                               with continuous 60M LR horizon & saves pre-SFT resumable checkpoints!
+#   --stage continue60m:        resumes exact FP32 weights + AdamW + BPD state from --resume-pretrain-dir
+#                               and continues packs[4284:29296] -> 60M (all 7 arms or --arms shortlist).
+#   --stage full60m:            single-pass 0 -> 60M.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOURN_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 MODE="gpu"
-HARD_LIMIT_S="${HARD_LIMIT_S:-5400}"
+STAGE="${NMC_STAGE:-10m}"
+HARD_LIMIT_S="${HARD_LIMIT_S:-}"
 WORKERS="auto"
-PRETRAIN_TOKENS="${NMC_PRETRAIN_TOKENS:-60000000}"
+PRETRAIN_TOKENS="${NMC_PRETRAIN_TOKENS:-}"
+PRETRAIN_START_PACK="${NMC_PRETRAIN_START_PACK:-}"
+LR_TOTAL_TOKENS="${NMC_LR_TOTAL_TOKENS:-60000000}"
+RESUME_PRETRAIN_DIR="${NMC_RESUME_PRETRAIN_DIR:-}"
+SAVE_PRETRAIN_RESUME="1"
 SEEDS="${NMC_SEEDS:-20261223,20261224}"
 ARMS="${NMC_ARMS:-direct,a2,flat_matched,nested_ce,nested_generic_aux,nested_bpd_metacoda,nested_shuffled_credit}"
 DATA_DIR="${NMC_DATA_DIR:-/inputs/nmc_data}"
@@ -26,12 +34,22 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --mode)
       MODE="$2"; shift 2 ;;
+    --stage)
+      STAGE="$2"; shift 2 ;;
     --hard-limit-s)
       HARD_LIMIT_S="$2"; shift 2 ;;
     --workers)
       WORKERS="$2"; shift 2 ;;
     --pretrain-tokens)
       PRETRAIN_TOKENS="$2"; shift 2 ;;
+    --pretrain-start-pack)
+      PRETRAIN_START_PACK="$2"; shift 2 ;;
+    --lr-total-tokens)
+      LR_TOTAL_TOKENS="$2"; shift 2 ;;
+    --resume-pretrain-dir)
+      RESUME_PRETRAIN_DIR="$2"; shift 2 ;;
+    --no-save-pretrain-resume)
+      SAVE_PRETRAIN_RESUME="0"; shift ;;
     --seeds)
       SEEDS="$2"; shift 2 ;;
     --arms)
@@ -51,6 +69,31 @@ while [[ $# -gt 0 ]]; do
       exit 2 ;;
   esac
 done
+
+case "$STAGE" in
+  10m)
+    PRETRAIN_START_PACK="${PRETRAIN_START_PACK:-0}"
+    PRETRAIN_TOKENS="${PRETRAIN_TOKENS:-8777728}"   # exact 4,286 Aleph-10M packs (4,284 aligned to bs=4)
+    HARD_LIMIT_S="${HARD_LIMIT_S:-1800}"
+    ;;
+  continue60m)
+    if [[ -z "$RESUME_PRETRAIN_DIR" ]]; then
+      echo "ERROR: --stage continue60m requires --resume-pretrain-dir <stage1_pretrain_checkpoints>" >&2
+      exit 2
+    fi
+    PRETRAIN_START_PACK="${PRETRAIN_START_PACK:--1}" # auto-read exact packs_completed from checkpoint
+    PRETRAIN_TOKENS="${PRETRAIN_TOKENS:-60000000}"
+    HARD_LIMIT_S="${HARD_LIMIT_S:-5400}"
+    ;;
+  full60m)
+    PRETRAIN_START_PACK="${PRETRAIN_START_PACK:-0}"
+    PRETRAIN_TOKENS="${PRETRAIN_TOKENS:-60000000}"
+    HARD_LIMIT_S="${HARD_LIMIT_S:-5400}"
+    ;;
+  *)
+    echo "ERROR: unknown --stage '$STAGE' (expected 10m | continue60m | full60m)" >&2
+    exit 2 ;;
+esac
 
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 if ! command -v "$PYTHON_BIN" >/dev/null 2>&1; then
@@ -255,7 +298,7 @@ BLIMP_EWOK_JSON="${_RESOLVED_INPUTS[5]}"
 DEV_PANEL_DIR="${_RESOLVED_INPUTS[6]}"
 echo "[inputs] Verified bit-exact (mode=$CORPUS_MODE, pretrain_tokens=$PRETRAIN_TOKENS) -> ${PACKED_CORPUS_NPZ:-$ZIP10M_PATH}"
 
-echo "[4/5] Launching ${AUTO_WORKERS}x parallel round-robin 7-arm tournament (tokens=${PRETRAIN_TOKENS}, hard timeout ${HARD_LIMIT_S}s)..."
+echo "[4/5] Launching ${AUTO_WORKERS}x parallel round-robin 7-arm tournament (stage=${STAGE}, start_pack=${PRETRAIN_START_PACK}, tokens=${PRETRAIN_TOKENS}, lr_horizon=${LR_TOTAL_TOKENS}, hard timeout ${HARD_LIMIT_S}s)..."
 ORCH_CMD=(
   "$PYTHON_BIN" -u "$TOURN_ROOT/run_parallel_round_robin.py"
   --workers "$AUTO_WORKERS"
@@ -267,6 +310,8 @@ ORCH_CMD=(
   --grad-accum "$GRAD_ACCUM"
   --seq-len 2048
   --pretrain-tokens "$PRETRAIN_TOKENS"
+  --pretrain-start-pack "$PRETRAIN_START_PACK"
+  --lr-total-tokens "$LR_TOTAL_TOKENS"
   --lr-pretrain 6e-4
   --lr-sft 1.5e-4
   --sft-roots 96
@@ -287,6 +332,12 @@ if [[ "$CORPUS_MODE" == "packed_npz" ]]; then
 else
   ORCH_CMD+=(--zip10m-path "$ZIP10M_PATH")
 fi
+if [[ "$SAVE_PRETRAIN_RESUME" == "1" ]]; then
+  ORCH_CMD+=(--save-pretrain-resume)
+fi
+if [[ -n "$RESUME_PRETRAIN_DIR" ]]; then
+  ORCH_CMD+=(--resume-pretrain-dir "$RESUME_PRETRAIN_DIR")
+fi
 if [[ "$SAVE_CHECKPOINTS" == "1" ]]; then
   ORCH_CMD+=(--save-checkpoints)
 fi
@@ -303,20 +354,22 @@ if [[ "$RUN_RC" -eq 124 ]]; then
   echo "[timeout] Hard cap (${HARD_LIMIT_S}s) reached; preserving completed seeds and aggregating..." >&2
 fi
 
-echo "[5/5] Writing artifact SHA256SUMS.json and packaging nmc_60m_silico_results.tar.gz..."
-"$PYTHON_BIN" - "$ARTIFACTS_DIR" "$RUN_RC" <<'PY'
+RESULTS_TAR="nmc_${STAGE}_silico_results.tar.gz"
+echo "[5/5] Writing artifact SHA256SUMS.json and packaging ${RESULTS_TAR}..."
+"$PYTHON_BIN" - "$ARTIFACTS_DIR" "$RUN_RC" "$RESULTS_TAR" <<'PY'
 import hashlib, json, sys, tarfile
 from pathlib import Path
 
 art = Path(sys.argv[1])
 run_rc = int(sys.argv[2])
+tar_name = sys.argv[3]
 sums = {}
 files_to_bundle = []
 for p in sorted(art.rglob("*")):
     if not p.is_file():
         continue
     rel = p.relative_to(art).as_posix()
-    if rel in ("SHA256SUMS.json", "nmc_60m_silico_results.tar.gz") or rel.endswith(".pt"):
+    if rel in ("SHA256SUMS.json", tar_name) or rel.endswith(".pt"):
         continue
     sums[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
     files_to_bundle.append((p, rel))
@@ -328,7 +381,7 @@ manifest_path.write_text(
 )
 files_to_bundle.append((manifest_path, "SHA256SUMS.json"))
 
-bundle_path = art / "nmc_60m_silico_results.tar.gz"
+bundle_path = art / tar_name
 with tarfile.open(bundle_path, "w:gz") as tf:
     for src, rel in files_to_bundle:
         tf.add(src, arcname=rel)

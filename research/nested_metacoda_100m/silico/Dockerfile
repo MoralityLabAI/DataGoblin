@@ -38,4 +38,4 @@ WORKDIR /opt/nmc100m/research/nested_metacoda_100m
 RUN python3.12 -m pytest -q silico/test_silico_kit.py test_tournament.py -k "not test_end_to_end_smoke"
 
 ENTRYPOINT ["/opt/nmc100m/research/nested_metacoda_100m/silico/run_silico.sh"]
-CMD ["--mode", "gpu", "--pretrain-tokens", "60000000", "--hard-limit-s", "5400"]
+CMD ["--mode", "gpu", "--stage", "10m", "--hard-limit-s", "1800"]

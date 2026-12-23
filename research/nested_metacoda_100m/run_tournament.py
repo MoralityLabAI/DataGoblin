@@ -389,9 +389,10 @@ def _load_packed_corpus_npz(
     max_tokens: int,
     batch_size: int,
     seq_len: int,
+    start_pack: int = 0,
     reserve_retention: bool = True,
-) -> tuple[PackedCorpusBatchSequence, list[tuple[torch.Tensor, torch.Tensor, int]], str]:
-    """Load pre-verified compact packed binary corpus (e.g. 60M Aleph-10M + stage_100m)."""
+) -> tuple[PackedCorpusBatchSequence, list[tuple[torch.Tensor, torch.Tensor, int]], str, dict[str, int]]:
+    """Load pre-verified compact packed binary corpus (e.g. 60M Aleph-10M + stage_100m) with exact pack slicing."""
     t0 = time.monotonic()
     arr = np.load(npz_path, allow_pickle=False)
     meta = json.loads(str(arr["meta_json"].item()))
@@ -405,23 +406,31 @@ def _load_packed_corpus_npz(
         raise ValueError(f"Packed corpus seq_len={input_ids.shape[1]} != requested seq_len={seq_len}")
 
     total_packs = int(input_ids.shape[0])
-    n_packs = total_packs if max_tokens <= 0 else min(total_packs, int(max_tokens // seq_len))
-    if reserve_retention and n_packs > 32:
-        ret_n = min(16, max(batch_size, n_packs // 50))
-        tr_packs = ((n_packs - ret_n) // batch_size) * batch_size
-        ret_slice = slice(tr_packs, tr_packs + (ret_n // batch_size) * batch_size)
-    else:
-        tr_packs = (n_packs // batch_size) * batch_size
-        ret_start = max(0, tr_packs - batch_size * 4)
-        ret_slice = slice(ret_start, tr_packs)
-    if tr_packs < batch_size:
-        raise ValueError(f"Packed corpus has too few packs ({total_packs}) for batch_size={batch_size}")
+    start_pack = max(0, int(start_pack))
+    end_pack = total_packs if max_tokens <= 0 else min(total_packs, int(max_tokens // seq_len))
+    if end_pack <= start_pack:
+        raise ValueError(f"Empty packed corpus slice: start_pack={start_pack} >= end_pack={end_pack}")
 
-    tr_ids = np.ascontiguousarray(input_ids[:tr_packs], dtype=np.uint16)
-    tr_msk = np.ascontiguousarray(mask_bits[:tr_packs], dtype=np.uint8)
-    tr_lt = np.ascontiguousarray(last_target[:tr_packs], dtype=np.uint16)
+    avail = end_pack - start_pack
+    if reserve_retention and avail > 32:
+        ret_n = min(16, max(batch_size, avail // 50))
+        tr_count = ((avail - ret_n) // batch_size) * batch_size
+        ret_start = start_pack + tr_count
+        ret_slice = slice(ret_start, ret_start + (ret_n // batch_size) * batch_size)
+    else:
+        tr_count = (avail // batch_size) * batch_size
+        ret_end = start_pack + tr_count
+        ret_slice = slice(max(start_pack, ret_end - batch_size * 4), ret_end)
+    if tr_count < batch_size:
+        raise ValueError(f"Packed corpus slice has too few packs ({avail}) for batch_size={batch_size}")
+
+    tr_end = start_pack + tr_count
+    tr_ids = np.ascontiguousarray(input_ids[start_pack:tr_end], dtype=np.uint16)
+    tr_msk = np.ascontiguousarray(mask_bits[start_pack:tr_end], dtype=np.uint8)
+    tr_lt = np.ascontiguousarray(last_target[start_pack:tr_end], dtype=np.uint16)
 
     h = hashlib.sha256()
+    h.update(f"{start_pack}:{tr_end}:".encode("ascii"))
     h.update(tr_ids.tobytes())
     h.update(tr_msk.tobytes())
     h.update(tr_lt.tobytes())
@@ -438,12 +447,19 @@ def _load_packed_corpus_npz(
         n_bytes = len(enc.decode(valid_tids).encode("utf-8")) if valid_tids else 0
         ret_batches.append((rx, ry, n_bytes))
 
+    slice_info = {
+        "start_pack": start_pack,
+        "end_pack": tr_end,
+        "packs_count": tr_count,
+        "total_packs_available": total_packs,
+        "packs_10m_boundary": int(meta.get("packs_10m_count", 0)),
+    }
     print(
-        f"[packed_npz] loaded {tr_packs:,} packs ({tr_packs * seq_len:,} pos, {len(train_seq):,} microbatches, "
-        f"sha={corpus_sha[:12]}) in {time.monotonic() - t0:.2f}s",
+        f"[packed_npz] loaded packs[{start_pack}:{tr_end}] ({tr_count:,} packs / {tr_count * seq_len:,} pos, "
+        f"{len(train_seq):,} microbatches, sha={corpus_sha[:12]}) in {time.monotonic() - t0:.2f}s",
         flush=True,
     )
-    return train_seq, ret_batches, corpus_sha
+    return train_seq, ret_batches, corpus_sha, slice_info
 
 
 def _load_retention_npz(npz_path: Path, enc: TextEncoder, *, batch_size: int = 2, max_packs: int = 16) -> list[tuple[torch.Tensor, torch.Tensor, int]]:
@@ -534,7 +550,7 @@ def _verify_arm_schedule_trace(model, device: torch.device) -> dict[str, Any]:
 
 def _train_phase(
     model,
-    batches: list[tuple[torch.Tensor, torch.Tensor]],
+    batches: Any,
     device: torch.device,
     *,
     lr: float,
@@ -547,12 +563,20 @@ def _train_phase(
     use_bf16_amp: bool = False,
     bpd_tracker: BPDVisitCreditTracker | None = None,
     phase_name: str = "pretrain",
+    resume_opt_state: dict[str, Any] | None = None,
+    prior_opt_steps: int = 0,
+    lr_total_steps: int | None = None,
+    return_opt_state: bool = False,
 ) -> dict[str, Any]:
     model.train()
     grad_accum = max(1, int(grad_accum))
     opt = torch.optim.AdamW(model.parameters(), lr=lr, betas=(0.9, 0.95), weight_decay=weight_decay)
+    if resume_opt_state is not None:
+        opt.load_state_dict(resume_opt_state)
     n_micro = len(batches)
-    total_opt_steps = max(1, math.ceil(n_micro / grad_accum))
+    phase_opt_steps = max(1, math.ceil(n_micro / grad_accum))
+    prior_opt_steps = max(0, int(prior_opt_steps))
+    total_opt_steps = max(prior_opt_steps + phase_opt_steps, int(lr_total_steps)) if lr_total_steps else (prior_opt_steps + phase_opt_steps)
     warmup = max(1, total_opt_steps // 10)
     telemetry_start = _gpu_telemetry(device)
     if device.type == "cuda":
@@ -569,16 +593,17 @@ def _train_phase(
     fwd_tokens = 0
     last_weights: list[float] | None = None
     max_grad_norm = 0.0
-    log_every = max(1, total_opt_steps // 10)
+    log_every = max(1, phase_opt_steps // 10)
 
     opt_step = 0
     for start_i in range(0, n_micro, grad_accum):
         opt_step += 1
+        global_step = prior_opt_steps + opt_step
         chunk = batches[start_i: start_i + grad_accum]
-        if opt_step <= warmup:
-            scale = opt_step / float(warmup)
+        if global_step <= warmup:
+            scale = global_step / float(warmup)
         else:
-            prog = (opt_step - warmup) / float(max(1, total_opt_steps - warmup))
+            prog = min(1.0, (global_step - warmup) / float(max(1, total_opt_steps - warmup)))
             scale = 0.1 + 0.9 * 0.5 * (1.0 + math.cos(math.pi * prog))
         for pg in opt.param_groups:
             pg["lr"] = lr * scale
@@ -603,7 +628,7 @@ def _train_phase(
                     alpha_obs=alpha_obs,
                     meta_obs_gain=meta_obs_gain,
                     bpd_tracker=bpd_tracker,
-                    step_idx=(opt_step - 1) * grad_accum + mi + 1,
+                    step_idx=(global_step - 1) * grad_accum + mi + 1,
                 )
             (loss / denom).backward()
             step_ce += rec["ce_loss"] / denom
@@ -626,12 +651,12 @@ def _train_phase(
         meta_obs_hist.append(step_meta)
         stage_visit_hist.append(step_stage)
 
-        if total_opt_steps >= 20 and (opt_step % log_every == 0 or opt_step == total_opt_steps):
+        if phase_opt_steps >= 20 and (opt_step % log_every == 0 or opt_step == phase_opt_steps):
             el = time.monotonic() - t0
             tps = fwd_tokens / max(1e-6, el)
             print(
-                f"    [{phase_name} {model.arm}] step {opt_step}/{total_opt_steps} "
-                f"ce={step_ce:.4f} aux_wt={step_aux_wt:.4f} gnorm={gnorm:.2f} {tps:,.0f} tok/s ({el:.1f}s)",
+                f"    [{phase_name} {model.arm}] step {global_step}/{total_opt_steps} (phase {opt_step}/{phase_opt_steps}) "
+                f"ce={step_ce:.4f} aux_wt={step_aux_wt:.4f} lr={lr * scale:.2e} gnorm={gnorm:.2f} {tps:,.0f} tok/s ({el:.1f}s)",
                 flush=True,
             )
 
@@ -643,9 +668,12 @@ def _train_phase(
     wall_s = round(time.monotonic() - t0, 4)
     telemetry_end = _gpu_telemetry(device)
 
-    return {
+    out_rec = {
         "phase": phase_name,
         "optimizer_steps": opt_step,
+        "prior_optimizer_steps": prior_opt_steps,
+        "global_steps_completed": prior_opt_steps + opt_step,
+        "lr_total_steps": total_opt_steps,
         "microbatches": n_micro,
         "grad_accum": grad_accum,
         "use_bf16_amp": bool(use_bf16_amp and device.type == "cuda"),
@@ -670,6 +698,14 @@ def _train_phase(
             telemetry_start.get("gpu_contention_detected") or telemetry_end.get("gpu_contention_detected")
         ),
     }
+    if return_opt_state:
+        raw_osd = opt.state_dict()
+        cpu_state = {
+            k: {sk: (sv.detach().cpu() if isinstance(sv, torch.Tensor) else sv) for sk, sv in v.items()}
+            for k, v in raw_osd["state"].items()
+        }
+        out_rec["_opt_state"] = {"state": cpu_state, "param_groups": raw_osd["param_groups"]}
+    return out_rec
 
 
 def _evaluate_all_axes(
@@ -858,7 +894,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--blimp-ewok-json", type=Path, default=None)
     p.add_argument("--evalmath-root", type=Path, default=None)
     p.add_argument("--pretrain-steps", type=int, default=20)
-    p.add_argument("--pretrain-tokens", type=int, default=10_000_000, help="Token cap in zip10m/packed_npz mode (0=all)")
+    p.add_argument("--pretrain-tokens", type=int, default=10_000_000, help="Cumulative stop token cap in zip10m/packed_npz mode (0=all)")
+    p.add_argument("--pretrain-start-pack", type=int, default=0, help="Starting pack index in packed_npz mode (-1=auto from resume checkpoint)")
+    p.add_argument("--lr-total-tokens", type=int, default=0, help="Optional global token horizon for continuous cosine LR across 10M->60M continuation (0=current stage)")
     p.add_argument("--batch-size", type=int, default=2)
     p.add_argument("--grad-accum", type=int, default=1)
     p.add_argument("--seq-len", type=int, default=128)
@@ -873,6 +911,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--meta-obs-gain", type=float, default=DEFAULT_META_OBS_GAIN)
     p.add_argument("--no-greedy", action="store_true")
     p.add_argument("--save-checkpoints", action="store_true")
+    p.add_argument("--save-pretrain-resume", action="store_true", help="Save exact pre-SFT FP32 model+AdamW+BPD state for seamless 10M->60M continuation")
+    p.add_argument("--resume-pretrain-dir", type=Path, default=None, help="Directory of pretrain_resume.pt checkpoints from Stage 1 (10M) to continue to 60M")
     p.add_argument("--worker-only", action="store_true", help="Write per-cell JSONs only (skip summary/EvalMath for parallel workers)")
     p.add_argument("--aggregate-only", action="store_true", help="Aggregate already-completed per-cell JSONs and run EvalMath preflight")
     p.add_argument("--outer-depths", default="1,2,3,4")
@@ -902,6 +942,18 @@ def main(argv: list[str] | None = None) -> int:
     if enc.vocab_size != preset.vocab_size:
         raise ValueError(f"Tokenizer vocab {enc.vocab_size} != preset {preset.name} vocab {preset.vocab_size}")
 
+    resolved_start_pack = int(args.pretrain_start_pack)
+    if resolved_start_pack < 0:
+        if args.resume_pretrain_dir is None:
+            raise ValueError("--pretrain-start-pack -1 (auto) requires --resume-pretrain-dir")
+        probe_ckpt = args.resume_pretrain_dir / f"seed{seeds[0]}_{arms[0]}_pretrain_resume.pt"
+        if not probe_ckpt.is_file():
+            raise FileNotFoundError(f"Auto start-pack probe missing checkpoint: {probe_ckpt}")
+        probe_meta = torch.load(probe_ckpt, map_location="cpu", weights_only=False)["meta"]
+        resolved_start_pack = int(probe_meta["packs_completed"])
+        print(f"[resume] auto-resolved start_pack={resolved_start_pack} from {probe_ckpt.name}", flush=True)
+
+    corpus_slice_info: dict[str, int] = {"start_pack": 0, "end_pack": 0, "packs_count": 0}
     if args.mode == "smoke":
         pretrain_batches, retention_batches, corpus_sha = _build_smoke_corpus(
             enc, n_pretrain_steps=args.pretrain_steps, batch_size=args.batch_size, seq_len=args.seq_len
@@ -909,12 +961,13 @@ def main(argv: list[str] | None = None) -> int:
     elif args.mode == "packed_npz":
         if args.packed_corpus_npz is None or not args.packed_corpus_npz.is_file():
             raise FileNotFoundError("--packed-corpus-npz required for packed_npz mode")
-        pretrain_batches, retention_batches, corpus_sha = _load_packed_corpus_npz(
+        pretrain_batches, retention_batches, corpus_sha, corpus_slice_info = _load_packed_corpus_npz(
             args.packed_corpus_npz,
             enc,
             max_tokens=args.pretrain_tokens,
             batch_size=args.batch_size,
             seq_len=args.seq_len,
+            start_pack=resolved_start_pack,
             reserve_retention=(args.retention_npz is None),
         )
     else:
@@ -929,6 +982,11 @@ def main(argv: list[str] | None = None) -> int:
             reserve_retention=(args.retention_npz is None),
             cache_path=args.out_dir / "zip10m_packed_cache.pt",
         )
+    lr_total_steps = (
+        max(1, math.ceil(args.lr_total_tokens / float(args.batch_size * args.grad_accum * args.seq_len)))
+        if args.lr_total_tokens > 0
+        else None
+    )
     if args.retention_npz is not None and args.retention_npz.is_file():
         retention_batches = _load_retention_npz(args.retention_npz, enc, batch_size=args.batch_size)
 
@@ -998,12 +1056,52 @@ def main(argv: list[str] | None = None) -> int:
                     if step0_max_diff > 0.0:
                         raise AssertionError(f"Step-0 nested logit parity failed for {arm}: max_diff={step0_max_diff}")
 
-            # Phase 1: Pretraining
+            # Phase 1: Pretraining (fresh or seamless continuation from Stage-1 pre-SFT checkpoint)
             pre_tracker = (
                 BPDVisitCreditTracker()
                 if model.arm_spec.supervision in ("bpd_metacoda", "shuffled_credit")
                 else None
             )
+            resume_opt_state = None
+            prior_opt_steps = 0
+            resumed_from_meta = None
+            if args.resume_pretrain_dir is not None:
+                resume_path = args.resume_pretrain_dir / f"seed{seed}_{arm}_pretrain_resume.pt"
+                if not resume_path.is_file():
+                    raise FileNotFoundError(f"Missing pretrain resume checkpoint for seed={seed} arm={arm}: {resume_path}")
+                ckpt = torch.load(resume_path, map_location="cpu", weights_only=False)
+                rmeta = ckpt["meta"]
+                if (
+                    rmeta["seed"] != seed
+                    or rmeta["arm"] != arm
+                    or rmeta["preset"] != preset.name
+                    or rmeta["shared_init_sha256"] != init_sha
+                ):
+                    raise ValueError(f"Pretrain resume metadata mismatch in {resume_path}: {rmeta}")
+                if args.mode == "packed_npz" and int(rmeta["packs_completed"]) != int(corpus_slice_info["start_pack"]):
+                    raise ValueError(
+                        f"Pack continuity mismatch for {arm}: ckpt packs_completed={rmeta['packs_completed']} "
+                        f"!= start_pack={corpus_slice_info['start_pack']}"
+                    )
+                model.load_state_dict(ckpt["model_state_dict"], strict=True)
+                resume_opt_state = ckpt["optimizer_state_dict"]
+                prior_opt_steps = int(rmeta["opt_steps_completed"])
+                if pre_tracker is not None and ckpt.get("bpd_tracker_state") is not None:
+                    bts = ckpt["bpd_tracker_state"]
+                    pre_tracker.ema_scores = list(bts["ema_scores"])
+                    pre_tracker._weights = list(bts["weights"])
+                    pre_tracker.updates = int(bts["updates"])
+                resumed_from_meta = {
+                    "checkpoint_path": str(resume_path.name),
+                    "packs_completed_before": int(rmeta["packs_completed"]),
+                    "opt_steps_before": prior_opt_steps,
+                }
+                print(
+                    f"  [resume-pretrain] seed={seed} arm={arm} from packs={rmeta['packs_completed']} "
+                    f"opt_steps={prior_opt_steps}",
+                    flush=True,
+                )
+
             pre_train_rec = _train_phase(
                 model,
                 pretrain_batches,
@@ -1018,7 +1116,56 @@ def main(argv: list[str] | None = None) -> int:
                 use_bf16_amp=use_bf16_amp,
                 bpd_tracker=pre_tracker,
                 phase_name="pretrain",
+                resume_opt_state=resume_opt_state,
+                prior_opt_steps=prior_opt_steps,
+                lr_total_steps=lr_total_steps,
+                return_opt_state=bool(args.save_pretrain_resume),
             )
+            saved_opt_state = pre_train_rec.pop("_opt_state", None)
+            if resumed_from_meta is not None:
+                pre_train_rec["resumed_from"] = resumed_from_meta
+            if args.mode == "packed_npz":
+                pre_train_rec["pack_slice"] = dict(corpus_slice_info)
+
+            if args.save_pretrain_resume:
+                rc_dir = args.out_dir / "pretrain_checkpoints"
+                rc_dir.mkdir(parents=True, exist_ok=True)
+                rc_path = rc_dir / f"seed{seed}_{arm}_pretrain_resume.pt"
+                bpd_state = (
+                    {
+                        "ema_scores": list(pre_tracker.ema_scores),
+                        "weights": list(pre_tracker._weights),
+                        "updates": int(pre_tracker.updates),
+                    }
+                    if pre_tracker is not None
+                    else None
+                )
+                packs_done = (
+                    int(corpus_slice_info["end_pack"])
+                    if args.mode == "packed_npz"
+                    else int(len(pretrain_batches) * args.batch_size)
+                )
+                payload = {
+                    "meta": {
+                        "schema": "NMC-100M-PREREG-01/pretrain_resume/v1",
+                        "seed": seed,
+                        "arm": arm,
+                        "preset": preset.name,
+                        "shared_init_sha256": init_sha,
+                        "schedule_trace_sha256": trace["trace_sha256"],
+                        "corpus_sha256": corpus_sha,
+                        "packs_start": int(corpus_slice_info["start_pack"]),
+                        "packs_completed": packs_done,
+                        "opt_steps_completed": int(pre_train_rec["global_steps_completed"]),
+                        "lr_total_steps": int(pre_train_rec["lr_total_steps"]),
+                    },
+                    "model_state_dict": {k: v.detach().cpu().float() for k, v in model.state_dict().items()},
+                    "optimizer_state_dict": saved_opt_state,
+                    "bpd_tracker_state": bpd_state,
+                }
+                torch.save(payload, rc_path)
+                pre_train_rec["pretrain_resume_checkpoint"] = str(rc_path.relative_to(args.out_dir).as_posix())
+            del saved_opt_state, resume_opt_state
 
             # Phase 2: Pre-SFT (raw) 6-axis evaluation
             eval_pre = _evaluate_all_axes(

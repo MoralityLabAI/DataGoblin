@@ -319,13 +319,14 @@ def test_packed_corpus_npz_lossless_roundtrip_and_slicing(tmp_path: Path) -> Non
         last_target=lt_raw,
         meta_json=np.asarray(json.dumps(meta), dtype=np.str_),
     )
-    seq, ret, sha1 = run_tournament._load_packed_corpus_npz(
+    seq, ret, sha1, sinfo = run_tournament._load_packed_corpus_npz(
         npz_path, enc, max_tokens=6 * seq_len, batch_size=2, seq_len=seq_len, reserve_retention=False
     )
-    seq2, _, sha2 = run_tournament._load_packed_corpus_npz(
+    seq2, _, sha2, _ = run_tournament._load_packed_corpus_npz(
         npz_path, enc, max_tokens=6 * seq_len, batch_size=2, seq_len=seq_len, reserve_retention=False
     )
     assert len(seq) == 3
+    assert sinfo["start_pack"] == 0 and sinfo["end_pack"] == 6
     assert sha1 == sha2
     assert len(ret) >= 1
     bx, by = seq[0]
@@ -337,4 +338,100 @@ def test_packed_corpus_npz_lossless_roundtrip_and_slicing(tmp_path: Path) -> Non
         assert int(by[0, t].item()) == expected
     sliced = seq[0:2]
     assert len(sliced) == 2
+
+
+def test_end_to_end_smoke_stage1_to_stage2_resume(tmp_path: Path) -> None:
+    """Verify Stage-1 -> Stage-2 seamless pre-SFT checkpoint save + auto-start-pack continuation."""
+    import numpy as np
+    import run_tournament
+
+    enc = build_text_encoder(None)
+    n_packs, seq_len = 8, 32
+    rng = np.random.default_rng(20261223)
+    x_raw = rng.integers(0, 256, size=(n_packs, seq_len), dtype=np.uint16)
+    mask_raw = rng.integers(0, 2, size=(n_packs, seq_len), dtype=np.uint8)
+    mask_raw[:, 0] = 0
+    lt_raw = np.full((n_packs,), 65535, dtype=np.uint16)
+    mask_bits = np.packbits(mask_raw, axis=1)
+    meta = {
+        "schema": "NMC-100M-PREREG-01/packed_corpus_npz/v1",
+        "tokenizer_sha256": enc.tokenizer_sha256,
+        "vocab_size": enc.vocab_size,
+        "seq_len": seq_len,
+    }
+    npz_path = tmp_path / "mini_packed.npz"
+    np.savez_compressed(
+        npz_path,
+        input_ids=x_raw,
+        mask_bits=mask_bits,
+        last_target=lt_raw,
+        meta_json=np.asarray(json.dumps(meta), dtype=np.str_),
+    )
+
+    st1_dir = tmp_path / "stage1"
+    st2_dir = tmp_path / "stage2"
+    rc1 = run_tournament.main([
+        "--mode", "packed_npz",
+        "--packed-corpus-npz", str(npz_path),
+        "--preset", "tiny_smoke",
+        "--seeds", "20261223",
+        "--arms", "nested_bpd_metacoda",
+        "--device", "cpu",
+        "--pretrain-tokens", str(4 * seq_len),
+        "--lr-total-tokens", str(8 * seq_len),
+        "--batch-size", "2",
+        "--grad-accum", "1",
+        "--seq-len", str(seq_len),
+        "--sft-roots", "1",
+        "--sft-epochs", "1",
+        "--eval-split", "nmc_smoke",
+        "--eval-roots", "1",
+        "--outer-depths", "2",
+        "--inner-depths", "2",
+        "--no-greedy",
+        "--save-pretrain-resume",
+        "--worker-only",
+        "--out-dir", str(st1_dir),
+    ])
+    assert rc1 == 0
+    ckpt_file = st1_dir / "pretrain_checkpoints" / "seed20261223_nested_bpd_metacoda_pretrain_resume.pt"
+    assert ckpt_file.is_file()
+    ckpt_meta = torch.load(ckpt_file, map_location="cpu", weights_only=False)["meta"]
+    assert ckpt_meta["packs_completed"] == 4
+    assert ckpt_meta["opt_steps_completed"] == 2
+    assert ckpt_meta["lr_total_steps"] == 4
+
+    rc2 = run_tournament.main([
+        "--mode", "packed_npz",
+        "--packed-corpus-npz", str(npz_path),
+        "--preset", "tiny_smoke",
+        "--seeds", "20261223",
+        "--arms", "nested_bpd_metacoda",
+        "--device", "cpu",
+        "--pretrain-start-pack", "-1",
+        "--pretrain-tokens", str(8 * seq_len),
+        "--lr-total-tokens", str(8 * seq_len),
+        "--resume-pretrain-dir", str(st1_dir / "pretrain_checkpoints"),
+        "--batch-size", "2",
+        "--grad-accum", "1",
+        "--seq-len", str(seq_len),
+        "--sft-roots", "1",
+        "--sft-epochs", "1",
+        "--eval-split", "nmc_smoke",
+        "--eval-roots", "1",
+        "--outer-depths", "2",
+        "--inner-depths", "2",
+        "--no-greedy",
+        "--save-pretrain-resume",
+        "--worker-only",
+        "--out-dir", str(st2_dir),
+    ])
+    assert rc2 == 0
+    cell2 = json.loads((st2_dir / "cell_seed20261223_nested_bpd_metacoda.json").read_text(encoding="utf-8"))
+    assert cell2["pretrain"]["resumed_from"]["packs_completed_before"] == 4
+    assert cell2["pretrain"]["pack_slice"]["start_pack"] == 4
+    assert cell2["pretrain"]["pack_slice"]["end_pack"] == 8
+    assert cell2["pretrain"]["prior_optimizer_steps"] == 2
+    assert cell2["pretrain"]["global_steps_completed"] == 4
+    assert cell2["pretrain"]["lr_total_steps"] == 4
 

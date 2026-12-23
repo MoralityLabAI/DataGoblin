@@ -46,11 +46,22 @@ docker run --rm --gpus all \
   nmc-60m-tournament:v1 --mode gpu --pretrain-tokens 60000000 --hard-limit-s 5400
 ```
 
-## Option B: Direct Execution in Silico's CUDA PyTorch Container (Zero Docker Build)
+## Option B: Direct Execution in Silico's CUDA PyTorch Container (Two-Stage 10M → 60M)
 
+**Stage 1 (10M fast screen, ~8–12 min / ~0.15–0.20 H100-h — saves exact pre-SFT resumable checkpoints):**
 ```bash
-bash research/nested_metacoda_100m/silico/run_silico.sh --mode gpu --pretrain-tokens 60000000 --hard-limit-s 5400
+bash research/nested_metacoda_100m/silico/run_silico.sh --mode gpu --stage 10m --hard-limit-s 1800
 ```
+
+**Stage 2 (Seamless 10M → 60M continuation — zero 10M recompute, continuous 60M cosine LR, all 7 arms or `--arms` shortlist):**
+```bash
+bash research/nested_metacoda_100m/silico/run_silico.sh \
+  --mode gpu --stage continue60m \
+  --resume-pretrain-dir /path/to/stage1_artifacts/pretrain_checkpoints \
+  --hard-limit-s 5400
+```
+
+*(Pass `--arms direct,flat_matched,nested_ce,nested_bpd_metacoda` to Stage 2 to continue only shortlisted arms in ~18–28 min / ~0.35 H100-h, or `--stage full60m` for single-pass 0 → 60M.)*
 
 ## CPU Verification (0 GPU-h)
 
