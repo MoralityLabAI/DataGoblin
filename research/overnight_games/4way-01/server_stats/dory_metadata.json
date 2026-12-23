@@ -1,0 +1,23 @@
+{
+  "model_id": "dory",
+  "display_name": "Dory1.0-4B-BF16 (codex-dory-bf16-ee517dd38)",
+  "hf_repo": "nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16",
+  "hf_commit": "ee517dd388a9b348890ae1e00dacc5eb4d0c750d",
+  "weights_sha256": "207483664dfef54c4c4438863260d3ba423bf3d6009b43fe84264b281e9fda23",
+  "tokenizer_json_sha256": "623c34567aebb18582765289fbe23d901c62704d6518d71866e0e58db892b5b7",
+  "config_sha256": "d2d086f5949598a043a00d70e2c28c45305bca7703682de3e4f990a7fd3279a4",
+  "backend": "transformers_DoryForCausalLM_bf16",
+  "exec_mode": "accelerate_cpu_offload",
+  "dtype": "bfloat16",
+  "quantization": "none",
+  "native_loop_settings": {
+    "n_input_layers": 8,
+    "n_recurrent_layers": 20,
+    "n_output_layers": 8,
+    "n_recurrent_loops": 2,
+    "recurrent_kv_cache_mode": "per_loop",
+    "sliding_window": 1024
+  },
+  "chat_template_mode": "native chat_template.jinja (enable_thinking=False -> '<think></think>')",
+  "batched_backend": "batched_transformers_dory_accelerate_cpu_offload_bf16"
+}

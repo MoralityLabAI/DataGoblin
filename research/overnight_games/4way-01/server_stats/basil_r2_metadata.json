@@ -1,0 +1,34 @@
+{
+  "model_id": "basil",
+  "display_name": "Basil-1B (Rhine-AI/basil-1b base)",
+  "hf_repo": "Rhine-AI/basil-1b",
+  "hf_commit": "4a6f256d268118832c62fa6e27aa2df9c3d3bd75",
+  "weights_sha256": "6de4d8a5f77c4c9dcd3ea210d21dc51c39626ec64b863f559763ff7ec31f0b92",
+  "tokenizer_json_sha256": "6b8702047c7d9ef85c7f11ab38c6101ca1d696176728af369a30bf0b12af6b99",
+  "config_sha256": "5092b9e905c428d40bd3decf76ee5f214ee2fab266b2e9613ec82405ad40dacc",
+  "backend": "basil_infer_pure_pytorch_bf16",
+  "exec_mode": "cuda_resident",
+  "dtype": "bfloat16",
+  "quantization": "none",
+  "native_loop_settings": {
+    "loop_layers": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "loop_inference_loops": 4,
+    "loophole": true,
+    "loop_input_injection": "prelude",
+    "block_size": 32,
+    "noise_schedule": "log-linear",
+    "noise_eps": 0.001,
+    "sampler": "stepwise",
+    "steps_per_block": 32,
+    "align_prompt_to_block": true,
+    "commit_k": 1
+  },
+  "chat_template_mode": "native ChatML + <think>\\n\\n</think>\\n\\n (enable_thinking=False) + left-pad to block_size=32",
+  "batched_backend": "batched_basil_infer_pure_pytorch_bf16_commit_k=1"
+}

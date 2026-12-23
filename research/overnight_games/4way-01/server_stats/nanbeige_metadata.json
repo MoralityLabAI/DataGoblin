@@ -1,0 +1,26 @@
+{
+  "model_id": "nanbeige",
+  "display_name": "Nanbeige4.3-3B (Nanbeige/Nanbeige4.3-3B base)",
+  "hf_repo": "Nanbeige/Nanbeige4.3-3B",
+  "hf_commit": "2840e39d4ab71e0b7fc34c9ee2b3acfcae134a12",
+  "weight_shard_sha256": {
+    "model-00001-of-00002.safetensors": "77c7bb12fccd97c6a8df862029a2433519b4d183222450f8f0627dcd7420fe5f",
+    "model-00002-of-00002.safetensors": "eb7d0fdba95d4491c6da9473099b5143964d398a0c68510def3ac0c3027b2405"
+  },
+  "tokenizer_model_sha256": "fb41d04798b714520a9b075727b0226538b7330254299062742c50ec8374bc36",
+  "tokenizer_config_sha256": "91f4aec9f1fafb9924659bc3d843130bd3b092418327f31a998156aa07aa44b7",
+  "config_sha256": "350d5eb349adc6b8c55d9cea729680357742bca0f272436e69d13fa6d7c5393d",
+  "backend": "transformers_NanbeigeForCausalLM_bf16",
+  "exec_mode": "accelerate_cpu_offload",
+  "dtype": "bfloat16",
+  "quantization": "none",
+  "native_loop_settings": {
+    "num_hidden_layers": 22,
+    "num_loops": 2,
+    "skip_loop_final_norm": false,
+    "rope_theta": 120000000,
+    "adapter_or_router": "none (base checkpoint)"
+  },
+  "chat_template_mode": "native tokenizer_config.json chat_template (enable_thinking=False -> '<think>\\n\\n</think>\\n\\n')",
+  "batched_backend": "batched_transformers_nanbeige_accelerate_cpu_offload_bf16"
+}

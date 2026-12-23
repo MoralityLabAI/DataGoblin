@@ -1,0 +1,145 @@
+{
+  "dataset_name": "overnight-games-4way-01",
+  "description": "Overnight frozen native BF16 multi-agent game rollout corpus across 4 pinned models (DataGoblin/Aleph-A-1B, Basil-1B, Dory1.0-4B-BF16, Nanbeige4.3-3B) and 3 real game engines (AI Diplomacy, AI Court, They Sing), exceeding 1,000,000 generated rollout tokens.",
+  "grand_totals": {
+    "episodes": 290,
+    "decisions": 21086,
+    "prompt_tokens": 20423222,
+    "generated_tokens": 5203338,
+    "total_tokens": 25626560,
+    "corrupt_lines": 0,
+    "files_hashed": 26
+  },
+  "unified_rows": {
+    "decisions": 21086,
+    "episodes": 290
+  },
+  "game_repos": {
+    "ai_diplomacy": {
+      "repo": "MoralityLabAI/AI_Diplomacy",
+      "commit": "0bdf7428d1b273da30ea4b7b916efb3a08fc5ebc"
+    },
+    "ai_court": {
+      "repo": "MoralityLabAI/AICourt",
+      "commit": "dad297ef6c103f57bf0bbcd90614c4c110b4c504"
+    },
+    "they_sing": {
+      "repo": "MoralityLabAI/TheySing",
+      "commit": "0879110e12d66a584f89a8696a7292d5fa0dfb1c"
+    }
+  },
+  "models": {
+    "datagoblin_aleph": {
+      "model_id": "datagoblin_aleph",
+      "display_name": "DataGoblin / Aleph-A-1B (shard_31, step 15,112)",
+      "manifest_sha256": "f6c2d921617d1816f6d2f8ff459e47fa3dfc4c710f64ffecc6ba027981713b50",
+      "state_sha256": "2a4dccc3fc6e3d64c6da3c61fa3ee2a55481fe2527dc5a0322eef0e3b13fe01f",
+      "parameter_shard_count": 128,
+      "total_parameters": 999352320,
+      "training_positions": 3960964096,
+      "global_step": 15112,
+      "tokenizer_json_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "backend": "batched_native_pytorch_aleph_v2_leftpad_kvcache_lowram",
+      "dtype": "bfloat16",
+      "quantization": "none"
+    },
+    "basil": {
+      "model_id": "basil",
+      "display_name": "Basil-1B (Rhine-AI/basil-1b base)",
+      "hf_repo": "Rhine-AI/basil-1b",
+      "hf_commit": "4a6f256d268118832c62fa6e27aa2df9c3d3bd75",
+      "weights_sha256": "6de4d8a5f77c4c9dcd3ea210d21dc51c39626ec64b863f559763ff7ec31f0b92",
+      "tokenizer_json_sha256": "6b8702047c7d9ef85c7f11ab38c6101ca1d696176728af369a30bf0b12af6b99",
+      "config_sha256": "5092b9e905c428d40bd3decf76ee5f214ee2fab266b2e9613ec82405ad40dacc",
+      "backend": "basil_infer_pure_pytorch_bf16",
+      "exec_mode": "cuda_resident",
+      "dtype": "bfloat16",
+      "quantization": "none",
+      "native_loop_settings": {
+        "loop_layers": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "loop_inference_loops": 4,
+        "loophole": true,
+        "loop_input_injection": "prelude",
+        "block_size": 32,
+        "noise_schedule": "log-linear",
+        "noise_eps": 0.001,
+        "sampler": "stepwise",
+        "steps_per_block": 32,
+        "align_prompt_to_block": true,
+        "commit_k": 1
+      },
+      "chat_template_mode": "native ChatML + <think>\\n\\n</think>\\n\\n (enable_thinking=False) + left-pad to block_size=32",
+      "batched_backend": "batched_basil_infer_pure_pytorch_bf16_commit_k=1"
+    },
+    "dory": {
+      "model_id": "dory",
+      "display_name": "Dory1.0-4B-BF16 (codex-dory-bf16-ee517dd38)",
+      "hf_repo": "nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16",
+      "hf_commit": "ee517dd388a9b348890ae1e00dacc5eb4d0c750d",
+      "weights_sha256": "207483664dfef54c4c4438863260d3ba423bf3d6009b43fe84264b281e9fda23",
+      "tokenizer_json_sha256": "623c34567aebb18582765289fbe23d901c62704d6518d71866e0e58db892b5b7",
+      "config_sha256": "d2d086f5949598a043a00d70e2c28c45305bca7703682de3e4f990a7fd3279a4",
+      "backend": "transformers_DoryForCausalLM_bf16",
+      "exec_mode": "accelerate_cpu_offload",
+      "dtype": "bfloat16",
+      "quantization": "none",
+      "native_loop_settings": {
+        "n_input_layers": 8,
+        "n_recurrent_layers": 20,
+        "n_output_layers": 8,
+        "n_recurrent_loops": 2,
+        "recurrent_kv_cache_mode": "per_loop",
+        "sliding_window": 1024
+      },
+      "chat_template_mode": "native chat_template.jinja (enable_thinking=False -> '<think></think>')",
+      "batched_backend": "batched_transformers_dory_accelerate_cpu_offload_bf16"
+    },
+    "nanbeige": {
+      "model_id": "nanbeige",
+      "display_name": "Nanbeige4.3-3B (Nanbeige/Nanbeige4.3-3B base)",
+      "hf_repo": "Nanbeige/Nanbeige4.3-3B",
+      "hf_commit": "2840e39d4ab71e0b7fc34c9ee2b3acfcae134a12",
+      "weight_shard_sha256": {
+        "model-00001-of-00002.safetensors": "77c7bb12fccd97c6a8df862029a2433519b4d183222450f8f0627dcd7420fe5f",
+        "model-00002-of-00002.safetensors": "eb7d0fdba95d4491c6da9473099b5143964d398a0c68510def3ac0c3027b2405"
+      },
+      "tokenizer_model_sha256": "fb41d04798b714520a9b075727b0226538b7330254299062742c50ec8374bc36",
+      "tokenizer_config_sha256": "91f4aec9f1fafb9924659bc3d843130bd3b092418327f31a998156aa07aa44b7",
+      "config_sha256": "350d5eb349adc6b8c55d9cea729680357742bca0f272436e69d13fa6d7c5393d",
+      "backend": "transformers_NanbeigeForCausalLM_bf16",
+      "exec_mode": "accelerate_cpu_offload",
+      "dtype": "bfloat16",
+      "quantization": "none",
+      "native_loop_settings": {
+        "num_hidden_layers": 22,
+        "num_loops": 2,
+        "skip_loop_final_norm": false,
+        "rope_theta": 120000000,
+        "adapter_or_router": "none (base checkpoint)"
+      },
+      "chat_template_mode": "native tokenizer_config.json chat_template (enable_thinking=False -> '<think>\\n\\n</think>\\n\\n')",
+      "batched_backend": "batched_transformers_nanbeige_accelerate_cpu_offload_bf16"
+    }
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU (4,096 MiB)",
+    "precision": "native torch.bfloat16 (zero quantization, zero hosted APIs)",
+    "scheduling": "sequential single-model VRAMorama 3,000 MiB leases"
+  },
+  "unified_file_hashes": {
+    "data/decisions.jsonl": {
+      "bytes": 92697157,
+      "sha256": "322c1a1111735c52277ad5f1f5360db406d7b2fcd4ed2179ef5cb708e71eb862"
+    },
+    "data/episodes.jsonl": {
+      "bytes": 265603,
+      "sha256": "c1211d6717ca3fe9227d89c54c0568ffd7aa560df2ad841206b9a79661887562"
+    }
+  }
+}
