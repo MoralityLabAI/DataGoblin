@@ -86,3 +86,24 @@ Segregated, scrubbed, `train_harvest`-only Distillfall snapshot (`schema=distill
 - [agonist_inky_sft_v2_manifest.json](agonist_inky_sft_v2_manifest.json)
 - [matched_agonist_sft_receipt.json](matched_agonist_sft_receipt.json)
 - [three_arm_3k_8k_eval_receipt.json](three_arm_3k_8k_eval_receipt.json)
+- [frozen_raw_inky_control_3k_8k_receipt.json](frozen_raw_inky_control_3k_8k_receipt.json)
+
+## 7. Addendum — Provisional Specialist Banked, Frozen Raw-Inky Control, Sandbox Caveat & 100M-Token Daemon
+
+- **Provisional specialist banked:** `raw_inky_agonist_sft` (`tinker://79a132a1-d8f9-5a15-beef-47b45ce4e132:train:0/sampler_weights/agonist-v2-raw-inky-r16-s20261223`). Comparison vs. `ludojinn_v2_agonist_sft` remains directional (`p=0.625` at `N=16`) pending larger fresh-family confirmation.
+- **Frozen `raw_inky` control on identical `16` held-out roots (`$0.00`, `0 MiB` GPU VRAM):**
+
+| Arm @ Output Budget | Valid / 16 | R1 | Repaired / Fail | `eval_id` / 8 | Unseen Transfer / 8 | Total Tok | Veh / 10K Tok | Synth / 10K Tok | Truncs |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `frozen_raw_inky@3072` (no SFT) | 0 / 16 (0.0%) | 0 | 0 / 16 | 0 / 8 | 0 / 8 | 128,923 | 0.0000 | 0.00 | 16 |
+| **`raw_inky_agonist_sft@3072` (banked)** | **13 / 16 (81.3%)** | **12** | **1 / 4 (25%)** | **6 / 8** | **7 / 8 (87.5%)** | **69,621** | **1.8673** | **44.81** | **0** |
+| `frozen_raw_inky@8192` (no SFT) | 12 / 16 (75.0%) | 12 | 0 / 4 (0%) | 6 / 8 | 6 / 8 (75.0%) | 111,422 | 1.0770 | 25.85 | 0 |
+| **`raw_inky_agonist_sft@8192` (banked)** | **13 / 16 (81.3%)** | **12** | **1 / 4 (25%)** | **6 / 8** | **7 / 8 (87.5%)** | **69,621** | **1.8673** | **44.81** | **0** |
+
+  - *Isolated SFT gain:* At `3K`, SFT turned `0/16` (`16/16` truncated) into `13/16` (`0` truncations, `-46.0%` tokens). At `8K` (un-truncated), pass rate moved `12/16 → 13/16` (`both=10`, `sft_only=3`: `eval-sw-03-guild-tariff`, `xfer-02-zk-proof-soundness`, `xfer-03-api-rate-breaker`; `raw_only=2`: `agm-sw-04-1984-false-read`, `xfer-07-loop-halt-gate`), while **token cost dropped `-37.5%` (`111,422 → 69,621`), yielding `1.73×` more unique vehicles and synth rows per 10K tokens** (`25.85 → 44.81`) and `1/4` vs `0/4` repair.
+- **Safety caveat (exact OS boundary):** Python's `-I -S` flags + import hook + scrubbed env on Windows native provide **process/env isolation only, NOT an OS kernel sandbox**. All task execution remains **strictly declarative JSON IR** (`validate_declarative_ir` + `eval_declarative_ir`, zero `eval`/`exec`/`compile`). OS-level network blocking was independently verified inside WSL2 `Ubuntu-24.04` under `env -i LANG=C LC_ALL=C unshare -rn python3 -I -S` (`socket.connect(('1.1.1.1', 53))` failed with `ENETUNREACH 101`; `network_blocked=true`, `subprocess_blocked=true`, `os_system_disabled=true`).
+- **Malformed-IR hardening:** Guarded `ir_variables` and `vehicle_topology_label` behind `validate_declarative_ir` checks in [vehicle_repair.py](../agonist_bench/vehicle_repair.py) after an invalid LLM IR node with a bare string inside `args` raised `TypeError` during the live `100M`-token daemon (regression test added in [test_vehicle_expansion_v2.py](../tests/test_vehicle_expansion_v2.py)).
+- **Live `100M`-token `Inky → INTELLECT-4` agonization daemon (`$0.00` free APIs, `0 MiB` GPU VRAM):**
+  - Pipeline: banked `raw_inky_agonist_sft` (`3K`, `temp=0.2`) generates fresh procedural declarative seed vehicles across `36` disjoint domains × `12` operator families × `18` surface traps (`eval_*` & `confirm` strictly excluded), then challenges unmodified `PrimeIntellect/INTELLECT-4-free` (`8K`, `temp=0.3`) to beat Inky's AST signature with `dedup_ir` + dict-`abstain_case` Round-2 repair.
+  - First checkpoint (`ep 114`, rotating `<=45 MB` shards): **`1,029,293 / 100,000,000` tokens (`1.03%`)**, **`1,927.09 tok/s`**, ETA **`14.27h`**, `inky_valid_seeds=73/114`, `int4_final_valid=92/114` (`67` R1 + `25` repaired), **`165` novel AST signatures beyond the `46` v2 roots (`46 → 211`)**, `errors=0`, `reported_cost_usd=$0.00`.
+

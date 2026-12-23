@@ -27,6 +27,7 @@ from agonist_bench.entropy import conditional_zlib_gain
 from agonist_bench.isolated_sandbox import (
     _oracle_verdict_ir,
     ir_variables,
+    validate_declarative_ir,
     verify_forged_env_dict,
     verify_forged_env_isolated_dict,
 )
@@ -552,11 +553,9 @@ def verify_vehicle_sandboxed(
 
     rule_ir = vehicle.get("rule_ir")
     abstain_ir = vehicle.get("abstain_ir")
-    needed_vars = (
-        (ir_variables(rule_ir) | ir_variables(abstain_ir))
-        if isinstance(rule_ir, dict) and isinstance(abstain_ir, dict)
-        else vars_set
-    )
+    rule_ok = isinstance(rule_ir, dict) and validate_declarative_ir(rule_ir)[0]
+    abs_ok = isinstance(abstain_ir, dict) and validate_declarative_ir(abstain_ir)[0]
+    needed_vars = (ir_variables(rule_ir) | ir_variables(abstain_ir)) if (rule_ok and abs_ok) else vars_set
     gen_dom = vehicle.get("generator_domains") or {}
     if not isinstance(gen_dom, dict) or any(
         v not in gen_dom or not isinstance(gen_dom[v], list) or len(gen_dom[v]) < 2 for v in needed_vars
@@ -571,11 +570,7 @@ def verify_vehicle_sandboxed(
         "valid": valid,
         "reasons": sorted(set(reasons)),
         "ast_signature": ir_ver["ast_signature"],
-        "topology": (
-            vehicle_topology_label(vehicle)
-            if isinstance(rule_ir, dict) and isinstance(abstain_ir, dict)
-            else ""
-        ),
+        "topology": vehicle_topology_label(vehicle) if (rule_ok and abs_ok) else "",
         "mutant_catch_rate": ir_ver["mutant_catch_rate"],
         "valid_alternatives_accepted": ir_ver["valid_alternatives_accepted"],
         "baseline_spread": ir_ver["baseline_spread"],

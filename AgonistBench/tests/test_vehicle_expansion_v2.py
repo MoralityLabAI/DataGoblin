@@ -114,3 +114,10 @@ def test_topology_hints_and_isolated_sandbox_verification() -> None:
 
     batch = produce_expansion_synth_batch(v0, cat0, n_samples=16, seed=7)
     assert batch["generated_count"] == 16 and batch["oracle_accuracy"] == 1.0 and batch["training_permitted"] is True
+
+    # Malformed non-dict child inside rule_ir must reject cleanly without TypeError.
+    bad_ir = {**v0, "rule_ir": {"op": "and", "args": ["not_a_node", {"var": "p95_us"}]}}
+    ver_bad = verify_vehicle_sandboxed(
+        bad_ir, cat0, existing_signatures=set(), existing_var_sets=[], use_subprocess_sandbox=False
+    )
+    assert ver_bad["valid"] is False and any("ir_node_not_object" in r for r in ver_bad["reasons"])
