@@ -1,0 +1,140 @@
+"""Verification tests for the NMC-100M Silico Docker + straight-through launch kit."""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import tarfile
+from pathlib import Path
+
+import pytest
+
+SILICO_DIR = Path(__file__).resolve().parent
+TOURN_DIR = SILICO_DIR.parent
+
+import sys
+
+if str(SILICO_DIR) not in sys.path:
+    sys.path.insert(0, str(SILICO_DIR))
+
+import validate_silico_inputs as vsi  # noqa: E402
+
+
+def test_inputs_lock_schema_and_posix_paths() -> None:
+    lock = json.loads((SILICO_DIR / "INPUTS.lock.json").read_text(encoding="utf-8"))
+    assert lock["schema"] == "NMC-100M-PREREG-01/silico_inputs_lock/v1"
+    assert lock["hf_dataset_repo"] == "AlephFunk/nmc-10m-silico-data-v1"
+    assert lock["hf_dataset_private"] is True
+    assert lock["tarball"]["bytes"] > 30_000_000
+    assert len(lock["tarball"]["sha256"]) == 64
+
+    required_keys = {
+        "tokenizer.json",
+        "Aleph-10M-replacement-v2.zip",
+        "exp1_retention_cooldown.npz",
+        "babylm_blimp_ewok.json",
+        "dev_panel/dev_index.json",
+        "dev_panel/code_tests/shard_0000.jsonl",
+        "dev_panel/educational_reference/shard_0000.jsonl",
+        "dev_panel/informal_math/shard_0000.jsonl",
+        "dev_panel/scientific_papers/shard_0000.jsonl",
+    }
+    assert set(lock["files"].keys()) == required_keys
+    for rel, meta in lock["files"].items():
+        assert "\\" not in rel
+        assert not rel.startswith("/")
+        assert meta["bytes"] > 0
+        assert len(meta["sha256"]) == 64
+
+
+def test_silico_scripts_unix_lf_and_no_local_paths_or_secrets() -> None:
+    files_to_check = [
+        SILICO_DIR / "Dockerfile",
+        SILICO_DIR / "requirements.lock.txt",
+        SILICO_DIR / "run_silico.sh",
+        SILICO_DIR / "validate_silico_inputs.py",
+        SILICO_DIR / "INPUTS.lock.json",
+        SILICO_DIR / "SILICO_PROMPT.md",
+        SILICO_DIR / "README.md",
+    ]
+    for fp in files_to_check:
+        raw = fp.read_bytes()
+        assert b"\r\n" not in raw, f"CRLF detected in {fp.name}; Linux Docker/bash requires LF"
+        text = raw.decode("utf-8")
+        assert "C:\\Users" not in text and "c:\\users" not in text.lower()
+        assert "hug.txt" not in text
+        assert not re.search(r"\bhf_[A-Za-z0-9]{20,}\b", text)  # No hardcoded HF tokens
+
+
+def test_validator_extract_and_fail_closed_tamper_detection(tmp_path: Path) -> None:
+    # Build synthetic mini tarball & matching lock to verify safe extraction + tamper rejection
+    src_dir = tmp_path / "src"
+    (src_dir / "dev_panel" / "code_tests").mkdir(parents=True)
+    f1 = src_dir / "tokenizer.json"
+    f2 = src_dir / "dev_panel" / "code_tests" / "shard_0000.jsonl"
+    f1.write_text('{"model": "stub"}\n', encoding="utf-8")
+    f2.write_text('{"text": "ok"}\n', encoding="utf-8")
+
+    tar_path = tmp_path / "mini.tar.gz"
+    with tarfile.open(tar_path, "w:gz") as tf:
+        tf.add(f1, arcname="tokenizer.json")
+        tf.add(f2, arcname="dev_panel/code_tests/shard_0000.jsonl")
+
+    lock = {
+        "schema": "NMC-100M-PREREG-01/silico_inputs_lock/v1",
+        "hf_dataset_repo": "AlephFunk/nmc-10m-silico-data-v1",
+        "tarball": {
+            "filename": "mini.tar.gz",
+            "bytes": tar_path.stat().st_size,
+            "sha256": hashlib.sha256(tar_path.read_bytes()).hexdigest(),
+        },
+        "files": {
+            "tokenizer.json": {
+                "bytes": f1.stat().st_size,
+                "sha256": hashlib.sha256(f1.read_bytes()).hexdigest(),
+            },
+            "dev_panel/code_tests/shard_0000.jsonl": {
+                "bytes": f2.stat().st_size,
+                "sha256": hashlib.sha256(f2.read_bytes()).hexdigest(),
+            },
+        },
+    }
+    lock_path = tmp_path / "lock.json"
+    lock_path.write_text(json.dumps(lock), encoding="utf-8")
+
+    unpack_dir = tmp_path / "unpacked"
+    receipt_path = tmp_path / "receipt.json"
+    rc = vsi.main([
+        "--lock", str(lock_path),
+        "--data-dir", str(tmp_path / "nonexistent_ro"),
+        "--unpack-dir", str(unpack_dir),
+        "--tarball", str(tar_path),
+        "--json-out", str(receipt_path),
+    ])
+    assert rc == 0
+    rec = json.loads(receipt_path.read_text(encoding="utf-8"))
+    assert rec["ok"] is True
+    assert rec["verified_count"] == 2
+
+    # Tamper with unpacked file -> must fail closed with rc=1!
+    (unpack_dir / "tokenizer.json").write_text('{"model": "tampered"}\n', encoding="utf-8")
+    rc_bad = vsi.main([
+        "--lock", str(lock_path),
+        "--data-dir", str(unpack_dir),
+        "--verify-only",
+    ])
+    assert rc_bad == 1
+
+    # Missing inputs without auto-fetch -> must fail closed with rc=2!
+    rc_miss = vsi.main([
+        "--lock", str(lock_path),
+        "--data-dir", str(tmp_path / "empty_dir"),
+    ])
+    assert rc_miss == 2
+
+    # Unsafe tar traversal member -> rejected!
+    evil_tar = tmp_path / "evil.tar.gz"
+    with tarfile.open(evil_tar, "w:gz") as tf:
+        tf.add(f1, arcname="../escape.txt")
+    with pytest.raises(ValueError, match="Unsafe tar member"):
+        vsi._safe_extract_tarball(evil_tar, tmp_path / "evil_out")
