@@ -18,6 +18,11 @@ HF_BANK_REPO="${HF_BANK_REPO:-AlephFunk/aleph-10b-stage-100m-checkpoints}"
 HF_BANK_ROOT="${HF_BANK_ROOT:-exports/phase10_silico_overnight_20261223}"
 MBS_2K="${MBS_2K:-8}"
 MBS_8K="${MBS_8K:-2}"
+NO_REMAT="${NO_REMAT:-0}"
+REMAT_FLAG=""
+if [ "${NO_REMAT}" = "1" ]; then
+  REMAT_FLAG="--no-remat"
+fi
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 echo "=== [Silico Overnight] GPU check ==="
@@ -46,7 +51,7 @@ python3 -u "${HERE}/silico_train_overnight.py" \
   --total-horizon-steps 11352 \
   --seq-len 2048 --packs-per-step 32 --micro-bs "${MBS_2K}" \
   --peak-lr 1.0e-5 --start-lr 2.0e-6 --min-lr 2.0e-6 --warmup-steps 50 \
-  --weight-decay 0.01 --bank-every-steps 500 --work-dir "${WORK_DIR}"
+  --weight-decay 0.01 --bank-every-steps 500 ${REMAT_FLAG} --work-dir "${WORK_DIR}"
 
 read -r S2_W_URL S2_W_SHA < <(python3 -c "import json; d=json.load(open('${WORK_DIR}/s1_500m_rem_2k/out/latest_bank.json')); print(d['weights_url'], d['weights_sha256'])")
 
@@ -64,7 +69,7 @@ python3 -u "${HERE}/silico_train_overnight.py" \
   --base-weights-sha "${S2_W_SHA}" \
   --seq-len 8192 --packs-per-step 16 --micro-bs "${MBS_8K}" \
   --peak-lr 1.5e-5 --start-lr 2.0e-6 --min-lr 2.0e-6 --warmup-steps 60 \
-  --weight-decay 0.01 --bank-every-steps 250 --work-dir "${WORK_DIR}"
+  --weight-decay 0.01 --bank-every-steps 250 ${REMAT_FLAG} --work-dir "${WORK_DIR}"
 
 read -r S3_W_URL S3_W_SHA < <(python3 -c "import json; d=json.load(open('${WORK_DIR}/s2_dg_spec_8k_v3/out/latest_bank.json')); print(d['weights_url'], d['weights_sha256'])")
 
@@ -82,6 +87,6 @@ python3 -u "${HERE}/silico_train_overnight.py" \
   --base-weights-sha "${S3_W_SHA}" \
   --seq-len 8192 --packs-per-step 16 --micro-bs "${MBS_8K}" \
   --peak-lr 1.0e-5 --start-lr 1.5e-6 --min-lr 1.5e-6 --warmup-steps 40 \
-  --weight-decay 0.01 --bank-every-steps 200 --work-dir "${WORK_DIR}"
+  --weight-decay 0.01 --bank-every-steps 200 ${REMAT_FLAG} --work-dir "${WORK_DIR}"
 
 echo "=== [Silico Overnight] ALL 3 STAGES COMPLETE & BANKED TO HF ==="

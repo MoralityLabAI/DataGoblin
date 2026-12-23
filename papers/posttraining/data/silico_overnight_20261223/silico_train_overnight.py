@@ -180,7 +180,12 @@ class FullTiedAlephCUDA(nn.Module):
         tot_l = torch.zeros((), dtype=torch.float32, device=x.device)
         tot_c = torch.zeros((), dtype=torch.float32, device=x.device)
         for c0 in range(0, x_s.size(1), self.ce_chunk):
-            ls, cs = checkpoint(self._ce_chunk, x_s[:, c0 : c0 + self.ce_chunk, :], y_s[:, c0 : c0 + self.ce_chunk].reshape(-1), emb_bf16, use_reentrant=False)
+            xc = x_s[:, c0 : c0 + self.ce_chunk, :]
+            yc = y_s[:, c0 : c0 + self.ce_chunk].reshape(-1)
+            if self.use_ckpt:
+                ls, cs = checkpoint(self._ce_chunk, xc, yc, emb_bf16, use_reentrant=False)
+            else:
+                ls, cs = self._ce_chunk(xc, yc, emb_bf16)
             tot_l = tot_l + ls
             tot_c = tot_c + cs
         return tot_l, tot_c
@@ -229,6 +234,7 @@ def main() -> None:
     ap.add_argument("--warmup-steps", type=int, default=80)
     ap.add_argument("--weight-decay", type=float, default=0.01)
     ap.add_argument("--bank-every-steps", type=int, default=500)
+    ap.add_argument("--no-remat", action="store_true", help="Disable activation checkpointing (recommended on >= 70 GiB H100/A100-80G)")
     ap.add_argument("--work-dir", type=pathlib.Path, default=pathlib.Path("./silico_work"))
     args = ap.parse_args()
 
@@ -242,7 +248,8 @@ def main() -> None:
     vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024**3)
     kahan_mode = vram_gb < 36.0
     p_dtype = torch.bfloat16 if kahan_mode else torch.float32
-    print(f"[{args.stage_name}] GPU={torch.cuda.get_device_name(0)} ({vram_gb:.1f} GiB) -> param_dtype={p_dtype} kahan={kahan_mode}", flush=True)
+    use_ckpt = not args.no_remat
+    print(f"[{args.stage_name}] GPU={torch.cuda.get_device_name(0)} ({vram_gb:.1f} GiB) -> param_dtype={p_dtype} kahan={kahan_mode} remat={use_ckpt}", flush=True)
 
     wdir = args.work_dir / args.stage_name
     cache = wdir / "cache"
@@ -252,7 +259,7 @@ def main() -> None:
 
     base_p = download_verified(args.base_weights_url, wdir / "base_weights.safetensors", args.base_weights_sha, hf_token)
     base_sd = load_file(str(base_p), device="cpu")
-    model = FullTiedAlephCUDA(base_sd, dev, max_seq_len=max(8192, args.seq_len), param_dtype=p_dtype, use_ckpt=True)
+    model = FullTiedAlephCUDA(base_sd, dev, max_seq_len=max(8192, args.seq_len), param_dtype=p_dtype, use_ckpt=use_ckpt)
     del base_sd
     gc.collect()
     model.train()
