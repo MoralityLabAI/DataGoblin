@@ -325,10 +325,11 @@ def build_curated_dataset(root: Path, out_dir: Path, seed: int = 42) -> dict[str
         "# Curated Multi-Agent Games SFT & DPO Analysis",
         "",
         f"- **Total raw decisions scanned**: `{summary['total_decisions_scanned']:,}`",
-        f"- **SFT verified examples (`sft/train.jsonl`)**: `{summary['sft_examples']:,}` (`{summary['sft_yield_pct']}%` yield)",
+        f"- **SFT verified examples (`sft/train.jsonl`)**: `{summary['sft_examples']:,}` "
+        f"(`{summary['sft_yield_pct']}%` yield)",
         f"- **DPO preference pairs (`dpo/train.jsonl`)**: `{summary['dpo_pairs']:,}`",
         "",
-        "## Quality & Yield by Model × Game",
+        "## Quality & Yield by Model x Game",
         "| Model | Game | Total | SFT Kept | SFT Yield | JSON Parse | Avg Legality | Comms | Low Rep | Avg Score |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
@@ -369,7 +370,8 @@ configs:
 
 # Curated Multi-Agent Games SFT & DPO Dataset (`overnight-games-4way-01-curated`)
 
-Engine-grounded **SFT** and **DPO** subsets curated directly from the full 4-model × 3-game BF16 rollout corpus (`AlephFunk/overnight-games-4way-01`).
+Engine-grounded **SFT** and **DPO** subsets curated directly from the full 4-model x 3-game BF16
+rollout corpus (`AlephFunk/overnight-games-4way-01`).
 
 {analysis_md}
 
@@ -377,10 +379,12 @@ Engine-grounded **SFT** and **DPO** subsets curated directly from the full 4-mod
 - **SFT (`sft/train.jsonl`)**:
   - `parsed_json_ok == True`
   - Non-empty output (`>= 20` chars) with bigram repetition ratio `< 0.55`
-  - Engine legality threshold: `>= 50%` exact legal orders in `AI_Diplomacy`, exact legal action or non-empty speech in `AI_Court`, `>= 50%` valid actions or valid negotiation comms/pacts in `They_Sing`.
+  - Engine legality threshold: `>= 50%` exact legal orders in `AI_Diplomacy`, exact legal action or non-empty
+    speech in `AI_Court`, `>= 50%` valid actions or valid negotiation comms/pacts in `They_Sing`.
 - **DPO (`dpo/train.jsonl`)**:
   - `chosen`: verified SFT example
-  - `rejected`: low-scoring rollout (`score <= 0.25`) matched on `(game, phase)`, preferring **same-model contrast** pairs when available and falling back to cross-model contrast otherwise.
+  - `rejected`: low-scoring rollout (`score <= 0.25`) matched on `(game, phase)`, preferring **same-model
+    contrast** pairs when available and falling back to cross-model contrast otherwise.
 """
     (out_dir / "README.md").write_text(card, encoding="utf-8")
 
@@ -399,12 +403,17 @@ Engine-grounded **SFT** and **DPO** subsets curated directly from the full 4-mod
     return summary
 
 
-def push_to_hf(stage_dir: Path, repo_id: str, token_file: Path) -> str:
+def push_to_hf(stage_dir: Path, repo_id: str, token_file: str = "") -> str:
+    import os
+
     from huggingface_hub import HfApi
 
-    token = token_file.read_text(encoding="utf-8").strip()
+    if token_file:
+        token = Path(token_file).read_text(encoding="utf-8").strip()
+    else:
+        token = os.environ.get("HF_TOKEN", "").strip()
     if not token:
-        raise RuntimeError("Empty HF token file")
+        raise RuntimeError("Missing HF token (set HF_TOKEN env var or pass --token-file)")
     api = HfApi(token=token)
     api.create_repo(repo_id=repo_id, repo_type="dataset", private=False, exist_ok=True)
     commit_info = api.upload_folder(
@@ -422,13 +431,13 @@ def main() -> None:
     ap.add_argument("--out-dir", default=r"E:\overnight-games-01\curated_stage")
     ap.add_argument("--push", action="store_true")
     ap.add_argument("--repo-id", default="AlephFunk/overnight-games-4way-01-curated")
-    ap.add_argument("--token-file", default=r"C:\Users\patri\OneDrive\Desktop\hug.txt.txt")
+    ap.add_argument("--token-file", default="", help="Optional path to HF token file; defaults to HF_TOKEN env var")
     args = ap.parse_args()
 
     summary = build_curated_dataset(Path(args.root), Path(args.out_dir))
     print(json.dumps(summary, indent=2))
     if args.push:
-        commit_ref = push_to_hf(Path(args.out_dir), args.repo_id, Path(args.token_file))
+        commit_ref = push_to_hf(Path(args.out_dir), args.repo_id, args.token_file)
         print(json.dumps({
             "hf_pushed": True,
             "repo_id": args.repo_id,

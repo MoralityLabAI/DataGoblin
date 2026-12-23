@@ -16,10 +16,10 @@ Lifecycle:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import subprocess
-import sys
 import time
 import urllib.request
 from pathlib import Path
@@ -105,7 +105,8 @@ def main() -> None:
         health = None
         while time.time() - t_wait < 600:
             if srv_proc.poll() is not None:
-                raise RuntimeError(f"Server exited early with code {srv_proc.returncode}; see {logs_dir / 'server.log'}")
+                rc_srv = srv_proc.returncode
+                raise RuntimeError(f"Server exited early with code {rc_srv}; see {logs_dir / 'server.log'}")
             try:
                 health = http_json(f"{base_url}/health", timeout=3.0)
                 if health.get("status") == "ok":
@@ -232,7 +233,10 @@ def main() -> None:
             if not alive:
                 break
             if srv_proc.poll() is not None:
-                print(f"[block:{args.model}] server exited unexpectedly (rc={srv_proc.returncode}); terminating drivers", flush=True)
+                print(
+                    f"[block:{args.model}] server exited unexpectedly (rc={srv_proc.returncode}); terminating drivers",
+                    flush=True,
+                )
                 for _, p, _ in drivers:
                     if p.poll() is None:
                         p.terminate()
@@ -246,10 +250,8 @@ def main() -> None:
 
     finally:
         # Gracefully shut down server so GPU VRAM is 100% freed before VRAMorama exits
-        try:
+        with contextlib.suppress(Exception):
             http_json(f"{base_url}/shutdown", method="POST", timeout=5.0)
-        except Exception:
-            pass
         try:
             srv_proc.wait(timeout=30)
         except subprocess.TimeoutExpired:

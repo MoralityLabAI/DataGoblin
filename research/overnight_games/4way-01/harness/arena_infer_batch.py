@@ -72,7 +72,7 @@ def main() -> None:
             for r in chunk
         ]
         results = backend.generate_batch(items)
-        for r, res in zip(chunk, results):
+        for r, res in zip(chunk, results, strict=True):
             tot_p += res.prompt_tokens
             tot_g += res.generated_tokens
             out.append(
@@ -93,7 +93,8 @@ def main() -> None:
             )
         print(
             f"[arena:{args.model}] done {min(i + bs, len(requests))}/{len(requests)} "
-            f"gen_tok={tot_g} tot_tok={tot_p + tot_g} vram={results[0].peak_vram_reserved_mib}MiB temp={results[0].gpu_temp_c}C",
+            f"gen_tok={tot_g} tot_tok={tot_p + tot_g} "
+            f"vram={results[0].peak_vram_reserved_mib}MiB temp={results[0].gpu_temp_c}C",
             flush=True,
         )
 

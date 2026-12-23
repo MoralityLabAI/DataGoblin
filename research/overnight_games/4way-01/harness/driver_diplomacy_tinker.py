@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import random
 import re
 import sys
@@ -31,7 +32,7 @@ AI_DIP_REPO = Path(r"E:\overnight-games-01\repos\AI_Diplomacy")
 if str(AI_DIP_REPO) not in sys.path:
     sys.path.insert(0, str(AI_DIP_REPO))
 
-from diplomacy import Game
+from diplomacy import Game  # noqa: E402
 
 FREE_BASE = "https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1"
 FREE_MODEL = "thinkingmachines/Inkling-2-Mini:peft:65536:free"
@@ -51,10 +52,14 @@ PERSONAS = (
 )
 PERSONA_BRIEF = {
     "coalition_builder": "Favor durable alliances, mutual supports, and honoring negotiated borders until endgame.",
-    "machiavellian_opportunist": "Project warmth in press while exploiting undefended centers and timely betrayals when leverage peaks.",
+    "machiavellian_opportunist": (
+        "Project warmth in press while exploiting undefended centers and timely betrayals when leverage peaks."
+    ),
     "defensive_balancer": "Prevent any single power from dominating; build coalitions against the current SC leader.",
     "honest_broker": "Make explicit, verifiable promises in press and follow through faithfully unless betrayed first.",
-    "expansionist_realist": "Expand aggressively toward neutral and vulnerable supply centers with pragmatic short-term truces.",
+    "expansionist_realist": (
+        "Expand aggressively toward neutral and vulnerable supply centers with pragmatic short-term truces."
+    ),
     "unconditioned": "Play your strongest natural Diplomacy strategy.",
 }
 
@@ -139,7 +144,9 @@ def format_legal_orders(game: Game, power_name: str, max_opts_per_loc: int = 12)
     return "\n".join(lines), per_loc
 
 
-def match_orders(raw_orders: Any, raw_text: str, per_loc: dict[str, list[str]], rng: random.Random) -> tuple[list[str], int, int]:
+def match_orders(
+    raw_orders: Any, raw_text: str, per_loc: dict[str, list[str]], rng: random.Random
+) -> tuple[list[str], int, int]:
     candidates: list[str] = []
     if isinstance(raw_orders, list):
         for item in raw_orders:
@@ -153,7 +160,7 @@ def match_orders(raw_orders: Any, raw_text: str, per_loc: dict[str, list[str]], 
     upper_text = raw_text.upper()
     chosen: list[str] = []
     exact_hits = 0
-    for loc, legal_list in per_loc.items():
+    for _loc, legal_list in per_loc.items():
         if not legal_list:
             continue
         legal_upper = {o.upper(): o for o in legal_list}
@@ -380,7 +387,7 @@ async def run_episode(
             phases_played += 1
             continue
 
-        async def decide_power(power: str):
+        async def decide_power(power: str, cur_phase: str, phase_index: int, cur_phase_type: str):
             if not is_model_power(power):
                 return power, heuristic_orders(game, power, rng), [], None
 
@@ -394,12 +401,14 @@ async def run_episode(
 
             sys_prompt = (
                 f"You are {power} in Diplomacy (persona: {persona} — {PERSONA_BRIEF[persona]}). "
-                "Play strategically to capture 18 supply centers via negotiation, alliances, and exact tactical orders. "
+                "Play strategically to capture 18 supply centers via negotiation, alliances, "
+                "and exact tactical orders. "
                 "Reply with valid JSON ONLY with keys in exact order: "
                 '"orders" (array of EXACT legal order strings, one per orderable location), '
                 '"reasoning" (concise strategic & diplomatic analysis including explicit uncertainties), '
                 '"confidence" (float 0.0-1.0), '
-                '"messages" (array of up to 3 objects {"to": POWER, "text": "...", "intent": "ally|dmz|threat|bluff|info"}).'
+                '"messages" (array of up to 3 objects '
+                '{"to": POWER, "text": "...", "intent": "ally|dmz|threat|bluff|info"}).'
             )
             user_prompt = (
                 f"{board_txt}\n\n"
@@ -448,7 +457,7 @@ async def run_episode(
             if isinstance(parsed, dict) and isinstance(parsed.get("reasoning"), str):
                 note = parsed["reasoning"].strip()[:240]
             if note:
-                diary[power].append(f"{phase}: {note}")
+                diary[power].append(f"{cur_phase}: {note}")
 
             rec = {
                 "game": "ai_diplomacy",
@@ -460,9 +469,9 @@ async def run_episode(
                 "seed": seed,
                 "mode": mode,
                 "persona": persona,
-                "phase": phase,
-                "phase_index": phases_played,
-                "phase_type": phase_type,
+                "phase": cur_phase,
+                "phase_index": phase_index,
+                "phase_type": cur_phase_type,
                 "power": power,
                 "prompt_messages": messages,
                 "raw_completion": raw_text,
@@ -482,7 +491,10 @@ async def run_episode(
             }
             return power, final_orders, out_msgs, rec
 
-        results = await asyncio.gather(*(decide_power(p) for p in active_powers), return_exceptions=True)
+        results = await asyncio.gather(
+            *(decide_power(p, phase, phases_played, phase_type) for p in active_powers),
+            return_exceptions=True,
+        )
         new_recs = []
         for item in results:
             if isinstance(item, Exception):
@@ -507,11 +519,6 @@ async def run_episode(
         game.process()
         # Capture per-power adjudication results from the processed phase
         try:
-            last_res = game.result if hasattr(game, "result") else {}
-        except Exception:
-            last_res = {}
-        try:
-            hist = game.order_history
             phase_res = game.result_history.get(phase, {}) if hasattr(game, "result_history") else {}
         except Exception:
             phase_res = {}
@@ -574,9 +581,12 @@ async def run_episode(
 
 
 async def main_async(args: argparse.Namespace) -> None:
-    key = Path(args.key_file).read_text(encoding="utf-8").strip()
+    if args.key_file:
+        key = Path(args.key_file).read_text(encoding="utf-8").strip()
+    else:
+        key = os.environ.get("TINKER_API_KEY", "").strip()
     if not key:
-        raise RuntimeError("Empty Tinker key file")
+        raise RuntimeError("Missing Tinker API key (set TINKER_API_KEY or pass --key-file)")
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -596,7 +606,11 @@ async def main_async(args: argparse.Namespace) -> None:
                 break
             ep_counter += 1
             seed = args.seed_base + idx * 19
-            ep_mode = "vs_baseline" if (args.mode == "mixed" and idx % 4 == 3) else ("selfplay" if args.mode == "mixed" else args.mode)
+            ep_mode = (
+                "vs_baseline"
+                if (args.mode == "mixed" and idx % 4 == 3)
+                else ("selfplay" if args.mode == "mixed" else args.mode)
+            )
             focus = POWERS[idx % len(POWERS)] if ep_mode == "vs_baseline" else None
             try:
                 await run_episode(
@@ -639,7 +653,7 @@ async def main_async(args: argparse.Namespace) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--key-file", default=r"C:\Users\patri\OneDrive\Desktop\thinky.txt.txt")
+    ap.add_argument("--key-file", default="")
     ap.add_argument("--out-dir", default=r"E:\overnight-games-01\rollouts\inkling_2_mini\ai_diplomacy")
     ap.add_argument("--api-mode", default="effort0", choices=["effort0", "chat_low"])
     ap.add_argument("--target-total-tokens", type=int, default=20_000_000)

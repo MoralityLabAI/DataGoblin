@@ -250,7 +250,7 @@ class BatchedInferenceEngine:
                         self.stats["last_gpu_temp_c"] = results[0].gpu_temp_c
                         self.stats["max_gpu_temp_c"] = max(self.stats["max_gpu_temp_c"], results[0].gpu_temp_c)
 
-                for job, res in zip(batch, results):
+                for job, res in zip(batch, results, strict=True):
                     self.stats["requests_completed"] += 1
                     self.stats["prompt_tokens"] += res.prompt_tokens
                     self.stats["generated_tokens"] += res.generated_tokens
@@ -264,7 +264,7 @@ class BatchedInferenceEngine:
                     grow["generated_tokens"] += res.generated_tokens
                     grow["total_tokens"] += res.prompt_tokens + res.generated_tokens
 
-            for job, res in zip(batch, results):
+            for job, res in zip(batch, results, strict=True):
                 if not job.future.done():
                     job.loop.call_soon_threadsafe(job.future.set_result, res)
 
@@ -283,6 +283,7 @@ class BatchedInferenceEngine:
 
 def build_app(engine: BatchedInferenceEngine) -> web.Application:
     app = web.Application(client_max_size=16 * 1024 * 1024)
+    bg_tasks: set[asyncio.Task[None]] = set()
 
     async def handle_health(_request: web.Request) -> web.Response:
         return web.json_response(
@@ -371,7 +372,9 @@ def build_app(engine: BatchedInferenceEngine) -> web.Application:
             await asyncio.sleep(0.25)
             raise SystemExit(0)
 
-        asyncio.create_task(_stop_soon())
+        task = asyncio.create_task(_stop_soon())
+        bg_tasks.add(task)
+        task.add_done_callback(bg_tasks.discard)
         return web.json_response({"status": "shutting_down", "stats": engine.snapshot_stats()})
 
     app.router.add_get("/health", handle_health)

@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import json
+import contextlib
+import os
 import time
 import uuid
 from pathlib import Path
@@ -23,6 +24,7 @@ FREE_MODEL = "thinkingmachines/Inkling-2-Mini:peft:65536:free"
 
 def make_app(key: str, max_concurrent: int = 16) -> web.Application:
     sem = asyncio.Semaphore(max_concurrent)
+    bg_tasks: set[asyncio.Task[None]] = set()
     stats = {"requests": 0, "errors": 0, "prompt_tokens": 0, "generated_tokens": 0, "total_tokens": 0}
     session_holder: dict[str, aiohttp.ClientSession] = {}
 
@@ -121,7 +123,9 @@ def make_app(key: str, max_concurrent: int = 16) -> web.Application:
             await asyncio.sleep(0.2)
             raise SystemExit(0)
 
-        asyncio.create_task(_stop())
+        task = asyncio.create_task(_stop())
+        bg_tasks.add(task)
+        task.add_done_callback(bg_tasks.discard)
         return web.json_response({"status": "shutting_down", "stats": stats})
 
     app = web.Application()
@@ -135,18 +139,19 @@ def make_app(key: str, max_concurrent: int = 16) -> web.Application:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--key-file", default=r"C:\Users\patri\OneDrive\Desktop\thinky.txt.txt")
+    ap.add_argument("--key-file", default="", help="Optional path to Tinker API key file; defaults to TINKER_API_KEY")
     ap.add_argument("--port", type=int, default=8791)
     ap.add_argument("--max-concurrent", type=int, default=16)
     args = ap.parse_args()
-    key = Path(args.key_file).read_text(encoding="utf-8").strip()
+    if args.key_file:
+        key = Path(args.key_file).read_text(encoding="utf-8").strip()
+    else:
+        key = os.environ.get("TINKER_API_KEY", "").strip()
     if not key:
-        raise RuntimeError("Empty Tinker key file")
+        raise RuntimeError("Missing Tinker API key (set TINKER_API_KEY env var or pass --key-file)")
     print(f"[tinker_proxy] READY on http://127.0.0.1:{args.port}/v1/chat/completions", flush=True)
-    try:
+    with contextlib.suppress(SystemExit):
         web.run_app(make_app(key, args.max_concurrent), host="127.0.0.1", port=args.port, print=None, access_log=None)
-    except SystemExit:
-        pass
 
 
 if __name__ == "__main__":
