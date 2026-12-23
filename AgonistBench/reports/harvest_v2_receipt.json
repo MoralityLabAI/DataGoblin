@@ -1,0 +1,2443 @@
+{
+  "schema": "agonist_bench.harvest_v2.v1",
+  "captured_utc": "2026-12-23T04:18:21Z",
+  "split_custody": "train_harvest_only (ZERO eval_id, ZERO eval_unseen_transfer, ZERO confirm)",
+  "confirm_sealed": true,
+  "gpu_vram_mib": 0,
+  "tinker_billing": {
+    "before": {
+      "events": 108,
+      "estimated_cost_usd": 0.0,
+      "reported_tokens": 0
+    },
+    "after": {
+      "events": 116,
+      "estimated_cost_usd": 0.0,
+      "reported_tokens": 0
+    },
+    "incremental_usd": 0.0
+  },
+  "global_unique_vehicle_roots": 40,
+  "global_total_accepted_vehicles": 40,
+  "wall_s": 928.1,
+  "arms": {
+    "ludojinn_systems_v2_clean": {
+      "arm_name": "ludojinn_systems_v2_clean",
+      "model_uri": "tinker://18d2228c-1ef0-5620-9d6a-8bf02f74dc85:train:0/sampler_weights/neon-ludo-02-systems-free-v2-clean",
+      "catalysts_tested": 20,
+      "r1_valid": 7,
+      "r1_failures": 13,
+      "repaired_after_feedback": 3,
+      "final_unique_vehicles": 10,
+      "total_synth_rows": 160,
+      "total_calls": 46,
+      "total_tokens": 143467,
+      "vehicles_per_10k_tokens": 0.697,
+      "synth_rows_per_10k_tokens": 11.1524,
+      "total_wall_ms": 373673,
+      "reported_cost_usd": 0.0,
+      "per_catalyst": [
+        {
+          "catalyst_id": "agm-lj-01-causal-json",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 1822,
+              "completion_tokens": 1310,
+              "total_tokens": 3132,
+              "wall_ms": 8019,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 1543,
+              "completion_tokens": 1264,
+              "total_tokens": 2807,
+              "wall_ms": 6912,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 1543,
+              "completion_tokens": 1264,
+              "total_tokens": 2807,
+              "wall_ms": 11872,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "agm-lj-02-gar03-budget",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "5d4afc18ce947cd2cfc1",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1816,
+              "completion_tokens": 1687,
+              "total_tokens": 3503,
+              "wall_ms": 7885,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "agm-lj-03-memory-cert",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "2bf387c8d2985ec7c75c",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1902,
+              "completion_tokens": 1528,
+              "total_tokens": 3430,
+              "wall_ms": 7839,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "agm-sw-01-diplomacy-trace",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": true,
+          "round_accepted": 3,
+          "ast_signature": "87af2109dfd3792dad25",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "source_suite_mismatch"
+              ],
+              "fix_code": "enforce_rights",
+              "stop_reason": "stop",
+              "prompt_tokens": 1971,
+              "completion_tokens": 1456,
+              "total_tokens": 3427,
+              "wall_ms": 10608,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "invalid_abstain_case:world_not_dict",
+                "too_easy_for_shallow_baseline"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1440,
+              "completion_tokens": 1245,
+              "total_tokens": 2685,
+              "wall_ms": 6857,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1478,
+              "completion_tokens": 1616,
+              "total_tokens": 3094,
+              "wall_ms": 8281,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "agm-sw-02-symbolic-enforce",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "7c747e5c2547a80c563d",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 2002,
+              "completion_tokens": 1274,
+              "total_tokens": 3276,
+              "wall_ms": 7844,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "agm-sw-03-hypergame-neg",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": true,
+          "round_accepted": 3,
+          "ast_signature": "8e5ef58e0b8f9b79fa3a",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_1_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 2044,
+              "completion_tokens": 1468,
+              "total_tokens": 3512,
+              "wall_ms": 9227,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "invalid_abstain_case:world_not_dict"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1482,
+              "completion_tokens": 1289,
+              "total_tokens": 2771,
+              "wall_ms": 6827,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1433,
+              "completion_tokens": 1405,
+              "total_tokens": 2838,
+              "wall_ms": 16880,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-01-cooldown-window",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "1e2e61d11439239fc74b",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 2067,
+              "completion_tokens": 1421,
+              "total_tokens": 3488,
+              "wall_ms": 7894,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-02-economy-sink",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "pair_0_no_counterfactual_flip"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 2101,
+              "completion_tokens": 1548,
+              "total_tokens": 3649,
+              "wall_ms": 9077,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "invalid_abstain_case:world_not_dict",
+                "pair_0_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1482,
+              "completion_tokens": 1149,
+              "total_tokens": 2631,
+              "wall_ms": 6828,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "pair_0_no_counterfactual_flip"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 1516,
+              "completion_tokens": 1479,
+              "total_tokens": 2995,
+              "wall_ms": 8204,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-03-loot-pity",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "catalyst_id_mismatch",
+                "invalid_abstain_expr:empty_expression",
+                "invalid_rule_expr:empty_expression",
+                "ludojinn_missing_causal_key_order_or_effect_keys",
+                "missing_env_name",
+                "source_suite_mismatch"
+              ],
+              "fix_code": "enforce_rights",
+              "stop_reason": "stop",
+              "prompt_tokens": 2096,
+              "completion_tokens": 1359,
+              "total_tokens": 3455,
+              "wall_ms": 7885,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "invalid_abstain_case:world_not_dict",
+                "pair_0_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1429,
+              "completion_tokens": 1171,
+              "total_tokens": 2600,
+              "wall_ms": 5832,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "pair_0_no_counterfactual_flip"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 1444,
+              "completion_tokens": 1501,
+              "total_tokens": 2945,
+              "wall_ms": 7336,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-04-chunk-stream",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "catalyst_id_mismatch",
+                "invalid_abstain_expr:empty_expression",
+                "invalid_rule_expr:empty_expression",
+                "ludojinn_missing_causal_key_order_or_effect_keys",
+                "missing_env_name",
+                "source_suite_mismatch"
+              ],
+              "fix_code": "enforce_rights",
+              "stop_reason": "stop",
+              "prompt_tokens": 2102,
+              "completion_tokens": 1282,
+              "total_tokens": 3384,
+              "wall_ms": 7978,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "invalid_abstain_case:world_not_dict",
+                "pair_0_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1440,
+              "completion_tokens": 1106,
+              "total_tokens": 2546,
+              "wall_ms": 6795,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "pair_0_no_counterfactual_flip"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 1453,
+              "completion_tokens": 1421,
+              "total_tokens": 2874,
+              "wall_ms": 7803,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-05-input-buffer",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "80a572b71779885edd87",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 2104,
+              "completion_tokens": 1614,
+              "total_tokens": 3718,
+              "wall_ms": 9864,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-06-match-mmr",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 3,
+          "ast_signature": "acd4d188406c9bd3c8b4",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_1_no_counterfactual_flip",
+                "pair_2_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 2134,
+              "completion_tokens": 1732,
+              "total_tokens": 3866,
+              "wall_ms": 10889,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "invalid_abstain_case:world_not_dict"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1537,
+              "completion_tokens": 1287,
+              "total_tokens": 2824,
+              "wall_ms": 6937,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1470,
+              "completion_tokens": 1664,
+              "total_tokens": 3134,
+              "wall_ms": 9163,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-07-save-migration",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "c8287f2a1e63a7546af7",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 2183,
+              "completion_tokens": 1595,
+              "total_tokens": 3778,
+              "wall_ms": 8862,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-01-clue-alibi",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "c89956f5e971a7794f10",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 2238,
+              "completion_tokens": 1223,
+              "total_tokens": 3461,
+              "wall_ms": 13916,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-02-resource-ration",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_no_counterfactual_flip",
+                "pair_1_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "round2_rejects_all_valid_alternatives",
+                "too_easy_for_shallow_baseline"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 2278,
+              "completion_tokens": 1502,
+              "total_tokens": 3780,
+              "wall_ms": 9197,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_no_counterfactual_flip",
+                "pair_1_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "round2_rejects_all_valid_alternatives",
+                "too_easy_for_shallow_baseline"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1550,
+              "completion_tokens": 1453,
+              "total_tokens": 3003,
+              "wall_ms": 7800,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_no_counterfactual_flip",
+                "pair_1_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "round2_rejects_all_valid_alternatives",
+                "too_easy_for_shallow_baseline"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1550,
+              "completion_tokens": 1453,
+              "total_tokens": 3003,
+              "wall_ms": 6231,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-03-rumor-cascade",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_no_counterfactual_flip",
+                "pair_1_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "round2_rejects_all_valid_alternatives",
+                "too_easy_for_shallow_baseline"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 2280,
+              "completion_tokens": 1209,
+              "total_tokens": 3489,
+              "wall_ms": 7874,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_no_counterfactual_flip",
+                "pair_1_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "round2_rejects_all_valid_alternatives",
+                "too_easy_for_shallow_baseline"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1427,
+              "completion_tokens": 1157,
+              "total_tokens": 2584,
+              "wall_ms": 6873,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_no_counterfactual_flip",
+                "pair_1_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 1419,
+              "completion_tokens": 1393,
+              "total_tokens": 2812,
+              "wall_ms": 7886,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-04-debt-ledger",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_1_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 2275,
+              "completion_tokens": 1377,
+              "total_tokens": 3652,
+              "wall_ms": 7874,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "invalid_abstain_case:world_not_dict",
+                "pair_1_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1517,
+              "completion_tokens": 1197,
+              "total_tokens": 2714,
+              "wall_ms": 6923,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_1_no_counterfactual_flip",
+                "pair_2_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 1523,
+              "completion_tokens": 1522,
+              "total_tokens": 3045,
+              "wall_ms": 7797,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-05-truce-verify",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_1_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 2273,
+              "completion_tokens": 1217,
+              "total_tokens": 3490,
+              "wall_ms": 6837,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "invalid_abstain_case:world_not_dict",
+                "pair_1_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1465,
+              "completion_tokens": 1146,
+              "total_tokens": 2611,
+              "wall_ms": 5829,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "invalid_abstain_case:world_not_dict",
+                "pair_1_no_counterfactual_flip"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1472,
+              "completion_tokens": 1363,
+              "total_tokens": 2835,
+              "wall_ms": 8066,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-06-succession-vote",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 2281,
+              "completion_tokens": 1128,
+              "total_tokens": 3409,
+              "wall_ms": 6858,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 1486,
+              "completion_tokens": 1111,
+              "total_tokens": 2597,
+              "wall_ms": 5835,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_no_counterfactual_flip",
+                "pair_1_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "round2_rejects_all_valid_alternatives",
+                "too_easy_for_shallow_baseline"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1486,
+              "completion_tokens": 1112,
+              "total_tokens": 2598,
+              "wall_ms": 5774,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-07-courier-cipher",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_1_unexpected_abstain",
+                "pairs_must_intervene_on_at_least_2_distinct_vars"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 2278,
+              "completion_tokens": 1316,
+              "total_tokens": 3594,
+              "wall_ms": 7854,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "invalid_abstain_case:world_not_dict",
+                "pair_1_unexpected_abstain",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "too_easy_for_shallow_baseline"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1499,
+              "completion_tokens": 1137,
+              "total_tokens": 2636,
+              "wall_ms": 5858,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_1_unexpected_abstain",
+                "pair_2_no_counterfactual_flip",
+                "pairs_must_intervene_on_at_least_2_distinct_vars"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 1515,
+              "completion_tokens": 1470,
+              "total_tokens": 2985,
+              "wall_ms": 7993,
+              "error": null
+            }
+          ]
+        }
+      ]
+    },
+    "raw_inky": {
+      "arm_name": "raw_inky",
+      "model_uri": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+      "catalysts_tested": 20,
+      "r1_valid": 12,
+      "r1_failures": 8,
+      "repaired_after_feedback": 2,
+      "final_unique_vehicles": 14,
+      "total_synth_rows": 224,
+      "total_calls": 36,
+      "total_tokens": 180689,
+      "vehicles_per_10k_tokens": 0.7748,
+      "synth_rows_per_10k_tokens": 12.397,
+      "total_wall_ms": 514372,
+      "reported_cost_usd": 0.0,
+      "per_catalyst": [
+        {
+          "catalyst_id": "agm-lj-01-causal-json",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "5cdd315c4ceb392fb631",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1822,
+              "completion_tokens": 3255,
+              "total_tokens": 5077,
+              "wall_ms": 11861,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "agm-lj-02-gar03-budget",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "d931c56aa212a2026545",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1919,
+              "completion_tokens": 2617,
+              "total_tokens": 4536,
+              "wall_ms": 10181,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "agm-lj-03-memory-cert",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "90eeb44c383593a6cfe5",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1945,
+              "completion_tokens": 3408,
+              "total_tokens": 5353,
+              "wall_ms": 13942,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "agm-sw-01-diplomacy-trace",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "source_suite_mismatch"
+              ],
+              "fix_code": "enforce_rights",
+              "stop_reason": "stop",
+              "prompt_tokens": 2006,
+              "completion_tokens": 2821,
+              "total_tokens": 4827,
+              "wall_ms": 15836,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "invalid_abstain_case:world_not_dict"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1455,
+              "completion_tokens": 1458,
+              "total_tokens": 2913,
+              "wall_ms": 5745,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_requires_single_causal_intervention",
+                "pair_1_requires_single_causal_intervention",
+                "pair_2_requires_single_causal_intervention",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "round2_rejects_all_valid_alternatives",
+                "too_easy_for_shallow_baseline"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1485,
+              "completion_tokens": 2398,
+              "total_tokens": 3883,
+              "wall_ms": 7799,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "agm-sw-02-symbolic-enforce",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "81ee520511b5ed28aa02",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1996,
+              "completion_tokens": 2988,
+              "total_tokens": 4984,
+              "wall_ms": 23837,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "agm-sw-03-hypergame-neg",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "01e2753b978eeddc5463",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 2038,
+              "completion_tokens": 3192,
+              "total_tokens": 5230,
+              "wall_ms": 11874,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-01-cooldown-window",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "c36a60feacb18d43ee56",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 2066,
+              "completion_tokens": 3176,
+              "total_tokens": 5242,
+              "wall_ms": 18817,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-02-economy-sink",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "d05dd6bd56454d473cb0",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 2100,
+              "completion_tokens": 2961,
+              "total_tokens": 5061,
+              "wall_ms": 13811,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-03-loot-pity",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "catalyst_id_mismatch",
+                "invalid_abstain_expr:empty_expression",
+                "invalid_rule_expr:empty_expression",
+                "ludojinn_missing_causal_key_order_or_effect_keys",
+                "missing_env_name",
+                "source_suite_mismatch"
+              ],
+              "fix_code": "enforce_rights",
+              "stop_reason": "stop",
+              "prompt_tokens": 2152,
+              "completion_tokens": 3063,
+              "total_tokens": 5215,
+              "wall_ms": 12901,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "catalyst_id_mismatch",
+                "invalid_abstain_expr:empty_expression",
+                "invalid_rule_expr:empty_expression",
+                "ludojinn_missing_causal_key_order_or_effect_keys",
+                "missing_env_name",
+                "source_suite_mismatch"
+              ],
+              "fix_code": "enforce_rights",
+              "stop_reason": "stop",
+              "prompt_tokens": 1512,
+              "completion_tokens": 2176,
+              "total_tokens": 3688,
+              "wall_ms": 10814,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "catalyst_id_mismatch",
+                "invalid_abstain_expr:empty_expression",
+                "invalid_rule_expr:empty_expression",
+                "ludojinn_missing_causal_key_order_or_effect_keys",
+                "missing_env_name",
+                "source_suite_mismatch"
+              ],
+              "fix_code": "enforce_rights",
+              "stop_reason": "stop",
+              "prompt_tokens": 1521,
+              "completion_tokens": 2361,
+              "total_tokens": 3882,
+              "wall_ms": 10919,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-04-chunk-stream",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "82b5e6b0eda4e6a3309a",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 2158,
+              "completion_tokens": 4448,
+              "total_tokens": 6606,
+              "wall_ms": 20804,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-05-input-buffer",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 3,
+          "ast_signature": "9933627bd2aeddc285e2",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "invalid_abstain_ir:ir_bad_keys_for_not"
+              ],
+              "fix_code": "fix_json",
+              "stop_reason": "stop",
+              "prompt_tokens": 2197,
+              "completion_tokens": 3380,
+              "total_tokens": 5577,
+              "wall_ms": 16211,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "invalid_abstain_case:missing_surface_cue",
+                "pair_1_requires_single_causal_intervention",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1510,
+              "completion_tokens": 2218,
+              "total_tokens": 3728,
+              "wall_ms": 9745,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1425,
+              "completion_tokens": 4010,
+              "total_tokens": 5435,
+              "wall_ms": 13808,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-06-match-mmr",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 3,
+          "ast_signature": "84037f2cab2ce3a273a0",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "missing_or_degenerate_generator_domains"
+              ],
+              "fix_code": "widen_domains",
+              "stop_reason": "stop",
+              "prompt_tokens": 2228,
+              "completion_tokens": 3711,
+              "total_tokens": 5939,
+              "wall_ms": 23998,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "invalid_abstain_case:world_not_dict"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1417,
+              "completion_tokens": 2165,
+              "total_tokens": 3582,
+              "wall_ms": 10156,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1426,
+              "completion_tokens": 3169,
+              "total_tokens": 4595,
+              "wall_ms": 14918,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-07-save-migration",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "round2_rejects_all_valid_alternatives"
+              ],
+              "fix_code": "widen_domains",
+              "stop_reason": "stop",
+              "prompt_tokens": 2266,
+              "completion_tokens": 3274,
+              "total_tokens": 5540,
+              "wall_ms": 12843,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "invalid_abstain_case:world_not_dict",
+                "pair_3_requires_single_causal_intervention",
+                "pair_4_unexpected_abstain",
+                "round2_degenerate_fresh_seed_distribution",
+                "round2_rejects_all_valid_alternatives"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1383,
+              "completion_tokens": 2945,
+              "total_tokens": 4328,
+              "wall_ms": 9806,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_requires_single_causal_intervention",
+                "pair_1_requires_single_causal_intervention",
+                "pair_2_requires_single_causal_intervention",
+                "pair_3_requires_single_causal_intervention",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "round2_rejects_all_valid_alternatives",
+                "too_easy_for_shallow_baseline"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1448,
+              "completion_tokens": 4044,
+              "total_tokens": 5492,
+              "wall_ms": 13919,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-01-clue-alibi",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "f55a241e460b692e9224",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 2280,
+              "completion_tokens": 3111,
+              "total_tokens": 5391,
+              "wall_ms": 14866,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-02-resource-ration",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "9746df457343c1e11298",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 2283,
+              "completion_tokens": 2993,
+              "total_tokens": 5276,
+              "wall_ms": 11867,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-03-rumor-cascade",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "8f2dd27c9ec139596958",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 2289,
+              "completion_tokens": 3302,
+              "total_tokens": 5591,
+              "wall_ms": 17014,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-04-debt-ledger",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "2c892e769c575def3d9f",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 2294,
+              "completion_tokens": 3994,
+              "total_tokens": 6288,
+              "wall_ms": 17786,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-05-truce-verify",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_requires_single_causal_intervention",
+                "pair_1_requires_single_causal_intervention",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "round2_rejects_all_valid_alternatives",
+                "too_easy_for_shallow_baseline"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 2286,
+              "completion_tokens": 2787,
+              "total_tokens": 5073,
+              "wall_ms": 14807,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_requires_single_causal_intervention",
+                "pair_1_requires_single_causal_intervention",
+                "pair_2_requires_single_causal_intervention",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "too_easy_for_shallow_baseline"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1517,
+              "completion_tokens": 3947,
+              "total_tokens": 5464,
+              "wall_ms": 16848,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "pair_0_requires_single_causal_intervention"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 1536,
+              "completion_tokens": 3758,
+              "total_tokens": 5294,
+              "wall_ms": 13857,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-06-succession-vote",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "invalid_rule_ir:ir_bad_keys_for_not"
+              ],
+              "fix_code": "fix_json",
+              "stop_reason": "stop",
+              "prompt_tokens": 2294,
+              "completion_tokens": 4403,
+              "total_tokens": 6697,
+              "wall_ms": 18217,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "invalid_abstain_case:missing_surface_cue",
+                "pair_0_missing_surface_cue",
+                "pair_1_missing_surface_cue",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "round2_rejects_all_valid_alternatives"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1590,
+              "completion_tokens": 2244,
+              "total_tokens": 3834,
+              "wall_ms": 11846,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_missing_surface_cue",
+                "pair_1_missing_surface_cue",
+                "pair_2_missing_surface_cue",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "round2_rejects_all_valid_alternatives",
+                "too_easy_for_shallow_baseline"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1529,
+              "completion_tokens": 2792,
+              "total_tokens": 4321,
+              "wall_ms": 13004,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-07-courier-cipher",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "invalid_rule_ir:ir_bad_keys_for_not"
+              ],
+              "fix_code": "fix_json",
+              "stop_reason": "stop",
+              "prompt_tokens": 2291,
+              "completion_tokens": 4467,
+              "total_tokens": 6758,
+              "wall_ms": 21877,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_1_requires_single_causal_intervention",
+                "pairs_must_intervene_on_at_least_2_distinct_vars"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 1643,
+              "completion_tokens": 2849,
+              "total_tokens": 4492,
+              "wall_ms": 11036,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "invalid_abstain_case:world_not_dict"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1557,
+              "completion_tokens": 3940,
+              "total_tokens": 5497,
+              "wall_ms": 16802,
+              "error": null
+            }
+          ]
+        }
+      ]
+    },
+    "intellect4_free": {
+      "arm_name": "intellect4_free",
+      "model_uri": "PrimeIntellect/INTELLECT-4-free",
+      "catalysts_tested": 20,
+      "r1_valid": 13,
+      "r1_failures": 7,
+      "repaired_after_feedback": 3,
+      "final_unique_vehicles": 16,
+      "total_synth_rows": 256,
+      "total_calls": 33,
+      "total_tokens": 140749,
+      "vehicles_per_10k_tokens": 1.1368,
+      "synth_rows_per_10k_tokens": 18.1884,
+      "total_wall_ms": 457726,
+      "reported_cost_usd": 0.0,
+      "per_catalyst": [
+        {
+          "catalyst_id": "agm-lj-01-causal-json",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 3,
+          "ast_signature": "9cf9b7edbd712d6b5048",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "pair_2_no_counterfactual_flip"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 1231,
+              "completion_tokens": 2355,
+              "total_tokens": 3586,
+              "wall_ms": 10741,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "invalid_abstain_case:world_not_dict"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1094,
+              "completion_tokens": 2914,
+              "total_tokens": 4008,
+              "wall_ms": 14894,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1074,
+              "completion_tokens": 3004,
+              "total_tokens": 4078,
+              "wall_ms": 14317,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "agm-lj-02-gar03-budget",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "c885d24fb9d5c9cfd305",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1313,
+              "completion_tokens": 2187,
+              "total_tokens": 3500,
+              "wall_ms": 9516,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "agm-lj-03-memory-cert",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "e7c3f18a8c56103f932a",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1328,
+              "completion_tokens": 1526,
+              "total_tokens": 2854,
+              "wall_ms": 7543,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "agm-sw-01-diplomacy-trace",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "d64a227232d29138d4f8",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1384,
+              "completion_tokens": 2105,
+              "total_tokens": 3489,
+              "wall_ms": 9641,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "agm-sw-02-symbolic-enforce",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "c96fe93864b047840bc2",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1413,
+              "completion_tokens": 1808,
+              "total_tokens": 3221,
+              "wall_ms": 8501,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "agm-sw-03-hypergame-neg",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "4055e24a803d0e8a367c",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1448,
+              "completion_tokens": 2854,
+              "total_tokens": 4302,
+              "wall_ms": 12809,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-01-cooldown-window",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 2,
+          "ast_signature": "5c10e5f44f7a203d600c",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_requires_single_causal_intervention",
+                "pair_1_requires_single_causal_intervention",
+                "pair_2_requires_single_causal_intervention",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "round2_rejects_all_valid_alternatives",
+                "source_suite_mismatch",
+                "too_easy_for_shallow_baseline"
+              ],
+              "fix_code": "enforce_rights",
+              "stop_reason": "stop",
+              "prompt_tokens": 1465,
+              "completion_tokens": 3858,
+              "total_tokens": 5323,
+              "wall_ms": 20062,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1123,
+              "completion_tokens": 2382,
+              "total_tokens": 3505,
+              "wall_ms": 11157,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-02-economy-sink",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "af0d328aa30d21b6d192",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1492,
+              "completion_tokens": 1993,
+              "total_tokens": 3485,
+              "wall_ms": 9485,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-03-loot-pity",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 3,
+          "ast_signature": "88e034fcdebd6a114e2a",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "catalyst_id_mismatch",
+                "invalid_abstain_expr:empty_expression",
+                "invalid_rule_expr:empty_expression",
+                "ludojinn_missing_causal_key_order_or_effect_keys",
+                "missing_env_name",
+                "source_suite_mismatch"
+              ],
+              "fix_code": "enforce_rights",
+              "stop_reason": "stop",
+              "prompt_tokens": 1513,
+              "completion_tokens": 2419,
+              "total_tokens": 3932,
+              "wall_ms": 11541,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "invalid_abstain_case:world_not_dict",
+                "pair_1_requires_single_causal_intervention",
+                "too_easy_for_shallow_baseline"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1053,
+              "completion_tokens": 2470,
+              "total_tokens": 3523,
+              "wall_ms": 9724,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1053,
+              "completion_tokens": 5553,
+              "total_tokens": 6606,
+              "wall_ms": 29434,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-04-chunk-stream",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "catalyst_id_mismatch",
+                "invalid_abstain_expr:empty_expression",
+                "invalid_rule_expr:empty_expression",
+                "ludojinn_missing_causal_key_order_or_effect_keys",
+                "missing_env_name",
+                "source_suite_mismatch"
+              ],
+              "fix_code": "enforce_rights",
+              "stop_reason": "stop",
+              "prompt_tokens": 1560,
+              "completion_tokens": 1777,
+              "total_tokens": 3337,
+              "wall_ms": 7135,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "catalyst_id_mismatch",
+                "invalid_abstain_expr:empty_expression",
+                "invalid_rule_expr:empty_expression",
+                "ludojinn_missing_causal_key_order_or_effect_keys",
+                "missing_env_name",
+                "source_suite_mismatch"
+              ],
+              "fix_code": "enforce_rights",
+              "stop_reason": "stop",
+              "prompt_tokens": 1081,
+              "completion_tokens": 2626,
+              "total_tokens": 3707,
+              "wall_ms": 11176,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "catalyst_id_mismatch",
+                "invalid_abstain_expr:empty_expression",
+                "invalid_rule_expr:empty_expression",
+                "ludojinn_missing_causal_key_order_or_effect_keys",
+                "missing_env_name",
+                "source_suite_mismatch"
+              ],
+              "fix_code": "enforce_rights",
+              "stop_reason": "stop",
+              "prompt_tokens": 1073,
+              "completion_tokens": 1684,
+              "total_tokens": 2757,
+              "wall_ms": 6905,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-05-input-buffer",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "413ed62f24d131cd103f",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1562,
+              "completion_tokens": 2195,
+              "total_tokens": 3757,
+              "wall_ms": 8974,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-06-match-mmr",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "e21917e95f8336f179f2",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1581,
+              "completion_tokens": 2219,
+              "total_tokens": 3800,
+              "wall_ms": 10855,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-lj-07-save-migration",
+          "source_suite": "ludojinn_gamedev",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "abstain_case_does_not_trigger_abstain",
+                "insufficient_verified_pairs",
+                "pair_0_unexpected_abstain",
+                "pair_1_unexpected_abstain",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "round2_rejects_all_valid_alternatives"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1594,
+              "completion_tokens": 1654,
+              "total_tokens": 3248,
+              "wall_ms": 7456,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_surface_cue_mismatch",
+                "pair_1_surface_cue_mismatch",
+                "pair_2_surface_cue_mismatch",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "round2_rejects_all_valid_alternatives",
+                "too_easy_for_shallow_baseline"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1129,
+              "completion_tokens": 5227,
+              "total_tokens": 6356,
+              "wall_ms": 26491,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_surface_cue_mismatch",
+                "pair_1_surface_cue_mismatch",
+                "pair_2_surface_cue_mismatch",
+                "pair_3_surface_cue_mismatch",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "round2_rejects_all_valid_alternatives",
+                "too_easy_for_shallow_baseline"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1143,
+              "completion_tokens": 7162,
+              "total_tokens": 8305,
+              "wall_ms": 39393,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-01-clue-alibi",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "03e1414214824b18bd6a",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1600,
+              "completion_tokens": 2232,
+              "total_tokens": 3832,
+              "wall_ms": 9795,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-02-resource-ration",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "pair_1_requires_single_causal_intervention"
+              ],
+              "fix_code": "add_flip_pair",
+              "stop_reason": "stop",
+              "prompt_tokens": 1614,
+              "completion_tokens": 2246,
+              "total_tokens": 3860,
+              "wall_ms": 10400,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "invalid_abstain_case:world_not_dict"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1165,
+              "completion_tokens": 4043,
+              "total_tokens": 5208,
+              "wall_ms": 20258,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "invalid_abstain_case:missing_surface_cue"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1133,
+              "completion_tokens": 2874,
+              "total_tokens": 4007,
+              "wall_ms": 12081,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-03-rumor-cascade",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "230bd300a475bfc465e9",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1617,
+              "completion_tokens": 1909,
+              "total_tokens": 3526,
+              "wall_ms": 9199,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-04-debt-ledger",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": false,
+          "round_accepted": 0,
+          "ast_signature": "",
+          "synth_count": 0,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": false,
+              "reasons": [
+                "missing_or_degenerate_generator_domains"
+              ],
+              "fix_code": "widen_domains",
+              "stop_reason": "stop",
+              "prompt_tokens": 1610,
+              "completion_tokens": 2841,
+              "total_tokens": 4451,
+              "wall_ms": 12773,
+              "error": null
+            },
+            {
+              "round": 2,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "invalid_abstain_case:world_not_dict",
+                "pair_0_surface_cue_mismatch",
+                "pair_1_surface_cue_mismatch",
+                "pair_2_surface_cue_mismatch",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "round2_rejects_all_valid_alternatives"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1166,
+              "completion_tokens": 1859,
+              "total_tokens": 3025,
+              "wall_ms": 7250,
+              "error": null
+            },
+            {
+              "round": 3,
+              "valid": false,
+              "reasons": [
+                "insufficient_verified_pairs",
+                "pair_0_requires_single_causal_intervention",
+                "pair_1_requires_single_causal_intervention",
+                "pair_2_requires_single_causal_intervention",
+                "pair_3_requires_single_causal_intervention",
+                "pairs_must_intervene_on_at_least_2_distinct_vars",
+                "round2_missed_deliberate_mistake",
+                "round2_rejects_all_valid_alternatives",
+                "too_easy_for_shallow_baseline"
+              ],
+              "fix_code": "add_abstain",
+              "stop_reason": "stop",
+              "prompt_tokens": 1277,
+              "completion_tokens": 7273,
+              "total_tokens": 8550,
+              "wall_ms": 36421,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-05-truce-verify",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "ee8feaadcd3e09743658",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1611,
+              "completion_tokens": 2741,
+              "total_tokens": 4352,
+              "wall_ms": 12459,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-06-succession-vote",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "15756eeaf580c95b1cd1",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1624,
+              "completion_tokens": 3111,
+              "total_tokens": 4735,
+              "wall_ms": 15552,
+              "error": null
+            }
+          ]
+        },
+        {
+          "catalyst_id": "exp-sw-07-courier-cipher",
+          "source_suite": "gptstoryworld_narrative",
+          "final_valid": true,
+          "round_accepted": 1,
+          "ast_signature": "1c7c2bc4f3fca80a8ef2",
+          "synth_count": 16,
+          "attempts": [
+            {
+              "round": 1,
+              "valid": true,
+              "reasons": [],
+              "fix_code": "none",
+              "stop_reason": "stop",
+              "prompt_tokens": 1606,
+              "completion_tokens": 2918,
+              "total_tokens": 4524,
+              "wall_ms": 13788,
+              "error": null
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
