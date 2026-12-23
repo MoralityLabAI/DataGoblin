@@ -1,0 +1,85 @@
+{
+  "schema": "NMC-100M-PREREG-01/registration/v1",
+  "title": "Nested Recurrence + BPD-Supervised Meta-Coda 100M Architecture Tournament",
+  "status": "PREREGISTERED_PRE_CONFIRMATION",
+  "prior_art_refs": {
+    "hrm_text": "https://arxiv.org/abs/2605.20613",
+    "hierarchical_vs_flat": "https://arxiv.org/abs/2604.14442",
+    "beyond_training_horizon": "https://arxiv.org/abs/2609.33144"
+  },
+  "lsa_candidate": "P1((A2)^2B3M1)^2C7",
+  "flat_matched_control": "P1A2^4B3^2M1^2C7",
+  "unique_physical_blocks": 14,
+  "nominal_logical_visits": 24,
+  "adaptive_routing": false,
+  "outer_loop_update": "fixed",
+  "metacoda_observable_channels": [
+    "progress_nll",
+    "remaining_gap",
+    "uncertainty_entropy",
+    "error_prob_logit",
+    "inner_convergence",
+    "bpd_credit_alignment"
+  ],
+  "arms": [
+    "direct",
+    "a2",
+    "flat_matched",
+    "nested_ce",
+    "nested_generic_aux",
+    "nested_bpd_metacoda",
+    "nested_shuffled_credit"
+  ],
+  "aux_budget": {
+    "lambda_aux": 0.1,
+    "alpha_obs": 0.5,
+    "meta_obs_gain": 2.0,
+    "applies_to": [
+      "nested_generic_aux",
+      "nested_bpd_metacoda",
+      "nested_shuffled_credit"
+    ]
+  },
+  "no_composite_score": true,
+  "floodgates_mode": "read_only_observer",
+  "splits": {
+    "nmc_smoke": [60901, 60908],
+    "nmc_fit_atlas": [61001, 61096],
+    "nmc_dev_pilot": [62001, 62096],
+    "nmc_confirm_sealed": [64001, 64128]
+  },
+  "sealed_splits": ["nmc_confirm_sealed"],
+  "preserved_external_seals": [
+    "BPD#438_43001_43064",
+    "BPD#438_44001_44128",
+    "BG_NESTED_PREREG_01_50901_56064",
+    "ARG-03-N_168_test_jsonl",
+    "NC09_FC05",
+    "AMM-03_through_AMM-09R1",
+    "DataOrc_confirm_p6_p9",
+    "Distillfall_held_out_test"
+  ],
+  "evalmath": {
+    "alpha": "0.05",
+    "planned_comparisons": 8,
+    "multiple_testing": "holm_bonferroni",
+    "sham_quantile": "0.95",
+    "sham_confidence": "0.95",
+    "dev_pilot_roots": 96,
+    "confirm_units_planned": 128,
+    "min_paired_init_seeds_screen": 2,
+    "min_paired_init_seeds_confirm": 4,
+    "scientific_min_effects": {
+      "state_tracking_strict_triple_nested_vs_flat_direct_a2_ce": "0.04",
+      "state_tracking_strict_triple_bpd_vs_generic_and_shuffled": "0.03",
+      "dev_reasoning_strict_triple": "0.03",
+      "post_sft_gain_strict_triple": "0.03",
+      "blimp_pair_acc": "0.02",
+      "ewok_pair_acc": "0.03",
+      "heldout_likelihood_and_retention_nats_per_byte": "0.02",
+      "depth_shift_beyond_horizon_k3_minus_k2": "0.03",
+      "metacoda_error_auroc": "0.05",
+      "metacoda_error_brier": "-0.03"
+    }
+  }
+}

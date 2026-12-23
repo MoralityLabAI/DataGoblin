@@ -1,0 +1,96 @@
+{
+  "alpha": "0.05",
+  "bootstrap_resamples": 4096,
+  "bootstrap_seed": 20261223,
+  "contrasts": [
+    {
+      "alpha": "0.05",
+      "contrast_id": "H1_nested_ce_vs_flat_matched_state_tracking",
+      "direction": "greater",
+      "minimum_gain": "0.04",
+      "role": "primary_comparison",
+      "units": []
+    },
+    {
+      "alpha": "0.05",
+      "contrast_id": "H1_nested_ce_vs_direct_state_tracking",
+      "direction": "greater",
+      "minimum_gain": "0.04",
+      "role": "primary_comparison",
+      "units": []
+    },
+    {
+      "alpha": "0.05",
+      "contrast_id": "H1_nested_ce_vs_a2_state_tracking",
+      "direction": "greater",
+      "minimum_gain": "0.04",
+      "role": "primary_comparison",
+      "units": []
+    },
+    {
+      "alpha": "0.05",
+      "contrast_id": "H1_nested_ce_vs_flat_matched_dev_reasoning",
+      "direction": "greater",
+      "minimum_gain": "0.03",
+      "role": "primary_comparison",
+      "units": []
+    },
+    {
+      "alpha": "0.05",
+      "contrast_id": "H2_bpd_metacoda_vs_nested_ce_state_tracking",
+      "direction": "greater",
+      "minimum_gain": "0.04",
+      "role": "primary_comparison",
+      "units": []
+    },
+    {
+      "alpha": "0.05",
+      "contrast_id": "H2_bpd_metacoda_vs_generic_aux_state_tracking",
+      "direction": "greater",
+      "minimum_gain": "0.03",
+      "role": "primary_comparison",
+      "units": []
+    },
+    {
+      "alpha": "0.05",
+      "contrast_id": "H2_bpd_metacoda_vs_shuffled_credit_state_tracking",
+      "direction": "greater",
+      "minimum_gain": "0.03",
+      "role": "primary_comparison",
+      "units": []
+    },
+    {
+      "alpha": "0.05",
+      "contrast_id": "H2_bpd_metacoda_vs_shuffled_credit_post_sft_gain",
+      "direction": "greater",
+      "minimum_gain": "0.03",
+      "role": "control_comparison",
+      "units": []
+    }
+  ],
+  "disjoint_from_development": true,
+  "evaluation_phase": "post_run_confirmation",
+  "exchangeable_pair_labels": true,
+  "experiment_id": "NMC-100M-CONFIRM",
+  "frozen_artifact_refs": {},
+  "heldout_sealed": true,
+  "hypothesis_preregistered": true,
+  "independent_unit": "disjoint confirmation generator root [64001..64128] averaged across >=4 paired init seeds",
+  "planned_comparisons": 8,
+  "preregistration_ref": "MoralityLabAI/DataGoblin research/nested_metacoda_100m/REGISTRATION.json",
+  "schema": "EvalMath/mechinterp-confirmation-input/v1",
+  "schema_version": 1,
+  "sham_diagnostics": [
+    {
+      "paired_contrast_ref": "H2_bpd_metacoda_vs_generic_aux_state_tracking",
+      "panel_id": "matched_budget_shuffled_credit_sham",
+      "sham_confidence": "0.95",
+      "sham_quantile": "0.95",
+      "sham_source": "Equal-aux-budget wrong-visit control (nested_shuffled_credit minus nested_ce) on identical paired seeds",
+      "units": []
+    }
+  ],
+  "template_status": "UNPOPULATED_PRE_CONFIRMATION_TEMPLATE: populate units[] strictly once after all primary development preflight gates pass on nmc_dev_pilot [62001..62096] across >=4 paired seeds, then evaluate with EvalMath confirm.py --strict.",
+  "units_independent": true,
+  "zero_refit_artifacts": true
+}
