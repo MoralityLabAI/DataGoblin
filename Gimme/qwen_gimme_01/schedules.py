@@ -1,25 +1,27 @@
 """Loop Schedule Algebra (LSA) definitions for QWEN-GIMME-01.
 
-Preserves all 32 physical blocks of the Qwen3.5-4B text backbone with exact
-stage boundaries aligned to the 4-layer hybrid attention period
-(3 x linear_attention GatedDeltaNet + 1 x full_attention):
+Supports BOTH canonical Qwen3.5 hybrid-attention profiles (every stage boundary aligned to
+the 4-layer hybrid attention period: 3 x GatedDeltaNet linear_attention + 1 x full_attention):
 
-  - P4: physical blocks  0..3   (3 linear + 1 full) — prelude
-  - A8: physical blocks  4..11  (6 linear + 2 full) — fast inner core
-  - B8: physical blocks 12..19  (6 linear + 2 full) — slow integrator
-  - M4: physical blocks 20..23  (3 linear + 1 full) — existing 4-block candidate meta-coda
-  - C8: physical blocks 24..31  (6 linear + 2 full) — terminal coda
+1. Primary Colab TPU v5e-1 target — `0.8b_24l` (`Qwen/Qwen3.5-0.8B`, 24 physical blocks):
+   - P4: physical blocks  0..3   (3 linear + 1 full) — prelude
+   - A4: physical blocks  4..7   (3 linear + 1 full) — fast inner core
+   - B4: physical blocks  8..11  (3 linear + 1 full) — slow integrator
+   - M4: physical blocks 12..15  (3 linear + 1 full) — existing 4-block candidate meta-coda
+   - C8: physical blocks 16..23  (6 linear + 2 full) — terminal coda
+   Execution graphs:
+   - Q0 (stock):  (1, 1) -> P4 A4 B4 M4 C8               (24 visits: 18 linear +  6 full)
+   - Q1 (flat):   (2, 2) -> P4 A4^4 B4^2 M4^2 C8         (44 visits: 33 linear + 11 full)
+   - Q2 (nested): (2, 2) -> P4 ((A4)^2 B4 M4)^2 C8       (44 visits: 33 linear + 11 full)
 
-Execution graphs parameterized by (d_in, d_out):
-  - Q0 (stock):  (1, 1) -> P4 A8 B8 M4 C8               (32 visits)
-  - Q1 (flat):   (2, 2) -> P4 A8^4 B8^2 M4^2 C8         (68 visits)
-  - Q2 (nested): (2, 2) -> P4 ((A8)^2 B8 M4)^2 C8       (68 visits)
+2. Scale-up 4B target — `4b_32l` (`Qwen/Qwen3.5-4B`, 32 physical blocks):
+   - P4: 0..3, A8: 4..11, B8: 12..19, M4: 20..23, C8: 24..31
+   - Q0: 32 visits (24L + 8F), Q1 & Q2: 68 visits (51L + 17F)
 
-At (d_in=1, d_out=1), Q0, Q1, and Q2 all reduce identically to [0, 1, ..., 31].
-For every (d_in, d_out), Q1 and Q2 share identical physical blocks and exact
-per-block visit multiplicities; only execution order differs.
+At (d_in=1, d_out=1), Q0, Q1, and Q2 reduce identically to [0, 1, ..., num_layers - 1].
+For every (d_in, d_out), Q1 and Q2 share identical physical blocks and exact per-block
+visit multiplicities; only execution order differs.
 """
-
 from __future__ import annotations
 
 import hashlib
@@ -29,20 +31,11 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-CANONICAL_NUM_LAYERS = 32
 CANONICAL_FULL_ATTN_INTERVAL = 4
+CANONICAL_ARMS = ("Q0", "Q1", "Q2")
 
-CANONICAL_STAGE_BLOCKS: dict[str, tuple[int, ...]] = {
-    "P4": tuple(range(0, 4)),
-    "A8": tuple(range(4, 12)),
-    "B8": tuple(range(12, 20)),
-    "M4": tuple(range(20, 24)),
-    "C8": tuple(range(24, 32)),
-}
-
-# Explicit fixture partition for 24-layer Qwen3.5-0.8B local real-weight smoke only.
-# Never used as a substitute for the canonical 32-block Qwen3.5-4B experiment.
-FIXTURE_24L_STAGE_BLOCKS: dict[str, tuple[int, ...]] = {
+# Primary Colab TPU v5e target (Qwen3.5-0.8B, 24 physical blocks)
+STAGE_BLOCKS_24L: dict[str, tuple[int, ...]] = {
     "P4": tuple(range(0, 4)),
     "A4": tuple(range(4, 8)),
     "B4": tuple(range(8, 12)),
@@ -50,7 +43,19 @@ FIXTURE_24L_STAGE_BLOCKS: dict[str, tuple[int, ...]] = {
     "C8": tuple(range(16, 24)),
 }
 
-CANONICAL_ARMS = ("Q0", "Q1", "Q2")
+# Scale-up 4B target (Qwen3.5-4B, 32 physical blocks)
+STAGE_BLOCKS_32L: dict[str, tuple[int, ...]] = {
+    "P4": tuple(range(0, 4)),
+    "A8": tuple(range(4, 12)),
+    "B8": tuple(range(12, 20)),
+    "M4": tuple(range(20, 24)),
+    "C8": tuple(range(24, 32)),
+}
+
+# Backward-compatible aliases
+CANONICAL_NUM_LAYERS = 24
+CANONICAL_STAGE_BLOCKS = STAGE_BLOCKS_24L
+FIXTURE_24L_STAGE_BLOCKS = STAGE_BLOCKS_24L
 
 
 def canonical_qwen35_layer_types(num_layers: int = CANONICAL_NUM_LAYERS, interval: int = 4) -> tuple[str, ...]:
@@ -59,15 +64,17 @@ def canonical_qwen35_layer_types(num_layers: int = CANONICAL_NUM_LAYERS, interva
     return tuple("full_attention" if (i + 1) % interval == 0 else "linear_attention" for i in range(num_layers))
 
 
-def verify_qwen35_hybrid_config(config: Any, *, require_32_layers: bool = True) -> dict[str, Any]:
+def verify_qwen35_hybrid_config(config: Any, *, expected_num_layers: int | None = None) -> dict[str, Any]:
     """Inspect and validate a Qwen3.5 text config (or multimodal config wrapping text_config)."""
     text_cfg = config.get_text_config() if hasattr(config, "get_text_config") else config
     num_layers = int(text_cfg.num_hidden_layers)
     interval = int(getattr(text_cfg, "full_attention_interval", CANONICAL_FULL_ATTN_INTERVAL))
     layer_types = tuple(getattr(text_cfg, "layer_types", ()))
+    if expected_num_layers is not None and num_layers != expected_num_layers:
+        raise ValueError(f"Expected num_hidden_layers={expected_num_layers}, got {num_layers}")
+    if num_layers not in (24, 32):
+        raise ValueError(f"QWEN-GIMME-01 supports 24-layer (0.8B) or 32-layer (4B) Qwen3.5 backbones, got {num_layers}")
     expected = canonical_qwen35_layer_types(num_layers, interval)
-    if require_32_layers and num_layers != CANONICAL_NUM_LAYERS:
-        raise ValueError(f"Canonical QWEN-GIMME-01 requires num_hidden_layers={CANONICAL_NUM_LAYERS}, got {num_layers}")
     if layer_types != expected:
         raise ValueError(
             f"Unexpected Qwen3.5 hybrid layer_types: expected 3:1 repeating pattern (interval={interval}), "
@@ -141,7 +148,7 @@ class ExecutionSchedule:
     d_in: int
     d_out: int
     num_physical_layers: int
-    fixture_mode: str | None
+    profile: str
     stage_blocks: dict[str, tuple[int, ...]]
     visits: tuple[VisitSpec, ...]
     fingerprint: str
@@ -195,7 +202,7 @@ class ExecutionSchedule:
             "full_visits": self.full_visit_count,
             "is_stock_identity": self.is_stock_identity,
             "has_repeated_blocks": self.has_repeated_blocks,
-            "fixture_mode": self.fixture_mode,
+            "profile": self.profile,
             "stage_blocks": {k: list(v) for k, v in self.stage_blocks.items()},
             "physical_visit_counts": self.physical_visit_counts,
             "metacoda_exit_visits": list(self.metacoda_exit_visit_indices),
@@ -205,20 +212,24 @@ class ExecutionSchedule:
 
 
 def _resolve_stage_blocks(
-    num_layers: int, fixture_mode: str | None
-) -> tuple[dict[str, tuple[int, ...]], tuple[str, str, str, str, str]]:
-    if fixture_mode is None:
-        if num_layers != CANONICAL_NUM_LAYERS:
-            raise ValueError(
-                f"Canonical schedules require num_layers={CANONICAL_NUM_LAYERS}; "
-                f"got {num_layers}. Pass explicit fixture_mode for non-32L fixtures."
-            )
-        return CANONICAL_STAGE_BLOCKS, ("P4", "A8", "B8", "M4", "C8")
-    if fixture_mode == "qwen35_08b_24l":
+    num_layers: int,
+    profile: str | None,
+) -> tuple[str, dict[str, tuple[int, ...]], tuple[str, str, str, str, str]]:
+    if profile in (None, "auto"):
+        if num_layers == 24:
+            return "0.8b_24l", STAGE_BLOCKS_24L, ("P4", "A4", "B4", "M4", "C8")
+        if num_layers == 32:
+            return "4b_32l", STAGE_BLOCKS_32L, ("P4", "A8", "B8", "M4", "C8")
+        raise ValueError(f"Unsupported num_layers={num_layers}; expected 24 (0.8B) or 32 (4B).")
+    if profile in ("0.8b_24l", "qwen35_08b_24l"):
         if num_layers != 24:
-            raise ValueError(f"fixture_mode='qwen35_08b_24l' requires num_layers=24, got {num_layers}")
-        return FIXTURE_24L_STAGE_BLOCKS, ("P4", "A4", "B4", "M4", "C8")
-    raise ValueError(f"Unsupported fixture_mode={fixture_mode!r}")
+            raise ValueError(f"Profile {profile!r} requires num_layers=24, got {num_layers}")
+        return "0.8b_24l", STAGE_BLOCKS_24L, ("P4", "A4", "B4", "M4", "C8")
+    if profile == "4b_32l":
+        if num_layers != 32:
+            raise ValueError(f"Profile '4b_32l' requires num_layers=32, got {num_layers}")
+        return "4b_32l", STAGE_BLOCKS_32L, ("P4", "A8", "B8", "M4", "C8")
+    raise ValueError(f"Unsupported profile={profile!r}")
 
 
 def build_schedule(
@@ -227,19 +238,18 @@ def build_schedule(
     d_in: int | None = None,
     d_out: int | None = None,
     layer_types: Sequence[str] | None = None,
-    num_layers: int = CANONICAL_NUM_LAYERS,
+    num_layers: int | None = None,
+    profile: str | None = None,
     fixture_mode: str | None = None,
 ) -> ExecutionSchedule:
-    """Build a verified QWEN-GIMME-01 execution schedule.
-
-    Default depths:
-      - Q0: (d_in=1, d_out=1)
-      - Q1: (d_in=2, d_out=2)
-      - Q2: (d_in=2, d_out=2)
-    """
+    """Build a verified QWEN-GIMME-01 execution schedule (24-layer 0.8B default, or 32-layer 4B)."""
     arm_key = arm.upper().strip()
     if arm_key not in CANONICAL_ARMS:
         raise ValueError(f"Unknown arm {arm!r}; expected one of {CANONICAL_ARMS}")
+
+    if num_layers is None:
+        num_layers = len(layer_types) if layer_types is not None else CANONICAL_NUM_LAYERS
+    resolved_profile_req = profile if profile is not None else fixture_mode
 
     if d_in is None:
         d_in = 1 if arm_key == "Q0" else 2
@@ -250,7 +260,7 @@ def build_schedule(
     if arm_key == "Q0" and (d_in != 1 or d_out != 1):
         raise ValueError(f"Q0 is the stock identity control and requires (d_in=1, d_out=1), got ({d_in}, {d_out})")
 
-    stage_blocks, (s_p, s_a, s_b, s_m, s_c) = _resolve_stage_blocks(num_layers, fixture_mode)
+    resolved_profile, stage_blocks, (s_p, s_a, s_b, s_m, s_c) = _resolve_stage_blocks(num_layers, resolved_profile_req)
     if layer_types is None:
         resolved_layer_types = canonical_qwen35_layer_types(num_layers, CANONICAL_FULL_ATTN_INTERVAL)
     else:
@@ -258,7 +268,6 @@ def build_schedule(
         if len(resolved_layer_types) != num_layers:
             raise ValueError(f"layer_types length {len(resolved_layer_types)} != num_layers {num_layers}")
 
-    # Segment list: (stage_name, stage_role, inner_cycle, outer_cycle)
     segments: list[tuple[str, str, int, int]] = [(s_p, "prelude", 1, 1)]
     if arm_key == "Q0":
         segments.extend(
@@ -270,7 +279,6 @@ def build_schedule(
         )
         lsa_word = f"{s_p} {s_a} {s_b} {s_m} {s_c}"
     elif arm_key == "Q1":
-        # Flat control: preserves exact per-block visit counts of Q2(d_in, d_out)
         total_a = d_in * d_out
         for a_idx in range(1, total_a + 1):
             segments.append((s_a, "inner_core", a_idx, 1))
@@ -283,7 +291,6 @@ def build_schedule(
         m_pow = "" if d_out == 1 else f"^{d_out}"
         lsa_word = f"{s_p} {s_a}{a_pow} {s_b}{b_pow} {s_m}{m_pow} {s_c}"
     else:
-        # Q2 nested: P ((A)^d_in B M)^d_out C
         for out_idx in range(1, d_out + 1):
             for in_idx in range(1, d_in + 1):
                 segments.append((s_a, "inner_core", in_idx, out_idx))
@@ -319,7 +326,6 @@ def build_schedule(
             )
             visit_idx += 1
 
-    # Verify every physical layer is covered at least once
     covered = set(seen_counts.keys())
     expected_phys = set(range(num_layers))
     if covered != expected_phys:
@@ -331,7 +337,7 @@ def build_schedule(
             "d_in": d_in,
             "d_out": d_out,
             "num_layers": num_layers,
-            "fixture_mode": fixture_mode,
+            "profile": resolved_profile,
             "physical_order": [v.physical_layer_idx for v in visits],
             "layer_types": [v.layer_type for v in visits],
         },
@@ -346,7 +352,7 @@ def build_schedule(
         d_in=d_in,
         d_out=d_out,
         num_physical_layers=num_layers,
-        fixture_mode=fixture_mode,
+        profile=resolved_profile,
         stage_blocks=stage_blocks,
         visits=tuple(visits),
         fingerprint=fingerprint,

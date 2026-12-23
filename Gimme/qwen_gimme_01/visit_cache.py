@@ -1,24 +1,15 @@
-"""Visit-indexed hybrid KV + GatedDeltaNet cache for recurrent Qwen3.5 execution.
+"""Visit-indexed hybrid KV + GatedDeltaNet caches for recurrent Qwen3.5 execution.
 
-Why this exists:
-  Qwen3.5-4B interleaves 3 GatedDeltaNet (linear_attention) blocks with 1 full-attention
-  block across 32 physical layers. Stock transformers `DynamicCache` indexes cache slots
-  by physical `layer_idx` (0..31). Under recurrent execution (Q1/Q2, 68 visits over 32
-  physical blocks), passing a physical-indexed cache would silently overwrite/concatenate
-  both full-attention KV caches and linear-attention conv/recurrent states across visits
-  of the same physical block.
+Provides two transformers-compatible visit-indexed caches:
+  1. `VisitIndexedHybridCache`: dynamic KV + GatedDeltaNet cache (exact match to stock
+     `DynamicCache` at (1,1); independent visit slots on Q1/Q2).
+  2. `StaticVisitIndexedHybridCache`: fixed-shape static KV + GatedDeltaNet cache designed
+     for Google Colab TPU v5e (XLA) so single-token autoregressive decode compiles ONCE
+     with zero per-step shape recompilation.
 
-Design guarantees:
-  1. Allocates one independent cache layer per logical visit (51 LinearAttentionLayer +
-     17 DynamicLayer for Q1/Q2; 24 + 8 for Q0), never mutating physical module `layer_idx`.
-  2. Routes layer calls through an explicit `visit_scope(visit_idx, physical_layer_idx)`
-     context manager and asserts physical-layer match on every cache read/write.
-  3. Rejects incompatible caches loudly (ValueError): a stock physical-indexed
-     `DynamicCache` is accepted ONLY for stock-identity schedules (Q0 / (1,1)); passing it
-     to Q1/Q2 or passing a VisitIndexedHybridCache with a mismatched schedule fingerprint
-     raises immediately rather than corrupting state.
+Both fail closed (`ValueError`) if a physical-indexed `DynamicCache` is passed to Q1/Q2
+or if a cache with a mismatched schedule fingerprint is reused across arms.
 """
-
 from __future__ import annotations
 
 from collections.abc import Iterator
@@ -37,13 +28,108 @@ from transformers.cache_utils import (
 from .schedules import ExecutionSchedule
 
 
+class StaticKVVisitLayer(CacheLayerMixin):
+    """Fixed-max-length KV cache layer for XLA/TPU zero-recompilation single-token decode."""
+
+    is_sliding = False
+
+    def __init__(self, max_cache_len: int) -> None:
+        super().__init__()
+        self.max_cache_len = int(max_cache_len)
+        self.keys: torch.Tensor | None = None
+        self.values: torch.Tensor | None = None
+        self._seen_tokens = 0
+
+    def lazy_initialization(self, key_states: torch.Tensor, value_states: torch.Tensor | None = None) -> None:
+        del value_states
+        bsz, n_kv, _, head_dim = key_states.shape
+        self.dtype = key_states.dtype
+        self.device = key_states.device
+        self.keys = torch.zeros((bsz, n_kv, self.max_cache_len, head_dim), dtype=self.dtype, device=self.device)
+        self.values = torch.zeros((bsz, n_kv, self.max_cache_len, head_dim), dtype=self.dtype, device=self.device)
+        self.is_initialized = True
+
+    def update(
+        self,
+        key_states: torch.Tensor,
+        value_states: torch.Tensor,
+        *args: Any,
+        cache_kwargs: dict[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        del args
+        if not self.is_initialized:
+            self.lazy_initialization(key_states, value_states)
+        assert self.keys is not None and self.values is not None
+        seq_len = int(key_states.shape[-2])
+        start = self._seen_tokens
+        if start + seq_len > self.max_cache_len:
+            raise ValueError(
+                f"StaticKVVisitLayer overflow: start={start} + seq_len={seq_len} > max_cache_len={self.max_cache_len}"
+            )
+        extra_kw = cache_kwargs or kwargs.get("kwargs") or kwargs
+        cache_pos = extra_kw.get("cache_position") if isinstance(extra_kw, dict) else None
+        if cache_pos is not None and isinstance(cache_pos, torch.Tensor):
+            idx = cache_pos.to(device=self.keys.device, dtype=torch.long)
+            self.keys.index_copy_(2, idx, key_states)
+            self.values.index_copy_(2, idx, value_states)
+            self._seen_tokens = max(self._seen_tokens, int(start + seq_len))
+        else:
+            idx = torch.arange(start, start + seq_len, device=self.keys.device, dtype=torch.long)
+            self.keys.index_copy_(2, idx, key_states)
+            self.values.index_copy_(2, idx, value_states)
+            self._seen_tokens += seq_len
+        return self.keys, self.values
+
+    def get_mask_sizes(self, query_length: int) -> tuple[int, int]:
+        del query_length
+        return self.max_cache_len, 0
+
+    def get_seq_length(self) -> int:
+        return self._seen_tokens
+
+    def get_max_length(self) -> int:
+        return self.max_cache_len
+
+    def get_max_cache_shape(self) -> int:
+        return self.max_cache_len
+
+    def reset(self) -> None:
+        if self.keys is not None:
+            self.keys.zero_()
+        if self.values is not None:
+            self.values.zero_()
+        self._seen_tokens = 0
+        super().reset()
+
+    def crop(self, max_length: int) -> None:
+        self._seen_tokens = min(self._seen_tokens, int(max_length))
+
+    def batch_repeat_interleave(self, repeats: int) -> None:
+        if self.keys is not None and self.values is not None:
+            self.keys = self.keys.repeat_interleave(repeats, dim=0)
+            self.values = self.values.repeat_interleave(repeats, dim=0)
+
+    def batch_select_indices(self, indices: torch.Tensor) -> None:
+        if self.keys is not None and self.values is not None:
+            self.keys = self.keys.index_select(0, indices)
+            self.values = self.values.index_select(0, indices)
+
+
 class VisitIndexedHybridCache(Cache):
     """Transformers-compatible hybrid cache indexed by logical visit rather than physical layer."""
 
-    def __init__(self, schedule: ExecutionSchedule, *, offloading: bool = False) -> None:
+    def __init__(
+        self,
+        schedule: ExecutionSchedule,
+        *,
+        offloading: bool = False,
+        static_max_cache_len: int | None = None,
+    ) -> None:
         self.schedule = schedule
         self.schedule_fingerprint = schedule.fingerprint
         self.expected_physical_layers = schedule.physical_order
+        self.static_max_cache_len = static_max_cache_len
         self._active_visit_idx: int | None = None
         self._active_physical_idx: int | None = None
 
@@ -52,7 +138,10 @@ class VisitIndexedHybridCache(Cache):
             if visit.layer_type == "linear_attention":
                 layers.append(LinearAttentionLayer(number_of_states=1))
             elif visit.layer_type == "full_attention":
-                layers.append(DynamicLayer())
+                if static_max_cache_len is not None:
+                    layers.append(StaticKVVisitLayer(static_max_cache_len))
+                else:
+                    layers.append(DynamicLayer())
             else:
                 raise ValueError(f"Unsupported Qwen3.5 layer_type {visit.layer_type!r} at visit {visit.visit_idx}")
 
@@ -64,6 +153,10 @@ class VisitIndexedHybridCache(Cache):
         self._first_full_visit_idx = full_visit_indices[0]
         self._full_visit_indices = tuple(full_visit_indices)
         self._linear_visit_indices = tuple(idx for idx in range(len(self.layers)) if idx not in full_visit_indices)
+
+    @property
+    def is_static_xla(self) -> bool:
+        return self.static_max_cache_len is not None
 
     @contextmanager
     def visit_scope(self, visit_idx: int, physical_layer_idx: int) -> Iterator[None]:
@@ -149,6 +242,29 @@ class VisitIndexedHybridCache(Cache):
             return self.layers[self._active_visit_idx].get_mask_sizes(query_length)
         return self.layers[self._first_full_visit_idx].get_mask_sizes(query_length)
 
+    def build_static_causal_mask(
+        self,
+        query_len: int,
+        past_seen: int,
+        *,
+        dtype: torch.dtype,
+        device: torch.device,
+    ) -> torch.Tensor:
+        """Build fixed-shape [1, 1, query_len, max_cache_len] additive causal mask for XLA static decode."""
+        if self.static_max_cache_len is None:
+            raise ValueError("build_static_causal_mask requires static_max_cache_len to be set.")
+        q_pos = (
+            torch.arange(query_len, device=device, dtype=torch.long)
+            + torch.tensor(past_seen, device=device, dtype=torch.long)
+        )[:, None]
+        k_pos = torch.arange(self.static_max_cache_len, device=device)[None, :]
+        allowed = k_pos <= q_pos
+        neg_inf = torch.finfo(dtype).min
+        zeros = torch.zeros((), dtype=dtype, device=device)
+        negs = torch.tensor(neg_inf, dtype=dtype, device=device)
+        mask = torch.where(allowed, zeros, negs)
+        return mask[None, None, :, :]
+
     def assert_step_consistency(self) -> dict[str, int]:
         """Verify all full-attention visit slots agree on sequence length and linear slots initialized."""
         full_lens = {idx: self.layers[idx].get_seq_length() for idx in self._full_visit_indices}
@@ -167,7 +283,13 @@ class VisitIndexedHybridCache(Cache):
             "linear_attention_slots": len(self._linear_visit_indices),
             "linear_slots_initialized": lin_init,
             "seq_length": seq_len,
+            "static_max_cache_len": self.static_max_cache_len or 0,
         }
+
+
+def StaticVisitIndexedHybridCache(schedule: ExecutionSchedule, *, max_cache_len: int = 512) -> VisitIndexedHybridCache:
+    """Factory creating a fixed-shape XLA/TPU-friendly visit-indexed hybrid cache."""
+    return VisitIndexedHybridCache(schedule, static_max_cache_len=max_cache_len)
 
 
 def validate_cache_for_schedule(cache: Cache | None, schedule: ExecutionSchedule) -> None:
@@ -182,7 +304,9 @@ def validate_cache_for_schedule(cache: Cache | None, schedule: ExecutionSchedule
                 "Refusing to reuse cross-schedule cache state."
             )
         if len(cache.layers) != schedule.num_visits:
-            raise ValueError(f"VisitIndexedHybridCache has {len(cache.layers)} slots, expected {schedule.num_visits}.")
+            raise ValueError(
+                f"VisitIndexedHybridCache has {len(cache.layers)} slots, expected {schedule.num_visits}."
+            )
         return
     if isinstance(cache, DynamicCache):
         if not schedule.is_stock_identity:

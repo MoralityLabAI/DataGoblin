@@ -1,17 +1,17 @@
 """Recurrent Qwen3.5 text-backbone wrapper for QWEN-GIMME-01 (Q0 / Q1 / Q2).
 
-Wraps an unmodified `Qwen3_5ForCausalLM` text backbone without copying any
+Supports BOTH `Qwen/Qwen3.5-0.8B` (24 physical blocks, primary Colab TPU v5e-1 target)
+and `Qwen/Qwen3.5-4B` (32 physical blocks, scale-up profile) without copying any
 physical decoder blocks or mutating physical `layer_idx` attributes.
 
-Explicitly verified & guarded unsupported modes:
-  - Multimodal inputs (`pixel_values`, `pixel_values_videos`, `image_grid_thw`,
-    `video_grid_thw`, `mm_token_type_ids`): raise NotImplementedError (text-only).
-  - Multi-token prediction (`mtp.*`) weights: ignored on load by `Qwen3_5ForCausalLM`.
-  - Incompatible physical-indexed `DynamicCache` on recurrent schedules (Q1/Q2):
-    raise ValueError via `validate_cache_for_schedule`.
-  - Low-bit / ternary / 1-bit quantization: explicitly excluded (separate experiment).
+TPU v5e / XLA features:
+  - Uses static-shape sequence-axis chunked cross-entropy (`compute_static_chunked_causal_lm_loss`)
+    so training never recompiles XLA graphs or triggers per-step `.item()` host syncs.
+  - Supports `use_xla_delta_rule=True` (exact 6-step nilpotent MXU matrix-squaring inverse
+    for GatedDeltaNet, zero `solve_triangular` / CUDA Triton dependencies).
+  - Supports `StaticVisitIndexedHybridCache` for zero-recompilation autoregressive decode.
+  - Preserves non-persistent FP32 `rotary_emb.inv_freq` buffers across BF16 casts & reloads.
 """
-
 from __future__ import annotations
 
 import hashlib
@@ -21,7 +21,6 @@ from typing import Any
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 from safetensors.torch import load_file as safetensors_load_file
 from safetensors.torch import save_file as safetensors_save_file
 from transformers import Qwen3_5ForCausalLM, Qwen3_5TextConfig
@@ -32,8 +31,11 @@ from transformers.modeling_utils import slice_logits_to_keep
 
 from .bpd_observer import ReadOnlyVisitBPDObserver
 from .schedules import ExecutionSchedule, build_schedule, verify_qwen35_hybrid_config
-from .visit_cache import VisitIndexedHybridCache, validate_cache_for_schedule
+from .visit_cache import StaticVisitIndexedHybridCache, VisitIndexedHybridCache, validate_cache_for_schedule
+from .xla_delta_rule import compute_static_chunked_causal_lm_loss, use_xla_delta_rule
 
+PINNED_QWEN35_08B_REPO = "Qwen/Qwen3.5-0.8B"
+PINNED_QWEN35_08B_REVISION = "2fc06364715b967f1860aea9cf38778875588b17"
 PINNED_QWEN35_4B_REPO = "Qwen/Qwen3.5-4B"
 PINNED_QWEN35_4B_REVISION = "c7429d5a8ed57f4a9cfdaf1af76a8943eba0ae97"
 
@@ -52,31 +54,17 @@ def compute_chunked_causal_lm_loss(
     lm_head_weight: torch.Tensor,
     labels: torch.Tensor,
     *,
-    chunk_size: int = 256,
+    chunk_size: int = 128,
     ignore_index: int = -100,
-) -> tuple[torch.Tensor, int]:
-    """Memory-efficient exact cross-entropy over shifted positions without materializing [B, S, 248320] FP32 logits.
-
-    Returns (mean_loss, num_supervised_tokens). Exact match to standard shifted cross-entropy.
-    """
-    shift_hidden = hidden_states[:, :-1, :].reshape(-1, hidden_states.shape[-1])
-    shift_labels = labels[:, 1:].reshape(-1)
-    valid_mask = shift_labels != ignore_index
-    n_valid = int(valid_mask.sum().item())
-    if n_valid == 0:
-        zero = shift_hidden[:1].float().sum() * 0.0
-        return zero, 0
-
-    active_hidden = shift_hidden[valid_mask]
-    active_labels = shift_labels[valid_mask]
-    total_loss = torch.zeros((), device=hidden_states.device, dtype=torch.float32)
-    for start in range(0, n_valid, chunk_size):
-        end = min(start + chunk_size, n_valid)
-        h_chunk = active_hidden[start:end]
-        y_chunk = active_labels[start:end]
-        logits_chunk = F.linear(h_chunk, lm_head_weight).float()
-        total_loss = total_loss + F.cross_entropy(logits_chunk, y_chunk, reduction="sum")
-    return total_loss / float(n_valid), n_valid
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Static-shape sequence-axis chunked cross-entropy (XLA/TPU and CUDA safe)."""
+    return compute_static_chunked_causal_lm_loss(
+        hidden_states,
+        lm_head_weight,
+        labels,
+        chunk_size=chunk_size,
+        ignore_index=ignore_index,
+    )
 
 
 class RecurrentQwen35ForCausalLM(nn.Module):
@@ -89,12 +77,16 @@ class RecurrentQwen35ForCausalLM(nn.Module):
         *,
         gradient_checkpointing: bool = False,
         bpd_observer: ReadOnlyVisitBPDObserver | None = None,
+        xla_delta_rule: bool = False,
+        use_xla_checkpoint: bool = False,
     ) -> None:
         super().__init__()
         if not isinstance(backbone, Qwen3_5ForCausalLM):
             raise TypeError(f"Expected Qwen3_5ForCausalLM backbone, got {type(backbone).__name__}")
-        require_32 = schedule.fixture_mode is None
-        self.hybrid_audit = verify_qwen35_hybrid_config(backbone.config, require_32_layers=require_32)
+        self.hybrid_audit = verify_qwen35_hybrid_config(
+            backbone.config,
+            expected_num_layers=schedule.num_physical_layers,
+        )
         if len(backbone.model.layers) != schedule.num_physical_layers:
             raise ValueError(
                 f"Backbone has {len(backbone.model.layers)} physical layers, "
@@ -104,16 +96,54 @@ class RecurrentQwen35ForCausalLM(nn.Module):
         self.config: Qwen3_5TextConfig = backbone.config
         self.schedule = schedule
         self.bpd_observer = bpd_observer
+        self.xla_delta_rule = bool(xla_delta_rule)
+        self._use_xla_checkpoint = bool(use_xla_checkpoint)
         self._gradient_checkpointing = bool(gradient_checkpointing)
         self.set_gradient_checkpointing(self._gradient_checkpointing)
 
     def set_gradient_checkpointing(self, enabled: bool) -> None:
         self._gradient_checkpointing = bool(enabled)
         if self._gradient_checkpointing:
-            if hasattr(self.backbone, "activation_checkpointing_enable"):
-                self.backbone.activation_checkpointing_enable(activation_checkpointing_kwargs={"use_reentrant": False})
+            base_ckpt: Any = None
+            ckpt_kwargs: dict[str, Any] = {}
+            if self._use_xla_checkpoint:
+                try:
+                    from torch_xla.utils.checkpoint import checkpoint as xla_ckpt
+
+                    base_ckpt = xla_ckpt
+                except Exception:
+                    base_ckpt = None
+
+            if base_ckpt is None:
+                if hasattr(self.backbone, "activation_checkpointing_enable"):
+                    self.backbone.activation_checkpointing_enable(
+                        activation_checkpointing_kwargs={"use_reentrant": False}
+                    )
+                else:
+                    self.backbone.gradient_checkpointing_enable(
+                        gradient_checkpointing_kwargs={"use_reentrant": False}
+                    )
+                base_ckpt = torch.utils.checkpoint.checkpoint
+                ckpt_kwargs = {"use_reentrant": False}
             else:
-                self.backbone.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+                self.backbone.model.gradient_checkpointing = True
+
+            # Wrap checkpoint recomputation so `xla_delta_rule` stays active identically
+            # during BOTH forward and backward activation-checkpoint recomputation.
+            use_xla_rule = self.xla_delta_rule
+
+            def _xla_aware_ckpt(func: Any, *args: Any, **kwargs: Any) -> Any:
+                def _wrapped(*inner_args: Any, **inner_kwargs: Any) -> Any:
+                    with use_xla_delta_rule(use_xla_rule):
+                        return func(*inner_args, **inner_kwargs)
+
+                call_kw = dict(ckpt_kwargs)
+                call_kw.update(kwargs)
+                return base_ckpt(_wrapped, *args, **call_kw)
+
+            for layer in self.backbone.model.layers:
+                layer.gradient_checkpointing = True
+                layer._gradient_checkpointing_func = _xla_aware_ckpt
         else:
             if hasattr(self.backbone, "activation_checkpointing_disable"):
                 self.backbone.activation_checkpointing_disable()
@@ -130,7 +160,9 @@ class RecurrentQwen35ForCausalLM(nn.Module):
                 capture_vectors_cpu=self.bpd_observer.capture_vectors_cpu,
             )
 
-    def allocate_cache(self) -> VisitIndexedHybridCache:
+    def allocate_cache(self, *, static_max_cache_len: int | None = None) -> VisitIndexedHybridCache:
+        if static_max_cache_len is not None:
+            return StaticVisitIndexedHybridCache(self.schedule, max_cache_len=static_max_cache_len)
         return VisitIndexedHybridCache(self.schedule)
 
     def shared_weight_audit(self) -> dict[str, Any]:
@@ -152,6 +184,7 @@ class RecurrentQwen35ForCausalLM(nn.Module):
         embed_plus_norm = self.backbone.model.embed_tokens.weight.numel() + self.backbone.model.norm.weight.numel()
         return {
             "arm": self.schedule.arm,
+            "profile": self.schedule.profile,
             "lsa_word": self.schedule.lsa_word,
             "unique_parameters": unique_count,
             "activated_visit_parameters": embed_plus_norm + activated_layer_params,
@@ -194,9 +227,8 @@ class RecurrentQwen35ForCausalLM(nn.Module):
         elif use_cache:
             cache = self.allocate_cache()
 
-        # Match Qwen3_5TextModel.forward 4D text+mrope position_ids construction exactly
+        past_seen_tokens = cache.get_seq_length() if cache is not None else 0
         if position_ids is None:
-            past_seen_tokens = cache.get_seq_length() if cache is not None else 0
             position_ids = torch.arange(inputs_embeds.shape[1], device=inputs_embeds.device) + past_seen_tokens
             position_ids = position_ids.view(1, 1, -1).expand(4, inputs_embeds.shape[0], -1)
         elif position_ids.ndim == 2:
@@ -213,17 +245,36 @@ class RecurrentQwen35ForCausalLM(nn.Module):
             attention_mask if (isinstance(attention_mask, torch.Tensor) and attention_mask.ndim == 2) else None
         )
         if not isinstance(causal_mask_mapping := attention_mask, dict):
-            mask_kwargs = {
-                "config": self.config,
-                "inputs_embeds": inputs_embeds,
-                "attention_mask": attention_mask,
-                "cache": cache,
-                "position_ids": text_position_ids,
-            }
-            causal_mask_mapping = {
-                "full_attention": create_causal_mask(**mask_kwargs),
-                "linear_attention": create_recurrent_attention_mask(**mask_kwargs),
-            }
+            if isinstance(cache, VisitIndexedHybridCache) and cache.is_static_xla:
+                full_mask = cache.build_static_causal_mask(
+                    query_len=int(inputs_embeds.shape[1]),
+                    past_seen=past_seen_tokens,
+                    dtype=inputs_embeds.dtype,
+                    device=inputs_embeds.device,
+                )
+                lin_mask = create_recurrent_attention_mask(
+                    config=self.config,
+                    inputs_embeds=inputs_embeds,
+                    attention_mask=attention_mask,
+                    cache=cache,
+                    position_ids=text_position_ids,
+                )
+                causal_mask_mapping = {
+                    "full_attention": full_mask,
+                    "linear_attention": lin_mask,
+                }
+            else:
+                mask_kwargs = {
+                    "config": self.config,
+                    "inputs_embeds": inputs_embeds,
+                    "attention_mask": attention_mask,
+                    "cache": cache,
+                    "position_ids": text_position_ids,
+                }
+                causal_mask_mapping = {
+                    "full_attention": create_causal_mask(**mask_kwargs),
+                    "linear_attention": create_recurrent_attention_mask(**mask_kwargs),
+                }
 
         hidden_states = inputs_embeds
         position_embeddings = text_model.rotary_emb(hidden_states, rope_position_ids)
@@ -233,13 +284,24 @@ class RecurrentQwen35ForCausalLM(nn.Module):
             observer.reset()
 
         use_visit_cache = isinstance(cache, VisitIndexedHybridCache)
-        for visit in self.schedule.visits:
-            decoder_layer = text_model.layers[visit.physical_layer_idx]
-            layer_mask = causal_mask_mapping[visit.layer_type]
-            h_in = hidden_states if observer is not None else None
+        with use_xla_delta_rule(self.xla_delta_rule):
+            for visit in self.schedule.visits:
+                decoder_layer = text_model.layers[visit.physical_layer_idx]
+                layer_mask = causal_mask_mapping[visit.layer_type]
+                h_in = hidden_states if observer is not None else None
 
-            if use_visit_cache:
-                with cache.visit_scope(visit.visit_idx, visit.physical_layer_idx):
+                if use_visit_cache:
+                    with cache.visit_scope(visit.visit_idx, visit.physical_layer_idx):
+                        hidden_states = decoder_layer(
+                            hidden_states,
+                            position_embeddings=position_embeddings,
+                            attention_mask=layer_mask,
+                            position_ids=text_position_ids,
+                            cache=cache,
+                            use_cache=use_cache,
+                            **kwargs,
+                        )
+                else:
                     hidden_states = decoder_layer(
                         hidden_states,
                         position_embeddings=position_embeddings,
@@ -249,19 +311,9 @@ class RecurrentQwen35ForCausalLM(nn.Module):
                         use_cache=use_cache,
                         **kwargs,
                     )
-            else:
-                hidden_states = decoder_layer(
-                    hidden_states,
-                    position_embeddings=position_embeddings,
-                    attention_mask=layer_mask,
-                    position_ids=text_position_ids,
-                    cache=cache,
-                    use_cache=use_cache,
-                    **kwargs,
-                )
 
-            if observer is not None and h_in is not None:
-                observer.observe_visit(visit, h_in, hidden_states, attention_mask=raw_2d_mask)
+                if observer is not None and h_in is not None:
+                    observer.observe_visit(visit, h_in, hidden_states, attention_mask=raw_2d_mask)
 
         hidden_states = text_model.norm(hidden_states)
         return hidden_states, cache
@@ -277,7 +329,7 @@ class RecurrentQwen35ForCausalLM(nn.Module):
         use_cache: bool | None = None,
         logits_to_keep: int | torch.Tensor = 0,
         chunked_loss: bool = False,
-        loss_chunk_size: int = 256,
+        loss_chunk_size: int = 128,
         **kwargs: Any,
     ) -> CausalLMOutputWithPast:
         hidden_states, out_cache = self.forward_hidden(
@@ -291,7 +343,7 @@ class RecurrentQwen35ForCausalLM(nn.Module):
         )
 
         if chunked_loss and labels is not None:
-            loss, _ = compute_chunked_causal_lm_loss(
+            loss, _ = compute_static_chunked_causal_lm_loss(
                 hidden_states,
                 self.backbone.lm_head.weight,
                 labels,
@@ -330,16 +382,17 @@ class RecurrentQwen35ForCausalLM(nn.Module):
         max_new_tokens: int = 64,
         eos_token_ids: tuple[int, ...] = (248046, 248044),
         use_cache: bool = True,
+        static_cache_len: int | None = None,
     ) -> tuple[torch.LongTensor, dict[str, Any]]:
-        """Deterministic greedy decode using VisitIndexedHybridCache (batch=1 or left-padded batch)."""
+        """Deterministic greedy decode using VisitIndexedHybridCache (dynamic or static XLA)."""
         if input_ids.ndim != 2:
             raise ValueError(f"Expected 2D input_ids, got shape {tuple(input_ids.shape)}")
         if input_ids.shape[0] != 1:
-            raise NotImplementedError("greedy_generate currently supports batch_size=1 for exact per-item evaluation.")
+            raise NotImplementedError("greedy_generate supports batch_size=1 for exact per-item evaluation.")
 
         generated = input_ids
         cur_mask = attention_mask
-        cache = self.allocate_cache() if use_cache else None
+        cache = self.allocate_cache(static_max_cache_len=static_cache_len) if use_cache else None
         eos_set = set(eos_token_ids)
         first_token_margin = 0.0
         first_token_entropy = 0.0
@@ -381,11 +434,12 @@ class RecurrentQwen35ForCausalLM(nn.Module):
             if int(next_token[0, 0].item()) in eos_set:
                 break
 
-        meta = {
+        meta: dict[str, Any] = {
             "generated_tokens": steps,
             "first_token_margin": first_token_margin,
             "first_token_entropy": first_token_entropy,
             "used_visit_cache": use_cache,
+            "used_static_xla_cache": bool(isinstance(cache, VisitIndexedHybridCache) and cache.is_static_xla),
         }
         if isinstance(cache, VisitIndexedHybridCache):
             meta["cache_consistency"] = cache.assert_step_consistency()
@@ -395,7 +449,6 @@ class RecurrentQwen35ForCausalLM(nn.Module):
         """Export text-backbone weights + schedule manifest cleanly without modifying original weights."""
         out_path = Path(out_dir)
         out_path.mkdir(parents=True, exist_ok=True)
-        # Preserve tied weights cleanly: drop lm_head.weight alias in safetensors if tied
         raw_sd = self.backbone.state_dict()
         tied = self.backbone.lm_head.weight.data_ptr() == self.backbone.model.embed_tokens.weight.data_ptr()
         save_sd: dict[str, torch.Tensor] = {}
@@ -413,10 +466,12 @@ class RecurrentQwen35ForCausalLM(nn.Module):
             json.dumps(self.config.to_dict(), indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
+        base_repo = PINNED_QWEN35_08B_REPO if self.schedule.profile == "0.8b_24l" else PINNED_QWEN35_4B_REPO
+        base_rev = PINNED_QWEN35_08B_REVISION if self.schedule.profile == "0.8b_24l" else PINNED_QWEN35_4B_REVISION
         manifest = {
             "schema": "QWEN-GIMME-01/checkpoint_manifest/v1",
-            "base_model_repo": PINNED_QWEN35_4B_REPO,
-            "base_model_revision": PINNED_QWEN35_4B_REVISION,
+            "base_model_repo": base_repo,
+            "base_model_revision": base_rev,
             "schedule": self.schedule.to_summary(),
             "tied_word_embeddings": tied,
             "weights_file": "model.safetensors",
@@ -437,6 +492,7 @@ class RecurrentQwen35ForCausalLM(nn.Module):
         dtype: torch.dtype | None = None,
         device: str | torch.device = "cpu",
         bpd_observer: ReadOnlyVisitBPDObserver | None = None,
+        xla_delta_rule: bool = False,
     ) -> RecurrentQwen35ForCausalLM:
         """Reload an exported QWEN-GIMME-01 checkpoint with exact SHA-256 verification and tied weights."""
         ckpt = Path(checkpoint_dir)
@@ -450,15 +506,11 @@ class RecurrentQwen35ForCausalLM(nn.Module):
             )
         cfg_dict = json.loads((ckpt / "config.json").read_text(encoding="utf-8"))
         text_cfg = Qwen3_5TextConfig(**cfg_dict)
-        # Instantiate on meta device first to avoid allocating an unused 16.8 GB FP32 copy for 4B models
         with torch.device("meta"):
             backbone = Qwen3_5ForCausalLM(text_cfg)
-        # Clone mmap slices into aligned tensors (avoids 1-ULP AVX alignment drift on CPU while
-        # still avoiding the 16.8 GB meta->FP32 init allocation on 4B checkpoints).
         raw_sd = safetensors_load_file(str(weights_path), device="cpu")
         sd = {k: v.clone() for k, v in raw_sd.items()}
         del raw_sd
-        # assign=True preserves exact saved per-tensor dtypes (e.g., BF16 weights + FP32 A_log/norm)
         missing, unexpected = backbone.load_state_dict(sd, strict=False, assign=True)
         allowed_missing = {"lm_head.weight"} if manifest.get("tied_word_embeddings", True) else set()
         if set(missing) - allowed_missing or unexpected:
@@ -470,7 +522,6 @@ class RecurrentQwen35ForCausalLM(nn.Module):
             for p in backbone.parameters():
                 if p.dtype != dtype and p.dtype.is_floating_point:
                     p.data = p.data.to(dtype=dtype)
-        # Materialize non-persistent FP32 rotary_emb buffers cleanly on target device (never downcast to BF16)
         if hasattr(backbone.model, "rotary_emb"):
             rot = backbone.model.rotary_emb
             inv_freq, attn_scale = rot.compute_default_rope_parameters(text_cfg, device="cpu")
@@ -486,24 +537,25 @@ class RecurrentQwen35ForCausalLM(nn.Module):
             d_out=sched_info["d_out"],
             layer_types=text_cfg.layer_types,
             num_layers=text_cfg.num_hidden_layers,
-            fixture_mode=sched_info.get("fixture_mode"),
+            profile=sched_info.get("profile") or sched_info.get("fixture_mode"),
         )
-        return cls(backbone=backbone, schedule=schedule, bpd_observer=bpd_observer)
+        return cls(backbone=backbone, schedule=schedule, bpd_observer=bpd_observer, xla_delta_rule=xla_delta_rule)
 
     @classmethod
     def from_pretrained_text_backbone(
         cls,
-        model_name_or_path: str | Path = PINNED_QWEN35_4B_REPO,
+        model_name_or_path: str | Path = PINNED_QWEN35_08B_REPO,
         *,
         arm: str = "Q0",
         d_in: int | None = None,
         d_out: int | None = None,
-        revision: str | None = PINNED_QWEN35_4B_REVISION,
+        revision: str | None = PINNED_QWEN35_08B_REVISION,
         dtype: torch.dtype = torch.bfloat16,
         device_map: Any = None,
         attn_implementation: str = "sdpa",
-        fixture_mode: str | None = None,
+        profile: str | None = None,
         gradient_checkpointing: bool = False,
+        xla_delta_rule: bool = False,
         local_files_only: bool = False,
     ) -> RecurrentQwen35ForCausalLM:
         """Load unmodified Qwen3.5 text backbone cleanly (ignoring vision & mtp weights)."""
@@ -526,6 +578,11 @@ class RecurrentQwen35ForCausalLM(nn.Module):
             d_out=d_out,
             layer_types=backbone.config.layer_types,
             num_layers=backbone.config.num_hidden_layers,
-            fixture_mode=fixture_mode,
+            profile=profile,
         )
-        return cls(backbone=backbone, schedule=schedule, gradient_checkpointing=gradient_checkpointing)
+        return cls(
+            backbone=backbone,
+            schedule=schedule,
+            gradient_checkpointing=gradient_checkpointing,
+            xla_delta_rule=xla_delta_rule,
+        )

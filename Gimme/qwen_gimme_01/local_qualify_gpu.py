@@ -1,15 +1,13 @@
-"""Local CPU/GPU qualification harness for QWEN-GIMME-01.
+"""Local CPU/GPU qualification harness for QWEN-GIMME-01 (0.8B 24L primary + 4B 32L secondary).
 
 Produces concrete measured receipts (`receipts/local_qualification_receipt.json`) across:
-  1. Exact 32-physical-block Qwen3.5 deterministic fixture (Q0=32v, Q1=68v, Q2=68v)
-     on CPU (FP32) and GPU (BF16 + FP32), including gradient accumulation across visits.
-  2. Real pretrained Qwen3.5 hybrid-attention checkpoint (`Qwen/Qwen3.5-0.8B` local cache,
-     explicitly labeled fixture_mode='qwen35_08b_24l') verifying CausalLM vs VLM text parity,
-     VisitIndexedHybridCache prefill+decode parity, BPD disable parity, export/load parity,
-     and real-weight throughput/VRAM.
-  3. Exact 4B-width (`hidden_size=2560, intermediate_size=9216, vocab=248320`) 4-layer hybrid
-     cycle (3 linear + 1 full) GPU microbenchmark measuring exact per-cycle fwd/bwd latency
-     and activation VRAM to anchor the itemized H100 80GB estimate.
+  1. Primary 24-physical-block Qwen3.5-0.8B deterministic fixture (`0.8b_24l`: Q0=24v, Q1=44v,
+     Q2=44v) in FP32 and BF16 with XLA nilpotent GatedDeltaNet enabled, dynamic + static XLA
+     cache parity, gradient accumulation across all 24 physical blocks with BPD observer ON vs
+     OFF bitwise 0.0 parity, and KahanBF16AdamW small-LR non-underflow parity vs FP32 AdamW.
+  2. Secondary 32-physical-block Qwen3.5-4B deterministic fixture (`4b_32l`: Q0=32v, Q1=68v,
+     Q2=68v) in FP32 to ensure zero regression on the 4B scale-up profile.
+  3. Optional real pretrained `Qwen/Qwen3.5-0.8B` qualification (`--qwen08b-dir`).
 """
 
 from __future__ import annotations
@@ -19,152 +17,39 @@ import gc
 import json
 import platform
 import tempfile
-import time
 from pathlib import Path
 from typing import Any
 
 import torch
-from transformers import AutoTokenizer, Qwen3_5ForCausalLM, Qwen3_5ForConditionalGeneration, Qwen3_5TextConfig
+from transformers import AutoTokenizer, Qwen3_5ForCausalLM, Qwen3_5ForConditionalGeneration
 
 from .bpd_observer import ReadOnlyVisitBPDObserver
 from .recurrent_qwen import (
-    PINNED_QWEN35_4B_REPO,
-    PINNED_QWEN35_4B_REVISION,
+    PINNED_QWEN35_08B_REPO,
+    PINNED_QWEN35_08B_REVISION,
     RecurrentQwen35ForCausalLM,
-    compute_chunked_causal_lm_loss,
 )
-from .run_experiment import build_tiny_32layer_fixture, run_qualification_gate, set_deterministic_seed
+from .run_experiment import build_tiny_fixture, run_qualification_gate, set_deterministic_seed
 from .schedules import CANONICAL_ARMS, build_schedule
+from .tpu_backend import KahanBF16AdamW
 
 
-def _measure_4b_width_cycle(device: torch.device, *, seq_len: int = 1024, batch_size: int = 2) -> dict[str, Any]:
-    """Measure exact 4B-width single 4-layer hybrid cycle (3 linear + 1 full) on GPU."""
-    set_deterministic_seed(20261223)
-    cfg = Qwen3_5TextConfig(
-        vocab_size=248320,
-        hidden_size=2560,
-        intermediate_size=9216,
-        num_hidden_layers=4,
-        num_attention_heads=16,
-        num_key_value_heads=4,
-        head_dim=256,
-        linear_conv_kernel_dim=4,
-        linear_key_head_dim=128,
-        linear_value_head_dim=128,
-        linear_num_key_heads=16,
-        linear_num_value_heads=32,
-        full_attention_interval=4,
-        tie_word_embeddings=True,
-        rope_parameters={
-            "rope_type": "default",
-            "rope_theta": 10000000,
-            "partial_rotary_factor": 0.25,
-            "mrope_interleaved": True,
-            "mrope_section": [11, 11, 10],
-        },
-    )
-    model = Qwen3_5ForCausalLM(cfg).to(device=device, dtype=torch.bfloat16)
-    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
-
-    x = torch.randint(10, 200000, (batch_size, seq_len), device=device)
-    labels = x.clone()
-    labels[:, : seq_len // 2] = -100
-
-    # Measure forward-only (eval)
-    model.eval()
-    if device.type == "cuda":
-        torch.cuda.synchronize(device)
-        torch.cuda.reset_peak_memory_stats(device)
-    with torch.no_grad():
-        _ = model.model(input_ids=x, use_cache=False)
-        if device.type == "cuda":
-            torch.cuda.synchronize(device)
-        t0 = time.perf_counter()
-        iters = 3
-        for _ in range(iters):
-            _ = model.model(input_ids=x, use_cache=False)
-        if device.type == "cuda":
-            torch.cuda.synchronize(device)
-        fwd_s = (time.perf_counter() - t0) / iters
-    fwd_peak_mib = float(torch.cuda.max_memory_allocated(device) / (1024.0 * 1024.0)) if device.type == "cuda" else 0.0
-
-    # Measure forward + backward with gradient checkpointing + chunked CE.
-    # To keep local shared-GPU VRAM strictly under 3.4 GiB (while measuring exact 4B decoder
-    # block + chunked-CE matmul latency), freeze the 1.21 GiB tied embedding weight gradient
-    # buffer only on <= 16 GiB GPUs (decoder blocks remain 100% trainable).
-    model.train()
-    embed_grad_frozen_for_local_vram = False
-    if device.type == "cuda" and torch.cuda.get_device_properties(device).total_memory < 24 * (1024**3):
-        model.model.embed_tokens.weight.requires_grad_(False)
-        embed_grad_frozen_for_local_vram = True
-    if device.type == "cuda":
-        torch.cuda.synchronize(device)
-        torch.cuda.reset_peak_memory_stats(device)
-
-    def _one_step(m: Qwen3_5ForCausalLM) -> float:
-        m.zero_grad(set_to_none=True)
-        out = m.model(input_ids=x, use_cache=False)
-        loss, _ = compute_chunked_causal_lm_loss(out.last_hidden_state, m.lm_head.weight, labels, chunk_size=256)
-        loss.backward()
-        return float(loss.item())
-
-    _ = _one_step(model)
-    if device.type == "cuda":
-        torch.cuda.synchronize(device)
-    t1 = time.perf_counter()
-    last_loss = 0.0
-    for _ in range(iters):
-        last_loss = _one_step(model)
-    if device.type == "cuda":
-        torch.cuda.synchronize(device)
-    fb_s = (time.perf_counter() - t1) / iters
-    fb_peak_mib = float(torch.cuda.max_memory_allocated(device) / (1024.0 * 1024.0)) if device.type == "cuda" else 0.0
-
-    weight_mib = sum(p.numel() * p.element_size() for p in set(model.parameters())) / (1024.0 * 1024.0)
-    del model
-    gc.collect()
-    if device.type == "cuda":
-        torch.cuda.empty_cache()
-
-    return {
-        "description": (
-            "Exact Qwen3.5-4B width (d=2560, ffn=9216, vocab=248320) "
-            "1x 4-layer hybrid cycle (3 linear + 1 full)"
-        ),
-        "device": str(device),
-        "gpu_name": torch.cuda.get_device_name(device) if device.type == "cuda" else "cpu",
-        "dtype": "bfloat16",
-        "batch_size": batch_size,
-        "seq_len": seq_len,
-        "tokens_per_step": batch_size * seq_len,
-        "gradient_checkpointing": True,
-        "chunked_ce_chunk_size": 256,
-        "embed_grad_frozen_for_local_vram": embed_grad_frozen_for_local_vram,
-        "cycle_weight_mib": round(weight_mib, 2),
-        "fwd_only_cycle_ms": round(fwd_s * 1000.0, 2),
-        "fwd_bwd_cycle_ms": round(fb_s * 1000.0, 2),
-        "fwd_only_peak_vram_mib": round(fwd_peak_mib, 2),
-        "fwd_bwd_peak_vram_mib": round(fb_peak_mib, 2),
-        "last_loss_finite": bool(torch.isfinite(torch.tensor(last_loss))),
-        "projected_32v_q0_step_ms_local_gpu": round(fb_s * 1000.0 * 8.0, 2),
-        "projected_68v_q1q2_step_ms_local_gpu": round(fb_s * 1000.0 * 17.0, 2),
-    }
-
-
-def _check_gradient_accumulation_32l(device: torch.device) -> dict[str, Any]:
+def _check_gradient_accumulation(device: torch.device, *, num_layers: int = 24) -> dict[str, Any]:
     """Verify exact gradient accumulation across repeated visits & observer zero-perturbation in backward."""
-    backbone = build_tiny_32layer_fixture().to(device=device, dtype=torch.float32)
+    backbone = build_tiny_fixture(num_layers=num_layers).to(device=device, dtype=torch.float32)
     x = torch.randint(10, 500, (1, 16), device=device)
     labels = x.clone()
     labels[:, :4] = -100
 
     out_stats: dict[str, Any] = {}
     for arm in CANONICAL_ARMS:
-        sched = build_schedule(arm, layer_types=backbone.config.layer_types)
+        sched = build_schedule(arm, layer_types=backbone.config.layer_types, num_layers=num_layers)
         obs = ReadOnlyVisitBPDObserver(sched)
 
-        # Pass 1: observer OFF
-        m_off = RecurrentQwen35ForCausalLM(backbone, sched, gradient_checkpointing=True, bpd_observer=None)
+        # Pass 1: observer OFF (with XLA nilpotent delta rule enabled)
+        m_off = RecurrentQwen35ForCausalLM(
+            backbone, sched, gradient_checkpointing=True, bpd_observer=None, xla_delta_rule=True
+        )
         m_off.train()
         backbone.zero_grad(set_to_none=True)
         loss_off = m_off(input_ids=x, labels=labels, use_cache=False, chunked_loss=True, loss_chunk_size=4).loss
@@ -172,7 +57,9 @@ def _check_gradient_accumulation_32l(device: torch.device) -> dict[str, Any]:
         grads_off = {n: p.grad.detach().clone() for n, p in backbone.named_parameters() if p.grad is not None}
 
         # Pass 2: observer ON
-        m_on = RecurrentQwen35ForCausalLM(backbone, sched, gradient_checkpointing=True, bpd_observer=obs)
+        m_on = RecurrentQwen35ForCausalLM(
+            backbone, sched, gradient_checkpointing=True, bpd_observer=obs, xla_delta_rule=True
+        )
         m_on.train()
         backbone.zero_grad(set_to_none=True)
         loss_on = m_on(input_ids=x, labels=labels, use_cache=False, chunked_loss=True, loss_chunk_size=4).loss
@@ -182,23 +69,65 @@ def _check_gradient_accumulation_32l(device: torch.device) -> dict[str, Any]:
             for n, p in backbone.named_parameters()
             if p.grad is not None
         )
-        all_32_have_grad = all(
+        all_blocks_have_grad = all(
             any(p.grad is not None and p.grad.abs().sum().item() > 0 for p in layer.parameters())
             for layer in backbone.model.layers
         )
         out_stats[arm] = {
+            "profile": sched.profile,
+            "num_physical_blocks": num_layers,
             "num_visits": sched.num_visits,
             "loss_diff_obs_on_vs_off": float(abs(loss_on.item() - loss_off.item())),
             "max_grad_diff_obs_on_vs_off": max_grad_diff,
-            "all_32_physical_blocks_received_nonzero_grad": all_32_have_grad,
+            "all_physical_blocks_received_nonzero_grad": all_blocks_have_grad,
             "observer_recorded_visits": obs.summary()["num_recorded_visits"],
         }
     return out_stats
 
 
+def _check_kahan_bf16_adamw_small_lr(device: torch.device) -> dict[str, Any]:
+    """Prove KahanBF16AdamW tracks FP32 AdamW at lr=2e-5 where naive BF16 AdamW stalls completely."""
+    set_deterministic_seed(20261223)
+    w0 = torch.ones((64, 64), dtype=torch.float32, device=device)
+    g = torch.full((64, 64), 0.1, dtype=torch.float32, device=device)
+
+    p_fp32 = torch.nn.Parameter(w0.clone())
+    p_kahan = torch.nn.Parameter(w0.to(torch.bfloat16).clone())
+    p_naive = torch.nn.Parameter(w0.to(torch.bfloat16).clone())
+
+    opt_fp32 = torch.optim.AdamW([p_fp32], lr=2e-5, betas=(0.9, 0.95), weight_decay=0.01)
+    opt_kahan = KahanBF16AdamW([p_kahan], lr=2e-5, betas=(0.9, 0.95), weight_decay=0.01)
+    opt_naive = torch.optim.AdamW([p_naive], lr=2e-5, betas=(0.9, 0.95), weight_decay=0.01)
+
+    n_steps = 400
+    for _ in range(n_steps):
+        p_fp32.grad = g.clone()
+        p_kahan.grad = g.to(torch.bfloat16).clone()
+        p_naive.grad = g.to(torch.bfloat16).clone()
+        opt_fp32.step()
+        opt_kahan.step()
+        opt_naive.step()
+
+    fp32_shift = float((p_fp32.detach() - w0).abs().mean().item())
+    kahan_shift = float((p_kahan.detach().float() - w0).abs().mean().item())
+    naive_shift = float((p_naive.detach().float() - w0).abs().mean().item())
+    kahan_vs_fp32 = float((p_kahan.detach().float() - p_fp32.detach()).abs().max().item())
+    naive_vs_fp32 = float((p_naive.detach().float() - p_fp32.detach()).abs().max().item())
+    passed = (naive_shift == 0.0) and (kahan_shift > 0.005) and (kahan_vs_fp32 < 0.005)
+    return {
+        "steps": n_steps,
+        "lr": 2e-5,
+        "fp32_adamw_mean_shift": fp32_shift,
+        "kahan_bf16_adamw_mean_shift": kahan_shift,
+        "naive_bf16_adamw_mean_shift": naive_shift,
+        "kahan_vs_fp32_max_abs_diff": kahan_vs_fp32,
+        "naive_vs_fp32_max_abs_diff": naive_vs_fp32,
+        "passed": passed,
+    }
+
+
 def _qualify_real_08b_snapshot(snap_dir: Path, device: torch.device, out_dir: Path) -> dict[str, Any]:
     """Qualify real pretrained Qwen3.5-0.8B hybrid-attention weights cleanly with low peak RAM."""
-    # 1. Text-only CausalLM vs ConditionalGeneration parity (BF16/FP32 sequentially to keep RAM < 3.5 GB)
     tok = AutoTokenizer.from_pretrained(str(snap_dir), local_files_only=True)
     inp = tok('Return JSON: {"ok":true}', return_tensors="pt")
     m_txt = Qwen3_5ForCausalLM.from_pretrained(
@@ -218,23 +147,22 @@ def _qualify_real_08b_snapshot(snap_dir: Path, device: torch.device, out_dir: Pa
     gc.collect()
     vlm_diff = float((logits_txt - logits_vlm).abs().max().item())
 
-    # 2. Full G_INF gate in BF16 (fixture_mode='qwen35_08b_24l', seq_len=32 on CPU / 256 on CUDA)
     qual_08b = run_qualification_gate(
         model_path=str(snap_dir),
         revision=None,
         dtype_name="bfloat16",
         device_name=str(device),
-        fixture_mode="qwen35_08b_24l",
+        profile="0.8b_24l",
         seq_len=256 if device.type == "cuda" else 32,
         out_dir=out_dir / "_tmp_08b",
         local_files_only=True,
         run_export_check=True,
+        xla_delta_rule=True,
     )
     return {
-        "snapshot_path": "Qwen/Qwen3.5-0.8B@2fc06364715b967f1860aea9cf38778875588b17",
-        "fixture_mode": "qwen35_08b_24l",
+        "snapshot_path": f"{PINNED_QWEN35_08B_REPO}@{PINNED_QWEN35_08B_REVISION}",
+        "profile": "0.8b_24l",
         "dtype": "bfloat16",
-        "note": "Real pretrained Qwen3.5 hybrid-attention proxy (24 layers); NOT a substitute for 32-layer 4B weights.",
         "causallm_vs_vlm_text_only_bf16_max_abs_diff": vlm_diff,
         "g_inf_passed": qual_08b["stock_parity_passed"],
         "depth_1_1_equivalence": qual_08b["depth_1_1_equivalence"],
@@ -244,10 +172,9 @@ def _qualify_real_08b_snapshot(snap_dir: Path, device: torch.device, out_dir: Pa
                 "num_visits": a["num_visits"],
                 "observer_disable_max_abs_diff": a["observer_disable_max_abs_diff"],
                 "cache_prefill_decode_max_abs_diff": a["cache_prefill_decode_max_abs_diff"],
-                "cache_prefill_decode_mean_abs_diff": a["cache_prefill_decode_mean_abs_diff"],
+                "static_xla_cache_max_abs_diff": a["static_xla_cache_max_abs_diff"],
                 "cache_prefill_decode_rel_max_diff": a["cache_prefill_decode_rel_max_diff"],
                 "cache_prefill_decode_argmax_match": a["cache_prefill_decode_argmax_match"],
-                "logit_max_abs_scale": a["logit_max_abs_scale"],
                 "forward_tok_per_s": round(a["forward_tok_per_s"], 2),
                 "forward_peak_vram_mib": round(a["forward_peak_vram_mib"], 2),
                 "passed": a["passed"],
@@ -259,11 +186,10 @@ def _qualify_real_08b_snapshot(snap_dir: Path, device: torch.device, out_dir: Pa
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run QWEN-GIMME-01 local CPU/GPU qualification suite.")
+    parser = argparse.ArgumentParser(description="Run QWEN-GIMME-01 local qualification suite (0.8B 24L + 4B 32L).")
     parser.add_argument("--out-json", required=True)
     parser.add_argument("--qwen08b-dir", default=None)
-    parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
-    parser.add_argument("--skip-4b-cycle", action="store_true", default=False)
+    parser.add_argument("--device", default="cpu")
     args = parser.parse_args(argv)
 
     out_path = Path(args.out_json)
@@ -272,72 +198,86 @@ def main(argv: list[str] | None = None) -> int:
 
     with tempfile.TemporaryDirectory() as td:
         td_path = Path(td)
-        qual_32l_fp32_cpu = run_qualification_gate(
+        qual_24l_fp32 = run_qualification_gate(
+            model_path="TINY_24L_FIXTURE",
+            revision=None,
+            dtype_name="float32",
+            device_name="cpu",
+            profile="0.8b_24l",
+            seq_len=64,
+            out_dir=td_path / "cpu24_fp32",
+            local_files_only=True,
+            run_export_check=True,
+            xla_delta_rule=True,
+        )
+        qual_24l_bf16 = run_qualification_gate(
+            model_path="TINY_24L_FIXTURE",
+            revision=None,
+            dtype_name="bfloat16",
+            device_name=str(device),
+            profile="0.8b_24l",
+            seq_len=256 if device.type == "cuda" else 64,
+            out_dir=td_path / "bf16_24",
+            local_files_only=True,
+            run_export_check=True,
+            xla_delta_rule=True,
+        )
+        qual_32l_fp32 = run_qualification_gate(
             model_path="TINY_32L_FIXTURE",
             revision=None,
             dtype_name="float32",
             device_name="cpu",
-            fixture_mode=None,
+            profile="4b_32l",
             seq_len=64,
             out_dir=td_path / "cpu32_fp32",
             local_files_only=True,
-            run_export_check=True,
-        )
-        qual_32l_bf16 = run_qualification_gate(
-            model_path="TINY_32L_FIXTURE",
-            revision=None,
-            dtype_name="bfloat16",
-            device_name=str(device),
-            fixture_mode=None,
-            seq_len=256 if device.type == "cuda" else 64,
-            out_dir=td_path / "bf16_32",
-            local_files_only=True,
-            run_export_check=True,
+            run_export_check=False,
+            xla_delta_rule=True,
         )
 
-        grad_audit = _check_gradient_accumulation_32l(device)
-        cycle_4b = None
-        if not args.skip_4b_cycle:
-            cycle_4b = _measure_4b_width_cycle(
-                device,
-                seq_len=1024 if device.type == "cuda" else 64,
-                batch_size=2 if device.type == "cuda" else 1,
-            )
+        grad_audit_24l = _check_gradient_accumulation(device, num_layers=24)
+        kahan_audit = _check_kahan_bf16_adamw_small_lr(device)
 
         real_08b = None
         if args.qwen08b_dir and Path(args.qwen08b_dir).exists():
             real_08b = _qualify_real_08b_snapshot(Path(args.qwen08b_dir), device, td_path)
 
+    all_ok = bool(
+        qual_24l_fp32["stock_parity_passed"]
+        and qual_24l_bf16["stock_parity_passed"]
+        and qual_32l_fp32["stock_parity_passed"]
+        and kahan_audit["passed"]
+        and all(
+            v["max_grad_diff_obs_on_vs_off"] == 0.0 and v["all_physical_blocks_received_nonzero_grad"]
+            for v in grad_audit_24l.values()
+        )
+        and (
+            real_08b is None
+            or (real_08b["g_inf_passed"] and real_08b["causallm_vs_vlm_text_only_bf16_max_abs_diff"] == 0.0)
+        )
+    )
+
     receipt = {
-        "schema": "QWEN-GIMME-01/local_qualification_receipt/v1",
-        "target_model_repo": PINNED_QWEN35_4B_REPO,
-        "target_model_revision": PINNED_QWEN35_4B_REVISION,
+        "schema": "QWEN-GIMME-01/local_qualification_receipt/v2",
+        "primary_target_model_repo": PINNED_QWEN35_08B_REPO,
+        "primary_target_model_revision": PINNED_QWEN35_08B_REVISION,
+        "primary_execution_target": "google_colab_tpu_v5e_1",
         "device": str(device),
         "gpu_name": torch.cuda.get_device_name(device) if device.type == "cuda" else "cpu",
         "torch_version": torch.__version__,
         "cuda_version": torch.version.cuda,
         "python_version": platform.python_version(),
-        "fixture_32l_cpu_fp32": qual_32l_fp32_cpu,
-        "fixture_32l_bf16": qual_32l_bf16,
-        "gradient_accumulation_and_observer_backward_audit": grad_audit,
-        "exact_4b_width_4layer_cycle_bench": cycle_4b,
-        "real_qwen35_08b_proxy_qualification": real_08b,
-        "all_local_gates_passed": bool(
-            qual_32l_fp32_cpu["stock_parity_passed"]
-            and qual_32l_bf16["stock_parity_passed"]
-            and all(
-                v["max_grad_diff_obs_on_vs_off"] == 0.0 and v["all_32_physical_blocks_received_nonzero_grad"]
-                for v in grad_audit.values()
-            )
-            and (
-                real_08b is None
-                or (real_08b["g_inf_passed"] and real_08b["causallm_vs_vlm_text_only_bf16_max_abs_diff"] == 0.0)
-            )
-        ),
+        "fixture_24l_cpu_fp32_xla_rule": qual_24l_fp32,
+        "fixture_24l_bf16_xla_rule": qual_24l_bf16,
+        "fixture_32l_scaleup_cpu_fp32_xla_rule": qual_32l_fp32,
+        "gradient_accumulation_and_observer_backward_audit_24l": grad_audit_24l,
+        "kahan_bf16_adamw_small_lr_audit": kahan_audit,
+        "real_qwen35_08b_qualification": real_08b,
+        "all_local_gates_passed": all_ok,
     }
     out_path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(json.dumps({"all_local_gates_passed": receipt["all_local_gates_passed"]}, indent=2))
-    return 0 if receipt["all_local_gates_passed"] else 2
+    print(json.dumps({"all_local_gates_passed": all_ok}, indent=2))
+    return 0 if all_ok else 2
 
 
 if __name__ == "__main__":

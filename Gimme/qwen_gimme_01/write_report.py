@@ -1,10 +1,10 @@
-"""Deterministic Markdown report writer for QWEN-GIMME-01 Silico runs.
+"""Deterministic Markdown report writer for QWEN-GIMME-01 runs (Colab TPU v5e-1 / H100).
 
 Never collapses axes into a composite scalar score; reports exact verified
 responses, held-out nats/byte, per-family breakdowns, formatting stability,
 retention, non-compensatory safety vetoes, read-only BPD observer diagnostics,
-realized forward positions vs GPU time, explicit stop reason, and negative/no-go
-verdicts cleanly.
+realized forward positions vs accelerator time, explicit stop reason, and
+negative/no-go verdicts cleanly.
 """
 
 from __future__ import annotations
@@ -35,22 +35,38 @@ def write_silico_run_report(
     lines: list[str] = []
     decision = run_summary.get("promotion_decision", {})
     wall_s = float(run_summary.get("total_wall_seconds", 0.0))
-    cap_h = float(run_summary.get("hard_h100_hours_ceiling", 10.0))
+    cap_h = float(run_summary.get("hard_hours_ceiling", run_summary.get("hard_h100_hours_ceiling", 10.0)))
+    backend_kind = str(run_summary.get("backend", qualify_receipt.get("backend", "cpu")))
+    is_tpu = backend_kind in ("xla", "tpu")
+    hour_unit = "TPU-h" if is_tpu else ("H100-h" if backend_kind == "cuda" else "CPU-h")
+    mem_unit = "Peak HBM (MiB)" if is_tpu else "Peak VRAM (MiB)"
+    title_target = "Colab TPU v5e-1" if is_tpu else ("GPU / Silico" if backend_kind == "cuda" else "Offline CPU")
+    profile = run_summary.get("profile", qualify_receipt.get("profile", "0.8b_24l"))
+    dev_label = run_summary.get("device", qualify_receipt.get("gpu_name", "cpu"))
+    opt_label = run_summary.get("optimizer", "adamw_bf16_kahan")
+    xla_label = run_summary.get("xla_delta_rule", qualify_receipt.get("xla_delta_rule_enabled", False))
+    model_src = run_summary.get("model_source")
+    model_rev = run_summary.get("model_revision")
     lines.extend(
         [
-            "# QWEN-GIMME-01 — Silico Execution Report",
+            f"# QWEN-GIMME-01 — {title_target} Execution Report",
             "",
             f"- **Phase:** `{run_summary.get('phase')}`",
-            f"- **Model:** `{run_summary.get('model_source')}` @ `{run_summary.get('model_revision')}`",
+            f"- **Model / Profile:** `{model_src}` @ `{model_rev}` (`{profile}`)",
+            (
+                f"- **Backend / Accelerator:** `{backend_kind}` (`{dev_label}`)"
+                f" | **Optimizer:** `{opt_label}`"
+                f" | **XLA Nilpotent Delta Rule:** `{xla_label}`"
+            ),
             (
                 f"- **Seed:** `{run_summary.get('seed')}` "
-                "(single-seed screen — **no extrapolation to 4B Gimme optimal architecture**)"
+                "(single-seed screen — **no extrapolation to optimal Gimme architecture at 0.8B or 4B**)"
             ),
             f"- **Explicit Stop Reason:** `{run_summary.get('overall_stop_reason')}`",
             f"- **Predeclared Verdict:** **`{decision.get('verdict', 'UNKNOWN')}`**",
             (
                 f"- **Total Wall Time:** `{wall_s:.2f} s` "
-                f"(`{wall_s / 3600.0:.4f} H100-h`, hard ceiling `{cap_h:.2f} H100-h`)"
+                f"(`{wall_s / 3600.0:.4f} {hour_unit}`, hard ceiling `{cap_h:.2f} {hour_unit}`)"
             ),
             "- **Sealed Confirmation Status:** `confirm_sealed [64001..64128]` untouched.",
             "",
@@ -62,21 +78,25 @@ def write_silico_run_report(
             f"- **Device / Dtype:** `{qualify_receipt.get('gpu_name', 'cpu')}` / `{qualify_receipt.get('dtype')}`",
             "",
             (
-                "| Arm | Visits (Lin/Full) | (1,1) Max Diff vs Stock | Cache Prefill+Decode Diff "
-                "| BPD Disable Diff | Shared-Weight `data_ptr` | Fwd tok/s | Peak VRAM (MiB) |"
+                "| Arm | Visits (Lin/Full) | (1,1) Max Diff | XLA Delta Diff | Dyn Cache Diff "
+                f"| Static XLA Cache Diff | BPD Disable Diff | Shared `data_ptr` | Fwd tok/s | {mem_unit} |"
             ),
-            "|---|---:|---:|---:|---:|---|---:|---:|",
+            "|---|---:|---:|---:|---:|---:|---:|---|---:|---:|",
         ]
     )
 
     d11 = qualify_receipt.get("depth_1_1_equivalence", {})
     for arm, aud in qualify_receipt.get("arm_audits", {}).items():
-        d11_diff = d11.get(arm, {}).get("max_abs_diff_logits")
+        d11_arm = d11.get(arm, {})
+        d11_diff = float(d11_arm.get("max_abs_diff_logits", 0.0))
+        xla_diff = float(d11_arm.get("max_abs_diff_xla_delta_rule", 0.0))
         visits_str = f"{aud.get('num_visits')} ({aud.get('linear_visits')}/{aud.get('full_visits')})"
         shared_ok = aud.get("shared_weight_audit", {}).get("all_repeated_visits_share_exact_data_ptr")
         lines.append(
             f"| `{arm}` (`{aud.get('lsa_word')}`) | {visits_str} "
-            f"| `{d11_diff:.3e}` | `{aud.get('cache_prefill_decode_max_abs_diff', 0.0):.3e}` "
+            f"| `{d11_diff:.3e}` | `{xla_diff:.3e}` "
+            f"| `{aud.get('cache_prefill_decode_max_abs_diff', 0.0):.3e}` "
+            f"| `{aud.get('static_xla_cache_max_abs_diff', 0.0):.3e}` "
             f"| `{aud.get('observer_disable_max_abs_diff', 0.0):.3e}` "
             f"| `{shared_ok}` "
             f"| `{aud.get('forward_tok_per_s', 0.0):.1f}` | `{aud.get('forward_peak_vram_mib', 0.0):.1f}` |"
@@ -89,19 +109,19 @@ def write_silico_run_report(
             "",
             (
                 "| Arm | Steps | Realized Forward Positions | Equalized Supervised Tokens "
-                "| Visit-Weighted Positions | GPU Time (s) | GPU Hours | Peak VRAM (MiB) "
+                f"| Visit-Weighted Positions | Train Time (s) | {hour_unit} | {mem_unit} "
                 "| Init -> Final Loss | Stop Reason |"
             ),
             "|---|---:|---:|---:|---:|---:|---:|---:|---|---|",
         ]
     )
     for arm, tr in run_summary.get("train_receipts", {}).items():
-        gpu_s = float(tr.get("gpu_train_seconds", 0.0))
+        acc_s = float(tr.get("gpu_train_seconds", 0.0))
         loss_span = f"{_fmt_num(tr.get('init_loss'), 3)} -> {_fmt_num(tr.get('final_loss'), 3)}"
         lines.append(
             f"| `{arm}` | {tr.get('steps_completed')}/{tr.get('steps_planned')} "
             f"| {tr.get('realized_forward_positions', 0):,} | {tr.get('realized_supervised_tokens', 0):,} "
-            f"| {tr.get('realized_visit_weighted_positions', 0):,} | {gpu_s:.1f} | {gpu_s / 3600.0:.4f} "
+            f"| {tr.get('realized_visit_weighted_positions', 0):,} | {acc_s:.1f} | {acc_s / 3600.0:.4f} "
             f"| {tr.get('peak_vram_mib', 0.0):.1f} | `{loss_span}` "
             f"| `{tr.get('stop_reason')}` |"
         )
@@ -174,8 +194,8 @@ def write_silico_run_report(
             (
                 "> **Boundary Note:** Read-only BPD diagnostics are strictly observational "
                 "(`writes_enabled=false`, `steers_model=false`). No single-seed 10M screen authorizes "
-                "declaring 4B Gimme's optimal architecture; low-bit / ternary / 1-bit export remains "
-                "a separate subsequent experiment."
+                "declaring Gimme's optimal architecture at 0.8B or 4B; low-bit / ternary / 1-bit export "
+                "remains a separate subsequent experiment."
             ),
             "",
         ]
