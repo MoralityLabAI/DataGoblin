@@ -96,7 +96,7 @@ class ReadOnlyVisitBPDObserver:
 
     @staticmethod
     def _select_probe_vector(hidden: torch.Tensor, attention_mask: torch.Tensor | None) -> torch.Tensor:
-        """Select detached FP32 last-non-padding-token vector of sample 0."""
+        """Select detached FP32 CPU last-non-padding-token vector of sample 0."""
         # hidden: [B, S, D]
         if attention_mask is not None and attention_mask.ndim == 2 and attention_mask.shape[1] == hidden.shape[1]:
             mask0 = attention_mask[0]
@@ -104,7 +104,7 @@ class ReadOnlyVisitBPDObserver:
             pos = int(nz[-1].item()) if nz.numel() > 0 else hidden.shape[1] - 1
         else:
             pos = hidden.shape[1] - 1
-        return hidden[0, pos, :].detach().to(dtype=torch.float32)
+        return hidden[0, pos, :].detach().to(device="cpu", dtype=torch.float32)
 
     def observe_visit(
         self,
@@ -164,17 +164,15 @@ class ReadOnlyVisitBPDObserver:
                 )
             )
 
-            # Store detached CPU copies to avoid retaining GPU memory across visits
-            v_out_cpu = v_out.cpu()
-            delta_cpu = delta.cpu()
-            self._last_phys_h[visit.physical_layer_idx] = v_out_cpu
-            self._last_phys_delta[visit.physical_layer_idx] = delta_cpu
+            # Already detached CPU FP32 tensors (zero GPU/TPU memory retained across visits)
+            self._last_phys_h[visit.physical_layer_idx] = v_out
+            self._last_phys_delta[visit.physical_layer_idx] = delta
             self._prev_delta_norm = delta_norm
 
             if visit.is_metacoda_exit:
-                self._metacoda_exit_vecs.append((visit.visit_idx, v_out_cpu))
+                self._metacoda_exit_vecs.append((visit.visit_idx, v_out))
             if self.capture_vectors_cpu:
-                self._captured_vectors[visit.visit_idx] = v_out_cpu
+                self._captured_vectors[visit.visit_idx] = v_out
 
     @property
     def records(self) -> tuple[VisitRecord, ...]:
