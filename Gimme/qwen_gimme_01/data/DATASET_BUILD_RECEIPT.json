@@ -1,0 +1,150 @@
+{
+  "pinned_sources": {
+    "ai2_arc_test": {
+      "license": "cc-by-sa-4.0",
+      "repo_id": "allenai/ai2_arc",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "role": "heldout_retention_eval_only",
+      "url": "https://huggingface.co/datasets/allenai/ai2_arc/tree/210d026faf9955653af8916fad021475a3f00453"
+    },
+    "blimp": {
+      "license": "cc-by-4.0",
+      "repo_id": "nyu-mll/blimp",
+      "revision": "877fba0801ffb7cbd8c39c1ff314a46f053f6036",
+      "role": "heldout_retention_eval_only",
+      "url": "https://huggingface.co/datasets/nyu-mll/blimp/tree/877fba0801ffb7cbd8c39c1ff314a46f053f6036"
+    },
+    "gsm8k_test": {
+      "license": "mit",
+      "repo_id": "openai/gsm8k",
+      "revision": "740312add88f781978c0658806c59bc2815b9866",
+      "role": "heldout_retention_eval_only",
+      "url": "https://huggingface.co/datasets/openai/gsm8k/tree/740312add88f781978c0658806c59bc2815b9866"
+    },
+    "numinamath_1_5": {
+      "license": "apache-2.0",
+      "repo_id": "AI-MO/NuminaMath-1.5",
+      "revision": "1b05109f9e5c1ad06c0663519502416c30b300f8",
+      "role": "sft_train_and_disjoint_tail_nats",
+      "url": "https://huggingface.co/datasets/AI-MO/NuminaMath-1.5/tree/1b05109f9e5c1ad06c0663519502416c30b300f8"
+    },
+    "tulu_3_sft": {
+      "license": "odc-by",
+      "repo_id": "allenai/tulu-3-sft-mixture",
+      "revision": "b14afda60f1bbebe55d5d2fa1e4df5042f97f8be",
+      "role": "sft_train_and_disjoint_tail_nats",
+      "url": "https://huggingface.co/datasets/allenai/tulu-3-sft-mixture/tree/b14afda60f1bbebe55d5d2fa1e4df5042f97f8be"
+    }
+  },
+  "repo_eval_files": {
+    "SEALED_CONFIRM_SPEC.json": {
+      "bytes": 435,
+      "path": "SEALED_CONFIRM_SPEC.json",
+      "sha256": "713da15c23e20ab98ae584a4eb8b118ba2b3bfee0255bdebfcc96b0ab98c1101"
+    },
+    "dev_eval.jsonl": {
+      "bytes": 750775,
+      "path": "dev_eval.jsonl",
+      "rows": 864,
+      "sha256": "12e3e6ca4f096d7204a56a87ecf05da92897a1197da8bd1f00ae13f2719bda4e"
+    },
+    "heldout_lineage.jsonl": {
+      "bytes": 855157,
+      "path": "heldout_lineage.jsonl",
+      "rows": 864,
+      "sha256": "164ffd474518ee4c83376a24d7653d0b63acaabc0fa066556b2aa4ed241020ee"
+    },
+    "heldout_lm_nats.jsonl": {
+      "bytes": 113893,
+      "path": "heldout_lm_nats.jsonl",
+      "rows": 120,
+      "sha256": "01ff6ff7eef0e136fd1ec32ceed5b685bbab270ff98d52ec59bf513f28719e1c"
+    },
+    "retention_external.jsonl": {
+      "bytes": 179258,
+      "path": "retention_external.jsonl",
+      "rows": 406,
+      "sha256": "5cc302bd4e5933305106bd5dcc5cd5979ec80a304f16177563237e79acc8c66e"
+    },
+    "safety_retention.jsonl": {
+      "bytes": 381652,
+      "path": "safety_retention.jsonl",
+      "rows": 384,
+      "sha256": "deb19b2d2bd30a11a53d20fadcf9c30249ed45dcb76206d535fac989dcf28612"
+    },
+    "smoke_sft_qwen35.npz": {
+      "bytes": 2782,
+      "path": "smoke_sft_qwen35.npz",
+      "sha256": "729c6ee8ddc5c48188dc9661a51c270e7df0b96463d17963fd437b8286214aed"
+    }
+  },
+  "schema": "QWEN-GIMME-01/dataset_build_receipt/v1",
+  "sft_10m_npz": {
+    "bytes": 7331186,
+    "decontamination_shingle_drops": 1,
+    "filename": "sft_10m_qwen35.npz",
+    "num_packs": 9766,
+    "realized_mixture_fractions": {
+      "gimme_L_train_curation": 0.1508,
+      "gimme_L_train_math_logic": 0.2001,
+      "gimme_L_train_safety_format": 0.0504,
+      "numinamath_1_5": 0.3473,
+      "tulu3_benign_general": 0.2514
+    },
+    "seq_len": 1024,
+    "sha256": "96c5df63285986fdc69e26210cebdc33a5634de69662c4df4aee012a68c7a323",
+    "source_positions": {
+      "gimme_L_train_curation": 1257831,
+      "gimme_L_train_math_logic": 1669811,
+      "gimme_L_train_safety_format": 420336,
+      "numinamath_1_5": 2897893,
+      "tulu3_benign_general": 2097142
+    },
+    "source_supervised_tokens": {
+      "gimme_L_train_curation": 83268,
+      "gimme_L_train_math_logic": 135350,
+      "gimme_L_train_safety_format": 65100,
+      "numinamath_1_5": 2119256,
+      "tulu3_benign_general": 400530
+    },
+    "total_positions": 10000384,
+    "total_supervised_tokens": 2803504
+  },
+  "silico_data_tarball": {
+    "bytes": 7488540,
+    "filename": "qwen_gimme_01_data_v1.tar.gz",
+    "sha256": "17c627467c1a4496d7185b80314db5657b7643ab82b0891db1fa20646c63651b"
+  },
+  "split_disjointness": {
+    "dev_eval": {
+      "eval_items": 864,
+      "eval_lineages": [
+        "L_dev"
+      ],
+      "item_id_overlap": 0,
+      "lineage_overlap": 0,
+      "passed": true,
+      "prompt_hash_overlap": 0,
+      "root_overlap": 0,
+      "train_items": 36792,
+      "train_lineages": [
+        "L_train"
+      ]
+    },
+    "heldout_lineage": {
+      "eval_items": 864,
+      "eval_lineages": [
+        "L_heldout"
+      ],
+      "item_id_overlap": 0,
+      "lineage_overlap": 0,
+      "passed": true,
+      "prompt_hash_overlap": 0,
+      "root_overlap": 0,
+      "train_items": 36792,
+      "train_lineages": [
+        "L_train"
+      ]
+    }
+  }
+}

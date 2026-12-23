@@ -1,0 +1,65 @@
+{
+  "schema": "QWEN-GIMME-01/h100_estimate/v1",
+  "hardware_target": "1x NVIDIA H100 80GB SXM5 (79.6 GiB HBM3, 989 TFLOPS peak BF16)",
+  "hard_ceiling_h100_hours": 10.0,
+  "paid_execution_authorized": false,
+  "model_geometry_verified": {
+    "repo": "Qwen/Qwen3.5-4B",
+    "revision": "c7429d5a8ed57f4a9cfdaf1af76a8943eba0ae97",
+    "unique_text_parameters": 4205751296,
+    "embed_plus_final_norm_parameters": 635701760,
+    "linear_block_parameters": 112923840,
+    "full_attn_block_parameters": 107484672,
+    "q0_activated_visit_parameters": 4205751296,
+    "q1_activated_visit_parameters": 8222057088,
+    "q2_activated_visit_parameters": 8222057088,
+    "q1_q2_over_q0_visit_ratio": 2.125,
+    "q1_q2_over_q0_activated_param_ratio": 1.954956
+  },
+  "vram_budget_gib_h100_80gb": {
+    "fp32_master_weights": 15.67,
+    "fp32_gradients": 15.67,
+    "adamw_exp_avg_fp32": 15.67,
+    "adamw_exp_avg_sq_fp32": 15.67,
+    "static_training_subtotal": 62.67,
+    "visit_ckpt_boundaries_68v_bs2_s1024": 0.67,
+    "single_layer_recompute_workspace": 1.8,
+    "chunked_ce_256_workspace": 0.5,
+    "cuda_context_and_allocator_overhead": 2.5,
+    "estimated_peak_training_vram_q0": 67.7,
+    "estimated_peak_training_vram_q1_q2": 68.1,
+    "headroom_below_79_6_gib": 11.5,
+    "inference_bf16_weights": 7.83,
+    "inference_visit_cache_68v_bs1_s1024": 0.17,
+    "estimated_peak_inference_vram": 9.5
+  },
+  "itemized_h100_hours_expected_with_fla_triton": {
+    "assumed_effective_tflops": 200.0,
+    "assumed_mfu_pct": 20.2,
+    "items": [
+      {"phase": "1_preflight_and_staging_sha256", "h100_hours": 0.08, "minutes": 4.8, "notes": "pytest CPU invariants + 9.34 GB base weights + 7.49 MB data pack"},
+      {"phase": "2_g_inf_inference_qualification_gate", "h100_hours": 0.07, "minutes": 4.2, "notes": "4B (1,1) stock parity + 68v cache parity + BPD disable parity + live throughput"},
+      {"phase": "3_short_3arm_smoke_test", "h100_hours": 0.10, "minutes": 6.0, "notes": "4 steps/arm x 3 arms + 16-item mini-eval + peak VRAM verification"},
+      {"phase": "4_sft_10m_Q0_stock_32v", "h100_hours": 0.51, "minutes": 30.6, "notes": "10,000,384 pos (305 steps @ 32,768 tok/step, 3.70e17 FLOPs) + 8.4 GB ckpt bank"},
+      {"phase": "5_sft_10m_Q1_flat_68v", "h100_hours": 1.01, "minutes": 60.6, "notes": "10,000,384 pos (305 steps @ 32,768 tok/step, 7.24e17 FLOPs) + 8.4 GB ckpt bank"},
+      {"phase": "6_sft_10m_Q2_nested_68v", "h100_hours": 1.01, "minutes": 60.6, "notes": "10,000,384 pos (305 steps @ 32,768 tok/step, 7.24e17 FLOPs) + 8.4 GB ckpt bank"},
+      {"phase": "7_eval_all_3_arms_disaggregated", "h100_hours": 0.65, "minutes": 39.0, "notes": "dev_eval (864) + heldout_lineage (864) + retention (406) + heldout_nats (120) x 3 arms"},
+      {"phase": "8_checkpoint_banking_and_report_pack", "h100_hours": 0.10, "minutes": 6.0, "notes": "3x 8.41 GB safetensors export + SHA256SUMS + SILICO_RUN_REPORT.md"}
+    ],
+    "total_expected_h100_hours": 3.53,
+    "margin_under_10h_ceiling": 6.47
+  },
+  "itemized_h100_hours_conservative_pytorch_fallback": {
+    "assumed_effective_tflops": 90.0,
+    "assumed_mfu_pct": 9.1,
+    "notes": "Upper bound if flash-linear-attention Triton kernels do not engage and pure-PyTorch chunk_gated_delta_rule runs.",
+    "sft_Q0_h100_hours": 1.14,
+    "sft_Q1_h100_hours": 2.23,
+    "sft_Q2_h100_hours": 2.23,
+    "eval_3_arms_h100_hours": 1.20,
+    "staging_qualify_smoke_bank_h100_hours": 0.40,
+    "total_conservative_h100_hours": 7.20,
+    "margin_under_10h_ceiling": 2.80
+  },
+  "step5_throughput_early_stop_floor_pos_per_s": 800.0
+}

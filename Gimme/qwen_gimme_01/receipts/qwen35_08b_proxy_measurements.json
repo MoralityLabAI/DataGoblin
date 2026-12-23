@@ -1,0 +1,43 @@
+{
+  "schema": "QWEN-GIMME-01/real_qwen35_08b_proxy_measurements/v1",
+  "proxy_model": "Qwen/Qwen3.5-0.8B",
+  "proxy_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "fixture_mode": "qwen35_08b_24l",
+  "device": "cpu",
+  "gpu_vram_used_mib": 0,
+  "provenance_note": "Measured locally on cached Qwen/Qwen3.5-0.8B (24 layers, 3:1 GatedDeltaNet + gated full attention) while host RTX 5080 was 100% occupied by active vramorama leases (15,726 / 16,003 MiB) and host commit charge was 92%. Proxy verification ONLY; full 4B 32-block qualification executes in Silico Phase G_INF before any SFT spend.",
+  "checkpoint_tensor_dtype_audit": {
+    "total_language_model_tensors": 320,
+    "bfloat16_tensors": 284,
+    "float32_tensors": 36,
+    "float32_tensor_roles": ["linear_attn.A_log", "linear_attn.norm.weight"],
+    "rotary_emb_inv_freq_dtype_after_from_pretrained": "torch.float32"
+  },
+  "causallm_vs_vlm_text_only_parity": {
+    "fp32_max_abs_diff": 0.0,
+    "bf16_max_abs_diff": 0.0,
+    "tied_embed_lm_head": true
+  },
+  "depth_1_1_stock_equivalence_bf16": {
+    "Q0": {"visits": 24, "max_abs_diff_logits": 0.0, "abs_diff_loss": 0.0, "max_abs_diff_cached_logits": 0.0, "abs_diff_chunked_loss": 1.9073486328125e-06},
+    "Q1": {"visits": 24, "max_abs_diff_logits": 0.0, "abs_diff_loss": 0.0, "max_abs_diff_cached_logits": 0.0, "abs_diff_chunked_loss": 1.9073486328125e-06},
+    "Q2": {"visits": 24, "max_abs_diff_logits": 0.0, "abs_diff_loss": 0.0, "max_abs_diff_cached_logits": 0.0, "abs_diff_chunked_loss": 1.9073486328125e-06}
+  },
+  "bf16_chunk_prefill_vs_single_token_recurrent_decode": {
+    "stock_q0_logit_max_abs_scale": 16.75,
+    "stock_q0_max_abs_diff": 0.1953125,
+    "stock_q0_mean_abs_diff": 0.021880589425563812,
+    "stock_q0_rel_max_diff": 0.011660447344183922,
+    "stock_q0_argmax_match_rate": 1.0,
+    "q1_44v_max_abs_diff": 0.271484375,
+    "q2_44v_max_abs_diff": 0.25,
+    "observer_disable_max_abs_diff_all_arms": 0.0,
+    "numerical_cause": "BF16 7-bit mantissa (1-2 ULPs at |logit|~16-25) across distinct GatedDeltaNet kernels (chunk_gated_delta_rule UT solve during prefill vs recurrent_gated_delta_rule during seq_len=1 decode)."
+  },
+  "bugs_caught_and_fixed_during_local_qualification": [
+    "Prevented module.to(dtype=bfloat16) from silently downcasting non-persistent FP32 rotary_emb.inv_freq buffers (which caused 0.28125 reload drift prior to fix; fixed via meta-init + assign=True + explicit FP32 inv_freq preservation -> 0.0 reload diff).",
+    "Replaced naive FP32-master + BF16-grad simultaneous copy layout (78.34 GiB static -> OOM on H100 80GB) with FP32 weights + autocast(bf16) + AdamW(fused=True) (62.67 GiB static, ~68.1 GiB peak).",
+    "Switched to transformers 5.24.1 activation_checkpointing_enable(activation_checkpointing_kwargs={'use_reentrant': False}) after catching missing _gradient_checkpointing_func when setting layer flags directly.",
+    "Cloned mmap safetensors slices on CPU reload to guarantee 64-byte SIMD alignment and exact 0.0 bitwise reload parity across both CPU and CUDA."
+  ]
+}
