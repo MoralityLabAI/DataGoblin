@@ -1,22 +1,21 @@
 Work directly on `MoralityLabAI/DataGoblin`, branch `research/nested-metacoda-100m-tournament`, inside `research/nested_metacoda_100m/`. Do NOT explore unrelated directories, do NOT edit or rewrite any tournament Python files, and do NOT run exploratory sweeps.
 
-Goal: run the frozen 7-arm Nested Meta-Coda 100M architecture tournament (`NMC-100M-PREREG-01`) on the verified `10,000,000`-position shard (`Aleph-10M-replacement-v2.zip`) using 2x parallel round-robin across all 7 arms x 2 paired initialization seeds (14 cells) to collect an initial screening signal, verify exact throughput/wall-time and `M1` meta-coda calibration, and shortlist 2-3 near-winners for the follow-up 100M TPU run. Execute straight through within the compute cap and return one compact final report.
+Goal: run the frozen 7-arm Nested Meta-Coda 100M architecture tournament (`NMC-100M-PREREG-01`) on the verified `10,000,000`-position shard (`Aleph-10M-replacement-v2.zip`) using 7x parallel round-robin on 1x H100 80GB across all 7 arms x 2 paired initialization seeds (14 cells) to collect an initial screening signal, verify exact throughput/wall-time and `M1` meta-coda calibration, and shortlist 2-3 near-winners for the follow-up 100M TPU run. Execute straight through within the compute cap and return one compact final report.
 
 Compute & RU cap:
-- Allocate ONE BF16 GPU >=24 GB VRAM; prefer the lowest-RU option available in order: `1x L40S 48GB` -> `1x A100 40GB/80GB` -> `1x H100 80GB` (or `1x L4 24GB` if cheaper). Never allocate multi-GPU nodes.
-- Hard wall-clock cap: `2700s` (`0.75` GPU-hours). Expected runtime for all 14 cells (2x parallel): ~12-15 min on H100 (~0.25 H100-h), ~22-28 min on A100/L40S (~0.45 GPU-h).
-- Keep all effective-batch settings invariant (`32,768` tok/step via `run_silico.sh` VRAM auto-tuning: `workers=2, batch=4, grad_accum=4` on >=32 GB VRAM, or `workers=2, batch=2, grad_accum=8` on 24 GB VRAM).
+- Allocate `1x H100 80GB` (preferred; auto-runs `workers=7` concurrently, all 7 arms of a seed in parallel using ~52-58 GB / 80 GB VRAM with `expandable_segments:True` and 2s launch stagger). If an H100 80GB is unavailable, `run_silico.sh` automatically scales workers to VRAM while keeping effective batch invariant at `32,768` tok/step (`80 GB -> 7x`, `48 GB -> 4x`, `40 GB -> 3x`, `24 GB -> 2x`).
+- Hard wall-clock cap: `1800s` (`0.50` H100-hours; use `2700s` if falling back to L40S/A100 40GB). Expected runtime on `1x H100 80GB` at `7x` parallel for all 14 cells: ~8-12 min (~0.14-0.20 H100-h).
 - Do NOT substitute `tiny_smoke` or finish with a CPU-only run. All 7 arms must run at preset `100m_param` (`100,829,440` unique params, 14 physical blocks, 24 logical visits).
 
-Straight-through launch (choose Docker OR direct container execution):
+Straight-through launch (choose direct execution OR Docker image):
 1. Direct container execution (fastest startup, zero Docker rebuild):
    ```bash
    git clone --depth 1 --branch research/nested-metacoda-100m-tournament \
      https://github.com/MoralityLabAI/DataGoblin.git /work/DataGoblin
    cd /work/DataGoblin
-   bash research/nested_metacoda_100m/silico/run_silico.sh --mode gpu --hard-limit-s 2700
+   bash research/nested_metacoda_100m/silico/run_silico.sh --mode gpu --hard-limit-s 1800
    ```
-2. Or build/run the reproducible OCI image from repo root (`research/nested_metacoda_100m/silico/Dockerfile`, base `nvidia/cuda:12.6.3-runtime-ubuntu24.04@sha256:92906d87596d638d35015c6353053121bd299d25943b875763321653884ba924`, EvalMath pinned at `3f79deadc4aa94baecdbb49031e701ca63289d19`), mounting artifacts at `$SILICO_EXPERIMENT_ARTIFACTS_DIR`.
+2. Or build/run `research/nested_metacoda_100m/silico/Dockerfile` from repo root (pinned base `nvidia/cuda:12.6.3-runtime-ubuntu24.04@sha256:92906d87596d638d35015c6353053121bd299d25943b875763321653884ba924`, EvalMath pinned at `3f79deadc4aa94baecdbb49031e701ca63289d19`), mounting `$SILICO_EXPERIMENT_ARTIFACTS_DIR`.
 
 Data staging (fail-closed, 36.7 MB, zero model weight downloads):
 - `run_silico.sh` validates `research/nested_metacoda_100m/silico/INPUTS.lock.json` (`nmc_10m_silico_data_v1.tar.gz`, `36,722,529` bytes, SHA-256 `419a802a3248f27d639c46e2b1d3aac784806f8a7419448b97fc4ebd7a9521d6`).
@@ -31,7 +30,7 @@ Scientific guardrails (mandatory):
 - Explicitly label this 10M-shard 2-seed run as an underpowered screening taste; mark inconclusive contrasts as inconclusive and do NOT claim confirmation.
 
 Required final output (one terse response; full logs stay in `$SILICO_EXPERIMENT_ARTIFACTS_DIR`):
-1. Run receipt: pinned Git commit SHA, GPU model/VRAM, total wall seconds, estimated GPU-hours, per-arm wall times, and verification that `step0_nested_parity_max_diff == 0.0` across all 4 nested arms.
+1. Run receipt: pinned Git commit SHA, GPU model/VRAM, parallel worker count, total wall seconds, estimated H100-hours, per-arm wall times, and verification that `step0_nested_parity_max_diff == 0.0` across all 4 nested arms.
 2. One compact 7-arm table showing all 6 separate axes:
    - Developmental reasoning (`dev_gb` strict-triple acc, `BLiMP`, `EWoK`)
    - Counterfactual state tracking (`in_horizon` & `beyond_horizon` strict-triple acc)

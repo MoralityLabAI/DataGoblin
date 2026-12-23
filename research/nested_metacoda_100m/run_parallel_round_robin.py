@@ -13,12 +13,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
 from collections import deque
 from pathlib import Path
 from typing import Any
+
+import torch
 
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
@@ -32,6 +35,7 @@ from run_tournament import _load_zip10m_batches  # noqa: E402
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--stagger-s", type=float, default=2.0, help="Seconds between staggered CUDA worker launches")
     p.add_argument("--preset", default="100m_param")
     p.add_argument("--seeds", default="20261223,20261224")
     p.add_argument("--arms", default=",".join(ARM_NAMES))
@@ -125,30 +129,49 @@ def main(argv: list[str] | None = None) -> int:
     completed: list[tuple[int, str, float]] = []
     failed: list[tuple[int, str, int]] = []
     aggregated_seeds: set[int] = set()
+    num_gpus = max(1, int(torch.cuda.device_count())) if torch.cuda.is_available() else 1
+    launched_count = 0
 
     print(
         f"[orchestrator] starting {len(queue)} cells with workers={args.workers} "
-        f"(round-robin across {len(arms)} arms x {len(seeds)} seeds)",
+        f"(num_gpus={num_gpus}, stagger={args.stagger_s:.1f}s, round-robin across {len(arms)} arms x {len(seeds)} seeds)",
         flush=True,
     )
 
     while queue or active:
-        # Fill free worker slots
+        # Fill free worker slots (staggered to avoid simultaneous CUDA context init spikes)
         while queue and len(active) < args.workers:
             seed, arm = queue.popleft()
             log_path = logs_dir / f"seed{seed}_{arm}.log"
             cmd = base_cmd() + ["--seeds", str(seed), "--arms", arm, "--worker-only"]
+            env = os.environ.copy()
+            env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+            if args.workers >= 2:
+                cpu_cnt = os.cpu_count() or 8
+                threads = max(1, min(4, cpu_cnt // max(1, args.workers)))
+                env.setdefault("OMP_NUM_THREADS", str(threads))
+                env.setdefault("MKL_NUM_THREADS", str(threads))
+            gpu_idx = launched_count % num_gpus
+            if num_gpus > 1:
+                env["CUDA_VISIBLE_DEVICES"] = str(gpu_idx)
             fh = log_path.open("w", encoding="utf-8")
-            proc = subprocess.Popen(cmd, stdout=fh, stderr=subprocess.STDOUT)
+            proc = subprocess.Popen(cmd, stdout=fh, stderr=subprocess.STDOUT, env=env)
+            launched_count += 1
             active.append({
                 "seed": seed,
                 "arm": arm,
+                "gpu_idx": gpu_idx,
                 "proc": proc,
                 "fh": fh,
                 "log_path": log_path,
                 "t0": time.monotonic(),
             })
-            print(f"[launch] slot={len(active)}/{args.workers} seed={seed} arm={arm} pid={proc.pid}", flush=True)
+            print(
+                f"[launch] slot={len(active)}/{args.workers} gpu={gpu_idx} seed={seed} arm={arm} pid={proc.pid}",
+                flush=True,
+            )
+            if args.stagger_s > 0.0 and queue and len(active) < args.workers:
+                time.sleep(args.stagger_s)
 
         time.sleep(3.0)
         still_running: list[dict[str, Any]] = []
@@ -188,6 +211,8 @@ def main(argv: list[str] | None = None) -> int:
     meta = {
         "schema": "nested_metacoda.parallel_round_robin.v1",
         "workers": args.workers,
+        "num_gpus": num_gpus,
+        "stagger_s": args.stagger_s,
         "total_wall_seconds": round(time.monotonic() - t_start, 2),
         "completed": [{"seed": s, "arm": a, "wall_s": d} for s, a, d in completed],
         "failed": [{"seed": s, "arm": a, "rc": rc} for s, a, rc in failed],

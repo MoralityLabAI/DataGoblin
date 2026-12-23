@@ -2,9 +2,9 @@
 set -euo pipefail
 
 # Straight-through Silico GPU entrypoint for the 7-Arm Nested Meta-Coda 100M Tournament (10M shard).
-# Runs 2x parallel round-robin across all 7 arms x 2 paired seeds (14 cells) with identical
-# effective batch size (32,768 tok/step), auto-tuned to the allocated GPU VRAM tier, under a hard
-# wall-clock timeout so RU burn stays strictly bounded (~0.25 H100-h / ~0.45 A100-h).
+# Runs parallel round-robin across all 7 arms x 2 paired seeds (14 cells) with identical effective
+# batch size (32,768 tok/step), auto-tuned to GPU VRAM tier (7x concurrent on H100/A100 80GB,
+# 4x on 48GB, 3x on 40GB, 2x on 24GB), under a hard wall-clock timeout (~0.15-0.20 H100-h).
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOURN_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -142,16 +142,17 @@ if [[ "$MODE" == "smoke" ]]; then
   exit 0
 fi
 
-echo "[2/5] Inspecting GPU & auto-tuning 2x parallel workers (fixed eff_batch = 32,768 tok/step)..."
+echo "[2/5] Inspecting GPU & auto-tuning parallel workers (fixed eff_batch = 32,768 tok/step)..."
 if ! command -v nvidia-smi >/dev/null 2>&1; then
   echo "ERROR: nvidia-smi not found in gpu mode." >&2
   exit 1
 fi
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
 
+export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
 GPU_INFO_JSON="$ARTIFACTS_DIR/silico_env_receipt.json"
 read -r AUTO_WORKERS BATCH_SIZE GRAD_ACCUM < <(
-  "$PYTHON_BIN" - "$TOURN_ROOT" "$GPU_INFO_JSON" "$WORKERS" "$SEEDS" "$HARD_LIMIT_S" <<'PY'
+  "$PYTHON_BIN" - "$TOURN_ROOT" "$GPU_INFO_JSON" "$WORKERS" "$SEEDS" "$ARMS" "$HARD_LIMIT_S" <<'PY'
 import json, platform, subprocess, sys
 from pathlib import Path
 import torch
@@ -160,21 +161,29 @@ tourn_root = Path(sys.argv[1])
 out_json = Path(sys.argv[2])
 req_workers = sys.argv[3]
 seeds_csv = sys.argv[4]
-hard_limit_s = int(sys.argv[5])
+arms_csv = sys.argv[5]
+hard_limit_s = int(sys.argv[6])
 
 if not torch.cuda.is_available():
     print("ERROR: torch.cuda.is_available() is False.", file=sys.stderr)
     raise SystemExit(1)
 
+num_gpus = max(1, int(torch.cuda.device_count()))
 props = torch.cuda.get_device_properties(0)
 vram_mib = int(props.total_memory // (1024 * 1024))
-if vram_mib >= 32000:
-    w_auto, bs, ga = 2, 4, 4
+if vram_mib >= 72000:
+    w_per_gpu, bs, ga = 7, 4, 4
+elif vram_mib >= 44000:
+    w_per_gpu, bs, ga = 4, 4, 4
+elif vram_mib >= 32000:
+    w_per_gpu, bs, ga = 3, 4, 4
 elif vram_mib >= 20000:
-    w_auto, bs, ga = 2, 2, 8
+    w_per_gpu, bs, ga = 2, 2, 8
 else:
-    w_auto, bs, ga = 1, 2, 8
+    w_per_gpu, bs, ga = 1, 2, 8
 
+n_cells = len([s for s in seeds_csv.split(",") if s.strip()]) * len([a for a in arms_csv.split(",") if a.strip()])
+w_auto = max(1, min(n_cells, w_per_gpu * num_gpus))
 w = w_auto if req_workers == "auto" else int(req_workers)
 git_head = None
 try:
@@ -189,12 +198,14 @@ except Exception:
 receipt = {
     "schema": "NMC-100M-PREREG-01/silico_env_receipt/v1",
     "gpu_name": props.name,
+    "num_gpus": num_gpus,
     "gpu_vram_mib": vram_mib,
     "cuda_version": torch.version.cuda,
     "torch_version": torch.__version__,
     "python_version": platform.python_version(),
     "git_head": git_head,
     "workers": w,
+    "workers_per_gpu_tier": w_per_gpu,
     "batch_size": bs,
     "grad_accum": ga,
     "effective_batch_seqs": bs * ga,
@@ -239,10 +250,11 @@ BLIMP_EWOK_JSON="${_RESOLVED_INPUTS[3]}"
 DEV_PANEL_DIR="${_RESOLVED_INPUTS[4]}"
 echo "[inputs] Verified bit-exact -> $ZIP10M_PATH"
 
-echo "[4/5] Launching 2x parallel round-robin 7-arm 10M tournament (hard timeout ${HARD_LIMIT_S}s)..."
+echo "[4/5] Launching ${AUTO_WORKERS}x parallel round-robin 7-arm 10M tournament (hard timeout ${HARD_LIMIT_S}s)..."
 ORCH_CMD=(
   "$PYTHON_BIN" -u "$TOURN_ROOT/run_parallel_round_robin.py"
   --workers "$AUTO_WORKERS"
+  --stagger-s 2.0
   --preset 100m_param
   --seeds "$SEEDS"
   --arms "$ARMS"
