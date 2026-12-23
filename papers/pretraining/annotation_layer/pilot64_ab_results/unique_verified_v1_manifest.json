@@ -1,0 +1,82 @@
+{
+  "schema": "dg.unique_verified_v1.index.v1",
+  "hf_private_repo": "AlephFunk/aleph-ab-25m-8k-private",
+  "hf_path": "datasets/unique_verified_v1",
+  "hf_commit_oid": "8c5404bbefc22ad79da347d27089720090a82984",
+  "hf_uri": "https://huggingface.co/datasets/AlephFunk/aleph-ab-25m-8k-private/tree/8c5404bbefc22ad79da347d27089720090a82984/datasets/unique_verified_v1",
+  "total_unique_verified_rows": 6217,
+  "total_tokens": 5615964,
+  "total_supervised_tokens": 219014,
+  "all_rows_le_8k": true,
+  "sealed_splits_used_for_generation": false,
+  "sealed_splits_used_for_hash_exclusion_only": true,
+  "bug_fixed": "build_b_rebalanced_pilot64.py previously emitted hardcoded dummy value 60 for DistillBench recovery_schema_validity tool_call arguments instead of expected_value",
+  "pools": {
+    "distill_bench_unique_v1.jsonl": {
+      "rows": 2048,
+      "bytes": 5594201,
+      "sha256": "ee415d6c9bd14258f324f56b8e25123b3ed77c71bbb68939b813adc58f722e20",
+      "total_tokens": 1509411,
+      "supervised_tokens": 75469,
+      "max_len": 807,
+      "unique_domains": 24,
+      "overlap_with_official": 0,
+      "verifier": "distill_bench.py:all7=1.0",
+      "by_family": {
+        "admission_custody_gate": {"n": 512, "sup_tok": 12396},
+        "confound_and_control_audit": {"n": 512, "sup_tok": 13536},
+        "evidence_cited_compactness": {"n": 512, "sup_tok": 23978},
+        "recovery_schema_validity": {"n": 512, "sup_tok": 25559}
+      }
+    },
+    "lmcb_unique_v1.jsonl": {
+      "rows": 2400,
+      "bytes": 4957563,
+      "sha256": "0eeaa3b575e312c204ff59201cb89f915a55ba65163509c322655dd1127e9cf8",
+      "total_tokens": 1349149,
+      "supervised_tokens": 72376,
+      "max_len": 1047,
+      "overlap_with_official": 0,
+      "verifier": "lmcb_core.verify_answer=exact + verify_answer_public_feedback=True",
+      "by_family": {
+        "lmcb_multihop_evidence": {"n": 600, "solvable": 448, "abstain": 152, "sup_tok": 11556},
+        "lmcb_rule_switching": {"n": 600, "solvable": 434, "abstain": 166, "sup_tok": 10334},
+        "lmcb_schema_repair": {"n": 600, "solvable": 455, "abstain": 145, "sup_tok": 23879},
+        "lmcb_state_planning": {"n": 600, "solvable": 464, "abstain": 136, "sup_tok": 26607}
+      }
+    },
+    "mrmb_superseded_scope_unique_v1.jsonl": {
+      "rows": 1024,
+      "bytes": 2516166,
+      "sha256": "a30ce4a3857b2552ed34f2c2b20727930ee287530913bb66528808c55af249bc",
+      "total_tokens": 659031,
+      "supervised_tokens": 31200,
+      "max_len": 742,
+      "pairs": 512,
+      "indirect_rows": 334,
+      "direct_rows": 690,
+      "overlap_with_official": 0,
+      "verifier": "mcp_retrieval_mesh_bench.py:all6=1.0"
+    },
+    "agonist_unique_turns_v1.jsonl": {
+      "episodes": 94,
+      "turns": 745,
+      "episodes_bytes": 1094949,
+      "turns_bytes": 6851779,
+      "episodes_sha256": "f80a5cf8a44ab245446ef76c811ac4c77ce73434ab6a218113d0263b3bc1e359",
+      "turns_sha256": "93d06ce551b4cba4d4eb1cafcf942233b2f4debbc0c12ca6497ebfdeb7e9cc81",
+      "total_tokens": 2098373,
+      "supervised_tokens": 39969,
+      "over_8k": 0,
+      "overlap_with_official": 0,
+      "provenance": "agonist_strong_reference_policy_train (deterministic verified policy, not LLM-generated)",
+      "verifier": "AgonistBenchSession:integrity_pass=True,success=True",
+      "by_family": {
+        "agonist_budget_orchestration": {"episodes": 32, "turns": 379, "mean_score": 0.9434, "sup_tok": 16997},
+        "agonist_entropy_harvest": {"episodes": 21, "turns": 84, "mean_score": 0.9781, "sup_tok": 4829},
+        "agonist_env_forging": {"episodes": 29, "turns": 174, "mean_score": 1.0, "sup_tok": 10139},
+        "agonist_reverse_distill_cascade": {"episodes": 12, "turns": 108, "mean_score": 0.9237, "sup_tok": 8004}
+      }
+    }
+  }
+}
