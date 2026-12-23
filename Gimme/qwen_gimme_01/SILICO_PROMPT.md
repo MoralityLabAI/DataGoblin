@@ -11,12 +11,12 @@
 
 - **Notebook:** [`QWEN_GIMME_01_Colab_TPUv5.ipynb`](QWEN_GIMME_01_Colab_TPUv5.ipynb)
 - **Launcher:** [`run_colab_tpu.sh`](run_colab_tpu.sh)
-- **Pinned Commit SHA:** `5f6c0e65850276563511dace6bc29269fa07e3fb` (branch `research/qwen-gimme-01-prep`)
+- **Pinned Commit SHA:** `1dc0a26d09631faffec9df7139e65f338db8476b` (branch `research/qwen-gimme-01-prep`)
 - **Expected Compute:** **`2.18 TPU v5e-1 hours` (`~131 min`)**, `~11.0 GiB / 15.7 GiB` peak HBM (`KahanBF16AdamW` + `xla_chunk_gated_delta_rule` + `StaticVisitIndexedHybridCache`), `6.80 GB` total storage (`1.77 GB` base + `4.51 GB` for 3 banked checkpoints), hard cap `10.0 TPU-h`.
 - **Single Colab Command (after Drive mount on TPU v5e-1 runtime):**
 ```bash
 git clone --depth 2 --branch research/qwen-gimme-01-prep https://github.com/MoralityLabAI/DataGoblin.git /content/DataGoblin \
-  && git -C /content/DataGoblin checkout 5f6c0e65850276563511dace6bc29269fa07e3fb \
+  && git -C /content/DataGoblin checkout 1dc0a26d09631faffec9df7139e65f338db8476b \
   && pip install -q -r /content/DataGoblin/Gimme/qwen_gimme_01/requirements_colab_tpu.txt \
   && bash /content/DataGoblin/Gimme/qwen_gimme_01/run_colab_tpu.sh --mode full --hard-tpu-hours 10.0 --out-dir /content/drive/MyDrive/qwen_gimme_01_tpu_artifacts
 ```

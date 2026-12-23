@@ -7,11 +7,11 @@
 ## 1. One-Click Colab Notebook & Pinned Artifact URIs
 
 - **Open Directly in Google Colab:**
-  - `https://colab.research.google.com/github/MoralityLabAI/DataGoblin/blob/5f6c0e65850276563511dace6bc29269fa07e3fb/Gimme/qwen_gimme_01/QWEN_GIMME_01_Colab_TPUv5.ipynb`
+  - `https://colab.research.google.com/github/MoralityLabAI/DataGoblin/blob/1dc0a26d09631faffec9df7139e65f338db8476b/Gimme/qwen_gimme_01/QWEN_GIMME_01_Colab_TPUv5.ipynb`
 - **Git Repository & Pinned Code/Data Commit SHA:**
   - Repo: `https://github.com/MoralityLabAI/DataGoblin.git`
   - Branch: `research/qwen-gimme-01-prep`
-  - Pinned Commit SHA: `5f6c0e65850276563511dace6bc29269fa07e3fb` *(verified via `Gimme/qwen_gimme_01/SHA256SUMS.json`)*
+  - Pinned Commit SHA: `1dc0a26d09631faffec9df7139e65f338db8476b` *(verified via `Gimme/qwen_gimme_01/SHA256SUMS.json`)*
 - **Base Model Checkpoint (public, zero auth, read-only):** `Qwen/Qwen3.5-0.8B` @ `2fc06364715b967f1860aea9cf38778875588b17` (`1,769,916,415` B across 9 verified files):
   - `https://huggingface.co/Qwen/Qwen3.5-0.8B/resolve/2fc06364715b967f1860aea9cf38778875588b17/model.safetensors-00001-of-00001.safetensors` (`1,746,942,600` B, SHA-256 `04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696`)
   - `https://huggingface.co/Qwen/Qwen3.5-0.8B/resolve/2fc06364715b967f1860aea9cf38778875588b17/config.json` (`2,907` B, SHA-256 `b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204`)
@@ -29,7 +29,7 @@ After mounting Google Drive in Cell 1 on a **Colab TPU v5e-1** runtime, run:
 
 ```bash
 git clone --depth 2 --branch research/qwen-gimme-01-prep https://github.com/MoralityLabAI/DataGoblin.git /content/DataGoblin \
-  && git -C /content/DataGoblin checkout 5f6c0e65850276563511dace6bc29269fa07e3fb \
+  && git -C /content/DataGoblin checkout 1dc0a26d09631faffec9df7139e65f338db8476b \
   && pip install -q -r /content/DataGoblin/Gimme/qwen_gimme_01/requirements_colab_tpu.txt \
   && bash /content/DataGoblin/Gimme/qwen_gimme_01/run_colab_tpu.sh --mode full --hard-tpu-hours 10.0 --out-dir /content/drive/MyDrive/qwen_gimme_01_tpu_artifacts
 ```
