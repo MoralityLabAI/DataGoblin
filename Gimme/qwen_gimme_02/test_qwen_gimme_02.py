@@ -288,9 +288,11 @@ def test_dynamic_budget_planner_respects_veto_and_3h_reserve(tmp_path: Path) -> 
 def test_batched_greedy_and_bpd_prefill_exact_parity_on_q2() -> None:
     from Gimme.qwen_gimme_01.bpd_observer import ReadOnlyVisitBPDObserver
 
-    backbone = build_tiny_fixture(num_layers=24, seed=77).eval()
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    use_xla = not torch.cuda.is_available()
+    backbone = build_tiny_fixture(num_layers=24, seed=77).to(device=dev).eval()
     sched = build_schedule("Q2", layer_types=backbone.config.layer_types, num_layers=24)
-    model = RecurrentQwen35ForCausalLM(backbone, sched, xla_delta_rule=True).eval()
+    model = RecurrentQwen35ForCausalLM(backbone, sched, xla_delta_rule=use_xla).eval()
 
     rng = np.random.default_rng(11)
     prompts = [rng.integers(10, 480, size=ln).tolist() for ln in (12, 17, 10, 17)]
@@ -299,11 +301,11 @@ def test_batched_greedy_and_bpd_prefill_exact_parity_on_q2() -> None:
     ref_gens = []
     with torch.no_grad():
         for p in prompts:
-            t = torch.tensor([p], dtype=torch.long)
+            t = torch.tensor([p], dtype=torch.long, device=dev)
             g, _ = model.greedy_generate(t, max_new_tokens=6, eos_token_ids=(), use_cache=True)
-            ref_gens.append(g[0, len(p) :].tolist())
+            ref_gens.append(g[0, len(p) :].cpu().tolist())
     bat_gens, _, _ = batched_greedy_generate(
-        model, prompts, pad_token_id=0, device=torch.device("cpu"), max_new_tokens=6, eos_token_ids=()
+        model, prompts, pad_token_id=0, device=dev, max_new_tokens=6, eos_token_ids=()
     )
     assert bat_gens == ref_gens
 
@@ -313,11 +315,11 @@ def test_batched_greedy_and_bpd_prefill_exact_parity_on_q2() -> None:
     ref_feats = []
     with torch.no_grad():
         for p in prompts:
-            t = torch.tensor([p], dtype=torch.long)
+            t = torch.tensor([p], dtype=torch.long, device=dev)
             _ = model(input_ids=t, use_cache=False, logits_to_keep=1)
             ref_feats.append(obs.feature_vector())
     model.bpd_observer = None
-    bat_bpd = batched_readonly_bpd_prefill(model, prompts, pad_token_id=0, device=torch.device("cpu"))
+    bat_bpd = batched_readonly_bpd_prefill(model, prompts, pad_token_id=0, device=dev)
     for i in range(len(prompts)):
         diff = float(np.max(np.abs(np.asarray(bat_bpd[i]["feature_vector"]) - np.asarray(ref_feats[i]))))
         assert diff <= 1e-4, f"Batched BPD prefill mismatch on sample {i}: max_diff={diff}"
