@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Straight-through Silico GPU entrypoint for the 7-Arm Nested Meta-Coda 100M Tournament.
-# Supports seamless two-stage 10M -> 60M continuation on the unified 66.3 MB packed corpus:
-#   --stage 10m (DEFAULT):      trains packs[0:4284] (exact Aleph-10M prefix, ~8-12 min / ~0.15-0.20 H100-h)
-#                               with continuous 60M LR horizon & saves pre-SFT resumable checkpoints!
-#   --stage continue60m:        resumes exact FP32 weights + AdamW + BPD state from --resume-pretrain-dir
-#                               and continues packs[4284:29296] -> 60M (all 7 arms or --arms shortlist).
-#   --stage full60m:            single-pass 0 -> 60M.
+# Straight-through Silico GPU entrypoint for the Nested Meta-Coda Tournament (NMC-100M-PREREG-01).
+# Supports BOTH screening (100m_param = 100,288,640 params) and 1B replication (1b_aleph = 1,018,226,688 params):
+#   --preset 1b_aleph (or 100m_param)   REQUIRED or via NMC_PRESET (defaults to 100m_param for backwards compat)
+#   --stage 10m | continue60m | full60m
+#   --arms  comma-separated list (e.g. flat_matched,nested_generic_aux,nested_bpd_metacoda for 3-arm 1B replication)
+#   --expected-params <int>             Optional fail-closed assertion against actual unique_parameter_count()
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOURN_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 MODE="gpu"
+PRESET="${NMC_PRESET:-100m_param}"
+EXPECTED_PARAMS="${NMC_EXPECTED_PARAMS:-}"
+LR_PRETRAIN="${NMC_LR_PRETRAIN:-}"
 STAGE="${NMC_STAGE:-10m}"
 HARD_LIMIT_S="${HARD_LIMIT_S:-}"
 WORKERS="auto"
@@ -34,6 +36,12 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --mode)
       MODE="$2"; shift 2 ;;
+    --preset)
+      PRESET="$2"; shift 2 ;;
+    --expected-params)
+      EXPECTED_PARAMS="$2"; shift 2 ;;
+    --lr-pretrain)
+      LR_PRETRAIN="$2"; shift 2 ;;
     --stage)
       STAGE="$2"; shift 2 ;;
     --hard-limit-s)
@@ -70,11 +78,25 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+# Scale-aware default learning rate if not overridden
+if [[ -z "$LR_PRETRAIN" ]]; then
+  case "$PRESET" in
+    1b_aleph)
+      LR_PRETRAIN="2.5e-4" ;;
+    *)
+      LR_PRETRAIN="6e-4" ;;
+  esac
+fi
+
 case "$STAGE" in
   10m)
     PRETRAIN_START_PACK="${PRETRAIN_START_PACK:-0}"
     PRETRAIN_TOKENS="${PRETRAIN_TOKENS:-8777728}"   # exact 4,286 Aleph-10M packs (4,284 aligned to bs=4)
-    HARD_LIMIT_S="${HARD_LIMIT_S:-1800}"
+    if [[ "$PRESET" == "1b_aleph" ]]; then
+      HARD_LIMIT_S="${HARD_LIMIT_S:-5400}"
+    else
+      HARD_LIMIT_S="${HARD_LIMIT_S:-1800}"
+    fi
     ;;
   continue60m)
     if [[ -z "$RESUME_PRETRAIN_DIR" ]]; then
@@ -83,12 +105,20 @@ case "$STAGE" in
     fi
     PRETRAIN_START_PACK="${PRETRAIN_START_PACK:--1}" # auto-read exact packs_completed from checkpoint
     PRETRAIN_TOKENS="${PRETRAIN_TOKENS:-60000000}"
-    HARD_LIMIT_S="${HARD_LIMIT_S:-5400}"
+    if [[ "$PRESET" == "1b_aleph" ]]; then
+      HARD_LIMIT_S="${HARD_LIMIT_S:-21600}"
+    else
+      HARD_LIMIT_S="${HARD_LIMIT_S:-5400}"
+    fi
     ;;
   full60m)
     PRETRAIN_START_PACK="${PRETRAIN_START_PACK:-0}"
     PRETRAIN_TOKENS="${PRETRAIN_TOKENS:-60000000}"
-    HARD_LIMIT_S="${HARD_LIMIT_S:-5400}"
+    if [[ "$PRESET" == "1b_aleph" ]]; then
+      HARD_LIMIT_S="${HARD_LIMIT_S:-21600}"
+    else
+      HARD_LIMIT_S="${HARD_LIMIT_S:-5400}"
+    fi
     ;;
   *)
     echo "ERROR: unknown --stage '$STAGE' (expected 10m | continue60m | full60m)" >&2
@@ -133,11 +163,16 @@ if [[ ! -f "$EVALMATH_DIR/skills/evalmath-mechinterp-power/scripts/preflight.py"
 fi
 export EVALMATH_ROOT="$EVALMATH_DIR"
 
-echo "[1/5] Verifying preregistration SHA256SUMS.json and running fast CPU invariants..."
-"$PYTHON_BIN" - "$TOURN_ROOT" <<'PY'
+echo "[1/5] Verifying preregistration SHA256SUMS.json, exact N_phys preset count, and fast CPU invariants..."
+ACTUAL_PARAMS=$(
+  "$PYTHON_BIN" - "$TOURN_ROOT" "$PRESET" "$EXPECTED_PARAMS" <<'PY'
 import hashlib, json, sys
 from pathlib import Path
+
 root = Path(sys.argv[1])
+preset_name = sys.argv[2]
+expected_raw = sys.argv[3].strip()
+
 manifest = json.loads((root / "SHA256SUMS.json").read_text(encoding="utf-8"))
 bad = []
 for rel, expected in sorted(manifest["files"].items()):
@@ -147,8 +182,22 @@ for rel, expected in sorted(manifest["files"].items()):
 if bad:
     print("PREREG SHA256 MISMATCH:\n" + "\n".join(bad), file=sys.stderr)
     raise SystemExit(1)
-print(f"Verified {len(manifest['files'])} preregistered files against SHA256SUMS.json.")
+
+sys.path.insert(0, str(root))
+from model_nested import SharedCoreNestedLM, get_preset
+p = get_preset(preset_name)
+m = SharedCoreNestedLM(p, "direct")
+n_phys = m.unique_parameter_count()
+if expected_raw and int(expected_raw) != n_phys:
+    print(f"PARAM COUNT MISMATCH for preset={preset_name}: expected={expected_raw} actual={n_phys}", file=sys.stderr)
+    raise SystemExit(2)
+print(n_phys)
 PY
+)
+echo "================================================================================"
+echo "  SCALE BANNER: PRESET=${PRESET} | N_PHYS=${ACTUAL_PARAMS} | STAGE=${STAGE} | TOKENS=${PRETRAIN_TOKENS}"
+echo "  ARMS=${ARMS} | SEEDS=${SEEDS} | LR_PRETRAIN=${LR_PRETRAIN} | LR_HORIZON=${LR_TOTAL_TOKENS}"
+echo "================================================================================"
 
 if "$PYTHON_BIN" -c "import pytest" >/dev/null 2>&1; then
   (cd "$TOURN_ROOT" && "$PYTHON_BIN" -m pytest -q silico/test_silico_kit.py test_tournament.py -k "not test_end_to_end_smoke")
@@ -188,7 +237,7 @@ if [[ "$MODE" == "smoke" ]]; then
   exit 0
 fi
 
-echo "[2/5] Inspecting GPU & auto-tuning parallel workers (fixed eff_batch = 32,768 tok/step)..."
+echo "[2/5] Inspecting GPU & auto-tuning parallel workers (preset=${PRESET}, fixed eff_batch = 32,768 tok/step)..."
 if ! command -v nvidia-smi >/dev/null 2>&1; then
   echo "ERROR: nvidia-smi not found in gpu mode." >&2
   exit 1
@@ -198,7 +247,7 @@ nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
 export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
 GPU_INFO_JSON="$ARTIFACTS_DIR/silico_env_receipt.json"
 read -r AUTO_WORKERS BATCH_SIZE GRAD_ACCUM < <(
-  "$PYTHON_BIN" - "$TOURN_ROOT" "$GPU_INFO_JSON" "$WORKERS" "$SEEDS" "$ARMS" "$HARD_LIMIT_S" <<'PY'
+  "$PYTHON_BIN" - "$TOURN_ROOT" "$GPU_INFO_JSON" "$WORKERS" "$SEEDS" "$ARMS" "$HARD_LIMIT_S" "$PRESET" "$ACTUAL_PARAMS" "$LR_PRETRAIN" "$STAGE" "$PRETRAIN_TOKENS" <<'PY'
 import json, platform, subprocess, sys
 from pathlib import Path
 import torch
@@ -209,6 +258,11 @@ req_workers = sys.argv[3]
 seeds_csv = sys.argv[4]
 arms_csv = sys.argv[5]
 hard_limit_s = int(sys.argv[6])
+preset = sys.argv[7]
+actual_params = int(sys.argv[8])
+lr_pretrain = sys.argv[9]
+stage = sys.argv[10]
+pretrain_tokens = int(sys.argv[11])
 
 if not torch.cuda.is_available():
     print("ERROR: torch.cuda.is_available() is False.", file=sys.stderr)
@@ -217,16 +271,27 @@ if not torch.cuda.is_available():
 num_gpus = max(1, int(torch.cuda.device_count()))
 props = torch.cuda.get_device_properties(0)
 vram_mib = int(props.total_memory // (1024 * 1024))
-if vram_mib >= 72000:
-    w_per_gpu, bs, ga = 7, 4, 4
-elif vram_mib >= 44000:
-    w_per_gpu, bs, ga = 4, 4, 4
-elif vram_mib >= 32000:
-    w_per_gpu, bs, ga = 3, 4, 4
-elif vram_mib >= 20000:
-    w_per_gpu, bs, ga = 2, 2, 8
+
+if preset == "1b_aleph":
+    # 1.018B FP32 master + AdamW + BF16 activations (grad_ckpt=True): ~24-28 GiB/worker
+    if vram_mib >= 72000:
+        w_per_gpu, bs, ga = 2, 2, 8
+    elif vram_mib >= 38000:
+        w_per_gpu, bs, ga = 1, 2, 8
+    else:
+        w_per_gpu, bs, ga = 1, 1, 16
 else:
-    w_per_gpu, bs, ga = 1, 2, 8
+    # 100.3M FP32 master + AdamW + eval headroom (5x cap avoids 7-worker eval OOM on 80 GiB)
+    if vram_mib >= 72000:
+        w_per_gpu, bs, ga = 5, 4, 4
+    elif vram_mib >= 44000:
+        w_per_gpu, bs, ga = 4, 4, 4
+    elif vram_mib >= 32000:
+        w_per_gpu, bs, ga = 3, 4, 4
+    elif vram_mib >= 20000:
+        w_per_gpu, bs, ga = 2, 2, 8
+    else:
+        w_per_gpu, bs, ga = 1, 2, 8
 
 n_cells = len([s for s in seeds_csv.split(",") if s.strip()]) * len([a for a in arms_csv.split(",") if a.strip()])
 w_auto = max(1, min(n_cells, w_per_gpu * num_gpus))
@@ -242,7 +307,13 @@ except Exception:
     pass
 
 receipt = {
-    "schema": "NMC-100M-PREREG-01/silico_env_receipt/v1",
+    "schema": "NMC-100M-PREREG-01/silico_env_receipt/v2",
+    "preset": preset,
+    "unique_params_verified": actual_params,
+    "lr_pretrain": lr_pretrain,
+    "stage": stage,
+    "pretrain_tokens": pretrain_tokens,
+    "arms": [a.strip() for a in arms_csv.split(",") if a.strip()],
     "gpu_name": props.name,
     "num_gpus": num_gpus,
     "gpu_vram_mib": vram_mib,
@@ -263,7 +334,7 @@ out_json.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encodi
 print(f"{w} {bs} {ga}")
 PY
 )
-echo "[tuning] workers=$AUTO_WORKERS batch_size=$BATCH_SIZE grad_accum=$GRAD_ACCUM (eff=32,768 tok/step, hard_limit=${HARD_LIMIT_S}s)"
+echo "[tuning] preset=$PRESET workers=$AUTO_WORKERS batch_size=$BATCH_SIZE grad_accum=$GRAD_ACCUM (eff=32,768 tok/step, lr=$LR_PRETRAIN, hard_limit=${HARD_LIMIT_S}s)"
 
 echo "[3/5] Validating 60M data pack against INPUTS.lock.json (fail-closed)..."
 VAL_ARGS=(
@@ -298,12 +369,12 @@ BLIMP_EWOK_JSON="${_RESOLVED_INPUTS[5]}"
 DEV_PANEL_DIR="${_RESOLVED_INPUTS[6]}"
 echo "[inputs] Verified bit-exact (mode=$CORPUS_MODE, pretrain_tokens=$PRETRAIN_TOKENS) -> ${PACKED_CORPUS_NPZ:-$ZIP10M_PATH}"
 
-echo "[4/5] Launching ${AUTO_WORKERS}x parallel round-robin 7-arm tournament (stage=${STAGE}, start_pack=${PRETRAIN_START_PACK}, tokens=${PRETRAIN_TOKENS}, lr_horizon=${LR_TOTAL_TOKENS}, hard timeout ${HARD_LIMIT_S}s)..."
+echo "[4/5] Launching ${AUTO_WORKERS}x parallel round-robin tournament (preset=${PRESET}, N_phys=${ACTUAL_PARAMS}, stage=${STAGE}, start_pack=${PRETRAIN_START_PACK}, tokens=${PRETRAIN_TOKENS}, lr=${LR_PRETRAIN}, hard timeout ${HARD_LIMIT_S}s)..."
 ORCH_CMD=(
   "$PYTHON_BIN" -u "$TOURN_ROOT/run_parallel_round_robin.py"
   --workers "$AUTO_WORKERS"
   --stagger-s 2.0
-  --preset 100m_param
+  --preset "$PRESET"
   --seeds "$SEEDS"
   --arms "$ARMS"
   --batch-size "$BATCH_SIZE"
@@ -312,7 +383,7 @@ ORCH_CMD=(
   --pretrain-tokens "$PRETRAIN_TOKENS"
   --pretrain-start-pack "$PRETRAIN_START_PACK"
   --lr-total-tokens "$LR_TOTAL_TOKENS"
-  --lr-pretrain 6e-4
+  --lr-pretrain "$LR_PRETRAIN"
   --lr-sft 1.5e-4
   --sft-roots 96
   --sft-epochs 2
@@ -347,14 +418,13 @@ timeout --signal=TERM --kill-after=30 "$HARD_LIMIT_S" "${ORCH_CMD[@]}"
 RUN_RC=$?
 set -e
 
-# Remove heavy pre-packed corpus tensor cache after execution so artifact upload stays lightweight.
 rm -f "$ARTIFACTS_DIR/zip10m_packed_cache.pt"
 
 if [[ "$RUN_RC" -eq 124 ]]; then
   echo "[timeout] Hard cap (${HARD_LIMIT_S}s) reached; preserving completed seeds and aggregating..." >&2
 fi
 
-RESULTS_TAR="nmc_${STAGE}_silico_results.tar.gz"
+RESULTS_TAR="nmc_${PRESET}_${STAGE}_silico_results.tar.gz"
 echo "[5/5] Writing artifact SHA256SUMS.json and packaging ${RESULTS_TAR}..."
 "$PYTHON_BIN" - "$ARTIFACTS_DIR" "$RUN_RC" "$RESULTS_TAR" <<'PY'
 import hashlib, json, sys, tarfile

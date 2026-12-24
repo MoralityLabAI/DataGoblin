@@ -57,6 +57,7 @@ def test_silico_scripts_unix_lf_and_no_local_paths_or_secrets() -> None:
         SILICO_DIR / "validate_silico_inputs.py",
         SILICO_DIR / "INPUTS.lock.json",
         SILICO_DIR / "SILICO_PROMPT.md",
+        SILICO_DIR / "SILICO_PROMPT_1B_3ARM.md",
         SILICO_DIR / "README.md",
     ]
     for fp in files_to_check:
@@ -140,3 +141,34 @@ def test_validator_extract_and_fail_closed_tamper_detection(tmp_path: Path) -> N
         tf.add(f1, arcname="../escape.txt")
     with pytest.raises(ValueError, match="Unsafe tar member"):
         vsi._safe_extract_tarball(evil_tar, tmp_path / "evil_out")
+
+
+def test_exact_preset_parameter_counts_and_1b_launcher_flags() -> None:
+    if str(TOURN_DIR) not in sys.path:
+        sys.path.insert(0, str(TOURN_DIR))
+    from model_nested import SharedCoreNestedLM, get_preset
+
+    m100 = SharedCoreNestedLM(get_preset("100m_param"), "direct")
+    assert m100.unique_parameter_count() == 100_288_640
+
+    # Verify 1b_aleph exact parameter formula without allocating 4GB weights in RAM
+    p1b = get_preset("1b_aleph")
+    d, m, nh, nkv, hd, v = (
+        p1b.hidden_size,
+        p1b.intermediate_size,
+        p1b.num_attention_heads,
+        p1b.num_key_value_heads,
+        p1b.head_dim,
+        p1b.vocab_size,
+    )
+    per_block = 2 * d * (nh * hd) + 2 * d * (nkv * hd) + 3 * d * m + 2 * d
+    n_1b = v * d + 14 * per_block + d
+    assert n_1b == 1_018_226_688
+
+    sh_text = (SILICO_DIR / "run_silico.sh").read_text(encoding="utf-8")
+    for flag in ("--preset", "--expected-params", "--lr-pretrain", "1b_aleph", "SCALE BANNER"):
+        assert flag in sh_text
+    p1b_md = (SILICO_DIR / "SILICO_PROMPT_1B_3ARM.md").read_text(encoding="utf-8")
+    assert "1018226688" in p1b_md
+    assert "flat_matched,nested_generic_aux,nested_bpd_metacoda" in p1b_md
+
