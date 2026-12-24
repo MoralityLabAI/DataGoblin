@@ -47,6 +47,8 @@ from .bpd_intervention import (
 from .r2_eval_and_stats import (
     _compute_auroc,
     _cv_ridge_oof_scores,
+    batched_greedy_generate,
+    batched_readonly_bpd_prefill,
     compute_2x2_factorial_statistics,
     score_r2_item,
 )
@@ -281,3 +283,41 @@ def test_dynamic_budget_planner_respects_veto_and_3h_reserve(tmp_path: Path) -> 
         rep,
     )
     assert rep.exists() and "QWEN-GIMME-02 Run Report" in rep.read_text(encoding="utf-8")
+
+
+def test_batched_greedy_and_bpd_prefill_exact_parity_on_q2() -> None:
+    from Gimme.qwen_gimme_01.bpd_observer import ReadOnlyVisitBPDObserver
+
+    backbone = build_tiny_fixture(num_layers=24, seed=77).eval()
+    sched = build_schedule("Q2", layer_types=backbone.config.layer_types, num_layers=24)
+    model = RecurrentQwen35ForCausalLM(backbone, sched, xla_delta_rule=True).eval()
+
+    rng = np.random.default_rng(11)
+    prompts = [rng.integers(10, 480, size=ln).tolist() for ln in (12, 17, 10, 17)]
+
+    # 1. Exact token-for-token parity vs batch_size=1 greedy_generate
+    ref_gens = []
+    with torch.no_grad():
+        for p in prompts:
+            t = torch.tensor([p], dtype=torch.long)
+            g, _ = model.greedy_generate(t, max_new_tokens=6, eos_token_ids=(), use_cache=True)
+            ref_gens.append(g[0, len(p) :].tolist())
+    bat_gens, _, _ = batched_greedy_generate(
+        model, prompts, pad_token_id=0, device=torch.device("cpu"), max_new_tokens=6, eos_token_ids=()
+    )
+    assert bat_gens == ref_gens
+
+    # 2. Exact feature parity vs ReadOnlyVisitBPDObserver.feature_vector()
+    obs = ReadOnlyVisitBPDObserver(sched)
+    model.bpd_observer = obs
+    ref_feats = []
+    with torch.no_grad():
+        for p in prompts:
+            t = torch.tensor([p], dtype=torch.long)
+            _ = model(input_ids=t, use_cache=False, logits_to_keep=1)
+            ref_feats.append(obs.feature_vector())
+    model.bpd_observer = None
+    bat_bpd = batched_readonly_bpd_prefill(model, prompts, pad_token_id=0, device=torch.device("cpu"))
+    for i in range(len(prompts)):
+        diff = float(np.max(np.abs(np.asarray(bat_bpd[i]["feature_vector"]) - np.asarray(ref_feats[i]))))
+        assert diff <= 1e-4, f"Batched BPD prefill mismatch on sample {i}: max_diff={diff}"

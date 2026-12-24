@@ -609,6 +609,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[resume] Loaded 10M parent eval for {p_arm}", flush=True)
             continue
         print(f"[Stage 0] Evaluating 10M parent {p_arm} ({p_dir.name}) on R2 fresh + R1 open panels...", flush=True)
+        r1_ev_path = r1_dir / f"arm_eval_receipt_{p_arm}.json"
+        r1_ev_reuse = (
+            json.loads(r1_ev_path.read_text(encoding="utf-8"))
+            if (r1_ev_path.exists() and args.eval_max_items == 0)
+            else None
+        )
         m10 = RecurrentQwen35ForCausalLM.load_exported_checkpoint(
             p_dir, dtype=dtype, device=backend.device, xla_delta_rule=args.xla_delta_rule
         )
@@ -622,6 +628,7 @@ def main(argv: list[str] | None = None) -> int:
             ret_items=ret_items,
             nats_docs=nats_docs,
             run_bpd_audit=(p_arm in ("Q1", "Q2")),
+            reuse_r1_eval_receipt=r1_ev_reuse,
         )
         stage_evals["10M"][p_arm] = ev10
         ev_p.write_text(json.dumps(ev10, indent=2, sort_keys=True) + "\n", encoding="utf-8")
