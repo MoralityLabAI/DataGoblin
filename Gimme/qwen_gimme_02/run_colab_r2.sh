@@ -14,6 +14,8 @@ R2_HF_DATASET_REV="${R2_HF_DATASET_REV:-9908ea6dc3e23d4a74f57304408ab655313d90af
 ALLOCATION_START_EPOCH="${ALLOCATION_START_EPOCH:-1798073100}"
 ALLOCATION_TOTAL_HOURS="${ALLOCATION_TOTAL_HOURS:-24.0}"
 EVAL_RESERVE_HOURS="${EVAL_RESERVE_HOURS:-3.0}"
+STAGE2_POSITIONS="${STAGE2_POSITIONS:-70000640}"
+STAGE3_POSITIONS="${STAGE3_POSITIONS:-100000768}"
 
 mkdir -p "${R2_OUT_DIR}" "${R2_DATA_CACHE}"
 cd "${REPO_DIR}"
@@ -87,6 +89,8 @@ python3 -u -m Gimme.qwen_gimme_02.run_gimme_02 \
   --grad-accum 2 \
   --lr 1.5e-5 \
   --lambda-bpd 0.02 \
+  --stage2-positions "${STAGE2_POSITIONS}" \
+  --stage3-positions "${STAGE3_POSITIONS}" \
   --allocation-start-epoch "${ALLOCATION_START_EPOCH}" \
   --allocation-total-hours "${ALLOCATION_TOTAL_HOURS}" \
   --eval-reserve-hours "${EVAL_RESERVE_HOURS}" \
