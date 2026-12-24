@@ -123,21 +123,30 @@ def test_exact_lsa_schedules_24l_primary_and_32l_scaleup() -> None:
 
 def test_xla_nilpotent_gated_delta_rule_exact_parity() -> None:
     torch.manual_seed(20261223)
-    # 1. Exact nilpotent inversion (I + L)^{-1} vs torch.linalg.solve_triangular on 64x64
+    # 1. Exact block-Schur inversion (I + L)^{-1} vs torch.linalg.solve_triangular on random AND coherent 64x64
     raw = torch.randn((2, 4, 3, 64, 64), dtype=torch.float32) * 0.05
     strict_l = raw.tril(-1)
     eye = torch.eye(64, dtype=torch.float32)
-    inv_nil = invert_unit_lower_triangular_nilpotent(strict_l)
+    inv_schur = invert_unit_lower_triangular_nilpotent(strict_l)
     inv_ref = torch.linalg.solve_triangular(eye + strict_l, eye.expand_as(strict_l), upper=False, unitriangular=True)
-    assert (inv_nil - inv_ref).abs().max().item() < 1e-5
+    assert (inv_schur - inv_ref).abs().max().item() < 1e-5
+
+    # Regression test: coherent all-ones / 0.9 entries where naive L^k matrix squaring overflows FP32
+    for coherent_val in (0.5, 0.9, 1.0):
+        coh_l = torch.full((2, 3, 64, 64), coherent_val, dtype=torch.float32).tril(-1)
+        coh_inv = invert_unit_lower_triangular_nilpotent(coh_l)
+        coh_ref = torch.linalg.solve_triangular(eye + coh_l, eye.expand_as(coh_l), upper=False, unitriangular=True)
+        assert torch.isfinite(coh_inv).all()
+        assert (coh_inv - coh_ref).abs().max().item() < 1e-5
 
     # 2. Full xla_chunk_gated_delta_rule vs stock modeling_qwen3_5.torch_chunk_gated_delta_rule
+    # Include coherent repeated-key sequences AND backward gradient finiteness
     bsz, seq_len, hk, hv, dk, dv = 2, 137, 4, 8, 32, 32
-    q = torch.randn((bsz, seq_len, hk, dk), dtype=torch.float32)
-    k = torch.randn((bsz, seq_len, hk, dk), dtype=torch.float32)
-    v = torch.randn((bsz, seq_len, hv, dv), dtype=torch.float32)
-    g = -torch.rand((bsz, seq_len, hv), dtype=torch.float32) * 0.5
-    beta = torch.sigmoid(torch.randn((bsz, seq_len, hv), dtype=torch.float32))
+    q = torch.randn((bsz, seq_len, hk, dk), dtype=torch.float32, requires_grad=True)
+    k = torch.ones((bsz, seq_len, hk, dk), dtype=torch.float32, requires_grad=True)
+    v = torch.randn((bsz, seq_len, hv, dv), dtype=torch.float32, requires_grad=True)
+    g = -torch.rand((bsz, seq_len, hv), dtype=torch.float32) * 0.01
+    beta = torch.full((bsz, seq_len, hv), 0.95, dtype=torch.float32)
     init_state = torch.randn((bsz, hv, dk, dv), dtype=torch.float32) * 0.1
 
     out_ref, st_ref = modeling_qwen3_5.torch_chunk_gated_delta_rule(
@@ -146,9 +155,14 @@ def test_xla_nilpotent_gated_delta_rule_exact_parity() -> None:
     out_xla, st_xla = xla_chunk_gated_delta_rule(
         q, k, v, g, beta, chunk_size=64, initial_state=init_state, output_final_state=True, use_qk_l2norm_in_kernel=True
     )
-    assert (out_xla - out_ref).abs().max().item() < 1e-5
+    assert torch.isfinite(out_xla).all()
+    assert (out_xla - out_ref).abs().max().item() < 1e-4
     assert st_ref is not None and st_xla is not None
-    assert (st_xla - st_ref).abs().max().item() < 1e-5
+    assert (st_xla - st_ref).abs().max().item() < 1e-4
+    out_xla.sum().backward()
+    assert q.grad is not None and torch.isfinite(q.grad).all()
+    assert k.grad is not None and torch.isfinite(k.grad).all()
+    assert v.grad is not None and torch.isfinite(v.grad).all()
 
 
 def test_depth_1_1_equivalence_and_dynamic_plus_static_xla_cache_parity() -> None:

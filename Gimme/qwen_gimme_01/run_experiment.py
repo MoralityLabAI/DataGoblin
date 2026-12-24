@@ -154,10 +154,12 @@ def build_tiny_32layer_fixture(seed: int = 20261223) -> Qwen3_5ForCausalLM:
 
 
 def _cast_params_preserving_fp32_rope(backbone: Qwen3_5ForCausalLM, dtype: torch.dtype, device: torch.device) -> None:
-    """Cast floating parameters cleanly to `dtype` while keeping rotary_emb.inv_freq in FP32."""
-    for p in backbone.parameters():
-        if p.dtype != dtype and p.dtype.is_floating_point:
-            p.data = p.data.to(dtype=dtype)
+    """Cast floating parameters cleanly to `dtype` while keeping RoPE inv_freq & SSM A_log/norm in FP32."""
+    for name, p in backbone.named_parameters():
+        keep_fp32 = name.endswith("linear_attn.A_log") or name.endswith("linear_attn.norm.weight")
+        target = torch.float32 if keep_fp32 else dtype
+        if p.dtype != target and p.dtype.is_floating_point:
+            p.data = p.data.to(dtype=target)
     backbone.to(device=device)
     if hasattr(backbone.model, "rotary_emb"):
         rot = backbone.model.rotary_emb
@@ -1164,10 +1166,11 @@ def main(argv: list[str] | None = None) -> int:
                 log_every=args.log_every,
             )
             arm_train_receipts[arm] = tr
+            arm_nonfinite = tr["stop_reason"].startswith("early_stop_nonfinite")
             if tr["stop_reason"] != "completed_target_positions":
                 overall_stop_reason = f"{arm}:{tr['stop_reason']}"
 
-            if tokenizer is not None and dev_items and ho_items:
+            if (not arm_nonfinite) and tokenizer is not None and dev_items and ho_items:
                 dev_agg, dev_bpd = evaluate_task_panel(
                     model, tokenizer, dev_items, backend=backend, collect_bpd=not args.disable_diagnostics
                 )
