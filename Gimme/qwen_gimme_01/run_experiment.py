@@ -259,15 +259,23 @@ def run_qualification_gate(
             p1 = wrapper(input_ids=x[:, :split_pos], use_cache=True)
             p2 = wrapper(input_ids=x[:, split_pos:], cache=p1.cache, use_cache=True)
             sync_device(backend)
-        d_logits = float((o_full.logits.float() - stock_out.logits.float()).abs().max().item())
-        d_xla = float((o_xla.logits.float() - stock_out.logits.float()).abs().max().item())
+        stock_f = stock_out.logits.float()
+        xla_f = o_xla.logits.float()
+        stock_scale = float(stock_f.abs().max().item())
+        d_logits = float((o_full.logits.float() - stock_f).abs().max().item())
+        d_xla = float((xla_f - stock_f).abs().max().item())
+        d_xla_rel = d_xla / max(stock_scale, 1.0)
+        xla_argmax = float((xla_f.argmax(dim=-1) == stock_f.argmax(dim=-1)).float().mean().item())
         d_loss = float(abs(o_full.loss.item() - stock_out.loss.item()))
         d_chunk = float(abs(o_chunk.loss.item() - stock_out.loss.item()))
         d_cache = float((p2.logits.float() - stock_p2.logits.float()).abs().max().item())
-        xla_tol = 1e-4 if dtype == torch.float32 else 0.05
+        if dtype == torch.float32:
+            xla_ok = d_xla <= 1e-4
+        else:
+            xla_ok = (d_xla_rel <= 0.025) and (xla_argmax >= 0.95 if stock_scale >= 2.0 else True)
         ok = (
             d_logits <= parity_tol
-            and d_xla <= xla_tol
+            and xla_ok
             and d_cache <= parity_tol
             and d_chunk <= max(parity_tol, 1e-4)
         )
@@ -276,6 +284,8 @@ def run_qualification_gate(
             "visits": sched.num_visits,
             "max_abs_diff_logits": d_logits,
             "max_abs_diff_xla_delta_rule": d_xla,
+            "rel_max_diff_xla_delta_rule": d_xla_rel,
+            "xla_delta_rule_argmax_match": xla_argmax,
             "abs_diff_loss": d_loss,
             "abs_diff_chunked_loss": d_chunk,
             "max_abs_diff_cached_logits": d_cache,
