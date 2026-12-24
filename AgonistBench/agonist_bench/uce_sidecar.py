@@ -518,6 +518,45 @@ def build_bounded_concept_packet(
     return pkt
 
 
+_ARM_LEAK_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"\branked\s+by\b", re.IGNORECASE),
+    re.compile(r"\b(" + "|".join(re.escape(a) for a in SIDECAR_ARMS) + r")\b", re.IGNORECASE),
+)
+
+
+def assert_no_arm_label_leak(prompt_text: str) -> None:
+    """Block arm identifiers or `ranked by` labels from entering model-visible prompts."""
+    for pat in _ARM_LEAK_PATTERNS:
+        hit = pat.search(prompt_text)
+        if hit is not None:
+            raise ValueError(f"Model-visible prompt leaked arm label {hit.group(0)!r}; keep arm metadata receipt-only.")
+
+
+def render_model_visible_evidence_block(
+    ranked_docs_and_packets: Sequence[tuple[dict[str, Any], dict[str, Any]]],
+    *,
+    total_candidates: int,
+) -> str:
+    """Render an arm-blind evidence block for model-visible prompts (zero arm names, zero `ranked by`)."""
+    blocks: list[str] = []
+    for doc, pkt in ranked_docs_and_packets:
+        hdr = json.dumps(
+            {
+                "id": pkt["doc_id"],
+                "sha12": pkt["src_sha12"],
+                "off": pkt["offset"],
+                "dom": pkt["top_domain"],
+                "c": pkt["concepts"],
+                "cert": False,
+            },
+            separators=(",", ":"),
+        )
+        blocks.append(f"DOC {doc['doc_id']} | hint={hdr}\nTEXT: {doc['text']}")
+    text = f"EVIDENCE ({len(ranked_docs_and_packets)}/{total_candidates} shown):\n" + "\n---\n".join(blocks)
+    assert_no_arm_label_leak(text)
+    return text
+
+
 def audit_corpus_duplicates(docs: Sequence[dict[str, Any]], *, near_dup_hamming: int = 3) -> dict[str, Any]:
     """Audit exact, normalized-text, SimHash near-duplicate, and structural-key duplicates BEFORE generation."""
     exact_seen: dict[str, str] = {}

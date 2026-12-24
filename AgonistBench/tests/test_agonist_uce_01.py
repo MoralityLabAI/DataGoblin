@@ -25,11 +25,14 @@ from agonist_bench.theta_observer import (  # noqa: E402
 )
 from agonist_bench.uce_sidecar import (  # noqa: E402
     NON_CERTIFYING_FLAGS,
+    SIDECAR_ARMS,
     MatchedSidecarSuite,
+    assert_no_arm_label_leak,
     assert_non_certifying,
     audit_corpus_duplicates,
     build_bounded_concept_packet,
     build_sidecar_record,
+    render_model_visible_evidence_block,
     select_stratified_vs_uce_diversity,
 )
 
@@ -172,3 +175,31 @@ def test_theta_observer_is_strictly_read_only_and_within_family() -> None:
     assert audit["writes_enabled"] is False
     assert audit["in_decision_path"] is False
     assert audit["within_family_lopo"]["budget_arithmetic"]["status"] == "evaluated"
+
+
+def test_model_visible_evidence_block_strips_arm_labels() -> None:
+    doc = {"doc_id": "doc-1", "text": "Active GPU lease check passes."}
+    rec = build_sidecar_record(
+        doc_id="doc-1",
+        source_ref="unit://doc-1",
+        text=doc["text"],
+        concept_ids=[1, 2],
+        scores=[0.95, 0.80],
+        concept_labels=["lease", "gpu"],
+    )
+    rendered: dict[str, str] = {}
+    for arm in SIDECAR_ARMS:
+        pkt = build_bounded_concept_packet(
+            doc, rec, arm=arm, domain_probs={"systems_infra": 0.9, "data_custody": 0.1}
+        )
+        assert pkt["arm"] == arm  # receipt retains arm metadata
+        block = render_model_visible_evidence_block([(doc, pkt)], total_candidates=3)
+        assert_no_arm_label_leak(block)
+        rendered[arm] = block
+    # Identical rankings + identical concept payload must emit byte-for-byte identical prompts.
+    assert rendered["uce_continuous"] == rendered["fused_lexical_uce"]
+    assert rendered["tfidf"] == rendered["dense_gemma768"]
+    with pytest.raises(ValueError, match="leaked arm label"):
+        assert_no_arm_label_leak("EVIDENCE (3/5 shown, ranked by uce_continuous):")
+    with pytest.raises(ValueError, match="leaked arm label"):
+        assert_no_arm_label_leak('hint={"arm":"tfidf","id":"doc-1"}')
