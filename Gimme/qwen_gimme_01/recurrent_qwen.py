@@ -519,9 +519,11 @@ class RecurrentQwen35ForCausalLM(nn.Module):
             backbone.lm_head.weight = backbone.model.embed_tokens.weight
             backbone.tie_weights()
         if dtype is not None:
-            for p in backbone.parameters():
-                if p.dtype != dtype and p.dtype.is_floating_point:
-                    p.data = p.data.to(dtype=dtype)
+            for name, p in backbone.named_parameters():
+                keep_fp32 = name.endswith("linear_attn.A_log") or name.endswith("linear_attn.norm.weight")
+                target = torch.float32 if keep_fp32 else dtype
+                if p.dtype != target and p.dtype.is_floating_point:
+                    p.data = p.data.to(dtype=target)
         if hasattr(backbone.model, "rotary_emb"):
             rot = backbone.model.rotary_emb
             inv_freq, attn_scale = rot.compute_default_rope_parameters(text_cfg, device="cpu")
