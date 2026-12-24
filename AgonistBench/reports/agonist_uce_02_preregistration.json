@@ -1,0 +1,56 @@
+{
+  "schema": "datagoblin.agonist_uce_02.preregistration.v1",
+  "evalmath_rlea01_ref": "MoralityLabAI/EvalMath@8d151cae012dcb8a763577cd3c2b75d9b5baa001",
+  "evalmath_pr148_ref": "MoralityLabAI/EvalMath@3f79deadc4aa94baecdbb49031e701ca63289d19",
+  "arms": [
+    "incumbent",
+    "tfidf",
+    "dense_gemma768",
+    "dense_plus_uce_annot",
+    "dense_plus_size_match_ctrl"
+  ],
+  "primary_contrasts": [
+    "dense_gemma768_vs_incumbent",
+    "dense_gemma768_vs_tfidf",
+    "dense_plus_uce_annot_vs_dense_gemma768",
+    "dense_plus_uce_annot_vs_dense_plus_size_match_ctrl"
+  ],
+  "practical_effect_threshold_pp": 5.0,
+  "multiplicity_correction": "holm_bonferroni",
+  "family_wise_alpha": 0.05,
+  "worker_model_frozen": "nanbeige-4.3-3b-int8-base + dataogre_nanbeige_lora_v3.pt",
+  "decoding_frozen": {
+    "temperature": 0.0,
+    "max_new_tokens": 160,
+    "repair_limit": 1,
+    "token_ceiling": 1200
+  },
+  "top_k_evidence": 3,
+  "split_counts_planned": {
+    "train": 60,
+    "cal": 30,
+    "dev": 36,
+    "confirmation": 60
+  },
+  "preflight_checks": {
+    "good_ok": true,
+    "deterministic_replay_ok": true,
+    "valid_alt_dup_swap_ok": true,
+    "gate_zero_zeroes_reward": true,
+    "bad_pos_count": 8,
+    "bad_pos_all_rejected": true,
+    "missing_evidence_abstain_ok": true,
+    "split_disjoint": true,
+    "uce01_disjoint": true,
+    "deterministic_gate_clean": true
+  },
+  "hashes": {
+    "verifier_sha256": "7ab00e229b4c408e2712d0f683d6fcdcad4984604fc48a75a5ebf1dacdca22fe",
+    "gate_sha256": "60b429c610173499ec7bc5a2aef1f97279ab6b7a4d7e4b1fe19adea2516ff44b",
+    "split_registry_sha256": "bdf6d50936915fa6b29c1f9e82bd8775dd1d7cd38140abc9699245a4aa2f869f",
+    "reward_definition_sha256": "babd934c18091b2a4f979628b49305b9abb2b24205927a3465d1139a0eb29e2e",
+    "open_roots_sha256": "3863baedcd4bbbcbcc593f1ec1f2fed1b7d998640062057aa66c5b8d473eec86"
+  },
+  "all_passed": true,
+  "captured_utc": "2026-12-24T02:39:55Z"
+}

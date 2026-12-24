@@ -1,0 +1,22 @@
+{
+  "schema": "datagoblin.agonist_uce_02.neutral_incumbent_retrieval.v1",
+  "reason": "Original incumbent took doc_id-sorted gate output (-c1/-c2 before -x1..-x5), causing artificial 100% oracle order.",
+  "order_rule": "sha256('neutral-inc|' + doc_id)",
+  "retrieval_only": {
+    "dev": {
+      "n_non_abstain": 30,
+      "exact_all_gold_in_top3": 0.2333,
+      "all_gold_hits": 7,
+      "mean_gold_recall_at_3": 0.5,
+      "mrr": 0.4556
+    },
+    "confirmation": {
+      "n_non_abstain": 48,
+      "exact_all_gold_in_top3": 0.0833,
+      "all_gold_hits": 4,
+      "mean_gold_recall_at_3": 0.4062,
+      "mrr": 0.5243
+    }
+  },
+  "downstream_worker_eval_status": "not_run_due_to_gpu_queue_pressure_amendment_script_ready"
+}

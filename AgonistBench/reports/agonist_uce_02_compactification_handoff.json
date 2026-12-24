@@ -1,0 +1,53 @@
+{
+  "schema": "datagoblin.agonist_uce_02.compactification_bench_handoff.v1",
+  "target_upstream_schema": "compactification_bench.v1.0 (MoralityLabAI/Compactification-Theory@ac8b9a91)",
+  "captured_utc": "2026-12-24T22:13:24Z",
+  "hardware_profile_measured": {
+    "gpu_model": "NVIDIA GeForce RTX 5080 Laptop GPU",
+    "vram_bytes": 16780361728,
+    "cuda_version": "12.8",
+    "serving_runtime": "pytorch_eager_int8_weight_linear_kv_cache",
+    "kernel_backend": "torch_int8_rowwise_dequant_linear"
+  },
+  "measured_fields": {
+    "worker_adapter_sha256": "12d9828a1b7aee4fd55156c67d08d6ce35c1d2cd9d87e0df4b205577a9d99971",
+    "peak_allocated_gpu_bytes": 7570194432,
+    "host_rss_bytes": 994154905,
+    "uce_cpu_embed_p50_ms": 224.171,
+    "uce_cpu_embed_p95_ms": 2460.717,
+    "handoff_gate_mcp_retrieval_native": {
+      "dense_gemma768_all_gold_top3": 0.6875,
+      "incumbent_all_gold_top3_invalidated_doc_id_sort": 1.0,
+      "incumbent_neutral_sha256_all_gold_top3_retrieval_only": 0.0833,
+      "dense_gemma768_task_complete_rate": 0.7333,
+      "dense_gemma768_false_accept_rate": 0.1167,
+      "dense_gemma768_correct_abstain_rate": 1.0,
+      "dense_gemma768_e2e_p95_ms": 10669.41,
+      "post_gate_ineligible_leaked": 0
+    },
+    "handoff_gate_agonist_native": {
+      "bpd_vs_logit_margin_delta_auroc": 0.0122,
+      "bpd_vs_logit_margin_delta_brier": -0.0277,
+      "bpd_validated_over_cheap": false
+    },
+    "handoff_gate_annotation_native": {
+      "domain_macro_f1_confirmation": {
+        "tfidf": 1.0,
+        "dense_gemma768": 1.0,
+        "uce_continuous": 1.0
+      }
+    }
+  },
+  "missing_fields_not_invented": [
+    "artifacts.teacher_ref.weights_sha256 (full BF16 base checkpoint digest not hashed during UCE-02)",
+    "artifacts.candidate_ref.weights_sha256 (no new compactified checkpoint produced; DataOrc v3 frozen)",
+    "byte_ledger.symbolic_code_zstd_bytes (canonical zstd -19 ledger N/A; no Track B cyborg compiled)",
+    "byte_ledger.weights_bytes / sparse_indices_bytes / codebooks_bytes / adapters_bytes (exact serialized breakdown not measured)",
+    "serving_telemetry.batch_1 / batched_concurrency (GEMV/GEMM decode tok/s speedup vs matched teacher not benchmarked)",
+    "matched_budget_baselines (scratch_small, kl_distilled, native_ptq not run in UCE-02)",
+    "track_metrics.track_b / track_c (OOD visit-compiled cyborg & depth extrapolation N/A)",
+    "track_metrics.track_d.sentinel_* (aidanbench, clbench, oolong, rewardbench not executed)",
+    "handoff_gates.looped_constellation_native (multi-resident packing & host_swap_bytes N/A)",
+    "pareto_scoring / verdict (requires complete dual-plane density + serving baselines)"
+  ]
+}

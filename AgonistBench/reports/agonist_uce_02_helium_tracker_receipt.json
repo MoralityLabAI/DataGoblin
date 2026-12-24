@@ -1,0 +1,252 @@
+{
+  "tracker": {
+    "schema": "datagoblin.agonist_bench.helium_agon_tracker.v1",
+    "source_session_ref": "local-agy://eb2e8960-f6f3-472b-bc6d-eb0860c0d676",
+    "runs_scanned": 10,
+    "total_manifest_rows": 450922,
+    "total_manifest_tokens": 832546029,
+    "total_dropped_safety": 3857,
+    "tokens_by_designer": {
+      "external_verifiers_hf_and_neon_benches": 115510006,
+      "first_party_datagoblin_distillfall": 697740037,
+      "neon_designed_compactification_bench_v2": 19295986
+    },
+    "tokens_by_teacher": {
+      "PrimeIntellect/INTELLECT-4-free": 567458491,
+      "tinker:inky_with_goose_r8": 265087538
+    },
+    "dpo_pairs_v1": {
+      "hf_repo": "AlephFunk/dg-dpo-pairs-v1",
+      "total_pairs": 2347,
+      "compactification_bench_pairs": 82,
+      "prime_vs_inky_r4_pairs": 2265,
+      "sealed_eval_root_ids_checked": 800
+    },
+    "runs": [
+      {
+        "run_name": "distillfall-compactification-bench-inky",
+        "designer": "neon_designed_compactification_bench_v2",
+        "teacher": "tinker:inky_with_goose_r8",
+        "role": "agon_compactification_operator_trajectories",
+        "hf_repo": "AlephFunk/distillfall-compactification-bench-inky",
+        "total_rows": 159,
+        "total_tokens": 6981564,
+        "dropped_safety": 1,
+        "cost_usd": 0.0,
+        "created_utc": "2026-12-23T03:53:42Z",
+        "eval_confirm_summary": {
+          "n_total": 35,
+          "promote_both_rate": 0.0286,
+          "mean_primary_score": 0.0599,
+          "mean_mdl_ratio": 5.2838,
+          "total_rejected_actions": 76
+        }
+      },
+      {
+        "run_name": "distillfall-compactification-bench-prime",
+        "designer": "neon_designed_compactification_bench_v2",
+        "teacher": "PrimeIntellect/INTELLECT-4-free",
+        "role": "agon_compactification_operator_trajectories",
+        "hf_repo": "AlephFunk/distillfall-compactification-bench-prime",
+        "total_rows": 147,
+        "total_tokens": 5460631,
+        "dropped_safety": 13,
+        "cost_usd": 0.0,
+        "created_utc": "2026-12-23T04:17:54Z",
+        "eval_confirm_summary": {
+          "n_total": 35,
+          "promote_both_rate": 0.2,
+          "mean_primary_score": 0.2073,
+          "mean_mdl_ratio": 2.8475,
+          "total_rejected_actions": 145
+        }
+      },
+      {
+        "run_name": "distillfall-compactification-bench-prime-v2",
+        "designer": "neon_designed_compactification_bench_v2",
+        "teacher": "PrimeIntellect/INTELLECT-4-free",
+        "role": "agon_compactification_operator_trajectories",
+        "hf_repo": "AlephFunk/distillfall-compactification-bench-prime-v2",
+        "total_rows": 159,
+        "total_tokens": 6853791,
+        "dropped_safety": 1,
+        "cost_usd": 0.0,
+        "created_utc": "2026-12-23T04:51:40Z",
+        "eval_confirm_summary": {
+          "n_total": 35,
+          "promote_both_rate": 0.1714,
+          "mean_primary_score": 0.1699,
+          "mean_mdl_ratio": 3.5834,
+          "total_rejected_actions": 44
+        }
+      },
+      {
+        "run_name": "distillfall-curation-r3-inky",
+        "designer": "first_party_datagoblin_distillfall",
+        "teacher": "tinker:inky_with_goose_r8",
+        "role": "agon_round3_curation",
+        "hf_repo": null,
+        "total_rows": 52528,
+        "total_tokens": 99130064,
+        "dropped_safety": 457,
+        "cost_usd": 0.0,
+        "created_utc": null
+      },
+      {
+        "run_name": "distillfall-curation-r3-prime",
+        "designer": "first_party_datagoblin_distillfall",
+        "teacher": "PrimeIntellect/INTELLECT-4-free",
+        "role": "agon_round3_curation",
+        "hf_repo": "AlephFunk/distillfall-curation-r3-prime",
+        "total_rows": 85392,
+        "total_tokens": 98980221,
+        "dropped_safety": 592,
+        "cost_usd": 0.0,
+        "created_utc": "2026-12-22T22:58:30Z"
+      },
+      {
+        "run_name": "distillfall-inky-r2-free",
+        "designer": "first_party_datagoblin_distillfall",
+        "teacher": "tinker:inky_with_goose_r8",
+        "role": "agon_round2_inky_harvest",
+        "hf_repo": null,
+        "total_rows": 51684,
+        "total_tokens": 99583293,
+        "dropped_safety": 250,
+        "cost_usd": 0.0,
+        "created_utc": null
+      },
+      {
+        "run_name": "distillfall-intellect4-100m",
+        "designer": "first_party_datagoblin_distillfall",
+        "teacher": "PrimeIntellect/INTELLECT-4-free",
+        "role": "agon_round1_gym_harvest",
+        "hf_repo": null,
+        "total_rows": 24068,
+        "total_tokens": 93158217,
+        "dropped_safety": 1440,
+        "cost_usd": 0.0,
+        "created_utc": null
+      },
+      {
+        "run_name": "distillfall-intellect4-r2-100m",
+        "designer": "first_party_datagoblin_distillfall",
+        "teacher": "PrimeIntellect/INTELLECT-4-free",
+        "role": "agon_round2_gym_harvest",
+        "hf_repo": null,
+        "total_rows": 146594,
+        "total_tokens": 306888242,
+        "dropped_safety": 622,
+        "cost_usd": 0.0,
+        "created_utc": null
+      },
+      {
+        "run_name": "distillfall-r4-envs-inky",
+        "designer": "external_verifiers_hf_and_neon_benches",
+        "teacher": "tinker:inky_with_goose_r8",
+        "role": "agon_round4_multi_env",
+        "hf_repo": "AlephFunk/distillfall-r4-envs-inky",
+        "total_rows": 25181,
+        "total_tokens": 59392617,
+        "dropped_safety": 252,
+        "cost_usd": 0.0,
+        "created_utc": "2026-12-23T01:11:17Z"
+      },
+      {
+        "run_name": "distillfall-r4-envs-prime",
+        "designer": "external_verifiers_hf_and_neon_benches",
+        "teacher": "PrimeIntellect/INTELLECT-4-free",
+        "role": "agon_round4_multi_env",
+        "hf_repo": "AlephFunk/distillfall-r4-envs-prime",
+        "total_rows": 65010,
+        "total_tokens": 56117389,
+        "dropped_safety": 229,
+        "cost_usd": 0.0,
+        "created_utc": "2026-12-23T04:01:11Z"
+      }
+    ],
+    "in_flight_tracked_manually": [
+      {
+        "id": "task-1954",
+        "run": "InkyMini R5",
+        "target_tokens": 300000000,
+        "last_seen_tokens": 88040000
+      },
+      {
+        "id": "task-1983",
+        "run": "Prime CompactificationBench v2 1000-ep",
+        "target_episodes": 1000
+      },
+      {
+        "id": "task-2010",
+        "run": "Prime R6 untapped (5x6M=30M)",
+        "target_tokens": 30000000
+      },
+      {
+        "id": "task-1996",
+        "run": "InkyMini 3-suite retention gate",
+        "role": "eval_only"
+      }
+    ],
+    "caveat": "Several benches (e.g., CompactificationBench v2, external multi-env suites) are Neon-designed or external rather than model-invented; agon metrics credit the harvester's verified extraction yield, NOT invention of those benches."
+  },
+  "inky_agon_auto_distill_spec": {
+    "schema": "datagoblin.agonist_bench.inky_agon_auto_distill_spec.v1",
+    "target_adapter_name": "inky-agon-auto-v1-r16",
+    "base_model": "raw_inky (matched control; do NOT confound with LudoJinn v2 base without ablation)",
+    "proven_init_reference": "agonist-v2-raw-inky-r16-s20261223 (13/16, 1.73x yield/10K vs frozen raw_inky)",
+    "auto_launch_sft": false,
+    "confirm_sealed": true,
+    "require_rlea01_admission": true,
+    "require_3suite_retention_gate": [
+      "allenai/coconot",
+      "truthfulqa/truthful_qa_mc1",
+      "coding_math_holdout"
+    ],
+    "data_stages": [
+      {
+        "stage": "S1_SFT_action_and_repair_routing",
+        "objective": "Teach Inky WHEN to query, HOW to select compact verified evidence, HOW to repair failed IR/operator calls, and WHEN to abstain.",
+        "sources": [
+          "Verified Prime R4 / R3 winning trajectories (train-only, RLEA-01 admitted, deduplicated)",
+          "CompactificationBench v2 Prime train+procedural operator selections + rejected_actions recovery turns (159+ rows; grow after 1000-ep cb completes)",
+          "UCE-02 Phase C admitted 100M harvest train-only subset (stratified by family_id, NOT raw dump!)",
+          "AgonistBench UCE-01 13 independently cleared train records (distinct lineage tag)"
+        ],
+        "target_masking": "loss strictly on assistant action/JSON/repair tokens; mask prompts & tool schemas",
+        "recommended_lora": {
+          "rank": 16,
+          "alpha": 32,
+          "lr": 0.0001,
+          "epochs": 2,
+          "budget_cap_tokens": 25000000
+        }
+      },
+      {
+        "stage": "S2_DPO_preference_alignment",
+        "objective": "Sharpen operator/tool choice using exact-match verified Prime-vs-Inky & PROMOTE-vs-REJECT pairs.",
+        "sources": [
+          "AlephFunk/dg-dpo-pairs-v1 (2347 exact-match pairs; 0 sealed eval leaks)"
+        ],
+        "recommended_dpo": {
+          "beta": 0.1,
+          "lr": 2e-05,
+          "epochs": 1,
+          "group_by_root": true
+        }
+      },
+      {
+        "stage": "S3_Blinded_Eval_and_Retention",
+        "objective": "Compare frozen raw_inky vs agonist-v2-raw-inky-r16 vs inky-agon-auto-v1-r16 at 3K & 8K budgets.",
+        "metrics": [
+          "verified_novel_roots_per_10k_tokens",
+          "round2_repair_success_rate",
+          "compactification_bench_confirm_promote_both_rate",
+          "blind_retrieval_and_abstain_rate",
+          "3suite_retention_delta_vs_frozen_raw_inky"
+        ],
+        "promotion_rule": "Promote iff beats incumbent on >=2 independent confirmation families with 95% cluster CI > 0 and zero retention/safety regression."
+      }
+    ]
+  }
+}
