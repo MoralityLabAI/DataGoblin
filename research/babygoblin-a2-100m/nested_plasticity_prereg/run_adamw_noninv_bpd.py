@@ -261,32 +261,35 @@ def run_cell(
             pg["lr"] = pg["base_lr"] * pg["base_mult"] * mult
         opt.zero_grad(set_to_none=True)
 
-        batch_ce = torch.zeros((), dtype=torch.float32, device=device)
-        batch_tr = torch.zeros((), dtype=torch.float32, device=device)
+        batch_ce_val = 0.0
+        batch_tr_val = 0.0
+        inv_bs = 1.0 / len(idxs)
         for k in idxs:
             it = fit_items[k]
             p_ids = tok(it.prompt, add_special_tokens=False)["input_ids"]
             c_ids = tok(it.gold_json + "<|im_end|>", add_special_tokens=False)["input_ids"]
             full = torch.tensor(p_ids + c_ids, dtype=torch.long, device=device)[None]
-            lg, cap = model(full, grad_ckpt=False, collect_visits=traj_visits if traj_visits else None)
+            lg, cap = model(full, grad_ckpt=True, collect_visits=traj_visits if traj_visits else None)
             p_len = len(p_ids)
             ce_i = F.cross_entropy(lg[0, p_len - 1:-1, :].float(), full[0, p_len:], reduction="mean")
-            batch_ce = batch_ce + ce_i / len(idxs)
+            loss_i = ce_i
+            batch_ce_val += float(ce_i.detach().cpu()) * inv_bs
             if traj_visits:
                 tr_i = torch.zeros((), dtype=torch.float32, device=device)
                 for v in traj_visits:
                     ref_h = init_traj[k][v].to(device, dtype=torch.float32)
                     cur_h = cap[v][0, p_len - 1, :].float()
                     tr_i = tr_i + (1.0 - F.cosine_similarity(cur_h[None], ref_h[None]).squeeze()) / len(traj_visits)
-                batch_tr = batch_tr + tr_i / len(idxs)
+                loss_i = loss_i + traj_lambda * tr_i
+                batch_tr_val += float(tr_i.detach().cpu()) * inv_bs
+            # Backprop per item to avoid pinning all 8 full computation graphs in VRAM!
+            (loss_i * inv_bs).backward()
 
-        loss = batch_ce + (traj_lambda * batch_tr if traj_visits else 0.0)
-        loss.backward()
         torch.nn.utils.clip_grad_norm_(trainable, 1.0)
         opt.step()
-        ce_hist.append(float(batch_ce.detach().cpu()))
+        ce_hist.append(batch_ce_val)
         if traj_visits:
-            traj_hist.append(float(batch_tr.detach().cpu()))
+            traj_hist.append(batch_tr_val)
 
     train_wall_s = round(time.monotonic() - t0, 2)
     peak_gb = round(torch.cuda.max_memory_allocated(device) / 1e9, 3)
@@ -294,7 +297,7 @@ def run_cell(
         hook_handle.remove()
 
     # Eval on ALL developmental axes!
-    dev_bpd = eval_bpd_suite_diagnostics(model, dev_items, tok, device, do_greedy=True, max_new_tokens=20, collect_floodgates=True, batch_greedy=32)
+    dev_bpd = eval_bpd_suite_diagnostics(model, dev_items, tok, device, do_greedy=True, max_new_tokens=20, collect_floodgates=True, batch_greedy=16)
     dev_bpd.pop("_per_item_em", None)
     ret_cd = eval_npz_split(model, DATA_DIR / "exp1_retention_cooldown.npz", tok, device, batch_size=2, max_packs=16)
     ret_dp = score_exact_dev_panel(model, tok, device, max_records_per_lane=24)

@@ -136,7 +136,7 @@ def fit_bpd_visit_atlas(arch: str, ldir: Path, fit_items: list[bpd_tasks.TaskIte
     return atlas
 
 
-def compute_ce_loss_with_aux(
+def backward_ce_loss_with_aux(
     model,
     arm: str,
     aux_head: nn.Linear | None,
@@ -146,24 +146,23 @@ def compute_ce_loss_with_aux(
     device: torch.device,
     *,
     aux_weight: float = 0.25,
-) -> tuple[torch.Tensor, float, float]:
-    """Exact shifted terminal JSON CE + optional norm-matched intermediate-state auxiliary probe CE."""
+) -> tuple[float, float]:
+    """Exact shifted terminal JSON CE + optional aux probe CE, accumulated per item to avoid pinning batch graphs."""
     ce_sum = 0.0
     aux_sum = 0.0
-    tot_ce = torch.zeros((), dtype=torch.float32, device=device)
-    tot_aux = torch.zeros((), dtype=torch.float32, device=device)
     n = len(batch_items)
+    inv_n = 1.0 / n
     want = active_visits if (aux_head is not None and active_visits) else None
 
     for it in batch_items:
         full_ids, p_len = encode_sft_item(tok, it)
         inp = torch.tensor(full_ids, dtype=torch.long, device=device)[None]
-        logits, cap = model(inp, grad_ckpt=False, collect_visits=want)
+        logits, cap = model(inp, grad_ckpt=True, collect_visits=want)
         # Terminal completion CE only
         sl = logits[0, p_len - 1:-1, :].float()
         st = inp[0, p_len:]
         ce_i = F.cross_entropy(sl, st, reduction="mean")
-        tot_ce = tot_ce + ce_i / n
+        loss_i = ce_i
         ce_sum += float(ce_i.detach().cpu())
 
         if aux_head is not None and want:
@@ -172,14 +171,12 @@ def compute_ce_loss_with_aux(
             for v in want:
                 hv = cap[v][0, p_len - 1:p_len, :].float()
                 a_i = a_i + F.cross_entropy(aux_head(hv), lbl) / len(want)
-            tot_aux = tot_aux + a_i / n
+            loss_i = loss_i + aux_weight * a_i
             aux_sum += float(a_i.detach().cpu())
 
-    if aux_head is not None and want:
-        loss = tot_ce + aux_weight * tot_aux
-    else:
-        loss = tot_ce
-    return loss, ce_sum / n, aux_sum / n
+        (loss_i * inv_n).backward()
+
+    return ce_sum / n, aux_sum / n
 
 
 def run_ce_cell(
@@ -260,8 +257,7 @@ def run_ce_cell(
         opt.param_groups[1]["lr"] = 1.0e-3 * mult
         opt.zero_grad(set_to_none=True)
         batch_items = [fit_items[k] for k in idxs]
-        loss, ce_v, aux_v = compute_ce_loss_with_aux(model, arm, aux_head, active_visits, batch_items, tok, device)
-        loss.backward()
+        ce_v, aux_v = backward_ce_loss_with_aux(model, arm, aux_head, active_visits, batch_items, tok, device)
         torch.nn.utils.clip_grad_norm_(trainable, 1.0)
         opt.step()
         ce_hist.append(ce_v)

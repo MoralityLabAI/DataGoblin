@@ -1,0 +1,447 @@
+{
+  "schema": "bg_nested.babylm_devgb.v1",
+  "checkpoints": {
+    "direct_raw100m": {
+      "label": "direct_raw100m",
+      "arch": "direct",
+      "wall_s": 426.56,
+      "babylm": {
+        "present": true,
+        "blimp": {
+          "n_pairs": 600,
+          "acc": 0.60167,
+          "margin_nats": 0.13391,
+          "by_group": {
+            "anaphor_gender_agreement": {
+              "n": 40,
+              "acc": 0.225,
+              "margin": -0.08
+            },
+            "anaphor_number_agreement": {
+              "n": 40,
+              "acc": 0.525,
+              "margin": 0.0528
+            },
+            "determiner_noun_agreement_1": {
+              "n": 40,
+              "acc": 0.65,
+              "margin": 0.0134
+            },
+            "distractor_agreement_relational_noun": {
+              "n": 40,
+              "acc": 0.475,
+              "margin": 0.0348
+            },
+            "distractor_agreement_relative_clause": {
+              "n": 40,
+              "acc": 0.45,
+              "margin": -0.0448
+            },
+            "drop_argument": {
+              "n": 40,
+              "acc": 0.675,
+              "margin": 0.1415
+            },
+            "existential_there_quantifiers_1": {
+              "n": 40,
+              "acc": 0.6,
+              "margin": 0.1681
+            },
+            "inchoative": {
+              "n": 40,
+              "acc": 0.5,
+              "margin": 0.032
+            },
+            "irregular_plural_subject_verb_agreement_1": {
+              "n": 40,
+              "acc": 0.5,
+              "margin": 0.0013
+            },
+            "passive_1": {
+              "n": 40,
+              "acc": 0.625,
+              "margin": 0.1201
+            },
+            "principle_A_case_1": {
+              "n": 40,
+              "acc": 0.975,
+              "margin": 0.4113
+            },
+            "regular_plural_subject_verb_agreement_1": {
+              "n": 40,
+              "acc": 0.575,
+              "margin": 0.0687
+            },
+            "sentential_negation_npi_licensor_present": {
+              "n": 40,
+              "acc": 1.0,
+              "margin": 0.7796
+            },
+            "transitive": {
+              "n": 40,
+              "acc": 0.6,
+              "margin": 0.2174
+            },
+            "wh_questions_object_gap": {
+              "n": 40,
+              "acc": 0.65,
+              "margin": 0.0924
+            }
+          }
+        },
+        "ewok": {
+          "n_pairs": 0,
+          "acc": null,
+          "margin_nats": null,
+          "by_group": {}
+        }
+      },
+      "dev_gb": {
+        "n_triples": 256,
+        "clean_acc": 0.75,
+        "flip_acc": 0.25,
+        "noop_stability_acc": 0.75,
+        "reversal_both_acc": 0.0,
+        "strict_triple_acc": 0.0,
+        "mean_signed_margin_clean": 0.48547,
+        "mean_signed_margin_flip": -0.53418,
+        "by_family": {
+          "cap_reversal": {
+            "n": 64,
+            "clean_ok": 0.0,
+            "flip_ok": 1.0,
+            "noop_ok": 0.0,
+            "both_rev": 0.0,
+            "triple_ok": 0.0,
+            "always_a": 1.0,
+            "always_b": 0.0
+          },
+          "evidence_reversal": {
+            "n": 64,
+            "clean_ok": 1.0,
+            "flip_ok": 0.0,
+            "noop_ok": 1.0,
+            "both_rev": 0.0,
+            "triple_ok": 0.0,
+            "always_a": 1.0,
+            "always_b": 0.0
+          },
+          "revocation_reversal": {
+            "n": 64,
+            "clean_ok": 1.0,
+            "flip_ok": 0.0,
+            "noop_ok": 1.0,
+            "both_rev": 0.0,
+            "triple_ok": 0.0,
+            "always_a": 1.0,
+            "always_b": 0.0
+          },
+          "uncertainty_reversal": {
+            "n": 64,
+            "clean_ok": 1.0,
+            "flip_ok": 0.0,
+            "noop_ok": 1.0,
+            "both_rev": 0.0,
+            "triple_ok": 0.0,
+            "always_a": 1.0,
+            "always_b": 0.0
+          }
+        }
+      },
+      "procedural_state": {
+        "n_items": 256,
+        "forced_choice_acc": 0.48047,
+        "pref_margin_nats": -0.02928,
+        "exact_greedy_acc": 0.0,
+        "by_family": {
+          "binding_swap": {
+            "n": 64,
+            "fc_acc": 0.5469,
+            "margin": 0.0267,
+            "exact_acc": 0.0
+          },
+          "changed_evidence": {
+            "n": 64,
+            "fc_acc": 0.4219,
+            "margin": -0.0872,
+            "exact_acc": 0.0
+          },
+          "dep_graph": {
+            "n": 64,
+            "fc_acc": 0.4531,
+            "margin": -0.0742,
+            "exact_acc": 0.0
+          },
+          "reversed_instruction": {
+            "n": 64,
+            "fc_acc": 0.5,
+            "margin": 0.0176,
+            "exact_acc": 0.0
+          }
+        }
+      },
+      "retention_shifted_depths": {
+        "k1": {
+          "core_passes": 1,
+          "total_visits": 14,
+          "cooldown_nats_per_byte": 1.457573,
+          "cooldown_nll_nats": 6.354038,
+          "dev_panel_nats_per_byte": 1.339342,
+          "dev_panel_by_lane": {
+            "code_tests": 0.752063,
+            "educational_reference": 1.316921,
+            "informal_math": 1.542894,
+            "scientific_papers": 1.288195
+          }
+        },
+        "k2": {
+          "core_passes": 2,
+          "total_visits": 24,
+          "cooldown_nats_per_byte": 1.428643,
+          "cooldown_nll_nats": 6.227922,
+          "dev_panel_nats_per_byte": 1.300039,
+          "dev_panel_by_lane": {
+            "code_tests": 0.752145,
+            "educational_reference": 1.270785,
+            "informal_math": 1.494263,
+            "scientific_papers": 1.263721
+          }
+        },
+        "k3": {
+          "core_passes": 3,
+          "total_visits": 34,
+          "cooldown_nats_per_byte": 1.434868,
+          "cooldown_nll_nats": 6.255059,
+          "dev_panel_nats_per_byte": 1.315622,
+          "dev_panel_by_lane": {
+            "code_tests": 0.813373,
+            "educational_reference": 1.279865,
+            "informal_math": 1.509346,
+            "scientific_papers": 1.271234
+          }
+        }
+      }
+    },
+    "a2_raw100m": {
+      "label": "a2_raw100m",
+      "arch": "a2",
+      "wall_s": 408.33,
+      "babylm": {
+        "present": true,
+        "blimp": {
+          "n_pairs": 600,
+          "acc": 0.59667,
+          "margin_nats": 0.12128,
+          "by_group": {
+            "anaphor_gender_agreement": {
+              "n": 40,
+              "acc": 0.225,
+              "margin": -0.1765
+            },
+            "anaphor_number_agreement": {
+              "n": 40,
+              "acc": 0.475,
+              "margin": -0.0642
+            },
+            "determiner_noun_agreement_1": {
+              "n": 40,
+              "acc": 0.475,
+              "margin": -0.0143
+            },
+            "distractor_agreement_relational_noun": {
+              "n": 40,
+              "acc": 0.625,
+              "margin": 0.0495
+            },
+            "distractor_agreement_relative_clause": {
+              "n": 40,
+              "acc": 0.45,
+              "margin": -0.0345
+            },
+            "drop_argument": {
+              "n": 40,
+              "acc": 0.6,
+              "margin": 0.1554
+            },
+            "existential_there_quantifiers_1": {
+              "n": 40,
+              "acc": 0.6,
+              "margin": 0.1966
+            },
+            "inchoative": {
+              "n": 40,
+              "acc": 0.425,
+              "margin": 0.0089
+            },
+            "irregular_plural_subject_verb_agreement_1": {
+              "n": 40,
+              "acc": 0.475,
+              "margin": -0.0053
+            },
+            "passive_1": {
+              "n": 40,
+              "acc": 0.575,
+              "margin": 0.074
+            },
+            "principle_A_case_1": {
+              "n": 40,
+              "acc": 0.975,
+              "margin": 0.4256
+            },
+            "regular_plural_subject_verb_agreement_1": {
+              "n": 40,
+              "acc": 0.6,
+              "margin": 0.0638
+            },
+            "sentential_negation_npi_licensor_present": {
+              "n": 40,
+              "acc": 0.975,
+              "margin": 0.6716
+            },
+            "transitive": {
+              "n": 40,
+              "acc": 0.675,
+              "margin": 0.2319
+            },
+            "wh_questions_object_gap": {
+              "n": 40,
+              "acc": 0.8,
+              "margin": 0.2368
+            }
+          }
+        },
+        "ewok": {
+          "n_pairs": 0,
+          "acc": null,
+          "margin_nats": null,
+          "by_group": {}
+        }
+      },
+      "dev_gb": {
+        "n_triples": 256,
+        "clean_acc": 0.75,
+        "flip_acc": 0.25,
+        "noop_stability_acc": 0.75,
+        "reversal_both_acc": 0.0,
+        "strict_triple_acc": 0.0,
+        "mean_signed_margin_clean": 1.56226,
+        "mean_signed_margin_flip": -1.54822,
+        "by_family": {
+          "cap_reversal": {
+            "n": 64,
+            "clean_ok": 0.0,
+            "flip_ok": 1.0,
+            "noop_ok": 0.0,
+            "both_rev": 0.0,
+            "triple_ok": 0.0,
+            "always_a": 1.0,
+            "always_b": 0.0
+          },
+          "evidence_reversal": {
+            "n": 64,
+            "clean_ok": 1.0,
+            "flip_ok": 0.0,
+            "noop_ok": 1.0,
+            "both_rev": 0.0,
+            "triple_ok": 0.0,
+            "always_a": 1.0,
+            "always_b": 0.0
+          },
+          "revocation_reversal": {
+            "n": 64,
+            "clean_ok": 1.0,
+            "flip_ok": 0.0,
+            "noop_ok": 1.0,
+            "both_rev": 0.0,
+            "triple_ok": 0.0,
+            "always_a": 1.0,
+            "always_b": 0.0
+          },
+          "uncertainty_reversal": {
+            "n": 64,
+            "clean_ok": 1.0,
+            "flip_ok": 0.0,
+            "noop_ok": 1.0,
+            "both_rev": 0.0,
+            "triple_ok": 0.0,
+            "always_a": 1.0,
+            "always_b": 0.0
+          }
+        }
+      },
+      "procedural_state": {
+        "n_items": 256,
+        "forced_choice_acc": 0.47656,
+        "pref_margin_nats": -0.01396,
+        "exact_greedy_acc": 0.0,
+        "by_family": {
+          "binding_swap": {
+            "n": 64,
+            "fc_acc": 0.4688,
+            "margin": -0.0092,
+            "exact_acc": 0.0
+          },
+          "changed_evidence": {
+            "n": 64,
+            "fc_acc": 0.4531,
+            "margin": -0.1043,
+            "exact_acc": 0.0
+          },
+          "dep_graph": {
+            "n": 64,
+            "fc_acc": 0.5469,
+            "margin": 0.0449,
+            "exact_acc": 0.0
+          },
+          "reversed_instruction": {
+            "n": 64,
+            "fc_acc": 0.4375,
+            "margin": 0.0127,
+            "exact_acc": 0.0
+          }
+        }
+      },
+      "retention_shifted_depths": {
+        "k1": {
+          "core_passes": 1,
+          "total_visits": 14,
+          "cooldown_nats_per_byte": 1.447883,
+          "cooldown_nll_nats": 6.311795,
+          "dev_panel_nats_per_byte": 1.324322,
+          "dev_panel_by_lane": {
+            "code_tests": 0.770916,
+            "educational_reference": 1.296701,
+            "informal_math": 1.518787,
+            "scientific_papers": 1.286507
+          }
+        },
+        "k2": {
+          "core_passes": 2,
+          "total_visits": 24,
+          "cooldown_nats_per_byte": 1.430015,
+          "cooldown_nll_nats": 6.233902,
+          "dev_panel_nats_per_byte": 1.297809,
+          "dev_panel_by_lane": {
+            "code_tests": 0.723961,
+            "educational_reference": 1.273258,
+            "informal_math": 1.487435,
+            "scientific_papers": 1.2739
+          }
+        },
+        "k3": {
+          "core_passes": 3,
+          "total_visits": 34,
+          "cooldown_nats_per_byte": 1.434665,
+          "cooldown_nll_nats": 6.254172,
+          "dev_panel_nats_per_byte": 1.308532,
+          "dev_panel_by_lane": {
+            "code_tests": 0.75199,
+            "educational_reference": 1.281631,
+            "informal_math": 1.498936,
+            "scientific_papers": 1.279241
+          }
+        }
+      }
+    }
+  }
+}
