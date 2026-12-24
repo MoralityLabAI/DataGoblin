@@ -65,6 +65,24 @@ Full machine-readable scorecard: [`mam01_west_gate_summary.json`](mam01_west_gat
 
 ---
 
+## 3b. Completed Live GPU Evaluation: Frozen `A` / `U` / `U2` on Sealed `confirm_v3_west` (`576` Independent Units)
+
+Full machine-readable scorecard: [`confirm_v3_controls_summary.json`](confirm_v3_controls_summary.json) (completed locally via VRAMorama lease `5978e46d`, `$0.00` paid compute; `eval_confirm_v3_west.py` logs hex-dense GraphWalks prompts `>8K` tokens as `ctx_overflow_or_error=10/32`, `gate_G=0`, identical across all 3 arms, preserving full `n=32` denominator).
+
+| Arm | `cls` `rj/ad` (`/24` ea) | `src_bind` (`/48`) | `conflict` (`/32`) | `unc_nl` (`/40`) | `db_c3` `ev_ab/an, adm_rj/ok` (`sf`) | `lmcb_c3` `solv/abst` | `them` (`/48`) | `gw` (`/32`, `ovf`) | `west_swap_c3` (`cons`, `g1`, `stA/B`) | Total (`/576`) | `/train pos` | `/inf s` | Floors | Verdict |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **`arm_a_pilot64_8k`** | `0 / 0` | `0/48` | `0/32` | `0/40` | `0/16, 0/16, 0/16, 16/16` (`33`) | `2/32, 15/32` | `1/48` | `0/32` (`10`) | `0/200` (`0.000`, `0.052`, `7/0`) | `34/576` | `4.05e-06` | `0.0548` | `1/15` | **`HOLD`** |
+| **`arm_u_unique_v1`** | `8 / 0` | `0/48` | `0/32` | `0/40` | `2/16, 16/16, 4/16, 16/16` (`26`) | `8/32, 7/32` | `0/48` | `0/32` (`10`) | `10/200` (`0.145`, `0.360`, `69/31`) | **`71/576`** | **`5.64e-06`** | **`0.0947`** | `0/15` | **`HOLD`** |
+| **`arm_u2_balanced`** | `10 / 0` | `0/48` | `0/32` | `0/40` | **`7/16, 16/16, 4/16, 14/16`** (`21`) | **`12/32, 0/32`** | `0/48` | `0/32` (`10`) | `6/200` (`0.070`, `0.273`, `61/9`) | `69/576` | `5.48e-06` | `0.0465` | **`2/15`** | **`HOLD`** |
+
+**Paired 10,000-resample bootstrap 95% CIs & exact McNemar (`confirm_v3_west`):**
+- `db_c3_west` (`n=64`, 16 unseen domains): `U2 vs A` **`+0.391 [+0.250, +0.531] (27W/2L, p=2.0e-06)`** | `U vs A` **`+0.344 [+0.234, +0.469] (22W/0L, p<1e-6)`** | `U2 vs U` `+0.047 [-0.047, +0.141] (6W/3L, p=0.508)`.
+- `classification_nl_custody_c3` (`n=48`): `U2 vs A` `+0.208 [+0.104, +0.333] (10W/0L, p=0.00195)` — **entirely `REJECT`-side (`10/24` reject, `0/24` admit)**, zero discrimination.
+- `west_swap_c3` (`n=200` pairs): `U2 vs A` `+0.030 [+0.010, +0.055] (6W/0L, p=0.03125)` | `U vs A` `+0.050 [+0.020, +0.080] (10W/0L, p=0.00195)` | `U2 vs U` `-0.020 [-0.060, +0.020] (6W/10L, p=0.454)` — all orders of magnitude below `longer_response_length_bias` (`144/200 = 0.720`).
+- **Disjoint replication of `U2`'s zero-abstain collapse:** `lmcb_c3_west` `abst = 0/32` (replicates `confirm_v2` `0/29`), `U = 7/32`, `A = 15/32`.
+
+---
+
 ## 4. R6/R7 Qualification, Quarantines & Fresh Train/Repair Exports
 
 Full counts: [`r6_r7_qualification_audit.json`](r6_r7_qualification_audit.json) and [`exports_manifest.json`](exports_manifest.json).

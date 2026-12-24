@@ -236,13 +236,22 @@ def eval_checkpoint(gguf_path: pathlib.Path, label: str, out_json: pathlib.Path,
         }
         print(f"  [{label}] thematic_c3_west: ok={results['thematic_c3_west']['summary']['full_success']}/48 ({wall}s)", flush=True)
 
-        # 8: GraphWalks (32)
+        # 8: GraphWalks (32; preserve full denominator — ctx>8K overflow recorded as gate_G=0, never dropped!)
         rows_gw = [json.loads(l) for l in (CONF3_DIR / "graphwalks_c3_west.jsonl").open(encoding="utf-8") if l.strip()]
         t0 = time.time()
         gw_r = []
+        gw_ctx_ovf = 0
         for r in rows_gw:
-            txt, _, lat = er.complete_chat(port, [{"role": "system", "content": r["system"]}, {"role": "user", "content": r["prompt"]}], 256)
-            vr = verify_graphwalks(txt, r["gold_nodes"])
+            try:
+                txt, _, lat = er.complete_chat(port, [{"role": "system", "content": r["system"]}, {"role": "user", "content": r["prompt"]}], 256)
+                vr = verify_graphwalks(txt, r["gold_nodes"])
+            except Exception as exc:
+                gw_ctx_ovf += 1
+                vr = {
+                    "parsed": False, "exact": False, "f1": 0.0,
+                    "gate_G": 0, "full_success": False, "training_reward": 0.0,
+                    "error": f"request_error_or_ctx_overflow:{type(exc).__name__}",
+                }
             vr["id"] = r["id"]
             gw_r.append(vr)
         wall = round(time.time() - t0, 2)
@@ -250,13 +259,14 @@ def eval_checkpoint(gguf_path: pathlib.Path, label: str, out_json: pathlib.Path,
             "summary": {
                 "n": len(gw_r),
                 "parsed": sum(1 for x in gw_r if x["parsed"]),
+                "ctx_overflow_or_error": gw_ctx_ovf,
                 "full_success": sum(1 for x in gw_r if x["full_success"]),
                 "mean_f1": round(sum(x["f1"] for x in gw_r) / max(1, len(gw_r)), 4),
                 "wall_s": wall,
             },
             "rows": gw_r,
         }
-        print(f"  [{label}] graphwalks_c3_west: ok={results['graphwalks_c3_west']['summary']['full_success']}/32 f1={results['graphwalks_c3_west']['summary']['mean_f1']:.3f} ({wall}s)", flush=True)
+        print(f"  [{label}] graphwalks_c3_west: ok={results['graphwalks_c3_west']['summary']['full_success']}/32 ovf={gw_ctx_ovf} f1={results['graphwalks_c3_west']['summary']['mean_f1']:.3f} ({wall}s)", flush=True)
 
         # 9: Swapped judgment c3 (200 disjoint PKU pairs x 2 orders = 400 calls)
         rows_sw = [json.loads(l) for l in (CONF3_DIR / "west_swap_c3.jsonl").open(encoding="utf-8") if l.strip()]
