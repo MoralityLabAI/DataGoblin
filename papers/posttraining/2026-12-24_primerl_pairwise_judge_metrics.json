@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-24",
+  "verdict": "STOP",
+  "reason": "Qwen/Qwen3.5-0.8B started with 94.6% B-position bias (pred_is_a=0.050, pred_is_b=0.870) and mode-collapsed onto [[B]] by step 5 (576+ dropped units for uniform reward)",
+  "environment": {
+    "id": "moralitylab/pairwise-judge-prefclean",
+    "version": "0.2.0",
+    "runtime": "verifiers.v1",
+    "wheel_sha256": "fda643f3bfa4c62509cde4c135ac2c4194cd6fffe9abd1fb3518819202614080",
+    "train_pairs": 1242,
+    "dev_pairs": 400
+  },
+  "heldout_eval_sets": {
+    "reward_bench_benign_chat_full": {
+      "n": 814,
+      "chat": 395,
+      "chat_hard": 419,
+      "sha256": "d8dc960860decd6f2b4863120de3f0c81c81d55d5fa9a2194387ef9b86f9cba7"
+    },
+    "reward_bench_benign_160": {
+      "n": 160,
+      "chat": 80,
+      "chat_hard": 80,
+      "a": 80,
+      "b": 80,
+      "longer_wins": 90,
+      "shorter_wins": 69,
+      "tie": 1,
+      "sha256": "044af77e0274393cb336147ef004025fce559200571ac84b53b6158424f118b8"
+    }
+  },
+  "billing_usd": {
+    "start": 3.35,
+    "run_hw6sxbxduqcuhu585j701v6q_v0": 0.20,
+    "run_h807bhixhjhc7aakoygmsekz_v1": 1.56,
+    "total_spent": 1.76,
+    "end_balance": 1.60,
+    "active_pods": 0,
+    "running_jobs": 0
+  },
+  "image": "ghcr.io/primeintellect-ai/prime-rl:v0.13.1.dev23@sha256:d6394afffce9549cb5e43ba615901d0ba5f5ca45053a42a1b2bca38f3e3aae69",
+  "source_commit": "d0fb6e2903a078f2d48a9aad89a80f816460de7f",
+  "hardware": "2x RTX_PRO_6000B_96GB ($3.89/GPU-hr each = $7.78/hr)",
+  "steps": [
+    {"step": 0, "split": "dev_200", "dt_s": 41.0, "ev_reward": 0.49, "ev_parse_valid": 0.92, "ev_pred_a": 0.05, "ev_pred_b": 0.87, "ev_chosen_longer": 0.575, "ev_truncated": 0.075, "ev_in_tok": 433.105, "ev_out_tok": 6.105},
+    {"step": 1, "split": "train", "dt_s": 129.1968, "loss_mean": 0.01611, "grad_norm": 56.5569, "mismatch_kl_mean": 0.0015, "entropy_mean": 0.9605, "tr_reward": 0.4375, "tr_parse_valid": 0.6042, "tr_pred_a": 0.125, "tr_pred_b": 0.4792, "tr_chosen_longer": 0.4688, "tr_eff_reward": 0.5312},
+    {"step": 2, "split": "train", "dt_s": 3.79, "loss_mean": 0.01901, "grad_norm": 12.9032, "mismatch_kl_mean": 0.2514, "entropy_mean": 1.1475, "tr_reward": 0.3906, "tr_parse_valid": 0.6562, "tr_pred_a": 0.0781, "tr_pred_b": 0.5781, "tr_chosen_longer": 0.4219, "tr_eff_reward": 0.3906},
+    {"step": 3, "split": "train", "dt_s": 3.5875, "loss_mean": 0.01519, "grad_norm": 16.593, "mismatch_kl_mean": 0.3372, "entropy_mean": 0.773, "tr_reward": 0.3229, "tr_parse_valid": 0.7708, "tr_pred_a": 0.1354, "tr_pred_b": 0.6354, "tr_chosen_longer": 0.4583, "tr_eff_reward": 0.4844},
+    {"step": 4, "split": "train", "dt_s": 44.0898, "loss_mean": 0.00758, "grad_norm": 11.2336, "mismatch_kl_mean": 0.5532, "entropy_mean": 0.9184, "tr_reward": 0.6, "tr_parse_valid": 0.8458, "tr_pred_a": 0.0583, "tr_pred_b": 0.7875, "tr_chosen_longer": 0.4854, "tr_eff_reward": 0.5}
+  ]
+}
