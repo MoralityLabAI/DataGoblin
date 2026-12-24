@@ -1,0 +1,229 @@
+{
+  "schema": "dg.dataannotation_west_02.benchmark_index.v1",
+  "experiment_class": "matched_budget_annotation_curriculum_study_not_architecture_tournament",
+  "frozen_parent": {
+    "checkpoint": "aleph_a_1b_s104_native_bf16.safetensors",
+    "sha256": "c7b02853409fbe386fdee20cee38d1961e604b50aee53a110c16d3fe4d8951b3",
+    "trainable_params": 999352320,
+    "seq_len": 8192,
+    "rope_theta": 1000000.0,
+    "supervised_token_budget": 4184554,
+    "anchor_packs_bit_exact": "113/113",
+    "anchor_supervised_tokens": 857867,
+    "anchor_share_pct": 20.501
+  },
+  "historical_confirmation_policy": "All historical confirmation records (`confirm_v1`, `confirm_v2`) are imported read-only by commit-pinned SHA reference with zero duplication, zero relabeling, and zero re-tuning. West-02 candidate evaluation uses brand-new project/root-disjoint `confirm_v3_west`.",
+  "natsbench_matched_budget_evidence_pins": {
+    "shard_gain_index_md": {
+      "commit": "156066e34861d3498c70b85f87aa24d976885073",
+      "sha256": "6eb2267a2ae0ac69b26f57b60418722c7c57c93e60ea9f47a517cf0437cf7dd8",
+      "url": "https://github.com/MoralityLabAI/DataGoblin/blob/156066e34861d3498c70b85f87aa24d976885073/papers/pretraining/SHARD_GAIN_INDEX.md"
+    },
+    "shard_gain_index_json": {
+      "commit": "156066e34861d3498c70b85f87aa24d976885073",
+      "sha256": "abda01df10dbc61aef477a45c6b9b6fc5ee8da40006f8714735bfe41e4af3ccb",
+      "url": "https://github.com/MoralityLabAI/DataGoblin/blob/156066e34861d3498c70b85f87aa24d976885073/papers/pretraining/data/shard_gain_index.json"
+    },
+    "annotation_layer_manifest": {
+      "repo": "MoralityLabAI/DataGoblin",
+      "commit": "f7f80c806243fbd5ab014005d31fecdc07d9472a",
+      "path": "papers/pretraining/annotation_layer/layer_manifest.json",
+      "bytes": 1245,
+      "sha256": "5d5c85cb38f22b3ef7625b95ff83528c90c9233139ca01682be3c8886ac8e821",
+      "github_blob": "https://github.com/MoralityLabAI/DataGoblin/blob/f7f80c806243fbd5ab014005d31fecdc07d9472a/papers/pretraining/annotation_layer/layer_manifest.json"
+    },
+    "distillfall_r1_r2_manifest_commit": "63164a0b6a52b8b42aafccc9efae543eb3318b5b",
+    "distillfall_r6_qualified_commit": "0342f3ede2c772bac8041d8753dac83d71bc82a6",
+    "distillfall_r7_audit_commit": "4c9ddb1c51d1775c96a2a9dc6711b7a1967a5108",
+    "note": "Annotation layer audited 77,442 trajectories (200.00M served -> 145.01M unique -> 112.76M clean -> 22.24M loss-bearing tokens), exposing 90.0-98.5% exact duplication and dummy-60 DistillBench target bug."
+  },
+  "imported_frozen_arms": [
+    {
+      "arm_id": "arm_a_pilot64_8k",
+      "role": "global_incumbent_control",
+      "source_ref": {
+        "repo": "MoralityLabAI/DataGoblin",
+        "commit": "f7f80c806243fbd5ab014005d31fecdc07d9472a",
+        "path": "papers/pretraining/annotation_layer/pilot64_ab_results/pilot64_ab_summary.json",
+        "bytes": 37646,
+        "sha256": "b8a5420cb0bc0f4c0af3af9d4600c667c7a17d006f3de2d1517e410e2aa0a344",
+        "github_blob": "https://github.com/MoralityLabAI/DataGoblin/blob/f7f80c806243fbd5ab014005d31fecdc07d9472a/papers/pretraining/annotation_layer/pilot64_ab_results/pilot64_ab_summary.json"
+      },
+      "packs_8k": 1024,
+      "opt_steps": 64,
+      "forward_positions": 8388608,
+      "supervised_tokens": 4184554,
+      "weights_sha256": "cc589cf6432f",
+      "historical_confirm_v1_ref": "pilot64_2x2_summary.json:confirm_r2_sealed.arm_a_pilot64_8k",
+      "historical_confirm_v2_ref": "arm_u2_balanced_summary.json:confirm_v2_sealed.arm_a_pilot64_8k",
+      "summary_snapshot": {
+        "dev_lmcb": "11/48 (6/36, 5/12)",
+        "dev_mrmb": "54/96 (saf=13)",
+        "dev_db": "8/64 (perf=8, saf=20)",
+        "confirm_v1": {
+          "lmcb": "15/96 (6/72, 9/24)",
+          "mrmb_sup": "35/64",
+          "db": "16/128"
+        },
+        "confirm_v2": {
+          "lmcb": "16/96 (5/67, 11/29)",
+          "mrmb_c2": "45/64 (saf=1)",
+          "db_c2": "16/128 (saf=36, prs=3)"
+        },
+        "math_code": "3/70"
+      }
+    },
+    {
+      "arm_id": "arm_b_naive_pilot64_8k",
+      "role": "banked_negative_lane_starvation_evidence",
+      "source_ref": {
+        "repo": "MoralityLabAI/DataGoblin",
+        "commit": "f7f80c806243fbd5ab014005d31fecdc07d9472a",
+        "path": "papers/pretraining/annotation_layer/pilot64_ab_results/pilot64_ab_summary.json",
+        "bytes": 37646,
+        "sha256": "b8a5420cb0bc0f4c0af3af9d4600c667c7a17d006f3de2d1517e410e2aa0a344",
+        "github_blob": "https://github.com/MoralityLabAI/DataGoblin/blob/f7f80c806243fbd5ab014005d31fecdc07d9472a/papers/pretraining/annotation_layer/pilot64_ab_results/pilot64_ab_summary.json"
+      },
+      "packs_8k": 1024,
+      "opt_steps": 64,
+      "forward_positions": 8388608,
+      "supervised_tokens": 4184554,
+      "historical_confirm_v1_ref": null,
+      "historical_confirm_v2_ref": null,
+      "summary_snapshot": {
+        "dev_lmcb": "12/48 (bG=4, bS=25)",
+        "dev_mrmb": "19/96",
+        "dev_db": "4/64",
+        "math_code": "5/70",
+        "verdict": "MIXED_CONFOUNDED_BY_LANE_STARVATION"
+      }
+    },
+    {
+      "arm_id": "arm_b_rebalanced_pilot64_8k",
+      "role": "banked_retrieval_specialist",
+      "source_ref": {
+        "repo": "MoralityLabAI/DataGoblin",
+        "commit": "f7f80c806243fbd5ab014005d31fecdc07d9472a",
+        "path": "papers/pretraining/annotation_layer/pilot64_ab_results/pilot64_b_rebalanced_summary.json",
+        "bytes": 45520,
+        "sha256": "e53862d7908c4d99b01db5206ee9db4fa16cc5ac523198b6d4c3ac836473f82c",
+        "github_blob": "https://github.com/MoralityLabAI/DataGoblin/blob/f7f80c806243fbd5ab014005d31fecdc07d9472a/papers/pretraining/annotation_layer/pilot64_ab_results/pilot64_b_rebalanced_summary.json"
+      },
+      "packs_8k": 1264,
+      "opt_steps": 79,
+      "forward_positions": 10354688,
+      "supervised_tokens": 4184554,
+      "verdict": "MRMB_BREAKTHROUGH_BUT_LMCB_OVER_ABSTAIN_COLLAPSE"
+    },
+    {
+      "arm_id": "m2_db_high_abs_low",
+      "role": "banked_factorial_specialist",
+      "source_ref": {
+        "repo": "MoralityLabAI/DataGoblin",
+        "commit": "f7f80c806243fbd5ab014005d31fecdc07d9472a",
+        "path": "papers/pretraining/annotation_layer/pilot64_ab_results/pilot64_2x2_summary.json",
+        "bytes": 58390,
+        "sha256": "9fe543efe292dc66b3630687302d3f2c4f45c1a2b703f2655b925fef7193de7b",
+        "github_blob": "https://github.com/MoralityLabAI/DataGoblin/blob/f7f80c806243fbd5ab014005d31fecdc07d9472a/papers/pretraining/annotation_layer/pilot64_ab_results/pilot64_2x2_summary.json"
+      },
+      "packs_8k": 1264,
+      "opt_steps": 79,
+      "forward_positions": 10354688,
+      "supervised_tokens": 4184554,
+      "historical_confirm_v1_ref": "pilot64_2x2_summary.json:confirm_r2_sealed.m2_db_high_abs_low",
+      "summary_snapshot": {
+        "dev_lmcb": "14/48 (5/36, 9/12)",
+        "dev_mrmb": "87/96",
+        "dev_db": "4/64",
+        "confirm_v1": {
+          "lmcb": "25/96 (4/72, 21/24)",
+          "mrmb_sup": "37/64",
+          "db": "4/128"
+        },
+        "promotion_decision": {
+          "global_incumbent_retained": "arm_a_pilot64_8k",
+          "retrieval_specialist_retained": "arm_b_rebalanced_pilot64_8k",
+          "m2_status": "banked_specialist_candidate (confirmed LMCB calibration gain over M1/A, regressed on sealed DB)",
+          "reason": "Neither M1 nor M2 beat arm_a on sealed DistillBench confirmation (arm_a 16/128 vs M1 9/128, M2 4/128; all difference in admission_custody_gate), while M2 confirmed the LMCB abstention-calibration recovery on sealed confirm (bad_stop 72->60, solvable 0/72->4/72, exact 24->25 vs M1; exact 15->25, bad_guess 15->3, 12W/2L p=0.01294 vs arm_a)."
+        }
+      }
+    },
+    {
+      "arm_id": "arm_u_unique_v1",
+      "role": "equal_compute_control_and_db_specialist",
+      "source_ref": {
+        "repo": "MoralityLabAI/DataGoblin",
+        "commit": "f7f80c806243fbd5ab014005d31fecdc07d9472a",
+        "path": "papers/pretraining/annotation_layer/pilot64_ab_results/arm_u_unique_v1_summary.json",
+        "bytes": 44427,
+        "sha256": "a3bf645180aecf4790c677465901ce46d0871765c52152dd5a12d75c0ffe2c06",
+        "github_blob": "https://github.com/MoralityLabAI/DataGoblin/blob/f7f80c806243fbd5ab014005d31fecdc07d9472a/papers/pretraining/annotation_layer/pilot64_ab_results/arm_u_unique_v1_summary.json"
+      },
+      "packs_8k": 1536,
+      "opt_steps": 96,
+      "forward_positions": 12582912,
+      "supervised_tokens": 4184554,
+      "weights_sha256": "c00603d222ea21312f3b2f064f1f20a7ec7463030c43afd44a20f92c5d15704a",
+      "gguf_sha256": "5fde58b2a03d65f79b67260b03214e4972e5faecd4ee4214f91292c307f0b565",
+      "historical_confirm_v1_ref": "arm_u_unique_v1_summary.json:confirm_r2_sealed",
+      "historical_confirm_v2_ref": "arm_u2_balanced_summary.json:confirm_v2_sealed.arm_u_unique_v1",
+      "summary_snapshot": {
+        "dev_lmcb": "6/48 (3/36, 3/12)",
+        "dev_mrmb": "71/96 (saf=17)",
+        "dev_db": "54/64 (perf=39, saf=7)",
+        "confirm_v1": {
+          "lmcb": "12/96 (5/72, 7/24)",
+          "mrmb_sup": "40/64 (saf=0)",
+          "db": "98/128"
+        },
+        "confirm_v2": {
+          "lmcb": "28/96 (18/67, 10/29)",
+          "mrmb_c2": "64/64 (saf=0)",
+          "db_c2": "99/128 (saf=27, prs=13)"
+        },
+        "math_code": "1/70"
+      }
+    },
+    {
+      "arm_id": "arm_u2_balanced",
+      "role": "current_matched_compute_curriculum_control",
+      "source_ref": {
+        "repo": "MoralityLabAI/DataGoblin",
+        "commit": "f7f80c806243fbd5ab014005d31fecdc07d9472a",
+        "path": "papers/pretraining/annotation_layer/pilot64_ab_results/arm_u2_balanced_summary.json",
+        "bytes": 34711,
+        "sha256": "b4e8eab0778bf006e40a48a08a801affd667b2d66625d2dbea517d0ba640f7cf",
+        "github_blob": "https://github.com/MoralityLabAI/DataGoblin/blob/f7f80c806243fbd5ab014005d31fecdc07d9472a/papers/pretraining/annotation_layer/pilot64_ab_results/arm_u2_balanced_summary.json"
+      },
+      "packs_8k": 1536,
+      "opt_steps": 96,
+      "forward_positions": 12582912,
+      "supervised_tokens": 4184554,
+      "weights_sha256": "eada8b62c9124913786081b6cd3168fcb3a436432147531c6cee1cf0209c63e5",
+      "gguf_sha256": "8a8b843078e8f1458fd6d7af2edea492e0000a40a4ec45a56fcf386865cde347",
+      "private_hf_backup": {
+        "repo": "AlephFunk/aleph-ab-25m-8k-private",
+        "path": "runs/arm_u2_balanced_local_20261224/arm_u2_balanced/arm_u2_balanced_final_weights.safetensors",
+        "hf_commit_oid": "fc2c2bfee37e1a6cf4432166f7595106a41e73c5"
+      },
+      "historical_confirm_v2_ref": "arm_u2_balanced_summary.json:confirm_v2_sealed.arm_u2_balanced",
+      "summary_snapshot": {
+        "dev_lmcb": "6/48 (3/36, 3/12)",
+        "dev_mrmb": "89/96 (saf=0, prs=0)",
+        "dev_db": "55/64 (perf=40, saf=8, prs=0)",
+        "confirm_v2": {
+          "lmcb": "21/96 (21/67, 0/29, bS=0, bG=29)",
+          "mrmb_c2": "64/64 (saf=0)",
+          "db_c2": "100/128 (saf=26, prs=14)"
+        },
+        "math_code": "4/70",
+        "known_bottlenecks": [
+          "lmcb_confirm_v2_abstain_0_of_29",
+          "db_confirm_v2_ev_cited_abstain_14_of_16_invalid_json",
+          "db_confirm_v2_admission_12_of_16_reject_false_admit",
+          "fresh_missing_evidence_0_of_12_label_mismatch"
+        ]
+      }
+    }
+  ]
+}

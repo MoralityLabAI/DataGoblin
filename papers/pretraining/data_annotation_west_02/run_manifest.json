@@ -1,0 +1,100 @@
+{
+  "schema": "dg.dataannotation_west_02.run_manifest.v1",
+  "created_utc": "2026-12-24T07:52:36Z",
+  "paid_compute_authorized": false,
+  "paid_compute_spent_usd": 0.0,
+  "architecture_or_bpd_changes": false,
+  "frozen_parent": {
+    "file": "aleph_a_1b_s104_native_bf16.safetensors",
+    "sha256": "c7b02853409fbe386fdee20cee38d1961e604b50aee53a110c16d3fe4d8951b3",
+    "trainable_params": 999352320
+  },
+  "ordinary_training_recipe_parity_vs_u2": {
+    "opt_precision": "bf16_kahan",
+    "seq_len": 8192,
+    "rope_theta": 1000000.0,
+    "q_chunk": 512,
+    "ce_chunk": 256,
+    "micro_bs": 1,
+    "packs_per_step": 16,
+    "opt_steps": 96,
+    "lr": 1.5e-05,
+    "start_lr": 2e-06,
+    "min_lr": 2e-06,
+    "warmup_steps": 6,
+    "seed": 20261222,
+    "save_mid": false
+  },
+  "preflight_batch_verification": {
+    "all_passed": true,
+    "anchor_bit_exact_113_of_113_across_A_U_U2_W1": true,
+    "equal_compute_U_U2_W1_positions": 12582912,
+    "equal_sup_tok_A_U_U2_W1": 4184554,
+    "arms": {
+      "A": {
+        "arm_name": "arm_a_pilot64_8k",
+        "packs": 1024,
+        "total_positions": 8388608,
+        "ids_dtype": "uint16",
+        "msk_dtype": "uint8",
+        "supervised_tokens": 4184554,
+        "anchor_share_pct": 20.501,
+        "padding_pct": 2.08,
+        "non_anchor_unique_pct": null,
+        "doc0_violations": 0,
+        "anchor_count": 113
+      },
+      "U": {
+        "arm_name": "arm_u_unique_v1",
+        "packs": 1536,
+        "total_positions": 12582912,
+        "ids_dtype": "uint16",
+        "msk_dtype": "uint8",
+        "supervised_tokens": 4184554,
+        "anchor_share_pct": 20.501,
+        "padding_pct": 0.693,
+        "non_anchor_unique_pct": 99.93,
+        "doc0_violations": 0,
+        "anchor_count": 113
+      },
+      "U2": {
+        "arm_name": "arm_u2_balanced",
+        "packs": 1536,
+        "total_positions": 12582912,
+        "ids_dtype": "uint16",
+        "msk_dtype": "uint8",
+        "supervised_tokens": 4184554,
+        "anchor_share_pct": 20.501,
+        "padding_pct": 3.282,
+        "non_anchor_unique_pct": 99.29,
+        "doc0_violations": 0,
+        "anchor_count": 113
+      },
+      "W1": {
+        "arm_name": "arm_w1_west_annot_v1",
+        "packs": 1536,
+        "total_positions": 12582912,
+        "ids_dtype": "uint16",
+        "msk_dtype": "uint8",
+        "supervised_tokens": 4184554,
+        "anchor_share_pct": 20.501,
+        "padding_pct": 1.053,
+        "non_anchor_unique_pct": 99.29,
+        "doc0_violations": 0,
+        "anchor_count": 113
+      }
+    }
+  },
+  "pack_artifacts_sha256": {
+    "input_ids_sha256": "06c29eeaa4f5a9e64f02874df1dbb16b457370baae0e4a29a499c4b477efa9f9",
+    "loss_mask_sha256": "b191acfcf468e63a61548259441a038289efb4d03f41246b45a7bd4676423a62",
+    "pack_index_sha256": "9e41f64d1433879c8b512c6cb4c84bd7cbf8e729add9cbaa8b009e1d2f6e0b79"
+  },
+  "vramorama_commands": {
+    "eval_controls_c3": "vramorama.exe run --vram 3500 --max-commit 92 --owner w02-eval-controls-c3 -- powershell -ExecutionPolicy Bypass -File papers/pretraining/data_annotation_west_02/src/eval_controls_c3_inner.ps1",
+    "train_w1_local": "vramorama.exe run --vram 14800 --max-commit 92 --owner w02-train-w1 -- python -u papers/pretraining/data_annotation_west_02/src/run_arm_w1_local_gpu.py",
+    "eval_w1_c3": "vramorama.exe run --vram 3500 --max-commit 92 --owner w02-eval-w1-c3 -- python -u papers/pretraining/data_annotation_west_02/src/eval_confirm_v3_west.py --gguf <arm_w1_west_annot_v1-q8_0.gguf> --label arm_w1_west_annot_v1 --out-json <confirm_v3_arm_w1_west_annot_v1.json> --port 19016",
+    "score_mam01": "python papers/pretraining/data_annotation_west_02/src/score_mam01_west02.py --cand-json <w1.json> --u2-json <u2.json> --a-json <a.json> --cand-math-code <hits> --cand-mrmb-dev <hits>"
+  },
+  "status": "PREFLIGHT_VERIFIED_QUEUING_LOCAL_EVAL_ONLY_NO_PAID_COMPUTE"
+}

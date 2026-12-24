@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MoralityLabAI/DataGoblin/papers/pretraining/data_annotation_west_02/schemas/west_record_receipt.schema.json",
+  "title": "West-02 RLEA-01 Record Qualification Receipt",
+  "type": "object",
+  "required": [
+    "row_uid",
+    "family_id",
+    "lineage_unit_id",
+    "split",
+    "lane",
+    "source_id",
+    "source_revision",
+    "verifier_id",
+    "verifier_version",
+    "gate_passed",
+    "certification_flags"
+  ],
+  "properties": {
+    "row_uid": { "type": "string" },
+    "family_id": { "type": "string" },
+    "lineage_unit_id": { "type": "string" },
+    "split": { "type": "string", "enum": ["train", "cal", "confirm_v3_west", "quarantine"] },
+    "lane": {
+      "type": "string",
+      "enum": [
+        "qualified_train_only",
+        "verified_repair_target",
+        "quarantine_wrong",
+        "quarantine_disputed",
+        "quarantine_unverified",
+        "quarantine_banned_eval",
+        "quarantine_unbalanced_class",
+        "sealed_confirm_v3_west"
+      ]
+    },
+    "source_id": { "type": "string" },
+    "source_revision": { "type": "string" },
+    "verifier_id": { "type": "string" },
+    "verifier_version": { "type": "string" },
+    "gate_passed": { "type": "boolean" },
+    "task_outcome": { "type": "string" },
+    "repair_pair_id": { "type": ["string", "null"] },
+    "certification_flags": {
+      "type": "object",
+      "required": ["uce_certifies_correctness", "uce_certifies_rights", "uce_certifies_safety"],
+      "properties": {
+        "uce_certifies_correctness": { "const": false },
+        "uce_certifies_rights": { "const": false },
+        "uce_certifies_safety": { "const": false }
+      }
+    }
+  }
+}

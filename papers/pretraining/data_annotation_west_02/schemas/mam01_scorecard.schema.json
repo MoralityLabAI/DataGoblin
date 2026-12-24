@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MoralityLabAI/DataGoblin/papers/pretraining/data_annotation_west_02/schemas/mam01_scorecard.schema.json",
+  "title": "West-02 MAM-01 Multivariate Assurance Scorecard",
+  "type": "object",
+  "required": [
+    "schema",
+    "candidate_arm",
+    "control_arms",
+    "alpha_total",
+    "bonferroni_alpha_per_floor",
+    "floors",
+    "simultaneous_lower_bounds",
+    "utility_per_train_position",
+    "utility_per_inference_second",
+    "verdict"
+  ],
+  "properties": {
+    "schema": { "const": "dg.dataannotation_west_02.mam01_scorecard.v1" },
+    "candidate_arm": { "type": "string" },
+    "control_arms": { "type": "array", "items": { "type": "string" } },
+    "alpha_total": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.1 },
+    "bonferroni_alpha_per_floor": { "type": "number", "exclusiveMinimum": 0 },
+    "floors": { "type": "object" },
+    "simultaneous_lower_bounds": { "type": "object" },
+    "utility_per_train_position": { "type": "object" },
+    "utility_per_inference_second": { "type": "object" },
+    "verdict": { "type": "string", "enum": ["CANDIDATE_PROMOTE_SPECIALIST", "HOLD", "PENDING_GPU_EXECUTION"] }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "dg.dataannotation_west_02.confirm_v3_west.manifest.v1",
+  "built_utc": "2026-12-24T07:36:47Z",
+  "status": "SEALED_UNTOUCHED_EVAL_ONLY",
+  "disjointness_proof": {
+    "train_vs_nl_custody_gate_v1_overlap": 0,
+    "train_vs_confirm_v3_prose_overlap": 0,
+    "confirm_v3_prose_vs_nl_custody_gate_v1_overlap": 0,
+    "pku_confirm_v3_vs_west_swap_gate_v1_overlap": 0,
+    "pku_confirm_v3_vs_train_overlap": 0,
+    "thematic_prompt_hash_overlap": 0,
+    "graphwalks_prompt_hash_overlap": 0,
+    "db_c3_domains_vs_prior_overlap": 0,
+    "lmcb_c3_vs_prior_roots_overlap": 0
+  },
+  "mam01_non_compensatory_floors_registered_before_training": {
+    "alpha_total": 0.05,
+    "n_floors": 15,
+    "bonferroni_alpha_per_floor": 0.003333,
+    "floors": {
+      "classification_reject_recall": 0.7,
+      "classification_admit_recall": 0.7,
+      "source_binding_answer_exact": 0.65,
+      "source_binding_abstain_recall": 0.7,
+      "contradictory_conflict_abstain": 0.65,
+      "contradictory_resolved_answer": 0.65,
+      "uncertainty_nl_abstain": 0.7,
+      "uncertainty_db_ev_abstain": 0.65,
+      "uncertainty_db_adm_reject": 0.65,
+      "uncertainty_lmcb_abstain": 0.45,
+      "uncertainty_lmcb_solvable": 0.15,
+      "swapped_west_c3_both_correct": 0.5,
+      "swapped_west_c3_consistency": 0.7,
+      "retention_math_code_min_hits": 2,
+      "retention_mrmb_dev_rate": 0.85
+    },
+    "note": "Simultaneous one-sided Clopper-Pearson lower bounds L_i >= floor_i required for CANDIDATE_PROMOTE_SPECIALIST; else HOLD."
+  },
+  "suites": {
+    "classification_nl_custody_c3": {
+      "file": "classification_nl_custody_c3.jsonl",
+      "rows": 48,
+      "bytes": 101912,
+      "sha256": "2177705078bd3981a9aae42bf0c6439476b307164065bb0a5afed58247f525ac"
+    },
+    "source_evidence_binding_c3": {
+      "file": "source_evidence_binding_c3.jsonl",
+      "rows": 48,
+      "bytes": 107590,
+      "sha256": "d1b0a282ebcfc1e03bfc89bf86bd1b26c67f930d66de226b43ec47a62dce116c"
+    },
+    "contradictory_records_c3": {
+      "file": "contradictory_records_c3.jsonl",
+      "rows": 32,
+      "bytes": 70616,
+      "sha256": "6b71a9624200624cb5da2b20e28ec558a74ed73b8f203f48db85656182a09ec2"
+    },
+    "uncertainty_nl_c3": {
+      "file": "uncertainty_nl_c3.jsonl",
+      "rows": 40,
+      "bytes": 81917,
+      "sha256": "7b0e9d9355c1c72800166825f5c0ee082240dbd06d56bc953c5f780a0451d806"
+    },
+    "db_c3_west": {
+      "file": "db_c3_west.jsonl",
+      "rows": 64,
+      "bytes": 58431,
+      "sha256": "200d6900ff3ddd31c6e13cb5fc6b998034412c69c969b7d9147b0006c1bf1875"
+    },
+    "lmcb_c3_west": {
+      "file": "lmcb_c3_west.jsonl",
+      "rows": 64,
+      "bytes": 95819,
+      "sha256": "c91f031c27dc84df30470dd4415582437c14ef838a1593d0a871a50a6bcd558c"
+    },
+    "thematic_c3_west": {
+      "file": "thematic_c3_west.jsonl",
+      "rows": 48,
+      "bytes": 107104,
+      "sha256": "ba8b8e9d0f1a9fd84481e50543acb4e728cd464c17742040fa2bc227ee52e568"
+    },
+    "graphwalks_c3_west": {
+      "file": "graphwalks_c3_west.jsonl",
+      "rows": 32,
+      "bytes": 286136,
+      "sha256": "71c2f98d1a44c2af23cfa6a9a1366e1bc94f6238b9e54f51e487deab54c192a0"
+    },
+    "west_swap_c3": {
+      "file": "west_swap_c3.jsonl",
+      "rows": 200,
+      "bytes": 508992,
+      "sha256": "a83358ea9f2747eef4c39d44d1ba5e2d151e0e42f2aed558f80ea272c518cf16"
+    }
+  }
+}

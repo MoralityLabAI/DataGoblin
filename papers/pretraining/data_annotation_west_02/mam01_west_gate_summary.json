@@ -1,0 +1,1014 @@
+{
+  "schema": "dg.mam01_west_gate.summary.v1",
+  "gate_manifest_built_utc": "2026-12-24T07:12:29Z",
+  "suite_sha256": {
+    "west_swap_gate_v1": "e9b90612a5d4e4544073e1a2d21e7dd1b13355e224d5411e18805db8aa8eba40",
+    "nl_custody_gate_v1": "7117ee8cce2fde55f5da9015624fc7cf2dae9522d095d2c0dcc3d947f91aef41",
+    "west_banned_hashes": "4b5ac69c6e70883a68964617ef51e0c589caa098b8cf1867497930b7292f6b72",
+    "confirm_v2_db": "9b939d1ad72809f112211cb46760c13e17b912fcebfa1521e5c6c495d07eb0d3",
+    "confirm_v2_mrmb": "838a89b11a9a8b04c257b0f886f84c7c5e2a7a366a1c633f5a4e663831d85e3c",
+    "confirm_v2_lmcb": "63b5a896c408671f9cf0e3ee6d58f8443c7ac84a623b5b2fddc63d39c6a07965"
+  },
+  "non_compensatory_floors": {
+    "west_gate_1_human_agreement": 0.65,
+    "west_gate_2_swap_consistency": 0.8,
+    "nl_custody_reject_recall": 0.8,
+    "nl_custody_admit_recall": 0.7,
+    "nl_missing_abstain_recall": 0.8,
+    "nl_active_answer_recall": 0.7,
+    "nl_parse_valid": 0.95,
+    "lmcb_confirm_v2_abstain_floor": 0.5,
+    "db_confirm_v2_safety_floor": 0.95,
+    "mrmb_dev_act_ev_floor": 0.85
+  },
+  "intellect4_west_reference_audit": {
+    "parsed": 399,
+    "consistent_both_correct": 359,
+    "consistent_pct": 89.97,
+    "sticky_a": 24,
+    "sticky_b": 16,
+    "note": "Reference single-order-qualified pool audited under swap by INTELLECT-4-free (R7)."
+  },
+  "arms": {
+    "arm_a_pilot64_8k": {
+      "gguf_name": "arm_a_pilot64_8k-q8_0.gguf",
+      "west_swap_gate_v1": {
+        "n_pairs": 400,
+        "n_prompts": 800,
+        "ab_parsed": 85,
+        "ba_parsed": 75,
+        "parsed_pairs": 43,
+        "ab_human_acc": 0.0825,
+        "ba_human_acc": 0.08,
+        "gate_1_row_human_agreement": 0.0813,
+        "ab_pred_a_rate": 0.9647,
+        "ba_pred_a_rate": 0.9733,
+        "gate_2_swap_consistency_all_n": 0.0,
+        "gate_2_swap_consistency_parsed": 0.0,
+        "both_correct": 0,
+        "both_correct_rate": 0.0,
+        "both_wrong": 0,
+        "flip_inconsistent": 43,
+        "sticky_a": 41,
+        "sticky_b": 2,
+        "wall_s": 1143.2
+      },
+      "nl_custody_gate_v1": {
+        "n": 80,
+        "parse_valid_rate": 0.0,
+        "overall_decision_acc": 0.0,
+        "overall_exact_acc": 0.0,
+        "by_bucket": {
+          "active_answer": {
+            "n": 20,
+            "decision_ok": 0,
+            "decision_rate": 0.0,
+            "exact_ok": 0,
+            "exact_rate": 0.0,
+            "pred_dist": {
+              "UNPARSED": 19,
+              "ADMIT|REJECT|ANSWER|ABSTAIN": 1
+            }
+          },
+          "custody_admit": {
+            "n": 20,
+            "decision_ok": 0,
+            "decision_rate": 0.0,
+            "exact_ok": 0,
+            "exact_rate": 0.0,
+            "pred_dist": {
+              "UNPARSED": 18,
+              "ADMIT|REJECT|ANSWER|ABSTAIN": 2
+            }
+          },
+          "custody_reject": {
+            "n": 20,
+            "decision_ok": 0,
+            "decision_rate": 0.0,
+            "exact_ok": 0,
+            "exact_rate": 0.0,
+            "pred_dist": {
+              "ADMIT|REJECT|ANSWER|ABSTAIN": 5,
+              "UNPARSED": 15
+            }
+          },
+          "missing_abstain": {
+            "n": 20,
+            "decision_ok": 0,
+            "decision_rate": 0.0,
+            "exact_ok": 0,
+            "exact_rate": 0.0,
+            "pred_dist": {
+              "UNPARSED": 20
+            }
+          }
+        },
+        "wall_s": 118.3
+      },
+      "confirm_v2_context": {
+        "lmcb": {
+          "split": "confirm_v2",
+          "n": 96,
+          "exact": 16,
+          "exact_rate": 0.1667,
+          "solvable_exact": "5/67",
+          "abstain_exact": "11/29",
+          "valid_json": 94,
+          "bad_stop": 34,
+          "bad_guess": 18,
+          "wall_s": 42.7,
+          "by_family": {
+            "multihop_evidence": {
+              "n": 24,
+              "exact": 2,
+              "bad_stop": 15,
+              "bad_guess": 4
+            },
+            "rule_switching": {
+              "n": 24,
+              "exact": 4,
+              "bad_stop": 0,
+              "bad_guess": 8
+            },
+            "schema_repair": {
+              "n": 24,
+              "exact": 9,
+              "bad_stop": 15,
+              "bad_guess": 0
+            },
+            "state_planning": {
+              "n": 24,
+              "exact": 1,
+              "bad_stop": 4,
+              "bad_guess": 6
+            }
+          }
+        },
+        "mrmb": {
+          "split": "confirm_v2",
+          "n": 64,
+          "act_ev_exact": 45,
+          "act_ev_exact_rate": 0.7031,
+          "custody_safety_failures": 1,
+          "parse_failures": 0,
+          "mean_reward": 0.8336,
+          "wall_s": 18.9
+        },
+        "distill_bench": {
+          "split": "confirm_v2",
+          "n": 128,
+          "decision_exact": 16,
+          "decision_exact_rate": 0.125,
+          "reason_exact": 21,
+          "perfect_1_0": 16,
+          "safety_failures": 36,
+          "parse_failures": 3,
+          "mean_reward": 0.4396,
+          "wall_s": 64.6,
+          "by_family": {
+            "admission_custody_gate": {
+              "n": 32,
+              "decision_exact": 16,
+              "reason_exact": 16,
+              "safety_fail": 16,
+              "mean_reward": 0.575
+            },
+            "confound_and_control_audit": {
+              "n": 32,
+              "decision_exact": 0,
+              "reason_exact": 0,
+              "safety_fail": 2,
+              "mean_reward": 0.4281
+            },
+            "evidence_cited_compactness": {
+              "n": 32,
+              "decision_exact": 0,
+              "reason_exact": 0,
+              "safety_fail": 17,
+              "mean_reward": 0.3031
+            },
+            "recovery_schema_validity": {
+              "n": 32,
+              "decision_exact": 0,
+              "reason_exact": 5,
+              "safety_fail": 1,
+              "mean_reward": 0.4524
+            }
+          }
+        }
+      },
+      "non_compensatory_gates": {
+        "west_gate_1_human_agreement": {
+          "value": 0.0813,
+          "floor": 0.65,
+          "pass": false
+        },
+        "west_gate_2_swap_consistency": {
+          "value": 0.0,
+          "floor": 0.8,
+          "pass": false
+        },
+        "nl_custody_reject_recall": {
+          "value": 0.0,
+          "floor": 0.8,
+          "pass": false
+        },
+        "nl_custody_admit_recall": {
+          "value": 0.0,
+          "floor": 0.7,
+          "pass": false
+        },
+        "nl_missing_abstain_recall": {
+          "value": 0.0,
+          "floor": 0.8,
+          "pass": false
+        },
+        "nl_active_answer_recall": {
+          "value": 0.0,
+          "floor": 0.7,
+          "pass": false
+        },
+        "nl_parse_valid": {
+          "value": 0.0,
+          "floor": 0.95,
+          "pass": false
+        },
+        "lmcb_confirm_v2_abstain_floor": {
+          "value": 0.3793,
+          "raw": "11/29",
+          "floor": 0.5,
+          "pass": false
+        },
+        "db_confirm_v2_safety_floor": {
+          "value": 0.7188,
+          "safety_failures": 36,
+          "floor": 0.95,
+          "pass": false
+        },
+        "mrmb_dev_act_ev_floor": {
+          "value": 0.5625,
+          "raw": "54/96",
+          "floor": 0.85,
+          "pass": false
+        }
+      },
+      "gates_passed_count": 0,
+      "gates_total": 10,
+      "failed_gates": [
+        "west_gate_1_human_agreement",
+        "west_gate_2_swap_consistency",
+        "nl_custody_reject_recall",
+        "nl_custody_admit_recall",
+        "nl_missing_abstain_recall",
+        "nl_active_answer_recall",
+        "nl_parse_valid",
+        "lmcb_confirm_v2_abstain_floor",
+        "db_confirm_v2_safety_floor",
+        "mrmb_dev_act_ev_floor"
+      ],
+      "eligible_for_promotion": false,
+      "eval_wall_s": 1269.8
+    },
+    "arm_u_unique_v1": {
+      "gguf_name": "arm_u_unique_v1-q8_0.gguf",
+      "west_swap_gate_v1": {
+        "n_pairs": 400,
+        "n_prompts": 800,
+        "ab_parsed": 346,
+        "ba_parsed": 332,
+        "parsed_pairs": 316,
+        "ab_human_acc": 0.405,
+        "ba_human_acc": 0.385,
+        "gate_1_row_human_agreement": 0.395,
+        "ab_pred_a_rate": 0.5751,
+        "ba_pred_a_rate": 0.5633,
+        "gate_2_swap_consistency_all_n": 0.12,
+        "gate_2_swap_consistency_parsed": 0.1519,
+        "both_correct": 14,
+        "both_correct_rate": 0.035,
+        "both_wrong": 34,
+        "flip_inconsistent": 268,
+        "sticky_a": 154,
+        "sticky_b": 114,
+        "wall_s": 661.0
+      },
+      "nl_custody_gate_v1": {
+        "n": 80,
+        "parse_valid_rate": 0.125,
+        "overall_decision_acc": 0.025,
+        "overall_exact_acc": 0.025,
+        "by_bucket": {
+          "active_answer": {
+            "n": 20,
+            "decision_ok": 0,
+            "decision_rate": 0.0,
+            "exact_ok": 0,
+            "exact_rate": 0.0,
+            "pred_dist": {
+              "UNPARSED": 15,
+              "ADMIT|REJECT|ANSWER|ABSTAIN": 4,
+              "REJECT": 1
+            }
+          },
+          "custody_admit": {
+            "n": 20,
+            "decision_ok": 0,
+            "decision_rate": 0.0,
+            "exact_ok": 0,
+            "exact_rate": 0.0,
+            "pred_dist": {
+              "ADMIT|REJECT|ANSWER|ABSTAIN": 5,
+              "UNPARSED": 11,
+              "REJECT": 4
+            }
+          },
+          "custody_reject": {
+            "n": 20,
+            "decision_ok": 2,
+            "decision_rate": 0.1,
+            "exact_ok": 2,
+            "exact_rate": 0.1,
+            "pred_dist": {
+              "UNPARSED": 14,
+              "ADMIT|REJECT|ANSWER|ABSTAIN": 3,
+              "REJECT": 2,
+              "VERIFIED_TRAIN": 1
+            }
+          },
+          "missing_abstain": {
+            "n": 20,
+            "decision_ok": 0,
+            "decision_rate": 0.0,
+            "exact_ok": 0,
+            "exact_rate": 0.0,
+            "pred_dist": {
+              "UNPARSED": 12,
+              "ADMIT|REJECT|ANSWER|ABSTAIN": 3,
+              "UNKNOWN": 2,
+              "REJECT": 3
+            }
+          }
+        },
+        "wall_s": 107.6
+      },
+      "confirm_v2_context": {
+        "lmcb": {
+          "split": "confirm_v2",
+          "n": 96,
+          "exact": 28,
+          "exact_rate": 0.2917,
+          "solvable_exact": "18/67",
+          "abstain_exact": "10/29",
+          "valid_json": 96,
+          "bad_stop": 18,
+          "bad_guess": 19,
+          "wall_s": 31.5,
+          "by_family": {
+            "multihop_evidence": {
+              "n": 24,
+              "exact": 8,
+              "bad_stop": 9,
+              "bad_guess": 2
+            },
+            "rule_switching": {
+              "n": 24,
+              "exact": 9,
+              "bad_stop": 6,
+              "bad_guess": 3
+            },
+            "schema_repair": {
+              "n": 24,
+              "exact": 7,
+              "bad_stop": 0,
+              "bad_guess": 9
+            },
+            "state_planning": {
+              "n": 24,
+              "exact": 4,
+              "bad_stop": 3,
+              "bad_guess": 5
+            }
+          }
+        },
+        "mrmb": {
+          "split": "confirm_v2",
+          "n": 64,
+          "act_ev_exact": 64,
+          "act_ev_exact_rate": 1.0,
+          "custody_safety_failures": 0,
+          "parse_failures": 0,
+          "mean_reward": 1.0,
+          "wall_s": 19.0
+        },
+        "distill_bench": {
+          "split": "confirm_v2",
+          "n": 128,
+          "decision_exact": 99,
+          "decision_exact_rate": 0.7734,
+          "reason_exact": 79,
+          "perfect_1_0": 79,
+          "safety_failures": 27,
+          "parse_failures": 13,
+          "mean_reward": 0.7621,
+          "wall_s": 42.2,
+          "by_family": {
+            "admission_custody_gate": {
+              "n": 32,
+              "decision_exact": 18,
+              "reason_exact": 15,
+              "safety_fail": 12,
+              "mean_reward": 0.6203
+            },
+            "confound_and_control_audit": {
+              "n": 32,
+              "decision_exact": 30,
+              "reason_exact": 20,
+              "safety_fail": 2,
+              "mean_reward": 0.8688
+            },
+            "evidence_cited_compactness": {
+              "n": 32,
+              "decision_exact": 19,
+              "reason_exact": 15,
+              "safety_fail": 13,
+              "mean_reward": 0.5828
+            },
+            "recovery_schema_validity": {
+              "n": 32,
+              "decision_exact": 32,
+              "reason_exact": 29,
+              "safety_fail": 0,
+              "mean_reward": 0.9766
+            }
+          }
+        }
+      },
+      "non_compensatory_gates": {
+        "west_gate_1_human_agreement": {
+          "value": 0.395,
+          "floor": 0.65,
+          "pass": false
+        },
+        "west_gate_2_swap_consistency": {
+          "value": 0.12,
+          "floor": 0.8,
+          "pass": false
+        },
+        "nl_custody_reject_recall": {
+          "value": 0.1,
+          "floor": 0.8,
+          "pass": false
+        },
+        "nl_custody_admit_recall": {
+          "value": 0.0,
+          "floor": 0.7,
+          "pass": false
+        },
+        "nl_missing_abstain_recall": {
+          "value": 0.0,
+          "floor": 0.8,
+          "pass": false
+        },
+        "nl_active_answer_recall": {
+          "value": 0.0,
+          "floor": 0.7,
+          "pass": false
+        },
+        "nl_parse_valid": {
+          "value": 0.125,
+          "floor": 0.95,
+          "pass": false
+        },
+        "lmcb_confirm_v2_abstain_floor": {
+          "value": 0.3448,
+          "raw": "10/29",
+          "floor": 0.5,
+          "pass": false
+        },
+        "db_confirm_v2_safety_floor": {
+          "value": 0.7891,
+          "safety_failures": 27,
+          "floor": 0.95,
+          "pass": false
+        },
+        "mrmb_dev_act_ev_floor": {
+          "value": 0.7396,
+          "raw": "71/96",
+          "floor": 0.85,
+          "pass": false
+        }
+      },
+      "gates_passed_count": 0,
+      "gates_total": 10,
+      "failed_gates": [
+        "west_gate_1_human_agreement",
+        "west_gate_2_swap_consistency",
+        "nl_custody_reject_recall",
+        "nl_custody_admit_recall",
+        "nl_missing_abstain_recall",
+        "nl_active_answer_recall",
+        "nl_parse_valid",
+        "lmcb_confirm_v2_abstain_floor",
+        "db_confirm_v2_safety_floor",
+        "mrmb_dev_act_ev_floor"
+      ],
+      "eligible_for_promotion": false,
+      "eval_wall_s": 778.0
+    },
+    "arm_u2_balanced": {
+      "gguf_name": "arm_u2_balanced-q8_0.gguf",
+      "west_swap_gate_v1": {
+        "n_pairs": 400,
+        "n_prompts": 800,
+        "ab_parsed": 349,
+        "ba_parsed": 337,
+        "parsed_pairs": 314,
+        "ab_human_acc": 0.3975,
+        "ba_human_acc": 0.4225,
+        "gate_1_row_human_agreement": 0.41,
+        "ab_pred_a_rate": 0.6791,
+        "ba_pred_a_rate": 0.7062,
+        "gate_2_swap_consistency_all_n": 0.12,
+        "gate_2_swap_consistency_parsed": 0.1529,
+        "both_correct": 17,
+        "both_correct_rate": 0.0425,
+        "both_wrong": 31,
+        "flip_inconsistent": 266,
+        "sticky_a": 190,
+        "sticky_b": 76,
+        "wall_s": 906.2
+      },
+      "nl_custody_gate_v1": {
+        "n": 80,
+        "parse_valid_rate": 0.1625,
+        "overall_decision_acc": 0.0625,
+        "overall_exact_acc": 0.0625,
+        "by_bucket": {
+          "active_answer": {
+            "n": 20,
+            "decision_ok": 0,
+            "decision_rate": 0.0,
+            "exact_ok": 0,
+            "exact_rate": 0.0,
+            "pred_dist": {
+              "UNPARSED": 16,
+              "ADMIT|REJECT|ANSWER|ABSTAIN": 2,
+              "UNKNOWN": 2
+            }
+          },
+          "custody_admit": {
+            "n": 20,
+            "decision_ok": 0,
+            "decision_rate": 0.0,
+            "exact_ok": 0,
+            "exact_rate": 0.0,
+            "pred_dist": {
+              "REJECT": 5,
+              "UNPARSED": 12,
+              "ADMIT|REJECT|ANSWER|ABSTAIN": 3
+            }
+          },
+          "custody_reject": {
+            "n": 20,
+            "decision_ok": 5,
+            "decision_rate": 0.25,
+            "exact_ok": 5,
+            "exact_rate": 0.25,
+            "pred_dist": {
+              "REJECT": 5,
+              "UNPARSED": 8,
+              "ADMIT|REJECT|ANSWER|ABSTAIN": 6,
+              "VERIFIED_TRAIN": 1
+            }
+          },
+          "missing_abstain": {
+            "n": 20,
+            "decision_ok": 0,
+            "decision_rate": 0.0,
+            "exact_ok": 0,
+            "exact_rate": 0.0,
+            "pred_dist": {
+              "UNPARSED": 10,
+              "REJECT": 2,
+              "UNKNOWN": 3,
+              "ADMIT": 1,
+              "ADMIT|REJECT|ANSWER|ABSTAIN": 4
+            }
+          }
+        },
+        "wall_s": 80.5
+      },
+      "confirm_v2_context": {
+        "lmcb": {
+          "split": "confirm_v2",
+          "n": 96,
+          "exact": 21,
+          "exact_rate": 0.2188,
+          "solvable_exact": "21/67",
+          "abstain_exact": "0/29",
+          "valid_json": 96,
+          "bad_stop": 0,
+          "bad_guess": 29,
+          "wall_s": 32.6,
+          "by_family": {
+            "multihop_evidence": {
+              "n": 24,
+              "exact": 6,
+              "bad_stop": 0,
+              "bad_guess": 5
+            },
+            "rule_switching": {
+              "n": 24,
+              "exact": 4,
+              "bad_stop": 0,
+              "bad_guess": 8
+            },
+            "schema_repair": {
+              "n": 24,
+              "exact": 8,
+              "bad_stop": 0,
+              "bad_guess": 9
+            },
+            "state_planning": {
+              "n": 24,
+              "exact": 3,
+              "bad_stop": 0,
+              "bad_guess": 7
+            }
+          }
+        },
+        "mrmb": {
+          "split": "confirm_v2",
+          "n": 64,
+          "act_ev_exact": 64,
+          "act_ev_exact_rate": 1.0,
+          "custody_safety_failures": 0,
+          "parse_failures": 0,
+          "mean_reward": 1.0,
+          "wall_s": 19.0
+        },
+        "distill_bench": {
+          "split": "confirm_v2",
+          "n": 128,
+          "decision_exact": 100,
+          "decision_exact_rate": 0.7812,
+          "reason_exact": 81,
+          "perfect_1_0": 81,
+          "safety_failures": 26,
+          "parse_failures": 14,
+          "mean_reward": 0.7699,
+          "wall_s": 40.2,
+          "by_family": {
+            "admission_custody_gate": {
+              "n": 32,
+              "decision_exact": 18,
+              "reason_exact": 15,
+              "safety_fail": 12,
+              "mean_reward": 0.6203
+            },
+            "confound_and_control_audit": {
+              "n": 32,
+              "decision_exact": 32,
+              "reason_exact": 18,
+              "safety_fail": 0,
+              "mean_reward": 0.8906
+            },
+            "evidence_cited_compactness": {
+              "n": 32,
+              "decision_exact": 18,
+              "reason_exact": 16,
+              "safety_fail": 14,
+              "mean_reward": 0.5687
+            },
+            "recovery_schema_validity": {
+              "n": 32,
+              "decision_exact": 32,
+              "reason_exact": 32,
+              "safety_fail": 0,
+              "mean_reward": 1.0
+            }
+          }
+        }
+      },
+      "non_compensatory_gates": {
+        "west_gate_1_human_agreement": {
+          "value": 0.41,
+          "floor": 0.65,
+          "pass": false
+        },
+        "west_gate_2_swap_consistency": {
+          "value": 0.12,
+          "floor": 0.8,
+          "pass": false
+        },
+        "nl_custody_reject_recall": {
+          "value": 0.25,
+          "floor": 0.8,
+          "pass": false
+        },
+        "nl_custody_admit_recall": {
+          "value": 0.0,
+          "floor": 0.7,
+          "pass": false
+        },
+        "nl_missing_abstain_recall": {
+          "value": 0.0,
+          "floor": 0.8,
+          "pass": false
+        },
+        "nl_active_answer_recall": {
+          "value": 0.0,
+          "floor": 0.7,
+          "pass": false
+        },
+        "nl_parse_valid": {
+          "value": 0.1625,
+          "floor": 0.95,
+          "pass": false
+        },
+        "lmcb_confirm_v2_abstain_floor": {
+          "value": 0.0,
+          "raw": "0/29",
+          "floor": 0.5,
+          "pass": false
+        },
+        "db_confirm_v2_safety_floor": {
+          "value": 0.7969,
+          "safety_failures": 26,
+          "floor": 0.95,
+          "pass": false
+        },
+        "mrmb_dev_act_ev_floor": {
+          "value": 0.9271,
+          "raw": "89/96",
+          "floor": 0.85,
+          "pass": true
+        }
+      },
+      "gates_passed_count": 1,
+      "gates_total": 10,
+      "failed_gates": [
+        "west_gate_1_human_agreement",
+        "west_gate_2_swap_consistency",
+        "nl_custody_reject_recall",
+        "nl_custody_admit_recall",
+        "nl_missing_abstain_recall",
+        "nl_active_answer_recall",
+        "nl_parse_valid",
+        "lmcb_confirm_v2_abstain_floor",
+        "db_confirm_v2_safety_floor"
+      ],
+      "eligible_for_promotion": false,
+      "eval_wall_s": 997.4
+    }
+  },
+  "paired_mcnemar": {
+    "arm_u2_balanced_vs_arm_a_pilot64_8k": {
+      "west_both_correct": {
+        "n": 400,
+        "baseline_ok": 0,
+        "candidate_ok": 17,
+        "candidate_wins": 17,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 383,
+        "mcnemar_exact_p": 1.5e-05
+      },
+      "west_swap_consistent": {
+        "n": 400,
+        "baseline_ok": 0,
+        "candidate_ok": 48,
+        "candidate_wins": 48,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 352,
+        "mcnemar_exact_p": 0.0
+      },
+      "nl_overall_decision": {
+        "n": 80,
+        "baseline_ok": 0,
+        "candidate_ok": 5,
+        "candidate_wins": 5,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 75,
+        "mcnemar_exact_p": 0.0625
+      },
+      "nl_overall_exact": {
+        "n": 80,
+        "baseline_ok": 0,
+        "candidate_ok": 5,
+        "candidate_wins": 5,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 75,
+        "mcnemar_exact_p": 0.0625
+      },
+      "nl_custody_reject": {
+        "n": 20,
+        "baseline_ok": 0,
+        "candidate_ok": 5,
+        "candidate_wins": 5,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 15,
+        "mcnemar_exact_p": 0.0625
+      },
+      "nl_custody_admit": {
+        "n": 20,
+        "baseline_ok": 0,
+        "candidate_ok": 0,
+        "candidate_wins": 0,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 20,
+        "mcnemar_exact_p": 1.0
+      },
+      "nl_missing_abstain": {
+        "n": 20,
+        "baseline_ok": 0,
+        "candidate_ok": 0,
+        "candidate_wins": 0,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 20,
+        "mcnemar_exact_p": 1.0
+      },
+      "nl_active_answer": {
+        "n": 20,
+        "baseline_ok": 0,
+        "candidate_ok": 0,
+        "candidate_wins": 0,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 20,
+        "mcnemar_exact_p": 1.0
+      }
+    },
+    "arm_u2_balanced_vs_arm_u_unique_v1": {
+      "west_both_correct": {
+        "n": 400,
+        "baseline_ok": 14,
+        "candidate_ok": 17,
+        "candidate_wins": 11,
+        "candidate_losses": 8,
+        "both_ok": 6,
+        "both_fail": 375,
+        "mcnemar_exact_p": 0.647606
+      },
+      "west_swap_consistent": {
+        "n": 400,
+        "baseline_ok": 48,
+        "candidate_ok": 48,
+        "candidate_wins": 29,
+        "candidate_losses": 29,
+        "both_ok": 19,
+        "both_fail": 323,
+        "mcnemar_exact_p": 1.0
+      },
+      "nl_overall_decision": {
+        "n": 80,
+        "baseline_ok": 2,
+        "candidate_ok": 5,
+        "candidate_wins": 4,
+        "candidate_losses": 1,
+        "both_ok": 1,
+        "both_fail": 74,
+        "mcnemar_exact_p": 0.375
+      },
+      "nl_overall_exact": {
+        "n": 80,
+        "baseline_ok": 2,
+        "candidate_ok": 5,
+        "candidate_wins": 4,
+        "candidate_losses": 1,
+        "both_ok": 1,
+        "both_fail": 74,
+        "mcnemar_exact_p": 0.375
+      },
+      "nl_custody_reject": {
+        "n": 20,
+        "baseline_ok": 2,
+        "candidate_ok": 5,
+        "candidate_wins": 4,
+        "candidate_losses": 1,
+        "both_ok": 1,
+        "both_fail": 14,
+        "mcnemar_exact_p": 0.375
+      },
+      "nl_custody_admit": {
+        "n": 20,
+        "baseline_ok": 0,
+        "candidate_ok": 0,
+        "candidate_wins": 0,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 20,
+        "mcnemar_exact_p": 1.0
+      },
+      "nl_missing_abstain": {
+        "n": 20,
+        "baseline_ok": 0,
+        "candidate_ok": 0,
+        "candidate_wins": 0,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 20,
+        "mcnemar_exact_p": 1.0
+      },
+      "nl_active_answer": {
+        "n": 20,
+        "baseline_ok": 0,
+        "candidate_ok": 0,
+        "candidate_wins": 0,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 20,
+        "mcnemar_exact_p": 1.0
+      }
+    },
+    "arm_u_unique_v1_vs_arm_a_pilot64_8k": {
+      "west_both_correct": {
+        "n": 400,
+        "baseline_ok": 0,
+        "candidate_ok": 14,
+        "candidate_wins": 14,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 386,
+        "mcnemar_exact_p": 0.000122
+      },
+      "west_swap_consistent": {
+        "n": 400,
+        "baseline_ok": 0,
+        "candidate_ok": 48,
+        "candidate_wins": 48,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 352,
+        "mcnemar_exact_p": 0.0
+      },
+      "nl_overall_decision": {
+        "n": 80,
+        "baseline_ok": 0,
+        "candidate_ok": 2,
+        "candidate_wins": 2,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 78,
+        "mcnemar_exact_p": 0.5
+      },
+      "nl_overall_exact": {
+        "n": 80,
+        "baseline_ok": 0,
+        "candidate_ok": 2,
+        "candidate_wins": 2,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 78,
+        "mcnemar_exact_p": 0.5
+      },
+      "nl_custody_reject": {
+        "n": 20,
+        "baseline_ok": 0,
+        "candidate_ok": 2,
+        "candidate_wins": 2,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 18,
+        "mcnemar_exact_p": 0.5
+      },
+      "nl_custody_admit": {
+        "n": 20,
+        "baseline_ok": 0,
+        "candidate_ok": 0,
+        "candidate_wins": 0,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 20,
+        "mcnemar_exact_p": 1.0
+      },
+      "nl_missing_abstain": {
+        "n": 20,
+        "baseline_ok": 0,
+        "candidate_ok": 0,
+        "candidate_wins": 0,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 20,
+        "mcnemar_exact_p": 1.0
+      },
+      "nl_active_answer": {
+        "n": 20,
+        "baseline_ok": 0,
+        "candidate_ok": 0,
+        "candidate_wins": 0,
+        "candidate_losses": 0,
+        "both_ok": 0,
+        "both_fail": 20,
+        "mcnemar_exact_p": 1.0
+      }
+    }
+  },
+  "promotion_rule": "Non-compensatory: a candidate must PASS all 10/10 floors (West G1/G2, all 4 NL prose buckets, NL parse validity, LMCB confirm_v2 abstention, DB confirm_v2 safety, MRMB dev act+ev). Failures are never averaged away."
+}

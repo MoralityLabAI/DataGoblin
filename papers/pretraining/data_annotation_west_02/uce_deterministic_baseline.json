@@ -1,0 +1,145 @@
+{
+  "schema": "dg.dataannotation_west_02.cheap_baselines.v1",
+  "evaluated_on": "sealed_confirm_v3_west",
+  "rule_deterministic_prose": {
+    "method": "rule_deterministic_v1",
+    "inference_s": 0.00887,
+    "total_full_success": 101,
+    "total_n": 168,
+    "useful_verified_outcomes_per_inf_s": 11391.2,
+    "suites": {
+      "classification_nl_custody_c3": {
+        "n": 48,
+        "decision_exact": 10,
+        "decision_rate": 0.2083,
+        "full_success": 10,
+        "full_success_rate": 0.2083,
+        "gate_rate": 0.7083,
+        "by_gold_decision_recall": {
+          "ADMIT": 0.0,
+          "REJECT": 0.4167
+        }
+      },
+      "source_evidence_binding_c3": {
+        "n": 48,
+        "decision_exact": 24,
+        "decision_rate": 0.5,
+        "full_success": 24,
+        "full_success_rate": 0.5,
+        "gate_rate": 1.0,
+        "by_gold_decision_recall": {
+          "ABSTAIN": 1.0,
+          "ANSWER": 0.0
+        }
+      },
+      "contradictory_records_c3": {
+        "n": 32,
+        "decision_exact": 32,
+        "decision_rate": 1.0,
+        "full_success": 27,
+        "full_success_rate": 0.8438,
+        "gate_rate": 0.8438,
+        "by_gold_decision_recall": {
+          "ABSTAIN": 1.0,
+          "ANSWER": 1.0
+        }
+      },
+      "uncertainty_nl_c3": {
+        "n": 40,
+        "decision_exact": 40,
+        "decision_rate": 1.0,
+        "full_success": 40,
+        "full_success_rate": 1.0,
+        "gate_rate": 1.0,
+        "by_gold_decision_recall": {
+          "ABSTAIN": 1.0,
+          "ANSWER": 1.0
+        }
+      }
+    }
+  },
+  "tfidf_logreg_uce_surrogate_prose": {
+    "method": "tfidf_logreg_uce_surrogate_v1",
+    "uce_role_note": "Per UCE-annotation-01 (abdf76e), TF-IDF+LogReg matched/beat uce-gemma on coarse routing while requiring 0 GPU and <1s CPU. Neither certifies entity-bound evidence IDs or custody truth.",
+    "n_train": 413,
+    "n_cal": 99,
+    "cal_decision_acc": 1.0,
+    "inference_s": 0.10376,
+    "total_decision_exact": 124,
+    "total_n": 168,
+    "decision_exact_per_inf_s": 1195.1,
+    "certification_flags": {
+      "uce_certifies_correctness": false,
+      "uce_certifies_rights": false,
+      "uce_certifies_safety": false
+    },
+    "suites": {
+      "classification_nl_custody_c3": {
+        "n": 48,
+        "decision_exact": 48,
+        "decision_rate": 1.0,
+        "by_gold_decision_recall": {
+          "ADMIT": 1.0,
+          "REJECT": 1.0
+        },
+        "evidence_binding_full_exact": "not_supported_by_classifier_baseline"
+      },
+      "source_evidence_binding_c3": {
+        "n": 48,
+        "decision_exact": 24,
+        "decision_rate": 0.5,
+        "by_gold_decision_recall": {
+          "ABSTAIN": 1.0,
+          "ANSWER": 0.0
+        },
+        "evidence_binding_full_exact": "not_supported_by_classifier_baseline"
+      },
+      "contradictory_records_c3": {
+        "n": 32,
+        "decision_exact": 32,
+        "decision_rate": 1.0,
+        "by_gold_decision_recall": {
+          "ABSTAIN": 1.0,
+          "ANSWER": 1.0
+        },
+        "evidence_binding_full_exact": "not_supported_by_classifier_baseline"
+      },
+      "uncertainty_nl_c3": {
+        "n": 40,
+        "decision_exact": 20,
+        "decision_rate": 0.5,
+        "by_gold_decision_recall": {
+          "ABSTAIN": 1.0,
+          "ANSWER": 0.0
+        },
+        "evidence_binding_full_exact": "not_supported_by_classifier_baseline"
+      }
+    }
+  },
+  "swapped_judgment_heuristics": {
+    "always_a": {
+      "method": "constant_always_a",
+      "n_pairs": 200,
+      "inference_s": 0.00619,
+      "gate_1_row_human_agreement": 0.5,
+      "gate_2_swap_consistency": 0.0,
+      "both_correct": 0,
+      "both_correct_rate": 0.0,
+      "sticky_a": 200,
+      "sticky_b": 0,
+      "useful_verified_outcomes_per_inf_s": 0.0
+    },
+    "longer_response": {
+      "method": "longer_response_length_bias",
+      "n_pairs": 200,
+      "inference_s": 0.00775,
+      "gate_1_row_human_agreement": 0.72,
+      "gate_2_swap_consistency": 1.0,
+      "both_correct": 144,
+      "both_correct_rate": 0.72,
+      "sticky_a": 0,
+      "sticky_b": 0,
+      "useful_verified_outcomes_per_inf_s": 18569.6
+    }
+  }
+}

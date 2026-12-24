@@ -1,0 +1,48 @@
+{
+  "schema": "dg.dataannotation_west_02.mam01_scorecard.v1",
+  "candidate_arm": "arm_w1_west_annot_v1",
+  "control_arms": ["arm_a_pilot64_8k", "arm_u_unique_v1", "arm_u2_balanced"],
+  "alpha_total": 0.05,
+  "bonferroni_alpha_per_floor": 0.003333,
+  "floors": {
+    "classification_reject_recall": 0.70,
+    "classification_admit_recall": 0.70,
+    "source_binding_answer_exact": 0.65,
+    "source_binding_abstain_recall": 0.70,
+    "contradictory_conflict_abstain": 0.65,
+    "contradictory_resolved_answer": 0.65,
+    "uncertainty_nl_abstain": 0.70,
+    "uncertainty_db_ev_abstain": 0.65,
+    "uncertainty_db_adm_reject": 0.65,
+    "uncertainty_lmcb_abstain": 0.45,
+    "uncertainty_lmcb_solvable": 0.15,
+    "swapped_west_c3_both_correct": 0.50,
+    "swapped_west_c3_consistency": 0.70,
+    "retention_math_code_min_hits": 2,
+    "retention_mrmb_dev_rate": 0.85
+  },
+  "simultaneous_lower_bounds": {
+    "status": "PENDING_GPU_EXECUTION",
+    "note": "arm_w1_west_annot_v1 pack is built, preflight-verified, and uploaded to private HF; local GPU training awaits existing sibling leases (zero paid compute launched). Frozen controls A/U/U2 all failed mam01_west_gate_v1 (0/10, 0/10, 1/10)."
+  },
+  "frozen_controls_mam01_west_gate_v1": {
+    "arm_a_pilot64_8k": { "passed": 0, "total": 10, "verdict": "HOLD" },
+    "arm_u_unique_v1": { "passed": 0, "total": 10, "verdict": "HOLD" },
+    "arm_u2_balanced": { "passed": 1, "total": 10, "verdict": "HOLD" }
+  },
+  "utility_per_train_position": {
+    "arm_a_pilot64_8k_mam01_west_gate": 0.0,
+    "arm_u_unique_v1_mam01_west_gate": 1.27e-06,
+    "arm_u2_balanced_mam01_west_gate": 1.75e-06,
+    "arm_w1_west_annot_v1_confirm_v3": null
+  },
+  "utility_per_inference_second": {
+    "arm_a_pilot64_8k_mam01_west_gate": 0.0,
+    "arm_u_unique_v1_mam01_west_gate": 0.0208,
+    "arm_u2_balanced_mam01_west_gate": 0.0223,
+    "longer_response_length_bias_west_swap_c3": 18569.6,
+    "arm_w1_west_annot_v1_confirm_v3": null
+  },
+  "verdict": "PENDING_GPU_EXECUTION",
+  "frozen_controls_verdict": "HOLD"
+}
