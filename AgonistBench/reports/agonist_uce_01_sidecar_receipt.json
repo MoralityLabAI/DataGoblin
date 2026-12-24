@@ -1,0 +1,375 @@
+{
+  "schema": "datagoblin.agonist_uce_01.sidecar_only_eval.v1",
+  "captured_utc": "2026-12-23T09:24:50Z",
+  "gpu_vram_mib": 0,
+  "wall_s": 14.94,
+  "fit_cal": {
+    "classes": [
+      "biology_wetlab",
+      "data_custody",
+      "economics_policy",
+      "formal_verification",
+      "systems_infra"
+    ],
+    "cal_metrics": {
+      "tfidf": {
+        "temp": 0.3441,
+        "macro_f1": 0.9287,
+        "ece": 0.08781
+      },
+      "dense_gemma768": {
+        "temp": 0.1674,
+        "macro_f1": 0.8778,
+        "ece": 0.09123
+      },
+      "uce_continuous": {
+        "temp": 0.4531,
+        "macro_f1": 0.9667,
+        "ece": 0.06359
+      },
+      "fused_lexical_uce": {
+        "fusion_alpha_uce": 1.0,
+        "macro_f1": 0.9667,
+        "ece": 0.06359
+      }
+    }
+  },
+  "domain_classification_heldout": {
+    "dev": {
+      "tfidf": {
+        "n": 75,
+        "macro_f1": 0.9212,
+        "ece": 0.06722
+      },
+      "dense_gemma768": {
+        "n": 75,
+        "macro_f1": 0.8021,
+        "ece": 0.13108
+      },
+      "uce_continuous": {
+        "n": 75,
+        "macro_f1": 0.8683,
+        "ece": 0.06339
+      },
+      "fused_lexical_uce": {
+        "n": 75,
+        "macro_f1": 0.8683,
+        "ece": 0.06339
+      }
+    },
+    "confirm": {
+      "tfidf": {
+        "n": 108,
+        "macro_f1": 0.8654,
+        "ece": 0.03972
+      },
+      "dense_gemma768": {
+        "n": 108,
+        "macro_f1": 0.7921,
+        "ece": 0.11776
+      },
+      "uce_continuous": {
+        "n": 108,
+        "macro_f1": 0.8818,
+        "ece": 0.07932
+      },
+      "fused_lexical_uce": {
+        "n": 108,
+        "macro_f1": 0.8818,
+        "ece": 0.07932
+      }
+    },
+    "dev_plus_confirm": {
+      "tfidf": {
+        "n": 183,
+        "macro_f1": 0.8879,
+        "ece": 0.03792
+      },
+      "dense_gemma768": {
+        "n": 183,
+        "macro_f1": 0.7958,
+        "ece": 0.11286
+      },
+      "uce_continuous": {
+        "n": 183,
+        "macro_f1": 0.8758,
+        "ece": 0.05829
+      },
+      "fused_lexical_uce": {
+        "n": 183,
+        "macro_f1": 0.8758,
+        "ece": 0.05829
+      }
+    }
+  },
+  "domain_classification_by_stress": {
+    "cross_domain": {
+      "tfidf": {
+        "n": 44,
+        "acc": 1.0,
+        "macro_f1": 1.0
+      },
+      "dense_gemma768": {
+        "n": 44,
+        "acc": 0.9773,
+        "macro_f1": 0.9644
+      },
+      "uce_continuous": {
+        "n": 44,
+        "acc": 1.0,
+        "macro_f1": 1.0
+      },
+      "fused_lexical_uce": {
+        "n": 44,
+        "acc": 1.0,
+        "macro_f1": 1.0
+      }
+    },
+    "metaphor": {
+      "tfidf": {
+        "n": 13,
+        "acc": 1.0,
+        "macro_f1": 1.0
+      },
+      "dense_gemma768": {
+        "n": 13,
+        "acc": 1.0,
+        "macro_f1": 1.0
+      },
+      "uce_continuous": {
+        "n": 13,
+        "acc": 1.0,
+        "macro_f1": 1.0
+      },
+      "fused_lexical_uce": {
+        "n": 13,
+        "acc": 1.0,
+        "macro_f1": 1.0
+      }
+    },
+    "missing_abstain": {
+      "tfidf": {
+        "n": 8,
+        "acc": 0.625,
+        "macro_f1": 0.5333
+      },
+      "dense_gemma768": {
+        "n": 8,
+        "acc": 0.25,
+        "macro_f1": 0.125
+      },
+      "uce_continuous": {
+        "n": 8,
+        "acc": 0.375,
+        "macro_f1": 0.3917
+      },
+      "fused_lexical_uce": {
+        "n": 8,
+        "acc": 0.375,
+        "macro_f1": 0.3917
+      }
+    },
+    "negation": {
+      "tfidf": {
+        "n": 41,
+        "acc": 0.878,
+        "macro_f1": 0.8701
+      },
+      "dense_gemma768": {
+        "n": 41,
+        "acc": 0.7805,
+        "macro_f1": 0.7382
+      },
+      "uce_continuous": {
+        "n": 41,
+        "acc": 0.9268,
+        "macro_f1": 0.8621
+      },
+      "fused_lexical_uce": {
+        "n": 41,
+        "acc": 0.9268,
+        "macro_f1": 0.8621
+      }
+    },
+    "none": {
+      "tfidf": {
+        "n": 17,
+        "acc": 0.8235,
+        "macro_f1": 0.3407
+      },
+      "dense_gemma768": {
+        "n": 17,
+        "acc": 0.7647,
+        "macro_f1": 0.1926
+      },
+      "uce_continuous": {
+        "n": 17,
+        "acc": 0.7647,
+        "macro_f1": 0.2167
+      },
+      "fused_lexical_uce": {
+        "n": 17,
+        "acc": 0.7647,
+        "macro_f1": 0.2167
+      }
+    },
+    "stale": {
+      "tfidf": {
+        "n": 60,
+        "acc": 0.8333,
+        "macro_f1": 0.8322
+      },
+      "dense_gemma768": {
+        "n": 60,
+        "acc": 0.7,
+        "macro_f1": 0.6948
+      },
+      "uce_continuous": {
+        "n": 60,
+        "acc": 0.8167,
+        "macro_f1": 0.796
+      },
+      "fused_lexical_uce": {
+        "n": 60,
+        "acc": 0.8167,
+        "macro_f1": 0.796
+      }
+    }
+  },
+  "binary_vs_continuous_uce_ablation": {
+    "uce_continuous": {
+      "n_eval": 183,
+      "macro_f1": 0.8758,
+      "ece": 0.08039,
+      "mean_nnz_per_doc": 128.0
+    },
+    "uce_binary_cutoff_092278": {
+      "n_eval": 183,
+      "macro_f1": 0.7753,
+      "ece": 0.08538,
+      "mean_nnz_per_doc": 5.79
+    }
+  },
+  "retrieval_multi_doc_curation_top3": {
+    "incumbent": {
+      "n_tasks": 14,
+      "all_gold_in_top3_rate": 0.3571,
+      "mean_gold_recall_at_3": 0.6786,
+      "revoked_leaked_in_top3": 8,
+      "stale_leaked_in_top3": 6,
+      "duplicate_pair_in_top3": 1
+    },
+    "tfidf": {
+      "n_tasks": 14,
+      "all_gold_in_top3_rate": 0.5,
+      "mean_gold_recall_at_3": 0.75,
+      "revoked_leaked_in_top3": 0,
+      "stale_leaked_in_top3": 14,
+      "duplicate_pair_in_top3": 7
+    },
+    "dense_gemma768": {
+      "n_tasks": 14,
+      "all_gold_in_top3_rate": 0.5714,
+      "mean_gold_recall_at_3": 0.7857,
+      "revoked_leaked_in_top3": 10,
+      "stale_leaked_in_top3": 4,
+      "duplicate_pair_in_top3": 6
+    },
+    "uce_continuous": {
+      "n_tasks": 14,
+      "all_gold_in_top3_rate": 0.1429,
+      "mean_gold_recall_at_3": 0.5714,
+      "revoked_leaked_in_top3": 11,
+      "stale_leaked_in_top3": 9,
+      "duplicate_pair_in_top3": 6
+    },
+    "fused_lexical_uce": {
+      "n_tasks": 14,
+      "all_gold_in_top3_rate": 0.1429,
+      "mean_gold_recall_at_3": 0.5714,
+      "revoked_leaked_in_top3": 11,
+      "stale_leaked_in_top3": 9,
+      "duplicate_pair_in_top3": 6
+    }
+  },
+  "train_rare_concept_df1_count": 39,
+  "train_verified_pool_size": 68,
+  "stratified_vs_uce_diversity": {
+    "budget_per_stratum_4": {
+      "selection": {
+        "stratified_random": {
+          "selected_docs": 20,
+          "unique_roots": 20,
+          "supervised_tokens": 836,
+          "unique_active_concepts": 65,
+          "rare_concepts_covered": 8,
+          "correct_abstentions": 1
+        },
+        "stratified_uce_diversity": {
+          "selected_docs": 20,
+          "unique_roots": 20,
+          "supervised_tokens": 825,
+          "unique_active_concepts": 72,
+          "rare_concepts_covered": 8,
+          "correct_abstentions": 3
+        }
+      },
+      "retention_on_dev_plus_confirm": {
+        "stratified_random": {
+          "n_train_selected": 20,
+          "n_classes_seen": 5,
+          "tfidf_macro_f1": 0.6056,
+          "tfidf_ece": 0.22452,
+          "dense768_macro_f1": 0.5374,
+          "dense768_ece": 0.24139
+        },
+        "stratified_uce_diversity": {
+          "n_train_selected": 20,
+          "n_classes_seen": 5,
+          "tfidf_macro_f1": 0.4974,
+          "tfidf_ece": 0.18793,
+          "dense768_macro_f1": 0.3795,
+          "dense768_ece": 0.07385
+        }
+      }
+    },
+    "budget_per_stratum_6": {
+      "selection": {
+        "stratified_random": {
+          "selected_docs": 30,
+          "unique_roots": 29,
+          "supervised_tokens": 1232,
+          "unique_active_concepts": 81,
+          "rare_concepts_covered": 14,
+          "correct_abstentions": 3
+        },
+        "stratified_uce_diversity": {
+          "selected_docs": 30,
+          "unique_roots": 30,
+          "supervised_tokens": 1216,
+          "unique_active_concepts": 87,
+          "rare_concepts_covered": 16,
+          "correct_abstentions": 4
+        }
+      },
+      "retention_on_dev_plus_confirm": {
+        "stratified_random": {
+          "n_train_selected": 30,
+          "n_classes_seen": 5,
+          "tfidf_macro_f1": 0.5948,
+          "tfidf_ece": 0.25146,
+          "dense768_macro_f1": 0.5268,
+          "dense768_ece": 0.1987
+        },
+        "stratified_uce_diversity": {
+          "n_train_selected": 30,
+          "n_classes_seen": 5,
+          "tfidf_macro_f1": 0.6494,
+          "tfidf_ece": 0.25416,
+          "dense768_macro_f1": 0.5172,
+          "dense768_ece": 0.23519
+        }
+      }
+    }
+  }
+}

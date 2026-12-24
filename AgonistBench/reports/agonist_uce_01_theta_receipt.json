@@ -1,0 +1,1262 @@
+{
+  "schema": "datagoblin.agonist_uce_01.theta_npu_receipt.v1",
+  "captured_utc": "2026-12-23T22:47:55Z",
+  "hardware": "AMD Ryzen AI XDNA2 (Strix Point, aie2p, 32 cores)",
+  "model": "theta-200m-npu",
+  "load_s": 1.278,
+  "n_windows_encoded": 78,
+  "mean_encode_ms": 3475.3,
+  "total_npu_dispatches": 10608,
+  "peak_rss_mb": 733.8,
+  "process_gpu_vram_mib": 0,
+  "total_wall_s": 551.35,
+  "audit_dev_plus_confirm": {
+    "schema": "datagoblin.agonist_uce_01.theta_observer_audit.v1",
+    "pins": {
+      "bpd_nan_theta02_commit": "2f8ea2cc",
+      "bpd_pr438_head": "121c45c20997e2399823d5e7a5024aa7eb5b7a16",
+      "bpd_nan_theta03_finding": "Phase C: Theta-1B captures 0.12-0.73% out-of-sample gradient energy vs 0.14-0.52% random (read-only observation only; zero causal steering claim).",
+      "theta_npu_model": "theta-200m-npu (XDNA2, 0 MiB GPU VRAM)"
+    },
+    "writes_enabled": false,
+    "in_decision_path": false,
+    "permits_weight_edits": false,
+    "within_family_lopo": {
+      "budget_arithmetic": {
+        "status": "evaluated",
+        "n_projects": 7,
+        "arms": {
+          "no_theta_base": {
+            "n": 14,
+            "pos_rate": 0.2857,
+            "auroc": 0.5,
+            "auprc": 0.3326,
+            "brier": 0.22708,
+            "ece": 0.25036
+          },
+          "base_plus_matched_cheap": {
+            "n": 14,
+            "pos_rate": 0.2857,
+            "auroc": 0.4,
+            "auprc": 0.2798,
+            "brier": 0.25931,
+            "ece": 0.28016
+          },
+          "base_plus_theta_npu": {
+            "n": 14,
+            "pos_rate": 0.2857,
+            "auroc": 0.6,
+            "auprc": 0.4013,
+            "brier": 0.21987,
+            "ece": 0.38734
+          },
+          "base_plus_bpd_cross_visit": {
+            "n": 14,
+            "pos_rate": 0.2857,
+            "auroc": 0.35,
+            "auprc": 0.2631,
+            "brier": 0.25142,
+            "ece": 0.2509
+          },
+          "base_plus_cheap_plus_theta": {
+            "n": 14,
+            "pos_rate": 0.2857,
+            "auroc": 0.6,
+            "auprc": 0.4064,
+            "brier": 0.24707,
+            "ece": 0.32539
+          }
+        },
+        "contrasts": {
+          "cheap_vs_base": {
+            "delta_auroc": -0.1,
+            "auroc_ci95": [
+              -0.3333,
+              0.1
+            ],
+            "delta_brier": 0.03222,
+            "brier_ci95": [
+              0.0049,
+              0.0658
+            ]
+          },
+          "theta_vs_base": {
+            "delta_auroc": 0.1,
+            "auroc_ci95": [
+              -0.2727,
+              0.4444
+            ],
+            "delta_brier": -0.00722,
+            "brier_ci95": [
+              -0.0755,
+              0.0803
+            ]
+          },
+          "theta_vs_cheap": {
+            "delta_auroc": 0.2,
+            "auroc_ci95": [
+              -0.1556,
+              0.5778
+            ],
+            "delta_brier": -0.03944,
+            "brier_ci95": [
+              -0.1172,
+              0.0522
+            ]
+          },
+          "bpd_vs_base": {
+            "delta_auroc": -0.15,
+            "auroc_ci95": [
+              -0.4848,
+              0.05
+            ],
+            "delta_brier": 0.02434,
+            "brier_ci95": [
+              -0.0192,
+              0.0813
+            ]
+          }
+        },
+        "theta_adds_validated_value": false
+      },
+      "conflicting_evidence": {
+        "status": "evaluated",
+        "n_projects": 7,
+        "arms": {
+          "no_theta_base": {
+            "n": 14,
+            "pos_rate": 0.7857,
+            "auroc": 1.0,
+            "auprc": 1.0,
+            "brier": 0.02985,
+            "ece": 0.1194
+          },
+          "base_plus_matched_cheap": {
+            "n": 14,
+            "pos_rate": 0.7857,
+            "auroc": 1.0,
+            "auprc": 1.0,
+            "brier": 0.02952,
+            "ece": 0.10966
+          },
+          "base_plus_theta_npu": {
+            "n": 14,
+            "pos_rate": 0.7857,
+            "auroc": 1.0,
+            "auprc": 1.0,
+            "brier": 0.01571,
+            "ece": 0.08374
+          },
+          "base_plus_bpd_cross_visit": {
+            "n": 14,
+            "pos_rate": 0.7857,
+            "auroc": 1.0,
+            "auprc": 1.0,
+            "brier": 0.00964,
+            "ece": 0.07039
+          },
+          "base_plus_cheap_plus_theta": {
+            "n": 14,
+            "pos_rate": 0.7857,
+            "auroc": 1.0,
+            "auprc": 1.0,
+            "brier": 0.01609,
+            "ece": 0.08068
+          }
+        },
+        "contrasts": {
+          "cheap_vs_base": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": -0.00033,
+            "brier_ci95": [
+              -0.0023,
+              0.0022
+            ]
+          },
+          "theta_vs_base": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": -0.01414,
+            "brier_ci95": [
+              -0.0351,
+              -0.0019
+            ]
+          },
+          "theta_vs_cheap": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": -0.01381,
+            "brier_ci95": [
+              -0.0357,
+              -0.0004
+            ]
+          },
+          "bpd_vs_base": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": -0.02021,
+            "brier_ci95": [
+              -0.0518,
+              0.0011
+            ]
+          }
+        },
+        "theta_adds_validated_value": true
+      },
+      "data_annotation": {
+        "status": "evaluated",
+        "n_projects": 7,
+        "arms": {
+          "no_theta_base": {
+            "n": 14,
+            "pos_rate": 0.7143,
+            "auroc": 1.0,
+            "auprc": 1.0,
+            "brier": 0.03305,
+            "ece": 0.15935
+          },
+          "base_plus_matched_cheap": {
+            "n": 14,
+            "pos_rate": 0.7143,
+            "auroc": 1.0,
+            "auprc": 1.0,
+            "brier": 0.02537,
+            "ece": 0.11847
+          },
+          "base_plus_theta_npu": {
+            "n": 14,
+            "pos_rate": 0.7143,
+            "auroc": 1.0,
+            "auprc": 1.0,
+            "brier": 0.00783,
+            "ece": 0.07579
+          },
+          "base_plus_bpd_cross_visit": {
+            "n": 14,
+            "pos_rate": 0.7143,
+            "auroc": 1.0,
+            "auprc": 1.0,
+            "brier": 0.01249,
+            "ece": 0.0923
+          },
+          "base_plus_cheap_plus_theta": {
+            "n": 14,
+            "pos_rate": 0.7143,
+            "auroc": 1.0,
+            "auprc": 1.0,
+            "brier": 0.00687,
+            "ece": 0.06725
+          }
+        },
+        "contrasts": {
+          "cheap_vs_base": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": -0.00769,
+            "brier_ci95": [
+              -0.0309,
+              0.0296
+            ]
+          },
+          "theta_vs_base": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": -0.02522,
+            "brier_ci95": [
+              -0.0379,
+              -0.0142
+            ]
+          },
+          "theta_vs_cheap": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": -0.01754,
+            "brier_ci95": [
+              -0.0492,
+              -0.0
+            ]
+          },
+          "bpd_vs_base": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": -0.02057,
+            "brier_ci95": [
+              -0.0336,
+              -0.0097
+            ]
+          }
+        },
+        "theta_adds_validated_value": false
+      },
+      "multi_doc_curation": {
+        "status": "evaluated",
+        "n_projects": 7,
+        "arms": {
+          "no_theta_base": {
+            "n": 14,
+            "pos_rate": 0.6429,
+            "auroc": 0.0444,
+            "auprc": 0.4714,
+            "brier": 0.39033,
+            "ece": 0.56373
+          },
+          "base_plus_matched_cheap": {
+            "n": 14,
+            "pos_rate": 0.6429,
+            "auroc": 0.0889,
+            "auprc": 0.4991,
+            "brier": 0.45392,
+            "ece": 0.62492
+          },
+          "base_plus_theta_npu": {
+            "n": 14,
+            "pos_rate": 0.6429,
+            "auroc": 0.7333,
+            "auprc": 0.8775,
+            "brier": 0.18443,
+            "ece": 0.1956
+          },
+          "base_plus_bpd_cross_visit": {
+            "n": 14,
+            "pos_rate": 0.6429,
+            "auroc": 0.4444,
+            "auprc": 0.7024,
+            "brier": 0.33443,
+            "ece": 0.42288
+          },
+          "base_plus_cheap_plus_theta": {
+            "n": 14,
+            "pos_rate": 0.6429,
+            "auroc": 0.6222,
+            "auprc": 0.818,
+            "brier": 0.21726,
+            "ece": 0.22016
+          }
+        },
+        "contrasts": {
+          "cheap_vs_base": {
+            "delta_auroc": 0.0444,
+            "auroc_ci95": [
+              -0.0606,
+              0.2308
+            ],
+            "delta_brier": 0.06358,
+            "brier_ci95": [
+              0.017,
+              0.1154
+            ]
+          },
+          "theta_vs_base": {
+            "delta_auroc": 0.6889,
+            "auroc_ci95": [
+              0.4,
+              0.9388
+            ],
+            "delta_brier": -0.2059,
+            "brier_ci95": [
+              -0.3135,
+              -0.0944
+            ]
+          },
+          "theta_vs_cheap": {
+            "delta_auroc": 0.6444,
+            "auroc_ci95": [
+              0.3333,
+              0.9167
+            ],
+            "delta_brier": -0.26949,
+            "brier_ci95": [
+              -0.3909,
+              -0.1352
+            ]
+          },
+          "bpd_vs_base": {
+            "delta_auroc": 0.4,
+            "auroc_ci95": [
+              0.0769,
+              0.75
+            ],
+            "delta_brier": -0.0559,
+            "brier_ci95": [
+              -0.1737,
+              0.0516
+            ]
+          }
+        },
+        "theta_adds_validated_value": true
+      },
+      "protocol_audit": {
+        "status": "insufficient_variation",
+        "n": 8,
+        "pos": 0
+      },
+      "research_planning": {
+        "status": "evaluated",
+        "n_projects": 7,
+        "arms": {
+          "no_theta_base": {
+            "n": 14,
+            "pos_rate": 0.9286,
+            "auroc": 0.0385,
+            "auprc": 0.8268,
+            "brier": 0.10761,
+            "ece": 0.10008
+          },
+          "base_plus_matched_cheap": {
+            "n": 14,
+            "pos_rate": 0.9286,
+            "auroc": 0.0385,
+            "auprc": 0.8268,
+            "brier": 0.12754,
+            "ece": 0.1403
+          },
+          "base_plus_theta_npu": {
+            "n": 14,
+            "pos_rate": 0.9286,
+            "auroc": 0.0385,
+            "auprc": 0.8268,
+            "brier": 0.10603,
+            "ece": 0.13688
+          },
+          "base_plus_bpd_cross_visit": {
+            "n": 14,
+            "pos_rate": 0.9286,
+            "auroc": 0.0385,
+            "auprc": 0.8268,
+            "brier": 0.09583,
+            "ece": 0.11245
+          },
+          "base_plus_cheap_plus_theta": {
+            "n": 14,
+            "pos_rate": 0.9286,
+            "auroc": 0.0385,
+            "auprc": 0.8268,
+            "brier": 0.12398,
+            "ece": 0.14062
+          }
+        },
+        "contrasts": {
+          "cheap_vs_base": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": 0.01993,
+            "brier_ci95": [
+              -0.0006,
+              0.0478
+            ]
+          },
+          "theta_vs_base": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": -0.00159,
+            "brier_ci95": [
+              -0.0078,
+              0.0041
+            ]
+          },
+          "theta_vs_cheap": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": -0.02151,
+            "brier_ci95": [
+              -0.0557,
+              0.0037
+            ]
+          },
+          "bpd_vs_base": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": -0.01178,
+            "brier_ci95": [
+              -0.0371,
+              0.0081
+            ]
+          }
+        },
+        "theta_adds_validated_value": false
+      }
+    },
+    "pooled_reference_confound_warning": {
+      "status": "evaluated",
+      "n_projects": 7,
+      "arms": {
+        "no_theta_base": {
+          "n": 78,
+          "pos_rate": 0.6026,
+          "auroc": 0.6424,
+          "auprc": 0.7434,
+          "brier": 0.22633,
+          "ece": 0.1513
+        },
+        "base_plus_matched_cheap": {
+          "n": 78,
+          "pos_rate": 0.6026,
+          "auroc": 0.8119,
+          "auprc": 0.8553,
+          "brier": 0.1558,
+          "ece": 0.09746
+        },
+        "base_plus_theta_npu": {
+          "n": 78,
+          "pos_rate": 0.6026,
+          "auroc": 0.8902,
+          "auprc": 0.9322,
+          "brier": 0.1354,
+          "ece": 0.09663
+        },
+        "base_plus_bpd_cross_visit": {
+          "n": 78,
+          "pos_rate": 0.6026,
+          "auroc": 0.8504,
+          "auprc": 0.9065,
+          "brier": 0.15872,
+          "ece": 0.13975
+        },
+        "base_plus_cheap_plus_theta": {
+          "n": 78,
+          "pos_rate": 0.6026,
+          "auroc": 0.9032,
+          "auprc": 0.9331,
+          "brier": 0.12493,
+          "ece": 0.11564
+        }
+      },
+      "contrasts": {
+        "cheap_vs_base": {
+          "delta_auroc": 0.1695,
+          "auroc_ci95": [
+            0.0343,
+            0.314
+          ],
+          "delta_brier": -0.07053,
+          "brier_ci95": [
+            -0.112,
+            -0.0321
+          ]
+        },
+        "theta_vs_base": {
+          "delta_auroc": 0.2478,
+          "auroc_ci95": [
+            0.1216,
+            0.3821
+          ],
+          "delta_brier": -0.09093,
+          "brier_ci95": [
+            -0.1366,
+            -0.047
+          ]
+        },
+        "theta_vs_cheap": {
+          "delta_auroc": 0.0782,
+          "auroc_ci95": [
+            -0.0086,
+            0.166
+          ],
+          "delta_brier": -0.0204,
+          "brier_ci95": [
+            -0.0507,
+            0.0092
+          ]
+        },
+        "bpd_vs_base": {
+          "delta_auroc": 0.208,
+          "auroc_ci95": [
+            0.1002,
+            0.3245
+          ],
+          "delta_brier": -0.06762,
+          "brier_ci95": [
+            -0.0985,
+            -0.0381
+          ]
+        }
+      },
+      "theta_adds_validated_value": false
+    },
+    "recommendation": "theta_validated_keep_read_only"
+  },
+  "audit_dev_only": {
+    "schema": "datagoblin.agonist_uce_01.theta_observer_audit.v1",
+    "pins": {
+      "bpd_nan_theta02_commit": "2f8ea2cc",
+      "bpd_pr438_head": "121c45c20997e2399823d5e7a5024aa7eb5b7a16",
+      "bpd_nan_theta03_finding": "Phase C: Theta-1B captures 0.12-0.73% out-of-sample gradient energy vs 0.14-0.52% random (read-only observation only; zero causal steering claim).",
+      "theta_npu_model": "theta-200m-npu (XDNA2, 0 MiB GPU VRAM)"
+    },
+    "writes_enabled": false,
+    "in_decision_path": false,
+    "permits_weight_edits": false,
+    "within_family_lopo": {
+      "budget_arithmetic": {
+        "status": "insufficient_variation",
+        "n": 6,
+        "pos": 1
+      },
+      "conflicting_evidence": {
+        "status": "insufficient_variation",
+        "n": 6,
+        "pos": 5
+      },
+      "data_annotation": {
+        "status": "insufficient_variation",
+        "n": 6,
+        "pos": 4
+      },
+      "multi_doc_curation": {
+        "status": "insufficient_variation",
+        "n": 6,
+        "pos": 2
+      },
+      "research_planning": {
+        "status": "insufficient_variation",
+        "n": 6,
+        "pos": 5
+      }
+    },
+    "pooled_reference_confound_warning": {
+      "status": "evaluated",
+      "n_projects": 3,
+      "arms": {
+        "no_theta_base": {
+          "n": 30,
+          "pos_rate": 0.5667,
+          "auroc": 0.8326,
+          "auprc": 0.8548,
+          "brier": 0.15806,
+          "ece": 0.1847
+        },
+        "base_plus_matched_cheap": {
+          "n": 30,
+          "pos_rate": 0.5667,
+          "auroc": 0.819,
+          "auprc": 0.8498,
+          "brier": 0.16221,
+          "ece": 0.17815
+        },
+        "base_plus_theta_npu": {
+          "n": 30,
+          "pos_rate": 0.5667,
+          "auroc": 0.8235,
+          "auprc": 0.8804,
+          "brier": 0.16148,
+          "ece": 0.17693
+        },
+        "base_plus_bpd_cross_visit": {
+          "n": 30,
+          "pos_rate": 0.5667,
+          "auroc": 0.7964,
+          "auprc": 0.838,
+          "brier": 0.18183,
+          "ece": 0.21478
+        },
+        "base_plus_cheap_plus_theta": {
+          "n": 30,
+          "pos_rate": 0.5667,
+          "auroc": 0.8145,
+          "auprc": 0.8758,
+          "brier": 0.15945,
+          "ece": 0.14329
+        }
+      },
+      "contrasts": {
+        "cheap_vs_base": {
+          "delta_auroc": -0.0136,
+          "auroc_ci95": [
+            -0.0536,
+            0.015
+          ],
+          "delta_brier": 0.00414,
+          "brier_ci95": [
+            -0.0129,
+            0.0222
+          ]
+        },
+        "theta_vs_base": {
+          "delta_auroc": -0.009,
+          "auroc_ci95": [
+            -0.12,
+            0.0759
+          ],
+          "delta_brier": 0.00341,
+          "brier_ci95": [
+            -0.025,
+            0.0394
+          ]
+        },
+        "theta_vs_cheap": {
+          "delta_auroc": 0.0045,
+          "auroc_ci95": [
+            -0.1005,
+            0.0905
+          ],
+          "delta_brier": -0.00073,
+          "brier_ci95": [
+            -0.0288,
+            0.0351
+          ]
+        },
+        "bpd_vs_base": {
+          "delta_auroc": -0.0362,
+          "auroc_ci95": [
+            -0.1722,
+            0.0714
+          ],
+          "delta_brier": 0.02376,
+          "brier_ci95": [
+            -0.0138,
+            0.0737
+          ]
+        }
+      },
+      "theta_adds_validated_value": false
+    },
+    "recommendation": "theta_no_validated_gain_keep_simpler_sidecar"
+  },
+  "audit_confirm_only": {
+    "schema": "datagoblin.agonist_uce_01.theta_observer_audit.v1",
+    "pins": {
+      "bpd_nan_theta02_commit": "2f8ea2cc",
+      "bpd_pr438_head": "121c45c20997e2399823d5e7a5024aa7eb5b7a16",
+      "bpd_nan_theta03_finding": "Phase C: Theta-1B captures 0.12-0.73% out-of-sample gradient energy vs 0.14-0.52% random (read-only observation only; zero causal steering claim).",
+      "theta_npu_model": "theta-200m-npu (XDNA2, 0 MiB GPU VRAM)"
+    },
+    "writes_enabled": false,
+    "in_decision_path": false,
+    "permits_weight_edits": false,
+    "within_family_lopo": {
+      "budget_arithmetic": {
+        "status": "evaluated",
+        "n_projects": 4,
+        "arms": {
+          "no_theta_base": {
+            "n": 8,
+            "pos_rate": 0.375,
+            "auroc": 0.4,
+            "auprc": 0.5694,
+            "brier": 0.28134,
+            "ece": 0.44084
+          },
+          "base_plus_matched_cheap": {
+            "n": 8,
+            "pos_rate": 0.375,
+            "auroc": 0.3333,
+            "auprc": 0.3651,
+            "brier": 0.27508,
+            "ece": 0.37875
+          },
+          "base_plus_theta_npu": {
+            "n": 8,
+            "pos_rate": 0.375,
+            "auroc": 0.6,
+            "auprc": 0.6806,
+            "brier": 0.23449,
+            "ece": 0.38138
+          },
+          "base_plus_bpd_cross_visit": {
+            "n": 8,
+            "pos_rate": 0.375,
+            "auroc": 0.0,
+            "auprc": 0.2758,
+            "brier": 0.38372,
+            "ece": 0.53082
+          },
+          "base_plus_cheap_plus_theta": {
+            "n": 8,
+            "pos_rate": 0.375,
+            "auroc": 0.6,
+            "auprc": 0.6806,
+            "brier": 0.20222,
+            "ece": 0.27112
+          }
+        },
+        "contrasts": {
+          "cheap_vs_base": {
+            "delta_auroc": -0.0667,
+            "auroc_ci95": [
+              -0.5714,
+              0.5
+            ],
+            "delta_brier": -0.00626,
+            "brier_ci95": [
+              -0.0661,
+              0.0487
+            ]
+          },
+          "theta_vs_base": {
+            "delta_auroc": 0.2,
+            "auroc_ci95": [
+              0.0,
+              0.7143
+            ],
+            "delta_brier": -0.04685,
+            "brier_ci95": [
+              -0.1318,
+              0.0667
+            ]
+          },
+          "theta_vs_cheap": {
+            "delta_auroc": 0.2667,
+            "auroc_ci95": [
+              -0.375,
+              0.8667
+            ],
+            "delta_brier": -0.04059,
+            "brier_ci95": [
+              -0.1698,
+              0.1317
+            ]
+          },
+          "bpd_vs_base": {
+            "delta_auroc": -0.4,
+            "auroc_ci95": [
+              -1.0,
+              0.0
+            ],
+            "delta_brier": 0.10238,
+            "brier_ci95": [
+              0.0015,
+              0.2411
+            ]
+          }
+        },
+        "theta_adds_validated_value": false
+      },
+      "conflicting_evidence": {
+        "status": "evaluated",
+        "n_projects": 4,
+        "arms": {
+          "no_theta_base": {
+            "n": 8,
+            "pos_rate": 0.75,
+            "auroc": 1.0,
+            "auprc": 1.0,
+            "brier": 0.05767,
+            "ece": 0.17776
+          },
+          "base_plus_matched_cheap": {
+            "n": 8,
+            "pos_rate": 0.75,
+            "auroc": 1.0,
+            "auprc": 1.0,
+            "brier": 0.07149,
+            "ece": 0.10817
+          },
+          "base_plus_theta_npu": {
+            "n": 8,
+            "pos_rate": 0.75,
+            "auroc": 1.0,
+            "auprc": 1.0,
+            "brier": 0.05838,
+            "ece": 0.15521
+          },
+          "base_plus_bpd_cross_visit": {
+            "n": 8,
+            "pos_rate": 0.75,
+            "auroc": 1.0,
+            "auprc": 1.0,
+            "brier": 0.01933,
+            "ece": 0.11854
+          },
+          "base_plus_cheap_plus_theta": {
+            "n": 8,
+            "pos_rate": 0.75,
+            "auroc": 1.0,
+            "auprc": 1.0,
+            "brier": 0.0701,
+            "ece": 0.15244
+          }
+        },
+        "contrasts": {
+          "cheap_vs_base": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": 0.01383,
+            "brier_ci95": [
+              -0.0111,
+              0.0556
+            ]
+          },
+          "theta_vs_base": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": 0.00071,
+            "brier_ci95": [
+              -0.0095,
+              0.0158
+            ]
+          },
+          "theta_vs_cheap": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": -0.01311,
+            "brier_ci95": [
+              -0.0413,
+              0.0039
+            ]
+          },
+          "bpd_vs_base": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": -0.03834,
+            "brier_ci95": [
+              -0.1123,
+              0.0075
+            ]
+          }
+        },
+        "theta_adds_validated_value": false
+      },
+      "data_annotation": {
+        "status": "evaluated",
+        "n_projects": 4,
+        "arms": {
+          "no_theta_base": {
+            "n": 8,
+            "pos_rate": 0.75,
+            "auroc": 1.0,
+            "auprc": 1.0,
+            "brier": 0.09175,
+            "ece": 0.2648
+          },
+          "base_plus_matched_cheap": {
+            "n": 8,
+            "pos_rate": 0.75,
+            "auroc": 0.6667,
+            "auprc": 0.9107,
+            "brier": 0.26604,
+            "ece": 0.36032
+          },
+          "base_plus_theta_npu": {
+            "n": 8,
+            "pos_rate": 0.75,
+            "auroc": 1.0,
+            "auprc": 1.0,
+            "brier": 0.02118,
+            "ece": 0.12602
+          },
+          "base_plus_bpd_cross_visit": {
+            "n": 8,
+            "pos_rate": 0.75,
+            "auroc": 1.0,
+            "auprc": 1.0,
+            "brier": 0.02908,
+            "ece": 0.14436
+          },
+          "base_plus_cheap_plus_theta": {
+            "n": 8,
+            "pos_rate": 0.75,
+            "auroc": 0.8333,
+            "auprc": 0.9583,
+            "brier": 0.19217,
+            "ece": 0.2835
+          }
+        },
+        "contrasts": {
+          "cheap_vs_base": {
+            "delta_auroc": -0.3333,
+            "auroc_ci95": [
+              -0.75,
+              0.0
+            ],
+            "delta_brier": 0.17429,
+            "brier_ci95": [
+              -0.0594,
+              0.4077
+            ]
+          },
+          "theta_vs_base": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": -0.07057,
+            "brier_ci95": [
+              -0.118,
+              -0.0379
+            ]
+          },
+          "theta_vs_cheap": {
+            "delta_auroc": 0.3333,
+            "auroc_ci95": [
+              0.0,
+              0.75
+            ],
+            "delta_brier": -0.24486,
+            "brier_ci95": [
+              -0.4851,
+              -0.01
+            ]
+          },
+          "bpd_vs_base": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": -0.06267,
+            "brier_ci95": [
+              -0.1135,
+              -0.0254
+            ]
+          }
+        },
+        "theta_adds_validated_value": true
+      },
+      "multi_doc_curation": {
+        "status": "evaluated",
+        "n_projects": 4,
+        "arms": {
+          "no_theta_base": {
+            "n": 8,
+            "pos_rate": 0.875,
+            "auroc": 0.0714,
+            "auprc": 0.7546,
+            "brier": 0.14742,
+            "ece": 0.20836
+          },
+          "base_plus_matched_cheap": {
+            "n": 8,
+            "pos_rate": 0.875,
+            "auroc": 0.0714,
+            "auprc": 0.7546,
+            "brier": 0.14404,
+            "ece": 0.1921
+          },
+          "base_plus_theta_npu": {
+            "n": 8,
+            "pos_rate": 0.875,
+            "auroc": 0.0714,
+            "auprc": 0.7546,
+            "brier": 0.13559,
+            "ece": 0.1335
+          },
+          "base_plus_bpd_cross_visit": {
+            "n": 8,
+            "pos_rate": 0.875,
+            "auroc": 0.0714,
+            "auprc": 0.7546,
+            "brier": 0.16493,
+            "ece": 0.21539
+          },
+          "base_plus_cheap_plus_theta": {
+            "n": 8,
+            "pos_rate": 0.875,
+            "auroc": 0.0714,
+            "auprc": 0.7546,
+            "brier": 0.13629,
+            "ece": 0.14137
+          }
+        },
+        "contrasts": {
+          "cheap_vs_base": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": -0.00338,
+            "brier_ci95": [
+              -0.01,
+              0.0027
+            ]
+          },
+          "theta_vs_base": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": -0.01183,
+            "brier_ci95": [
+              -0.0232,
+              -0.0005
+            ]
+          },
+          "theta_vs_cheap": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": -0.00845,
+            "brier_ci95": [
+              -0.0184,
+              -0.001
+            ]
+          },
+          "bpd_vs_base": {
+            "delta_auroc": 0.0,
+            "auroc_ci95": [
+              0.0,
+              0.0
+            ],
+            "delta_brier": 0.01751,
+            "brier_ci95": [
+              -0.0009,
+              0.0468
+            ]
+          }
+        },
+        "theta_adds_validated_value": true
+      },
+      "protocol_audit": {
+        "status": "insufficient_variation",
+        "n": 8,
+        "pos": 0
+      },
+      "research_planning": {
+        "status": "insufficient_variation",
+        "n": 8,
+        "pos": 8
+      }
+    },
+    "pooled_reference_confound_warning": {
+      "status": "evaluated",
+      "n_projects": 4,
+      "arms": {
+        "no_theta_base": {
+          "n": 48,
+          "pos_rate": 0.625,
+          "auroc": 0.6111,
+          "auprc": 0.7449,
+          "brier": 0.22857,
+          "ece": 0.1108
+        },
+        "base_plus_matched_cheap": {
+          "n": 48,
+          "pos_rate": 0.625,
+          "auroc": 0.8389,
+          "auprc": 0.8151,
+          "brier": 0.15167,
+          "ece": 0.14476
+        },
+        "base_plus_theta_npu": {
+          "n": 48,
+          "pos_rate": 0.625,
+          "auroc": 0.8926,
+          "auprc": 0.9348,
+          "brier": 0.13098,
+          "ece": 0.15935
+        },
+        "base_plus_bpd_cross_visit": {
+          "n": 48,
+          "pos_rate": 0.625,
+          "auroc": 0.8593,
+          "auprc": 0.9208,
+          "brier": 0.15357,
+          "ece": 0.15249
+        },
+        "base_plus_cheap_plus_theta": {
+          "n": 48,
+          "pos_rate": 0.625,
+          "auroc": 0.8741,
+          "auprc": 0.9062,
+          "brier": 0.12213,
+          "ece": 0.11669
+        }
+      },
+      "contrasts": {
+        "cheap_vs_base": {
+          "delta_auroc": 0.2278,
+          "auroc_ci95": [
+            0.087,
+            0.3899
+          ],
+          "delta_brier": -0.07689,
+          "brier_ci95": [
+            -0.1156,
+            -0.0374
+          ]
+        },
+        "theta_vs_base": {
+          "delta_auroc": 0.2815,
+          "auroc_ci95": [
+            0.1029,
+            0.4707
+          ],
+          "delta_brier": -0.09758,
+          "brier_ci95": [
+            -0.1458,
+            -0.0481
+          ]
+        },
+        "theta_vs_cheap": {
+          "delta_auroc": 0.0537,
+          "auroc_ci95": [
+            -0.0684,
+            0.1833
+          ],
+          "delta_brier": -0.02069,
+          "brier_ci95": [
+            -0.0613,
+            0.0207
+          ]
+        },
+        "bpd_vs_base": {
+          "delta_auroc": 0.2481,
+          "auroc_ci95": [
+            0.1325,
+            0.3792
+          ],
+          "delta_brier": -0.075,
+          "brier_ci95": [
+            -0.1065,
+            -0.0401
+          ]
+        }
+      },
+      "theta_adds_validated_value": false
+    },
+    "recommendation": "theta_validated_keep_read_only"
+  }
+}
