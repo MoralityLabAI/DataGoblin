@@ -62,6 +62,14 @@ if [[ ! -d "${TOKENIZER_PATH}" ]]; then
   LOCAL_ONLY_FLAG=""
 fi
 
+DELTA_RULE_FLAG="--xla-delta-rule"
+if python3 -c "from fla.ops.gated_delta_rule import chunk_gated_delta_rule" >/dev/null 2>&1; then
+  DELTA_RULE_FLAG="--no-xla-delta-rule"
+  echo "[kernel] Detected Triton fla-core -> using native fused Triton GatedDeltaNet (${DELTA_RULE_FLAG})"
+else
+  echo "[kernel] fla-core not installed -> falling back to pure-PyTorch Schur kernel (${DELTA_RULE_FLAG})"
+fi
+
 echo "=== [3/3] Launch QWEN-GIMME-02 2x2 Factorial + Staged Deepening (strict 3.0h eval reserve) ==="
 python3 -u -m Gimme.qwen_gimme_02.run_gimme_02 \
   --r1-artifacts-dir "${R1_ARTIFACTS_DIR}" \
@@ -74,7 +82,7 @@ python3 -u -m Gimme.qwen_gimme_02.run_gimme_02 \
   --out-dir "${R2_OUT_DIR}" \
   --device cuda \
   --dtype bfloat16 \
-  --xla-delta-rule \
+  ${DELTA_RULE_FLAG} \
   --micro-batch-size 16 \
   --grad-accum 2 \
   --lr 1.5e-5 \
