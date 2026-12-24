@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agonist-bench"
+version = "2.0.0"
+description = "Budgeted controller-to-worker research benchmark for DataGoblin"
+requires-python = ">=3.11"
+dependencies = ["verifiers @ git+https://github.com/PrimeIntellect-ai/verifiers.git@48744399ae55a38032c735d9c8ffdf0f606621f3"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
