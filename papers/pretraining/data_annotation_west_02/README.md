@@ -30,5 +30,6 @@ Recentering **DataAnnotationBench** on **West** (grounded identification, classi
 - [`pack_manifest_w1_west_annot_v1.json`](pack_manifest_w1_west_annot_v1.json) — exact matched-compute pack accounting
 - [`exports_manifest.json`](exports_manifest.json) — SHA-256 manifest of train-only, quarantine, and sealed eval exports
 - [`run_manifest.json`](run_manifest.json) — preflight checks, runnable `vramorama` commands, and parity receipt
+- [`bridge_preflight_summary.json`](bridge_preflight_summary.json) — RRF-01 × Exposure-Ledger (`west02.v2`) bridge preflight (bracketing checkpoint SHAs, explicit missingness reasons, audit-only sharp-drop check)
 - [`verdict.json`](verdict.json) — MAM-01 multivariate scorecard & verdict
 - `schemas/` & `src/` — Draft-2020-12 schemas and offline reproducible builders/verifiers/scorers

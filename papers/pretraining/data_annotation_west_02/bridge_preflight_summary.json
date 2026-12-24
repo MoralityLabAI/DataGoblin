@@ -1,0 +1,50 @@
+{
+  "schema": "dg.dataannotation_west_02.rrf01_exposure_bridge_preflight.v1",
+  "built_utc": "2026-12-24T12:21:59Z",
+  "schema_version": "west02.v2",
+  "rrf01_source_module": "src/datagoblin/datasets/research_refinery.py",
+  "arm_exposure_templates": {
+    "arm_u2_balanced": {
+      "arm_id": "arm_u2_balanced",
+      "pack_id_or_sha256": "arm_u2_balanced:1536x8k",
+      "first_seen_step": null,
+      "pack_occurrences": null,
+      "pre_checkpoint_sha256": "c7b02853409fbe386fdee20cee38d1961e604b50aee53a110c16d3fe4d8951b3",
+      "post_checkpoint_sha256": "eada8b62c9124913786081b6cd3168fcb3a436432147531c6cee1cf0209c63e5",
+      "pre_exposure_nll": null,
+      "post_exposure_nll": null,
+      "matched_control_delta_nll": null,
+      "missingness_reason": "not_evaluated",
+      "overlap_audit_status": "clean",
+      "sharp_drop_delta_nll": null,
+      "sharp_drop_action": "audit_only_never_auto_remove_sealed_eval",
+      "shard_gain_attribution": "not_attributable_to_row"
+    },
+    "arm_w1_west_annot_v1": {
+      "arm_id": "arm_w1_west_annot_v1",
+      "pack_id_or_sha256": "9e41f64d1433879c8b512c6cb4c84bd7cbf8e729add9cbaa8b009e1d2f6e0b79",
+      "first_seen_step": null,
+      "pack_occurrences": null,
+      "pre_checkpoint_sha256": "c7b02853409fbe386fdee20cee38d1961e604b50aee53a110c16d3fe4d8951b3",
+      "post_checkpoint_sha256": null,
+      "pre_exposure_nll": null,
+      "post_exposure_nll": null,
+      "matched_control_delta_nll": null,
+      "missingness_reason": "pending_run",
+      "overlap_audit_status": "clean",
+      "sharp_drop_delta_nll": null,
+      "sharp_drop_action": "audit_only_never_auto_remove_sealed_eval",
+      "shard_gain_attribution": "not_attributable_to_row"
+    }
+  },
+  "sharp_drop_audit_fixture_check": {
+    "synthetic_fixture_only": true,
+    "sealed_denominator_in": 3,
+    "sealed_denominator_out": 3,
+    "sealed_denominator_unchanged": true,
+    "flagged_count": 1,
+    "missing_measurement_count": 1,
+    "policy": "audit_only_never_auto_remove_sealed_eval"
+  },
+  "real_step_nll_measurements_note": "No per-example pre/post NLLs were invented; arm_u2_balanced records exact parent->final checkpoint SHAs with missingness_reason='not_evaluated', and arm_w1_west_annot_v1 records parent SHA with post=null and missingness_reason='pending_run' until equal-compute training runs."
+}
