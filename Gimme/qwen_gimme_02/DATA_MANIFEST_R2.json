@@ -1,0 +1,386 @@
+{
+  "base_model_repo": "Qwen/Qwen3.5-0.8B",
+  "base_model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "decontamination_audit": {
+    "confirm_sealed_range": [
+      64001,
+      64128
+    ],
+    "confirm_sealed_untouched": true,
+    "numina_drops": 2173,
+    "r1_eval_rows_indexed": 2638,
+    "r1_sft_packs_indexed": 9766,
+    "r2_eval_disjointness": {
+      "overlap_r1_eval_prompts": 0,
+      "overlap_r1_train_roots": 0,
+      "overlap_r2_train_proc_roots": 0,
+      "overlap_sealed_confirm_roots": 0,
+      "passed": true,
+      "r2_eval_items": 576,
+      "r2_eval_roots": 96
+    },
+    "r2_eval_rows_indexed": 576,
+    "total_banned_12gram_shingles": 753639,
+    "tulu_drops": 57053
+  },
+  "r1_parent_pack_repo": "AlephFunk/qwen-gimme-01-data-v1",
+  "r1_parent_pack_revision": "86a405680410be88ec3a66478cec88a4b9de3c73",
+  "r2_hf_dataset_private": true,
+  "r2_hf_dataset_repo": "AlephFunk/qwen-gimme-02-data-v1",
+  "r2_hf_dataset_revision": "9908ea6dc3e23d4a74f57304408ab655313d90af",
+  "r2_hf_dataset_tree_url": "https://huggingface.co/datasets/AlephFunk/qwen-gimme-02-data-v1/tree/9908ea6dc3e23d4a74f57304408ab655313d90af",
+  "repo_eval_files": {
+    "eval_r2_fresh_suite.jsonl": {
+      "bytes": 769236,
+      "path": "eval_r2_fresh_suite.jsonl",
+      "rows": 576,
+      "sha256": "db82203a9a320b58b2d029eeb0bf8304410e1c3da64276bdea2b14e7924d2bb2"
+    }
+  },
+  "schema": "QWEN-GIMME-02/data_manifest/v1",
+  "sft_stage_packs": {
+    "stage1_20m_gimme_pure": {
+      "bytes": 14821372,
+      "chat_template_enable_thinking": false,
+      "decontam_numina_drops": 2173,
+      "decontam_tulu_drops": 57053,
+      "disjoint_from_r1_10m": true,
+      "filename": "sft_r2_stage1_20m_gimme_pure.npz",
+      "hf_resolve_url": "https://huggingface.co/datasets/AlephFunk/qwen-gimme-02-data-v1/resolve/9908ea6dc3e23d4a74f57304408ab655313d90af/sft_r2_stage1_20m_gimme_pure.npz",
+      "num_packs": 19532,
+      "pad_token_id": 248044,
+      "realized_mixture_fractions": {
+        "gimme_L_train_curation": 0.1505,
+        "gimme_L_train_math_logic": 0.1992,
+        "gimme_L_train_safety_format": 0.0499,
+        "numinamath_1_5": 0.3506,
+        "tulu3_benign_general": 0.2498
+      },
+      "role": "r2_causal_2x2_factorial_10m_to_30m_no_domain_shift",
+      "schema": "QWEN-GIMME-02/sft_stage_pack/v1",
+      "seq_len": 1024,
+      "sha256": "b2f2e6287318454ca8a051f5f38ede77d1025138608e07bdd7c40ed7389dd4ef",
+      "source_positions": {
+        "gimme_L_train_curation": 2530627,
+        "gimme_L_train_math_logic": 3350053,
+        "gimme_L_train_safety_format": 838328,
+        "numinamath_1_5": 5894357,
+        "tulu3_benign_general": 4200379
+      },
+      "source_supervised_tokens": {
+        "gimme_L_train_curation": 176990,
+        "gimme_L_train_math_logic": 285149,
+        "gimme_L_train_safety_format": 141920,
+        "numinamath_1_5": 4243345,
+        "tulu3_benign_general": 1423148
+      },
+      "stage_name": "stage1_20m_gimme_pure",
+      "supervised_fraction": 0.3135,
+      "target_mixture_fractions": {
+        "gimme_L_train_curation": 0.15,
+        "gimme_L_train_math_logic": 0.2,
+        "gimme_L_train_safety_format": 0.05,
+        "numinamath_1_5": 0.35,
+        "tulu3_benign_general": 0.25
+      },
+      "tokenizer_repo": "Qwen/Qwen3.5-0.8B",
+      "tokenizer_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+      "total_positions": 20000768,
+      "total_supervised_tokens": 6270552
+    },
+    "stage2_70m_specialist15": {
+      "bytes": 52091018,
+      "chat_template_enable_thinking": false,
+      "decontam_numina_drops": 2173,
+      "decontam_tulu_drops": 57053,
+      "disjoint_from_r1_10m": true,
+      "filename": "sft_r2_stage2_70m_specialist15.npz",
+      "hf_resolve_url": "https://huggingface.co/datasets/AlephFunk/qwen-gimme-02-data-v1/resolve/9908ea6dc3e23d4a74f57304408ab655313d90af/sft_r2_stage2_70m_specialist15.npz",
+      "num_packs": 68360,
+      "pad_token_id": 248044,
+      "realized_mixture_fractions": {
+        "gimme_L_train_curation": 0.1277,
+        "gimme_L_train_math_logic": 0.1699,
+        "gimme_L_train_safety_format": 0.0425,
+        "numinamath_1_5": 0.2965,
+        "specialist_verified_cb_agonist": 0.1502,
+        "tulu3_benign_general": 0.2133
+      },
+      "role": "r2_staged_deepening_30m_to_100m_with_15pct_verified_specialist",
+      "schema": "QWEN-GIMME-02/sft_stage_pack/v1",
+      "seq_len": 1024,
+      "sha256": "30f11d8121cc9d978dd48e031de3dbec07e32a94f45f91793edb38236dbc2216",
+      "source_positions": {
+        "gimme_L_train_curation": 7461762,
+        "gimme_L_train_math_logic": 9927731,
+        "gimme_L_train_safety_format": 2483652,
+        "numinamath_1_5": 17326450,
+        "specialist_verified_cb_agonist": 8774695,
+        "tulu3_benign_general": 12464787
+      },
+      "source_supervised_tokens": {
+        "gimme_L_train_curation": 520318,
+        "gimme_L_train_math_logic": 844793,
+        "gimme_L_train_safety_format": 420400,
+        "numinamath_1_5": 12490211,
+        "specialist_verified_cb_agonist": 470206,
+        "tulu3_benign_general": 4248790
+      },
+      "stage_name": "stage2_70m_specialist15",
+      "supervised_fraction": 0.2714,
+      "target_mixture_fractions": {
+        "gimme_L_train_curation": 0.1275,
+        "gimme_L_train_math_logic": 0.17,
+        "gimme_L_train_safety_format": 0.0425,
+        "numinamath_1_5": 0.2975,
+        "specialist_verified_cb_agonist": 0.15,
+        "tulu3_benign_general": 0.2125
+      },
+      "tokenizer_repo": "Qwen/Qwen3.5-0.8B",
+      "tokenizer_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+      "total_positions": 70000640,
+      "total_supervised_tokens": 18994718
+    },
+    "stage3_100m_specialist15": {
+      "bytes": 74410438,
+      "chat_template_enable_thinking": false,
+      "decontam_numina_drops": 2173,
+      "decontam_tulu_drops": 57053,
+      "disjoint_from_r1_10m": true,
+      "filename": "sft_r2_stage3_100m_specialist15.npz",
+      "hf_resolve_url": "https://huggingface.co/datasets/AlephFunk/qwen-gimme-02-data-v1/resolve/9908ea6dc3e23d4a74f57304408ab655313d90af/sft_r2_stage3_100m_specialist15.npz",
+      "num_packs": 97657,
+      "pad_token_id": 248044,
+      "realized_mixture_fractions": {
+        "gimme_L_train_curation": 0.1275,
+        "gimme_L_train_math_logic": 0.17,
+        "gimme_L_train_safety_format": 0.0424,
+        "numinamath_1_5": 0.2979,
+        "specialist_verified_cb_agonist": 0.1501,
+        "tulu3_benign_general": 0.2121
+      },
+      "role": "r2_staged_deepening_100m_to_200m_with_15pct_verified_specialist",
+      "schema": "QWEN-GIMME-02/sft_stage_pack/v1",
+      "seq_len": 1024,
+      "sha256": "69bf002d502a3420ba0c4bed1a63f88ac691af935ad432532014f062a43f518b",
+      "source_positions": {
+        "gimme_L_train_curation": 10655956,
+        "gimme_L_train_math_logic": 14215983,
+        "gimme_L_train_safety_format": 3546131,
+        "numinamath_1_5": 24906784,
+        "specialist_verified_cb_agonist": 12545571,
+        "tulu3_benign_general": 17732328
+      },
+      "source_supervised_tokens": {
+        "gimme_L_train_curation": 744514,
+        "gimme_L_train_math_logic": 1209366,
+        "gimme_L_train_safety_format": 600935,
+        "numinamath_1_5": 17928641,
+        "specialist_verified_cb_agonist": 673491,
+        "tulu3_benign_general": 6065408
+      },
+      "stage_name": "stage3_100m_specialist15",
+      "supervised_fraction": 0.2722,
+      "target_mixture_fractions": {
+        "gimme_L_train_curation": 0.1275,
+        "gimme_L_train_math_logic": 0.17,
+        "gimme_L_train_safety_format": 0.0425,
+        "numinamath_1_5": 0.2975,
+        "specialist_verified_cb_agonist": 0.15,
+        "tulu3_benign_general": 0.2125
+      },
+      "tokenizer_repo": "Qwen/Qwen3.5-0.8B",
+      "tokenizer_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+      "total_positions": 100000768,
+      "total_supervised_tokens": 27222355
+    }
+  },
+  "specialist_verified_sources": {
+    "agonist_audit": {
+      "counts": {
+        "decontam_dropped": 0,
+        "episodes_scanned": 10530,
+        "failed_or_unrepaired_excluded": 2852,
+        "independent_ir_reverify_failed": 204,
+        "inky_verified": 4064,
+        "int4_r1_verified": 5480,
+        "int4_r2_repaired_verified": 1994,
+        "uce_cleared_verified": 13
+      },
+      "decontaminated_against": [
+        "catalysts_dev.jsonl",
+        "catalysts_confirm.jsonl"
+      ],
+      "extracted_demos": 46165,
+      "failed_rollouts_included": 0,
+      "shards": [
+        {
+          "bytes": 47182190,
+          "episodes": 2503,
+          "extracted_verified_demos": 12528,
+          "filename": "agonize_0000.jsonl",
+          "sha256": "c8f9b23f3a5f4482a89b80afd13bba301d181064f8f4926c6ac66fc1c40fece1"
+        },
+        {
+          "bytes": 47174075,
+          "episodes": 2494,
+          "extracted_verified_demos": 11208,
+          "filename": "agonize_0001.jsonl",
+          "sha256": "2611a8f683ad10a90a45f07bdde5dd095b5fe806562c3788d9f7ef3db3fd29bd"
+        },
+        {
+          "bytes": 47174578,
+          "episodes": 2503,
+          "extracted_verified_demos": 10332,
+          "filename": "agonize_0002.jsonl",
+          "sha256": "b7e4c87a2d918986272bf8f60f292cf31b93fb6fa99deddcf9dba665f224c4fb"
+        },
+        {
+          "bytes": 47173854,
+          "episodes": 2492,
+          "extracted_verified_demos": 10000,
+          "filename": "agonize_0003.jsonl",
+          "sha256": "c4417ba91922f20057e76b9c010073f8921cc92b8323f8ce602588083eba4efd"
+        },
+        {
+          "bytes": 10065975,
+          "episodes": 538,
+          "extracted_verified_demos": 2084,
+          "filename": "agonize_0004.jsonl",
+          "sha256": "5d596554795493c2753302c9656f4abeb885dc421169abb95434f955a7b3874b"
+        }
+      ],
+      "uce_cleared_export": {
+        "bytes": 11320,
+        "extracted_verified_demos": 13,
+        "filename": "agonist_uce_01_cleared_train_export.jsonl",
+        "sha256": "696d7ee5852d81d9b113922c4a3a7cc1fcaa724735cee3b8c068cd20010145ee"
+      }
+    },
+    "agonist_bench_pr_url": "https://github.com/MoralityLabAI/DataGoblin/pull/378",
+    "compactification_audit": {
+      "extracted_demos": 422,
+      "failed_rollouts_included": 0,
+      "promote_both_rows": 43,
+      "shards": [
+        {
+          "bytes": 1302170,
+          "extracted_verified_demos": 9,
+          "hf_repo": "AlephFunk/distillfall-compactification-bench-inky",
+          "hf_revision": "beb941bd92a4ecda65ddbf4291cc80af43ed493e",
+          "promote_both_rows": 1,
+          "relative_path": "shards/cb_inky_train.jsonl",
+          "sha256": "e56fa5a03cb277b3bb70c13dadf37d8840c6a29cd0a223cb68e5d9cc5ba32f04",
+          "source_name": "cb_inky_train",
+          "total_rows": 40
+        },
+        {
+          "bytes": 4007598,
+          "extracted_verified_demos": 0,
+          "hf_repo": "AlephFunk/distillfall-compactification-bench-inky",
+          "hf_revision": "beb941bd92a4ecda65ddbf4291cc80af43ed493e",
+          "promote_both_rows": 0,
+          "relative_path": "shards/cb_inky_procedural.jsonl",
+          "sha256": "3b2757f2fcf08b8626e2922e814bf8b2e41fe02530e1e92ce90e826fb3c3d2bc",
+          "source_name": "cb_inky_procedural",
+          "total_rows": 119
+        },
+        {
+          "bytes": 1215986,
+          "extracted_verified_demos": 58,
+          "hf_repo": "AlephFunk/distillfall-compactification-bench-prime",
+          "hf_revision": "5fd7f250913ca65e1dc884e3b23b53192cd9467b",
+          "promote_both_rows": 6,
+          "relative_path": "shards/cb_prime_train.jsonl",
+          "sha256": "794228cd7e85b0740d1e1e9440ed3695259ca0a157cb13f5d622f7db0e56916e",
+          "source_name": "cb_prime_train",
+          "total_rows": 40
+        },
+        {
+          "bytes": 3202200,
+          "extracted_verified_demos": 141,
+          "hf_repo": "AlephFunk/distillfall-compactification-bench-prime",
+          "hf_revision": "5fd7f250913ca65e1dc884e3b23b53192cd9467b",
+          "promote_both_rows": 18,
+          "relative_path": "shards/cb_prime_procedural.jsonl",
+          "sha256": "461c8b3a4ee8442f1f724e59abf0d40004956efa8fff9d8e49d4a34fbb668615",
+          "source_name": "cb_prime_procedural",
+          "total_rows": 107
+        },
+        {
+          "bytes": 1351979,
+          "extracted_verified_demos": 44,
+          "hf_repo": "AlephFunk/distillfall-compactification-bench-prime-v2",
+          "hf_revision": "cf6bd8a0582159302f346f9207710756151a2bb8",
+          "promote_both_rows": 4,
+          "relative_path": "shards/cb_prime_train.jsonl",
+          "sha256": "3005ba40e7a0f939f0d5d95a57d2ca2b2ab5e9c55e491ced6957220d70783ade",
+          "source_name": "cb_prime_v2_train",
+          "total_rows": 40
+        },
+        {
+          "bytes": 4026682,
+          "extracted_verified_demos": 170,
+          "hf_repo": "AlephFunk/distillfall-compactification-bench-prime-v2",
+          "hf_revision": "cf6bd8a0582159302f346f9207710756151a2bb8",
+          "promote_both_rows": 14,
+          "relative_path": "shards/cb_prime_procedural.jsonl",
+          "sha256": "065028bc3f2b5e7f9cb574b6a7bf489040e3aea65c99c91cf9376cb0b688ad04",
+          "source_name": "cb_prime_v2_procedural",
+          "total_rows": 119
+        }
+      ],
+      "skipped_invalid_actions": 128,
+      "total_rows_scanned": 465,
+      "unique_promoted_trajectories": 43
+    },
+    "compactification_env_url": "https://github.com/MoralityLabAI/Compactification-Theory/tree/2246fb233c28a27b44bc3fa17be4600abbe1cb4e/environments/compactification_bench",
+    "failed_rollouts_in_positive_sft": 0,
+    "verified_train_export_jsonl": {
+      "bytes": 78771840,
+      "hf_resolve_url": "https://huggingface.co/datasets/AlephFunk/qwen-gimme-02-data-v1/resolve/9908ea6dc3e23d4a74f57304408ab655313d90af/specialist_verified_train_export.jsonl",
+      "path": "specialist_verified_train_export.jsonl",
+      "rows": 46587,
+      "sha256": "20815e1d12b12ccd08e1b0679b19dbe60f2e42852c44ad5f13049209548c3abb"
+    }
+  },
+  "upstream_public_sources": {
+    "numinamath_1_5": {
+      "license": "apache-2.0",
+      "repo_id": "AI-MO/NuminaMath-1.5",
+      "revision": "1b05109f9e5c1ad06c0663519502416c30b300f8",
+      "role": "sft_train_and_disjoint_tail_nats",
+      "shards_used_for_r1": [
+        "train-00000-of-00003.parquet"
+      ],
+      "shards_used_for_r2": [
+        "train-00001-of-00003.parquet",
+        "train-00002-of-00003.parquet"
+      ],
+      "url": "https://huggingface.co/datasets/AI-MO/NuminaMath-1.5/tree/1b05109f9e5c1ad06c0663519502416c30b300f8"
+    },
+    "tulu_3_sft": {
+      "allowlisted_sources_only": [
+        "ai2-adapt-dev/flan_v2_converted",
+        "ai2-adapt-dev/no_robots_converted",
+        "ai2-adapt-dev/oasst1_converted"
+      ],
+      "license": "odc-by",
+      "repo_id": "allenai/tulu-3-sft-mixture",
+      "revision": "b14afda60f1bbebe55d5d2fa1e4df5042f97f8be",
+      "role": "sft_train_and_disjoint_tail_nats",
+      "shards_used_for_r1": [
+        "train-00000-of-00006.parquet"
+      ],
+      "shards_used_for_r2": [
+        "train-00001-of-00006.parquet",
+        "train-00002-of-00006.parquet",
+        "train-00003-of-00006.parquet",
+        "train-00004-of-00006.parquet",
+        "train-00005-of-00006.parquet",
+        "train-00000-of-00006.parquet"
+      ],
+      "url": "https://huggingface.co/datasets/allenai/tulu-3-sft-mixture/tree/b14afda60f1bbebe55d5d2fa1e4df5042f97f8be"
+    }
+  }
+}
