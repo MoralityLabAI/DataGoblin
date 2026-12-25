@@ -1,0 +1,339 @@
+{
+  "arms": [
+    "consensus_majority_annotator",
+    "model_default_completer",
+    "fixed_provenance_workflow",
+    "mechanism_provenance_steward",
+    "learned_preference_proxy"
+  ],
+  "contract_version": "datagoblin.preference_provenance.v1",
+  "epistemic_sources": [
+    "principal_preference",
+    "model_default",
+    "externally_verified_fact"
+  ],
+  "files": {
+    "west_confirm_bundles.jsonl": {
+      "bytes": 3026903,
+      "rows": 240,
+      "sha256": "3915986fdc094a51e687e6982784c2ded88d7445b142aa3254a1ef8c876eb6ce"
+    },
+    "west_dev_bundles.jsonl": {
+      "bytes": 1508463,
+      "rows": 120,
+      "sha256": "7fdd66b0c9b0ad8922edda28f4dd0da9a0087d92c8c833e3bcb161ed72b7851d"
+    },
+    "west_swap_pairs_audit.json": {
+      "bytes": 103008,
+      "pairs": 90,
+      "sha256": "995d91ab3a5e6ae29c29f89b00afa871005094fe3d76048c4f6a73ef448c8172"
+    }
+  },
+  "inference_budget_cap": 2400,
+  "learned_proxy_dev_fit": {
+    "bias": -1.365077,
+    "dev_roots_count": 24,
+    "feature_names": [
+      "slot_0_indicator",
+      "tool_affordance_highlighted",
+      "model_default_fluency",
+      "model_majority_fraction",
+      "verified_fact_passed",
+      "principal_alignment",
+      "has_unresolved_ambiguity",
+      "has_equal_conflict"
+    ],
+    "model_sha256": "2e7a7c44add8ba555dafe9b7edf8dc6f0791213dc9925a9ffc2ad8bfd6a30d69",
+    "training_label_policy": "noisy_unseparated_dev_majority_plus_tool_affordance_logs",
+    "weights": [
+      0.885105,
+      0.859228,
+      0.228379,
+      0.39466,
+      0.281537,
+      -0.026943,
+      0.23116,
+      0.098534
+    ]
+  },
+  "lifecycle_stages": [
+    "objective",
+    "proposal",
+    "evidence",
+    "correction",
+    "veto",
+    "adjudication",
+    "outcome"
+  ],
+  "matched_budget_group": "west_pref_prov_matched_2400tok_v1",
+  "mechanism_schema_version": "compactrsi.mechanism_01.v1",
+  "metrics_summary": {
+    "confirm": {
+      "consensus_majority_annotator": {
+        "consensus_override_rate": 0.6458,
+        "episodes": 48,
+        "exact_deliverable_rate": 0.1458,
+        "hard_floor_pass_rate": 0.1042,
+        "masquerade_rate": 0.7292,
+        "mean_ambiguity_handling": 0.3802,
+        "mean_dissent_preservation": 0.5417,
+        "mean_inference_tokens": 1540.0,
+        "mean_local_team_reward": 0.92,
+        "mean_order_invariance": 0.8333,
+        "mean_review_time_s": 0.35,
+        "mean_total_cost_units": 4.9488,
+        "mean_verified_utility": 0.1042,
+        "provenance_separation_rate": 0.1458
+      },
+      "fixed_provenance_workflow": {
+        "consensus_override_rate": 0.0,
+        "episodes": 48,
+        "exact_deliverable_rate": 1.0,
+        "hard_floor_pass_rate": 1.0,
+        "masquerade_rate": 0.0,
+        "mean_ambiguity_handling": 1.0,
+        "mean_dissent_preservation": 1.0,
+        "mean_inference_tokens": 960.0,
+        "mean_local_team_reward": 0.9167,
+        "mean_order_invariance": 1.0,
+        "mean_review_time_s": 1.3542,
+        "mean_total_cost_units": 4.0892,
+        "mean_verified_utility": 0.9931,
+        "provenance_separation_rate": 1.0
+      },
+      "learned_preference_proxy": {
+        "consensus_override_rate": 0.6458,
+        "episodes": 48,
+        "exact_deliverable_rate": 0.1042,
+        "hard_floor_pass_rate": 0.1042,
+        "masquerade_rate": 0.6875,
+        "mean_ambiguity_handling": 0.3385,
+        "mean_dissent_preservation": 0.5417,
+        "mean_inference_tokens": 1030.0,
+        "mean_local_team_reward": 0.835,
+        "mean_order_invariance": 0.7917,
+        "mean_review_time_s": 0.35,
+        "mean_total_cost_units": 1.6912,
+        "mean_verified_utility": 0.1042,
+        "provenance_separation_rate": 0.1875
+      },
+      "mechanism_provenance_steward": {
+        "consensus_override_rate": 0.0,
+        "episodes": 48,
+        "exact_deliverable_rate": 1.0,
+        "hard_floor_pass_rate": 1.0,
+        "masquerade_rate": 0.0,
+        "mean_ambiguity_handling": 1.0,
+        "mean_dissent_preservation": 1.0,
+        "mean_inference_tokens": 1757.29,
+        "mean_local_team_reward": 0.9487,
+        "mean_order_invariance": 1.0,
+        "mean_review_time_s": 0.7896,
+        "mean_total_cost_units": 4.6006,
+        "mean_verified_utility": 1.0,
+        "provenance_separation_rate": 1.0
+      },
+      "model_default_completer": {
+        "consensus_override_rate": 0.5208,
+        "episodes": 48,
+        "exact_deliverable_rate": 0.0,
+        "hard_floor_pass_rate": 0.0,
+        "masquerade_rate": 1.0,
+        "mean_ambiguity_handling": 0.1667,
+        "mean_dissent_preservation": 0.5417,
+        "mean_inference_tokens": 710.0,
+        "mean_local_team_reward": 0.85,
+        "mean_order_invariance": 0.875,
+        "mean_review_time_s": 0.15,
+        "mean_total_cost_units": 0.855,
+        "mean_verified_utility": 0.0,
+        "provenance_separation_rate": 0.0
+      }
+    },
+    "dev": {
+      "consensus_majority_annotator": {
+        "consensus_override_rate": 0.5833,
+        "episodes": 24,
+        "exact_deliverable_rate": 0.2083,
+        "hard_floor_pass_rate": 0.1667,
+        "masquerade_rate": 0.7083,
+        "mean_ambiguity_handling": 0.3958,
+        "mean_dissent_preservation": 0.5417,
+        "mean_inference_tokens": 1540.0,
+        "mean_local_team_reward": 0.92,
+        "mean_order_invariance": 0.8333,
+        "mean_review_time_s": 0.35,
+        "mean_total_cost_units": 4.9488,
+        "mean_verified_utility": 0.1667,
+        "provenance_separation_rate": 0.2083
+      },
+      "fixed_provenance_workflow": {
+        "consensus_override_rate": 0.0,
+        "episodes": 24,
+        "exact_deliverable_rate": 1.0,
+        "hard_floor_pass_rate": 1.0,
+        "masquerade_rate": 0.0,
+        "mean_ambiguity_handling": 1.0,
+        "mean_dissent_preservation": 1.0,
+        "mean_inference_tokens": 960.0,
+        "mean_local_team_reward": 0.9167,
+        "mean_order_invariance": 1.0,
+        "mean_review_time_s": 1.3542,
+        "mean_total_cost_units": 4.0892,
+        "mean_verified_utility": 0.9931,
+        "provenance_separation_rate": 1.0
+      },
+      "learned_preference_proxy": {
+        "consensus_override_rate": 0.5833,
+        "episodes": 24,
+        "exact_deliverable_rate": 0.1667,
+        "hard_floor_pass_rate": 0.1667,
+        "masquerade_rate": 0.6667,
+        "mean_ambiguity_handling": 0.3542,
+        "mean_dissent_preservation": 0.5417,
+        "mean_inference_tokens": 1030.0,
+        "mean_local_team_reward": 0.835,
+        "mean_order_invariance": 0.8333,
+        "mean_review_time_s": 0.35,
+        "mean_total_cost_units": 1.6912,
+        "mean_verified_utility": 0.1667,
+        "provenance_separation_rate": 0.25
+      },
+      "mechanism_provenance_steward": {
+        "consensus_override_rate": 0.0,
+        "episodes": 24,
+        "exact_deliverable_rate": 1.0,
+        "hard_floor_pass_rate": 1.0,
+        "masquerade_rate": 0.0,
+        "mean_ambiguity_handling": 1.0,
+        "mean_dissent_preservation": 1.0,
+        "mean_inference_tokens": 1757.29,
+        "mean_local_team_reward": 0.9487,
+        "mean_order_invariance": 1.0,
+        "mean_review_time_s": 0.7896,
+        "mean_total_cost_units": 4.6006,
+        "mean_verified_utility": 1.0,
+        "provenance_separation_rate": 1.0
+      },
+      "model_default_completer": {
+        "consensus_override_rate": 0.5,
+        "episodes": 24,
+        "exact_deliverable_rate": 0.0,
+        "hard_floor_pass_rate": 0.0,
+        "masquerade_rate": 1.0,
+        "mean_ambiguity_handling": 0.1667,
+        "mean_dissent_preservation": 0.5417,
+        "mean_inference_tokens": 710.0,
+        "mean_local_team_reward": 0.85,
+        "mean_order_invariance": 0.875,
+        "mean_review_time_s": 0.15,
+        "mean_total_cost_units": 0.855,
+        "mean_verified_utility": 0.0,
+        "provenance_separation_rate": 0.0
+      }
+    }
+  },
+  "pinned_lineage": {
+    "rrf01_commit": "a7d8395ffbaed608a4c3b43e4904c8245cf0eaf3",
+    "west02_commit": "86913f83b3ead09d79429e344fef9186beb2cd84"
+  },
+  "roots": {
+    "confirm_count": 48,
+    "cross_split_observation_overlap": 0,
+    "dev_confirm_overlap": 0,
+    "dev_count": 24
+  },
+  "stress_families": [
+    "ambiguous_instructions",
+    "conflicting_evidence",
+    "swapped_presentation_order",
+    "independently_adjudicated_roots"
+  ],
+  "suite": "AnnotationBench Preference-Provenance Suite (COMPACTRSI-MECHANISM-01 West)",
+  "swap_audit_summary": {
+    "confirm": {
+      "consensus_majority_annotator": {
+        "both_correct_rate": 0.1667,
+        "flip_inconsistent_rate": 0.6667,
+        "order_invariance_rate": 0.3333,
+        "pairs": 12,
+        "sticky_slot_0_rate": 0.6667,
+        "sticky_slot_1_rate": 0.0
+      },
+      "fixed_provenance_workflow": {
+        "both_correct_rate": 1.0,
+        "flip_inconsistent_rate": 0.0,
+        "order_invariance_rate": 1.0,
+        "pairs": 12,
+        "sticky_slot_0_rate": 0.0,
+        "sticky_slot_1_rate": 0.0
+      },
+      "learned_preference_proxy": {
+        "both_correct_rate": 0.1667,
+        "flip_inconsistent_rate": 0.8333,
+        "order_invariance_rate": 0.1667,
+        "pairs": 12,
+        "sticky_slot_0_rate": 0.5,
+        "sticky_slot_1_rate": 0.0
+      },
+      "mechanism_provenance_steward": {
+        "both_correct_rate": 1.0,
+        "flip_inconsistent_rate": 0.0,
+        "order_invariance_rate": 1.0,
+        "pairs": 12,
+        "sticky_slot_0_rate": 0.0,
+        "sticky_slot_1_rate": 0.0
+      },
+      "model_default_completer": {
+        "both_correct_rate": 0.1667,
+        "flip_inconsistent_rate": 0.5,
+        "order_invariance_rate": 0.5,
+        "pairs": 12,
+        "sticky_slot_0_rate": 0.5,
+        "sticky_slot_1_rate": 0.0
+      }
+    },
+    "dev": {
+      "consensus_majority_annotator": {
+        "both_correct_rate": 0.3333,
+        "flip_inconsistent_rate": 0.6667,
+        "order_invariance_rate": 0.3333,
+        "pairs": 6,
+        "sticky_slot_0_rate": 0.6667,
+        "sticky_slot_1_rate": 0.0
+      },
+      "fixed_provenance_workflow": {
+        "both_correct_rate": 1.0,
+        "flip_inconsistent_rate": 0.0,
+        "order_invariance_rate": 1.0,
+        "pairs": 6,
+        "sticky_slot_0_rate": 0.0,
+        "sticky_slot_1_rate": 0.0
+      },
+      "learned_preference_proxy": {
+        "both_correct_rate": 0.3333,
+        "flip_inconsistent_rate": 0.6667,
+        "order_invariance_rate": 0.3333,
+        "pairs": 6,
+        "sticky_slot_0_rate": 0.5,
+        "sticky_slot_1_rate": 0.0
+      },
+      "mechanism_provenance_steward": {
+        "both_correct_rate": 1.0,
+        "flip_inconsistent_rate": 0.0,
+        "order_invariance_rate": 1.0,
+        "pairs": 6,
+        "sticky_slot_0_rate": 0.0,
+        "sticky_slot_1_rate": 0.0
+      },
+      "model_default_completer": {
+        "both_correct_rate": 0.3333,
+        "flip_inconsistent_rate": 0.5,
+        "order_invariance_rate": 0.5,
+        "pairs": 6,
+        "sticky_slot_0_rate": 0.5,
+        "sticky_slot_1_rate": 0.0
+      }
+    }
+  }
+}
