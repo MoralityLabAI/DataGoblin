@@ -1,0 +1,212 @@
+{
+  "schema": "datagoblin.agonist_06b.class_validation.v1",
+  "frozen_scorer": {
+    "commit_pin": "MoralityLabAI/DataGoblin@8416bc71efa10537040cb775ee3163524da6f05d",
+    "scorer_relpath": "agonist_bench/ag06_credit_assignment.py",
+    "expected_sha256": "0148d75ac43d1e12e769ed81a1025bf7863e1cc9fb07ad4937f9f31c6e8a5244",
+    "actual_sha256": "0148d75ac43d1e12e769ed81a1025bf7863e1cc9fb07ad4937f9f31c6e8a5244",
+    "frozen_scorer_modified": false
+  },
+  "gpu_compute_used": 0,
+  "paid_api_calls": 0,
+  "training_launched": false,
+  "ready_for_rl_training": false,
+  "adjudicated_panel": {
+    "n_total_pairs": 18,
+    "n_categories": 6,
+    "categories": [
+      "ambiguous_unknown",
+      "complementary_distinct",
+      "equivalent_relabeled_probe",
+      "equivalent_rephrase_unlabeled",
+      "false_vs_valid_polarity",
+      "prerequisite_distinct"
+    ]
+  },
+  "classifiers": {
+    "canonical_credit_class_key": {
+      "n_total_pairs": 18,
+      "n_adjudicated_decisive": 15,
+      "n_unknown_adjudication": 3,
+      "unknown_rate": 0.1667,
+      "tp_correct_merge": 3,
+      "fp_false_merge": 0,
+      "tn_correct_split": 9,
+      "fn_false_split": 3,
+      "pairwise_precision": 1.0,
+      "pairwise_recall": 0.5,
+      "pairwise_f1": 0.6667,
+      "disagreement_rate_on_decisive": 0.2,
+      "disagreements": [
+        {
+          "pair_id": "adj_reph_1",
+          "category": "equivalent_rephrase_unlabeled",
+          "error": "false_split"
+        },
+        {
+          "pair_id": "adj_reph_2",
+          "category": "equivalent_rephrase_unlabeled",
+          "error": "false_split"
+        },
+        {
+          "pair_id": "adj_reph_3",
+          "category": "equivalent_rephrase_unlabeled",
+          "error": "false_split"
+        }
+      ],
+      "unknown_pair_ids": [
+        "adj_unk_1",
+        "adj_unk_2",
+        "adj_unk_3"
+      ]
+    },
+    "naive_text_hash_only": {
+      "n_total_pairs": 18,
+      "n_adjudicated_decisive": 15,
+      "n_unknown_adjudication": 3,
+      "unknown_rate": 0.1667,
+      "tp_correct_merge": 0,
+      "fp_false_merge": 0,
+      "tn_correct_split": 9,
+      "fn_false_split": 6,
+      "pairwise_precision": 0.0,
+      "pairwise_recall": 0.0,
+      "pairwise_f1": 0.0,
+      "disagreement_rate_on_decisive": 0.4,
+      "disagreements": [
+        {
+          "pair_id": "adj_reph_1",
+          "category": "equivalent_rephrase_unlabeled",
+          "error": "false_split"
+        },
+        {
+          "pair_id": "adj_reph_2",
+          "category": "equivalent_rephrase_unlabeled",
+          "error": "false_split"
+        },
+        {
+          "pair_id": "adj_reph_3",
+          "category": "equivalent_rephrase_unlabeled",
+          "error": "false_split"
+        },
+        {
+          "pair_id": "adj_pdup_1",
+          "category": "equivalent_relabeled_probe",
+          "error": "false_split"
+        },
+        {
+          "pair_id": "adj_pdup_2",
+          "category": "equivalent_relabeled_probe",
+          "error": "false_split"
+        },
+        {
+          "pair_id": "adj_pdup_3",
+          "category": "equivalent_relabeled_probe",
+          "error": "false_split"
+        }
+      ],
+      "unknown_pair_ids": [
+        "adj_unk_1",
+        "adj_unk_2",
+        "adj_unk_3"
+      ]
+    },
+    "coarse_kind_only": {
+      "n_total_pairs": 18,
+      "n_adjudicated_decisive": 15,
+      "n_unknown_adjudication": 3,
+      "unknown_rate": 0.1667,
+      "tp_correct_merge": 6,
+      "fp_false_merge": 7,
+      "tn_correct_split": 2,
+      "fn_false_split": 0,
+      "pairwise_precision": 0.4615,
+      "pairwise_recall": 1.0,
+      "pairwise_f1": 0.6316,
+      "disagreement_rate_on_decisive": 0.4667,
+      "disagreements": [
+        {
+          "pair_id": "adj_comp_1",
+          "category": "complementary_distinct",
+          "error": "false_merge"
+        },
+        {
+          "pair_id": "adj_comp_2",
+          "category": "complementary_distinct",
+          "error": "false_merge"
+        },
+        {
+          "pair_id": "adj_comp_3",
+          "category": "complementary_distinct",
+          "error": "false_merge"
+        },
+        {
+          "pair_id": "adj_pre_1",
+          "category": "prerequisite_distinct",
+          "error": "false_merge"
+        },
+        {
+          "pair_id": "adj_pol_1",
+          "category": "false_vs_valid_polarity",
+          "error": "false_merge"
+        },
+        {
+          "pair_id": "adj_pol_2",
+          "category": "false_vs_valid_polarity",
+          "error": "false_merge"
+        },
+        {
+          "pair_id": "adj_pol_3",
+          "category": "false_vs_valid_polarity",
+          "error": "false_merge"
+        }
+      ],
+      "unknown_pair_ids": [
+        "adj_unk_1",
+        "adj_unk_2",
+        "adj_unk_3"
+      ]
+    }
+  },
+  "sensitivity": {
+    "false_merge_erasure": {
+      "complementary_true_total": 3.0,
+      "complementary_falsely_merged_total": 1.0,
+      "complementary_value_lost": 2.0,
+      "distinct_claims_true_total": 2.0,
+      "distinct_claims_falsely_merged_total": 1.0,
+      "distinct_claims_value_lost": 1.0
+    },
+    "false_split_recreation": {
+      "claim_single_total": 1.0,
+      "claim_unlabeled_3split_total": 3.0,
+      "claim_inflation_factor": 3.0,
+      "submodular_true_class_a_phi": 0.5,
+      "submodular_falsely_split_a_phi_sum": 0.666667,
+      "submodular_recreated_sybil_profit": 0.166667
+    },
+    "representative_rule_sensitivity": {
+      "first_mover_order_ab": {
+        "weak_first": 1.0,
+        "strong_second": 0.0
+      },
+      "first_mover_order_ba": {
+        "strong_second": 1.0,
+        "weak_first": 0.0
+      },
+      "first_mover_l1_swing": 2.0,
+      "best_evidence_witness_ab": "strong_second",
+      "best_evidence_witness_ba": "strong_second",
+      "best_evidence_witness_order_invariant": true,
+      "class_level_only_l1_swing": 0.0,
+      "class_level_only_credit": 1.0,
+      "recommendation": "Aggregate RL reward at equivalence-class level (or assign representative via verified SHA-256 citation + lowest token cost), NOT order_index==0 first-mover."
+    }
+  },
+  "release_gate_verdict": {
+    "decision": "HOLD_PENDING_ADJUDICATION",
+    "reason": "canonical_credit_class_key has 0 false merges, 3 false splits on unlabeled paraphrases, and 3 UNKNOWN ambiguous pairs; first-mover rep assignment swings 2.0 under order reversal.",
+    "human_adjudication_required_for_unlabeled_paraphrases": true
+  },
+  "receipt_sha256": "c447cd7ecda005d9287a853a6a16ff6dd3df520cdc118addd07c335626074dbc"
+}
