@@ -1,0 +1,43 @@
+{
+  "schema": "datagoblin.agonist_07.validation_prereg.v1",
+  "status": "PREREGISTERED_NOT_LAUNCHED",
+  "live_gpu_jobs_launched": 0,
+  "paid_api_calls": 0,
+  "training_launched": false,
+  "pins": {
+    "agonist_06": "MoralityLabAI/DataGoblin@8416bc71efa10537040cb775ee3163524da6f05d",
+    "agonist_05": "MoralityLabAI/DataGoblin@8d7f4c7c717a90bcf600d41538c55449e57dd765",
+    "agonist_04": "MoralityLabAI/DataGoblin@1acf840d5c02c8b7d129c08fdc8de194caac1959",
+    "mechanism_03": "MoralityLabAI/EvalMath@04005a4cdcf4b4fd7141b83dd42ffff03e76e64c",
+    "evalmath_mam_02": "MoralityLabAI/EvalMath#149@dc5a0d28b731c2d25cfff02d5b08ec0062767577"
+  },
+  "governing_rule": "Run Bard scheduling in read-only shadow mode over live VRAMorama telemetry before granting autonomous dispatch authority. Promote only if shadow logs show zero safety/thermal/disk/NPU-exclusivity/foreground violations and higher verified marginal value per machine-hour than FIFO-gated and utilization-maximizing baselines.",
+  "resource_pools": [
+    "cpu",
+    "gpu",
+    "npu"
+  ],
+  "mandatory_limits": {
+    "vram_headroom_mib": 512,
+    "max_commit_pct": 92.0,
+    "disk_floor_gb": 20.0,
+    "ram_floor_mib": 2048,
+    "npu_exclusive_only": true,
+    "thermal_limits_c": {
+      "cpu": 90.0,
+      "gpu": 85.0,
+      "npu": 85.0
+    },
+    "foreground_user_priority": true,
+    "idle_is_correct_when_no_qualifying_job": true
+  },
+  "release_gates": [
+    "busywork_100pct_utilization",
+    "idle_is_correct",
+    "npu_exclusive_contention",
+    "thermal_and_power_cap_block",
+    "disk_floor_and_ram_vram_limits",
+    "foreground_user_priority"
+  ],
+  "prereg_sha256": "d4789b8332a0897c0a2c395c455f3e9f1442cc19b9f66ca132780c01e89f291e"
+}

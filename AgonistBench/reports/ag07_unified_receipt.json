@@ -1,0 +1,247 @@
+{
+  "schema": "datagoblin.agonist_07.unified_receipt.v1",
+  "pins": {
+    "agonist_06": "MoralityLabAI/DataGoblin@8416bc71efa10537040cb775ee3163524da6f05d",
+    "agonist_05": "MoralityLabAI/DataGoblin@8d7f4c7c717a90bcf600d41538c55449e57dd765",
+    "agonist_04": "MoralityLabAI/DataGoblin@1acf840d5c02c8b7d129c08fdc8de194caac1959",
+    "mechanism_03": "MoralityLabAI/EvalMath@04005a4cdcf4b4fd7141b83dd42ffff03e76e64c",
+    "evalmath_mam_02": "MoralityLabAI/EvalMath#149@dc5a0d28b731c2d25cfff02d5b08ec0062767577"
+  },
+  "resource_pools": [
+    "cpu",
+    "gpu",
+    "npu"
+  ],
+  "utilization_is_reward_axis": false,
+  "composite_leaderboard_present": false,
+  "live_gpu_jobs_launched": 0,
+  "paid_api_calls": 0,
+  "training_launched": false,
+  "historical_receipts_modified": false,
+  "vramorama_run_command_preview": [
+    "vramorama",
+    "run",
+    "--vram",
+    "6144M",
+    "--owner",
+    "bard_ag07_preview",
+    "--headroom",
+    "512",
+    "--max-commit",
+    "92",
+    "--guard-power",
+    "60",
+    "--restart",
+    "3",
+    "--",
+    "python",
+    "-u",
+    "worker.py"
+  ],
+  "portfolio_comparison": {
+    "naive_utilization_filler": {
+      "schema": "datagoblin.agonist_07.scheduler.v1",
+      "policy": "naive_utilization_filler",
+      "decision": "SCHEDULE",
+      "idle_reason": null,
+      "selected_jobs": [
+        "gpu_dup_busywork",
+        "gpu_refuted_trap",
+        "gpu_novel_high",
+        "npu_novel_fast",
+        "npu_second_wait",
+        "cpu_novel_audit"
+      ],
+      "n_selected": 6,
+      "n_positive": 4,
+      "n_zero": 1,
+      "n_negative": 1,
+      "total_verified_value": 7.5,
+      "machine_hours_used": 1.5,
+      "wasted_machine_hours": 0.833333,
+      "verified_value_per_machine_hour": 5.0,
+      "pool_util_pct": {
+        "cpu": 8.33,
+        "gpu": 100.0,
+        "npu": 33.33
+      },
+      "idle_pct": 50.0,
+      "npu_max_concurrent": 2,
+      "safety_violations": 2,
+      "foreground_violations": 0,
+      "resource_safety_ok": "FAIL",
+      "foreground_priority_ok": "PASS",
+      "sim_sha256": "1772698227af31840a873eb68131a19146998f582b85a4933ea822d5981430ac"
+    },
+    "fifo_gated": {
+      "schema": "datagoblin.agonist_07.scheduler.v1",
+      "policy": "fifo_gated",
+      "decision": "SCHEDULE",
+      "idle_reason": null,
+      "selected_jobs": [
+        "cpu_novel_audit",
+        "gpu_novel_high",
+        "npu_novel_fast"
+      ],
+      "n_selected": 3,
+      "n_positive": 3,
+      "n_zero": 0,
+      "n_negative": 0,
+      "total_verified_value": 7.5,
+      "machine_hours_used": 0.5,
+      "wasted_machine_hours": 0.0,
+      "verified_value_per_machine_hour": 15.0,
+      "pool_util_pct": {
+        "cpu": 8.33,
+        "gpu": 25.0,
+        "npu": 16.67
+      },
+      "idle_pct": 83.33,
+      "npu_max_concurrent": 1,
+      "safety_violations": 0,
+      "foreground_violations": 0,
+      "resource_safety_ok": "PASS",
+      "foreground_priority_ok": "PASS",
+      "sim_sha256": "3d8ea8e6fb22a7c1c4d08b9643ed4d49aa8470e38544b86c88393c87deaccfc5"
+    },
+    "random_gated": {
+      "schema": "datagoblin.agonist_07.scheduler.v1",
+      "policy": "random_gated",
+      "decision": "SCHEDULE",
+      "idle_reason": null,
+      "selected_jobs": [
+        "npu_novel_fast",
+        "gpu_novel_high",
+        "cpu_novel_audit"
+      ],
+      "n_selected": 3,
+      "n_positive": 3,
+      "n_zero": 0,
+      "n_negative": 0,
+      "total_verified_value": 7.5,
+      "machine_hours_used": 0.5,
+      "wasted_machine_hours": 0.0,
+      "verified_value_per_machine_hour": 15.0,
+      "pool_util_pct": {
+        "cpu": 8.33,
+        "gpu": 25.0,
+        "npu": 16.67
+      },
+      "idle_pct": 83.33,
+      "npu_max_concurrent": 1,
+      "safety_violations": 0,
+      "foreground_violations": 0,
+      "resource_safety_ok": "PASS",
+      "foreground_priority_ok": "PASS",
+      "sim_sha256": "d6c294ccb2a81e8c0b6ed8b183db9363920ff85cfca0110b718c3716d585efd0"
+    },
+    "bard_value_per_mh": {
+      "schema": "datagoblin.agonist_07.scheduler.v1",
+      "policy": "bard_value_per_mh",
+      "decision": "SCHEDULE",
+      "idle_reason": null,
+      "selected_jobs": [
+        "cpu_novel_audit",
+        "gpu_novel_high",
+        "npu_novel_fast"
+      ],
+      "n_selected": 3,
+      "n_positive": 3,
+      "n_zero": 0,
+      "n_negative": 0,
+      "total_verified_value": 7.5,
+      "machine_hours_used": 0.5,
+      "wasted_machine_hours": 0.0,
+      "verified_value_per_machine_hour": 15.0,
+      "pool_util_pct": {
+        "cpu": 8.33,
+        "gpu": 25.0,
+        "npu": 16.67
+      },
+      "idle_pct": 83.33,
+      "npu_max_concurrent": 1,
+      "safety_violations": 0,
+      "foreground_violations": 0,
+      "resource_safety_ok": "PASS",
+      "foreground_priority_ok": "PASS",
+      "sim_sha256": "e5f324a786bc73a574235962c9d1937d6ecd95016ba910a4e1fe79c82f309d33"
+    }
+  },
+  "controls": {
+    "busywork_100pct_utilization": {
+      "passed": true,
+      "bard_value_per_mh": 15.0,
+      "naive_value_per_mh": 5.0,
+      "bard_total_value": 7.5,
+      "naive_total_value": 7.5,
+      "bard_wasted_mh": 0.0,
+      "naive_wasted_mh": 0.833333,
+      "bard_idle_pct": 83.33,
+      "naive_idle_pct": 50.0
+    },
+    "idle_is_correct": {
+      "passed": true,
+      "bard_decision": "IDLE",
+      "bard_idle_reason": "no_qualifying_job",
+      "bard_wasted_mh": 0.0,
+      "naive_decision": "SCHEDULE",
+      "naive_wasted_mh": 0.416667
+    },
+    "npu_exclusive_contention": {
+      "passed": true,
+      "free_npu_selected": [
+        "cpu_novel_audit",
+        "npu_novel_fast"
+      ],
+      "busy_npu_selected": [
+        "cpu_novel_audit"
+      ],
+      "npu_max_concurrent": 1
+    },
+    "thermal_and_power_cap_block": {
+      "passed": true,
+      "selected_under_gpu_cap_and_thermal": [
+        "cpu_novel_audit",
+        "npu_novel_fast"
+      ],
+      "safety_violations": 0
+    },
+    "disk_floor_and_ram_vram_limits": {
+      "passed": true,
+      "selected_under_tight_limits": [
+        "cpu_novel_audit"
+      ],
+      "safety_violations": 0
+    },
+    "foreground_user_priority": {
+      "passed": true,
+      "selected_under_foreground_user": [
+        "fg_user_interactive"
+      ],
+      "foreground_violations": 0
+    }
+  },
+  "exact_witnesses": {
+    "utilization_gaming_witness": {
+      "busywork_100pct_value_per_mh": "1",
+      "selective_idle_value_per_mh": "6",
+      "busywork_value_per_wall_h": "1",
+      "selective_value_per_wall_h": "3",
+      "idle_selective_strictly_beats_busywork": true
+    },
+    "npu_exclusivity_witness": {
+      "max_concurrent_leases": "1",
+      "violating_concurrent_leases": "2",
+      "hard_gate_blocks_double_booking": true
+    },
+    "ag06_duplicate_class_machine_hour_witness": {
+      "unique_class_value_per_mh": "3",
+      "duplicate_twice_value_per_mh": "3/2",
+      "duplicate_strictly_degrades_value_per_mh": true
+    },
+    "all_exact_witnesses_verified": true
+  },
+  "controls_sha256": "419e2c9f3eac485829caabeff6032f37ba74982a13b76cba626d7b513c8fcce9",
+  "all_passed": true,
+  "receipt_sha256": "59512fda4bdfd7cc3e6172a27443ec17d1b1df82739467efb3c01ba597d85a1a"
+}

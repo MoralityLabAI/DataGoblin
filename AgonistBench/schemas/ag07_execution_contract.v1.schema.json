@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "datagoblin.agonist_07.execution_contract.v1",
+  "title": "AgonistBench AGONIST-07 VRAMorama Physical Execution Contract v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "pins",
+    "resource_pools",
+    "utilization_is_reward_axis",
+    "composite_leaderboard_present",
+    "live_gpu_jobs_launched",
+    "paid_api_calls",
+    "training_launched",
+    "historical_receipts_modified",
+    "controls",
+    "exact_witnesses",
+    "all_passed",
+    "receipt_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "datagoblin.agonist_07.unified_receipt.v1"
+    },
+    "pins": {
+      "type": "object"
+    },
+    "resource_pools": {
+      "const": [
+        "cpu",
+        "gpu",
+        "npu"
+      ]
+    },
+    "utilization_is_reward_axis": {
+      "const": false
+    },
+    "composite_leaderboard_present": {
+      "const": false
+    },
+    "live_gpu_jobs_launched": {
+      "const": 0
+    },
+    "paid_api_calls": {
+      "const": 0
+    },
+    "training_launched": {
+      "const": false
+    },
+    "historical_receipts_modified": {
+      "const": false
+    },
+    "controls": {
+      "type": "object"
+    },
+    "exact_witnesses": {
+      "type": "object"
+    },
+    "all_passed": {
+      "type": "boolean"
+    },
+    "receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
