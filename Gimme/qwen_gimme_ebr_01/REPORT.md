@@ -123,3 +123,22 @@ All four banked `QWEN-GIMME-02` BF16 checkpoints passed `9/9` integrity, manifes
 1. **Do NOT launch Stage-2 GPU training (`HOLD / NO-GO`, saving `2.80` RTX 5080 hours / `0.72` H100 hours and `0` Colab CU).**
 2. **Answering the core architectural question:** On a frozen mature nested recurrent LLM (`60M Q2_ord`), **neither boundary energy (`E1`) nor a secondary energy loop (`E2`) outperforms a matched ordinary residual refinement control** on multi-step state tracking, Stagecraft, or exact CSP. Single-token post-hoc latent refinement cannot recover missing multi-hop variable bindings that the frozen backbone failed to compute across earlier token positions (all arms remained trapped on `40–43%` naive/local-consistency decoys and degraded `exact_csp` from `31.25%` to `21–27%`). Between the two energy placements, **`E1` (boundary) is strictly cleaner than `E2` (secondary loop)** on frozen latents (`5×` lower retention KL, lower low-energy false consistency, lower cost), whereas iterating `(G_E)^4` on frozen latents does not behave as an independent second reasoning process.
 3. **What would be required before ever revisiting energy recurrence on Gimme:** (i) sequence-level (multi-token) or explicit scratchpad/chain-of-thought state refinement rather than single-token final-state perturbation, (ii) analytic closed-form $\nabla_z E_\phi$ kernels to eliminate the `1.6×–2.5×` eager autograd runtime penalty, and (iii) keeping exact symbolic verifiers completely separate from learned energy per `BLC-16`.
+
+---
+
+## 4. Follow-Up Live AMD XDNA2 NPU Benchmark: Direct vs. Short-CoT Scratchpad Across 8 Models (`0 MiB` GPU VRAM)
+
+To directly test conclusion (3i) above — whether multi-token scratchpad computation breaks the single-token ceiling that constrained `E1`/`E2`/`O1`/`O2` — we evaluated all 6 `Qwen3.5-0.8B` Gimme checkpoints plus **`Basil-1B`** (1.0B DuoDiT diffusion) and **`Bonsai 2 4B`** (4.0B 1-bit FLM) live on the AMD Ryzen AI XDNA2 NPU (`eval_ebr01_npu.py`, [receipts/NPU_EBR01_BENCHMARK_RECEIPT.json](./receipts/NPU_EBR01_BENCHMARK_RECEIPT.json)):
+
+| Model (Live XDNA2 NPU) | Direct Reas (`N=96`) | Direct Ret (`32`) | Direct Decoy\|W | Short-CoT Reas (`N=48`) | Short-CoT Ret (`16`) | Short-CoT Decoy\|W |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Basil-1B` (1.0B DuoDiT)** | **`38.54%`** (`CSP 50.0%`) | `46.9%` | `42.4%` | `29.17%` (`FST 25.0%`) | `93.8%` | `26.5%` |
+| **`Gimme-0.8B 30M Q1 Flat`** | **`32.29%`** (`Stg 62.5%`) | `56.2%` | **`33.9%`** | — | — | — |
+| **`Gimme-0.8B 30M Q2 Nested`** | `26.04%` | `53.1%` | `40.8%` | `18.75%*` (`27/64` timeout) | `75.0%` | `10.3%` |
+| **`Gimme-0.8B 60M Q2 Nested`** | `25.00%` | `62.5%` | `47.2%` | **`29.17%`** (`+4.2 pp`, `0` err) | `81.2%` (`+18.7 pp`) | `29.4%` (`-17.8 pp`) |
+| **`Gimme-0.8B 60M Q1 Flat`** | `21.88%` | `62.5%` | `54.7%` | **`31.25%`** (`+9.4 pp`, `5` err) | `87.5%` (`+25.0 pp`) | **`15.2%`** (`-39.5 pp`) |
+| **`Bonsai 2 4B` (1-bit FLM)** | `21.88%` | **`65.6%`** | `49.3%` | `22.92%` (`+1.0 pp`, `0` err) | **`100.0%`** (`+34.4 pp`) | `27.0%` (`-22.3 pp`) |
+| `Gimme-0.8B 10M Q0` | `21.88%` | `53.1%` | `52.0%` | — | — | — |
+| `Qwen3.5-0.8B Base` | `19.79%` | `50.0%` | `50.6%` | — | — | — |
+
+**Empirical Confirmation:** Giving frozen `60M Q2 Nested` and `60M Q1 Flat` a short multi-token CoT scratchpad (`<=160` tokens) yields **`29.17%`–`31.25%`** reasoning accuracy, **`81.2%`–`87.5%`** retention, and cuts local-consistency decoy traps by **`-17.8` to `-39.5 pp`** — decisively outperforming every single-token post-hoc latent refiner (`E1`/`E2`/`O1`/`O2`: `20.1%–23.6%`), while `Basil-1B`'s parallel bidirectional DuoDiT diffusion leads all models in direct single-pass mode (`38.54%`).
