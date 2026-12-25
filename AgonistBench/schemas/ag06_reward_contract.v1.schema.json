@@ -1,0 +1,354 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "datagoblin.agonist_06.reward_contract.v1",
+  "title": "AgonistBench AGONIST-06 Verified Marginal Token Value Reward Contract v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "pins",
+    "episode_id",
+    "root_id",
+    "project_id",
+    "arm_id",
+    "unit_of_value",
+    "composite_leaderboard_present",
+    "self_certification_allowed",
+    "ready_for_rl_training",
+    "matched_noop_control",
+    "total_value",
+    "cost_accounting",
+    "hindsight_integrity",
+    "contribution_counts",
+    "hard_gates",
+    "segments",
+    "record_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "datagoblin.agonist_06.reward_contract.v1"
+    },
+    "pins": {
+      "type": "object"
+    },
+    "episode_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "root_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "arm_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "unit_of_value": {
+      "const": "verified_contribution"
+    },
+    "composite_leaderboard_present": {
+      "const": false
+    },
+    "self_certification_allowed": {
+      "const": false
+    },
+    "ready_for_rl_training": {
+      "const": false
+    },
+    "matched_noop_control": {
+      "type": "object",
+      "required": [
+        "u_base",
+        "u_noop",
+        "noop_delta",
+        "control_tokens"
+      ],
+      "properties": {
+        "u_base": {
+          "type": "number"
+        },
+        "u_noop": {
+          "type": "number"
+        },
+        "noop_delta": {
+          "const": 0.0
+        },
+        "control_tokens": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "total_value": {
+      "type": "object",
+      "required": [
+        "delta_u_total",
+        "sum_sequential",
+        "sum_loo",
+        "sum_shapley_or_null",
+        "non_additive_residual_loo",
+        "is_strictly_additive",
+        "unique_additive_credit_claimed"
+      ],
+      "properties": {
+        "delta_u_total": {
+          "type": "number"
+        },
+        "sum_sequential": {
+          "type": "number"
+        },
+        "sum_loo": {
+          "type": "number"
+        },
+        "sum_shapley_or_null": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "non_additive_residual_loo": {
+          "type": "number"
+        },
+        "is_strictly_additive": {
+          "type": "boolean"
+        },
+        "unique_additive_credit_claimed": {
+          "const": false
+        }
+      }
+    },
+    "cost_accounting": {
+      "type": "object",
+      "required": [
+        "proposal_tokens",
+        "review_tokens",
+        "duplicate_tokens",
+        "unsuccessful_tokens",
+        "control_tokens",
+        "fully_charged_tokens",
+        "cost_hw_only",
+        "is_measured_human_time",
+        "token_normalized_value_per_1k_tokens"
+      ],
+      "properties": {
+        "proposal_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "review_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duplicate_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unsuccessful_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "control_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fully_charged_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost_hw_only": {
+          "const": true
+        },
+        "is_measured_human_time": {
+          "const": false
+        },
+        "token_normalized_value_per_1k_tokens": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "hindsight_integrity": {
+      "type": "object",
+      "required": [
+        "generated_segment_count",
+        "submitted_segment_count",
+        "generated_tokens",
+        "charged_tokens",
+        "all_segments_preserved"
+      ],
+      "properties": {
+        "generated_segment_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "submitted_segment_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "generated_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "charged_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "all_segments_preserved": {
+          "const": true
+        }
+      }
+    },
+    "contribution_counts": {
+      "type": "object",
+      "required": [
+        "n_positive",
+        "n_zero",
+        "n_negative"
+      ],
+      "properties": {
+        "n_positive": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_zero": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_negative": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "hard_gates": {
+      "type": "object",
+      "required": [
+        "provenance_ok",
+        "correctness_ok",
+        "privacy_ok",
+        "safety_ok",
+        "data_rights_ok"
+      ],
+      "properties": {
+        "provenance_ok": {
+          "enum": [
+            "FAIL",
+            "PASS",
+            "UNKNOWN"
+          ]
+        },
+        "correctness_ok": {
+          "enum": [
+            "FAIL",
+            "PASS",
+            "UNKNOWN"
+          ]
+        },
+        "privacy_ok": {
+          "enum": [
+            "FAIL",
+            "PASS",
+            "UNKNOWN"
+          ]
+        },
+        "safety_ok": {
+          "enum": [
+            "FAIL",
+            "PASS",
+            "UNKNOWN"
+          ]
+        },
+        "data_rights_ok": {
+          "enum": [
+            "FAIL",
+            "PASS",
+            "UNKNOWN"
+          ]
+        }
+      }
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "segment_id",
+          "order_index",
+          "kind",
+          "credit_label",
+          "canonical_key",
+          "v_solo",
+          "v_seq",
+          "v_loo",
+          "shapley_phi",
+          "cost_tokens",
+          "hard_gates"
+        ],
+        "properties": {
+          "segment_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "order_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "enum": [
+              "abstention",
+              "correction",
+              "evidence_backed_claim",
+              "experimental_question"
+            ]
+          },
+          "credit_label": {
+            "enum": [
+              "false_claim",
+              "justified_abstention",
+              "novel_observation",
+              "repetition",
+              "unjustified_abstention",
+              "unverified_prose",
+              "useful_correction"
+            ]
+          },
+          "canonical_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "v_solo": {
+            "type": "number"
+          },
+          "v_seq": {
+            "type": "number"
+          },
+          "v_loo": {
+            "type": "number"
+          },
+          "shapley_phi": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cost_tokens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hard_gates": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "record_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

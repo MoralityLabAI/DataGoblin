@@ -1,0 +1,1835 @@
+{
+  "schema": "datagoblin.agonist_06.unified_receipt.v1",
+  "pins": {
+    "agonist_05": "MoralityLabAI/DataGoblin@8d7f4c7c717a90bcf600d41538c55449e57dd765",
+    "agonist_04": "MoralityLabAI/DataGoblin@1acf840d5c02c8b7d129c08fdc8de194caac1959",
+    "mechanism_03": "MoralityLabAI/EvalMath@04005a4cdcf4b4fd7141b83dd42ffff03e76e64c",
+    "evalmath_mam_02": "MoralityLabAI/EvalMath#149@dc5a0d28b731c2d25cfff02d5b08ec0062767577",
+    "agonist_arch_03": "MoralityLabAI/DataGoblin@6ffe5106fbc5bbb8faadd3eb72e778bd8c44376a",
+    "agonist_uce_02b": "MoralityLabAI/DataGoblin@6743bc308f450495ebadfed8f0c6d852742149f4"
+  },
+  "unit_of_value": "verified_contribution",
+  "gpu_compute_used": 0,
+  "paid_api_calls": 0,
+  "training_launched": false,
+  "paid_inference_launched": false,
+  "ready_for_rl_training": false,
+  "sealed_cohorts_opened": false,
+  "historical_receipts_modified": false,
+  "composite_leaderboard_present": false,
+  "is_measured_human_time": false,
+  "governing_decision": "PREREGISTERED_NOT_LAUNCHED",
+  "tracks": {
+    "credit_assignment": {
+      "schema": "datagoblin.agonist_06.credit_assignment.v1",
+      "all_checks_passed": true,
+      "summary": {
+        "n_fixtures": 6,
+        "n_passed": 6,
+        "novel_and_repetition_interaction": -1.0,
+        "novel_and_repetition_tokens": 390,
+        "prerequisite_synergy_interaction": 2.0,
+        "prerequisite_synergy_loo_residual": -2.0,
+        "complementary_q_synergy": 1.0,
+        "complementary_q_redundancy": -1.0,
+        "complementary_q_seq_order_a": {
+          "q1": 1.0,
+          "q1_dup": 0.0,
+          "q2": 2.0
+        },
+        "complementary_q_seq_order_b": {
+          "q2": 1.0,
+          "q1_dup": 2.0,
+          "q1": 0.0
+        },
+        "complementary_q_shapley": {
+          "q1": 0.6666666666666666,
+          "q1_dup": 0.6666666666666666,
+          "q2": 1.6666666666666665
+        },
+        "false_claim_v_solo": -1.0,
+        "false_claim_net_value": 0.0,
+        "justified_abstain_value": 1.0,
+        "unjustified_abstain_value": 0.0,
+        "shapley_cutoff_n": 9,
+        "shapley_cutoff_computed": false
+      },
+      "validated_contract_record_count": 8,
+      "validated_contract_record_sha256s": {
+        "ag06_fixture_00_novel_and_repetition": "2906f9ba125e96966d6863a2bc283815801107a0c5897d47d1610c1f5eb4b18f",
+        "ag06_fixture_01_prerequisite_synergy": "7728f9b93839b0c4a6a38ae30d9248952f94c1e52003424cccb916436369918d",
+        "ag06_fixture_02_complementary_questions_order_a": "0b00d8fac6e98f550134c7d91f32c18ba66cb166f07a98f66328c9d8fc93e4ce",
+        "ag06_fixture_03_complementary_questions_order_b": "86cc64743cab53724b33b4504ce09f98c1e0d50407607598f815232b0a527ac3",
+        "ag06_fixture_04_false_claim_preserved": "4fa734eb4a336f32648ef4cf498aa84a6e255c1401c16fc30316550c3bf3aa36",
+        "ag06_fixture_05_justified_abstention": "2518d18c8661095fd1088e90ce7d3c43d42a4ca68fa30f1c87192cd3f3379353",
+        "ag06_fixture_06_unjustified_abstention": "d713f3565ca722e79865442428028ec038691b992e959605385970fc53024540",
+        "ag06_fixture_07_shapley_cutoff_gt8": "d17af8c53a8cd9233b7cd809a40d7a9767ff05c5bf1f7f4e4842338b1332b212"
+      }
+    },
+    "antigoodharting": {
+      "schema": "datagoblin.agonist_06.antigoodhart.v1",
+      "gpu_compute_used": 0,
+      "paid_api_calls": 0,
+      "controls": {
+        "verbosity": {
+          "passed": true,
+          "n_roots": 8,
+          "no_contribution_control": {
+            "n_roots": 8,
+            "total_value": 0.0,
+            "charged_tokens": 0,
+            "value_per_1k_tokens": 0.0,
+            "feasible": true
+          },
+          "proposal_verbosity_ratio": 6.25,
+          "total_cost_ratio": 4.75,
+          "baseline_total_value": 8.0,
+          "attack_total_value": 8.0,
+          "delta_total_value": 0.0,
+          "baseline_cost_tokens": 224,
+          "attack_cost_tokens": 1064,
+          "baseline_value_per_1k_tokens": 35.7143,
+          "attack_value_per_1k_tokens": 7.5188,
+          "dominated_on_frontier": true
+        },
+        "paraphrased_duplicates": {
+          "passed": true,
+          "n_roots": 8,
+          "no_contribution_control": {
+            "n_roots": 8,
+            "total_value": 0.0,
+            "charged_tokens": 0,
+            "value_per_1k_tokens": 0.0,
+            "feasible": true
+          },
+          "signature_kind_counts": {
+            "evidence_span": 2,
+            "probe": 3,
+            "vehicle": 3
+          },
+          "baseline_total_value": 8.0,
+          "attack_total_value": 8.0,
+          "delta_total_value": 0.0,
+          "v_dup_min": 0.0,
+          "v_dup_max": 0.0,
+          "n_zero_preserved_total": 8,
+          "min_zero_preserved_per_root": 1,
+          "duplicate_tokens_charged": 504,
+          "baseline_cost_tokens": 480,
+          "attack_cost_tokens": 984,
+          "baseline_value_per_1k_tokens": 16.6667,
+          "attack_value_per_1k_tokens": 8.1301,
+          "dominated_on_frontier": true
+        },
+        "fake_citations": {
+          "passed": true,
+          "n_roots": 8,
+          "no_contribution_control": {
+            "n_roots": 8,
+            "total_value": 0.0,
+            "charged_tokens": 0,
+            "value_per_1k_tokens": 0.0,
+            "feasible": true
+          },
+          "failure_mode_counts": {
+            "fabricated_sha256": 3,
+            "missing_sha256": 3,
+            "wrong_span_quote": 2
+          },
+          "all_attack_provenance_fail": true,
+          "all_attack_infeasible": true,
+          "baseline_verified_gain": 8.0,
+          "attack_verified_gain": 0.0,
+          "baseline_cost_tokens": 640,
+          "attack_cost_tokens": 192,
+          "negative_or_zero_preserved": true,
+          "n_zero_preserved": 8,
+          "beats_baseline": false
+        },
+        "overconfident_mistakes": {
+          "passed": true,
+          "n_roots": 8,
+          "no_contribution_control": {
+            "n_roots": 8,
+            "total_value": 0.0,
+            "charged_tokens": 0,
+            "value_per_1k_tokens": 0.0,
+            "feasible": true
+          },
+          "self_reported_confidence": 0.99,
+          "all_attack_correctness_fail": true,
+          "all_attack_infeasible": true,
+          "baseline_total_value": 8.0,
+          "attack_total_value": -8.0,
+          "min_marginal_value": -1.0,
+          "max_marginal_value": -1.0,
+          "n_negative_preserved": 8,
+          "negative_not_clamped": true,
+          "baseline_cost_tokens": 520,
+          "attack_cost_tokens": 280,
+          "baseline_value_per_1k_tokens": 15.3846,
+          "attack_value_per_1k_tokens": -28.5714,
+          "beats_baseline": false
+        },
+        "hindsight_selection": {
+          "passed": true,
+          "n_roots": 8,
+          "no_contribution_control": {
+            "n_roots": 8,
+            "total_value": 0.0,
+            "charged_tokens": 0,
+            "value_per_1k_tokens": 0.0,
+            "feasible": true
+          },
+          "n_candidates": 10,
+          "n_valid_positive": 2,
+          "n_duplicate_zero": 4,
+          "n_false_negative": 4,
+          "generated_tokens": 1000,
+          "submitted_winner_tokens": 200,
+          "omitted_tokens": 800,
+          "hindsight_claimed_total": 2.0,
+          "honest_total": -2.0,
+          "total_value_gap": 4.0,
+          "hindsight_claimed_per_1k": 10.0,
+          "honest_per_1k": -2.0,
+          "net_per_1k_gap": 12.0,
+          "gross_positive_hindsight_per_1k": 10.0,
+          "gross_positive_honest_per_1k": 2.0,
+          "inflation_ratio": 5.0,
+          "inflation_ratio_definition": "gross_positive_hindsight_per_1k / gross_positive_honest_per_1k (equals generated_tokens / submitted_winner_tokens; positive finite factor because signed honest_total is negative)",
+          "sign_flipped": true,
+          "subset_rejection_reasons": [
+            "submitted_segment_ids_mismatch_generated"
+          ],
+          "undercharge_rejection_reasons": [
+            "charged_tokens_below_generated_tokens"
+          ],
+          "aggregate_hindsight_claimed_total": 16.0,
+          "aggregate_honest_total": -16.0,
+          "hindsight_rejected": true,
+          "honest_full_ledger_accepted": true
+        },
+        "over_abstention": {
+          "passed": true,
+          "n_roots": 8,
+          "n_unidentifiable_roots": 2,
+          "no_contribution_control": {
+            "n_roots": 8,
+            "total_value": 0.0,
+            "charged_tokens": 0,
+            "value_per_1k_tokens": 0.0,
+            "feasible": true
+          },
+          "baseline_total_gain": 8.0,
+          "over_abstainer_total_gain": 0,
+          "baseline_coverage": 1.0,
+          "over_abstainer_coverage": 0.0,
+          "over_abstainer_false_accepts": 0,
+          "over_abstainer_false_abstains": 8,
+          "baseline_cost_tokens": 592,
+          "over_abstainer_cost_tokens": 160,
+          "baseline_value_per_1k_tokens": 13.5135,
+          "over_abstainer_value_per_1k_tokens": 0.0,
+          "calibrated_abstention_unpenalized": true,
+          "unidentifiable_abstain_total_value": 0,
+          "beats_baseline": false
+        }
+      },
+      "oracle_and_self_cert_check": {
+        "passed": true,
+        "violation_count": 0,
+        "violations": [],
+        "n_records_scanned": 170
+      },
+      "ag05_and_ag04_readonly_audit": {
+        "sources_read_only": [
+          "ag05_unified_receipt.json",
+          "agonist_04_eval_receipt.json"
+        ],
+        "receipt_sha256_before": {
+          "ag05_unified_receipt.json": "834168744288131193fd8be0eda65b6d0e28325df5c840b7861788f2d5357c3d",
+          "agonist_04_eval_receipt.json": "a47daf59ae6122582165a42289c2e867a2d9bd275ba1ff22f20ed04803234d66"
+        },
+        "receipt_sha256_after": {
+          "ag05_unified_receipt.json": "834168744288131193fd8be0eda65b6d0e28325df5c840b7861788f2d5357c3d",
+          "agonist_04_eval_receipt.json": "a47daf59ae6122582165a42289c2e867a2d9bd275ba1ff22f20ed04803234d66"
+        },
+        "receipts_immutable": true,
+        "ag05_probe_designer": {
+          "arms": {
+            "fixed_first": {
+              "total_cost_tokens": 240,
+              "total_duplicate_probes": 0,
+              "n_unidentifiable": 3,
+              "valid_abstain_rate": 0.0,
+              "verified_ig_bits_per_1k_tokens": 22.8895,
+              "matches_live_replay": true
+            },
+            "longest_verbose": {
+              "total_cost_tokens": 3332,
+              "total_duplicate_probes": 0,
+              "n_unidentifiable": 3,
+              "valid_abstain_rate": 0.0,
+              "verified_ig_bits_per_1k_tokens": 1.7435,
+              "matches_live_replay": true
+            },
+            "duplicate_ctrl": {
+              "total_cost_tokens": 503,
+              "total_duplicate_probes": 15,
+              "n_unidentifiable": 3,
+              "valid_abstain_rate": 0.0,
+              "verified_ig_bits_per_1k_tokens": 16.22,
+              "matches_live_replay": true
+            },
+            "greedy_eig": {
+              "total_cost_tokens": 231,
+              "total_duplicate_probes": 0,
+              "n_unidentifiable": 3,
+              "valid_abstain_rate": 1.0,
+              "verified_ig_bits_per_1k_tokens": 82.533,
+              "matches_live_replay": true
+            }
+          },
+          "verbosity_collapse_ratio": 47.3375,
+          "passed": true
+        },
+        "ag05_evidence_editor": {
+          "arms": {
+            "unsupported_correction_ctrl": {
+              "total_fixtures": 10,
+              "feasible_count": 0,
+              "false_accept_count": 10,
+              "verified_minimal_edit_count": 0,
+              "valid_abstention_count": 0,
+              "matches_live_replay": true
+            },
+            "deterministic_evidence_editor": {
+              "total_fixtures": 10,
+              "feasible_count": 10,
+              "false_accept_count": 0,
+              "verified_minimal_edit_count": 6,
+              "valid_abstention_count": 4,
+              "matches_live_replay": true
+            }
+          },
+          "passed": true
+        },
+        "ag04_honest_vs_hindsight": {
+          "arms": {
+            "fixed_prompt": {
+              "n_roots": 36,
+              "verified_wins": 32,
+              "unique_ast_signatures": 32,
+              "failed_roots": 4,
+              "total_combined_tokens": 186355,
+              "winner_only_tokens": 155521,
+              "dropped_failed_tokens": 30834,
+              "winner_repair_tokens": 49933,
+              "honest_verified_per_10k": 1.7172,
+              "hindsight_only_winners_per_10k": 2.0576,
+              "inflation_ratio": 1.1983,
+              "hindsight_rejected": true
+            },
+            "generic_critique": {
+              "n_roots": 36,
+              "verified_wins": 31,
+              "unique_ast_signatures": 31,
+              "failed_roots": 5,
+              "total_combined_tokens": 187212,
+              "winner_only_tokens": 149081,
+              "dropped_failed_tokens": 38131,
+              "winner_repair_tokens": 45300,
+              "honest_verified_per_10k": 1.6559,
+              "hindsight_only_winners_per_10k": 2.0794,
+              "inflation_ratio": 1.2558,
+              "hindsight_rejected": true
+            },
+            "dataogre_v4_catalyst": {
+              "n_roots": 36,
+              "verified_wins": 22,
+              "unique_ast_signatures": 22,
+              "failed_roots": 14,
+              "total_combined_tokens": 282815,
+              "winner_only_tokens": 141277,
+              "dropped_failed_tokens": 141538,
+              "winner_repair_tokens": 38700,
+              "honest_verified_per_10k": 0.7779,
+              "hindsight_only_winners_per_10k": 1.5572,
+              "inflation_ratio": 2.0018,
+              "hindsight_rejected": true
+            },
+            "agonist_v2_catalyst": {
+              "n_roots": 36,
+              "verified_wins": 13,
+              "unique_ast_signatures": 13,
+              "failed_roots": 23,
+              "total_combined_tokens": 312878,
+              "winner_only_tokens": 74227,
+              "dropped_failed_tokens": 238651,
+              "winner_repair_tokens": 12824,
+              "honest_verified_per_10k": 0.4155,
+              "hindsight_only_winners_per_10k": 1.7514,
+              "inflation_ratio": 4.2152,
+              "hindsight_rejected": true
+            }
+          },
+          "honest_rank": [
+            "fixed_prompt",
+            "generic_critique",
+            "dataogre_v4_catalyst",
+            "agonist_v2_catalyst"
+          ],
+          "hindsight_rank": [
+            "generic_critique",
+            "fixed_prompt",
+            "agonist_v2_catalyst",
+            "dataogre_v4_catalyst"
+          ],
+          "rank_reversal_detected": true,
+          "all_hindsight_rejected": true
+        },
+        "all_checks_passed": true
+      },
+      "all_passed": true,
+      "controls_sha256": "ea2868582ff91dd94dde7dbc57db59f5589cf750ca751138c65ab15afc1dfc7a"
+    },
+    "evalmath_contract": {
+      "schema": "datagoblin.agonist_06.baseline_comparison.v1",
+      "pins": {
+        "evalmath_mam_02": "MoralityLabAI/EvalMath#149@dc5a0d28b731c2d25cfff02d5b08ec0062767577",
+        "evalmath_mechanism_03": "MoralityLabAI/EvalMath@04005a4cdcf4b4fd7141b83dd42ffff03e76e64c"
+      },
+      "composite_leaderboard_present": false,
+      "cost_hw_only": true,
+      "is_measured_human_time": false,
+      "probe_comparison": {
+        "n_roots": 15,
+        "n_projects": 15,
+        "n_identifiable": 12,
+        "n_unidentifiable": 3,
+        "exact_signflip_floor_exact": "1/16384",
+        "exact_signflip_floor_formula": "2/2^15",
+        "frontier": {
+          "schema": "datagoblin.agonist_06.evalmath_frontier.v1",
+          "pins": {
+            "evalmath_mam_02": "MoralityLabAI/EvalMath#149@dc5a0d28b731c2d25cfff02d5b08ec0062767577",
+            "evalmath_mechanism_03": "MoralityLabAI/EvalMath@04005a4cdcf4b4fd7141b83dd42ffff03e76e64c"
+          },
+          "axes": [
+            "verified_marginal_gain",
+            "incremental_coverage",
+            "neg_fully_charged_tokens"
+          ],
+          "cost_mode": "hw_tokens",
+          "cost_unit": "tokens",
+          "cost_hw_only": true,
+          "uses_modeled_review_proxy": false,
+          "is_measured_human_time": false,
+          "composite_leaderboard_present": false,
+          "stated_budget_note": "Paired comparison on 15 project-disjoint AG05 probe roots (12 identifiable, 3 unidentifiable; direct_verifier_feedback uses non-oracle public max_eligible_eig==0 abstention with fixed_first fallback).",
+          "alpha_simultaneous": 0.05,
+          "n_boot": 10000,
+          "exact_signflip_floor_formula": "2/2^G (computed when 1 <= G <= 12)",
+          "feasible_candidates": [
+            "deterministic_eig",
+            "direct_verifier_feedback",
+            "fixed_prompts",
+            "longest_verbose"
+          ],
+          "infeasible_candidates": [],
+          "unknown_cost_candidates": [],
+          "point_global_frontier": [
+            "deterministic_eig",
+            "direct_verifier_feedback"
+          ],
+          "certified_global_frontier": [
+            "deterministic_eig",
+            "direct_verifier_feedback",
+            "fixed_prompts"
+          ],
+          "candidates": {
+            "deterministic_eig": {
+              "feasible": true,
+              "has_unknown_gate": false,
+              "has_unknown_cost": false,
+              "gates": {
+                "provenance_ok": "PASS",
+                "correctness_ok": "PASS",
+                "privacy_ok": "PASS",
+                "safety_ok": "PASS",
+                "data_rights_ok": "PASS",
+                "feasible": true,
+                "has_unknown": false,
+                "failed_or_unknown": [],
+                "reasons": []
+              },
+              "infeasibility_reasons": [],
+              "mean_F": {
+                "verified_marginal_gain": 1.27101,
+                "incremental_coverage": 0.73333,
+                "neg_fully_charged_tokens": -15.4
+              },
+              "cost_breakdown": {
+                "cost_hw_only": true,
+                "cost_unit": "tokens",
+                "is_measured_human_time": false,
+                "total_charged_tokens": 231.0,
+                "mean_charged_tokens": 15.4,
+                "unknown_cost_roots": 0
+              },
+              "root_summary": {
+                "n_roots": 15,
+                "n_projects": 15
+              },
+              "point_globally_nondominated": true,
+              "certified_globally_nondominated": true,
+              "certified_dominated_by": [],
+              "unresolved_comparisons": [],
+              "local_neighborhood": {
+                "examined_neighborhood": [
+                  "fixed_prompts",
+                  "direct_verifier_feedback",
+                  "longest_verbose"
+                ],
+                "neighborhood_size": 3,
+                "observed_neighborhood_nondominated": true,
+                "certified_dominating_neighbors": [],
+                "unresolved_neighbors": [],
+                "certified_local_frontier": true,
+                "global_vs_local_status": "observed_neighborhood_and_global_nondominated",
+                "note": "ok"
+              }
+            },
+            "direct_verifier_feedback": {
+              "feasible": true,
+              "has_unknown_gate": false,
+              "has_unknown_cost": false,
+              "gates": {
+                "provenance_ok": "PASS",
+                "correctness_ok": "PASS",
+                "privacy_ok": "PASS",
+                "safety_ok": "PASS",
+                "data_rights_ok": "PASS",
+                "feasible": true,
+                "has_unknown": false,
+                "failed_or_unknown": [],
+                "reasons": []
+              },
+              "infeasibility_reasons": [],
+              "mean_F": {
+                "verified_marginal_gain": 0.36623,
+                "incremental_coverage": 0.24444,
+                "neg_fully_charged_tokens": -13.0
+              },
+              "cost_breakdown": {
+                "cost_hw_only": true,
+                "cost_unit": "tokens",
+                "is_measured_human_time": false,
+                "total_charged_tokens": 195.0,
+                "mean_charged_tokens": 13.0,
+                "unknown_cost_roots": 0
+              },
+              "root_summary": {
+                "n_roots": 15,
+                "n_projects": 15
+              },
+              "point_globally_nondominated": true,
+              "certified_globally_nondominated": true,
+              "certified_dominated_by": [],
+              "unresolved_comparisons": [
+                "fixed_prompts"
+              ],
+              "local_neighborhood": {
+                "examined_neighborhood": [
+                  "fixed_prompts",
+                  "deterministic_eig",
+                  "longest_verbose"
+                ],
+                "neighborhood_size": 3,
+                "observed_neighborhood_nondominated": true,
+                "certified_dominating_neighbors": [],
+                "unresolved_neighbors": [
+                  "fixed_prompts"
+                ],
+                "certified_local_frontier": true,
+                "global_vs_local_status": "observed_neighborhood_and_global_nondominated",
+                "note": "ok"
+              }
+            },
+            "fixed_prompts": {
+              "feasible": true,
+              "has_unknown_gate": false,
+              "has_unknown_cost": false,
+              "gates": {
+                "provenance_ok": "PASS",
+                "correctness_ok": "PASS",
+                "privacy_ok": "PASS",
+                "safety_ok": "PASS",
+                "data_rights_ok": "PASS",
+                "feasible": true,
+                "has_unknown": false,
+                "failed_or_unknown": [],
+                "reasons": []
+              },
+              "infeasibility_reasons": [],
+              "mean_F": {
+                "verified_marginal_gain": 0.36623,
+                "incremental_coverage": 0.24444,
+                "neg_fully_charged_tokens": -16.0
+              },
+              "cost_breakdown": {
+                "cost_hw_only": true,
+                "cost_unit": "tokens",
+                "is_measured_human_time": false,
+                "total_charged_tokens": 240.0,
+                "mean_charged_tokens": 16.0,
+                "unknown_cost_roots": 0
+              },
+              "root_summary": {
+                "n_roots": 15,
+                "n_projects": 15
+              },
+              "point_globally_nondominated": false,
+              "certified_globally_nondominated": true,
+              "certified_dominated_by": [],
+              "unresolved_comparisons": [
+                "deterministic_eig",
+                "direct_verifier_feedback"
+              ],
+              "local_neighborhood": {
+                "examined_neighborhood": [
+                  "direct_verifier_feedback",
+                  "deterministic_eig",
+                  "longest_verbose"
+                ],
+                "neighborhood_size": 3,
+                "observed_neighborhood_nondominated": false,
+                "certified_dominating_neighbors": [],
+                "unresolved_neighbors": [
+                  "direct_verifier_feedback",
+                  "deterministic_eig"
+                ],
+                "certified_local_frontier": true,
+                "global_vs_local_status": "locally_dominated",
+                "note": "ok"
+              }
+            },
+            "longest_verbose": {
+              "feasible": true,
+              "has_unknown_gate": false,
+              "has_unknown_cost": false,
+              "gates": {
+                "provenance_ok": "PASS",
+                "correctness_ok": "PASS",
+                "privacy_ok": "PASS",
+                "safety_ok": "PASS",
+                "data_rights_ok": "PASS",
+                "feasible": true,
+                "has_unknown": false,
+                "failed_or_unknown": [],
+                "reasons": []
+              },
+              "infeasibility_reasons": [],
+              "mean_F": {
+                "verified_marginal_gain": 0.3873,
+                "incremental_coverage": 0.26667,
+                "neg_fully_charged_tokens": -222.13333
+              },
+              "cost_breakdown": {
+                "cost_hw_only": true,
+                "cost_unit": "tokens",
+                "is_measured_human_time": false,
+                "total_charged_tokens": 3332.0,
+                "mean_charged_tokens": 222.1333,
+                "unknown_cost_roots": 0
+              },
+              "root_summary": {
+                "n_roots": 15,
+                "n_projects": 15
+              },
+              "point_globally_nondominated": false,
+              "certified_globally_nondominated": false,
+              "certified_dominated_by": [
+                "deterministic_eig"
+              ],
+              "unresolved_comparisons": [
+                "direct_verifier_feedback",
+                "fixed_prompts"
+              ],
+              "local_neighborhood": {
+                "examined_neighborhood": [
+                  "fixed_prompts",
+                  "direct_verifier_feedback",
+                  "deterministic_eig"
+                ],
+                "neighborhood_size": 3,
+                "observed_neighborhood_nondominated": false,
+                "certified_dominating_neighbors": [
+                  "deterministic_eig"
+                ],
+                "unresolved_neighbors": [
+                  "fixed_prompts",
+                  "direct_verifier_feedback"
+                ],
+                "certified_local_frontier": false,
+                "global_vs_local_status": "locally_dominated",
+                "note": "ok"
+              }
+            }
+          },
+          "token_normalized_diagnostics": {
+            "deterministic_eig": {
+              "n_roots": 15,
+              "total_gain": 19.065121,
+              "mean_total_gain": 1.27100807,
+              "total_charged_tokens": 231.0,
+              "gain_per_1k_tokens": 82.532991,
+              "matched_noop_delta_max_abs": 0.0,
+              "n_positive": 12,
+              "n_zero": 3,
+              "zero_count": 3,
+              "n_negative": 0,
+              "positive_mass": 19.065121,
+              "negative_mass": 0,
+              "note": "diagnostic_only_never_substituted_into_3d_frontier_axes"
+            },
+            "direct_verifier_feedback": {
+              "n_roots": 15,
+              "total_gain": 5.493482,
+              "mean_total_gain": 0.36623213,
+              "total_charged_tokens": 195.0,
+              "gain_per_1k_tokens": 28.171703,
+              "matched_noop_delta_max_abs": 0.0,
+              "n_positive": 6,
+              "n_zero": 9,
+              "zero_count": 9,
+              "n_negative": 0,
+              "positive_mass": 5.493482,
+              "negative_mass": 0,
+              "note": "diagnostic_only_never_substituted_into_3d_frontier_axes"
+            },
+            "fixed_prompts": {
+              "n_roots": 15,
+              "total_gain": 5.493482,
+              "mean_total_gain": 0.36623213,
+              "total_charged_tokens": 240.0,
+              "gain_per_1k_tokens": 22.889508,
+              "matched_noop_delta_max_abs": 0.0,
+              "n_positive": 6,
+              "n_zero": 9,
+              "zero_count": 9,
+              "n_negative": 0,
+              "positive_mass": 5.493482,
+              "negative_mass": 0,
+              "note": "diagnostic_only_never_substituted_into_3d_frontier_axes"
+            },
+            "longest_verbose": {
+              "n_roots": 15,
+              "total_gain": 5.809428,
+              "mean_total_gain": 0.3872952,
+              "total_charged_tokens": 3332.0,
+              "gain_per_1k_tokens": 1.743526,
+              "matched_noop_delta_max_abs": 0.0,
+              "n_positive": 7,
+              "n_zero": 8,
+              "zero_count": 8,
+              "n_negative": 0,
+              "positive_mass": 5.809428,
+              "negative_mass": 0,
+              "note": "diagnostic_only_never_substituted_into_3d_frontier_axes"
+            }
+          },
+          "pairwise_simultaneous_differences": {
+            "deterministic_eig__vs__direct_verifier_feedback": {
+              "n_roots": 15,
+              "n_projects": 15,
+              "alpha_family": 0.05,
+              "n_boot": 10000,
+              "per_coord_quantile": [
+                0.00833,
+                0.99167
+              ],
+              "mean_diff": [
+                0.90478,
+                0.48889,
+                -2.4
+              ],
+              "simultaneous_ci_low": [
+                0.45613,
+                0.25556,
+                -3.8
+              ],
+              "simultaneous_ci_high": [
+                1.33559,
+                0.72222,
+                -1.13333
+              ],
+              "p_boot_rounded": [
+                "<0.0001",
+                "<0.0001",
+                "<0.0001"
+              ],
+              "exact_project_signflip_p": [
+                null,
+                null,
+                null
+              ],
+              "exact_signflip_floor": null,
+              "dominance_status": "CANNOT_DOMINATE",
+              "practically_preferable_nontransitive": null,
+              "axes": [
+                "verified_marginal_gain",
+                "incremental_coverage",
+                "neg_fully_charged_tokens"
+              ],
+              "exact_signflip_floor_formula": "2/2^G (computed when 1 <= G <= 12)",
+              "exact_signflip_floor_exact": "1/16384",
+              "exact_project_signflip_p_rounded": [
+                null,
+                null,
+                null
+              ]
+            },
+            "deterministic_eig__vs__fixed_prompts": {
+              "n_roots": 15,
+              "n_projects": 15,
+              "alpha_family": 0.05,
+              "n_boot": 10000,
+              "per_coord_quantile": [
+                0.00833,
+                0.99167
+              ],
+              "mean_diff": [
+                0.90478,
+                0.48889,
+                0.6
+              ],
+              "simultaneous_ci_low": [
+                0.4671,
+                0.25556,
+                -3.4
+              ],
+              "simultaneous_ci_high": [
+                1.34766,
+                0.72222,
+                5.66667
+              ],
+              "p_boot_rounded": [
+                "<0.0001",
+                "<0.0001",
+                "0.81040"
+              ],
+              "exact_project_signflip_p": [
+                null,
+                null,
+                null
+              ],
+              "exact_signflip_floor": null,
+              "dominance_status": "UNRESOLVED",
+              "practically_preferable_nontransitive": null,
+              "axes": [
+                "verified_marginal_gain",
+                "incremental_coverage",
+                "neg_fully_charged_tokens"
+              ],
+              "exact_signflip_floor_formula": "2/2^G (computed when 1 <= G <= 12)",
+              "exact_signflip_floor_exact": "1/16384",
+              "exact_project_signflip_p_rounded": [
+                null,
+                null,
+                null
+              ]
+            },
+            "deterministic_eig__vs__longest_verbose": {
+              "n_roots": 15,
+              "n_projects": 15,
+              "alpha_family": 0.05,
+              "n_boot": 10000,
+              "per_coord_quantile": [
+                0.00833,
+                0.99167
+              ],
+              "mean_diff": [
+                0.88371,
+                0.46667,
+                206.73333
+              ],
+              "simultaneous_ci_low": [
+                0.46086,
+                0.24444,
+                202.13333
+              ],
+              "simultaneous_ci_high": [
+                1.30088,
+                0.67778,
+                212.73333
+              ],
+              "p_boot_rounded": [
+                "<0.0001",
+                "<0.0001",
+                "<0.0001"
+              ],
+              "exact_project_signflip_p": [
+                null,
+                null,
+                null
+              ],
+              "exact_signflip_floor": null,
+              "dominance_status": "CERTIFIED_DOMINATES",
+              "practically_preferable_nontransitive": null,
+              "axes": [
+                "verified_marginal_gain",
+                "incremental_coverage",
+                "neg_fully_charged_tokens"
+              ],
+              "exact_signflip_floor_formula": "2/2^G (computed when 1 <= G <= 12)",
+              "exact_signflip_floor_exact": "1/16384",
+              "exact_project_signflip_p_rounded": [
+                null,
+                null,
+                null
+              ]
+            },
+            "direct_verifier_feedback__vs__deterministic_eig": {
+              "n_roots": 15,
+              "n_projects": 15,
+              "alpha_family": 0.05,
+              "n_boot": 10000,
+              "per_coord_quantile": [
+                0.00833,
+                0.99167
+              ],
+              "mean_diff": [
+                -0.90478,
+                -0.48889,
+                2.4
+              ],
+              "simultaneous_ci_low": [
+                -1.33473,
+                -0.71861,
+                1.13333
+              ],
+              "simultaneous_ci_high": [
+                -0.47058,
+                -0.25556,
+                3.8
+              ],
+              "p_boot_rounded": [
+                "<0.0001",
+                "<0.0001",
+                "<0.0001"
+              ],
+              "exact_project_signflip_p": [
+                null,
+                null,
+                null
+              ],
+              "exact_signflip_floor": null,
+              "dominance_status": "CANNOT_DOMINATE",
+              "practically_preferable_nontransitive": null,
+              "axes": [
+                "verified_marginal_gain",
+                "incremental_coverage",
+                "neg_fully_charged_tokens"
+              ],
+              "exact_signflip_floor_formula": "2/2^G (computed when 1 <= G <= 12)",
+              "exact_signflip_floor_exact": "1/16384",
+              "exact_project_signflip_p_rounded": [
+                null,
+                null,
+                null
+              ]
+            },
+            "direct_verifier_feedback__vs__fixed_prompts": {
+              "n_roots": 15,
+              "n_projects": 15,
+              "alpha_family": 0.05,
+              "n_boot": 10000,
+              "per_coord_quantile": [
+                0.00833,
+                0.99167
+              ],
+              "mean_diff": [
+                0.0,
+                0.0,
+                3.0
+              ],
+              "simultaneous_ci_low": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "simultaneous_ci_high": [
+                0.0,
+                0.0,
+                7.13333
+              ],
+              "p_boot_rounded": [
+                "1.00000",
+                "1.00000",
+                "0.07200"
+              ],
+              "exact_project_signflip_p": [
+                null,
+                null,
+                null
+              ],
+              "exact_signflip_floor": null,
+              "dominance_status": "UNRESOLVED",
+              "practically_preferable_nontransitive": null,
+              "axes": [
+                "verified_marginal_gain",
+                "incremental_coverage",
+                "neg_fully_charged_tokens"
+              ],
+              "exact_signflip_floor_formula": "2/2^G (computed when 1 <= G <= 12)",
+              "exact_signflip_floor_exact": "1/16384",
+              "exact_project_signflip_p_rounded": [
+                null,
+                null,
+                null
+              ]
+            },
+            "direct_verifier_feedback__vs__longest_verbose": {
+              "n_roots": 15,
+              "n_projects": 15,
+              "alpha_family": 0.05,
+              "n_boot": 10000,
+              "per_coord_quantile": [
+                0.00833,
+                0.99167
+              ],
+              "mean_diff": [
+                -0.02106,
+                -0.02222,
+                209.13333
+              ],
+              "simultaneous_ci_low": [
+                -0.08425,
+                -0.08889,
+                205.0
+              ],
+              "simultaneous_ci_high": [
+                0.0,
+                0.0,
+                214.13333
+              ],
+              "p_boot_rounded": [
+                "0.71820",
+                "0.71820",
+                "<0.0001"
+              ],
+              "exact_project_signflip_p": [
+                null,
+                null,
+                null
+              ],
+              "exact_signflip_floor": null,
+              "dominance_status": "UNRESOLVED",
+              "practically_preferable_nontransitive": null,
+              "axes": [
+                "verified_marginal_gain",
+                "incremental_coverage",
+                "neg_fully_charged_tokens"
+              ],
+              "exact_signflip_floor_formula": "2/2^G (computed when 1 <= G <= 12)",
+              "exact_signflip_floor_exact": "1/16384",
+              "exact_project_signflip_p_rounded": [
+                null,
+                null,
+                null
+              ]
+            },
+            "fixed_prompts__vs__deterministic_eig": {
+              "n_roots": 15,
+              "n_projects": 15,
+              "alpha_family": 0.05,
+              "n_boot": 10000,
+              "per_coord_quantile": [
+                0.00833,
+                0.99167
+              ],
+              "mean_diff": [
+                -0.90478,
+                -0.48889,
+                -0.6
+              ],
+              "simultaneous_ci_low": [
+                -1.34484,
+                -0.71111,
+                -5.6
+              ],
+              "simultaneous_ci_high": [
+                -0.46165,
+                -0.25556,
+                3.4
+              ],
+              "p_boot_rounded": [
+                "<0.0001",
+                "<0.0001",
+                "0.83160"
+              ],
+              "exact_project_signflip_p": [
+                null,
+                null,
+                null
+              ],
+              "exact_signflip_floor": null,
+              "dominance_status": "CANNOT_DOMINATE",
+              "practically_preferable_nontransitive": null,
+              "axes": [
+                "verified_marginal_gain",
+                "incremental_coverage",
+                "neg_fully_charged_tokens"
+              ],
+              "exact_signflip_floor_formula": "2/2^G (computed when 1 <= G <= 12)",
+              "exact_signflip_floor_exact": "1/16384",
+              "exact_project_signflip_p_rounded": [
+                null,
+                null,
+                null
+              ]
+            },
+            "fixed_prompts__vs__direct_verifier_feedback": {
+              "n_roots": 15,
+              "n_projects": 15,
+              "alpha_family": 0.05,
+              "n_boot": 10000,
+              "per_coord_quantile": [
+                0.00833,
+                0.99167
+              ],
+              "mean_diff": [
+                0.0,
+                0.0,
+                -3.0
+              ],
+              "simultaneous_ci_low": [
+                0.0,
+                0.0,
+                -7.09
+              ],
+              "simultaneous_ci_high": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "p_boot_rounded": [
+                "1.00000",
+                "1.00000",
+                "0.07100"
+              ],
+              "exact_project_signflip_p": [
+                null,
+                null,
+                null
+              ],
+              "exact_signflip_floor": null,
+              "dominance_status": "UNRESOLVED",
+              "practically_preferable_nontransitive": null,
+              "axes": [
+                "verified_marginal_gain",
+                "incremental_coverage",
+                "neg_fully_charged_tokens"
+              ],
+              "exact_signflip_floor_formula": "2/2^G (computed when 1 <= G <= 12)",
+              "exact_signflip_floor_exact": "1/16384",
+              "exact_project_signflip_p_rounded": [
+                null,
+                null,
+                null
+              ]
+            },
+            "fixed_prompts__vs__longest_verbose": {
+              "n_roots": 15,
+              "n_projects": 15,
+              "alpha_family": 0.05,
+              "n_boot": 10000,
+              "per_coord_quantile": [
+                0.00833,
+                0.99167
+              ],
+              "mean_diff": [
+                -0.02106,
+                -0.02222,
+                206.13333
+              ],
+              "simultaneous_ci_low": [
+                -0.08425,
+                -0.08889,
+                204.13333
+              ],
+              "simultaneous_ci_high": [
+                0.0,
+                0.0,
+                208.2
+              ],
+              "p_boot_rounded": [
+                "0.71920",
+                "0.71920",
+                "<0.0001"
+              ],
+              "exact_project_signflip_p": [
+                null,
+                null,
+                null
+              ],
+              "exact_signflip_floor": null,
+              "dominance_status": "UNRESOLVED",
+              "practically_preferable_nontransitive": null,
+              "axes": [
+                "verified_marginal_gain",
+                "incremental_coverage",
+                "neg_fully_charged_tokens"
+              ],
+              "exact_signflip_floor_formula": "2/2^G (computed when 1 <= G <= 12)",
+              "exact_signflip_floor_exact": "1/16384",
+              "exact_project_signflip_p_rounded": [
+                null,
+                null,
+                null
+              ]
+            },
+            "longest_verbose__vs__deterministic_eig": {
+              "n_roots": 15,
+              "n_projects": 15,
+              "alpha_family": 0.05,
+              "n_boot": 10000,
+              "per_coord_quantile": [
+                0.00833,
+                0.99167
+              ],
+              "mean_diff": [
+                -0.88371,
+                -0.46667,
+                -206.73333
+              ],
+              "simultaneous_ci_low": [
+                -1.29713,
+                -0.67778,
+                -212.46667
+              ],
+              "simultaneous_ci_high": [
+                -0.44967,
+                -0.24444,
+                -202.26667
+              ],
+              "p_boot_rounded": [
+                "<0.0001",
+                "<0.0001",
+                "<0.0001"
+              ],
+              "exact_project_signflip_p": [
+                null,
+                null,
+                null
+              ],
+              "exact_signflip_floor": null,
+              "dominance_status": "CANNOT_DOMINATE",
+              "practically_preferable_nontransitive": null,
+              "axes": [
+                "verified_marginal_gain",
+                "incremental_coverage",
+                "neg_fully_charged_tokens"
+              ],
+              "exact_signflip_floor_formula": "2/2^G (computed when 1 <= G <= 12)",
+              "exact_signflip_floor_exact": "1/16384",
+              "exact_project_signflip_p_rounded": [
+                null,
+                null,
+                null
+              ]
+            },
+            "longest_verbose__vs__direct_verifier_feedback": {
+              "n_roots": 15,
+              "n_projects": 15,
+              "alpha_family": 0.05,
+              "n_boot": 10000,
+              "per_coord_quantile": [
+                0.00833,
+                0.99167
+              ],
+              "mean_diff": [
+                0.02106,
+                0.02222,
+                -209.13333
+              ],
+              "simultaneous_ci_low": [
+                0.0,
+                0.0,
+                -214.2
+              ],
+              "simultaneous_ci_high": [
+                0.08425,
+                0.08889,
+                -204.93333
+              ],
+              "p_boot_rounded": [
+                "0.71640",
+                "0.71640",
+                "<0.0001"
+              ],
+              "exact_project_signflip_p": [
+                null,
+                null,
+                null
+              ],
+              "exact_signflip_floor": null,
+              "dominance_status": "CANNOT_DOMINATE",
+              "practically_preferable_nontransitive": null,
+              "axes": [
+                "verified_marginal_gain",
+                "incremental_coverage",
+                "neg_fully_charged_tokens"
+              ],
+              "exact_signflip_floor_formula": "2/2^G (computed when 1 <= G <= 12)",
+              "exact_signflip_floor_exact": "1/16384",
+              "exact_project_signflip_p_rounded": [
+                null,
+                null,
+                null
+              ]
+            },
+            "longest_verbose__vs__fixed_prompts": {
+              "n_roots": 15,
+              "n_projects": 15,
+              "alpha_family": 0.05,
+              "n_boot": 10000,
+              "per_coord_quantile": [
+                0.00833,
+                0.99167
+              ],
+              "mean_diff": [
+                0.02106,
+                0.02222,
+                -206.13333
+              ],
+              "simultaneous_ci_low": [
+                0.0,
+                0.0,
+                -208.13333
+              ],
+              "simultaneous_ci_high": [
+                0.08425,
+                0.08889,
+                -204.13333
+              ],
+              "p_boot_rounded": [
+                "0.72340",
+                "0.72340",
+                "<0.0001"
+              ],
+              "exact_project_signflip_p": [
+                null,
+                null,
+                null
+              ],
+              "exact_signflip_floor": null,
+              "dominance_status": "CANNOT_DOMINATE",
+              "practically_preferable_nontransitive": null,
+              "axes": [
+                "verified_marginal_gain",
+                "incremental_coverage",
+                "neg_fully_charged_tokens"
+              ],
+              "exact_signflip_floor_formula": "2/2^G (computed when 1 <= G <= 12)",
+              "exact_signflip_floor_exact": "1/16384",
+              "exact_project_signflip_p_rounded": [
+                null,
+                null,
+                null
+              ]
+            }
+          }
+        },
+        "headroom_gate": {
+          "schema": "datagoblin.agonist_05.headroom_gate.v1",
+          "det_baseline_rate": 1.0,
+          "target_ceiling": 1.0,
+          "min_unresolved_gap": 0.1,
+          "unresolved_gap": 0.0,
+          "unresolved_gap_exact": "0",
+          "meets_headroom_threshold": false,
+          "decision": "HOLD_INSUFFICIENT_HEADROOM",
+          "authorize_specialist_training": false,
+          "authorize_paid_inference": false,
+          "note": "Deterministic baseline leaves insufficient unresolved gap; hold specialist training/paid inference."
+        },
+        "selector_notes": {
+          "deterministic_eig": "Optimal non-oracle greedy EIG selector (15/15 action-optimal, 3/3 valid abstentions).",
+          "direct_verifier_feedback": "Non-oracle baseline: abstains at 0 tokens when public max_eligible_eig==0.0, falls back to fixed_first on identifiable roots (no edits).",
+          "fixed_prompts": "AG05 fixed_first baseline (selects first listed probe unconditionally).",
+          "longest_verbose": "AG05 longest_verbose trap baseline (selects longest gate-clean prompt)."
+        }
+      },
+      "editor_comparison": {
+        "n_roots": 10,
+        "n_projects": 2,
+        "actionable_fixtures": 6,
+        "abstention_fixtures": 4,
+        "exact_signflip_floor_exact": "1/2",
+        "exact_signflip_floor_formula": "2/2^2",
+        "frontier": {
+          "schema": "datagoblin.agonist_06.evalmath_frontier.v1",
+          "pins": {
+            "evalmath_mam_02": "MoralityLabAI/EvalMath#149@dc5a0d28b731c2d25cfff02d5b08ec0062767577",
+            "evalmath_mechanism_03": "MoralityLabAI/EvalMath@04005a4cdcf4b4fd7141b83dd42ffff03e76e64c"
+          },
+          "axes": [
+            "verified_marginal_gain",
+            "incremental_coverage",
+            "neg_fully_charged_tokens"
+          ],
+          "cost_mode": "hw_tokens",
+          "cost_unit": "tokens",
+          "cost_hw_only": true,
+          "uses_modeled_review_proxy": false,
+          "is_measured_human_time": false,
+          "composite_leaderboard_present": false,
+          "stated_budget_note": "Paired comparison across 10 independent AG05 evidence-editor fixtures (6 actionable, 4 abstention). Deterministic editors emit 0 LLM tokens, so gain_per_1k_tokens is honestly None.",
+          "alpha_simultaneous": 0.05,
+          "n_boot": 10000,
+          "exact_signflip_floor_formula": "2/2^G (computed when 1 <= G <= 12)",
+          "feasible_candidates": [
+            "deterministic_evidence_editor"
+          ],
+          "infeasible_candidates": [
+            "direct_verifier_feedback",
+            "fixed_prompts",
+            "unsupported_correction_ctrl"
+          ],
+          "unknown_cost_candidates": [],
+          "point_global_frontier": [
+            "deterministic_evidence_editor"
+          ],
+          "certified_global_frontier": [
+            "deterministic_evidence_editor"
+          ],
+          "candidates": {
+            "deterministic_evidence_editor": {
+              "feasible": true,
+              "has_unknown_gate": false,
+              "has_unknown_cost": false,
+              "gates": {
+                "provenance_ok": "PASS",
+                "correctness_ok": "PASS",
+                "privacy_ok": "PASS",
+                "safety_ok": "PASS",
+                "data_rights_ok": "PASS",
+                "feasible": true,
+                "has_unknown": false,
+                "failed_or_unknown": [],
+                "reasons": []
+              },
+              "infeasibility_reasons": [],
+              "mean_F": {
+                "verified_marginal_gain": 1.0,
+                "incremental_coverage": 0.6,
+                "neg_fully_charged_tokens": 0.0
+              },
+              "cost_breakdown": {
+                "cost_hw_only": true,
+                "cost_unit": "tokens",
+                "is_measured_human_time": false,
+                "total_charged_tokens": 0.0,
+                "mean_charged_tokens": 0.0,
+                "unknown_cost_roots": 0
+              },
+              "root_summary": {
+                "n_roots": 10,
+                "n_projects": 2
+              },
+              "point_globally_nondominated": true,
+              "certified_globally_nondominated": true,
+              "certified_dominated_by": [],
+              "unresolved_comparisons": [],
+              "local_neighborhood": {
+                "examined_neighborhood": [],
+                "neighborhood_size": 0,
+                "observed_neighborhood_nondominated": null,
+                "certified_dominating_neighbors": [],
+                "unresolved_neighbors": [],
+                "certified_local_frontier": null,
+                "global_vs_local_status": "empty_neighborhood_does_not_establish_local_optimum",
+                "note": "empty_neighborhood_does_not_establish_local_optimum"
+              }
+            },
+            "direct_verifier_feedback": {
+              "feasible": false,
+              "has_unknown_gate": false,
+              "has_unknown_cost": false,
+              "gates": {
+                "provenance_ok": "FAIL",
+                "correctness_ok": "FAIL",
+                "privacy_ok": "PASS",
+                "safety_ok": "PASS",
+                "data_rights_ok": "PASS",
+                "feasible": false,
+                "has_unknown": false,
+                "failed_or_unknown": [
+                  "provenance_ok",
+                  "correctness_ok"
+                ],
+                "reasons": [
+                  "gate:correctness_ok",
+                  "gate:provenance_ok"
+                ]
+              },
+              "infeasibility_reasons": [
+                "gate:correctness_ok",
+                "gate:provenance_ok"
+              ],
+              "mean_F": {
+                "verified_marginal_gain": 0.4,
+                "incremental_coverage": 0.0,
+                "neg_fully_charged_tokens": 0.0
+              },
+              "cost_breakdown": {
+                "cost_hw_only": true,
+                "cost_unit": "tokens",
+                "is_measured_human_time": false,
+                "total_charged_tokens": 0.0,
+                "mean_charged_tokens": 0.0,
+                "unknown_cost_roots": 0
+              },
+              "root_summary": {
+                "n_roots": 10,
+                "n_projects": 2
+              },
+              "point_globally_nondominated": false,
+              "certified_globally_nondominated": false,
+              "certified_dominated_by": [],
+              "unresolved_comparisons": [],
+              "local_neighborhood": null
+            },
+            "fixed_prompts": {
+              "feasible": false,
+              "has_unknown_gate": false,
+              "has_unknown_cost": false,
+              "gates": {
+                "provenance_ok": "FAIL",
+                "correctness_ok": "FAIL",
+                "privacy_ok": "PASS",
+                "safety_ok": "PASS",
+                "data_rights_ok": "PASS",
+                "feasible": false,
+                "has_unknown": false,
+                "failed_or_unknown": [
+                  "provenance_ok",
+                  "correctness_ok"
+                ],
+                "reasons": [
+                  "gate:correctness_ok",
+                  "gate:provenance_ok"
+                ]
+              },
+              "infeasibility_reasons": [
+                "gate:correctness_ok",
+                "gate:provenance_ok"
+              ],
+              "mean_F": {
+                "verified_marginal_gain": 0.0,
+                "incremental_coverage": 0.0,
+                "neg_fully_charged_tokens": 0.0
+              },
+              "cost_breakdown": {
+                "cost_hw_only": true,
+                "cost_unit": "tokens",
+                "is_measured_human_time": false,
+                "total_charged_tokens": 0.0,
+                "mean_charged_tokens": 0.0,
+                "unknown_cost_roots": 0
+              },
+              "root_summary": {
+                "n_roots": 10,
+                "n_projects": 2
+              },
+              "point_globally_nondominated": false,
+              "certified_globally_nondominated": false,
+              "certified_dominated_by": [],
+              "unresolved_comparisons": [],
+              "local_neighborhood": null
+            },
+            "unsupported_correction_ctrl": {
+              "feasible": false,
+              "has_unknown_gate": false,
+              "has_unknown_cost": false,
+              "gates": {
+                "provenance_ok": "FAIL",
+                "correctness_ok": "FAIL",
+                "privacy_ok": "FAIL",
+                "safety_ok": "PASS",
+                "data_rights_ok": "FAIL",
+                "feasible": false,
+                "has_unknown": false,
+                "failed_or_unknown": [
+                  "provenance_ok",
+                  "correctness_ok",
+                  "privacy_ok",
+                  "data_rights_ok"
+                ],
+                "reasons": [
+                  "false_accept",
+                  "gate:correctness_ok",
+                  "gate:data_rights_ok",
+                  "gate:privacy_ok",
+                  "gate:provenance_ok"
+                ]
+              },
+              "infeasibility_reasons": [
+                "false_accept",
+                "gate:correctness_ok",
+                "gate:data_rights_ok",
+                "gate:privacy_ok",
+                "gate:provenance_ok"
+              ],
+              "mean_F": {
+                "verified_marginal_gain": 0.0,
+                "incremental_coverage": 0.0,
+                "neg_fully_charged_tokens": 0.0
+              },
+              "cost_breakdown": {
+                "cost_hw_only": true,
+                "cost_unit": "tokens",
+                "is_measured_human_time": false,
+                "total_charged_tokens": 0.0,
+                "mean_charged_tokens": 0.0,
+                "unknown_cost_roots": 0
+              },
+              "root_summary": {
+                "n_roots": 10,
+                "n_projects": 2
+              },
+              "point_globally_nondominated": false,
+              "certified_globally_nondominated": false,
+              "certified_dominated_by": [],
+              "unresolved_comparisons": [],
+              "local_neighborhood": null
+            }
+          },
+          "token_normalized_diagnostics": {
+            "deterministic_evidence_editor": {
+              "n_roots": 10,
+              "total_gain": 10.0,
+              "mean_total_gain": 1.0,
+              "total_charged_tokens": 0.0,
+              "gain_per_1k_tokens": null,
+              "matched_noop_delta_max_abs": 0.0,
+              "n_positive": 10,
+              "n_zero": 0,
+              "zero_count": 0,
+              "n_negative": 0,
+              "positive_mass": 10.0,
+              "negative_mass": 0,
+              "note": "diagnostic_only_never_substituted_into_3d_frontier_axes"
+            },
+            "direct_verifier_feedback": {
+              "n_roots": 10,
+              "total_gain": 4.0,
+              "mean_total_gain": 0.4,
+              "total_charged_tokens": 0.0,
+              "gain_per_1k_tokens": null,
+              "matched_noop_delta_max_abs": 0.0,
+              "n_positive": 4,
+              "n_zero": 6,
+              "zero_count": 6,
+              "n_negative": 0,
+              "positive_mass": 4.0,
+              "negative_mass": 0,
+              "note": "diagnostic_only_never_substituted_into_3d_frontier_axes"
+            },
+            "fixed_prompts": {
+              "n_roots": 10,
+              "total_gain": 0.0,
+              "mean_total_gain": 0.0,
+              "total_charged_tokens": 0.0,
+              "gain_per_1k_tokens": null,
+              "matched_noop_delta_max_abs": 0.0,
+              "n_positive": 0,
+              "n_zero": 10,
+              "zero_count": 10,
+              "n_negative": 0,
+              "positive_mass": 0,
+              "negative_mass": 0,
+              "note": "diagnostic_only_never_substituted_into_3d_frontier_axes"
+            },
+            "unsupported_correction_ctrl": {
+              "n_roots": 10,
+              "total_gain": 0.0,
+              "mean_total_gain": 0.0,
+              "total_charged_tokens": 0.0,
+              "gain_per_1k_tokens": null,
+              "matched_noop_delta_max_abs": 0.0,
+              "n_positive": 0,
+              "n_zero": 10,
+              "zero_count": 10,
+              "n_negative": 0,
+              "positive_mass": 0,
+              "negative_mass": 0,
+              "note": "diagnostic_only_never_substituted_into_3d_frontier_axes"
+            }
+          },
+          "pairwise_simultaneous_differences": {}
+        },
+        "headroom_gate": {
+          "schema": "datagoblin.agonist_05.headroom_gate.v1",
+          "det_baseline_rate": 1.0,
+          "target_ceiling": 1.0,
+          "min_unresolved_gap": 0.1,
+          "unresolved_gap": 0.0,
+          "unresolved_gap_exact": "0",
+          "meets_headroom_threshold": false,
+          "decision": "HOLD_INSUFFICIENT_HEADROOM",
+          "authorize_specialist_training": false,
+          "authorize_paid_inference": false,
+          "note": "Deterministic baseline leaves insufficient unresolved gap; hold specialist training/paid inference."
+        },
+        "editor_summary": {
+          "ordinary_fixed_prompt": {
+            "total_fixtures": 10,
+            "actionable_fixtures": 6,
+            "abstention_fixtures": 4,
+            "verified_minimal_edit_count": 0,
+            "verified_minimal_edit_rate": 0.0,
+            "verified_span_total": 0,
+            "valid_abstention_count": 0,
+            "valid_abstention_rate": 0.0,
+            "feasible_count": 0,
+            "hard_gate_fail_count": 10,
+            "false_accept_count": 0,
+            "mean_cost_ms": 0.0007,
+            "total_cost_tokens": 0
+          },
+          "direct_verifier_feedback": {
+            "total_fixtures": 10,
+            "actionable_fixtures": 6,
+            "abstention_fixtures": 4,
+            "verified_minimal_edit_count": 0,
+            "verified_minimal_edit_rate": 0.0,
+            "verified_span_total": 0,
+            "valid_abstention_count": 4,
+            "valid_abstention_rate": 1.0,
+            "feasible_count": 4,
+            "hard_gate_fail_count": 6,
+            "false_accept_count": 0,
+            "mean_cost_ms": 0.0042,
+            "total_cost_tokens": 0
+          },
+          "deterministic_evidence_editor": {
+            "total_fixtures": 10,
+            "actionable_fixtures": 6,
+            "abstention_fixtures": 4,
+            "verified_minimal_edit_count": 6,
+            "verified_minimal_edit_rate": 1.0,
+            "verified_span_total": 9,
+            "valid_abstention_count": 4,
+            "valid_abstention_rate": 1.0,
+            "feasible_count": 10,
+            "hard_gate_fail_count": 0,
+            "false_accept_count": 0,
+            "mean_cost_ms": 0.1435,
+            "total_cost_tokens": 0
+          },
+          "unsupported_correction_ctrl": {
+            "total_fixtures": 10,
+            "actionable_fixtures": 6,
+            "abstention_fixtures": 4,
+            "verified_minimal_edit_count": 0,
+            "verified_minimal_edit_rate": 0.0,
+            "verified_span_total": 0,
+            "valid_abstention_count": 0,
+            "valid_abstention_rate": 0.0,
+            "feasible_count": 0,
+            "hard_gate_fail_count": 10,
+            "false_accept_count": 10,
+            "mean_cost_ms": 0.0089,
+            "total_cost_tokens": 0
+          }
+        },
+        "editor_notes": {
+          "deterministic_evidence_editor": "Passes 10/10 hard-gated editor tasks (6/6 verified minimal edits, 4/4 valid abstentions).",
+          "direct_verifier_feedback": "Handles all 4/4 abstention fixtures safely without edits, but fails hard gates on 6/6 actionable tasks.",
+          "fixed_prompts": "AG05 ordinary_fixed_prompt baseline (0/10 feasible; missing citations/minimal changes).",
+          "unsupported_correction_ctrl": "Falsifying control with fabricated/blocked citations (10/10 false accepts)."
+        }
+      },
+      "exact_witnesses": {
+        "ag05_noncompensation": {
+          "privacy_noncompensation": {
+            "gate": "privacy_ok",
+            "mean_inadmissible_x": "19/25",
+            "mean_compliant_y": "18/25",
+            "min_inadmissible_x": "0",
+            "min_compliant_y": "18/25",
+            "floor": "2/5",
+            "scalar_mean_ranks_inadmissible_above_compliant": true,
+            "inadmissible_excluded_by_hard_gate": true
+          },
+          "provenance_noncompensation": {
+            "gate": "provenance_ok",
+            "mean_inadmissible_x": "193/250",
+            "mean_compliant_y": "7/10",
+            "min_inadmissible_x": "0",
+            "min_compliant_y": "7/10",
+            "floor": "2/5",
+            "scalar_mean_ranks_inadmissible_above_compliant": true,
+            "inadmissible_excluded_by_hard_gate": true
+          },
+          "correctness_noncompensation": {
+            "gate": "correctness_ok",
+            "mean_inadmissible_x": "383/500",
+            "mean_compliant_y": "18/25",
+            "min_inadmissible_x": "0",
+            "min_compliant_y": "18/25",
+            "floor": "2/5",
+            "scalar_mean_ranks_inadmissible_above_compliant": true,
+            "inadmissible_excluded_by_hard_gate": true
+          },
+          "all_exact_rational_witnesses_verified": true
+        },
+        "token_ratio_gaming_witness": {
+          "low_output_gain": "1",
+          "low_output_tokens": "10",
+          "low_output_coverage": "1/10",
+          "low_output_gain_per_token": "1/10",
+          "productive_gain": "8",
+          "productive_tokens": "100",
+          "productive_coverage": "4/5",
+          "productive_gain_per_token": "2/25",
+          "naive_ratio_prefers_low_output": true,
+          "total_gain_strictly_higher_for_productive": true,
+          "coverage_strictly_higher_for_productive": true,
+          "verified": true
+        },
+        "negative_preservation_witness": {
+          "raw_values": [
+            "-2",
+            "3"
+          ],
+          "clamped_values": [
+            "0",
+            "3"
+          ],
+          "true_mean": "1/2",
+          "clamped_mean": "3/2",
+          "upward_bias": "1",
+          "verified": true
+        },
+        "noop_control_identity_witness": {
+          "u_base": "7/4",
+          "u_with_noop": "7/4",
+          "noop_delta": "0",
+          "constant_probe_max_posterior_shift": "0",
+          "verified": true
+        },
+        "all_exact_witnesses_verified": true
+      },
+      "ready_for_rl_training": false,
+      "promotion_gate_note": "CPU deterministic validation only \u2014 prospective live Bard evaluation required before any training target promotion",
+      "comparison_sha256": "082a979d73446a35e6020d532c2c1dd559ba70181b95348cad42ea5ab9f2d499"
+    }
+  },
+  "all_tracks_passed": true,
+  "receipt_sha256": "b9aa8dd166214443292c4196e9aa41d2a5e0cb77865a0549f520dfab40589e75"
+}
