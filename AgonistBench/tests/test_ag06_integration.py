@@ -91,6 +91,24 @@ def test_reward_contract_valid_and_rejects_gaming(tmp_path: Path) -> None:
     bad_hash["episode_id"] = "tampered_ep"
     assert "record_sha256_mismatch" in validate_ag06_reward_record(bad_hash)
 
+    # 8. Split/merge invariance violation & nonzero duplicate Shapley credit caught
+    sm_fx = run_credit_assignment_fixtures()["fixtures"]["complementary_questions"]["receipt"]
+    sm_rec = build_ag06_reward_record(
+        episode_id="ep_sm_01",
+        root_id="root_sm_01",
+        project_id="proj_sm_01",
+        arm_id="arm_sm",
+        credit_result=sm_fx,
+    )
+    assert validate_ag06_reward_record(sm_rec) == []
+    bad_sm = copy.deepcopy(sm_rec)
+    bad_sm["total_value"]["split_merge_invariant_shapley"] = False
+    dup_seg = next(s for s in bad_sm["segments"] if s["duplicate_within_class"])
+    dup_seg["shapley_phi"] = 0.666667
+    sm_errs = validate_ag06_reward_record(_rehash(bad_sm))
+    assert any("split_merge_invariant_shapley_required" in e for e in sm_errs)
+    assert any("duplicate_received_nonzero_shapley_credit" in e for e in sm_errs)
+
 
 def test_validation_prereg_invariants() -> None:
     pr = build_ag06_validation_preregistration()
@@ -99,7 +117,8 @@ def test_validation_prereg_invariants() -> None:
     assert pr["training_launched"] is False
     assert pr["paid_inference_launched"] is False
     assert pr["ready_for_rl_training"] is False
-    assert len(pr["anti_goodhart_release_gates"]) == 6
+    assert len(pr["anti_goodhart_release_gates"]) == 7
+    assert "semantic_split_merge_invariance" in pr["anti_goodhart_release_gates"]
     body = {k: v for k, v in pr.items() if k != "prereg_sha256"}
     assert pr["prereg_sha256"] == sha256_canonical(body)
 

@@ -91,7 +91,10 @@
         "sum_shapley_or_null",
         "non_additive_residual_loo",
         "is_strictly_additive",
-        "unique_additive_credit_claimed"
+        "unique_additive_credit_claimed",
+        "split_merge_invariant_shapley",
+        "n_equivalence_classes",
+        "n_duplicate_segments_merged"
       ],
       "properties": {
         "delta_u_total": {
@@ -117,6 +120,17 @@
         },
         "unique_additive_credit_claimed": {
           "const": false
+        },
+        "split_merge_invariant_shapley": {
+          "const": true
+        },
+        "n_equivalence_classes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_duplicate_segments_merged": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     },
@@ -282,10 +296,14 @@
           "kind",
           "credit_label",
           "canonical_key",
+          "equivalence_class_id",
+          "is_class_representative",
+          "duplicate_within_class",
           "v_solo",
           "v_seq",
           "v_loo",
           "shapley_phi",
+          "raw_player_shapley_phi_diagnostic",
           "cost_tokens",
           "hard_gates"
         ],
@@ -321,6 +339,16 @@
             "type": "string",
             "minLength": 1
           },
+          "equivalence_class_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "is_class_representative": {
+            "type": "boolean"
+          },
+          "duplicate_within_class": {
+            "type": "boolean"
+          },
           "v_solo": {
             "type": "number"
           },
@@ -331,6 +359,12 @@
             "type": "number"
           },
           "shapley_phi": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "raw_player_shapley_phi_diagnostic": {
             "type": [
               "number",
               "null"

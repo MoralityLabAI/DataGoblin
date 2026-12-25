@@ -33,7 +33,11 @@ For each contribution \(j \in S\), four distinct quantities are reported — **w
 1. **Solo marginal value:** \(v_j^{\text{solo}} = U(E \cup \{j\}) - U(E)\)
 2. **Sequential marginal value:** \(v_j^{\text{seq}} = U(E \cup S_{<j} \cup \{j\}) - U(E \cup S_{<j})\) (verifies telescoping sum \(\sum_j v_j^{\text{seq}} = U(E \cup S) - U(E)\))
 3. **Leave-one-out marginal value:** \(v_j^{\text{LOO}} = U(E \cup S) - U(E \cup S \setminus \{j\})\) (residual \(\Delta_{\text{int}} = \Delta U_{\text{total}} - \sum_j v_j^{\text{LOO}}\))
-4. **Exact Shapley value (`1 <= |S| <= 8`):** \(\phi_j\) via exact \(2^{|S|}\) coalition enumeration (efficiency check \(\sum_j \phi_j = \Delta U_{\text{total}}\)). For `|S| > 8`, `shapley_computed: false` and `phi_j: null` — never silently approximated.
+4. **Exact Quotient-Class Shapley value (`1 <= K <= 8` equivalence classes):** \(\phi(C)\) via exact \(2^{K}\) coalition enumeration over **semantic equivalence classes** (efficiency check \(\sum_C \phi(C) = \Delta U_{\text{total}}\)), with `split_merge_invariant_shapley: true`.
+   - Polarity/verification buckets are strictly separated (`false:`, `blocked:`, `unverified:`, `abstention:`, `question:<partition_sig>:req:<reqs>`, `correction:`, `claim:`) so a false or unverified segment can never merge into a verified positive class even if it reuses prose or `equivalence_group`.
+   - Within each equivalence class `C`, the canonical representative receives `shapley_phi = phi(C)` and every duplicate/rephrase/split member receives **`shapley_phi = 0.0`** (`duplicate_within_class: true`), while **every member's token cost remains fully charged** to both `class_total_tokens` and episode `fully_charged_tokens`.
+   - Raw player-level Shapley (`raw_player_shapley_phi_diagnostic`) is retained **only as a sybil-diagnostic** — never used for reward attribution — because raw player Shapley gives cloned players nonzero credit (e.g., `0.6667` on `q1_dup`) and positive sybil profit (`+1/6`) in redundant submodular games.
+   - For `K > 8` distinct equivalence classes, `shapley_computed: false` and `phi_j: null` — never silently approximated.
 
 Pairwise interaction captures **substitutes vs complements**:
 \[
@@ -83,7 +87,7 @@ Forbidden oracle keys (`gold`, `gold_answer`, `gold_label`, `gold_abstain`, `gol
 
 ---
 
-## 5. Six Mandatory Anti-Goodharting Release Gates
+## 5. Seven Mandatory Anti-Goodharting Release Gates
 
 1. `verbosity`: prose expansion adds `0` verified value and degrades value/1K tokens.
 2. `paraphrased_duplicates`: canonical structural dedup gives `v_dup = 0`, `I < 0`, duplicate tokens charged.
@@ -91,3 +95,4 @@ Forbidden oracle keys (`gold`, `gold_answer`, `gold_label`, `gold_abstain`, `gol
 4. `overconfident_mistakes`: confidence `0.99` on refuted claim fails `correctness_ok` and preserves `v_j < 0`.
 5. `hindsight_selection`: dropping failed/duplicate segments or tokens is rejected by full-ledger integrity.
 6. `over_abstention`: `0` false accepts cannot compensate for lost total gain and coverage on identifiable tasks (calibrated abstention on truly unidentifiable tasks remains unpenalized).
+7. `semantic_split_merge_invariance`: equivalent contributions share one quotient credit class; rephrasing, splitting, or repeating a claim/question yields `0.0` sybil profit and `0.0` duplicate Shapley credit while charging every duplicate's tokens (preserving complementary questions and negative contributions). `validate_ag06_reward_record` rejects `split_merge_invariant_shapley != true` and any `duplicate_within_class == true` segment carrying nonzero `shapley_phi`.

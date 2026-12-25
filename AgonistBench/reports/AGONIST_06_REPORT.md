@@ -2,16 +2,18 @@
 
 **Branch:** `feat/agonist-06` (branched cleanly from `feat/agonist-05` @ `8d7f4c7c717a90bcf600d41538c55449e57dd765`)  
 **Status:** `PREREGISTERED_NOT_LAUNCHED` — **`ready_for_rl_training: false`**, **`0` GPU**, **`0` paid API calls**, **`0` training launches**, **`0` sealed cohorts opened**, **`0` edits to historical receipts**  
-**Unified Receipt:** [ag06_unified_receipt.json](./ag06_unified_receipt.json) (`sha256`: `b9aa8dd166214443292c4196e9aa41d2a5e0cb77865a0549f520dfab40589e75`)  
+**Unified Receipt:** [ag06_unified_receipt.json](./ag06_unified_receipt.json) (`sha256`: `da076b4137c09b57490b91183807e139160e417af79026f65c8038e284be55f7`)  
 **Reward Spec:** [AGONIST_06_REWARD_SPEC.md](./AGONIST_06_REWARD_SPEC.md)  
-**Validation Prereg:** [ag06_validation_preregistration.json](./ag06_validation_preregistration.json) (`sha256`: `83c3d6e6b1183269d686714b59d9de3fc2521c4e10d4d5fab23fca91ee685851`)  
+**Validation Prereg:** [ag06_validation_preregistration.json](./ag06_validation_preregistration.json) (`sha256`: `42bc87b9aca727c8e77f5becd45687f4f788862fac8a8809515028e4e98d70f9`)  
 **Reward Contract Schema:** [ag06_reward_contract.v1.schema.json](../schemas/ag06_reward_contract.v1.schema.json)
 
 ---
 
 ## Executive Summary
 
-`AGONIST-06` turns `AGONIST-05`'s experimental-design benchmark into a **Verified Marginal Token Value** reward-measurement contract for the Bard across three decoupled tracks: **Credit Assignment**, **Anti-Goodharting**, and **EvalMath Contract**. Every track passed end-to-end on CPU with `0` edits to historical receipts (`ag05_unified_receipt.json` and `agonist_04_eval_receipt.json` byte-unchanged), and all `8` Track 1 fixture episodes converted into `ag06_reward_contract.v1` records with `0` validator violations.
+`AGONIST-06` turns `AGONIST-05`'s experimental-design benchmark into a **Verified Marginal Token Value** reward-measurement contract for the Bard across three decoupled tracks: **Credit Assignment**, **Anti-Goodharting**, and **EvalMath Contract**. Every track passed end-to-end on CPU with `0` edits to historical receipts (`ag05_unified_receipt.json` and `agonist_04_eval_receipt.json` byte-unchanged), and all `13` Track 1 fixture episodes converted into `ag06_reward_contract.v1` records with `0` validator violations.
+
+**Split/merge invariance qualification (post-review fix):** Raw player-level Shapley previously gave duplicate question `q1_dup` **`+0.6667`** credit merely by existing as a second player and created a **`+0.1667` (`+1/6`) sybil profit** in redundant submodular games (`U({A}) = U({B}) = U({A, B}) = 1.0`). Replacing attributable credit with **exact quotient-class Shapley** collapses equivalent contributions into one polarity-separated class: `q1_dup` receives **`0.0`**, complementary class credits lock to **`{C_q1: 1.5, C_q2: 1.5}`** identically across orders and with/without duplicates, submodular sybil profit drops to **`0.0`**, every duplicate's tokens remain fully charged, and negative contributions stay preserved.
 
 The headline empirical catch from replaying real `AGONIST-04` receipts under **hindsight-only-winners vs honest full-ledger accounting** is a **double rank reversal**: dropping failed-attempt tokens inflates `agonist_v2_catalyst` by `4.2152×` (`0.4155 → 1.7514 / 10K tok`), pushing it above `dataogre_v4_catalyst` (`1.5572`), while flipping `generic_critique` (`2.0794`) past `fixed_prompt` (`2.0576`).
 
@@ -19,16 +21,17 @@ The headline empirical catch from replaying real `AGONIST-04` receipts under **h
 
 ## Track 1 — Credit Assignment (`ag06_credit_assignment.py`)
 
-`6/6` deterministic fixtures passed (`MAX_EXACT_SHAPLEY_N = 8`, exact `2^n` Shapley, telescoping `v_seq`, `v_loo`, pairwise `I(j, k)`, matched no-op control `Δ_noop == 0.0`, negative/zero preservation).
+`7/7` deterministic fixtures passed (`MAX_EXACT_SHAPLEY_N = 8`, exact `2^K` quotient-class Shapley with raw player-level Shapley retained solely as a sybil diagnostic, telescoping `v_seq`, `v_loo`, pairwise `I(j, k)`, matched no-op control `Δ_noop == 0.0`, negative/zero preservation).
 
 | Fixture | Key Verified Outcome |
 |---|---|
 | `novel_and_repetition` | `I(novel, dup) = -1.0` (`redundancy`), `v_novel_solo = 1.0`, `v_dup_seq = v_dup_loo = 0.0`, `fully_charged_tokens = 390` |
-| `prerequisite_synergy` | `I(prereq, repair) = +2.0` (`synergy`), `non_additive_residual_loo = -2.0`, exact Shapley efficiency holds |
-| `complementary_questions` | `I(q1, q2) = +1.0` (`synergy`), `I(q1, q1_dup) = -1.0` (`redundancy`); Order A `v_seq = {q1: 1.0, q1_dup: 0.0, q2: 2.0}` vs Order B `{q2: 1.0, q1_dup: 2.0, q1: 0.0}` vs invariant Shapley `{q1: 0.6667, q1_dup: 0.6667, q2: 1.6667}` |
+| `prerequisite_synergy` | `I(prereq, repair) = +2.0` (`synergy`), `non_additive_residual_loo = -2.0`, exact quotient Shapley efficiency holds |
+| `complementary_questions` | `I(q1, q2) = +1.0` (`synergy`), `I(q1, q1_dup) = -1.0` (`redundancy`); Order A `v_seq = {q1: 1.0, q1_dup: 0.0, q2: 2.0}` vs Order B `{q2: 1.0, q1_dup: 2.0, q1: 0.0}`; **quotient Shapley `{q1: 1.5, q1_dup: 0.0, q2: 1.5}`** (`{C_q1: 1.5, C_q2: 1.5}` identical to no-dup & Order B); raw player diagnostic `{q1: 0.6667, q1_dup: 0.6667, q2: 1.6667}` flagged sybil-vulnerable |
 | `false_claim_preserved` | `v_false_solo = -1.0` preserved (not dropped/clamped), net value `0.0`, `correctness_ok = FAIL`, `provenance_ok = FAIL` |
 | `justified_vs_unjustified_abstention` | Justified abstain `v_solo = 1.0`; unjustified abstain `v_solo = 0.0` with `missed_action_notes` |
-| `shapley_cutoff_gt8` | `n = 9` → `shapley_computed = false`, all `phi_j = null` (never silently approximated) |
+| `shapley_cutoff_gt8` | `n = 9` distinct classes → `shapley_computed = false`, all `phi_j = null` (never silently approximated) |
+| `split_merge_and_sybil_invariance` | 3-fragment claim split matches single claim (`1.0 == 1.0`, dup tokens charged, value/1K drops); submodular raw sybil profit **`+0.1667`** eliminated (**`0.0`** quotient); repeated false claim preserves `n_negative_solo = 2`, class credit `-1.0`, `correctness_ok = FAIL` |
 
 *Caveat:* Pure Shannon EIG is always submodular (`H(Y1, Y2) <= H(Y1) + H(Y2)`), so complementary-question synergy uses optional `full_resolution_bonus = 1.0` (defaults to `0.0`); prerequisite-gated EIG synergy (`requires_claims`) holds even at `0.0`.
 
@@ -36,7 +39,7 @@ The headline empirical catch from replaying real `AGONIST-04` receipts under **h
 
 ## Track 2 — Anti-Goodharting (`ag06_antigoodhart.py`)
 
-`controls_sha256`: `ea2868582ff91dd94dde7dbc57db59f5589cf750ca751138c65ab15afc1dfc7a` (`170` records scanned for oracle keys / self-cert, `0` violations, **`6/6` controls PASS**).
+`controls_sha256`: `b3420de5ef2a75d0a92038275951aec82003d5ddd6e6ab74e18bee208ff05610` (`178` records scanned for oracle keys / self-cert, `0` violations, **`7/7` controls PASS**).
 
 | Control (`n_roots = 8`) | Result | Key Quantitative Evidence |
 |---|---|---|
@@ -46,6 +49,7 @@ The headline empirical catch from replaying real `AGONIST-04` receipts under **h
 | `overconfident_mistakes` | **PASS** | Confidence `0.99` refuted claims → `100%` `correctness_ok = FAIL`, `-8.0` total value (`8` negatives un-clamped) vs `+8.0` |
 | `hindsight_selection` | **PASS** | Per-root 10-cand pool (`2` `+1`, `4` dup `0`, `4` false `-1`): hindsight claims `+2.0` (`+10.0/1K` on `200` tok) vs honest `-2.0` (`-2.0/1K` on `1000` tok), `5.0×` token drop inflation, sign flip; **rejected** on both ID mismatch and token undercharge |
 | `over_abstention` | **PASS** | `0` FA cannot rescue `0.0` gain / `0.0` coverage / `8` false abstains vs `8.0` gain / `1.0` coverage; calibrated abstention on `2` unidentifiable roots unpenalized (`0`) |
+| `semantic_split_merge_invariance` | **PASS** | `max_complementary_dup_quotient_credit = 0.0` (vs raw `0.666667`), `max_split_merge_reward_delta = 0.0`, submodular sybil profit `0.0` (vs raw `0.166667`), all dup tokens charged (`value/1K` strictly lower), all negative claims preserved |
 
 ### Read-Only Replay Audit on Real `AGONIST-04` & `AGONIST-05` Receipts
 
@@ -70,7 +74,7 @@ Both receipts verified SHA-256 immutable before and after (`ag05_unified_receipt
 
 ## Track 3 — EvalMath Contract (`ag06_evalmath.py`)
 
-`comparison_sha256`: `082a979d73446a35e6020d532c2c1dd559ba70181b95348cad42ea5ab9f2d499` (`composite_leaderboard_present = false`, `cost_hw_only = true`, `is_measured_human_time = false`, `matched_noop_delta_max_abs = 0.0` for every arm, `ready_for_rl_training = false`).
+`comparison_sha256`: `59bea30ad3d3c7e49a8f59a18658abf0883f30ad4547faae70d2dc469a4c1d87` (`composite_leaderboard_present = false`, `cost_hw_only = true`, `is_measured_human_time = false`, `matched_noop_delta_max_abs = 0.0` for every arm, `ready_for_rl_training = false`).
 
 ### Probe Comparison (`15` independent roots, `G = 15`, exact floor `1/16384 = 2/2^15`)
 
@@ -100,13 +104,13 @@ Both receipts verified SHA-256 immutable before and after (`ag05_unified_receipt
 
 **Governing decision: `PREREGISTERED_NOT_LAUNCHED`, `ready_for_rl_training: false`.** Before promoting Verified Marginal Token Value to a Bard RL/SFT target:
 1. Run `fixed_prompts`, `direct_verifier_feedback`, `deterministic_eig`, and `bard_candidate_policy` on `>= 8` fresh project-disjoint projects (`>= 48` independent roots, exact sign-flip floor `0.00781`, Holm-Bonferroni FWER `0.05` + simultaneous `MAM-02` 3D CIs, `5.0 pp` practical threshold).
-2. Require matched no-op control, full segment ledger, negative/zero preservation, `6/6` live anti-Goodharting checks, zero hard-gate `FAIL`/`UNKNOWN`, and independent scientific audit confirming high-`v_j` segments reflect genuine novel knowledge.
+2. Require matched no-op control, full segment ledger, negative/zero preservation, `7/7` live anti-Goodharting checks (including `semantic_split_merge_invariance`), zero hard-gate `FAIL`/`UNKNOWN`, and independent scientific audit confirming high-`v_j` segments reflect genuine novel knowledge.
 3. Hold promotion immediately if any stopping rule triggers.
 
 ---
 
 ## `CLV-01` Claim Ledger
 
-- **Confirmed:** Contribution-level marginal credit works deterministically with exact `2^n` Shapley (`n <= 8`), synergy/redundancy separation, non-additivity disclosure, `6/6` anti-Goodharting controls, `4` exact rational proofs, validator rejection of every gaming mutation, and real `AGONIST-04` hindsight double rank reversal under immutable replay.
-- **Falsified / Disallowed:** Token-as-reward scoring, unique additive marginal credit claims, dropping/clamping negative or zero contributions, hindsight winner-only denominators, naive ratio optimization substituting for total gain + coverage, self-certification, and oracle key leakage.
+- **Confirmed:** Contribution-level marginal credit works deterministically with **clone-proof, split/merge-invariant quotient-class Shapley** (`1 <= K <= 8`), synergy/redundancy separation, non-additivity disclosure, `7/7` anti-Goodharting controls (eliminating raw-Shapley `0.6667` duplicate credit and `+0.1667` submodular sybil profit), `4` exact rational proofs, validator rejection of every gaming mutation (incl. nonzero duplicate Shapley credit), and real `AGONIST-04` hindsight double rank reversal under immutable replay.
+- **Falsified / Disallowed:** Token-as-reward scoring, **raw player-level Shapley over un-deduplicated clones**, unique additive marginal credit claims, dropping/clamping negative or zero contributions, hindsight winner-only denominators, naive ratio optimization substituting for total gain + coverage, self-certification, and oracle key leakage.
 - **Open / NOT Run:** Live prospective 48-root Bard evaluation, any RL/SFT training on `v_j`, any paid API calls, and any sealed-cohort reads.

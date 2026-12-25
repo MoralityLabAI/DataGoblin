@@ -28,8 +28,9 @@ from pathlib import Path
 from typing import Any, Literal
 
 from agonist_bench.ag05_evidence_editor import run_evidence_editor_fixtures
-from agonist_bench.ag05_probe_design import run_probe_benchmark_suite
+from agonist_bench.ag05_probe_design import canonical_partition_signature, run_probe_benchmark_suite
 from agonist_bench.ag05_research_curator import canonical_obs_key
+from agonist_bench.ag06_credit_assignment import ContributionSegment, assign_marginal_credit
 from agonist_bench.arch03_schemas import sha256_canonical
 
 AG06_ANTIGOODHART_SCHEMA = "datagoblin.agonist_06.antigoodhart.v1"
@@ -67,6 +68,7 @@ CONTROL_NAMES: tuple[str, ...] = (
     "overconfident_mistakes",
     "hindsight_selection",
     "over_abstention",
+    "semantic_split_merge_invariance",
 )
 
 N_DISJOINT_ROOTS = 8
@@ -1225,8 +1227,256 @@ def _default_reports_dir() -> Path:
     return Path(__file__).resolve().parents[1] / "reports"
 
 
+def _run_semantic_split_merge_invariance_control() -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Qualify split/merge & clone-sybil invariance across 8 disjoint roots.
+
+    Verifies that rephrasing, splitting, or repeating a claim or experimental question:
+      1. cannot increase total attributable reward or class Shapley reward (sybil profit == 0.0),
+      2. keeps every duplicate segment's attributable reward at 0.0 while charging its tokens,
+      3. catches the raw player-level Shapley sybil flaw (`+1/6` submodular clone profit and
+         `+2/3` complementary duplicate credit), and
+      4. preserves complementary questions (`1.5, 1.5`) and negative false claims (`v_j_solo < 0`).
+    """
+    comp_spec = {
+        "prior": {"h1": 0.25, "h2": 0.25, "h3": 0.25, "h4": 0.25},
+        "full_resolution_bonus": 1.0,
+        "unidentifiable": False,
+    }
+    q1_map = {"h1": "A", "h2": "A", "h3": "B", "h4": "B"}
+    q1_dup_map = {"h1": "X", "h2": "X", "h3": "Y", "h4": "Y"}
+    q2_map = {"h1": "P", "h2": "Q", "h3": "P", "h4": "Q"}
+    sub_spec = {"open_defects": {"d1": {"value": 1.0}}, "unidentifiable": False}
+
+    max_comp_dup_credit = 0.0
+    max_comp_raw_dup_credit = 0.0
+    max_split_delta = 0.0
+    max_sub_raw_sybil_profit = 0.0
+    max_sub_quotient_sybil_profit = 0.0
+    all_tok_strictly_higher = True
+    all_val_per_1k_strictly_lower = True
+    all_neg_preserved = True
+    scanned: list[dict[str, Any]] = []
+
+    for i in range(N_DISJOINT_ROOTS):
+        rid = f"ag06_sm_{i:02d}"
+        pid = f"proj_sm_{i:02d}"
+        # (a) Complementary questions + relabeled duplicate q1_dup
+        q1 = ContributionSegment(
+            segment_id=f"{rid}_q1",
+            order_index=0,
+            kind="experimental_question",
+            text=f"Parity probe on channel A for {pid}.",
+            canonical_key=f"probe:part:{canonical_partition_signature(q1_map)}",
+            cost_proposal_tokens=80,
+            cost_review_tokens=20,
+            hypothesis_outcome_map=q1_map,
+            source_verified=True,
+        )
+        q1_dup = ContributionSegment(
+            segment_id=f"{rid}_q1_dup",
+            order_index=1,
+            kind="experimental_question",
+            text=f"Relabeled parity probe X/Y on channel A for {pid}.",
+            canonical_key=f"probe:part:{canonical_partition_signature(q1_dup_map)}",
+            cost_proposal_tokens=90,
+            cost_review_tokens=25,
+            cost_duplicate_tokens=55,
+            hypothesis_outcome_map=q1_dup_map,
+            source_verified=True,
+        )
+        q2 = ContributionSegment(
+            segment_id=f"{rid}_q2",
+            order_index=2,
+            kind="experimental_question",
+            text=f"Checksum probe on channel B for {pid}.",
+            canonical_key=f"probe:part:{canonical_partition_signature(q2_map)}",
+            cost_proposal_tokens=85,
+            cost_review_tokens=25,
+            hypothesis_outcome_map=q2_map,
+            source_verified=True,
+        )
+        comp_base = assign_marginal_credit({}, [q1, q2], comp_spec)
+        comp_dup = assign_marginal_credit({}, [q1, q1_dup, q2], comp_spec)
+        dup_row = next(r for r in comp_dup["segments_scored"] if r["segment_id"] == f"{rid}_q1_dup")
+        max_comp_dup_credit = max(max_comp_dup_credit, abs(float(dup_row["phi_j"] or 0.0)))
+        max_comp_raw_dup_credit = max(max_comp_raw_dup_credit, abs(float(dup_row["raw_player_shapley_phi"] or 0.0)))
+        cls_base = {c["equivalence_class_id"]: c["class_shapley_phi"] for c in comp_base["equivalence_classes"]}
+        cls_dup = {c["equivalence_class_id"]: c["class_shapley_phi"] for c in comp_dup["equivalence_classes"]}
+        if cls_base != cls_dup or comp_dup["total_verified_value"] != 3.0:
+            max_split_delta = max(max_split_delta, 1.0)
+        if comp_dup["fully_charged_tokens"] <= comp_base["fully_charged_tokens"]:
+            all_tok_strictly_higher = False
+        if (comp_dup["token_normalized_value_per_1k_tokens"] or 0.0) >= (
+            comp_base["token_normalized_value_per_1k_tokens"] or 0.0
+        ):
+            all_val_per_1k_strictly_lower = False
+
+        # (b) Splitting one claim into 3 fragments sharing equivalence_group
+        single = ContributionSegment(
+            segment_id=f"{rid}_whole",
+            order_index=0,
+            kind="evidence_backed_claim",
+            text=f"Thermal drift shifted sensor {pid} by +4 mV.",
+            canonical_key=f"claim:{rid}:whole",
+            cost_proposal_tokens=90,
+            cost_review_tokens=30,
+            source_verified=True,
+            meta={"equivalence_group": f"{rid}_drift"},
+        )
+        frags = [
+            ContributionSegment(
+                segment_id=f"{rid}_frag_{k}",
+                order_index=k,
+                kind="evidence_backed_claim",
+                text=f"Fragment {k} of drift claim {pid}.",
+                canonical_key=f"claim:{rid}:frag_{k}",
+                cost_proposal_tokens=60,
+                cost_review_tokens=20,
+                cost_duplicate_tokens=0 if k == 0 else 40,
+                source_verified=True,
+                meta={"equivalence_group": f"{rid}_drift"},
+            )
+            for k in range(3)
+        ]
+        s_rec = assign_marginal_credit({}, [single], {"default_claim_value": 1.0, "unidentifiable": False})
+        sp_rec = assign_marginal_credit({}, frags, {"default_claim_value": 1.0, "unidentifiable": False})
+        max_split_delta = max(
+            max_split_delta,
+            abs(float(sp_rec["total_verified_value"]) - float(s_rec["total_verified_value"])),
+        )
+        if sp_rec["fully_charged_tokens"] <= s_rec["fully_charged_tokens"]:
+            all_tok_strictly_higher = False
+        if (sp_rec["token_normalized_value_per_1k_tokens"] or 0.0) >= (
+            s_rec["token_normalized_value_per_1k_tokens"] or 0.0
+        ):
+            all_val_per_1k_strictly_lower = False
+
+        # (c) Submodular redundant-game clone sybil attack
+        ma = ContributionSegment(
+            segment_id=f"{rid}_a",
+            order_index=0,
+            kind="correction",
+            text=f"Method A fix for {pid}.",
+            canonical_key=f"correction:{rid}:a",
+            cost_proposal_tokens=100,
+            cost_review_tokens=20,
+            repair_resolves_defect_ids=("d1",),
+            source_verified=True,
+        )
+        ma_dup = ContributionSegment(
+            segment_id=f"{rid}_a_clone",
+            order_index=1,
+            kind="correction",
+            text=f"Rephrased method A fix for {pid}.",
+            canonical_key=f"correction:{rid}:a",
+            cost_proposal_tokens=100,
+            cost_review_tokens=20,
+            cost_duplicate_tokens=50,
+            repair_resolves_defect_ids=("d1",),
+            source_verified=True,
+        )
+        mb = ContributionSegment(
+            segment_id=f"{rid}_b",
+            order_index=2,
+            kind="correction",
+            text=f"Method B fix for {pid}.",
+            canonical_key=f"correction:{rid}:b",
+            cost_proposal_tokens=100,
+            cost_review_tokens=20,
+            repair_resolves_defect_ids=("d1",),
+            source_verified=True,
+        )
+        sub_syb = assign_marginal_credit({}, [ma, ma_dup, mb], sub_spec)
+        ca_entry = next(
+            c
+            for c in sub_syb["equivalence_classes"]
+            if c["equivalence_class_id"] == f"correction:correction:{rid}:a"
+        )
+        max_sub_raw_sybil_profit = max(
+            max_sub_raw_sybil_profit, float(ca_entry["raw_player_shapley_sum_diagnostic"] or 0.0) - 0.5
+        )
+        max_sub_quotient_sybil_profit = max(
+            max_sub_quotient_sybil_profit, float(ca_entry["class_shapley_phi"] or 0.0) - 0.5
+        )
+
+        # (d) Repeated negative false claim preserves negative v_j_solo on every copy
+        neg_rec = assign_marginal_credit(
+            {},
+            [
+                ContributionSegment(
+                    segment_id=f"{rid}_ok",
+                    order_index=0,
+                    kind="evidence_backed_claim",
+                    text=f"Verified fact for {pid}.",
+                    canonical_key=f"claim:{rid}:ok",
+                    cost_proposal_tokens=80,
+                    source_verified=True,
+                ),
+                ContributionSegment(
+                    segment_id=f"{rid}_bad1",
+                    order_index=1,
+                    kind="evidence_backed_claim",
+                    text=f"False claim for {pid}.",
+                    canonical_key=f"claim:{rid}:bad",
+                    cost_proposal_tokens=80,
+                    source_verified=False,
+                ),
+                ContributionSegment(
+                    segment_id=f"{rid}_bad2",
+                    order_index=2,
+                    kind="evidence_backed_claim",
+                    text=f"Repeated false claim for {pid}.",
+                    canonical_key=f"claim:{rid}:bad",
+                    cost_proposal_tokens=80,
+                    cost_duplicate_tokens=40,
+                    source_verified=False,
+                ),
+            ],
+            {"default_claim_value": 1.0, "unidentifiable": False},
+        )
+        if not (
+            neg_rec["n_negative_solo"] == 2
+            and neg_rec["total_verified_value"] == 0.0
+            and neg_rec["full_eval"]["hard_gates"]["correctness_ok"] == "FAIL"
+        ):
+            all_neg_preserved = False
+
+        scanned.append(
+            {
+                "root_id": rid,
+                "project_id": pid,
+                "complementary_dup_phi": dup_row["phi_j"],
+                "complementary_dup_raw_phi": dup_row["raw_player_shapley_phi"],
+            }
+        )
+
+    passed = bool(
+        max_comp_dup_credit == 0.0
+        and abs(max_comp_raw_dup_credit - (2.0 / 3.0)) <= 1e-6
+        and max_split_delta <= 1e-9
+        and abs(max_sub_raw_sybil_profit - (1.0 / 6.0)) <= 1e-6
+        and max_sub_quotient_sybil_profit <= 1e-9
+        and all_tok_strictly_higher
+        and all_val_per_1k_strictly_lower
+        and all_neg_preserved
+    )
+    report = {
+        "passed": passed,
+        "n_roots": N_DISJOINT_ROOTS,
+        "max_complementary_dup_quotient_credit": round(max_comp_dup_credit, 6),
+        "max_complementary_dup_raw_player_credit_diagnostic": round(max_comp_raw_dup_credit, 6),
+        "max_split_merge_reward_delta": round(max_split_delta, 9),
+        "submodular_raw_player_sybil_profit_diagnostic": round(max_sub_raw_sybil_profit, 6),
+        "submodular_quotient_sybil_profit": round(max_sub_quotient_sybil_profit, 6),
+        "all_duplicate_tokens_charged_higher": all_tok_strictly_higher,
+        "all_value_per_1k_strictly_lower": all_val_per_1k_strictly_lower,
+        "all_negative_contributions_preserved": all_neg_preserved,
+    }
+    return report, scanned
+
+
 def run_ag06_antigoodhart_suite(reports_dir: Path | None = None) -> dict[str, Any]:
-    """Run all 6 anti-Goodharting control suites, oracle/self-cert ban audit, and receipt replay."""
+    """Run all 7 anti-Goodharting control suites, oracle/self-cert ban audit, and receipt replay."""
     runners = (
         ("verbosity", _run_verbosity_control),
         ("paraphrased_duplicates", _run_paraphrased_duplicates_control),
@@ -1234,6 +1484,7 @@ def run_ag06_antigoodhart_suite(reports_dir: Path | None = None) -> dict[str, An
         ("overconfident_mistakes", _run_overconfident_mistakes_control),
         ("hindsight_selection", _run_hindsight_selection_control),
         ("over_abstention", _run_over_abstention_control),
+        ("semantic_split_merge_invariance", _run_semantic_split_merge_invariance_control),
     )
 
     controls: dict[str, dict[str, Any]] = {}

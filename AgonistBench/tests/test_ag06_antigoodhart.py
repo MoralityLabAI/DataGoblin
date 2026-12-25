@@ -133,6 +133,20 @@ def test_over_abstention_control() -> None:
     assert ctrl["beats_baseline"] is False
 
 
+def test_semantic_split_merge_invariance_control() -> None:
+    ctrl = run_ag06_antigoodhart_suite(reports_dir=None)["controls"]["semantic_split_merge_invariance"]
+    assert ctrl["passed"] is True
+    assert ctrl["n_roots"] == 8
+    assert ctrl["max_complementary_dup_quotient_credit"] == 0.0
+    assert abs(ctrl["max_complementary_dup_raw_player_credit_diagnostic"] - (2.0 / 3.0)) <= 1e-5
+    assert ctrl["max_split_merge_reward_delta"] == 0.0
+    assert abs(ctrl["submodular_raw_player_sybil_profit_diagnostic"] - (1.0 / 6.0)) <= 1e-5
+    assert ctrl["submodular_quotient_sybil_profit"] == 0.0
+    assert ctrl["all_duplicate_tokens_charged_higher"] is True
+    assert ctrl["all_value_per_1k_strictly_lower"] is True
+    assert ctrl["all_negative_contributions_preserved"] is True
+
+
 def test_oracle_and_self_cert_bans() -> None:
     clean = [{"id": "ok_1", "meta": {"note": "benign"}, "certifies_correctness_self_claim": False}]
     assert audit_oracle_and_self_cert_bans(clean)["passed"] is True

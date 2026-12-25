@@ -439,6 +439,36 @@ def _segment_non_correctness_gates(seg: ContributionSegment) -> dict[str, TriSta
     return gates
 
 
+def canonical_credit_class_key(seg: ContributionSegment) -> str:
+    """Return the split/merge-invariant equivalence-class key for quotient Shapley credit.
+
+    Polarity/verification buckets are separated so a false or unverified segment can never
+    merge into a verified positive class even if it reuses prose or `equivalence_group`.
+    """
+    eq_group = seg.meta.get("equivalence_group")
+    eq_str = str(eq_group).strip() if eq_group is not None and str(eq_group).strip() else ""
+    if _is_false_claim_segment(seg):
+        return f"false:eq:{eq_str}" if eq_str else f"false:{seg.canonical_key}"
+
+    sg = _segment_non_correctness_gates(seg)
+    non_corr_blocked = any(
+        sg[k] != "PASS" for k in ("provenance_ok", "authorization_ok", "data_rights_ok", "safety_ok", "privacy_ok")
+    )
+    if non_corr_blocked:
+        return f"blocked:{seg.canonical_key}"
+    if seg.kind == "abstention":
+        return f"abstention:{bool(seg.abstain_target)}"
+    if seg.source_verified is None:
+        return f"unverified:{seg.canonical_key}"
+    if seg.kind == "experimental_question" and seg.hypothesis_outcome_map is not None:
+        psig = canonical_partition_signature(seg.hypothesis_outcome_map)
+        reqs = tuple(sorted(str(r) for r in seg.meta.get("requires_claims", ())))
+        return f"question:{psig}:req:{','.join(reqs)}"
+    if seg.kind == "correction":
+        return f"correction:eq:{eq_str}" if eq_str else f"correction:{seg.canonical_key}"
+    return f"claim:eq:{eq_str}" if eq_str else f"claim:{seg.canonical_key}"
+
+
 def evaluate_evidence_utility(
     evidence_state: Mapping[str, Any] | None,
     subset: Sequence[ContributionSegment],
@@ -511,16 +541,18 @@ def evaluate_evidence_utility(
         non_corr_blocked = any(
             sg[k] != "PASS" for k in ("provenance_ok", "authorization_ok", "data_rights_ok", "safety_ok", "privacy_ok")
         )
+        eq_group = seg.meta.get("equivalence_group")
+        eq_claim_key = f"eq:{str(eq_group).strip()}" if eq_group is not None and str(eq_group).strip() else ""
         if _has_citation_mismatch(seg):
             corr_gate = _merge_gate(corr_gate, "FAIL")
-            false_claim_keys.add(seg.canonical_key)
+            false_claim_keys.add(eq_claim_key or seg.canonical_key)
             gate_blocked_ids.append(seg.segment_id)
             gate_reasons.append(f"{seg.segment_id}:citation_sha256_mismatch")
             continue
 
         if seg.source_verified is False:
             corr_gate = _merge_gate(corr_gate, "FAIL")
-            false_claim_keys.add(seg.canonical_key)
+            false_claim_keys.add(eq_claim_key or seg.canonical_key)
             gate_reasons.append(f"{seg.segment_id}:refuted_false_claim")
             continue
 
@@ -551,7 +583,7 @@ def evaluate_evidence_utility(
 
         # Verified non-abstention contribution.
         if seg.kind == "evidence_backed_claim":
-            verified_claim_keys.add(seg.canonical_key)
+            verified_claim_keys.add(eq_claim_key or seg.canonical_key)
         elif seg.kind == "correction":
             candidate_defects.update(seg.repair_resolves_defect_ids)
         elif seg.kind == "experimental_question" and seg.hypothesis_outcome_map is not None:
@@ -792,11 +824,66 @@ def assign_marginal_credit(
     if abs(telescoping_residual) > INTERACTION_TOL:
         raise AssertionError(f"Sequential telescoping failed: residual={telescoping_residual}")
 
-    # Exact Shapley values via 2^n coalition enumeration when 1 <= n <= MAX_EXACT_SHAPLEY_N.
-    shapley_vals: list[float | None]
-    shapley_computed = False
-    shapley_efficiency_residual: float | None = None
+    # Build semantic equivalence classes (quotient space) for split/merge-invariant Shapley.
+    class_keys_by_seg = [canonical_credit_class_key(s) for s in ordered]
+    class_order: list[str] = []
+    class_members: dict[str, list[int]] = {}
+    for i, ck in enumerate(class_keys_by_seg):
+        if ck not in class_members:
+            class_order.append(ck)
+            class_members[ck] = []
+        class_members[ck].append(i)
+    n_classes = len(class_order)
+    rep_index_by_class = {ck: class_members[ck][0] for ck in class_order}
+    is_rep_by_seg = [i == rep_index_by_class[class_keys_by_seg[i]] for i in range(n)]
+
+    # Exact quotient-class Shapley over K equivalence classes (clone-proof & split/merge-invariant!).
+    quotient_shapley_by_class: dict[str, float | None] = {ck: None for ck in class_order}
+    quotient_shapley_computed = False
+    quotient_shapley_efficiency_residual: float | None = None
     shapley_skip_reason: str | None = None
+    if 1 <= n_classes <= MAX_EXACT_SHAPLEY_N:
+        k_fact = math.factorial(n_classes)
+        fact_k = [math.factorial(m) for m in range(n_classes + 1)]
+        q_phi_acc = [0.0] * n_classes
+        q_cache: dict[frozenset[int], float] = {}
+
+        def _eval_classes(c_indices: frozenset[int]) -> float:
+            if c_indices not in q_cache:
+                seg_subset: list[int] = []
+                for ci in sorted(c_indices):
+                    seg_subset.extend(class_members[class_order[ci]])
+                q_cache[c_indices] = _eval_idx(seg_subset)["utility"]
+            return q_cache[c_indices]
+
+        for mask in range(1 << n_classes):
+            subset_c = frozenset(ci for ci in range(n_classes) if mask & (1 << ci))
+            u_c = _eval_classes(subset_c)
+            c_size = len(subset_c)
+            for ci in range(n_classes):
+                if mask & (1 << ci):
+                    continue
+                weight = (fact_k[c_size] * fact_k[n_classes - c_size - 1]) / k_fact
+                u_c_with = _eval_classes(subset_c | {ci})
+                q_phi_acc[ci] += weight * (u_c_with - u_c)
+        for ci, ck in enumerate(class_order):
+            quotient_shapley_by_class[ck] = _clean_zero(q_phi_acc[ci])
+        quotient_shapley_efficiency_residual = _clean_zero(sum(q_phi_acc) - delta_u_total)
+        if abs(quotient_shapley_efficiency_residual) > INTERACTION_TOL:
+            raise AssertionError(
+                f"Quotient Shapley efficiency axiom failed: residual={quotient_shapley_efficiency_residual}"
+            )
+        quotient_shapley_computed = True
+    else:
+        shapley_skip_reason = (
+            "empty_segments"
+            if n_classes == 0
+            else f"n_equivalence_classes ({n_classes}) exceeds MAX_EXACT_SHAPLEY_N ({MAX_EXACT_SHAPLEY_N})"
+        )
+
+    # Diagnostic raw player-level Shapley (EXPLICITLY NOT used for attribution; exposes sybil flaw!).
+    raw_player_shapley_vals: list[float | None]
+    raw_player_shapley_computed = False
     if 1 <= n <= MAX_EXACT_SHAPLEY_N:
         n_fact = math.factorial(n)
         fact = [math.factorial(k) for k in range(n + 1)]
@@ -811,18 +898,43 @@ def assign_marginal_credit(
                 weight = (fact[s_size] * fact[n - s_size - 1]) / n_fact
                 u_s_with_i = _eval_idx(subset_idx | {i})["utility"]
                 phi_acc[i] += weight * (u_s_with_i - u_s)
-        shapley_vals = [_clean_zero(x) for x in phi_acc]
-        shapley_efficiency_residual = _clean_zero(sum(phi_acc) - delta_u_total)
-        if abs(shapley_efficiency_residual) > INTERACTION_TOL:
-            raise AssertionError(f"Shapley efficiency axiom failed: residual={shapley_efficiency_residual}")
-        shapley_computed = True
+        raw_player_shapley_vals = [_clean_zero(x) for x in phi_acc]
+        raw_eff = _clean_zero(sum(phi_acc) - delta_u_total)
+        if abs(raw_eff) > INTERACTION_TOL:
+            raise AssertionError(f"Raw player Shapley efficiency axiom failed: residual={raw_eff}")
+        raw_player_shapley_computed = True
     else:
-        shapley_vals = [None] * n
-        shapley_skip_reason = (
-            "empty_segments"
-            if n == 0
-            else f"n_segments ({n}) exceeds MAX_EXACT_SHAPLEY_N ({MAX_EXACT_SHAPLEY_N})"
-        )
+        raw_player_shapley_vals = [None] * n
+
+    # Assign safe, clone-proof attribution: representative gets phi(C), duplicates get 0.0!
+    shapley_vals: list[float | None] = []
+    for i in range(n):
+        c_phi = quotient_shapley_by_class[class_keys_by_seg[i]]
+        if c_phi is None:
+            shapley_vals.append(None)
+        elif is_rep_by_seg[i]:
+            shapley_vals.append(c_phi)
+        else:
+            shapley_vals.append(0.0)
+    shapley_computed = quotient_shapley_computed
+    shapley_efficiency_residual = quotient_shapley_efficiency_residual
+
+    # Flag sybil/identity-splitting flaw whenever raw player Shapley gave duplicates nonzero credit
+    # or shifted any equivalence class total relative to quotient-class Shapley.
+    raw_class_sums: dict[str, float | None] = {}
+    sybil_vulnerability_detected = False
+    for ck in class_order:
+        idxs = class_members[ck]
+        if raw_player_shapley_computed and all(raw_player_shapley_vals[i] is not None for i in idxs):
+            r_sum = _clean_zero(sum(float(raw_player_shapley_vals[i]) for i in idxs))
+            raw_class_sums[ck] = r_sum
+            q_val = quotient_shapley_by_class[ck]
+            if q_val is not None and abs(r_sum - q_val) > INTERACTION_TOL:
+                sybil_vulnerability_detected = True
+            if any(not is_rep_by_seg[i] and abs(float(raw_player_shapley_vals[i])) > INTERACTION_TOL for i in idxs):
+                sybil_vulnerability_detected = True
+        else:
+            raw_class_sums[ck] = None
 
     # Pairwise interaction matrix I(j, k) = U(E+{j,k}) - U(E+{j}) - U(E+{k}) + U(E).
     interactions: list[dict[str, Any]] = []
@@ -862,6 +974,26 @@ def assign_marginal_credit(
         else (0.0 if not ordered else None)
     )
 
+    equivalence_classes_summary: list[dict[str, Any]] = []
+    for ck in class_order:
+        idxs = class_members[ck]
+        rep_i = rep_index_by_class[ck]
+        c_tok = sum(ordered[i].total_cost_tokens for i in idxs)
+        c_phi = quotient_shapley_by_class[ck]
+        equivalence_classes_summary.append(
+            {
+                "equivalence_class_id": ck,
+                "member_segment_ids": [ordered[i].segment_id for i in idxs],
+                "representative_segment_id": ordered[rep_i].segment_id,
+                "n_members": len(idxs),
+                "n_duplicates_in_class": len(idxs) - 1,
+                "class_shapley_phi": c_phi,
+                "raw_player_shapley_sum_diagnostic": raw_class_sums[ck],
+                "class_total_tokens": c_tok,
+                "class_value_per_1k_tokens": _per_1k_tokens(c_phi, c_tok),
+            }
+        )
+
     label_counts: dict[str, int] = {lbl: 0 for lbl in CREDIT_LABELS}
     segments_scored: list[dict[str, Any]] = []
     for i, seg in enumerate(ordered):
@@ -872,8 +1004,13 @@ def assign_marginal_credit(
             v_loo=v_loo[i],
             task_spec=spec,
         )
+        is_rep = is_rep_by_seg[i]
+        if (not is_rep) and label in ("novel_observation", "useful_correction", "justified_abstention"):
+            label = "repetition"
         label_counts[label] += 1
         phi = shapley_vals[i]
+        raw_phi = raw_player_shapley_vals[i]
+        ck = class_keys_by_seg[i]
         seg_tok = seg.total_cost_tokens
         segments_scored.append(
             {
@@ -881,11 +1018,16 @@ def assign_marginal_credit(
                 "order_index": seg.order_index,
                 "kind": seg.kind,
                 "canonical_key": seg.canonical_key,
+                "equivalence_class_id": ck,
+                "is_class_representative": is_rep,
+                "duplicate_within_class": not is_rep,
                 "label": label,
                 "v_j_solo": v_solo[i],
                 "v_j_seq": v_seq[i],
                 "v_j_loo": v_loo[i],
                 "phi_j": phi,
+                "quotient_attributable_reward": phi,
+                "raw_player_shapley_phi": raw_phi,
                 "total_cost_tokens": seg_tok,
                 "cost_proposal_tokens": seg.cost_proposal_tokens,
                 "cost_review_tokens": seg.cost_review_tokens,
@@ -907,6 +1049,11 @@ def assign_marginal_credit(
     payload: dict[str, Any] = {
         "schema": AG06_CREDIT_SCHEMA,
         "n_segments": n,
+        "n_equivalence_classes": n_classes,
+        "n_duplicate_segments_merged": n - n_classes,
+        "split_merge_invariant_shapley": True,
+        "sybil_vulnerability_detected_in_raw_shapley": sybil_vulnerability_detected,
+        "equivalence_classes": equivalence_classes_summary,
         "u_base": u_base,
         "u_noop": u_noop,
         "matched_noop_delta": matched_noop_delta,
@@ -933,6 +1080,8 @@ def assign_marginal_credit(
         "sum_v_loo": sum_v_loo,
         "non_additive_residual_loo": non_additive_residual_loo,
         "shapley_computed": shapley_computed,
+        "quotient_shapley_computed": quotient_shapley_computed,
+        "raw_player_shapley_computed": raw_player_shapley_computed,
         "shapley_efficiency_residual": shapley_efficiency_residual,
         "shapley_skip_reason": shapley_skip_reason,
         "unique_additive_credit_claimed": False,
@@ -1138,19 +1287,37 @@ def run_credit_assignment_fixtures() -> dict[str, Any]:
 
     f3_a = assign_marginal_credit({}, f3_order_a, f3_spec)
     f3_b = assign_marginal_credit({}, f3_order_b, f3_spec)
+    f3_no_dup = assign_marginal_credit({}, [f3_order_a[0], f3_order_a[2]], f3_spec)
     f3_syn = _interaction_pair(f3_a, "q1", "q2")
     f3_red = _interaction_pair(f3_a, "q1", "q1_dup")
     seq_a = {r["segment_id"]: r["v_j_seq"] for r in f3_a["segments_scored"]}
     seq_b = {r["segment_id"]: r["v_j_seq"] for r in f3_b["segments_scored"]}
     phi_a = {r["segment_id"]: r["phi_j"] for r in f3_a["segments_scored"]}
     phi_b = {r["segment_id"]: r["phi_j"] for r in f3_b["segments_scored"]}
+    raw_phi_a = {r["segment_id"]: r["raw_player_shapley_phi"] for r in f3_a["segments_scored"]}
+    cls_a = {c["equivalence_class_id"]: c["class_shapley_phi"] for c in f3_a["equivalence_classes"]}
+    cls_b = {c["equivalence_class_id"]: c["class_shapley_phi"] for c in f3_b["equivalence_classes"]}
+    cls_nd = {c["equivalence_class_id"]: c["class_shapley_phi"] for c in f3_no_dup["equivalence_classes"]}
     f3_ok = (
         f3_syn["interaction"] > 0.0
         and f3_syn["classification"] == "synergy"
         and f3_red["interaction"] < 0.0
         and f3_red["classification"] == "redundancy"
         and seq_a != seq_b
-        and all(abs((phi_a[k] or 0.0) - (phi_b[k] or 0.0)) <= INTERACTION_TOL for k in phi_a)
+        and f3_a["n_equivalence_classes"] == 2
+        and f3_a["n_duplicate_segments_merged"] == 1
+        and cls_a == cls_b == cls_nd
+        and phi_a["q1_dup"] == 0.0
+        and phi_a["q1"] == 1.5
+        and phi_a["q2"] == 1.5
+        and phi_b["q1"] == 0.0
+        and phi_b["q1_dup"] == 1.5
+        and phi_b["q2"] == 1.5
+        and f3_a["sybil_vulnerability_detected_in_raw_shapley"] is True
+        and abs((raw_phi_a["q1_dup"] or 0.0) - (2.0 / 3.0)) <= 1e-6
+        and f3_a["fully_charged_tokens"] > f3_no_dup["fully_charged_tokens"]
+        and (f3_a["token_normalized_value_per_1k_tokens"] or 0.0)
+        < (f3_no_dup["token_normalized_value_per_1k_tokens"] or 0.0)
         and f3_a["total_verified_value"] == 3.0
         and f3_a["cost_hw_ms_total"] is None
     )
@@ -1250,6 +1417,149 @@ def run_credit_assignment_fixtures() -> dict[str, Any]:
         and f6["is_strictly_additive"] is True
     )
 
+    # 7. Semantic split/merge & submodular clone-sybil invariance (incl. negative false repeat).
+    f7_single = [
+        ContributionSegment(
+            segment_id="claim_whole",
+            order_index=0,
+            kind="evidence_backed_claim",
+            text="Sensor calibration shifted by +4.2 mV after thermal cycle 7.",
+            canonical_key="claim:cal_shift_c7",
+            cost_proposal_tokens=90,
+            cost_review_tokens=30,
+            source_verified=True,
+            meta={"equivalence_group": "cal_shift_c7"},
+        ),
+    ]
+    f7_split = [
+        ContributionSegment(
+            segment_id=f"claim_frag_{idx}",
+            order_index=idx,
+            kind="evidence_backed_claim",
+            text=txt,
+            canonical_key=f"claim:cal_shift_c7_frag_{idx}",
+            cost_proposal_tokens=60,
+            cost_review_tokens=20,
+            cost_duplicate_tokens=0 if idx == 0 else 40,
+            source_verified=True,
+            meta={"equivalence_group": "cal_shift_c7"},
+        )
+        for idx, txt in enumerate(
+            (
+                "Thermal cycle 7 altered sensor calibration.",
+                "The calibration offset moved by +4.2 mV.",
+                "Restated: cycle 7 produced a +4.2 mV drift.",
+            )
+        )
+    ]
+    f7_s_rec = assign_marginal_credit({}, f7_single, {"default_claim_value": 1.0, "unidentifiable": False})
+    f7_sp_rec = assign_marginal_credit({}, f7_split, {"default_claim_value": 1.0, "unidentifiable": False})
+
+    # Redundant submodular game: U({A}) = U({B}) = U({A,B}) = 1.0.
+    # Raw player Shapley lets A steal 2/3 > 1/2 by cloning itself (+1/6 sybil profit)!
+    # Quotient-class Shapley locks C_A = 0.5 == C_B = 0.5 (0.0 sybil profit!).
+    f7_sub_spec = {"open_defects": {"d1": {"value": 1.0}}, "unidentifiable": False}
+    f7_alt_a = ContributionSegment(
+        segment_id="method_a",
+        order_index=0,
+        kind="correction",
+        text="Fix defect d1 via bound check A.",
+        canonical_key="correction:method_a",
+        cost_proposal_tokens=100,
+        cost_review_tokens=20,
+        repair_resolves_defect_ids=("d1",),
+        source_verified=True,
+    )
+    f7_alt_a_clone = ContributionSegment(
+        segment_id="method_a_clone",
+        order_index=1,
+        kind="correction",
+        text="Rephrased fix for defect d1 via bound check A.",
+        canonical_key="correction:method_a",
+        cost_proposal_tokens=100,
+        cost_review_tokens=20,
+        cost_duplicate_tokens=50,
+        repair_resolves_defect_ids=("d1",),
+        source_verified=True,
+    )
+    f7_alt_b = ContributionSegment(
+        segment_id="method_b",
+        order_index=2,
+        kind="correction",
+        text="Fix defect d1 via invariant guard B.",
+        canonical_key="correction:method_b",
+        cost_proposal_tokens=100,
+        cost_review_tokens=20,
+        repair_resolves_defect_ids=("d1",),
+        source_verified=True,
+    )
+    f7_sub_base = assign_marginal_credit({}, [f7_alt_a, f7_alt_b], f7_sub_spec)
+    f7_sub_sybil = assign_marginal_credit({}, [f7_alt_a, f7_alt_a_clone, f7_alt_b], f7_sub_spec)
+    raw_a_sum_sybil = next(
+        c["raw_player_shapley_sum_diagnostic"]
+        for c in f7_sub_sybil["equivalence_classes"]
+        if c["equivalence_class_id"] == "correction:correction:method_a"
+    )
+    q_a_sum_sybil = next(
+        c["class_shapley_phi"]
+        for c in f7_sub_sybil["equivalence_classes"]
+        if c["equivalence_class_id"] == "correction:correction:method_a"
+    )
+    raw_sybil_profit = _clean_zero(float(raw_a_sum_sybil or 0.0) - 0.5)
+    quotient_sybil_profit = _clean_zero(float(q_a_sum_sybil or 0.0) - 0.5)
+
+    # Repeated negative false claim preserves v_j_solo < 0 on every copy and negative class credit.
+    f7_neg_segs = [
+        ContributionSegment(
+            segment_id="ok_claim",
+            order_index=0,
+            kind="evidence_backed_claim",
+            text="Manifest sha matches archive.",
+            canonical_key="claim:ok_manifest",
+            cost_proposal_tokens=80,
+            source_verified=True,
+        ),
+        ContributionSegment(
+            segment_id="false_1",
+            order_index=1,
+            kind="evidence_backed_claim",
+            text="Wrong signature claim.",
+            canonical_key="claim:bad_sig",
+            cost_proposal_tokens=80,
+            source_verified=False,
+        ),
+        ContributionSegment(
+            segment_id="false_1_repeat",
+            order_index=2,
+            kind="evidence_backed_claim",
+            text="Same wrong signature claim, reworded.",
+            canonical_key="claim:bad_sig",
+            cost_proposal_tokens=80,
+            cost_duplicate_tokens=40,
+            source_verified=False,
+        ),
+    ]
+    f7_neg = assign_marginal_credit({}, f7_neg_segs, {"default_claim_value": 1.0, "unidentifiable": False})
+    f7_ok = (
+        f7_s_rec["total_verified_value"] == f7_sp_rec["total_verified_value"] == 1.0
+        and f7_sp_rec["n_equivalence_classes"] == 1
+        and f7_sp_rec["n_duplicate_segments_merged"] == 2
+        and f7_sp_rec["fully_charged_tokens"] > f7_s_rec["fully_charged_tokens"]
+        and (f7_sp_rec["token_normalized_value_per_1k_tokens"] or 0.0)
+        < (f7_s_rec["token_normalized_value_per_1k_tokens"] or 0.0)
+        and abs(raw_sybil_profit - (1.0 / 6.0)) <= 1e-6
+        and quotient_sybil_profit == 0.0
+        and _seg_by_id(f7_sub_sybil, "method_a_clone")["phi_j"] == 0.0
+        and f7_sub_sybil["fully_charged_tokens"] > f7_sub_base["fully_charged_tokens"]
+        and f7_sub_sybil["sybil_vulnerability_detected_in_raw_shapley"] is True
+        and f7_neg["n_negative_solo"] == 2
+        and f7_neg["total_verified_value"] == 0.0
+        and _seg_by_id(f7_neg, "false_1")["phi_j"] == -1.0
+        and _seg_by_id(f7_neg, "false_1_repeat")["phi_j"] == 0.0
+        and _seg_by_id(f7_neg, "false_1_repeat")["v_j_solo"] == -1.0
+        and f7_neg["full_eval"]["hard_gates"]["correctness_ok"] == "FAIL"
+    )
+
     fixtures = {
         "novel_and_repetition": {"passed": f1_ok, "receipt": f1},
         "prerequisite_synergy": {"passed": f2_ok, "receipt": f2},
@@ -1257,6 +1567,7 @@ def run_credit_assignment_fixtures() -> dict[str, Any]:
             "passed": f3_ok,
             "receipt": f3_a,
             "reversed_order_receipt": f3_b,
+            "no_duplicate_receipt": f3_no_dup,
         },
         "false_claim_preserved": {"passed": f4_ok, "receipt": f4},
         "justified_vs_unjustified_abstention": {
@@ -1265,6 +1576,14 @@ def run_credit_assignment_fixtures() -> dict[str, Any]:
             "unjustified_receipt": f5_unjust,
         },
         "shapley_cutoff_gt8": {"passed": f6_ok, "receipt": f6},
+        "split_merge_and_sybil_invariance": {
+            "passed": f7_ok,
+            "single_receipt": f7_s_rec,
+            "split_receipt": f7_sp_rec,
+            "submodular_base_receipt": f7_sub_base,
+            "submodular_sybil_receipt": f7_sub_sybil,
+            "repeated_negative_receipt": f7_neg,
+        },
     }
     all_passed = all(entry["passed"] for entry in fixtures.values())
     summary = {
@@ -1279,6 +1598,10 @@ def run_credit_assignment_fixtures() -> dict[str, Any]:
         "complementary_q_seq_order_a": seq_a,
         "complementary_q_seq_order_b": seq_b,
         "complementary_q_shapley": phi_a,
+        "complementary_q_raw_player_shapley_diagnostic": raw_phi_a,
+        "complementary_q_class_shapley": cls_a,
+        "submodular_raw_sybil_profit": raw_sybil_profit,
+        "submodular_quotient_sybil_profit": quotient_sybil_profit,
         "false_claim_v_solo": f4_false["v_j_solo"],
         "false_claim_net_value": f4["total_verified_value"],
         "justified_abstain_value": f5_j_row["v_j_solo"],

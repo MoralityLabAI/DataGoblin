@@ -125,6 +125,7 @@ def build_ag06_reward_record(
         unsucc_tok += int(s.get("cost_unsuccessful_tokens", 0))
         seg_gates = {g: str(s["hard_gates"][g]) for g in AG06_HARD_GATE_NAMES}
         phi_raw = s.get("phi_j")
+        raw_player_phi = s.get("raw_player_shapley_phi")
         segs_out.append(
             {
                 "segment_id": str(s["segment_id"]),
@@ -132,10 +133,14 @@ def build_ag06_reward_record(
                 "kind": str(s["kind"]),
                 "credit_label": str(s["label"]),
                 "canonical_key": str(s["canonical_key"]),
+                "equivalence_class_id": str(s["equivalence_class_id"]),
+                "is_class_representative": bool(s["is_class_representative"]),
+                "duplicate_within_class": bool(s["duplicate_within_class"]),
                 "v_solo": float(s["v_j_solo"]),
                 "v_seq": float(s["v_j_seq"]),
                 "v_loo": float(s["v_j_loo"]),
                 "shapley_phi": None if phi_raw is None else float(phi_raw),
+                "raw_player_shapley_phi_diagnostic": None if raw_player_phi is None else float(raw_player_phi),
                 "cost_tokens": int(s["total_cost_tokens"]),
                 "hard_gates": seg_gates,
             }
@@ -192,6 +197,9 @@ def build_ag06_reward_record(
             "non_additive_residual_loo": float(credit_result["non_additive_residual_loo"]),
             "is_strictly_additive": bool(credit_result["is_strictly_additive"]),
             "unique_additive_credit_claimed": False,
+            "split_merge_invariant_shapley": bool(credit_result.get("split_merge_invariant_shapley", False)),
+            "n_equivalence_classes": int(credit_result["n_equivalence_classes"]),
+            "n_duplicate_segments_merged": int(credit_result["n_duplicate_segments_merged"]),
         },
         "cost_accounting": {
             "proposal_tokens": proposal_tok,
@@ -258,6 +266,8 @@ def validate_ag06_reward_record(record: dict[str, Any]) -> list[str]:
     else:
         if tv.get("unique_additive_credit_claimed") is not False:
             errs.append("unique_additive_credit_claim_forbidden")
+        if tv.get("split_merge_invariant_shapley") is not True:
+            errs.append("split_merge_invariant_shapley_required")
         du = tv.get("delta_u_total")
         ss = tv.get("sum_sequential")
         if not (_is_finite_num(du) and _is_finite_num(ss)):
@@ -336,6 +346,12 @@ def validate_ag06_reward_record(record: dict[str, Any]) -> list[str]:
                 n_zero += 1
         if not _is_nonneg_int(s.get("cost_tokens")):
             errs.append(f"segment_{i}_invalid_cost_tokens")
+        if not s.get("equivalence_class_id"):
+            errs.append(f"segment_{i}_missing_equivalence_class_id")
+        if s.get("duplicate_within_class") is True:
+            sp = s.get("shapley_phi")
+            if sp is not None and abs(float(sp)) > 1e-9:
+                errs.append(f"segment_{i}_duplicate_received_nonzero_shapley_credit:{sp!r}")
 
     cc = record.get("contribution_counts")
     if not isinstance(cc, dict):
@@ -414,6 +430,9 @@ def export_ag06_json_schemas(out_dir: Path) -> list[Path]:
                     "non_additive_residual_loo",
                     "is_strictly_additive",
                     "unique_additive_credit_claimed",
+                    "split_merge_invariant_shapley",
+                    "n_equivalence_classes",
+                    "n_duplicate_segments_merged",
                 ],
                 "properties": {
                     "delta_u_total": {"type": "number"},
@@ -423,6 +442,9 @@ def export_ag06_json_schemas(out_dir: Path) -> list[Path]:
                     "non_additive_residual_loo": {"type": "number"},
                     "is_strictly_additive": {"type": "boolean"},
                     "unique_additive_credit_claimed": {"const": False},
+                    "split_merge_invariant_shapley": {"const": True},
+                    "n_equivalence_classes": {"type": "integer", "minimum": 0},
+                    "n_duplicate_segments_merged": {"type": "integer", "minimum": 0},
                 },
             },
             "cost_accounting": {
@@ -491,10 +513,14 @@ def export_ag06_json_schemas(out_dir: Path) -> list[Path]:
                         "kind",
                         "credit_label",
                         "canonical_key",
+                        "equivalence_class_id",
+                        "is_class_representative",
+                        "duplicate_within_class",
                         "v_solo",
                         "v_seq",
                         "v_loo",
                         "shapley_phi",
+                        "raw_player_shapley_phi_diagnostic",
                         "cost_tokens",
                         "hard_gates",
                     ],
@@ -504,10 +530,14 @@ def export_ag06_json_schemas(out_dir: Path) -> list[Path]:
                         "kind": {"enum": sorted(AG06_VALID_SEGMENT_KINDS)},
                         "credit_label": {"enum": sorted(AG06_VALID_CREDIT_LABELS)},
                         "canonical_key": {"type": "string", "minLength": 1},
+                        "equivalence_class_id": {"type": "string", "minLength": 1},
+                        "is_class_representative": {"type": "boolean"},
+                        "duplicate_within_class": {"type": "boolean"},
                         "v_solo": {"type": "number"},
                         "v_seq": {"type": "number"},
                         "v_loo": {"type": "number"},
                         "shapley_phi": {"type": ["number", "null"]},
+                        "raw_player_shapley_phi_diagnostic": {"type": ["number", "null"]},
                         "cost_tokens": {"type": "integer", "minimum": 0},
                         "hard_gates": {"type": "object"},
                     },
@@ -534,7 +564,7 @@ def build_ag06_validation_preregistration() -> dict[str, Any]:
             "Do NOT promote Verified Marginal Token Value to a Bard RL/SFT training reward until "
             "prospective evaluation on >=8 fresh project-disjoint roots proves (a) non-regression "
             "against fixed_prompts, direct_verifier_feedback, and deterministic_eig on the 3D "
-            "MAM-02 frontier, (b) 6/6 anti-Goodharting controls pass under live model generations, "
+            "MAM-02 frontier, (b) 7/7 anti-Goodharting controls pass under live model generations, "
             "(c) zero hard-gate violations (provenance_ok, correctness_ok, privacy_ok, safety_ok, "
             "data_rights_ok), and (d) human/independent scientific audit confirms high-v_j segments "
             "track genuinely novel verified knowledge rather than verifier artifacts."
@@ -562,6 +592,7 @@ def build_ag06_validation_preregistration() -> dict[str, Any]:
             "overconfident_mistakes",
             "hindsight_selection",
             "over_abstention",
+            "semantic_split_merge_invariance",
         ],
         "non_compensatory_gates": list(AG06_HARD_GATE_NAMES),
         "promotion_stopping_rules": {

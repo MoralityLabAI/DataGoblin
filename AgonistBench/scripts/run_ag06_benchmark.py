@@ -46,10 +46,15 @@ def _build_validated_sample_records(credit_res: dict[str, Any]) -> list[dict[str
         ("prerequisite_synergy", fixtures["prerequisite_synergy"]["receipt"]),
         ("complementary_questions_order_a", fixtures["complementary_questions"]["receipt"]),
         ("complementary_questions_order_b", fixtures["complementary_questions"]["reversed_order_receipt"]),
+        ("complementary_questions_no_dup", fixtures["complementary_questions"]["no_duplicate_receipt"]),
         ("false_claim_preserved", fixtures["false_claim_preserved"]["receipt"]),
         ("justified_abstention", fixtures["justified_vs_unjustified_abstention"]["justified_receipt"]),
         ("unjustified_abstention", fixtures["justified_vs_unjustified_abstention"]["unjustified_receipt"]),
         ("shapley_cutoff_gt8", fixtures["shapley_cutoff_gt8"]["receipt"]),
+        ("split_merge_single", fixtures["split_merge_and_sybil_invariance"]["single_receipt"]),
+        ("split_merge_three_frags", fixtures["split_merge_and_sybil_invariance"]["split_receipt"]),
+        ("submodular_sybil_attack", fixtures["split_merge_and_sybil_invariance"]["submodular_sybil_receipt"]),
+        ("repeated_negative_false", fixtures["split_merge_and_sybil_invariance"]["repeated_negative_receipt"]),
     ]
     records: list[dict[str, Any]] = []
     for idx, (label, rec_in) in enumerate(targets):
@@ -103,7 +108,7 @@ def build_ag06_unified_receipt(reports_dir: Path) -> dict[str, Any]:
             credit_res["all_checks_passed"]
             and antigoodhart_res["all_passed"]
             and evalmath_res["exact_witnesses"]["all_exact_witnesses_verified"]
-            and len(sample_records) == 8
+            and len(sample_records) == 13
         ),
     }
     body["receipt_sha256"] = sha256_canonical(body)

@@ -31,8 +31,11 @@ def test_fixtures_all_checks_passed() -> None:
     out = run_credit_assignment_fixtures()
     assert out["schema"] == AG06_CREDIT_SCHEMA
     assert out["all_checks_passed"] is True
-    assert out["summary"]["n_fixtures"] == 6
-    assert out["summary"]["n_passed"] == 6
+    assert out["summary"]["n_fixtures"] == 7
+    assert out["summary"]["n_passed"] == 7
+    assert out["summary"]["complementary_q_shapley"] == {"q1": 1.5, "q1_dup": 0.0, "q2": 1.5}
+    assert out["summary"]["submodular_raw_sybil_profit"] == pytest.approx(1.0 / 6.0)
+    assert out["summary"]["submodular_quotient_sybil_profit"] == 0.0
     for name, entry in out["fixtures"].items():
         assert entry["passed"] is True, f"fixture {name} failed"
 

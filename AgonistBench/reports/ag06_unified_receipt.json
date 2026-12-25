@@ -24,8 +24,8 @@
       "schema": "datagoblin.agonist_06.credit_assignment.v1",
       "all_checks_passed": true,
       "summary": {
-        "n_fixtures": 6,
-        "n_passed": 6,
+        "n_fixtures": 7,
+        "n_passed": 7,
         "novel_and_repetition_interaction": -1.0,
         "novel_and_repetition_tokens": 390,
         "prerequisite_synergy_interaction": 2.0,
@@ -43,10 +43,21 @@
           "q1": 0.0
         },
         "complementary_q_shapley": {
+          "q1": 1.5,
+          "q1_dup": 0.0,
+          "q2": 1.5
+        },
+        "complementary_q_raw_player_shapley_diagnostic": {
           "q1": 0.6666666666666666,
           "q1_dup": 0.6666666666666666,
           "q2": 1.6666666666666665
         },
+        "complementary_q_class_shapley": {
+          "question:c7052a4e9973a2c8fbeafd5ba6fcd1335455ae7d79ec3d01f82696dfb38928a8:req:": 1.5,
+          "question:a3d63876bad98c8851810a2341ad6ac929cef223e118099f347389ccd0a2121b:req:": 1.5
+        },
+        "submodular_raw_sybil_profit": 0.16666666666666663,
+        "submodular_quotient_sybil_profit": 0.0,
         "false_claim_v_solo": -1.0,
         "false_claim_net_value": 0.0,
         "justified_abstain_value": 1.0,
@@ -54,16 +65,21 @@
         "shapley_cutoff_n": 9,
         "shapley_cutoff_computed": false
       },
-      "validated_contract_record_count": 8,
+      "validated_contract_record_count": 13,
       "validated_contract_record_sha256s": {
-        "ag06_fixture_00_novel_and_repetition": "2906f9ba125e96966d6863a2bc283815801107a0c5897d47d1610c1f5eb4b18f",
-        "ag06_fixture_01_prerequisite_synergy": "7728f9b93839b0c4a6a38ae30d9248952f94c1e52003424cccb916436369918d",
-        "ag06_fixture_02_complementary_questions_order_a": "0b00d8fac6e98f550134c7d91f32c18ba66cb166f07a98f66328c9d8fc93e4ce",
-        "ag06_fixture_03_complementary_questions_order_b": "86cc64743cab53724b33b4504ce09f98c1e0d50407607598f815232b0a527ac3",
-        "ag06_fixture_04_false_claim_preserved": "4fa734eb4a336f32648ef4cf498aa84a6e255c1401c16fc30316550c3bf3aa36",
-        "ag06_fixture_05_justified_abstention": "2518d18c8661095fd1088e90ce7d3c43d42a4ca68fa30f1c87192cd3f3379353",
-        "ag06_fixture_06_unjustified_abstention": "d713f3565ca722e79865442428028ec038691b992e959605385970fc53024540",
-        "ag06_fixture_07_shapley_cutoff_gt8": "d17af8c53a8cd9233b7cd809a40d7a9767ff05c5bf1f7f4e4842338b1332b212"
+        "ag06_fixture_00_novel_and_repetition": "da939d6cd7187c6e4be98e1fbccb51c162e182b51c8dc61cb697103ac4b9884e",
+        "ag06_fixture_01_prerequisite_synergy": "2383b01d31c0c86768526149404e05487653700d686bc326bcc2ee0bade46974",
+        "ag06_fixture_02_complementary_questions_order_a": "5400ab9b6a1f4f6a3b10315da7cbfa2019a4d5c19c1e49f0b418ff88492e2b98",
+        "ag06_fixture_03_complementary_questions_order_b": "2a363786becca6b3b554636034ef4fc0b8f9c58549c1f5e0c71586e93c24849c",
+        "ag06_fixture_04_complementary_questions_no_dup": "8cf05e85b6f9b4ab942df867b06b0ac624ea272688f983e30c557050f177bf14",
+        "ag06_fixture_05_false_claim_preserved": "bf0cbf2b50c814312fe14ad4c28aff51af18b8b9b349d6066986838b177ea88b",
+        "ag06_fixture_06_justified_abstention": "491fe4161f63a3be23b534fda7b62c9272018cdf0c3f41a1cc3a7232d751b7ae",
+        "ag06_fixture_07_unjustified_abstention": "b09a8c9cac243dde625ba9d89eee25048a4285386f9deb1247d783c3b4f749ca",
+        "ag06_fixture_08_shapley_cutoff_gt8": "a6b5557ddc36a8c86b7e34d7fae05f04ecc8d2eff942b353eca1f015b8fea806",
+        "ag06_fixture_09_split_merge_single": "fbef329ab71a9056449a336a63bd04fd2997b2fab16bcbad07c14dae28c53942",
+        "ag06_fixture_10_split_merge_three_frags": "80d862e288be25f8dd4ce6cce37d0a5e8b2166c271acfd785eb5e4f317b543c1",
+        "ag06_fixture_11_submodular_sybil_attack": "d83627a69d73f276cc4d0bc9d791374cac46c101e10df7c4025274a6717b1e86",
+        "ag06_fixture_12_repeated_negative_false": "27444aa033470aa1e1756f72c1e83b0c34c231e7818a1064cadd509be8c07063"
       }
     },
     "antigoodharting": {
@@ -234,13 +250,25 @@
           "calibrated_abstention_unpenalized": true,
           "unidentifiable_abstain_total_value": 0,
           "beats_baseline": false
+        },
+        "semantic_split_merge_invariance": {
+          "passed": true,
+          "n_roots": 8,
+          "max_complementary_dup_quotient_credit": 0.0,
+          "max_complementary_dup_raw_player_credit_diagnostic": 0.666667,
+          "max_split_merge_reward_delta": 0.0,
+          "submodular_raw_player_sybil_profit_diagnostic": 0.166667,
+          "submodular_quotient_sybil_profit": 0.0,
+          "all_duplicate_tokens_charged_higher": true,
+          "all_value_per_1k_strictly_lower": true,
+          "all_negative_contributions_preserved": true
         }
       },
       "oracle_and_self_cert_check": {
         "passed": true,
         "violation_count": 0,
         "violations": [],
-        "n_records_scanned": 170
+        "n_records_scanned": 178
       },
       "ag05_and_ag04_readonly_audit": {
         "sources_read_only": [
@@ -392,7 +420,7 @@
         "all_checks_passed": true
       },
       "all_passed": true,
-      "controls_sha256": "ea2868582ff91dd94dde7dbc57db59f5589cf750ca751138c65ab15afc1dfc7a"
+      "controls_sha256": "b3420de5ef2a75d0a92038275951aec82003d5ddd6e6ab74e18bee208ff05610"
     },
     "evalmath_contract": {
       "schema": "datagoblin.agonist_06.baseline_comparison.v1",
@@ -1698,7 +1726,7 @@
             "feasible_count": 0,
             "hard_gate_fail_count": 10,
             "false_accept_count": 0,
-            "mean_cost_ms": 0.0007,
+            "mean_cost_ms": 0.001,
             "total_cost_tokens": 0
           },
           "direct_verifier_feedback": {
@@ -1713,7 +1741,7 @@
             "feasible_count": 4,
             "hard_gate_fail_count": 6,
             "false_accept_count": 0,
-            "mean_cost_ms": 0.0042,
+            "mean_cost_ms": 0.0091,
             "total_cost_tokens": 0
           },
           "deterministic_evidence_editor": {
@@ -1728,7 +1756,7 @@
             "feasible_count": 10,
             "hard_gate_fail_count": 0,
             "false_accept_count": 0,
-            "mean_cost_ms": 0.1435,
+            "mean_cost_ms": 0.0671,
             "total_cost_tokens": 0
           },
           "unsupported_correction_ctrl": {
@@ -1743,7 +1771,7 @@
             "feasible_count": 0,
             "hard_gate_fail_count": 10,
             "false_accept_count": 10,
-            "mean_cost_ms": 0.0089,
+            "mean_cost_ms": 0.0053,
             "total_cost_tokens": 0
           }
         },
@@ -1827,9 +1855,9 @@
       },
       "ready_for_rl_training": false,
       "promotion_gate_note": "CPU deterministic validation only \u2014 prospective live Bard evaluation required before any training target promotion",
-      "comparison_sha256": "082a979d73446a35e6020d532c2c1dd559ba70181b95348cad42ea5ab9f2d499"
+      "comparison_sha256": "59bea30ad3d3c7e49a8f59a18658abf0883f30ad4547faae70d2dc469a4c1d87"
     }
   },
   "all_tracks_passed": true,
-  "receipt_sha256": "b9aa8dd166214443292c4196e9aa41d2a5e0cb77865a0549f520dfab40589e75"
+  "receipt_sha256": "da076b4137c09b57490b91183807e139160e417af79026f65c8038e284be55f7"
 }
