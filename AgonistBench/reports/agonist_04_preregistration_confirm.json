@@ -1,0 +1,43 @@
+{
+  "schema": "datagoblin.agonist_04.preregistration.v1",
+  "arms": [
+    "fixed_prompt",
+    "generic_critique",
+    "dataogre_v4_catalyst",
+    "agonist_v2_catalyst"
+  ],
+  "primary_contrasts": [
+    "agonist_v2_catalyst_vs_fixed_prompt",
+    "agonist_v2_catalyst_vs_generic_critique",
+    "dataogre_v4_catalyst_vs_fixed_prompt",
+    "dataogre_v4_catalyst_vs_generic_critique"
+  ],
+  "target_model": "PrimeIntellect/INTELLECT-4-free",
+  "catalyst_uris": {
+    "dataogre_v4_catalyst": "tinker://76e07f36-507e-528d-8ec3-82eb2cbea3b0:train:0/sampler_weights/data-ogre-04-west-r32-final",
+    "agonist_v2_catalyst": "tinker://79a132a1-d8f9-5a15-beef-47b45ce4e132:train:0/sampler_weights/agonist-v2-raw-inky-r16-s20261223"
+  },
+  "compact_tier_disclosure": "Inkling-2-Mini parameter count is undisclosed by Tinker; compact refers to specialist LoRA tier relative to frontier reasoning target INTELLECT-4-free.",
+  "budget": {
+    "combined_token_budget_per_root": 12288,
+    "target_max_tokens": 4096,
+    "catalyst_max_tokens": 220,
+    "repair_budget_reserve": 4300,
+    "max_corrections": 1,
+    "charge_all_catalyst_and_failed_tokens": true,
+    "share_pass1_fixed_and_generic": true
+  },
+  "panel_counts": {
+    "dev": 12,
+    "confirmation": 36,
+    "confirmation_projects": 6
+  },
+  "hashes": {
+    "panel_sha256": "345d58f593dc17a30cf871feacdbcefd2c0b0d2cc4f982e1ea9712cc8a9d7059",
+    "verifier_sha256": "d5586974b5ed0c9999f3d2ca6e0e9133ee51a638360e90bb8cde25135d7c39c1",
+    "prompt_builder_sha256": "502f29aaf2f059021a767f602211dd56cabb8af784154d41044ece595f732717",
+    "generic_critique_sha256": "9b3ac457140bd805c4e7464d551dbfb2da1b13db3632f946ad3945f65f240b5f"
+  },
+  "multiplicity": "holm_bonferroni_fwer_0.05_plus_exact_6proj_signflip",
+  "practical_effect_threshold_pp": 5.0
+}
