@@ -1,0 +1,113 @@
+{
+  "schema": "QWEN-GIMME-01/experiment_manifest/v2",
+  "experiment_id": "QWEN-GIMME-01",
+  "status": "PREPARED_FOR_COLAB_TPU_V5E",
+  "primary_execution_target": "google_colab_tpu_v5e_1",
+  "primary_profile": "0.8b_24l",
+  "secondary_scaleup_profile": "4b_32l",
+  "paid_execution_authorized": false,
+  "requires_patrick_approval": true,
+  "proposed_architecture_status": "HYPOTHESIS_NOT_ESTABLISHED_WINNER",
+  "low_bit_conversion_scope": "EXCLUDED_SEPARATE_SUBSEQUENT_EXPERIMENT",
+  "cross_references": {
+    "bet_lsa_proposal": {
+      "repo": "MoralityLabAI/DataGoblin",
+      "commit": "a0a78257d4ee41b3e0b8d55114c2f6358c2a6ae8",
+      "path": "Bet/NESTED_LSA_BPD_TOURNAMENT.md",
+      "url": "https://github.com/MoralityLabAI/DataGoblin/blob/a0a78257d4ee41b3e0b8d55114c2f6358c2a6ae8/Bet/NESTED_LSA_BPD_TOURNAMENT.md"
+    },
+    "bpd_mature_prereg_pr438": {
+      "repo": "MoralityLabAI/BPD",
+      "pr": 438,
+      "commit": "1967a174",
+      "protocol_path": "research/bpd_mature_prereg_01/PROTOCOL.md",
+      "url": "https://github.com/MoralityLabAI/BPD/pull/438"
+    },
+    "bpd_tgr03": {
+      "repo": "MoralityLabAI/BPD",
+      "pr": 438,
+      "commit": "1967a174",
+      "report_path": "research/bpd_mature_prereg_01/tgr03_tight_bounds/REPORT_TGR03.md"
+    },
+    "qwen35_08b_config_primary": {
+      "repo": "Qwen/Qwen3.5-0.8B",
+      "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+      "config_sha256": "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/2fc06364715b967f1860aea9cf38778875588b17/config.json"
+    },
+    "qwen35_4b_config_scaleup": {
+      "repo": "Qwen/Qwen3.5-4B",
+      "revision": "c7429d5a8ed57f4a9cfdaf1af76a8943eba0ae97",
+      "config_sha256": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-4B/blob/c7429d5a8ed57f4a9cfdaf1af76a8943eba0ae97/config.json"
+    }
+  },
+  "arms": {
+    "Q0": {
+      "role": "stock_control",
+      "profile": "0.8b_24l",
+      "lsa_word": "P4 A4 B4 M4 C8",
+      "d_in": 1,
+      "d_out": 1,
+      "physical_blocks": 24,
+      "logical_visits": 24,
+      "linear_visits": 18,
+      "full_visits": 6,
+      "metacoda_exit_visits": [15],
+      "unique_parameters": 752393024,
+      "activated_visit_parameters": 752393024
+    },
+    "Q1": {
+      "role": "flat_matched_control",
+      "profile": "0.8b_24l",
+      "lsa_word": "P4 A4^4 B4^2 M4^2 C8",
+      "d_in": 2,
+      "d_out": 2,
+      "physical_blocks": 24,
+      "logical_visits": 44,
+      "linear_visits": 33,
+      "full_visits": 11,
+      "metacoda_exit_visits": [31, 35],
+      "unique_parameters": 752393024,
+      "activated_visit_parameters": 1167486624
+    },
+    "Q2": {
+      "role": "nested_candidate",
+      "profile": "0.8b_24l",
+      "lsa_word": "P4 ((A4)^2 B4 M4)^2 C8",
+      "d_in": 2,
+      "d_out": 2,
+      "physical_blocks": 24,
+      "logical_visits": 44,
+      "linear_visits": 33,
+      "full_visits": 11,
+      "metacoda_exit_visits": [19, 35],
+      "unique_parameters": 752393024,
+      "activated_visit_parameters": 1167486624
+    }
+  },
+  "sft_protocol": {
+    "tranche_forward_positions_per_arm": 10000384,
+    "equalized_supervised_tokens_per_arm": 2803504,
+    "seq_len": 1024,
+    "micro_batch_size": 4,
+    "grad_accum": 8,
+    "effective_batch_tokens": 32768,
+    "optimizer": "KahanBF16AdamW (10 B/param -> 7.01 GiB static HBM, tensor LR/step for 1x XLA compile) + xla_chunk_gated_delta_rule (6-step nilpotent MXU inverse) + static chunked CE (128) + XLA per-visit grad ckpt",
+    "learning_rate": 2.0e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.05,
+    "seed": 20261223,
+    "hard_tpu_hours_ceiling": 10.0,
+    "expected_tpu_v5e_hours": 2.18,
+    "conservative_tpu_v5e_hours": 4.74,
+    "bpd_diagnostic_mode": "read_only_detachable_zero_steering"
+  },
+  "colab_notebook": "QWEN_GIMME_01_Colab_TPUv5.ipynb",
+  "colab_launcher": "run_colab_tpu.sh",
+  "sealed_confirmation_split": {
+    "split": "confirm_sealed",
+    "seed_range": [64001, 64128],
+    "sealed": true
+  }
+}

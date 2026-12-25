@@ -1,0 +1,95 @@
+{
+  "schema": "QWEN-GIMME-01/tpu_v5e_estimate/v1",
+  "target_hardware": "Google Colab TPU v5e-1 (1 chip, 16 GB / 15.7 GiB usable HBM, 197 TFLOPS BF16 MXU)",
+  "target_model": "Qwen/Qwen3.5-0.8B@2fc06364715b967f1860aea9cf38778875588b17",
+  "profile": "0.8b_24l",
+  "hard_tpu_hours_ceiling": 10.0,
+  "parameters": {
+    "text_unique_parameters": 752393024,
+    "q0_activated_visit_parameters": 752393024,
+    "q1_q2_activated_visit_parameters": 1167486624,
+    "q1_q2_decoder_visit_ratio": 1.8333,
+    "q1_q2_total_param_ratio": 1.5517
+  },
+  "hbm_budget_gib": {
+    "usable_hbm_gib": 15.7,
+    "kahan_bf16_adamw_recommended": {
+      "static_weights_grads_comp_moments_10b_per_param": 7.01,
+      "activation_checkpoints_q0_24v_bs4_s1024": 0.19,
+      "activation_checkpoints_q1q2_44v_bs4_s1024": 0.34,
+      "single_layer_recompute_plus_static_chunked_ce_128_plus_xla_workspace": 3.65,
+      "estimated_peak_training_q0_gib": 10.85,
+      "estimated_peak_training_q1q2_gib": 11.0,
+      "headroom_gib": 4.7
+    },
+    "fp32_adamw_alternative_micro_bs2": {
+      "static_fp32_weights_grads_moments_16b_per_param": 11.21,
+      "estimated_peak_training_q1q2_gib": 13.5,
+      "headroom_gib": 2.2
+    },
+    "inference_bf16_static_visit_cache_max_len_1024": {
+      "bf16_text_weights_gib": 1.4,
+      "q0_24_slot_cache_mib": 30.8,
+      "q1q2_44_slot_cache_mib": 56.6,
+      "estimated_peak_inference_gib": 2.1
+    }
+  },
+  "compute_flops_per_arm_10m_positions_with_ckpt": {
+    "forward_positions": 10000384,
+    "equalized_supervised_tokens": 2803504,
+    "optimizer_steps_at_32768_tok": 305,
+    "q0_24v_flops": 6.019e+16,
+    "q1_44v_flops": 9.340e+16,
+    "q2_44v_flops": 9.340e+16
+  },
+  "itemized_tpu_v5e_hours": [
+    {
+      "stage": "1. Preflight pytest + stage & SHA-256 verify Qwen3.5-0.8B (1.77 GB) + 10M data pack (7.49 MB)",
+      "expected_hours_25pct_mfu": 0.05,
+      "conservative_hours_10pct_mfu": 0.05
+    },
+    {
+      "stage": "2. Phase G_INF: inference-only qualification gate on real 0.8B weights (incl. first XLA compile)",
+      "expected_hours_25pct_mfu": 0.06,
+      "conservative_hours_10pct_mfu": 0.08
+    },
+    {
+      "stage": "3. Short 3-arm TPU smoke test (4 steps/arm + 16-item mini-eval; fail-closed)",
+      "expected_hours_25pct_mfu": 0.08,
+      "conservative_hours_10pct_mfu": 0.12
+    },
+    {
+      "stage": "4. Matched 10M SFT — Q0 (24 visits, 305 steps, 6.02e16 FLOPs + XLA compile)",
+      "expected_hours_25pct_mfu": 0.37,
+      "conservative_hours_10pct_mfu": 0.88
+    },
+    {
+      "stage": "5. Matched 10M SFT — Q1 (44 visits, 305 steps, 9.34e16 FLOPs + XLA compile)",
+      "expected_hours_25pct_mfu": 0.57,
+      "conservative_hours_10pct_mfu": 1.35
+    },
+    {
+      "stage": "6. Matched 10M SFT — Q2 (44 visits, 305 steps, 9.34e16 FLOPs + XLA compile)",
+      "expected_hours_25pct_mfu": 0.57,
+      "conservative_hours_10pct_mfu": 1.35
+    },
+    {
+      "stage": "7. Disaggregated evaluation across all 3 arms (dev, heldout, retention, nats/B; static buckets)",
+      "expected_hours_25pct_mfu": 0.42,
+      "conservative_hours_10pct_mfu": 0.85
+    },
+    {
+      "stage": "8. Bank 3 x 1.50 GB BF16 checkpoints to Drive + report + SHA256SUMS.json",
+      "expected_hours_25pct_mfu": 0.06,
+      "conservative_hours_10pct_mfu": 0.06
+    }
+  ],
+  "totals": {
+    "expected_tpu_v5e_hours": 2.18,
+    "expected_minutes": 131,
+    "margin_under_10h_ceiling_expected": 7.82,
+    "conservative_tpu_v5e_hours": 4.74,
+    "conservative_minutes": 284,
+    "margin_under_10h_ceiling_conservative": 5.26
+  }
+}
