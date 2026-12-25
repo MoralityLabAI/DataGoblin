@@ -9,7 +9,7 @@
 1. **Phase A (Blinded 5-arm replication, fresh `n=60` confirmation across `6` disjoint projects, frozen `DataOrc v3`):**
    - `dense_gemma768` replicated the retrieval gain cleanly with **zero arm labels in model-visible prompts**, **zero post-gate leaks**, and **zero duplicates**: **73.3%** (`44/60`) task completion vs **53.3%** (`32/60`) for `tfidf` (**+20.0 pp**, `13W/1L/46T`, 95% project-clustered CI **[+6.67, +36.67] pp**, Holm-Bonferroni **`p_holm=0.0000`**, passes `>=5 pp` threshold) and **-66.7% fewer false acceptances** (`7` vs `21`).
    - `dense_plus_uce_annot` reduced false acceptances further (`4` vs `7`, **6.7%** vs **11.7%**) and raised attempt-1 accuracy (`66.7%` vs `51.7%`), but **did not beat `dense_gemma768` on final completion** (`66.7%` vs `73.3%`, `-6.7 pp`, `p_holm=0.3688`) and tied the size-matched neutral control (`66.7%` vs `66.7%`, `p_holm=1.0`). Two disclosed confounds explain the padded-arm result: extra prompt tokens starved the `1,200`-token repair budget (`0` repairs attempted vs `13/29` useful repairs on `dense_gemma768`), and `"0" * pad_needed` digit padding tokenized ~1 token/digit under Nanbeige BPE (`1,895.3` vs `1,198.5` tok/root).
-   - **Critical disclosure (`incumbent` oracle-order bug):** The `incumbent` arm scored `100.0%` (`48/48` retrieval@3, `60/60` final) solely because `enforce_deterministic_access_gate` sorted eligible docs by `doc_id`, placing gold `-c1`/`-c2` ahead of `-x1..-x5`. That contrast is **invalidated**. Label-independent `sha256('neutral-inc|' + doc_id)` retrieval-only scores **`4/48` (`8.3%`, recall `0.4062`, MRR `0.5243`)** on confirmation and **`7/30` (`23.3%`, recall `0.5000`, MRR `0.4556`)** on dev. A ready-to-run downstream amendment script is prepared outside the repo (deferred due to local GPU queue contention).
+   - **Neutral `incumbent` amendment completed (replacing invalidated `doc_id`-sort `100.0%`):** The original `incumbent` arm scored `100.0%` (`48/48` retrieval@3, `60/60` final) solely because `enforce_deterministic_access_gate` sorted eligible docs by `doc_id`, placing gold `-c1`/`-c2` ahead of `-x1..-x5`. That contrast is **invalidated**. Re-running frozen `DataOrc v3` under label-independent `sha256('neutral-inc|' + doc_id)` ordering (`agonist_uce_02_incumbent_neutral_amendment.json`, `0` gate/dup leaks) scored **`8.3%` (`4/48`)** retrieval@3 and **`25.0%` (`15/60`, `12/12` abstain + `3/48` non-abstain, `fa=23`)** on confirmation, and **`23.3%` (`7/30`)** / **`36.1%` (`13/36`)** on dev. `dense_gemma768` beats the corrected neutral `incumbent` by **`+48.3 pp`** (`31W/2L/27T`, 95% cluster CI **`[+31.67, +58.33] pp`**, **`p_holm=0.0000`**).
 2. **Phase B (BPD vs cheap failure predictors, strict `train=60 -> cal=30 -> dev=36 -> ONCE confirmation=60`, read-only):**
    - Non-ceiling error rate on confirmation: **`48.3%` (`29/60`)**, coverage `1.0`. **`Theta-200M` NPU replay was skipped** (avoiding a losing `3.48 s/window` configuration).
    - **`evidence_packet_features` won** (**Brier `0.19184`, AUROC `0.7887`, ECE `0.10190`, `+0.092 ms`**). `bpd_scalars` (`+0.332 ms`, `10,467x` faster than `Theta-200M`) beat `constant_rate` (`ΔBrier=-0.03334`, `ΔAUROC=+0.1663`) and `margin_plus_bpd` beat `logit_margin` on Brier (`ΔBrier=-0.02770`, CI `[-0.04285, -0.00894]`), but neither beat `evidence_packet_features` (`margin_plus_bpd` `ΔBrier=+0.01513`, `ΔAUROC=-0.0701`, both CIs crossing 0). **Verdict: `inconclusive_retain_simpler_baseline`.**
@@ -45,6 +45,7 @@ Frozen decoding settings: `temperature=0.0`, `max_new_tokens=160`, `repair_limit
 - [`agonist_uce_02_eval_receipt.json`](./agonist_uce_02_eval_receipt.json)
 - [`agonist_uce_02_per_root_confirmation.json`](./agonist_uce_02_per_root_confirmation.json)
 - [`agonist_uce_02_neutral_incumbent_retrieval.json`](./agonist_uce_02_neutral_incumbent_retrieval.json)
+- [`agonist_uce_02_incumbent_neutral_amendment.json`](./agonist_uce_02_incumbent_neutral_amendment.json) *(completed downstream neutral `sha256` amendment; `wall=1,398.98 s`)*
 - [`agonist_uce_02_bpd_observer_receipt.json`](./agonist_uce_02_bpd_observer_receipt.json)
 - [`agonist_uce_02_harvest_admission_receipt.json`](./agonist_uce_02_harvest_admission_receipt.json)
 - [`agonist_uce_02_helium_tracker_receipt.json`](./agonist_uce_02_helium_tracker_receipt.json)
@@ -76,6 +77,7 @@ Disjoint panel (`186` roots, `proj_h01_hydrography`..`proj_h18_glaciology`, zero
 | Arm | Attempt-1 | Final Complete | Mean Prog | False Accept | Correct Abstain | Useful Repairs | Tok/Root (Prompt) | Verified/10K Tok | Sup Tok/hr | e2e p50 / p95 (ms) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `incumbent` *(INVALIDATED)* | 73.3% | 100.0% (60/60) | 1.0000 | 0 (0.0%) | 12/12 | 16/16 (100.0%) | 799.4 (595.3) | 12.509 | 8,613.4 | 7,519.85 / 10,033.35 |
+| `incumbent_neutral_sha256` *(amendment)* | 23.3% | **25.0% (15/60)** | 0.3925 | 23 (38.3%) | 12/12 | 1/46 (2.2%) | 1,108.1 (593.4) | 2.256 | 778.2* | 13,997.80 / 22,022.38* |
 | `tfidf` | 48.3% | 53.3% (32/60) | 0.6392 | 21 (35.0%) | 12/12 | 3/31 (9.7%) | 1,041.3 (649.8) | 5.122 | 3,555.4 | 7,640.58 / 10,237.35 |
 | `dense_gemma768` | 51.7% | **73.3% (44/60)** | **0.8042** | 7 (11.7%) | 12/12 | **13/29 (44.8%)** | **1,006.6 (642.9)** | **7.285** | 5,452.3 | 8,044.87 / 10,669.41 |
 | `dense_plus_uce_annot` | **66.7%** | 66.7% (40/60) | 0.6992 | **4 (6.7%)** | 12/12 | 0/0 *(starved)* | 1,198.5 (1,170.6) | 5.563 | **5,529.5** | 7,807.40 / 10,673.07 |
@@ -86,7 +88,7 @@ Disjoint panel (`186` roots, `proj_h01_hydrography`..`proj_h18_glaciology`, zero
 | Arm | All-Gold@3 (Recall / MRR) | Attempt-1 | Final Complete | False Accept | Correct Abstain | Useful Repairs | Tok/Root (Prompt) | e2e p95 (ms) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `incumbent` *(INVALIDATED)* | 100.0% (1.0000 / 1.0000) | 61.1% | 100.0% (36/36) | 0 (0.0%) | 6/6 | 14/14 | 880.6 (597.2) | 10,182.64 |
-| `incumbent_neutral_sha256` *(ret-only)* | **23.3% (0.5000 / 0.4556)** | — | — | — | — | — | — | — |
+| `incumbent_neutral_sha256` *(amendment)* | **23.3% (0.5000 / 0.4556)** | 30.6% | **36.1% (13/36)** | 12 (33.3%) | 6/6 | 2/25 | 1,061.4 (592.8) | 23,331.74* |
 | `tfidf` | 46.7% (0.7167 / 0.5667) | 38.9% | 55.6% (20/36) | 12 (33.3%) | 6/6 | 6/22 | 1,107.7 (650.8) | 10,227.69 |
 | `dense_gemma768` | **56.7% (0.7833 / 0.7500)** | 36.1% | **58.3% (21/36)** | 6 (16.7%) | 6/6 | **8/23** | 1,119.7 (646.9) | 13,846.14 |
 | `dense_plus_uce_annot` | 56.7% (0.7833 / 0.7500) | **50.0%** | 50.0% (18/36) | **3 (8.3%)** | 5/6 | 0/0 | 1,197.4 (1,171.9) | 12,863.15 |
@@ -96,15 +98,18 @@ Disjoint panel (`186` roots, `proj_h01_hydrography`..`proj_h18_glaciology`, zero
 
 | Contrast | Δ Completion | 95% Cluster CI | W/L/T | `p_raw` | `p_holm` (thr) | Reject Null? | Status |
 |---|---:|---:|---:|---:|---:|---|---|
+| `dense_gemma768` vs `incumbent_neutral_sha256` *(corrected)* | **+48.3 pp** | **[+31.67, +58.33] pp** | 31/2/27 | 0.0000 | **0.0000** (0.01250) | **Yes** | **Valid win (`>=5 pp`)** |
 | `dense_gemma768` vs `tfidf` | **+20.0 pp** | **[+6.67, +36.67] pp** | 13/1/46 | 0.0000 | **0.0000** (0.01667) | **Yes** | **Valid win (`>=5 pp`)** |
 | `dense_plus_uce_annot` vs `dense_gemma768` | -6.7 pp | [-16.67, 0.0] pp | 0/4/56 | 0.1844 | 0.3688 (0.02500) | No | Confounded by repair starvation |
 | `dense_plus_uce_annot` vs `dense_plus_size_match_ctrl` | 0.0 pp | [-10.0, +10.0] pp | 3/3/54 | 1.0000 | 1.0000 (0.05000) | No | Confounded by BPE digit pad |
-| `dense_gemma768` vs `incumbent` | -26.7 pp | [-36.67, -18.33] pp | 0/16/44 | 0.0000 | 0.0000 (0.01250) | Yes | **INVALIDATED (`doc_id` oracle sort)** |
+| `dense_gemma768` vs `incumbent` *(original doc_id-sort)* | -26.7 pp | [-36.67, -18.33] pp | 0/16/44 | 0.0000 | 0.0000 (0.01250) | Yes | **INVALIDATED (`doc_id` oracle sort)** |
+
+*Shared-GPU timing note (`*`):* `incumbent_neutral_sha256` ran concurrently with `dg-sft-verified-ctrl` under VRAMorama lease `ad8fcfc3` (`8,000 MiB`), so its `e2e p50/p95` and `sup_tok/hr` reflect shared GPU throughput rather than isolated latency. Exploratory `tfidf` vs `incumbent_neutral_sha256`: **`+28.3 pp`** (`19W/2L/39T`, 95% cluster CI `[+13.33, +41.67] pp`, `p_raw=0.0002`).
 
 ### Key Disclosures & Domain Classification
 
 - **Domain macro-F1 (separate from retrieval):** `1.0` for all three (`tfidf`, `dense_gemma768`, `uce_continuous`) on both `dev` and `confirmation` — fresh domain vocabulary was linearly separable, so macro-F1 did not differentiate encoders here.
-- **`incumbent` bug (`uce02_curation_panel.py:537`):** `enforce_deterministic_access_gate` returned candidates sorted by `doc_id`, placing gold `-c1`/`-c2` before distractors `-x1..-x5`. The corrected label-independent order `sha256('neutral-inc|' + doc_id)` yields only `4/48` (`8.3%`) retrieval@3 on confirmation (`7/30`, `23.3%` on dev).
+- **`incumbent` bug & amendment (`uce02_curation_panel.py:537`):** `enforce_deterministic_access_gate` returned candidates sorted by `doc_id`, placing gold `-c1`/`-c2` before distractors `-x1..-x5`. The corrected label-independent order `sha256('neutral-inc|' + doc_id)` yields `4/48` (`8.3%`) retrieval@3 / **`15/60` (`25.0%`)** downstream completion on confirmation (`7/30`, `23.3%` / `13/36`, `36.1%` on dev; `0` gate/dup leaks; see [`agonist_uce_02_incumbent_neutral_amendment.json`](./agonist_uce_02_incumbent_neutral_amendment.json)).
 - **Padding & repair-budget confounds (`uce02_curation_panel.py:578-613`):** Rendered header `hdr` was matched in byte length via `"0" * pad_needed`, but (a) internal `packet_chars` bookkeeping differed by `max_size_ctrl_char_delta=176` across metadata fields (`mean_packet_chars` `1,733.4` vs `1,602.8`), (b) Nanbeige BPE split `"0" * pad_needed` ~1 token/digit (`1,864.1` vs `1,170.6` prompt tok/root, inflating `e2e_p95` to `18,150.58 ms`), and (c) both padded arms hit the `1,200`-token ceiling before repair, allowing **`0` repairs** vs **`13/29` (`44.8%`)** useful repairs on `dense_gemma768`. Note that both padded arms gained **`+15.0 pp` at Attempt-1** (`66.7%` vs `51.7%`), suggesting part of that shift comes from prompt-length/formatting rather than concept semantics alone, while UCE annotations showed a lower false-accept rate (`4` vs `7` confirm, `3` vs `11` dev).
 
 ---
@@ -178,9 +183,9 @@ Tracked `10` completed Distillfall runs (`local-agy://eb2e8960-f6f3-472b-bc6d-eb
 
 ## 6. CompactificationBench Handoff, Blockers & Recommendation
 
-- **CompactificationBench v1.0 handoff:** [`agonist_uce_02_compactification_handoff.json`](./agonist_uce_02_compactification_handoff.json) records measured hardware (`NVIDIA GeForce RTX 5080 Laptop GPU`, `16,780,361,728` B, CUDA `12.8`), `peak_allocated_gpu_bytes=7,570,194,432`, `host_rss_bytes=994,154,905`, retrieval/observer/annotation native gates, and explicitly lists **`10` unmeasured fields** in `missing_fields_not_invented` (e.g., BF16 base checkpoint digest, `zstd -19` symbolic ledger, matched PTQ/KL/scratch baselines, batched decode tok/s, Track B/C/D sentinels, Pareto verdict). The invalidated `doc_id`-sorted `incumbent` value is explicitly flagged alongside the neutral `sha256` retrieval-only rate (`0.0833`).
+- **CompactificationBench v1.0 handoff:** [`agonist_uce_02_compactification_handoff.json`](./agonist_uce_02_compactification_handoff.json) records measured hardware (`NVIDIA GeForce RTX 5080 Laptop GPU`, `16,780,361,728` B, CUDA `12.8`), `peak_allocated_gpu_bytes=7,570,194,432`, `host_rss_bytes=994,154,905`, retrieval/observer/annotation native gates, and explicitly lists **`10` unmeasured fields** in `missing_fields_not_invented` (e.g., BF16 base checkpoint digest, `zstd -19` symbolic ledger, matched PTQ/KL/scratch baselines, batched decode tok/s, Track B/C/D sentinels, Pareto verdict). Both the invalidated `doc_id`-sorted `incumbent` value and the completed neutral `sha256` amendment (`ret@3=0.0833`, `task_complete=0.25`, `dense_gemma768` `+48.33 pp`) are recorded explicitly.
 - **Remaining blockers:**
-  1. Neutral `sha256` `incumbent` downstream worker eval is deferred (`run_incumbent_neutral_amendment.py` ready out-of-repo; run once GPU queue clears).
+  1. *(Resolved)* Neutral `sha256` `incumbent` downstream worker eval completed under VRAMorama lease `ad8fcfc3` (`agonist_uce_02_incumbent_neutral_amendment.json`).
   2. Next confirmation for UCE annotation-only vs neutral size control must use **token-matched English filler words** under the worker's exact tokenizer **and** raise/reserve repair-budget headroom (e.g., `2,048` tok) so padded arms are not starved of repairs.
   3. `Inky-Agon-Auto` SFT/DPO remains unlaunched (`auto_launch_sft=false`) pending explicit user authorization and completion of `task-1983`/`task-1996`.
 - **Recommendation:**

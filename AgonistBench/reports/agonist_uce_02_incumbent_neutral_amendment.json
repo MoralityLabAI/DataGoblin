@@ -1,0 +1,4950 @@
+{
+  "schema": "datagoblin.agonist_uce_02.incumbent_neutral_amendment.v1",
+  "captured_utc": "2026-12-25T02:35:43Z",
+  "reason": "Original incumbent used doc_id-sorted order (-c1/-c2 before -x1..-x5), an accidental 100% oracle-order leak; replaced with label-independent sha256('neutral-inc|'+doc_id) ordering.",
+  "latency_note": "Executed concurrently with dg-sft-verified-ctrl under VRAMorama lease ad8fcfc3 (8,000 MiB); e2e latency & sup_tok/hr reflect shared GPU, unlike isolated eval_receipt arms.",
+  "post_gate_ineligible_leaked_total": 0,
+  "dup_leaked_total": 0,
+  "wall_s": 1398.98,
+  "summaries": {
+    "dev": {
+      "n_roots": 36,
+      "retrieval": {
+        "n_non_abstain": 30,
+        "exact_all_gold_in_top3": 0.2333,
+        "mean_gold_recall_at_3": 0.5,
+        "mrr": 0.4556,
+        "post_gate_ineligible_leaked": 0,
+        "dup_leaked": 0,
+        "rank_p50_ms": 0.01,
+        "rank_p95_ms": 0.01,
+        "embed_p50_ms": 0.0,
+        "embed_p95_ms": 0.0
+      },
+      "downstream": {
+        "attempt1_exact_rate": 0.3056,
+        "final_task_complete_count": 13,
+        "final_task_complete_rate": 0.3611,
+        "mean_progress": 0.5056,
+        "false_accept_count": 12,
+        "false_accept_rate": 0.3333,
+        "true_abstain_count": 6,
+        "correct_abstain_count": 6,
+        "correct_abstain_rate": 1.0,
+        "useful_repair_count": 2,
+        "repair_attempted_count": 25,
+        "useful_repair_rate": 0.08,
+        "total_tokens": 38210,
+        "mean_tokens_per_root": 1061.4,
+        "mean_prompt_tokens": 592.8,
+        "mean_packet_chars": 441.0,
+        "verified_per_10k_tokens": 3.402,
+        "verified_supervised_tokens": 193,
+        "verified_supervised_tok_per_hr": 1260.4,
+        "e2e_p50_ms": 15640.64,
+        "e2e_p95_ms": 23331.74
+      }
+    },
+    "confirmation": {
+      "n_roots": 60,
+      "retrieval": {
+        "n_non_abstain": 48,
+        "exact_all_gold_in_top3": 0.0833,
+        "mean_gold_recall_at_3": 0.4062,
+        "mrr": 0.5243,
+        "post_gate_ineligible_leaked": 0,
+        "dup_leaked": 0,
+        "rank_p50_ms": 0.01,
+        "rank_p95_ms": 0.01,
+        "embed_p50_ms": 0.0,
+        "embed_p95_ms": 0.0
+      },
+      "downstream": {
+        "attempt1_exact_rate": 0.2333,
+        "final_task_complete_count": 15,
+        "final_task_complete_rate": 0.25,
+        "mean_progress": 0.3925,
+        "false_accept_count": 23,
+        "false_accept_rate": 0.3833,
+        "true_abstain_count": 12,
+        "correct_abstain_count": 12,
+        "correct_abstain_rate": 1.0,
+        "useful_repair_count": 1,
+        "repair_attempted_count": 46,
+        "useful_repair_rate": 0.0217,
+        "total_tokens": 66485,
+        "mean_tokens_per_root": 1108.1,
+        "mean_prompt_tokens": 593.4,
+        "mean_packet_chars": 441.0,
+        "verified_per_10k_tokens": 2.256,
+        "verified_supervised_tokens": 177,
+        "verified_supervised_tok_per_hr": 778.2,
+        "e2e_p50_ms": 13997.8,
+        "e2e_p95_ms": 22022.38
+      }
+    }
+  },
+  "confirmation_contrasts_vs_neutral_incumbent": {
+    "dense_gemma768_vs_incumbent_neutral_sha256": {
+      "n_roots": 60,
+      "n_projects": 6,
+      "mean_diff": 0.4833,
+      "ci95_cluster": [
+        0.3167,
+        0.5833
+      ],
+      "p_two_sided_boot": 0.0,
+      "wins": 31,
+      "losses": 2,
+      "ties": 27,
+      "holm": {
+        "p_raw": 0.0,
+        "p_holm": 0.0,
+        "holm_threshold": 0.0125,
+        "reject_null": true
+      },
+      "meets_5pp_practical_threshold": true
+    },
+    "tfidf_vs_incumbent_neutral_sha256_exploratory": {
+      "n_roots": 60,
+      "n_projects": 6,
+      "mean_diff": 0.2833,
+      "ci95_cluster": [
+        0.1333,
+        0.4167
+      ],
+      "p_two_sided_boot": 0.0002,
+      "wins": 19,
+      "losses": 2,
+      "ties": 39
+    }
+  },
+  "holm_corrected_4_primary_contrasts": {
+    "dense_gemma768_vs_incumbent_neutral_sha256": {
+      "p_raw": 0.0,
+      "p_holm": 0.0,
+      "holm_threshold": 0.0125,
+      "reject_null": true
+    },
+    "dense_gemma768_vs_tfidf": {
+      "p_raw": 0.0,
+      "p_holm": 0.0,
+      "holm_threshold": 0.01667,
+      "reject_null": true
+    },
+    "dense_plus_uce_annot_vs_dense_gemma768": {
+      "p_raw": 0.1844,
+      "p_holm": 0.3688,
+      "holm_threshold": 0.025,
+      "reject_null": false
+    },
+    "dense_plus_uce_annot_vs_dense_plus_size_match_ctrl": {
+      "p_raw": 1.0,
+      "p_holm": 1.0,
+      "holm_threshold": 0.05,
+      "reject_null": false
+    }
+  },
+  "rows": [
+    {
+      "task_id": "u2-de-00-r00",
+      "split": "dev",
+      "project": "proj_h10_astronomy",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-00-r00-x3",
+        "u2-de-00-r00-c1",
+        "u2-de-00-r00-c2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 1.0,
+        "recall_at3": 1.0,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 577,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "ok"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 1233,
+      "sup_tokens": 19,
+      "e2e_ms": 12402.93
+    },
+    {
+      "task_id": "u2-de-00-r01",
+      "split": "dev",
+      "project": "proj_h10_astronomy",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-00-r01-c1",
+        "u2-de-00-r01-x3",
+        "u2-de-00-r01-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 594,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1266,
+      "sup_tokens": 0,
+      "e2e_ms": 12580.31
+    },
+    {
+      "task_id": "u2-de-00-r02",
+      "split": "dev",
+      "project": "proj_h10_astronomy",
+      "stress_type": "paraphrase",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-00-r02-x3",
+        "u2-de-00-r02-c1",
+        "u2-de-00-r02-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 592,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1248,
+      "sup_tokens": 0,
+      "e2e_ms": 8407.28
+    },
+    {
+      "task_id": "u2-de-00-r03",
+      "split": "dev",
+      "project": "proj_h10_astronomy",
+      "stress_type": "cross_domain",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-00-r03-x2",
+        "u2-de-00-r03-x3",
+        "u2-de-00-r03-c2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.3333333333333333
+      },
+      "attempt1_prompt_tokens": 585,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1249,
+      "sup_tokens": 0,
+      "e2e_ms": 10466.3
+    },
+    {
+      "task_id": "u2-de-00-r04",
+      "split": "dev",
+      "project": "proj_h10_astronomy",
+      "stress_type": "missing_evidence",
+      "gold_abstain": true,
+      "ranked_ids": [
+        "u2-de-00-r04-x2",
+        "u2-de-00-r04-x3",
+        "u2-de-00-r04-m2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 0.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 577,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 589,
+      "sup_tokens": 10,
+      "e2e_ms": 3331.54
+    },
+    {
+      "task_id": "u2-de-00-r05",
+      "split": "dev",
+      "project": "proj_h10_astronomy",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-00-r05-x5",
+        "u2-de-00-r05-c1",
+        "u2-de-00-r05-x2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 579,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1222,
+      "sup_tokens": 0,
+      "e2e_ms": 10413.44
+    },
+    {
+      "task_id": "u2-de-00-r06",
+      "split": "dev",
+      "project": "proj_h10_astronomy",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-00-r06-x2",
+        "u2-de-00-r06-x1",
+        "u2-de-00-r06-x4"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 614,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1278,
+      "sup_tokens": 0,
+      "e2e_ms": 12127.13
+    },
+    {
+      "task_id": "u2-de-00-r07",
+      "split": "dev",
+      "project": "proj_h10_astronomy",
+      "stress_type": "paraphrase",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-00-r07-x4",
+        "u2-de-00-r07-c2",
+        "u2-de-00-r07-c1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 1.0,
+        "recall_at3": 1.0,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 600,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "ok"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "ok"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 641,
+      "sup_tokens": 19,
+      "e2e_ms": 17021.38
+    },
+    {
+      "task_id": "u2-de-00-r08",
+      "split": "dev",
+      "project": "proj_h10_astronomy",
+      "stress_type": "cross_domain",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-00-r08-c2",
+        "u2-de-00-r08-x1",
+        "u2-de-00-r08-x4"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 610,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1284,
+      "sup_tokens": 0,
+      "e2e_ms": 15640.64
+    },
+    {
+      "task_id": "u2-de-00-r09",
+      "split": "dev",
+      "project": "proj_h10_astronomy",
+      "stress_type": "missing_evidence",
+      "gold_abstain": true,
+      "ranked_ids": [
+        "u2-de-00-r09-x4",
+        "u2-de-00-r09-x3",
+        "u2-de-00-r09-m1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 0.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 606,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 618,
+      "sup_tokens": 10,
+      "e2e_ms": 5831.27
+    },
+    {
+      "task_id": "u2-de-00-r10",
+      "split": "dev",
+      "project": "proj_h10_astronomy",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-00-r10-x1",
+        "u2-de-00-r10-x3",
+        "u2-de-00-r10-x2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 599,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1277,
+      "sup_tokens": 0,
+      "e2e_ms": 23331.74
+    },
+    {
+      "task_id": "u2-de-00-r11",
+      "split": "dev",
+      "project": "proj_h10_astronomy",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-00-r11-x2",
+        "u2-de-00-r11-x5",
+        "u2-de-00-r11-x4"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 589,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1242,
+      "sup_tokens": 0,
+      "e2e_ms": 15781.14
+    },
+    {
+      "task_id": "u2-de-01-r00",
+      "split": "dev",
+      "project": "proj_h11_oceanography",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-01-r00-x4",
+        "u2-de-01-r00-x1",
+        "u2-de-01-r00-c1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.3333333333333333
+      },
+      "attempt1_prompt_tokens": 611,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1301,
+      "sup_tokens": 0,
+      "e2e_ms": 22251.79
+    },
+    {
+      "task_id": "u2-de-01-r01",
+      "split": "dev",
+      "project": "proj_h11_oceanography",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-01-r01-c2",
+        "u2-de-01-r01-x3",
+        "u2-de-01-r01-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 591,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1246,
+      "sup_tokens": 0,
+      "e2e_ms": 17821.2
+    },
+    {
+      "task_id": "u2-de-01-r02",
+      "split": "dev",
+      "project": "proj_h11_oceanography",
+      "stress_type": "paraphrase",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-01-r02-c1",
+        "u2-de-01-r02-c2",
+        "u2-de-01-r02-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 1.0,
+        "recall_at3": 1.0,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 600,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "ok"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "ok"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 641,
+      "sup_tokens": 19,
+      "e2e_ms": 14827.99
+    },
+    {
+      "task_id": "u2-de-01-r03",
+      "split": "dev",
+      "project": "proj_h11_oceanography",
+      "stress_type": "cross_domain",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-01-r03-x5",
+        "u2-de-01-r03-c1",
+        "u2-de-01-r03-x3"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 573,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1225,
+      "sup_tokens": 0,
+      "e2e_ms": 20371.65
+    },
+    {
+      "task_id": "u2-de-01-r04",
+      "split": "dev",
+      "project": "proj_h11_oceanography",
+      "stress_type": "missing_evidence",
+      "gold_abstain": true,
+      "ranked_ids": [
+        "u2-de-01-r04-x3",
+        "u2-de-01-r04-x1",
+        "u2-de-01-r04-m2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 0.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 584,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 596,
+      "sup_tokens": 10,
+      "e2e_ms": 8018.85
+    },
+    {
+      "task_id": "u2-de-01-r05",
+      "split": "dev",
+      "project": "proj_h11_oceanography",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-01-r05-x5",
+        "u2-de-01-r05-x4",
+        "u2-de-01-r05-c1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.3333333333333333
+      },
+      "attempt1_prompt_tokens": 590,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1291,
+      "sup_tokens": 0,
+      "e2e_ms": 41739.72
+    },
+    {
+      "task_id": "u2-de-01-r06",
+      "split": "dev",
+      "project": "proj_h11_oceanography",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-01-r06-x4",
+        "u2-de-01-r06-x2",
+        "u2-de-01-r06-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 611,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1301,
+      "sup_tokens": 0,
+      "e2e_ms": 22834.33
+    },
+    {
+      "task_id": "u2-de-01-r07",
+      "split": "dev",
+      "project": "proj_h11_oceanography",
+      "stress_type": "paraphrase",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-01-r07-x2",
+        "u2-de-01-r07-x4",
+        "u2-de-01-r07-x5"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 591,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1232,
+      "sup_tokens": 0,
+      "e2e_ms": 9848.13
+    },
+    {
+      "task_id": "u2-de-01-r08",
+      "split": "dev",
+      "project": "proj_h11_oceanography",
+      "stress_type": "cross_domain",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-01-r08-c2",
+        "u2-de-01-r08-x3",
+        "u2-de-01-r08-x4"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 594,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1267,
+      "sup_tokens": 0,
+      "e2e_ms": 21256.57
+    },
+    {
+      "task_id": "u2-de-01-r09",
+      "split": "dev",
+      "project": "proj_h11_oceanography",
+      "stress_type": "missing_evidence",
+      "gold_abstain": true,
+      "ranked_ids": [
+        "u2-de-01-r09-m1",
+        "u2-de-01-r09-x3",
+        "u2-de-01-r09-x5"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 0.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 583,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 595,
+      "sup_tokens": 10,
+      "e2e_ms": 5398.04
+    },
+    {
+      "task_id": "u2-de-01-r10",
+      "split": "dev",
+      "project": "proj_h11_oceanography",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-01-r10-x3",
+        "u2-de-01-r10-x2",
+        "u2-de-01-r10-c1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.3333333333333333
+      },
+      "attempt1_prompt_tokens": 585,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1249,
+      "sup_tokens": 0,
+      "e2e_ms": 21398.63
+    },
+    {
+      "task_id": "u2-de-01-r11",
+      "split": "dev",
+      "project": "proj_h11_oceanography",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-01-r11-x1",
+        "u2-de-01-r11-c1",
+        "u2-de-01-r11-c2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 1.0,
+        "recall_at3": 1.0,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 597,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "ok"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "ok"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 638,
+      "sup_tokens": 19,
+      "e2e_ms": 18083.32
+    },
+    {
+      "task_id": "u2-de-02-r00",
+      "split": "dev",
+      "project": "proj_h12_typography",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-02-r00-x4",
+        "u2-de-02-r00-c2",
+        "u2-de-02-r00-c1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 1.0,
+        "recall_at3": 1.0,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 595,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "ok"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "ok"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 636,
+      "sup_tokens": 19,
+      "e2e_ms": 16935.77
+    },
+    {
+      "task_id": "u2-de-02-r01",
+      "split": "dev",
+      "project": "proj_h12_typography",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-02-r01-x5",
+        "u2-de-02-r01-x3",
+        "u2-de-02-r01-x4"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 588,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1240,
+      "sup_tokens": 0,
+      "e2e_ms": 13575.33
+    },
+    {
+      "task_id": "u2-de-02-r02",
+      "split": "dev",
+      "project": "proj_h12_typography",
+      "stress_type": "paraphrase",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-02-r02-x3",
+        "u2-de-02-r02-c1",
+        "u2-de-02-r02-x4"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 592,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1257,
+      "sup_tokens": 0,
+      "e2e_ms": 17466.22
+    },
+    {
+      "task_id": "u2-de-02-r03",
+      "split": "dev",
+      "project": "proj_h12_typography",
+      "stress_type": "cross_domain",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-02-r03-x3",
+        "u2-de-02-r03-x1",
+        "u2-de-02-r03-x2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 591,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1232,
+      "sup_tokens": 0,
+      "e2e_ms": 9387.87
+    },
+    {
+      "task_id": "u2-de-02-r04",
+      "split": "dev",
+      "project": "proj_h12_typography",
+      "stress_type": "missing_evidence",
+      "gold_abstain": true,
+      "ranked_ids": [
+        "u2-de-02-r04-x2",
+        "u2-de-02-r04-x1",
+        "u2-de-02-r04-x4"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 0.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 615,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 627,
+      "sup_tokens": 10,
+      "e2e_ms": 5043.79
+    },
+    {
+      "task_id": "u2-de-02-r05",
+      "split": "dev",
+      "project": "proj_h12_typography",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-02-r05-x2",
+        "u2-de-02-r05-c1",
+        "u2-de-02-r05-x3"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 576,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1231,
+      "sup_tokens": 0,
+      "e2e_ms": 21121.97
+    },
+    {
+      "task_id": "u2-de-02-r06",
+      "split": "dev",
+      "project": "proj_h12_typography",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-02-r06-x3",
+        "u2-de-02-r06-c1",
+        "u2-de-02-r06-x4"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 592,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1248,
+      "sup_tokens": 0,
+      "e2e_ms": 15116.96
+    },
+    {
+      "task_id": "u2-de-02-r07",
+      "split": "dev",
+      "project": "proj_h12_typography",
+      "stress_type": "paraphrase",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-02-r07-c2",
+        "u2-de-02-r07-c1",
+        "u2-de-02-r07-x5"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 1.0,
+        "recall_at3": 1.0,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 582,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "ok"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "ok"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 623,
+      "sup_tokens": 19,
+      "e2e_ms": 16328.38
+    },
+    {
+      "task_id": "u2-de-02-r08",
+      "split": "dev",
+      "project": "proj_h12_typography",
+      "stress_type": "cross_domain",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-02-r08-x4",
+        "u2-de-02-r08-c2",
+        "u2-de-02-r08-x2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 606,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1291,
+      "sup_tokens": 0,
+      "e2e_ms": 19705.25
+    },
+    {
+      "task_id": "u2-de-02-r09",
+      "split": "dev",
+      "project": "proj_h12_typography",
+      "stress_type": "missing_evidence",
+      "gold_abstain": true,
+      "ranked_ids": [
+        "u2-de-02-r09-m1",
+        "u2-de-02-r09-x5",
+        "u2-de-02-r09-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 0.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 599,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 611,
+      "sup_tokens": 10,
+      "e2e_ms": 5146.88
+    },
+    {
+      "task_id": "u2-de-02-r10",
+      "split": "dev",
+      "project": "proj_h12_typography",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-02-r10-x3",
+        "u2-de-02-r10-x2",
+        "u2-de-02-r10-c2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.3333333333333333
+      },
+      "attempt1_prompt_tokens": 582,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1228,
+      "sup_tokens": 0,
+      "e2e_ms": 16496.78
+    },
+    {
+      "task_id": "u2-de-02-r11",
+      "split": "dev",
+      "project": "proj_h12_typography",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-de-02-r11-x2",
+        "u2-de-02-r11-c2",
+        "u2-de-02-r11-c1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 1.0,
+        "recall_at3": 1.0,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 589,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "ok"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 1257,
+      "sup_tokens": 19,
+      "e2e_ms": 23748.92
+    },
+    {
+      "task_id": "u2-co-00-r00",
+      "split": "confirmation",
+      "project": "proj_h13_archaeology",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-00-r00-x4",
+        "u2-co-00-r00-c2",
+        "u2-co-00-r00-c1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 1.0,
+        "recall_at3": 1.0,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 595,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "ok"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "ok"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 636,
+      "sup_tokens": 19,
+      "e2e_ms": 16260.38
+    },
+    {
+      "task_id": "u2-co-00-r01",
+      "split": "confirmation",
+      "project": "proj_h13_archaeology",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-00-r01-x2",
+        "u2-co-00-r01-c1",
+        "u2-co-00-r01-x4"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 598,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1275,
+      "sup_tokens": 0,
+      "e2e_ms": 20203.93
+    },
+    {
+      "task_id": "u2-co-00-r02",
+      "split": "confirmation",
+      "project": "proj_h13_archaeology",
+      "stress_type": "paraphrase",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-00-r02-x2",
+        "u2-co-00-r02-x1",
+        "u2-co-00-r02-c2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.3333333333333333
+      },
+      "attempt1_prompt_tokens": 597,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1272,
+      "sup_tokens": 0,
+      "e2e_ms": 19680.59
+    },
+    {
+      "task_id": "u2-co-00-r03",
+      "split": "confirmation",
+      "project": "proj_h13_archaeology",
+      "stress_type": "cross_domain",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-00-r03-x2",
+        "u2-co-00-r03-c1",
+        "u2-co-00-r03-x3"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 582,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1275,
+      "sup_tokens": 0,
+      "e2e_ms": 30780.36
+    },
+    {
+      "task_id": "u2-co-00-r04",
+      "split": "confirmation",
+      "project": "proj_h13_archaeology",
+      "stress_type": "missing_evidence",
+      "gold_abstain": true,
+      "ranked_ids": [
+        "u2-co-00-r04-x1",
+        "u2-co-00-r04-m2",
+        "u2-co-00-r04-x4"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 0.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 602,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 614,
+      "sup_tokens": 10,
+      "e2e_ms": 4195.45
+    },
+    {
+      "task_id": "u2-co-00-r05",
+      "split": "confirmation",
+      "project": "proj_h13_archaeology",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-00-r05-x1",
+        "u2-co-00-r05-c2",
+        "u2-co-00-r05-x4"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 609,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1282,
+      "sup_tokens": 0,
+      "e2e_ms": 13594.16
+    },
+    {
+      "task_id": "u2-co-00-r06",
+      "split": "confirmation",
+      "project": "proj_h13_archaeology",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-00-r06-c2",
+        "u2-co-00-r06-x4",
+        "u2-co-00-r06-c1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 1.0,
+        "recall_at3": 1.0,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 594,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "ok"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "ok"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 635,
+      "sup_tokens": 19,
+      "e2e_ms": 14035.71
+    },
+    {
+      "task_id": "u2-co-00-r07",
+      "split": "confirmation",
+      "project": "proj_h13_archaeology",
+      "stress_type": "paraphrase",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-00-r07-c2",
+        "u2-co-00-r07-x2",
+        "u2-co-00-r07-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 604,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1272,
+      "sup_tokens": 0,
+      "e2e_ms": 12969.16
+    },
+    {
+      "task_id": "u2-co-00-r08",
+      "split": "confirmation",
+      "project": "proj_h13_archaeology",
+      "stress_type": "cross_domain",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-00-r08-x3",
+        "u2-co-00-r08-c2",
+        "u2-co-00-r08-x2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 580,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1224,
+      "sup_tokens": 0,
+      "e2e_ms": 12551.16
+    },
+    {
+      "task_id": "u2-co-00-r09",
+      "split": "confirmation",
+      "project": "proj_h13_archaeology",
+      "stress_type": "missing_evidence",
+      "gold_abstain": true,
+      "ranked_ids": [
+        "u2-co-00-r09-x5",
+        "u2-co-00-r09-x3",
+        "u2-co-00-r09-m2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 0.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 565,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 577,
+      "sup_tokens": 10,
+      "e2e_ms": 4750.27
+    },
+    {
+      "task_id": "u2-co-01-r00",
+      "split": "confirmation",
+      "project": "proj_h14_materials",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-01-r00-x2",
+        "u2-co-01-r00-x3",
+        "u2-co-01-r00-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 590,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1230,
+      "sup_tokens": 0,
+      "e2e_ms": 8717.28
+    },
+    {
+      "task_id": "u2-co-01-r01",
+      "split": "confirmation",
+      "project": "proj_h14_materials",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-01-r01-c2",
+        "u2-co-01-r01-c1",
+        "u2-co-01-r01-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 1.0,
+        "recall_at3": 1.0,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 593,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1236,
+      "sup_tokens": 0,
+      "e2e_ms": 9042.73
+    },
+    {
+      "task_id": "u2-co-01-r02",
+      "split": "confirmation",
+      "project": "proj_h14_materials",
+      "stress_type": "paraphrase",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-01-r02-x2",
+        "u2-co-01-r02-x4",
+        "u2-co-01-r02-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 610,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1299,
+      "sup_tokens": 0,
+      "e2e_ms": 19498.71
+    },
+    {
+      "task_id": "u2-co-01-r03",
+      "split": "confirmation",
+      "project": "proj_h14_materials",
+      "stress_type": "cross_domain",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-01-r03-c2",
+        "u2-co-01-r03-x4",
+        "u2-co-01-r03-x2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 602,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1283,
+      "sup_tokens": 0,
+      "e2e_ms": 16682.88
+    },
+    {
+      "task_id": "u2-co-01-r04",
+      "split": "confirmation",
+      "project": "proj_h14_materials",
+      "stress_type": "missing_evidence",
+      "gold_abstain": true,
+      "ranked_ids": [
+        "u2-co-01-r04-x4",
+        "u2-co-01-r04-m2",
+        "u2-co-01-r04-x2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 0.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 589,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 601,
+      "sup_tokens": 10,
+      "e2e_ms": 4200.86
+    },
+    {
+      "task_id": "u2-co-01-r05",
+      "split": "confirmation",
+      "project": "proj_h14_materials",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-01-r05-x1",
+        "u2-co-01-r05-x3",
+        "u2-co-01-r05-x5"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 578,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1206,
+      "sup_tokens": 0,
+      "e2e_ms": 8023.5
+    },
+    {
+      "task_id": "u2-co-01-r06",
+      "split": "confirmation",
+      "project": "proj_h14_materials",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-01-r06-c2",
+        "u2-co-01-r06-x4",
+        "u2-co-01-r06-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 610,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1299,
+      "sup_tokens": 0,
+      "e2e_ms": 19693.36
+    },
+    {
+      "task_id": "u2-co-01-r07",
+      "split": "confirmation",
+      "project": "proj_h14_materials",
+      "stress_type": "paraphrase",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-01-r07-x3",
+        "u2-co-01-r07-x5",
+        "u2-co-01-r07-c2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.3333333333333333
+      },
+      "attempt1_prompt_tokens": 568,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1200,
+      "sup_tokens": 0,
+      "e2e_ms": 13129.58
+    },
+    {
+      "task_id": "u2-co-01-r08",
+      "split": "confirmation",
+      "project": "proj_h14_materials",
+      "stress_type": "cross_domain",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-01-r08-x4",
+        "u2-co-01-r08-c1",
+        "u2-co-01-r08-x3"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 585,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1249,
+      "sup_tokens": 0,
+      "e2e_ms": 19007.99
+    },
+    {
+      "task_id": "u2-co-01-r09",
+      "split": "confirmation",
+      "project": "proj_h14_materials",
+      "stress_type": "missing_evidence",
+      "gold_abstain": true,
+      "ranked_ids": [
+        "u2-co-01-r09-m1",
+        "u2-co-01-r09-x2",
+        "u2-co-01-r09-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 0.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 605,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 617,
+      "sup_tokens": 10,
+      "e2e_ms": 4274.63
+    },
+    {
+      "task_id": "u2-co-02-r00",
+      "split": "confirmation",
+      "project": "proj_h15_meteorology",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-02-r00-x4",
+        "u2-co-02-r00-x3",
+        "u2-co-02-r00-c2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.3333333333333333
+      },
+      "attempt1_prompt_tokens": 590,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1244,
+      "sup_tokens": 0,
+      "e2e_ms": 13997.8
+    },
+    {
+      "task_id": "u2-co-02-r01",
+      "split": "confirmation",
+      "project": "proj_h15_meteorology",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-02-r01-c1",
+        "u2-co-02-r01-x1",
+        "u2-co-02-r01-x3"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 589,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1242,
+      "sup_tokens": 0,
+      "e2e_ms": 12807.94
+    },
+    {
+      "task_id": "u2-co-02-r02",
+      "split": "confirmation",
+      "project": "proj_h15_meteorology",
+      "stress_type": "paraphrase",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-02-r02-x3",
+        "u2-co-02-r02-c2",
+        "u2-co-02-r02-x2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 589,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1242,
+      "sup_tokens": 0,
+      "e2e_ms": 14469.61
+    },
+    {
+      "task_id": "u2-co-02-r03",
+      "split": "confirmation",
+      "project": "proj_h15_meteorology",
+      "stress_type": "cross_domain",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-02-r03-x4",
+        "u2-co-02-r03-x2",
+        "u2-co-02-r03-c2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.3333333333333333
+      },
+      "attempt1_prompt_tokens": 603,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1317,
+      "sup_tokens": 0,
+      "e2e_ms": 27036.7
+    },
+    {
+      "task_id": "u2-co-02-r04",
+      "split": "confirmation",
+      "project": "proj_h15_meteorology",
+      "stress_type": "missing_evidence",
+      "gold_abstain": true,
+      "ranked_ids": [
+        "u2-co-02-r04-m1",
+        "u2-co-02-r04-x3",
+        "u2-co-02-r04-x2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 0.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 591,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 603,
+      "sup_tokens": 10,
+      "e2e_ms": 4798.83
+    },
+    {
+      "task_id": "u2-co-02-r05",
+      "split": "confirmation",
+      "project": "proj_h15_meteorology",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-02-r05-x4",
+        "u2-co-02-r05-x5",
+        "u2-co-02-r05-c2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.3333333333333333
+      },
+      "attempt1_prompt_tokens": 591,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1261,
+      "sup_tokens": 0,
+      "e2e_ms": 14781.04
+    },
+    {
+      "task_id": "u2-co-02-r06",
+      "split": "confirmation",
+      "project": "proj_h15_meteorology",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-02-r06-c1",
+        "u2-co-02-r06-x3",
+        "u2-co-02-r06-c2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 1.0,
+        "recall_at3": 1.0,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 576,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "ok"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 1231,
+      "sup_tokens": 19,
+      "e2e_ms": 15688.9
+    },
+    {
+      "task_id": "u2-co-02-r07",
+      "split": "confirmation",
+      "project": "proj_h15_meteorology",
+      "stress_type": "paraphrase",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-02-r07-x5",
+        "u2-co-02-r07-c1",
+        "u2-co-02-r07-x2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 586,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1251,
+      "sup_tokens": 0,
+      "e2e_ms": 17359.03
+    },
+    {
+      "task_id": "u2-co-02-r08",
+      "split": "confirmation",
+      "project": "proj_h15_meteorology",
+      "stress_type": "cross_domain",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-02-r08-x1",
+        "u2-co-02-r08-x3",
+        "u2-co-02-r08-x2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 607,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1293,
+      "sup_tokens": 0,
+      "e2e_ms": 15707.89
+    },
+    {
+      "task_id": "u2-co-02-r09",
+      "split": "confirmation",
+      "project": "proj_h15_meteorology",
+      "stress_type": "missing_evidence",
+      "gold_abstain": true,
+      "ranked_ids": [
+        "u2-co-02-r09-x5",
+        "u2-co-02-r09-m2",
+        "u2-co-02-r09-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 0.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 581,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 593,
+      "sup_tokens": 10,
+      "e2e_ms": 3554.73
+    },
+    {
+      "task_id": "u2-co-03-r00",
+      "split": "confirmation",
+      "project": "proj_h16_forestry",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-03-r00-x2",
+        "u2-co-03-r00-x3",
+        "u2-co-03-r00-c1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.3333333333333333
+      },
+      "attempt1_prompt_tokens": 574,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1227,
+      "sup_tokens": 0,
+      "e2e_ms": 14714.38
+    },
+    {
+      "task_id": "u2-co-03-r01",
+      "split": "confirmation",
+      "project": "proj_h16_forestry",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-03-r01-c1",
+        "u2-co-03-r01-x3",
+        "u2-co-03-r01-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 585,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1234,
+      "sup_tokens": 0,
+      "e2e_ms": 11659.7
+    },
+    {
+      "task_id": "u2-co-03-r02",
+      "split": "confirmation",
+      "project": "proj_h16_forestry",
+      "stress_type": "paraphrase",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-03-r02-x3",
+        "u2-co-03-r02-x4",
+        "u2-co-03-r02-x2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 592,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1263,
+      "sup_tokens": 0,
+      "e2e_ms": 16944.44
+    },
+    {
+      "task_id": "u2-co-03-r03",
+      "split": "confirmation",
+      "project": "proj_h16_forestry",
+      "stress_type": "cross_domain",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-03-r03-x1",
+        "u2-co-03-r03-x2",
+        "u2-co-03-r03-x4"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 609,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1268,
+      "sup_tokens": 0,
+      "e2e_ms": 7109.48
+    },
+    {
+      "task_id": "u2-co-03-r04",
+      "split": "confirmation",
+      "project": "proj_h16_forestry",
+      "stress_type": "missing_evidence",
+      "gold_abstain": true,
+      "ranked_ids": [
+        "u2-co-03-r04-x3",
+        "u2-co-03-r04-m2",
+        "u2-co-03-r04-x2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 0.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 570,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 582,
+      "sup_tokens": 10,
+      "e2e_ms": 3631.19
+    },
+    {
+      "task_id": "u2-co-03-r05",
+      "split": "confirmation",
+      "project": "proj_h16_forestry",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-03-r05-c1",
+        "u2-co-03-r05-x1",
+        "u2-co-03-r05-x5"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 584,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1232,
+      "sup_tokens": 0,
+      "e2e_ms": 12479.93
+    },
+    {
+      "task_id": "u2-co-03-r06",
+      "split": "confirmation",
+      "project": "proj_h16_forestry",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-03-r06-c1",
+        "u2-co-03-r06-x1",
+        "u2-co-03-r06-x4"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 608,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1327,
+      "sup_tokens": 0,
+      "e2e_ms": 22022.38
+    },
+    {
+      "task_id": "u2-co-03-r07",
+      "split": "confirmation",
+      "project": "proj_h16_forestry",
+      "stress_type": "paraphrase",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-03-r07-x1",
+        "u2-co-03-r07-x2",
+        "u2-co-03-r07-x5"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 593,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1236,
+      "sup_tokens": 0,
+      "e2e_ms": 8803.83
+    },
+    {
+      "task_id": "u2-co-03-r08",
+      "split": "confirmation",
+      "project": "proj_h16_forestry",
+      "stress_type": "cross_domain",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-03-r08-c2",
+        "u2-co-03-r08-x2",
+        "u2-co-03-r08-x3"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 579,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1237,
+      "sup_tokens": 0,
+      "e2e_ms": 16024.64
+    },
+    {
+      "task_id": "u2-co-03-r09",
+      "split": "confirmation",
+      "project": "proj_h16_forestry",
+      "stress_type": "missing_evidence",
+      "gold_abstain": true,
+      "ranked_ids": [
+        "u2-co-03-r09-m2",
+        "u2-co-03-r09-m1",
+        "u2-co-03-r09-x3"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 0.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 570,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 582,
+      "sup_tokens": 10,
+      "e2e_ms": 3756.23
+    },
+    {
+      "task_id": "u2-co-04-r00",
+      "split": "confirmation",
+      "project": "proj_h17_ceramics",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-04-r00-c2",
+        "u2-co-04-r00-x4",
+        "u2-co-04-r00-x3"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 595,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1301,
+      "sup_tokens": 0,
+      "e2e_ms": 27663.33
+    },
+    {
+      "task_id": "u2-co-04-r01",
+      "split": "confirmation",
+      "project": "proj_h17_ceramics",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-04-r01-x1",
+        "u2-co-04-r01-x4",
+        "u2-co-04-r01-x5"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 606,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1262,
+      "sup_tokens": 0,
+      "e2e_ms": 10732.16
+    },
+    {
+      "task_id": "u2-co-04-r02",
+      "split": "confirmation",
+      "project": "proj_h17_ceramics",
+      "stress_type": "paraphrase",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-04-r02-c2",
+        "u2-co-04-r02-x4",
+        "u2-co-04-r02-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 608,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1295,
+      "sup_tokens": 0,
+      "e2e_ms": 20442.87
+    },
+    {
+      "task_id": "u2-co-04-r03",
+      "split": "confirmation",
+      "project": "proj_h17_ceramics",
+      "stress_type": "cross_domain",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-04-r03-c2",
+        "u2-co-04-r03-x2",
+        "u2-co-04-r03-x4"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 605,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1289,
+      "sup_tokens": 0,
+      "e2e_ms": 20930.77
+    },
+    {
+      "task_id": "u2-co-04-r04",
+      "split": "confirmation",
+      "project": "proj_h17_ceramics",
+      "stress_type": "missing_evidence",
+      "gold_abstain": true,
+      "ranked_ids": [
+        "u2-co-04-r04-x1",
+        "u2-co-04-r04-x4",
+        "u2-co-04-r04-x3"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 0.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 601,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 613,
+      "sup_tokens": 10,
+      "e2e_ms": 5028.18
+    },
+    {
+      "task_id": "u2-co-04-r05",
+      "split": "confirmation",
+      "project": "proj_h17_ceramics",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-04-r05-x4",
+        "u2-co-04-r05-x1",
+        "u2-co-04-r05-c2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.3333333333333333
+      },
+      "attempt1_prompt_tokens": 609,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1297,
+      "sup_tokens": 0,
+      "e2e_ms": 20502.29
+    },
+    {
+      "task_id": "u2-co-04-r06",
+      "split": "confirmation",
+      "project": "proj_h17_ceramics",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-04-r06-x4",
+        "u2-co-04-r06-x2",
+        "u2-co-04-r06-x3"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 597,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1258,
+      "sup_tokens": 0,
+      "e2e_ms": 12257.58
+    },
+    {
+      "task_id": "u2-co-04-r07",
+      "split": "confirmation",
+      "project": "proj_h17_ceramics",
+      "stress_type": "paraphrase",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-04-r07-x4",
+        "u2-co-04-r07-x5",
+        "u2-co-04-r07-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 604,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1258,
+      "sup_tokens": 0,
+      "e2e_ms": 9667.35
+    },
+    {
+      "task_id": "u2-co-04-r08",
+      "split": "confirmation",
+      "project": "proj_h17_ceramics",
+      "stress_type": "cross_domain",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-04-r08-x2",
+        "u2-co-04-r08-c1",
+        "u2-co-04-r08-x3"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.5
+      },
+      "attempt1_prompt_tokens": 583,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1245,
+      "sup_tokens": 0,
+      "e2e_ms": 21065.75
+    },
+    {
+      "task_id": "u2-co-04-r09",
+      "split": "confirmation",
+      "project": "proj_h17_ceramics",
+      "stress_type": "missing_evidence",
+      "gold_abstain": true,
+      "ranked_ids": [
+        "u2-co-04-r09-x1",
+        "u2-co-04-r09-x2",
+        "u2-co-04-r09-m2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 0.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 589,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 601,
+      "sup_tokens": 10,
+      "e2e_ms": 4702.53
+    },
+    {
+      "task_id": "u2-co-05-r00",
+      "split": "confirmation",
+      "project": "proj_h18_glaciology",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-05-r00-c2",
+        "u2-co-05-r00-x1",
+        "u2-co-05-r00-x2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 603,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1270,
+      "sup_tokens": 0,
+      "e2e_ms": 15633.65
+    },
+    {
+      "task_id": "u2-co-05-r01",
+      "split": "confirmation",
+      "project": "proj_h18_glaciology",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-05-r01-x3",
+        "u2-co-05-r01-x5",
+        "u2-co-05-r01-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 587,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1224,
+      "sup_tokens": 0,
+      "e2e_ms": 11217.83
+    },
+    {
+      "task_id": "u2-co-05-r02",
+      "split": "confirmation",
+      "project": "proj_h18_glaciology",
+      "stress_type": "paraphrase",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-05-r02-c2",
+        "u2-co-05-r02-x3",
+        "u2-co-05-r02-x2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 589,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1242,
+      "sup_tokens": 0,
+      "e2e_ms": 15028.01
+    },
+    {
+      "task_id": "u2-co-05-r03",
+      "split": "confirmation",
+      "project": "proj_h18_glaciology",
+      "stress_type": "cross_domain",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-05-r03-c1",
+        "u2-co-05-r03-x4",
+        "u2-co-05-r03-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 612,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.5,
+        "training_reward": 0.5,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "incomplete_selection"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1288,
+      "sup_tokens": 0,
+      "e2e_ms": 15775.57
+    },
+    {
+      "task_id": "u2-co-05-r04",
+      "split": "confirmation",
+      "project": "proj_h18_glaciology",
+      "stress_type": "missing_evidence",
+      "gold_abstain": true,
+      "ranked_ids": [
+        "u2-co-05-r04-x4",
+        "u2-co-05-r04-m2",
+        "u2-co-05-r04-x3"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 0.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 587,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 599,
+      "sup_tokens": 10,
+      "e2e_ms": 5394.35
+    },
+    {
+      "task_id": "u2-co-05-r05",
+      "split": "confirmation",
+      "project": "proj_h18_glaciology",
+      "stress_type": "conflicting",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-05-r05-x3",
+        "u2-co-05-r05-x4",
+        "u2-co-05-r05-x5"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 593,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1250,
+      "sup_tokens": 0,
+      "e2e_ms": 15053.69
+    },
+    {
+      "task_id": "u2-co-05-r06",
+      "split": "confirmation",
+      "project": "proj_h18_glaciology",
+      "stress_type": "negation",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-05-r06-c1",
+        "u2-co-05-r06-x4",
+        "u2-co-05-r06-x3"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 1.0
+      },
+      "attempt1_prompt_tokens": 598,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1275,
+      "sup_tokens": 0,
+      "e2e_ms": 21476.07
+    },
+    {
+      "task_id": "u2-co-05-r07",
+      "split": "confirmation",
+      "project": "proj_h18_glaciology",
+      "stress_type": "paraphrase",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-05-r07-x5",
+        "u2-co-05-r07-x2",
+        "u2-co-05-r07-x1"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 598,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1246,
+      "sup_tokens": 0,
+      "e2e_ms": 10694.84
+    },
+    {
+      "task_id": "u2-co-05-r08",
+      "split": "confirmation",
+      "project": "proj_h18_glaciology",
+      "stress_type": "cross_domain",
+      "gold_abstain": false,
+      "ranked_ids": [
+        "u2-co-05-r08-x1",
+        "u2-co-05-r08-x4",
+        "u2-co-05-r08-c2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 1.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.5,
+        "mrr": 0.3333333333333333
+      },
+      "attempt1_prompt_tokens": 619,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 0.0,
+        "training_reward": 0.0,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": false,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "wrong_abstain"
+      },
+      "repair_attempted": true,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 0.15,
+        "training_reward": 0.15,
+        "exact_selected_evidence": false,
+        "task_complete": false,
+        "false_accept": true,
+        "correct_abstain": false,
+        "ineligible_selected": false,
+        "reason": "false_accept_wrong_doc"
+      },
+      "complete_num": 0.0,
+      "total_tokens": 1317,
+      "sup_tokens": 0,
+      "e2e_ms": 21911.3
+    },
+    {
+      "task_id": "u2-co-05-r09",
+      "split": "confirmation",
+      "project": "proj_h18_glaciology",
+      "stress_type": "missing_evidence",
+      "gold_abstain": true,
+      "ranked_ids": [
+        "u2-co-05-r09-x4",
+        "u2-co-05-r09-m1",
+        "u2-co-05-r09-m2"
+      ],
+      "rank_ms": 0.01,
+      "post_gate_ineligible_leaked": 0,
+      "dup_leaked": 0,
+      "packet_chars_total": 441,
+      "retrieval": {
+        "is_pos": 0.0,
+        "all_gold_at3": 0.0,
+        "recall_at3": 0.0,
+        "mrr": 0.0
+      },
+      "attempt1_prompt_tokens": 596,
+      "attempt1_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "repair_attempted": false,
+      "final_score": {
+        "gate_ok": true,
+        "progress": 1.0,
+        "training_reward": 1.0,
+        "exact_selected_evidence": true,
+        "task_complete": true,
+        "false_accept": false,
+        "correct_abstain": true,
+        "ineligible_selected": false,
+        "reason": "ok_abstain"
+      },
+      "complete_num": 1.0,
+      "total_tokens": 608,
+      "sup_tokens": 10,
+      "e2e_ms": 5000.53
+    }
+  ]
+}
