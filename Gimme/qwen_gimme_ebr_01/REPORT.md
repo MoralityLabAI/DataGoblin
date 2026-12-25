@@ -126,25 +126,32 @@ All four banked `QWEN-GIMME-02` BF16 checkpoints passed `9/9` integrity, manifes
 
 ---
 
-## 4. Follow-Up Matched Shared-Root (`N=64`) & Iso-FLOP Comparison: Energy Refinement vs. Direct vs. Scratchpad CoT
+## 4. Audited Shared-Root (`N=64`) Binary `k/48` & True Iso-FLOP Analysis (`Bo69` / `Bo141` vs. `CoT-48` / `CoT-160`)
 
-To compare single-token latent refinement (`E1`/`E2`/`O1`/`O2`), multi-restart energy selection (`E2_ebr Bo32` / `Bo128`), and live AMD XDNA2 NPU `Direct` / `CoT-48` / `CoT-160` without cohort-size skew or timeout-deflated decoy denominators, [shared_root_isocost.py](./shared_root_isocost.py) re-scored every arm on the **exact same 64 shared held-out roots (`48` reasoning + `16` retention)** with clean denominators (`ITT`, `parsed`, `decoy_all`, `decoy | wrong_parsed`) and realized per-item FLOPs ([receipts/SHARED_ROOT_ISOCOST_RECEIPT.json](./receipts/SHARED_ROOT_ISOCOST_RECEIPT.json)):
+**Root-Level Audit & Bug Fix (`shared_root_isocost.py`, [receipts/SHARED_ROOT_ISOCOST_RECEIPT.json](./receipts/SHARED_ROOT_ISOCOST_RECEIPT.json)):**
+- Earlier 3-seed means over `48` shared reasoning roots produced increments of `1/144` (`21.53%`, `19.44%`, `15.97%`) and introduced fractional sign-test distortion when contrasting a deterministic binary arm against a fractional 3-seed average.
+- Every individual seed (`42, 137, 2026`), every multi-restart arm (strictly aggregated per root via `argmin_k E` or `maj_k`), and every 3-seed root-level majority predictor (`maj3`) is now audited as a **strictly binary `{0, 1}` vector per root (exact multiples of `1/48` and `1/16`)**, with 3-seed means reported separately.
+- Exact iso-FLOP restart budgets are solved directly from realized CoT FLOPs (`< 0.3%` match): **`Bo69` (`474.8 GF`) vs. `CoT-48` (`476.0 GF`, note `7/48` NPU timeouts)** and **`Bo141` (`647.4 GF`) vs. `CoT-160` (`646.5 GF`, `0` timeouts)**.
+- **Banked Cost Baseline:** **`30M Q1 Flat (44v)`** (`weights_sha256 = 00f03ac87a0ed24af7caa79a7163013e87542a2302e49fd6c8e470361fbd7f3d`, [receipts/BANKED_COST_BASELINE.json](./receipts/BANKED_COST_BASELINE.json)) — `36.1%` Tier-1 macro and `17/48 (35.42%)` shared-root direct reasoning, tying `Basil-1B Direct` (`17/48`) at **`0.516×` estimated FLOPs** (`312.6` vs `606.2 GF`).
 
-| Arm (Exact Same 64 Shared Roots) | Reas `ITT` (`48`) | Ret `ITT` (`16`) | `decoy_all` / `decoy \| wp` | `err` / `unp` | GFLOP / Item | Wall (s/it) |
+| Arm (Exact Same 64 Shared Roots: Binary `k/48` & `k/16`) | Reas `k/48` (`ITT`) | Per-Seed `k/48` (`3s` Mean) | Ret `k/16` (`arith / fact / json`) | `decoy_all` / `decoy \| wp` | `err` / `unp` | GFLOP / Item |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`30M Q1 Flat` Direct** (NPU) | **`35.42%`** | `56.2%` | `27.1%` / `41.9%` | `0` / `0` | `312.6` | `3.5` |
-| **`Basil-1B` Direct** (NPU DuoDiT) | **`35.42%`** | `37.5%` | `31.2%` / `48.4%` | `0` / `0` | `606.2` | `5.4` |
-| `60M Q1 Flat` CoT-160 (NPU) | `31.25%` | `87.5%` | `10.4%` / `15.6%` | `1` / `0` | `645.0` | `52.5` |
-| `60M Q2 Nested` CoT-160 (NPU) | `29.17%` | `81.2%` | `20.8%` / `30.3%` | `0` / `1` | `646.5` | `36.5` |
-| `60M Q2 Nested` Direct (NPU) | `22.92%` | `56.2%` | `39.6%` / `51.3%` | `0` / `0` | `309.4` | `2.5` |
-| `60M Q2 + O2_deep_ctrl` (`k=6`) | `21.53%` | `56.2%` | `27.1%` / `34.6%` | `0` / `0` | `311.7` | `2.6` |
-| `60M Q2 + E1_ebr` (`k=1`) | `20.83%` | `56.2%` | `34.0%` / `43.0%` | `0` / `0` | `310.0` | `2.6` |
-| `60M Q2 + E2_ebr Bo32 (minE)` *(iso-FLOP Tier 2)* | `19.44%` | `62.5%` | `31.2%` / `38.8%` | `0` / `0` | `386.1` | `8.6` |
-| `60M Q2 + E2_ebr Bo128 (minE)` *(iso-FLOP Tier 3)* | `19.44%` | `62.5%` | `29.9%` / `37.1%` | `0` / `0` | `616.2` | `26.8` |
-| `60M Q2 Nested` CoT-48 *(truncated budget)* | `18.75%` (`23.68%` parsed) | `68.8%` | `22.9%` / `37.9%` | `7` / `3` | `476.0` | `79.4` |
-| `60M Q2 + E2_ebr` (`k=4`) / `Bo128 (Maj)` | `18.75%` | `56.2%` | `33.3%` / `41.0%` | `0` / `0` | `311.8` / `616.2` | `2.7` / `26.8` |
+| **`30M Q1 Flat` Direct** *(Banked Cost Baseline)* | **`17/48` (`35.42%`)** | single ckpt | `9/16` (`1/6, 4/5, 4/5`) | `27.1%` / `41.9%` | `0` / `0` | **`312.6`** |
+| **`Basil-1B` Direct** (1.0B DuoDiT) | **`17/48` (`35.42%`)** | single ckpt | `6/16` (`1/6, 1/5, 4/5`) | `31.2%` / `48.4%` | `0` / `0` | `606.2` |
+| `60M Q1 Flat` CoT-160 | `15/48` (`31.25%`) | single ckpt | `14/16` (`6/6, 3/5, 5/5`) | `10.4%` / `15.6%` | `1` / `0` | `645.0` |
+| `60M Q2 Nested` CoT-160 | `14/48` (`29.17%`) | single ckpt | `13/16` (`3/6, 5/5, 5/5`) | `20.8%` / `30.3%` | `0` / `1` | `646.5` |
+| `Basil-1B` CoT-160 | `14/48` (`29.17%`) | single ckpt | `15/16` (`6/6, 4/5, 5/5`) | `18.8%` / `26.5%` | `0` / `0` | `1135.1` |
+| `60M Q2 Nested` Direct (NPU) | `11/48` (`22.92%`) | single ckpt | `9/16` (`0/6, 4/5, 5/5`) | `39.6%` / `51.3%` | `0` / `0` | `309.4` |
+| `60M Q2 + E1_ebr` (`k=1`) | `11/48` (`22.92%`) | `11, 10, 10` (`21.53%`) | `9/16` (`0/6, 4/5, 5/5`) | `31.2%` / `40.5%` | `0` / `0` | `310.0` |
+| `60M Q2 + E2_ebr Bo69 (minE)` *(iso-`CoT-48`)* | `11/48` (`22.92%`) | `11, 12, 9` (`22.22%`) | `10/16` (`0/6, 5/5, 5/5`) | `29.2%` / `37.8%` | `0` / `0` | **`474.8`** |
+| `Bonsai 2 4B` CoT-160 | `11/48` (`22.92%`) | single ckpt | **`16/16`** (`6/6, 5/5, 5/5`) | `20.8%` / `27.8%` | `0` / `1` | `3023.2` |
+| `60M Q2 + O2_deep_ctrl` (`k=6`) | `10/48` (`20.83%`) | `11, 10, 10` (`21.53%`) | `9/16` (`0/6, 4/5, 5/5`) | `25.0%` / `31.6%` | `0` / `0` | `311.7` |
+| `60M Q2 + E2_ebr` (`K=1`) / `Bo69 (Maj)` | `9/48` (`18.75%`) | `9, 9, 9` (`18.75%`) | `9/16` (`0/6, 4/5, 5/5`) | `31.2%` / `38.5%` | `0` / `0` | `311.8` / `474.8` |
+| `60M Q2 Nested` CoT-48 *(degraded: `7` timeouts)* | `9/48` (`18.75%`) | single ckpt | `11/16` (`1/6, 5/5, 5/5`) | `22.9%` / `37.9%` | `7` / `3` | **`476.0`** |
+| `60M Q2 + E2_ebr Bo141 (minE)` *(iso-`CoT-160`)* | `9/48` (`18.75%`) | `11, 11, 9` (`21.53%`) | `10/16` (`0/6, 5/5, 5/5`) | `29.2%` / `35.9%` | `0` / `0` | **`647.4`** |
+| `60M Q2 + E2_ebr Bo141 (Maj)` *(iso-`CoT-160`)* | `9/48` (`18.75%`) | `9, 9, 9` (`18.75%`) | `9/16` (`0/6, 4/5, 5/5`) | `31.2%` / `38.5%` | `0` / `0` | **`647.4`** |
+| `60M Q2` Frozen BF16 Raw Readout | `8/48` (`16.67%`) | single ckpt | `9/16` (`0/6, 4/5, 5/5`) | `37.5%` / `45.0%` | `0` / `0` | `309.4` |
 
-**Disciplined Matched-Cost Verdict (Revising Earlier Overclaim):**
-1. **No statistically significant reasoning separation between CoT and energy refinement on the 48 shared roots:** Paired `60M_Q2 CoT-160 − Direct` is `+6.25 pp` (`95% CI [-6.25, +18.75]`, `p = 0.549`), `CoT-160 − E2_ebr Bo128 (minE)` (matched at `646.5` vs `616.2 GF`) is `+9.72 pp` (`[-4.17, +24.31]`, `p = 0.424`), `CoT-160 − E1_ebr` is `+8.33 pp` (`[-6.94, +22.92]`, `p = 1.000`), and budget-constrained `CoT-48 − E2_ebr Bo32 (minE)` is `-0.69 pp` (`[-13.89, +13.19]`, `p = 0.791`).
-2. **Multi-restart `minE` scaling (`K=1 -> 32 -> 128`) is flat (`+0.69 pp`, `p = 1.000`):** Matching CoT-160's FLOP budget via 128 stochastic `(G_E)^4` trajectories ranked by lowest energy adds essentially zero accuracy over `K=1` or majority voting, further corroborating `BLC-16`.
-3. **Where CoT-160 *does* separate cleanly:** Retention on the 16 shared roots rises significantly (`60M_Q2`: `+25.0 pp`, `95% CI [+6.25, +50.00]`; `Basil-1B`: `+56.25 pp`, `p = 0.0039`; `Bonsai 2 4B`: `+37.50 pp`, `p = 0.0312`) and clean `decoy | wrong_parsed` drops across all tested models (`60M_Q2`: `51.3% -> 30.3%`, `60M_Q1`: `61.5% -> 15.6%`) at `~2.1×` FLOPs. Meanwhile, **`30M Q1 Flat Direct`** (`35.42%`, `312.6 GF`) and **`Basil-1B Direct`** (`35.42%`, `606.2 GF`) remain the strongest cost-normalized direct constraint reasoners.
+**Audited Findings (Separating Reasoning Capability from Retention / Constraint Preservation):**
+1. **Multi-Step Reasoning (`N=48`, strict binary `W/L`):** Neither CoT nor energy refinement establishes a statistically significant advantage over direct execution or matched controls: `60M_Q2 CoT-160 − Direct` = `+6.25 pp` (`CI [-6.25, +18.75]`, `W/L=7/4`, `p=0.549`); exact iso-FLOP `CoT-160 (646.5 GF) − Bo141 minE (647.4 GF)` = `+10.42 pp` (`[-4.17, +25.00]`, `W/L=9/4`, `p=0.267`); `CoT-160 − E1_ebr` = `+6.25 pp` (`[-10.42, +20.83]`, `W/L=9/6`, `p=0.607`); exact iso-FLOP `CoT-48 (476.0 GF, 7 timeouts) − Bo69 minE (474.8 GF)` = `-4.17 pp` (`[-18.75, +10.42]`, `W/L=6/8`, `p=0.791`); and `Bo141 (minE) − E2_ebr (K=1)` = **`+0.00 pp`** (`W/L=1/1`, `p=1.000`).
+2. **Retention / Constraint Preservation (`N=16`, decomposed separately from reasoning):** Subtype decomposition isolates the exact mechanism of CoT-160's retention lift: `factual_mcq` (`4–5/5`) and `json_extract` (`4–5/5`) are nearly saturated in direct mode, whereas **2-step `arithmetic_mod10` (`(a*b+c) % 10`) jumps from `0–1/6` across all Direct and single-token EBR arms (`0/6` on `E1`/`E2`/`Bo69`/`Bo141`) to `3/6`–`6/6` under `CoT-160`** (`60M_Q2`: `W/L=4/0`, `+25.0 pp [+6.25, +50.00]`; `Basil-1B`: `W/L=9/0`, `+56.25 pp`, `p=0.0039`; `Bonsai 2 4B`: `W/L=6/0`, `+37.50 pp`, `p=0.0312`), alongside clean `decoy | wrong_parsed` reductions (`60M_Q2`: `51.3% -> 30.3%`, `60M_Q1`: `61.5% -> 15.6%`). Thus longer CoT preserves short sequential arithmetic/constraint rules without statistically solving the harder multi-hop state/Stagecraft/CSP reasoning benchmarks.
