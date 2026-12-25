@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "datagoblin.agonist_arch03.uce02b_tokmatch_design.v1",
+  "title": "AgonistBench UCE-02b Token-Matched Annotation Control Design v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "gpu_eval_launched",
+    "sft_launched",
+    "arms",
+    "preflight_token_stats",
+    "stopping_rules"
+  ],
+  "properties": {
+    "schema": {
+      "const": "datagoblin.agonist_arch03.uce02b_tokmatch_design.v1"
+    },
+    "gpu_eval_launched": {
+      "const": false
+    },
+    "sft_launched": {
+      "const": false
+    },
+    "arms": {
+      "type": "array",
+      "minItems": 3
+    },
+    "preflight_token_stats": {
+      "type": "object"
+    },
+    "stopping_rules": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "datagoblin.agonist_arch03.mam02_frontier.v1",
+  "title": "AgonistBench ARCH-03 MAM-02 3D Frontier Report v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "mam02_source",
+    "axes",
+    "composite_leaderboard_present",
+    "certified_global_frontier",
+    "candidates",
+    "pairwise_simultaneous_differences"
+  ],
+  "properties": {
+    "schema": {
+      "const": "datagoblin.agonist_arch03.mam02_frontier.v1"
+    },
+    "mam02_source": {
+      "type": "string"
+    },
+    "axes": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "string"
+      }
+    },
+    "composite_leaderboard_present": {
+      "const": false
+    },
+    "certified_global_frontier": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "candidates": {
+      "type": "object"
+    },
+    "pairwise_simultaneous_differences": {
+      "type": "object"
+    }
+  }
+}

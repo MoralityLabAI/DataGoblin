@@ -1,0 +1,64 @@
+{
+  "schema": "datagoblin.agonist_arch03.uce02b_tokmatch_design.v1",
+  "experiment_id": "AGONIST-UCE-02b",
+  "lane": "west_annotation_and_diversity_only",
+  "east_retrieval_status": "banked_separately_in_uce02_dense_gemma768",
+  "gpu_eval_launched": false,
+  "sft_launched": false,
+  "panel_exposure": "already_opened_uce02_dev36_and_confirmation60_diagnostic_only",
+  "panel_disclosure": "Confound-removal diagnostic on the already-opened UCE-02 dev=36 + confirmation=60 panel; NOT a fresh unseen confirmation claim. Any positive signal requires a new sealed cohort.",
+  "worker_frozen": "nanbeige-4.3-3b-int8-base + dataogre_nanbeige_lora_v3.pt (MoralityLabAI/DataGoblin@2c4b881f6844ef93d52cf6cc482d6b36378da7be)",
+  "decoding_frozen": {
+    "temperature": 0.0,
+    "max_new_tokens": 160,
+    "repair_limit": 1,
+    "token_ceiling": 3072
+  },
+  "arms": [
+    {
+      "arm_id": "dense_gemma768_b3072",
+      "role": "unannotated_dense_baseline_same_repair_ceiling",
+      "concepts": false,
+      "token_ceiling": 3072
+    },
+    {
+      "arm_id": "dense_plus_uce_annot_b3072",
+      "role": "candidate_uce_continuous_annotations",
+      "concepts": true,
+      "max_concepts": 6,
+      "max_chars": 680,
+      "non_certifying_only": true,
+      "token_ceiling": 3072
+    },
+    {
+      "arm_id": "dense_plus_tok_match_english_b3072",
+      "role": "token_matched_neutral_english_filler_control",
+      "concepts": "neutral_domain_agnostic_lowercase_english_words",
+      "tokenizer_match_rule": "exact_chat_template_enable_thinking_false_binary_search",
+      "token_ceiling": 3072
+    }
+  ],
+  "preflight_token_stats": {
+    "source": "CPU-only Nanbeige 4.3 tokenizer pre-flight (0 MiB GPU)",
+    "n_roots": 96,
+    "mean_tok_base": 644.41,
+    "mean_tok_uce": 1171.06,
+    "mean_tok_ctrl": 1170.97,
+    "mean_tok_diff_uce_minus_ctrl": 0.09,
+    "mean_abs_tok_delta": 1.99,
+    "max_abs_tok_delta": 4,
+    "max_tok_uce": 1243,
+    "max_tok_ctrl": 1244,
+    "repair_ceiling": 3072,
+    "repair_reserve": 420,
+    "repair_starvation_possible_roots": 0,
+    "zero_arm_label_leak_verified": true,
+    "zero_post_gate_or_dup_leak_verified": true
+  },
+  "stopping_rules": {
+    "confound_fixed_gate": "Repair attempts > 0 on failures for all 3 arms; |mean_tok_uce - mean_tok_ctrl| <= 5 tok.",
+    "promote_to_fresh_sealed_west_confirmation": "Require UCE annot vs tok_match_english simultaneous cluster CI lower bound > 0 on U or R without worse hard-gate/false-accept rate; otherwise HOLD.",
+    "retain_simpler_dense_baseline": "If UCE annot ties or loses to tok_match_english or dense_gemma768_b3072 on both U and R, keep UCE strictly offline for shard-index annotation/diversity and do NOT attribute downstream gain.",
+    "no_sft_before_control_verdict": true
+  }
+}

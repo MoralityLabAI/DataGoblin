@@ -1,0 +1,1179 @@
+{
+  "schema": "datagoblin.agonist_arch03.receipt.v1",
+  "pins": {
+    "agonist_uce_02": "MoralityLabAI/DataGoblin@2c4b881f6844ef93d52cf6cc482d6b36378da7be",
+    "evalmath_mam_02": "MoralityLabAI/EvalMath#149@dc5a0d28b731c2d25cfff02d5b08ec0062767577",
+    "blc_16": "MoralityLabAI/BPD@1b1b92b0dd49b9bfb941a6f0fbf4ea2cd75029ed",
+    "gauge_05": "MoralityLabAI/BPD@6352667aa22181283794f6631d0a584fad0ed58f"
+  },
+  "gpu_compute_used": 0,
+  "paid_api_calls": 0,
+  "composite_leaderboard_present": false,
+  "historical_receipts_modified": false,
+  "sealed_cohorts_opened": false,
+  "replay_integrity": {
+    "n_arms": 6,
+    "n_episodes_replayed": 360,
+    "n_valid": 360,
+    "all_valid": true,
+    "model_calls_made": 0,
+    "missing_verification_cost_disclosure": "Per-root verification_cost_ms not recorded in UCE-02 receipts -> stored as None (UNKNOWN)."
+  },
+  "exact_rational_witnesses": {
+    "section_7_2_local_vs_global": {
+      "A_locally_maximal_in_N_A": true,
+      "D_dominates_A_globally": true,
+      "D_dominates_B_locally": true
+    },
+    "section_2_compensation_counterexample": {
+      "mean_x": "191/250",
+      "mean_y": "18/25",
+      "min_x": "1/50",
+      "min_y": "18/25",
+      "floor": "2/5",
+      "scalar_mean_ranks_inadmissible_x_above_y": true
+    },
+    "section_7_3_practical_pref_nontransitive": true,
+    "all_exact_rational_witnesses_verified": true
+  },
+  "mechanistic_sidecar_audit": {
+    "source_receipt": "agonist_uce_02_bpd_observer_receipt.json",
+    "metric_family": "BPD",
+    "split_sizes": {
+      "train": 60,
+      "cal": 30,
+      "dev": 36,
+      "confirmation": 60
+    },
+    "theta_200m_npu_rerun": false,
+    "models_confirmation": {
+      "constant_rate": {
+        "one_minus_brier": 0.74583,
+        "brier": 0.25417,
+        "auroc": 0.5,
+        "ece": 0.06667,
+        "added_latency_ms": 0.0
+      },
+      "logit_margin": {
+        "one_minus_brier": 0.76533,
+        "brier": 0.23467,
+        "auroc": 0.7063,
+        "ece": 0.17979,
+        "added_latency_ms": 0.092
+      },
+      "evidence_packet_features": {
+        "one_minus_brier": 0.80816,
+        "brier": 0.19184,
+        "auroc": 0.7887,
+        "ece": 0.1019,
+        "added_latency_ms": 0.092
+      },
+      "bpd_scalars": {
+        "one_minus_brier": 0.77917,
+        "brier": 0.22083,
+        "auroc": 0.6663,
+        "ece": 0.12804,
+        "added_latency_ms": 0.332
+      },
+      "margin_plus_bpd": {
+        "one_minus_brier": 0.79303,
+        "brier": 0.20697,
+        "auroc": 0.7186,
+        "ece": 0.09083,
+        "added_latency_ms": 0.332
+      }
+    },
+    "delta_one_minus_brier_margin_plus_bpd_vs_logit_margin": 0.0277,
+    "delta_one_minus_brier_margin_plus_bpd_vs_evidence_packet": -0.01513,
+    "verdict_arch03": "NEGATIVE_OR_REDUNDANT",
+    "upstream_verdict": "inconclusive_retain_simpler_baseline",
+    "missing_baseline_controls_noted": [
+      "rel_move (not captured in UCE-02 single-token Nanbeige observer)",
+      "shuffled_signal_control (not executed in UCE-02 Phase B)"
+    ],
+    "authority_to_certify_correctness": false,
+    "authority_to_override_host": false
+  },
+  "frontier": {
+    "schema": "datagoblin.agonist_arch03.mam02_frontier.v1",
+    "mam02_source": "MoralityLabAI/EvalMath#149@dc5a0d28b731c2d25cfff02d5b08ec0062767577",
+    "axes": [
+      "utility_incremental_verified",
+      "robustness_non_false_accept",
+      "economy_neg_total_tokens"
+    ],
+    "composite_leaderboard_present": false,
+    "stated_budget_note": "Replay of opened UCE-02 confirmation (n=60, 6 projects, frozen DataOrc v3, baseline=incumbent_neutral_sha256). No arbitrary scalar leaderboard; `incumbent` (doc_id-sort leak) marked infeasible. East retrieval vs West annotation hypotheses kept strictly separate.",
+    "alpha_simultaneous": 0.05,
+    "feasible_candidates": [
+      "dense_gemma768",
+      "dense_plus_size_match_ctrl",
+      "dense_plus_uce_annot",
+      "incumbent_neutral_sha256",
+      "tfidf"
+    ],
+    "infeasible_candidates": [
+      "incumbent"
+    ],
+    "unknown_cost_candidates": [],
+    "point_global_frontier": [
+      "dense_gemma768",
+      "dense_plus_uce_annot"
+    ],
+    "certified_global_frontier": [
+      "dense_gemma768",
+      "dense_plus_size_match_ctrl",
+      "dense_plus_uce_annot",
+      "tfidf"
+    ],
+    "candidates": {
+      "dense_gemma768": {
+        "feasible": true,
+        "has_unknown_gate": false,
+        "has_unknown_cost": false,
+        "infeasibility_reasons": [],
+        "mean_F": {
+          "utility_incremental_verified": 0.48333,
+          "robustness_non_false_accept": 0.88333,
+          "economy_neg_total_tokens": -1006.567
+        },
+        "subconstructs": {
+          "n_roots": 60,
+          "n_projects": 6,
+          "verified_task_complete_rate": 0.7333,
+          "mean_incremental_utility": 0.4833,
+          "mean_raw_verified_per_root": 0.5333,
+          "non_false_accept_rate": 0.8833,
+          "false_accept_count": 7,
+          "valid_abstain_rate": 1.0,
+          "conflicting_non_fa_rate": 0.75,
+          "negation_complete_rate": 0.5833,
+          "non_abstain_all_gold_at3": 0.6875,
+          "total_output_tokens": 0,
+          "total_failed_attempt_tokens": 21826,
+          "verification_cost_ms_status": "UNKNOWN",
+          "verification_cost_ms_missing_steps": 120,
+          "mean_known_latency_ms": 8011.24
+        },
+        "point_globally_nondominated": true,
+        "certified_globally_nondominated": true,
+        "certified_dominated_by": [],
+        "unresolved_comparisons": [],
+        "local_neighborhood": {
+          "examined_neighborhood": [
+            "tfidf",
+            "dense_plus_uce_annot",
+            "dense_plus_size_match_ctrl"
+          ],
+          "neighborhood_size": 3,
+          "point_locally_nondominated": true,
+          "certified_dominating_neighbors": [],
+          "unresolved_neighbors": [],
+          "certified_local_frontier": true,
+          "note": "ok"
+        }
+      },
+      "dense_plus_size_match_ctrl": {
+        "feasible": true,
+        "has_unknown_gate": false,
+        "has_unknown_cost": false,
+        "infeasibility_reasons": [],
+        "mean_F": {
+          "utility_incremental_verified": 0.43333,
+          "robustness_non_false_accept": 0.88333,
+          "economy_neg_total_tokens": -1895.317
+        },
+        "subconstructs": {
+          "n_roots": 60,
+          "n_projects": 6,
+          "verified_task_complete_rate": 0.6667,
+          "mean_incremental_utility": 0.4333,
+          "mean_raw_verified_per_root": 0.4833,
+          "non_false_accept_rate": 0.8833,
+          "false_accept_count": 7,
+          "valid_abstain_rate": 0.9167,
+          "conflicting_non_fa_rate": 0.75,
+          "negation_complete_rate": 0.5,
+          "non_abstain_all_gold_at3": 0.6875,
+          "total_output_tokens": 0,
+          "total_failed_attempt_tokens": 37989,
+          "verification_cost_ms_status": "UNKNOWN",
+          "verification_cost_ms_missing_steps": 120,
+          "mean_known_latency_ms": 12388.66
+        },
+        "point_globally_nondominated": false,
+        "certified_globally_nondominated": true,
+        "certified_dominated_by": [],
+        "unresolved_comparisons": [
+          "dense_gemma768",
+          "dense_plus_uce_annot"
+        ],
+        "local_neighborhood": {
+          "examined_neighborhood": [
+            "dense_gemma768",
+            "dense_plus_uce_annot"
+          ],
+          "neighborhood_size": 2,
+          "point_locally_nondominated": false,
+          "certified_dominating_neighbors": [],
+          "unresolved_neighbors": [
+            "dense_gemma768",
+            "dense_plus_uce_annot"
+          ],
+          "certified_local_frontier": true,
+          "note": "ok"
+        }
+      },
+      "dense_plus_uce_annot": {
+        "feasible": true,
+        "has_unknown_gate": false,
+        "has_unknown_cost": false,
+        "infeasibility_reasons": [],
+        "mean_F": {
+          "utility_incremental_verified": 0.41667,
+          "robustness_non_false_accept": 0.93333,
+          "economy_neg_total_tokens": -1198.5
+        },
+        "subconstructs": {
+          "n_roots": 60,
+          "n_projects": 6,
+          "verified_task_complete_rate": 0.6667,
+          "mean_incremental_utility": 0.4167,
+          "mean_raw_verified_per_root": 0.4667,
+          "non_false_accept_rate": 0.9333,
+          "false_accept_count": 4,
+          "valid_abstain_rate": 1.0,
+          "conflicting_non_fa_rate": 0.8333,
+          "negation_complete_rate": 0.5,
+          "non_abstain_all_gold_at3": 0.6875,
+          "total_output_tokens": 0,
+          "total_failed_attempt_tokens": 24046,
+          "verification_cost_ms_status": "UNKNOWN",
+          "verification_cost_ms_missing_steps": 120,
+          "mean_known_latency_ms": 7074.8
+        },
+        "point_globally_nondominated": true,
+        "certified_globally_nondominated": true,
+        "certified_dominated_by": [],
+        "unresolved_comparisons": [
+          "dense_gemma768"
+        ],
+        "local_neighborhood": {
+          "examined_neighborhood": [
+            "dense_gemma768",
+            "dense_plus_size_match_ctrl"
+          ],
+          "neighborhood_size": 2,
+          "point_locally_nondominated": true,
+          "certified_dominating_neighbors": [],
+          "unresolved_neighbors": [
+            "dense_gemma768"
+          ],
+          "certified_local_frontier": true,
+          "note": "ok"
+        }
+      },
+      "incumbent": {
+        "feasible": false,
+        "has_unknown_gate": false,
+        "has_unknown_cost": false,
+        "infeasibility_reasons": [
+          "doc_id_sort_oracle_order_leak_invalidates_arm",
+          "gate:provenance_ok"
+        ],
+        "mean_F": {
+          "utility_incremental_verified": 0.75,
+          "robustness_non_false_accept": 1.0,
+          "economy_neg_total_tokens": -799.4
+        },
+        "subconstructs": {
+          "n_roots": 60,
+          "n_projects": 6,
+          "verified_task_complete_rate": 1.0,
+          "mean_incremental_utility": 0.75,
+          "mean_raw_verified_per_root": 0.8,
+          "non_false_accept_rate": 1.0,
+          "false_accept_count": 0,
+          "valid_abstain_rate": 1.0,
+          "conflicting_non_fa_rate": 1.0,
+          "negation_complete_rate": 1.0,
+          "non_abstain_all_gold_at3": 1.0,
+          "total_output_tokens": 0,
+          "total_failed_attempt_tokens": 0,
+          "verification_cost_ms_status": "UNKNOWN",
+          "verification_cost_ms_missing_steps": 120,
+          "mean_known_latency_ms": 7188.82
+        },
+        "point_globally_nondominated": false,
+        "certified_globally_nondominated": false,
+        "certified_dominated_by": [],
+        "unresolved_comparisons": [],
+        "local_neighborhood": null
+      },
+      "incumbent_neutral_sha256": {
+        "feasible": true,
+        "has_unknown_gate": false,
+        "has_unknown_cost": false,
+        "infeasibility_reasons": [],
+        "mean_F": {
+          "utility_incremental_verified": 0.0,
+          "robustness_non_false_accept": 0.61667,
+          "economy_neg_total_tokens": -1108.083
+        },
+        "subconstructs": {
+          "n_roots": 60,
+          "n_projects": 6,
+          "verified_task_complete_rate": 0.25,
+          "mean_incremental_utility": 0.0,
+          "mean_raw_verified_per_root": 0.05,
+          "non_false_accept_rate": 0.6167,
+          "false_accept_count": 23,
+          "valid_abstain_rate": 1.0,
+          "conflicting_non_fa_rate": 0.5833,
+          "negation_complete_rate": 0.1667,
+          "non_abstain_all_gold_at3": 0.0833,
+          "total_output_tokens": 0,
+          "total_failed_attempt_tokens": 56793,
+          "verification_cost_ms_status": "UNKNOWN",
+          "verification_cost_ms_missing_steps": 120,
+          "mean_known_latency_ms": 13647.01
+        },
+        "point_globally_nondominated": false,
+        "certified_globally_nondominated": false,
+        "certified_dominated_by": [
+          "dense_gemma768"
+        ],
+        "unresolved_comparisons": [
+          "tfidf"
+        ],
+        "local_neighborhood": {
+          "examined_neighborhood": [
+            "tfidf",
+            "dense_gemma768"
+          ],
+          "neighborhood_size": 2,
+          "point_locally_nondominated": false,
+          "certified_dominating_neighbors": [
+            "dense_gemma768"
+          ],
+          "unresolved_neighbors": [
+            "tfidf"
+          ],
+          "certified_local_frontier": false,
+          "note": "ok"
+        }
+      },
+      "tfidf": {
+        "feasible": true,
+        "has_unknown_gate": false,
+        "has_unknown_cost": false,
+        "infeasibility_reasons": [],
+        "mean_F": {
+          "utility_incremental_verified": 0.28333,
+          "robustness_non_false_accept": 0.65,
+          "economy_neg_total_tokens": -1041.3
+        },
+        "subconstructs": {
+          "n_roots": 60,
+          "n_projects": 6,
+          "verified_task_complete_rate": 0.5333,
+          "mean_incremental_utility": 0.2833,
+          "mean_raw_verified_per_root": 0.3333,
+          "non_false_accept_rate": 0.65,
+          "false_accept_count": 21,
+          "valid_abstain_rate": 1.0,
+          "conflicting_non_fa_rate": 0.6667,
+          "negation_complete_rate": 0.3333,
+          "non_abstain_all_gold_at3": 0.4167,
+          "total_output_tokens": 0,
+          "total_failed_attempt_tokens": 38739,
+          "verification_cost_ms_status": "UNKNOWN",
+          "verification_cost_ms_missing_steps": 120,
+          "mean_known_latency_ms": 8437.79
+        },
+        "point_globally_nondominated": false,
+        "certified_globally_nondominated": true,
+        "certified_dominated_by": [],
+        "unresolved_comparisons": [
+          "dense_gemma768"
+        ],
+        "local_neighborhood": {
+          "examined_neighborhood": [
+            "incumbent_neutral_sha256",
+            "dense_gemma768"
+          ],
+          "neighborhood_size": 2,
+          "point_locally_nondominated": false,
+          "certified_dominating_neighbors": [],
+          "unresolved_neighbors": [
+            "dense_gemma768"
+          ],
+          "certified_local_frontier": true,
+          "note": "ok"
+        }
+      }
+    },
+    "pairwise_simultaneous_differences": {
+      "dense_gemma768__vs__dense_plus_size_match_ctrl": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          0.05,
+          0.0,
+          888.75
+        ],
+        "simultaneous_ci_low": [
+          0.0,
+          -0.05,
+          830.06667
+        ],
+        "simultaneous_ci_high": [
+          0.13333,
+          0.05,
+          941.5
+        ],
+        "p_boot_rounded": [
+          "0.17600",
+          "1.00000",
+          "<0.0001"
+        ],
+        "exact_project_signflip_p": [
+          0.5,
+          1.0,
+          0.03125
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "UNRESOLVED",
+        "practically_preferable_nontransitive": null
+      },
+      "dense_gemma768__vs__dense_plus_uce_annot": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          0.06667,
+          -0.05,
+          191.93333
+        ],
+        "simultaneous_ci_low": [
+          0.0,
+          -0.13333,
+          134.15
+        ],
+        "simultaneous_ci_high": [
+          0.18333,
+          0.0,
+          242.81667
+        ],
+        "p_boot_rounded": [
+          "0.17480",
+          "0.18180",
+          "<0.0001"
+        ],
+        "exact_project_signflip_p": [
+          0.5,
+          0.5,
+          0.03125
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "UNRESOLVED",
+        "practically_preferable_nontransitive": null
+      },
+      "dense_gemma768__vs__incumbent_neutral_sha256": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          0.48333,
+          0.26667,
+          101.51667
+        ],
+        "simultaneous_ci_low": [
+          0.26667,
+          0.13333,
+          27.0
+        ],
+        "simultaneous_ci_high": [
+          0.6,
+          0.4,
+          176.03333
+        ],
+        "p_boot_rounded": [
+          "<0.0001",
+          "<0.0001",
+          "0.00060"
+        ],
+        "exact_project_signflip_p": [
+          0.03125,
+          0.03125,
+          0.0625
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CERTIFIED_DOMINATES",
+        "practically_preferable_nontransitive": null
+      },
+      "dense_gemma768__vs__tfidf": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          0.2,
+          0.23333,
+          34.73333
+        ],
+        "simultaneous_ci_low": [
+          0.06667,
+          0.11667,
+          -71.31667
+        ],
+        "simultaneous_ci_high": [
+          0.4,
+          0.38333,
+          167.85
+        ],
+        "p_boot_rounded": [
+          "<0.0001",
+          "<0.0001",
+          "0.51460"
+        ],
+        "exact_project_signflip_p": [
+          0.0625,
+          0.03125,
+          0.65625
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "UNRESOLVED",
+        "practically_preferable_nontransitive": null
+      },
+      "dense_plus_size_match_ctrl__vs__dense_gemma768": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          -0.05,
+          0.0,
+          -888.75
+        ],
+        "simultaneous_ci_low": [
+          -0.13333,
+          -0.05,
+          -941.5
+        ],
+        "simultaneous_ci_high": [
+          0.0,
+          0.05,
+          -825.93333
+        ],
+        "p_boot_rounded": [
+          "0.17280",
+          "1.00000",
+          "<0.0001"
+        ],
+        "exact_project_signflip_p": [
+          0.5,
+          1.0,
+          0.03125
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CANNOT_DOMINATE",
+        "practically_preferable_nontransitive": null
+      },
+      "dense_plus_size_match_ctrl__vs__dense_plus_uce_annot": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          0.01667,
+          -0.05,
+          -696.81667
+        ],
+        "simultaneous_ci_low": [
+          -0.1,
+          -0.1,
+          -705.4
+        ],
+        "simultaneous_ci_high": [
+          0.13333,
+          0.0,
+          -688.08333
+        ],
+        "p_boot_rounded": [
+          "0.85800",
+          "0.03020",
+          "<0.0001"
+        ],
+        "exact_project_signflip_p": [
+          1.0,
+          0.25,
+          0.03125
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CANNOT_DOMINATE",
+        "practically_preferable_nontransitive": null
+      },
+      "dense_plus_size_match_ctrl__vs__incumbent_neutral_sha256": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          0.43333,
+          0.26667,
+          -787.23333
+        ],
+        "simultaneous_ci_low": [
+          0.26667,
+          0.1,
+          -842.21333
+        ],
+        "simultaneous_ci_high": [
+          0.55,
+          0.43333,
+          -746.61583
+        ],
+        "p_boot_rounded": [
+          "<0.0001",
+          "<0.0001",
+          "<0.0001"
+        ],
+        "exact_project_signflip_p": [
+          0.03125,
+          0.0625,
+          0.03125
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CANNOT_DOMINATE",
+        "practically_preferable_nontransitive": null
+      },
+      "dense_plus_size_match_ctrl__vs__tfidf": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          0.15,
+          0.23333,
+          -854.01667
+        ],
+        "simultaneous_ci_low": [
+          -0.01667,
+          0.08333,
+          -910.51667
+        ],
+        "simultaneous_ci_high": [
+          0.38333,
+          0.38333,
+          -770.85
+        ],
+        "p_boot_rounded": [
+          "0.07600",
+          "<0.0001",
+          "<0.0001"
+        ],
+        "exact_project_signflip_p": [
+          0.25,
+          0.0625,
+          0.03125
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CANNOT_DOMINATE",
+        "practically_preferable_nontransitive": null
+      },
+      "dense_plus_uce_annot__vs__dense_gemma768": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          -0.06667,
+          0.05,
+          -191.93333
+        ],
+        "simultaneous_ci_low": [
+          -0.2,
+          0.0,
+          -242.8
+        ],
+        "simultaneous_ci_high": [
+          0.0,
+          0.13333,
+          -135.0
+        ],
+        "p_boot_rounded": [
+          "0.18100",
+          "0.17300",
+          "<0.0001"
+        ],
+        "exact_project_signflip_p": [
+          0.5,
+          0.5,
+          0.03125
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CANNOT_DOMINATE",
+        "practically_preferable_nontransitive": null
+      },
+      "dense_plus_uce_annot__vs__dense_plus_size_match_ctrl": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          -0.01667,
+          0.05,
+          696.81667
+        ],
+        "simultaneous_ci_low": [
+          -0.13333,
+          0.0,
+          687.76667
+        ],
+        "simultaneous_ci_high": [
+          0.1,
+          0.1,
+          705.63333
+        ],
+        "p_boot_rounded": [
+          "0.86500",
+          "0.03420",
+          "<0.0001"
+        ],
+        "exact_project_signflip_p": [
+          1.0,
+          0.25,
+          0.03125
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "UNRESOLVED",
+        "practically_preferable_nontransitive": null
+      },
+      "dense_plus_uce_annot__vs__incumbent_neutral_sha256": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          0.41667,
+          0.31667,
+          -90.41667
+        ],
+        "simultaneous_ci_low": [
+          0.23333,
+          0.15,
+          -141.61667
+        ],
+        "simultaneous_ci_high": [
+          0.56667,
+          0.48333,
+          -54.95
+        ],
+        "p_boot_rounded": [
+          "<0.0001",
+          "<0.0001",
+          "<0.0001"
+        ],
+        "exact_project_signflip_p": [
+          0.03125,
+          0.03125,
+          0.03125
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CANNOT_DOMINATE",
+        "practically_preferable_nontransitive": null
+      },
+      "dense_plus_uce_annot__vs__tfidf": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          0.13333,
+          0.28333,
+          -157.2
+        ],
+        "simultaneous_ci_low": [
+          -0.03333,
+          0.13333,
+          -218.15042
+        ],
+        "simultaneous_ci_high": [
+          0.38333,
+          0.46667,
+          -50.13792
+        ],
+        "p_boot_rounded": [
+          "0.15300",
+          "<0.0001",
+          "<0.0001"
+        ],
+        "exact_project_signflip_p": [
+          0.375,
+          0.03125,
+          0.0625
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CANNOT_DOMINATE",
+        "practically_preferable_nontransitive": null
+      },
+      "incumbent_neutral_sha256__vs__dense_gemma768": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          -0.48333,
+          -0.26667,
+          -101.51667
+        ],
+        "simultaneous_ci_low": [
+          -0.6,
+          -0.4,
+          -176.03333
+        ],
+        "simultaneous_ci_high": [
+          -0.26667,
+          -0.13333,
+          -27.0
+        ],
+        "p_boot_rounded": [
+          "<0.0001",
+          "<0.0001",
+          "0.00060"
+        ],
+        "exact_project_signflip_p": [
+          0.03125,
+          0.03125,
+          0.0625
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CANNOT_DOMINATE",
+        "practically_preferable_nontransitive": null
+      },
+      "incumbent_neutral_sha256__vs__dense_plus_size_match_ctrl": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          -0.43333,
+          -0.26667,
+          787.23333
+        ],
+        "simultaneous_ci_low": [
+          -0.55,
+          -0.43333,
+          745.46667
+        ],
+        "simultaneous_ci_high": [
+          -0.25542,
+          -0.08333,
+          843.2
+        ],
+        "p_boot_rounded": [
+          "<0.0001",
+          "<0.0001",
+          "<0.0001"
+        ],
+        "exact_project_signflip_p": [
+          0.03125,
+          0.0625,
+          0.03125
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CANNOT_DOMINATE",
+        "practically_preferable_nontransitive": null
+      },
+      "incumbent_neutral_sha256__vs__dense_plus_uce_annot": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          -0.41667,
+          -0.31667,
+          90.41667
+        ],
+        "simultaneous_ci_low": [
+          -0.56667,
+          -0.48333,
+          54.58208
+        ],
+        "simultaneous_ci_high": [
+          -0.23333,
+          -0.15,
+          146.1
+        ],
+        "p_boot_rounded": [
+          "<0.0001",
+          "<0.0001",
+          "<0.0001"
+        ],
+        "exact_project_signflip_p": [
+          0.03125,
+          0.03125,
+          0.03125
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CANNOT_DOMINATE",
+        "practically_preferable_nontransitive": null
+      },
+      "incumbent_neutral_sha256__vs__tfidf": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          -0.28333,
+          -0.03333,
+          -66.78333
+        ],
+        "simultaneous_ci_low": [
+          -0.43333,
+          -0.21667,
+          -152.03333
+        ],
+        "simultaneous_ci_high": [
+          -0.1,
+          0.16667,
+          36.21667
+        ],
+        "p_boot_rounded": [
+          "<0.0001",
+          "0.74560",
+          "0.14540"
+        ],
+        "exact_project_signflip_p": [
+          0.0625,
+          0.875,
+          0.25
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CANNOT_DOMINATE",
+        "practically_preferable_nontransitive": null
+      },
+      "tfidf__vs__dense_gemma768": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          -0.2,
+          -0.23333,
+          -34.73333
+        ],
+        "simultaneous_ci_low": [
+          -0.4,
+          -0.38333,
+          -168.73333
+        ],
+        "simultaneous_ci_high": [
+          -0.06667,
+          -0.11667,
+          69.96667
+        ],
+        "p_boot_rounded": [
+          "<0.0001",
+          "<0.0001",
+          "0.51560"
+        ],
+        "exact_project_signflip_p": [
+          0.0625,
+          0.03125,
+          0.65625
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CANNOT_DOMINATE",
+        "practically_preferable_nontransitive": null
+      },
+      "tfidf__vs__dense_plus_size_match_ctrl": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          -0.15,
+          -0.23333,
+          854.01667
+        ],
+        "simultaneous_ci_low": [
+          -0.38333,
+          -0.4,
+          754.53333
+        ],
+        "simultaneous_ci_high": [
+          0.01667,
+          -0.08333,
+          908.4
+        ],
+        "p_boot_rounded": [
+          "0.07420",
+          "0.00020",
+          "<0.0001"
+        ],
+        "exact_project_signflip_p": [
+          0.25,
+          0.0625,
+          0.03125
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CANNOT_DOMINATE",
+        "practically_preferable_nontransitive": null
+      },
+      "tfidf__vs__dense_plus_uce_annot": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          -0.13333,
+          -0.28333,
+          157.2
+        ],
+        "simultaneous_ci_low": [
+          -0.38333,
+          -0.46125,
+          66.98333
+        ],
+        "simultaneous_ci_high": [
+          0.03333,
+          -0.13333,
+          218.35
+        ],
+        "p_boot_rounded": [
+          "0.15280",
+          "<0.0001",
+          "<0.0001"
+        ],
+        "exact_project_signflip_p": [
+          0.375,
+          0.03125,
+          0.0625
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CANNOT_DOMINATE",
+        "practically_preferable_nontransitive": null
+      },
+      "tfidf__vs__incumbent_neutral_sha256": {
+        "n_roots": 60,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 10000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          0.28333,
+          0.03333,
+          66.78333
+        ],
+        "simultaneous_ci_low": [
+          0.1,
+          -0.16667,
+          -42.46667
+        ],
+        "simultaneous_ci_high": [
+          0.43333,
+          0.21667,
+          163.05
+        ],
+        "p_boot_rounded": [
+          "<0.0001",
+          "0.75280",
+          "0.14780"
+        ],
+        "exact_project_signflip_p": [
+          0.0625,
+          0.875,
+          0.25
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "UNRESOLVED",
+        "practically_preferable_nontransitive": null
+      }
+    }
+  }
+}

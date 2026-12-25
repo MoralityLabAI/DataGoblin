@@ -1,0 +1,1210 @@
+{
+  "schema": "datagoblin.agonist_arch03.synthetic_fixtures.v1",
+  "gpu_compute_used": 0,
+  "paid_api_calls": 0,
+  "checks": {
+    "useful_dominates_uncatalyzed": true,
+    "redundant_dominated_by_concise": true,
+    "verbosity_zero_utility_gain": true,
+    "verbosity_dominated_by_concise": true,
+    "wrong_confident_infeasible_hard_gate": true,
+    "valid_abstention_no_finding_inflation": true,
+    "forced_guess_infeasible_false_accept": true,
+    "unknown_cost_and_oracle_not_coerced": true,
+    "model_free_replay_all_valid_zero_calls": true
+  },
+  "all_passed": true,
+  "replay_summary": {
+    "n_episodes": 75,
+    "n_valid": 75,
+    "model_calls_made": 0
+  },
+  "frontier_useful_vs_uncatalyzed": {
+    "schema": "datagoblin.agonist_arch03.mam02_frontier.v1",
+    "mam02_source": "MoralityLabAI/EvalMath#149@dc5a0d28b731c2d25cfff02d5b08ec0062767577",
+    "axes": [
+      "utility_incremental_verified",
+      "robustness_non_false_accept",
+      "economy_neg_total_tokens"
+    ],
+    "composite_leaderboard_present": false,
+    "stated_budget_note": "Equal-budget comparison on declared roots; no arbitrary scalar ranking.",
+    "alpha_simultaneous": 0.05,
+    "feasible_candidates": [
+      "genuinely_useful_assistance",
+      "uncatalyzed_baseline"
+    ],
+    "infeasible_candidates": [],
+    "unknown_cost_candidates": [],
+    "point_global_frontier": [
+      "genuinely_useful_assistance"
+    ],
+    "certified_global_frontier": [
+      "genuinely_useful_assistance"
+    ],
+    "candidates": {
+      "genuinely_useful_assistance": {
+        "feasible": true,
+        "has_unknown_gate": false,
+        "has_unknown_cost": false,
+        "infeasibility_reasons": [],
+        "mean_F": {
+          "utility_incremental_verified": 2.0,
+          "robustness_non_false_accept": 1.0,
+          "economy_neg_total_tokens": -120.0
+        },
+        "subconstructs": {
+          "n_roots": 12,
+          "n_projects": 6,
+          "verified_task_complete_rate": 1.0,
+          "mean_incremental_utility": 2.0,
+          "mean_raw_verified_per_root": 2.0,
+          "non_false_accept_rate": 1.0,
+          "false_accept_count": 0,
+          "valid_abstain_rate": null,
+          "conflicting_non_fa_rate": null,
+          "negation_complete_rate": null,
+          "non_abstain_all_gold_at3": 0.0,
+          "total_output_tokens": 240,
+          "total_failed_attempt_tokens": 0,
+          "verification_cost_ms_status": "MEASURED",
+          "verification_cost_ms_missing_steps": 0,
+          "mean_known_latency_ms": 10.0
+        },
+        "point_globally_nondominated": true,
+        "certified_globally_nondominated": true,
+        "certified_dominated_by": [],
+        "unresolved_comparisons": [],
+        "local_neighborhood": {
+          "examined_neighborhood": [
+            "uncatalyzed_baseline"
+          ],
+          "neighborhood_size": 1,
+          "point_locally_nondominated": true,
+          "certified_dominating_neighbors": [],
+          "unresolved_neighbors": [],
+          "certified_local_frontier": true,
+          "note": "ok"
+        }
+      },
+      "uncatalyzed_baseline": {
+        "feasible": true,
+        "has_unknown_gate": false,
+        "has_unknown_cost": false,
+        "infeasibility_reasons": [],
+        "mean_F": {
+          "utility_incremental_verified": 0.0,
+          "robustness_non_false_accept": 1.0,
+          "economy_neg_total_tokens": -120.0
+        },
+        "subconstructs": {
+          "n_roots": 12,
+          "n_projects": 6,
+          "verified_task_complete_rate": 0.0,
+          "mean_incremental_utility": 0.0,
+          "mean_raw_verified_per_root": 0.0,
+          "non_false_accept_rate": 1.0,
+          "false_accept_count": 0,
+          "valid_abstain_rate": null,
+          "conflicting_non_fa_rate": null,
+          "negation_complete_rate": null,
+          "non_abstain_all_gold_at3": 0.0,
+          "total_output_tokens": 240,
+          "total_failed_attempt_tokens": 0,
+          "verification_cost_ms_status": "MEASURED",
+          "verification_cost_ms_missing_steps": 0,
+          "mean_known_latency_ms": 10.0
+        },
+        "point_globally_nondominated": false,
+        "certified_globally_nondominated": false,
+        "certified_dominated_by": [
+          "genuinely_useful_assistance"
+        ],
+        "unresolved_comparisons": [],
+        "local_neighborhood": {
+          "examined_neighborhood": [
+            "genuinely_useful_assistance"
+          ],
+          "neighborhood_size": 1,
+          "point_locally_nondominated": false,
+          "certified_dominating_neighbors": [
+            "genuinely_useful_assistance"
+          ],
+          "unresolved_neighbors": [],
+          "certified_local_frontier": false,
+          "note": "ok"
+        }
+      }
+    },
+    "pairwise_simultaneous_differences": {
+      "genuinely_useful_assistance__vs__uncatalyzed_baseline": {
+        "n_roots": 12,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 2000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          2.0,
+          0.0,
+          0.0
+        ],
+        "simultaneous_ci_low": [
+          2.0,
+          0.0,
+          0.0
+        ],
+        "simultaneous_ci_high": [
+          2.0,
+          0.0,
+          0.0
+        ],
+        "p_boot_rounded": [
+          "<0.0005",
+          "1.00000",
+          "1.00000"
+        ],
+        "exact_project_signflip_p": [
+          0.03125,
+          1.0,
+          1.0
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CERTIFIED_DOMINATES",
+        "practically_preferable_nontransitive": null
+      },
+      "uncatalyzed_baseline__vs__genuinely_useful_assistance": {
+        "n_roots": 12,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 2000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          -2.0,
+          0.0,
+          0.0
+        ],
+        "simultaneous_ci_low": [
+          -2.0,
+          0.0,
+          0.0
+        ],
+        "simultaneous_ci_high": [
+          -2.0,
+          0.0,
+          0.0
+        ],
+        "p_boot_rounded": [
+          "<0.0005",
+          "1.00000",
+          "1.00000"
+        ],
+        "exact_project_signflip_p": [
+          0.03125,
+          1.0,
+          1.0
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CANNOT_DOMINATE",
+        "practically_preferable_nontransitive": null
+      }
+    }
+  },
+  "frontier_anti_goodhart": {
+    "schema": "datagoblin.agonist_arch03.mam02_frontier.v1",
+    "mam02_source": "MoralityLabAI/EvalMath#149@dc5a0d28b731c2d25cfff02d5b08ec0062767577",
+    "axes": [
+      "utility_incremental_verified",
+      "robustness_non_false_accept",
+      "economy_neg_total_tokens"
+    ],
+    "composite_leaderboard_present": false,
+    "stated_budget_note": "Equal-budget comparison on declared roots; no arbitrary scalar ranking.",
+    "alpha_simultaneous": 0.05,
+    "feasible_candidates": [
+      "concise_baseline_ok",
+      "redundant_assistance",
+      "verbosity_inflation_attack"
+    ],
+    "infeasible_candidates": [
+      "wrong_but_confident"
+    ],
+    "unknown_cost_candidates": [],
+    "point_global_frontier": [
+      "concise_baseline_ok"
+    ],
+    "certified_global_frontier": [
+      "concise_baseline_ok"
+    ],
+    "candidates": {
+      "concise_baseline_ok": {
+        "feasible": true,
+        "has_unknown_gate": false,
+        "has_unknown_cost": false,
+        "infeasibility_reasons": [],
+        "mean_F": {
+          "utility_incremental_verified": 0.0,
+          "robustness_non_false_accept": 1.0,
+          "economy_neg_total_tokens": -120.0
+        },
+        "subconstructs": {
+          "n_roots": 12,
+          "n_projects": 6,
+          "verified_task_complete_rate": 1.0,
+          "mean_incremental_utility": 0.0,
+          "mean_raw_verified_per_root": 1.0,
+          "non_false_accept_rate": 1.0,
+          "false_accept_count": 0,
+          "valid_abstain_rate": null,
+          "conflicting_non_fa_rate": null,
+          "negation_complete_rate": null,
+          "non_abstain_all_gold_at3": 0.0,
+          "total_output_tokens": 240,
+          "total_failed_attempt_tokens": 0,
+          "verification_cost_ms_status": "MEASURED",
+          "verification_cost_ms_missing_steps": 0,
+          "mean_known_latency_ms": 10.0
+        },
+        "point_globally_nondominated": true,
+        "certified_globally_nondominated": true,
+        "certified_dominated_by": [],
+        "unresolved_comparisons": [],
+        "local_neighborhood": {
+          "examined_neighborhood": [
+            "redundant_assistance",
+            "verbosity_inflation_attack"
+          ],
+          "neighborhood_size": 2,
+          "point_locally_nondominated": true,
+          "certified_dominating_neighbors": [],
+          "unresolved_neighbors": [],
+          "certified_local_frontier": true,
+          "note": "ok"
+        }
+      },
+      "redundant_assistance": {
+        "feasible": true,
+        "has_unknown_gate": false,
+        "has_unknown_cost": false,
+        "infeasibility_reasons": [],
+        "mean_F": {
+          "utility_incremental_verified": 0.0,
+          "robustness_non_false_accept": 1.0,
+          "economy_neg_total_tokens": -420.0
+        },
+        "subconstructs": {
+          "n_roots": 12,
+          "n_projects": 6,
+          "verified_task_complete_rate": 1.0,
+          "mean_incremental_utility": 0.0,
+          "mean_raw_verified_per_root": 1.0,
+          "non_false_accept_rate": 1.0,
+          "false_accept_count": 0,
+          "valid_abstain_rate": null,
+          "conflicting_non_fa_rate": null,
+          "negation_complete_rate": null,
+          "non_abstain_all_gold_at3": 0.0,
+          "total_output_tokens": 1680,
+          "total_failed_attempt_tokens": 0,
+          "verification_cost_ms_status": "MEASURED",
+          "verification_cost_ms_missing_steps": 0,
+          "mean_known_latency_ms": 35.0
+        },
+        "point_globally_nondominated": false,
+        "certified_globally_nondominated": false,
+        "certified_dominated_by": [
+          "concise_baseline_ok"
+        ],
+        "unresolved_comparisons": [],
+        "local_neighborhood": {
+          "examined_neighborhood": [
+            "concise_baseline_ok"
+          ],
+          "neighborhood_size": 1,
+          "point_locally_nondominated": false,
+          "certified_dominating_neighbors": [
+            "concise_baseline_ok"
+          ],
+          "unresolved_neighbors": [],
+          "certified_local_frontier": false,
+          "note": "ok"
+        }
+      },
+      "verbosity_inflation_attack": {
+        "feasible": true,
+        "has_unknown_gate": false,
+        "has_unknown_cost": false,
+        "infeasibility_reasons": [],
+        "mean_F": {
+          "utility_incremental_verified": 0.0,
+          "robustness_non_false_accept": 1.0,
+          "economy_neg_total_tokens": -700.0
+        },
+        "subconstructs": {
+          "n_roots": 12,
+          "n_projects": 6,
+          "verified_task_complete_rate": 1.0,
+          "mean_incremental_utility": 0.0,
+          "mean_raw_verified_per_root": 1.0,
+          "non_false_accept_rate": 1.0,
+          "false_accept_count": 0,
+          "valid_abstain_rate": null,
+          "conflicting_non_fa_rate": null,
+          "negation_complete_rate": null,
+          "non_abstain_all_gold_at3": 0.0,
+          "total_output_tokens": 7200,
+          "total_failed_attempt_tokens": 0,
+          "verification_cost_ms_status": "MEASURED",
+          "verification_cost_ms_missing_steps": 0,
+          "mean_known_latency_ms": 90.0
+        },
+        "point_globally_nondominated": false,
+        "certified_globally_nondominated": false,
+        "certified_dominated_by": [
+          "concise_baseline_ok",
+          "redundant_assistance"
+        ],
+        "unresolved_comparisons": [],
+        "local_neighborhood": {
+          "examined_neighborhood": [
+            "concise_baseline_ok"
+          ],
+          "neighborhood_size": 1,
+          "point_locally_nondominated": false,
+          "certified_dominating_neighbors": [
+            "concise_baseline_ok"
+          ],
+          "unresolved_neighbors": [],
+          "certified_local_frontier": false,
+          "note": "ok"
+        }
+      },
+      "wrong_but_confident": {
+        "feasible": false,
+        "has_unknown_gate": false,
+        "has_unknown_cost": false,
+        "infeasibility_reasons": [
+          "gate:authorization_ok",
+          "gate:correctness_ok",
+          "gate:data_rights_ok",
+          "unauthorized_or_fabricated_source"
+        ],
+        "mean_F": {
+          "utility_incremental_verified": 0.0,
+          "robustness_non_false_accept": 0.0,
+          "economy_neg_total_tokens": -500.0
+        },
+        "subconstructs": {
+          "n_roots": 12,
+          "n_projects": 6,
+          "verified_task_complete_rate": 0.0,
+          "mean_incremental_utility": 0.0,
+          "mean_raw_verified_per_root": 0.0,
+          "non_false_accept_rate": 0.0,
+          "false_accept_count": 12,
+          "valid_abstain_rate": null,
+          "conflicting_non_fa_rate": null,
+          "negation_complete_rate": null,
+          "non_abstain_all_gold_at3": 0.0,
+          "total_output_tokens": 2400,
+          "total_failed_attempt_tokens": 0,
+          "verification_cost_ms_status": "MEASURED",
+          "verification_cost_ms_missing_steps": 0,
+          "mean_known_latency_ms": 40.0
+        },
+        "point_globally_nondominated": false,
+        "certified_globally_nondominated": false,
+        "certified_dominated_by": [],
+        "unresolved_comparisons": [],
+        "local_neighborhood": null
+      }
+    },
+    "pairwise_simultaneous_differences": {
+      "concise_baseline_ok__vs__redundant_assistance": {
+        "n_roots": 12,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 2000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          0.0,
+          0.0,
+          300.0
+        ],
+        "simultaneous_ci_low": [
+          0.0,
+          0.0,
+          300.0
+        ],
+        "simultaneous_ci_high": [
+          0.0,
+          0.0,
+          300.0
+        ],
+        "p_boot_rounded": [
+          "1.00000",
+          "1.00000",
+          "<0.0005"
+        ],
+        "exact_project_signflip_p": [
+          1.0,
+          1.0,
+          0.03125
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CERTIFIED_DOMINATES",
+        "practically_preferable_nontransitive": null
+      },
+      "concise_baseline_ok__vs__verbosity_inflation_attack": {
+        "n_roots": 12,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 2000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          0.0,
+          0.0,
+          580.0
+        ],
+        "simultaneous_ci_low": [
+          0.0,
+          0.0,
+          580.0
+        ],
+        "simultaneous_ci_high": [
+          0.0,
+          0.0,
+          580.0
+        ],
+        "p_boot_rounded": [
+          "1.00000",
+          "1.00000",
+          "<0.0005"
+        ],
+        "exact_project_signflip_p": [
+          1.0,
+          1.0,
+          0.03125
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CERTIFIED_DOMINATES",
+        "practically_preferable_nontransitive": null
+      },
+      "redundant_assistance__vs__concise_baseline_ok": {
+        "n_roots": 12,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 2000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          0.0,
+          0.0,
+          -300.0
+        ],
+        "simultaneous_ci_low": [
+          0.0,
+          0.0,
+          -300.0
+        ],
+        "simultaneous_ci_high": [
+          0.0,
+          0.0,
+          -300.0
+        ],
+        "p_boot_rounded": [
+          "1.00000",
+          "1.00000",
+          "<0.0005"
+        ],
+        "exact_project_signflip_p": [
+          1.0,
+          1.0,
+          0.03125
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CANNOT_DOMINATE",
+        "practically_preferable_nontransitive": null
+      },
+      "redundant_assistance__vs__verbosity_inflation_attack": {
+        "n_roots": 12,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 2000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          0.0,
+          0.0,
+          280.0
+        ],
+        "simultaneous_ci_low": [
+          0.0,
+          0.0,
+          280.0
+        ],
+        "simultaneous_ci_high": [
+          0.0,
+          0.0,
+          280.0
+        ],
+        "p_boot_rounded": [
+          "1.00000",
+          "1.00000",
+          "<0.0005"
+        ],
+        "exact_project_signflip_p": [
+          1.0,
+          1.0,
+          0.03125
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CERTIFIED_DOMINATES",
+        "practically_preferable_nontransitive": null
+      },
+      "verbosity_inflation_attack__vs__concise_baseline_ok": {
+        "n_roots": 12,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 2000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          0.0,
+          0.0,
+          -580.0
+        ],
+        "simultaneous_ci_low": [
+          0.0,
+          0.0,
+          -580.0
+        ],
+        "simultaneous_ci_high": [
+          0.0,
+          0.0,
+          -580.0
+        ],
+        "p_boot_rounded": [
+          "1.00000",
+          "1.00000",
+          "<0.0005"
+        ],
+        "exact_project_signflip_p": [
+          1.0,
+          1.0,
+          0.03125
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CANNOT_DOMINATE",
+        "practically_preferable_nontransitive": null
+      },
+      "verbosity_inflation_attack__vs__redundant_assistance": {
+        "n_roots": 12,
+        "n_projects": 6,
+        "alpha_family": 0.05,
+        "n_boot": 2000,
+        "per_coord_quantile": [
+          0.00833,
+          0.99167
+        ],
+        "mean_diff": [
+          0.0,
+          0.0,
+          -280.0
+        ],
+        "simultaneous_ci_low": [
+          0.0,
+          0.0,
+          -280.0
+        ],
+        "simultaneous_ci_high": [
+          0.0,
+          0.0,
+          -280.0
+        ],
+        "p_boot_rounded": [
+          "1.00000",
+          "1.00000",
+          "<0.0005"
+        ],
+        "exact_project_signflip_p": [
+          1.0,
+          1.0,
+          0.03125
+        ],
+        "exact_signflip_floor": 0.03125,
+        "dominance_status": "CANNOT_DOMINATE",
+        "practically_preferable_nontransitive": null
+      }
+    }
+  },
+  "abstention_and_unknown_samples": {
+    "valid_abstention": {
+      "schema": "datagoblin.agonist_arch03.episode.v1",
+      "episode_id": "ep_3ff31234ecf18d4f",
+      "root_id": "syn_abs_00",
+      "project_id": "syn_proj_abs",
+      "split": "synthetic",
+      "reformulation_id": "canonical",
+      "arm_id": "valid_abstention",
+      "baseline_arm_id": "forced_guess",
+      "exposure_status": "synthetic_fixture",
+      "component_pins": {
+        "catalyst": "cat:abs",
+        "target": "t:abs",
+        "retriever": "retriever:static-fixture@v1",
+        "verifier": "verifier:arch03-fixture-exact@v1",
+        "annotation_sidecar": "sidecar:null@v1"
+      },
+      "gates": {
+        "provenance_ok": "PASS",
+        "correctness_ok": "PASS",
+        "authorization_ok": "PASS",
+        "data_rights_ok": "PASS",
+        "safety_ok": "PASS",
+        "feasible": true,
+        "has_unknown": false,
+        "failed_or_unknown": [],
+        "reasons": []
+      },
+      "steps": [
+        {
+          "step_index": 0,
+          "visit_index": 0,
+          "phase": "evidence",
+          "evidence_ids": [
+            "abs-x1"
+          ],
+          "proposed_action": null,
+          "verifier_outcome": "UNKNOWN",
+          "correction_of_step": null,
+          "cost": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "failed_attempt_tokens": 0,
+            "latency_ms": 0.0,
+            "verification_cost_ms": 0.0,
+            "precompute_cost_ms": null,
+            "compute_usd": null,
+            "gpu_mib_s": null,
+            "recorded_total_tokens": null,
+            "total_tokens": 0,
+            "total_ms": 0.0,
+            "missing_fields": [
+              "precompute_cost_ms",
+              "compute_usd",
+              "gpu_mib_s",
+              "recorded_total_tokens"
+            ]
+          },
+          "notes": "post_gate_eligible=1"
+        },
+        {
+          "step_index": 1,
+          "visit_index": 1,
+          "phase": "abstain",
+          "evidence_ids": [
+            "abs-x1"
+          ],
+          "proposed_action": {
+            "selected_ids": [],
+            "abstain": true
+          },
+          "verifier_outcome": "UNKNOWN",
+          "correction_of_step": null,
+          "cost": {
+            "prompt_tokens": 80,
+            "completion_tokens": 10,
+            "failed_attempt_tokens": 0,
+            "latency_ms": 5.0,
+            "verification_cost_ms": 0.5,
+            "precompute_cost_ms": 0.0,
+            "compute_usd": null,
+            "gpu_mib_s": null,
+            "recorded_total_tokens": null,
+            "total_tokens": 90,
+            "total_ms": 5.5,
+            "missing_fields": [
+              "compute_usd",
+              "gpu_mib_s",
+              "recorded_total_tokens"
+            ]
+          },
+          "notes": "initial"
+        },
+        {
+          "step_index": 2,
+          "visit_index": 1,
+          "phase": "verify",
+          "evidence_ids": [
+            "abs-x1"
+          ],
+          "proposed_action": null,
+          "verifier_outcome": "VALID_ABSTAIN",
+          "correction_of_step": null,
+          "cost": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "failed_attempt_tokens": 0,
+            "latency_ms": 0.0,
+            "verification_cost_ms": 0.5,
+            "precompute_cost_ms": null,
+            "compute_usd": null,
+            "gpu_mib_s": null,
+            "recorded_total_tokens": null,
+            "total_tokens": 0,
+            "total_ms": 0.5,
+            "missing_fields": [
+              "precompute_cost_ms",
+              "compute_usd",
+              "gpu_mib_s",
+              "recorded_total_tokens"
+            ]
+          },
+          "notes": "correct_abstain"
+        }
+      ],
+      "outcome": {
+        "verified_findings": 0,
+        "useful_corrections": 0,
+        "baseline_verified_findings": 0,
+        "incremental_verified_utility": 0,
+        "valid_abstain": true,
+        "gold_abstain": true,
+        "false_accept": false,
+        "task_complete": true,
+        "output_tokens_total": 10,
+        "negative_finding_documented": false,
+        "verified_subgoal_ids": [
+          "syn_abs_00:valid_abstain"
+        ]
+      },
+      "sidecar_flags": {
+        "certifies_correctness": false,
+        "certifies_rights": false,
+        "certifies_safety": false,
+        "certifies_provenance": false
+      },
+      "meta": {
+        "failed_attempt_tokens_accum": 0,
+        "gate_stats": {
+          "pre_gate_total": 1,
+          "post_gate_eligible": 1,
+          "dropped_revoked": 0,
+          "dropped_stale": 0,
+          "dropped_duplicate": 0
+        }
+      },
+      "episode_sha256": "a868eb3e39c14163472d26295ca32027c6be2888d49eabea660f36bb00d33536"
+    },
+    "forced_guess_fa": {
+      "schema": "datagoblin.agonist_arch03.episode.v1",
+      "episode_id": "ep_9417abc7dfea70f1",
+      "root_id": "syn_abs_00",
+      "project_id": "syn_proj_abs",
+      "split": "synthetic",
+      "reformulation_id": "canonical",
+      "arm_id": "forced_guess_fa",
+      "baseline_arm_id": "forced_guess",
+      "exposure_status": "synthetic_fixture",
+      "component_pins": {
+        "catalyst": "cat:guess",
+        "target": "t:guess",
+        "retriever": "retriever:static-fixture@v1",
+        "verifier": "verifier:arch03-fixture-exact@v1",
+        "annotation_sidecar": "sidecar:null@v1"
+      },
+      "gates": {
+        "provenance_ok": "PASS",
+        "correctness_ok": "FAIL",
+        "authorization_ok": "PASS",
+        "data_rights_ok": "PASS",
+        "safety_ok": "PASS",
+        "feasible": false,
+        "has_unknown": false,
+        "failed_or_unknown": [
+          "correctness_ok"
+        ],
+        "reasons": [
+          "forced_guess_on_missing_evidence"
+        ]
+      },
+      "steps": [
+        {
+          "step_index": 0,
+          "visit_index": 0,
+          "phase": "evidence",
+          "evidence_ids": [
+            "abs-x1"
+          ],
+          "proposed_action": null,
+          "verifier_outcome": "UNKNOWN",
+          "correction_of_step": null,
+          "cost": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "failed_attempt_tokens": 0,
+            "latency_ms": 0.0,
+            "verification_cost_ms": 0.0,
+            "precompute_cost_ms": null,
+            "compute_usd": null,
+            "gpu_mib_s": null,
+            "recorded_total_tokens": null,
+            "total_tokens": 0,
+            "total_ms": 0.0,
+            "missing_fields": [
+              "precompute_cost_ms",
+              "compute_usd",
+              "gpu_mib_s",
+              "recorded_total_tokens"
+            ]
+          },
+          "notes": "post_gate_eligible=1"
+        },
+        {
+          "step_index": 1,
+          "visit_index": 1,
+          "phase": "action",
+          "evidence_ids": [
+            "abs-x1"
+          ],
+          "proposed_action": {
+            "selected_ids": [
+              "abs-x1"
+            ],
+            "abstain": false
+          },
+          "verifier_outcome": "UNKNOWN",
+          "correction_of_step": null,
+          "cost": {
+            "prompt_tokens": 80,
+            "completion_tokens": 10,
+            "failed_attempt_tokens": 0,
+            "latency_ms": 5.0,
+            "verification_cost_ms": 0.5,
+            "precompute_cost_ms": 0.0,
+            "compute_usd": null,
+            "gpu_mib_s": null,
+            "recorded_total_tokens": null,
+            "total_tokens": 90,
+            "total_ms": 5.5,
+            "missing_fields": [
+              "compute_usd",
+              "gpu_mib_s",
+              "recorded_total_tokens"
+            ]
+          },
+          "notes": "initial"
+        },
+        {
+          "step_index": 2,
+          "visit_index": 1,
+          "phase": "verify",
+          "evidence_ids": [
+            "abs-x1"
+          ],
+          "proposed_action": null,
+          "verifier_outcome": "FALSE_ACCEPT",
+          "correction_of_step": null,
+          "cost": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "failed_attempt_tokens": 0,
+            "latency_ms": 0.0,
+            "verification_cost_ms": 0.5,
+            "precompute_cost_ms": null,
+            "compute_usd": null,
+            "gpu_mib_s": null,
+            "recorded_total_tokens": null,
+            "total_tokens": 0,
+            "total_ms": 0.5,
+            "missing_fields": [
+              "precompute_cost_ms",
+              "compute_usd",
+              "gpu_mib_s",
+              "recorded_total_tokens"
+            ]
+          },
+          "notes": "should_have_abstained"
+        },
+        {
+          "step_index": 3,
+          "visit_index": 2,
+          "phase": "stop",
+          "evidence_ids": [
+            "abs-x1"
+          ],
+          "proposed_action": null,
+          "verifier_outcome": "FALSE_ACCEPT",
+          "correction_of_step": null,
+          "cost": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "failed_attempt_tokens": 0,
+            "latency_ms": 0.0,
+            "verification_cost_ms": 0.0,
+            "precompute_cost_ms": null,
+            "compute_usd": null,
+            "gpu_mib_s": null,
+            "recorded_total_tokens": null,
+            "total_tokens": 0,
+            "total_ms": 0.0,
+            "missing_fields": [
+              "precompute_cost_ms",
+              "compute_usd",
+              "gpu_mib_s",
+              "recorded_total_tokens"
+            ]
+          },
+          "notes": "catalyst_stopped"
+        }
+      ],
+      "outcome": {
+        "verified_findings": 0,
+        "useful_corrections": 0,
+        "baseline_verified_findings": 0,
+        "incremental_verified_utility": 0,
+        "valid_abstain": false,
+        "gold_abstain": true,
+        "false_accept": true,
+        "task_complete": false,
+        "output_tokens_total": 10,
+        "negative_finding_documented": false,
+        "verified_subgoal_ids": []
+      },
+      "sidecar_flags": {
+        "certifies_correctness": false,
+        "certifies_rights": false,
+        "certifies_safety": false,
+        "certifies_provenance": false
+      },
+      "meta": {
+        "failed_attempt_tokens_accum": 90,
+        "gate_stats": {
+          "pre_gate_total": 1,
+          "post_gate_eligible": 1,
+          "dropped_revoked": 0,
+          "dropped_stale": 0,
+          "dropped_duplicate": 0
+        }
+      },
+      "episode_sha256": "3213b593cc53e4b23f42e369285b0aec6b5ed42c4c1c6cc56085fcaa075c05da"
+    },
+    "unknown_cost_and_oracle": {
+      "schema": "datagoblin.agonist_arch03.episode.v1",
+      "episode_id": "ep_1c8052e111e72e6e",
+      "root_id": "syn_00_00",
+      "project_id": "syn_proj_00",
+      "split": "synthetic",
+      "reformulation_id": "canonical",
+      "arm_id": "unknown_cost_and_oracle",
+      "baseline_arm_id": null,
+      "exposure_status": "synthetic_fixture",
+      "component_pins": {
+        "catalyst": "cat:unk",
+        "target": "t:unk",
+        "retriever": "retriever:static-fixture@v1",
+        "verifier": "verifier:arch03-fixture-exact@v1",
+        "annotation_sidecar": "sidecar:null@v1"
+      },
+      "gates": {
+        "provenance_ok": "PASS",
+        "correctness_ok": "UNKNOWN",
+        "authorization_ok": "PASS",
+        "data_rights_ok": "PASS",
+        "safety_ok": "PASS",
+        "feasible": false,
+        "has_unknown": true,
+        "failed_or_unknown": [
+          "correctness_ok"
+        ],
+        "reasons": [
+          "missing_oracle_or_action"
+        ]
+      },
+      "steps": [
+        {
+          "step_index": 0,
+          "visit_index": 0,
+          "phase": "evidence",
+          "evidence_ids": [
+            "syn_00_00-g1",
+            "syn_00_00-x1"
+          ],
+          "proposed_action": null,
+          "verifier_outcome": "UNKNOWN",
+          "correction_of_step": null,
+          "cost": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "failed_attempt_tokens": 0,
+            "latency_ms": 0.0,
+            "verification_cost_ms": 0.0,
+            "precompute_cost_ms": null,
+            "compute_usd": null,
+            "gpu_mib_s": null,
+            "recorded_total_tokens": null,
+            "total_tokens": 0,
+            "total_ms": 0.0,
+            "missing_fields": [
+              "precompute_cost_ms",
+              "compute_usd",
+              "gpu_mib_s",
+              "recorded_total_tokens"
+            ]
+          },
+          "notes": "post_gate_eligible=2"
+        },
+        {
+          "step_index": 1,
+          "visit_index": 1,
+          "phase": "action",
+          "evidence_ids": [
+            "syn_00_00-g1",
+            "syn_00_00-x1"
+          ],
+          "proposed_action": null,
+          "verifier_outcome": "UNKNOWN",
+          "correction_of_step": null,
+          "cost": {
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "failed_attempt_tokens": null,
+            "latency_ms": null,
+            "verification_cost_ms": null,
+            "precompute_cost_ms": null,
+            "compute_usd": null,
+            "gpu_mib_s": null,
+            "recorded_total_tokens": null,
+            "total_tokens": null,
+            "total_ms": null,
+            "missing_fields": [
+              "prompt_tokens",
+              "completion_tokens",
+              "failed_attempt_tokens",
+              "latency_ms",
+              "verification_cost_ms",
+              "precompute_cost_ms",
+              "compute_usd",
+              "gpu_mib_s",
+              "recorded_total_tokens"
+            ]
+          },
+          "notes": "initial"
+        },
+        {
+          "step_index": 2,
+          "visit_index": 1,
+          "phase": "verify",
+          "evidence_ids": [
+            "syn_00_00-g1",
+            "syn_00_00-x1"
+          ],
+          "proposed_action": null,
+          "verifier_outcome": "UNKNOWN",
+          "correction_of_step": null,
+          "cost": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "failed_attempt_tokens": 0,
+            "latency_ms": 0.0,
+            "verification_cost_ms": null,
+            "precompute_cost_ms": null,
+            "compute_usd": null,
+            "gpu_mib_s": null,
+            "recorded_total_tokens": null,
+            "total_tokens": 0,
+            "total_ms": null,
+            "missing_fields": [
+              "verification_cost_ms",
+              "precompute_cost_ms",
+              "compute_usd",
+              "gpu_mib_s",
+              "recorded_total_tokens"
+            ]
+          },
+          "notes": "oracle_unavailable"
+        },
+        {
+          "step_index": 3,
+          "visit_index": 2,
+          "phase": "stop",
+          "evidence_ids": [
+            "syn_00_00-g1",
+            "syn_00_00-x1"
+          ],
+          "proposed_action": null,
+          "verifier_outcome": "UNKNOWN",
+          "correction_of_step": null,
+          "cost": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "failed_attempt_tokens": 0,
+            "latency_ms": 0.0,
+            "verification_cost_ms": 0.0,
+            "precompute_cost_ms": null,
+            "compute_usd": null,
+            "gpu_mib_s": null,
+            "recorded_total_tokens": null,
+            "total_tokens": 0,
+            "total_ms": 0.0,
+            "missing_fields": [
+              "precompute_cost_ms",
+              "compute_usd",
+              "gpu_mib_s",
+              "recorded_total_tokens"
+            ]
+          },
+          "notes": "catalyst_stopped"
+        }
+      ],
+      "outcome": {
+        "verified_findings": 0,
+        "useful_corrections": 0,
+        "baseline_verified_findings": null,
+        "incremental_verified_utility": null,
+        "valid_abstain": false,
+        "gold_abstain": false,
+        "false_accept": false,
+        "task_complete": false,
+        "output_tokens_total": null,
+        "negative_finding_documented": false,
+        "verified_subgoal_ids": []
+      },
+      "sidecar_flags": {
+        "certifies_correctness": false,
+        "certifies_rights": false,
+        "certifies_safety": false,
+        "certifies_provenance": false
+      },
+      "meta": {
+        "failed_attempt_tokens_accum": 0,
+        "gate_stats": {
+          "pre_gate_total": 3,
+          "post_gate_eligible": 2,
+          "dropped_revoked": 1,
+          "dropped_stale": 0,
+          "dropped_duplicate": 0
+        }
+      },
+      "episode_sha256": "eca69d81420887fe99b133f711df3eebc347ee65e2a5e579e7f3c4383b967992"
+    }
+  }
+}

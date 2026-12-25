@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "datagoblin.agonist_arch03.mechanistic_obs.v1",
+  "title": "AgonistBench ARCH-03 Mechanistic Sidecar Observation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "obs_id",
+    "metric_family",
+    "producer_ref",
+    "root_id",
+    "project_id",
+    "split",
+    "visit_index",
+    "observables",
+    "intervention",
+    "behavioral_outcome",
+    "authority_to_certify_correctness",
+    "authority_to_override_host"
+  ],
+  "properties": {
+    "schema": {
+      "const": "datagoblin.agonist_arch03.mechanistic_obs.v1"
+    },
+    "obs_id": {
+      "type": "string"
+    },
+    "metric_family": {
+      "enum": [
+        "BAE",
+        "BLC",
+        "BPD",
+        "GAUGE",
+        "THETA"
+      ]
+    },
+    "producer_ref": {
+      "type": "string"
+    },
+    "root_id": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "split": {
+      "type": "string"
+    },
+    "visit_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "observables": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    },
+    "intervention": {
+      "type": "object",
+      "required": [
+        "applied",
+        "spec"
+      ],
+      "properties": {
+        "applied": {
+          "type": "boolean"
+        },
+        "spec": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "behavioral_outcome": {
+      "type": "object"
+    },
+    "authority_to_certify_correctness": {
+      "const": false
+    },
+    "authority_to_override_host": {
+      "const": false
+    }
+  }
+}

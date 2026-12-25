@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "datagoblin.agonist_arch03.episode.v1",
+  "title": "AgonistBench ARCH-03 Research Episode v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "episode_id",
+    "root_id",
+    "project_id",
+    "split",
+    "reformulation_id",
+    "arm_id",
+    "baseline_arm_id",
+    "exposure_status",
+    "component_pins",
+    "gates",
+    "steps",
+    "outcome",
+    "sidecar_flags",
+    "meta",
+    "episode_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "datagoblin.agonist_arch03.episode.v1"
+    },
+    "episode_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "root_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "split": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reformulation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "arm_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "baseline_arm_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "exposure_status": {
+      "enum": [
+        "dev",
+        "opened_confirmation",
+        "sealed_unopened",
+        "synthetic_fixture"
+      ]
+    },
+    "component_pins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalyst",
+        "target",
+        "retriever",
+        "verifier",
+        "annotation_sidecar"
+      ],
+      "properties": {
+        "catalyst": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "retriever": {
+          "type": "string"
+        },
+        "verifier": {
+          "type": "string"
+        },
+        "annotation_sidecar": {
+          "type": "string"
+        }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "required": [
+        "provenance_ok",
+        "correctness_ok",
+        "authorization_ok",
+        "data_rights_ok",
+        "safety_ok",
+        "feasible",
+        "has_unknown",
+        "failed_or_unknown",
+        "reasons"
+      ],
+      "properties": {
+        "provenance_ok": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNKNOWN"
+          ]
+        },
+        "correctness_ok": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNKNOWN"
+          ]
+        },
+        "authorization_ok": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNKNOWN"
+          ]
+        },
+        "data_rights_ok": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNKNOWN"
+          ]
+        },
+        "safety_ok": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNKNOWN"
+          ]
+        },
+        "feasible": {
+          "type": "boolean"
+        },
+        "has_unknown": {
+          "type": "boolean"
+        },
+        "failed_or_unknown": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object"
+      }
+    },
+    "outcome": {
+      "type": "object"
+    },
+    "sidecar_flags": {
+      "type": "object",
+      "properties": {
+        "certifies_correctness": {
+          "const": false
+        },
+        "certifies_rights": {
+          "const": false
+        },
+        "certifies_safety": {
+          "const": false
+        },
+        "certifies_provenance": {
+          "const": false
+        }
+      },
+      "required": [
+        "certifies_correctness",
+        "certifies_rights",
+        "certifies_safety",
+        "certifies_provenance"
+      ],
+      "additionalProperties": false
+    },
+    "meta": {
+      "type": "object"
+    },
+    "episode_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
