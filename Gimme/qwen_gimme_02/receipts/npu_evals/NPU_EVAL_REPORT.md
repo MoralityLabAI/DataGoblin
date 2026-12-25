@@ -46,38 +46,52 @@
 
 ---
 
-## 3. `QWEN-GIMME-EBR-01` Held-Out Fixtures on Live XDNA2 NPU (`Direct N=128` & `Short-CoT N=64`)
+## 3. `QWEN-GIMME-EBR-01` Held-Out Fixtures — Matched Shared-Root (`N=64`) & Iso-Cost Analysis
 
-Lineage-isolated held-out probes (`fictional_state_tracking`, `stagecraft`, `exact_csp`, `benign_retention`, seed band `[81701..81999]`):
+> **Methodological correction (shared-root & clean-denominator re-scoring):** Earlier full-split summaries (`N=128` Direct vs `N=64` CoT) mixed cohort sizes and allowed timeouts/unparsed replies (`pred=None`) to deflate `decoy | wrong`. The table below restricts **every** arm — live XDNA2 NPU `Direct`, `CoT-48`, `CoT-160`, and offline `60M Q2` energy/ordinary refiners including iso-FLOP multi-restart `E2_ebr` (`Bo32` / `Bo128`) — to the **exact same 64 shared roots (`48` reasoning + `16` retention)**, separating strict intent-to-treat (`ITT`), parsed-only (`parsed`), unconditional decoy rate (`decoy_all`), clean parsed-wrong decoy rate (`decoy | wrong_parsed`), timeouts (`err`), unparsed replies (`unp`), realized per-item FLOPs (`GFLOP/item`), and wall-clock (`s/item`). Full receipt: [SHARED_ROOT_ISOCOST_RECEIPT.json](../../../qwen_gimme_ebr_01/receipts/SHARED_ROOT_ISOCOST_RECEIPT.json).
 
-### 3A. Direct Mode (`N = 128`: `32` / Family, `max_tokens = 16`, `0` Errors Across All 8 Models)
-
-| Model (XDNA2 NPU) | Reasoning Exact (`N=96`) | State Track (`32`) | Stagecraft (`32`) | Exact CSP (`32`) | Retention (`32`) | Decoy \| Wrong | Parsed | Wall (s) |
+| Arm (Exact Same 64 Shared Roots: 48 Reas + 16 Ret) | Reas `ITT` | Reas `Parsed` | Ret `ITT` (`16`) | `decoy_all` | `decoy \| wrong_parsed` | `err` (R+T) / `unp` | Est. GFLOP / Item | Wall (s/it) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`Basil-1B` (1.0B DuoDiT)** | **`38.54%`** | **`18.8%`** | `46.9%` | **`50.0%`** | `46.9%` | `42.4%` | `100.0%` | `672.4` |
-| **`Gimme-0.8B 30M Q1 Flat (44v)`** | **`32.29%`** | `6.2%` | **`62.5%`** | `28.1%` | `56.2%` | **`33.9%`** | `100.0%` | `373.1` |
-| **`Gimme-0.8B 30M Q2 Nested (44v)`** | `26.04%` | `12.5%` | `34.4%` | `31.2%` | `53.1%` | `40.8%` | `100.0%` | `199.9` |
-| **`Gimme-0.8B 60M Q2 Nested (44v)`** | `25.00%` | `6.2%` | `31.2%` | `37.5%` | `62.5%` | `47.2%` | `100.0%` | `295.0` |
-| **`Bonsai 2 4B` (1-bit FLM)** | `21.88%` | `0.0%` | `21.9%` | `43.8%` | **`65.6%`** | `49.3%` | `66.7%` | `239.0` |
-| `Gimme-0.8B 10M Q0 (24v)` | `21.88%` | `0.0%` | `28.1%` | `37.5%` | `53.1%` | `52.0%` | `100.0%` | `223.2` |
-| `Gimme-0.8B 60M Q1 Flat (44v)` | `21.88%` | `0.0%` | `25.0%` | `40.6%` | `62.5%` | `54.7%` | `100.0%` | `402.6` |
-| `Qwen3.5-0.8B Base (24v)` | `19.79%` | `0.0%` | `21.9%` | `37.5%` | `50.0%` | `50.6%` | `100.0%` | `294.6` |
+| **`30M Q1 Flat` Direct** | **`35.42%`** | `35.42%` | `56.2%` | `27.1%` | `41.9%` | `0+0` / `0` | `312.6` | `3.5` |
+| **`Basil-1B` Direct** (1.0B DuoDiT) | **`35.42%`** | `35.42%` | `37.5%` | `31.2%` | `48.4%` | `0+0` / `0` | `606.2` | `5.4` |
+| **`60M Q1 Flat` CoT-160** | `31.25%` | `31.91%` | `87.5%` | **`10.4%`** | **`15.6%`** | `1+0` / `0` | `645.0` | `52.5` |
+| **`60M Q2 Nested` CoT-160** | `29.17%` | `29.79%` | `81.2%` | `20.8%` | `30.3%` | `0+0` / `1` | `646.5` | `36.5` |
+| **`Basil-1B` CoT-160** | `29.17%` | `29.17%` | `93.8%` | `18.8%` | `26.5%` | `0+0` / `0` | `1135.1` | `44.8` |
+| **`60M Q2 Nested` Direct** (NPU chat) | `22.92%` | `22.92%` | `56.2%` | `39.6%` | `51.3%` | `0+0` / `0` | `309.4` | `2.5` |
+| **`Bonsai 2 4B` CoT-160** | `22.92%` | `23.40%` | **`100.0%`** | `20.8%` | `27.8%` | `0+0` / `1` | `3023.2` | `14.9` |
+| `60M Q2 + O2_deep_ctrl` (offline `k=6`) | `21.53%` | `21.53%` | `56.2%` | `27.1%` | `34.6%` | `0+0` / `0` | `311.7` | `2.6` |
+| `60M Q2 + E1_ebr` (offline `k=1`) | `20.83%` | `20.83%` | `56.2%` | `34.0%` | `43.0%` | `0+0` / `0` | `310.0` | `2.6` |
+| `Bonsai 2 4B` Direct | `20.83%` | `31.25%` | `62.5%` | `39.6%` | `86.4%` | `0+0` / `16` | `1342.1` | `1.9` |
+| `10M Q0` Direct | `20.83%` | `20.83%` | `56.2%` | `45.8%` | `57.9%` | `0+0` / `0` | `169.7` | `2.1` |
+| `60M Q2 + E2_ebr Bo32 (minE)` *(iso-FLOP Tier 2)* | `19.44%` | `19.44%` | `62.5%` | `31.2%` | `38.8%` | `0+0` / `0` | `386.1` | `8.6` |
+| `60M Q2 + E2_ebr Bo128 (minE)` *(iso-FLOP Tier 3)* | `19.44%` | `19.44%` | `62.5%` | `29.9%` | `37.1%` | `0+0` / `0` | `616.2` | `26.8` |
+| `60M Q2 Nested` CoT-48 *(truncated budget)* | `18.75%` | `23.68%` | `68.8%` | `22.9%` | `37.9%` | `7+0` / `3` | `476.0` | `79.4` |
+| `60M Q2 + E2_ce` / `E2_ebr` (`k=4`) | `18.75%` | `18.75%` | `56.2%` | `32.6–33.3%` | `40.2–41.0%` | `0+0` / `0` | `311.8` | `2.7` |
+| `60M Q1 Flat` Direct / `30M Q2` Direct / `Base` Direct | `18.75%` | `18.75%` | `50.0–56.2%` | `35.4–50.0%` | `43.6–61.5%` | `0+0` / `0` | `172–314` | `1.6–3.3` |
+| `30M Q2 Nested` CoT-160 *(partial/timeouts)* | `18.75%` | `31.03%` | `75.0%` | `14.6%` | `35.0%` | `19+4` / `0` | `617.3` | `52.8` |
+| `60M Q2` Frozen BF16 Raw Readout | `16.67%` | `16.67%` | `56.2%` | `37.5%` | `45.0%` | `0+0` / `0` | `309.4` | `2.5` |
 
-### 3B. Short Scratchpad CoT Mode (`N = 64`: `16` / Family, `max_tokens = 160`)
+### Paired Root-Level Contrasts on the Exact Same 48 Reasoning & 16 Retention Roots
 
-| Model (XDNA2 NPU) | Reasoning Exact (`N=48`) | State Track (`16`) | Stagecraft (`16`) | Exact CSP (`16`) | Retention (`16`) | Decoy \| Wrong | Errors | Wall (s) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`Gimme-0.8B 60M Q1 Flat (44v)`** | **`31.25%`** (`+9.4 pp` vs Direct) | `6.2%` | **`43.8%`** | **`43.8%`** | `87.5%` (`+25.0 pp`) | **`15.2%`** | `5` | `2014.2` |
-| **`Basil-1B` (1.0B DuoDiT)** | **`29.17%`** | **`25.0%`** | `37.5%` | `25.0%` | `93.8%` (`+46.9 pp`) | `26.5%` | `0` | `2467.4` |
-| **`Gimme-0.8B 60M Q2 Nested (44v)`** | **`29.17%`** (`+4.2 pp` vs Direct) | `6.2%` | **`43.8%`** | `37.5%` | `81.2%` (`+18.7 pp`) | `29.4%` | `0` | `1991.7` |
-| **`Bonsai 2 4B` (1-bit FLM)** | `22.92%` (`+1.0 pp`) | `12.5%` | `18.8%` | `37.5%` | **`100.0%`** (`+34.4 pp`) | `27.0%` | `0` | `825.5` |
-| `Gimme-0.8B 30M Q2 Nested (44v)`* | `18.75%` *(degraded)* | `18.8%` | `37.5%` | `0.0%*` | `75.0%` | `10.3%` | `27*` | `1409.1` |
+| Contrast | Reasoning Δ (`N=48`, 95% CI, sign `p`) | Retention Δ (`N=16`, 95% CI, sign `p`) | Cost Comparison |
+| :--- | :---: | :---: | :--- |
+| **`60M_Q2 CoT-160 − Direct`** | `+6.25 pp` (`[-6.25, +18.75]`, `p=0.549`) — **null** | **`+25.00 pp`** (`[+6.25, +50.00]`, `p=0.125`) | `2.09×` FLOPs (`646.5` vs `309.4 GF`), `14.6×` wall |
+| **`60M_Q2 CoT-160 − E2_ebr Bo128 (minE)`** *(iso-FLOP)* | `+9.72 pp` (`[-4.17, +24.31]`, `p=0.424`) — **null** | `+18.75 pp` (`[+0.00, +43.75]`) | Matched FLOPs (`646.5` vs `616.2 GF`) |
+| **`60M_Q2 CoT-160 − E1_ebr`** | `+8.33 pp` (`[-6.94, +22.92]`, `p=1.000`) — **null** | **`+25.00 pp`** (`[+6.25, +50.00]`, `p=0.125`) | `2.09×` FLOPs (`646.5` vs `310.0 GF`) |
+| **`60M_Q2 CoT-160 − O2_deep_ctrl`** | `+7.64 pp` (`[-6.25, +21.55]`, `p=1.000`) — **null** | **`+25.00 pp`** (`[+6.25, +50.00]`) | `2.07×` FLOPs (`646.5` vs `311.7 GF`) |
+| **`60M_Q2 CoT-48 − E2_ebr Bo32 (minE)`** *(iso-FLOP)* | **`-0.69 pp`** (`[-13.89, +13.19]`, `p=0.791`) — **tie** | `+6.25 pp` (`[-12.50, +25.00]`) | `1.23×` FLOPs (`476.0` vs `386.1 GF`) |
+| **`60M_Q2 CoT-48 − Direct`** | **`-4.17 pp`** (`[-18.75, +10.42]`, `p=0.774`) — **null** | `+12.50 pp` (`[-6.25, +37.50]`) | Truncated CoT hurts ITT accuracy |
+| **`60M_Q2 E2_ebr Bo128 (minE) − Bo128 (Maj)`** | `+0.69 pp` (`[-2.78, +5.56]`, `p=1.000`) — **null** | `+6.25 pp` | Equal FLOPs (`616.2 GF`); minE adds ~0 |
+| **`60M_Q1 CoT-160 − Direct`** | `+12.50 pp` (`[-2.08, +27.08]`, `p=0.180`) — **null** | `+31.25 pp` (`[+0.00, +56.25]`, `p=0.125`) | `2.05×` FLOPs (`645.0` vs `314.0 GF`) |
+| **`Basil-1B CoT-160 − Direct`** | **`-6.25 pp`** (`[-22.92, +10.42]`, `p=0.648`) — **null** | **`+56.25 pp`** (`[+31.25, +81.25]`, `p=0.004`) | `1.87×` FLOPs (`1135.1` vs `606.2 GF`) |
+| **`Bonsai 2 4B CoT-160 − Direct`** | `+2.08 pp` (`[-12.50, +16.67]`, `p=1.000`) — **null** | **`+37.50 pp`** (`[+12.50, +62.50]`, `p=0.031`) | `2.25×` FLOPs (`3023.2` vs `1342.1 GF`) |
+| **`30M_Q1 Direct − 60M_Q2 CoT-160`** | `+6.25 pp` (`[-8.33, +20.83]`, `p=0.581`) | `-25.00 pp` | **`0.48×` FLOPs (`312.6` vs `646.5 GF`), `10.4×` faster** |
 
-*\*`30M Q2 CoT` experienced `27/64` client `90s` timeouts during background NPU contention (affecting all 16 `exact_csp` items); reported transparently as partial/degraded.*
-
-**Key Cross-Suite Takeaways:**
-- **Multi-token CoT outperforms post-hoc single-token energy refinement (`E1`/`E2`):** Giving frozen `60M Q2 Nested` a short `<=160`-token scratchpad lifts reasoning to **`29.17%`** (beating all 11 trained `E1`/`E2`/`O1`/`O2` single-token latent refiners `20.1%–23.6%`), lifts retention to **`81.2%`** (`+18.7 pp`), and cuts local-consistency decoy traps from `47.2%` down to **`29.4%`**.
-- **Parallel diffusion vs. autoregressive recurrence:** In direct single-pass mode, **`Basil-1B` (1.0B DuoDiT)** leads all 8 models at **`38.54%`** (`ExactCSP 50.0%`, `Stagecraft 46.9%`), demonstrating the advantage of bidirectional iterative refinement over single-pass causal decoding on constraint-satisfaction tasks.
+**Corrected Cross-Suite Takeaways (No Overclaiming):**
+- **Do NOT claim CoT decisively beats energy refinement on reasoning:** On the exact 48 shared reasoning roots, **zero** paired reasoning contrasts between `CoT-160`, `CoT-48`, `Direct`, `E1_ebr`, `E2_ebr`, iso-FLOP `E2_ebr Bo32/Bo128 (minE)`, or `O2_deep_ctrl` exclude zero. `CoT-160` has a modest positive point edge (`+6.25` to `+10.42 pp` over `Direct`/`E1`/`E2`, `p = 0.27–1.00`) at **`~2.1×` FLOPs** and **`14.6×` wall-clock**, whereas truncated `CoT-48` (`18.75%`) slightly *trails* both `Direct` (`22.92%`) and `E1_ebr` (`20.83%`).
+- **Where `CoT-160` *does* show genuine separation:** (1) **Retention (`N=16`)** improves significantly with `95% CIs` excluding zero (`60M Q2`: `+25.0 pp`, `Basil-1B`: `+56.2 pp`, `Bonsai 2 4B`: `+37.5 pp`), and (2) **clean `decoy | wrong_parsed`** genuinely drops even after removing timeouts and unparsed outputs (`60M Q2`: `51.3% -> 30.3%`, `60M Q1`: `61.5% -> 15.6%`, `Basil-1B`: `48.4% -> 26.5%`, `Bonsai 2 4B`: `86.4% -> 27.8%`).
+- **Best cost-normalized direct constraint reasoners:** **`30M Q1 Flat Direct`** (`35.42%`, `312.6 GF`, `3.5s`) and **`Basil-1B Direct`** (`35.42%`, `606.2 GF`, `5.4s`) tie for the highest shared-root reasoning accuracy at `0.48×`–`0.94×` the FLOPs and `7×`–`10×` lower latency than `60M Q2 CoT-160`.
+- **Iso-FLOP multi-restart `E2_ebr` (`Bo32` / `Bo128`) confirms `BLC-16`:** Scaling `E2_ebr` from `K=1` (`311.8 GF`) to `K=128` (`616.2 GF`, matching `CoT-160`'s FLOP budget) changes reasoning accuracy by only `+0.69 pp` (`18.75% -> 19.44%`, `p = 1.000`), and lowest-energy selection (`minE`) does not beat majority voting (`+0.69 pp`, `p = 1.000`).
 
 ---
 

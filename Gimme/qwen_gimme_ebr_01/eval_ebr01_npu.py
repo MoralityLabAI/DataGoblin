@@ -87,6 +87,8 @@ def query_openai_chat(
     prompt: str,
     *,
     max_tokens: int,
+    temperature: float = 0.0,
+    seed: int | None = None,
     timeout_s: float = 90.0,
     extra_payload: dict[str, Any] | None = None,
 ) -> tuple[str, dict[str, Any], float]:
@@ -94,9 +96,11 @@ def query_openai_chat(
     payload: dict[str, Any] = {
         "model": served_model,
         "messages": [{"role": "user", "content": prompt}],
-        "temperature": 0.0,
+        "temperature": float(temperature),
         "max_tokens": int(max_tokens),
     }
+    if seed is not None:
+        payload["seed"] = int(seed)
     if extra_payload:
         payload.update(extra_payload)
     body = json.dumps(payload).encode("utf-8")
@@ -121,6 +125,8 @@ def evaluate_model_on_ebr01_npu(
     per_family: int,
     max_tokens: int,
     out_path: Path,
+    temperature: float = 0.0,
+    seed: int | None = None,
     extra_payload: dict[str, Any] | None = None,
     timeout_s: float = 90.0,
 ) -> dict[str, Any]:
@@ -156,6 +162,8 @@ def evaluate_model_on_ebr01_npu(
                 served_model,
                 prompt,
                 max_tokens=max_tokens,
+                temperature=temperature,
+                seed=seed,
                 timeout_s=timeout_s,
                 extra_payload=extra_payload,
             )
@@ -248,6 +256,8 @@ def main() -> None:
     ap.add_argument("--mode", choices=("direct", "cot"), default="direct")
     ap.add_argument("--per-family", type=int, default=32)
     ap.add_argument("--max-tokens", type=int, default=16)
+    ap.add_argument("--temperature", type=float, default=0.0)
+    ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--extra-json", default=None)
     ap.add_argument("--no-think-qwen", action="store_true", help="Pass chat_template_kwargs.enable_thinking=False")
     ap.add_argument("--no-think-flm", action="store_true", help="Pass think=False for FLM servers")
@@ -268,6 +278,8 @@ def main() -> None:
         mode=args.mode,
         per_family=args.per_family,
         max_tokens=args.max_tokens,
+        temperature=args.temperature,
+        seed=args.seed,
         out_path=args.out,
         extra_payload=(extra or None),
         timeout_s=args.timeout,
