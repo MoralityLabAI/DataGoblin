@@ -1,0 +1,19 @@
+# EBR-TOY-02 — Qualification Verdict
+
+**Verdict:** **`NO-GO / HOLD`** (`confirmation_authorized = false`, `0` GPU VRAM, `0` paid compute, `0` mature-model weight edits).
+
+## Non-Compensatory Qualification Scorecard
+
+| Criterion | Requirement | Observed Outcome (`EBR-TOY-02`, CPU-Only) | Status |
+| :--- | :--- | :--- | :---: |
+| **V1 — Math & Gradients** | Float64 FD `grad_z E < 1e-6`, `grad_theta L_SXM < 1e-5`, ortho/RMS `< 1e-12`, param parity `<= 3%` | `grad_z = 9.68e-08`, `grad_theta = 3.51e-07` (`1,189/1,189` scalars) / `2.38e-07` (`28/28` prod tensors), ortho `4.16e-17`, RMS `6.66e-16`, param diff `0.406%` | **PASS** |
+| **V2 — Accuracy vs Matched Controls** | Beat parameter/step-matched `CTRL_matched_recurrent_ce` & sham energy controls on unseen `N = 64` | `EBR_native_sxm_k1` = `26.56%` vs `CTRL_matched_recurrent_ce` = **`65.10%`** (`-38.54 pp`, `p = 1.04e-11`); `EBR_bo8` = `33.33%` vs `CTRL_rec_bo8_maj` = **`67.71%`** (`-34.38 pp`, `p = 2.10e-07`); `EBR_bo8 - shuffled` = `+5.21 pp` (`p = 0.122`, NS) | **FAIL** |
+| **V3 — False-Consistency & Stationarity** | Low `P(Wrong | Stationary & Low-E)` without spurious attractors | **`76.72%`** (`89/116`) wrong in `k1` `(Stat & Low-E)`; **`74.02%`** (`94/127`) wrong in `bo8` (`73.4%` of all errors hide inside low-E stationary basins) | **FAIL** |
+| **V4 — Observer Reliability (`BLC-16`)** | Dev-fitted `+energy` beats `base` and `+shuffled_energy` out-of-sample (`N = 64`) | Raw `-E` AUROC `0.4849` (`k1`) / `0.3525` (`bo8`); `(+energy) - base` `1-Brier` = **`-0.00701`** (`k1`) / **`-0.00857`** (`bo8`); `(+local_deficit) - (+energy)` = **`+0.07810`** (`p = 2.0e-08`) | **FAIL** |
+| **V5 — `MAM-02` Frontier & `EvalMath` Gate** | Nondominated on `(U, 1-FC, -Cost)` and clear dev `evalmath_preflight.py --strict` | `ORACLE_exact_symbolic_csp` certified-dominates all 9 iterative/EBR neural arms; neural-only point frontier contains **0 EBR arms** (`3.80×–4.13×` autograd latency tax); all 3 dev `evalmath_preflight.py --strict` runs return `exit = 2` (`NO_POSITIVE_PILOT_SIGNAL`, `BLOCKED`) | **FAIL** |
+
+## Synthesis Across `BLC-16`, `QWEN-GIMME-EBR-01`, and `EBR-TOY-02`
+
+1. **Closing the frozen-backbone excuse:** `QWEN-GIMME-EBR-01` failed post-hoc atop a frozen `60M Q2_ord` parent, leaving open the hypothesis that native end-to-end SXM energy training from scratch might unlock EBR's claimed advantages. `EBR-TOY-02` directly tested that hypothesis with **verified exact second-order gradients** on a tiny, fully transparent Stagecraft CSP where iterative recurrence genuinely yields `+30.2 pp` (`34.9% -> 65.1%`). Even under native end-to-end training, scalar-energy Riemannian descent was decisively outperformed on accuracy, stability, training speed, and inference latency by an unconstrained, parameter-matched non-energy recurrent reasoner (`CTRL_matched_recurrent_ce`).
+2. **Preserving the negative certificate across regimes:** Both post-hoc (`QWEN-GIMME-EBR-01`) and native end-to-end (`EBR-TOY-02`) energy training corroborate `BLC-16`: low learned energy and small tangential gradient norm **do not certify correctness** and **do not improve out-of-sample reliability probes** over output confidence + residual move features, whereas even partial exact symbolic constraint checking (`V_C`) produces massive, highly significant reliability gains.
+3. **Actionable Gate Before Any Future EBR Expenditure:** Do **not** allocate GPU compute or mature-model integration to native EBR unless a new mechanism simultaneously resolves (i) second-order multi-objective training instability against matched direct recurrence, (ii) the `~70%` eager autograd inference overhead via analytic closed-form $\nabla_z E$ kernels, and (iii) strict separation between learned energy guidance and independent symbolic verification $\Phi_{\text{exact}}$.
