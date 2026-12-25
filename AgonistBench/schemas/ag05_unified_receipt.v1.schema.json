@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "datagoblin.agonist_05.unified_receipt.v1",
+  "title": "AgonistBench AGONIST-05 Unified Experimental-Design Receipt v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "pins",
+    "gpu_compute_used",
+    "paid_api_calls",
+    "training_launched",
+    "sealed_cohorts_opened",
+    "historical_receipts_modified",
+    "composite_leaderboard_present",
+    "roles",
+    "falsifying_controls",
+    "existing_data_cpu_replay",
+    "headroom_gate",
+    "receipt_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "datagoblin.agonist_05.unified_receipt.v1"
+    },
+    "pins": {
+      "type": "object"
+    },
+    "gpu_compute_used": {
+      "const": 0
+    },
+    "paid_api_calls": {
+      "const": 0
+    },
+    "training_launched": {
+      "const": false
+    },
+    "sealed_cohorts_opened": {
+      "const": false
+    },
+    "historical_receipts_modified": {
+      "const": false
+    },
+    "composite_leaderboard_present": {
+      "const": false
+    },
+    "roles": {
+      "type": "object",
+      "required": [
+        "probe_designer",
+        "evidence_editor",
+        "research_curator"
+      ],
+      "properties": {
+        "probe_designer": {
+          "type": "object"
+        },
+        "evidence_editor": {
+          "type": "object"
+        },
+        "research_curator": {
+          "type": "object"
+        }
+      }
+    },
+    "falsifying_controls": {
+      "type": "object"
+    },
+    "existing_data_cpu_replay": {
+      "type": "object"
+    },
+    "headroom_gate": {
+      "type": "object"
+    },
+    "receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

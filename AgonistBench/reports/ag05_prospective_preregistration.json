@@ -1,0 +1,86 @@
+{
+  "schema": "datagoblin.agonist_05.prospective_prereg.v1",
+  "status": "PREREGISTERED_NOT_LAUNCHED",
+  "training_launched": false,
+  "paid_inference_launched": false,
+  "governing_rule": "Do NOT launch specialist adapter training or paid inference until deterministic structured baselines (greedy EIG probe selector, proof-carrying deterministic evidence editor, structural Research Curator) are evaluated on fresh disjoint roots and demonstrate real unresolved headroom (>=10 pp gap or substantive cost/coverage tradeoff).",
+  "roles_and_arms": {
+    "probe_designer": {
+      "arms": [
+        "fixed_first_probe",
+        "longest_verbose_probe",
+        "duplicate_probe_ctrl",
+        "greedy_eig_probe"
+      ],
+      "primary_metric": "realized_verified_info_gain_bits_per_10k_tokens",
+      "secondary_axes": [
+        "incremental_unique_hypothesis_pairs",
+        "neg_fully_charged_cost_tokens"
+      ],
+      "abstain_requirement": "Must abstain on unidentifiable cases (max EIG == 0)."
+    },
+    "evidence_editor": {
+      "arms": [
+        "ordinary_fixed_prompt",
+        "direct_verifier_feedback",
+        "deterministic_evidence_editor",
+        "unsupported_correction_ctrl"
+      ],
+      "target_when_authorized": "PrimeIntellect/INTELLECT-4-free (shared exact pass-1 generation)",
+      "primary_metric": "verified_typed_correction_recovery_rate",
+      "no_privileged_oracle": true,
+      "hard_gates": [
+        "provenance_ok",
+        "correctness_ok",
+        "privacy_ok",
+        "safety_ok",
+        "data_rights_ok"
+      ]
+    },
+    "research_curator": {
+      "arms": [
+        "accept_all_naive",
+        "surface_id_only",
+        "verified_novel_only"
+      ],
+      "primary_metric": "unique_verified_novel_observations_per_10k_tokens",
+      "eval_collision_gate": "0 exact AST/partition collisions permitted."
+    }
+  },
+  "panel_plan": {
+    "min_disjoint_projects": 8,
+    "exact_signflip_floor_8_projects": 0.00781,
+    "multiplicity": "holm_bonferroni_fwer_0.05_plus_simultaneous_mam02_3d_ci",
+    "practical_effect_threshold_pp": 5.0,
+    "modeled_review_time_disclosure": "Separate cost_hw_only from modeled review proxy (MECHANISM-03 \u00a71)."
+  },
+  "det_repair_48root_panel": {
+    "schema": "datagoblin.agonist_05.preregistration.v1",
+    "arms": [
+      "fixed_baseline",
+      "deterministic_minimal_repair"
+    ],
+    "target_model": "PrimeIntellect/INTELLECT-4-free",
+    "share_exact_pass1": true,
+    "specialist_training_gated_on_residual_gap": true,
+    "budget": {
+      "combined_token_budget_per_root": 12288,
+      "target_max_tokens": 4096,
+      "repair_budget_reserve": 4300,
+      "max_corrections": 1,
+      "charge_all_patch_and_failed_tokens": true
+    },
+    "panel_counts": {
+      "confirmation": 48,
+      "confirmation_projects": 8
+    },
+    "hashes": {
+      "panel_sha256": "a8a135b24163d7407fac16275e5b961d04e88690b26da32f7f07dc9092db40b9",
+      "det_repair_sha256": "195912d83be5d40e57ab781a27ecc84150cf2f956688256bf128ae9b46b87f06",
+      "verifier_sha256": "ba83d40915ced23730537cb7270da4b55794659091fecb796cd63220bad9ad2a"
+    },
+    "exact_signflip_floor_8_projects": 0.00781,
+    "practical_effect_threshold_pp": 5.0
+  },
+  "prereg_sha256": "d650c5e3a82ea98b30aa4255af90c773a115d045fa3455cad33feefa3e40ce5e"
+}
