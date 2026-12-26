@@ -49,6 +49,10 @@ from agonist_bench.ag07_vramorama_adapter import (  # noqa: E402
     parse_vramorama_leases_json,
     parse_vramorama_power_json,
 )
+from agonist_bench.pockettl0n_digest import (  # noqa: E402
+    DEFAULT_POCKETTL0N_DB,
+    PocketTl0nDigestCache,
+)
 
 DEFAULT_STREAM_DIR = Path(os.environ.get("AGONIST_STREAM_DIR", r"D:\tmp\agonist_stream"))
 DEFAULT_DIGEST_PATH = BENCH_ROOT / "configs" / "research_program_digest.json"
@@ -68,17 +72,20 @@ DEFAULT_NPU_OVERHEAD_FACTOR = 2.0
 INKY_SYSTEM_PROMPT = (
     "You are the AgonistBench Multi-Pool Research Director (advisory only; never execute commands). "
     "Given live sanitized VRAMorama telemetry, free RAM minus the 8 GiB OS/misc/browser/games buffer "
-    "(giving the safe NPU weight budget), active GPU leases, and the Research Program Digest, choose "
-    "the single highest-value next action per pool (Storyworld rollouts, MAS games, post-train "
-    "judgments, AGONIST-06b paraphrase adjudication, held-out eval, Distillfall, or IDLE). Respect "
-    "all hard gates: NEVER recommend RL on un-adjudicated AGONIST-06 rewards, NEVER kill unrelated "
-    "GPU leases, keep the 8 GiB OS RAM buffer, keep one exclusive NPU model, and route large writes "
-    "to D: if C: < 20 GB. Output ONLY one raw valid JSON object with keys: "
+    "(giving the safe NPU weight budget), active GPU leases, the Research Program Digest, and the "
+    "read-only pocketTl0n `portfolio_graph_ptl02` tension counts (proposed_exp, conjecture, disputed, "
+    "contradicts, reproduces, benchmarks — structured counts only, no raw prose), choose the single "
+    "highest-value next action per pool (Storyworld rollouts, MAS games, post-train judgments, "
+    "AGONIST-06b paraphrase adjudication, held-out eval, Distillfall, or IDLE). Favor lanes whose "
+    "tracked repos carry high open tension while avoiding settled/falsified work. Respect all hard "
+    "gates: NEVER recommend RL on un-adjudicated AGONIST-06 rewards, NEVER kill unrelated GPU leases, "
+    "keep the 8 GiB OS RAM buffer, keep one exclusive NPU model, and route large writes to D: if "
+    "C: < 20 GB. Output ONLY one raw valid JSON object with keys: "
     "decision ('DISPATCH'|'MONITOR'|'IDLE'), "
     "npu_recommendation ({model, work_lane, prompt_focus, est_ram_gib, fits_budget}), "
     "gpu_recommendation ({action, work_lane, note}), "
     "tinker_recommendation ({action, work_lane, note}), "
-    "program_priority_rationale (concise 1-2 sentences), "
+    "program_priority_rationale (concise 1-2 sentences referencing tension counts and resource state), "
     "hard_gate_checks ({rl_gate_respected, disk_c_ok, os_buffer_kept}), "
     "abstention_or_alert (null or string)."
 )
@@ -456,6 +463,39 @@ def _recent_human_notes(stream_dir: Path, limit: int = 3) -> list[Any]:
     return out[-limit:]
 
 
+def _compact_graph_for_prompt(graph: dict[str, Any]) -> dict[str, Any]:
+    if not graph.get("db_available"):
+        return {"db_available": False, "reason": graph.get("reason")}
+    meta = graph.get("metadata") or {}
+    compact_repos = [
+        {
+            "repo": r["repo"],
+            "cluster": r["cluster"],
+            "lanes": r["lanes"],
+            "prop": r["prop_exp"],
+            "conj": r["conjecture"],
+            "disp": r["disputed"],
+            "fals": r["falsified"],
+            "contra": r["contradicts"],
+            "repro": r["reproduces"],
+            "bench": r["benchmarks"],
+            "tension": r["tension_score"],
+        }
+        for r in (graph.get("repos") or [])[:12]
+    ]
+    return {
+        "db_available": True,
+        "snapshot": str(meta.get("snapshot") or "")[:12],
+        "repos_total": meta.get("repos_count"),
+        "unique_tokens": meta.get("unique_bonsai_tokens"),
+        "top_repos": compact_repos,
+        "clusters": {
+            k: {"prop": v["prop_exp"], "disp": v["disputed"], "contra": v["contradicts"], "tension": v["tension_score"]}
+            for k, v in (graph.get("cluster_totals") or {}).items()
+        },
+    }
+
+
 def _build_inky_prompt_payload(
     tick: int,
     ts: str,
@@ -467,6 +507,7 @@ def _build_inky_prompt_payload(
     npu_serving: bool,
     npu_port: int,
     digest: dict[str, Any],
+    portfolio_graph: dict[str, Any],
     local_rec: dict[str, Any],
     human_notes: list[Any],
 ) -> dict[str, Any]:
@@ -487,6 +528,7 @@ def _build_inky_prompt_payload(
             "current_program_state": digest.get("current_program_state"),
             "rollout_backlog": digest.get("rollout_backlog"),
         },
+        "portfolio_graph_ptl02": _compact_graph_for_prompt(portfolio_graph),
         "recent_human_notes": human_notes,
     }
 
@@ -528,7 +570,7 @@ class _InkyAdvisoryClient:
         tick: int,
         digest_sha: str,
         prompt_user_obj: dict[str, Any],
-        timeout_s: float = 45.0,
+        timeout_s: float = 85.0,
     ) -> dict[str, Any]:
         ts = datetime.datetime.now(datetime.UTC).isoformat()
         prompt_user = json.dumps(prompt_user_obj, ensure_ascii=False)
@@ -650,6 +692,7 @@ def collect_tick(
     *,
     digest_path: Path = DEFAULT_DIGEST_PATH,
     os_buffer_mib: int | None = None,
+    ptl_cache: PocketTl0nDigestCache | None = None,
     inky_client: _InkyAdvisoryClient | None = None,
     inky_every: int = 1,
     inky_paused: bool = False,
@@ -665,6 +708,12 @@ def collect_tick(
     inbox_acks = _consume_inbox(stream_dir, stream_dir / "instructions_offset.txt")
     inky_paused = _update_inky_pause(inbox_acks, inky_paused)
     digest, digest_sha = load_program_digest(digest_path)
+    tracked_repos = digest.get("pockettl0n_tracked_repos")
+    portfolio_graph = (
+        ptl_cache.get(tracked_repos if isinstance(tracked_repos, dict) else None)
+        if ptl_cache is not None
+        else {"db_available": False, "reason": "disabled", "repos": [], "cluster_totals": {}}
+    )
     npu_budget = compute_npu_ram_budget(ram, digest, os_buffer_mib_override=os_buffer_mib)
     rec = _compute_recommendation(vr, smi, ram, disk, inky_sft, npu_serving)
 
@@ -672,7 +721,19 @@ def collect_tick(
     if inky_client is not None and not inky_paused and (tick == 1 or tick % max(1, inky_every) == 0):
         human_notes = _recent_human_notes(stream_dir, limit=3)
         user_payload = _build_inky_prompt_payload(
-            tick, ts, vr, smi, ram, disk, npu_budget, npu_serving, npu_port, digest, rec, human_notes
+            tick,
+            ts,
+            vr,
+            smi,
+            ram,
+            disk,
+            npu_budget,
+            npu_serving,
+            npu_port,
+            digest,
+            portfolio_graph,
+            rec,
+            human_notes,
         )
         inky_decision = inky_client.ask(tick, digest_sha, user_payload)
         _append_inky_decision(stream_dir, inky_decision)
@@ -694,6 +755,7 @@ def collect_tick(
         "host": {**ram, **disk},
         "npu_ram_budget": npu_budget,
         "program_digest_sha256": digest_sha,
+        "portfolio_graph_ptl02": portfolio_graph,
         "models": {
             "inky_tinker_sft": inky_sft,
             "gpu_active_holders": vr["sanitized_holders"],
@@ -710,6 +772,9 @@ def collect_tick(
     tmp = stream_dir / "latest_status.json.tmp"
     tmp.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
     tmp.replace(stream_dir / "latest_status.json")
+    graph_tmp = stream_dir / "latest_portfolio_graph.json.tmp"
+    graph_tmp.write_text(json.dumps(portfolio_graph, indent=2) + "\n", encoding="utf-8", newline="\n")
+    graph_tmp.replace(stream_dir / "latest_portfolio_graph.json")
     return payload, inky_paused
 
 
@@ -725,6 +790,9 @@ def _start_loopback_server(stream_dir: Path, port: int) -> ThreadingHTTPServer:
             elif self.path == "/inky":
                 st_file = stream_dir / "latest_inky_decision.json"
                 data = st_file.read_bytes() if st_file.is_file() else b'{"status":"none"}'
+            elif self.path == "/graph":
+                st_file = stream_dir / "latest_portfolio_graph.json"
+                data = st_file.read_bytes() if st_file.is_file() else b'{"db_available":false}'
             else:
                 self.send_response(404)
                 self.end_headers()
@@ -769,6 +837,7 @@ def main() -> int:
     ap.add_argument("--npu-port", type=int, default=DEFAULT_NPU_PORT)
     ap.add_argument("--serve-port", type=int, default=0, help="Optional 127.0.0.1 HTTP port (0 disables)")
     ap.add_argument("--digest-path", type=Path, default=DEFAULT_DIGEST_PATH)
+    ap.add_argument("--pockettl0n-db", type=Path, default=DEFAULT_POCKETTL0N_DB)
     ap.add_argument("--os-buffer-mib", type=int, default=None, help="Override OS/misc/games RAM buffer MiB")
     ap.add_argument(
         "--ask-inky", action="store_true", help="Send sanitized status + digest to Tinker Inky every N ticks"
@@ -782,6 +851,7 @@ def main() -> int:
     ap.add_argument("--once", action="store_true")
     args = ap.parse_args()
 
+    ptl_cache = PocketTl0nDigestCache(args.pockettl0n_db)
     inky_client = (
         _InkyAdvisoryClient(
             model_uri=args.inky_uri,
@@ -795,7 +865,7 @@ def main() -> int:
 
     srv = _start_loopback_server(args.stream_dir, args.serve_port) if args.serve_port > 0 else None
     if srv is not None:
-        print(f"STREAM_HTTP=http://127.0.0.1:{args.serve_port} (/status, /inky, /instruct)", flush=True)
+        print(f"STREAM_HTTP=http://127.0.0.1:{args.serve_port} (/status, /inky, /graph, /instruct)", flush=True)
 
     tick = 0
     inky_paused = False
@@ -809,6 +879,7 @@ def main() -> int:
                 args.npu_port,
                 digest_path=args.digest_path,
                 os_buffer_mib=args.os_buffer_mib,
+                ptl_cache=ptl_cache,
                 inky_client=inky_client,
                 inky_every=args.inky_every,
                 inky_paused=inky_paused,

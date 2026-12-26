@@ -79,5 +79,23 @@
     {"name": "huginn-0125-npu", "disk_gib": 2.54, "role": "recurrent_reasoning_rollouts"},
     {"name": "nanbeige-4.3-3b-npu", "disk_gib": 2.66, "role": "dataorc_worker_rollouts_3b"},
     {"name": "qwen3-embedding-8b-npu", "disk_gib": 4.67, "role": "large_embedding_dedup_8b"}
+  ],
+  "pockettl0n_tracked_repos": {
+    "LudoJinn": {"cluster": "storyworld_and_games", "lanes": ["storyworld_rollouts", "mas_games_rollouts"]},
+    "GPTStoryworld": {"cluster": "storyworld_and_games", "lanes": ["storyworld_rollouts"]},
+    "TRMStoryworld": {"cluster": "storyworld_and_games", "lanes": ["storyworld_rollouts"]},
+    "DataGoblin": {"cluster": "agonist_and_evalmath", "lanes": ["post_train_judgments", "agonist08_heldout_eval"]},
+    "EvalMath": {"cluster": "agonist_and_evalmath", "lanes": ["ag06b_paraphrase_adjudication", "post_train_judgments"]},
+    "Control-Harness": {"cluster": "agonist_and_evalmath", "lanes": ["mas_games_rollouts"]},
+    "ConstitutionalAlignment": {"cluster": "alignment_and_constitution", "lanes": ["post_train_judgments"]},
+    "SelfModels": {"cluster": "mechanistic_and_selfmodels", "lanes": ["post_train_judgments"]},
+    "Compactification-Theory": {"cluster": "mechanistic_and_selfmodels", "lanes": ["post_train_judgments"]},
+    "BPD": {"cluster": "mechanistic_and_selfmodels", "lanes": ["post_train_judgments"]},
+    "LoopedTransformers": {"cluster": "looped_and_hybrid_archs", "lanes": ["distillfall_cross_arch"]},
+    "HybridTRMLDT": {"cluster": "looped_and_hybrid_archs", "lanes": ["distillfall_cross_arch"]}
+  },
+  "pockettl0n_caveats": [
+    "Feed structured claim/edge tension counts only (no noisy auto-extracted claim statements).",
+    "Target is_current=1 sources via resolve_current_targets when grounding an actual NPU rollout prompt."
   ]
 }
