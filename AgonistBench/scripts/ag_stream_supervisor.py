@@ -49,6 +49,11 @@ from agonist_bench.ag07_vramorama_adapter import (  # noqa: E402
     parse_vramorama_leases_json,
     parse_vramorama_power_json,
 )
+from agonist_bench.npu_executor import (  # noqa: E402
+    DEFAULT_EXEC_PORT,
+    NpuBatchExecutor,
+    can_execute_npu,
+)
 from agonist_bench.pockettl0n_digest import (  # noqa: E402
     DEFAULT_POCKETTL0N_DB,
     PocketTl0nDigestCache,
@@ -696,6 +701,8 @@ def collect_tick(
     inky_client: _InkyAdvisoryClient | None = None,
     inky_every: int = 1,
     inky_paused: bool = False,
+    npu_executor: NpuBatchExecutor | None = None,
+    npu_exec_port: int = DEFAULT_EXEC_PORT,
 ) -> tuple[dict[str, Any], bool]:
     stream_dir.mkdir(parents=True, exist_ok=True)
     ts = datetime.datetime.now(datetime.UTC).isoformat()
@@ -703,7 +710,9 @@ def collect_tick(
     smi = _query_nvidia_smi()
     ram = _ram_status_mib()
     disk = _disk_status_gb()
-    npu_serving = _probe_tcp_port(npu_port)
+    npu_busy_port = _probe_tcp_port(npu_port) or _probe_tcp_port(npu_exec_port)
+    npu_running_ours = npu_executor is not None and npu_executor.is_running()
+    npu_serving = npu_busy_port or npu_running_ours
     inky_sft = _read_model_status(stream_dir / "inky_sft_status.json")
     inbox_acks = _consume_inbox(stream_dir, stream_dir / "instructions_offset.txt")
     inky_paused = _update_inky_pause(inbox_acks, inky_paused)
@@ -745,6 +754,34 @@ def collect_tick(
             except (OSError, json.JSONDecodeError):
                 inky_decision = None
 
+    npu_dispatch_note: dict[str, Any] | None = None
+    if npu_executor is not None:
+        parsed_ink = inky_decision.get("parsed_json") if isinstance(inky_decision, dict) else None
+        ok_exec, why_exec, plan = can_execute_npu(
+            parsed_ink,
+            ram_free_mib=ram.get("ram_free_mib"),
+            commit_pct=ram.get("commit_pct"),
+            disk_d_free_gb=disk.get("disk_d_free_gb"),
+            npu_busy=npu_serving,
+            os_buffer_mib=int(npu_budget["os_buffer_mib"]),
+            overhead_factor=float(npu_budget["overhead_factor"]),
+            models_dir=npu_executor.models_dir,
+        )
+        dispatched = False
+        if ok_exec:
+            dispatched = npu_executor.maybe_dispatch(plan)
+            why_exec = "dispatched" if dispatched else "busy_or_cooldown"
+        npu_dispatch_note = {
+            "enabled": True,
+            "eligible": ok_exec,
+            "dispatched": dispatched,
+            "reason": why_exec,
+            "executor": npu_executor.last_status,
+        }
+        exec_tmp = stream_dir / "latest_npu_executor.json.tmp"
+        exec_tmp.write_text(json.dumps(npu_dispatch_note, indent=2) + "\n", encoding="utf-8", newline="\n")
+        exec_tmp.replace(stream_dir / "latest_npu_executor.json")
+
     payload: dict[str, Any] = {
         "schema": "datagoblin.agonist_08.stream_heartbeat.v1",
         "ts_utc": ts,
@@ -759,11 +796,16 @@ def collect_tick(
         "models": {
             "inky_tinker_sft": inky_sft,
             "gpu_active_holders": vr["sanitized_holders"],
-            "npu_xdna2": {"port": npu_port, "serving": npu_serving, "exclusive_free": not npu_serving},
+            "npu_xdna2": {
+                "ports_probed": [npu_port, npu_exec_port],
+                "serving": npu_serving,
+                "exclusive_free": not npu_serving,
+            },
         },
         "routing": rec,
         "inky_paused": inky_paused,
         "latest_inky_decision": _compact_inky_summary(inky_decision),
+        "npu_executor": npu_dispatch_note,
         "instructions_acked": inbox_acks,
     }
     hb = stream_dir / "heartbeat.jsonl"
@@ -793,6 +835,9 @@ def _start_loopback_server(stream_dir: Path, port: int) -> ThreadingHTTPServer:
             elif self.path == "/graph":
                 st_file = stream_dir / "latest_portfolio_graph.json"
                 data = st_file.read_bytes() if st_file.is_file() else b'{"db_available":false}'
+            elif self.path == "/npu":
+                st_file = stream_dir / "latest_npu_executor.json"
+                data = st_file.read_bytes() if st_file.is_file() else b'{"enabled":false}'
             else:
                 self.send_response(404)
                 self.end_headers()
@@ -835,6 +880,9 @@ def main() -> int:
     ap.add_argument("--stream-dir", type=Path, default=DEFAULT_STREAM_DIR)
     ap.add_argument("--interval", type=float, default=DEFAULT_INTERVAL_S)
     ap.add_argument("--npu-port", type=int, default=DEFAULT_NPU_PORT)
+    ap.add_argument("--npu-exec-port", type=int, default=DEFAULT_EXEC_PORT)
+    ap.add_argument("--execute-npu", action="store_true", help="Run allowlisted RAM-guarded NPU rollout batches")
+    ap.add_argument("--npu-cooldown-s", type=float, default=120.0)
     ap.add_argument("--serve-port", type=int, default=0, help="Optional 127.0.0.1 HTTP port (0 disables)")
     ap.add_argument("--digest-path", type=Path, default=DEFAULT_DIGEST_PATH)
     ap.add_argument("--pockettl0n-db", type=Path, default=DEFAULT_POCKETTL0N_DB)
@@ -852,6 +900,16 @@ def main() -> int:
     args = ap.parse_args()
 
     ptl_cache = PocketTl0nDigestCache(args.pockettl0n_db)
+    npu_executor = (
+        NpuBatchExecutor(
+            args.stream_dir,
+            exec_port=args.npu_exec_port,
+            cooldown_s=args.npu_cooldown_s,
+            ptl_db=args.pockettl0n_db,
+        )
+        if args.execute_npu
+        else None
+    )
     inky_client = (
         _InkyAdvisoryClient(
             model_uri=args.inky_uri,
@@ -865,7 +923,7 @@ def main() -> int:
 
     srv = _start_loopback_server(args.stream_dir, args.serve_port) if args.serve_port > 0 else None
     if srv is not None:
-        print(f"STREAM_HTTP=http://127.0.0.1:{args.serve_port} (/status, /inky, /graph, /instruct)", flush=True)
+        print(f"STREAM_HTTP=http://127.0.0.1:{args.serve_port} (/status, /inky, /graph, /npu, /instruct)", flush=True)
 
     tick = 0
     inky_paused = False
@@ -883,6 +941,8 @@ def main() -> int:
                 inky_client=inky_client,
                 inky_every=args.inky_every,
                 inky_paused=inky_paused,
+                npu_executor=npu_executor,
+                npu_exec_port=args.npu_exec_port,
             )
             vr = snap["vramorama"]["leases_json"] or {}
             smi = snap["nvidia_smi"]
@@ -899,6 +959,12 @@ def main() -> int:
                 )
             else:
                 ink_str = "off"
+            npu_ex = snap.get("npu_executor") or {}
+            exec_str = (
+                f"{npu_ex.get('reason')}/{((npu_ex.get('executor') or {}).get('state'))}"
+                if npu_ex.get("enabled")
+                else "off"
+            )
             print(
                 f"[tick={tick} {snap['ts_utc']}] "
                 f"vram_avail={vr.get('available_mib', '?')}MiB "
@@ -906,7 +972,8 @@ def main() -> int:
                 f"gpu_util={smi.get('util_pct', '?')}% temp={smi.get('gpu_temp_c', '?')}C "
                 f"C_free={snap['host']['disk_c_free_gb']}GB D_free={snap['host']['disk_d_free_gb']}GB "
                 f"sft={sft.get('state')} npu_srv={snap['models']['npu_xdna2']['serving']} "
-                f"inky={ink_str} alerts={snap['routing']['alerts']} acked={len(snap['instructions_acked'])}",
+                f"exec={exec_str} inky={ink_str} alerts={snap['routing']['alerts']} "
+                f"acked={len(snap['instructions_acked'])}",
                 flush=True,
             )
             if args.once or (args.max_ticks > 0 and tick >= args.max_ticks):
