@@ -1,15 +1,21 @@
-"""AGONIST-08 100-second VRAMorama streaming check-in & two-way instruction supervisor.
+"""AGONIST-08 100-second VRAMorama streaming check-in & two-way Inky advisory supervisor.
 
 Every `--interval` seconds (default `100`):
   1. Queries live `vramorama leases --json` (and `power --json` fallback + `nvidia-smi` single read)
      with strict timeouts (`UNKNOWN` on timeout — never hangs, never crashes, never kills jobs).
-  2. Captures separate host CPU/RAM/disk (`C:` vs `D:`) telemetry and highlights disk-floor breaches.
+  2. Captures separate host CPU/RAM/disk (`C:` vs `D:`) telemetry, computes the safe NPU RAM budget
+     after reserving an OS/misc/browser/games buffer (default `8 GiB` = `8192 MiB`), and filters
+     local NPU checkpoints in the Research Program Digest by estimated runtime RAM.
   3. Reads live model statuses (`inky_tinker_sft` status JSON, sanitized VRAMorama GPU leases,
-     local AMD XDNA2 NPU listener probe on `127.0.0.1:52625`).
-  4. Computes an `AGONIST-07` routing recommendation (what to prompt which pool/model, or `IDLE`).
-  5. Reads pending routing instructions from `instructions_inbox.jsonl`, acknowledges them in
+     local AMD XDNA2 NPU listener probe on `127.0.0.1:52625`) plus `configs/research_program_digest.json`.
+  4. Computes deterministic `AGONIST-07` routing recommendations locally.
+  5. When `--ask-inky` is enabled, sends the sanitized VRAMorama JSON + NPU RAM budget + Research
+     Program Digest + recent human inbox notes to the pinned Tinker Inky adapter and logs the exact
+     prompt, raw reply, parsed instruction JSON, latency, tokens, and `usd_delta` to
+     `inky_decisions.jsonl` (strictly `advisory_only=True`; never auto-executes commands).
+  6. Reads pending routing instructions from `instructions_inbox.jsonl`, acknowledges them in
      `instructions_ack.jsonl`, and writes `heartbeat.jsonl` + atomic `latest_status.json`.
-  6. Optional localhost-only (`127.0.0.1`) HTTP API: `GET /status` and `POST /instruct`.
+  7. Optional localhost-only (`127.0.0.1`) HTTP API: `GET /status` and `POST /instruct`.
 
 All runtime state defaults to `D:\\tmp\\agonist_stream` (avoiding low-space `C:`).
 """
@@ -19,8 +25,10 @@ from __future__ import annotations
 import argparse
 import ctypes
 import datetime
+import hashlib
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -43,8 +51,37 @@ from agonist_bench.ag07_vramorama_adapter import (  # noqa: E402
 )
 
 DEFAULT_STREAM_DIR = Path(os.environ.get("AGONIST_STREAM_DIR", r"D:\tmp\agonist_stream"))
+DEFAULT_DIGEST_PATH = BENCH_ROOT / "configs" / "research_program_digest.json"
+DEFAULT_INKY_URI = (
+    "tinker://01a22109-555e-539e-a7ec-ed08408cb396:train:0/"
+    "sampler_weights/agonist-v3-expdesign-raw-inky-r16-s20261225"
+)
+DEFAULT_TOK_DIR = Path(os.environ.get("INKY_TOK_DIR", r"D:\models\inkling-2-mini-data-ogre"))
+DEFAULT_KEY_FILE = Path(
+    os.environ.get("TINKER_KEY_FILE", str(Path.home() / "OneDrive" / "Desktop" / "tinker.txt.txt"))
+)
 DEFAULT_INTERVAL_S = 100.0
 DEFAULT_NPU_PORT = 52625
+DEFAULT_OS_BUFFER_MIB = 8192
+DEFAULT_NPU_OVERHEAD_FACTOR = 2.0
+
+INKY_SYSTEM_PROMPT = (
+    "You are the AgonistBench Multi-Pool Research Director (advisory only; never execute commands). "
+    "Given live sanitized VRAMorama telemetry, free RAM minus the 8 GiB OS/misc/browser/games buffer "
+    "(giving the safe NPU weight budget), active GPU leases, and the Research Program Digest, choose "
+    "the single highest-value next action per pool (Storyworld rollouts, MAS games, post-train "
+    "judgments, AGONIST-06b paraphrase adjudication, held-out eval, Distillfall, or IDLE). Respect "
+    "all hard gates: NEVER recommend RL on un-adjudicated AGONIST-06 rewards, NEVER kill unrelated "
+    "GPU leases, keep the 8 GiB OS RAM buffer, keep one exclusive NPU model, and route large writes "
+    "to D: if C: < 20 GB. Output ONLY one raw valid JSON object with keys: "
+    "decision ('DISPATCH'|'MONITOR'|'IDLE'), "
+    "npu_recommendation ({model, work_lane, prompt_focus, est_ram_gib, fits_budget}), "
+    "gpu_recommendation ({action, work_lane, note}), "
+    "tinker_recommendation ({action, work_lane, note}), "
+    "program_priority_rationale (concise 1-2 sentences), "
+    "hard_gate_checks ({rl_gate_respected, disk_c_ok, os_buffer_kept}), "
+    "abstention_or_alert (null or string)."
+)
 
 
 def _ram_status_mib() -> dict[str, Any]:
@@ -287,12 +324,336 @@ def _compute_recommendation(
     return {"decision": decision, "alerts": alerts, "recommended_actions": actions}
 
 
+def load_program_digest(digest_path: Path) -> tuple[dict[str, Any], str]:
+    if not digest_path.is_file():
+        return {"schema": "missing", "rollout_backlog": [], "local_npu_models": []}, ""
+    raw = digest_path.read_bytes()
+    sha = hashlib.sha256(raw).hexdigest()
+    try:
+        data = json.loads(raw.decode("utf-8"))
+        return (data if isinstance(data, dict) else {}), sha
+    except json.JSONDecodeError:
+        return {"schema": "invalid_json", "rollout_backlog": [], "local_npu_models": []}, sha
+
+
+def compute_npu_ram_budget(
+    ram: dict[str, Any],
+    digest: dict[str, Any],
+    os_buffer_mib_override: int | None = None,
+) -> dict[str, Any]:
+    os_buf = (
+        int(os_buffer_mib_override)
+        if os_buffer_mib_override is not None
+        else int(digest.get("npu_os_buffer_mib") or DEFAULT_OS_BUFFER_MIB)
+    )
+    overhead = float(digest.get("npu_runtime_overhead_factor") or DEFAULT_NPU_OVERHEAD_FACTOR)
+    ram_free = ram.get("ram_free_mib")
+    if ram_free is None:
+        budget_mib: int | None = None
+        budget_gib: float | None = None
+    else:
+        budget_mib = max(0, int(ram_free) - os_buf)
+        budget_gib = round(budget_mib / 1024.0, 2)
+
+    fitting: list[dict[str, Any]] = []
+    over_budget: list[dict[str, Any]] = []
+    for m in digest.get("local_npu_models") or []:
+        if not isinstance(m, dict) or "name" not in m or "disk_gib" not in m:
+            continue
+        disk_gib = float(m["disk_gib"])
+        est_ram_gib = round(disk_gib * overhead, 2)
+        entry = {
+            "name": str(m["name"]),
+            "disk_gib": disk_gib,
+            "est_ram_gib": est_ram_gib,
+            "role": str(m.get("role") or ""),
+        }
+        if budget_gib is not None and est_ram_gib <= budget_gib:
+            fitting.append(entry)
+        else:
+            over_budget.append(entry)
+
+    enforce_gib = int(budget_gib) if (budget_gib is not None and budget_gib >= 2.0) else 0
+    return {
+        "ram_free_mib": ram_free,
+        "os_buffer_mib": os_buf,
+        "os_buffer_gib": round(os_buf / 1024.0, 2),
+        "npu_ram_budget_mib": budget_mib,
+        "npu_ram_budget_gib": budget_gib,
+        "overhead_factor": overhead,
+        "fitting_npu_models": fitting,
+        "over_budget_npu_models": over_budget,
+        "vramorama_npu_guard_hint": (
+            f"vramorama run --vram 512M --min-free-ram-gib {max(4, os_buf // 1024)} "
+            f"--min-avail-commit-gib 8 --max-commit 92 --guard-ram 30 "
+            f"--enforce-ram {enforce_gib}G --restart 3 -- <NPU_CMD>"
+            if budget_gib is not None and enforce_gib >= 2
+            else None
+        ),
+    }
+
+
+def parse_inky_json(raw_text: str) -> tuple[dict[str, Any] | None, bool]:
+    txt = raw_text.strip()
+    if "</think>" in txt:
+        txt = txt.split("</think>", 1)[1].strip()
+    if txt.startswith("```"):
+        txt = re.sub(r"^```(?:json)?\s*", "", txt, flags=re.IGNORECASE)
+        txt = re.sub(r"\s*```$", "", txt).strip()
+    try:
+        obj = json.loads(txt)
+        return (obj, True) if isinstance(obj, dict) else (None, False)
+    except json.JSONDecodeError:
+        pass
+    start = txt.find("{")
+    end = txt.rfind("}")
+    if start != -1 and end > start:
+        try:
+            obj = json.loads(txt[start : end + 1])
+            return (obj, True) if isinstance(obj, dict) else (None, False)
+        except json.JSONDecodeError:
+            pass
+    return None, False
+
+
+def _load_tinker_key(key_file: Path) -> None:
+    if os.environ.get("TINKER_API_KEY"):
+        return
+    if key_file.is_file():
+        for line in key_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+            s = line.strip()
+            if s and not s.startswith("#"):
+                os.environ["TINKER_API_KEY"] = s
+                break
+    if not os.environ.get("TINKER_API_KEY"):
+        raise RuntimeError("TINKER_API_KEY not found in env or default key file")
+
+
+def _tinker_billing_usd(admin: Any) -> float | None:
+    try:
+        today = datetime.date.today()
+        s0 = (today - datetime.timedelta(days=1)).isoformat()
+        s1 = (today + datetime.timedelta(days=1)).isoformat()
+        bill = admin.get_billing_usage(s0, s1).result(timeout=15)
+        evs = getattr(bill, "data", []) or []
+        return round(sum(float(getattr(ev, "estimated_cost_usd", 0.0) or 0.0) for ev in evs), 6)
+    except Exception:
+        return None
+
+
+def _recent_human_notes(stream_dir: Path, limit: int = 3) -> list[Any]:
+    inbox = stream_dir / "instructions_inbox.jsonl"
+    if not inbox.is_file():
+        return []
+    out: list[Any] = []
+    for ln in inbox.read_text(encoding="utf-8", errors="ignore").splitlines():
+        if not ln.strip():
+            continue
+        try:
+            out.append(json.loads(ln))
+        except json.JSONDecodeError:
+            continue
+    return out[-limit:]
+
+
+def _build_inky_prompt_payload(
+    tick: int,
+    ts: str,
+    vr: dict[str, Any],
+    smi: dict[str, Any],
+    ram: dict[str, Any],
+    disk: dict[str, float | None],
+    npu_budget: dict[str, Any],
+    npu_serving: bool,
+    npu_port: int,
+    digest: dict[str, Any],
+    local_rec: dict[str, Any],
+    human_notes: list[Any],
+) -> dict[str, Any]:
+    return {
+        "tick": tick,
+        "ts_utc": ts,
+        "vramorama_summary": vr.get("leases_json"),
+        "nvidia_smi": smi,
+        "host_ram": ram,
+        "host_disk_gb": disk,
+        "npu_xdna2": {"port": npu_port, "serving": npu_serving, "exclusive_free": not npu_serving},
+        "npu_ram_budget": npu_budget,
+        "gpu_active_holders": vr.get("sanitized_holders") or [],
+        "local_ag07_alerts": local_rec.get("alerts") or [],
+        "research_program_digest": {
+            "mission": digest.get("mission"),
+            "hard_gates": digest.get("hard_gates"),
+            "current_program_state": digest.get("current_program_state"),
+            "rollout_backlog": digest.get("rollout_backlog"),
+        },
+        "recent_human_notes": human_notes,
+    }
+
+
+class _InkyAdvisoryClient:
+    def __init__(
+        self,
+        model_uri: str,
+        tok_dir: Path,
+        key_file: Path,
+        max_tokens: int = 600,
+    ) -> None:
+        self.model_uri = model_uri
+        self.tok_dir = tok_dir
+        self.key_file = key_file
+        self.max_tokens = max_tokens
+        self._tok: Any | None = None
+        self._client: Any | None = None
+        self._admin: Any | None = None
+        self._types: Any | None = None
+
+    def _ensure_ready(self) -> None:
+        if self._client is not None:
+            return
+        _load_tinker_key(self.key_file)
+        import tinker
+        from tinker import types
+        from transformers import AutoTokenizer
+
+        self._tok = AutoTokenizer.from_pretrained(str(self.tok_dir), local_files_only=True)
+        sc = tinker.ServiceClient()
+        cli = sc.create_sampling_client(model_path=self.model_uri)
+        self._client = cli.result(timeout=60) if hasattr(cli, "result") else cli
+        self._admin = tinker.AdminClient()
+        self._types = types
+
+    def ask(
+        self,
+        tick: int,
+        digest_sha: str,
+        prompt_user_obj: dict[str, Any],
+        timeout_s: float = 45.0,
+    ) -> dict[str, Any]:
+        ts = datetime.datetime.now(datetime.UTC).isoformat()
+        prompt_user = json.dumps(prompt_user_obj, ensure_ascii=False)
+        prompt_sha = hashlib.sha256((INKY_SYSTEM_PROMPT + "\n" + prompt_user).encode("utf-8")).hexdigest()
+        t0 = time.perf_counter()
+        try:
+            self._ensure_ready()
+            assert self._tok is not None and self._client is not None and self._types is not None
+            usd_before = _tinker_billing_usd(self._admin)
+            msgs = [
+                {"role": "system", "content": INKY_SYSTEM_PROMPT},
+                {"role": "user", "content": prompt_user},
+            ]
+            p_str = self._tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+            p_ids = self._tok.encode(p_str, add_special_tokens=False)
+            sp = self._types.SamplingParams(max_tokens=self.max_tokens, temperature=0.0)
+            fut = self._client.sample(
+                prompt=self._types.ModelInput.from_ints(p_ids),
+                num_samples=1,
+                sampling_params=sp,
+            )
+            res = fut.result(timeout=timeout_s)
+            seqs = getattr(res, "sequences", None) or []
+            out_ids = list(seqs[0].tokens) if seqs else []
+            raw_reply = self._tok.decode(out_ids, skip_special_tokens=True).strip()
+            parsed, parse_ok = parse_inky_json(raw_reply)
+            usd_after = _tinker_billing_usd(self._admin)
+            usd_delta = (
+                round(usd_after - usd_before, 6)
+                if (usd_before is not None and usd_after is not None)
+                else None
+            )
+            return {
+                "schema": "datagoblin.agonist_08.inky_decision.v1",
+                "ts_utc": ts,
+                "tick": tick,
+                "adapter_uri": self.model_uri,
+                "digest_sha256": digest_sha,
+                "prompt_sha256": prompt_sha,
+                "prompt_system": INKY_SYSTEM_PROMPT,
+                "prompt_user": prompt_user,
+                "raw_reply": raw_reply,
+                "parsed_json": parsed,
+                "parse_ok": parse_ok,
+                "prompt_tokens": len(p_ids),
+                "completion_tokens": len(out_ids),
+                "latency_s": round(time.perf_counter() - t0, 3),
+                "usd_delta": usd_delta,
+                "advisory_only": True,
+                "status": "ok",
+            }
+        except Exception as exc:
+            return {
+                "schema": "datagoblin.agonist_08.inky_decision.v1",
+                "ts_utc": ts,
+                "tick": tick,
+                "adapter_uri": self.model_uri,
+                "digest_sha256": digest_sha,
+                "prompt_sha256": prompt_sha,
+                "prompt_system": INKY_SYSTEM_PROMPT,
+                "prompt_user": prompt_user,
+                "raw_reply": "",
+                "parsed_json": None,
+                "parse_ok": False,
+                "prompt_tokens": None,
+                "completion_tokens": None,
+                "latency_s": round(time.perf_counter() - t0, 3),
+                "usd_delta": None,
+                "advisory_only": True,
+                "status": "error",
+                "error": f"{type(exc).__name__}: {exc}",
+            }
+
+
+def _compact_inky_summary(rec: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not rec:
+        return None
+    return {
+        "ts_utc": rec.get("ts_utc"),
+        "tick": rec.get("tick"),
+        "status": rec.get("status"),
+        "parse_ok": rec.get("parse_ok"),
+        "latency_s": rec.get("latency_s"),
+        "prompt_tokens": rec.get("prompt_tokens"),
+        "completion_tokens": rec.get("completion_tokens"),
+        "usd_delta": rec.get("usd_delta"),
+        "parsed_json": rec.get("parsed_json"),
+        "error": rec.get("error"),
+        "advisory_only": True,
+    }
+
+
+def _append_inky_decision(stream_dir: Path, rec: dict[str, Any]) -> None:
+    log_path = stream_dir / "inky_decisions.jsonl"
+    with log_path.open("a", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    tmp = stream_dir / "latest_inky_decision.json.tmp"
+    tmp.write_text(json.dumps(rec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    tmp.replace(stream_dir / "latest_inky_decision.json")
+
+
+def _update_inky_pause(acked: list[dict[str, Any]], paused: bool) -> bool:
+    for item in acked:
+        inst = item.get("instruction")
+        if isinstance(inst, dict) and inst.get("target") in ("inky_director", "all"):
+            act = inst.get("action")
+            if act == "pause_inky":
+                paused = True
+            elif act == "resume_inky":
+                paused = False
+    return paused
+
+
 def collect_tick(
     stream_dir: Path,
     tick: int,
     interval_s: float,
     npu_port: int,
-) -> dict[str, Any]:
+    *,
+    digest_path: Path = DEFAULT_DIGEST_PATH,
+    os_buffer_mib: int | None = None,
+    inky_client: _InkyAdvisoryClient | None = None,
+    inky_every: int = 1,
+    inky_paused: bool = False,
+) -> tuple[dict[str, Any], bool]:
     stream_dir.mkdir(parents=True, exist_ok=True)
     ts = datetime.datetime.now(datetime.UTC).isoformat()
     vr = _query_vramorama()
@@ -302,7 +663,26 @@ def collect_tick(
     npu_serving = _probe_tcp_port(npu_port)
     inky_sft = _read_model_status(stream_dir / "inky_sft_status.json")
     inbox_acks = _consume_inbox(stream_dir, stream_dir / "instructions_offset.txt")
+    inky_paused = _update_inky_pause(inbox_acks, inky_paused)
+    digest, digest_sha = load_program_digest(digest_path)
+    npu_budget = compute_npu_ram_budget(ram, digest, os_buffer_mib_override=os_buffer_mib)
     rec = _compute_recommendation(vr, smi, ram, disk, inky_sft, npu_serving)
+
+    inky_decision: dict[str, Any] | None = None
+    if inky_client is not None and not inky_paused and (tick == 1 or tick % max(1, inky_every) == 0):
+        human_notes = _recent_human_notes(stream_dir, limit=3)
+        user_payload = _build_inky_prompt_payload(
+            tick, ts, vr, smi, ram, disk, npu_budget, npu_serving, npu_port, digest, rec, human_notes
+        )
+        inky_decision = inky_client.ask(tick, digest_sha, user_payload)
+        _append_inky_decision(stream_dir, inky_decision)
+    elif inky_client is not None:
+        prev = stream_dir / "latest_inky_decision.json"
+        if prev.is_file():
+            try:
+                inky_decision = json.loads(prev.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                inky_decision = None
 
     payload: dict[str, Any] = {
         "schema": "datagoblin.agonist_08.stream_heartbeat.v1",
@@ -312,12 +692,16 @@ def collect_tick(
         "vramorama": vr,
         "nvidia_smi": smi,
         "host": {**ram, **disk},
+        "npu_ram_budget": npu_budget,
+        "program_digest_sha256": digest_sha,
         "models": {
             "inky_tinker_sft": inky_sft,
             "gpu_active_holders": vr["sanitized_holders"],
             "npu_xdna2": {"port": npu_port, "serving": npu_serving, "exclusive_free": not npu_serving},
         },
         "routing": rec,
+        "inky_paused": inky_paused,
+        "latest_inky_decision": _compact_inky_summary(inky_decision),
         "instructions_acked": inbox_acks,
     }
     hb = stream_dir / "heartbeat.jsonl"
@@ -326,7 +710,7 @@ def collect_tick(
     tmp = stream_dir / "latest_status.json.tmp"
     tmp.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
     tmp.replace(stream_dir / "latest_status.json")
-    return payload
+    return payload, inky_paused
 
 
 def _start_loopback_server(stream_dir: Path, port: int) -> ThreadingHTTPServer:
@@ -335,12 +719,16 @@ def _start_loopback_server(stream_dir: Path, port: int) -> ThreadingHTTPServer:
             return
 
         def do_GET(self) -> None:
-            if self.path != "/status":
+            if self.path == "/status":
+                st_file = stream_dir / "latest_status.json"
+                data = st_file.read_bytes() if st_file.is_file() else b'{"state":"initializing"}'
+            elif self.path == "/inky":
+                st_file = stream_dir / "latest_inky_decision.json"
+                data = st_file.read_bytes() if st_file.is_file() else b'{"status":"none"}'
+            else:
                 self.send_response(404)
                 self.end_headers()
                 return
-            st_file = stream_dir / "latest_status.json"
-            data = st_file.read_bytes() if st_file.is_file() else b'{"state":"initializing"}'
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
@@ -380,30 +768,74 @@ def main() -> int:
     ap.add_argument("--interval", type=float, default=DEFAULT_INTERVAL_S)
     ap.add_argument("--npu-port", type=int, default=DEFAULT_NPU_PORT)
     ap.add_argument("--serve-port", type=int, default=0, help="Optional 127.0.0.1 HTTP port (0 disables)")
+    ap.add_argument("--digest-path", type=Path, default=DEFAULT_DIGEST_PATH)
+    ap.add_argument("--os-buffer-mib", type=int, default=None, help="Override OS/misc/games RAM buffer MiB")
+    ap.add_argument(
+        "--ask-inky", action="store_true", help="Send sanitized status + digest to Tinker Inky every N ticks"
+    )
+    ap.add_argument("--inky-uri", type=str, default=DEFAULT_INKY_URI)
+    ap.add_argument("--inky-tok-dir", type=Path, default=DEFAULT_TOK_DIR)
+    ap.add_argument("--inky-key-file", type=Path, default=DEFAULT_KEY_FILE)
+    ap.add_argument("--inky-every", type=int, default=1, help="Query Inky every N ticks (1 = every check-in)")
+    ap.add_argument("--inky-max-tokens", type=int, default=600)
     ap.add_argument("--max-ticks", type=int, default=0, help="0 = run until stopped")
     ap.add_argument("--once", action="store_true")
     args = ap.parse_args()
 
+    inky_client = (
+        _InkyAdvisoryClient(
+            model_uri=args.inky_uri,
+            tok_dir=args.inky_tok_dir,
+            key_file=args.inky_key_file,
+            max_tokens=args.inky_max_tokens,
+        )
+        if args.ask_inky
+        else None
+    )
+
     srv = _start_loopback_server(args.stream_dir, args.serve_port) if args.serve_port > 0 else None
     if srv is not None:
-        print(f"STREAM_HTTP=http://127.0.0.1:{args.serve_port} (/status, /instruct)", flush=True)
+        print(f"STREAM_HTTP=http://127.0.0.1:{args.serve_port} (/status, /inky, /instruct)", flush=True)
 
     tick = 0
+    inky_paused = False
     try:
         while True:
             tick += 1
-            snap = collect_tick(args.stream_dir, tick, args.interval, args.npu_port)
+            snap, inky_paused = collect_tick(
+                args.stream_dir,
+                tick,
+                args.interval,
+                args.npu_port,
+                digest_path=args.digest_path,
+                os_buffer_mib=args.os_buffer_mib,
+                inky_client=inky_client,
+                inky_every=args.inky_every,
+                inky_paused=inky_paused,
+            )
             vr = snap["vramorama"]["leases_json"] or {}
             smi = snap["nvidia_smi"]
             sft = snap["models"]["inky_tinker_sft"]
+            nb = snap["npu_ram_budget"]
+            ink = snap.get("latest_inky_decision") or {}
+            if ink:
+                pj = ink.get("parsed_json") or {}
+                npu_rec = pj.get("npu_recommendation") or {}
+                ink_str = (
+                    f"{ink.get('status')}(ok={ink.get('parse_ok')},"
+                    f"{ink.get('latency_s')}s,usd={ink.get('usd_delta')},"
+                    f"dec={pj.get('decision')},npu={npu_rec.get('model')}/{npu_rec.get('work_lane')})"
+                )
+            else:
+                ink_str = "off"
             print(
                 f"[tick={tick} {snap['ts_utc']}] "
                 f"vram_avail={vr.get('available_mib', '?')}MiB "
+                f"npu_budget={nb.get('npu_ram_budget_gib', '?')}GiB "
                 f"gpu_util={smi.get('util_pct', '?')}% temp={smi.get('gpu_temp_c', '?')}C "
                 f"C_free={snap['host']['disk_c_free_gb']}GB D_free={snap['host']['disk_d_free_gb']}GB "
-                f"sft={sft.get('state')} step={sft.get('step', '-')}/{sft.get('total_steps', '-')} "
-                f"loss={sft.get('loss', '-')} npu_srv={snap['models']['npu_xdna2']['serving']} "
-                f"alerts={snap['routing']['alerts']} acked={len(snap['instructions_acked'])}",
+                f"sft={sft.get('state')} npu_srv={snap['models']['npu_xdna2']['serving']} "
+                f"inky={ink_str} alerts={snap['routing']['alerts']} acked={len(snap['instructions_acked'])}",
                 flush=True,
             )
             if args.once or (args.max_ticks > 0 and tick >= args.max_ticks):

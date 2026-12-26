@@ -1,0 +1,83 @@
+{
+  "schema": "datagoblin.agonist_08.program_digest.v1",
+  "updated_utc": "2026-12-26T01:45:00Z",
+  "mission": "Maximize verified useful research output per machine-hour across separate CPU, GPU, and NPU pools (not raw utilization or busywork), using compact specialists to elicit novel high-entropy verified data, Storyworld/MAS rollouts, and post-train judgments.",
+  "npu_os_buffer_mib": 8192,
+  "npu_runtime_overhead_factor": 2.0,
+  "hard_gates": {
+    "ag06b_rl_gate": "HOLD_PENDING_ADJUDICATION (ready_for_rl_training=false; SFT ok, NO RL on un-adjudicated v_j rewards)",
+    "disk_c_floor_gb": 20.0,
+    "commit_max_pct": 92.0,
+    "npu_exclusive_lock": true,
+    "vramorama_gpu_leases": "Never kill or preempt unrelated GPU leases; respect admitted/waiting queue",
+    "advisory_only": true,
+    "secrets_in_prompt": false
+  },
+  "current_program_state": {
+    "inky_agonist_v3": "SFT completed (22/22 steps, 81 train-only examples, $0.00 free tier); held-out unseen-root eval pending",
+    "dataorc_v3": "Incumbent GPU worker (+31 pp paired gain, -18.5% wall time); sealed confirmation pending",
+    "dense_gemma_retrieval": "Banked East-bench win (+48.3 pp vs neutral ordering, +20 pp vs TF-IDF)",
+    "inline_uce_concepts": "Closed negative (filler-matched); retain offline for taxonomy/diversity only",
+    "agonist_04_south_adapters": "Negative vs fixed prompt + exact verifier feedback (32/36 vs 22/36 vs 13/36); South pivoted to experimental design",
+    "agonist_06_06b": "Quotient-class Shapley frozen; FN=3 unlabeled paraphrases, FP=0, UNK=3; HOLD_PENDING_ADJUDICATION",
+    "vramorama_oom_guards": "feat/ram-oom-guards installed (--min-free-ram-gib, --guard-ram, --enforce-ram)"
+  },
+  "rollout_backlog": [
+    {
+      "id": "storyworld_rollouts",
+      "priority": 1,
+      "pool_pref": ["npu", "tinker_remote_free"],
+      "description": "GPTStoryworld / LudoJinn declarative unseen-family vehicles and counterfactual storyworld rollouts to expand unique verified roots beyond existing 7/46 corpus."
+    },
+    {
+      "id": "mas_games_rollouts",
+      "priority": 2,
+      "pool_pref": ["npu", "gpu"],
+      "description": "Multi-agent (MAS) coordination, negotiation, and allocation games with deterministic checkers producing verified trajectory records."
+    },
+    {
+      "id": "post_train_judgments",
+      "priority": 3,
+      "pool_pref": ["npu", "tinker_remote_free"],
+      "description": "Verified preference/repair judgments, minimal-EIG probes, and SHA-256 re-sliced typed evidence edits (no unverified positive labels)."
+    },
+    {
+      "id": "ag06b_paraphrase_adjudication",
+      "priority": 4,
+      "pool_pref": ["npu", "tinker_remote_free"],
+      "description": "Independently adjudicated unlabeled paraphrase equivalence-class pairs with explicit UNKNOWN abstention (prerequisite before lifting RL hold)."
+    },
+    {
+      "id": "agonist08_heldout_eval",
+      "priority": 5,
+      "pool_pref": ["tinker_remote_free"],
+      "description": "Evaluate agonist-v3-expdesign-raw-inky-r16-s20261225 vs frozen raw Inky vs fixed prompt on fresh project-disjoint unseen roots."
+    },
+    {
+      "id": "distillfall_cross_arch",
+      "priority": 6,
+      "pool_pref": ["tinker_remote_free", "npu"],
+      "description": "Collect independently verified teacher improvements segregated from Inky SFT shards for cross-architecture Distillfall."
+    },
+    {
+      "id": "idle_when_blocked",
+      "priority": 99,
+      "pool_pref": ["none"],
+      "description": "IDLE is the correct decision whenever RAM/commit/VRAM/disk gates block or no qualifying work fits."
+    }
+  ],
+  "local_npu_models": [
+    {"name": "theta-200m-npu", "disk_gib": 0.15, "role": "lightweight_observer_or_probe"},
+    {"name": "theta-1b-npu", "disk_gib": 0.61, "role": "observer_or_fast_judge"},
+    {"name": "basil-1b-npu", "disk_gib": 0.67, "role": "agonist_controller_candidate"},
+    {"name": "basil-1b-tsd-npu", "disk_gib": 0.67, "role": "agonist_controller_tsd"},
+    {"name": "silico_s3_r5_agonize_final_step00477_npu", "disk_gib": 0.69, "role": "agonize_specialist_500m"},
+    {"name": "silico_s2_dg_spec_final_step01050_npu", "disk_gib": 0.69, "role": "dg_specialist_500m"},
+    {"name": "hrm-text-1b-npu", "disk_gib": 0.73, "role": "reasoning_1b"},
+    {"name": "nemotron-3.5-embed-1b-npu", "disk_gib": 1.04, "role": "embeddings_dedup_1b"},
+    {"name": "dory-1.0-4b-npu", "disk_gib": 2.47, "role": "npu_teacher_storyworld_mas_rollouts"},
+    {"name": "huginn-0125-npu", "disk_gib": 2.54, "role": "recurrent_reasoning_rollouts"},
+    {"name": "nanbeige-4.3-3b-npu", "disk_gib": 2.66, "role": "dataorc_worker_rollouts_3b"},
+    {"name": "qwen3-embedding-8b-npu", "disk_gib": 4.67, "role": "large_embedding_dedup_8b"}
+  ]
+}
