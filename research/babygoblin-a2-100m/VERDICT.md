@@ -1,6 +1,9 @@
 # BabyGoblin Direct vs. A2 at the Same First 100M — One-Page Verdict
 
-**Verdict (single-seed screen, `100,000,000` cumulative pretrain positions):**
+> **Update (`2026-12-26`) — Provisional Bet Recipe Banked: `A2 + traj_all`**  
+> After Exp 1 (`250K–3M`, LoRA & full-weight), `BLiMP`/`dev-gb`/shifted-depth baselines, `23/24` AdamW-non-invariant BPD cells, and **`n = 5` paired post-training seeds (`30/30` cells)**: **`A2 + traj_all`** is banked provisionally ([`BET_PROVISIONAL_RECIPE.md`](nested_plasticity_prereg/BET_PROVISIONAL_RECIPE.md), [`PAIRED_N5_RESULTS.md`](nested_plasticity_prereg/PAIRED_N5_RESULTS.md)). **`A2-VSI` retired**; **`Direct` preserved** as the dependency-graph reasoning comparator (`+6.25 pp`, `5/0`, `p = 0.014` vs `A2 +13.13 pp` on `strict_json_selection`). Next tournament must vary **step-0 pretraining initialization** (the `15/15` `traj_all` retention wins are post-training seeds on 1 pretrained init per arch). `bg_confirm_local` and GRPO remain **sealed**.
+
+**Verdict (initial single-seed screen, `100,000,000` cumulative pretrain positions):**
 - **Raw 100M (`step 383`, pretrain only):** **`INCONCLUSIVE / TRADE-OFF — KEEP DIRECT AS REFERENCE`** (`dev_panel −0.004612 nats` for A2 via `code_tests`/`informal_math` vs `scientific_papers`; GB-V5 `pub32` likelihood favored Direct `17/15`; `specialist_16` tied `0/16` vs `0/16`).
 - **Matched Fixed SFT 100M (`90` steps, `926,386` sup. tokens, `recipe_sha=8da7bbf76738`):** **`UNANIMOUS SFT-RESPONSIVENESS LIKELIHOOD WIN FOR A2 (40/40 GB-V5 ROOTS), BEHAVIORAL TASK-SUCCESS TIE (0/40 vs 0/40)`**. After identical LoRA + special-token SFT on a strictly disjoint corpus (`overlap_count=0`), **A2 flipped from trailing Direct on raw GB-V5 task-doc likelihood (`15/17`, `+0.004864 nats/B`) to sweeping all `40/40` frozen GB-V5 roots (`8/0/0` `dev8`, `32/0/0` `public_test_32`, `−0.040 to −0.043 nats/B`)**. However, **neither arm achieved verified behavioral task completion (`0/16` `specialist_16`, `0/40` GB-V5)**.
 
