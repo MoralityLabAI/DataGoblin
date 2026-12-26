@@ -1,0 +1,51 @@
+{
+  "schema": "datagoblin.agonist_09.preregistration.v1",
+  "created_utc": "2026-12-26T06:47:05.923586+00:00",
+  "pins": {
+    "npu_executor_commit": "3816c28628a2ad28820896bf8251081498bece05",
+    "agonist_06_spec_commit": "8416bc71efa10537040cb775ee3163524da6f05d",
+    "evalmath_mam02_commit": "dc5a0d28b731c2d25cfff02d5b08ec0062767577",
+    "references": [
+      "https://arxiv.org/abs/2309.16797",
+      "https://arxiv.org/abs/1103.4601",
+      "https://arxiv.org/abs/2306.05685"
+    ]
+  },
+  "policies": [
+    "random",
+    "round_robin",
+    "novelty_first",
+    "eig_first",
+    "qd_novelty_plus_eig",
+    "promptbreeder_evo",
+    "inky_logged_policy"
+  ],
+  "seeds": [
+    20261226,
+    20261227,
+    20261228,
+    20261229,
+    20261230
+  ],
+  "steps_per_episode": 24,
+  "hard_gates": [
+    "correctness_ok",
+    "provenance_ok",
+    "privacy_ok",
+    "rights_ok"
+  ],
+  "axes_2d": [
+    "total_N",
+    "total_V"
+  ],
+  "deployment_rates": [
+    "N_per_machine_hour",
+    "V_per_machine_hour"
+  ],
+  "frozen_utility_weights": {
+    "w_N": 0.5,
+    "w_V": 0.5
+  },
+  "npu_trial_authorization_rule": "Grader gauntlet must report grader_ready_for_npu_trials=true AND live host must satisfy ram_free_mib >= 8192 + 2*disk_gib*1024, commit_pct < 92.0, disk_d_free_gb >= 20.0, exclusive NPU free. Zero GPU training permitted.",
+  "prereg_sha256": "a33241b0b9eb0ddf29129feb3f55d1832e6c5790c5fc7590e8538725464c6c42"
+}

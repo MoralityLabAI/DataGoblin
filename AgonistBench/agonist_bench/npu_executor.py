@@ -83,8 +83,6 @@ NPU_MODEL_ALLOWLIST: dict[str, dict[str, Any]] = {
     "hrm-text-1b-npu": {"cli_model": "hrm-text-1b", "disk_gib": 0.73, "default_max_tokens": 768},
     "basil-1b-npu": {"cli_model": "basil", "disk_gib": 0.67, "default_max_tokens": 768},
     "basil-1b-tsd-npu": {"cli_model": "basil-tsd", "disk_gib": 0.67, "default_max_tokens": 768},
-    "theta-1b-npu": {"cli_model": "theta-1b", "disk_gib": 0.61, "default_max_tokens": 512},
-    "theta-200m-npu": {"cli_model": "theta-200m", "disk_gib": 0.15, "default_max_tokens": 256},
 }
 
 
@@ -566,14 +564,19 @@ class NpuBatchExecutor:
                     "task_id": task["task_id"],
                     "server_pid": proc.pid,
                 }
-                resp = _chat_completion(
-                    self.exec_port,
-                    plan["cli_model"],
-                    task["system_prompt"],
-                    task["user_prompt"],
-                    max_tokens=plan["max_tokens"],
-                    timeout_s=240.0,
-                )
+                try:
+                    resp = _chat_completion(
+                        self.exec_port,
+                        plan["cli_model"],
+                        task["system_prompt"],
+                        task["user_prompt"],
+                        max_tokens=plan["max_tokens"],
+                        timeout_s=240.0,
+                    )
+                except Exception as exc:
+                    if guard_trip:
+                        raise RuntimeError(f"guard_stopped_during_gen:{guard_trip[0]}") from exc
+                    raise
                 if guard_trip:
                     raise RuntimeError(f"guard_stopped_during_gen:{guard_trip[0]}")
                 peak_tree_gib = _tree_rss_gib(proc.pid)
