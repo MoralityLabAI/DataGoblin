@@ -1,0 +1,142 @@
+{
+  "schema": "datagoblin.agonist_11.preregistration.v1",
+  "created_utc": "2026-12-26T11:34:42.214261+00:00",
+  "execution_status": "DEFERRED_DESIGN_ONLY",
+  "replay_executed": false,
+  "npu_pilot_executed": false,
+  "training_authorized": false,
+  "paid_api_calls": 0,
+  "starting_pins": {
+    "agonist_10_report": "MoralityLabAI/DataGoblin@1d6f37d3bb53d0a5dbba2340ff85e86816e1181b",
+    "agonist_09_balanced_pilot": "MoralityLabAI/DataGoblin@66396eaf6eab626a33030108cf49623549495ba1",
+    "agonist_06_reward_spec": "MoralityLabAI/DataGoblin@8416bc71efa10537040cb775ee3163524da6f05d"
+  },
+  "policy_factorization": {
+    "decision_schema": "datagoblin.agonist_11.factored_decision.v1",
+    "axis_1_timing_policies": [
+      "always_dispatch",
+      "ram_wait_only",
+      "wait_on_contention",
+      "downshift_or_wait"
+    ],
+    "axis_2_question_policies": [
+      "uniform_masked",
+      "novelty_first_masked",
+      "eig_first_masked",
+      "promptbreeder_masked",
+      "cost_aware_nv_masked"
+    ],
+    "factorial_cells": 20,
+    "universal_verified_pair_mask": true,
+    "mask_known_duplicates_in_main_grid": true,
+    "catalyst_templates": [
+      "minimal_counterexample",
+      "clause_completeness_audit",
+      "authority_chain_trace",
+      "constraint_delta_pair",
+      "negative_control_ablation",
+      "generic_broad_prompt",
+      "rephrase_existing"
+    ],
+    "primary_checkpoint": "dory-1.0-4b-npu",
+    "smaller_checkpoint_preference": [
+      "hrm-text-1b-npu",
+      "basil-1b-npu",
+      "basil-1b-tsd-npu"
+    ],
+    "checkpoint_est_ram_mib": {
+      "dory-1.0-4b-npu": 5059,
+      "hrm-text-1b-npu": 1495,
+      "basil-1b-npu": 1372,
+      "basil-1b-tsd-npu": 1372
+    },
+    "min_value_per_charged_s": 0.015
+  },
+  "replay_plan_deferred": {
+    "roots_count": 12,
+    "train_roots": 8,
+    "dev_roots": 4,
+    "regimes": [
+      "mixed_intermittent_baseline",
+      "cpu_ram_saturated_ecdsa_like",
+      "ram_refused_burst",
+      "thermal_throttle_wave",
+      "light_window_burst",
+      "all_saturated_leave_alone"
+    ],
+    "control_ids": [
+      "verified_pair_mask_enforced",
+      "rephrase_duplicate_control",
+      "all_saturated_zero_dispatch",
+      "downshift_fits_when_dory_refused",
+      "cpu_saturation_blocks_even_basil"
+    ],
+    "seeds": [
+      20261250,
+      20261251,
+      20261252,
+      20261253,
+      20261254,
+      20261255,
+      20261256,
+      20261257,
+      20261258,
+      20261259
+    ],
+    "slots_per_trace": 45,
+    "budget_s": 600.0,
+    "charged_time_cutoffs_s": [
+      120.0,
+      240.0,
+      360.0,
+      480.0,
+      600.0
+    ],
+    "keep_active_and_wall_time_separate": true
+  },
+  "frontier_and_constraints": {
+    "frontier_schema": "datagoblin.agonist_11.frontier_3d.v1",
+    "axes": [
+      "maximize:total_N",
+      "maximize:total_V",
+      "minimize:elapsed_charged_s"
+    ],
+    "non_compensatory_constraints": {
+      "policy_gate_violations_eq": 0,
+      "max_watchdog_waste_s": 60.0,
+      "max_foreground_interference_events": 2,
+      "leave_alone_regimes_require_zero_launches": [
+        "cpu_ram_saturated_ecdsa_like",
+        "all_saturated_leave_alone"
+      ]
+    }
+  },
+  "execution_unlock_gates": {
+    "os_ram_buffer_mib": 8192,
+    "min_free_ram_mib_for_smallest_checkpoint": 9564,
+    "min_free_ram_mib_for_primary_checkpoint": 13251,
+    "max_commit_pct": 92.0,
+    "max_host_cpu_pct": 80.0,
+    "downshift_host_cpu_pct": 55.0,
+    "min_disk_d_free_gb": 20.0,
+    "require_npu_exclusive_free": true,
+    "require_vramorama_no_spill_or_power_cap": true,
+    "training_unlock_rule": "No training until live balanced NPU rollouts establish real preference gains over fixed incumbents."
+  },
+  "snapshot_at_prereg_time": {
+    "ram_free_mib": 4057,
+    "total_ram_gib": 47.12,
+    "commit_pct": 97.0,
+    "host_cpu_pct": 63.0,
+    "disk_d_free_gb": 26.2,
+    "npu_exclusive_held_by": "evalmath-mech09-npu",
+    "gpu_resets_24h": 4,
+    "gates_clear": false,
+    "optimal_current_action": "WAIT",
+    "saturation_note": "Host RAM/commit/CPU saturated by concurrent GPU queue and 3 ECDSA-related challenges; NPU is not independent."
+  },
+  "evalmath_heldout_used": false,
+  "blc_reserve_used": false,
+  "promoted_policy": null,
+  "prereg_sha256": "a7cdb3ea0d4ad6d44532d81f0743596c5d7cbc475d7f699d9d33f0b45544ed68"
+}
