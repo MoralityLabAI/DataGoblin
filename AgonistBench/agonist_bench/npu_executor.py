@@ -64,7 +64,18 @@ DEFAULT_FLM_DIR = Path(
 )
 DEFAULT_EXEC_PORT = 18340
 DEFAULT_FLM_PORT = 52625
-DEFAULT_OS_BUFFER_MIB = 8192
+def _env_os_buffer_mib(default_mib: int = 8192) -> int:
+    """Resolve OS/misc/browser/games free-RAM buffer from env (`AGONIST_OS_BUFFER_GIB` or `_MIB`)."""
+    raw_gib = os.environ.get("AGONIST_OS_BUFFER_GIB")
+    if raw_gib is not None and raw_gib.strip():
+        return max(0, round(float(raw_gib) * 1024.0))
+    raw_mib = os.environ.get("AGONIST_OS_BUFFER_MIB")
+    if raw_mib is not None and raw_mib.strip():
+        return max(0, int(raw_mib))
+    return default_mib
+
+
+DEFAULT_OS_BUFFER_MIB = _env_os_buffer_mib(8192)
 DEFAULT_OVERHEAD_FACTOR = 2.0
 DEFAULT_COMMIT_MAX_PCT = 92.0
 DEFAULT_DISK_D_FLOOR_GB = 20.0

@@ -127,3 +127,14 @@ def test_extract_json_and_deterministic_scorers() -> None:
     assert pr_ok["valid"] and pr_ok["exact_match"]
     pr_bad = score_probe_candidate({"decision": "SELECT_PROBES", "selected_probe_ids": ["p9"]}, ("p1",), {"p1", "p2"})
     assert not pr_bad["valid"] and "unknown_probe_id" in pr_bad["reasons"]
+
+
+def test_env_os_buffer_gib_override(monkeypatch) -> None:
+    from agonist_bench.npu_executor import _env_os_buffer_mib
+
+    monkeypatch.delenv("AGONIST_OS_BUFFER_MIB", raising=False)
+    monkeypatch.setenv("AGONIST_OS_BUFFER_GIB", "6")
+    assert _env_os_buffer_mib(8192) == 6144
+    monkeypatch.delenv("AGONIST_OS_BUFFER_GIB", raising=False)
+    monkeypatch.setenv("AGONIST_OS_BUFFER_MIB", "6144")
+    assert _env_os_buffer_mib(8192) == 6144

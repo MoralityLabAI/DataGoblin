@@ -151,14 +151,20 @@ def build_paired_root_comparison(
     }
 
 
-def _pick_model(ram_free_mib: int | None, commit_pct: float | None, d_free_gb: float | None) -> tuple[str | None, str]:
+def _pick_model(
+    ram_free_mib: int | None,
+    commit_pct: float | None,
+    d_free_gb: float | None,
+    *,
+    os_buffer_mib: int = DEFAULT_OS_BUFFER_MIB,
+) -> tuple[str | None, str]:
     if d_free_gb is None or d_free_gb < DEFAULT_DISK_D_FLOOR_GB:
         return None, f"disk_d_below_floor:{d_free_gb}"
     if ram_free_mib is None or commit_pct is None:
         return None, "ram_or_commit_unknown"
     if commit_pct >= DEFAULT_COMMIT_MAX_PCT:
         return None, f"commit_high:{commit_pct}%"
-    budget_gib = max(0.0, (ram_free_mib - DEFAULT_OS_BUFFER_MIB) / 1024.0)
+    budget_gib = max(0.0, (ram_free_mib - int(os_buffer_mib)) / 1024.0)
     for model in ("dory-1.0-4b-npu", "basil-1b-npu"):
         est = NPU_MODEL_ALLOWLIST[model]["disk_gib"] * DEFAULT_OVERHEAD_FACTOR
         if est <= budget_gib and (DEFAULT_MODELS_DIR / model).is_dir():
@@ -171,10 +177,12 @@ def _run_npu_tournament(
     roots: list[dict[str, Any]],
     out_dir: Path,
     max_tokens: int = 512,
+    *,
+    os_buffer_mib: int = DEFAULT_OS_BUFFER_MIB,
 ) -> dict[str, Any]:
     spec = NPU_MODEL_ALLOWLIST[model]
     ram_free_mib, _ = _live_ram_commit()
-    budget_gib = max(0.0, ((ram_free_mib or 0) - DEFAULT_OS_BUFFER_MIB) / 1024.0)
+    budget_gib = max(0.0, ((ram_free_mib or 0) - int(os_buffer_mib)) / 1024.0)
     est_gib = spec["disk_gib"] * DEFAULT_OVERHEAD_FACTOR
     enforce_gib = round(min(budget_gib, max(est_gib * 1.15, spec["disk_gib"] + 0.5)), 2)
 
@@ -213,8 +221,8 @@ def _run_npu_tournament(
                     rss = _tree_rss_gib(proc.pid)
                     if rss is not None and rss > peak_rss:
                         peak_rss = rss
-                    if fm is not None and fm < DEFAULT_OS_BUFFER_MIB:
-                        guard_trip.append(f"ram_below_8gb:{fm}MiB")
+                    if fm is not None and fm < int(os_buffer_mib):
+                        guard_trip.append(f"ram_below_os_buffer:{fm}MiB<{int(os_buffer_mib)}MiB")
                     elif cp is not None and cp >= DEFAULT_COMMIT_MAX_PCT:
                         guard_trip.append(f"commit_high:{cp}%")
                     elif rss is not None and rss > enforce_gib:
@@ -361,9 +369,16 @@ def _run_npu_tournament(
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--execute", action="store_true", help="Launch bounded NPU tournament if live RAM gates clear")
+    ap.add_argument(
+        "--os-buffer-gib",
+        type=float,
+        default=None,
+        help="Override OS/misc/games free-RAM buffer in GiB (e.g. 6; env: AGONIST_OS_BUFFER_GIB)",
+    )
     ap.add_argument("--out-dir", type=Path, default=Path(r"D:\tmp\agonist_stream\ag09_phase2"))
     args = ap.parse_args()
 
+    os_buf_mib = max(0, round(args.os_buffer_gib * 1024.0)) if args.os_buffer_gib is not None else DEFAULT_OS_BUFFER_MIB
     roots = build_fresh_phase2_roots()
     freshness = audit_panel_freshness(roots)
     ram_free_mib, commit_pct = _live_ram_commit()
@@ -371,7 +386,7 @@ def main() -> int:
     busy = _http_get_ok(f"http://127.0.0.1:{DEFAULT_FLM_PORT}/v1/models", timeout_s=0.3) or _http_get_ok(
         f"http://127.0.0.1:{DEFAULT_EXEC_PORT}/v1/models", timeout_s=0.3
     )
-    model, gate_why = _pick_model(ram_free_mib, commit_pct, d_free)
+    model, gate_why = _pick_model(ram_free_mib, commit_pct, d_free, os_buffer_mib=os_buf_mib)
     if busy:
         model, gate_why = None, "npu_busy_exclusive_lock"
 
@@ -381,18 +396,19 @@ def main() -> int:
         "freshness_audit": freshness,
         "live_host": {
             "ram_free_mib": ram_free_mib,
-            "npu_budget_gib_after_8gb_os_buffer": round(max(0.0, ((ram_free_mib or 0) - 8192) / 1024.0), 2),
+            "os_buffer_mib": os_buf_mib,
+            "npu_budget_gib_after_os_buffer": round(max(0.0, ((ram_free_mib or 0) - os_buf_mib) / 1024.0), 2),
             "commit_pct": commit_pct,
             "disk_d_free_gb": d_free,
             "npu_busy": busy,
         },
         "eligible_model": model,
         "gate_reason": gate_why,
-        "admission_limits_unchanged": True,
+        "admission_limits_unchanged": os_buf_mib == 8192,
         "gpu_training_launched": False,
     }
     if args.execute and model is not None and freshness["all_disjoint"]:
-        receipt["tournament"] = _run_npu_tournament(model, roots, args.out_dir)
+        receipt["tournament"] = _run_npu_tournament(model, roots, args.out_dir, os_buffer_mib=os_buf_mib)
     else:
         receipt["status"] = "DEFERRED_GATE_NOT_OPEN" if args.execute else "CHECK_ONLY_READY"
 

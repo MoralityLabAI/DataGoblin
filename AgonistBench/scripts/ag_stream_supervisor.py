@@ -51,6 +51,7 @@ from agonist_bench.ag07_vramorama_adapter import (  # noqa: E402
 )
 from agonist_bench.npu_executor import (  # noqa: E402
     DEFAULT_EXEC_PORT,
+    DEFAULT_OS_BUFFER_MIB,
     NpuBatchExecutor,
     can_execute_npu,
 )
@@ -71,7 +72,6 @@ DEFAULT_KEY_FILE = Path(
 )
 DEFAULT_INTERVAL_S = 100.0
 DEFAULT_NPU_PORT = 52625
-DEFAULT_OS_BUFFER_MIB = 8192
 DEFAULT_NPU_OVERHEAD_FACTOR = 2.0
 
 INKY_SYSTEM_PROMPT = (
@@ -886,6 +886,12 @@ def main() -> int:
     ap.add_argument("--serve-port", type=int, default=0, help="Optional 127.0.0.1 HTTP port (0 disables)")
     ap.add_argument("--digest-path", type=Path, default=DEFAULT_DIGEST_PATH)
     ap.add_argument("--pockettl0n-db", type=Path, default=DEFAULT_POCKETTL0N_DB)
+    ap.add_argument(
+        "--os-buffer-gib",
+        type=float,
+        default=None,
+        help="Override OS/misc/games free-RAM buffer in GiB (e.g. 6; env: AGONIST_OS_BUFFER_GIB)",
+    )
     ap.add_argument("--os-buffer-mib", type=int, default=None, help="Override OS/misc/games RAM buffer MiB")
     ap.add_argument(
         "--ask-inky", action="store_true", help="Send sanitized status + digest to Tinker Inky every N ticks"
@@ -925,6 +931,14 @@ def main() -> int:
     if srv is not None:
         print(f"STREAM_HTTP=http://127.0.0.1:{args.serve_port} (/status, /inky, /graph, /npu, /instruct)", flush=True)
 
+    resolved_os_buf_mib: int | None = args.os_buffer_mib
+    if args.os_buffer_gib is not None:
+        resolved_os_buf_mib = max(0, round(args.os_buffer_gib * 1024.0))
+    elif resolved_os_buf_mib is None and (
+        os.environ.get("AGONIST_OS_BUFFER_GIB") or os.environ.get("AGONIST_OS_BUFFER_MIB")
+    ):
+        resolved_os_buf_mib = DEFAULT_OS_BUFFER_MIB
+
     tick = 0
     inky_paused = False
     try:
@@ -936,7 +950,7 @@ def main() -> int:
                 args.interval,
                 args.npu_port,
                 digest_path=args.digest_path,
-                os_buffer_mib=args.os_buffer_mib,
+                os_buffer_mib=resolved_os_buf_mib,
                 ptl_cache=ptl_cache,
                 inky_client=inky_client,
                 inky_every=args.inky_every,
