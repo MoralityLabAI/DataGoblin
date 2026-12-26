@@ -55,7 +55,37 @@ from agonist_bench.npu_executor import (  # noqa: E402
 
 ARMS: tuple[str, ...] = ("random_feasible", "novelty_first", "promptbreeder_evo", "qd_novelty_plus_eig_masked")
 CALLS_PER_ARM = 8  # Balanced feasibility pilot: every arm evaluates all 8 fresh roots (32 calls max).
+PHASE2_CHARGED_CUTOFFS_S: tuple[float, ...] = (60.0, 120.0, 240.0, 360.0, 600.0)
 SEED = 20261226
+
+
+def compute_cutoff_curve(
+    events: list[dict[str, Any]],
+    cutoffs_s: tuple[float, ...] = PHASE2_CHARGED_CUTOFFS_S,
+) -> list[dict[str, Any]]:
+    """Cumulative verified (N, V) by preregistered charged-time cutoffs (`npu_s + grader_wall_s`)."""
+    cum_s = 0.0
+    cum_n = 0.0
+    cum_v = 0.0
+    admitted = 0
+    rows_at: list[tuple[float, float, float, int]] = []
+    for ev in events:
+        dt = float(ev.get("npu_s", 0.0)) + float(ev.get("grader_wall_ms", 0.0)) / 1000.0
+        cum_s += dt
+        cum_n += float(ev.get("marginal_N", 0.0))
+        cum_v += float(ev.get("marginal_V", 0.0))
+        if ev.get("admitted"):
+            admitted += 1
+        rows_at.append((cum_s, cum_n, cum_v, admitted))
+
+    out: list[dict[str, Any]] = []
+    for c in cutoffs_s:
+        best = (0.0, 0.0, 0)
+        for ts, cn, cv, adm in rows_at:
+            if ts <= c:
+                best = (cn, cv, adm)
+        out.append({"cutoff_s": c, "cum_N": round(best[0], 4), "cum_V": round(best[1], 4), "admitted": best[2]})
+    return out
 
 
 def audit_panel_freshness(roots: list[dict[str, Any]]) -> dict[str, Any]:
@@ -307,9 +337,21 @@ def _run_npu_tournament(
                     all_events.append(ev)
                 grader_wall_s = g_ms / 1000.0
                 total_charged_s = tot_s + grader_wall_s
+                arm_evs = [e for e in all_events if e["arm"] == arm]
+                arch_snap = {
+                    "state_digest": archive.state_digest(),
+                    "admitted": len(archive.items),
+                    "negative_count": len(archive.negative_ledger),
+                    "unique_niches": len(archive.niches),
+                    "niche_keys": sorted([list(k) for k in archive.niches]),
+                    "total_N": round(archive.total_N, 4),
+                    "total_V": round(archive.total_V, 4),
+                }
                 arm_rows.append({
                     "policy_id": arm,
                     "roots_evaluated": len(schedule),
+                    "archive_snapshot": arch_snap,
+                    "cutoff_curve": compute_cutoff_curve(arm_evs),
                     "total_N": round(archive.total_N, 4),
                     "total_V": round(archive.total_V, 4),
                     "unique_niches": len(archive.niches),

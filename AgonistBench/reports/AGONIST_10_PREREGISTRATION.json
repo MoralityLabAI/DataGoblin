@@ -1,0 +1,49 @@
+{
+  "schema": "datagoblin.agonist_10.preregistration.v1",
+  "created_utc": "2026-12-26T07:17:47.129018+00:00",
+  "starting_pins": {
+    "agonist_09_phase2": "MoralityLabAI/DataGoblin@66396eaf6eab626a33030108cf49623549495ba1",
+    "agonist_06_reward_spec": "MoralityLabAI/DataGoblin@8416bc71efa10537040cb775ee3163524da6f05d",
+    "evalmath_mechanism_07": "MoralityLabAI/EvalMath@67e78cd3cc89eb68bca877015eb42cc072ad9d11"
+  },
+  "policies": [
+    "uniform_feasible",
+    "novelty_first",
+    "eig_first",
+    "promptbreeder_evo",
+    "qd_acquisition"
+  ],
+  "catalyst_templates": [
+    "minimal_counterexample",
+    "clause_completeness_audit",
+    "authority_chain_trace",
+    "constraint_delta_pair",
+    "negative_control_ablation",
+    "generic_broad_prompt",
+    "rephrase_existing"
+  ],
+  "seeds": [
+    20261240,
+    20261241,
+    20261242,
+    20261243,
+    20261244,
+    20261245,
+    20261246,
+    20261247,
+    20261248,
+    20261249
+  ],
+  "budget_s": 600.0,
+  "charged_time_cutoffs_s": [
+    120.0,
+    240.0,
+    360.0,
+    480.0,
+    600.0
+  ],
+  "evalmath_heldout_used": false,
+  "blc_reserve_used": false,
+  "promotion_rule": "Never promote a policy on simulated yield alone; requires live NPU pilot receipts.",
+  "prereg_sha256": "b0aff67bd4a25b540ce76e727e5e93c459845d0023d4f017e90a4f629a1335eb"
+}
