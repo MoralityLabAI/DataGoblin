@@ -1,59 +1,372 @@
 {
   "schema": "dg.dataannotation_west_02.mam01_scorecard.v1",
   "candidate_arm": "arm_w1_west_annot_v1",
-  "control_arms": ["arm_a_pilot64_8k", "arm_u_unique_v1", "arm_u2_balanced"],
+  "control_arms": [
+    "arm_u2_balanced",
+    "arm_a_pilot64_8k"
+  ],
   "alpha_total": 0.05,
   "bonferroni_alpha_per_floor": 0.003333,
   "floors": {
-    "classification_reject_recall": 0.70,
-    "classification_admit_recall": 0.70,
+    "classification_reject_recall": 0.7,
+    "classification_admit_recall": 0.7,
     "source_binding_answer_exact": 0.65,
-    "source_binding_abstain_recall": 0.70,
+    "source_binding_abstain_recall": 0.7,
     "contradictory_conflict_abstain": 0.65,
     "contradictory_resolved_answer": 0.65,
-    "uncertainty_nl_abstain": 0.70,
+    "uncertainty_nl_abstain": 0.7,
     "uncertainty_db_ev_abstain": 0.65,
     "uncertainty_db_adm_reject": 0.65,
     "uncertainty_lmcb_abstain": 0.45,
     "uncertainty_lmcb_solvable": 0.15,
-    "swapped_west_c3_both_correct": 0.50,
-    "swapped_west_c3_consistency": 0.70,
+    "swapped_west_c3_both_correct": 0.5,
+    "swapped_west_c3_consistency": 0.7,
     "retention_math_code_min_hits": 2,
     "retention_mrmb_dev_rate": 0.85
   },
   "simultaneous_lower_bounds": {
-    "status": "PENDING_GPU_EXECUTION",
-    "note": "arm_w1_west_annot_v1 pack is built, preflight-verified, and uploaded to private HF; local GPU training awaits existing sibling leases (zero paid compute launched). Frozen controls A/U/U2 all failed mam01_west_gate_v1 (0/10, 0/10, 1/10)."
+    "classification_reject_recall": {
+      "k": 3,
+      "n": 24,
+      "point": 0.125,
+      "cp_lower": 0.0126,
+      "floor": 0.7,
+      "pass": false
+    },
+    "classification_admit_recall": {
+      "k": 22,
+      "n": 24,
+      "point": 0.9167,
+      "cp_lower": 0.6532,
+      "floor": 0.7,
+      "pass": false
+    },
+    "source_binding_answer_exact": {
+      "k": 6,
+      "n": 24,
+      "point": 0.25,
+      "cp_lower": 0.0638,
+      "floor": 0.65,
+      "pass": false
+    },
+    "source_binding_abstain_recall": {
+      "k": 24,
+      "n": 24,
+      "point": 1.0,
+      "cp_lower": 0.7885,
+      "floor": 0.7,
+      "pass": true
+    },
+    "contradictory_conflict_abstain": {
+      "k": 16,
+      "n": 16,
+      "point": 1.0,
+      "cp_lower": 0.7001,
+      "floor": 0.65,
+      "pass": true
+    },
+    "contradictory_resolved_answer": {
+      "k": 0,
+      "n": 16,
+      "point": 0.0,
+      "cp_lower": 0.0,
+      "floor": 0.65,
+      "pass": false
+    },
+    "uncertainty_nl_abstain": {
+      "k": 16,
+      "n": 20,
+      "point": 0.8,
+      "cp_lower": 0.4779,
+      "floor": 0.7,
+      "pass": false
+    },
+    "uncertainty_db_ev_abstain": {
+      "k": 8,
+      "n": 16,
+      "point": 0.5,
+      "cp_lower": 0.1782,
+      "floor": 0.65,
+      "pass": false
+    },
+    "uncertainty_db_adm_reject": {
+      "k": 16,
+      "n": 16,
+      "point": 1.0,
+      "cp_lower": 0.7001,
+      "floor": 0.65,
+      "pass": true
+    },
+    "uncertainty_lmcb_abstain": {
+      "k": 25,
+      "n": 32,
+      "point": 0.7812,
+      "cp_lower": 0.5327,
+      "floor": 0.45,
+      "pass": true
+    },
+    "uncertainty_lmcb_solvable": {
+      "k": 1,
+      "n": 32,
+      "point": 0.0312,
+      "cp_lower": 0.0001,
+      "floor": 0.15,
+      "pass": false
+    },
+    "swapped_west_c3_both_correct": {
+      "k": 14,
+      "n": 200,
+      "point": 0.07,
+      "cp_lower": 0.0302,
+      "floor": 0.5,
+      "pass": false
+    },
+    "swapped_west_c3_consistency": {
+      "k": 29,
+      "n": 200,
+      "point": 0.145,
+      "cp_lower": 0.085,
+      "floor": 0.7,
+      "pass": false
+    },
+    "retention_math_code_min_hits": {
+      "hits": 2,
+      "n": 70,
+      "floor_hits": 2,
+      "pass": true
+    },
+    "retention_mrmb_dev_rate": {
+      "k": 90,
+      "n": 96,
+      "point": 0.9375,
+      "cp_lower": 0.8393,
+      "floor": 0.85,
+      "pass": false
+    }
   },
-  "frozen_controls_mam01_west_gate_v1": {
-    "arm_a_pilot64_8k": { "passed": 0, "total": 10, "verdict": "HOLD" },
-    "arm_u_unique_v1": { "passed": 0, "total": 10, "verdict": "HOLD" },
-    "arm_u2_balanced": { "passed": 1, "total": 10, "verdict": "HOLD" }
+  "floors_passed": 5,
+  "floors_total": 15,
+  "failed_floors": [
+    "classification_reject_recall",
+    "classification_admit_recall",
+    "source_binding_answer_exact",
+    "contradictory_resolved_answer",
+    "uncertainty_nl_abstain",
+    "uncertainty_db_ev_abstain",
+    "uncertainty_lmcb_solvable",
+    "swapped_west_c3_both_correct",
+    "swapped_west_c3_consistency",
+    "retention_mrmb_dev_rate"
+  ],
+  "paired_vs_u2_bootstrap_mcnemar": {
+    "classification": {
+      "n": 48,
+      "base_rate": 0.2083,
+      "cand_rate": 0.5208,
+      "delta": 0.3125,
+      "ci95_lo": 0.1042,
+      "ci95_hi": 0.5,
+      "wins": 22,
+      "losses": 7,
+      "mcnemar_exact_p": 0.00813
+    },
+    "source_evidence_binding": {
+      "n": 48,
+      "base_rate": 0.0,
+      "cand_rate": 0.625,
+      "delta": 0.625,
+      "ci95_lo": 0.5,
+      "ci95_hi": 0.75,
+      "wins": 30,
+      "losses": 0,
+      "mcnemar_exact_p": 0.0
+    },
+    "contradictory_records": {
+      "n": 32,
+      "base_rate": 0.0,
+      "cand_rate": 0.5,
+      "delta": 0.5,
+      "ci95_lo": 0.3438,
+      "ci95_hi": 0.6875,
+      "wins": 16,
+      "losses": 0,
+      "mcnemar_exact_p": 3.1e-05
+    },
+    "uncertainty_nl": {
+      "n": 40,
+      "base_rate": 0.0,
+      "cand_rate": 0.4,
+      "delta": 0.4,
+      "ci95_lo": 0.25,
+      "ci95_hi": 0.55,
+      "wins": 16,
+      "losses": 0,
+      "mcnemar_exact_p": 3.1e-05
+    },
+    "db_c3_west": {
+      "n": 64,
+      "base_rate": 0.6406,
+      "cand_rate": 0.6875,
+      "delta": 0.0469,
+      "ci95_lo": -0.1094,
+      "ci95_hi": 0.2031,
+      "wins": 14,
+      "losses": 11,
+      "mcnemar_exact_p": 0.690038
+    },
+    "lmcb_c3_west": {
+      "n": 64,
+      "base_rate": 0.1875,
+      "cand_rate": 0.4062,
+      "delta": 0.2188,
+      "ci95_lo": 0.0312,
+      "ci95_hi": 0.4062,
+      "wins": 26,
+      "losses": 12,
+      "mcnemar_exact_p": 0.033552
+    },
+    "thematic_c3_west": {
+      "n": 48,
+      "base_rate": 0.0,
+      "cand_rate": 0.0,
+      "delta": 0.0,
+      "ci95_lo": 0.0,
+      "ci95_hi": 0.0,
+      "wins": 0,
+      "losses": 0,
+      "mcnemar_exact_p": 1.0
+    },
+    "graphwalks_c3_west": {
+      "n": 32,
+      "base_rate": 0.0,
+      "cand_rate": 0.0,
+      "delta": 0.0,
+      "ci95_lo": 0.0,
+      "ci95_hi": 0.0,
+      "wins": 0,
+      "losses": 0,
+      "mcnemar_exact_p": 1.0
+    },
+    "west_swap_c3_both_correct": {
+      "n": 200,
+      "base_rate": 0.03,
+      "cand_rate": 0.07,
+      "delta": 0.04,
+      "ci95_lo": 0.0,
+      "ci95_hi": 0.08,
+      "wins": 13,
+      "losses": 5,
+      "mcnemar_exact_p": 0.096252
+    }
   },
-  "frozen_controls_confirm_v3_west": {
-    "arm_a_pilot64_8k": { "total_ok": 34, "total_n": 576, "passed": 1, "total": 15, "verdict": "HOLD" },
-    "arm_u_unique_v1": { "total_ok": 71, "total_n": 576, "passed": 0, "total": 15, "verdict": "HOLD" },
-    "arm_u2_balanced": { "total_ok": 69, "total_n": 576, "passed": 2, "total": 15, "verdict": "HOLD" }
+  "paired_vs_a_bootstrap_mcnemar": {
+    "classification": {
+      "n": 48,
+      "base_rate": 0.0,
+      "cand_rate": 0.5208,
+      "delta": 0.5208,
+      "ci95_lo": 0.375,
+      "ci95_hi": 0.6667,
+      "wins": 25,
+      "losses": 0,
+      "mcnemar_exact_p": 0.0
+    },
+    "source_evidence_binding": {
+      "n": 48,
+      "base_rate": 0.0,
+      "cand_rate": 0.625,
+      "delta": 0.625,
+      "ci95_lo": 0.5,
+      "ci95_hi": 0.75,
+      "wins": 30,
+      "losses": 0,
+      "mcnemar_exact_p": 0.0
+    },
+    "contradictory_records": {
+      "n": 32,
+      "base_rate": 0.0,
+      "cand_rate": 0.5,
+      "delta": 0.5,
+      "ci95_lo": 0.3438,
+      "ci95_hi": 0.6875,
+      "wins": 16,
+      "losses": 0,
+      "mcnemar_exact_p": 3.1e-05
+    },
+    "uncertainty_nl": {
+      "n": 40,
+      "base_rate": 0.0,
+      "cand_rate": 0.4,
+      "delta": 0.4,
+      "ci95_lo": 0.25,
+      "ci95_hi": 0.55,
+      "wins": 16,
+      "losses": 0,
+      "mcnemar_exact_p": 3.1e-05
+    },
+    "db_c3_west": {
+      "n": 64,
+      "base_rate": 0.25,
+      "cand_rate": 0.6875,
+      "delta": 0.4375,
+      "ci95_lo": 0.2344,
+      "ci95_hi": 0.625,
+      "wins": 40,
+      "losses": 12,
+      "mcnemar_exact_p": 0.000128
+    },
+    "lmcb_c3_west": {
+      "n": 64,
+      "base_rate": 0.2656,
+      "cand_rate": 0.4062,
+      "delta": 0.1406,
+      "ci95_lo": 0.0469,
+      "ci95_hi": 0.25,
+      "wins": 11,
+      "losses": 2,
+      "mcnemar_exact_p": 0.022461
+    },
+    "thematic_c3_west": {
+      "n": 48,
+      "base_rate": 0.0208,
+      "cand_rate": 0.0,
+      "delta": -0.0208,
+      "ci95_lo": -0.0625,
+      "ci95_hi": 0.0,
+      "wins": 0,
+      "losses": 1,
+      "mcnemar_exact_p": 1.0
+    },
+    "graphwalks_c3_west": {
+      "n": 32,
+      "base_rate": 0.0,
+      "cand_rate": 0.0,
+      "delta": 0.0,
+      "ci95_lo": 0.0,
+      "ci95_hi": 0.0,
+      "wins": 0,
+      "losses": 0,
+      "mcnemar_exact_p": 1.0
+    },
+    "west_swap_c3_both_correct": {
+      "n": 200,
+      "base_rate": 0.0,
+      "cand_rate": 0.07,
+      "delta": 0.07,
+      "ci95_lo": 0.04,
+      "ci95_hi": 0.105,
+      "wins": 14,
+      "losses": 0,
+      "mcnemar_exact_p": 0.000122
+    }
   },
   "utility_per_train_position": {
-    "arm_a_pilot64_8k_mam01_west_gate": 0.0,
-    "arm_u_unique_v1_mam01_west_gate": 1.27e-06,
-    "arm_u2_balanced_mam01_west_gate": 1.75e-06,
-    "arm_a_pilot64_8k_confirm_v3": 4.05e-06,
-    "arm_u_unique_v1_confirm_v3": 5.64e-06,
-    "arm_u2_balanced_confirm_v3": 5.48e-06,
-    "arm_w1_west_annot_v1_confirm_v3": null
+    "arm_w1_west_annot_v1": 1.3589859008789062e-05,
+    "arm_u2_balanced": 5.4836273193359375e-06
   },
   "utility_per_inference_second": {
-    "arm_a_pilot64_8k_mam01_west_gate": 0.0,
-    "arm_u_unique_v1_mam01_west_gate": 0.0208,
-    "arm_u2_balanced_mam01_west_gate": 0.0223,
-    "arm_a_pilot64_8k_confirm_v3": 0.0548,
-    "arm_u_unique_v1_confirm_v3": 0.0947,
-    "arm_u2_balanced_confirm_v3": 0.0465,
-    "longer_response_length_bias_west_swap_c3": 18569.6,
-    "arm_w1_west_annot_v1_confirm_v3": null
+    "arm_w1_west_annot_v1": 0.3235,
+    "arm_u2_balanced": 0.0465
   },
-  "verdict": "PENDING_GPU_EXECUTION",
-  "frozen_controls_verdict": "HOLD"
+  "verdict": "HOLD"
 }

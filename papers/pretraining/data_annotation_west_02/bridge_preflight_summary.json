@@ -26,11 +26,11 @@
       "first_seen_step": null,
       "pack_occurrences": null,
       "pre_checkpoint_sha256": "c7b02853409fbe386fdee20cee38d1961e604b50aee53a110c16d3fe4d8951b3",
-      "post_checkpoint_sha256": null,
+      "post_checkpoint_sha256": "df42bfb5513b720df16b0d3bc42cc477db6619ec76226a460a37ac0300df8af1",
       "pre_exposure_nll": null,
       "post_exposure_nll": null,
       "matched_control_delta_nll": null,
-      "missingness_reason": "pending_run",
+      "missingness_reason": "not_evaluated",
       "overlap_audit_status": "clean",
       "sharp_drop_delta_nll": null,
       "sharp_drop_action": "audit_only_never_auto_remove_sealed_eval",
@@ -46,5 +46,6 @@
     "missing_measurement_count": 1,
     "policy": "audit_only_never_auto_remove_sealed_eval"
   },
-  "real_step_nll_measurements_note": "No per-example pre/post NLLs were invented; arm_u2_balanced records exact parent->final checkpoint SHAs with missingness_reason='not_evaluated', and arm_w1_west_annot_v1 records parent SHA with post=null and missingness_reason='pending_run' until equal-compute training runs."
+  "real_step_nll_measurements_note": "No per-example pre/post NLLs were invented; both arm_u2_balanced and arm_w1_west_annot_v1 now record real SHA-verified bracketing checkpoint digests (W1 also banks mid step-48 7daef30e633a) with missingness_reason=\"not_evaluated\".",
+  "w1_mid_checkpoint_sha256_step48": "7daef30e633aea45243dd75f38eb6b1abf1e2f40a42ebd237cbad198bfde67e9"
 }

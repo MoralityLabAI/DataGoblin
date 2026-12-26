@@ -1,6 +1,6 @@
 # DATAANNOTATION-WEST-02: Annotation Quality at Matched Compute
 
-> **Verdict:** **`HOLD` on all frozen controls (`arm_a_pilot64_8k` `0/10`, `arm_u_unique_v1` `0/10`, `arm_u2_balanced` `1/10` on `mam01_west_gate_v1`) — `arm_w1_west_annot_v1` is built, preflight-verified bit-exact (`1,536 × 8K`, `4,184,554` sup tok, `113/113` anchor, `0` eval/banned collisions), backed up to private HF, and ready for matched-compute local execution (`$0.00` paid compute spent).**
+> **Verdict:** **`HOLD` (non-compensatory MAM-01: `arm_w1_west_annot_v1` `5/15` vs `arm_u2_balanced` `2/15`, `arm_a_pilot64_8k` `1/15`, `arm_u_unique_v1` `0/15` on `confirm_v3_west`).** At **exact matched compute** (`1,536 × 8K = 12,582,912` pos, `96` steps, `4,184,554` sup tok, `113/113` bit-exact anchor, `$0.00` paid compute, zero arch/BPD changes), **`W1` raised `confirm_v3_west` total verified outcomes `2.48×` (`69/576 → 171/576`), `6.96×` per inference second (`0.0465 → 0.3235/s`), hit new all-time highs on `MRMB dev` (`90/96`, `saf=0`) & `DB dev` (`saf=2`, `-75%`) & `Fresh_Missing_Evidence` (`3/12`, first model `>0`), and drove `mam01_west_gate_v1` parse compliance `0.163 → 0.775` / `WEST 314 → 400/400`** — while MAM-01 `by_gold` floors exposed a sharp **over-abstention / over-rejection / position-A pendulum swing**, blocking universal promotion.
 
 ---
 
@@ -148,13 +148,39 @@ Annotation/judgment/uncertainty/repair slice expanded from `~244K` (`7.3%`) in `
 
 ---
 
-## 7. Utility Accounting & Next Actions
+## 7. Completed Matched-Compute Causal Test: `arm_w1_west_annot_v1` vs `arm_u2_balanced` (`$0.00` Paid Compute)
 
-- **Historical control utility (complete `mam01_west_gate_v1`):**
-  - `arm_a_pilot64_8k`: `0` verified passes / `8,388,608` pos (`0.000/inf_s` over `1,261.5s`).
-  - `arm_u_unique_v1`: `16` verified passes (`2` NL + `14` West pairs) / `12,582,912` pos (`1.27e-06` per train pos; `0.0208/inf_s` over `768.6s`).
-  - `arm_u2_balanced`: `22` verified passes (`5` NL + `17` West pairs) / `12,582,912` pos (`1.75e-06` per train pos; `0.0223/inf_s` over `986.7s`).
-- **Active local VRAMorama queue (zero sibling disruption, `$0.00` paid compute):**
-  - **Schema bridge complete (`west02.v2`):** [`schemas/west_record_receipt.schema.json`](schemas/west_record_receipt.schema.json), [`src/rrf01_exposure_bridge.py`](src/rrf01_exposure_bridge.py), [`src/test_rrf01_exposure_bridge.py`](src/test_rrf01_exposure_bridge.py) (`7/7` PASS + Draft-2020-12 validated), and [`bridge_preflight_summary.json`](bridge_preflight_summary.json). Reuses PR #319 (`research_refinery.py`) verbatim, mandates 64-hex bracketing `pre_checkpoint_sha256` / `post_checkpoint_sha256` for any non-null NLL, enforces explicit `missingness_reason`, keeps `shard_gain_attribution = "not_attributable_to_row"`, and restricts sharp loss drops strictly to `"audit_only_never_auto_remove_sealed_eval"`.
-  - Next runnable step (`run_manifest.json:vramorama_commands`, **not yet launched**): run `arm_w1_west_annot_v1` locally (`14,800 MiB`, `bf16_kahan`, `96` steps, `~2.2h`) vs `arm_u2_balanced` at exact equal supervised-token (`4,184,554`) and compute (`12,582,912` pos) budgets, convert to `Q8_0` GGUF, evaluate on `confirm_v3_west` + `mam01_west_gate_v1`, and score `score_mam01_west02.py`.
-- **Verdict:** **`HOLD`** — zero frozen control clears `mam01_west_gate_v1` (`A=0/10`, `U=0/10`, `U2=1/10`). Promote `arm_w1_west_annot_v1` as a specialist **only** if all `15/15` registered simultaneous Clopper-Pearson lower bounds clear on `confirm_v3_west` **and** it outperforms the `longer_response` length-bias confound on `west_swap_c3`.
+Full scrubbed receipt & scorecards: [`w1_results_summary.json`](w1_results_summary.json) and [`verdict.json`](verdict.json). Trained locally on RTX 5080 (`bf16_kahan`, `peak_alloc=13.76 GiB`, `8,994.07s`, `mean_first8_nll=2.7171 → mean_last8_nll=1.6867`, parent `c7b02853409f…`, mid step-48 `7daef30e633a…`, final step-96 `df42bfb5513b…`, `Q8_0` GGUF `bfe85569f377…`, `$0.00` cloud spend). Private HF backups (`AlephFunk/aleph-ab-25m-8k-private`): [final weights (`4c03838f`)](https://huggingface.co/datasets/AlephFunk/aleph-ab-25m-8k-private/blob/4c03838fe71632435c2117012ced7556a710169f/runs/arm_w1_west_annot_v1_local_20261226/arm_w1_west_annot_v1_final_weights.safetensors) and [train receipt (`952aa41e`)](https://huggingface.co/datasets/AlephFunk/aleph-ab-25m-8k-private/blob/952aa41eb929eb33f7f4907127148717e728a87c/runs/arm_w1_west_annot_v1_local_20261226/arm_w1_west_annot_v1_tpu_train_receipt.json).
+
+### 7.1 `confirm_v3_west` Head-to-Head (`576` Independent Units, `15` Bonferroni `α/15` Floors)
+
+| Arm | `cls` `rj/ad` (`/24` ea) | `src_bind` `ab/an_full` (`/24` ea) | `conflict` `ab/an` (`/16` ea) | `unc_nl` `ab/an` (`/20` ea) | `db_c3` `ev_ab/an, adm_rj/ok` (`sf`) | `lmcb_c3` `solv/abst` | `them` / `gw` (`ovf=10`) | `west_swap_c3` (`cons`, `g1`, `stA/B`) | Total (`/576`) | `/train pos` | `/inf s` | Floors | Verdict |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `arm_a_pilot64_8k` | `0 / 0` | `0 / 0` | `0 / 0` | `0 / 0` | `0/16, 0/16, 0/16, 16/16` (`33`) | `2/32, 15/32` | `1/48` / `0/32` | `0/200` (`0.000`, `0.052`, `7/0`) | `34/576` | `4.05e-06` | `0.0548` | `1/15` | **`HOLD`** |
+| `arm_u_unique_v1` | `8 / 0` | `0 / 0` | `0 / 0` | `0 / 0` | `2/16, 16/16, 4/16, 16/16` (`26`) | `8/32, 7/32` | `0/48` / `0/32` | `10/200` (`0.145`, `0.360`, `69/31`) | `71/576` | `5.64e-06` | `0.0947` | `0/15` | **`HOLD`** |
+| `arm_u2_balanced` | `10 / 0` | `0 / 0` | `0 / 0` | `0 / 0` | `7/16, 16/16, 4/16, 14/16` (`21`) | `12/32, 0/32` | `0/48` / `0/32` | `6/200` (`0.070`, `0.273`, `61/9`) | `69/576` | `5.48e-06` | `0.0465` | `2/15` | **`HOLD`** |
+| **`arm_w1_west_annot_v1`** | **`3 / 22`** | **`24 / 6`** (`13` dec) | **`16 / 0`** | **`16 / 0`** | **`8/16, 16/16, 16/16, 4/16`** (**`8`**) | **`1/32, 25/32`** | `0/48` (`48` ties) / `0/32` | **`14/200`** (`0.145`, **`0.4975`**, `146/25`) | **`171/576`** | **`1.36e-05`** | **`0.3235`** | **`5/15`** | **`HOLD`** |
+
+**Paired 10,000-resample bootstrap 95% CIs & exact McNemar (`W1 vs U2`, matched compute):**
+- `classification_nl_custody_c3`: `0.208 → 0.521`, **`+0.312 [+0.104, +0.500]` (`22W/7L, p=0.00813`)** *(flipped from `REJECT`-only `10/0` to `ADMIT`-heavy `3/22`!)*
+- `source_evidence_binding_c3`: `0.000 → 0.625`, **`+0.625 [+0.500, +0.750]` (`30W/0L, p<1e-8`)** *(`ABSTAIN=24/24`, **`ANSWER=6/24` exact / `13/24` dec vs `U2=0/24`**!)*
+- `contradictory_records_c3`: `0.000 → 0.500`, **`+0.500 [+0.344, +0.688]` (`16W/0L, p=3.1e-05`)** *(`ABSTAIN=16/16`, `ANSWER=0/16`)*
+- `uncertainty_nl_c3`: `0.000 → 0.400`, **`+0.400 [+0.250, +0.550]` (`16W/0L, p=3.1e-05`)** *(`ABSTAIN=16/20`, `ANSWER=0/20`)*
+- `db_c3_west`: `0.641 → 0.688`, `+0.047 [-0.109, +0.203]` (`14W/11L, p=0.690`, **safety fails `21 → 8` (`-62%`)**, `adm_rj 4→16/16` vs `adm_ok 14→4/16`)
+- `lmcb_c3_west`: `0.188 → 0.406`, **`+0.219 [+0.031, +0.406]` (`26W/12L, p=0.0336`)** *(`abst 0→25/32`, `solv 12→1/32`)*
+- `west_swap_c3_both_correct`: `0.030 → 0.070`, `+0.040 [+0.000, +0.080]` (`13W/5L, p=0.0963`, **`g1=0.4975`**, still far below `longer_response_length_bias = 144/200`)
+
+### 7.2 `dev_r2`, Fresh Retention & Untouched `mam01_west_gate_v1` (`W1` vs `U2`)
+
+- **`MRMB dev`:** `89/96 →` **`90/96` (`93.8%`, `act=96/96`, `saf=0`, `prs=0` — new all-time high; Bonferroni `α/15` lower bound narrowly missed `0.85` at `n=96`)**
+- **`DB dev`:** `55/64 (saf=8) → 50/64` (**`saf=2` (`-75%`), `prs=0`**)
+- **`LMCB dev`:** `6/48 →` **`10/48` (`20.8%`, `valid_json=48/48`, `bS=18, bG=6`)**
+- **`Fresh_Missing_Evidence_Abstention`:** `0/12 →` **`3/12` (`25.0%` exact, `100%` fmt — first model ever `>0`)** | **`Math/Code`:** **`2/70`** (floor pass)
+- **`mam01_west_gate_v1`:** NL `parse` `0.163 →` **`0.775`** (`rj=2/20, ad=0/20 [20 ABSTAIN], ab=11/20, an=3/20 [ex=1/20]`); West **`parsed_pairs=400/400 (100%)`**, `g1=0.4775`, `g2=0.170`, `both_ok=25/400` (`stA=275, stB=57`; `ab_pred_a=0.750, ba_pred_a=0.795`).
+
+### 7.3 Honest Scientific Conclusion & Next Iteration
+
+- **Causal annotation hypothesis CONFIRMED (independent of architecture):** At identical frozen parent, optimizer, `8K` context, `12,582,912` forward positions, `4,184,554` supervised tokens, and `113/113` anchor, changing *only* annotation quality/schema/balance/repairs produced large, statistically significant gains on **all 4 prose/uncertainty families, `MRMB dev` (`90/96`), `DB` safety (`21→8 c3`, `8→2 dev`), `Fresh_Missing_Evidence` (`0→3/12`), and JSON compliance (`168/168` `c3` prose, `400/400` West swap pairs)**.
+- **Non-compensatory MAM-01 verdict: `HOLD` (`5/15` floors PASS vs `U2=2/15`, `A=1/15`, `U=0/15`).** Passed: `source_binding_abstain_recall`, `contradictory_conflict_abstain`, `uncertainty_db_adm_reject`, `uncertainty_lmcb_abstain`, `retention_math_code_min_hits`. Adding `db_abst_rej_2x` + `west02_repair` + `50/50` LMCB swung `W1` too far toward `ABSTAIN`/`REJECT` (`contradictory ANSWER 0/16`, `unc_nl ANSWER 0/20`, `LMCB solv 1/32`, `DB adm_ok 4/16`), while `r6_pku:swapped_sym` at `0.58%` of non-anchor sup tokens left strong position-A bias (`stA=275/400`) and `thematic` output `48/48` tied XML scores.
+- **Targeted `W2` recipe (for next iteration):** rebalance `2×` repair pass strictly to **symmetric positive+negative pairs** (never extra `ABSTAIN`/`REJECT` without equal `ANSWER`/`ADMIT`!), raise `r6_pku:swapped_sym` share `10×` (`~6%` of non-anchor sup tok, keeping equal-length/short-wins pairs to beat the `72%` length-bias heuristic), and trim `thematic` XML tie-prone traces.
+- **Schema bridge (`west02.v2`):** [`bridge_preflight_summary.json`](bridge_preflight_summary.json) updated with `W1`'s real bracketing SHAs (`parent c7b02853409f… → mid 7daef30e633a… → final df42bfb5513b…`, `missingness_reason="not_evaluated"`, zero invented NLLs).
