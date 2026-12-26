@@ -78,6 +78,12 @@ Notice the textbook variance reduction on `pt_neg_result` (`ESS=4.0`): IPS swing
 
 ---
 
-## 5. Next Steps Once Host RAM Clears
-1. When `ram_free >= 12.94 GiB` (`>= 4.94 GiB` budget after `8 GiB` OS buffer) and `commit < 92%`, run bounded Phase 2 NPU trials comparing **feasible-action-masked** `qd_novelty_plus_eig` vs `promptbreeder_evo` vs `inky_logged_policy` vs `random` on `dory-1.0-4b-npu` (or `basil-1b-npu` at `>= 9.34 GiB`).
+## 5. Post-Review Clarifications (2026-12-26)
+
+- **`promptbreeder_evo` is a provisional candidate, not the winner:** its simulated margin over `novelty_first` (`+0.02 N`, `+0.04 V`) is within noise across 5 seeds.
+- **Pilot distillation & simulated rates:** the `840` rows in [ag09_policy_distill.jsonl](./ag09_policy_distill.jsonl) are **pilot synthetic data** (not yet real-world policy labels), and `N/hr` / `V/hr` in §2 are **simulated** (not measured NPU yield).
+- **Admission limits remain unchanged** (`8 GiB` OS RAM buffer, `2.0×` runtime overhead, `commit < 92%`, `D: >= 20 GB`, `0 MiB` GPU VRAM, `allow_confirm=False`).
+
+## 6. Next Steps Once Host RAM Clears
+1. Run the deliberately small **Phase 2 prospective fresh-root tournament** ([AGONIST_09_PHASE2_PREREGISTRATION.json](./AGONIST_09_PHASE2_PREREGISTRATION.json), [run_agonist09_phase2_tournament.py](../scripts/run_agonist09_phase2_tournament.py)) comparing `random_feasible`, `novelty_first`, `promptbreeder_evo`, and feasible-action-masked `qd_novelty_plus_eig_masked` across 8 fresh unseen roots (`24` bounded NPU calls max) when `ram_free >= 12.94 GiB` (`dory-1.0-4b-npu`) or `>= 9.34 GiB` (`basil-1b-npu`) and `commit < 92%`.
 2. Add independent paraphrase adjudication examples to close `ag06b`'s remaining `FN=3` before lifting `HOLD_PENDING_ADJUDICATION`.

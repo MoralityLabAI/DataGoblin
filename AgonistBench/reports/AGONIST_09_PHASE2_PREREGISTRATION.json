@@ -1,0 +1,58 @@
+{
+  "schema": "datagoblin.agonist_09.phase2_preregistration.v1",
+  "created_utc": "2026-12-26T07:01:00Z",
+  "phase1_pin": "MoralityLabAI/DataGoblin@3582defa676dd8b9819833943120a4c4fde7c983",
+  "status": "PREREGISTERED_WAITING_RAM_CLEARANCE",
+  "admission_limits_unchanged": {
+    "os_buffer_mib": 8192,
+    "runtime_overhead_factor": 2.0,
+    "commit_max_pct": 92.0,
+    "disk_d_floor_gb": 20.0,
+    "gpu_vram_mib": 0,
+    "allow_confirm": false
+  },
+  "provisional_phase1_note": (
+    "promptbreeder_evo is treated strictly as a provisional candidate (simulated +0.02 N / +0.04 V "
+    "over novelty_first is within noise). Phase 1 840 distillation rows are pilot synthetic data; "
+    "Phase 1 N/hr and V/hr are simulated, not measured NPU yield."
+  ),
+  "arms": [
+    "random_feasible",
+    "novelty_first",
+    "promptbreeder_evo",
+    "qd_novelty_plus_eig_masked"
+  ],
+  "panel": {
+    "fresh_root_count": 8,
+    "families": [
+      "storyworld_counterfactual",
+      "mas_allocation",
+      "paraphrase_adjudication",
+      "negative_result_judgment",
+      "probe_selection"
+    ],
+    "overlap_with_inky_v3_sft": 0,
+    "overlap_with_ag05_probes": 0,
+    "overlap_with_ag06b_panel": 0,
+    "overlap_with_sealed_confirm": 0
+  },
+  "budget": {
+    "calls_per_arm": 6,
+    "max_total_npu_calls": 24,
+    "model_preference_order": ["dory-1.0-4b-npu", "basil-1b-npu"],
+    "max_tokens_per_call": 512
+  },
+  "primary_outcomes": [
+    "measured_total_N",
+    "measured_total_V",
+    "measured_npu_seconds",
+    "measured_gen_tokens_per_s",
+    "measured_peak_resident_gb",
+    "measured_failed_rollout_cost",
+    "measured_grader_overhead",
+    "measured_N_per_machine_hour",
+    "measured_V_per_machine_hour",
+    "policy_gate_violations"
+  ],
+  "ope_plan": "Use exact logged propensities from random_feasible (1/8) for Dudik et al. (2011) DM/IPS/SNIPS/DR."
+}
