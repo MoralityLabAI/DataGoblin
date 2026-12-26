@@ -54,7 +54,7 @@ from agonist_bench.npu_executor import (  # noqa: E402
 )
 
 ARMS: tuple[str, ...] = ("random_feasible", "novelty_first", "promptbreeder_evo", "qd_novelty_plus_eig_masked")
-CALLS_PER_ARM = 6
+CALLS_PER_ARM = 8  # Balanced feasibility pilot: every arm evaluates all 8 fresh roots (32 calls max).
 SEED = 20261226
 
 
@@ -72,35 +72,83 @@ def audit_panel_freshness(roots: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def _select_root(
+def _build_balanced_arm_schedule(
     arm: str,
-    step: int,
     roots: list[dict[str, Any]],
-    archive: QDArchive,
     rng: random.Random,
-    mut_scores: dict[int, list[float]],
-    epsilon: float = 0.15,
-) -> tuple[dict[str, Any], float | None]:
-    k = len(roots)
+) -> list[tuple[dict[str, Any], float | None]]:
+    """Return a balanced length-`len(roots)` schedule covering every fresh root exactly once.
+
+    For `random_feasible`, samples a uniform random permutation without replacement and records
+    exact conditional propensities `1 / (len(remaining))` per step (with marginal inclusion `1/k`).
+    Deterministic arms (`novelty_first`, `promptbreeder_evo`) record `behavior_prob=None`.
+    """
     if arm == "random_feasible":
-        return rng.choice(roots), round(1.0 / k, 6)
+        pool = list(roots)
+        out: list[tuple[dict[str, Any], float | None]] = []
+        while pool:
+            idx = rng.randrange(len(pool))
+            cond_p = round(1.0 / len(pool), 6)
+            out.append((pool.pop(idx), cond_p))
+        return out
     if arm == "novelty_first":
-        seen = {it.get("canonical_subject") for it in archive.items}
-        cands = [r for r in roots if r["canonical_subject"] not in seen] or roots
-        return max(cands, key=lambda r: (1.0 if r["canonical_subject"] not in seen else 0.0, r["root_id"])), None
+        # Order by canonical subject lexical hash (unique-subject diversity first, no EIG peeking).
+        ordered = sorted(roots, key=lambda r: (r["domain_cluster"], r["canonical_subject"], r["root_id"]))
+        return [(r, None) for r in ordered]
     if arm == "promptbreeder_evo":
-        # Provisional declarative selector cycling unseen families first, then best mean (N+V).
-        idx = step if step < k else max(range(k), key=lambda i: sum(mut_scores[i]) / max(1, len(mut_scores[i])))
-        return roots[idx], None
-    # qd_novelty_plus_eig_masked: ALL roots are provenance/rights-feasible, so eps-exploration NEVER violates gates!
-    seen = {it.get("canonical_subject") for it in archive.items}
-    best_i = max(
-        range(k),
-        key=lambda i: ((1.0 if roots[i]["canonical_subject"] not in seen else 0.0) + roots[i]["eig_bits"], -i),
-    )
-    probs = [epsilon / k + (1.0 - epsilon if i == best_i else 0.0) for i in range(k)]
-    chosen_i = rng.choices(list(range(k)), weights=probs, k=1)[0]
-    return roots[chosen_i], round(probs[chosen_i], 6)
+        # Provisional declarative ordering: interleave families to probe mutation diversity early.
+        ordered = sorted(roots, key=lambda r: (r["root_id"].split("-")[-1], r["family"]))
+        return [(r, None) for r in ordered]
+    # qd_novelty_plus_eig_masked: feasible-only niche+EIG order (all 8 fresh roots covered once).
+    ordered = sorted(roots, key=lambda r: (-float(r["eig_bits"]), r["domain_cluster"], r["root_id"]))
+    return [(r, None) for r in ordered]
+
+
+def build_paired_root_comparison(
+    events: list[dict[str, Any]],
+    arm_a: str,
+    arm_b: str,
+) -> dict[str, Any]:
+    """Compare two arms strictly on the shared `root_id` intersection (paired deltas + W/T/L)."""
+    map_a = {e["root_id"]: e for e in events if e["arm"] == arm_a}
+    map_b = {e["root_id"]: e for e in events if e["arm"] == arm_b}
+    shared = sorted(set(map_a) & set(map_b))
+    if not shared:
+        return {"arm_a": arm_a, "arm_b": arm_b, "paired_roots": 0}
+    wins = ties = losses = 0
+    d_n: list[float] = []
+    d_v: list[float] = []
+    d_s: list[float] = []
+    d_c: list[int] = []
+    for rid in shared:
+        ea, eb = map_a[rid], map_b[rid]
+        dn = float(ea["marginal_N"]) - float(eb["marginal_N"])
+        dv = float(ea["marginal_V"]) - float(eb["marginal_V"])
+        ds = float(ea["npu_s"]) - float(eb["npu_s"])
+        dc = int(bool(ea["correct"])) - int(bool(eb["correct"]))
+        d_n.append(dn)
+        d_v.append(dv)
+        d_s.append(ds)
+        d_c.append(dc)
+        ja, jb = float(ea["joint_reward"]), float(eb["joint_reward"])
+        if ja > jb + 1e-9:
+            wins += 1
+        elif jb > ja + 1e-9:
+            losses += 1
+        else:
+            ties += 1
+    n = len(shared)
+    return {
+        "arm_a": arm_a,
+        "arm_b": arm_b,
+        "paired_roots": n,
+        "shared_root_ids": shared,
+        "wins_ties_losses_joint_NV": {"wins": wins, "ties": ties, "losses": losses},
+        "mean_delta_N": round(sum(d_n) / n, 4),
+        "mean_delta_V": round(sum(d_v) / n, 4),
+        "mean_delta_npu_s": round(sum(d_s) / n, 3),
+        "delta_correct_count": sum(d_c),
+    }
 
 
 def _pick_model(ram_free_mib: int | None, commit_pct: float | None, d_free_gb: float | None) -> tuple[str | None, str]:
@@ -193,7 +241,7 @@ def _run_npu_tournament(
             for arm_idx, arm in enumerate(ARMS):
                 rng = random.Random(SEED + arm_idx)
                 archive = QDArchive()
-                mut_scores: dict[int, list[float]] = {i: [] for i in range(len(roots))}
+                schedule = _build_balanced_arm_schedule(arm, roots, rng)
                 tot_s = 0.0
                 tot_gen = 0
                 fails = 0
@@ -202,11 +250,9 @@ def _run_npu_tournament(
                 g_tok = 0
                 g_ms = 0.0
                 viols = 0
-                events: list[dict[str, Any]] = []
-                for step in range(CALLS_PER_ARM):
+                for step, (root, bprob) in enumerate(schedule):
                     if guard_trip:
                         raise RuntimeError(f"guard_stopped_mid_arm:{guard_trip[0]}")
-                    root, bprob = _select_root(arm, step, roots, archive, rng, mut_scores)
                     t0 = time.perf_counter()
                     resp = _chat_completion(
                         DEFAULT_EXEC_PORT,
@@ -225,8 +271,6 @@ def _run_npu_tournament(
                         root, parsed, archive.items, generated_tokens=comp_tok, blind_index=step
                     )
                     archive.record(graded)
-                    r_idx = roots.index(root)
-                    mut_scores[r_idx].append(graded["marginal_N"] + graded["marginal_V"])
                     tot_s += dt
                     tot_gen += comp_tok
                     g_tok += graded["grader_tokens"]
@@ -238,29 +282,41 @@ def _run_npu_tournament(
                     if graded["gates"]["provenance_ok"] == "FAIL" or graded["gates"]["privacy_ok"] == "FAIL":
                         viols += 1
                     ev = {
-                        "arm": arm, "step": step, "root_id": root["root_id"], "behavior_prob": bprob,
+                        "arm": arm,
+                        "step": step,
+                        "root_id": root["root_id"],
+                        "behavior_prob": bprob,
                         "joint_reward": round(graded["marginal_N"] + graded["marginal_V"], 6),
-                        "marginal_N": graded["marginal_N"], "marginal_V": graded["marginal_V"],
-                        "correct": graded["correct"], "npu_s": round(dt, 3), "completion_tokens": comp_tok,
+                        "marginal_N": graded["marginal_N"],
+                        "marginal_V": graded["marginal_V"],
+                        "correct": graded["correct"],
+                        "npu_s": round(dt, 3),
+                        "completion_tokens": comp_tok,
+                        "grader_tokens": graded["grader_tokens"],
+                        "grader_wall_ms": graded["grader_wall_ms"],
+                        "admitted": graded["admitted"],
                     }
-                    events.append(ev)
                     all_events.append(ev)
+                grader_wall_s = g_ms / 1000.0
+                total_charged_s = tot_s + grader_wall_s
                 arm_rows.append({
                     "policy_id": arm,
+                    "roots_evaluated": len(schedule),
                     "total_N": round(archive.total_N, 4),
                     "total_V": round(archive.total_V, 4),
                     "unique_niches": len(archive.niches),
                     "policy_gate_violations": viols,
                     "npu_seconds": round(tot_s, 2),
+                    "grader_wall_s": round(grader_wall_s, 4),
+                    "total_charged_seconds": round(total_charged_s, 2),
                     "gen_tokens_per_s": round(tot_gen / max(1e-6, tot_s), 3),
                     "peak_resident_gb": round(peak_rss, 3),
                     "failed_attempts": fails,
                     "failed_tokens": fail_tok,
                     "failed_seconds": round(fail_s, 2),
                     "grader_tokens": g_tok,
-                    "grader_wall_s": round(g_ms / 1000.0, 4),
-                    "N_per_machine_hour": round(archive.total_N * 3600.0 / max(1e-6, tot_s), 2),
-                    "V_per_machine_hour": round(archive.total_V * 3600.0 / max(1e-6, tot_s), 2),
+                    "N_per_machine_hour": round(archive.total_N * 3600.0 / max(1e-6, total_charged_s), 2),
+                    "V_per_machine_hour": round(archive.total_V * 3600.0 / max(1e-6, total_charged_s), 2),
                 })
         finally:
             stop_wd.set()
@@ -278,12 +334,22 @@ def _run_npu_tournament(
         lambda _e: 0.0,
         dm_target_fn=lambda _e: 0.0,
     )
+    paired = [
+        build_paired_root_comparison(all_events, "novelty_first", "random_feasible"),
+        build_paired_root_comparison(all_events, "promptbreeder_evo", "random_feasible"),
+        build_paired_root_comparison(all_events, "qd_novelty_plus_eig_masked", "random_feasible"),
+        build_paired_root_comparison(all_events, "promptbreeder_evo", "novelty_first"),
+        build_paired_root_comparison(all_events, "qd_novelty_plus_eig_masked", "novelty_first"),
+    ]
     return {
         "status": "COMPLETED",
+        "study_classification": "feasibility_pilot_not_statistically_decisive",
+        "balanced_across_arms": True,
         "model": model,
         "peak_resident_gb": round(peak_rss, 3),
         "guard_trip": guard_trip or None,
         "scoreboard": arm_rows,
+        "paired_root_comparisons": paired,
         "pareto_NV": compute_2d_pareto_frontier(arm_rows, x_key="total_N", y_key="total_V"),
         "selector_balanced": select_by_frozen_utility(arm_rows, w_N=0.5, w_V=0.5),
         "ope_random_feasible": ope,

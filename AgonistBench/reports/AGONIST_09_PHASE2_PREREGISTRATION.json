@@ -36,9 +36,17 @@
     "overlap_with_ag06b_panel": 0,
     "overlap_with_sealed_confirm": 0
   },
+  "study_classification": "feasibility_pilot_not_statistically_decisive",
+  "balanced_across_arms": true,
+  "paired_root_reporting": true,
   "budget": {
-    "calls_per_arm": 6,
-    "max_total_npu_calls": 24,
+    "calls_per_arm": 8,
+    "max_total_npu_calls": 32,
+    "sampling_note": (
+      "Every arm evaluates all 8 fresh roots once (balanced panel for paired W/T/L deltas); "
+      "random_feasible draws a uniform random permutation without replacement logging exact "
+      "conditional propensities 1/(8-step). All grading & rejected-rollout costs are charged."
+    ),
     "model_preference_order": ["dory-1.0-4b-npu", "basil-1b-npu"],
     "max_tokens_per_call": 512
   },
