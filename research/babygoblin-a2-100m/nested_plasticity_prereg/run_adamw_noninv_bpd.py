@@ -296,17 +296,23 @@ def run_cell(
     if hook_handle is not None:
         hook_handle.remove()
 
-    # Eval on ALL developmental axes!
-    dev_bpd = eval_bpd_suite_diagnostics(model, dev_items, tok, device, do_greedy=True, max_new_tokens=20, collect_floodgates=True, batch_greedy=16)
+    # Eval on ALL developmental axes (empty_cache between stages to cap caching-allocator bloat!)
+    torch.cuda.empty_cache()
+    dev_bpd = eval_bpd_suite_diagnostics(model, dev_items, tok, device, do_greedy=True, max_new_tokens=20, collect_floodgates=True, batch_greedy=8)
     dev_bpd.pop("_per_item_em", None)
-    ret_cd = eval_npz_split(model, DATA_DIR / "exp1_retention_cooldown.npz", tok, device, batch_size=2, max_packs=16)
+    torch.cuda.empty_cache()
+    ret_cd = eval_npz_split(model, DATA_DIR / "exp1_retention_cooldown.npz", tok, device, batch_size=1, max_packs=16)
+    torch.cuda.empty_cache()
     ret_dp = score_exact_dev_panel(model, tok, device, max_records_per_lane=24)
+    torch.cuda.empty_cache()
 
     bm = dg = pr = None
     if eval_babylm:
         bm = score_blimp_ewok(model, tok, DATA_DIR / "babylm_blimp_ewok.json", device)
         dg = score_dev_gb(model, tok, DATA_DIR / "dev_gb_pairs.json", device)
         pr = score_procedural(model, tok, DATA_DIR / "procedural_state_items.json", device)
+        torch.cuda.empty_cache()
+    peak_res_gb = round(torch.cuda.max_memory_reserved(device) / 1e9, 3)
 
     res = {
         "arch": arch,
@@ -322,6 +328,7 @@ def run_cell(
         "traj_last10": round(float(np.mean(traj_hist[-10:])), 5) if traj_hist else 0.0,
         "train_wall_s": train_wall_s,
         "peak_alloc_gb": peak_gb,
+        "peak_reserved_with_eval_gb": peak_res_gb,
         "bpd_dev_select": dev_bpd,
         "retention_cooldown": ret_cd,
         "retention_dev_panel": ret_dp,
