@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Comprehensive end-to-end verification test suite for EBR-REPRO-01."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+import torch
+
+EXP_DIR = Path(__file__).resolve().parent
+if str(EXP_DIR) not in sys.path:
+    sys.path.insert(0, str(EXP_DIR))
+
+import eval_stats as es
+import mam02_frontier as mam02
+import stagecraft_benchmark as sb
+import stagecraft_models as sm
+import stagecraft_narrative_extractor as sne
+
+EXPECTED_PREFLIGHT_SHA256 = "9b6ce098facb1265b067866a8b9d42902f2f6f85993e23963db9d362016af602"
+EXPECTED_PREFLIGHT_BLOB_SHA1 = "bc45006d675378ab963aae42dd3270939e25e150"
+EXPECTED_SUDOKU_CKPT_SHA256 = "541e57489d8239e36f4124ab63e6ce1ca73322d352e64e8b507f35a83016bd7a"
+
+
+def _git_blob_sha1(path: Path) -> str:
+    raw = path.read_bytes()
+    return hashlib.sha1(f"blob {len(raw)}\0".encode("ascii") + raw).hexdigest()
+
+
+class TestEBRRepro01(unittest.TestCase):
+    def test_01_evalmath_preflight_pin_and_mam02_witness(self) -> None:
+        pf = EXP_DIR / "evalmath_preflight.py"
+        self.assertEqual(hashlib.sha256(pf.read_bytes()).hexdigest(), EXPECTED_PREFLIGHT_SHA256)
+        self.assertEqual(_git_blob_sha1(pf), EXPECTED_PREFLIGHT_BLOB_SHA1)
+        w = mam02.verify_mam02_rational_witness()
+        self.assertTrue(w["exact_rational_witness_verified"])
+
+    def test_02_stagecraft_lossless_board_roundtrip_and_zero_privileged_info(self) -> None:
+        bundle = sb.build_stagecraft_splits(n_train_per_tier_regime=2, n_dev_per_tier_regime=1, n_confirm_per_tier_regime=1)
+        self.assertTrue(bundle["summary"]["all_splits_fingerprint_disjoint"])
+        for sp_name in ("train", "dev", "sealed_confirm"):
+            for rec in bundle["splits"][sp_name]:
+                specs = (
+                    [rec["spec"], rec["counterfactual_voided_spec"]]
+                    if "spec" in rec
+                    else [v["spec"] for v in rec["quad"].values()]
+                )
+                for sp in specs:
+                    board = sb.encode_spec_to_board(sp)
+                    self.assertEqual(board.shape, (sb.BOARD_SEQ_LEN,))
+                    self.assertGreaterEqual(int(board.min()), 0)
+                    self.assertLess(int(board.max()), sb.VOCAB_SIZE)
+                    sp_rt = sb.decode_board_to_spec(board)
+                    self.assertEqual(sb.canonical_spec_fingerprint(sp), sb.canonical_spec_fingerprint(sp_rt))
+                    # Board reconstruction must NOT carry pivotal_obl_idx or solver metadata
+                    self.assertEqual(sp_rt.pivotal_obl_idx, -1)
+
+    def test_03_exact_solver_matches_exhaustive_bruteforce_on_g6(self) -> None:
+        bundle = sb.build_stagecraft_splits(n_train_per_tier_regime=2, n_dev_per_tier_regime=1, n_confirm_per_tier_regime=1)
+        checked = 0
+        for rec in bundle["splits"]["dev"]:
+            for qk, item in rec["quad"].items():
+                sp = item["spec"]
+                if sp.G == 6:
+                    bf = sb.solve_stagecraft_bruteforce(sp)
+                    ex = sb.solve_stagecraft_exact(sp, solution_limit=64, verify_every_solution=True)
+                    self.assertEqual(set(bf), set(ex["solutions"]), f"Mismatch on {sp.world_id}")
+                    checked += 1
+        self.assertGreaterEqual(checked, 12)
+
+    def test_04_binding_vs_voided_counterfactual_and_paraphrase_invariance(self) -> None:
+        bundle = sb.build_stagecraft_splits(n_train_per_tier_regime=1, n_dev_per_tier_regime=2, n_confirm_per_tier_regime=1)
+        for rec in bundle["splits"]["dev"]:
+            q = rec["quad"]
+            sb_sols = set(q["orig_binding"]["solutions"])
+            sv_sols = set(q["orig_voided"]["solutions"])
+            pb_sols = set(q["para_binding"]["solutions"])
+            pv_sols = set(q["para_voided"]["solutions"])
+            # Counterfactual flip strictly changes solution set; paraphrase preserves it identically
+            self.assertNotEqual(sb_sols, sv_sols, f"Counterfactual flip did not alter Y* for {rec['root_id']}")
+            self.assertEqual(sb_sols, pb_sols, f"Paraphrase altered binding Y* for {rec['root_id']}")
+            self.assertEqual(sv_sols, pv_sols, f"Paraphrase altered voided Y* for {rec['root_id']}")
+            # Non-trivial UNSAT: every scene retains >= 2 locally legal options
+            if rec["target_regime"] == "UNSAT":
+                self.assertEqual(len(sb_sols), 0)
+                self.assertGreater(len(sv_sols), 0)
+                for row in q["orig_binding"]["spec"].options:
+                    self.assertGreaterEqual(sum(1 for op in row if op.legal), 2)
+
+    def test_05_two_genre_narrative_and_strict_extractor_adversarial_checks(self) -> None:
+        bundle = sb.build_stagecraft_splits(n_train_per_tier_regime=1, n_dev_per_tier_regime=1, n_confirm_per_tier_regime=1)
+        for rec in bundle["splits"]["dev"]:
+            sp = rec["quad"]["orig_binding"]["spec"]
+            for genre in ("chronicle", "protocol"):
+                nar = sb.render_stagecraft_narrative(sp, genre=genre)
+                ext = sne.extract_board_strict_indexed(nar["passage"], world_id=sp.world_id)
+                self.assertTrue(ext["extracted"], f"Valid extraction failed ({genre}): {ext['errors']}")
+                self.assertFalse(ext["abstained"])
+                self.assertEqual(sb.canonical_spec_fingerprint(ext["spec"]), sb.canonical_spec_fingerprint(sp))
+
+            # Adversarial check: dropping a QUORUM RULING line in 2-hop protocol MUST cause abstention!
+            nar_p = sb.render_stagecraft_narrative(sp, genre="protocol")
+            tampered_lines = [ln for ln in nar_p["passage"].splitlines() if "QUORUM RULING" not in ln]
+            ext_bad = sne.extract_board_strict_indexed("\n".join(tampered_lines), world_id="tampered")
+            self.assertFalse(ext_bad["extracted"])
+            self.assertTrue(ext_bad["abstained"])
+
+    def test_06_flops_and_param_parity_if_ebr_repo_available(self) -> None:
+        plan = sm.compute_flops_matched_steps(base_ebr_steps=1200, batch_size=128)
+        for arm, row in plan.items():
+            self.assertLess(row["rel_diff_vs_ebr_native"], 0.005, f"FLOPs diff too high for {arm}")
+
+        ebr_repo_env = os.environ.get("EBR_REF_REPO")
+        if ebr_repo_env and Path(ebr_repo_env).is_dir():
+            sm.ensure_ebr_on_path(ebr_repo_env)
+            counts = {}
+            for arm in ("ebr_native", "recurrent_transformer", "ebr_ablated", "ebr_progress_sup"):
+                if arm == "recurrent_transformer":
+                    m = sm.build_recurrent_transformer(forward_dtype="float32", cycles=4, grad_cycles=2)
+                else:
+                    m = sm.build_ebr_arm(arm, forward_dtype="float32", cycles=4, grad_cycles=2, use_fused_triton=False, energy_compile=False)
+                counts[arm] = sum(p.numel() for p in m.parameters())
+            ref = counts["ebr_native"]
+            for arm, n in counts.items():
+                self.assertLess(abs(n - ref) / ref, 0.005, f"Param diff too high for {arm}: {n} vs {ref}")
+
+    def test_07_receipts_and_manifest_if_present(self) -> None:
+        # Check Phase A receipts if generated
+        pa_ver = EXP_DIR / "receipts" / "phase_a" / "phase_a_verification.json"
+        if pa_ver.is_file():
+            doc = json.loads(pa_ver.read_text(encoding="utf-8"))
+            self.assertEqual(doc["hashes"]["checkpoint"]["sha256"], EXPECTED_SUDOKU_CKPT_SHA256)
+            self.assertTrue(doc["hashes"]["checkpoint"]["sha256_verified"])
+            self.assertTrue(doc["gradient_and_parity"]["all_verification_checks_passed"])
+
+        pa_full = EXP_DIR / "receipts" / "phase_a" / "sudoku_extreme_full_16shards.json"
+        if pa_full.is_file():
+            doc = json.loads(pa_full.read_text(encoding="utf-8"))
+            self.assertTrue(doc["protocol"]["all_shards_collected"])
+            self.assertEqual(doc["protocol"]["actual_boards_merged"], 422786)
+
+        pc_pre = EXP_DIR / "receipts" / "phase_c" / "phase_c_preregistration.json"
+        if pc_pre.is_file():
+            doc = json.loads(pc_pre.read_text(encoding="utf-8"))
+            self.assertEqual(doc["integrity_audits"]["witness_overlap_with_blc24"], 0)
+            self.assertEqual(doc["integrity_audits"]["alias_overlap_with_blc24"], 0)
+            self.assertTrue(doc["integrity_audits"]["mam02_rational_witness"]["exact_rational_witness_verified"])
+
+        # Check SHA256SUMS.txt & MANIFEST.json if generated
+        man_p = EXP_DIR / "MANIFEST.json"
+        sha_p = EXP_DIR / "SHA256SUMS.txt"
+        if man_p.is_file() and sha_p.is_file():
+            man = json.loads(man_p.read_text(encoding="utf-8"))
+            self.assertTrue(man["all_gates_passed"], f"Manifest gate failed: {man}")
+            for line in sha_p.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                digest, rel = line.split("  ", 1)
+                self.assertEqual(hashlib.sha256((EXP_DIR / rel).read_bytes()).hexdigest(), digest, f"SHA mismatch: {rel}")
+
+
+if __name__ == "__main__":
+    unittest.main()
