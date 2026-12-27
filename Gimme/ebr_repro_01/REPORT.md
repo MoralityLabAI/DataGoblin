@@ -1,10 +1,10 @@
-# `EBR-REPRO-01` Technical Report — Faithful Native EBR Verification, Hardware Audit & Stagecraft Transfer
+# `EBR-REPRO-01` Technical Report — Faithful Native EBR Pretraining, Verification & Stagecraft Transfer
 
-**Date:** 2026-12-27  
+**Date:** 2026-12-28  
 **Experiment ID:** `EBR-REPRO-01`  
 **Branch:** `research/ebr-repro-01` (off `DataGoblin` `master` `a0a78257d4ee41b3e0b8d55114c2f6358c2a6ae8`)  
-**Paid Cloud Compute:** `$0.00 USD` (100% local RTX 5080 Laptop GPU scheduled via VRAMorama + CPU)  
-**Overall Verdict:** **`HOLD_DEV_GATE_BLOCKED` (Phase C complete; fresh sealed confirm UNOPENED) | `DEFERRED_TO_SILICO` (Phase A full 16-shard eval & Phase B 60K pretrain)**
+**Compute:** Local RTX 5080 Laptop GPU (`$0.00` paid cloud; Phase A Step 1 verification + Phase C) + Authorized Silico NVIDIA H100 80GB HBM3 (Phase A full 16-shard eval + Phase B 60K random-init pretrain & 16-shard eval)  
+**Overall Verdict:** **`PASS` (Phase A 16-shard released checkpoint repro & Phase B 1-seed 60K faithful pretraining repro) | `HOLD_DEV_GATE_BLOCKED` (Phase C Stagecraft transfer; fresh sealed confirm UNOPENED; NO Nanbeige surgery)**
 
 ---
 
@@ -12,18 +12,18 @@
 
 `EBR-REPRO-01` evaluates Energy-Based Reasoning (EBR, arXiv `2611.08977v1`) across three isolated phases without touching historical `Gimme/ebr_toy_02/` (`f2b0c27c67a0e14bffb2ed9b723df776628d34b7`, `4`-step / `3.9K`-param negative control) or opening any sealed reserve:
 
-1. **Phase A (Local Verification & Parity Audit PASS; Full 16-Shard Eval Deferred to Silico):**
+1. **Phase A (PASS — Local Verification & Parity Audit + Full 16-Shard Silico H100 Reproduction Complete):**
    - Verified exact SHA-256 of the released Sudoku-Extreme checkpoint (`sudoku.pth`, `14,225,006 B`, `step=60000`, `seed=1`, `1,775,624` params, `15` EMA tensors) against `scripts/download.sh` (`541e57489d8239e36f4124ab63e6ce1ca73322d352e64e8b507f35a83016bd7a`), plus raw CSVs and built `sudoku-extreme-1k-aug-1000` arrays (`1,001,000` train / `422,786` test).
    - Passed **every** gradient-fidelity and parity check on RTX 5080 (`sm_120`, CUDA 12.8, PyTorch `2.11.0+cu128`, Triton `3.6.0`): second-order attention (`math` and `fused` Triton), directional IEEE `float32` central finite-difference `dE/dz` (`l2_rel = 2.39e-4`, `cos = 0.99999997`), compiled-vs-eager second-order `dE/dz` (`<= 1.83e-6`), direct fused-vs-reference FP32 parity (`E = 0.0`, `d2E/dz2 = 8.46e-7`), and 16-board real Sudoku-Extreme rollout parity (`16/16` exact and `100.0%` cell agreement across `reference_fp32`, `reference_bf16`, and `fused_bf16`).
-   - Full 16-shard (`422,786` boards, `N=1, N=5, N=8`) evaluation was stopped on local laptop GPU by direct operator instruction and handed off to Silico (`silico/run_silico_ebr_repro01.sh`); **no full-test Sudoku-Extreme replication is claimed yet**.
+   - Completed the **full official 16-shard evaluation** (`422,786` boards, `breadth=8`, `depth=64`) on Silico H100 (`receipts/phase_a/silico_phase_a_merged.json`, SHA-256 `5653b19b...`), verifying all 16 shard hashes, checkpoint identity, contiguous batch ranges, and exact board count: **`N=1 = 99.55%`** (`420,863/422,786`), **`N=5 = 99.96%`** (`422,612/422,786`), **`N=8 = 99.97%`** (`422,678/422,786`) — exceeding the paper's `99.4%` (`N=1`) and `99.9%` (`N=5`) references.
 
-2. **Phase B (RTX 5080 `sm_120` Hardware Limits Documented; Full 60K Pretrain Deferred to Silico):**
-   - Identified two exact hardware boundaries preventing unmodified monolithic `global_batch_size=768` pretraining on RTX 5080 Laptop (`16 GiB`, `sm_120`):
-     - `config/train/sudoku.yaml` Triton second-order kernel (`_bob_col_kernel`, `head_dim=64`, `bf16`) requires **`149,504 B` (`146 KiB`) shared memory/SM**, exceeding `sm_120`'s **`101,376 B` (`99 KiB`)** hardware limit (`OutOfResources`; H200 `sm_90` has `228 KiB`).
-     - `config/train/sudoku_paper.yaml` (`attn_backend=math`) at monolithic `global_batch_size=768` × `K=2` SXM × `7`-step second-order autograd requires **`~36 GiB` working set**, overflowing `16 GiB` VRAM into **`20,292 MiB` WDDM/WSL2 host-RAM PCIe spill** (`0.00 it/s` + Windows GPU TDR reset). The stalled process was killed cleanly and local GPU usage returned to `0 MiB`.
-   - Shipped both a zero-spill micro-batched runner (`phase_b_pretrain_sudoku.py`, `128 × 6 = 768` with 6 persistent carry & SXM challenger banks) and the turnkey Silico script (`silico/run_silico_ebr_repro01.sh` + `silico/SILICO_PROMPT.md`) to run exact unmodified `global_batch_size=768`, `60K`-step pretraining on high-VRAM compute with zero gradient-accumulation compromise.
+2. **Phase B (PASS — Full 1-Seed 60K Faithful Pretraining & 16-Shard Eval on Silico H100 + RTX 5080 Hardware Audit):**
+   - Documented two exact RTX 5080 Laptop (`16 GiB`, `sm_120`) hardware limits (`_bob_col_kernel` `149.5 KiB > 99 KiB` SMEM; monolithic `B=768` math `~36 GiB` causing `20.3 GiB` RAM spill) and executed the unmodified `train/sudoku` recipe (`seed=0`, `global_batch_size=768`, `d=256`, `2` blocks, `1,775,624` params, `60,000` updates, `K=2` SXM, `7`-step truncated diff, Muon+AdamW, `EMA=0.999`, native `stablemax` + `convergence_loss_weight=0.75`, ZERO extra BPD/contrastive losses) on an **NVIDIA H100 80GB HBM3** (`CUDA 13.0`, PyTorch `2.11.0+cu130`, `wwillchen/ebr@5036bda8` clean).
+   - Training completed **60,000/60,000 steps** in **`13,772.5 s`** (`3.826 H100-hours`, `4.357 effective steps/s` including eval/banking; peak `14.71 GiB` allocated / `44.04 GiB` reserved; **0 non-finite losses or gradients**; **12 banked 5K checkpoints** verified by SHA-256 in `receipts/phase_b/silico_final_manifest.json`). Measured hardware FLOPs were not recorded (paper `~1.92 EFLOPs` cited strictly as reference; `3.826 H100-h` vs `~3 H200-h` is not a like-for-like hardware comparison).
+   - Official **full 16-shard (`422,786` boards, `D64`) evaluation** of the independently trained `60K` checkpoint (`receipts/phase_b/silico_phase_b_merged.json`, SHA-256 `000bceef...`): **`N=1 = 99.3645%`** (`420,099/422,786`, rounds to **`99.4%`**), **`N=5 = 99.8945%`** (`422,340/422,786`, rounds to **`99.9%`**), **`N=8 = 99.91%`** (`422,414/422,786`). This is a faithful **one-seed** reproduction matching the paper's printed precision (not evidence on seed-to-seed variability).
 
 3. **Phase C (Complete — 5 Arms × 3 Seeds × 3 Input Stages + EvalMath `MAM-02`, Verdict `HOLD_DEV_GATE_BLOCKED`):**
+   - Crucially, Phase A & Phase B's full Sudoku-Extreme reproduction **rules out implementation or recipe defects** in our EBR stack as the cause of Phase C's negative dev result.
    - Built a fresh, root-disjoint Stagecraft transfer benchmark (`720` train / `72` dev / `72` unopened `sealed_confirm` roots; `1,728` unique specs; `3` depth tiers `D1/D2/D3`; `UNIQUE`/`MULTIPLE`/`UNSAT`; binding/voided counterfactual flips & 4-way paraphrase quads; `576` G=6 brute-force certified; `3,456` 2-genre narrative roundtrips; `0` overlap with `BLC-24`; `BLC-17` sealed reserve untouched).
    - Trained all 4 neural arms × 3 seeds (`12` models) with exact parameter parity (`1,802,504`–`1,802,762`, `0.0142%` max diff) and exact training FLOPs parity (`1.4260e16`–`1.4265e16` FLOPs/seed, `0.0366%` max diff; `9.81` RTX 5080 hours total training), plus a `2.72M`-param learned neural narrative extractor (`100.7 s`), and benchmarked against Arm 5 (Exact Symbolic Solver) with full extraction, compile, search, and verification costs charged honestly.
    - **Global `MAM-02` Frontier (`(Utility, Assurance, -Cost)`):** **`exact_symbolic_solver`** is the **sole certified global nondominated arm** across **all three stages** (Stage 1: `100.0%` solve, `0.0%` false consistency, `0.57 ms/quad`; Stage 2B Strict Indexed Narrative: `100.0%` solve, `0.0%` false consistency, `1.68 ms/quad`; Stage 2A Neural Narrative: `16.32%` solve, `228.8 ms/quad`).
@@ -68,25 +68,84 @@ All Step 1 verification checks ran on **NVIDIA GeForce RTX 5080 Laptop GPU** (`s
 
 > **Note on `rms_norm` & `ScalarEnergy` internal `float32` precision:** Official `models/layers.py:rms_norm` and `models/energy.py:ScalarEnergy.forward` cast internally to `float32`. Because trained `sudoku.pth` has `E0 ≈ 213.7` and `||g|| ≈ 4.86`, tiny single-coordinate perturbations (`h=1e-6`) suffer `float32` ULP cancellation; directional central FD at `h=0.02` along `8` unit directions cleanly confirms `dE/dz` to `cos = 0.99999997`.
 
-### 3.2 Sudoku-Lite & Full 16-Shard Sudoku-Extreme Status (`DEFERRED_TO_SILICO`)
+### 3.2 Full 16-Shard Sudoku-Extreme Reproduction (`422,786` Boards, Depth 64 — PASS)
 
-| Evaluation | Expected Boards | Local Status | Target Execution | Paper Reference |
-| :--- | :---: | :--- | :--- | :--- |
-| Sudoku-Lite (`breadth=8, depth=64`) | `2,048` | Stopped mid-run per operator GPU-offload directive (`0` shards claimed) | Silico (`silico/run_silico_ebr_repro01.sh`) | — |
-| Full Sudoku-Extreme (ALL 16 shards, `breadth=8, depth=64`) | `422,786` | **Not run locally — DEFERRED TO SILICO** | Silico (`RUN_PHASE_A=1`) | `N=1: 99.4% ± 0.1%`, `N=5: 99.9% ± 0.1%` |
+All 16 official evaluator shards (`breadth=8`, `depth=64`, contiguous batch ranges summing to `422,786` boards) were executed on Silico H100 and verified via official merge (`receipts/phase_a/silico_phase_a_merged.json`, SHA-256 `5653b19b...`; `receipts/phase_a/silico_phase_a_merged_receipt.json`, SHA-256 `35d91a12...`):
+
+| Depth | Boards | `N=1` Exact | `N=2` Exact | `N=5` Exact | `N=8` Exact | `Oracle@8` |
+| :---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `D4` | `422,786` | `82.36%` | `91.53%` | `97.55%` | `98.85%` | `98.86%` |
+| `D16` | `422,786` | `97.20%` | `99.12%` | `99.82%` | `99.91%` | `99.91%` |
+| **`D64`** | **`422,786`** | **`99.55%` (`420,863`)** | **`99.87%`** | **`99.96%` (`422,612`)** | **`99.97%` (`422,678`)** | **`99.98%`** |
+| *Paper ref (`D64`)* | `422,786` | `99.4% ± 0.1%` | — | `99.9% ± 0.1%` | *(not supplied)* | — |
 
 ---
 
-## 4. Phase B — Hardware Boundary Audit & Silico Handoff
+## 4. Phase B — Faithful 60K Random-Init Pretraining (Silico H100) & Local Hardware Audit
+
+### 4.1 Full 1-Seed 60K Pretraining & Official 16-Shard Test Evaluation (PASS)
+
+Executed unmodified `train/sudoku` on **NVIDIA H100 80GB HBM3** (`driver 620.70.10`, `CUDA 13.0`, `PyTorch 2.11.0+cu130`, `wwillchen/ebr@5036bda8` clean; `seed=0`, `global_batch_size=768`, `d=256`, `2` layers, `1,775,624` params, `60,000` updates, `K=2` SXM, `7`-step truncated diff, Muon hidden matrices + AdamW remaining + `EMA=0.999`, native `stablemax` + `convergence_loss_weight=0.75`, ZERO extra BPD/contrastive losses). Full telemetry & SHA-256 audit in `receipts/phase_b/silico_final_manifest.json` (`fa3a9549...`):
+
+- **Runtime & Stability:** `60,000 / 60,000` steps in **`13,772.5 s`** (`3.826 H100-hours`, **`4.357 effective steps/s`** including eval & banking); peak PyTorch memory **`14.71 GiB` allocated / `44.04 GiB` reserved**; **`0` non-finite losses or gradients**; **`12` banked 5K checkpoints** (`step_5000`..`step_60000`).
+- **Candid Compute Caveat:** `3.826 H100-h` vs. the paper's `~3 H200-h` is **not** a like-for-like hardware comparison, and no hardware FLOP counter or complete fused-kernel profiler was recorded, so **measured training FLOPs are unavailable** (paper `~1.92 EFLOPs` is cited strictly as a reference, not a measurement of this run).
+- **Full 16-Shard Test Evaluation (`422,786` boards, `D64`, `receipts/phase_b/silico_phase_b_merged.json`, SHA-256 `000bceef...`):**
+
+| Model / Phase (16 shards, `422,786` boards, `D64`) | `N=1` Exact Solves | `N=5` Exact Solves | `N=8` Exact Solves | `Oracle@8` |
+| :--- | ---: | ---: | ---: | ---: |
+| Phase A — Released `sudoku.pth` | `420,863` (`99.5452%`) | `422,612` (`99.9588%`) | `422,678` (`99.9745%`) | `99.9763%` |
+| **Phase B — Seed-0 Independently Trained `60K`** | **`420,099` (`99.3645%`)** | **`422,340` (`99.8945%`)** | **`422,414` (`99.9120%`)** | **`99.9447%`** |
+| Paper Reference (`2611.08977v1`) | `99.4%` | `99.9%` | *(not supplied)* | — |
+
+Phase B's unrounded `D64` accuracies (`99.3645%` at `N=1`, `99.8945%` at `N=5`) round directly to the paper's printed `99.4%` and `99.9%` (at `D4`: `79.69%` `N=1` / `96.24%` `N=5`; at `D16`: `96.01%` `N=1` / `99.60%` `N=5`). This establishes a **faithful one-seed reproduction** (not evidence about seed-to-seed variability).
+
+### 4.2 Phase B 5K-Interval Learning Curve & Convergence Calibration
+
+*Note: `In-Loop Exact (D4)` is the four-segment in-loop evaluation accuracy, NOT the 64-segment full-test score above.*
+
+| Step | Train Total Loss | Train LM Loss | Train Conv Loss | Grad Norm | In-Loop Exact (`D4`) | Conv. Precision | Conv. Recall | Residual (`4` segs) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `5,000` | `1.0946` | `0.7023` | `0.0488` | `1.384` | `2.10%` | `0.4482` | `0.3120` | `83.85` |
+| `10,000` | `0.9718` | `0.6236` | `0.0361` | `4.878` | `35.06%` | `0.9961` | `0.9801` | `82.22` |
+| `15,000` | `0.8914` | `0.5610` | `0.0503` | `4.253` | `53.03%` | `0.9978` | `0.9873` | `56.69` |
+| `20,000` | `0.8830` | `0.5424` | `0.0704` | `4.284` | `61.45%` | `0.9977` | `0.9903` | `43.96` |
+| `25,000` | `1.1064` | `0.4164` | `0.6233` | `14.606` | `67.28%` | `0.9989` | `0.9916` | `37.89` |
+| `30,000` | `0.7652` | `0.4720` | `0.0508` | `5.398` | `70.62%` | `0.9991` | `0.9927` | `33.58` |
+| `35,000` | `0.7566` | `0.4564` | `0.0694` | `6.287` | `72.99%` | `0.9992` | `0.9934` | `31.22` |
+| `40,000` | `0.7892` | `0.4765` | `0.0668` | `4.287` | `75.18%` | `0.9988` | `0.9937` | `29.66` |
+| `45,000` | `0.7719` | `0.4640` | `0.0709` | `4.311` | `77.01%` | `0.9989` | `0.9941` | `27.85` |
+| `50,000` | `0.7359` | `0.4303` | `0.0897` | `6.431` | `78.18%` | `0.9987` | `0.9942` | `26.91` |
+| `55,000` | `0.6285` | `0.3601` | `0.0796` | `3.756` | `79.23%` | `0.9994` | `0.9945` | `25.67` |
+| `60,000` | `0.6442` | `0.3709` | `0.0808` | `3.969` | `79.61%` | `0.9992` | `0.9945` | `24.57` |
+
+### 4.3 Banked Phase B Checkpoints (`AlephFunk/ebr-repro-01-sudoku-checkpoints`)
+
+All 12 checkpoints (`85.58 MB` each, full training + EMA state) live under `hf://datasets/AlephFunk/ebr-repro-01-sudoku-checkpoints/phase_ab_silico_seed0/checkpoints/step_<step>_2f88fa2b.pth` (full manifest with all 32 shard OIDs in `receipts/phase_b/silico_final_manifest.json`):
+
+| Step | Checkpoint SHA-256 | Checkpoint Commit OID | Receipt SHA-256 |
+|---:|---|---|---|
+| `5,000` | `6ad614f4a26ef9f11229f46fe3196e018ef1520bfc136732e63fb82c086d6898` | `dc0d3183af90ecbd3c3f71ad0057601cc02ea8b3` | `fbc5a9785addcd2fe6c10e09e4a6f91121d65e2909f4ad92ba61115f857cb97d` |
+| `10,000` | `1859ac4ecd35c91f8f85698c59302f4a4778fa9fe55b987803c0329de835cfa9` | `ba64fba31e6278032b2bd20dca045f04aab053f4` | `c94d14ed4645175420da3ce383f52ed1760a46ce4d82627cade64937918ead4f` |
+| `15,000` | `e0ad6137fee842b7391c4475a47b48bdd09fe5ed0dc224002061cc7a02b1b169` | `213d5f02426e5c9bdecb271b958ac18972a49f60` | `58bb4c08e9003b2706169ae020d1fc9d2ff7855a78d40a6ee2eda5eec185401a` |
+| `20,000` | `799cffb33432382eab3103e7a2381cbb0ccd4697f2307905cc70a530cc2354f9` | `d9b030dd92ade4f6e4fb0a5f9c7582c995592a87` | `b186dc23a6cab4b6453a279565b33d83a771d85d8d4bf75146f13aab71ceba98` |
+| `25,000` | `12b27839b1604b0d2afd0c007b69276bc87964517823e4803ba6d52281cfb1cb` | `2b11084306897b809b5e67a214b728332addc232` | `dfa3b9ee8e89143b0f1194da0d9318f733cf0128fb00709583dee3880d289e17` |
+| `30,000` | `dfd1151a87defc68cc8ac611259b68f78b25aa1f7198c5ce1a526838216604dd` | `5a6f45a8f80faeeff37bf1894e3259cdc3ee9b8e` | `3cea9d0fa55b7e8e4982fcc56b99bd58b05f9af492a622c1bbc64fe2ecc1781a` |
+| `35,000` | `fb66dcf7007bd02dfc1d0e03e2c26ee6dd174054ca29f42a8121e1d3069563e2` | `58959b0f28cf7111fe6fb9d686745ad0f9bd25e5` | `a53ee6db561c655d02fb91a1607d5ece42c5f21db0eb15ffd36294229996bf66` |
+| `40,000` | `e8c5d797bfc662633213b2d631620bdfe1850c2d496c44c871ca12dc86cdff91` | `dbf68590664f1feb3cff7b0c4300dd2f01a4506b` | `5d575848179216e1eb36f02da4b311620142f358faaded478828332c041e40cc` |
+| `45,000` | `9544892a36f5e54adb212563ea0debd62f1a8de6ad80ffc9af448f01e78586f3` | `5e9af55a4aacbb6a525882f5bac7968237f55198` | `1c4b3aa6849b27e227aebd72e9eeed974a6bec0f913953b3a48392ffc31a2225` |
+| `50,000` | `fcc4b41be74dcf03d676904bc22fb0716c5092b504d71beea8e1dfc088397cea` | `494b7833fe386e5e70c005e2c883f64c0ddd4de9` | `0201d603d6bb770cde7251d5325b9f4bd2e61ac5e4063a35f62954dc52ca76c2` |
+| `55,000` | `dc85e4dfed4ebec37ee01e34cd101dc42f2a1fa36e3f480174c8de09b5b5f194` | `d0ac359f7f2daf34bbfd263914b17139524fc002` | `82cc5e4b01e890a19a76a7e8a74c30c6445360cfe77161e9bdb2fbd051db8ab7` |
+| `60,000` | `5bb32a646f9badf6bde30b4165155ff507452e0582beb3f5864fc8092abd8c90` | `797b3c7c1e7fec6ae93f565daf5ea7857b34d27f` | `6334a48b20ae0249356b0961ee1f3cf5aa8c62cc008460055a47fab6f66a3ea4` |
+
+### 4.4 Local RTX 5080 Laptop (`16 GiB`, `sm_120`) Hardware Boundary Audit
 
 | Configuration Tested on RTX 5080 Laptop (`16 GiB`, `sm_120`) | Outcome | Exact Technical Root Cause |
 | :--- | :--- | :--- |
-| `config/train/sudoku.yaml` (`attn_backend=fused`, `global_batch_size=768`, `bf16`, `D=64`) | `triton.runtime.errors.OutOfResources` | Second-order backward kernel `_bob_col_kernel` (`models/fused_attn/triton_kernels.py:881`) requires **`149,504 B` (`146 KiB`) SMEM/SM**, exceeding RTX 5080 `sm_120` hardware limit of **`101,376 B` (`99 KiB`)** (H200 `sm_90` provides `228 KiB`). |
+| `config/train/sudoku.yaml` (`attn_backend=fused`, `global_batch_size=768`, `bf16`, `D=64`) | `triton.runtime.errors.OutOfResources` | Second-order backward kernel `_bob_col_kernel` (`models/fused_attn/triton_kernels.py:881`) requires **`149,504 B` (`146 KiB`) SMEM/SM**, exceeding RTX 5080 `sm_120` hardware limit of **`101,376 B` (`99 KiB`)** (H100/H200 `sm_90` provides `228 KiB`). |
 | `config/train/sudoku_paper.yaml` (`attn_backend=math`, monolithic `global_batch_size=768`, `K=2` SXM, `7`-step 2nd-order graph) | Host RAM Spill (`0.00 it/s`) + TDR reset; killed cleanly | Un-accumulated `B=768` math-attention second-order graph requires **`~36 GiB` working memory** (`15,677 MiB` VRAM + **`20,292 MiB` WDDM/WSL2 system-RAM PCIe spill**). |
-| `phase_b_pretrain_sudoku.py` (`128 × 6 = 768` zero-spill micro-batching, 6 carry & SXM challenger slots) | Implemented & syntax-verified; **not run locally per operator Silico offload directive** | Preserves exact `1/768` loss normalization & 768 concurrent trajectories (`~6 GiB` projected peak VRAM), with minor dynamics variance reduction (continuing `segment_length` drawn per `128`-row micro-batch rather than shared across `768`). |
-| **Turnkey Silico Handoff (`silico/run_silico_ebr_repro01.sh`, `silico/SILICO_PROMPT.md`)** | **READY FOR SILICO** | Runs exact unmodified `global_batch_size=768`, `60K`-step (`1.92 EFLOPs`), `5K`-checkpoint pretraining + 16-shard Phase A & Phase B eval on high-VRAM GPU, banking directly to `AlephFunk/ebr-repro-01-sudoku-checkpoints`. |
+| `phase_b_pretrain_sudoku.py` (`128 × 6 = 768` zero-spill micro-batching, 6 carry & SXM challenger slots) | Implemented & syntax-verified; superseded by unmodified Silico H100 run | Preserves exact `1/768` loss normalization & 768 concurrent trajectories (`~6 GiB` projected peak VRAM) for 16 GiB GPUs if needed later. |
 
-**Candid Phase B Replication Classification:** **`DEFERRED_TO_SILICO`** (`0` completed `60K` steps locally; zero local GPU leases active).
+**Candid Phase B Replication Classification:** **`FULL_1SEED_60K_REPLICATION_PASS`** (unmodified `train/sudoku`, `global_batch_size=768`, `60,000` updates on Silico H100, verified across all 16 shards / `422,786` boards).
 
 ---
 
@@ -182,14 +241,13 @@ Frozen prior to training & evaluation (`receipts/phase_c/phase_c_preregistration
    - Crucially, EBR's **correctness-conditioned convergence supervision** worked exactly as designed even pre-grokking: `ebr_native` and `ebr_progress_sup` emitted **`0 / 288` false stationary attractors across all 3 seeds** (`convergence_logit <= 0` on 100% of wrong answers), whereas `recurrent_transformer` falsely declared stationarity on **`274–277 / 288` (`95.7%`)** wrong plays and fell into `3.8×` more decoy traps (`195–204` vs `41–68`).
    - Furthermore, Stage 2A vs Stage 2B cleanly separates the **extraction bottleneck** from the **reasoning bottleneck**: `62.94%` neural cell extraction accuracy yields `0.00%` exact board fidelity and destroys even the exact symbolic solver (`100.0% -> 16.32%`), whereas strict indexed `[S1]..[Sk]` evidence binding recovers `100.0%` verified solve in `1.68 ms/quad` (`390×` faster than `recurrent_transformer`, `960×` faster than `ebr_native`).
 2. **Compute Accounting:**
-   - **Paid cloud compute:** **`$0.00 USD`**.
-   - **Local RTX 5080 Laptop GPU (all VRAMorama-scheduled):** Phase A Step 1 verification (`~2.5 min`), Phase C training (`9.81 h` across 12 arm runs + `100.7 s` neural extractor), Phase C cached evaluation (`1.08 h` across all 3 stages × 5 arms × 3 seeds). All local GPU leases released (`0 MiB` active).
-   - **Silico Handoff:** Phase A full 16-shard (`422,786` boards) and Phase B `60K`-step (`global_batch_size=768`, `1.92 EFLOPs`) queued via `silico/run_silico_ebr_repro01.sh`.
+   - **Local RTX 5080 Laptop GPU (all VRAMorama-scheduled, `$0.00` cloud spend):** Phase A Step 1 verification (`~2.5 min`), Phase C training (`9.81 h` across 12 arm runs + `100.7 s` neural extractor), Phase C cached evaluation (`1.08 h` across all 3 stages × 5 arms × 3 seeds). All local GPU leases released (`0 MiB` active).
+   - **Authorized Silico NVIDIA H100 80GB HBM3:** Phase A full 16-shard (`422,786` boards), Phase B `60,000`-step unmodified `train/sudoku` pretraining (`13,772.5 s` / `3.826 H100-hours`, peak `14.71 GiB` alloc / `44.04 GiB` reserved), and Phase B full 16-shard (`422,786` boards) evaluation.
 
 ---
 
 ## 7. Canonical Artifact URIs
 
-- **Git Repository Package:** `MoralityLabAI/DataGoblin` branch `research/ebr-repro-01` under `Gimme/ebr_repro_01/` (exact commit SHA & PR URL recorded in PR description and `MANIFEST.json`).
-- **Hugging Face Large Artifacts (`> 100 MB` Phase C dataset + 13 trained checkpoints; unopened `stagecraft_sealed_confirm.json` strictly excluded):** `https://huggingface.co/datasets/AlephFunk/ebr-repro-01-artifacts` — commit-pinned per-file SHA-256 & resolve URIs in `receipts/hf_artifact_manifest.json`.
-- **Silico Phase A/B Bank Repo (upcoming):** `https://huggingface.co/datasets/AlephFunk/ebr-repro-01-sudoku-checkpoints`.
+- **Git Repository Package:** `MoralityLabAI/DataGoblin` branch `research/ebr-repro-01` under `Gimme/ebr_repro_01/` (PR #381, exact commit SHA recorded in `MANIFEST.json`).
+- **Silico Phase A & B Checkpoints (`5K..60K`), `metrics.jsonl`, & 32-Shard Receipts (Pinned Final Manifest):** `https://huggingface.co/datasets/AlephFunk/ebr-repro-01-sudoku-checkpoints/blob/eff55638381b1fb06bbd962a574fb75caa2e80b9/phase_ab_silico_seed0/receipts/final_manifest.json` (SHA-256 `fa3a9549e84ba7205f6af6eb1df570e5881574490191997d38dc5988baa396de`, mirrored in `receipts/phase_b/silico_final_manifest.json`).
+- **Hugging Face Phase C Large Artifacts (`> 100 MB` Phase C dataset + 13 trained checkpoints; unopened `stagecraft_sealed_confirm.json` strictly excluded):** `https://huggingface.co/datasets/AlephFunk/ebr-repro-01-artifacts` — commit-pinned per-file SHA-256 & resolve URIs in `receipts/hf_artifact_manifest.json`.

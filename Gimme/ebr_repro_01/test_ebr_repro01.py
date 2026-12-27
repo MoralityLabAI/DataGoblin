@@ -21,6 +21,9 @@ import stagecraft_narrative_extractor as sne  # noqa: E402
 EXPECTED_PREFLIGHT_SHA256 = "9b6ce098facb1265b067866a8b9d42902f2f6f85993e23963db9d362016af602"
 EXPECTED_PREFLIGHT_BLOB_SHA1 = "bc45006d675378ab963aae42dd3270939e25e150"
 EXPECTED_SUDOKU_CKPT_SHA256 = "541e57489d8239e36f4124ab63e6ce1ca73322d352e64e8b507f35a83016bd7a"
+EXPECTED_SILICO_PHASE_A_MERGED_SHA256 = "5653b19bdd3de980439bf37ca0edb4a0375b5a48cdb78adbd5ae486517585f36"
+EXPECTED_SILICO_PHASE_B_MERGED_SHA256 = "000bceef7956a321b2d868818365210168461dfe2d5c3fdb0626eb55b82fb718"
+EXPECTED_SILICO_FINAL_MANIFEST_SHA256 = "fa3a9549e84ba7205f6af6eb1df570e5881574490191997d38dc5988baa396de"
 
 
 def _git_blob_sha1(path: Path) -> str:
@@ -154,6 +157,37 @@ class TestEBRRepro01(unittest.TestCase):
             doc = json.loads(pa_full.read_text(encoding="utf-8"))
             self.assertTrue(doc["protocol"]["all_shards_collected"])
             self.assertEqual(doc["protocol"]["actual_boards_merged"], 422786)
+
+        pa_silico = EXP_DIR / "receipts" / "phase_a" / "silico_phase_a_merged.json"
+        if pa_silico.is_file():
+            self.assertEqual(hashlib.sha256(pa_silico.read_bytes()).hexdigest(), EXPECTED_SILICO_PHASE_A_MERGED_SHA256)
+            doc = json.loads(pa_silico.read_text(encoding="utf-8"))
+            self.assertEqual(doc["D64"]["boards"], 422786)
+            self.assertGreater(doc["D64"]["pass@1"], 99.5)
+            self.assertGreater(doc["D64"]["pass@5"], 99.95)
+
+        pb_silico = EXP_DIR / "receipts" / "phase_b" / "silico_phase_b_merged.json"
+        if pb_silico.is_file():
+            self.assertEqual(hashlib.sha256(pb_silico.read_bytes()).hexdigest(), EXPECTED_SILICO_PHASE_B_MERGED_SHA256)
+            doc = json.loads(pb_silico.read_text(encoding="utf-8"))
+            self.assertEqual(doc["D64"]["boards"], 422786)
+            self.assertAlmostEqual(round(doc["D64"]["pass@1"], 1), 99.4)
+            self.assertAlmostEqual(round(doc["D64"]["pass@5"], 1), 99.9)
+
+        pb_manifest = EXP_DIR / "receipts" / "phase_b" / "silico_final_manifest.json"
+        if pb_manifest.is_file():
+            self.assertEqual(
+                hashlib.sha256(pb_manifest.read_bytes()).hexdigest(), EXPECTED_SILICO_FINAL_MANIFEST_SHA256
+            )
+            doc = json.loads(pb_manifest.read_text(encoding="utf-8"))
+            self.assertEqual(doc["source_commit"], "5036bda850a3db12f0db381935d1a4cbbfda9c30")
+            self.assertEqual(doc["released_weights_sha256"], EXPECTED_SUDOKU_CKPT_SHA256)
+            self.assertTrue(doc["training"]["status"]["completed"])
+            self.assertEqual(doc["training"]["status"]["step"], 60000)
+            self.assertEqual(doc["training"]["nonfinite_count"], 0)
+            self.assertEqual(len(doc["checkpoints"]), 12)
+            self.assertEqual(len(doc["results"]["phase_a"]["shards"]), 16)
+            self.assertEqual(len(doc["results"]["phase_b"]["shards"]), 16)
 
         pc_pre = EXP_DIR / "receipts" / "phase_c" / "phase_c_preregistration.json"
         if pc_pre.is_file():
