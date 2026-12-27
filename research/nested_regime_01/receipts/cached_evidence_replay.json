@@ -1,0 +1,402 @@
+{
+  "ebr_repro_01_pr381": {
+    "diagnosis": "At matched FLOPs (1.43e16/seed) and params (~1.80M), exact_symbolic_solver certified-dominates globally (100% solve in 0.57-1.68 ms/quad), while recurrent_transformer beats native EBR (4.28% vs 0.00%, sign p=1.22e-4) yet exhibits 95.72% false consistency and 274-277/288 false stationary attractors (premature convergence without verified progress supervision).",
+    "evalmath_dev_preflights_blocked": 5,
+    "evalmath_dev_preflights_total": 5,
+    "mam02_global_frontier_stage1": [
+      "exact_symbolic_solver"
+    ],
+    "mam02_neural_frontier_stage1": [
+      "recurrent_transformer"
+    ],
+    "max_param_rel_diff_pct": 0.0142,
+    "preregistration_sha256": "ac1d9f1400020930c813e1c4185fd19af7e45c06b820122e7a7fe882642d0003",
+    "sealed_confirm_opened": false,
+    "source_sha256": "dbd3614f25b0a4c01753654314b5c7cb5bfe46afef2918e71a876a49dd4cfe5c",
+    "stage1_compiled_symbolic_n8": {
+      "ebr_ablated": {
+        "false_consistency_rate_mean": 0.9965277777777778,
+        "mean_cost_ms_per_root_quad": 1522.1479317731462,
+        "num_params": 1802760,
+        "p_wrong_given_stationary_mean": 0.0,
+        "train_flops_per_seed": 1.4264573783703552e+16,
+        "verified_solve_rate_mean": 0.003472222222222222
+      },
+      "ebr_native": {
+        "false_consistency_rate_mean": 1.0,
+        "mean_cost_ms_per_root_quad": 1658.4337496944447,
+        "num_params": 1802760,
+        "p_wrong_given_stationary_mean": 0.0,
+        "train_flops_per_seed": 1.42654436278272e+16,
+        "verified_solve_rate_mean": 0.0
+      },
+      "ebr_progress_sup": {
+        "false_consistency_rate_mean": 1.0,
+        "mean_cost_ms_per_root_quad": 1581.6367410185192,
+        "num_params": 1802762,
+        "p_wrong_given_stationary_mean": 0.0,
+        "train_flops_per_seed": 1.4260224563085312e+16,
+        "verified_solve_rate_mean": 0.0
+      },
+      "exact_symbolic_solver": {
+        "false_consistency_rate_mean": 0.0,
+        "mean_cost_ms_per_root_quad": 0.5657365555293836,
+        "num_params": 0,
+        "p_wrong_given_stationary_mean": 0.0,
+        "train_flops_per_seed": 0.0,
+        "verified_solve_rate_mean": 1.0
+      },
+      "recurrent_transformer": {
+        "false_consistency_rate_mean": 0.9571759259259259,
+        "mean_cost_ms_per_root_quad": 623.8583119768526,
+        "num_params": 1802504,
+        "p_wrong_given_stationary_mean": 0.9571759259259259,
+        "train_flops_per_seed": 1.4264573783703552e+16,
+        "verified_solve_rate_mean": 0.04282407407407407
+      }
+    },
+    "stage2a_neural_narrative_n8": {
+      "ebr_ablated": {
+        "false_consistency_rate_mean": 1.0,
+        "mean_cost_ms_per_root_quad": 1779.575725995368,
+        "num_params": 1802760,
+        "p_wrong_given_stationary_mean": 0.0,
+        "train_flops_per_seed": 1.4264573783703552e+16,
+        "verified_solve_rate_mean": 0.0
+      },
+      "ebr_native": {
+        "false_consistency_rate_mean": 1.0,
+        "mean_cost_ms_per_root_quad": 1792.515527208332,
+        "num_params": 1802760,
+        "p_wrong_given_stationary_mean": 0.0,
+        "train_flops_per_seed": 1.42654436278272e+16,
+        "verified_solve_rate_mean": 0.0
+      },
+      "ebr_progress_sup": {
+        "false_consistency_rate_mean": 0.9976851851851851,
+        "mean_cost_ms_per_root_quad": 1795.8297319583346,
+        "num_params": 1802762,
+        "p_wrong_given_stationary_mean": 0.0,
+        "train_flops_per_seed": 1.4260224563085312e+16,
+        "verified_solve_rate_mean": 0.0023148148148148147
+      },
+      "exact_symbolic_solver": {
+        "false_consistency_rate_mean": 0.8368055555555556,
+        "mean_cost_ms_per_root_quad": 228.75554556953324,
+        "num_params": 0,
+        "p_wrong_given_stationary_mean": 0.8368055555555556,
+        "train_flops_per_seed": 0.0,
+        "verified_solve_rate_mean": 0.16319444444444445
+      },
+      "recurrent_transformer": {
+        "false_consistency_rate_mean": 0.9224537037037037,
+        "mean_cost_ms_per_root_quad": 869.4633544583263,
+        "num_params": 1802504,
+        "p_wrong_given_stationary_mean": 0.9224537037037037,
+        "train_flops_per_seed": 1.4264573783703552e+16,
+        "verified_solve_rate_mean": 0.0775462962962963
+      }
+    },
+    "stage2b_strict_indexed_narrative_n8": {
+      "ebr_ablated": {
+        "false_consistency_rate_mean": 0.9965277777777778,
+        "mean_cost_ms_per_root_quad": 1615.3458738519173,
+        "num_params": 1802760,
+        "p_wrong_given_stationary_mean": 0.0,
+        "train_flops_per_seed": 1.4264573783703552e+16,
+        "verified_solve_rate_mean": 0.003472222222222222
+      },
+      "ebr_native": {
+        "false_consistency_rate_mean": 1.0,
+        "mean_cost_ms_per_root_quad": 1619.1842759167314,
+        "num_params": 1802760,
+        "p_wrong_given_stationary_mean": 0.0,
+        "train_flops_per_seed": 1.42654436278272e+16,
+        "verified_solve_rate_mean": 0.0
+      },
+      "ebr_progress_sup": {
+        "false_consistency_rate_mean": 1.0,
+        "mean_cost_ms_per_root_quad": 1599.22781196766,
+        "num_params": 1802762,
+        "p_wrong_given_stationary_mean": 0.0,
+        "train_flops_per_seed": 1.4260224563085312e+16,
+        "verified_solve_rate_mean": 0.0
+      },
+      "exact_symbolic_solver": {
+        "false_consistency_rate_mean": 0.0,
+        "mean_cost_ms_per_root_quad": 1.6843828751057623,
+        "num_params": 0,
+        "p_wrong_given_stationary_mean": 0.0,
+        "train_flops_per_seed": 0.0,
+        "verified_solve_rate_mean": 1.0
+      },
+      "recurrent_transformer": {
+        "false_consistency_rate_mean": 0.9571759259259259,
+        "mean_cost_ms_per_root_quad": 656.2752078056233,
+        "num_params": 1802504,
+        "p_wrong_given_stationary_mean": 0.9571759259259259,
+        "train_flops_per_seed": 1.4264573783703552e+16,
+        "verified_solve_rate_mean": 0.04282407407407407
+      }
+    }
+  },
+  "ebr_toy_02": {
+    "diagnosis": "Even on tiny Stagecraft CSP (3.9K params), unverified scalar-energy stationarity yielded 76.7% false-consistency attractors, whereas exact partial local verification (+local_deficit) lifted observer AUROC to 0.9179 (+0.0781 1-Brier, p=2.0e-8).",
+    "key_numbers": {
+      "ctrl_matched_feedforward_ce_exact_solve": 0.349,
+      "ctrl_matched_recurrent_ce_exact_solve": 0.651,
+      "ebr_native_sxm_k1_exact_solve": 0.2656,
+      "ebr_native_sxm_k1_p_wrong_given_stat_low_e": 0.7672,
+      "observer_local_deficit_auroc": 0.9179,
+      "observer_local_deficit_vs_energy_1_minus_brier_gain": 0.0781
+    },
+    "schema": "ebr_toy_02.qualification_receipt.v1",
+    "source_sha256": "3477daf3ceaf811b409a3c6b2ad831a192700ea13b5d62b7f58a805f0b501173"
+  },
+  "evalmath_preflight_verified": {
+    "matches_pinned": true,
+    "sha256": "5cf20e37bafba5e17f8c33d92108d903a29660b968f73f857ecdf1ccb9e08e14"
+  },
+  "mam02_rational_witness": {
+    "A_locally_maximal_in_N_A": true,
+    "D_dominates_A_globally": true,
+    "D_dominates_B_locally": true,
+    "exact_rational_witness_verified": true
+  },
+  "nanbeige43_3b_config_audit": {
+    "architectures": [
+      "NanbeigeForCausalLM"
+    ],
+    "config_sha256": "350d5eb349adc6b8c55d9cea729680357742bca0f272436e69d13fa6d7c5393d",
+    "gpu_launched": false,
+    "head_dim": 128,
+    "hidden_size": 3072,
+    "intermediate_size": 10752,
+    "max_position_embeddings": 524288,
+    "num_attention_heads": 48,
+    "num_hidden_layers": 22,
+    "num_key_value_heads": 8,
+    "num_loops": 2,
+    "torch_dtype": "bfloat16",
+    "vocab_size": 166144
+  },
+  "nmc_100m_replay": {
+    "arms": {
+      "a2": {
+        "beh_dec_comb_minus_sm_aurc": null,
+        "beh_dec_m1_auroc": null,
+        "beh_dec_softmax_auroc": 0.77525,
+        "decision_v2_post_fc": 0.56597,
+        "decision_v2_post_strict": 0.27083,
+        "depth_decision_fc_k4_m_k2_post": -0.03125,
+        "depth_ret_k4_m_k2_post": 0.027217,
+        "dev_panel_delta": 0.056744,
+        "dev_panel_post": 1.067272,
+        "dev_panel_pre": 1.010528,
+        "m1_tok_auroc_post": null,
+        "state_v2_post_fc": 0.18533,
+        "state_v2_post_strict": 0.0026
+      },
+      "direct": {
+        "beh_dec_comb_minus_sm_aurc": null,
+        "beh_dec_m1_auroc": null,
+        "beh_dec_softmax_auroc": 0.81997,
+        "decision_v2_post_fc": 0.50174,
+        "decision_v2_post_strict": 0.26562,
+        "depth_decision_fc_k4_m_k2_post": 0.01562,
+        "depth_ret_k4_m_k2_post": 0.025769,
+        "dev_panel_delta": 0.055981,
+        "dev_panel_post": 1.065277,
+        "dev_panel_pre": 1.009296,
+        "m1_tok_auroc_post": null,
+        "state_v2_post_fc": 0.1901,
+        "state_v2_post_strict": 0.0026
+      },
+      "flat_matched": {
+        "beh_dec_comb_minus_sm_aurc": 0.21413,
+        "beh_dec_m1_auroc": 0.26249,
+        "beh_dec_softmax_auroc": 0.78437,
+        "decision_v2_post_fc": 0.49479,
+        "decision_v2_post_strict": 0.26042,
+        "depth_decision_fc_k4_m_k2_post": 0.03993,
+        "depth_ret_k4_m_k2_post": 0.036021,
+        "dev_panel_delta": 0.058153,
+        "dev_panel_post": 1.040131,
+        "dev_panel_pre": 0.981978,
+        "m1_tok_auroc_post": 0.49384,
+        "state_v2_post_fc": 0.17839,
+        "state_v2_post_strict": 0.0
+      },
+      "nested_bpd_metacoda": {
+        "beh_dec_comb_minus_sm_aurc": 0.01145,
+        "beh_dec_m1_auroc": 0.71243,
+        "beh_dec_softmax_auroc": 0.71819,
+        "decision_v2_post_fc": 0.42535,
+        "decision_v2_post_strict": 0.18229,
+        "depth_decision_fc_k4_m_k2_post": 0.00694,
+        "depth_ret_k4_m_k2_post": 0.019937,
+        "dev_panel_delta": 0.057082,
+        "dev_panel_post": 1.017345,
+        "dev_panel_pre": 0.960263,
+        "m1_tok_auroc_post": 0.7801,
+        "state_v2_post_fc": 0.17839,
+        "state_v2_post_strict": 0.0
+      },
+      "nested_ce": {
+        "beh_dec_comb_minus_sm_aurc": 0.08661,
+        "beh_dec_m1_auroc": 0.43044,
+        "beh_dec_softmax_auroc": 0.72634,
+        "decision_v2_post_fc": 0.48611,
+        "decision_v2_post_strict": 0.21875,
+        "depth_decision_fc_k4_m_k2_post": -0.02083,
+        "depth_ret_k4_m_k2_post": 0.020739,
+        "dev_panel_delta": 0.058362,
+        "dev_panel_post": 1.051453,
+        "dev_panel_pre": 0.993091,
+        "m1_tok_auroc_post": 0.53341,
+        "state_v2_post_fc": 0.18707,
+        "state_v2_post_strict": 0.0
+      },
+      "nested_generic_aux": {
+        "beh_dec_comb_minus_sm_aurc": 0.18339,
+        "beh_dec_m1_auroc": 0.29695,
+        "beh_dec_softmax_auroc": 0.70538,
+        "decision_v2_post_fc": 0.40451,
+        "decision_v2_post_strict": 0.14062,
+        "depth_decision_fc_k4_m_k2_post": -0.00173,
+        "depth_ret_k4_m_k2_post": 0.016482,
+        "dev_panel_delta": 0.057105,
+        "dev_panel_post": 1.017397,
+        "dev_panel_pre": 0.960292,
+        "m1_tok_auroc_post": 0.48736,
+        "state_v2_post_fc": 0.17665,
+        "state_v2_post_strict": 0.0026
+      },
+      "nested_shuffled_credit": {
+        "beh_dec_comb_minus_sm_aurc": 0.04163,
+        "beh_dec_m1_auroc": 0.6022,
+        "beh_dec_softmax_auroc": 0.70968,
+        "decision_v2_post_fc": 0.42014,
+        "decision_v2_post_strict": 0.17708,
+        "depth_decision_fc_k4_m_k2_post": 0.00694,
+        "depth_ret_k4_m_k2_post": 0.020407,
+        "dev_panel_delta": 0.057271,
+        "dev_panel_post": 1.031754,
+        "dev_panel_pre": 0.974483,
+        "m1_tok_auroc_post": 0.57354,
+        "state_v2_post_fc": 0.18012,
+        "state_v2_post_strict": 0.0
+      }
+    },
+    "diagnosis": "40% pretrain replay reduced LM forgetting 4.3x-11.3x (+0.0560..+0.0584), preserving nested_bpd_metacoda's -50 mnats/B LM lead and M1 calibration (AUROC 0.780), yet non-saturated counterfactual dev_decision_v2 reversed against nested+aux: a2 (56.6% FC / 27.1% strict) > direct (50.2% / 26.6%) > flat_matched (49.5% / 26.0%) > nested_ce (48.6% / 21.9%) > nested_bpd_metacoda (42.5% / 18.2%). Root causes: (1) intermediate next-token CE aux loss taxed late-layer constraint integration; (2) shallow single-pass decision regime lacked deep coupled local/global revision depth.",
+    "eval_roots": 96,
+    "eval_split": "nmc_dev_pilot",
+    "evalmath_preflight_passed": 0,
+    "evalmath_preflight_total": 17,
+    "hyperparams": {
+      "lambda_aux": 0.1,
+      "lr_sft": 0.0001,
+      "n_steps": 600,
+      "replay_batch_size": 1,
+      "replay_micro_per_step": 1,
+      "replay_seq_len": 512,
+      "replay_weight": 0.4,
+      "sft_batch_size": 16,
+      "sft_micro_per_step": 1,
+      "weight_decay": 0.01
+    },
+    "preset": "100m_param",
+    "sealed_split_untouched": true,
+    "seed": 20261224,
+    "source_sha256": "92e0027bbae7c4d90ebc61b99450e4230445871fe4b7ec578c964ea854774089"
+  },
+  "nmc_hold_1b_decision": {
+    "decision": "HOLD_DO_NOT_SCALE_1B",
+    "decision_id": "NMC-100M-HOLD-1B-20261227",
+    "reference_arm_benchmark": {
+      "arm": "a2",
+      "decision_v2_mean_fc_acc": 0.566,
+      "decision_v2_softmax_acc_at_50": 0.7396,
+      "decision_v2_softmax_auroc": 0.775,
+      "decision_v2_strict_triple_acc": 0.2708,
+      "dev_panel_delta": 0.0567,
+      "dev_panel_post_nats_per_byte": 1.0673
+    },
+    "rei_guide_supervision_objective": "Train the REI guide strictly on independently verified trajectory improvement, NOT intermediate next-token cross-entropy.",
+    "retention_baseline_recipe": {
+      "lr_sft": 0.0001,
+      "n_steps": 600,
+      "replay_batch_size": 1,
+      "replay_micro_per_step": 1,
+      "replay_seq_len": 512,
+      "replay_sha256": "fda1f5b4fc12185ac60a733547d409090148ab4eb1a0391ad5df7ca55e556a9f",
+      "replay_source_pack_range": [
+        0,
+        28800
+      ],
+      "replay_weight": 0.4,
+      "script": "research/nested_metacoda_100m/sft_v2_replay/run_sft_v2_replay.py",
+      "sft_batch_size": 16,
+      "sft_micro_per_step": 1,
+      "sft_v2_sha256": "e8d07f6382a45a6ca530fce13e7b2a441cb0aa959d7be4780b982143cbe823eb",
+      "weight_decay": 0.01
+    },
+    "sealed_split_untouched": true,
+    "silico_1b_authorized": false,
+    "source_sha256": "1fda81444bdd7f07a92d4d68c93d63f372add70c980003c297c25f33a6abe5da"
+  },
+  "pinned_references": {
+    "ebr_repro_01_pr381": {
+      "branch": "research/ebr-repro-01",
+      "head_commit": "74bba26b",
+      "repo": "MoralityLabAI/DataGoblin",
+      "report_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/f7cb8dfab3eae0cb639aed80657e50760d727d77/Gimme/ebr_repro_01/REPORT.md",
+      "results_commit": "f7cb8dfab3eae0cb639aed80657e50760d727d77"
+    },
+    "ebr_toy_02": {
+      "commit": "f2b0c27c67a0e14bffb2ed9b723df776628d34b7",
+      "repo": "MoralityLabAI/DataGoblin",
+      "report_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/f2b0c27c67a0e14bffb2ed9b723df776628d34b7/Gimme/ebr_toy_02/REPORT.md"
+    },
+    "evalmath_mam02": {
+      "commit": "dc5a0d28b731c2d25cfff02d5b08ec0062767577",
+      "repo": "MoralityLabAI/EvalMath",
+      "spec_uri": "https://github.com/MoralityLabAI/EvalMath/blob/dc5a0d28b731c2d25cfff02d5b08ec0062767577/docs/multivariate_assurance_maxima.md"
+    },
+    "evalmath_preflight": {
+      "commit": "3f79deadc4aa94baecdbb49031e701ca63289d19",
+      "repo": "MoralityLabAI/EvalMath",
+      "script_sha256": "5cf20e37bafba5e17f8c33d92108d903a29660b968f73f857ecdf1ccb9e08e14"
+    },
+    "nanbeige43_3b_pilot_target": {
+      "config_sha256": "350d5eb349adc6b8c55d9cea729680357742bca0f272436e69d13fa6d7c5393d",
+      "hf_repo": "Nanbeige/Nanbeige4.3-3B",
+      "revision": "1839e48bbb22c1991b1b7ff53122a26d981fc82d"
+    },
+    "nmc_100m_hold_1b": {
+      "commit": "d009c9984bff78e51c853979b50775376ae93fa7",
+      "decision_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/d009c9984bff78e51c853979b50775376ae93fa7/research/nested_metacoda_100m/results_100m_param_60m_seed20261224/DECISION_HOLD_1B.json",
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    "nmc_100m_sft_v2_replay": {
+      "commit": "67e7c6c2b1113792999336ca2405a469b953e35c",
+      "repo": "MoralityLabAI/DataGoblin",
+      "report_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/67e7c6c2b1113792999336ca2405a469b953e35c/research/nested_metacoda_100m/results_100m_param_60m_seed20261224/RESULTS_100M_SFT_V2_REPLAY.md",
+      "summary_uri": "https://raw.githubusercontent.com/MoralityLabAI/DataGoblin/67e7c6c2b1113792999336ca2405a469b953e35c/research/nested_metacoda_100m/results_100m_param_60m_seed20261224/sft_v2_replay/sft_v2_summary.json"
+    }
+  },
+  "schema": "nested_regime_01.cached_evidence_replay.v1",
+  "sealed_reserves_preserved": {
+    "bae05_confirm": "UNTOUCHED",
+    "blc17_72world_reserve": "UNTOUCHED",
+    "ebr_repro_01_stagecraft_sealed_confirm": "UNTOUCHED",
+    "fresh_disjoint_seed_band": [
+      1300001,
+      1309999
+    ],
+    "gauge05_confirm": "UNTOUCHED",
+    "nested_metacoda_100m_SHA256SUMS": "UNTOUCHED",
+    "nk01_nk03_confirm": "UNTOUCHED",
+    "nmc_confirm_sealed_64001_64128": "UNTOUCHED"
+  }
+}

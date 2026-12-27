@@ -1,0 +1,117 @@
+{
+  "schema": "nested_regime_01.nanbeige43_pilot_config.v1",
+  "pilot_id": "NESTED-REGIME-01-NANBEIGE43-3B-PILOT",
+  "status": "PREP_ONLY_NOT_LAUNCHED",
+  "execution_guards": {
+    "nanbeige43_gpu_launched": false,
+    "gpu_vram_mib_used": 0,
+    "paid_compute_usd": 0.0,
+    "require_explicit_human_authorization": true,
+    "fail_closed_env_var": "NESTED_REGIME_01_AUTHORIZE_GPU"
+  },
+  "target_model": {
+    "hf_repo": "Nanbeige/Nanbeige4.3-3B",
+    "revision": "1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+    "config_sha256": "350d5eb349adc6b8c55d9cea729680357742bca0f272436e69d13fa6d7c5393d",
+    "architecture": "NanbeigeForCausalLM",
+    "num_physical_layers": 22,
+    "num_loops": 2,
+    "effective_depth_layers": 44,
+    "hidden_size": 3072,
+    "intermediate_size": 10752,
+    "num_attention_heads": 48,
+    "num_key_value_heads": 8,
+    "head_dim": 128,
+    "vocab_size": 166144,
+    "torch_dtype": "bfloat16",
+    "loop_boundary_hook": "NanbeigeModel.forward -> all_loop_outputs[loop_idx] (loop_idx in {0, 1})"
+  },
+  "replay_anchor_from_hold_1b": {
+    "pinned_source": "MoralityLabAI/DataGoblin@d009c9984bff78e51c853979b50775376ae93fa7:research/nested_metacoda_100m/results_100m_param_60m_seed20261224/DECISION_HOLD_1B.json",
+    "sft_v2_sha256": "e8d07f6382a45a6ca530fce13e7b2a441cb0aa959d7be4780b982143cbe823eb",
+    "replay_sha256": "fda1f5b4fc12185ac60a733547d409090148ab4eb1a0391ad5df7ca55e556a9f",
+    "replay_weight": 0.4,
+    "n_steps": 600,
+    "lr": 0.0001,
+    "weight_decay": 0.01,
+    "replay_seq_len": 512,
+    "sft_batch_size": 16,
+    "replay_batch_size": 1,
+    "intermediate_next_token_ce_weight": 0.0
+  },
+  "lora_and_transition_guide_recipe": {
+    "base_weights_frozen": true,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "gradient_checkpointing": true,
+    "precision": "bf16_qlora_or_bf16_lora",
+    "centipede_protocol": "centipede.verified_transition.v1",
+    "tau_margin": 0.25,
+    "lambda_verified_transition": 0.35,
+    "loop_0_supervision": "Verified local constraint states (s_0..s_2) & initial Act-0 ruling (h_0)",
+    "loop_1_supervision": "Verified global hypothesis revision transition (h_0 -> h_1 -> h_2) with anti-regression weight 2.0 and decoy-lock-in reversal penalty 1.6; preservation weight 0.25 to prevent intermediate over-commitment",
+    "target_regime_filter": "Compositional high-leverage regime cells only (L >= 2, G >= 1)"
+  },
+  "arms": [
+    {
+      "name": "nanbeige43_base_zero_shot",
+      "trainable": false,
+      "description": "Frozen Nanbeige4.3-3B base checkpoint reference."
+    },
+    {
+      "name": "nanbeige43_replay_ce",
+      "trainable": true,
+      "replay_weight": 0.4,
+      "lambda_verified_transition": 0.0,
+      "shuffle_transitions": false,
+      "description": "40% pretrain replay + terminal CE LoRA baseline."
+    },
+    {
+      "name": "nanbeige43_replay_verified_transition",
+      "trainable": true,
+      "replay_weight": 0.4,
+      "lambda_verified_transition": 0.35,
+      "shuffle_transitions": false,
+      "description": "40% pretrain replay + terminal CE + Centipede verified-transition guide across loop_idx 0 -> 1."
+    },
+    {
+      "name": "nanbeige43_replay_shuffled_transition",
+      "trainable": true,
+      "replay_weight": 0.4,
+      "lambda_verified_transition": 0.35,
+      "shuffle_transitions": true,
+      "description": "Matched-aux-budget placebo control with batch-shuffled verified-transition targets."
+    }
+  ],
+  "disjoint_pilot_seeds": {
+    "pilot_train_band": [1310001, 1312999],
+    "pilot_dev_band": [1313001, 1314999],
+    "overlap_with_nested_regime_01": 0,
+    "overlap_with_historical_sealed_reserves": 0
+  },
+  "vramorama_scheduling_budget": {
+    "vram_request": "14G",
+    "max_commit_pct": 92,
+    "guard_power_secs": 60,
+    "restart_max": 3,
+    "owner_label": "nested-regime-01-nb43",
+    "attached_supervision": true,
+    "allow_detach": false
+  },
+  "fail_closed_admission_gates": {
+    "cpu_dry_run_must_pass": true,
+    "regime_map_positive_compositional_preflight_must_pass": true,
+    "evalmath_retention_forgetting_ceiling_nats_per_byte": 0.08,
+    "require_explicit_human_signoff": true
+  }
+}

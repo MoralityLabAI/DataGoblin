@@ -1,0 +1,389 @@
+{
+  "architecture_and_budget_parity": {
+    "arms": [
+      "flat_ce",
+      "nested_ce",
+      "nested_transition_sup",
+      "flat_transition_sup",
+      "nested_shuffled_transition",
+      "output_only_baseline",
+      "exact_solver"
+    ],
+    "d_clause_hidden": 160,
+    "d_ff": 256,
+    "d_model": 48,
+    "k_inner": 3,
+    "k_outer": 3,
+    "output_only_block_visit_counts": {
+      "A": 1,
+      "B": 1,
+      "C": 1,
+      "P": 1
+    },
+    "output_only_total_visits": 4,
+    "param_parity_tolerance_pct": 0.0,
+    "physical_blocks": [
+      "P",
+      "A",
+      "B",
+      "C"
+    ],
+    "recurrent_block_visit_counts": {
+      "A": 9,
+      "B": 3,
+      "C": 1,
+      "P": 1
+    },
+    "recurrent_flop_parity_tolerance_pct": 0.0,
+    "recurrent_total_visits": 14,
+    "shared_seed_step0_weights_identical": true
+  },
+  "benchmark_spec": {
+    "axes": {
+      "G_global_hypothesis_revision_depth": [
+        0,
+        1,
+        2
+      ],
+      "L_local_constraint_depth": [
+        1,
+        2,
+        3
+      ],
+      "N_nuisance_rewrite_complexity": [
+        "low",
+        "high"
+      ]
+    },
+    "dev_roots_per_cell": 36,
+    "exact_oracle_lossless_roundtrip_required": true,
+    "fields_per_slot": 7,
+    "name": "Stagecraft-3D-Regime-v2",
+    "num_cells": 18,
+    "num_classes": 4,
+    "quad_variants_per_root": [
+      "orig",
+      "cf",
+      "rewrite",
+      "rewrite_cf"
+    ],
+    "sequence_slots": 14,
+    "total_dev_roots": 648,
+    "total_train_roots": 3960,
+    "train_roots_per_cell": 220
+  },
+  "cached_evidence_replay_sha256": "50710008cf288508e204445a3a6c2d58d4faa86451d48b2de487001939568391",
+  "cell_predictions": [
+    {
+      "G": 0,
+      "L": 1,
+      "N": "low",
+      "cell_id": "L1_G0_Nlow",
+      "expected_regime": "NULL_OR_NEGATIVE_NO_GLOBAL_REVISION",
+      "predicted_nested_ce_vs_flat_ce": "null_or_negative",
+      "predicted_nested_tsup_vs_flat_tsup": "null_or_flat_parity",
+      "predicted_nested_tsup_vs_nested_ce": "small_or_null",
+      "predicted_output_only_competitive": true,
+      "rationale": "G=0 requires zero cross-act global hypothesis revision (h_final = h_0 = s_0). Outer revision loops add no compositional leverage; flat and single-pass arms should match or dominate on cost-adjusted MAM-02."
+    },
+    {
+      "G": 0,
+      "L": 1,
+      "N": "high",
+      "cell_id": "L1_G0_Nhigh",
+      "expected_regime": "NULL_OR_NEGATIVE_NO_GLOBAL_REVISION",
+      "predicted_nested_ce_vs_flat_ce": "null_or_negative",
+      "predicted_nested_tsup_vs_flat_tsup": "null_or_flat_parity",
+      "predicted_nested_tsup_vs_nested_ce": "small_or_null",
+      "predicted_output_only_competitive": false,
+      "rationale": "G=0 requires zero cross-act global hypothesis revision (h_final = h_0 = s_0). Outer revision loops add no compositional leverage; flat and single-pass arms should match or dominate on cost-adjusted MAM-02."
+    },
+    {
+      "G": 1,
+      "L": 1,
+      "N": "low",
+      "cell_id": "L1_G1_Nlow",
+      "expected_regime": "TRANSITION_BOUNDARY_SHALLOW_LOCAL",
+      "predicted_nested_ce_vs_flat_ce": "null_or_negative",
+      "predicted_nested_tsup_vs_flat_tsup": "small_or_null",
+      "predicted_nested_tsup_vs_nested_ce": "positive_supervision_gain",
+      "predicted_output_only_competitive": false,
+      "rationale": "Single local hop (L=1) with one global revision (G=1): verified transition supervision should beat ordinary CE (reducing premature commitment to h_0), while flat_transition_sup may stay close to nested_transition_sup when N=low."
+    },
+    {
+      "G": 1,
+      "L": 1,
+      "N": "high",
+      "cell_id": "L1_G1_Nhigh",
+      "expected_regime": "TRANSITION_BOUNDARY_SHALLOW_LOCAL",
+      "predicted_nested_ce_vs_flat_ce": "null_or_negative",
+      "predicted_nested_tsup_vs_flat_tsup": "small_or_null",
+      "predicted_nested_tsup_vs_nested_ce": "positive_supervision_gain",
+      "predicted_output_only_competitive": false,
+      "rationale": "Single local hop (L=1) with one global revision (G=1): verified transition supervision should beat ordinary CE (reducing premature commitment to h_0), while flat_transition_sup may stay close to nested_transition_sup when N=low."
+    },
+    {
+      "G": 2,
+      "L": 1,
+      "N": "low",
+      "cell_id": "L1_G2_Nlow",
+      "expected_regime": "MODERATE_POSITIVE_OUTER_REVISION",
+      "predicted_nested_ce_vs_flat_ce": "null_or_negative",
+      "predicted_nested_tsup_vs_flat_tsup": "small_positive_or_parity_amplified_by_high_N",
+      "predicted_nested_tsup_vs_nested_ce": "large_positive_supervision_gain",
+      "predicted_output_only_competitive": false,
+      "rationale": "Shallow local depth (L=1) with two sequential global revisions (G=2): verified transition supervision is critical to escape h_0 and h_1 decoys; nesting advantage over flat_transition_sup should emerge mainly under N=high."
+    },
+    {
+      "G": 2,
+      "L": 1,
+      "N": "high",
+      "cell_id": "L1_G2_Nhigh",
+      "expected_regime": "MODERATE_POSITIVE_OUTER_REVISION",
+      "predicted_nested_ce_vs_flat_ce": "null_or_negative",
+      "predicted_nested_tsup_vs_flat_tsup": "small_positive_or_parity_amplified_by_high_N",
+      "predicted_nested_tsup_vs_nested_ce": "large_positive_supervision_gain",
+      "predicted_output_only_competitive": false,
+      "rationale": "Shallow local depth (L=1) with two sequential global revisions (G=2): verified transition supervision is critical to escape h_0 and h_1 decoys; nesting advantage over flat_transition_sup should emerge mainly under N=high."
+    },
+    {
+      "G": 0,
+      "L": 2,
+      "N": "low",
+      "cell_id": "L2_G0_Nlow",
+      "expected_regime": "NULL_OR_NEGATIVE_NO_GLOBAL_REVISION",
+      "predicted_nested_ce_vs_flat_ce": "null_or_negative",
+      "predicted_nested_tsup_vs_flat_tsup": "null_or_flat_parity",
+      "predicted_nested_tsup_vs_nested_ce": "small_or_null",
+      "predicted_output_only_competitive": false,
+      "rationale": "G=0 requires zero cross-act global hypothesis revision (h_final = h_0 = s_0). Outer revision loops add no compositional leverage; flat and single-pass arms should match or dominate on cost-adjusted MAM-02."
+    },
+    {
+      "G": 0,
+      "L": 2,
+      "N": "high",
+      "cell_id": "L2_G0_Nhigh",
+      "expected_regime": "NULL_OR_NEGATIVE_NO_GLOBAL_REVISION",
+      "predicted_nested_ce_vs_flat_ce": "null_or_negative",
+      "predicted_nested_tsup_vs_flat_tsup": "null_or_flat_parity",
+      "predicted_nested_tsup_vs_nested_ce": "small_or_null",
+      "predicted_output_only_competitive": false,
+      "rationale": "G=0 requires zero cross-act global hypothesis revision (h_final = h_0 = s_0). Outer revision loops add no compositional leverage; flat and single-pass arms should match or dominate on cost-adjusted MAM-02."
+    },
+    {
+      "G": 1,
+      "L": 2,
+      "N": "low",
+      "cell_id": "L2_G1_Nlow",
+      "expected_regime": "MODERATE_POSITIVE_COMPOSITIONAL",
+      "predicted_nested_ce_vs_flat_ce": "null_or_negative",
+      "predicted_nested_tsup_vs_flat_tsup": "nested_transition_sup_beats_flat_transition_sup",
+      "predicted_nested_tsup_vs_nested_ce": "large_positive_supervision_gain",
+      "predicted_output_only_competitive": false,
+      "rationale": "Coupled L=2-hop inner local resolution interleaved with G=1 sequential outer global revisions (N=low): nested (A^3 B)^3 aligns stationary block A purely to local hops (9/9) and block B purely to outer revisions (3/3), avoiding flat A^9 B^3 role interference while verified transition supervision prevents ordinary-CE credit-assignment collapse and Act-0 decoy lock-in."
+    },
+    {
+      "G": 1,
+      "L": 2,
+      "N": "high",
+      "cell_id": "L2_G1_Nhigh",
+      "expected_regime": "MODERATE_POSITIVE_COMPOSITIONAL",
+      "predicted_nested_ce_vs_flat_ce": "null_or_negative",
+      "predicted_nested_tsup_vs_flat_tsup": "nested_transition_sup_beats_flat_transition_sup",
+      "predicted_nested_tsup_vs_nested_ce": "large_positive_supervision_gain",
+      "predicted_output_only_competitive": false,
+      "rationale": "Coupled L=2-hop inner local resolution interleaved with G=1 sequential outer global revisions (N=high): nested (A^3 B)^3 aligns stationary block A purely to local hops (9/9) and block B purely to outer revisions (3/3), avoiding flat A^9 B^3 role interference while verified transition supervision prevents ordinary-CE credit-assignment collapse and Act-0 decoy lock-in."
+    },
+    {
+      "G": 2,
+      "L": 2,
+      "N": "low",
+      "cell_id": "L2_G2_Nlow",
+      "expected_regime": "POSITIVE_COMPOSITIONAL_NESTING",
+      "predicted_nested_ce_vs_flat_ce": "null_or_negative",
+      "predicted_nested_tsup_vs_flat_tsup": "nested_transition_sup_beats_flat_transition_sup",
+      "predicted_nested_tsup_vs_nested_ce": "large_positive_supervision_gain",
+      "predicted_output_only_competitive": false,
+      "rationale": "Coupled L=2-hop inner local resolution interleaved with G=2 sequential outer global revisions (N=low): nested (A^3 B)^3 aligns stationary block A purely to local hops (9/9) and block B purely to outer revisions (3/3), avoiding flat A^9 B^3 role interference while verified transition supervision prevents ordinary-CE credit-assignment collapse and Act-0 decoy lock-in."
+    },
+    {
+      "G": 2,
+      "L": 2,
+      "N": "high",
+      "cell_id": "L2_G2_Nhigh",
+      "expected_regime": "POSITIVE_COMPOSITIONAL_NESTING",
+      "predicted_nested_ce_vs_flat_ce": "null_or_negative",
+      "predicted_nested_tsup_vs_flat_tsup": "nested_transition_sup_beats_flat_transition_sup",
+      "predicted_nested_tsup_vs_nested_ce": "large_positive_supervision_gain",
+      "predicted_output_only_competitive": false,
+      "rationale": "Coupled L=2-hop inner local resolution interleaved with G=2 sequential outer global revisions (N=high): nested (A^3 B)^3 aligns stationary block A purely to local hops (9/9) and block B purely to outer revisions (3/3), avoiding flat A^9 B^3 role interference while verified transition supervision prevents ordinary-CE credit-assignment collapse and Act-0 decoy lock-in."
+    },
+    {
+      "G": 0,
+      "L": 3,
+      "N": "low",
+      "cell_id": "L3_G0_Nlow",
+      "expected_regime": "NULL_OR_NEGATIVE_NO_GLOBAL_REVISION",
+      "predicted_nested_ce_vs_flat_ce": "null_or_negative",
+      "predicted_nested_tsup_vs_flat_tsup": "null_or_flat_parity",
+      "predicted_nested_tsup_vs_nested_ce": "small_or_null",
+      "predicted_output_only_competitive": false,
+      "rationale": "G=0 requires zero cross-act global hypothesis revision (h_final = h_0 = s_0). Outer revision loops add no compositional leverage; flat and single-pass arms should match or dominate on cost-adjusted MAM-02."
+    },
+    {
+      "G": 0,
+      "L": 3,
+      "N": "high",
+      "cell_id": "L3_G0_Nhigh",
+      "expected_regime": "NULL_OR_NEGATIVE_NO_GLOBAL_REVISION",
+      "predicted_nested_ce_vs_flat_ce": "null_or_negative",
+      "predicted_nested_tsup_vs_flat_tsup": "null_or_flat_parity",
+      "predicted_nested_tsup_vs_nested_ce": "small_or_null",
+      "predicted_output_only_competitive": false,
+      "rationale": "G=0 requires zero cross-act global hypothesis revision (h_final = h_0 = s_0). Outer revision loops add no compositional leverage; flat and single-pass arms should match or dominate on cost-adjusted MAM-02."
+    },
+    {
+      "G": 1,
+      "L": 3,
+      "N": "low",
+      "cell_id": "L3_G1_Nlow",
+      "expected_regime": "MODERATE_POSITIVE_COMPOSITIONAL",
+      "predicted_nested_ce_vs_flat_ce": "null_or_negative",
+      "predicted_nested_tsup_vs_flat_tsup": "nested_transition_sup_beats_flat_transition_sup",
+      "predicted_nested_tsup_vs_nested_ce": "large_positive_supervision_gain",
+      "predicted_output_only_competitive": false,
+      "rationale": "Coupled L=3-hop inner local resolution interleaved with G=1 sequential outer global revisions (N=low): nested (A^3 B)^3 aligns stationary block A purely to local hops (9/9) and block B purely to outer revisions (3/3), avoiding flat A^9 B^3 role interference while verified transition supervision prevents ordinary-CE credit-assignment collapse and Act-0 decoy lock-in."
+    },
+    {
+      "G": 1,
+      "L": 3,
+      "N": "high",
+      "cell_id": "L3_G1_Nhigh",
+      "expected_regime": "POSITIVE_COMPOSITIONAL_NESTING",
+      "predicted_nested_ce_vs_flat_ce": "null_or_negative",
+      "predicted_nested_tsup_vs_flat_tsup": "nested_transition_sup_beats_flat_transition_sup",
+      "predicted_nested_tsup_vs_nested_ce": "large_positive_supervision_gain",
+      "predicted_output_only_competitive": false,
+      "rationale": "Coupled L=3-hop inner local resolution interleaved with G=1 sequential outer global revisions (N=high): nested (A^3 B)^3 aligns stationary block A purely to local hops (9/9) and block B purely to outer revisions (3/3), avoiding flat A^9 B^3 role interference while verified transition supervision prevents ordinary-CE credit-assignment collapse and Act-0 decoy lock-in."
+    },
+    {
+      "G": 2,
+      "L": 3,
+      "N": "low",
+      "cell_id": "L3_G2_Nlow",
+      "expected_regime": "STRONG_POSITIVE_DEEP_COMPOSITIONAL",
+      "predicted_nested_ce_vs_flat_ce": "null_or_negative",
+      "predicted_nested_tsup_vs_flat_tsup": "nested_transition_sup_beats_flat_transition_sup",
+      "predicted_nested_tsup_vs_nested_ce": "large_positive_supervision_gain",
+      "predicted_output_only_competitive": false,
+      "rationale": "Coupled L=3-hop inner local resolution interleaved with G=2 sequential outer global revisions (N=low): nested (A^3 B)^3 aligns stationary block A purely to local hops (9/9) and block B purely to outer revisions (3/3), avoiding flat A^9 B^3 role interference while verified transition supervision prevents ordinary-CE credit-assignment collapse and Act-0 decoy lock-in."
+    },
+    {
+      "G": 2,
+      "L": 3,
+      "N": "high",
+      "cell_id": "L3_G2_Nhigh",
+      "expected_regime": "STRONG_POSITIVE_DEEP_COMPOSITIONAL",
+      "predicted_nested_ce_vs_flat_ce": "null_or_negative",
+      "predicted_nested_tsup_vs_flat_tsup": "nested_transition_sup_beats_flat_transition_sup",
+      "predicted_nested_tsup_vs_nested_ce": "large_positive_supervision_gain",
+      "predicted_output_only_competitive": false,
+      "rationale": "Coupled L=3-hop inner local resolution interleaved with G=2 sequential outer global revisions (N=high): nested (A^3 B)^3 aligns stationary block A purely to local hops (9/9) and block B purely to outer revisions (3/3), avoiding flat A^9 B^3 role interference while verified transition supervision prevents ordinary-CE credit-assignment collapse and Act-0 decoy lock-in."
+    }
+  ],
+  "centipede_verified_transition_protocol": {
+    "margin_threshold_tau": 0.25,
+    "never_infer_intermediate_from_terminal": true,
+    "non_compensatory_metrics": [
+      "information_retention (PRESERVATION rate & rewrite invariance / 1 - rewrite_drift)",
+      "actual_semantic_progress (local_resolution_rate, global_revision_resolution_rate, net RESOLUTION - REGRESSION, counterfactual_flip_acc, quad_exact_acc)",
+      "premature_convergence (early |margin| >= tau commitment to VERIFIED_WRONG that fails to revise at outer passes)"
+    ],
+    "schema": "centipede.verified_transition.v1",
+    "states": [
+      "VERIFIED_OK",
+      "VERIFIED_WRONG",
+      "UNCERTAIN"
+    ],
+    "transitions": [
+      "RESOLUTION",
+      "PRESERVATION",
+      "REGRESSION",
+      "UNKNOWN"
+    ]
+  },
+  "compute_envelope": {
+    "device": "cpu_only",
+    "gpu_vram_mib_limit": 0,
+    "nanbeige43_gpu_launched": false,
+    "paid_compute_usd": 0.0,
+    "torch_cuda_initialized_must_be": false
+  },
+  "disjoint_seed_bands": {
+    "dev_regime_map_roots": [
+      1306801,
+      1307999
+    ],
+    "model_init_seeds": [
+      13001,
+      13002,
+      13003
+    ],
+    "overlap_with_historical_sealed_reserves": 0,
+    "sealed_confirm_reserved_unopened": [
+      1308001,
+      1309999
+    ],
+    "train_roots": [
+      1300001,
+      1305999
+    ],
+    "v1_calibration_note": "v1 24-slot raw permutation-table Transformer sat at the 25% random chance floor across all 12 G>=1 cells for every neural arm; v2 switches to non-abelian D_4 operator tokens + invertible surface dialect/decoy nuisance on a fresh untouched dev seed band [1306801..1307999]."
+  },
+  "experiment_id": "NESTED-REGIME-01",
+  "frozen_before_benchmark_execution": true,
+  "frozen_utc": "2026-12-27T15:43:09Z",
+  "preregistration_sha256": "2ee0a4f40ebfbae5828e298502d62feb09ecd25c16e094d2ce07a95fb46aad5f",
+  "primary_preregistered_hypotheses": [
+    {
+      "contrast": "nested_transition_sup - flat_transition_sup",
+      "id": "H1_CONDITIONAL_NESTING_UNDER_VERIFIED_TRANSITIONS",
+      "prediction": "Strictly positive quad_exact_acc and global_revision_resolution_rate lift, strongest at (L=3, G=2, N=high).",
+      "region": "Compositional Deep Region (L >= 2, G >= 1; N=288 dev roots) and Peak Corner (L=3, G=2; N=72 dev roots)"
+    },
+    {
+      "contrast": "nested_transition_sup - nested_ce",
+      "id": "H2_VERIFIED_TRANSITION_VS_ORDINARY_CE",
+      "prediction": "Large positive lift in quad_exact_acc and counterfactual_flip_acc, plus large drop in premature_convergence.",
+      "region": "Compositional Deep Region (L >= 2, G >= 1; N=288 dev roots)"
+    },
+    {
+      "contrast": "nested_transition_sup - nested_shuffled_transition",
+      "id": "H3_PLACEBO_SHUFFLED_TRANSITION_CONTROL",
+      "prediction": "Large positive lift; shuffled transitions at equal aux budget do not rescue nested_ce.",
+      "region": "Compositional Deep Region (L >= 2, G >= 1; N=288 dev roots)"
+    },
+    {
+      "contrast": "nested_transition_sup - flat_transition_sup AND nested_ce - flat_ce",
+      "id": "H4_NEGATIVE_REGION_NO_GLOBAL_REVISION",
+      "prediction": "Null or negative region: nesting offers no meaningful advantage when G=0; output_only_baseline stays competitive at L=1, G=0, N=low.",
+      "region": "Zero-Revision Shallow Region (G = 0; N=216 dev roots)"
+    },
+    {
+      "contrast": "nested_ce - flat_ce",
+      "id": "H5_NEGATIVE_REGION_ORDINARY_CE_REPRODUCES_100M_AND_EBR",
+      "prediction": "Null or negative region: ordinary terminal CE alone fails to unlock nesting and exhibits high premature convergence on G >= 1.",
+      "region": "All 18 cells (N=648 dev roots) and Compositional Deep Region (N=288 dev roots)"
+    },
+    {
+      "axes": [
+        "verified_quad_utility",
+        "assurance_rewrite_and_non_premature",
+        "neg_complete_cost_ms"
+      ],
+      "id": "H6_MAM02_3D_FRONTIER",
+      "prediction": "exact_solver certified-dominates globally; on the neural-only frontier, nested_transition_sup dominates nested_ce, flat_ce, and nested_shuffled_transition in compositional cells while output_only_baseline remains nondominated on -cost."
+    }
+  ],
+  "schema": "nested_regime_01.preregistration.v1"
+}
