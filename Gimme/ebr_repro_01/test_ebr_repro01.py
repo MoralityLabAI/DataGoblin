@@ -24,6 +24,7 @@ EXPECTED_SUDOKU_CKPT_SHA256 = "541e57489d8239e36f4124ab63e6ce1ca73322d352e64e8b5
 EXPECTED_SILICO_PHASE_A_MERGED_SHA256 = "5653b19bdd3de980439bf37ca0edb4a0375b5a48cdb78adbd5ae486517585f36"
 EXPECTED_SILICO_PHASE_B_MERGED_SHA256 = "000bceef7956a321b2d868818365210168461dfe2d5c3fdb0626eb55b82fb718"
 EXPECTED_SILICO_FINAL_MANIFEST_SHA256 = "fa3a9549e84ba7205f6af6eb1df570e5881574490191997d38dc5988baa396de"
+EXPECTED_SILICO_DATASET_MANIFEST_SHA256 = "7ef69abab68a5a968f22229b2a7f2e8cf38306d7ff8eafc76d18cc863983e1ee"
 
 
 def _git_blob_sha1(path: Path) -> str:
@@ -188,6 +189,17 @@ class TestEBRRepro01(unittest.TestCase):
             self.assertEqual(len(doc["checkpoints"]), 12)
             self.assertEqual(len(doc["results"]["phase_a"]["shards"]), 16)
             self.assertEqual(len(doc["results"]["phase_b"]["shards"]), 16)
+
+        pb_ds = EXP_DIR / "receipts" / "phase_b" / "silico_dataset_publish_manifest.json"
+        if pb_ds.is_file():
+            self.assertEqual(
+                hashlib.sha256(pb_ds.read_bytes()).hexdigest(), EXPECTED_SILICO_DATASET_MANIFEST_SHA256
+            )
+            doc = json.loads(pb_ds.read_text(encoding="utf-8"))
+            self.assertEqual(doc["verified_file_count"], 13)
+            self.assertEqual(doc["checkpoint_count_preserved"], 12)
+            self.assertEqual(doc["source_receipt"]["metadata"]["train"]["total_samples"], 1001000)
+            self.assertEqual(doc["source_receipt"]["metadata"]["test"]["total_samples"], 422786)
 
         pc_pre = EXP_DIR / "receipts" / "phase_c" / "phase_c_preregistration.json"
         if pc_pre.is_file():
