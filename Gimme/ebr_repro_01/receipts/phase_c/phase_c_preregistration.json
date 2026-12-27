@@ -1,0 +1,153 @@
+{
+  "build_wall_seconds": 34.73,
+  "dataset_manifest_files": {
+    "stagecraft_dev.json": {
+      "bytes": 5101583,
+      "sha256": "38635d0c2cdcb4aa19547948f3932489b237febf4f1b44ad25b1334eebc1421f"
+    },
+    "stagecraft_sealed_confirm.json": {
+      "bytes": 5112805,
+      "opened": false,
+      "sealed": true,
+      "sha256": "839c109c4ad41ccf4572741fc8c9bc1e1228f02ae447b56c7295a72bd4417c9b"
+    },
+    "stagecraft_train.json": {
+      "bytes": 40007713,
+      "sha256": "f1421cdeb0a61cd8a750a08b9e13dbfa5e820ec6e27ab73bfea8164ba13d5525"
+    }
+  },
+  "dataset_summary": {
+    "all_splits_fingerprint_disjoint": true,
+    "depth_tiers": [
+      "D1_G6_T3_K4",
+      "D2_G8_T4_K4",
+      "D3_G10_T5_K4"
+    ],
+    "dev_roots": 72,
+    "sealed_confirm_roots": 72,
+    "seed_bands": {
+      "dev": [
+        800000,
+        899999
+      ],
+      "sealed_confirm": [
+        900000,
+        999999
+      ],
+      "train": [
+        700000,
+        799999
+      ]
+    },
+    "total_unique_fingerprints": 1728,
+    "train_roots": 720
+  },
+  "hrm_dataset_stats": {
+    "dev_hrm": {
+      "blank_identifier_id": 0,
+      "ignore_label_id": 0,
+      "mean_puzzle_examples": 1.0,
+      "num_puzzle_identifiers": 1,
+      "pad_id": 0,
+      "seq_len": 192,
+      "sets": [
+        "all"
+      ],
+      "total_groups": 288,
+      "total_puzzles": 288,
+      "total_samples": 288,
+      "vocab_size": 64
+    },
+    "train": {
+      "blank_identifier_id": 0,
+      "ignore_label_id": 0,
+      "mean_puzzle_examples": 4.384722222222222,
+      "num_puzzle_identifiers": 1,
+      "pad_id": 0,
+      "seq_len": 192,
+      "sets": [
+        "all"
+      ],
+      "total_groups": 1440,
+      "total_puzzles": 5760,
+      "total_samples": 25256,
+      "vocab_size": 64
+    }
+  },
+  "integrity_audits": {
+    "alias_overlap_with_blc24": 0,
+    "blc17_sealed_reserve_check": {
+      "checked": true,
+      "evaluated": false,
+      "intact": true,
+      "record_count": 72
+    },
+    "g6_exhaustive_bruteforce_certified": 576,
+    "lossless_board_roundtrip_checked": 1728,
+    "mam02_rational_witness": {
+      "A_locally_maximal_in_N_A": true,
+      "D_dominates_A_globally": true,
+      "D_dominates_B_locally": true,
+      "exact_rational_witness_verified": true
+    },
+    "two_genre_strict_narrative_roundtrip_checked": 3456,
+    "witness_overlap_with_blc24": 0
+  },
+  "preregistered_sealed_confirm_gate": {
+    "alpha": "0.05",
+    "planned_comparisons": 4,
+    "rule": "Open fresh stagecraft_sealed_confirm.json ONCE if and only if on dev (N=72 independent roots, Stage 1 Compiled Symbolic State), ebr_native OR ebr_progress_sup achieves mean paired verified solve gain > +0.05 over recurrent_transformer (two-sided exact sign p < 0.05) AND unmodified pinned evalmath_preflight.py --strict --report returns statistical_gate == READY_FOR_REVIEW. Otherwise keep fresh sealed_confirm strictly UNOPENED (opened: false) and issue HOLD.",
+    "scientific_min_effect": "0.05",
+    "target_effect": "0.10"
+  },
+  "preregistration_sha256": "ac1d9f1400020930c813e1c4185fd19af7e45c06b820122e7a7fe882642d0003",
+  "schema": "ebr_repro_01.phase_c_preregistration.v1",
+  "status": "FROZEN_BEFORE_TRAINING_AND_DEV_EVAL",
+  "timestamp_utc": "2026-12-26T03:01:45.727421+00:00",
+  "training_protocol": {
+    "batch_size": 128,
+    "cycles": 15,
+    "ema_rate": 0.999,
+    "eval_breadth_N": 8,
+    "eval_depth_segments": 16,
+    "expansion": 4.0,
+    "flops_matched_step_plan": {
+      "ebr_ablated": {
+        "flops_per_step": 6668804947968.0,
+        "rel_diff_vs_ebr_native": 6.097560975609756e-05,
+        "steps": 2139,
+        "total_train_flops": 1.4264573783703552e+16
+      },
+      "ebr_native": {
+        "flops_per_step": 11887869689856.0,
+        "rel_diff_vs_ebr_native": 0.0,
+        "steps": 1200,
+        "total_train_flops": 1.42654436278272e+16
+      },
+      "ebr_progress_sup": {
+        "flops_per_step": 12177817731072.0,
+        "rel_diff_vs_ebr_native": 0.00036585365853658537,
+        "steps": 1171,
+        "total_train_flops": 1.4260224563085312e+16
+      },
+      "recurrent_transformer": {
+        "flops_per_step": 2222934982656.0,
+        "rel_diff_vs_ebr_native": 6.097560975609756e-05,
+        "steps": 6417,
+        "total_train_flops": 1.4264573783703552e+16
+      }
+    },
+    "grad_cycles": 5,
+    "halt_max_steps": 4,
+    "hidden_size": 256,
+    "lr": 0.0003,
+    "num_heads": 4,
+    "num_layers": 2,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "weight_decay": 0.05
+  }
+}
