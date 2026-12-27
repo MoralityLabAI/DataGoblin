@@ -1,0 +1,722 @@
+{
+  "schema": "bg_step0_repl.summary.v1",
+  "experiment_id": "BG-STEP0-REPL-01",
+  "scale_disclosure": {
+    "hidden_size": 512,
+    "intermediate_size": 2240,
+    "num_attention_heads": 8,
+    "num_key_value_heads": 2,
+    "physical_blocks": 14,
+    "executed_visits": 24,
+    "train_positions": 9803776,
+    "train_active_labels": 4731914,
+    "note": "Scaled-width step-0 replication (d=512, ~82.5M unique params, 10M-token mix). Not a full 1B/100M rerun."
+  },
+  "completed_runs": 2,
+  "target_runs": 6,
+  "contrasts": {
+    "raw_a2_minus_direct": {
+      "val_10m_nB": {
+        "n": 1,
+        "mean": 0.04013,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "dp_nB": {
+        "n": 1,
+        "mean": 0.03597,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "ret_cd_nB": {
+        "n": 1,
+        "mean": 0.02854,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "blimp": {
+        "n": 1,
+        "mean": -0.01,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "proc_fc": {
+        "n": 1,
+        "mean": -0.01562,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "dev_gb_triple": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "shift_k1_dp": {
+        "n": 1,
+        "mean": 0.02925,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "shift_k2_dp": {
+        "n": 1,
+        "mean": 0.03597,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "shift_k3_dp": {
+        "n": 1,
+        "mean": 0.03939,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      }
+    },
+    "traj_all_minus_uniform__direct": {
+      "em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "schema": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "fc_acc": {
+        "n": 1,
+        "mean": -0.00446,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "dec_nll": {
+        "n": 1,
+        "mean": 0.00184,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "margin": {
+        "n": 1,
+        "mean": -0.00054,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "strict_json_em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "dep_graph_em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "state_em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "stale_em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "alloc_em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "val_10m_nB": {
+        "n": 1,
+        "mean": -0.01172,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "dp_nB": {
+        "n": 1,
+        "mean": -0.0147,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "ret_cd_nB": {
+        "n": 1,
+        "mean": -0.0114,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "blimp": {
+        "n": 1,
+        "mean": -0.01,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "proc_fc": {
+        "n": 1,
+        "mean": 0.00391,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "dev_gb_triple": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "fg_cos": {
+        "n": 1,
+        "mean": 0.07993,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      }
+    },
+    "traj_all_minus_uniform__a2": {
+      "em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "schema": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "fc_acc": {
+        "n": 1,
+        "mean": 0.00223,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "dec_nll": {
+        "n": 1,
+        "mean": -0.00055,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "margin": {
+        "n": 1,
+        "mean": -0.00014,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "strict_json_em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "dep_graph_em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "state_em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "stale_em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "alloc_em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "val_10m_nB": {
+        "n": 1,
+        "mean": -0.01291,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "dp_nB": {
+        "n": 1,
+        "mean": -0.01704,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "ret_cd_nB": {
+        "n": 1,
+        "mean": -0.01679,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "blimp": {
+        "n": 1,
+        "mean": -0.00334,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "proc_fc": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "dev_gb_triple": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "fg_cos": {
+        "n": 1,
+        "mean": 0.01053,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      }
+    },
+    "a2_minus_direct__uniform_base": {
+      "em": {
+        "n": 1,
+        "mean": 0.00223,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "schema": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "fc_acc": {
+        "n": 1,
+        "mean": -0.03571,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "dec_nll": {
+        "n": 1,
+        "mean": 0.02128,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "margin": {
+        "n": 1,
+        "mean": -0.00683,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "strict_json_em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "dep_graph_em": {
+        "n": 1,
+        "mean": 0.01563,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "state_em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "stale_em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "alloc_em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "val_10m_nB": {
+        "n": 1,
+        "mean": 0.08001,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "dp_nB": {
+        "n": 1,
+        "mean": 0.066,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "ret_cd_nB": {
+        "n": 1,
+        "mean": 0.05398,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "blimp": {
+        "n": 1,
+        "mean": -0.00666,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "proc_fc": {
+        "n": 1,
+        "mean": 0.02344,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "dev_gb_triple": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "fg_cos": {
+        "n": 1,
+        "mean": 0.08917,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      }
+    },
+    "a2_minus_direct__traj_all": {
+      "em": {
+        "n": 1,
+        "mean": 0.00223,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "schema": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "fc_acc": {
+        "n": 1,
+        "mean": -0.02902,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "dec_nll": {
+        "n": 1,
+        "mean": 0.0189,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "margin": {
+        "n": 1,
+        "mean": -0.00643,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 1,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "strict_json_em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "dep_graph_em": {
+        "n": 1,
+        "mean": 0.01563,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "state_em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "stale_em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "alloc_em": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "val_10m_nB": {
+        "n": 1,
+        "mean": 0.07881,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "dp_nB": {
+        "n": 1,
+        "mean": 0.06366,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "ret_cd_nB": {
+        "n": 1,
+        "mean": 0.04859,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "blimp": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "proc_fc": {
+        "n": 1,
+        "mean": 0.01953,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      },
+      "dev_gb_triple": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "wins_pos": 0,
+        "wins_neg": 0,
+        "ties": 1,
+        "p_two_sided": null
+      },
+      "fg_cos": {
+        "n": 1,
+        "mean": 0.01977,
+        "std": 0.0,
+        "wins_pos": 1,
+        "wins_neg": 0,
+        "ties": 0,
+        "p_two_sided": null
+      }
+    }
+  }
+}

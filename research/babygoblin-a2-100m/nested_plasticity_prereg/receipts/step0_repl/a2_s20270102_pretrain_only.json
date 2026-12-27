@@ -1,0 +1,340 @@
+{
+  "arch": "a2",
+  "seed": 20270102,
+  "visit_distances": [
+    5
+  ],
+  "steps": 149,
+  "eff_batch_packs": 32,
+  "eff_batch_tokens": 65536,
+  "packed_positions": 9764864,
+  "active_labels": 4712934,
+  "perm_sha256": "7b427ee48bfaa754c0eca08e603f79f4298f7fcae5e825cd7b92e5a2df73d4ce",
+  "lr": 0.0006,
+  "min_lr_frac": 0.1,
+  "warmup_steps": 7,
+  "weight_decay": 0.1,
+  "train_wall_s": 885.08,
+  "positions_per_s": 11032.7,
+  "peak_alloc_gb": 1.87,
+  "peak_reserved_with_eval_gb": 5.295,
+  "loss_curve": [
+    {
+      "step": 0,
+      "val_nll": 10.894962,
+      "val_nats_per_byte": 2.907986
+    },
+    {
+      "step": 1,
+      "train_nll": 10.89206,
+      "lr": 8.571e-05
+    },
+    {
+      "step": 25,
+      "train_nll": 6.51987,
+      "lr": 0.00057887
+    },
+    {
+      "step": 50,
+      "train_nll": 5.02667,
+      "lr": 0.00048676
+    },
+    {
+      "step": 74,
+      "val_nll": 5.292945,
+      "val_nats_per_byte": 1.412746
+    },
+    {
+      "step": 75,
+      "train_nll": 4.78916,
+      "lr": 0.00034791
+    },
+    {
+      "step": 100,
+      "train_nll": 4.99342,
+      "lr": 0.00020371
+    },
+    {
+      "step": 125,
+      "train_nll": 5.14092,
+      "lr": 9.718e-05
+    },
+    {
+      "step": 149,
+      "train_nll": 4.86703,
+      "lr": 6e-05
+    }
+  ],
+  "raw_eval": {
+    "val_10m_mix": {
+      "packs": 95,
+      "sup_tokens": 94056,
+      "utf8_target_bytes": 352387,
+      "nll_nats": 4.859329,
+      "nats_per_byte": 1.297009,
+      "ppl": 128.9377
+    },
+    "retention_cooldown": {
+      "present": true,
+      "packs": 16,
+      "sup_tokens": 32700,
+      "utf8_target_bytes": 142550,
+      "nll_nats": 7.230475,
+      "nats_per_byte": 1.658622,
+      "ppl": 1380.8783
+    },
+    "retention_dev_panel": {
+      "present": true,
+      "overall_nll_nats": 6.645057,
+      "overall_nats_per_byte": 1.856734,
+      "total_labels": 56613,
+      "total_utf8_target_bytes": 202612,
+      "per_lane": {
+        "code_tests": {
+          "records": 24,
+          "labels": 5778,
+          "utf8_target_bytes": 18218,
+          "nll_nats": 7.918507,
+          "nats_per_byte": 2.511424
+        },
+        "educational_reference": {
+          "records": 24,
+          "labels": 20789,
+          "utf8_target_bytes": 81451,
+          "nll_nats": 6.317713,
+          "nats_per_byte": 1.61249
+        },
+        "informal_math": {
+          "records": 24,
+          "labels": 23037,
+          "utf8_target_bytes": 69849,
+          "nll_nats": 6.415987,
+          "nats_per_byte": 2.116066
+        },
+        "scientific_papers": {
+          "records": 24,
+          "labels": 7009,
+          "utf8_target_bytes": 33094,
+          "nll_nats": 7.319086,
+          "nats_per_byte": 1.550114
+        }
+      }
+    },
+    "babylm": {
+      "present": true,
+      "blimp": {
+        "n_pairs": 600,
+        "acc": 0.58833,
+        "margin_nats": 0.09332,
+        "by_group": {
+          "anaphor_gender_agreement": {
+            "n": 40,
+            "acc": 0.2,
+            "margin": -0.1679
+          },
+          "anaphor_number_agreement": {
+            "n": 40,
+            "acc": 0.5,
+            "margin": -0.0098
+          },
+          "determiner_noun_agreement_1": {
+            "n": 40,
+            "acc": 0.425,
+            "margin": -0.0189
+          },
+          "distractor_agreement_relational_noun": {
+            "n": 40,
+            "acc": 0.575,
+            "margin": 0.021
+          },
+          "distractor_agreement_relative_clause": {
+            "n": 40,
+            "acc": 0.475,
+            "margin": -0.0111
+          },
+          "drop_argument": {
+            "n": 40,
+            "acc": 0.725,
+            "margin": 0.2681
+          },
+          "existential_there_quantifiers_1": {
+            "n": 40,
+            "acc": 0.625,
+            "margin": 0.1015
+          },
+          "inchoative": {
+            "n": 40,
+            "acc": 0.375,
+            "margin": -0.1248
+          },
+          "irregular_plural_subject_verb_agreement_1": {
+            "n": 40,
+            "acc": 0.625,
+            "margin": 0.0011
+          },
+          "passive_1": {
+            "n": 40,
+            "acc": 0.525,
+            "margin": 0.0749
+          },
+          "principle_A_case_1": {
+            "n": 40,
+            "acc": 1.0,
+            "margin": 0.3502
+          },
+          "regular_plural_subject_verb_agreement_1": {
+            "n": 40,
+            "acc": 0.65,
+            "margin": 0.0728
+          },
+          "sentential_negation_npi_licensor_present": {
+            "n": 40,
+            "acc": 1.0,
+            "margin": 0.6881
+          },
+          "transitive": {
+            "n": 40,
+            "acc": 0.575,
+            "margin": 0.1334
+          },
+          "wh_questions_object_gap": {
+            "n": 40,
+            "acc": 0.55,
+            "margin": 0.0213
+          }
+        }
+      },
+      "ewok": {
+        "n_pairs": 0,
+        "acc": null,
+        "margin_nats": null,
+        "by_group": {}
+      }
+    },
+    "dev_gb": {
+      "n_triples": 256,
+      "clean_acc": 0.75,
+      "flip_acc": 0.25,
+      "noop_stability_acc": 0.75,
+      "reversal_both_acc": 0.0,
+      "strict_triple_acc": 0.0,
+      "mean_signed_margin_clean": 1.62195,
+      "mean_signed_margin_flip": -1.61041,
+      "by_family": {
+        "cap_reversal": {
+          "n": 64,
+          "clean_ok": 0.0,
+          "flip_ok": 1.0,
+          "noop_ok": 0.0,
+          "both_rev": 0.0,
+          "triple_ok": 0.0,
+          "always_a": 1.0,
+          "always_b": 0.0
+        },
+        "evidence_reversal": {
+          "n": 64,
+          "clean_ok": 1.0,
+          "flip_ok": 0.0,
+          "noop_ok": 1.0,
+          "both_rev": 0.0,
+          "triple_ok": 0.0,
+          "always_a": 1.0,
+          "always_b": 0.0
+        },
+        "revocation_reversal": {
+          "n": 64,
+          "clean_ok": 1.0,
+          "flip_ok": 0.0,
+          "noop_ok": 1.0,
+          "both_rev": 0.0,
+          "triple_ok": 0.0,
+          "always_a": 1.0,
+          "always_b": 0.0
+        },
+        "uncertainty_reversal": {
+          "n": 64,
+          "clean_ok": 1.0,
+          "flip_ok": 0.0,
+          "noop_ok": 1.0,
+          "both_rev": 0.0,
+          "triple_ok": 0.0,
+          "always_a": 1.0,
+          "always_b": 0.0
+        }
+      }
+    },
+    "procedural_state": {
+      "n_items": 256,
+      "forced_choice_acc": 0.45703,
+      "pref_margin_nats": -0.03478,
+      "exact_greedy_acc": 0.0,
+      "by_family": {
+        "binding_swap": {
+          "n": 64,
+          "fc_acc": 0.5469,
+          "margin": 0.1878,
+          "exact_acc": 0.0
+        },
+        "changed_evidence": {
+          "n": 64,
+          "fc_acc": 0.4219,
+          "margin": -0.1804,
+          "exact_acc": 0.0
+        },
+        "dep_graph": {
+          "n": 64,
+          "fc_acc": 0.4531,
+          "margin": -0.0908,
+          "exact_acc": 0.0
+        },
+        "reversed_instruction": {
+          "n": 64,
+          "fc_acc": 0.4062,
+          "margin": -0.0557,
+          "exact_acc": 0.0
+        }
+      }
+    },
+    "shifted_depths": {
+      "k1": {
+        "core_passes": 1,
+        "total_visits": 14,
+        "cooldown_nats_per_byte": 1.673068,
+        "cooldown_nll_nats": 7.293449,
+        "dev_panel_nats_per_byte": 1.872969,
+        "dev_panel_by_lane": {
+          "code_tests": 2.554287,
+          "educational_reference": 1.626393,
+          "informal_math": 2.131152,
+          "scientific_papers": 1.559853
+        }
+      },
+      "k2": {
+        "core_passes": 2,
+        "total_visits": 24,
+        "cooldown_nats_per_byte": 1.658622,
+        "cooldown_nll_nats": 7.230475,
+        "dev_panel_nats_per_byte": 1.856734,
+        "dev_panel_by_lane": {
+          "code_tests": 2.511424,
+          "educational_reference": 1.61249,
+          "informal_math": 2.116066,
+          "scientific_papers": 1.550114
+        }
+      },
+      "k3": {
+        "core_passes": 3,
+        "total_visits": 34,
+        "cooldown_nats_per_byte": 1.659352,
+        "cooldown_nll_nats": 7.23366,
+        "dev_panel_nats_per_byte": 1.862363,
+        "dev_panel_by_lane": {
+          "code_tests": 2.50816,
+          "educational_reference": 1.616871,
+          "informal_math": 2.126829,
+          "scientific_papers": 1.552871
+        }
+      }
+    }
+  }
+}

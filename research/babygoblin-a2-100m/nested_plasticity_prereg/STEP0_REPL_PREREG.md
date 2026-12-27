@@ -1,6 +1,6 @@
 # Step-0 Pretraining Replication Preregistration (`BG-STEP0-REPL-01`)
 
-**Status:** `QUEUED_VRAMORAMA` (queued via `vramorama run --vram 5500 --max-commit 92 --guard-power 60 --restart 3`, behind existing local GPU leases; zero spill)  
+**Status:** `PAUSED_PARTIAL_N1_PUBLISHED` (stopped on user request after `2/6` full runs + `1` extra pretrain; partial report in [`STEP0_REPL_PARTIAL_RESULTS.md`](STEP0_REPL_PARTIAL_RESULTS.md); resume-ready from saved `a2 s=20270102` checkpoint)  
 **Provisional incumbent:** Existing 100M **`A2`** checkpoint (`step 383`) + **`traj_all`** ([`BET_PROVISIONAL_RECIPE.md`](BET_PROVISIONAL_RECIPE.md))  
 **Preserved comparator:** **`Direct`** (`P1(A5B5)^2Y2D1`)  
 **Retired:** `A2-VSI`, static/BPD LR/rank allocations, 4-block `traj_bpd` subset  
