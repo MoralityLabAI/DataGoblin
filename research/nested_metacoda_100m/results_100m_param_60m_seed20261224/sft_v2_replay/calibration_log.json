@@ -1,0 +1,29 @@
+{
+  "calibration_note": "R1 pilot on a2 (lr=1.5e-4, replay_weight=0.25, 800 steps) cut dev_panel forgetting 3x (+0.0800 vs +0.243 in v1) and placed dev_decision_v2 dead-center (61.8% FC / 35.4% strict; policy_triage 81.3%, evidence_chain 42.4%). Because a2 forgetting (+0.0800) exceeded the <=+0.06 target and nested_bpd_metacoda hit Windows WDDM CUDA allocator fragmentation on variable-length SFT + 1024-tok replay, R2 uses gentler lr=1.0e-4 + 40% replay (512 tok/step, 600 steps) with fixed SFT sequence padding, batch_size=1 retention eval, del loss, and garbage_collection_threshold=0.6 across all 7 arms.",
+  "chosen_recipe": {
+    "eval_batch_size": 32,
+    "lr_sft": 0.0001,
+    "n_steps": 600,
+    "name": "r2_lr10e5_rep40_600s_seq512",
+    "replay_micro_per_step": 1,
+    "replay_seq_len": 512,
+    "replay_weight": 0.4,
+    "sft_batch_size": 16,
+    "sft_micro_per_step": 1
+  },
+  "r1_archived_a2": {
+    "decision_v2_post_fc": 0.61806,
+    "decision_v2_post_strict": 0.35417,
+    "dev_panel_delta": 0.079951,
+    "recipe": {
+      "lr_sft": 0.00015,
+      "n_steps": 800,
+      "name": "r1_lr15e5_rep25_800s",
+      "replay_seq_len": 1024,
+      "replay_weight": 0.25
+    },
+    "ret_delta": 0.076943,
+    "state_v2_beyond_fc": 0.17622,
+    "state_v2_in_fc": 0.18576
+  }
+}

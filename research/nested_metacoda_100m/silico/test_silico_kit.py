@@ -58,6 +58,7 @@ def test_silico_scripts_unix_lf_and_no_local_paths_or_secrets() -> None:
         SILICO_DIR / "INPUTS.lock.json",
         SILICO_DIR / "SILICO_PROMPT.md",
         SILICO_DIR / "SILICO_PROMPT_1B_3ARM.md",
+        SILICO_DIR / "SILICO_PROMPT_1B_4ARM.md",
         SILICO_DIR / "README.md",
     ]
     for fp in files_to_check:
@@ -171,4 +172,8 @@ def test_exact_preset_parameter_counts_and_1b_launcher_flags() -> None:
     p1b_md = (SILICO_DIR / "SILICO_PROMPT_1B_3ARM.md").read_text(encoding="utf-8")
     assert "1018226688" in p1b_md
     assert "flat_matched,nested_generic_aux,nested_bpd_metacoda" in p1b_md
+    p1b4_md = (SILICO_DIR / "SILICO_PROMPT_1B_4ARM.md").read_text(encoding="utf-8")
+    assert "1018226688" in p1b4_md
+    assert "a2,flat_matched,nested_generic_aux,nested_bpd_metacoda" in p1b4_md
+    assert "sft_v2_replay/run_sft_v2_replay.py" in p1b4_md
 

@@ -1,3 +1,5 @@
+> **SUPERSEDED by [`SILICO_PROMPT_1B_4ARM.md`](SILICO_PROMPT_1B_4ARM.md)**: Use the 4-arm 1B prompt (`a2,flat_matched,nested_generic_aux,nested_bpd_metacoda`) so `a2` is included as the strong language-retention reference alongside the matched-ownership trio.
+
 Work directly on `MoralityLabAI/DataGoblin`, branch `research/nested-metacoda-100m-tournament`, inside `research/nested_metacoda_100m/`. Do NOT edit or rewrite any of the 10 frozen preregistered tournament files in `SHA256SUMS.json`, and do NOT run exploratory sweeps.
 
 Goal: run the **3-arm 1B-parameter (`1b_aleph`, `N1B_D60M`) replication** of the Nested Meta-Coda tournament (`NMC-100M-PREREG-01`) across the three leading arms identified in the `100m_param` (`100,288,640`) screening run:

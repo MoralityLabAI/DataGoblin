@@ -5,7 +5,7 @@ set -euo pipefail
 # Supports BOTH screening (100m_param = 100,288,640 params) and 1B replication (1b_aleph = 1,018,226,688 params):
 #   --preset 1b_aleph (or 100m_param)   REQUIRED or via NMC_PRESET (defaults to 100m_param for backwards compat)
 #   --stage 10m | continue60m | full60m
-#   --arms  comma-separated list (e.g. flat_matched,nested_generic_aux,nested_bpd_metacoda for 3-arm 1B replication)
+#   --arms  comma-separated list (e.g. a2,flat_matched,nested_generic_aux,nested_bpd_metacoda for 4-arm 1B replication)
 #   --expected-params <int>             Optional fail-closed assertion against actual unique_parameter_count()
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
