@@ -28,7 +28,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import numpy as np
 import torch
 
 EXPECTED_SUDOKU_CKPT_SHA256 = "541e57489d8239e36f4124ab63e6ce1ca73322d352e64e8b507f35a83016bd7a"
@@ -154,19 +153,19 @@ def run_gradient_and_parity_verification(ckpt_path: Path, data_path: Path, devic
         z0 = torch.randn(b, seq, d, device=device, dtype=torch.float32) * 0.5
         u = torch.randn_like(z0)
 
-        def split(x):
-            return x.view(b, seq, heads, hd).transpose(1, 2).contiguous()
+        def split(x, *, _b=b, _seq=seq, _heads=heads, _hd=hd):
+            return x.view(_b, _seq, _heads, _hd).transpose(1, 2).contiguous()
 
-        def energy(z, fn):
-            y = fn(split(z @ wq), split(z @ wk), split(z @ wv))
-            return (y.transpose(1, 2).reshape(b, seq, d) @ wo).float().sum()
+        def energy(z, fn, *, _wq=wq, _wk=wk, _wv=wv, _b=b, _seq=seq, _d=d, _wo=wo, _split=split):
+            y = fn(_split(z @ _wq), _split(z @ _wk), _split(z @ _wv))
+            return (y.transpose(1, 2).reshape(_b, _seq, _d) @ _wo).float().sum()
 
-        def probe(fn):
-            z = z0.detach().clone().requires_grad_(True)
-            g = torch.autograd.grad(energy(z, fn), z, create_graph=True)[0]
-            s = (g * u).sum()
+        def probe(fn, *, _z0=z0, _u=u, _params=params, _energy=energy):
+            z = _z0.detach().clone().requires_grad_(True)
+            g = torch.autograd.grad(_energy(z, fn), z, create_graph=True)[0]
+            s = (g * _u).sum()
             hz = torch.autograd.grad(s, z, retain_graph=True)[0]
-            ht = torch.autograd.grad(s, params)
+            ht = torch.autograd.grad(s, _params)
             return g.detach(), hz.detach(), [t.detach() for t in ht]
 
         prev_p = torch.get_float32_matmul_precision()
@@ -182,7 +181,7 @@ def run_gradient_and_parity_verification(ckpt_path: Path, data_path: Path, devic
             "seconds": round(time.perf_counter() - t0, 3),
             "rel_max_dE_dz": _rel_max(gg, rg),
             "rel_max_d2E_dz2": _rel_max(ghz, rhz),
-            "rel_max_d2E_dtheta_dz": max(_rel_max(a, r) for a, r in zip(ght, rht)),
+            "rel_max_d2E_dtheta_dz": max(_rel_max(a, r) for a, r in zip(ght, rht, strict=True)),
         }
 
     # 2. Load released checkpoint & real Sudoku-Extreme test batch
@@ -279,7 +278,7 @@ def run_gradient_and_parity_verification(ckpt_path: Path, data_path: Path, devic
 
         # Compiled dE/dz check for both reference and fused
         compiled_checks: dict[str, Any] = {}
-        for label, m_eager, m_comp in (
+        for label, _m_eager, m_comp in (
             ("reference_sudoku_paper", ref_fp32, ref_bf16),
             ("fused_sudoku", fused_fp32, fused_bf16),
         ):
@@ -294,39 +293,41 @@ def run_gradient_and_parity_verification(ckpt_path: Path, data_path: Path, devic
                     if hasattr(mod, "_ensure_verified"):
                         mod._ensure_verified(device, torch.float32)
 
-                def _probe_fn(fn):
-                    zv = z0.clone().requires_grad_(True)
+                def _probe_fn(fn, *, _z0=z0, _params=params):
+                    zv = _z0.clone().requires_grad_(True)
                     with torch.enable_grad(), second_order_window(True):
                         g = fn(zv)
-                        hz, *ht = torch.autograd.grad((g * u_probe[:2]).sum(), [zv] + params, allow_unused=True)
+                        hz, *ht = torch.autograd.grad((g * u_probe[:2]).sum(), [zv, *_params], allow_unused=True)
                     return g.detach(), hz.detach(), [t.detach() if t is not None else None for t in ht]
 
                 eg_g, eg_hz, eg_ht = _probe_fn(
-                    lambda zz: torch.autograd.grad(level_c.energy(zz, x0, cs0).sum(), zz, create_graph=True)[0]
+                    lambda zz, _lc=level_c, _x0=x0, _cs0=cs0: torch.autograd.grad(
+                        _lc.energy(zz, _x0, _cs0).sum(), zz, create_graph=True
+                    )[0]
                 )
-                cp_g, cp_hz, cp_ht = _probe_fn(lambda zz: compiled_fn(zz, x0, params, cs0))
+                cp_g, cp_hz, cp_ht = _probe_fn(
+                    lambda zz, _cf=compiled_fn, _x0=x0, _p=params, _cs0=cs0: _cf(zz, _x0, _p, _cs0)
+                )
+                max_h_rel = max(
+                    _rel_l2(a, r) for a, r in zip(cp_ht, eg_ht, strict=True) if a is not None and r is not None
+                )
                 compiled_checks[label] = {
                     "rel_l2_dE_dz": _rel_l2(cp_g, eg_g),
                     "rel_l2_d2E_dz2": _rel_l2(cp_hz, eg_hz),
-                    "max_rel_l2_d2E_dtheta_dz": max(
-                        _rel_l2(a, r) for a, r in zip(cp_ht, eg_ht) if a is not None and r is not None
-                    ),
-                    "passed": (
-                        _rel_l2(cp_g, eg_g) < 1e-3
-                        and _rel_l2(cp_hz, eg_hz) < 1e-3
-                        and max(_rel_l2(a, r) for a, r in zip(cp_ht, eg_ht) if a is not None and r is not None) < 1e-3
-                    ),
+                    "max_rel_l2_d2E_dtheta_dz": max_h_rel,
+                    "passed": _rel_l2(cp_g, eg_g) < 1e-3 and _rel_l2(cp_hz, eg_hz) < 1e-3 and max_h_rel < 1e-3,
                 }
             except Exception as exc:
-                # Document exact hardware resource boundary (e.g. RTX 5080 sm_120 101,376 B SMEM vs 149,504 B required by H200 _bob_col_kernel at D=64)
+                # Document exact hardware resource boundary (e.g. RTX 5080 sm_120 101,376 B SMEM vs
+                # 149,504 B required by H200 _bob_col_kernel at D=64)
                 compiled_checks[label] = {
                     "passed": False,
                     "hardware_boundary_exception": f"{type(exc).__name__}: {exc}",
                 }
 
         # 5. Direct numerical parity: Fused (sudoku.yaml) vs Reference (sudoku_paper.yaml) in IEEE float32
-        #    Check 1st-order E & dE/dz with Triton fused kernels directly, and 2nd-order HVP (catching sm_120 SMEM limit if hit,
-        #    then also verifying fused dense-reference 2nd-order math parity!)
+        #    Check 1st-order E & dE/dz with Triton fused kernels directly, and 2nd-order HVP (catching
+        #    sm_120 SMEM limit if hit, then also verifying fused dense-reference 2nd-order math parity!)
         def _grad_first_order(model_obj, z_in, x_in, cs_in):
             zv = z_in.clone().requires_grad_(True)
             with torch.enable_grad(), second_order_window(True):
@@ -340,7 +341,7 @@ def run_gradient_and_parity_verification(ckpt_path: Path, data_path: Path, devic
             with torch.enable_grad(), second_order_window(True):
                 e = model_obj.model.inner.level.energy(zv, x_in, cs_in)
                 (g,) = torch.autograd.grad(e.sum(), zv, create_graph=True)
-                hz, *ht = torch.autograd.grad((g * u_probe).sum(), [zv] + params, allow_unused=True)
+                hz, *ht = torch.autograd.grad((g * u_probe).sum(), [zv, *params], allow_unused=True)
             return e.detach(), g.detach(), hz.detach(), [t.detach() for t in ht if t is not None]
 
         e_ref, g_ref, hz_ref, ht_ref = _grad_hvp(ref_fp32, z_probe, x_probe_ref, cs_ref)
@@ -353,11 +354,11 @@ def run_gradient_and_parity_verification(ckpt_path: Path, data_path: Path, devic
             "triton_first_order_passed": _rel_l2(g_fus1, g_ref) < 1e-4,
         }
         try:
-            e_fus, g_fus, hz_fus, ht_fus = _grad_hvp(fused_fp32, z_probe, x_probe_fus, cs_fused)
+            _e_fus, g_fus, hz_fus, ht_fus = _grad_hvp(fused_fp32, z_probe, x_probe_fus, cs_fused)
             parity_fp32.update({
                 "triton_second_order_d64_supported": True,
                 "d2E_dz2_rel_l2": _rel_l2(hz_fus, hz_ref),
-                "d2E_dtheta_dz_max_rel_l2": max(_rel_l2(a, r) for a, r in zip(ht_fus, ht_ref)),
+                "d2E_dtheta_dz_max_rel_l2": max(_rel_l2(a, r) for a, r in zip(ht_fus, ht_ref, strict=True)),
                 "passed": _rel_l2(g_fus, g_ref) < 1e-4 and _rel_l2(hz_fus, hz_ref) < 1e-3,
             })
         except Exception as exc:
@@ -367,7 +368,7 @@ def run_gradient_and_parity_verification(ckpt_path: Path, data_path: Path, devic
             prev_impl = os.environ.get("EBR_FUSED_ATTN_IMPL")
             os.environ["EBR_FUSED_ATTN_IMPL"] = "reference"
             try:
-                e_fr, g_fr, hz_fr, ht_fr = _grad_hvp(fused_fp32, z_probe, x_probe_fus, cs_fused)
+                _e_fr, _g_fr, hz_fr, ht_fr = _grad_hvp(fused_fp32, z_probe, x_probe_fus, cs_fused)
             finally:
                 if prev_impl is None:
                     os.environ.pop("EBR_FUSED_ATTN_IMPL", None)
@@ -375,7 +376,7 @@ def run_gradient_and_parity_verification(ckpt_path: Path, data_path: Path, devic
                     os.environ["EBR_FUSED_ATTN_IMPL"] = prev_impl
             parity_fp32["fused_autograd_reference_d2E_dz2_rel_l2"] = _rel_l2(hz_fr, hz_ref)
             parity_fp32["fused_autograd_reference_d2E_dtheta_dz_max_rel_l2"] = max(
-                _rel_l2(a, r) for a, r in zip(ht_fr, ht_ref)
+                _rel_l2(a, r) for a, r in zip(ht_fr, ht_ref, strict=True)
             )
             parity_fp32["passed"] = (
                 parity_fp32["triton_first_order_passed"]
@@ -457,7 +458,8 @@ def run_gradient_and_parity_verification(ckpt_path: Path, data_path: Path, devic
 def run_sudoku_lite(
     ckpt_path: Path, data_path: Path, work_out: Path, receipt_dir: Path, batch: int
 ) -> dict[str, Any]:
-    from evaluators import protocol, sudoku as sudoku_eval
+    from evaluators import protocol
+    from evaluators import sudoku as sudoku_eval
 
     lite_dir = work_out / "sudoku_lite_2048"
     lite_prefix = lite_dir / "shard_0_of_1"
@@ -497,7 +499,11 @@ def run_sudoku_lite(
         "paper_reference_full_sudoku_extreme": {"N1_pct": 99.4, "N1_std": 0.1, "N5_pct": 99.9, "N5_std": 0.1},
     }
     write_json_atomic(receipt_dir / "sudoku_lite_2048.json", summary)
-    print(f"[phase_a] Sudoku-Lite D64: {json.dumps(pct['D64'])} ({elapsed:.1f}s, peak {peak_mib:.0f} MiB, proj full {projected_full_sec/60:.1f} min)", flush=True)
+    print(
+        f"[phase_a] Sudoku-Lite D64: {json.dumps(pct['D64'])} "
+        f"({elapsed:.1f}s, peak {peak_mib:.0f} MiB, proj full {projected_full_sec / 60:.1f} min)",
+        flush=True,
+    )
     return summary
 
 
@@ -518,7 +524,10 @@ def run_full_sudoku_16shards(
         npz_p = shard_prefix.with_suffix(".npz")
         if json_p.is_file() and npz_p.is_file():
             doc = json.loads(json_p.read_text(encoding="utf-8"))
-            print(f"[phase_a] shard {shard_idx}/{num_shards} cached ({doc['counts']['D64']['boards']} boards)", flush=True)
+            print(
+                f"[phase_a] shard {shard_idx}/{num_shards} cached ({doc['counts']['D64']['boards']} boards)",
+                flush=True,
+            )
             shard_summaries.append(
                 {
                     "shard": shard_idx,
@@ -646,7 +655,10 @@ def main() -> None:
         raise RuntimeError("Phase A requires CUDA GPU; refusing silent CPU fallback")
 
     if args.mode in ("verify_and_lite", "all"):
-        print("[phase_a] Step 1: Verifying SHA-256 hashes, gradients, precision, and fused-vs-reference parity...", flush=True)
+        print(
+            "[phase_a] Step 1: Verifying SHA-256 hashes, gradients, precision, and fused-vs-reference parity...",
+            flush=True,
+        )
         hashes = verify_hashes(args.checkpoint, args.data_path, args.raw_csv_dir)
         grad_parity = run_gradient_and_parity_verification(args.checkpoint, args.data_path, device)
         ver_receipt = {
@@ -666,7 +678,12 @@ def main() -> None:
     if args.mode in ("full_shards", "all"):
         print(f"[phase_a] Step 3: Running official Full Sudoku-Extreme ({args.num_shards} shards)...", flush=True)
         run_full_sudoku_16shards(
-            args.checkpoint, args.data_path, args.work_out, args.receipt_dir, num_shards=args.num_shards, batch=args.batch
+            args.checkpoint,
+            args.data_path,
+            args.work_out,
+            args.receipt_dir,
+            num_shards=args.num_shards,
+            batch=args.batch,
         )
 
 

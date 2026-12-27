@@ -16,7 +16,6 @@ from typing import Any
 
 import numpy as np
 
-
 THIS_DIR = Path(__file__).resolve().parent
 PREFLIGHT_SCRIPT = THIS_DIR / "evalmath_preflight.py"
 
@@ -99,7 +98,7 @@ def summarize_paired_contrast(
     control_per_root: list[float],
     seed: int = 20261224,
 ) -> dict[str, Any]:
-    diffs = [float(a - b) for a, b in zip(treatment_per_root, control_per_root)]
+    diffs = [float(a - b) for a, b in zip(treatment_per_root, control_per_root, strict=True)]
     wins, ties, losses, sign_p = exact_two_sided_sign_p(diffs)
     ci_lo, ci_hi = paired_root_bootstrap_ci(diffs, seed=seed)
     return {
@@ -135,7 +134,7 @@ def run_evalmath_preflight(
     """Build EvalMath pilot spec JSON and execute pinned preflight.py --strict --report."""
     out_dir.mkdir(parents=True, exist_ok=True)
     pilot_rows = []
-    for uid, eff, shams in zip(unit_ids, paired_effects, sham_pairs):
+    for uid, eff, shams in zip(unit_ids, paired_effects, sham_pairs, strict=True):
         pilot_rows.append(
             {
                 "unit_id": uid,

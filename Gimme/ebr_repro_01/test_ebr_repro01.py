@@ -9,18 +9,14 @@ import sys
 import unittest
 from pathlib import Path
 
-import numpy as np
-import torch
-
 EXP_DIR = Path(__file__).resolve().parent
 if str(EXP_DIR) not in sys.path:
     sys.path.insert(0, str(EXP_DIR))
 
-import eval_stats as es
-import mam02_frontier as mam02
-import stagecraft_benchmark as sb
-import stagecraft_models as sm
-import stagecraft_narrative_extractor as sne
+import mam02_frontier as mam02  # noqa: E402
+import stagecraft_benchmark as sb  # noqa: E402
+import stagecraft_models as sm  # noqa: E402
+import stagecraft_narrative_extractor as sne  # noqa: E402
 
 EXPECTED_PREFLIGHT_SHA256 = "9b6ce098facb1265b067866a8b9d42902f2f6f85993e23963db9d362016af602"
 EXPECTED_PREFLIGHT_BLOB_SHA1 = "bc45006d675378ab963aae42dd3270939e25e150"
@@ -41,7 +37,9 @@ class TestEBRRepro01(unittest.TestCase):
         self.assertTrue(w["exact_rational_witness_verified"])
 
     def test_02_stagecraft_lossless_board_roundtrip_and_zero_privileged_info(self) -> None:
-        bundle = sb.build_stagecraft_splits(n_train_per_tier_regime=2, n_dev_per_tier_regime=1, n_confirm_per_tier_regime=1)
+        bundle = sb.build_stagecraft_splits(
+            n_train_per_tier_regime=2, n_dev_per_tier_regime=1, n_confirm_per_tier_regime=1
+        )
         self.assertTrue(bundle["summary"]["all_splits_fingerprint_disjoint"])
         for sp_name in ("train", "dev", "sealed_confirm"):
             for rec in bundle["splits"][sp_name]:
@@ -61,10 +59,12 @@ class TestEBRRepro01(unittest.TestCase):
                     self.assertEqual(sp_rt.pivotal_obl_idx, -1)
 
     def test_03_exact_solver_matches_exhaustive_bruteforce_on_g6(self) -> None:
-        bundle = sb.build_stagecraft_splits(n_train_per_tier_regime=2, n_dev_per_tier_regime=1, n_confirm_per_tier_regime=1)
+        bundle = sb.build_stagecraft_splits(
+            n_train_per_tier_regime=2, n_dev_per_tier_regime=1, n_confirm_per_tier_regime=1
+        )
         checked = 0
         for rec in bundle["splits"]["dev"]:
-            for qk, item in rec["quad"].items():
+            for _qk, item in rec["quad"].items():
                 sp = item["spec"]
                 if sp.G == 6:
                     bf = sb.solve_stagecraft_bruteforce(sp)
@@ -74,7 +74,9 @@ class TestEBRRepro01(unittest.TestCase):
         self.assertGreaterEqual(checked, 12)
 
     def test_04_binding_vs_voided_counterfactual_and_paraphrase_invariance(self) -> None:
-        bundle = sb.build_stagecraft_splits(n_train_per_tier_regime=1, n_dev_per_tier_regime=2, n_confirm_per_tier_regime=1)
+        bundle = sb.build_stagecraft_splits(
+            n_train_per_tier_regime=1, n_dev_per_tier_regime=2, n_confirm_per_tier_regime=1
+        )
         for rec in bundle["splits"]["dev"]:
             q = rec["quad"]
             sb_sols = set(q["orig_binding"]["solutions"])
@@ -93,7 +95,9 @@ class TestEBRRepro01(unittest.TestCase):
                     self.assertGreaterEqual(sum(1 for op in row if op.legal), 2)
 
     def test_05_two_genre_narrative_and_strict_extractor_adversarial_checks(self) -> None:
-        bundle = sb.build_stagecraft_splits(n_train_per_tier_regime=1, n_dev_per_tier_regime=1, n_confirm_per_tier_regime=1)
+        bundle = sb.build_stagecraft_splits(
+            n_train_per_tier_regime=1, n_dev_per_tier_regime=1, n_confirm_per_tier_regime=1
+        )
         for rec in bundle["splits"]["dev"]:
             sp = rec["quad"]["orig_binding"]["spec"]
             for genre in ("chronicle", "protocol"):
@@ -123,7 +127,14 @@ class TestEBRRepro01(unittest.TestCase):
                 if arm == "recurrent_transformer":
                     m = sm.build_recurrent_transformer(forward_dtype="float32", cycles=4, grad_cycles=2)
                 else:
-                    m = sm.build_ebr_arm(arm, forward_dtype="float32", cycles=4, grad_cycles=2, use_fused_triton=False, energy_compile=False)
+                    m = sm.build_ebr_arm(
+                        arm,
+                        forward_dtype="float32",
+                        cycles=4,
+                        grad_cycles=2,
+                        use_fused_triton=False,
+                        energy_compile=False,
+                    )
                 counts[arm] = sum(p.numel() for p in m.parameters())
             ref = counts["ebr_native"]
             for arm, n in counts.items():
@@ -161,7 +172,8 @@ class TestEBRRepro01(unittest.TestCase):
                 if not line.strip():
                     continue
                 digest, rel = line.split("  ", 1)
-                self.assertEqual(hashlib.sha256((EXP_DIR / rel).read_bytes()).hexdigest(), digest, f"SHA mismatch: {rel}")
+                actual_digest = hashlib.sha256((EXP_DIR / rel).read_bytes()).hexdigest()
+                self.assertEqual(actual_digest, digest, f"SHA mismatch: {rel}")
 
 
 if __name__ == "__main__":

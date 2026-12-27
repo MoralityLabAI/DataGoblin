@@ -185,7 +185,8 @@ def eval_phase_b_checkpoint(
 ) -> dict[str, Any]:
     if str(ebr_repo.resolve()) not in sys.path:
         sys.path.insert(0, str(ebr_repo.resolve()))
-    from evaluators import protocol, sudoku as sudoku_eval
+    from evaluators import protocol
+    from evaluators import sudoku as sudoku_eval
 
     torch.cuda.empty_cache()
     torch.cuda.reset_peak_memory_stats()
@@ -256,14 +257,11 @@ def run_microbatched_ebr_training(
     if device.type != "cuda":
         raise RuntimeError("Phase B training requires CUDA GPU; refusing silent CPU fallback")
 
-    from omegaconf import OmegaConf
-
     import pretrain as ebr_pretrain
     from dataset.puzzle_dataset import create_dataloader
     from models.losses import EXTREMUM_METRICS
+    from omegaconf import OmegaConf
     from utils.checkpoint import (
-        EMAHelper,
-        TrainState,
         _reasoner_inner,
         load_training_state,
         prime_attention_self_test,
@@ -271,7 +269,7 @@ def run_microbatched_ebr_training(
         save_checkpoint,
     )
     from utils.config import compose_config
-    from utils.optim import build_optimizers, lr_with_warmup
+    from utils.optim import lr_with_warmup
     from utils.runtime import seed_everything, tree_to_cpu_detached, tree_to_device
 
     effective_global_batch = micro_batch_size * grad_accum
@@ -361,7 +359,14 @@ def run_microbatched_ebr_training(
         with metrics_path.open("a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(rec) + "\n")
 
-    _log_jsonl({"num_params": num_params, "step": state.step, "micro_batch_size": micro_batch_size, "grad_accum": grad_accum})
+    _log_jsonl(
+        {
+            "num_params": num_params,
+            "step": state.step,
+            "micro_batch_size": micro_batch_size,
+            "grad_accum": grad_accum,
+        }
+    )
     print(
         f"[phase_b] run={run_tag} id={run_id} params={num_params:,} "
         f"micro_batch={micro_batch_size} x grad_accum={grad_accum} = {effective_global_batch} "
@@ -537,7 +542,11 @@ def run_microbatched_ebr_training(
                 state.model.train()
 
             if max_wall_seconds is not None and (time.perf_counter() - t_session0) >= max_wall_seconds:
-                print(f"[phase_b] wall budget ({max_wall_seconds:.0f}s) reached at step {state.step}; saving clean checkpoint.", flush=True)
+                print(
+                    f"[phase_b] wall budget ({max_wall_seconds:.0f}s) reached at step {state.step}; "
+                    f"saving clean checkpoint.",
+                    flush=True,
+                )
                 stopped_by_wall = True
                 break
 
@@ -598,15 +607,17 @@ def main() -> None:
     effective_global_batch = args.micro_batch_size * args.grad_accum
 
     dynamics_note = (
-        f"Exact effective global_batch_size={effective_global_batch} achieved via micro_batch_size={args.micro_batch_size} "
+        f"Exact effective global_batch_size={effective_global_batch} achieved via "
+        f"micro_batch_size={args.micro_batch_size} "
         f"x grad_accum={args.grad_accum} with {args.grad_accum} independent ModelCarry & SXM challenger banks "
         f"({effective_global_batch} concurrent trajectories) and exact 1/{effective_global_batch} loss scaling before "
         f"one Muon+AdamW step and EMA(0.999) update. Every per-row stochastic draw (step_size, reset row_cycles, "
         f"noise_scale, halting, SXM noise) has the identical per-row distribution; the sole micro-batching dynamics "
-        f"difference vs monolithic B=768 is that continuing-row segment_length U[10,15] is sampled per {args.micro_batch_size}-row "
-        f"micro-batch rather than shared as one scalar across all 768 rows (mild variance reduction, identical marginal). "
-        f"Required on RTX 5080 Laptop (16 GiB, sm_120) because H200 Triton _bob_col_kernel needs 149,504 B SMEM > 101,376 B "
-        f"sm_120 limit, and math-attention monolithic B=768 requires ~36 GiB working set (spilling 20.3 GiB into host RAM)."
+        f"difference vs monolithic B=768 is that continuing-row segment_length U[10,15] is sampled per "
+        f"{args.micro_batch_size}-row micro-batch rather than shared as one scalar across all 768 rows "
+        f"(mild variance reduction, identical marginal). Required on RTX 5080 Laptop (16 GiB, sm_120) because "
+        f"H200 Triton _bob_col_kernel needs 149,504 B SMEM > 101,376 B sm_120 limit, and math-attention "
+        f"monolithic B=768 requires ~36 GiB working set (spilling 20.3 GiB into host RAM)."
     )
 
     if args.mode == "qualify":
@@ -632,14 +643,19 @@ def main() -> None:
         parsed = parse_metrics_jsonl(qual_root, run_tag)
         steady_its = float(res["steady_it_per_sec"])
         forecast_60k_sec = float(PAPER_TARGET_STEPS) / max(steady_its, 1e-6)
-        eval_overhead_12 = 12.0 * (parsed["in_loop_eval_curve"][-1]["eval_time_sec"] if parsed["in_loop_eval_curve"] else 30.0)
+        eval_sec_last = parsed["in_loop_eval_curve"][-1]["eval_time_sec"] if parsed["in_loop_eval_curve"] else 30.0
+        eval_overhead_12 = 12.0 * eval_sec_last
         forecast_60k_total_sec = forecast_60k_sec + eval_overhead_12
+        per_step_tflops = PAPER_SUDOKU_60K_EFLOPS * 1e6 / float(PAPER_TARGET_STEPS)
 
         qual_receipt = {
             "schema": "ebr_repro_01.phase_b_qualification.v2",
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "device_name": res["device_name"],
-            "recipe": "config/train/sudoku_paper.yaml (math/sdpa_auto + energy_compile=true + rope_impl=fused + explore_reuse_prefix + avoid_host_syncs, TF32 high)",
+            "recipe": (
+                "config/train/sudoku_paper.yaml (math/sdpa_auto + energy_compile=true + "
+                "rope_impl=fused + explore_reuse_prefix + avoid_host_syncs, TF32 high)"
+            ),
             "micro_batch_accounting": {
                 "effective_global_batch_size": effective_global_batch,
                 "micro_batch_size": args.micro_batch_size,
@@ -660,8 +676,8 @@ def main() -> None:
                 "projected_with_12_evals_hours": round(forecast_60k_total_sec / 3600.0, 2),
                 "paper_reference_60k_eflops": PAPER_SUDOKU_60K_EFLOPS,
                 "paper_reference_h200_hours": PAPER_SUDOKU_H200_HOURS,
-                "per_step_tflops_est": round(PAPER_SUDOKU_60K_EFLOPS * 1e6 / float(PAPER_TARGET_STEPS), 3),
-                "effective_tflops_per_sec_est": round((PAPER_SUDOKU_60K_EFLOPS * 1e6 / float(PAPER_TARGET_STEPS)) * steady_its, 2),
+                "per_step_tflops_est": round(per_step_tflops, 3),
+                "effective_tflops_per_sec_est": round(per_step_tflops * steady_its, 2),
             },
             "gradient_stability_passed": bool(
                 parsed["non_finite_loss_steps"] == 0
@@ -707,14 +723,25 @@ def main() -> None:
         parsed = parse_metrics_jsonl(train_root, run_tag)
         lite_eval = None
         if final_ckpt is not None:
-            print(f"[phase_b] evaluating final checkpoint at step {final_step} on Sudoku-Lite (2048 boards)...", flush=True)
-            lite_eval = eval_phase_b_checkpoint(args.ebr_repo, final_ckpt, args.data_path, args.work_out, batch=args.eval_batch_size)
+            print(
+                f"[phase_b] evaluating final checkpoint at step {final_step} on Sudoku-Lite (2048 boards)...",
+                flush=True,
+            )
+            lite_eval = eval_phase_b_checkpoint(
+                args.ebr_repo, final_ckpt, args.data_path, args.work_out, batch=args.eval_batch_size
+            )
 
         achieved_eflops = PAPER_SUDOKU_60K_EFLOPS * (float(final_step) / float(PAPER_TARGET_STEPS))
+        repl_scope = (
+            "FULL_60K_REPLICATION" if final_step >= PAPER_TARGET_STEPS else "PARTIAL_LOCAL_BUDGET_REPLICATION"
+        )
         summary = {
             "schema": "ebr_repro_01.phase_b_pretrain.v2",
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-            "recipe": "config/train/sudoku_paper.yaml (math/sdpa_auto + energy_compile=true + rope_impl=fused + explore_reuse_prefix + avoid_host_syncs, TF32 high)",
+            "recipe": (
+                "config/train/sudoku_paper.yaml (math/sdpa_auto + energy_compile=true + "
+                "rope_impl=fused + explore_reuse_prefix + avoid_host_syncs, TF32 high)"
+            ),
             "micro_batch_accounting": {
                 "effective_global_batch_size": effective_global_batch,
                 "micro_batch_size": args.micro_batch_size,
@@ -727,7 +754,7 @@ def main() -> None:
             "target_steps_paper": PAPER_TARGET_STEPS,
             "target_steps_requested": args.target_steps,
             "achieved_steps": int(final_step),
-            "replication_scope": "FULL_60K_REPLICATION" if final_step >= PAPER_TARGET_STEPS else "PARTIAL_LOCAL_BUDGET_REPLICATION",
+            "replication_scope": repl_scope,
             "achieved_eflops_est": round(achieved_eflops, 4),
             "fraction_of_paper_60k_steps": round(float(final_step) / float(PAPER_TARGET_STEPS), 4),
             "final_checkpoint_name": final_ckpt.name if final_ckpt else None,
@@ -741,7 +768,9 @@ def main() -> None:
     elif args.mode == "eval_ckpt":
         if args.checkpoint is None:
             raise ValueError("--checkpoint required for eval_ckpt")
-        res = eval_phase_b_checkpoint(args.ebr_repo, args.checkpoint, args.data_path, args.work_out, batch=args.eval_batch_size)
+        res = eval_phase_b_checkpoint(
+            args.ebr_repo, args.checkpoint, args.data_path, args.work_out, batch=args.eval_batch_size
+        )
         write_json_atomic(args.receipt_dir / f"phase_b_eval_{args.checkpoint.stem}.json", res)
         print(json.dumps(res["headline_D64"], indent=2), flush=True)
 

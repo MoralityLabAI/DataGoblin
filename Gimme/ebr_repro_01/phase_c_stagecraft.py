@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase C — Stagecraft Native EBR Transfer: Pre-Registration, 5-Arm GPU Training/Eval, Stage 2 Narrative Extraction & MAM-02 Frontier.
+"""Phase C — Stagecraft Native EBR Transfer: Pre-Registration, 5-Arm GPU Eval, Narrative Extraction & MAM-02 Frontier.
 
 Implements the complete two-stage isolation protocol:
   - Stage 1: Compiled Symbolic State (16x12 lossless board, zero privileged solver info)
@@ -8,7 +8,7 @@ Implements the complete two-stage isolation protocol:
 
 Compares ALL 5 mandatory arms with matched data, matched params (<0.1% diff), and matched
 training FLOPs (<1% diff) across 3 independent seeds [0, 1, 2]:
-  1. `ebr_native`            — Official `wwillchen/ebr` EnergyReasoner (SXM + stablemax + convergence + Muon/AdamW + EMA)
+  1. `ebr_native`            — Official `wwillchen/ebr` EnergyReasoner (SXM + stablemax + conv + Muon/AdamW + EMA)
   2. `recurrent_transformer` — Matched Ordinary Recurrent Transformer (no dE/dz, matched params & training FLOPs)
   3. `ebr_ablated`           — EBR without SXM and without convergence supervision (matched training FLOPs)
   4. `ebr_progress_sup`      — Separate experimental arm: EBR + independent verifier-labeled progress supervision
@@ -29,7 +29,6 @@ import hashlib
 import json
 import math
 import os
-import random
 import subprocess
 import sys
 import time
@@ -45,11 +44,11 @@ THIS_DIR = Path(__file__).resolve().parent
 if str(THIS_DIR) not in sys.path:
     sys.path.insert(0, str(THIS_DIR))
 
-import eval_stats as es
-import mam02_frontier as mam02
-import stagecraft_benchmark as sb
-import stagecraft_models as sm
-import stagecraft_narrative_extractor as sne
+import eval_stats as es  # noqa: E402
+import mam02_frontier as mam02  # noqa: E402
+import stagecraft_benchmark as sb  # noqa: E402
+import stagecraft_models as sm  # noqa: E402
+import stagecraft_narrative_extractor as sne  # noqa: E402
 
 SEEDS_DEFAULT = (0, 1, 2)
 
@@ -101,7 +100,10 @@ def build_and_preregister(
     for split_name in ("train", "dev"):
         for rec in bundle["splits"][split_name]:
             pairs = (
-                [(rec["spec"], rec["solutions"]), (rec["counterfactual_voided_spec"], rec["counterfactual_voided_solutions"])]
+                [
+                    (rec["spec"], rec["solutions"]),
+                    (rec["counterfactual_voided_spec"], rec["counterfactual_voided_solutions"]),
+                ]
                 if "spec" in rec
                 else [(v["spec"], v["solutions"]) for v in rec["quad"].values()]
             )
@@ -117,7 +119,8 @@ def build_and_preregister(
                 for genre in ("chronicle", "protocol"):
                     nar = sb.render_stagecraft_narrative(sp, genre=genre)
                     ext = sne.extract_board_strict_indexed(nar["passage"], world_id=sp.world_id)
-                    assert ext["extracted"] and sb.canonical_spec_fingerprint(ext["spec"]) == sb.canonical_spec_fingerprint(sp)
+                    assert ext["extracted"]
+                    assert sb.canonical_spec_fingerprint(ext["spec"]) == sb.canonical_spec_fingerprint(sp)
                     nar_checked += 1
 
     # Audit entity/witness/alias disjointness vs BLC-24
@@ -228,7 +231,6 @@ def train_neural_arm_seed(
         return json.loads(meta_path.read_text(encoding="utf-8"))
 
     seed_everything(seed)
-    use_triton_inductor = device.type == "cuda" and os.name != "nt"
     fwd_dtype = "bfloat16" if device.type == "cuda" else "float32"
 
     if arm_name == "recurrent_transformer":
@@ -257,7 +259,7 @@ def train_neural_arm_seed(
         prime_attention_self_test(model)
 
     num_params = sum(p.numel() for p in model.parameters())
-    optimizers, base_lrs, opt_summary = sm.build_stagecraft_optimizers(model, lr=lr, weight_decay=weight_decay)
+    optimizers, _base_lrs, opt_summary = sm.build_stagecraft_optimizers(model, lr=lr, weight_decay=weight_decay)
     ema = EMAHelper(mu=ema_rate)
     ema.register(model)
 
@@ -290,7 +292,7 @@ def train_neural_arm_seed(
             batch = tree_to_device(batch, device)
             if carry is None:
                 carry = model.initial_carry(batch)
-            carry, loss, metrics, _, _ = model(carry=carry, batch=batch, return_keys=[])
+            carry, loss, _metrics, _, _ = model(carry=carry, batch=batch, return_keys=[])
             loss_val = float(loss.detach().item()) / float(gbs)
             if not math.isfinite(loss_val):
                 non_finite += 1
@@ -304,7 +306,9 @@ def train_neural_arm_seed(
             ((1.0 / float(gbs)) * loss).backward()
             # Mild gradient norm safety cap (10.0) across all 4 arms equally to prevent bfloat16 spikes
             torch.nn.utils.clip_grad_norm_(model.parameters(), 10.0)
-            cur_lr = lr_with_warmup(step, base_lr=lr, warmup_steps=warmup, total_steps=steps, cooldown_steps=steps // 10)
+            cur_lr = lr_with_warmup(
+                step, base_lr=lr, warmup_steps=warmup, total_steps=steps, cooldown_steps=steps // 10
+            )
             for opt in optimizers:
                 for g in opt.param_groups:
                     g["lr"] = cur_lr
@@ -427,7 +431,11 @@ def train_neural_narrative_extractor(
         final_loss = ep_loss / n_samples
         final_cell_acc = ep_hits / max(1, ep_tot)
         if (ep + 1) % 6 == 0 or ep == 0:
-            print(f"[phase_c] NeuralNarrativeExtractor ep {ep+1:2d}/{epochs} loss={final_loss:.4f} cell_acc={final_cell_acc:.4f}", flush=True)
+            print(
+                f"[phase_c] NeuralNarrativeExtractor ep {ep + 1:2d}/{epochs} "
+                f"loss={final_loss:.4f} cell_acc={final_cell_acc:.4f}",
+                flush=True,
+            )
 
     if device.type == "cuda":
         torch.cuda.synchronize(device)
@@ -477,7 +485,6 @@ def evaluate_neural_arm_on_boards(
     from utils.runtime import seed_everything
 
     seed_everything(10000 + seed)
-    use_triton_inductor = device.type == "cuda" and os.name != "nt"
     fwd_dtype = "bfloat16" if device.type == "cuda" else "float32"
     if arm_name == "recurrent_transformer":
         model = sm.build_recurrent_transformer(
@@ -533,7 +540,9 @@ def evaluate_neural_arm_on_boards(
                 if seg >= train_depth:
                     carry.halted = torch.zeros_like(carry.halted)
                     carry.steps = torch.full_like(carry.steps, train_depth - 1)
-                carry, _, _, outputs, _ = model(carry=carry, batch=batch, return_keys=["preds", "logits", "convergence_logit"])
+                carry, _, _, outputs, _ = model(
+                    carry=carry, batch=batch, return_keys=["preds", "logits", "convergence_logit"]
+                )
 
             preds_b = outputs["preds"].reshape(cur_m, breadth, sb.BOARD_SEQ_LEN).cpu().numpy()
             logits_b = outputs["logits"].float()
@@ -671,7 +680,8 @@ def evaluate_neural_arm_on_boards(
                 "cost_ms_n1": ext_ms + solve_ms_per_play_n1,
                 "cost_ms_n8": ext_ms + solve_ms_per_play_n8,
                 "inf_flops_n1": ext_fl + sm.arm_flops_per_eval_sample(arm_name, depth_segments=depth_segments),
-                "inf_flops_n8": ext_fl + breadth * sm.arm_flops_per_eval_sample(arm_name, depth_segments=depth_segments),
+                "inf_flops_n8": ext_fl
+                + breadth * sm.arm_flops_per_eval_sample(arm_name, depth_segments=depth_segments),
             }
         )
 
@@ -699,7 +709,7 @@ def evaluate_exact_symbolic_arm(
 ) -> dict[str, Any]:
     """Evaluate Arm 5 (Exact Symbolic Solver) charging FULL extraction + compile + search + verify costs honestly!"""
     per_play: list[dict[str, Any]] = []
-    for i, (inp_sp, gt_sp, gt_sols) in enumerate(zip(extracted_specs, true_specs, true_sols)):
+    for i, (inp_sp, gt_sp, gt_sols) in enumerate(zip(extracted_specs, true_specs, true_sols, strict=True)):
         ext_ms = float(extra_extraction_ms[i]) if extra_extraction_ms is not None else 0.0
         ext_fl = float(extra_extraction_flops[i]) if extra_extraction_flops is not None else 0.0
         sol_set = set(gt_sols)
@@ -798,8 +808,10 @@ def evaluate_exact_symbolic_arm(
     return {"arm": "exact_symbolic_solver", "seed": 0, "n_plays": len(per_play), "per_play": per_play}
 
 
-def aggregate_quad_metrics(seed_runs: list[dict[str, Any]], root_ids_ordered: list[str], *, use_n8: bool = True) -> dict[str, Any]:
-    """Aggregate play-level results into independent-root metrics, flip/paraphrase consistency, multi-solution & UNSAT stats."""
+def aggregate_quad_metrics(
+    seed_runs: list[dict[str, Any]], root_ids_ordered: list[str], *, use_n8: bool = True
+) -> dict[str, Any]:
+    """Aggregate play-level results into independent-root metrics, flip/para consistency, multi-sol & UNSAT stats."""
     sfx = "n8" if use_n8 else "n1"
     # Per-seed, per-root aggregation
     per_seed_summaries = []
@@ -944,7 +956,7 @@ def evaluate_split_all_arms(
     breadth: int = 8,
     depth_segments: int = 16,
 ) -> dict[str, Any]:
-    """Evaluate ALL 5 arms on Stage 1 (Compiled Symbolic), Stage 2A (Neural Narrative), and Stage 2B (Strict Indexed Narrative)."""
+    """Evaluate ALL 5 arms on Stage 1 (Symbolic), Stage 2A (Neural Narrative), and Stage 2B (Strict Indexed)."""
     root_ids = [r["root_id"] for r in split_doc["roots"]]
     true_specs: list[sb.StagecraftSpec] = []
     true_sols: list[list[tuple[int, ...]]] = []
@@ -1002,7 +1014,7 @@ def evaluate_split_all_arms(
     ne_exact_board_hits = 0
     ne_cell_acc = float((ne_boards == sym_boards).mean())
     for i in range(M):
-        sp_hat, err = sne.try_decode_neural_board(ne_boards[i], world_id=true_specs[i].world_id)
+        sp_hat, _err = sne.try_decode_neural_board(ne_boards[i], world_id=true_specs[i].world_id)
         ne_specs.append(sp_hat)
         ne_abstained.append(sp_hat is None)
         if np.array_equal(ne_boards[i], sym_boards[i]):
@@ -1078,7 +1090,7 @@ def evaluate_split_all_arms(
         stage_arms_n8["exact_symbolic_solver"] = sym_agg
 
         # Compute MAM-02 3-axis frontiers (Full 5-Arm & Neural-Only)
-        all_names = list(neural_arms) + ["exact_symbolic_solver"]
+        all_names = [*neural_arms, "exact_symbolic_solver"]
         cands_full = {
             a: {"per_root_F": np.asarray(stage_arms_n8[a]["per_root_F"], dtype=np.float64), "feasible": True}
             for a in all_names
@@ -1103,15 +1115,45 @@ def evaluate_split_all_arms(
             return [row[0] for row in table[arm_key]["per_root_F"]]
 
         contrasts_raw = [
-            es.summarize_paired_contrast("ebr_native_n8_vs_recurrent_n8", _root_u("ebr_native", stage_arms_n8), _root_u("recurrent_transformer", stage_arms_n8), seed=202601),
-            es.summarize_paired_contrast("ebr_native_n1_vs_recurrent_n1", _root_u("ebr_native", stage_arms_n1), _root_u("recurrent_transformer", stage_arms_n1), seed=202602),
-            es.summarize_paired_contrast("ebr_native_n8_vs_ebr_ablated_n8", _root_u("ebr_native", stage_arms_n8), _root_u("ebr_ablated", stage_arms_n8), seed=202603),
-            es.summarize_paired_contrast("ebr_progress_sup_n8_vs_ebr_native_n8", _root_u("ebr_progress_sup", stage_arms_n8), _root_u("ebr_native", stage_arms_n8), seed=202604),
-            es.summarize_paired_contrast("ebr_progress_sup_n8_vs_recurrent_n8", _root_u("ebr_progress_sup", stage_arms_n8), _root_u("recurrent_transformer", stage_arms_n8), seed=202605),
-            es.summarize_paired_contrast("exact_symbolic_vs_ebr_native_n8", _root_u("exact_symbolic_solver", stage_arms_n8), _root_u("ebr_native", stage_arms_n8), seed=202606),
+            es.summarize_paired_contrast(
+                "ebr_native_n8_vs_recurrent_n8",
+                _root_u("ebr_native", stage_arms_n8),
+                _root_u("recurrent_transformer", stage_arms_n8),
+                seed=202601,
+            ),
+            es.summarize_paired_contrast(
+                "ebr_native_n1_vs_recurrent_n1",
+                _root_u("ebr_native", stage_arms_n1),
+                _root_u("recurrent_transformer", stage_arms_n1),
+                seed=202602,
+            ),
+            es.summarize_paired_contrast(
+                "ebr_native_n8_vs_ebr_ablated_n8",
+                _root_u("ebr_native", stage_arms_n8),
+                _root_u("ebr_ablated", stage_arms_n8),
+                seed=202603,
+            ),
+            es.summarize_paired_contrast(
+                "ebr_progress_sup_n8_vs_ebr_native_n8",
+                _root_u("ebr_progress_sup", stage_arms_n8),
+                _root_u("ebr_native", stage_arms_n8),
+                seed=202604,
+            ),
+            es.summarize_paired_contrast(
+                "ebr_progress_sup_n8_vs_recurrent_n8",
+                _root_u("ebr_progress_sup", stage_arms_n8),
+                _root_u("recurrent_transformer", stage_arms_n8),
+                seed=202605,
+            ),
+            es.summarize_paired_contrast(
+                "exact_symbolic_vs_ebr_native_n8",
+                _root_u("exact_symbolic_solver", stage_arms_n8),
+                _root_u("ebr_native", stage_arms_n8),
+                seed=202606,
+            ),
         ]
         holm_ps = es.holm_bonferroni([c["two_sided_sign_p"] for c in contrasts_raw])
-        for c, hp in zip(contrasts_raw, holm_ps):
+        for c, hp in zip(contrasts_raw, holm_ps, strict=True):
             c["holm_bonferroni_p"] = hp
 
         # Compact per-arm summary without huge per_root_util_by_seed arrays duplicated unnecessarily
@@ -1163,8 +1205,12 @@ def run_dev_evalmath_preflights(
             shams.append(s_vals)
 
         pilot_rows = [
-            {"unit_id": uid, "paired_effect": es.to_rational_str(eff), "sham_effects": [es.to_rational_str(z) for z in sh]}
-            for uid, eff, sh in zip(rids, effects, shams)
+            {
+                "unit_id": uid,
+                "paired_effect": es.to_rational_str(eff),
+                "sham_effects": [es.to_rational_str(z) for z in sh],
+            }
+            for uid, eff, sh in zip(rids, effects, shams, strict=True)
         ]
         spec = {
             "schema_version": 1,
@@ -1187,7 +1233,16 @@ def run_dev_evalmath_preflights(
         rep_p = evalmath_dir / f"{slug}_preflight.json"
         pilot_p.write_text(json.dumps(spec, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
         proc = subprocess.run(
-            [sys.executable, str(THIS_DIR / "evalmath_preflight.py"), "--pilot", str(pilot_p), "--strict", "--report", "--out", str(rep_p)],
+            [
+                sys.executable,
+                str(THIS_DIR / "evalmath_preflight.py"),
+                "--pilot",
+                str(pilot_p),
+                "--strict",
+                "--report",
+                "--out",
+                str(rep_p),
+            ],
             capture_output=True,
             text=True,
         )
@@ -1208,18 +1263,53 @@ def run_dev_evalmath_preflights(
             "confirmation_authorized": rep.get("confirmation_authorized"),
         }
 
-    _run_one("ebr_native_vs_recurrent_stage1_dev", "EBR-REPRO-01-C1-native-vs-recurrent", "stage1_compiled_symbolic", "ebr_native", "recurrent_transformer", "arms_n8")
-    _run_one("ebr_native_vs_ablated_stage1_dev", "EBR-REPRO-01-C1-native-vs-ablated", "stage1_compiled_symbolic", "ebr_native", "ebr_ablated", "arms_n8")
-    _run_one("ebr_progress_vs_native_stage1_dev", "EBR-REPRO-01-C1-progress-vs-native", "stage1_compiled_symbolic", "ebr_progress_sup", "ebr_native", "arms_n8")
-    _run_one("ebr_progress_vs_recurrent_stage1_dev", "EBR-REPRO-01-C1-progress-vs-recurrent", "stage1_compiled_symbolic", "ebr_progress_sup", "recurrent_transformer", "arms_n8")
-    _run_one("ebr_native_vs_recurrent_stage2a_dev", "EBR-REPRO-01-C2A-native-vs-recurrent", "stage2a_neural_narrative", "ebr_native", "recurrent_transformer", "arms_n8")
+    _run_one(
+        "ebr_native_vs_recurrent_stage1_dev",
+        "EBR-REPRO-01-C1-native-vs-recurrent",
+        "stage1_compiled_symbolic",
+        "ebr_native",
+        "recurrent_transformer",
+        "arms_n8",
+    )
+    _run_one(
+        "ebr_native_vs_ablated_stage1_dev",
+        "EBR-REPRO-01-C1-native-vs-ablated",
+        "stage1_compiled_symbolic",
+        "ebr_native",
+        "ebr_ablated",
+        "arms_n8",
+    )
+    _run_one(
+        "ebr_progress_vs_native_stage1_dev",
+        "EBR-REPRO-01-C1-progress-vs-native",
+        "stage1_compiled_symbolic",
+        "ebr_progress_sup",
+        "ebr_native",
+        "arms_n8",
+    )
+    _run_one(
+        "ebr_progress_vs_recurrent_stage1_dev",
+        "EBR-REPRO-01-C1-progress-vs-recurrent",
+        "stage1_compiled_symbolic",
+        "ebr_progress_sup",
+        "recurrent_transformer",
+        "arms_n8",
+    )
+    _run_one(
+        "ebr_native_vs_recurrent_stage2a_dev",
+        "EBR-REPRO-01-C2A-native-vs-recurrent",
+        "stage2a_neural_narrative",
+        "ebr_native",
+        "recurrent_transformer",
+        "arms_n8",
+    )
     return out
 
 
 def strip_heavy_arrays(stage_dict: dict[str, Any]) -> dict[str, Any]:
     """Keep receipts compact (<1 MB) while preserving full MAM-02 frontiers, contrasts, and summaries."""
     cleaned = copy.deepcopy(stage_dict)
-    for k, v in cleaned.items():
+    for _k, v in cleaned.items():
         if not isinstance(v, dict) or "arms_n8" not in v:
             continue
         for tbl_key in ("arms_n1", "arms_n8"):
@@ -1346,7 +1436,10 @@ def main() -> None:
     sealed_results = None
     sealed_status = "HELD_UNOPENED_DEV_GATE_NOT_MET"
     if open_sealed:
-        print("[phase_c] PRE-REGISTERED DEV GATE PASSED! Opening fresh stagecraft_sealed_confirm.json ONCE...", flush=True)
+        print(
+            "[phase_c] PRE-REGISTERED DEV GATE PASSED! Opening fresh stagecraft_sealed_confirm.json ONCE...",
+            flush=True,
+        )
         confirm_path = args.work_dir / "stagecraft_sealed_confirm.json"
         confirm_doc = json.loads(confirm_path.read_text(encoding="utf-8"))
         sealed_results = evaluate_split_all_arms(
@@ -1371,7 +1464,11 @@ def main() -> None:
             write_json_atomic(ds_m_path, ds_m)
         sealed_status = "OPENED_ONCE_AFTER_DEV_GATE_PASS"
     else:
-        print("[phase_c] Pre-registered dev gate NOT met; keeping fresh stagecraft_sealed_confirm.json strictly UNOPENED (HOLD).", flush=True)
+        print(
+            "[phase_c] Pre-registered dev gate NOT met; keeping fresh stagecraft_sealed_confirm.json "
+            "strictly UNOPENED (HOLD).",
+            flush=True,
+        )
 
     # Parameter-count parity verification across all 4 neural arms
     p_counts = {a: arm_train_meta[a][0]["num_params"] for a in neural_arms}

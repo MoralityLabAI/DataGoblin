@@ -15,21 +15,14 @@ ground truth or solver hints:
 """
 from __future__ import annotations
 
-import math
 import re
 import time
-from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
 import torch
-import torch.nn.functional as F
-from torch import nn
-
 from stagecraft_benchmark import (
-    BOARD_H,
     BOARD_SEQ_LEN,
-    BOARD_W,
     EBR_REPRO_CHOICES,
     EBR_REPRO_SPOOLS,
     MAX_OBLIGATIONS,
@@ -41,6 +34,7 @@ from stagecraft_benchmark import (
     decode_board_to_spec,
     encode_spec_to_board,
 )
+from torch import nn
 
 CHOICE_TO_IDX = {name: i for i, name in enumerate(EBR_REPRO_CHOICES)}
 SPOOL_TO_IDX = {name: i for i, name in enumerate(EBR_REPRO_SPOOLS)}
@@ -74,7 +68,10 @@ def extract_board_strict_indexed(passage: str, *, world_id: str = "extracted") -
             G, T = int(m_ch.group(1)), int(m_ch.group(2))
             citations.append({"field": "header", "sid": sid})
             break
-        m_pr = re.match(r"^STAGE MANAGER RIGGING PROTOCOL:.*comprises (\d+) sequential acts totaling (\d+) encounters", txt)
+        m_pr = re.match(
+            r"^STAGE MANAGER RIGGING PROTOCOL:.*comprises (\d+) sequential acts totaling (\d+) encounters",
+            txt,
+        )
         if m_pr:
             T, G = int(m_pr.group(1)), int(m_pr.group(2))
             is_protocol = True
@@ -174,19 +171,43 @@ def extract_board_strict_indexed(passage: str, *, world_id: str = "extracted") -
     def _parse_clause(clause: str) -> tuple[int, int, str, int, int] | None:
         m1 = re.search(r"staging (\w+) in Scene (\d+) prohibits staging (\w+) in Scene (\d+)", clause)
         if m1:
-            return int(m1.group(2)) - 1, int(m1.group(4)) - 1, "forbid_pair", CHOICE_TO_IDX[m1.group(1)], CHOICE_TO_IDX[m1.group(3)]
+            return (
+                int(m1.group(2)) - 1,
+                int(m1.group(4)) - 1,
+                "forbid_pair",
+                CHOICE_TO_IDX[m1.group(1)],
+                CHOICE_TO_IDX[m1.group(3)],
+            )
         m2 = re.search(r"staging (\w+) in Scene (\d+) mandates staging (\w+) in Scene (\d+)", clause)
         if m2:
-            return int(m2.group(2)) - 1, int(m2.group(4)) - 1, "imply_pair", CHOICE_TO_IDX[m2.group(1)], CHOICE_TO_IDX[m2.group(3)]
+            return (
+                int(m2.group(2)) - 1,
+                int(m2.group(4)) - 1,
+                "imply_pair",
+                CHOICE_TO_IDX[m2.group(1)],
+                CHOICE_TO_IDX[m2.group(3)],
+            )
         m3 = re.search(r"Scene (\d+) and Scene (\d+) must pick distinct staging variants", clause)
         if m3:
             return int(m3.group(1)) - 1, int(m3.group(2)) - 1, "neq_choice", 0, 0
         m4 = re.search(r"assigning variant (\w+) to Encounter (\d+) bars variant (\w+) at Encounter (\d+)", clause)
         if m4:
-            return int(m4.group(2)) - 1, int(m4.group(4)) - 1, "forbid_pair", CHOICE_TO_IDX[m4.group(1)], CHOICE_TO_IDX[m4.group(3)]
+            return (
+                int(m4.group(2)) - 1,
+                int(m4.group(4)) - 1,
+                "forbid_pair",
+                CHOICE_TO_IDX[m4.group(1)],
+                CHOICE_TO_IDX[m4.group(3)],
+            )
         m5 = re.search(r"assigning variant (\w+) to Encounter (\d+) compels variant (\w+) at Encounter (\d+)", clause)
         if m5:
-            return int(m5.group(2)) - 1, int(m5.group(4)) - 1, "imply_pair", CHOICE_TO_IDX[m5.group(1)], CHOICE_TO_IDX[m5.group(3)]
+            return (
+                int(m5.group(2)) - 1,
+                int(m5.group(4)) - 1,
+                "imply_pair",
+                CHOICE_TO_IDX[m5.group(1)],
+                CHOICE_TO_IDX[m5.group(3)],
+            )
         m6 = re.search(r"Encounter (\d+) cannot repeat the variant staged at Encounter (\d+)", clause)
         if m6:
             return int(m6.group(1)) - 1, int(m6.group(2)) - 1, "neq_choice", 0, 0
@@ -195,11 +216,11 @@ def extract_board_strict_indexed(passage: str, *, world_id: str = "extracted") -
     obligations: list[Obligation] = []
     if not is_protocol:
         # Parse authority roster first (sovereign vs suspended)
-        sovereign = suspended = None
+        sovereign = None
         for sid, txt in sent_map.items():
             ma = re.match(r"^AUTHORITY ROSTER: Only (.*?) holds lawful power.*; (.*?) is suspended", txt)
             if ma:
-                sovereign, suspended = ma.group(1).strip(), ma.group(2).strip()
+                sovereign = ma.group(1).strip()
                 citations.append({"field": "authority_roster", "sid": sid})
                 break
         for sid, txt in sent_map.items():
@@ -367,13 +388,25 @@ class NeuralNarrativeExtractor(nn.Module):
         self.text_emb = nn.Embedding(text_vocab_size, d_model, padding_idx=0)
         self.text_pos = nn.Parameter(torch.randn(1, max_text_len, d_model) * 0.02)
         enc_layer = nn.TransformerEncoderLayer(
-            d_model=d_model, nhead=n_heads, dim_feedforward=d_model * 4, dropout=0.05, activation="gelu", batch_first=True, norm_first=True
+            d_model=d_model,
+            nhead=n_heads,
+            dim_feedforward=d_model * 4,
+            dropout=0.05,
+            activation="gelu",
+            batch_first=True,
+            norm_first=True,
         )
         self.encoder = nn.TransformerEncoder(enc_layer, num_layers=n_enc_layers)
 
         self.board_queries = nn.Parameter(torch.randn(1, BOARD_SEQ_LEN, d_model) * 0.02)
         dec_layer = nn.TransformerDecoderLayer(
-            d_model=d_model, nhead=n_heads, dim_feedforward=d_model * 4, dropout=0.05, activation="gelu", batch_first=True, norm_first=True
+            d_model=d_model,
+            nhead=n_heads,
+            dim_feedforward=d_model * 4,
+            dropout=0.05,
+            activation="gelu",
+            batch_first=True,
+            norm_first=True,
         )
         self.decoder = nn.TransformerDecoder(dec_layer, num_layers=n_dec_layers)
         self.head = nn.Linear(d_model, VOCAB_SIZE)
@@ -395,7 +428,9 @@ class NeuralNarrativeExtractor(nn.Module):
         return float(self.n_enc_layers * enc_l + self.n_dec_layers * dec_l + 2.0 * S * D * VOCAB_SIZE)
 
 
-def try_decode_neural_board(board_192: np.ndarray, *, world_id: str = "neural_extracted") -> tuple[StagecraftSpec | None, str | None]:
+def try_decode_neural_board(
+    board_192: np.ndarray, *, world_id: str = "neural_extracted"
+) -> tuple[StagecraftSpec | None, str | None]:
     """Validate whether a neural extractor's predicted [192] board parses cleanly into a well-formed StagecraftSpec."""
     try:
         sp = decode_board_to_spec(board_192, world_id=world_id)

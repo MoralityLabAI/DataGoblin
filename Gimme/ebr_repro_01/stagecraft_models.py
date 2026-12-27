@@ -20,7 +20,6 @@ Four neural arms with exact parameter-count parity (< 0.1% diff) and exact analy
 """
 from __future__ import annotations
 
-import copy
 import math
 import sys
 import time
@@ -31,19 +30,17 @@ from typing import Any
 import numpy as np
 import torch
 import torch.nn.functional as F
-from torch import nn
-
 from stagecraft_benchmark import (
     BOARD_H,
     BOARD_SEQ_LEN,
     BOARD_W,
-    NUM_CHOICES,
     VOCAB_SIZE,
     StagecraftSpec,
     decode_board_to_spec,
     decode_prediction_from_board,
     verify_stagecraft_assignment,
 )
+from torch import nn
 
 
 def ensure_ebr_on_path(ebr_repo: str | Path) -> None:
@@ -66,7 +63,6 @@ def single_block_forward_flops(
 ) -> float:
     """Exact MAC*2 FLOPs for one forward pass through `num_layers` EnergyReasoningBlocks + head."""
     B, S, D = float(batch_size), float(seq_len), float(hidden_size)
-    head_dim = D / float(num_heads)
     inter = round(expansion * hidden_size * 2 / 3)
     inter = float(-(inter // -256) * 256)
 
@@ -112,7 +108,8 @@ def arm_flops_per_train_step(
     )
     prefix = max(0.0, mean_cycles - grad_cycles)
     if arm_name == "ebr_native":
-        # Forward SXM explore (K*B no-grad for mean_cycles) + winner graded window (B for grad_cycles, reuse_prefix=True)
+        # Forward SXM explore (K*B no-grad for mean_cycles) + winner graded window
+        # (B for grad_cycles, reuse_prefix=True)
         mult = explore_k * mean_cycles * 3.0 + grad_cycles * 9.0
     elif arm_name == "ebr_progress_sup":
         # Same as ebr_native + 1 extra scalar energy forward+backward pass at segment endpoint for progress alignment
@@ -163,12 +160,14 @@ def compute_flops_matched_steps(
     grad_cycles: int = 5,
 ) -> dict[str, dict[str, float]]:
     """Compute exact optimizer steps per arm so ALL 4 neural arms spend matched total training FLOPs (within <1%)."""
-    f_native = arm_flops_per_train_step("ebr_native", batch_size=batch_size, mean_cycles=mean_cycles, grad_cycles=grad_cycles)
+    f_native = arm_flops_per_train_step(
+        "ebr_native", batch_size=batch_size, mean_cycles=mean_cycles, grad_cycles=grad_cycles
+    )
     target_total = f_native * float(base_ebr_steps)
     plan: dict[str, dict[str, float]] = {}
     for arm in ("ebr_native", "recurrent_transformer", "ebr_ablated", "ebr_progress_sup"):
         f_step = arm_flops_per_train_step(arm, batch_size=batch_size, mean_cycles=mean_cycles, grad_cycles=grad_cycles)
-        steps = max(1, int(round(target_total / f_step)))
+        steps = max(1, round(target_total / f_step))
         actual_total = f_step * float(steps)
         plan[arm] = {
             "steps": int(steps),
@@ -290,15 +289,17 @@ def build_recurrent_transformer(
                     carry.current_data["rank_label_set"] = torch.full_like(sets, IGNORE_LABEL_ID)
                 batch = {**batch, "rank_label_set": sets}
             elif "rank_label_set" in carry.current_data and "rank_label_set" not in batch:
-                batch = {**batch, "rank_label_set": torch.full_like(carry.current_data["rank_label_set"], IGNORE_LABEL_ID)}
+                blank_rank = torch.full_like(carry.current_data["rank_label_set"], IGNORE_LABEL_ID)
+                batch = {**batch, "rank_label_set": blank_rank}
 
             z = carry.inner_carry.z.to(device=dev)
             current_data = {k: v.to(device=batch[k].device) for k, v in carry.current_data.items()}
             reset_rows = reset.nonzero(as_tuple=False).flatten()
             if reset_rows.numel():
-                z[reset_rows] = trunc_normal_init_(
-                    torch.empty((reset_rows.numel(), self.seq_len, self.hidden_size), dtype=z.dtype, device=dev), std=1.0
+                z_empty = torch.empty(
+                    (reset_rows.numel(), self.seq_len, self.hidden_size), dtype=z.dtype, device=dev
                 )
+                z[reset_rows] = trunc_normal_init_(z_empty, std=1.0)
                 for k, v in current_data.items():
                     v[reset_rows] = batch[k][reset_rows]
 
@@ -357,7 +358,8 @@ def build_recurrent_transformer(
                         )
                     st_cells = st_lbl != IGNORE_LABEL_ID
                     per_c = stablemax_cross_entropy(st_logits, st_lbl, valid_mask=st_cells)
-                    per_step.append((per_c / st_cells.sum(-1).clamp_min(1).unsqueeze(-1).to(torch.float32)).sum(-1).mean())
+                    st_div = st_cells.sum(-1).clamp_min(1).unsqueeze(-1).to(torch.float32)
+                    per_step.append((per_c / st_div).sum(-1).mean())
                 stacked = torch.stack(per_step)
                 w = torch.arange(1, len(per_step) + 1, dtype=torch.float32, device=dev).pow(self.microstep_ce_ramp)
                 total_loss = total_loss + self.microstep_ce * (stacked * (w / w.sum())).sum() * rows
@@ -367,7 +369,9 @@ def build_recurrent_transformer(
                 solved = (cells & (preds == graded_labels)).sum(-1) == cells.sum(-1)
                 # Compute relative move residual for reporting (not supervised in ordinary recurrent baseline)
                 b0, a0 = moves[-1]
-                r_move = ((a0.float() - b0.float()).flatten(1).norm(dim=1) / b0.float().flatten(1).norm(dim=1).clamp_min(1e-6))
+                r_move = (a0.float() - b0.float()).flatten(1).norm(dim=1) / b0.float().flatten(1).norm(dim=1).clamp_min(
+                    1e-6
+                )
                 conv_logit = (0.25 - r_move) / 0.05
                 steps = steps + 1
                 halted = steps >= self.halt_max_steps
@@ -403,7 +407,7 @@ def build_ebr_arm(
     use_fused_triton: bool = True,
     energy_compile: bool = True,
 ) -> nn.Module:
-    """Build Arm 1 (`ebr_native`), Arm 3 (`ebr_ablated`), or Arm 4 (`ebr_progress_sup`) from official `EnergyReasoner`."""
+    """Build Arm 1 (`ebr_native`), Arm 3 (`ebr_ablated`), or Arm 4 (`ebr_progress_sup`) from `EnergyReasoner`."""
     from models.energy import EnergyReasoner
     from models.losses import LossHead
 
@@ -441,14 +445,14 @@ def build_ebr_arm(
         "microstep_ce": 0.5,
         "microstep_ce_ramp": 1.0,
         "explore_k": 1 if is_ablated else 2,
-        "noisy_solution_init": False if is_ablated else True,
+        "noisy_solution_init": not is_ablated,
         "late_nearest_ce_steps": 0 if is_ablated else min(3, grad_cycles),
         "late_nearest_pool_coverage": 0.75,
         "explore_rank_max_completions": 64,
         "energy_compile": energy_compile,
         "descent_wrapper_compile": False,
         "rope_impl": "fused" if use_fused_triton else "broadcast",
-        "explore_reuse_prefix": False if is_ablated else True,
+        "explore_reuse_prefix": not is_ablated,
         "avoid_host_syncs": True,
     }
     conv_w = 0.0 if is_ablated else 0.75
@@ -549,9 +553,12 @@ def build_verified_progress_head(
     return VerifiedProgressEBRLossHead()
 
 
-def build_stagecraft_optimizers(model: nn.Module, *, lr: float = 3e-4, weight_decay: float = 0.05) -> tuple[list[torch.optim.Optimizer], list[float], str]:
+def build_stagecraft_optimizers(
+    model: nn.Module, *, lr: float = 3e-4, weight_decay: float = 0.05
+) -> tuple[list[torch.optim.Optimizer], list[float], str]:
     """Exact Muon (hidden matrices) + AdamW (embeddings, heads, vectors) from `wwillchen/ebr@5036bda8`."""
     from types import SimpleNamespace
+
     from utils.optim import build_optimizers
 
     cfg = SimpleNamespace(lr=lr, weight_decay=weight_decay, beta1=0.9, beta2=0.95, muon_split_fused=False)

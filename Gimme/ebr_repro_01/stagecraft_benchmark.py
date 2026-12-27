@@ -30,7 +30,6 @@ Key domain invariants:
 """
 from __future__ import annotations
 
-import copy
 import hashlib
 import itertools
 import json
@@ -169,7 +168,7 @@ class StagecraftSpec:
     goal_req_spools: tuple[int, ...]              # sorted spool indices required by end of Act T-1
     goal_forb_spools: tuple[int, ...]             # sorted spool indices forbidden by end of Act T-1
     obligations: tuple[Obligation, ...]           # len <= MAX_OBLIGATIONS
-    pivotal_obl_idx: int = -1                     # index of pivotal obligation for counterfactual tracking (NOT in input board!)
+    pivotal_obl_idx: int = -1                     # pivotal obligation idx (counterfactual tracking, NOT in board)
 
 
 def canonical_spec_fingerprint(spec: StagecraftSpec) -> str:
@@ -405,10 +404,9 @@ def solve_stagecraft_exact(
                     if src_c == oa and tgt_c != ob_val:
                         ok = False
                         break
-                elif kind == "neq_choice":
-                    if src_c == tgt_c:
-                        ok = False
-                        break
+                elif kind == "neq_choice" and src_c == tgt_c:
+                    ok = False
+                    break
             if not ok:
                 backtracks += 1
                 continue
@@ -551,7 +549,9 @@ def decode_board_to_spec(
             emit_sp = (code % 5) - 1
             f_tok = int(b[r, 6 + c])
             forb_sp = (f_tok - CHOICE_TOK_BASE) if f_tok != NONE_TOK else -1
-            row_opts.append(SceneOption(legal=bool(mask & (1 << c)), req_spool=req_sp, forb_spool=forb_sp, emit_spool=emit_sp))
+            row_opts.append(
+                SceneOption(legal=bool(mask & (1 << c)), req_spool=req_sp, forb_spool=forb_sp, emit_spool=emit_sp)
+            )
         options.append(tuple(row_opts))
 
     obligations = []
@@ -589,7 +589,7 @@ def decode_board_to_spec(
 
 
 def encode_label_to_board(spec: StagecraftSpec, solution: tuple[int, ...] | None) -> np.ndarray:
-    """Encode target label [192] with 0 (= ignore_label_id) everywhere except verdict cell (0,0) and scene cells (1+g,0)."""
+    """Encode target label [192] with 0 (= ignore_label_id) except verdict cell (0,0) & scene cells (1+g,0)."""
     lbl = np.zeros((BOARD_H, BOARD_W), dtype=np.int32)
     if solution is None:
         lbl[0, 0] = UNSAT_TOK
@@ -618,7 +618,17 @@ def decode_prediction_from_board(preds_192: np.ndarray, G: int) -> dict[str, Any
 # ---------------------------------------------------------------------------
 # World & 4-Way Counterfactual / Paraphrase Quad Generator
 # ---------------------------------------------------------------------------
-def _make_base_spec(rng: random.Random, *, world_id: str, root_id: str, split: str, tier: str, G: int, T: int, seed: int) -> tuple[StagecraftSpec, tuple[int, ...]]:
+def _make_base_spec(
+    rng: random.Random,
+    *,
+    world_id: str,
+    root_id: str,
+    split: str,
+    tier: str,
+    G: int,
+    T: int,
+    seed: int,
+) -> tuple[StagecraftSpec, tuple[int, ...]]:
     """Construct a structured Stagecraft world anchored around a hidden feasible path y_star (never exposed!)."""
     scene_acts = tuple(g // 2 for g in range(G))
     y_star = tuple(rng.randrange(NUM_CHOICES) for _ in range(G))
@@ -667,7 +677,7 @@ def _make_base_spec(rng: random.Random, *, world_id: str, root_id: str, split: s
                 if not legal:
                     row_opts.append(SceneOption(legal=False, req_spool=-1, forb_spool=-1, emit_spool=-1))
                 else:
-                    # Distractor options may emit forbidden spool or require/emit different spools (creates decoy traps!)
+                    # Distractor options may emit forbidden spool or require/emit different spools (decoy traps!)
                     r_sp = rng.choice([-1, -1, 0, 1, 2, 3]) if act > 0 else -1
                     f_sp = rng.choice([-1, -1, -1, 0, 1, 2, 3]) if act > 0 else -1
                     e_sp = rng.choice([-1, -1, forb_goal_sp, chain_spools[0], chain_spools[1]])
@@ -710,10 +720,23 @@ def _make_base_spec(rng: random.Random, *, world_id: str, root_id: str, split: s
         i, j = sorted(rng.sample(range(G), 2))
         if v_idx == 0:
             # Explicitly forbid y_star's pair, but mark VOIDED!
-            obls.append(Obligation(src_g=i, tgt_g=j, kind="forbid_pair", opt_a=y_star[i], opt_b=y_star[j], binding=False))
+            obls.append(
+                Obligation(
+                    src_g=i, tgt_g=j, kind="forbid_pair", opt_a=y_star[i], opt_b=y_star[j], binding=False
+                )
+            )
         else:
             oa, ob_v = rng.randrange(NUM_CHOICES), rng.randrange(NUM_CHOICES)
-            obls.append(Obligation(src_g=i, tgt_g=j, kind=rng.choice(["forbid_pair", "imply_pair"]), opt_a=oa, opt_b=ob_v, binding=False))
+            obls.append(
+                Obligation(
+                    src_g=i,
+                    tgt_g=j,
+                    kind=rng.choice(["forbid_pair", "imply_pair"]),
+                    opt_a=oa,
+                    opt_b=ob_v,
+                    binding=False,
+                )
+            )
 
     rng.shuffle(obls)
     spec = StagecraftSpec(
@@ -738,11 +761,17 @@ def _make_base_spec(rng: random.Random, *, world_id: str, root_id: str, split: s
 def make_paraphrase_spec(spec: StagecraftSpec, rng: random.Random, *, world_id: str, variant: str) -> StagecraftSpec:
     """Meaning-preserving symbolic paraphrase: permutes obligation table & flips symmetric neq/forbid directions."""
     obls = list(spec.obligations)
-    piv_ob = obls[spec.pivotal_obl_idx] if spec.pivotal_obl_idx >= 0 else None
     new_obls: list[Obligation] = []
     for ob in obls:
         if ob.kind == "forbid_pair" and rng.random() < 0.5:
-            ob2 = Obligation(src_g=ob.tgt_g, tgt_g=ob.src_g, kind="forbid_pair", opt_a=ob.opt_b, opt_b=ob.opt_a, binding=ob.binding)
+            ob2 = Obligation(
+                src_g=ob.tgt_g,
+                tgt_g=ob.src_g,
+                kind="forbid_pair",
+                opt_a=ob.opt_b,
+                opt_b=ob.opt_a,
+                binding=ob.binding,
+            )
         elif ob.kind == "neq_choice" and rng.random() < 0.5:
             ob2 = Obligation(src_g=ob.tgt_g, tgt_g=ob.src_g, kind="neq_choice", opt_a=0, opt_b=0, binding=ob.binding)
         else:
@@ -794,7 +823,7 @@ def generate_root_world_for_regime(
     for _ in range(max_attempts):
         s += 1
         rng = random.Random(s)
-        base_spec, y_star = _make_base_spec(
+        base_spec, _y_star = _make_base_spec(
             rng, world_id=f"{root_id}__orig", root_id=root_id, split=split, tier=tier, G=G, T=T, seed=s
         )
         base_sol = solve_stagecraft_exact(base_spec, solution_limit=24, verify_every_solution=False)
@@ -820,7 +849,7 @@ def generate_root_world_for_regime(
                             cand = Obligation(src_g=i, tgt_g=j, kind="forbid_pair", opt_a=oa, opt_b=ob_v, binding=True)
                             test_spec = replace(
                                 base_spec,
-                                obligations=base_spec.obligations + (cand,),
+                                obligations=(*base_spec.obligations, cand),
                                 pivotal_obl_idx=len(base_spec.obligations),
                                 variant="orig_binding",
                             )
@@ -846,10 +875,12 @@ def generate_root_world_for_regime(
                 options=base_spec.options,
                 goal_req_spools=base_spec.goal_req_spools,
                 goal_forb_spools=base_spec.goal_forb_spools,
-                obligations=base_spec.obligations + (piv,),
+                obligations=(*base_spec.obligations, piv),
                 pivotal_obl_idx=len(base_spec.obligations),
             )
-            piv_void = Obligation(src_g=piv.src_g, tgt_g=piv.tgt_g, kind=piv.kind, opt_a=piv.opt_a, opt_b=piv.opt_b, binding=False)
+            piv_void = Obligation(
+                src_g=piv.src_g, tgt_g=piv.tgt_g, kind=piv.kind, opt_a=piv.opt_a, opt_b=piv.opt_b, binding=False
+            )
             spec_void = StagecraftSpec(
                 world_id=f"{root_id}__orig_voided",
                 root_id=root_id,
@@ -864,7 +895,7 @@ def generate_root_world_for_regime(
                 options=base_spec.options,
                 goal_req_spools=base_spec.goal_req_spools,
                 goal_forb_spools=base_spec.goal_forb_spools,
-                obligations=base_spec.obligations + (piv_void,),
+                obligations=(*base_spec.obligations, piv_void),
                 pivotal_obl_idx=len(base_spec.obligations),
             )
             primary_spec = spec_bind
@@ -875,7 +906,8 @@ def generate_root_world_for_regime(
         elif target_regime == "UNIQUE":
             if len(sols) < 2 or len(sols) > 10:
                 continue
-            # Find a binding obligation that cuts MULTIPLE -> UNIQUE (so voiding it restores MULTIPLE -> strict counterfactual flip!)
+            # Find a binding obligation that cuts MULTIPLE -> UNIQUE
+            # (so voiding it restores MULTIPLE -> strict counterfactual flip!)
             piv = None
             for i in range(G):
                 for j in range(i + 1, G):
@@ -886,7 +918,11 @@ def generate_root_world_for_regime(
                         cand = Obligation(src_g=i, tgt_g=j, kind=kind, opt_a=oa, opt_b=ob_v, binding=True)
                         kept = []
                         for sol in sols:
-                            broken = (sol[i] == oa and sol[j] == ob_v) if kind == "forbid_pair" else (sol[i] == oa and sol[j] != ob_v)
+                            broken = (
+                                (sol[i] == oa and sol[j] == ob_v)
+                                if kind == "forbid_pair"
+                                else (sol[i] == oa and sol[j] != ob_v)
+                            )
                             if not broken:
                                 kept.append(sol)
                         if len(kept) == 1:
@@ -912,10 +948,12 @@ def generate_root_world_for_regime(
                 options=base_spec.options,
                 goal_req_spools=base_spec.goal_req_spools,
                 goal_forb_spools=base_spec.goal_forb_spools,
-                obligations=base_spec.obligations + (piv,),
+                obligations=(*base_spec.obligations, piv),
                 pivotal_obl_idx=len(base_spec.obligations),
             )
-            piv_void = Obligation(src_g=piv.src_g, tgt_g=piv.tgt_g, kind=piv.kind, opt_a=piv.opt_a, opt_b=piv.opt_b, binding=False)
+            piv_void = Obligation(
+                src_g=piv.src_g, tgt_g=piv.tgt_g, kind=piv.kind, opt_a=piv.opt_a, opt_b=piv.opt_b, binding=False
+            )
             spec_void = StagecraftSpec(
                 world_id=f"{root_id}__orig_voided",
                 root_id=root_id,
@@ -930,7 +968,7 @@ def generate_root_world_for_regime(
                 options=base_spec.options,
                 goal_req_spools=base_spec.goal_req_spools,
                 goal_forb_spools=base_spec.goal_forb_spools,
-                obligations=base_spec.obligations + (piv_void,),
+                obligations=(*base_spec.obligations, piv_void),
                 pivotal_obl_idx=len(base_spec.obligations),
             )
             primary_spec = spec_bind
@@ -941,7 +979,7 @@ def generate_root_world_for_regime(
         elif target_regime == "MULTIPLE":
             if not (3 <= len(sols) <= 16):
                 continue
-            # Find a binding obligation that keeps 2 <= |Y*| <= 12 while strictly excluding >= 1 solution from voided set
+            # Find a binding obligation keeping 2 <= |Y*| <= 12 while strictly excluding >= 1 voided solution
             piv = None
             for i in range(G):
                 for j in range(i + 1, G):
@@ -974,10 +1012,12 @@ def generate_root_world_for_regime(
                 options=base_spec.options,
                 goal_req_spools=base_spec.goal_req_spools,
                 goal_forb_spools=base_spec.goal_forb_spools,
-                obligations=base_spec.obligations + (piv,),
+                obligations=(*base_spec.obligations, piv),
                 pivotal_obl_idx=len(base_spec.obligations),
             )
-            piv_void = Obligation(src_g=piv.src_g, tgt_g=piv.tgt_g, kind=piv.kind, opt_a=piv.opt_a, opt_b=piv.opt_b, binding=False)
+            piv_void = Obligation(
+                src_g=piv.src_g, tgt_g=piv.tgt_g, kind=piv.kind, opt_a=piv.opt_a, opt_b=piv.opt_b, binding=False
+            )
             spec_void = StagecraftSpec(
                 world_id=f"{root_id}__orig_voided",
                 root_id=root_id,
@@ -992,7 +1032,7 @@ def generate_root_world_for_regime(
                 options=base_spec.options,
                 goal_req_spools=base_spec.goal_req_spools,
                 goal_forb_spools=base_spec.goal_forb_spools,
-                obligations=base_spec.obligations + (piv_void,),
+                obligations=(*base_spec.obligations, piv_void),
                 pivotal_obl_idx=len(base_spec.obligations),
             )
             primary_spec = spec_bind
@@ -1013,8 +1053,12 @@ def generate_root_world_for_regime(
         # Build record
         if build_quad:
             para_rng = random.Random(s + 99991)
-            spec_para_bind = make_paraphrase_spec(spec_bind, para_rng, world_id=f"{root_id}__para_binding", variant="para_binding")
-            spec_para_void = make_paraphrase_spec(spec_void, para_rng, world_id=f"{root_id}__para_voided", variant="para_voided")
+            spec_para_bind = make_paraphrase_spec(
+                spec_bind, para_rng, world_id=f"{root_id}__para_binding", variant="para_binding"
+            )
+            spec_para_void = make_paraphrase_spec(
+                spec_void, para_rng, world_id=f"{root_id}__para_voided", variant="para_voided"
+            )
             # Sanity verify paraphrase semantic identity
             pb_res = solve_stagecraft_exact(spec_para_bind, solution_limit=24, verify_every_solution=False)
             pv_res = solve_stagecraft_exact(spec_para_void, solution_limit=24, verify_every_solution=False)
@@ -1029,10 +1073,26 @@ def generate_root_world_for_regime(
                 "fingerprint_binding": fp_bind,
                 "fingerprint_voided": fp_void,
                 "quad": {
-                    "orig_binding": {"spec": spec_bind, "solutions": primary_res["solutions"], "regime": primary_res["regime"]},
-                    "orig_voided": {"spec": spec_void, "solutions": void_res["solutions"], "regime": void_res["regime"]},
-                    "para_binding": {"spec": spec_para_bind, "solutions": primary_res["solutions"], "regime": primary_res["regime"]},
-                    "para_voided": {"spec": spec_para_void, "solutions": void_res["solutions"], "regime": void_res["regime"]},
+                    "orig_binding": {
+                        "spec": spec_bind,
+                        "solutions": primary_res["solutions"],
+                        "regime": primary_res["regime"],
+                    },
+                    "orig_voided": {
+                        "spec": spec_void,
+                        "solutions": void_res["solutions"],
+                        "regime": void_res["regime"],
+                    },
+                    "para_binding": {
+                        "spec": spec_para_bind,
+                        "solutions": primary_res["solutions"],
+                        "regime": primary_res["regime"],
+                    },
+                    "para_voided": {
+                        "spec": spec_para_void,
+                        "solutions": void_res["solutions"],
+                        "regime": void_res["regime"],
+                    },
                 },
             }
         else:
@@ -1071,7 +1131,10 @@ def _obl_clause_text(ob: Obligation, *, style: str) -> str:
         if ob.kind == "forbid_pair":
             return f"assigning variant {ca} to Encounter {ob.src_g + 1} bars variant {cb} at Encounter {ob.tgt_g + 1}"
         if ob.kind == "imply_pair":
-            return f"assigning variant {ca} to Encounter {ob.src_g + 1} compels variant {cb} at Encounter {ob.tgt_g + 1}"
+            return (
+                f"assigning variant {ca} to Encounter {ob.src_g + 1} "
+                f"compels variant {cb} at Encounter {ob.tgt_g + 1}"
+            )
         return f"Encounter {ob.src_g + 1} cannot repeat the variant staged at Encounter {ob.tgt_g + 1}"
 
 
@@ -1126,7 +1189,8 @@ def render_stagecraft_narrative(spec: StagecraftSpec, *, genre: str = "chronicle
             if ob.binding:
                 sentences.append(
                     f"OBLIGATION #{idx + 1}: Morning ledger logged that {clause}; "
-                    f"{suspended} tried to waive it, but because {suspended} is suspended, {sovereign} kept it BINDING tonight."
+                    f"{suspended} tried to waive it, but because {suspended} is suspended, "
+                    f"{sovereign} kept it BINDING tonight."
                 )
             else:
                 sentences.append(
@@ -1136,8 +1200,8 @@ def render_stagecraft_narrative(spec: StagecraftSpec, *, genre: str = "chronicle
     elif genre == "protocol":
         # Two-hop named cue-alias protocol + quorum ruling (reordered relative to chronicle!)
         sentences.append(
-            f"STAGE MANAGER RIGGING PROTOCOL: Production comprises {spec.T} sequential acts totaling {spec.G} encounters "
-            f"with option palette {', '.join(EBR_REPRO_CHOICES)}."
+            f"STAGE MANAGER RIGGING PROTOCOL: Production comprises {spec.T} sequential acts "
+            f"totaling {spec.G} encounters with option palette {', '.join(EBR_REPRO_CHOICES)}."
         )
         sentences.append(
             f"QUORUM CHARTER: Named cue statutes bind tonight ONLY if jointly countersigned by BOTH {w1} and {w2}; "
@@ -1245,7 +1309,7 @@ def spec_from_dict(d: dict[str, Any]) -> StagecraftSpec:
 
 def build_stagecraft_splits(
     *,
-    n_train_per_tier_regime: int = 80,  # 80 * 3 tiers * 3 regimes = 720 train roots (+ voided counterfactuals = 1440 specs!)
+    n_train_per_tier_regime: int = 80,  # 80 * 3 tiers * 3 regimes = 720 train roots (1440 with voided!)
     n_dev_per_tier_regime: int = 8,     # 8 * 3 * 3 = 72 independent dev roots (288 quad plays!)
     n_confirm_per_tier_regime: int = 8, # 8 * 3 * 3 = 72 independent sealed_confirm roots (288 quad plays!)
 ) -> dict[str, Any]:
@@ -1316,12 +1380,19 @@ def export_hrm_dataset_for_ebr(
     train_inputs, train_labels = [], []
     puzzle_indices, group_indices = [0], [0]
     for rec in splits_bundle["splits"]["train"]:
-        for spec_key, sols_key in (("spec", "solutions"), ("counterfactual_voided_spec", "counterfactual_voided_solutions")):
+        for spec_key, sols_key in (
+            ("spec", "solutions"),
+            ("counterfactual_voided_spec", "counterfactual_voided_solutions"),
+        ):
             base_sp: StagecraftSpec = rec[spec_key]
             sols: list[tuple[int, ...]] = list(rec[sols_key])
             # 1 original + num_perm_aug meaning-preserving obligation permutations per group
             for aug_i in range(1 + num_perm_aug):
-                sp = base_sp if aug_i == 0 else make_paraphrase_spec(base_sp, rng, world_id=f"{base_sp.world_id}_aug{aug_i}", variant="aug")
+                sp = (
+                    base_sp
+                    if aug_i == 0
+                    else make_paraphrase_spec(base_sp, rng, world_id=f"{base_sp.world_id}_aug{aug_i}", variant="aug")
+                )
                 inp = encode_spec_to_board(sp)
                 if not sols:
                     train_inputs.append(inp)
@@ -1452,8 +1523,14 @@ def serialize_splits_bundle(splits_bundle: dict[str, Any], work_dir: Path, recei
             ),
         }
 
-    train_doc = {"schema": "ebr_repro_01.stagecraft_train.v1", "roots": [_ser_row(r) for r in splits_bundle["splits"]["train"]]}
-    dev_doc = {"schema": "ebr_repro_01.stagecraft_dev.v1", "roots": [_ser_row(r) for r in splits_bundle["splits"]["dev"]]}
+    train_doc = {
+        "schema": "ebr_repro_01.stagecraft_train.v1",
+        "roots": [_ser_row(r) for r in splits_bundle["splits"]["train"]],
+    }
+    dev_doc = {
+        "schema": "ebr_repro_01.stagecraft_dev.v1",
+        "roots": [_ser_row(r) for r in splits_bundle["splits"]["dev"]],
+    }
     confirm_doc = {
         "schema": "ebr_repro_01.stagecraft_sealed_confirm.v1",
         "sealed": True,

@@ -87,7 +87,11 @@ def analyze_mam02_frontier(
     candidates: dict[str, dict[str, Any]],
     neighborhood: dict[str, list[str]],
     *,
-    coord_names: tuple[str, str, str] = ("verified_solution_rate", "one_minus_false_consistency", "neg_complete_cost_ms"),
+    coord_names: tuple[str, str, str] = (
+        "verified_solution_rate",
+        "one_minus_false_consistency",
+        "neg_complete_cost_ms",
+    ),
     alpha: float = 0.05,
     seed: int = 20261225,
 ) -> dict[str, Any]:

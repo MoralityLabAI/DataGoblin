@@ -14,7 +14,6 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import sys
 from pathlib import Path
 
 EXP_DIR = Path(__file__).resolve().parent
@@ -129,7 +128,15 @@ def main() -> int:
     (EXP_DIR / "MANIFEST.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
     )
-    print(json.dumps({k: manifest[k] for k in ("file_count", "total_mb", "crlf_violation_count", "hygiene_violation_count", "pycache_violation_count", "all_gates_passed")}, indent=2))
+    summary_keys = (
+        "file_count",
+        "total_mb",
+        "crlf_violation_count",
+        "hygiene_violation_count",
+        "pycache_violation_count",
+        "all_gates_passed",
+    )
+    print(json.dumps({k: manifest[k] for k in summary_keys}, indent=2))
     return 0 if all_ok else 1
 
 
