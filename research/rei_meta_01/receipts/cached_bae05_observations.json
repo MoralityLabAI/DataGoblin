@@ -1,0 +1,41 @@
+{
+  "architectural_implications_enforced_in_rei_meta_01": [
+    "No Inkling-style cross-pass weight-tied BiBAE; use visit-indexed calibrated per-visit metrics.",
+    "Cheap linear/per-visit PCA observer incumbent fitted strictly on readout-blind calibration split.",
+    "Treat cross-pass transport as a measured hypothesis per adapter, never an assumed invariant.",
+    "Never supervise meta-guide or consolidation on readout margin recovery or raw output confidence.",
+    "Target sequence-wide Q/K/V/O attention projections across mid/late layers (not last-token-only edits) because Pass-1 fresh KV attention re-reads earlier prompt tokens 0..S-2.",
+    "Gate consolidation strictly on independent West + South verifiers across original, rewrite, and decoy."
+  ],
+  "checkpoint": "Nanbeige/Nanbeige4.2-3B@b82e54bd609793562a75cbf9337970a93369eab5",
+  "empirical_geometry": {
+    "cross_loop_scale_jump_ratio": 8.967,
+    "fd_step_rel_frob_diff_median": 0.57404,
+    "inter_loop_rmsnorm_weight_max_over_min": 30.4088,
+    "p0_L21_norm_kurt_ctr": 0.7441,
+    "p0_L21_norm_rms": 0.41916,
+    "p1_L21_norm_kurt_ctr": 14.8186,
+    "p1_L21_norm_rms": 3.7586,
+    "pass0_to_pass1_ambient_cosine_raw": 0.0648,
+    "pass0_to_pass1_astra_defect_delta_med": 0.63483,
+    "pass0_to_pass1_fd_rot_mean_angle_deg": 83.7547,
+    "pass0_to_pass1_shared_c_ag": 6.85088,
+    "pass0_to_pass1_shared_conformal_log_std": 1.29134
+  },
+  "empirical_observer_outcomes": {
+    "c_bae_tv_p0_cont_256B": 0.010813,
+    "c_bae_tv_p0_cont_512B": 0.011533,
+    "c_bae_vs_dense_p0_cont_conf_holm_p": 0.073563,
+    "clean_conf_margin_auroc": 0.36045,
+    "clean_orig_accuracy": 0.98438,
+    "clean_rewrite_accuracy": 0.5,
+    "full_state_sim2exit_decoy_spurious_flip_rate": 0.90625,
+    "pass0_last_tok_full_state_swap_ceiling": 0.03681,
+    "sae_per_visit_sim2exit_pct_ceiling": 1.00953,
+    "sae_vjp_iso_param_sim2exit_pct_ceiling": 0.77576,
+    "shared_looped_bibae_sim2exit_pct_ceiling": 0.17214
+  },
+  "schema": "rei-meta-01-cached-bae05-observations-v1",
+  "source_commit": "28701db7c2bce37c0327fed25c236ce22366d0be",
+  "source_verdict_uri": "https://github.com/MoralityLabAI/BPD/blob/28701db7c2bce37c0327fed25c236ce22366d0be/mechinterp/bpd/experiments/bae05_nanbeige/VERDICT.md"
+}

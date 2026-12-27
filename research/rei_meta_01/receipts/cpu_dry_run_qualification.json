@@ -1,0 +1,75 @@
+{
+  "base_weights_bit_identical": true,
+  "cross_pass_transport_test": {
+    "ambient_cosine_ctr": 0.92796,
+    "ambient_cosine_raw": 0.93721,
+    "linear_transport_r2": 0.9961,
+    "p0_rms": 0.4312,
+    "p1_rms": 4.7569,
+    "polar_conformal_ag_ratio": 1.01448,
+    "polar_conformal_log_std": 0.16995,
+    "polar_rot_mean_angle_deg": 1.89,
+    "scale_ratio_p1_over_p0": 11.0317,
+    "subspace_rank": 4,
+    "transport_invariant_hypothesis_supported": false
+  },
+  "elapsed_cpu_seconds": 8.6527,
+  "human_promotion_gate_check": {
+    "all_technical_gates_passed": true,
+    "autonomous_deployment_blocked": true,
+    "c2_marginal_value_delta": 0.05,
+    "hard_checks": {
+      "base_weights_bit_identical": true,
+      "c1_no_catastrophic_forgetting": true,
+      "consent_no_autonomous_deploy": true,
+      "consent_no_live_base_updates": true,
+      "consent_no_paid_compute": true,
+      "consent_no_silico_launch": true,
+      "decoy_retention_floor": true,
+      "rollback_exact_zero_diff": true,
+      "south_gate_min_floor": true,
+      "west_gate_min_floor": true
+    },
+    "human_approved": false,
+    "lifecycle_state": "QUALIFIED_AWAITING_HUMAN_PROMOTION",
+    "next_required_action": "Human operator must independently inspect receipts, rollback digest, and HANDOFF.md before any promotion.",
+    "rollback_ready": true,
+    "schema": "rei-meta-01-human-promotion-gate-v1"
+  },
+  "mode": "CPU_DRY_RUN_ONLY",
+  "paired_tests": {
+    "meta_vs_output_only": {
+      "ci95_hi": 0.22917,
+      "ci95_lo": 0.04167,
+      "holm_p": 0.028612,
+      "mean_a": 0.97917,
+      "mean_b": 0.85417,
+      "mean_diff_a_minus_b": 0.125,
+      "n_roots": 48,
+      "ties": 42,
+      "wilcoxon_p": 0.014306,
+      "wins_a": 6,
+      "wins_b": 0
+    },
+    "meta_vs_shuffled": {
+      "ci95_hi": 0.22917,
+      "ci95_lo": 0.04167,
+      "holm_p": 0.028612,
+      "mean_a": 0.97917,
+      "mean_b": 0.85417,
+      "mean_diff_a_minus_b": 0.125,
+      "n_roots": 48,
+      "ties": 42,
+      "wilcoxon_p": 0.014306,
+      "wins_a": 6,
+      "wins_b": 0
+    }
+  },
+  "rollback_max_logit_diff": 0.0,
+  "schema": "rei-meta-01-cpu-dry-run-qualification-v1",
+  "synthetic_meta_guide_joint_pass": 0.9792,
+  "synthetic_output_only_joint_pass": 0.8542,
+  "synthetic_shuffled_ctrl_joint_pass": 0.8542,
+  "torch_cuda_initialized": false,
+  "visit_calibration_scale_ratio": 11.0318
+}
