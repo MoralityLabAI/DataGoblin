@@ -1,3 +1,8 @@
+> **BANKED HOLD — DO NOT LAUNCH ON SILICO (`NMC-100M-HOLD-1B-20261227`)**
+> Scaling the existing nested-meta-coda recipe (`lambda_aux=0.10` intermediate next-token CE + BPD meta-coda) to `1B` is **held / canceled** based on single-seed development evidence (`results_100m_param_60m_seed20261224/RESULTS_100M_SFT_V2_REPLAY.md`, `DECISION_HOLD_1B.json`). Replay cut forgetting `4.3x-11.3x`, but the auxiliary loss rewarded LM fit (`-50 mnats/B`) at the expense of non-saturated counterfactual reasoning (`a2 56.6%` vs `nested_bpd_metacoda 42.5%` FC; `a2` ordinary softmax `74.0% @50%` vs `M1` `57.3% @50%`; `0/17` EvalMath preflight). This does not establish that nesting itself is inferior, only that this recipe is not ready to scale. Next step: REI prototype training its guide on **independently verified trajectory improvement** (not intermediate next-token CE), using `sft_v2_replay` (`40%` replay, `lr=1e-4`, `600` steps) as the retention baseline.
+>
+> *(Retained below strictly as an archived 4-arm 1B launcher reference for future REI/post-redesign scaling.)*
+
 Work directly on `MoralityLabAI/DataGoblin`, branch `research/nested-metacoda-100m-tournament`, inside `research/nested_metacoda_100m/`. Do NOT edit or rewrite any of the 10 frozen preregistered tournament files in `SHA256SUMS.json`, and do NOT run exploratory sweeps.
 
 Goal: run the **4-arm 1B-parameter (`1b_aleph`, `N1B_D60M`) replication** of the Nested Meta-Coda tournament (`NMC-100M-PREREG-01`), explicitly including **`a2`** as the strong retention reference alongside the matched-ownership trio so the experiment tests whether extra nesting + BPD meta-coda earns its keep over `a2` (not only over `flat_matched`):

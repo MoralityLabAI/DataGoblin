@@ -1,0 +1,50 @@
+{
+  "schema": "NMC-100M-PREREG-01/decision_record/v1",
+  "decision_id": "NMC-100M-HOLD-1B-20261227",
+  "decision": "HOLD_DO_NOT_SCALE_1B",
+  "silico_1b_authorized": false,
+  "evidence_tier": "single_seed_development_evidence",
+  "seed": 20261224,
+  "eval_split": "nmc_dev_pilot",
+  "eval_roots": 96,
+  "sealed_split_untouched": true,
+  "frozen_prereg_sha256_verified": true,
+  "pinned_report_commit": "67e7c6c2b1113792999336ca2405a469b953e35c",
+  "pinned_report_uri": "https://github.com/MoralityLabAI/DataGoblin/blob/67e7c6c2b1113792999336ca2405a469b953e35c/research/nested_metacoda_100m/results_100m_param_60m_seed20261224/RESULTS_100M_SFT_V2_REPLAY.md",
+  "summary_json_uri": "https://raw.githubusercontent.com/MoralityLabAI/DataGoblin/67e7c6c2b1113792999336ca2405a469b953e35c/research/nested_metacoda_100m/results_100m_param_60m_seed20261224/sft_v2_replay/sft_v2_summary.json",
+  "scope_boundary": "Single-seed development evidence (seed 20261224 on nmc_dev_pilot [62001..62096]). Does NOT establish that nested recurrence itself is inferior; DOES establish that the current intermediate next-token CE + BPD auxiliary recipe is not ready to scale to 1B on Silico.",
+  "key_empirical_findings": {
+    "replay_forgetting_fix": "40% pretrain replay reduced dev_panel forgetting 4.3x-11.3x (+0.243..+0.645 in v1 -> +0.0560..+0.0584 across all 7 arms in v2), preserving nested_bpd_metacoda (-50 mnats/B vs a2, -23 mnats/B vs flat_matched) and M1 token calibration (AUROC 0.780, Brier 0.145, ECE 0.030).",
+    "behavioral_reasoning_tax": "On non-saturated 4-choice counterfactual dev_decision_v2, a2 (56.6% FC / 27.1% strict), direct (50.2% / 26.6%), and flat_matched (49.5% / 26.0%) beat nested_ce (48.6% / 21.9%), nested_bpd_metacoda (42.5% / 18.2%, -14.1 pp FC vs a2), nested_shuffled_credit (42.0% / 17.7%), and nested_generic_aux (40.5% / 14.1%). Intermediate next-token CE aux loss rewarded LM fit at the expense of reasoning.",
+    "early_readout_vs_a2_softmax": "nested_bpd_metacoda pre-C7 M1 matched its own final-layer softmax (AUROC 0.712 vs 0.718, Acc@50% 57.3%) 7 blocks early, but added zero AURC lift over softmax (+0.0115) and trailed ordinary softmax on a2 (AUROC 0.775, Acc@50% 74.0%) by -16.7 pp.",
+    "depth_shift_under_replay": "Under replay, k4-k2 retention drift collapsed across all arms (+0.0165..+0.0360), erasing the v1 BPD drift gap; on behavioral decision_v2 k2->k4, flat_matched gained +4.0 pp vs +0.7 pp for nested_bpd_metacoda.",
+    "evalmath_preflight_v2": "0/17 contrasts passed (13 NO_POSITIVE_PILOT_SIGNAL, 4 TARGET_BELOW_EFFECT_FLOOR; 17/17 REDESIGN_INTERVENTION)."
+  },
+  "rei_prototype_handoff": {
+    "guide_supervision_objective": "Train the REI guide strictly on independently verified trajectory improvement, NOT intermediate next-token cross-entropy.",
+    "retention_baseline_recipe": {
+      "script": "research/nested_metacoda_100m/sft_v2_replay/run_sft_v2_replay.py",
+      "n_steps": 600,
+      "lr_sft": 0.0001,
+      "weight_decay": 0.01,
+      "replay_weight": 0.4,
+      "sft_batch_size": 16,
+      "sft_micro_per_step": 1,
+      "replay_batch_size": 1,
+      "replay_micro_per_step": 1,
+      "replay_seq_len": 512,
+      "replay_source_pack_range": [0, 28800],
+      "sft_v2_sha256": "e8d07f6382a45a6ca530fce13e7b2a441cb0aa959d7be4780b982143cbe823eb",
+      "replay_sha256": "fda1f5b4fc12185ac60a733547d409090148ab4eb1a0391ad5df7ca55e556a9f"
+    },
+    "reference_arm_benchmark": {
+      "arm": "a2",
+      "dev_panel_post_nats_per_byte": 1.0673,
+      "dev_panel_delta": 0.0567,
+      "decision_v2_mean_fc_acc": 0.566,
+      "decision_v2_strict_triple_acc": 0.2708,
+      "decision_v2_softmax_auroc": 0.775,
+      "decision_v2_softmax_acc_at_50": 0.7396
+    }
+  }
+}

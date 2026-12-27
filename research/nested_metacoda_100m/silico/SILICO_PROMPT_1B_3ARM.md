@@ -1,4 +1,4 @@
-> **SUPERSEDED by [`SILICO_PROMPT_1B_4ARM.md`](SILICO_PROMPT_1B_4ARM.md)**: Use the 4-arm 1B prompt (`a2,flat_matched,nested_generic_aux,nested_bpd_metacoda`) so `a2` is included as the strong language-retention reference alongside the matched-ownership trio.
+> **BANKED HOLD / SUPERSEDED (`NMC-100M-HOLD-1B-20261227`) — DO NOT LAUNCH ON SILICO**: Both the 3-arm and 4-arm 1B Silico launches for the existing intermediate-CE nested-meta-coda recipe are **held** (see `results_100m_param_60m_seed20261224/DECISION_HOLD_1B.json` and archived [`SILICO_PROMPT_1B_4ARM.md`](SILICO_PROMPT_1B_4ARM.md)). Next work moves to the REI prototype trained on independently verified trajectory improvement using `sft_v2_replay` as the retention baseline.
 
 Work directly on `MoralityLabAI/DataGoblin`, branch `research/nested-metacoda-100m-tournament`, inside `research/nested_metacoda_100m/`. Do NOT edit or rewrite any of the 10 frozen preregistered tournament files in `SHA256SUMS.json`, and do NOT run exploratory sweeps.
 

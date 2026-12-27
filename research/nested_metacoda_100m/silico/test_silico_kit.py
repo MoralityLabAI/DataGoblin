@@ -176,4 +176,12 @@ def test_exact_preset_parameter_counts_and_1b_launcher_flags() -> None:
     assert "1018226688" in p1b4_md
     assert "a2,flat_matched,nested_generic_aux,nested_bpd_metacoda" in p1b4_md
     assert "sft_v2_replay/run_sft_v2_replay.py" in p1b4_md
+    assert "BANKED HOLD" in p1b4_md and "DO NOT LAUNCH ON SILICO" in p1b4_md
+
+    hold = json.loads(
+        (TOURN_DIR / "results_100m_param_60m_seed20261224" / "DECISION_HOLD_1B.json").read_text(encoding="utf-8")
+    )
+    assert hold["decision"] == "HOLD_DO_NOT_SCALE_1B"
+    assert hold["silico_1b_authorized"] is False
+    assert hold["sealed_split_untouched"] is True
 

@@ -6,7 +6,10 @@
 
 ## Executive Verdict & `1B` Silico Go/No-Go Decision
 
-**Recommendation: HOLD / NO-GO on spending Silico H100 hours on `P1((A2)^2 B3 M1)^2 C7` as currently trained (`lambda_aux=0.10` active during SFT).**
+**BANKED DECISION (`NMC-100M-HOLD-1B-20261227`): HOLD — DO NOT SCALE the existing nested-meta-coda recipe to `1B` on Silico.**
+
+- **Scope discipline:** This is **single-seed development evidence** (`seed 20261224`, `nmc_dev_pilot [62001..62096]`, `nmc_confirm_sealed` untouched). It does **not** establish that nested recurrence itself is inferior; it establishes why the current intermediate next-token CE + BPD auxiliary recipe is not ready to scale.
+- **REI Prototype Handoff (`DECISION_HOLD_1B.json`):** Do **not** launch the 4-arm `1B` tournament on Silico. Instead, the **REI prototype** should train its guide strictly on **independently verified trajectory improvement** (not intermediate next-token CE), using this exact `sft_v2_replay` recipe (`40%` replay, `lr=1e-4`, `600` steps, `replay_seq_len=512`) as the retention baseline and `a2` (`56.6%` FC / `27.1%` strict, `74.0% @50%` softmax) as the reference bar.
 
 1. **Forgetting Fix Succeeded Completely (and Eliminated the v1 Aux Forgetting Discrepancy):**
    - Adding `40%` already-seen pretraining replay cut `dev_panel` forgetting by **`4.3×–11.3×`** across all 7 arms (`+0.243..+0.645` in v1 → **`+0.0560..+0.0584` in v2**, virtually identical across every arm!).
