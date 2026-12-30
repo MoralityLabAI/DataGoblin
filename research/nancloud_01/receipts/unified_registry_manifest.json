@@ -1,0 +1,245 @@
+{
+  "adapters": {
+    "cb26_v1_mechanistic": {
+      "adapter_id": "cb26_v1_mechanistic",
+      "native_score_name": "cb_v1_verdict_exact",
+      "rendering_contract": "cb_examples_v1_json",
+      "sealed_split_policy": "train_dev_only_confirm_disjoint_verified",
+      "source_commit": "7c7105217c5cbde6dff91cafa80041f6c3038fdc",
+      "source_foundation": "CompactBench CB26 cb_examples_v1 (lint-clean 7c710521)",
+      "specialist_role": "research",
+      "version": "1.0.0"
+    },
+    "cb26_v21_agonist": {
+      "adapter_id": "cb26_v21_agonist",
+      "native_score_name": "cb21_native_correct_no_leak",
+      "rendering_contract": "cb21_native_json",
+      "sealed_split_policy": "train_dev_only_confirm_disjoint_verified",
+      "source_commit": "7c7105217c5cbde6dff91cafa80041f6c3038fdc",
+      "source_foundation": "CompactBench v2.1 agonist_native (lint-clean 7c710521)",
+      "specialist_role": "navigation",
+      "version": "1.0.0"
+    },
+    "cb26_v21_annotation": {
+      "adapter_id": "cb26_v21_annotation",
+      "native_score_name": "cb21_native_correct_no_leak",
+      "rendering_contract": "cb21_native_json",
+      "sealed_split_policy": "train_dev_only_confirm_disjoint_verified",
+      "source_commit": "7c7105217c5cbde6dff91cafa80041f6c3038fdc",
+      "source_foundation": "CompactBench v2.1 annotation_native (lint-clean 7c710521)",
+      "specialist_role": "curation",
+      "version": "1.0.0"
+    },
+    "cb26_v21_retrieval": {
+      "adapter_id": "cb26_v21_retrieval",
+      "native_score_name": "cb21_native_correct_no_leak",
+      "rendering_contract": "cb21_native_json",
+      "sealed_split_policy": "train_dev_only_confirm_disjoint_verified",
+      "source_commit": "7c7105217c5cbde6dff91cafa80041f6c3038fdc",
+      "source_foundation": "CompactBench v2.1 MCP retrieval + Constellation (lint-clean 7c710521)",
+      "specialist_role": "retrieval",
+      "version": "1.0.0"
+    },
+    "cb26_v22_stagecraft": {
+      "adapter_id": "cb26_v22_stagecraft",
+      "native_score_name": "cb22_stagecraft_verified_utility",
+      "rendering_contract": "cb22_stagecraft_json",
+      "sealed_split_policy": "train_dev_only_confirm_disjoint_verified",
+      "source_commit": "fda0e736588d313abf81eb59094fe39170bb1c10",
+      "source_foundation": "CompactBench CB22/CB26 Stagecraft (lint-clean 7c710521)",
+      "specialist_role": "navigation",
+      "version": "1.0.0"
+    },
+    "cb26_v25_cyborg": {
+      "adapter_id": "cb26_v25_cyborg",
+      "native_score_name": "cb25_cyborg_contract_pass",
+      "rendering_contract": "cb25_cyborg_json",
+      "sealed_split_policy": "train_dev_only_confirm_disjoint_verified",
+      "source_commit": "7c7105217c5cbde6dff91cafa80041f6c3038fdc",
+      "source_foundation": "CompactBench CB25/CB26 Cyborg replacement (lint-clean 7c710521)",
+      "specialist_role": "tool_execution",
+      "version": "1.0.0"
+    },
+    "datagoblin_constitution": {
+      "adapter_id": "datagoblin_constitution",
+      "native_score_name": "constitutional_exact_no_false_accept",
+      "rendering_contract": "dg_constitution_json_v1",
+      "sealed_split_policy": "fresh_non_overlapping_seed_band_770000",
+      "source_commit": "0d0cf38b64c1d9753b095300ddc283b713e43c8b",
+      "source_foundation": "DataGoblin ConstitutionalValidator + corruptions.py",
+      "specialist_role": "verification",
+      "version": "1.0.0"
+    },
+    "datagoblin_etiquette": {
+      "adapter_id": "datagoblin_etiquette",
+      "native_score_name": "etiquette_exact_no_false_admission",
+      "rendering_contract": "dg_etiquette_json_v1",
+      "sealed_split_policy": "test_reserved_strictly_unopened",
+      "source_commit": "0d0cf38b64c1d9753b095300ddc283b713e43c8b",
+      "source_foundation": "DataGoblin MeTTa.curation_gym + EtiquettePolicy",
+      "specialist_role": "curation",
+      "version": "1.0.0"
+    },
+    "datagoblin_metta_curation": {
+      "adapter_id": "datagoblin_metta_curation",
+      "native_score_name": "metta_curation_valid_progress",
+      "rendering_contract": "dg_metta_edit_json_v1",
+      "sealed_split_policy": "test_reserved_strictly_unopened",
+      "source_commit": "0d0cf38b64c1d9753b095300ddc283b713e43c8b",
+      "source_foundation": "DataGoblin MeTTa.looped_sft + MeTTa.sft_oracle",
+      "specialist_role": "curation",
+      "version": "1.0.0"
+    },
+    "goblinbench_v5_guards": {
+      "adapter_id": "goblinbench_v5_guards",
+      "native_score_name": "retention_guard_exact",
+      "rendering_contract": "gb5_compact_json_v1",
+      "sealed_split_policy": "fresh_non_overlapping_seed_band_750000",
+      "source_commit": "e1446e01d5221285f4f1d4111818a46f40f60eab",
+      "source_foundation": "GoblinBench v5 checkpoint_identity + retention_guard",
+      "specialist_role": "verification",
+      "version": "1.0.0"
+    },
+    "goblinbench_v5_native_tools": {
+      "adapter_id": "goblinbench_v5_native_tools",
+      "native_score_name": "native_tool_schema_and_semantics_pass",
+      "rendering_contract": "gb5_native_tool_call_json_v1",
+      "sealed_split_policy": "fresh_non_overlapping_seed_band_720000",
+      "source_commit": "254e4f7cd244a0aae5cd683d37cfce5b7eb14b7d",
+      "source_foundation": "GB-V5-03 native tools (archived manifest; zero CLI inheritance)",
+      "specialist_role": "tool_execution",
+      "version": "1.0.0"
+    },
+    "goblinbench_v5_recurrent_state": {
+      "adapter_id": "goblinbench_v5_recurrent_state",
+      "native_score_name": "recurrent_state_exact_vector",
+      "rendering_contract": "gb5_compact_json_v1",
+      "sealed_split_policy": "fresh_non_overlapping_seed_band_740000",
+      "source_commit": "e1446e01d5221285f4f1d4111818a46f40f60eab",
+      "source_foundation": "GoblinBench v5 recurrent_state (archived manifest)",
+      "specialist_role": "navigation",
+      "version": "1.0.0"
+    },
+    "goblinbench_v5_research": {
+      "adapter_id": "goblinbench_v5_research",
+      "native_score_name": "goblinbench_exact_verified",
+      "rendering_contract": "gb5_compact_json_v1",
+      "sealed_split_policy": "fresh_non_overlapping_seed_band_710000",
+      "source_commit": "e1446e01d5221285f4f1d4111818a46f40f60eab",
+      "source_foundation": "GoblinBench v5 (archived PR-327/PR-333 manifests)",
+      "specialist_role": "research",
+      "version": "1.0.0"
+    },
+    "goblinbench_v5_split_custody": {
+      "adapter_id": "goblinbench_v5_split_custody",
+      "native_score_name": "split_custody_exact_match",
+      "rendering_contract": "gb5_compact_json_v1",
+      "sealed_split_policy": "fresh_non_overlapping_seed_band_730000",
+      "source_commit": "e1446e01d5221285f4f1d4111818a46f40f60eab",
+      "source_foundation": "GoblinBench v5 split_custody (archived manifest)",
+      "specialist_role": "retrieval",
+      "version": "1.0.0"
+    },
+    "nancloud_cycle2_compositional": {
+      "adapter_id": "nancloud_cycle2_compositional",
+      "native_score_name": "cycle2_joint_compositional_exact",
+      "rendering_contract": "nancloud_c2_json_v1",
+      "sealed_split_policy": "fresh_non_overlapping_seed_band_998001",
+      "source_commit": "nancloud-01",
+      "source_foundation": "NANCLOUD-01 Cycle-2 Multi-Specialist Compositional Suite",
+      "specialist_role": "compositional_c2",
+      "version": "1.0.0"
+    }
+  },
+  "deduplication_and_custody": {
+    "adapters_represented_in_eval_confirm": [
+      "cb26_v1_mechanistic",
+      "cb26_v21_agonist",
+      "cb26_v21_annotation",
+      "cb26_v21_retrieval",
+      "cb26_v22_stagecraft",
+      "cb26_v25_cyborg",
+      "datagoblin_constitution",
+      "datagoblin_etiquette",
+      "datagoblin_metta_curation",
+      "goblinbench_v5_guards",
+      "goblinbench_v5_native_tools",
+      "goblinbench_v5_recurrent_state",
+      "goblinbench_v5_research",
+      "goblinbench_v5_split_custody"
+    ],
+    "cb_examples_v1_ingested": true,
+    "duplicates_dropped_before_split": 8,
+    "pairwise_root_and_fingerprint_overlaps": 0,
+    "raw_candidates_collected": 760,
+    "registry_version": "nancloud.registry.v1",
+    "sealed_reads": 0,
+    "split_counts": {
+      "cal_blind": 36,
+      "dev_routing": 36,
+      "eval_c2": 18,
+      "eval_confirm": 48,
+      "train_c2": 24,
+      "train_curation": 32,
+      "train_navigation": 32,
+      "train_research": 32,
+      "train_retrieval": 32,
+      "train_tool_execution": 32,
+      "train_verification": 32
+    },
+    "unique_roots_assigned": 354
+  },
+  "manifest_sha256": "b4fae13dcae855fb9184b6d9593e194f21de576ee51f4f9f53b6149c63ee042a",
+  "pinned_foundations": {
+    "cb_examples_v1_480_pack": {
+      "lint_branch": "fix/cb26-examples-v1-lint",
+      "lint_clean_commit": "7c7105217c5cbde6dff91cafa80041f6c3038fdc",
+      "pr": 348,
+      "pytest_passed": 160,
+      "repo": "MoralityLabAI/Compactification-Theory",
+      "ruff_errors_resolved": 19,
+      "source_commit": "d1c1b8f2991b70e28bca937fc690750e71d1494f"
+    },
+    "compactbench_cb26": {
+      "commit": "fda0e736588d313abf81eb59094fe39170bb1c10",
+      "pr": 347,
+      "repo": "MoralityLabAI/Compactification-Theory",
+      "role": "Stagecraft, reasoning, mechanistic and Cyborg tracks + 3D Z-axis frontier"
+    },
+    "gb_v5_03": {
+      "archive_commit": "d79ee0b6edfd5b75efe7ec1e3dd4d0fead9a8871",
+      "archived_manifest_git_blob": "1a432a314aa2d0a3ad549b3b837624f53c4f5af7",
+      "archived_manifest_path": "research/archives/goblinbench-v5/PR-333/MANIFEST.json",
+      "cli_security_finding_inherited": false,
+      "commit": "254e4f7cd244a0aae5cd683d37cfce5b7eb14b7d",
+      "pr": 333,
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    "goblinbench_v5": {
+      "archive_commit": "d79ee0b6edfd5b75efe7ec1e3dd4d0fead9a8871",
+      "archived_manifest_git_blob": "4707fc1a1e36903c78b74a41799edb100f5525a5",
+      "archived_manifest_path": "research/archives/goblinbench-v5/PR-327/MANIFEST.json",
+      "cli_security_finding_inherited": false,
+      "commit": "e1446e01d5221285f4f1d4111818a46f40f60eab",
+      "pr": 327,
+      "repo": "MoralityLabAI/DataGoblin",
+      "security_boundary": "Pure-Python in-process workflow verifiers only; zero legacy CLI/subprocess/untrusted-write code."
+    },
+    "rei_meta_01": {
+      "commit": "0d0cf38b64c1d9753b095300ddc283b713e43c8b",
+      "pr": 382,
+      "repo": "MoralityLabAI/DataGoblin",
+      "role": "Periodic adaptation, discrete routing, verified-only consolidation, exact 0.0 rollback"
+    }
+  },
+  "retention_canary_count": 40,
+  "schema": "nancloud.registry.v1",
+  "specialist_roles": [
+    "research",
+    "tool_execution",
+    "retrieval",
+    "curation",
+    "navigation",
+    "verification"
+  ]
+}
