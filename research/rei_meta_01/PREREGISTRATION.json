@@ -1,0 +1,198 @@
+{
+  "adapter_design": {
+    "cycle1_adapters": [
+      "adapter_annotation",
+      "adapter_critique",
+      "adapter_retention"
+    ],
+    "cycle1_consolidated_candidate": "adapter_sft_consolidated_c1",
+    "cycle2_novel_adapter": "adapter_c2_novel",
+    "fp16_mb_per_adapter": 4.875,
+    "layer_indices": [
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21
+    ],
+    "lora_alpha": 16.0,
+    "lora_rank": 8,
+    "params_per_adapter": 2555904,
+    "target_projections": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ]
+  },
+  "base_model": {
+    "base_weight_updates_allowed": false,
+    "dtype": "bfloat16",
+    "repo": "Nanbeige/Nanbeige4.2-3B",
+    "revision": "b82e54bd609793562a75cbf9337970a93369eab5"
+  },
+  "branch": "nanbeige-bet",
+  "cached_evidence_pin": {
+    "bae05_commit": "28701db7c2bce37c0327fed25c236ce22366d0be",
+    "bae05_verdict_uri": "https://github.com/MoralityLabAI/BPD/blob/28701db7c2bce37c0327fed25c236ce22366d0be/mechinterp/bpd/experiments/bae05_nanbeige/VERDICT.md"
+  },
+  "consolidation_and_cycle2_protocol": {
+    "consolidation_filter": "ONLY episodes passing BOTH independent West AND South verifiers (orig+rewrite+decoy)",
+    "cycle2_evaluation": [
+      "Cycle-1 retention on eval_confirm_c1 (base vs c1_routed vs c1_consolidated vs c1_consolidated+c2)",
+      "Cycle-2 marginal value on fresh eval_c2 (base+c2 vs c1_consolidated+c2 vs c1_routed+c2)"
+    ]
+  },
+  "cpu_dry_run_passed": true,
+  "experiment_id": "REI-META-01",
+  "governance": {
+    "autonomous_deployment_allowed": false,
+    "governance_lock_sha256": "8082f8685def116bc5cbdc90768967a14eeb07e1544e9aceeec0128e14868f79",
+    "human_promotion_gate_required": true,
+    "live_base_weight_updates": false,
+    "paid_compute_allowed": false,
+    "silico_launch_allowed": false
+  },
+  "locked_receipt_sha256s": {
+    "cached_bae05_observations.json": "6bd47f66ffe2ced4a60484c04468a5abc5dd1f1c9417c72e1c8ff866f19e21fd",
+    "calibration_readout_blind.json": "58254a92c5fbbe096e67d39d5c8d8629f0c77987513929d3bb16a7d1f1fcc061",
+    "cpu_dry_run_qualification.json": "35a6ca0b986e4632d265ba4bd32196626ca6d81573f35292ba2b165fe6724d28",
+    "governance_and_consent_lock.json": "fdc831de5671027db133514276b4004582e658f68cbc49f977e743a5b0b73db7",
+    "west_south_splits_manifest.json": "3c4eb309f75b2625180c8f8f4c4115d44ad780addf27cef2fa2726f9915c863b"
+  },
+  "preregistration_sha256": "14b3de835546b5f781f1edb5cb025c9bb8df0755313c3c174294a7d79e9da185",
+  "repo": "MoralityLabAI/DataGoblin",
+  "routing_comparison": [
+    "fixed_base",
+    "fixed_individual_adapters",
+    "fixed_uniform_mix",
+    "fixed_best_single_dev",
+    "output_only_router (discrete & simplex)",
+    "bounded_learned_meta_guide (discrete & simplex)",
+    "meta_guide_shuffled_visit_control"
+  ],
+  "schema": "rei-meta-01-preregistration-v1",
+  "splits_summary": {
+    "cal_blind": {
+      "families": [
+        "evidence_critique",
+        "retention_invariance",
+        "verified_annotation"
+      ],
+      "n_plays": 96,
+      "n_roots": 32,
+      "root_ids_sha256": "d40038a19c9ad668445c0fcdfcf49eefa9eddd9d6f458a2f135e357d9062456e",
+      "seed_range": [
+        995001,
+        995032
+      ]
+    },
+    "dev_routing": {
+      "families": [
+        "evidence_critique",
+        "retention_invariance",
+        "verified_annotation"
+      ],
+      "n_plays": 144,
+      "n_roots": 48,
+      "root_ids_sha256": "a22328d8bd2a8476deb93565658a8f96e583b6c7118d2b21c7a23bec06568d84",
+      "seed_range": [
+        995105,
+        995152
+      ]
+    },
+    "eval_c2": {
+      "families": [
+        "cycle2_joint_provenance_critique"
+      ],
+      "n_plays": 144,
+      "n_roots": 48,
+      "root_ids_sha256": "c4d479d0df6aff3af0b5d5b83664913ff3291ed3907526af5bb6391b3ff04fd6",
+      "seed_range": [
+        996049,
+        996096
+      ]
+    },
+    "eval_confirm_c1": {
+      "families": [
+        "evidence_critique",
+        "retention_invariance",
+        "verified_annotation"
+      ],
+      "n_plays": 144,
+      "n_roots": 48,
+      "root_ids_sha256": "00bf454f4f701a961ac444d522baf328060de982956b7abb82577bc33db5e120",
+      "seed_range": [
+        995153,
+        995200
+      ]
+    },
+    "train_annot": {
+      "families": [
+        "verified_annotation"
+      ],
+      "n_plays": 72,
+      "n_roots": 24,
+      "root_ids_sha256": "1f9bc6b89ff91133114be4b40d1775a78af915c1769d23ea8c76777af46f07f0",
+      "seed_range": [
+        995033,
+        995056
+      ]
+    },
+    "train_c2": {
+      "families": [
+        "cycle2_joint_provenance_critique"
+      ],
+      "n_plays": 144,
+      "n_roots": 48,
+      "root_ids_sha256": "195b5f72587d9d1f4991838063e6a32e50d578e1d9212cb38ef5fb13e52eb09c",
+      "seed_range": [
+        996001,
+        996048
+      ]
+    },
+    "train_crit": {
+      "families": [
+        "evidence_critique"
+      ],
+      "n_plays": 72,
+      "n_roots": 24,
+      "root_ids_sha256": "bcc5c4e248d1ebb95d9f82ab49eab3ee9c179d6d53faf3e8c48d2fe295b101a8",
+      "seed_range": [
+        995057,
+        995080
+      ]
+    },
+    "train_ret": {
+      "families": [
+        "retention_invariance"
+      ],
+      "n_plays": 72,
+      "n_roots": 24,
+      "root_ids_sha256": "69ce4ca324d1e7b288caa531a08dc4ff0977aaf33e62748b844610bbd5c91305",
+      "seed_range": [
+        995081,
+        995104
+      ]
+    }
+  },
+  "status": "CPU_DESIGN_LOCKED_READY_FOR_BOUNDED_LOCAL_GPU_PILOT",
+  "visit_indexed_calibration": {
+    "cross_pass_transport_treated_as_hypothesis": true,
+    "fit_split": "cal_blind (32 roots, gold labels stripped)",
+    "incumbent_observer": "per-visit calibrated linear PCA (k=8/visit + rel_radius + resid_frac)",
+    "visits": [
+      "p0_L10",
+      "p0_L21_norm",
+      "p1_L10",
+      "p1_L21_norm"
+    ]
+  }
+}
