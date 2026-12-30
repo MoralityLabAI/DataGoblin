@@ -1,0 +1,77 @@
+{
+  "arms": [
+    {
+      "arm_id": "A0_B0",
+      "formatting": "raw_terminus2",
+      "hypothesis": "Worst retention + format collapse; isolates baseline damage even at 11.68% terminal share.",
+      "replay": "cooldown_only"
+    },
+    {
+      "arm_id": "A1_B0",
+      "formatting": "tool_call_bash_v1",
+      "hypothesis": "Pure formatting repair effect (A1_B0 - A0_B0): tests if format fix restores practice_dev_14 & TB2 valid_tool_rate even without targeted skill replay.",
+      "replay": "cooldown_only"
+    },
+    {
+      "arm_id": "A0_B1",
+      "formatting": "raw_terminus2",
+      "hypothesis": "Pure targeted replay effect under bad format (A0_B1 - A0_B0): tests whether skill replay shields DB/MRMB/BLiMP from terminus-2 contamination.",
+      "replay": "targeted_omega_replay"
+    },
+    {
+      "arm_id": "A1_B1",
+      "formatting": "tool_call_bash_v1",
+      "hypothesis": "Interaction term (A1_B1 - A1_B0 - A0_B1 + A0_B0): tests super-additive synergy of clean format + protected replay.",
+      "replay": "targeted_omega_replay"
+    }
+  ],
+  "experiment_id": "ALEPH-SCALE-04-FORMAT-X-REPLAY-2X2",
+  "factors": {
+    "A_formatting": {
+      "A0_raw_terminus2": "Legacy terminus-2 JSON schema (unnormalized keys) on the exact 2.00M external terminal slice.",
+      "A1_normalized_tool_call_bash_v1": "Exact Aleph <tool_call>{\"name\":\"bash\",\"arguments\":{\"cmd\":\"...\"}}</tool_call> + DONE:, <=240 tok/turn, 0 terminus-2 keys."
+    },
+    "B_replay_composition": {
+      "B0_cooldown_only_replay": "Remaining 26.50M filled with cooldown general replay only (0% targeted multi-skill replay: 0 DB, 0 MRMB, 0 HS2, 0 Inky, 0 math/code/IF/chat).",
+      "B1_targeted_omega_replay": "Remaining 26.50M filled with \u03a9-protected targeted multi-skill replay matching Scale-05 lane floors (DB, MRMB, West NL, Inky, 50/50 HS2, restored reasoning + cooldown)."
+    }
+  },
+  "held_constant_across_all_4_arms": {
+    "base_weights_sha256": "cca5dc2d35a6c2d7eede0fa99f57dd5d00978594de85c433b4dc07c78337b271",
+    "budget_sup_tokens": 30000000,
+    "external_terminal_sup_tokens": 2002547,
+    "internal_practice_sup_tokens": 1500040,
+    "lr_peak": 5e-05,
+    "matched_forward_positions_target": 145000000,
+    "matched_optimizer_steps_bs8": 2213,
+    "min_lr_ratio": 0.1,
+    "muon_beta": 0.95,
+    "note_on_position_matching": "Pad/interleave matched short-span bins identically or run exact same 17,704 x 8K cursor schedule (145.03M pos) so forward compute cannot confound B0 vs B1!",
+    "ns_steps": 5,
+    "optimizer": "primerl_lora_muon",
+    "parent_adapter": "aleph_sft_scale_03_muon_final.safetensors (sha256:55e17d86c94d3a5c883496f75e34719129b2d9a4fa1d0d26a4f48d6c7ca0248e)",
+    "pref_skew_control": "Exclude skewed ultrafeedback; keep strictly 50/50 hs2_bt_train_swapped when B1 active.",
+    "seed": 20261231,
+    "seq_len": 8192,
+    "terminal_share_held_constant_pct": 11.68
+  },
+  "motivation": "Historical Scale-04 v1 -> v2 changed tool format, targeted replay composition, terminal share, and forward positions (+69.6%) simultaneously. This 2x2 isolates formatting vs replay cleanly at matched supervised tokens AND matched forward positions.",
+  "paid_compute_launched": false,
+  "preregistration_sha256": "2f17d805301efff369b02609a3335287dbfba2b45b9362eb092fec96fb2945ce",
+  "primary_endpoints_non_compensatory": {
+    "blimp_300": "must not drop > 3 pts vs Scale-03 (253/300)",
+    "distillbench_dev_16_strict": "exact McNemar, Holm-Bonferroni alpha=0.05/6",
+    "hs2_val_clear_64_sticky": "report |sticky_a - sticky_b| alongside both_order_k",
+    "math_code_eval_contract_fix": "re-score natural decoding at max_new=768 (eliminates Scale-03/04 256-tok truncation confound!)",
+    "mrmb_dev_18_strict": "exact McNemar, Holm-Bonferroni alpha=0.05/6",
+    "nl_custody_gate_v1_overall": "exact McNemar + false_admit <= 5",
+    "practice_dev_14_passed": "exact McNemar + valid_tool_rate"
+  },
+  "schema": "dg.dab_nutrition_01.prereg_2x2_ablation.v1",
+  "sealed_eval_custody": {
+    "blc17_sealed_reserve_evaluated": false,
+    "cooldown_disjoint_200_excluded_from_train": true,
+    "sealed_splits_touched": false
+  },
+  "status": "PREREGISTERED_NOT_LAUNCHED"
+}
