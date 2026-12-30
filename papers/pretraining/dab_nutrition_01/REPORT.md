@@ -188,3 +188,27 @@ pytest tests/test_dab_nutrition_01.py -v  ->  13 passed in 0.51s
 ```
 
 Verified invariants: poisoned template blocking (`terminus-2`, `<tool_response>` leak, unclosed `<think>`, `col0` mask), eval/PKU/exploit/openfrontier blocking, duplicate-reasoning cluster rejection, per-lane preference skew detection, terminal flood & single-source collapse rejection, stop-token & replay floors, zero root & zero OOD family overlap across `320` episodes, canonical SHA-256 integrity across all JSON receipts, `paid_compute_launched == false`, and zero forbidden local paths/tokens in committed JSON artifacts.
+
+## 7. Materialized `Scale-05` Pack, Normalizer Fix & Tamper-Sealed Prospective Prediction Bank
+
+- **Fixed non-destructive Nemotron normalizer (`Distillfall@c30dfb9404b8c8744a445d2bf7edcbb3b7f33271`, branch `feat/dg-scale-05-nutrition-pack`):**
+  1. Heredoc-aware interactive filter (stopped rejecting Python comments like `# Determine top product` / `top = [...]`).
+  2. JSON-inside-`<think>` recovery (`38` rows recovered in `Scale-05`, zero `<think>` tags leaked).
+  3. Empty wait-poll skipping (`40` rows) & atomic multi-command splitting.
+  4. `O(N)` binary-search line-boundary heredoc chunking (`1,062` chunked rows, **`max_asst_tok = 236 <= 240`**, byte-exact bash reconstruction verified by pytest `6/6`).
+  - Pass yield on real benign Nemotron shards jumped from **`1.2%` -> `34.0%–51.2%`** (`file_ops: 0.26% -> 34.0%`, `data_proc: 0.08% -> 38.8%`, `data_sci: 0.00% -> 43.6%`, `sci_comp: 0.00% -> 22.4%`, `data_query: 2.54% -> 51.2%`).
+- **Materialized private Hugging Face pack (`349 MB`, `private=true`):**
+  - URI: `https://huggingface.co/datasets/AlephFunk/aleph-sft-scale-05-pack-8k/tree/d76e07caf218fea506fe02e98f535faf0f6c5516`
+  - Repo receipt: `receipts/scale05_materialized_manifest.json` (`sha256: ae0149ab57f702507702e5d62f0b36ba4a1747dbd808b52d06c88c2c9c0f81ea`)
+  - Tensor verification (`[13913, 8192]`, `uint16`/`uint8`, `113,975,296` pos, `30,000,551` sup tok == shifted, `pad=2.638%`, `2,000` checked bins incl. `800` ext. terminal): `0` `terminus-2` leaks, `0` `<tool_response>` leaks, `0` unclosed `<think>` (`1,267/1,267`), `9,214/9,214` valid `<tool_call>` JSON, `col0=0`, `im_start=0`, `max_id=49151`.
+  - **`DAB-NUTRITION-01` exact verifier on real materialized bytes:** **`feasible = true` (`14/14`, `0` violations)** — `cooldown=38.46%` (`11.54M`), `skill_suite=21.82%`, `unique=90.43%` (`27.13M`), `cross_lane_duplicate_docs=0`, `max_repeat=5.946×`, `ext_terminal=1,000,027 ot_v1 / 935,832 Nemotron 10-domain (51.66%/48.34%)`, `contains_ultrafeedback=false`, `hs2_bt=991 A / 991 B (skew=0.0)`, `stop=0.5206%`, `reasoning=30.05%` (`9.01M` lane tok).
+  - **Residual positional skew note:** `4` small Nemotron domains (`52K–101K` tok, `20–91` rows each) showed quartile skew `1.291–1.424` (`nem_norm_mixed_dp`, `nem_norm_sci_comp`, `nem_norm_data_proc`, `nem_norm_data_query`) due to small-count random sampling — far below `Scale-04 v2`'s `2.416` (`3` rows).
+- **Hidden duplicate audit uncovered in `Scale-04 v2` by global dedup:**
+  - `term_v4_practice`: `940 / 1,361` (`69%`) exact duplicate docs inside the source JSONL (`421` unique docs = `118,748` unique sup tok -> `474,992` at `4.0×` cap; `Scale-04 v2`'s `1.50M` repeated those same `421` docs `~12.6×`).
+  - `annot_v4_west_strict`: `1,345 / 3,181` (`42%`) exact duplicate docs (`1,836` unique -> `270,040` at `5.0×` cap).
+  - `goose_v1_contracts`: `421` cross-lane duplicates dropped (`259,537` unique -> `778,611` at `3.0×` cap).
+  - `account_inky_verified`: `162` exact duplicate docs dropped (`1,087` unique -> `510,135` at `1.77×`).
+- **Tamper-sealed prospective prediction bank (BEFORE training starts, `UNMEASURED_PROSPECTIVE`):**
+  - Receipt: `receipts/scale05_prospective_predictions_v1.json` (`prediction_sha256: 5bdef37c0ddc1509158c04c5f98a6a6bb4e363dbbbf7a76e3ab343285ebcfe99`)
+  - Seals **`20` falsifiable BF16 endpoint forecasts** (incl. direct tests of removing skewed UltraFeedback `hs2_val_clear_64 |sticky_a-sticky_b| 10 -> 4`, restoring reasoning `empty_think_math 4 -> 6/16` & `stop 3 -> 5/32`, recovering Nemotron domains `practice_dev_14 9 -> 11/14`, and holding `DB 13/16`, `MRMB 15/18`, `BLiMP 255/300`) plus honest covariate-shift disclosure on the raw linear ridge snapshot (`weighted_predicted_marginal_gain = -0.00186`, `epistemic_std = 0.00178`, under-dispersed due to `36` fine-grained real lanes vs `15` simulated pools).
+  - Score once `Scale-05` GPU eval lands: `python -m src.score_scale05_outcome --bank receipts/scale05_prospective_predictions_v1.json --eval-json <eval_final_full.json> --train-receipt <train_receipt.json> --out receipts/scale05_measured_feedback_v1.json`.

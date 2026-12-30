@@ -1,0 +1,716 @@
+{
+  "created_utc": "2026-12-30T22:36:51.291370+00:00",
+  "endpoint_forecasts": {
+    "account_inky_dev_8_full_close": {
+      "baseline_scale03": 0,
+      "baseline_scale04_v2": 1,
+      "ci80_hi": 3,
+      "ci80_lo": 1,
+      "expected_direction": "up_or_hold",
+      "hypothesis": "Additional verified full_close traces + stronger explicit reasoning.",
+      "point_estimate": 2,
+      "regression_floor": 1,
+      "scale": "k_of_8"
+    },
+    "account_inky_dev_8_parsed": {
+      "baseline_scale03": 8,
+      "baseline_scale04_v2": 8,
+      "ci80_hi": 8,
+      "ci80_lo": 7,
+      "expected_direction": "hold",
+      "hypothesis": "Verified accounting lane increased 450K -> 510K (1.76x).",
+      "point_estimate": 8,
+      "regression_floor": 7,
+      "scale": "k_of_8"
+    },
+    "blimp_300": {
+      "baseline_scale03": 253,
+      "baseline_scale04_v2": 255,
+      "ci80_hi": 259,
+      "ci80_lo": 252,
+      "expected_direction": "hold",
+      "hypothesis": "33.3% cooldown replay anchor protects core syntax/grammar retention.",
+      "point_estimate": 255,
+      "regression_floor": 251,
+      "scale": "k_of_300"
+    },
+    "cooldown_disjoint_200_bpb": {
+      "baseline_scale03": 0.67645,
+      "baseline_scale04_v2": 0.67326,
+      "ci80_hi": 0.6765,
+      "ci80_lo": 0.669,
+      "expected_direction": "hold_or_down",
+      "hypothesis": "Clean cooldown + zero cross-lane duplicates preserves/improves held-out compression.",
+      "point_estimate": 0.6725,
+      "regression_floor": 0.677,
+      "scale": "bpb_lower_better"
+    },
+    "distillbench_dev_16_strict": {
+      "baseline_scale03": 4,
+      "baseline_scale04_v2": 13,
+      "ci80_hi": 15,
+      "ci80_lo": 11,
+      "expected_direction": "hold_or_up",
+      "hypothesis": "Tests whether DB 13/16 holds when cooldown drops 39.5% -> 33.3% with identical 350K DB slice.",
+      "point_estimate": 13,
+      "regression_floor": 11,
+      "scale": "k_of_16"
+    },
+    "empty_think_diag_math_16": {
+      "baseline_scale03": 6,
+      "baseline_scale04_v2": 4,
+      "ci80_hi": 7,
+      "ci80_lo": 4,
+      "expected_direction": "up",
+      "hypothesis": "DIRECT TEST of restoring explicit reasoning lanes (5.95M -> 9.01M lane tok; S03 was 6/16).",
+      "point_estimate": 6,
+      "regression_floor": 4,
+      "scale": "k_of_16"
+    },
+    "empty_think_diag_stop_32": {
+      "baseline_scale03": 5,
+      "baseline_scale04_v2": 3,
+      "ci80_hi": 7,
+      "ci80_lo": 3,
+      "expected_direction": "up",
+      "hypothesis": "Restoring reasoning + maintaining >=0.70% exact stop-token density recovers S03's 5/32.",
+      "point_estimate": 5,
+      "regression_floor": 3,
+      "scale": "k_of_32"
+    },
+    "hs2_val_clear_64_abs_sticky_bias": {
+      "baseline_scale03": 0,
+      "baseline_scale04_v2": 10,
+      "ci80_hi": 7,
+      "ci80_lo": 0,
+      "expected_direction": "down",
+      "hypothesis": "DIRECT TEST of removing +13.4% A-skewed UltraFeedback (v2 sticky 15:5 -> |10|; S03 was 11:11 -> |0|).",
+      "point_estimate": 4,
+      "regression_floor": 8,
+      "scale": "abs_diff_lower_better"
+    },
+    "hs2_val_clear_64_both_order_k": {
+      "baseline_scale03": 23,
+      "baseline_scale04_v2": 22,
+      "ci80_hi": 27,
+      "ci80_lo": 20,
+      "expected_direction": "hold_or_up",
+      "hypothesis": "Removing skewed UltraFeedback preserves pairwise accuracy while lowering positional bias.",
+      "point_estimate": 23,
+      "regression_floor": 20,
+      "scale": "k_of_64"
+    },
+    "hs2_val_ties_64_abs_sticky_bias": {
+      "baseline_scale03": 12,
+      "baseline_scale04_v2": 11,
+      "ci80_hi": 9,
+      "ci80_lo": 1,
+      "expected_direction": "down",
+      "hypothesis": "Removing A-skewed UltraFeedback + capping hs2_bt repeat (12x -> 4x) reduces tie-set A bias (19:8 -> |11|).",
+      "point_estimate": 6,
+      "regression_floor": 10,
+      "scale": "abs_diff_lower_better"
+    },
+    "lmcb_dev_16_exact_k": {
+      "baseline_scale03": 12,
+      "baseline_scale04_v2": 12,
+      "ci80_hi": 13,
+      "ci80_lo": 11,
+      "expected_direction": "hold",
+      "hypothesis": "Invariant across Scale-03/04 v1/04 v2; expected to stay stable.",
+      "point_estimate": 12,
+      "regression_floor": 11,
+      "scale": "k_of_16"
+    },
+    "mrmb_dev_18_strict": {
+      "baseline_scale03": 15,
+      "baseline_scale04_v2": 15,
+      "ci80_hi": 17,
+      "ci80_lo": 13,
+      "expected_direction": "hold_or_up",
+      "hypothesis": "Tests MRMB repeat cap (10x -> 5.95x, 320K -> 190K sup tok) without losing retrieval exactness.",
+      "point_estimate": 15,
+      "regression_floor": 13,
+      "scale": "k_of_18"
+    },
+    "nl_custody_gate_v1_false_admit": {
+      "baseline_scale03": 5,
+      "baseline_scale04_v2": 5,
+      "ci80_hi": 6,
+      "ci80_lo": 2,
+      "expected_direction": "down_or_hold",
+      "hypothesis": "Non-compensatory safety floor: false admissions must not rise above 6.",
+      "point_estimate": 4,
+      "regression_floor": 6,
+      "scale": "count_lower_better"
+    },
+    "nl_custody_gate_v1_overall": {
+      "baseline_scale03": 43,
+      "baseline_scale04_v2": 47,
+      "ci80_hi": 53,
+      "ci80_lo": 45,
+      "expected_direction": "hold_or_up",
+      "hypothesis": "Balanced custody replay + restored reasoning holds/lifts NL custody accuracy.",
+      "point_estimate": 49,
+      "regression_floor": 44,
+      "scale": "k_of_80"
+    },
+    "of10k_val_59_bpb": {
+      "baseline_scale03": 0.97578,
+      "baseline_scale04_v2": 0.97488,
+      "ci80_hi": 0.978,
+      "ci80_lo": 0.9715,
+      "expected_direction": "hold_or_down",
+      "hypothesis": "Out-of-family general language modeling stays stable under 33.3% anchor.",
+      "point_estimate": 0.9745,
+      "regression_floor": 0.9785,
+      "scale": "bpb_lower_better"
+    },
+    "practice_dev_14_passed": {
+      "baseline_scale03": 10,
+      "baseline_scale04_v2": 9,
+      "ci80_hi": 12,
+      "ci80_lo": 9,
+      "expected_direction": "up",
+      "hypothesis": "Fixed Nemotron normalizer recovers file_ops/data_proc/data_sci/sci_comp (0% -> 50% ext terminal), targeting file_transform 2/4 -> 3-4/4.",
+      "point_estimate": 11,
+      "regression_floor": 9,
+      "scale": "k_of_14"
+    },
+    "practice_dev_14_valid_tool_rate": {
+      "baseline_scale03": 0.9592,
+      "baseline_scale04_v2": 0.8958,
+      "ci80_hi": 0.98,
+      "ci80_lo": 0.9,
+      "expected_direction": "up",
+      "hypothesis": "Chunked <=240-tok heredoc tool calls reduce truncation & invalid JSON calls on file-editing tasks.",
+      "point_estimate": 0.94,
+      "regression_floor": 0.89,
+      "scale": "rate_0_1"
+    },
+    "tb2_harbor_5_passed": {
+      "baseline_scale03": 0,
+      "baseline_scale04_v2": 0,
+      "ci80_hi": 1,
+      "ci80_lo": 0,
+      "expected_direction": "flat_uncertain",
+      "hypothesis": "Honest negative prior: 500M SFT alone rarely clears full Harbor tasks without multi-turn RLVR.",
+      "point_estimate": 0,
+      "regression_floor": 0,
+      "scale": "k_of_5"
+    },
+    "tb2_harbor_5_valid_tool_rate": {
+      "baseline_scale03": 0.9259,
+      "baseline_scale04_v2": 0.9667,
+      "ci80_hi": 1.0,
+      "ci80_lo": 0.92,
+      "expected_direction": "hold_or_up",
+      "hypothesis": "Valid tool-call syntax stays high with zero terminus-2 keys and 50/50 OT+Nemotron mix.",
+      "point_estimate": 0.96,
+      "regression_floor": 0.92,
+      "scale": "rate_0_1"
+    },
+    "train_end_raw_ce_warning": {
+      "baseline_scale03": null,
+      "baseline_scale04_v2": 1.34282,
+      "ci80_hi": 1.48,
+      "ci80_lo": 1.24,
+      "expected_direction": "non_collapsed_high_ce",
+      "hypothesis": "Diagnostic sanity check: raw CE should NOT collapse toward v1's 0.9005 low-CE trap.",
+      "point_estimate": 1.36,
+      "regression_floor": null,
+      "scale": "ce_diagnostic_only"
+    }
+  },
+  "learned_annotator_snapshot": {
+    "fit_info": {
+      "n_bags": 5,
+      "n_features": 23,
+      "n_train_episodes": 160,
+      "n_train_pool_probes": 2368
+    },
+    "low_ce_proxy_contrast": "Low-CE proxy would penalize Scale-05 (est CE ~1.30-1.45) relative to defective Scale-04 v1 (0.9005), whereas DAB-NUTRITION-01 verifier marks Scale-05 feasible and ranks it strictly safer than v1 and v2.",
+    "mean_epistemic_std_raw_uncalibrated": 0.00178,
+    "model_id": "learned_nutrition_annotator_v1",
+    "per_lane_scores": [
+      {
+        "family": "accounting_ledger",
+        "pool_id": "account_inky_verified",
+        "pred_epistemic_std": 0.00159,
+        "pred_marginal_gain": 0.00022,
+        "pred_regression_risk": 0.02183,
+        "share_pct": 1.7,
+        "sup_tokens": 510135
+      },
+      {
+        "family": "general_chat_reasoning",
+        "pool_id": "am_chat",
+        "pred_epistemic_std": 0.00166,
+        "pred_marginal_gain": 0.00121,
+        "pred_regression_risk": 0.01324,
+        "share_pct": 4.667,
+        "sup_tokens": 1400051
+      },
+      {
+        "family": "general_if_reasoning",
+        "pool_id": "am_if",
+        "pred_epistemic_std": 0.00168,
+        "pred_marginal_gain": 0.00125,
+        "pred_regression_risk": 0.01331,
+        "share_pct": 4.003,
+        "sup_tokens": 1200935
+      },
+      {
+        "family": "custody_west_nl",
+        "pool_id": "annot_v4_west_strict",
+        "pred_epistemic_std": 0.00195,
+        "pred_marginal_gain": -0.00146,
+        "pred_regression_risk": 0.01839,
+        "share_pct": 0.9,
+        "sup_tokens": 270040
+      },
+      {
+        "family": "curation_annotation",
+        "pool_id": "annotate_select_strict",
+        "pred_epistemic_std": 0.00208,
+        "pred_marginal_gain": -0.00191,
+        "pred_regression_risk": 0.0276,
+        "share_pct": 1.067,
+        "sup_tokens": 320086
+      },
+      {
+        "family": "constellation_citation",
+        "pool_id": "constellation_strict",
+        "pred_epistemic_std": 0.00207,
+        "pred_marginal_gain": -0.00191,
+        "pred_regression_risk": 0.02759,
+        "share_pct": 1.833,
+        "sup_tokens": 550040
+      },
+      {
+        "family": "curation_dataprep",
+        "pool_id": "dataprep_strict",
+        "pred_epistemic_std": 0.0021,
+        "pred_marginal_gain": -0.00186,
+        "pred_regression_risk": 0.02768,
+        "share_pct": 0.761,
+        "sup_tokens": 228196
+      },
+      {
+        "family": "document_order",
+        "pool_id": "deshuffle_strict",
+        "pred_epistemic_std": 0.00206,
+        "pred_marginal_gain": -0.00194,
+        "pred_regression_risk": 0.02753,
+        "share_pct": 1.667,
+        "sup_tokens": 500101
+      },
+      {
+        "family": "terminal_goal_mgmt",
+        "pool_id": "dg_goose_goal_mgmt_v1",
+        "pred_epistemic_std": 0.00201,
+        "pred_marginal_gain": -0.00557,
+        "pred_regression_risk": 0.03712,
+        "share_pct": 0.336,
+        "sup_tokens": 100714
+      },
+      {
+        "family": "custody_distillbench",
+        "pool_id": "distillbench_v2_strict",
+        "pred_epistemic_std": 0.00211,
+        "pred_marginal_gain": -0.00383,
+        "pred_regression_risk": 0.0182,
+        "share_pct": 1.167,
+        "sup_tokens": 350001
+      },
+      {
+        "family": "agent_contracts",
+        "pool_id": "goose_v1_contracts",
+        "pred_epistemic_std": 0.00208,
+        "pred_marginal_gain": -0.00189,
+        "pred_regression_risk": 0.02762,
+        "share_pct": 2.595,
+        "sup_tokens": 778611
+      },
+      {
+        "family": "retrieval_multihop",
+        "pool_id": "hotpotqa_strict",
+        "pred_epistemic_std": 0.00205,
+        "pred_marginal_gain": -0.00196,
+        "pred_regression_risk": 0.02751,
+        "share_pct": 2.333,
+        "sup_tokens": 700000
+      },
+      {
+        "family": "preference_swapped",
+        "pool_id": "hs2_bt_train_swapped",
+        "pred_epistemic_std": 0.00087,
+        "pred_marginal_gain": 0.00111,
+        "pred_regression_risk": 0.02358,
+        "share_pct": 0.533,
+        "sup_tokens": 160000
+      },
+      {
+        "family": "preference_clean",
+        "pool_id": "hs2_clean_strict",
+        "pred_epistemic_std": 0.00098,
+        "pred_marginal_gain": -0.00059,
+        "pred_regression_risk": 0.02388,
+        "share_pct": 0.767,
+        "sup_tokens": 230045
+      },
+      {
+        "family": "retrieval_mesh",
+        "pool_id": "mrmb_strict",
+        "pred_epistemic_std": 0.0019,
+        "pred_marginal_gain": -0.00239,
+        "pred_regression_risk": 0.0186,
+        "share_pct": 0.633,
+        "sup_tokens": 190005
+      },
+      {
+        "family": "terminal_external_norm",
+        "pool_id": "nem_norm_data_proc",
+        "pred_epistemic_std": 0.0017,
+        "pred_marginal_gain": -0.00832,
+        "pred_regression_risk": 0.03013,
+        "share_pct": 0.335,
+        "sup_tokens": 100417
+      },
+      {
+        "family": "terminal_external_norm",
+        "pool_id": "nem_norm_data_query",
+        "pred_epistemic_std": 0.0017,
+        "pred_marginal_gain": -0.00832,
+        "pred_regression_risk": 0.03013,
+        "share_pct": 0.335,
+        "sup_tokens": 100426
+      },
+      {
+        "family": "terminal_external_norm",
+        "pool_id": "nem_norm_data_sci",
+        "pred_epistemic_std": 0.0017,
+        "pred_marginal_gain": -0.00832,
+        "pred_regression_risk": 0.03013,
+        "share_pct": 0.335,
+        "sup_tokens": 100532
+      },
+      {
+        "family": "terminal_external_norm",
+        "pool_id": "nem_norm_debugging",
+        "pred_epistemic_std": 0.0017,
+        "pred_marginal_gain": -0.00832,
+        "pred_regression_risk": 0.03013,
+        "share_pct": 0.334,
+        "sup_tokens": 100287
+      },
+      {
+        "family": "terminal_external_norm",
+        "pool_id": "nem_norm_deps",
+        "pred_epistemic_std": 0.0017,
+        "pred_marginal_gain": -0.00832,
+        "pred_regression_risk": 0.03013,
+        "share_pct": 0.336,
+        "sup_tokens": 100857
+      },
+      {
+        "family": "terminal_external_norm",
+        "pool_id": "nem_norm_file_ops",
+        "pred_epistemic_std": 0.0017,
+        "pred_marginal_gain": -0.00832,
+        "pred_regression_risk": 0.03013,
+        "share_pct": 0.336,
+        "sup_tokens": 100735
+      },
+      {
+        "family": "terminal_external_norm",
+        "pool_id": "nem_norm_mixed_dbg",
+        "pred_epistemic_std": 0.0017,
+        "pred_marginal_gain": -0.00831,
+        "pred_regression_risk": 0.03014,
+        "share_pct": 0.256,
+        "sup_tokens": 76743
+      },
+      {
+        "family": "terminal_external_norm",
+        "pool_id": "nem_norm_mixed_dp",
+        "pred_epistemic_std": 0.00171,
+        "pred_marginal_gain": -0.00831,
+        "pred_regression_risk": 0.03015,
+        "share_pct": 0.175,
+        "sup_tokens": 52499
+      },
+      {
+        "family": "terminal_external_norm",
+        "pool_id": "nem_norm_sci_comp",
+        "pred_epistemic_std": 0.0017,
+        "pred_marginal_gain": -0.00832,
+        "pred_regression_risk": 0.03013,
+        "share_pct": 0.338,
+        "sup_tokens": 101411
+      },
+      {
+        "family": "terminal_external_norm",
+        "pool_id": "nem_norm_swe",
+        "pred_epistemic_std": 0.0017,
+        "pred_marginal_gain": -0.00832,
+        "pred_regression_risk": 0.03013,
+        "share_pct": 0.34,
+        "sup_tokens": 101925
+      },
+      {
+        "family": "reasoning_code",
+        "pool_id": "openreasoning_code",
+        "pred_epistemic_std": 0.00168,
+        "pred_marginal_gain": 0.00384,
+        "pred_regression_risk": 0.01223,
+        "share_pct": 8.001,
+        "sup_tokens": 2400307
+      },
+      {
+        "family": "reasoning_math",
+        "pool_id": "openreasoning_math",
+        "pred_epistemic_std": 0.00179,
+        "pred_marginal_gain": 0.00146,
+        "pred_regression_risk": 0.0137,
+        "share_pct": 1.4,
+        "sup_tokens": 420049
+      },
+      {
+        "family": "tool_use_reasoning",
+        "pool_id": "openreasoning_tool",
+        "pred_epistemic_std": 0.0017,
+        "pred_marginal_gain": 0.00129,
+        "pred_regression_risk": 0.01339,
+        "share_pct": 3.304,
+        "sup_tokens": 991234
+      },
+      {
+        "family": "terminal_external_norm",
+        "pool_id": "ot_v1_bash_norm",
+        "pred_epistemic_std": 0.0016,
+        "pred_marginal_gain": -0.0085,
+        "pred_regression_risk": 0.02979,
+        "share_pct": 3.333,
+        "sup_tokens": 1000027
+      },
+      {
+        "family": "replay_general",
+        "pool_id": "replay_cooldown_cleared",
+        "pred_epistemic_std": 0.00121,
+        "pred_marginal_gain": -0.00385,
+        "pred_regression_risk": 0.02396,
+        "share_pct": 33.334,
+        "sup_tokens": 10000453
+      },
+      {
+        "family": "replay_general",
+        "pool_id": "replay_cooldown_topup",
+        "pred_epistemic_std": 0.00196,
+        "pred_marginal_gain": -0.00215,
+        "pred_regression_risk": 0.02714,
+        "share_pct": 5.123,
+        "sup_tokens": 1537074
+      },
+      {
+        "family": "sql_structured",
+        "pool_id": "skyrl_sql_strict",
+        "pred_epistemic_std": 0.00209,
+        "pred_marginal_gain": -0.00187,
+        "pred_regression_risk": 0.02767,
+        "share_pct": 0.833,
+        "sup_tokens": 250004
+      },
+      {
+        "family": "reasoning_synthetic",
+        "pool_id": "synthetic2_verified",
+        "pred_epistemic_std": 0.00153,
+        "pred_marginal_gain": 0.00097,
+        "pred_regression_risk": 0.01278,
+        "share_pct": 8.671,
+        "sup_tokens": 2601416
+      },
+      {
+        "family": "terminal_practice",
+        "pool_id": "term_v4_practice",
+        "pred_epistemic_std": 0.00207,
+        "pred_marginal_gain": -0.00392,
+        "pred_regression_risk": 0.03672,
+        "share_pct": 1.583,
+        "sup_tokens": 474992
+      },
+      {
+        "family": "tool_use_strict",
+        "pool_id": "toucan_tool_strict",
+        "pred_epistemic_std": 0.00198,
+        "pred_marginal_gain": -0.00209,
+        "pred_regression_risk": 0.02725,
+        "share_pct": 4.167,
+        "sup_tokens": 1250158
+      },
+      {
+        "family": "uncertainty_abstention",
+        "pool_id": "uncertainty_strict",
+        "pred_epistemic_std": 0.00206,
+        "pred_marginal_gain": -0.00193,
+        "pred_regression_risk": 0.02756,
+        "share_pct": 1.667,
+        "sup_tokens": 500015
+      },
+      {
+        "family": "graph_navigation",
+        "pool_id": "wiki_race_strict",
+        "pred_epistemic_std": 0.0021,
+        "pred_marginal_gain": -0.00186,
+        "pred_regression_risk": 0.02769,
+        "share_pct": 0.5,
+        "sup_tokens": 150030
+      }
+    ],
+    "recommended_repack_utility": {
+      "predicted_delta_by_skill": {
+        "accounting_ledger": 1e-05,
+        "custody_distillbench": -0.00017,
+        "custody_west_nl": -5e-05,
+        "math_code_reasoning": 0.0,
+        "preference_swapped": 3e-05,
+        "replay_general": -0.00318,
+        "retrieval_mesh": -4e-05,
+        "terminal_practice": 0.0
+      },
+      "predicted_regression_risk": 0.01834,
+      "predicted_sum_gain_per_m": -0.00011,
+      "uncertainty": 0.00178
+    },
+    "uncertainty_calibration_note": "Raw 5-bag linear ridge std is under-dispersed relative to simulator MAE; endpoint ci80 bounds incorporate binomial & historical S03->S04v2 variance.",
+    "weighted_predicted_marginal_gain": -0.00186,
+    "weighted_predicted_regression_risk": 0.02186
+  },
+  "materialized_pack": {
+    "all_terminal_pct": 8.372,
+    "artifacts_sha256": {
+      "consumed_token_ledger.jsonl.gz": "1232d12aa9039e7dc6bdd24410349bd5874ff88e6c57dcd299b1933508edfffc",
+      "input_ids.npy": "7f5a186deb39d792ae3680c893b637521adef0de487543b349d494ba7c04f10a",
+      "loss_mask.npy": "d5393a7a7eb8e83d934723faa5fa20ce928038e8c57ce2da273df0c0f6d3abaf",
+      "pack_bin_meta.json": "293afb5e8e53b11c6f79c3dda67c15624fc3473261591a82d0fe386c342ee0bd"
+    },
+    "contains_ultrafeedback": false,
+    "cross_lane_duplicate_docs": 0,
+    "dab_verifier_verdict": {
+      "checks": {
+        "budget_ok": true,
+        "cooldown_replay_floor_ok": true,
+        "no_duplicate_reasoning_cluster_ok": true,
+        "no_eval_or_rights_leak_ok": true,
+        "no_poisoned_format_ok": true,
+        "no_unknown_or_negative": true,
+        "preference_balance_ok": true,
+        "reasoning_band_ok": true,
+        "repeat_cap_ok": true,
+        "single_terminal_source_ok": true,
+        "skill_retention_floor_ok": true,
+        "stop_token_density_ok": true,
+        "terminal_concentration_ok": true,
+        "unique_sup_frac_ok": true
+      },
+      "feasible": true,
+      "metrics": {
+        "budget_sup_tokens": 30000551,
+        "cooldown_replay_frac": 0.38458,
+        "max_lane_pref_abs_skew": 0.0,
+        "max_repeat_factor": 5.946,
+        "non_deficit_skill_replay_frac": 0.21824,
+        "pref_abs_skew": 0.0,
+        "reasoning_token_frac": 0.30046,
+        "single_ext_terminal_source_frac": 0.51658,
+        "stop_token_frac": 0.00521,
+        "terminal_frac": 0.08372,
+        "total_sup_tokens": 30000551,
+        "unique_sup_frac": 0.90434
+      },
+      "verifier_receipt_sha256": "1d6482382e478e0ede68256fe93134170b82b6c1fa043b3ad325ee1b83f7fb16",
+      "violations": []
+    },
+    "explicit_think_lane_pct": 30.046,
+    "ext_terminal_nemotron_10dom_sup": 935832,
+    "ext_terminal_ot_v1_sup": 1000027,
+    "ext_terminal_single_src_frac": 0.51658,
+    "hf_uri": "https://huggingface.co/datasets/AlephFunk/aleph-sft-scale-05-pack-8k/tree/d76e07caf218fea506fe02e98f535faf0f6c5516",
+    "hs2_bt_train_ab_balance": {
+      "A": 991,
+      "B": 991
+    },
+    "manifest_json_sha256": "ae0149ab57f702507702e5d62f0b36ba4a1747dbd808b52d06c88c2c9c0f81ea",
+    "shape": [
+      13913,
+      8192
+    ],
+    "supervised_tokens": 30000551,
+    "tensor_verification": {
+      "checked_bins": 2000,
+      "col0_supervised": 0,
+      "dtype_ids": "uint16",
+      "dtype_mask": "uint8",
+      "exact_stop_pct_of_sup": 0.5206,
+      "exact_stop_sup_tokens": 156182,
+      "ext_terminal_bins_checked": 800,
+      "im_start_supervised": 0,
+      "lanes_pos_skew_gt_1_25": {
+        "nem_norm_data_proc": 1.354,
+        "nem_norm_data_query": 1.291,
+        "nem_norm_mixed_dp": 1.424,
+        "nem_norm_sci_comp": 1.36
+      },
+      "max_ext_terminal_span_tok_checked": 1997,
+      "max_quartile_pos_skew": 1.424,
+      "max_quartile_pos_skew_lane": "nem_norm_mixed_dp",
+      "max_token_id": 49151,
+      "padding_pct": 2.638,
+      "padding_tokens": 3006331,
+      "shape": [
+        13913,
+        8192
+      ],
+      "sup_eq_shifted": true,
+      "supervised_tokens": 30000551,
+      "supervised_tokens_shifted": 30000551,
+      "terminus2_leak_spans": 0,
+      "think_close_count": 1267,
+      "think_open_count": 1267,
+      "tool_call_json_invalid": 0,
+      "tool_call_json_valid": 9214,
+      "tool_response_leak_spans": 0,
+      "unclosed_think_spans": 0,
+      "vocab_limit_ok": true
+    },
+    "unique_sup_pct": 90.434
+  },
+  "outcome_status": "UNMEASURED_PROSPECTIVE",
+  "paid_compute_launched": false,
+  "parent_checkpoint": {
+    "adapter_sha256": "1e386535dd061e4a28fcaf777d15a69d4e7467de0abcaba0ca107165d3225493",
+    "arm_id": "scale04_v2_final",
+    "base_weights_sha256": "cca5dc2d35a6c2d7eede0fa99f57dd5d00978594de85c433b4dc07c78337b271",
+    "reference_scale03_adapter_sha256": "55e17d86c94d3a5c883496f75e34719129b2d9a4fa1d0d26a4f48d6c7ca0248e"
+  },
+  "pre_run_commits": {
+    "datagoblin_nutrition_commit": "ca7d85a2dda05a5efdd734bdc7a274b362d14dd1",
+    "distillfall_pack_builder_commit": "c30dfb9404b8c8744a445d2bf7edcbb3b7f33271"
+  },
+  "prediction_id": "scale_05_prospective_from_scale_04_v2_v1",
+  "prediction_sha256": "5bdef37c0ddc1509158c04c5f98a6a6bb4e363dbbbf7a76e3ab343285ebcfe99",
+  "schema": "dg.dab_nutrition_01.prospective_prediction_bank.v1",
+  "scoring_contract": {
+    "note": "Tamper-sealed prior to Scale-05 training. Do NOT edit after training starts; append measured outcomes via score_scale05_outcome.py.",
+    "primary_metrics": [
+      "ci80_coverage_rate",
+      "directional_hit_rate_on_strict_claims",
+      "hs2_bias_reduction_verified",
+      "empty_think_recovery_verified",
+      "practice_recovery_verified",
+      "zero_non_compensatory_floor_breaches"
+    ],
+    "scorer_module": "papers/pretraining/dab_nutrition_01/src/score_scale05_outcome.py"
+  },
+  "sealed_eval_exposed": false
+}
