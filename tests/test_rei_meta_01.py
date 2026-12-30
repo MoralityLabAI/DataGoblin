@@ -9,13 +9,11 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-import torch
 
 REI_DIR = Path(__file__).resolve().parents[1] / "research" / "rei_meta_01"
 if str(REI_DIR) not in sys.path:
     sys.path.insert(0, str(REI_DIR))
 
-from build_preregistration import _SyntheticTwoPassModel, run_cpu_dry_run_qualification  # noqa: E402
 from governance_and_lock import (  # noqa: E402
     CANONICAL_CHECKPOINT_FILES,
     ConsentAndResourceBoundary,
@@ -23,7 +21,6 @@ from governance_and_lock import (  # noqa: E402
     evaluate_human_promotion_gate,
     verify_checkpoint_directory,
 )
-from lora_adapters import NanbeigeAdapterBank  # noqa: E402
 from visit_indexed_observers import (  # noqa: E402
     BoundedLinearRouter,
     VisitIndexedCalibrator,
@@ -130,6 +127,10 @@ def test_cycle1_cycle2_disjointness_readout_blind_and_independent_verifiers() ->
 
 
 def test_lora_adapter_bank_zero_base_mutation_and_exact_rollback() -> None:
+    torch = pytest.importorskip("torch")
+    from build_preregistration import _SyntheticTwoPassModel
+    from lora_adapters import NanbeigeAdapterBank
+
     torch.manual_seed(7)
     model = _SyntheticTwoPassModel(d=16, vocab=4)
     bank = NanbeigeAdapterBank(model, layer_indices=(2, 3), rank=4)
@@ -192,6 +193,9 @@ def test_visit_indexed_calibrator_cross_pass_transport_and_bounded_router() -> N
 
 
 def test_cpu_dry_run_end_to_end(tmp_path: Path) -> None:
+    pytest.importorskip("torch")
+    from build_preregistration import run_cpu_dry_run_qualification
+
     rec = run_cpu_dry_run_qualification(tmp_path / "dry.json")
     assert rec["torch_cuda_initialized"] is False
     assert rec["base_weights_bit_identical"] is True

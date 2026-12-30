@@ -423,7 +423,10 @@ def paired_root_comparison(
     n_boot: int = 5000,
     seed: int = 42,
 ) -> dict[str, Any]:
-    from scipy.stats import wilcoxon
+    try:
+        from scipy.stats import wilcoxon
+    except ImportError:
+        wilcoxon = None
 
     a = np.asarray(a_scores, dtype=np.float64)
     b = np.asarray(b_scores, dtype=np.float64)
@@ -436,11 +439,16 @@ def paired_root_comparison(
     ci_lo, ci_hi = np.percentile(bmeans, [2.5, 97.5])
     if np.allclose(d, 0.0):
         w_p = 1.0
-    else:
+    elif wilcoxon is not None:
         try:
             w_p = float(wilcoxon(d, zero_method="wilcox", alternative="two-sided").pvalue)
         except Exception:
             w_p = 1.0
+    else:
+        obs = abs(float(d.mean()))
+        signs = rng.choice([-1.0, 1.0], size=(n_boot, n))
+        perm_means = np.abs((signs * d[None, :]).mean(axis=1))
+        w_p = float((np.sum(perm_means >= obs - 1e-12) + 1) / (n_boot + 1))
     return {
         "n_roots": int(n),
         "mean_a": round(float(a.mean()), 5),

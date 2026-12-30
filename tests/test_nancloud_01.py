@@ -9,7 +9,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-import torch
 
 from research.nancloud_01 import ALL_ROUTER_ARMS, SPECIALIST_ADAPTER_NAMES, SPECIALIST_ROLES
 from research.nancloud_01.governance_and_telemetry import (
@@ -22,13 +21,6 @@ from research.nancloud_01.harness_registry import (
     audit_nancloud_security_hygiene,
     verify_registry_item,
 )
-from research.nancloud_01.nanbeige43_rei_engine import (
-    MockCharTokenizer,
-    MockNanbeige43,
-    NanCloudAdapterBank,
-    forward_two_pass_nanbeige43,
-)
-from research.nancloud_01.run_nancloud_01 import NANCLOUD_DIR, run_nancloud_campaign
 from research.nancloud_01.visit_router import (
     NanCloudVisitRouter,
     SixCodaVisitCalibrator,
@@ -37,6 +29,8 @@ from research.nancloud_01.visit_router import (
 from research.nancloud_01.visit_router import (
     test_cross_pass_transport_nb43 as measure_cross_pass_transport,
 )
+
+NANCLOUD_DIR = Path(__file__).resolve().parents[1] / "research" / "nancloud_01"
 
 
 def test_unified_registry_root_dedup_native_verifiers_and_zero_sealed_reads() -> None:
@@ -120,6 +114,14 @@ def test_telemetry_priors_and_monotone_human_gate() -> None:
 
 
 def test_visit_aware_pass_switching_and_exact_zero_rollback() -> None:
+    torch = pytest.importorskip("torch")
+    from research.nancloud_01.nanbeige43_rei_engine import (
+        MockCharTokenizer,
+        MockNanbeige43,
+        NanCloudAdapterBank,
+        forward_two_pass_nanbeige43,
+    )
+
     torch.manual_seed(7)
     model = MockNanbeige43(vocab_size=128, d=32, n_layers=6)
     tok = MockCharTokenizer()
@@ -201,6 +203,9 @@ def test_six_coda_calibrator_router_and_marginal_value() -> None:
 
 
 def test_end_to_end_cpu_dry_run_pipeline() -> None:
+    pytest.importorskip("torch")
+    from research.nancloud_01.run_nancloud_01 import run_nancloud_campaign
+
     with tempfile.TemporaryDirectory() as td:
         td_p = Path(td)
         res = run_nancloud_campaign(
