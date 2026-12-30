@@ -1,0 +1,158 @@
+{
+  "schema": "datagoblin.agonist_11.empirical_host_trace_audit.v1",
+  "created_utc": "2026-12-30T08:17:55.643956+00:00",
+  "trace_path": "AgonistBench/reports/ag11_empirical_host_trace.jsonl",
+  "trace_sha256": "4ac80d79dae1fa454b2266dddf766969af4b62ac89ed1fe4136ac63a1e78be4b",
+  "trace_bytes": 1075665,
+  "scrubbed": true,
+  "heartbeats": {
+    "valid_rows": 2452,
+    "corrupt_lines_skipped": 1,
+    "first_ts_utc": "2026-12-25T13:59:16.929305+00:00",
+    "last_ts_utc": "2026-12-30T08:16:28.374337+00:00",
+    "ram_free_mib": {
+      "min": 24,
+      "p50": 18476.5,
+      "p95": 26298,
+      "max": 34507
+    },
+    "commit_pct": {
+      "min": 16.2,
+      "p50": 65.6,
+      "p95": 92.4,
+      "max": 99.6
+    },
+    "disk_d_free_gb": {
+      "min": 2.37,
+      "p50": 11.93,
+      "p95": 49.11,
+      "max": 52.96
+    },
+    "disk_c_free_gb": {
+      "min": 0.14,
+      "p50": 17.35,
+      "p95": 55.85,
+      "max": 57.44
+    },
+    "by_day": {
+      "2026-12-25": {
+        "ticks": 130,
+        "disk_d_ok": 130,
+        "ram_basil_ok": 57,
+        "basil_all_ok": 55,
+        "dory_all_ok": 45
+      },
+      "2026-12-26": {
+        "ticks": 496,
+        "ram_basil_ok": 221,
+        "disk_d_ok": 303,
+        "basil_all_ok": 165,
+        "dory_all_ok": 115
+      },
+      "2026-12-27": {
+        "ticks": 622,
+        "ram_basil_ok": 494
+      },
+      "2026-12-28": {
+        "ticks": 732,
+        "ram_basil_ok": 566
+      },
+      "2026-12-29": {
+        "ticks": 471,
+        "ram_basil_ok": 446
+      },
+      "2026-12-30": {
+        "ticks": 1
+      }
+    },
+    "top_executor_reasons": {
+      "decision_not_dispatch:IDLE": 586,
+      "disk_d_below_floor:11.94": 359,
+      "disk_d_below_floor:11.93": 308,
+      "None": 280,
+      "decision_not_dispatch:MONITOR": 181,
+      "disk_d_below_floor:3.68": 142,
+      "disk_d_below_floor:9.24": 73,
+      "disk_d_below_floor:9.2": 34,
+      "disk_d_below_floor:11.88": 32,
+      "model_not_allowlisted:theta-1b-npu": 26,
+      "disk_d_below_floor:9.23": 25,
+      "disk_d_below_floor:4.45": 18
+    },
+    "dory_all_ok_executor_reasons": {
+      "None": 152,
+      "dispatched": 7,
+      "npu_busy_exclusive_lock": 1
+    }
+  },
+  "inky_decisions": {
+    "valid_rows": 2258,
+    "corrupt_lines_skipped": 2,
+    "first_ts_utc": "2026-12-26T01:43:44.588698+00:00",
+    "last_ts_utc": "2026-12-30T08:16:30.194567+00:00",
+    "adapter_uri": "tinker://01a22109-555e-539e-a7ec-ed08408cb396:train:0/sampler_weights/agonist-v3-expdesign-raw-inky-r16-s20261225",
+    "status_counts": {
+      "error": 4,
+      "ok": 2254
+    },
+    "decision_counts": {
+      "DISPATCH": 1444,
+      "IDLE": 591,
+      "MONITOR": 216,
+      "None": 7
+    },
+    "npu_model_counts": {
+      "None": 224,
+      "basil-1b-npu": 2,
+      "dory-1.0-4b-npu": 1454,
+      "none": 325,
+      "theta-1b-npu": 186,
+      "theta-200m-npu": 67
+    },
+    "npu_lane_counts": {
+      "IDLE": 23,
+      "None": 220,
+      "ag06b_paraphrase_adjudication": 143,
+      "idle_when_blocked": 248,
+      "none": 83,
+      "post_train_judgments": 73,
+      "storyworld_rollouts": 1468
+    },
+    "gpu_action_counts": {
+      "HOLD": 66,
+      "IDLE": 39,
+      "MONITOR": 2146,
+      "None": 7
+    },
+    "decision_vs_host_ram": {
+      "DISPATCH|ram_fits_1b_plus": 1444,
+      "IDLE|ram_blocked": 570,
+      "IDLE|ram_fits_1b_plus": 21,
+      "MONITOR|ram_blocked": 21,
+      "MONITOR|ram_fits_1b_plus": 195
+    },
+    "prompt_tokens_total": 10430874,
+    "completion_tokens_total": 1015705,
+    "usd_total": 0.0,
+    "latency_s": {
+      "min": 10.777,
+      "p50": 14.86,
+      "p95": 23.818,
+      "max": 100.027
+    }
+  },
+  "npu_rollouts": {
+    "valid_rows": 10,
+    "corrupt_lines_skipped": 0,
+    "states": {
+      "error": 10
+    },
+    "models": {
+      "dory-1.0-4b-npu": 7,
+      "theta-1b-npu": 3
+    }
+  },
+  "raw_stream_prompt_blobs_committed": false,
+  "promoted_policy": null,
+  "audit_sha256": "e381c21b1ecc35629b57c72a7cff4285ce7ccdc7c54482f89f3b86fc6f92c909"
+}
