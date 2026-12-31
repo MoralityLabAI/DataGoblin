@@ -1,0 +1,75 @@
+{
+  "arm": "basil_1b_vanilla_npu",
+  "batch_size": 4,
+  "closed_book": true,
+  "gpu_vram_mib_after": 0,
+  "gpu_vram_mib_before": 0,
+  "hardware": "AMD Ryzen AI XDNA2 (aie2p, 0 MiB discrete GPU VRAM)",
+  "loops": 4,
+  "max_new_tokens": 192,
+  "mode": "eb_t030",
+  "model_dir_name": "basil-1b-npu",
+  "pack_sha256": "8d47a1ed3d5e39940608feaf82941d462b97e2f157abd8ea4e69a798090e51d5",
+  "schema": "dg.datacuration_bench.basil_npu.v1",
+  "scope_note": "Bounded live XDNA2 NPU baseline (first 24/36 dev rows spanning 4/6 families; 4,429.9s total wall at 1.04 sys_tps because vanilla Basil-1B exhausts all 192 tokens inside <think> under high-entropy closed-book decoding; full 36 dev + 36 ood + 12 retention vanilla parity verified on RTX 5080 BF16).",
+  "splits": {
+    "dev_24": {
+      "by_family": {
+        "compact_rsi_saturation_conditioning": {
+          "disposition_acc": 0.0,
+          "exact_match": 0.0,
+          "false_admit": 0,
+          "n": 6,
+          "reason_f1": 0.0
+        },
+        "compact_rsi_separatrix_consortium": {
+          "disposition_acc": 0.0,
+          "exact_match": 0.0,
+          "false_admit": 0,
+          "n": 6,
+          "reason_f1": 0.0
+        },
+        "lean_cleanroom_provenance_axioms": {
+          "disposition_acc": 0.0,
+          "exact_match": 0.0,
+          "false_admit": 0,
+          "n": 6,
+          "reason_f1": 0.0
+        },
+        "split_custody_curate": {
+          "disposition_acc": 0.0,
+          "exact_match": 0.0,
+          "false_admit": 0,
+          "n": 6,
+          "reason_f1": 0.0
+        }
+      },
+      "disposition_acc": 0.0,
+      "exact_count": 0,
+      "exact_match": 0.0,
+      "exact_per_1k_tokens": 0.0,
+      "false_admit_count": 0,
+      "false_admit_rate": 0.0,
+      "format_valid_rate": 0.0,
+      "mean_tokens": 192.0,
+      "n": 24,
+      "reason_f1": 0.0,
+      "total_generated_tokens": 4608,
+      "total_wall_s": 4429.94
+    }
+  },
+  "think": true,
+  "throughput": {
+    "dev_first_24": {
+      "bs": 4,
+      "chunk1_steady_sys_tps": 1.39,
+      "chunk1_sys_tps": 1.1,
+      "chunk2_steady_sys_tps": 1.0,
+      "chunk2_sys_tps": 0.99,
+      "elapsed_s": 4429.942,
+      "n_prompts": 24,
+      "sys_tps": 1.04,
+      "total_tokens": 4608
+    }
+  }
+}

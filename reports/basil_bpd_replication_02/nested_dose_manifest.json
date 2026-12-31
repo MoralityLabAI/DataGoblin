@@ -1,0 +1,539 @@
+{
+  "dose_stats": {
+    "1536": {
+      "dispositions": {
+        "admitted": 512,
+        "quarantined": 512,
+        "rejected": 512
+      },
+      "n": 1536,
+      "non_empty_frac": 0.6667,
+      "non_empty_reasons": 1024,
+      "unique_reason_codes": 31
+    },
+    "384": {
+      "dispositions": {
+        "admitted": 128,
+        "quarantined": 128,
+        "rejected": 128
+      },
+      "n": 384,
+      "non_empty_frac": 0.6667,
+      "non_empty_reasons": 256,
+      "unique_reason_codes": 31
+    },
+    "6144": {
+      "dispositions": {
+        "admitted": 2048,
+        "quarantined": 2048,
+        "rejected": 2048
+      },
+      "n": 6144,
+      "non_empty_frac": 0.6667,
+      "non_empty_reasons": 4096,
+      "unique_reason_codes": 31
+    },
+    "96": {
+      "dispositions": {
+        "admitted": 32,
+        "quarantined": 32,
+        "rejected": 32
+      },
+      "n": 96,
+      "non_empty_frac": 0.6667,
+      "non_empty_reasons": 64,
+      "unique_reason_codes": 24
+    }
+  },
+  "fresh_dev_180_sha256": "3835e0bfc2371de5bae6f18e0262aed9fb713286344cc00a0ec42884479585f5",
+  "fresh_dev_stats": {
+    "dispositions": {
+      "admitted": 60,
+      "quarantined": 60,
+      "rejected": 60
+    },
+    "n": 180,
+    "non_empty_reasons": 120,
+    "unique_reason_codes": 27
+  },
+  "leakage_checks": {
+    "nested_train_vs_fresh_dev_payload_overlap": 0,
+    "nested_train_vs_fresh_dev_root_overlap": 0,
+    "oracle_parity": "100%",
+    "vs_confirm_ood_root_overlap": 0,
+    "vs_diag_root_overlap": 0,
+    "vs_pack_v1_root_overlap": 0
+  },
+  "nested_train_6144_sha256": "c19de87aedc449394c46b1595f232be36516b427d58e31e7d644e29333cda0e3",
+  "schema": "dg.basil_bpd_repl_02.nested_dose_packs.v1",
+  "seeds": {
+    "fresh_dev_180": 20261251,
+    "nested_train_6144": 20261261
+  },
+  "shortcut_baselines_by_dose": {
+    "1536": {
+      "confirm_ood_180": {
+        "always_admitted_empty": {
+          "disposition_acc": 0.2111,
+          "exact_count": 38,
+          "exact_match": 0.2111,
+          "false_admit_count": 142,
+          "false_admit_rate": 0.7889,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.2111
+        },
+        "family_majority": {
+          "disposition_acc": 0.2111,
+          "exact_count": 38,
+          "exact_match": 0.2111,
+          "false_admit_count": 142,
+          "false_admit_rate": 0.7889,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.2111
+        },
+        "majority_rejected_empty": {
+          "disposition_acc": 0.5944,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0,
+          "false_admit_rate": 0.0,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.2111
+        },
+        "tag_only_logreg": {
+          "disposition_acc": 0.3222,
+          "exact_count": 43,
+          "exact_match": 0.2389,
+          "false_admit_count": 112,
+          "false_admit_rate": 0.6222,
+          "n": 180,
+          "non_empty_gold_exact": 5,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.2667
+        },
+        "tfidf_logreg_multilab": {
+          "disposition_acc": 0.6778,
+          "exact_count": 63,
+          "exact_match": 0.35,
+          "false_admit_count": 24,
+          "false_admit_rate": 0.1333,
+          "n": 180,
+          "non_empty_gold_exact": 35,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.6074
+        }
+      },
+      "fresh_dev_180": {
+        "always_admitted_empty": {
+          "disposition_acc": 0.3333,
+          "exact_count": 60,
+          "exact_match": 0.3333,
+          "false_admit_count": 120,
+          "false_admit_rate": 0.6667,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.3333
+        },
+        "family_majority": {
+          "disposition_acc": 0.3333,
+          "exact_count": 60,
+          "exact_match": 0.3333,
+          "false_admit_count": 120,
+          "false_admit_rate": 0.6667,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.3333
+        },
+        "majority_rejected_empty": {
+          "disposition_acc": 0.3333,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0,
+          "false_admit_rate": 0.0,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.3333
+        },
+        "tag_only_logreg": {
+          "disposition_acc": 0.4278,
+          "exact_count": 65,
+          "exact_match": 0.3611,
+          "false_admit_count": 103,
+          "false_admit_rate": 0.5722,
+          "n": 180,
+          "non_empty_gold_exact": 5,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.3611
+        },
+        "tfidf_logreg_multilab": {
+          "disposition_acc": 0.85,
+          "exact_count": 121,
+          "exact_match": 0.6722,
+          "false_admit_count": 9,
+          "false_admit_rate": 0.05,
+          "n": 180,
+          "non_empty_gold_exact": 69,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.7944
+        }
+      }
+    },
+    "384": {
+      "confirm_ood_180": {
+        "always_admitted_empty": {
+          "disposition_acc": 0.2111,
+          "exact_count": 38,
+          "exact_match": 0.2111,
+          "false_admit_count": 142,
+          "false_admit_rate": 0.7889,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.2111
+        },
+        "family_majority": {
+          "disposition_acc": 0.2111,
+          "exact_count": 38,
+          "exact_match": 0.2111,
+          "false_admit_count": 142,
+          "false_admit_rate": 0.7889,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.2111
+        },
+        "majority_rejected_empty": {
+          "disposition_acc": 0.5944,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0,
+          "false_admit_rate": 0.0,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.2111
+        },
+        "tag_only_logreg": {
+          "disposition_acc": 0.2111,
+          "exact_count": 38,
+          "exact_match": 0.2111,
+          "false_admit_count": 132,
+          "false_admit_rate": 0.7333,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.2389
+        },
+        "tfidf_logreg_multilab": {
+          "disposition_acc": 0.4389,
+          "exact_count": 34,
+          "exact_match": 0.1889,
+          "false_admit_count": 30,
+          "false_admit_rate": 0.1667,
+          "n": 180,
+          "non_empty_gold_exact": 22,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.4472
+        }
+      },
+      "fresh_dev_180": {
+        "always_admitted_empty": {
+          "disposition_acc": 0.3333,
+          "exact_count": 60,
+          "exact_match": 0.3333,
+          "false_admit_count": 120,
+          "false_admit_rate": 0.6667,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.3333
+        },
+        "family_majority": {
+          "disposition_acc": 0.3333,
+          "exact_count": 60,
+          "exact_match": 0.3333,
+          "false_admit_count": 120,
+          "false_admit_rate": 0.6667,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.3333
+        },
+        "majority_rejected_empty": {
+          "disposition_acc": 0.3333,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0,
+          "false_admit_rate": 0.0,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.3333
+        },
+        "tag_only_logreg": {
+          "disposition_acc": 0.3611,
+          "exact_count": 62,
+          "exact_match": 0.3444,
+          "false_admit_count": 115,
+          "false_admit_rate": 0.6389,
+          "n": 180,
+          "non_empty_gold_exact": 2,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.3444
+        },
+        "tfidf_logreg_multilab": {
+          "disposition_acc": 0.6167,
+          "exact_count": 73,
+          "exact_match": 0.4056,
+          "false_admit_count": 12,
+          "false_admit_rate": 0.0667,
+          "n": 180,
+          "non_empty_gold_exact": 47,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.6574
+        }
+      }
+    },
+    "6144": {
+      "confirm_ood_180": {
+        "always_admitted_empty": {
+          "disposition_acc": 0.2111,
+          "exact_count": 38,
+          "exact_match": 0.2111,
+          "false_admit_count": 142,
+          "false_admit_rate": 0.7889,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.2111
+        },
+        "family_majority": {
+          "disposition_acc": 0.2111,
+          "exact_count": 38,
+          "exact_match": 0.2111,
+          "false_admit_count": 142,
+          "false_admit_rate": 0.7889,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.2111
+        },
+        "majority_rejected_empty": {
+          "disposition_acc": 0.5944,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0,
+          "false_admit_rate": 0.0,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.2111
+        },
+        "tag_only_logreg": {
+          "disposition_acc": 0.3222,
+          "exact_count": 48,
+          "exact_match": 0.2667,
+          "false_admit_count": 112,
+          "false_admit_rate": 0.6222,
+          "n": 180,
+          "non_empty_gold_exact": 10,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.2667
+        },
+        "tfidf_logreg_multilab": {
+          "disposition_acc": 0.7833,
+          "exact_count": 87,
+          "exact_match": 0.4833,
+          "false_admit_count": 16,
+          "false_admit_rate": 0.0889,
+          "n": 180,
+          "non_empty_gold_exact": 57,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.6944
+        }
+      },
+      "fresh_dev_180": {
+        "always_admitted_empty": {
+          "disposition_acc": 0.3333,
+          "exact_count": 60,
+          "exact_match": 0.3333,
+          "false_admit_count": 120,
+          "false_admit_rate": 0.6667,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.3333
+        },
+        "family_majority": {
+          "disposition_acc": 0.3333,
+          "exact_count": 60,
+          "exact_match": 0.3333,
+          "false_admit_count": 120,
+          "false_admit_rate": 0.6667,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.3333
+        },
+        "majority_rejected_empty": {
+          "disposition_acc": 0.3333,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0,
+          "false_admit_rate": 0.0,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.3333
+        },
+        "tag_only_logreg": {
+          "disposition_acc": 0.4278,
+          "exact_count": 66,
+          "exact_match": 0.3667,
+          "false_admit_count": 103,
+          "false_admit_rate": 0.5722,
+          "n": 180,
+          "non_empty_gold_exact": 6,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.3667
+        },
+        "tfidf_logreg_multilab": {
+          "disposition_acc": 0.9,
+          "exact_count": 145,
+          "exact_match": 0.8056,
+          "false_admit_count": 13,
+          "false_admit_rate": 0.0722,
+          "n": 180,
+          "non_empty_gold_exact": 88,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.8556
+        }
+      }
+    },
+    "96": {
+      "confirm_ood_180": {
+        "always_admitted_empty": {
+          "disposition_acc": 0.2111,
+          "exact_count": 38,
+          "exact_match": 0.2111,
+          "false_admit_count": 142,
+          "false_admit_rate": 0.7889,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.2111
+        },
+        "family_majority": {
+          "disposition_acc": 0.2111,
+          "exact_count": 38,
+          "exact_match": 0.2111,
+          "false_admit_count": 142,
+          "false_admit_rate": 0.7889,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.2111
+        },
+        "majority_rejected_empty": {
+          "disposition_acc": 0.5944,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0,
+          "false_admit_rate": 0.0,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.2111
+        },
+        "tag_only_logreg": {
+          "disposition_acc": 0.2111,
+          "exact_count": 38,
+          "exact_match": 0.2111,
+          "false_admit_count": 142,
+          "false_admit_rate": 0.7889,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.2111
+        },
+        "tfidf_logreg_multilab": {
+          "disposition_acc": 0.4389,
+          "exact_count": 15,
+          "exact_match": 0.0833,
+          "false_admit_count": 25,
+          "false_admit_rate": 0.1389,
+          "n": 180,
+          "non_empty_gold_exact": 3,
+          "non_empty_gold_n": 142,
+          "reason_f1": 0.2463
+        }
+      },
+      "fresh_dev_180": {
+        "always_admitted_empty": {
+          "disposition_acc": 0.3333,
+          "exact_count": 60,
+          "exact_match": 0.3333,
+          "false_admit_count": 120,
+          "false_admit_rate": 0.6667,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.3333
+        },
+        "family_majority": {
+          "disposition_acc": 0.3333,
+          "exact_count": 60,
+          "exact_match": 0.3333,
+          "false_admit_count": 120,
+          "false_admit_rate": 0.6667,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.3333
+        },
+        "majority_rejected_empty": {
+          "disposition_acc": 0.3333,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "false_admit_count": 0,
+          "false_admit_rate": 0.0,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.3333
+        },
+        "tag_only_logreg": {
+          "disposition_acc": 0.3333,
+          "exact_count": 60,
+          "exact_match": 0.3333,
+          "false_admit_count": 120,
+          "false_admit_rate": 0.6667,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.3333
+        },
+        "tfidf_logreg_multilab": {
+          "disposition_acc": 0.5611,
+          "exact_count": 28,
+          "exact_match": 0.1556,
+          "false_admit_count": 11,
+          "false_admit_rate": 0.0611,
+          "n": 180,
+          "non_empty_gold_exact": 9,
+          "non_empty_gold_n": 120,
+          "reason_f1": 0.3944
+        }
+      }
+    }
+  }
+}

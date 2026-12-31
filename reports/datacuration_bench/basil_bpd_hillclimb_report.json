@@ -1,0 +1,738 @@
+{
+  "arms": {
+    "basil_1b_lora_bpd_r1": {
+      "dev": {
+        "by_family": {
+          "atlas_monotonicity_and_triage": {
+            "disposition_acc": 0.6666666666666666,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.1667
+          },
+          "compact_rsi_saturation_conditioning": {
+            "disposition_acc": 0.16666666666666666,
+            "exact_match": 0.0,
+            "false_admit": 1,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "disposition_acc": 0.16666666666666666,
+            "exact_match": 0.16666666666666666,
+            "false_admit": 2,
+            "n": 6,
+            "reason_f1": 0.3333
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "disposition_acc": 0.16666666666666666,
+            "exact_match": 0.0,
+            "false_admit": 2,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "disposition_acc": 0.6666666666666666,
+            "exact_match": 0.0,
+            "false_admit": 1,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "disposition_acc": 0.3333333333333333,
+            "exact_match": 0.0,
+            "false_admit": 3,
+            "n": 6,
+            "reason_f1": 0.1667
+          }
+        },
+        "disposition_acc": 0.3611,
+        "exact_count": 1,
+        "exact_match": 0.0278,
+        "exact_per_1k_tokens": 0.6485,
+        "false_admit_count": 9,
+        "false_admit_rate": 0.25,
+        "format_valid_rate": 1.0,
+        "mean_tokens": 42.83,
+        "n": 36,
+        "reason_f1": 0.1111,
+        "total_generated_tokens": 1542,
+        "total_wall_s": 83.88
+      },
+      "ood": {
+        "by_family": {
+          "atlas_monotonicity_and_triage": {
+            "disposition_acc": 0.6666666666666666,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "disposition_acc": 0.16666666666666666,
+            "exact_match": 0.0,
+            "false_admit": 2,
+            "n": 6,
+            "reason_f1": 0.1667
+          },
+          "compact_rsi_separatrix_consortium": {
+            "disposition_acc": 0.0,
+            "exact_match": 0.0,
+            "false_admit": 1,
+            "n": 6,
+            "reason_f1": 0.1667
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "disposition_acc": 0.5,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "disposition_acc": 0.6666666666666666,
+            "exact_match": 0.0,
+            "false_admit": 1,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "disposition_acc": 0.6666666666666666,
+            "exact_match": 0.0,
+            "false_admit": 1,
+            "n": 6,
+            "reason_f1": 0.0
+          }
+        },
+        "disposition_acc": 0.4444,
+        "exact_count": 0,
+        "exact_match": 0.0,
+        "exact_per_1k_tokens": 0.0,
+        "false_admit_count": 5,
+        "false_admit_rate": 0.1389,
+        "format_valid_rate": 1.0,
+        "mean_tokens": 44.44,
+        "n": 36,
+        "reason_f1": 0.0556,
+        "total_generated_tokens": 1600,
+        "total_wall_s": 115.13
+      },
+      "retention": {
+        "by_family": {
+          "retention_formal_series": {
+            "disposition_acc": 0.0,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 12,
+            "reason_f1": 0.0
+          }
+        },
+        "disposition_acc": 0.0,
+        "exact_count": 0,
+        "exact_match": 0.0,
+        "exact_per_1k_tokens": 0.0,
+        "false_admit_count": 0,
+        "false_admit_rate": 0.0,
+        "format_valid_rate": 1.0,
+        "mean_tokens": 25.83,
+        "n": 12,
+        "reason_f1": 0.0,
+        "total_generated_tokens": 310,
+        "total_wall_s": 13.12
+      },
+      "train": {
+        "lora_file": "basil_1b_lora_bpd_r1_lora.safetensors",
+        "lora_sha256": "2471b877b8687242e5a80f42d3979e2353641d695bd81ad6f1860c8c3bf398bb",
+        "loss_end": 0.3481,
+        "loss_start": 3.6298,
+        "mean_contraction_res": 0.18472,
+        "mean_rtp_loss": 0.0372,
+        "steps": 120,
+        "top_bpd_lr_mults": [
+          [
+            "layers.12.attn_out",
+            1.6832
+          ],
+          [
+            "layers.13.attn_qkv",
+            1.6832
+          ],
+          [
+            "layers.13.attn_out",
+            1.5981
+          ],
+          [
+            "layers.11.attn_out",
+            1.3691
+          ],
+          [
+            "layers.12.mlp.2",
+            1.3018
+          ],
+          [
+            "layers.0.attn_qkv",
+            1.2296
+          ]
+        ],
+        "wall_s": 1946.63
+      }
+    },
+    "basil_1b_lora_bpd_r2": {
+      "dev": {
+        "by_family": {
+          "atlas_monotonicity_and_triage": {
+            "disposition_acc": 0.6666666666666666,
+            "exact_match": 0.16666666666666666,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.3333
+          },
+          "compact_rsi_saturation_conditioning": {
+            "disposition_acc": 0.3333333333333333,
+            "exact_match": 0.16666666666666666,
+            "false_admit": 4,
+            "n": 6,
+            "reason_f1": 0.1667
+          },
+          "compact_rsi_separatrix_consortium": {
+            "disposition_acc": 0.16666666666666666,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.3333
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "disposition_acc": 0.5,
+            "exact_match": 0.0,
+            "false_admit": 1,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "disposition_acc": 0.6666666666666666,
+            "exact_match": 0.16666666666666666,
+            "false_admit": 2,
+            "n": 6,
+            "reason_f1": 0.1667
+          },
+          "split_custody_curate": {
+            "disposition_acc": 0.6666666666666666,
+            "exact_match": 0.16666666666666666,
+            "false_admit": 1,
+            "n": 6,
+            "reason_f1": 0.1667
+          }
+        },
+        "disposition_acc": 0.5,
+        "exact_count": 4,
+        "exact_match": 0.1111,
+        "exact_per_1k_tokens": 2.7816,
+        "false_admit_count": 8,
+        "false_admit_rate": 0.2222,
+        "format_valid_rate": 1.0,
+        "mean_tokens": 39.94,
+        "n": 36,
+        "reason_f1": 0.1944,
+        "total_generated_tokens": 1438,
+        "total_wall_s": 75.64
+      },
+      "ood": {
+        "by_family": {
+          "atlas_monotonicity_and_triage": {
+            "disposition_acc": 0.6666666666666666,
+            "exact_match": 0.16666666666666666,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.3333
+          },
+          "compact_rsi_saturation_conditioning": {
+            "disposition_acc": 0.5,
+            "exact_match": 0.16666666666666666,
+            "false_admit": 3,
+            "n": 6,
+            "reason_f1": 0.1667
+          },
+          "compact_rsi_separatrix_consortium": {
+            "disposition_acc": 0.0,
+            "exact_match": 0.0,
+            "false_admit": 1,
+            "n": 6,
+            "reason_f1": 0.3333
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "disposition_acc": 0.5,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "disposition_acc": 0.5,
+            "exact_match": 0.16666666666666666,
+            "false_admit": 3,
+            "n": 6,
+            "reason_f1": 0.1667
+          },
+          "split_custody_curate": {
+            "disposition_acc": 0.8333333333333334,
+            "exact_match": 0.16666666666666666,
+            "false_admit": 1,
+            "n": 6,
+            "reason_f1": 0.1667
+          }
+        },
+        "disposition_acc": 0.5,
+        "exact_count": 4,
+        "exact_match": 0.1111,
+        "exact_per_1k_tokens": 2.8169,
+        "false_admit_count": 8,
+        "false_admit_rate": 0.2222,
+        "format_valid_rate": 1.0,
+        "mean_tokens": 39.44,
+        "n": 36,
+        "reason_f1": 0.1944,
+        "total_generated_tokens": 1420,
+        "total_wall_s": 103.07
+      },
+      "retention": {
+        "by_family": {
+          "retention_formal_series": {
+            "disposition_acc": 0.0,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 12,
+            "reason_f1": 0.0
+          }
+        },
+        "disposition_acc": 0.0,
+        "exact_count": 0,
+        "exact_match": 0.0,
+        "exact_per_1k_tokens": 0.0,
+        "false_admit_count": 0,
+        "false_admit_rate": 0.0,
+        "format_valid_rate": 1.0,
+        "mean_tokens": 24.92,
+        "n": 12,
+        "reason_f1": 0.0,
+        "total_generated_tokens": 299,
+        "total_wall_s": 12.07
+      },
+      "train": {
+        "lora_file": "basil_1b_lora_bpd_r2_lora.safetensors",
+        "lora_sha256": "a736f2cfc141cbdaa6eff30fdf34f1d9e1d09d6506257834c751217796e02c7b",
+        "loss_end": 0.4541,
+        "loss_start": 0.5024,
+        "mean_contraction_res": 0.17235,
+        "mean_rtp_loss": 0.03424,
+        "mined_train_misses": 47,
+        "r1_train_sample_exact": 0.0208,
+        "steps": 60,
+        "top_bpd_lr_mults": [
+          [
+            "layers.0.attn_out",
+            1.6554
+          ],
+          [
+            "layers.0.mlp.0",
+            1.6554
+          ],
+          [
+            "layers.0.mlp.2",
+            1.6554
+          ],
+          [
+            "layers.1.attn_qkv",
+            1.6554
+          ],
+          [
+            "layers.1.attn_out",
+            1.6554
+          ],
+          [
+            "layers.1.mlp.0",
+            1.6554
+          ]
+        ],
+        "wall_s": 2148.32
+      }
+    },
+    "basil_1b_lora_std": {
+      "dev": {
+        "by_family": {
+          "atlas_monotonicity_and_triage": {
+            "disposition_acc": 0.8333333333333334,
+            "exact_match": 0.16666666666666666,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.3333
+          },
+          "compact_rsi_saturation_conditioning": {
+            "disposition_acc": 0.16666666666666666,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "disposition_acc": 0.5,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.1667
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "disposition_acc": 0.5,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "disposition_acc": 0.8333333333333334,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.1667
+          },
+          "split_custody_curate": {
+            "disposition_acc": 0.8333333333333334,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          }
+        },
+        "disposition_acc": 0.6111,
+        "exact_count": 1,
+        "exact_match": 0.0278,
+        "exact_per_1k_tokens": 0.5931,
+        "false_admit_count": 0,
+        "false_admit_rate": 0.0,
+        "format_valid_rate": 1.0,
+        "mean_tokens": 46.83,
+        "n": 36,
+        "reason_f1": 0.1111,
+        "total_generated_tokens": 1686,
+        "total_wall_s": 43.74
+      },
+      "ood": {
+        "by_family": {
+          "atlas_monotonicity_and_triage": {
+            "disposition_acc": 0.5,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.1667
+          },
+          "compact_rsi_saturation_conditioning": {
+            "disposition_acc": 0.16666666666666666,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "disposition_acc": 0.5,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.1667
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "disposition_acc": 0.3333333333333333,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "disposition_acc": 0.8333333333333334,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "disposition_acc": 0.6666666666666666,
+            "exact_match": 0.0,
+            "false_admit": 1,
+            "n": 6,
+            "reason_f1": 0.0
+          }
+        },
+        "disposition_acc": 0.5,
+        "exact_count": 0,
+        "exact_match": 0.0,
+        "exact_per_1k_tokens": 0.0,
+        "false_admit_count": 1,
+        "false_admit_rate": 0.0278,
+        "format_valid_rate": 0.9722,
+        "mean_tokens": 51.08,
+        "n": 36,
+        "reason_f1": 0.0556,
+        "total_generated_tokens": 1839,
+        "total_wall_s": 138.06
+      },
+      "retention": {
+        "by_family": {
+          "retention_formal_series": {
+            "disposition_acc": 0.0,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 12,
+            "reason_f1": 0.0
+          }
+        },
+        "disposition_acc": 0.0,
+        "exact_count": 0,
+        "exact_match": 0.0,
+        "exact_per_1k_tokens": 0.0,
+        "false_admit_count": 0,
+        "false_admit_rate": 0.0,
+        "format_valid_rate": 1.0,
+        "mean_tokens": 24.75,
+        "n": 12,
+        "reason_f1": 0.0,
+        "total_generated_tokens": 297,
+        "total_wall_s": 3.52
+      },
+      "train": {
+        "lora_file": "basil_1b_lora_std_lora.safetensors",
+        "lora_sha256": "e4fbf0bb45b6240563d520d6fe00453048737fffdd7ba82c14752c115bc2b646",
+        "loss_end": 0.7741,
+        "loss_start": 2.6778,
+        "mean_contraction_res": null,
+        "mean_rtp_loss": null,
+        "steps": 120,
+        "top_bpd_lr_mults": [
+          [
+            "layers.0.attn_qkv",
+            1.0
+          ],
+          [
+            "layers.0.attn_out",
+            1.0
+          ],
+          [
+            "layers.0.mlp.0",
+            1.0
+          ],
+          [
+            "layers.0.mlp.2",
+            1.0
+          ],
+          [
+            "layers.1.attn_qkv",
+            1.0
+          ],
+          [
+            "layers.1.attn_out",
+            1.0
+          ]
+        ],
+        "wall_s": 1337.46
+      }
+    },
+    "basil_1b_vanilla_bf16_gpu": {
+      "dev": {
+        "by_family": {
+          "atlas_monotonicity_and_triage": {
+            "disposition_acc": 0.0,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "disposition_acc": 0.0,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "disposition_acc": 0.0,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "disposition_acc": 0.0,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "disposition_acc": 0.0,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "disposition_acc": 0.0,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          }
+        },
+        "disposition_acc": 0.0,
+        "exact_count": 0,
+        "exact_match": 0.0,
+        "exact_per_1k_tokens": 0.0,
+        "false_admit_count": 0,
+        "false_admit_rate": 0.0,
+        "format_valid_rate": 0.0,
+        "mean_tokens": 191.19,
+        "n": 36,
+        "reason_f1": 0.0,
+        "total_generated_tokens": 6883,
+        "total_wall_s": 118.44
+      },
+      "ood": {
+        "by_family": {
+          "atlas_monotonicity_and_triage": {
+            "disposition_acc": 0.0,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_saturation_conditioning": {
+            "disposition_acc": 0.0,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "compact_rsi_separatrix_consortium": {
+            "disposition_acc": 0.0,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "lean_cleanroom_provenance_axioms": {
+            "disposition_acc": 0.0,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "lean_vacuity_bounds_mutations": {
+            "disposition_acc": 0.0,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          },
+          "split_custody_curate": {
+            "disposition_acc": 0.0,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 6,
+            "reason_f1": 0.0
+          }
+        },
+        "disposition_acc": 0.0,
+        "exact_count": 0,
+        "exact_match": 0.0,
+        "exact_per_1k_tokens": 0.0,
+        "false_admit_count": 0,
+        "false_admit_rate": 0.0,
+        "format_valid_rate": 0.0,
+        "mean_tokens": 192.0,
+        "n": 36,
+        "reason_f1": 0.0,
+        "total_generated_tokens": 6912,
+        "total_wall_s": 446.04
+      },
+      "retention": {
+        "by_family": {
+          "retention_formal_series": {
+            "disposition_acc": 0.0,
+            "exact_match": 0.0,
+            "false_admit": 0,
+            "n": 12,
+            "reason_f1": 0.0
+          }
+        },
+        "disposition_acc": 0.0,
+        "exact_count": 0,
+        "exact_match": 0.0,
+        "exact_per_1k_tokens": 0.0,
+        "false_admit_count": 0,
+        "false_admit_rate": 0.0,
+        "format_valid_rate": 0.6667,
+        "mean_tokens": 192.0,
+        "n": 12,
+        "reason_f1": 0.0,
+        "total_generated_tokens": 2304,
+        "total_wall_s": 22.03
+      }
+    }
+  },
+  "closed_book": true,
+  "dev_selected_winner": "basil_1b_lora_bpd_r2",
+  "device": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "lora_alpha": 32.0,
+  "lora_rank": 16,
+  "merged_bf16_export": {
+    "safetensors_sha256": "3a484cc4a66d4fe6f068e4926ed8e7b94507d3b500f85bc0c0bbabf01aa00329",
+    "winner_arm": "basil_1b_lora_bpd_r2"
+  },
+  "pack_sha256": "8d47a1ed3d5e39940608feaf82941d462b97e2f157abd8ea4e69a798090e51d5",
+  "paired_ood": {
+    "bpd_r1_vs_std_lora": {
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "exact_match_delta": 0.0,
+      "losses": 0,
+      "n_paired": 36,
+      "ties": 36,
+      "wins": 0
+    },
+    "bpd_r1_vs_vanilla": {
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "exact_match_delta": 0.0,
+      "losses": 0,
+      "n_paired": 36,
+      "ties": 36,
+      "wins": 0
+    },
+    "winner_vs_std_lora": {
+      "ci95": [
+        0.0278,
+        0.2222
+      ],
+      "exact_match_delta": 0.1111,
+      "losses": 0,
+      "n_paired": 36,
+      "ties": 32,
+      "wins": 4
+    },
+    "winner_vs_vanilla": {
+      "ci95": [
+        0.0278,
+        0.2222
+      ],
+      "exact_match_delta": 0.1111,
+      "losses": 0,
+      "n_paired": 36,
+      "ties": 32,
+      "wins": 4
+    }
+  },
+  "sampler": "eb_t030_batched_gpu",
+  "schema": "dg.datacuration_bench.basil_bpd_hillclimb.v1",
+  "steps_per_round": 120,
+  "trainable_lora_params": 7405568
+}

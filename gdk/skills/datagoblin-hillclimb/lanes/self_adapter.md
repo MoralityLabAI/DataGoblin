@@ -48,4 +48,10 @@ then `record_result` and `decide`.
 
 - More exact-oracle rows of the weakest task type.
 - Adding verified teacher rows or clean transcripts to the exact rows.
+- Preserving relational/symbolic deficit features and sharp boundary refutations instead of flat
+  summary labels (see `load_skill(name: "data-curation/references/compact_rsi_consortium.md")`).
+- Separating stored information gain (`info_bits`) from conditioning tax (`wq50`,
+  $\frac{1}{2}\log_2 \lambda_{\max}(H)$, and $\operatorname{Det} < 0$ quantization-cliff blocks):
+  if conditioning spikes without net capability gain, recommend redistributing adapter rank across
+  layers rather than increasing rank blindly.
 - A different adapter rank or learning rate (a plan change: report it for the operator).
