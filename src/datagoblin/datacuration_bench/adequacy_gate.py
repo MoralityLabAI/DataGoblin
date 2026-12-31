@@ -842,7 +842,7 @@ def cmd_run_bpd_vs_vanilla(args: argparse.Namespace) -> int:
             mo = _detailed_metrics(r_ood)
             mr = _detailed_metrics(r_ret)
             print(
-                f"=== [cmp:{tag}] dev={mo['exact_count'] and md['exact_count']}/180 ({md['exact_match']}) | "
+                f"=== [cmp:{tag}] dev={md['exact_count']}/180 ({md['exact_match']}) | "
                 f"confirm_ood={mo['exact_count']}/180 ({mo['exact_match']}, ne={mo.get('non_empty_gold_exact')}/{mo.get('non_empty_gold_n')}, f1={mo['reason_f1']}, fa={mo['false_admit_count']}) | "
                 f"ret={mr['exact_count']}/24 ===",
                 flush=True,

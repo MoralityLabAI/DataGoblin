@@ -959,8 +959,9 @@ def cmd_repro_dec16(args: argparse.Namespace) -> int:
                 max_new_tokens=192,
                 seed=42,
                 closed_book=True,
-                batch_size=12,
+                batch_size=6,
             )
+            torch.cuda.empty_cache()
             arm_rep[split_name] = _detailed_metrics(rows)
             print(
                 f"[repro] {arm_name} {split_name}: exact={arm_rep[split_name]['exact_count']}/{arm_rep[split_name]['n']} "
@@ -978,8 +979,9 @@ def cmd_repro_dec16(args: argparse.Namespace) -> int:
                 max_new_tokens=512,
                 seed=42,
                 closed_book=True,
-                batch_size=12,
+                batch_size=4,
             )
+            torch.cuda.empty_cache()
             arm_rep["ood_cap512"] = _detailed_metrics(rows512)
             print(
                 f"[repro-cap512] {arm_name} ood: exact={arm_rep['ood_cap512']['exact_count']}/36 "
