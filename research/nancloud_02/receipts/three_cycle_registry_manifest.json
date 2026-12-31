@@ -1,0 +1,71 @@
+{
+  "c2_families": [
+    "retrieve_then_verify",
+    "navigate_then_curate",
+    "research_then_tool"
+  ],
+  "c3_families": [
+    "retrieve_navigate_verify",
+    "research_curate_tool",
+    "audit_repair_certify"
+  ],
+  "deduplication_and_custody": {
+    "c1_train_per_role": 256,
+    "c2_train_total": 256,
+    "c3_train_total": 256,
+    "duplicates_dropped_before_split": 8,
+    "eval_c1_adapters": [
+      "cb26_v1_mechanistic",
+      "cb26_v21_agonist",
+      "cb26_v21_annotation",
+      "cb26_v21_retrieval",
+      "cb26_v22_stagecraft",
+      "cb26_v25_cyborg",
+      "datagoblin_constitution",
+      "datagoblin_etiquette",
+      "datagoblin_metta_curation",
+      "goblinbench_v5_guards",
+      "goblinbench_v5_native_tools",
+      "goblinbench_v5_recurrent_state",
+      "goblinbench_v5_research",
+      "goblinbench_v5_split_custody"
+    ],
+    "pairwise_root_and_fingerprint_overlaps": 0,
+    "raw_candidates_collected": 2930,
+    "registry_version": "nancloud.registry.v2",
+    "retention_canary_count": 40,
+    "sealed_reads": 0,
+    "split_counts": {
+      "cal_blind": 36,
+      "dev_c1": 36,
+      "dev_c2": 18,
+      "dev_c3": 18,
+      "eval_c1": 72,
+      "eval_c2": 36,
+      "eval_c3": 36,
+      "train_c1_curation": 256,
+      "train_c1_navigation": 256,
+      "train_c1_research": 256,
+      "train_c1_retrieval": 256,
+      "train_c1_tool_execution": 256,
+      "train_c1_verification": 256,
+      "train_c2_navigate_then_curate": 85,
+      "train_c2_research_then_tool": 86,
+      "train_c2_retrieve_then_verify": 85,
+      "train_c3_audit_repair_certify": 86,
+      "train_c3_research_curate_tool": 85,
+      "train_c3_retrieve_navigate_verify": 85
+    },
+    "unique_roots_assigned": 2300
+  },
+  "manifest_sha256": "6d50b42c970759d193e31fcd18e6d5b24d8ab08ca81df9bd32b5fd88ca326b0f",
+  "schema": "nancloud.registry.v2",
+  "specialist_roles": [
+    "research",
+    "tool_execution",
+    "retrieval",
+    "curation",
+    "navigation",
+    "verification"
+  ]
+}
