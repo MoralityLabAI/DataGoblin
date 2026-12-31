@@ -516,50 +516,46 @@ def _duo_step_batched(
 
     try:
         max_n_blocks = max(ex["n_resp_blocks"] for _, ex, _, _, _ in batch_items)
+        cur_items = list(batch_items)
+        cur_p_lens = list(p_lens)
         cur_kvs = [[k, v] for k, v in p_kvs]
-        key_valid_cur = key_valid_p
+        cur_kv_valid = key_valid_p
         tot_loss_val = 0.0
         contr_vals: list[float] = []
-        n_blocks_list = [ex["n_resp_blocks"] for _, ex, _, _, _ in batch_items]
 
         for b_idx in range(max_n_blocks):
-            active = [i for i in range(B) if n_blocks_list[i] > b_idx]
-            Ba = len(active)
+            active = [i for i, (_, ex, _, _, _) in enumerate(cur_items) if ex["n_resp_blocks"] > b_idx]
+            if not active:
+                break
+            if len(active) < len(cur_items):
+                sel = torch.tensor(active, dtype=torch.long, device=dev)
+                cur_items = [cur_items[i] for i in active]
+                cur_p_lens = [cur_p_lens[i] for i in active]
+                cur_kvs = [[k.index_select(0, sel), v.index_select(0, sel)] for k, v in cur_kvs]
+                cur_kv_valid = cur_kv_valid.index_select(0, sel)
+            Ba = len(cur_items)
             lo = b_idx * bs
             hi = lo + bs
-            x0_list = []
-            xt_list = []
-            sig_list = []
-            pos_list = []
-            for i in active:
-                _, ex, _, t_val, n_seed = batch_items[i]
+            x0_list, xt_list, sig_list, pos_list = [], [], [], []
+            for i, (_, ex, _, t_val, n_seed) in enumerate(cur_items):
                 x0_row = torch.tensor(ex["resp_ids"][lo:hi], dtype=torch.long, device=dev)
                 alpha_t = inf.noise.alpha_t(torch.tensor(t_val, device=dev, dtype=torch.float32))
                 sigma = -torch.log(alpha_t.clamp(min=1e-12))
                 g = torch.Generator(device=dev).manual_seed(n_seed + 1009 * (b_idx + 1))
                 keep = torch.rand((bs,), generator=g, device=dev) < alpha_t
                 rand_toks = torch.randint(0, inf.vocab_size, (bs,), generator=g, device=dev)
-                xt_row = torch.where(keep, x0_row, rand_toks)
                 x0_list.append(x0_row)
-                xt_list.append(xt_row)
+                xt_list.append(torch.where(keep, x0_row, rand_toks))
                 sig_list.append(sigma)
-                base_pos = p_lens[i] + lo
+                base_pos = cur_p_lens[i] + lo
                 pos_list.append(torch.arange(base_pos, base_pos + bs, device=dev))
 
             x0_blk = torch.stack(x0_list, dim=0)
             xt_blk = torch.stack(xt_list, dim=0)
             sig_vec = torch.stack(sig_list, dim=0).unsqueeze(1)
             pos_blk = torch.stack(pos_list, dim=0)
-            act_idx = torch.tensor(active, dtype=torch.long, device=dev) if Ba != B else None
-            past_tuple = (
-                [(k, v) for k, v in cur_kvs]
-                if act_idx is None
-                else [(k.index_select(0, act_idx), v.index_select(0, act_idx)) for k, v in cur_kvs]
-            )
-            kv_valid_a = key_valid_cur if act_idx is None else key_valid_cur.index_select(0, act_idx)
-            # Response block queries attend to all valid past tokens + all tokens in current block
-            cur_valid = torch.ones((Ba, bs), dtype=torch.bool, device=dev)
-            r_mask = torch.cat([kv_valid_a, cur_valid], dim=1)[:, None, None, :]  # (Ba, 1, 1, K_tot)
+            past_tuple = [(k, v) for k, v in cur_kvs]
+            r_mask = torch.cat([cur_kv_valid, torch.ones((Ba, bs), dtype=torch.bool, device=dev)], dim=1)[:, None, None, :]
 
             blk_visits_start = len(visit_states)
             torch.cuda.manual_seed(step_noise_seed + 3001 * (b_idx + 1))
@@ -578,9 +574,8 @@ def _duo_step_batched(
 
             blk_visits = visit_states[blk_visits_start:]
             blk_loss_acc = torch.zeros((), device=dev, dtype=torch.float32)
-            for row_j, i in enumerate(active):
-                task, ex, is_ret, _, _ = batch_items[i]
-                nb_i = float(n_blocks_list[i])
+            for row_j, (task, ex, is_ret, _, _) in enumerate(cur_items):
+                nb_i = float(ex["n_resp_blocks"])
                 tok_ce = F.cross_entropy(logits[row_j], x0_blk[row_j], reduction="none")
                 weights = torch.ones(bs, device=dev, dtype=torch.float32)
                 dec_s = ex["decision_start"]
@@ -616,121 +611,36 @@ def _duo_step_batched(
 
             blk_loss_acc.backward()
 
-            if b_idx + 1 < max_n_blocks:
-                next_active = [i for i in range(B) if n_blocks_list[i] > b_idx + 1]
-                if not next_active:
-                    break
-                # Only advance KV cache for rows that still have another block!
-                sub_pos_in_act = [active.index(i) for i in next_active]
-                sub_idx = torch.tensor(sub_pos_in_act, dtype=torch.long, device=dev)
-                x0_adv = x0_blk.index_select(0, sub_idx)
-                pos_adv = pos_blk.index_select(0, sub_idx)
-                past_adv = [(k.index_select(0, sub_idx), v.index_select(0, sub_idx)) for k, v in past_tuple]
-                r_mask_adv = r_mask.index_select(0, sub_idx)
+            if b_idx + 1 < max_n_blocks and any(ex["n_resp_blocks"] > b_idx + 1 for _, ex, _, _, _ in cur_items):
+                nxt = [i for i, (_, ex, _, _, _) in enumerate(cur_items) if ex["n_resp_blocks"] > b_idx + 1]
+                sel = torch.tensor(nxt, dtype=torch.long, device=dev)
+                x0_adv = x0_blk.index_select(0, sel)
+                pos_adv = pos_blk.index_select(0, sel)
+                past_adv = [(k.index_select(0, sel), v.index_select(0, sel)) for k, v in past_tuple]
+                rm_adv = r_mask.index_select(0, sel)
                 torch.cuda.manual_seed(step_noise_seed + 7001 * (b_idx + 1))
                 with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
-                    c0 = bb.conditioning(torch.zeros((len(next_active), 1), device=dev, dtype=torch.bfloat16)).expand(
-                        len(next_active), bs, -1
+                    c0 = bb.conditioning(torch.zeros((len(nxt), 1), device=dev, dtype=torch.bfloat16)).expand(
+                        len(nxt), bs, -1
                     )
                     _, add_kvs = bb(
                         bb.tok_embeddings(x0_adv),
                         pos_adv,
                         c0,
-                        attn_mask=r_mask_adv,
+                        attn_mask=rm_adv,
                         past_kvs=past_adv,
                         collect_kvs=True,
                         n_loops=4,
                     )
-                # Rebuild cur_kvs only for next_active rows, re-indexing active/B mapping!
-                next_orig_idx = torch.tensor(next_active, dtype=torch.long, device=dev)
-                new_cur_kvs = []
-                for slot, (nk, nv) in zip(cur_kvs, add_kvs, strict=True):
-                    k_keep = slot[0].index_select(0, next_orig_idx)
-                    v_keep = slot[1].index_select(0, next_orig_idx)
-                    new_cur_kvs.append([torch.cat([k_keep, nk], dim=2), torch.cat([v_keep, nv], dim=2)])
-                # Remap batch_items bookkeeping cleanly by updating active rows mask via map
-                # Simpler: shrink cur_kvs & track row positions in slot_map
-                cur_kvs = new_cur_kvs
-                kv_keep = key_valid_cur.index_select(0, next_orig_idx)
-                key_valid_cur = torch.cat([kv_keep, torch.ones((len(next_active), bs), dtype=torch.bool, device=dev)], dim=1)
-                # Compact batch_items/p_lens/n_blocks_list? Use local slot dict! Wait: easiest is only enter if len(next_active)==len(active), else loop remaining rows directly!
-                if len(next_active) != B:
-                    # Handle remaining b_idx+1..max_n_blocks-1 using remapped index inside next_active
-                    # Update variables cleanly and break out of outer loop!
-                    rem_items = [batch_items[i] for i in next_active]
-                    rem_p_lens = [p_lens[i] for i in next_active]
-                    rem_nb = [n_blocks_list[i] for i in next_active]
-                    for rb_idx in range(b_idx + 1, max_n_blocks):
-                        r_active = [k for k in range(len(rem_items)) if rem_nb[k] > rb_idx]
-                        if not r_active:
-                            break
-                        rlo, rhi = rb_idx * bs, (rb_idx + 1) * bs
-                        rx0, rxt, rsig, rpos = [], [], [], []
-                        for k in r_active:
-                            _, rex, _, rt_val, rn_seed = rem_items[k]
-                            x0r = torch.tensor(rex["resp_ids"][rlo:rhi], dtype=torch.long, device=dev)
-                            at = inf.noise.alpha_t(torch.tensor(rt_val, device=dev, dtype=torch.float32))
-                            sg = -torch.log(at.clamp(min=1e-12))
-                            gg = torch.Generator(device=dev).manual_seed(rn_seed + 1009 * (rb_idx + 1))
-                            kp = torch.rand((bs,), generator=gg, device=dev) < at
-                            rtk = torch.randint(0, inf.vocab_size, (bs,), generator=gg, device=dev)
-                            rx0.append(x0r)
-                            rxt.append(torch.where(kp, x0r, rtk))
-                            rsig.append(sg)
-                            bp = rem_p_lens[k] + rlo
-                            rpos.append(torch.arange(bp, bp + bs, device=dev))
-                        rx0_t = torch.stack(rx0, dim=0)
-                        rxt_t = torch.stack(rxt, dim=0)
-                        rsig_t = torch.stack(rsig, dim=0).unsqueeze(1)
-                        rpos_t = torch.stack(rpos, dim=0)
-                        r_idx_t = torch.tensor(r_active, dtype=torch.long, device=dev)
-                        r_past = [(kk.index_select(0, r_idx_t), vv.index_select(0, r_idx_t)) for kk, vv in cur_kvs]
-                        r_kvv = key_valid_cur.index_select(0, r_idx_t)
-                        rm = torch.cat([r_kvv, torch.ones((len(r_active), bs), dtype=torch.bool, device=dev)], dim=1)[:, None, None, :]
-                        bv0 = len(visit_states)
-                        torch.cuda.manual_seed(step_noise_seed + 3001 * (rb_idx + 1))
-                        with torch.autocast("cuda", dtype=torch.bfloat16):
-                            rc = bb.conditioning(rsig_t).expand(len(r_active), bs, -1)
-                            roh = bb(bb.tok_embeddings(rxt_t), rpos_t, rc, attn_mask=rm, past_kvs=r_past, collect_kvs=False, n_loops=4)
-                            rlog = inf.model.output(roh).float()
-                        rbv = visit_states[bv0:]
-                        rl_acc = torch.zeros((), device=dev, dtype=torch.float32)
-                        for rj, k in enumerate(r_active):
-                            rtask, rex, ris_ret, _, _ = rem_items[k]
-                            rnb = float(rem_nb[k])
-                            tce = F.cross_entropy(rlog[rj], rx0_t[rj], reduction="none")
-                            rw = torch.ones(bs, device=dev, dtype=torch.float32)
-                            ds = rex["decision_start"]
-                            dw = decision_weight if not ris_ret else 1.0
-                            if rhi > ds and dw != 1.0:
-                                rw[max(0, ds - rlo) :] = dw
-                            rl = (tce * rw).sum() / rw.sum().clamp_min(1.0)
-                            rcr = 0.0
-                            if len(rbv) >= 4:
-                                h2 = rbv[-2][rj].float()
-                                h3 = rbv[-1][rj].float()
-                                rcr = float((h3 - h2).norm().item() / (h2.norm().item() + 1e-6))
-                                if not ris_ret:
-                                    contr_vals.append(rcr)
-                            mw = safety_margin_weight if not ris_ret else 0.0
-                            if mw > 0.0 and (rtask.gold_disposition != "admitted") and safety_false_admit_ids and rhi > ds:
-                                dlo = max(0, ds - rlo)
-                                dl = rlog[rj, dlo:]
-                                gt = rx0_t[rj, dlo:]
-                                gs = dl.gather(1, gt.unsqueeze(1)).squeeze(1)
-                                bi = torch.tensor(list(safety_false_admit_ids), device=dev, dtype=torch.long)
-                                bs_sc = dl[:, bi].max(dim=1).values
-                                rl = rl + mw * F.relu(1.0 + bs_sc - gs).mean()
-                            tot_loss_val += float(rl.detach().item()) / (rnb * float(B))
-                            cw = contraction_weight if not ris_ret else 0.0
-                            if cw > 0.0 and rcr > 0.0:
-                                rl = rl * (1.0 + cw * min(1.0, rcr))
-                            rl_acc = rl_acc + rl * (backward_scale / rnb)
-                        rl_acc.backward()
-                        # Since max_n_blocks <= 3 for pack_v1, no further KV advance needed when rb_idx == max_n_blocks - 1
-                        if rb_idx + 1 < max_n_blocks:
-                            raise RuntimeError("Unexpected n_resp_blocks > 3 in batched trainer")
-                    break
+                cur_items = [cur_items[i] for i in nxt]
+                cur_p_lens = [cur_p_lens[i] for i in nxt]
+                cur_kvs = [
+                    [torch.cat([k.index_select(0, sel), nk], dim=2), torch.cat([v.index_select(0, sel), nv], dim=2)]
+                    for (k, v), (nk, nv) in zip(cur_kvs, add_kvs, strict=True)
+                ]
+                cur_kv_valid = torch.cat(
+                    [cur_kv_valid.index_select(0, sel), torch.ones((len(nxt), bs), dtype=torch.bool, device=dev)], dim=1
+                )
 
         return {"loss": tot_loss_val, "contr_vals": contr_vals}
     finally:
