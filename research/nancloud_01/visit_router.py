@@ -24,7 +24,7 @@ from typing import Any
 
 import numpy as np
 
-from . import ALL_ROUTER_ARMS, SPECIALIST_ADAPTER_NAMES
+from . import ALL_ROUTER_ARMS
 
 SIX_CODA_VISIT_NAMES: tuple[str, ...] = (
     "p0_B07",
@@ -389,7 +389,7 @@ def compute_expert_marginal_value(
     full_mean = float(full_scores.mean())
 
     per_expert: dict[str, Any] = {}
-    for arm in SPECIALIST_ADAPTER_NAMES:
+    for arm in [a for a in arm_names if a != "base"]:
         keep_cols = [j for j, a in enumerate(arm_names) if a != arm]
         sub_names = tuple(arm_names[j] for j in keep_cols)
         sub_r = NanCloudVisitRouter(f"without_{arm}", arm_names=sub_names, l2_reg=l2_reg)
