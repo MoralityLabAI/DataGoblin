@@ -248,31 +248,45 @@ def _paired_root_cluster_stats(
 
 
 def _make_format_only_tasks(train_tasks: list[BenchTask], seed: int) -> list[BenchTask]:
-    """Derange (gold_disposition, gold_reasons) across train_tasks matching disposition length class roughly, zero label alignment."""
+    """Class-prior-matched derangement of (gold_disposition, gold_reasons) with zero exact label alignment.
+
+    Preserves exact counts (55 rejected / 22 admitted / 19 quarantined) and exact mean reason-list length (0.90)
+    so FormatOnly_unif cannot gain an accidental class-prior shift toward 'admitted []'.
+    """
     rng = random.Random(seed)
+    n = len(train_tasks)
     labels = [(t.gold_disposition, t.gold_reasons) for t in train_tasks]
-    idxs = list(range(len(train_tasks)))
-    for _ in range(200):
+    idxs = list(range(n))
+    for _ in range(500):
         rng.shuffle(idxs)
         ok = True
         for i, j in enumerate(idxs):
-            if labels[j][0] == train_tasks[i].gold_disposition or (
-                labels[j][1] == train_tasks[i].gold_reasons and train_tasks[i].gold_reasons
-            ):
+            orig_d, orig_r = train_tasks[i].gold_disposition, set(train_tasks[i].gold_reasons)
+            new_d, new_r = labels[j][0], set(labels[j][1])
+            if (new_d == orig_d and new_r == orig_r) or (orig_r and new_r and (orig_r & new_r)):
                 ok = False
                 break
         if ok:
             break
     else:
-        # Deterministic fallback: shift until disposition differs
-        shift = 1
-        out_idxs = []
-        for i in range(len(train_tasks)):
-            j = (i + shift) % len(train_tasks)
-            while labels[j][0] == train_tasks[i].gold_disposition:
-                j = (j + 1) % len(train_tasks)
-            out_idxs.append(j)
-        idxs = out_idxs
+        # Deterministic fallback: break only exact-match / overlapping-reason collisions via greedy swaps
+        for i in range(n):
+            orig_d, orig_r = train_tasks[i].gold_disposition, set(train_tasks[i].gold_reasons)
+            new_d, new_r = labels[idxs[i]][0], set(labels[idxs[i]][1])
+            if (new_d == orig_d and new_r == orig_r) or (orig_r and new_r and (orig_r & new_r)):
+                for k in range(n):
+                    if k == i:
+                        continue
+                    kd, kr = train_tasks[k].gold_disposition, set(train_tasks[k].gold_reasons)
+                    cd, cr = labels[idxs[k]][0], set(labels[idxs[k]][1])
+                    if (
+                        not (cd == orig_d and cr == orig_r)
+                        and not (orig_r and cr and (orig_r & cr))
+                        and not (new_d == kd and new_r == kr)
+                        and not (kr and new_r and (kr & new_r))
+                    ):
+                        idxs[i], idxs[k] = idxs[k], idxs[i]
+                        break
     return [
         BenchTask(
             task_id=t.task_id,
