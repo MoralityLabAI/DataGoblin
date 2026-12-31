@@ -866,7 +866,7 @@ def _summarize_ruleflip(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def _eval_ruleflip(inf: Any, arm_name: str, items: list[dict[str, Any]], *, max_new_tokens: int = 192, seed: int = 42, batch_size: int = 12) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def _eval_ruleflip(inf: Any, arm_name: str, items: list[dict[str, Any]], *, max_new_tokens: int = 192, seed: int = 42, batch_size: int = 6) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     tasks = [BenchTask.from_dict(r) for r in items]
     prompts = [render_prompt(t, concise=True, closed_book=True) for t in tasks]
     inf.model.eval()
@@ -882,7 +882,7 @@ def _eval_ruleflip(inf: Any, arm_name: str, items: list[dict[str, Any]], *, max_
     return rows, _summarize_ruleflip(rows)
 
 
-def _eval_perm(inf: Any, arm_name: str, items: list[dict[str, Any]], *, max_new_tokens: int = 192, seed: int = 42, batch_size: int = 12) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def _eval_perm(inf: Any, arm_name: str, items: list[dict[str, Any]], *, max_new_tokens: int = 192, seed: int = 42, batch_size: int = 6) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     tasks = [BenchTask.from_dict(r) for r in items]
     prompts = [render_perm_prompt(t) for t in tasks]
     inf.model.eval()
@@ -901,7 +901,7 @@ def _eval_perm(inf: Any, arm_name: str, items: list[dict[str, Any]], *, max_new_
     return rows, summ
 
 
-def _eval_rename(inf: Any, arm_name: str, items: list[dict[str, Any]], *, max_new_tokens: int = 192, seed: int = 42, batch_size: int = 12) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def _eval_rename(inf: Any, arm_name: str, items: list[dict[str, Any]], *, max_new_tokens: int = 192, seed: int = 42, batch_size: int = 6) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     tasks = [BenchTask.from_dict(r) for r in items]
     prompts = [render_rename_prompt(t) for t in tasks]
     inf.model.eval()
@@ -1341,7 +1341,7 @@ def cmd_run_factorial(args: argparse.Namespace) -> int:
             tr_rows, tr_summ = _eval_basil_gpu(
                 f"U_unif_s{seed}_s120_mine", inf, train_tasks[:48],
                 cache_path=meta_dir / f"train_mine_U_unif_s{seed}.jsonl",
-                max_new_tokens=192, seed=42, closed_book=True, batch_size=12,
+                max_new_tokens=192, seed=42, closed_book=True, batch_size=6,
             )
             missed_ids = {str(r["task_id"]) for r in tr_rows if not r["exact_match"]}
             fm_meta = {"seed": seed, "n_mined": len(missed_ids), "missed_ids": sorted(missed_ids), "r1_train48_exact": tr_summ["exact_match"]}
@@ -1509,7 +1509,7 @@ def cmd_eval_diagnostics(args: argparse.Namespace) -> int:
             for sp_name, tasks in (("dev", dev_tasks), ("ood", ood_tasks), ("ret", ret_tasks)):
                 rows, _ = _eval_basil_gpu(
                     tag, inf, tasks, cache_path=out / f"{tag}_{sp_name}.jsonl",
-                    max_new_tokens=192, seed=42, closed_book=True, batch_size=12,
+                    max_new_tokens=192, seed=42, closed_book=True, batch_size=6,
                 )
                 sr_rec[sp_name] = _detailed_metrics(rows)
 
@@ -1544,7 +1544,7 @@ def cmd_eval_diagnostics(args: argparse.Namespace) -> int:
             if seed == seeds[0] and arm in ("U_unif", "U_fm", "BPD_fm", "FormatOnly_unif"):
                 r512, _ = _eval_basil_gpu(
                     f"{tag}_cap512", inf, ood_tasks, cache_path=out / f"{tag}_ood_cap512.jsonl",
-                    max_new_tokens=512, seed=42, closed_book=True, batch_size=12,
+                    max_new_tokens=512, seed=42, closed_book=True, batch_size=4,
                 )
                 sr_rec["ood_cap512"] = _detailed_metrics(r512)
 
@@ -1591,11 +1591,11 @@ def cmd_eval_confirm(args: argparse.Namespace) -> int:
     _load_lora_into(wrapped, None)
     v_ood, _ = _eval_basil_gpu(
         "vanilla_bf16", inf, confirm_ood, cache_path=out / "vanilla_confirm_ood.jsonl",
-        max_new_tokens=192, seed=42, closed_book=True, batch_size=12,
+        max_new_tokens=192, seed=42, closed_book=True, batch_size=6,
     )
     v_ret, _ = _eval_basil_gpu(
         "vanilla_bf16", inf, confirm_ret, cache_path=out / "vanilla_confirm_ret.jsonl",
-        max_new_tokens=192, seed=42, closed_book=True, batch_size=12,
+        max_new_tokens=192, seed=42, closed_book=True, batch_size=6,
     )
     report["vanilla"] = {"confirm_ood": _detailed_metrics(v_ood), "confirm_retention": _detailed_metrics(v_ret)}
     print(f"[confirm:vanilla] ood={report['vanilla']['confirm_ood']['exact_count']}/180 ret={report['vanilla']['confirm_retention']['exact_count']}/24", flush=True)
@@ -1610,11 +1610,11 @@ def cmd_eval_confirm(args: argparse.Namespace) -> int:
             tag = f"{arm}_s{seed}"
             r_ood, _ = _eval_basil_gpu(
                 tag, inf, confirm_ood, cache_path=out / f"{tag}_confirm_ood.jsonl",
-                max_new_tokens=192, seed=42, closed_book=True, batch_size=12,
+                max_new_tokens=192, seed=42, closed_book=True, batch_size=6,
             )
             r_ret, _ = _eval_basil_gpu(
                 tag, inf, confirm_ret, cache_path=out / f"{tag}_confirm_ret.jsonl",
-                max_new_tokens=192, seed=42, closed_book=True, batch_size=12,
+                max_new_tokens=192, seed=42, closed_book=True, batch_size=6,
             )
             ood_rows_all[arm][seed] = r_ood
             ret_rows_all[arm][seed] = r_ret
