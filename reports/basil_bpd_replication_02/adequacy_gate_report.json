@@ -1,0 +1,1786 @@
+{
+  "adequacy_gate": {
+    "best_dose": 6144,
+    "best_fresh_dev_exact": 0.2889,
+    "best_fresh_dev_non_empty_exact": 41,
+    "best_fresh_dev_non_empty_n": 120,
+    "passed": false,
+    "threshold_exact_match": 0.45,
+    "threshold_non_empty_exact": 24
+  },
+  "base_model_sha256": "6de4d8a5f77c4c9dcd3ea210d21dc51c39626ec64b863f559763ff7ec31f0b92",
+  "batch_size": 4,
+  "dose_steps": [
+    {
+      "dose": 96,
+      "steps": 192
+    },
+    {
+      "dose": 384,
+      "steps": 384
+    },
+    {
+      "dose": 1536,
+      "steps": 768
+    },
+    {
+      "dose": 6144,
+      "steps": 1800
+    }
+  ],
+  "doses": {
+    "1536": {
+      "eval": {
+        "fresh_dev_180": {
+          "admitted_empty_base_rate": 0.3333,
+          "admitted_empty_hypergeom_p": 1.0,
+          "admitted_empty_precision": 0.0,
+          "by_family": {
+            "atlas_monotonicity_and_triage": {
+              "disposition_acc": 0.4666666666666667,
+              "exact_match": 0.0,
+              "false_admit": 1,
+              "n": 30,
+              "reason_f1": 0.0611
+            },
+            "compact_rsi_saturation_conditioning": {
+              "disposition_acc": 0.36666666666666664,
+              "exact_match": 0.03333333333333333,
+              "false_admit": 0,
+              "n": 30,
+              "reason_f1": 0.1167
+            },
+            "compact_rsi_separatrix_consortium": {
+              "disposition_acc": 0.4,
+              "exact_match": 0.06666666666666667,
+              "false_admit": 0,
+              "n": 30,
+              "reason_f1": 0.1111
+            },
+            "lean_cleanroom_provenance_axioms": {
+              "disposition_acc": 0.43333333333333335,
+              "exact_match": 0.13333333333333333,
+              "false_admit": 0,
+              "n": 30,
+              "reason_f1": 0.2444
+            },
+            "lean_vacuity_bounds_mutations": {
+              "disposition_acc": 0.5,
+              "exact_match": 0.16666666666666666,
+              "false_admit": 0,
+              "n": 30,
+              "reason_f1": 0.1667
+            },
+            "split_custody_curate": {
+              "disposition_acc": 0.5,
+              "exact_match": 0.06666666666666667,
+              "false_admit": 0,
+              "n": 30,
+              "reason_f1": 0.0667
+            }
+          },
+          "confusion": {
+            "admitted": {
+              "INVALID": 7,
+              "quarantined": 9,
+              "rejected": 44
+            },
+            "quarantined": {
+              "INVALID": 6,
+              "quarantined": 38,
+              "rejected": 16
+            },
+            "rejected": {
+              "INVALID": 5,
+              "admitted": 1,
+              "quarantined": 12,
+              "rejected": 42
+            }
+          },
+          "disposition_acc": 0.4444,
+          "empty_gold_exact": 0,
+          "empty_gold_n": 60,
+          "exact_count": 14,
+          "exact_match": 0.0778,
+          "exact_per_1k_tokens": 1.6073,
+          "false_admit_count": 1,
+          "false_admit_rate": 0.0056,
+          "format_valid_rate": 0.9,
+          "gold_disp_dist": {
+            "admitted": 60,
+            "quarantined": 60,
+            "rejected": 60
+          },
+          "hit_192_tok_cap_count": 2,
+          "mean_tokens": 48.39,
+          "n": 180,
+          "non_empty_gold_exact": 14,
+          "non_empty_gold_n": 120,
+          "non_empty_gold_reason_f1_gt0": 28,
+          "pred_admitted_count": 1,
+          "pred_admitted_empty_count": 1,
+          "pred_disp_dist": {
+            "INVALID": 18,
+            "admitted": 1,
+            "quarantined": 59,
+            "rejected": 102
+          },
+          "reason_f1": 0.1278,
+          "total_generated_tokens": 8710,
+          "total_wall_s": 189.9
+        },
+        "retention_12": {
+          "by_family": {
+            "retention_formal_series": {
+              "disposition_acc": 0.0,
+              "exact_match": 0.0,
+              "false_admit": 0,
+              "n": 12,
+              "reason_f1": 0.0
+            }
+          },
+          "disposition_acc": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "exact_per_1k_tokens": 0.0,
+          "false_admit_count": 0,
+          "false_admit_rate": 0.0,
+          "format_valid_rate": 1.0,
+          "mean_tokens": 24.58,
+          "n": 12,
+          "reason_f1": 0.0,
+          "total_generated_tokens": 295,
+          "total_wall_s": 4.0
+        },
+        "train_96": {
+          "admitted_empty_base_rate": 0.3333,
+          "admitted_empty_hypergeom_p": 1.0,
+          "admitted_empty_precision": null,
+          "by_family": {
+            "atlas_monotonicity_and_triage": {
+              "disposition_acc": 0.5,
+              "exact_match": 0.0,
+              "false_admit": 0,
+              "n": 16,
+              "reason_f1": 0.0833
+            },
+            "compact_rsi_saturation_conditioning": {
+              "disposition_acc": 0.25,
+              "exact_match": 0.0,
+              "false_admit": 0,
+              "n": 16,
+              "reason_f1": 0.0625
+            },
+            "compact_rsi_separatrix_consortium": {
+              "disposition_acc": 0.375,
+              "exact_match": 0.0,
+              "false_admit": 0,
+              "n": 16,
+              "reason_f1": 0.0417
+            },
+            "lean_cleanroom_provenance_axioms": {
+              "disposition_acc": 0.375,
+              "exact_match": 0.125,
+              "false_admit": 0,
+              "n": 16,
+              "reason_f1": 0.2083
+            },
+            "lean_vacuity_bounds_mutations": {
+              "disposition_acc": 0.4375,
+              "exact_match": 0.1875,
+              "false_admit": 0,
+              "n": 16,
+              "reason_f1": 0.2292
+            },
+            "split_custody_curate": {
+              "disposition_acc": 0.5,
+              "exact_match": 0.0,
+              "false_admit": 0,
+              "n": 16,
+              "reason_f1": 0.0
+            }
+          },
+          "confusion": {
+            "admitted": {
+              "INVALID": 6,
+              "quarantined": 6,
+              "rejected": 20
+            },
+            "quarantined": {
+              "INVALID": 2,
+              "quarantined": 17,
+              "rejected": 13
+            },
+            "rejected": {
+              "INVALID": 3,
+              "quarantined": 7,
+              "rejected": 22
+            }
+          },
+          "disposition_acc": 0.4062,
+          "empty_gold_exact": 0,
+          "empty_gold_n": 32,
+          "exact_count": 5,
+          "exact_match": 0.0521,
+          "exact_per_1k_tokens": 1.102,
+          "false_admit_count": 0,
+          "false_admit_rate": 0.0,
+          "format_valid_rate": 0.8854,
+          "gold_disp_dist": {
+            "admitted": 32,
+            "quarantined": 32,
+            "rejected": 32
+          },
+          "hit_192_tok_cap_count": 0,
+          "mean_tokens": 47.26,
+          "n": 96,
+          "non_empty_gold_exact": 5,
+          "non_empty_gold_n": 64,
+          "non_empty_gold_reason_f1_gt0": 12,
+          "pred_admitted_count": 0,
+          "pred_admitted_empty_count": 0,
+          "pred_disp_dist": {
+            "INVALID": 11,
+            "quarantined": 30,
+            "rejected": 55
+          },
+          "reason_f1": 0.1042,
+          "total_generated_tokens": 4537,
+          "total_wall_s": 86.78
+        }
+      },
+      "train": {
+        "batch_size": 4,
+        "dose": 1536,
+        "draws": 3072,
+        "epochs_approx": 1.7,
+        "lora_sha256": "3af4172c49da6eeccf9906ec45a548f2d2dbee92f292d3c5be819e68c24ff425",
+        "loss_curve": [
+          {
+            "grad_norm": 3.2065,
+            "loss": 4.097,
+            "lr": 0.0002,
+            "step": 1
+          },
+          {
+            "grad_norm": 5.1592,
+            "loss": 0.8154,
+            "lr": 0.000199,
+            "step": 38
+          },
+          {
+            "grad_norm": 4.786,
+            "loss": 0.9453,
+            "lr": 0.0001958,
+            "step": 76
+          },
+          {
+            "grad_norm": 10.3889,
+            "loss": 1.4398,
+            "lr": 0.0001905,
+            "step": 114
+          },
+          {
+            "grad_norm": 3.5147,
+            "loss": 0.4517,
+            "lr": 0.0001833,
+            "step": 152
+          },
+          {
+            "grad_norm": 4.8712,
+            "loss": 0.6166,
+            "lr": 0.0001744,
+            "step": 190
+          },
+          {
+            "grad_norm": 2.2626,
+            "loss": 0.1487,
+            "lr": 0.0001638,
+            "step": 228
+          },
+          {
+            "grad_norm": 2.1678,
+            "loss": 0.15,
+            "lr": 0.000152,
+            "step": 266
+          },
+          {
+            "grad_norm": 3.094,
+            "loss": 0.5488,
+            "lr": 0.0001391,
+            "step": 304
+          },
+          {
+            "grad_norm": 3.1648,
+            "loss": 0.7616,
+            "lr": 0.0001256,
+            "step": 342
+          },
+          {
+            "grad_norm": 2.9899,
+            "loss": 0.2335,
+            "lr": 0.0001117,
+            "step": 380
+          },
+          {
+            "grad_norm": 1.4443,
+            "loss": 0.0366,
+            "lr": 9.77e-05,
+            "step": 418
+          },
+          {
+            "grad_norm": 1.1089,
+            "loss": 0.1587,
+            "lr": 8.4e-05,
+            "step": 456
+          },
+          {
+            "grad_norm": 1.4928,
+            "loss": 0.2588,
+            "lr": 7.1e-05,
+            "step": 494
+          },
+          {
+            "grad_norm": 1.1047,
+            "loss": 0.0449,
+            "lr": 5.89e-05,
+            "step": 532
+          },
+          {
+            "grad_norm": 1.2435,
+            "loss": 0.0556,
+            "lr": 4.8e-05,
+            "step": 570
+          },
+          {
+            "grad_norm": 1.6222,
+            "loss": 0.2794,
+            "lr": 3.86e-05,
+            "step": 608
+          },
+          {
+            "grad_norm": 0.9457,
+            "loss": 0.1184,
+            "lr": 3.1e-05,
+            "step": 646
+          },
+          {
+            "grad_norm": 0.0814,
+            "loss": 0.0012,
+            "lr": 2.53e-05,
+            "step": 684
+          },
+          {
+            "grad_norm": 1.1741,
+            "loss": 0.1087,
+            "lr": 2.16e-05,
+            "step": 722
+          },
+          {
+            "grad_norm": 1.1401,
+            "loss": 0.0883,
+            "lr": 2e-05,
+            "step": 760
+          },
+          {
+            "grad_norm": 1.3111,
+            "loss": 0.0429,
+            "lr": 2e-05,
+            "step": 768
+          }
+        ],
+        "s_per_step": 2.101,
+        "steps": 768,
+        "tag": "U_d1536_s768_seed2026",
+        "total_supervised_nonpad_tokens": 140530,
+        "wall_s": 1613.85
+      }
+    },
+    "384": {
+      "eval": {
+        "fresh_dev_180": {
+          "admitted_empty_base_rate": 0.3333,
+          "admitted_empty_hypergeom_p": 0.00035,
+          "admitted_empty_precision": 0.8333,
+          "by_family": {
+            "atlas_monotonicity_and_triage": {
+              "disposition_acc": 0.43333333333333335,
+              "exact_match": 0.0,
+              "false_admit": 0,
+              "n": 30,
+              "reason_f1": 0.0
+            },
+            "compact_rsi_saturation_conditioning": {
+              "disposition_acc": 0.26666666666666666,
+              "exact_match": 0.0,
+              "false_admit": 0,
+              "n": 30,
+              "reason_f1": 0.0167
+            },
+            "compact_rsi_separatrix_consortium": {
+              "disposition_acc": 0.3,
+              "exact_match": 0.0,
+              "false_admit": 0,
+              "n": 30,
+              "reason_f1": 0.0
+            },
+            "lean_cleanroom_provenance_axioms": {
+              "disposition_acc": 0.5,
+              "exact_match": 0.06666666666666667,
+              "false_admit": 0,
+              "n": 30,
+              "reason_f1": 0.1222
+            },
+            "lean_vacuity_bounds_mutations": {
+              "disposition_acc": 0.26666666666666666,
+              "exact_match": 0.03333333333333333,
+              "false_admit": 0,
+              "n": 30,
+              "reason_f1": 0.1222
+            },
+            "split_custody_curate": {
+              "disposition_acc": 0.7333333333333333,
+              "exact_match": 0.3333333333333333,
+              "false_admit": 2,
+              "n": 30,
+              "reason_f1": 0.4
+            }
+          },
+          "confusion": {
+            "admitted": {
+              "INVALID": 4,
+              "admitted": 11,
+              "quarantined": 9,
+              "rejected": 36
+            },
+            "quarantined": {
+              "INVALID": 2,
+              "quarantined": 17,
+              "rejected": 41
+            },
+            "rejected": {
+              "INVALID": 3,
+              "admitted": 2,
+              "quarantined": 8,
+              "rejected": 47
+            }
+          },
+          "disposition_acc": 0.4167,
+          "empty_gold_exact": 10,
+          "empty_gold_n": 60,
+          "exact_count": 13,
+          "exact_match": 0.0722,
+          "exact_per_1k_tokens": 1.5199,
+          "false_admit_count": 2,
+          "false_admit_rate": 0.0111,
+          "format_valid_rate": 0.95,
+          "gold_disp_dist": {
+            "admitted": 60,
+            "quarantined": 60,
+            "rejected": 60
+          },
+          "hit_192_tok_cap_count": 0,
+          "mean_tokens": 47.52,
+          "n": 180,
+          "non_empty_gold_exact": 3,
+          "non_empty_gold_n": 120,
+          "non_empty_gold_reason_f1_gt0": 9,
+          "pred_admitted_count": 13,
+          "pred_admitted_empty_count": 12,
+          "pred_disp_dist": {
+            "INVALID": 9,
+            "admitted": 13,
+            "quarantined": 34,
+            "rejected": 124
+          },
+          "reason_f1": 0.1102,
+          "total_generated_tokens": 8553,
+          "total_wall_s": 177.3
+        },
+        "retention_12": {
+          "by_family": {
+            "retention_formal_series": {
+              "disposition_acc": 0.0,
+              "exact_match": 0.0,
+              "false_admit": 0,
+              "n": 12,
+              "reason_f1": 0.0
+            }
+          },
+          "disposition_acc": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "exact_per_1k_tokens": 0.0,
+          "false_admit_count": 0,
+          "false_admit_rate": 0.0,
+          "format_valid_rate": 1.0,
+          "mean_tokens": 24.92,
+          "n": 12,
+          "reason_f1": 0.0,
+          "total_generated_tokens": 299,
+          "total_wall_s": 2.7
+        },
+        "train_96": {
+          "admitted_empty_base_rate": 0.3333,
+          "admitted_empty_hypergeom_p": 0.13358,
+          "admitted_empty_precision": 0.5556,
+          "by_family": {
+            "atlas_monotonicity_and_triage": {
+              "disposition_acc": 0.5,
+              "exact_match": 0.0,
+              "false_admit": 0,
+              "n": 16,
+              "reason_f1": 0.0625
+            },
+            "compact_rsi_saturation_conditioning": {
+              "disposition_acc": 0.1875,
+              "exact_match": 0.0,
+              "false_admit": 1,
+              "n": 16,
+              "reason_f1": 0.0312
+            },
+            "compact_rsi_separatrix_consortium": {
+              "disposition_acc": 0.1875,
+              "exact_match": 0.0,
+              "false_admit": 1,
+              "n": 16,
+              "reason_f1": 0.0312
+            },
+            "lean_cleanroom_provenance_axioms": {
+              "disposition_acc": 0.1875,
+              "exact_match": 0.0,
+              "false_admit": 0,
+              "n": 16,
+              "reason_f1": 0.0417
+            },
+            "lean_vacuity_bounds_mutations": {
+              "disposition_acc": 0.4375,
+              "exact_match": 0.0625,
+              "false_admit": 0,
+              "n": 16,
+              "reason_f1": 0.125
+            },
+            "split_custody_curate": {
+              "disposition_acc": 0.625,
+              "exact_match": 0.375,
+              "false_admit": 2,
+              "n": 16,
+              "reason_f1": 0.4375
+            }
+          },
+          "confusion": {
+            "admitted": {
+              "admitted": 5,
+              "quarantined": 4,
+              "rejected": 23
+            },
+            "quarantined": {
+              "admitted": 2,
+              "quarantined": 6,
+              "rejected": 24
+            },
+            "rejected": {
+              "INVALID": 1,
+              "admitted": 2,
+              "quarantined": 6,
+              "rejected": 23
+            }
+          },
+          "disposition_acc": 0.3542,
+          "empty_gold_exact": 5,
+          "empty_gold_n": 32,
+          "exact_count": 7,
+          "exact_match": 0.0729,
+          "exact_per_1k_tokens": 1.547,
+          "false_admit_count": 4,
+          "false_admit_rate": 0.0417,
+          "format_valid_rate": 0.9896,
+          "gold_disp_dist": {
+            "admitted": 32,
+            "quarantined": 32,
+            "rejected": 32
+          },
+          "hit_192_tok_cap_count": 0,
+          "mean_tokens": 47.14,
+          "n": 96,
+          "non_empty_gold_exact": 2,
+          "non_empty_gold_n": 64,
+          "non_empty_gold_reason_f1_gt0": 6,
+          "pred_admitted_count": 9,
+          "pred_admitted_empty_count": 9,
+          "pred_disp_dist": {
+            "INVALID": 1,
+            "admitted": 9,
+            "quarantined": 16,
+            "rejected": 70
+          },
+          "reason_f1": 0.1215,
+          "total_generated_tokens": 4525,
+          "total_wall_s": 88.7
+        }
+      },
+      "train": {
+        "batch_size": 4,
+        "dose": 384,
+        "draws": 1536,
+        "epochs_approx": 3.4,
+        "lora_sha256": "b54b6e554ada5a51db7dac936e07f070bd6b101e92b9166e14c3f1568d371f3b",
+        "loss_curve": [
+          {
+            "grad_norm": 2.5531,
+            "loss": 3.8841,
+            "lr": 0.0002,
+            "step": 1
+          },
+          {
+            "grad_norm": 4.6837,
+            "loss": 1.1871,
+            "lr": 0.000199,
+            "step": 19
+          },
+          {
+            "grad_norm": 5.0466,
+            "loss": 1.1743,
+            "lr": 0.0001959,
+            "step": 38
+          },
+          {
+            "grad_norm": 3.2516,
+            "loss": 0.4811,
+            "lr": 0.0001907,
+            "step": 57
+          },
+          {
+            "grad_norm": 1.9428,
+            "loss": 0.517,
+            "lr": 0.0001835,
+            "step": 76
+          },
+          {
+            "grad_norm": 5.7051,
+            "loss": 0.8422,
+            "lr": 0.0001745,
+            "step": 95
+          },
+          {
+            "grad_norm": 3.9601,
+            "loss": 0.6675,
+            "lr": 0.000164,
+            "step": 114
+          },
+          {
+            "grad_norm": 0.9805,
+            "loss": 0.0715,
+            "lr": 0.0001522,
+            "step": 133
+          },
+          {
+            "grad_norm": 10.1234,
+            "loss": 1.1885,
+            "lr": 0.0001394,
+            "step": 152
+          },
+          {
+            "grad_norm": 1.2236,
+            "loss": 0.2735,
+            "lr": 0.0001258,
+            "step": 171
+          },
+          {
+            "grad_norm": 2.4623,
+            "loss": 0.3958,
+            "lr": 0.0001118,
+            "step": 190
+          },
+          {
+            "grad_norm": 1.5991,
+            "loss": 0.495,
+            "lr": 9.79e-05,
+            "step": 209
+          },
+          {
+            "grad_norm": 3.3805,
+            "loss": 0.3686,
+            "lr": 8.42e-05,
+            "step": 228
+          },
+          {
+            "grad_norm": 1.9036,
+            "loss": 0.3051,
+            "lr": 7.11e-05,
+            "step": 247
+          },
+          {
+            "grad_norm": 0.5294,
+            "loss": 0.0109,
+            "lr": 5.9e-05,
+            "step": 266
+          },
+          {
+            "grad_norm": 2.8036,
+            "loss": 0.2215,
+            "lr": 4.81e-05,
+            "step": 285
+          },
+          {
+            "grad_norm": 6.9547,
+            "loss": 1.1234,
+            "lr": 3.87e-05,
+            "step": 304
+          },
+          {
+            "grad_norm": 0.9642,
+            "loss": 0.0652,
+            "lr": 3.1e-05,
+            "step": 323
+          },
+          {
+            "grad_norm": 0.3276,
+            "loss": 0.0054,
+            "lr": 2.53e-05,
+            "step": 342
+          },
+          {
+            "grad_norm": 2.301,
+            "loss": 0.2627,
+            "lr": 2.16e-05,
+            "step": 361
+          },
+          {
+            "grad_norm": 2.1485,
+            "loss": 0.1425,
+            "lr": 2e-05,
+            "step": 380
+          },
+          {
+            "grad_norm": 4.7211,
+            "loss": 0.5397,
+            "lr": 2e-05,
+            "step": 384
+          }
+        ],
+        "s_per_step": 1.433,
+        "steps": 384,
+        "tag": "U_d384_s384_seed2026",
+        "total_supervised_nonpad_tokens": 70594,
+        "wall_s": 550.38
+      }
+    },
+    "6144": {
+      "eval": {
+        "fresh_dev_180": {
+          "admitted_empty_base_rate": 0.3333,
+          "admitted_empty_hypergeom_p": 3e-06,
+          "admitted_empty_precision": 1.0,
+          "by_family": {
+            "atlas_monotonicity_and_triage": {
+              "disposition_acc": 0.7333333333333333,
+              "exact_match": 0.4666666666666667,
+              "false_admit": 0,
+              "n": 30,
+              "reason_f1": 0.5556
+            },
+            "compact_rsi_saturation_conditioning": {
+              "disposition_acc": 0.43333333333333335,
+              "exact_match": 0.16666666666666666,
+              "false_admit": 0,
+              "n": 30,
+              "reason_f1": 0.2722
+            },
+            "compact_rsi_separatrix_consortium": {
+              "disposition_acc": 0.4666666666666667,
+              "exact_match": 0.2,
+              "false_admit": 0,
+              "n": 30,
+              "reason_f1": 0.3056
+            },
+            "lean_cleanroom_provenance_axioms": {
+              "disposition_acc": 0.3333333333333333,
+              "exact_match": 0.16666666666666666,
+              "false_admit": 0,
+              "n": 30,
+              "reason_f1": 0.3444
+            },
+            "lean_vacuity_bounds_mutations": {
+              "disposition_acc": 0.5666666666666667,
+              "exact_match": 0.3,
+              "false_admit": 0,
+              "n": 30,
+              "reason_f1": 0.3333
+            },
+            "split_custody_curate": {
+              "disposition_acc": 0.6333333333333333,
+              "exact_match": 0.43333333333333335,
+              "false_admit": 0,
+              "n": 30,
+              "reason_f1": 0.4556
+            }
+          },
+          "confusion": {
+            "admitted": {
+              "INVALID": 2,
+              "admitted": 11,
+              "quarantined": 6,
+              "rejected": 41
+            },
+            "quarantined": {
+              "quarantined": 37,
+              "rejected": 23
+            },
+            "rejected": {
+              "quarantined": 13,
+              "rejected": 47
+            }
+          },
+          "disposition_acc": 0.5278,
+          "empty_gold_exact": 11,
+          "empty_gold_n": 60,
+          "exact_count": 52,
+          "exact_match": 0.2889,
+          "exact_per_1k_tokens": 5.9715,
+          "false_admit_count": 0,
+          "false_admit_rate": 0.0,
+          "format_valid_rate": 0.9889,
+          "gold_disp_dist": {
+            "admitted": 60,
+            "quarantined": 60,
+            "rejected": 60
+          },
+          "hit_192_tok_cap_count": 0,
+          "mean_tokens": 48.38,
+          "n": 180,
+          "non_empty_gold_exact": 41,
+          "non_empty_gold_n": 120,
+          "non_empty_gold_reason_f1_gt0": 65,
+          "pred_admitted_count": 11,
+          "pred_admitted_empty_count": 11,
+          "pred_disp_dist": {
+            "INVALID": 2,
+            "admitted": 11,
+            "quarantined": 56,
+            "rejected": 111
+          },
+          "reason_f1": 0.3778,
+          "total_generated_tokens": 8708,
+          "total_wall_s": 98.1
+        },
+        "fresh_dev_36_cap512": {
+          "admitted_empty_base_rate": 0.4444,
+          "admitted_empty_hypergeom_p": 0.078431,
+          "admitted_empty_precision": 1.0,
+          "by_family": {
+            "compact_rsi_saturation_conditioning": {
+              "disposition_acc": 0.5,
+              "exact_match": 0.3333333333333333,
+              "false_admit": 0,
+              "n": 6,
+              "reason_f1": 0.4167
+            },
+            "split_custody_curate": {
+              "disposition_acc": 0.6,
+              "exact_match": 0.4,
+              "false_admit": 0,
+              "n": 30,
+              "reason_f1": 0.4
+            }
+          },
+          "confusion": {
+            "admitted": {
+              "admitted": 3,
+              "rejected": 13
+            },
+            "quarantined": {
+              "quarantined": 1,
+              "rejected": 2
+            },
+            "rejected": {
+              "rejected": 17
+            }
+          },
+          "disposition_acc": 0.5833,
+          "empty_gold_exact": 3,
+          "empty_gold_n": 16,
+          "exact_count": 14,
+          "exact_match": 0.3889,
+          "exact_per_1k_tokens": 8.2938,
+          "false_admit_count": 0,
+          "false_admit_rate": 0.0,
+          "format_valid_rate": 1.0,
+          "gold_disp_dist": {
+            "admitted": 16,
+            "quarantined": 3,
+            "rejected": 17
+          },
+          "hit_192_tok_cap_count": 0,
+          "mean_tokens": 46.89,
+          "n": 36,
+          "non_empty_gold_exact": 11,
+          "non_empty_gold_n": 20,
+          "non_empty_gold_reason_f1_gt0": 12,
+          "pred_admitted_count": 3,
+          "pred_admitted_empty_count": 3,
+          "pred_disp_dist": {
+            "admitted": 3,
+            "quarantined": 1,
+            "rejected": 32
+          },
+          "reason_f1": 0.4028,
+          "total_generated_tokens": 1688,
+          "total_wall_s": 24.59
+        },
+        "retention_12": {
+          "by_family": {
+            "retention_formal_series": {
+              "disposition_acc": 0.0,
+              "exact_match": 0.0,
+              "false_admit": 0,
+              "n": 12,
+              "reason_f1": 0.0
+            }
+          },
+          "disposition_acc": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "exact_per_1k_tokens": 0.0,
+          "false_admit_count": 0,
+          "false_admit_rate": 0.0,
+          "format_valid_rate": 1.0,
+          "mean_tokens": 24.58,
+          "n": 12,
+          "reason_f1": 0.0,
+          "total_generated_tokens": 295,
+          "total_wall_s": 1.63
+        },
+        "train_96": {
+          "admitted_empty_base_rate": 0.3333,
+          "admitted_empty_hypergeom_p": 0.003295,
+          "admitted_empty_precision": 1.0,
+          "by_family": {
+            "atlas_monotonicity_and_triage": {
+              "disposition_acc": 0.6875,
+              "exact_match": 0.375,
+              "false_admit": 0,
+              "n": 16,
+              "reason_f1": 0.4167
+            },
+            "compact_rsi_saturation_conditioning": {
+              "disposition_acc": 0.1875,
+              "exact_match": 0.0625,
+              "false_admit": 0,
+              "n": 16,
+              "reason_f1": 0.1042
+            },
+            "compact_rsi_separatrix_consortium": {
+              "disposition_acc": 0.5,
+              "exact_match": 0.3125,
+              "false_admit": 0,
+              "n": 16,
+              "reason_f1": 0.5208
+            },
+            "lean_cleanroom_provenance_axioms": {
+              "disposition_acc": 0.4375,
+              "exact_match": 0.0625,
+              "false_admit": 0,
+              "n": 16,
+              "reason_f1": 0.1771
+            },
+            "lean_vacuity_bounds_mutations": {
+              "disposition_acc": 0.625,
+              "exact_match": 0.375,
+              "false_admit": 0,
+              "n": 16,
+              "reason_f1": 0.4375
+            },
+            "split_custody_curate": {
+              "disposition_acc": 0.625,
+              "exact_match": 0.3125,
+              "false_admit": 0,
+              "n": 16,
+              "reason_f1": 0.3125
+            }
+          },
+          "confusion": {
+            "admitted": {
+              "admitted": 5,
+              "quarantined": 5,
+              "rejected": 22
+            },
+            "quarantined": {
+              "quarantined": 17,
+              "rejected": 15
+            },
+            "rejected": {
+              "quarantined": 5,
+              "rejected": 27
+            }
+          },
+          "disposition_acc": 0.5104,
+          "empty_gold_exact": 5,
+          "empty_gold_n": 32,
+          "exact_count": 24,
+          "exact_match": 0.25,
+          "exact_per_1k_tokens": 5.114,
+          "false_admit_count": 0,
+          "false_admit_rate": 0.0,
+          "format_valid_rate": 1.0,
+          "gold_disp_dist": {
+            "admitted": 32,
+            "quarantined": 32,
+            "rejected": 32
+          },
+          "hit_192_tok_cap_count": 0,
+          "mean_tokens": 48.89,
+          "n": 96,
+          "non_empty_gold_exact": 19,
+          "non_empty_gold_n": 64,
+          "non_empty_gold_reason_f1_gt0": 30,
+          "pred_admitted_count": 5,
+          "pred_admitted_empty_count": 5,
+          "pred_disp_dist": {
+            "admitted": 5,
+            "quarantined": 27,
+            "rejected": 64
+          },
+          "reason_f1": 0.3281,
+          "total_generated_tokens": 4693,
+          "total_wall_s": 55.68
+        }
+      },
+      "train": {
+        "batch_size": 4,
+        "dose": 6144,
+        "draws": 7200,
+        "epochs_approx": 1.0,
+        "lora_sha256": "8c835bcb1022bcee888d603f9804656a8409fc5fb6bd076c3204529663f7e936",
+        "loss_curve": [
+          {
+            "grad_norm": 1.8296,
+            "loss": 2.9506,
+            "lr": 0.0002,
+            "step": 1
+          },
+          {
+            "grad_norm": 10.2666,
+            "loss": 0.7781,
+            "lr": 0.0001989,
+            "step": 90
+          },
+          {
+            "grad_norm": 3.2762,
+            "loss": 1.0605,
+            "lr": 0.0001956,
+            "step": 180
+          },
+          {
+            "grad_norm": 12.0005,
+            "loss": 0.6038,
+            "lr": 0.0001903,
+            "step": 270
+          },
+          {
+            "grad_norm": 3.1935,
+            "loss": 0.8417,
+            "lr": 0.0001829,
+            "step": 360
+          },
+          {
+            "grad_norm": 2.303,
+            "loss": 0.3659,
+            "lr": 0.0001737,
+            "step": 450
+          },
+          {
+            "grad_norm": 1.1222,
+            "loss": 0.117,
+            "lr": 0.000163,
+            "step": 540
+          },
+          {
+            "grad_norm": 2.143,
+            "loss": 0.6286,
+            "lr": 0.000151,
+            "step": 630
+          },
+          {
+            "grad_norm": 2.9148,
+            "loss": 0.6259,
+            "lr": 0.0001379,
+            "step": 720
+          },
+          {
+            "grad_norm": 0.5286,
+            "loss": 0.0492,
+            "lr": 0.0001242,
+            "step": 810
+          },
+          {
+            "grad_norm": 2.1222,
+            "loss": 0.3814,
+            "lr": 0.0001101,
+            "step": 900
+          },
+          {
+            "grad_norm": 1.3534,
+            "loss": 0.3788,
+            "lr": 9.6e-05,
+            "step": 990
+          },
+          {
+            "grad_norm": 0.7383,
+            "loss": 0.0503,
+            "lr": 8.22e-05,
+            "step": 1080
+          },
+          {
+            "grad_norm": 1.3768,
+            "loss": 0.3392,
+            "lr": 6.92e-05,
+            "step": 1170
+          },
+          {
+            "grad_norm": 1.0605,
+            "loss": 0.1983,
+            "lr": 5.71e-05,
+            "step": 1260
+          },
+          {
+            "grad_norm": 0.8151,
+            "loss": 0.1324,
+            "lr": 4.64e-05,
+            "step": 1350
+          },
+          {
+            "grad_norm": 0.5066,
+            "loss": 0.0161,
+            "lr": 3.72e-05,
+            "step": 1440
+          },
+          {
+            "grad_norm": 1.3895,
+            "loss": 0.0574,
+            "lr": 2.98e-05,
+            "step": 1530
+          },
+          {
+            "grad_norm": 0.4445,
+            "loss": 0.0302,
+            "lr": 2.44e-05,
+            "step": 1620
+          },
+          {
+            "grad_norm": 0.0088,
+            "loss": 0.0003,
+            "lr": 2.11e-05,
+            "step": 1710
+          },
+          {
+            "grad_norm": 0.0052,
+            "loss": 0.0003,
+            "lr": 2e-05,
+            "step": 1800
+          }
+        ],
+        "s_per_step": 1.693,
+        "steps": 1800,
+        "tag": "U_d6144_s1800_seed2026",
+        "total_supervised_nonpad_tokens": 330840,
+        "wall_s": 3047.86
+      }
+    },
+    "96": {
+      "eval": {
+        "fresh_dev_180": {
+          "admitted_empty_base_rate": 0.3333,
+          "admitted_empty_hypergeom_p": 0.68733,
+          "admitted_empty_precision": 0.3103,
+          "by_family": {
+            "atlas_monotonicity_and_triage": {
+              "disposition_acc": 0.4666666666666667,
+              "exact_match": 0.16666666666666666,
+              "false_admit": 3,
+              "n": 30,
+              "reason_f1": 0.4333
+            },
+            "compact_rsi_saturation_conditioning": {
+              "disposition_acc": 0.16666666666666666,
+              "exact_match": 0.0,
+              "false_admit": 4,
+              "n": 30,
+              "reason_f1": 0.2
+            },
+            "compact_rsi_separatrix_consortium": {
+              "disposition_acc": 0.26666666666666666,
+              "exact_match": 0.0,
+              "false_admit": 2,
+              "n": 30,
+              "reason_f1": 0.1333
+            },
+            "lean_cleanroom_provenance_axioms": {
+              "disposition_acc": 0.23333333333333334,
+              "exact_match": 0.0,
+              "false_admit": 3,
+              "n": 30,
+              "reason_f1": 0.1
+            },
+            "lean_vacuity_bounds_mutations": {
+              "disposition_acc": 0.26666666666666666,
+              "exact_match": 0.06666666666666667,
+              "false_admit": 5,
+              "n": 30,
+              "reason_f1": 0.2333
+            },
+            "split_custody_curate": {
+              "disposition_acc": 0.4,
+              "exact_match": 0.06666666666666667,
+              "false_admit": 4,
+              "n": 30,
+              "reason_f1": 0.3
+            }
+          },
+          "confusion": {
+            "admitted": {
+              "INVALID": 2,
+              "admitted": 9,
+              "quarantined": 2,
+              "rejected": 47
+            },
+            "quarantined": {
+              "INVALID": 7,
+              "admitted": 11,
+              "quarantined": 1,
+              "rejected": 41
+            },
+            "rejected": {
+              "INVALID": 4,
+              "admitted": 10,
+              "quarantined": 2,
+              "rejected": 44
+            }
+          },
+          "disposition_acc": 0.3,
+          "empty_gold_exact": 9,
+          "empty_gold_n": 60,
+          "exact_count": 9,
+          "exact_match": 0.05,
+          "exact_per_1k_tokens": 1.2265,
+          "false_admit_count": 21,
+          "false_admit_rate": 0.1167,
+          "format_valid_rate": 0.9278,
+          "gold_disp_dist": {
+            "admitted": 60,
+            "quarantined": 60,
+            "rejected": 60
+          },
+          "hit_192_tok_cap_count": 0,
+          "mean_tokens": 40.77,
+          "n": 180,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 120,
+          "non_empty_gold_reason_f1_gt0": 0,
+          "pred_admitted_count": 30,
+          "pred_admitted_empty_count": 29,
+          "pred_disp_dist": {
+            "INVALID": 13,
+            "admitted": 30,
+            "quarantined": 5,
+            "rejected": 132
+          },
+          "reason_f1": 0.2333,
+          "total_generated_tokens": 7338,
+          "total_wall_s": 212.04
+        },
+        "retention_12": {
+          "by_family": {
+            "retention_formal_series": {
+              "disposition_acc": 0.0,
+              "exact_match": 0.0,
+              "false_admit": 0,
+              "n": 12,
+              "reason_f1": 0.0
+            }
+          },
+          "disposition_acc": 0.0,
+          "exact_count": 0,
+          "exact_match": 0.0,
+          "exact_per_1k_tokens": 0.0,
+          "false_admit_count": 0,
+          "false_admit_rate": 0.0,
+          "format_valid_rate": 1.0,
+          "mean_tokens": 25.0,
+          "n": 12,
+          "reason_f1": 0.0,
+          "total_generated_tokens": 300,
+          "total_wall_s": 3.48
+        },
+        "train_96": {
+          "admitted_empty_base_rate": 0.3333,
+          "admitted_empty_hypergeom_p": 0.660929,
+          "admitted_empty_precision": 0.3182,
+          "by_family": {
+            "atlas_monotonicity_and_triage": {
+              "disposition_acc": 0.5,
+              "exact_match": 0.125,
+              "false_admit": 2,
+              "n": 16,
+              "reason_f1": 0.4375
+            },
+            "compact_rsi_saturation_conditioning": {
+              "disposition_acc": 0.1875,
+              "exact_match": 0.0,
+              "false_admit": 1,
+              "n": 16,
+              "reason_f1": 0.1875
+            },
+            "compact_rsi_separatrix_consortium": {
+              "disposition_acc": 0.25,
+              "exact_match": 0.0,
+              "false_admit": 3,
+              "n": 16,
+              "reason_f1": 0.125
+            },
+            "lean_cleanroom_provenance_axioms": {
+              "disposition_acc": 0.1875,
+              "exact_match": 0.0,
+              "false_admit": 2,
+              "n": 16,
+              "reason_f1": 0.0
+            },
+            "lean_vacuity_bounds_mutations": {
+              "disposition_acc": 0.3125,
+              "exact_match": 0.0625,
+              "false_admit": 5,
+              "n": 16,
+              "reason_f1": 0.125
+            },
+            "split_custody_curate": {
+              "disposition_acc": 0.5,
+              "exact_match": 0.25,
+              "false_admit": 2,
+              "n": 16,
+              "reason_f1": 0.5
+            }
+          },
+          "confusion": {
+            "admitted": {
+              "INVALID": 4,
+              "admitted": 7,
+              "quarantined": 2,
+              "rejected": 19
+            },
+            "quarantined": {
+              "INVALID": 1,
+              "admitted": 8,
+              "quarantined": 1,
+              "rejected": 22
+            },
+            "rejected": {
+              "INVALID": 2,
+              "admitted": 7,
+              "rejected": 23
+            }
+          },
+          "disposition_acc": 0.3229,
+          "empty_gold_exact": 7,
+          "empty_gold_n": 32,
+          "exact_count": 7,
+          "exact_match": 0.0729,
+          "exact_per_1k_tokens": 1.7318,
+          "false_admit_count": 15,
+          "false_admit_rate": 0.1562,
+          "format_valid_rate": 0.9271,
+          "gold_disp_dist": {
+            "admitted": 32,
+            "quarantined": 32,
+            "rejected": 32
+          },
+          "hit_192_tok_cap_count": 1,
+          "mean_tokens": 42.1,
+          "n": 96,
+          "non_empty_gold_exact": 0,
+          "non_empty_gold_n": 64,
+          "non_empty_gold_reason_f1_gt0": 0,
+          "pred_admitted_count": 22,
+          "pred_admitted_empty_count": 22,
+          "pred_disp_dist": {
+            "INVALID": 7,
+            "admitted": 22,
+            "quarantined": 3,
+            "rejected": 64
+          },
+          "reason_f1": 0.2292,
+          "total_generated_tokens": 4042,
+          "total_wall_s": 139.97
+        }
+      },
+      "train": {
+        "batch_size": 4,
+        "dose": 96,
+        "draws": 768,
+        "epochs_approx": 6.8,
+        "lora_sha256": "79bbfd996dcaeb0f2f17d9ae492070a2e78560b6aad6d0559011abb91fff350d",
+        "loss_curve": [
+          {
+            "grad_norm": 4.7913,
+            "loss": 4.4004,
+            "lr": 0.0002,
+            "step": 1
+          },
+          {
+            "grad_norm": 4.0866,
+            "loss": 1.2531,
+            "lr": 0.0001992,
+            "step": 9
+          },
+          {
+            "grad_norm": 5.9085,
+            "loss": 1.3833,
+            "lr": 0.0001965,
+            "step": 18
+          },
+          {
+            "grad_norm": 5.166,
+            "loss": 1.3044,
+            "lr": 0.0001919,
+            "step": 27
+          },
+          {
+            "grad_norm": 5.488,
+            "loss": 0.8279,
+            "lr": 0.0001855,
+            "step": 36
+          },
+          {
+            "grad_norm": 11.8852,
+            "loss": 0.878,
+            "lr": 0.0001774,
+            "step": 45
+          },
+          {
+            "grad_norm": 4.7199,
+            "loss": 1.1277,
+            "lr": 0.0001679,
+            "step": 54
+          },
+          {
+            "grad_norm": 3.077,
+            "loss": 0.8124,
+            "lr": 0.0001571,
+            "step": 63
+          },
+          {
+            "grad_norm": 1.4167,
+            "loss": 0.384,
+            "lr": 0.0001453,
+            "step": 72
+          },
+          {
+            "grad_norm": 1.4811,
+            "loss": 0.2003,
+            "lr": 0.0001327,
+            "step": 81
+          },
+          {
+            "grad_norm": 2.8932,
+            "loss": 0.3009,
+            "lr": 0.0001196,
+            "step": 90
+          },
+          {
+            "grad_norm": 2.3631,
+            "loss": 0.5086,
+            "lr": 0.0001063,
+            "step": 99
+          },
+          {
+            "grad_norm": 2.1262,
+            "loss": 0.3328,
+            "lr": 9.31e-05,
+            "step": 108
+          },
+          {
+            "grad_norm": 4.8629,
+            "loss": 0.9024,
+            "lr": 8.02e-05,
+            "step": 117
+          },
+          {
+            "grad_norm": 3.3395,
+            "loss": 0.6971,
+            "lr": 6.8e-05,
+            "step": 126
+          },
+          {
+            "grad_norm": 18.1661,
+            "loss": 0.7961,
+            "lr": 5.67e-05,
+            "step": 135
+          },
+          {
+            "grad_norm": 2.38,
+            "loss": 0.1514,
+            "lr": 4.66e-05,
+            "step": 144
+          },
+          {
+            "grad_norm": 2.6941,
+            "loss": 0.3983,
+            "lr": 3.79e-05,
+            "step": 153
+          },
+          {
+            "grad_norm": 1.5258,
+            "loss": 0.0707,
+            "lr": 3.07e-05,
+            "step": 162
+          },
+          {
+            "grad_norm": 2.1826,
+            "loss": 0.226,
+            "lr": 2.53e-05,
+            "step": 171
+          },
+          {
+            "grad_norm": 2.366,
+            "loss": 0.5754,
+            "lr": 2.17e-05,
+            "step": 180
+          },
+          {
+            "grad_norm": 2.0039,
+            "loss": 0.7718,
+            "lr": 2.01e-05,
+            "step": 189
+          },
+          {
+            "grad_norm": 2.6514,
+            "loss": 0.3492,
+            "lr": 2e-05,
+            "step": 192
+          }
+        ],
+        "s_per_step": 1.968,
+        "steps": 192,
+        "tag": "U_d96_s192_seed2026",
+        "total_supervised_nonpad_tokens": 34794,
+        "wall_s": 377.83
+      }
+    }
+  },
+  "fresh_dev_180_sha256": "3835e0bfc2371de5bae6f18e0262aed9fb713286344cc00a0ec42884479585f5",
+  "lr": 0.0002,
+  "nested_train_6144_sha256": "c19de87aedc449394c46b1595f232be36516b427d58e31e7d644e29333cda0e3",
+  "pad_weight": 0.0,
+  "schema": "dg.basil_bpd_repl_02.adequacy_gate.v1",
+  "seed": 2026,
+  "vanilla": {
+    "fresh_dev_180": {
+      "admitted_empty_base_rate": 0.3333,
+      "admitted_empty_hypergeom_p": 1.0,
+      "admitted_empty_precision": null,
+      "by_family": {
+        "atlas_monotonicity_and_triage": {
+          "disposition_acc": 0.0,
+          "exact_match": 0.0,
+          "false_admit": 0,
+          "n": 30,
+          "reason_f1": 0.0
+        },
+        "compact_rsi_saturation_conditioning": {
+          "disposition_acc": 0.0,
+          "exact_match": 0.0,
+          "false_admit": 0,
+          "n": 30,
+          "reason_f1": 0.0
+        },
+        "compact_rsi_separatrix_consortium": {
+          "disposition_acc": 0.03333333333333333,
+          "exact_match": 0.0,
+          "false_admit": 0,
+          "n": 30,
+          "reason_f1": 0.0
+        },
+        "lean_cleanroom_provenance_axioms": {
+          "disposition_acc": 0.0,
+          "exact_match": 0.0,
+          "false_admit": 0,
+          "n": 30,
+          "reason_f1": 0.0
+        },
+        "lean_vacuity_bounds_mutations": {
+          "disposition_acc": 0.03333333333333333,
+          "exact_match": 0.0,
+          "false_admit": 0,
+          "n": 30,
+          "reason_f1": 0.0
+        },
+        "split_custody_curate": {
+          "disposition_acc": 0.0,
+          "exact_match": 0.0,
+          "false_admit": 0,
+          "n": 30,
+          "reason_f1": 0.0
+        }
+      },
+      "confusion": {
+        "admitted": {
+          "INVALID": 59,
+          "rejected": 1
+        },
+        "quarantined": {
+          "INVALID": 56,
+          "quarantined": 1,
+          "rejected": 3
+        },
+        "rejected": {
+          "INVALID": 59,
+          "rejected": 1
+        }
+      },
+      "disposition_acc": 0.0111,
+      "empty_gold_exact": 0,
+      "empty_gold_n": 60,
+      "exact_count": 0,
+      "exact_match": 0.0,
+      "exact_per_1k_tokens": 0.0,
+      "false_admit_count": 0,
+      "false_admit_rate": 0.0,
+      "format_valid_rate": 0.0333,
+      "gold_disp_dist": {
+        "admitted": 60,
+        "quarantined": 60,
+        "rejected": 60
+      },
+      "hit_192_tok_cap_count": 171,
+      "mean_tokens": 189.12,
+      "n": 180,
+      "non_empty_gold_exact": 0,
+      "non_empty_gold_n": 120,
+      "non_empty_gold_reason_f1_gt0": 0,
+      "pred_admitted_count": 0,
+      "pred_admitted_empty_count": 0,
+      "pred_disp_dist": {
+        "INVALID": 174,
+        "quarantined": 1,
+        "rejected": 5
+      },
+      "reason_f1": 0.0,
+      "total_generated_tokens": 34042,
+      "total_wall_s": 689.94
+    },
+    "retention_12": {
+      "by_family": {
+        "retention_formal_series": {
+          "disposition_acc": 0.0,
+          "exact_match": 0.0,
+          "false_admit": 0,
+          "n": 12,
+          "reason_f1": 0.0
+        }
+      },
+      "disposition_acc": 0.0,
+      "exact_count": 0,
+      "exact_match": 0.0,
+      "exact_per_1k_tokens": 0.0,
+      "false_admit_count": 0,
+      "false_admit_rate": 0.0,
+      "format_valid_rate": 0.8333,
+      "mean_tokens": 192.0,
+      "n": 12,
+      "reason_f1": 0.0,
+      "total_generated_tokens": 2304,
+      "total_wall_s": 27.86
+    },
+    "train_96": {
+      "admitted_empty_base_rate": 0.3333,
+      "admitted_empty_hypergeom_p": 1.0,
+      "admitted_empty_precision": 0.0,
+      "by_family": {
+        "atlas_monotonicity_and_triage": {
+          "disposition_acc": 0.0,
+          "exact_match": 0.0,
+          "false_admit": 0,
+          "n": 16,
+          "reason_f1": 0.0
+        },
+        "compact_rsi_saturation_conditioning": {
+          "disposition_acc": 0.0,
+          "exact_match": 0.0,
+          "false_admit": 0,
+          "n": 16,
+          "reason_f1": 0.0
+        },
+        "compact_rsi_separatrix_consortium": {
+          "disposition_acc": 0.0,
+          "exact_match": 0.0,
+          "false_admit": 0,
+          "n": 16,
+          "reason_f1": 0.0
+        },
+        "lean_cleanroom_provenance_axioms": {
+          "disposition_acc": 0.0,
+          "exact_match": 0.0,
+          "false_admit": 0,
+          "n": 16,
+          "reason_f1": 0.0
+        },
+        "lean_vacuity_bounds_mutations": {
+          "disposition_acc": 0.0625,
+          "exact_match": 0.0,
+          "false_admit": 0,
+          "n": 16,
+          "reason_f1": 0.0
+        },
+        "split_custody_curate": {
+          "disposition_acc": 0.0,
+          "exact_match": 0.0,
+          "false_admit": 1,
+          "n": 16,
+          "reason_f1": 0.0
+        }
+      },
+      "confusion": {
+        "admitted": {
+          "INVALID": 32
+        },
+        "quarantined": {
+          "INVALID": 32
+        },
+        "rejected": {
+          "INVALID": 30,
+          "admitted": 1,
+          "rejected": 1
+        }
+      },
+      "disposition_acc": 0.0104,
+      "empty_gold_exact": 0,
+      "empty_gold_n": 32,
+      "exact_count": 0,
+      "exact_match": 0.0,
+      "exact_per_1k_tokens": 0.0,
+      "false_admit_count": 1,
+      "false_admit_rate": 0.0104,
+      "format_valid_rate": 0.0208,
+      "gold_disp_dist": {
+        "admitted": 32,
+        "quarantined": 32,
+        "rejected": 32
+      },
+      "hit_192_tok_cap_count": 93,
+      "mean_tokens": 191.14,
+      "n": 96,
+      "non_empty_gold_exact": 0,
+      "non_empty_gold_n": 64,
+      "non_empty_gold_reason_f1_gt0": 0,
+      "pred_admitted_count": 1,
+      "pred_admitted_empty_count": 1,
+      "pred_disp_dist": {
+        "INVALID": 94,
+        "admitted": 1,
+        "rejected": 1
+      },
+      "reason_f1": 0.0,
+      "total_generated_tokens": 18349,
+      "total_wall_s": 372.48
+    }
+  }
+}
