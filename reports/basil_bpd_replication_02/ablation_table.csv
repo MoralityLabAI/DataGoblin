@@ -1,0 +1,43 @@
+stage,arm,split,n,exact_count,exact_match,non_empty_exact,non_empty_n,non_empty_f1_gt0,disp_acc,reason_f1,false_admit,format_valid,admitted_empty_p,note
+dec16_replay,basil_1b_vanilla_bf16_gpu,exposed_dev,36,0,0.0,0,28,0,0.0,0.0,0,0.0,1.0,SHA-verified Dec-16 ckpt replay (bs=6 cap=192 / bs=4 cap=512)
+dec16_replay,basil_1b_vanilla_bf16_gpu,exposed_ood,36,0,0.0,0,28,0,0.0,0.0,0,0.0,1.0,SHA-verified Dec-16 ckpt replay (bs=6 cap=192 / bs=4 cap=512)
+dec16_replay,basil_1b_vanilla_bf16_gpu,exposed_ood_cap512,36,0,0.0,0,28,0,0.1111,0.0278,4,0.3056,1.0,SHA-verified Dec-16 ckpt replay (bs=6 cap=192 / bs=4 cap=512)
+dec16_replay,basil_1b_vanilla_bf16_gpu,exposed_retention,12,0,0.0,,,,0.0,0.0,0,0.75,,SHA-verified Dec-16 ckpt replay (bs=6 cap=192 / bs=4 cap=512)
+dec16_replay,basil_1b_lora_std,exposed_dev,36,1,0.0278,0,28,0,0.6111,0.0278,0,1.0,0.222222,SHA-verified Dec-16 ckpt replay (bs=6 cap=192 / bs=4 cap=512)
+dec16_replay,basil_1b_lora_std,exposed_ood,36,0,0.0,0,28,0,0.5,0.0278,1,0.9722,1.0,SHA-verified Dec-16 ckpt replay (bs=6 cap=192 / bs=4 cap=512)
+dec16_replay,basil_1b_lora_std,exposed_retention,12,0,0.0,,,,0.0,0.0,0,1.0,,SHA-verified Dec-16 ckpt replay (bs=6 cap=192 / bs=4 cap=512)
+dec16_replay,basil_1b_lora_bpd_r1,exposed_dev,36,2,0.0556,0,28,0,0.5,0.1389,4,0.9722,0.402924,SHA-verified Dec-16 ckpt replay (bs=6 cap=192 / bs=4 cap=512)
+dec16_replay,basil_1b_lora_bpd_r1,exposed_ood,36,3,0.0833,0,28,0,0.5833,0.1667,3,1.0,0.108591,SHA-verified Dec-16 ckpt replay (bs=6 cap=192 / bs=4 cap=512)
+dec16_replay,basil_1b_lora_bpd_r1,exposed_retention,12,0,0.0,,,,0.0,0.0,0,1.0,,SHA-verified Dec-16 ckpt replay (bs=6 cap=192 / bs=4 cap=512)
+dec16_replay,basil_1b_lora_bpd_r2,exposed_dev,36,5,0.1389,0,28,0,0.4722,0.2222,11,0.9722,0.222823,SHA-verified Dec-16 ckpt replay (bs=6 cap=192 / bs=4 cap=512)
+dec16_replay,basil_1b_lora_bpd_r2,exposed_ood,36,3,0.0833,0,28,0,0.4444,0.2222,7,1.0,0.388618,SHA-verified Dec-16 ckpt replay (bs=6 cap=192 / bs=4 cap=512)
+dec16_replay,basil_1b_lora_bpd_r2,exposed_ood_cap512,36,4,0.1111,0,28,0,0.3889,0.1944,9,0.9444,0.300245,SHA-verified Dec-16 ckpt replay (bs=6 cap=192 / bs=4 cap=512)
+dec16_replay,basil_1b_lora_bpd_r2,exposed_retention,12,0,0.0,,,,0.0,0.0,0,1.0,,SHA-verified Dec-16 ckpt replay (bs=6 cap=192 / bs=4 cap=512)
+dec16_npu_replay,basil_1b_bpd_r2_npu_repro,exposed_ood,36,3,0.0833,0,28,0,0.3611,0.1667,10,0.9167,0.6183,"Live XDNA2 NPU (0 MiB GPU VRAM, bs=4 cap=192)"
+adequacy_gate,vanilla_bf16,nested_train_96,96,0,0.0,0,64,0,0.0104,0.0,1,0.0208,1.0,0 steps
+adequacy_gate,vanilla_bf16,fresh_dev_180,180,0,0.0,0,120,0,0.0111,0.0,0,0.0333,1.0,0 steps
+adequacy_gate,vanilla_bf16,retention_12,12,0,0.0,,,,0.0,0.0,0,0.8333,,0 steps
+adequacy_gate,U_d96_s192_seed2026,train_96,96,7,0.0729,0,64,0,0.3229,0.2292,15,0.9271,0.660929,pad_weight=0.0 sup_tok=34794
+adequacy_gate,U_d96_s192_seed2026,fresh_dev_180,180,9,0.05,0,120,0,0.3,0.2333,21,0.9278,0.68733,pad_weight=0.0 sup_tok=34794
+adequacy_gate,U_d96_s192_seed2026,retention_12,12,0,0.0,,,,0.0,0.0,0,1.0,,pad_weight=0.0 sup_tok=34794
+adequacy_gate,U_d384_s384_seed2026,train_96,96,7,0.0729,2,64,6,0.3542,0.1215,4,0.9896,0.13358,pad_weight=0.0 sup_tok=70594
+adequacy_gate,U_d384_s384_seed2026,fresh_dev_180,180,13,0.0722,3,120,9,0.4167,0.1102,2,0.95,0.00035,pad_weight=0.0 sup_tok=70594
+adequacy_gate,U_d384_s384_seed2026,retention_12,12,0,0.0,,,,0.0,0.0,0,1.0,,pad_weight=0.0 sup_tok=70594
+adequacy_gate,U_d1536_s768_seed2026,train_96,96,5,0.0521,5,64,12,0.4062,0.1042,0,0.8854,1.0,pad_weight=0.0 sup_tok=140530
+adequacy_gate,U_d1536_s768_seed2026,fresh_dev_180,180,14,0.0778,14,120,28,0.4444,0.1278,1,0.9,1.0,pad_weight=0.0 sup_tok=140530
+adequacy_gate,U_d1536_s768_seed2026,retention_12,12,0,0.0,,,,0.0,0.0,0,1.0,,pad_weight=0.0 sup_tok=140530
+adequacy_gate,U_d6144_s1800_seed2026,train_96,96,24,0.25,19,64,30,0.5104,0.3281,0,1.0,0.003295,pad_weight=0.0 sup_tok=330840
+adequacy_gate,U_d6144_s1800_seed2026,fresh_dev_180,180,52,0.2889,41,120,65,0.5278,0.3778,0,0.9889,3e-06,pad_weight=0.0 sup_tok=330840
+adequacy_gate,U_d6144_s1800_seed2026,retention_12,12,0,0.0,,,,0.0,0.0,0,1.0,,pad_weight=0.0 sup_tok=330840
+adequacy_gate,U_d6144_s1800_seed2026,fresh_dev_36_cap512,36,14,0.3889,11,20,12,0.5833,0.4028,0,1.0,0.078431,pad_weight=0.0 sup_tok=330840
+competent_cmp_d6144,vanilla_uniform_d6144_s1800_s2026,fresh_dev_180,180,52,0.2889,41,120,65,0.5278,0.3778,0,0.9889,3e-06,"Equal 330,840 non-pad supervised tokens & 1,800 steps"
+competent_cmp_d6144,vanilla_uniform_d6144_s1800_s2026,confirm_ood_180,180,28,0.1556,24,142,75,0.5722,0.3319,0,0.9889,0.001745,"Equal 330,840 non-pad supervised tokens & 1,800 steps"
+competent_cmp_d6144,vanilla_uniform_d6144_s1800_s2026,confirm_ret_24,24,2,0.0833,,,,0.0833,0.0833,0,1.0,,"Equal 330,840 non-pad supervised tokens & 1,800 steps"
+competent_cmp_d6144,bpd_full_d6144_s1800_s2026,fresh_dev_180,180,47,0.2611,42,120,68,0.5222,0.3494,0,1.0,0.003668,"Equal 330,840 non-pad supervised tokens & 1,800 steps"
+competent_cmp_d6144,bpd_full_d6144_s1800_s2026,confirm_ood_180,180,20,0.1111,18,142,66,0.5056,0.2828,0,0.9889,0.043637,"Equal 330,840 non-pad supervised tokens & 1,800 steps"
+competent_cmp_d6144,bpd_full_d6144_s1800_s2026,confirm_ret_24,24,1,0.0417,,,,0.0417,0.0417,0,1.0,,"Equal 330,840 non-pad supervised tokens & 1,800 steps"
+cpu_shortcut_d6144,always_admitted_empty,confirm_ood_180,180,38,0.2111,0,142,,0.2111,0.2111,142,1.0,,CPU non-neural baseline
+cpu_shortcut_d6144,family_majority,confirm_ood_180,180,38,0.2111,0,142,,0.2111,0.2111,142,1.0,,CPU non-neural baseline
+cpu_shortcut_d6144,majority_rejected_empty,confirm_ood_180,180,0,0.0,0,142,,0.5944,0.2111,0,1.0,,CPU non-neural baseline
+cpu_shortcut_d6144,tag_only_logreg,confirm_ood_180,180,48,0.2667,10,142,,0.3222,0.2667,112,1.0,,CPU non-neural baseline
+cpu_shortcut_d6144,tfidf_logreg_multilab,confirm_ood_180,180,87,0.4833,57,142,,0.7833,0.6944,16,1.0,,CPU non-neural baseline

@@ -1,0 +1,44 @@
+{
+  "base_model_revision": "4a6f256d268118832c62fa6e27aa2df9c3d3bd75",
+  "base_model_sha256": "6de4d8a5f77c4c9dcd3ea210d21dc51c39626ec64b863f559763ff7ec31f0b92",
+  "confirm_ood_180_sha256": "770c68d54cbcdb517e05cde922318cb9d4812835271d920bcfc9a87caca0ce29",
+  "confirm_retention_24_sha256": "67494af8f7440d240f00b5f803c979c81c5778715c9348818bfa1f8210d253c8",
+  "dec16_source_commit": "e7c0e6b1f2ac846965d951ca1d41977b2b3d6365",
+  "fresh_dev_180_sha256": "3835e0bfc2371de5bae6f18e0262aed9fb713286344cc00a0ec42884479585f5",
+  "matched_comparison_confirm_ood_180": {
+    "mean_delta": -0.0444,
+    "n_root_clusters": 180,
+    "n_seeds": 1,
+    "per_seed": {
+      "2026": {
+        "delta": -0.0444,
+        "losses": 14,
+        "mcnemar_p": 0.115318,
+        "n": 180,
+        "ties": 160,
+        "wins": 6
+      }
+    },
+    "pooled_losses": 14,
+    "pooled_mcnemar_p_exploratory": 0.115318,
+    "pooled_ties": 160,
+    "pooled_wins": 6,
+    "root_cluster_ci95": [
+      -0.0944,
+      0.0
+    ]
+  },
+  "nested_train_6144_sha256": "c19de87aedc449394c46b1595f232be36516b427d58e31e7d644e29333cda0e3",
+  "pack_v1_sha256": "8d47a1ed3d5e39940608feaf82941d462b97e2f157abd8ea4e69a798090e51d5",
+  "preregistration_commit": "b0ae605b",
+  "promotion_decision": "REJECT (no promotion; NPU parity skipped per preregistration)",
+  "schema": "dg.basil_bpd_repl_02.summary.v1",
+  "scope_stopped_at_wrapup": [
+    "Paired seeds 2027 and 2028",
+    "bpd_shuf and single-component BPD ablations (noRTP, noContr, noDecW, noMargin)",
+    "180-step pack_v1 2x2 factorial (superseded scientifically by competent d=6144 gate)",
+    "Winner NPU parity (skipped per preregistration because bpd_full did not promote)"
+  ],
+  "verdict_competent_d6144_bpd_vs_vanilla": "inconclusive (negative point estimate at n=1 paired seed; bpd_full trails vanilla_uniform -0.0444, 95% CI [-0.0944, 0.0000]; NPU parity skipped)",
+  "verdict_dec16_claim": "format/tag shortcut (empty-reason 'admitted []' noise + eval batch-shape flip)"
+}
