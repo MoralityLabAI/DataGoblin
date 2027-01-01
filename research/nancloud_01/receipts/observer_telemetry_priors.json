@@ -1,0 +1,43 @@
+{
+  "centibeige": {
+    "chained_vs_output_conf_gain_pp": 10.0,
+    "commit": "222f55b72261d89ce5fb8f55a0dedee702a22c67",
+    "cross_loop_exit_scale_ratio_p1_over_p0": 7.74,
+    "cross_pass_ambient_centered_cos": 0.0117,
+    "cross_pass_conformal_c_ag": 3.3857,
+    "cross_pass_polar_rot_deg": 66.07,
+    "early_v2_pass_transition_acc": 0.9413,
+    "interloop_rmsnorm_weight_max_over_min": 28.8,
+    "measured_rms_by_visit": {
+      "p0_B07": 1.2027,
+      "p0_B14": 3.2895,
+      "p0_B22_norm": 0.4938,
+      "p1_B07": 1.4849,
+      "p1_B14": 3.0968,
+      "p1_B22_norm": 3.8209
+    },
+    "repo": "MoralityLabAI/BPD",
+    "six_coda_sites": [
+      "p0_B07",
+      "p0_B14",
+      "p0_B22_norm",
+      "p1_B07",
+      "p1_B14",
+      "p1_B22_norm"
+    ],
+    "status": "AVAILABLE_INGESTED",
+    "study": "CENTIPEDE-BLC-BAE-01",
+    "target_checkpoint": "Nanbeige/Nanbeige4.3-3B@1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+    "usage_in_nancloud": "Locks the 6-coda visit hook sites (B07/B14/B22_norm x 2 passes), verifies per-visit un-tied calibration (never tying coordinates across the 7.74x / 66.07 deg inter-pass jump), and provides an empirical sanity reference for NanCloud's live Nanbeige4.3 geometry audit."
+  },
+  "nanbeholder": {
+    "beholder_hive_02_commit": "1df4595b",
+    "beholder_hive_02_repo": "MoralityLabAI/BPD",
+    "observer_50m_ready": false,
+    "status": "PARTIAL_BEHOLDER_HIVE_02_ONLY__50M_OBSERVER_DEFERRED",
+    "usage_in_nancloud": "Adopt BEHOLDER-HIVE-01/02 causal trajectory telemetry schema conventions where applicable; do NOT block NanCloud on the 50M NanBeholder observer. Native verifiers determine success.",
+    "waiting_for_50m_observer": false
+  },
+  "native_verifiers_authoritative": true,
+  "schema": "nancloud.observer_telemetry_priors.v1"
+}

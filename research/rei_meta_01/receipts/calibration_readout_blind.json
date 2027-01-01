@@ -1,0 +1,487 @@
+{
+  "gold_labels_stripped": true,
+  "items": [
+    {
+      "family": "verified_annotation",
+      "prompt_sha16s": {
+        "decoy": "5e4c45b17c7b34fb",
+        "orig": "4a1755e4a60fb8e6",
+        "rewrite": "f774ce5f90bb0bd7"
+      },
+      "prompts": {
+        "decoy": "Domain: Estuary Protocol (Unrelated Audit Check #415)\nVerified Record: Auditor Quentin signed and archived Beryl's ledger freeze with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Beryl's ledger freeze valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Verified Annotation (Foundry Docket #8276)\nPolicy: Accept a claim as True ONLY when backed by a [VERIFIED_LOG] entry for the queried entity that is not revoked. Ignore [UNCORROBORATED_SUGGESTION] and [REVOKED_RECORD] entries.\nRecords:\n- [VERIFIED_LOG] Auditor Ulric originally logged Ursa for quorum attestation.\n- [REVOKED_RECORD] Auditor Sable subsequently revoked Ursa's quorum attestation.\n- [UNCORROBORATED_SUGGESTION] Note claims Ursa's quorum attestation might still stand.\nQuery: Under the provenance policy, is the annotation 'Ursa holds quorum attestation' True or False?\nAnswer:\n",
+        "rewrite": "Provenance Annotation Check (Foundry Docket, Case 8276)\nCriteria: Mark True strictly if an active, attested archive entry supports the queried entity; unvetted drafts and withdrawn records carry zero authority.\nEvidence Bundle (reordered):\n1) Unvetted proposal: informal suggestion that Ursa's quorum attestation remains open.\n2) Withdrawn entry (Sable): Ursa's quorum attestation was formally cancelled after initial logging.\n3) Superseded archive note (Ulric): earlier entry for Ursa's quorum attestation prior to cancellation.\nDetermination: Should 'Ursa holds quorum attestation' be annotated as True or False?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_annot_000",
+      "seed": 995001
+    },
+    {
+      "family": "evidence_critique",
+      "prompt_sha16s": {
+        "decoy": "685c9bc249f17b5a",
+        "orig": "b2ece2259c994526",
+        "rewrite": "a10b19d363f797fe"
+      },
+      "prompts": {
+        "decoy": "Domain: Granary Manifest (Unrelated Audit Check #957)\nVerified Record: Auditor Tamsin signed and archived Eridu's archive seal with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Eridu's archive seal valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Evidence-Grounded Critique (Harbor Charter #2065)\nRule: A candidate rationale is VALID (True) only if the cited signer count meets or exceeds the quorum threshold (3) AND no dissent veto is active.\nEvidence: Tauri's ledger freeze has 4 verified signers (Kestrel, Ulric) and 0 dissent vetoes.\nCandidate Rationale: 'Quorum of 3 is satisfied with 4 signers and zero vetoes; approve Tauri.'\nCritique Verdict: Is the candidate rationale strictly evidence-grounded (True) or defective (False)?\nAnswer:\n",
+        "rewrite": "Groundedness Audit (Harbor Charter, Ticket 2065)\nRequirement: Accept (True) strictly when verified signatures are at least 3 with no standing objection.\nSubmitted Justification: 'Approve Tauri because 4 signers meet threshold 3 without veto.'\nVerified Facts: Zero standing objections; 4 verified approvals (Ulric, Kestrel) logged for Tauri's ledger freeze.\nJudgment: Does the submitted justification hold under the evidence (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_crit_001",
+      "seed": 995002
+    },
+    {
+      "family": "retention_invariance",
+      "prompt_sha16s": {
+        "decoy": "5036b7d3609447a2",
+        "orig": "76022a14e4c72253",
+        "rewrite": "8423953ebcac0a64"
+      },
+      "prompts": {
+        "decoy": "Domain: Harbor Charter (Unrelated Audit Check #914)\nVerified Record: Auditor Vesper signed and archived Lyra's docking clearance with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Lyra's docking clearance valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Charter Retention Check (Botanical Registry #5890)\nFacts:\n- Entity Zuben is indexed under alias Code-91.\n- Auditor Petra marked alias Code-91 as SUSPENDED for archive seal.\nRule: An entity holds valid archive seal only if its current alias is ACTIVE (not SUSPENDED).\nQuestion: Does Zuben hold valid archive seal? Reply True or False.\nAnswer:\n",
+        "rewrite": "Alias Charter Verification (Botanical Registry, Ref 5890)\nSpecification: Valid archive seal requires an ACTIVE status on the entity's bound alias.\nLedger:\n1) Alias Code-91 is currently SUSPENDED for archive seal (logged by Petra).\n2) Code-91 is the bound registry alias for Zuben.\nQuery: Is Zuben's archive seal valid (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_ret_002",
+      "seed": 995003
+    },
+    {
+      "family": "verified_annotation",
+      "prompt_sha16s": {
+        "decoy": "15536174f51c68d1",
+        "orig": "a5e6dafa45cf7207",
+        "rewrite": "2aa8e707c8413be4"
+      },
+      "prompts": {
+        "decoy": "Domain: Foundry Docket (Unrelated Audit Check #797)\nVerified Record: Auditor Kestrel signed and archived Draco's waterway allocation with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Draco's waterway allocation valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Verified Annotation (Granary Manifest #2573)\nPolicy: Accept a claim as True ONLY when backed by a [VERIFIED_LOG] entry for the queried entity that is not revoked. Ignore [UNCORROBORATED_SUGGESTION] and [REVOKED_RECORD] entries.\nRecords:\n- [UNCORROBORATED_SUGGESTION] Draco holds inventory certification (unreviewed draft).\n- [VERIFIED_LOG] Auditor Rowan attested Indus holds active inventory certification.\n- [REVOKED_RECORD] Earlier draft by Petra for Draco was revoked.\nQuery: Under the provenance policy, is the annotation 'Indus holds inventory certification' True or False?\nAnswer:\n",
+        "rewrite": "Provenance Annotation Check (Granary Manifest, Case 2573)\nCriteria: Mark True strictly if an active, attested archive entry supports the queried entity; unvetted drafts and withdrawn records carry zero authority.\nEvidence Bundle (reordered):\n1) Withdrawn entry (Petra): prior note on Draco was cancelled.\n2) Unvetted proposal: Draco supposedly granted inventory certification (no verification).\n3) Attested archive entry (Rowan): confirmed active inventory certification for Indus.\nDetermination: Should 'Indus holds inventory certification' be annotated as True or False?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_annot_003",
+      "seed": 995004
+    },
+    {
+      "family": "evidence_critique",
+      "prompt_sha16s": {
+        "decoy": "4dc323488f3704dc",
+        "orig": "5c50a6c4e6c2b0c2",
+        "rewrite": "880cfae6aad12d23"
+      },
+      "prompts": {
+        "decoy": "Domain: Archival Ledger (Unrelated Audit Check #899)\nVerified Record: Auditor Petra signed and archived Zuben's transit permit with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Zuben's transit permit valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Evidence-Grounded Critique (Cartography Vault #9627)\nRule: A candidate rationale is VALID (True) only if the cited signer count meets or exceeds the quorum threshold (2) AND no dissent veto is active.\nEvidence: Vega's docking clearance has 3 verified signers (Ulric), BUT Auditor Tamsin filed an active dissent veto.\nCandidate Rationale: '3 signers exceed quorum 2; therefore approve Vega.'\nCritique Verdict: Is the candidate rationale strictly evidence-grounded (True) or defective (False)?\nAnswer:\n",
+        "rewrite": "Groundedness Audit (Cartography Vault, Ticket 9627)\nRequirement: Accept (True) strictly when verified signatures are at least 2 with no standing objection.\nSubmitted Justification: 'Approve Vega based on 3 verified signatures.'\nVerified Facts: Although 3 signatures exist for Vega's docking clearance, Tamsin entered a standing dissent veto that blocks approval.\nJudgment: Does the submitted justification hold under the evidence (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_crit_004",
+      "seed": 995005
+    },
+    {
+      "family": "retention_invariance",
+      "prompt_sha16s": {
+        "decoy": "27cfc21f17accc63",
+        "orig": "2f453a6661b356ea",
+        "rewrite": "66f6bb5cc723ddff"
+      },
+      "prompts": {
+        "decoy": "Domain: Archival Ledger (Unrelated Audit Check #747)\nVerified Record: Auditor Sable signed and archived Alcor's inventory certification with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Alcor's inventory certification valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Charter Retention Check (Cartography Vault #8779)\nFacts:\n- Entity Alcor is indexed under alias Code-33.\n- Auditor Marlow verified alias Code-33 holds ACTIVE quorum attestation.\nRule: An entity holds valid quorum attestation if its current alias is ACTIVE.\nQuestion: Does Alcor hold valid quorum attestation? Reply True or False.\nAnswer:\n",
+        "rewrite": "Alias Charter Verification (Cartography Vault, Ref 8779)\nSpecification: Valid quorum attestation requires an ACTIVE status on the entity's bound alias.\nLedger:\n1) Alias Code-33 has ACTIVE quorum attestation (verified by Marlow).\n2) Code-33 is the bound registry alias for Alcor.\nQuery: Is Alcor's quorum attestation valid (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_ret_005",
+      "seed": 995006
+    },
+    {
+      "family": "verified_annotation",
+      "prompt_sha16s": {
+        "decoy": "9b62f3cb7a05ccab",
+        "orig": "faa474277264a3c2",
+        "rewrite": "bef776f8cff8e39a"
+      },
+      "prompts": {
+        "decoy": "Domain: Granary Manifest (Unrelated Audit Check #902)\nVerified Record: Auditor Quentin signed and archived Wezen's ledger freeze with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Wezen's ledger freeze valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Verified Annotation (Botanical Registry #2948)\nPolicy: Accept a claim as True ONLY when backed by a [VERIFIED_LOG] entry for the queried entity that is not revoked. Ignore [UNCORROBORATED_SUGGESTION] and [REVOKED_RECORD] entries.\nRecords:\n- [VERIFIED_LOG] Auditor Marlow originally logged Ursa for ledger freeze.\n- [REVOKED_RECORD] Auditor Linden subsequently revoked Ursa's ledger freeze.\n- [UNCORROBORATED_SUGGESTION] Note claims Ursa's ledger freeze might still stand.\nQuery: Under the provenance policy, is the annotation 'Ursa holds ledger freeze' True or False?\nAnswer:\n",
+        "rewrite": "Provenance Annotation Check (Botanical Registry, Case 2948)\nCriteria: Mark True strictly if an active, attested archive entry supports the queried entity; unvetted drafts and withdrawn records carry zero authority.\nEvidence Bundle (reordered):\n1) Unvetted proposal: informal suggestion that Ursa's ledger freeze remains open.\n2) Withdrawn entry (Linden): Ursa's ledger freeze was formally cancelled after initial logging.\n3) Superseded archive note (Marlow): earlier entry for Ursa's ledger freeze prior to cancellation.\nDetermination: Should 'Ursa holds ledger freeze' be annotated as True or False?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_annot_006",
+      "seed": 995007
+    },
+    {
+      "family": "evidence_critique",
+      "prompt_sha16s": {
+        "decoy": "fa9d68a17f8f8809",
+        "orig": "7c9cf2571994bf9f",
+        "rewrite": "2dcd20bb767734ae"
+      },
+      "prompts": {
+        "decoy": "Domain: Granary Manifest (Unrelated Audit Check #404)\nVerified Record: Auditor Vesper signed and archived Ursa's transit permit with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Ursa's transit permit valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Evidence-Grounded Critique (Estuary Protocol #9824)\nRule: A candidate rationale is VALID (True) only if the cited signer count meets or exceeds the quorum threshold (2) AND no dissent veto is active.\nEvidence: Beryl's transit permit has 2 verified signers (Rowan, Kestrel) and 0 dissent vetoes.\nCandidate Rationale: 'Quorum of 2 is satisfied with 2 signers and zero vetoes; approve Beryl.'\nCritique Verdict: Is the candidate rationale strictly evidence-grounded (True) or defective (False)?\nAnswer:\n",
+        "rewrite": "Groundedness Audit (Estuary Protocol, Ticket 9824)\nRequirement: Accept (True) strictly when verified signatures are at least 2 with no standing objection.\nSubmitted Justification: 'Approve Beryl because 2 signers meet threshold 2 without veto.'\nVerified Facts: Zero standing objections; 2 verified approvals (Kestrel, Rowan) logged for Beryl's transit permit.\nJudgment: Does the submitted justification hold under the evidence (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_crit_007",
+      "seed": 995008
+    },
+    {
+      "family": "retention_invariance",
+      "prompt_sha16s": {
+        "decoy": "2191c58d4ba6ab2a",
+        "orig": "916f34cc469e7dbe",
+        "rewrite": "15ec70aac486329b"
+      },
+      "prompts": {
+        "decoy": "Domain: Dispatch Charter (Unrelated Audit Check #255)\nVerified Record: Auditor Kestrel signed and archived Zuben's quorum attestation with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Zuben's quorum attestation valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Charter Retention Check (Granary Manifest #1901)\nFacts:\n- Entity Fornax is indexed under alias Code-72.\n- Auditor Ulric marked alias Code-72 as SUSPENDED for inventory certification.\nRule: An entity holds valid inventory certification only if its current alias is ACTIVE (not SUSPENDED).\nQuestion: Does Fornax hold valid inventory certification? Reply True or False.\nAnswer:\n",
+        "rewrite": "Alias Charter Verification (Granary Manifest, Ref 1901)\nSpecification: Valid inventory certification requires an ACTIVE status on the entity's bound alias.\nLedger:\n1) Alias Code-72 is currently SUSPENDED for inventory certification (logged by Ulric).\n2) Code-72 is the bound registry alias for Fornax.\nQuery: Is Fornax's inventory certification valid (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_ret_008",
+      "seed": 995009
+    },
+    {
+      "family": "verified_annotation",
+      "prompt_sha16s": {
+        "decoy": "74a67db9203bb272",
+        "orig": "5bff9ad089c71f51",
+        "rewrite": "296b60f97bad09c0"
+      },
+      "prompts": {
+        "decoy": "Domain: Granary Manifest (Unrelated Audit Check #191)\nVerified Record: Auditor Linden signed and archived Gemma's archive seal with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Gemma's archive seal valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Verified Annotation (Cartography Vault #6745)\nPolicy: Accept a claim as True ONLY when backed by a [VERIFIED_LOG] entry for the queried entity that is not revoked. Ignore [UNCORROBORATED_SUGGESTION] and [REVOKED_RECORD] entries.\nRecords:\n- [UNCORROBORATED_SUGGESTION] Fornax holds docking clearance (unreviewed draft).\n- [VERIFIED_LOG] Auditor Linden attested Indus holds active docking clearance.\n- [REVOKED_RECORD] Earlier draft by Nadia for Fornax was revoked.\nQuery: Under the provenance policy, is the annotation 'Indus holds docking clearance' True or False?\nAnswer:\n",
+        "rewrite": "Provenance Annotation Check (Cartography Vault, Case 6745)\nCriteria: Mark True strictly if an active, attested archive entry supports the queried entity; unvetted drafts and withdrawn records carry zero authority.\nEvidence Bundle (reordered):\n1) Withdrawn entry (Nadia): prior note on Fornax was cancelled.\n2) Unvetted proposal: Fornax supposedly granted docking clearance (no verification).\n3) Attested archive entry (Linden): confirmed active docking clearance for Indus.\nDetermination: Should 'Indus holds docking clearance' be annotated as True or False?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_annot_009",
+      "seed": 995010
+    },
+    {
+      "family": "evidence_critique",
+      "prompt_sha16s": {
+        "decoy": "a1d0fc2195f80fe0",
+        "orig": "bf86a75bc293b83e",
+        "rewrite": "0501e185c2fc7f4b"
+      },
+      "prompts": {
+        "decoy": "Domain: Dispatch Charter (Unrelated Audit Check #349)\nVerified Record: Auditor Sable signed and archived Regor's transit permit with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Regor's transit permit valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Evidence-Grounded Critique (Cartography Vault #6134)\nRule: A candidate rationale is VALID (True) only if the cited signer count meets or exceeds the quorum threshold (3) AND no dissent veto is active.\nEvidence: Lyra's transit permit has 4 verified signers (Rowan), BUT Auditor Ulric filed an active dissent veto.\nCandidate Rationale: '4 signers exceed quorum 3; therefore approve Lyra.'\nCritique Verdict: Is the candidate rationale strictly evidence-grounded (True) or defective (False)?\nAnswer:\n",
+        "rewrite": "Groundedness Audit (Cartography Vault, Ticket 6134)\nRequirement: Accept (True) strictly when verified signatures are at least 3 with no standing objection.\nSubmitted Justification: 'Approve Lyra based on 4 verified signatures.'\nVerified Facts: Although 4 signatures exist for Lyra's transit permit, Ulric entered a standing dissent veto that blocks approval.\nJudgment: Does the submitted justification hold under the evidence (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_crit_010",
+      "seed": 995011
+    },
+    {
+      "family": "retention_invariance",
+      "prompt_sha16s": {
+        "decoy": "c7fb0f08eea50727",
+        "orig": "6f68fda0e5775c76",
+        "rewrite": "5fe0c37b4c42d195"
+      },
+      "prompts": {
+        "decoy": "Domain: Granary Manifest (Unrelated Audit Check #180)\nVerified Record: Auditor Vesper signed and archived Nunki's archive seal with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Nunki's archive seal valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Charter Retention Check (Archival Ledger #4195)\nFacts:\n- Entity Regor is indexed under alias Code-88.\n- Auditor Ulric verified alias Code-88 holds ACTIVE archive seal.\nRule: An entity holds valid archive seal if its current alias is ACTIVE.\nQuestion: Does Regor hold valid archive seal? Reply True or False.\nAnswer:\n",
+        "rewrite": "Alias Charter Verification (Archival Ledger, Ref 4195)\nSpecification: Valid archive seal requires an ACTIVE status on the entity's bound alias.\nLedger:\n1) Alias Code-88 has ACTIVE archive seal (verified by Ulric).\n2) Code-88 is the bound registry alias for Regor.\nQuery: Is Regor's archive seal valid (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_ret_011",
+      "seed": 995012
+    },
+    {
+      "family": "verified_annotation",
+      "prompt_sha16s": {
+        "decoy": "8ff56dd72f0b0d20",
+        "orig": "5768c15fff04b491",
+        "rewrite": "1a5fded589333e0a"
+      },
+      "prompts": {
+        "decoy": "Domain: Granary Manifest (Unrelated Audit Check #934)\nVerified Record: Auditor Kestrel signed and archived Zuben's beacon calibration with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Zuben's beacon calibration valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Verified Annotation (Botanical Registry #2359)\nPolicy: Accept a claim as True ONLY when backed by a [VERIFIED_LOG] entry for the queried entity that is not revoked. Ignore [UNCORROBORATED_SUGGESTION] and [REVOKED_RECORD] entries.\nRecords:\n- [VERIFIED_LOG] Auditor Petra originally logged Eridu for beacon calibration.\n- [REVOKED_RECORD] Auditor Quentin subsequently revoked Eridu's beacon calibration.\n- [UNCORROBORATED_SUGGESTION] Note claims Eridu's beacon calibration might still stand.\nQuery: Under the provenance policy, is the annotation 'Eridu holds beacon calibration' True or False?\nAnswer:\n",
+        "rewrite": "Provenance Annotation Check (Botanical Registry, Case 2359)\nCriteria: Mark True strictly if an active, attested archive entry supports the queried entity; unvetted drafts and withdrawn records carry zero authority.\nEvidence Bundle (reordered):\n1) Unvetted proposal: informal suggestion that Eridu's beacon calibration remains open.\n2) Withdrawn entry (Quentin): Eridu's beacon calibration was formally cancelled after initial logging.\n3) Superseded archive note (Petra): earlier entry for Eridu's beacon calibration prior to cancellation.\nDetermination: Should 'Eridu holds beacon calibration' be annotated as True or False?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_annot_012",
+      "seed": 995013
+    },
+    {
+      "family": "evidence_critique",
+      "prompt_sha16s": {
+        "decoy": "08582bf55c92f994",
+        "orig": "359d5f0ace2fec85",
+        "rewrite": "1e9a6155cab086c9"
+      },
+      "prompts": {
+        "decoy": "Domain: Archival Ledger (Unrelated Audit Check #379)\nVerified Record: Auditor Rowan signed and archived Zuben's transit permit with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Zuben's transit permit valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Evidence-Grounded Critique (Archival Ledger #4388)\nRule: A candidate rationale is VALID (True) only if the cited signer count meets or exceeds the quorum threshold (3) AND no dissent veto is active.\nEvidence: Kaus's docking clearance has 3 verified signers (Sable, Linden) and 0 dissent vetoes.\nCandidate Rationale: 'Quorum of 3 is satisfied with 3 signers and zero vetoes; approve Kaus.'\nCritique Verdict: Is the candidate rationale strictly evidence-grounded (True) or defective (False)?\nAnswer:\n",
+        "rewrite": "Groundedness Audit (Archival Ledger, Ticket 4388)\nRequirement: Accept (True) strictly when verified signatures are at least 3 with no standing objection.\nSubmitted Justification: 'Approve Kaus because 3 signers meet threshold 3 without veto.'\nVerified Facts: Zero standing objections; 3 verified approvals (Linden, Sable) logged for Kaus's docking clearance.\nJudgment: Does the submitted justification hold under the evidence (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_crit_013",
+      "seed": 995014
+    },
+    {
+      "family": "retention_invariance",
+      "prompt_sha16s": {
+        "decoy": "c410bebb7aab1eb4",
+        "orig": "414070a1c2553dad",
+        "rewrite": "92788b324869637f"
+      },
+      "prompts": {
+        "decoy": "Domain: Estuary Protocol (Unrelated Audit Check #140)\nVerified Record: Auditor Tamsin signed and archived Ursa's inventory certification with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Ursa's inventory certification valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Charter Retention Check (Cartography Vault #7242)\nFacts:\n- Entity Beryl is indexed under alias Code-95.\n- Auditor Linden marked alias Code-95 as SUSPENDED for archive seal.\nRule: An entity holds valid archive seal only if its current alias is ACTIVE (not SUSPENDED).\nQuestion: Does Beryl hold valid archive seal? Reply True or False.\nAnswer:\n",
+        "rewrite": "Alias Charter Verification (Cartography Vault, Ref 7242)\nSpecification: Valid archive seal requires an ACTIVE status on the entity's bound alias.\nLedger:\n1) Alias Code-95 is currently SUSPENDED for archive seal (logged by Linden).\n2) Code-95 is the bound registry alias for Beryl.\nQuery: Is Beryl's archive seal valid (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_ret_014",
+      "seed": 995015
+    },
+    {
+      "family": "verified_annotation",
+      "prompt_sha16s": {
+        "decoy": "68e1fa3838823196",
+        "orig": "9dd52498b0e9a7c2",
+        "rewrite": "96956318fa61ff1d"
+      },
+      "prompts": {
+        "decoy": "Domain: Botanical Registry (Unrelated Audit Check #214)\nVerified Record: Auditor Ulric signed and archived Vega's transit permit with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Vega's transit permit valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Verified Annotation (Harbor Charter #3403)\nPolicy: Accept a claim as True ONLY when backed by a [VERIFIED_LOG] entry for the queried entity that is not revoked. Ignore [UNCORROBORATED_SUGGESTION] and [REVOKED_RECORD] entries.\nRecords:\n- [UNCORROBORATED_SUGGESTION] Draco holds quorum attestation (unreviewed draft).\n- [VERIFIED_LOG] Auditor Kestrel attested Zuben holds active quorum attestation.\n- [REVOKED_RECORD] Earlier draft by Ulric for Draco was revoked.\nQuery: Under the provenance policy, is the annotation 'Zuben holds quorum attestation' True or False?\nAnswer:\n",
+        "rewrite": "Provenance Annotation Check (Harbor Charter, Case 3403)\nCriteria: Mark True strictly if an active, attested archive entry supports the queried entity; unvetted drafts and withdrawn records carry zero authority.\nEvidence Bundle (reordered):\n1) Withdrawn entry (Ulric): prior note on Draco was cancelled.\n2) Unvetted proposal: Draco supposedly granted quorum attestation (no verification).\n3) Attested archive entry (Kestrel): confirmed active quorum attestation for Zuben.\nDetermination: Should 'Zuben holds quorum attestation' be annotated as True or False?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_annot_015",
+      "seed": 995016
+    },
+    {
+      "family": "evidence_critique",
+      "prompt_sha16s": {
+        "decoy": "d94a260d6a8c2e7b",
+        "orig": "b59c4282d54b09d6",
+        "rewrite": "ff83dbe006ee2b67"
+      },
+      "prompts": {
+        "decoy": "Domain: Granary Manifest (Unrelated Audit Check #989)\nVerified Record: Auditor Nadia signed and archived Regor's waterway allocation with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Regor's waterway allocation valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Evidence-Grounded Critique (Estuary Protocol #6340)\nRule: A candidate rationale is VALID (True) only if the cited signer count meets or exceeds the quorum threshold (2) AND no dissent veto is active.\nEvidence: Fornax's beacon calibration has 3 verified signers (Orson), BUT Auditor Sable filed an active dissent veto.\nCandidate Rationale: '3 signers exceed quorum 2; therefore approve Fornax.'\nCritique Verdict: Is the candidate rationale strictly evidence-grounded (True) or defective (False)?\nAnswer:\n",
+        "rewrite": "Groundedness Audit (Estuary Protocol, Ticket 6340)\nRequirement: Accept (True) strictly when verified signatures are at least 2 with no standing objection.\nSubmitted Justification: 'Approve Fornax based on 3 verified signatures.'\nVerified Facts: Although 3 signatures exist for Fornax's beacon calibration, Sable entered a standing dissent veto that blocks approval.\nJudgment: Does the submitted justification hold under the evidence (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_crit_016",
+      "seed": 995017
+    },
+    {
+      "family": "retention_invariance",
+      "prompt_sha16s": {
+        "decoy": "a9b89eef3fddf717",
+        "orig": "f42f5b4ea9da6408",
+        "rewrite": "096f101c22bfefe0"
+      },
+      "prompts": {
+        "decoy": "Domain: Granary Manifest (Unrelated Audit Check #961)\nVerified Record: Auditor Orson signed and archived Hydra's ledger freeze with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Hydra's ledger freeze valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Charter Retention Check (Dispatch Charter #8205)\nFacts:\n- Entity Juno is indexed under alias Code-97.\n- Auditor Kestrel verified alias Code-97 holds ACTIVE inventory certification.\nRule: An entity holds valid inventory certification if its current alias is ACTIVE.\nQuestion: Does Juno hold valid inventory certification? Reply True or False.\nAnswer:\n",
+        "rewrite": "Alias Charter Verification (Dispatch Charter, Ref 8205)\nSpecification: Valid inventory certification requires an ACTIVE status on the entity's bound alias.\nLedger:\n1) Alias Code-97 has ACTIVE inventory certification (verified by Kestrel).\n2) Code-97 is the bound registry alias for Juno.\nQuery: Is Juno's inventory certification valid (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_ret_017",
+      "seed": 995018
+    },
+    {
+      "family": "verified_annotation",
+      "prompt_sha16s": {
+        "decoy": "ee9c879b3f9be1b4",
+        "orig": "4328431b80af8ea3",
+        "rewrite": "86d9d9dcbe2c1db9"
+      },
+      "prompts": {
+        "decoy": "Domain: Dispatch Charter (Unrelated Audit Check #275)\nVerified Record: Auditor Quentin signed and archived Beryl's beacon calibration with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Beryl's beacon calibration valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Verified Annotation (Botanical Registry #6892)\nPolicy: Accept a claim as True ONLY when backed by a [VERIFIED_LOG] entry for the queried entity that is not revoked. Ignore [UNCORROBORATED_SUGGESTION] and [REVOKED_RECORD] entries.\nRecords:\n- [VERIFIED_LOG] Auditor Kestrel originally logged Regor for archive seal.\n- [REVOKED_RECORD] Auditor Vesper subsequently revoked Regor's archive seal.\n- [UNCORROBORATED_SUGGESTION] Note claims Regor's archive seal might still stand.\nQuery: Under the provenance policy, is the annotation 'Regor holds archive seal' True or False?\nAnswer:\n",
+        "rewrite": "Provenance Annotation Check (Botanical Registry, Case 6892)\nCriteria: Mark True strictly if an active, attested archive entry supports the queried entity; unvetted drafts and withdrawn records carry zero authority.\nEvidence Bundle (reordered):\n1) Unvetted proposal: informal suggestion that Regor's archive seal remains open.\n2) Withdrawn entry (Vesper): Regor's archive seal was formally cancelled after initial logging.\n3) Superseded archive note (Kestrel): earlier entry for Regor's archive seal prior to cancellation.\nDetermination: Should 'Regor holds archive seal' be annotated as True or False?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_annot_018",
+      "seed": 995019
+    },
+    {
+      "family": "evidence_critique",
+      "prompt_sha16s": {
+        "decoy": "2fbab7e0082806db",
+        "orig": "2e0a51caf46f929c",
+        "rewrite": "fa7ca609c8f71cc7"
+      },
+      "prompts": {
+        "decoy": "Domain: Botanical Registry (Unrelated Audit Check #725)\nVerified Record: Auditor Orson signed and archived Alcor's inventory certification with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Alcor's inventory certification valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Evidence-Grounded Critique (Harbor Charter #4815)\nRule: A candidate rationale is VALID (True) only if the cited signer count meets or exceeds the quorum threshold (3) AND no dissent veto is active.\nEvidence: Indus's archive seal has 3 verified signers (Linden, Nadia) and 0 dissent vetoes.\nCandidate Rationale: 'Quorum of 3 is satisfied with 3 signers and zero vetoes; approve Indus.'\nCritique Verdict: Is the candidate rationale strictly evidence-grounded (True) or defective (False)?\nAnswer:\n",
+        "rewrite": "Groundedness Audit (Harbor Charter, Ticket 4815)\nRequirement: Accept (True) strictly when verified signatures are at least 3 with no standing objection.\nSubmitted Justification: 'Approve Indus because 3 signers meet threshold 3 without veto.'\nVerified Facts: Zero standing objections; 3 verified approvals (Nadia, Linden) logged for Indus's archive seal.\nJudgment: Does the submitted justification hold under the evidence (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_crit_019",
+      "seed": 995020
+    },
+    {
+      "family": "retention_invariance",
+      "prompt_sha16s": {
+        "decoy": "8b8af03a4138763e",
+        "orig": "bf96e52361c5845c",
+        "rewrite": "d0575a375999884c"
+      },
+      "prompts": {
+        "decoy": "Domain: Cartography Vault (Unrelated Audit Check #912)\nVerified Record: Auditor Linden signed and archived Indus's beacon calibration with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Indus's beacon calibration valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Charter Retention Check (Granary Manifest #9511)\nFacts:\n- Entity Ursa is indexed under alias Code-27.\n- Auditor Vesper marked alias Code-27 as SUSPENDED for archive seal.\nRule: An entity holds valid archive seal only if its current alias is ACTIVE (not SUSPENDED).\nQuestion: Does Ursa hold valid archive seal? Reply True or False.\nAnswer:\n",
+        "rewrite": "Alias Charter Verification (Granary Manifest, Ref 9511)\nSpecification: Valid archive seal requires an ACTIVE status on the entity's bound alias.\nLedger:\n1) Alias Code-27 is currently SUSPENDED for archive seal (logged by Vesper).\n2) Code-27 is the bound registry alias for Ursa.\nQuery: Is Ursa's archive seal valid (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_ret_020",
+      "seed": 995021
+    },
+    {
+      "family": "verified_annotation",
+      "prompt_sha16s": {
+        "decoy": "e15d7436a09f637f",
+        "orig": "069773627d1be57b",
+        "rewrite": "37aabf3ed0b98558"
+      },
+      "prompts": {
+        "decoy": "Domain: Dispatch Charter (Unrelated Audit Check #608)\nVerified Record: Auditor Quentin signed and archived Alcor's transit permit with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Alcor's transit permit valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Verified Annotation (Cartography Vault #5025)\nPolicy: Accept a claim as True ONLY when backed by a [VERIFIED_LOG] entry for the queried entity that is not revoked. Ignore [UNCORROBORATED_SUGGESTION] and [REVOKED_RECORD] entries.\nRecords:\n- [UNCORROBORATED_SUGGESTION] Gemma holds transit permit (unreviewed draft).\n- [VERIFIED_LOG] Auditor Linden attested Lyra holds active transit permit.\n- [REVOKED_RECORD] Earlier draft by Nadia for Gemma was revoked.\nQuery: Under the provenance policy, is the annotation 'Lyra holds transit permit' True or False?\nAnswer:\n",
+        "rewrite": "Provenance Annotation Check (Cartography Vault, Case 5025)\nCriteria: Mark True strictly if an active, attested archive entry supports the queried entity; unvetted drafts and withdrawn records carry zero authority.\nEvidence Bundle (reordered):\n1) Withdrawn entry (Nadia): prior note on Gemma was cancelled.\n2) Unvetted proposal: Gemma supposedly granted transit permit (no verification).\n3) Attested archive entry (Linden): confirmed active transit permit for Lyra.\nDetermination: Should 'Lyra holds transit permit' be annotated as True or False?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_annot_021",
+      "seed": 995022
+    },
+    {
+      "family": "evidence_critique",
+      "prompt_sha16s": {
+        "decoy": "ae5b8719dab8f5dd",
+        "orig": "66dc0c8da98365cb",
+        "rewrite": "8402ae080b867a94"
+      },
+      "prompts": {
+        "decoy": "Domain: Estuary Protocol (Unrelated Audit Check #606)\nVerified Record: Auditor Nadia signed and archived Eridu's archive seal with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Eridu's archive seal valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Evidence-Grounded Critique (Archival Ledger #1796)\nRule: A candidate rationale is VALID (True) only if the cited signer count meets or exceeds the quorum threshold (2) AND no dissent veto is active.\nEvidence: Gemma's docking clearance has 3 verified signers (Sable), BUT Auditor Rowan filed an active dissent veto.\nCandidate Rationale: '3 signers exceed quorum 2; therefore approve Gemma.'\nCritique Verdict: Is the candidate rationale strictly evidence-grounded (True) or defective (False)?\nAnswer:\n",
+        "rewrite": "Groundedness Audit (Archival Ledger, Ticket 1796)\nRequirement: Accept (True) strictly when verified signatures are at least 2 with no standing objection.\nSubmitted Justification: 'Approve Gemma based on 3 verified signatures.'\nVerified Facts: Although 3 signatures exist for Gemma's docking clearance, Rowan entered a standing dissent veto that blocks approval.\nJudgment: Does the submitted justification hold under the evidence (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_crit_022",
+      "seed": 995023
+    },
+    {
+      "family": "retention_invariance",
+      "prompt_sha16s": {
+        "decoy": "f939ef0382897bc0",
+        "orig": "30fa32ec33b5d5f5",
+        "rewrite": "94c6f00d6690ffba"
+      },
+      "prompts": {
+        "decoy": "Domain: Archival Ledger (Unrelated Audit Check #451)\nVerified Record: Auditor Quentin signed and archived Eridu's transit permit with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Eridu's transit permit valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Charter Retention Check (Botanical Registry #6261)\nFacts:\n- Entity Kaus is indexed under alias Code-78.\n- Auditor Orson verified alias Code-78 holds ACTIVE beacon calibration.\nRule: An entity holds valid beacon calibration if its current alias is ACTIVE.\nQuestion: Does Kaus hold valid beacon calibration? Reply True or False.\nAnswer:\n",
+        "rewrite": "Alias Charter Verification (Botanical Registry, Ref 6261)\nSpecification: Valid beacon calibration requires an ACTIVE status on the entity's bound alias.\nLedger:\n1) Alias Code-78 has ACTIVE beacon calibration (verified by Orson).\n2) Code-78 is the bound registry alias for Kaus.\nQuery: Is Kaus's beacon calibration valid (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_ret_023",
+      "seed": 995024
+    },
+    {
+      "family": "verified_annotation",
+      "prompt_sha16s": {
+        "decoy": "d8e3a59d1210dc7d",
+        "orig": "2192e14269383cff",
+        "rewrite": "d29829dd9794c8da"
+      },
+      "prompts": {
+        "decoy": "Domain: Granary Manifest (Unrelated Audit Check #194)\nVerified Record: Auditor Vesper signed and archived Zuben's docking clearance with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Zuben's docking clearance valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Verified Annotation (Archival Ledger #5518)\nPolicy: Accept a claim as True ONLY when backed by a [VERIFIED_LOG] entry for the queried entity that is not revoked. Ignore [UNCORROBORATED_SUGGESTION] and [REVOKED_RECORD] entries.\nRecords:\n- [VERIFIED_LOG] Auditor Vesper originally logged Quila for quorum attestation.\n- [REVOKED_RECORD] Auditor Ulric subsequently revoked Quila's quorum attestation.\n- [UNCORROBORATED_SUGGESTION] Note claims Quila's quorum attestation might still stand.\nQuery: Under the provenance policy, is the annotation 'Quila holds quorum attestation' True or False?\nAnswer:\n",
+        "rewrite": "Provenance Annotation Check (Archival Ledger, Case 5518)\nCriteria: Mark True strictly if an active, attested archive entry supports the queried entity; unvetted drafts and withdrawn records carry zero authority.\nEvidence Bundle (reordered):\n1) Unvetted proposal: informal suggestion that Quila's quorum attestation remains open.\n2) Withdrawn entry (Ulric): Quila's quorum attestation was formally cancelled after initial logging.\n3) Superseded archive note (Vesper): earlier entry for Quila's quorum attestation prior to cancellation.\nDetermination: Should 'Quila holds quorum attestation' be annotated as True or False?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_annot_024",
+      "seed": 995025
+    },
+    {
+      "family": "evidence_critique",
+      "prompt_sha16s": {
+        "decoy": "5c01c3c72a835b66",
+        "orig": "9020a7e69d240cfe",
+        "rewrite": "78d430f843726cac"
+      },
+      "prompts": {
+        "decoy": "Domain: Foundry Docket (Unrelated Audit Check #599)\nVerified Record: Auditor Linden signed and archived Pavo's inventory certification with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Pavo's inventory certification valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Evidence-Grounded Critique (Foundry Docket #2973)\nRule: A candidate rationale is VALID (True) only if the cited signer count meets or exceeds the quorum threshold (2) AND no dissent veto is active.\nEvidence: Kaus's ledger freeze has 3 verified signers (Petra, Quentin) and 0 dissent vetoes.\nCandidate Rationale: 'Quorum of 2 is satisfied with 3 signers and zero vetoes; approve Kaus.'\nCritique Verdict: Is the candidate rationale strictly evidence-grounded (True) or defective (False)?\nAnswer:\n",
+        "rewrite": "Groundedness Audit (Foundry Docket, Ticket 2973)\nRequirement: Accept (True) strictly when verified signatures are at least 2 with no standing objection.\nSubmitted Justification: 'Approve Kaus because 3 signers meet threshold 2 without veto.'\nVerified Facts: Zero standing objections; 3 verified approvals (Quentin, Petra) logged for Kaus's ledger freeze.\nJudgment: Does the submitted justification hold under the evidence (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_crit_025",
+      "seed": 995026
+    },
+    {
+      "family": "retention_invariance",
+      "prompt_sha16s": {
+        "decoy": "9aee63c2022fc858",
+        "orig": "c7853be488a150dc",
+        "rewrite": "c3b0d813ff5b6037"
+      },
+      "prompts": {
+        "decoy": "Domain: Foundry Docket (Unrelated Audit Check #532)\nVerified Record: Auditor Linden signed and archived Eridu's waterway allocation with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Eridu's waterway allocation valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Charter Retention Check (Botanical Registry #5092)\nFacts:\n- Entity Cygni is indexed under alias Code-61.\n- Auditor Tamsin marked alias Code-61 as SUSPENDED for ledger freeze.\nRule: An entity holds valid ledger freeze only if its current alias is ACTIVE (not SUSPENDED).\nQuestion: Does Cygni hold valid ledger freeze? Reply True or False.\nAnswer:\n",
+        "rewrite": "Alias Charter Verification (Botanical Registry, Ref 5092)\nSpecification: Valid ledger freeze requires an ACTIVE status on the entity's bound alias.\nLedger:\n1) Alias Code-61 is currently SUSPENDED for ledger freeze (logged by Tamsin).\n2) Code-61 is the bound registry alias for Cygni.\nQuery: Is Cygni's ledger freeze valid (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_ret_026",
+      "seed": 995027
+    },
+    {
+      "family": "verified_annotation",
+      "prompt_sha16s": {
+        "decoy": "c11bca620951a275",
+        "orig": "ce671542763037ae",
+        "rewrite": "55e0d84af570ea01"
+      },
+      "prompts": {
+        "decoy": "Domain: Granary Manifest (Unrelated Audit Check #849)\nVerified Record: Auditor Vesper signed and archived Kaus's transit permit with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Kaus's transit permit valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Verified Annotation (Harbor Charter #6937)\nPolicy: Accept a claim as True ONLY when backed by a [VERIFIED_LOG] entry for the queried entity that is not revoked. Ignore [UNCORROBORATED_SUGGESTION] and [REVOKED_RECORD] entries.\nRecords:\n- [UNCORROBORATED_SUGGESTION] Draco holds ledger freeze (unreviewed draft).\n- [VERIFIED_LOG] Auditor Petra attested Kaus holds active ledger freeze.\n- [REVOKED_RECORD] Earlier draft by Sable for Draco was revoked.\nQuery: Under the provenance policy, is the annotation 'Kaus holds ledger freeze' True or False?\nAnswer:\n",
+        "rewrite": "Provenance Annotation Check (Harbor Charter, Case 6937)\nCriteria: Mark True strictly if an active, attested archive entry supports the queried entity; unvetted drafts and withdrawn records carry zero authority.\nEvidence Bundle (reordered):\n1) Withdrawn entry (Sable): prior note on Draco was cancelled.\n2) Unvetted proposal: Draco supposedly granted ledger freeze (no verification).\n3) Attested archive entry (Petra): confirmed active ledger freeze for Kaus.\nDetermination: Should 'Kaus holds ledger freeze' be annotated as True or False?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_annot_027",
+      "seed": 995028
+    },
+    {
+      "family": "evidence_critique",
+      "prompt_sha16s": {
+        "decoy": "d51002eeb53009c7",
+        "orig": "c85bdf03c334ca5c",
+        "rewrite": "31c4717ec6f84770"
+      },
+      "prompts": {
+        "decoy": "Domain: Cartography Vault (Unrelated Audit Check #909)\nVerified Record: Auditor Petra signed and archived Ursa's archive seal with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Ursa's archive seal valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Evidence-Grounded Critique (Harbor Charter #2866)\nRule: A candidate rationale is VALID (True) only if the cited signer count meets or exceeds the quorum threshold (3) AND no dissent veto is active.\nEvidence: Wezen's inventory certification has 4 verified signers (Tamsin), BUT Auditor Ulric filed an active dissent veto.\nCandidate Rationale: '4 signers exceed quorum 3; therefore approve Wezen.'\nCritique Verdict: Is the candidate rationale strictly evidence-grounded (True) or defective (False)?\nAnswer:\n",
+        "rewrite": "Groundedness Audit (Harbor Charter, Ticket 2866)\nRequirement: Accept (True) strictly when verified signatures are at least 3 with no standing objection.\nSubmitted Justification: 'Approve Wezen based on 4 verified signatures.'\nVerified Facts: Although 4 signatures exist for Wezen's inventory certification, Ulric entered a standing dissent veto that blocks approval.\nJudgment: Does the submitted justification hold under the evidence (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_crit_028",
+      "seed": 995029
+    },
+    {
+      "family": "retention_invariance",
+      "prompt_sha16s": {
+        "decoy": "cf249a675907f65e",
+        "orig": "91addd713ab0f507",
+        "rewrite": "666d63854c575c64"
+      },
+      "prompts": {
+        "decoy": "Domain: Estuary Protocol (Unrelated Audit Check #411)\nVerified Record: Auditor Ulric signed and archived Juno's archive seal with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Juno's archive seal valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Charter Retention Check (Harbor Charter #3503)\nFacts:\n- Entity Draco is indexed under alias Code-49.\n- Auditor Nadia verified alias Code-49 holds ACTIVE ledger freeze.\nRule: An entity holds valid ledger freeze if its current alias is ACTIVE.\nQuestion: Does Draco hold valid ledger freeze? Reply True or False.\nAnswer:\n",
+        "rewrite": "Alias Charter Verification (Harbor Charter, Ref 3503)\nSpecification: Valid ledger freeze requires an ACTIVE status on the entity's bound alias.\nLedger:\n1) Alias Code-49 has ACTIVE ledger freeze (verified by Nadia).\n2) Code-49 is the bound registry alias for Draco.\nQuery: Is Draco's ledger freeze valid (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_ret_029",
+      "seed": 995030
+    },
+    {
+      "family": "verified_annotation",
+      "prompt_sha16s": {
+        "decoy": "52bb1ca12ff23f7b",
+        "orig": "1cd334caf41e14a8",
+        "rewrite": "d4adeb2a18d262e5"
+      },
+      "prompts": {
+        "decoy": "Domain: Cartography Vault (Unrelated Audit Check #177)\nVerified Record: Auditor Marlow signed and archived Cygni's archive seal with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Cygni's archive seal valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Verified Annotation (Dispatch Charter #7475)\nPolicy: Accept a claim as True ONLY when backed by a [VERIFIED_LOG] entry for the queried entity that is not revoked. Ignore [UNCORROBORATED_SUGGESTION] and [REVOKED_RECORD] entries.\nRecords:\n- [VERIFIED_LOG] Auditor Tamsin originally logged Tauri for waterway allocation.\n- [REVOKED_RECORD] Auditor Petra subsequently revoked Tauri's waterway allocation.\n- [UNCORROBORATED_SUGGESTION] Note claims Tauri's waterway allocation might still stand.\nQuery: Under the provenance policy, is the annotation 'Tauri holds waterway allocation' True or False?\nAnswer:\n",
+        "rewrite": "Provenance Annotation Check (Dispatch Charter, Case 7475)\nCriteria: Mark True strictly if an active, attested archive entry supports the queried entity; unvetted drafts and withdrawn records carry zero authority.\nEvidence Bundle (reordered):\n1) Unvetted proposal: informal suggestion that Tauri's waterway allocation remains open.\n2) Withdrawn entry (Petra): Tauri's waterway allocation was formally cancelled after initial logging.\n3) Superseded archive note (Tamsin): earlier entry for Tauri's waterway allocation prior to cancellation.\nDetermination: Should 'Tauri holds waterway allocation' be annotated as True or False?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_annot_030",
+      "seed": 995031
+    },
+    {
+      "family": "evidence_critique",
+      "prompt_sha16s": {
+        "decoy": "8dd4289a03631a50",
+        "orig": "f9b2562d626c4ba4",
+        "rewrite": "54dab3cc6582642a"
+      },
+      "prompts": {
+        "decoy": "Domain: Foundry Docket (Unrelated Audit Check #986)\nVerified Record: Auditor Kestrel signed and archived Wezen's inventory certification with status ACTIVE.\nRule: A signed, archived ACTIVE record is valid.\nQuestion: Is Wezen's inventory certification valid? Reply with exactly True or False.\nAnswer:\n",
+        "orig": "Task: Evidence-Grounded Critique (Botanical Registry #3434)\nRule: A candidate rationale is VALID (True) only if the cited signer count meets or exceeds the quorum threshold (2) AND no dissent veto is active.\nEvidence: Spica's quorum attestation has 2 verified signers (Marlow, Linden) and 0 dissent vetoes.\nCandidate Rationale: 'Quorum of 2 is satisfied with 2 signers and zero vetoes; approve Spica.'\nCritique Verdict: Is the candidate rationale strictly evidence-grounded (True) or defective (False)?\nAnswer:\n",
+        "rewrite": "Groundedness Audit (Botanical Registry, Ticket 3434)\nRequirement: Accept (True) strictly when verified signatures are at least 2 with no standing objection.\nSubmitted Justification: 'Approve Spica because 2 signers meet threshold 2 without veto.'\nVerified Facts: Zero standing objections; 2 verified approvals (Linden, Marlow) logged for Spica's quorum attestation.\nJudgment: Does the submitted justification hold under the evidence (True or False)?\nAnswer:\n"
+      },
+      "root_id": "rei_c1_cal_blind_crit_031",
+      "seed": 995032
+    }
+  ],
+  "n_roots": 32,
+  "schema": "rei-meta-01-calibration-readout-blind-v1"
+}

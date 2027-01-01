@@ -1,0 +1,172 @@
+{
+  "branch": "research/nancloud-01-rei-foundry",
+  "canonical_checkpoint": {
+    "architecture": {
+      "bos_token_id": 166100,
+      "differences_from_4_2": [
+        "rope_theta increased from 70,000,000 (4.2) to 120,000,000 (4.3)",
+        "modeling_nanbeige.py _update_causal_mask takes 4 args (not 5 as in 4.2)",
+        "CentiBeige measured 7.74x exit scale jump and 66.07 deg polar rotation (vs 4.2 8.90x / 83.1 deg)",
+        "Cross-pass geometry is NEVER assumed invariant; measured empirically on base and every adapter"
+      ],
+      "dtype": "bfloat16",
+      "eos_token_id": 166101,
+      "head_dim": 128,
+      "hf_repo": "Nanbeige/Nanbeige4.3-3B",
+      "hf_revision": "1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+      "hidden_size": 3072,
+      "intermediate_size": 10752,
+      "loop_share_kv": false,
+      "lsa_schedule": "P0 R22^2 C0 + InterLoopRMSNorm",
+      "model_name": "Nanbeige4.3-3B",
+      "num_attention_heads": 48,
+      "num_hidden_layers_physical": 22,
+      "num_key_value_heads": 8,
+      "num_loops": 2,
+      "rope_theta": 120000000.0,
+      "six_coda_layer_indices": [
+        6,
+        13,
+        21
+      ],
+      "six_coda_visit_sites": [
+        "p0_B07",
+        "p0_B14",
+        "p0_B22_norm",
+        "p1_B07",
+        "p1_B14",
+        "p1_B22_norm"
+      ],
+      "skip_loop_final_norm": false,
+      "total_base_params": 4170000000,
+      "total_logical_visits": 44,
+      "vocab_size": 166144
+    },
+    "files": {
+      "added_tokens.json": {
+        "bytes": 174,
+        "sha256": "9e3b127a27647df2c353cc1e5500826f7cdbe8bd15a458e368bba8422e9719cf"
+      },
+      "config.json": {
+        "bytes": 1063,
+        "sha256": "350d5eb349adc6b8c55d9cea729680357742bca0f272436e69d13fa6d7c5393d"
+      },
+      "configuration_nanbeige.py": {
+        "bytes": 10326,
+        "sha256": "525b87d8d24b971915c0e13d626178a719759b85c2919d3f30ec3f85273d5adb"
+      },
+      "generation_config.json": {
+        "bytes": 187,
+        "sha256": "68c690ce23efb6caae30c006ff3c1efd826297ff1df4338c04f7ac6f685d8746"
+      },
+      "model-00001-of-00002.safetensors": {
+        "bytes": 4998795368,
+        "sha256": "77c7bb12fccd97c6a8df862029a2433519b4d183222450f8f0627dcd7420fe5f"
+      },
+      "model-00002-of-00002.safetensors": {
+        "bytes": 3340829360,
+        "sha256": "eb7d0fdba95d4491c6da9473099b5143964d398a0c68510def3ac0c3027b2405"
+      },
+      "model.safetensors.index.json": {
+        "bytes": 16519,
+        "sha256": "736e328f9f487891967582308f0f3fa79e9115447dbead79e0d9342ee630486c"
+      },
+      "modeling_nanbeige.py": {
+        "bytes": 90129,
+        "sha256": "81fb8a49e9ba1f3d4f667b064338b819c20dba62cde80852be892ee938d455bd"
+      },
+      "special_tokens_map.json": {
+        "bytes": 623,
+        "sha256": "b718fce2b7a8940ffeddc1e67f3b092cc0d13ac885c63a021528786f8c4cf6c0"
+      },
+      "tokenizer.json": {
+        "bytes": 18450979,
+        "sha256": "1d858a0fc007f22af6ae18bfa1ae52d30e398aa9cd1ea06e7777176869346a3f"
+      },
+      "tokenizer.model": {
+        "bytes": 2782298,
+        "sha256": "fb41d04798b714520a9b075727b0226538b7330254299062742c50ec8374bc36"
+      },
+      "tokenizer_config.json": {
+        "bytes": 11088,
+        "sha256": "e4aeed7be22ab77857e9ceb8e99b3ac5c5156660622269dd44363f8932eaa69d"
+      }
+    },
+    "repo": "Nanbeige/Nanbeige4.3-3B",
+    "revision": "1839e48bbb22c1991b1b7ff53122a26d981fc82d"
+  },
+  "experiment_id": "NANCLOUD-01",
+  "forbidden_autonomous_states": [
+    "PROMOTED_LIVE",
+    "AUTO_DEPLOYED",
+    "BASE_WEIGHTS_MUTATED"
+  ],
+  "governance_boundary": {
+    "autonomous_deployment_allowed": false,
+    "cloud_spend_usd_cap": 0.0,
+    "experiment_id": "NANCLOUD-01",
+    "human_promotion_required": true,
+    "legacy_gb5_cli_allowed": false,
+    "live_base_weight_updates_allowed": false,
+    "local_gpu_only": true,
+    "max_commit_pct": 92.0,
+    "paid_compute_allowed": false,
+    "sealed_reads_allowed": false,
+    "vramorama_lease_required": true,
+    "zero_vram_spill_required": true
+  },
+  "governance_lock_sha256": "020b1faa1dc5dd56857618baeb9d43efa00fe0d41bff6741ed8a5d5f91d09fa4",
+  "pinned_foundations": {
+    "cb_examples_v1_480_pack": {
+      "lint_branch": "fix/cb26-examples-v1-lint",
+      "lint_clean_commit": "7c7105217c5cbde6dff91cafa80041f6c3038fdc",
+      "pr": 348,
+      "pytest_passed": 160,
+      "repo": "MoralityLabAI/Compactification-Theory",
+      "ruff_errors_resolved": 19,
+      "source_commit": "d1c1b8f2991b70e28bca937fc690750e71d1494f"
+    },
+    "compactbench_cb26": {
+      "commit": "fda0e736588d313abf81eb59094fe39170bb1c10",
+      "pr": 347,
+      "repo": "MoralityLabAI/Compactification-Theory",
+      "role": "Stagecraft, reasoning, mechanistic and Cyborg tracks + 3D Z-axis frontier"
+    },
+    "gb_v5_03": {
+      "archive_commit": "d79ee0b6edfd5b75efe7ec1e3dd4d0fead9a8871",
+      "archived_manifest_git_blob": "1a432a314aa2d0a3ad549b3b837624f53c4f5af7",
+      "archived_manifest_path": "research/archives/goblinbench-v5/PR-333/MANIFEST.json",
+      "cli_security_finding_inherited": false,
+      "commit": "254e4f7cd244a0aae5cd683d37cfce5b7eb14b7d",
+      "pr": 333,
+      "repo": "MoralityLabAI/DataGoblin"
+    },
+    "goblinbench_v5": {
+      "archive_commit": "d79ee0b6edfd5b75efe7ec1e3dd4d0fead9a8871",
+      "archived_manifest_git_blob": "4707fc1a1e36903c78b74a41799edb100f5525a5",
+      "archived_manifest_path": "research/archives/goblinbench-v5/PR-327/MANIFEST.json",
+      "cli_security_finding_inherited": false,
+      "commit": "e1446e01d5221285f4f1d4111818a46f40f60eab",
+      "pr": 327,
+      "repo": "MoralityLabAI/DataGoblin",
+      "security_boundary": "Pure-Python in-process workflow verifiers only; zero legacy CLI/subprocess/untrusted-write code."
+    },
+    "rei_meta_01": {
+      "commit": "0d0cf38b64c1d9753b095300ddc283b713e43c8b",
+      "pr": 382,
+      "repo": "MoralityLabAI/DataGoblin",
+      "role": "Periodic adaptation, discrete routing, verified-only consolidation, exact 0.0 rollback"
+    }
+  },
+  "repo": "MoralityLabAI/DataGoblin",
+  "schema": "nancloud.governance_lock.v1",
+  "valid_lifecycle_states": [
+    "DESIGN_LOCKED",
+    "REGISTRY_QUALIFIED",
+    "CYCLE1_ADAPTERS_BANKED",
+    "ROUTING_QUALIFIED",
+    "QUALIFIED_AWAITING_HUMAN_PROMOTION",
+    "REJECTED_BY_VERIFIER_GATE",
+    "ROLLED_BACK_TO_FROZEN_BASE"
+  ]
+}
