@@ -212,3 +212,60 @@ Verified invariants: poisoned template blocking (`terminus-2`, `<tool_response>`
   - Receipt: `receipts/scale05_prospective_predictions_v1.json` (`prediction_sha256: 5bdef37c0ddc1509158c04c5f98a6a6bb4e363dbbbf7a76e3ab343285ebcfe99`)
   - Seals **`20` falsifiable BF16 endpoint forecasts** (incl. direct tests of removing skewed UltraFeedback `hs2_val_clear_64 |sticky_a-sticky_b| 10 -> 4`, restoring reasoning `empty_think_math 4 -> 6/16` & `stop 3 -> 5/32`, recovering Nemotron domains `practice_dev_14 9 -> 11/14`, and holding `DB 13/16`, `MRMB 15/18`, `BLiMP 255/300`) plus honest covariate-shift disclosure on the raw linear ridge snapshot (`weighted_predicted_marginal_gain = -0.00186`, `epistemic_std = 0.00178`, under-dispersed due to `36` fine-grained real lanes vs `15` simulated pools).
   - Score once `Scale-05` GPU eval lands: `python -m src.score_scale05_outcome --bank receipts/scale05_prospective_predictions_v1.json --eval-json <eval_final_full.json> --train-receipt <train_receipt.json> --out receipts/scale05_measured_feedback_v1.json`.
+
+## 8. Real `Scale-05` / `Scale-06` Outcomes, Prospective Audit, Compute-per-Useful-Token Gate & Calibration `v2`
+
+The tamper-sealed `v1` bank (`receipts/scale05_prospective_predictions_v1.json`, `prediction_sha256: 5bdef37c0ddc1509158c04c5f98a6a6bb4e363dbbbf7a76e3ab343285ebcfe99`) is preserved byte-for-byte unmodified alongside its measured GPU scoring receipt (`receipts/scale05_measured_feedback_v1.json`, `feedback_sha256: 23631e1c1fe45eb9009c444c5305f8309fc0c63a58f2d515d31eba98cc5fac2f`).
+
+### 8.1 Real `Scale-05` vs Sealed `20` Prospective Forecasts (`HOLD_FLOOR_BREACH`)
+
+- **Checkpoints:** `AlephFunk/aleph-sft-scale-05-checkpoints@3a9dc3aca1eb5754cf65e2871591aa69eb2fb333` (`adapter_sha256: fda37f81...`, `113,975,296` pos / `30,000,551` sup = **`3.7991×` pos/sup**, **`4.2010×` pos/uniq**, `4,011.47s` H100, `start_raw_ce=0.9932 -> end_raw_ce=1.03654`, **`tail10_mean_raw_ce=1.21771`**).
+- **Overall calibration score (`outcome_provenance: "measured_gpu_outcome"`):** **`ci80_coverage = 14/20 (70.0%)`** (under-covered by `10` pts vs nominal `80%`), **`strict_direction_hit_rate = 10/15 (66.7%)`**, **`3` regression-floor breaches**.
+- **Hits & gains:** `distillbench_dev_16_strict 13 -> 15/16` (pred `13 [11,15]`), `practice_dev_14 9 -> 12/14` (`vtr 0.896 -> 0.967`), `mrmb_dev_18 15 -> 15/18`, `empty_think_diag_math_16 4 -> 6/16` (exact), `empty_think_diag_stop_32 3 -> 5/32` (exact), `account_inky_dev_8` `parsed=7, full_close=2`, `hs2_val_clear_64 both_order 22 -> 25/64`, `cooldown_bpb 0.67326 -> 0.67179`, `of10k_bpb 0.97488 -> 0.97267`. (`math_code_512_diag` at `max_new=512`: `math 2->3/16`, `code 0->0/16`, `stop_rate 0.0625->0.0938`, still `p50=512` truncated.)
+- **Misses & `3` floor breaches:**
+  1. `hs2_val_clear_64_abs_sticky_bias`: pred `4 [0,7]`, actual **`11` (`14:3`, breach `> 8`)**; `hs2_val_ties_64`: pred `6 [1,9]`, actual **`10` (`19:9`)** — removing UltraFeedback alone did **not** eliminate sticky A-bias.
+  2. `blimp_300`: pred `255 [252,259]`, actual **`250`** (**breach `< 251`**).
+  3. `tb2_harbor_5_valid_tool_rate`: pred `0.96 [0.92,1.0]`, actual **`0.90`** (**breach `< 0.92`**).
+  4. `nl_custody_gate_v1_overall`: pred `49 [45,53]`, actual **`44`** (miss CI80; `false_admit=6` vs pred `4 [2,6]`).
+  5. `train_end_raw_ce_warning`: pred static `1.36 [1.24,1.48]`, actual **`1.03654`** (`-2.70σ`) — single final microbatch noise masked a healthy **`tail10_mean_raw_ce = 1.21771`** (vs parent `Scale-04 v2` `tail10_mean = 1.19511`).
+- **Promotion gate (`receipts/scale05_promotion_gate_receipt.json`):** `PROMOTE` vs `rlvr_pion_kp1`, **`DO_NOT_PROMOTE`** vs `Scale-04 v2` with NPU (`BLIMP_REGRESSION:255->250`, `NPU_PRACTICE_PARITY_DROP: bf16=12, npu=6`, `tb2_vtr npu=0.70`, `mrmb npu=15` at `0 MiB` VRAM).
+
+### 8.2 Real `Scale-06` Compute-per-Useful-Token & NPU `Q4_1` Parity (`AlephFunk/aleph-sft-scale-06-checkpoints@347678e4`)
+
+Receipt: `receipts/scale06_outcomes_and_efficiency.json` (`sha256: b2084fd46d002304d717719aad4a640de0b3dadbcd95dac9fd90d1323b79c6a8`).
+
+| Run | Pos / Sup (`pos/sup`) | Uniq `%` (`pos/uniq`) | Wall (s) | End CE (`tail-10`) | `DB /16` | `Prac /14` (`vtr`) | `TB2 vtr` | `Inky p\|a\|b\|fc` | `HS2 clear (A:B)` | `BLiMP` | `NPU Q4_1` (`DB/MRMB/Prac`) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `scale_03_muon_30m` | `136.5M / 30.0M` (`4.55×`) | `85.69%` (`5.31×`) | — | — (`1.304`) | `4` | `10` | — | `8\|7\|4\|0` | `23 (11:11)` | `253` | — |
+| `scale_04_v1_tb_30m` | `85.5M / 30.0M` (`2.85×`) | `99.94%` (`2.85×`) | — | `0.901` (`0.895`) | `0` | `0` | `0.800` | `2\|—\|—\|0` | `14` | `244` | — |
+| `scale_04_v2_tb_30m` | `145.0M / 30.0M` (`4.83×`) | `84.26%` (`5.74×`) | — | `1.343` (`1.195`) | `13` | `9` | `0.967` | `8\|—\|—\|1` | `22 (15:5)` | `255` | — |
+| `scale_05` | `114.0M / 30.0M` (`3.80×`) | `90.43%` (`4.20×`) | `4,011` | `1.037` (`1.218`) | `15` | `12` (`0.967`) | `0.900` | `7\|6\|4\|2` | `25 (14:3)` | `250` | `12 / 15 / 6` |
+| `s06_ordinary_5m` | `19.1M / 5.00M` (`3.81×`) | `99.85%` (`3.82×`) | `9,182` | `1.223` (`1.198`) | **`16`** | **`13`** (`1.000`) | **`0.967`** | **`7\|6\|6\|2`** | **`24 (10:7)`** | `250` | `12 / 16 / 8` |
+| `s06_ordinary_5m_qar` | `19.1M / 5.00M` (`3.81×`) | `99.85%` (`3.82×`) | `10,213` | `1.238` (`1.207`) | `15` | `12` (`1.000`) | `0.967` | `7\|6\|6\|2` | `22 (5:11)` | `247` | **`14 / 18 / 13`** |
+| `s06_targeted_3m` | `16.4M / 3.01M` (`5.47×`) | `88.93%` (`6.15×`*) | — | — | `15` | `10` (`1.000`) | `0.767` | `7\|6\|2\|1` | `22 (1:12)` | `250` | `11 / 16 / 10` |
+| `s06_targeted_5m` | `27.9M / 5.02M` (`5.55×`) | `88.93%` (`6.25×`) | `12,499` | `0.802` (`1.048`) | `14` | `11` (`1.000`) | `0.933` | `7\|6\|1\|1` | `23 (7:6)` | `251` | `12 / 18 / 11` |
+
+- **Low-CE trap + compute-per-useful-token law confirmed live:** `s06_targeted_5m` burned **`+46.2%` more forward positions (`+36.1%` wall time)** and dropped to `end_raw_ce=0.802` (`tail10=1.048`), yet **lost** to `s06_ordinary_5m` (`3.82× pos/uniq`, `tail10=1.198`) on `DB` (`14 vs 16`), `Practice` (`11 vs 13`), `TB2 vtr` (`0.933 vs 0.967`), `Inky` (`7|6|1|1 vs 7|6|6|2`), and `HS2 clear` (`23 vs 24`). (`*s06_targeted_3m` `pos/uniq` estimated from the `targeted_5m` pack's `88.93%` uniqueness.)
+- **QAR dual-precision rescued NPU `Q4_1` parity (`0 MiB` VRAM)** on the **identical** `ordinary_5m` pack (`DB 12->14, MRMB 16->18, Prac 8->13`) at `+11.2%` wall time (still `18.3%` faster than `targeted_5m`).
+- **Non-identifiability & open audit flags:**
+  - Do **not** attribute `Scale-05` or `Scale-06` deltas to a single ingredient: `ordinary_5m` vs `targeted_5m` varied `unique_sup%`, `pos/sup`, `think%` (`30.1% vs 18.0%`), `terminal%` (`8.7% vs 14.1%`), `max_repeat` (`1.09× vs 4.07×`), and quartile skew (`1.33 vs 2.04`) together.
+  - `hs2_val_clear_64` sticky bias swung `14:3 -> 10:7 -> 5:11 -> 1:12 -> 7:6` (flipping sign under `QAR` on the exact same pack), indicating high checkpoint/step volatility rather than UltraFeedback alone.
+  - `fresh_heldout`: all 4 arms tied tightly (`DB 12/16`, `MRMB 15/18`, `Inky parsed 14/16`, `HS2 clear 17–18/42`), while **`lmcb_fresh_16 == 1/16` across all 4 arms** is flagged as an open suite/format audit item.
+
+### 8.3 Pre-Launch Nutrition Gate CLI & Calibration `v2`
+
+- **Product (`src/prelaunch_nutrition_gate.py`):** schema-compatible with `compactrsi_sequencer.posttrain_promotion_gate.evaluate_pack_hygiene` (`PACK_ADMIT` exit `0` / `PACK_BLOCK` exit `2`), uniting all hygiene/rights/tensor/dedup/`A:B`/repeat/stop/think checks **plus** explicit compute-per-useful-token caps (`warn > 4.50×`, `block > 5.25×` `pos/sup`; `warn > 5.00×`, `block > 6.00×` `pos/uniq`), severe quartile-skew warnings, **parent-conditioned `tail10_mean_raw_ce` expectations** (replacing static `1.36`), and automatic tamper-sealed `UNMEASURED_PROSPECTIVE` `v2` prediction banking.
+- **Calibration `v2` (`receipts/nutrition_calibration_v2.json`, `sha256: d9fb8131de8417e2dfc64d21df21bb40f9a2018d7b4e929f9a707445852d5792`):** widens under-covered `ci80` intervals (`hs2_clear |A-B| ±8.0`, `hs2_ties |A-B| ±7.5`, `blimp_300 ±5.5`, `nl_custody ±5.5`, `tb2_vtr ±0.10`), tracks in-sample coverage (`20/20` on `Scale-05`, explicitly requiring `Scale-07+` for true out-of-sample calibration), and audits `6` historical packs (`Scale-03/04v1/04v2/06_targeted_5m -> PACK_BLOCK`; `Scale-05/06_ordinary_5m -> PACK_ADMIT`).
+- **Figure:** `figures/fig2_scale05_06_calibration.{png,svg}` (Okabe-Ito palette).
+- **Runnable pre-launch command:**
+
+```bash
+python -m src.prelaunch_nutrition_gate \
+  --manifest <materialized_pack_manifest.json> \
+  --parent-eval <parent_eval.json> \
+  --parent-train-receipt <parent_train_receipt.json> \
+  --calibration receipts/nutrition_calibration_v2.json \
+  --prediction-id <next_run_id> \
+  --out-gate receipts/<next_run_id>_gate.json \
+  --out-bank receipts/<next_run_id>_prospective_v2.json
+```
