@@ -1,0 +1,15 @@
+{
+  "capacity_gate_causal_cos_floor": 0.7,
+  "capacity_gate_causal_var_floor": 0.5,
+  "capacity_gate_jvp_floor": 0.5,
+  "capacity_gate_max_rank": 32,
+  "cheap_screen_methods": [
+    "ordinary_adapter_sim",
+    "equal_rank_pca"
+  ],
+  "evidence_commit": "PR #395 @ 163c73d9699fc6f1a2aa9278bc52cde265954944",
+  "global_intertwiner_status": "RETIRED",
+  "rationale": "Global rank-16 D captured only 5.7% of 34-layer JVP energy and failed to beat ordinary_adapter_sim / equal_rank_pca or direction-shuffled controls on fresh combinations. Retire global D; retain ordinary_adapter_sim + equal_rank_pca for cheap screening; only permit local transport fitting at (visit, layer) sites passing the causal + JVP capacity gate.",
+  "require_locality_capacity_gate_before_transport": true,
+  "schema": "d_adapter02.screening_policy.v1"
+}
